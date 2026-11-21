@@ -39,7 +39,7 @@ Route: delegated — 8 writers launched together; parent owns git, the map and t
 | W7 | tlania-endpointconfig2, tlania-firstboot |
 | W8 | tlania umbrella: docs, docker stack (`issabel/*` images → `tlania-distro/*`), CLAUDE.md |
 - [x] Each prompt carries: `## Allowed edit surfaces`, spec reference (this file, T6.3, S3/S8/S9/S10), the invariants (use the renamer only; reuse framework's renamed helpers; no repo-wide formatters; no map edits), test-first policy and runner, `## Verification` commands, Key Learnings block
-- [ ] W1 … W8 returned and each diff checked against its surface (8 boxes: W1 [x] W2 [x] W3 [x] W4 [x] W5 [x] W6 [x] W7 [x] W8 [ ])
+- [ ] W1 … W8 returned and each diff checked against its surface (8 boxes: W1 [x] W2 [x] W3 [x] W4 [x] W5 [x] W6 [x] W7 [x] W8 [x])
 - [x] Per repo: source gate GREEN, CI green on `tlania`
 - [ ] Verify (seam check, once): build all RPMs from `tlania` branches and install them together in a clean AlmaLinux 10.3 systemd container
 Evidence (2026-11-21): W1-W7 returned, diffs checked against surfaces, parent fix-ups applied (canonical endpoint gate, gate data sync, D20 changelog wording, keep entries); `bash tests/no_issabel_test.sh` and `tests/no_external_endpoints_test.sh` = 0 after commit in all 19 component repos; GitHub CI el10 `completed success` on the head of `tlania` in all 19 (framework 9284bd7, firstboot bcf5a70, config_helpers 4b41225, tlaniaPBX 1e7e16e, pbx bbbd39d, system bdab3df, security da3ac2b, email_admin 77966cd, reports a04ccfd, agenda 850159b, endpointconfig2 556ecfb, my_extension 4c451c1, extras 053b5d8, storage bc62e03, geoip 956709c, packetbl 5a2cb02, portknock 9522a1e, prosody-auth c5da692, control-panel 0087b91). W8 (umbrella docker stack) still running; seam install open.
