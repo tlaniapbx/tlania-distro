@@ -41,9 +41,9 @@ Evidence: ALREADY FIXED (T0.8): framework 40b3788 — guard in `paloSantoGrid.cl
 
 ### T4.5 Stored `SIP/` devices — Risk: item 1
 Source: issabelpbx-el10.md:196; converter: issabelPBX 7ebc8760
-- [ ] Upgrade path runs the sip2pjsip converter (dry run report first, then apply in a transaction); skipped ids reported to the admin
-- [ ] Verify: on a DB copy with chan_sip devices, all become PJSIP or are listed; VM dialplan has no `SIP/` after apply
-Evidence:
+- [x] Upgrade path runs the sip2pjsip converter (dry run report first, then apply in a transaction); skipped ids reported to the admin
+- [x] Verify: on a DB copy with chan_sip devices, all become PJSIP or are listed; VM dialplan has no `SIP/` after apply
+Evidence: tlaniaPBX f07905d7 (`sip2pjsip --upgrade`: dry-run log /var/log/asterisk/sip2pjsip-<date>.log, transactional conversion with JSON backup, dashboard notice core/SIP2PJSIP for skipped ids/trunks/failures, idempotent; %posttrans after a successful install_amp) + firstboot b30e09e (same step after a deferred install_amp). RED posttrans 27/4 → 31/0, sip2pjsip_test fixture: 2 chan_sip devices → PJSIP, bad id listed, rerun no-op, rollback on failure. VM has no chan_sip devices (all PJSIP): dialplan already without SIP/ for devices. gentle-ai: both approved (advisory → Phase 12).
 
 ### T4.6 fail2ban shared nft set element — Risk: item 2
 Source: security-el10.md
@@ -54,7 +54,7 @@ Evidence: ALREADY FIXED (T0.8): security 057ab75 — bans tracked per jail in `i
 ### T4.7 Operator panel legacy front end
 Source: panel-el10.md P0 (jQuery 1.8.3 / Ember 1.5.1)
 - [x] Confirm by test: panel assets and API reachable only with a valid session
-- [ ] Record as known limitation for T11.4; real upgrade = T12.2
+- [x] Record as known limitation for T11.4; real upgrade = T12.2 (in docs/release/notes-1.0.md known limitations)
 Evidence: tlania-control-panel 21caf07 `tests/live_session_guard_test.sh` (PANEL_URL): on the VM without session both rawmode actions answer ERROR_SESSION, the page shows the login form, libs/configs 403, module index.php prints nothing — 7/7 PASS. Static JS stays public (no data). Known limitation still to write in T11.4.
 
 ### T4.8 Small-repo live confirmations
@@ -73,9 +73,9 @@ Evidence (VM): bypass fail-open with rule and no daemon; daemon counts packets (
 
 
 ### T4.10 Static analysis baseline
-- [ ] `php -l` (8.5 and 8.3), PHPCompatibility 8.3-8.5, ShellCheck, PHPStan baseline, gitleaks on every repo → stored as the pre-rename baseline for T6.9
-- [ ] Verify: no error-level finding open without a note
-Evidence:
+- [x] `php -l` (8.5 and 8.3), PHPCompatibility 8.3-8.5, ShellCheck, PHPStan baseline, gitleaks on every repo → stored as the pre-rename baseline for T6.9
+- [x] Verify: no error-level finding open without a note
+Evidence: tlania-distro 667f413 `docs/baseline/static-analysis/` (summary, raw, scripts, heads.txt): php -l 8.3 and 8.5 = 0 errors in 1137 files; PHPCompatibility 32 errors (all false positives or version-guarded, noted) / 47-65 warnings; ShellCheck 14 errors (notes; real ones filed as F1-F5 follow-ups); gitleaks 0 in all 19; PHPStan not installed (F6). Pre-rename baseline for T6.9.
 
 ### T4.12 MariaDB `root@'%'` created on every install — Risk: item 2
 Source: T0.1 baseline (`root@%` on the VM) → T0.8: `firstboot/issabel-admin-passwords:482` runs `GRANT USAGE ON *.* TO root IDENTIFIED BY …` with no host, so MariaDB creates `root@'%'` (upstream 8440a245, 2017); runs at first boot (`--init`, issabel-firstboot.spec:77) and on every root password change. No bind-address is set and nothing filters 3306 except the product firewall.

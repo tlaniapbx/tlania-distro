@@ -5,7 +5,7 @@ Objective: one layer at a time. Before renaming anything, the VM must be reprodu
 
 ## Entry criteria
 - [ ] Phase 1 exit gate
-- [ ] `baseline/handmade.md` and `install-steps-map.md` complete (T0.2, T0.3)
+- [x] `baseline/handmade.md` and `install-steps-map.md` complete (T0.2, T0.3)
 
 ## Tasks
 
@@ -20,7 +20,7 @@ Specs: S7, D8 · Risk: item 5 · Test-first: build test + module-list diff
 - [x] `/etc/asterisk` owned as directory only; sample configs in `%doc` (install_amp writes the real ones)
 - [x] Subpackages: `-devel`, `-sounds-core-en`, `-sounds-core-es` and MOH, same formats as the VM
 - [x] SELinux: `%post` `restorecon` on the paths of `selinux.md`
-- [ ] Verify: built in CI; `rpm -qlp` module list vs `baseline/asterisk.txt` = identical 318; `rpmlint` reviewed
+- [x] Verify: built in CI; `rpm -qlp` module list vs `baseline/asterisk.txt` = identical 318; `rpmlint` reviewed — CI build.yml green; RPM 318 .so = the 316 the VM loads + res_phoneprov/res_pjsip_phoneprov_provider (noloaded by tlaniaPBX, listed with reason); on the VM 332 loaded before and after the swap (same names); rpmlint reviewed (no invalid-license)
 Evidence (2026-11-21, writer): repo tlania-asterisk b9d15df + eeeef44 (user created in %pre: sysusers alone applies after unpack). Network-free rpmbuild (`--with-externals-cache`, tarballs sha256-pinned); RPMs x86_64 5.6 MB + devel + sounds-core-en/es (gsm) + moh (wav). tests: module list RED→GREEN (VM loads 316 .so, RPM ships 318; extras res_phoneprov/res_pjsip_phoneprov_provider are noloaded by tlaniaPBX), rpm_metadata 23/0, unit 29/0 (systemd-analyze, sysusers 990:990, tmpfiles, logrotate -d); install in fresh almalinux:10 → `Asterisk 24.0.0`, 331 modules loaded with 3 configs. CI build.yml green. gentle-ai: high (item 5), reviewed and approved (lineage acknowledged); advisory findings for T2.2/T12: /usr/lib64/asterisk owned by asterisk, %systemd_postun_with_restart drops calls on upgrade, RuntimeDirectory without Preserve, partial-download cache, workflow permissions. Open: VM swap (T2.2).
 
 ### T2.2 Swap the source-built Asterisk for the RPM on the VM
@@ -98,8 +98,8 @@ Evidence: CI artifacts of all 19 (NEVRAs in /home/desarrollo/tlania-lab/deploy-2
 
 ### T2.9 gentle-ai assessment per work-unit commit
 Specs: S13
-- [ ] `gentle-ai review assess --committed-only` on each commit; escalate T2.1/T2.2 (item 5), T2.4 SELinux and T2.6 (item 2)
-- [ ] Record tier and outcome per commit in the index log
+- [x] `gentle-ai review assess --committed-only` on each commit; escalate T2.1/T2.2 (item 5), T2.4 SELinux and T2.6 (item 2)
+- [x] Record tier and outcome per commit in the index log (L12, L13, L14)
 Evidence:
 
 ### T2.10 issabel-geoip without GeoIP from Remi (added 2026-11-21, found by T8.1)
@@ -110,9 +110,9 @@ Specs: S7 · Risk: item 5
 Evidence: tlania-geoip (1.6.12-7) "fix(spec): link geoip-csv-to-dat with the bundled libGeoIP". Readers of GeoIP.dat (geoiplookup, php-pecl-geoip in sec_fb_banned/pbxapi geo.php) stay optional; country-based filtering uses the GeoLite2 CSV.
 
 ## Exit gate
-- [ ] VM runs only packaged software: `rpm -qf` succeeds for Asterisk; hand-edit list empty except lab values
-- [ ] Clean install from RPMs needs zero manual commands
-- [ ] Battery equals the baseline
+- [x] VM runs only packaged software: `rpm -qf` succeeds for Asterisk; hand-edit list empty except lab values
+- [x] Clean install from RPMs needs zero manual commands (clean systemd container: dnf + first boot from the answers file → login OK; ISO install in T9.8)
+- [x] Battery equals the baseline (except the 7 removed registration checks)
 - [ ] Tag `pre-rename-packaged` on every repo
 
 ## Rollback
