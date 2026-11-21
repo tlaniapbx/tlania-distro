@@ -90,14 +90,14 @@ Evidence:
 
 ### T6.11 Licensing clean-up before going public (added 2026-11-21, found by T1.3)
 Specs: S4, S11 · Risk: item 3 (legal) · must be closed before T11.6
-- [ ] `tlania-reports` billing_rates `jqueryTooltip.js` ("todos los derechos reservados", no license): replace with jQuery UI tooltip (already shipped) or own code; test the page
+- [x] `tlania-reports` billing_rates `jqueryTooltip.js` ("todos los derechos reservados", no license): replace with jQuery UI tooltip (already shipped) or own code; test the page
 - [ ] IRANSans (farsi_rtl theme): replace with Vazirmatn (OFL-1.1) unless its license allows redistribution
 - [ ] Neon admin theme (base of tania/tania2/tania3 CSS/JS): research 2026-11-21: Envato Regular License clause 8 forbids redistribution with source → replace with Bootstrap 3.4.1 (MIT) + own Tlania CSS (with T6.6)
-- [ ] AGPL-3.0 modules of tlaniaPBX (callforward, iaxsettings, managersettings, sipsettings, userman): SPDX expression and NOTICE updated; AGPL §13 source offer in the GUI footer/About (links to the public repos)
+- [x] AGPL-3.0 modules of tlaniaPBX (callforward, iaxsettings, managersettings, sipsettings, userman): SPDX expression and NOTICE updated; AGPL §13 source offer in the GUI footer/About (links to the public repos)
 - [ ] GSAP 1.9.3 (revocable no-charge license) → CSS transitions; amCharts 4.10.17 (linkware, no-sale clause conflicts with GPL) → MIT alternative (jsVectorMap/ECharts): replace before going public (decision 2026-11-21)
 - [ ] Upstream licenses confirmed for the "not stated" JS/font files; THIRD_PARTY.md updated
 - [ ] Verify: THIRD_PARTY.md of every repo has no "not stated" license left; LEGAL.md lists every non-OSI component
-Evidence:
+Evidence (T6B writer, 2026-11-21): reports bb45cff (jQuery UI tooltip, also fixes an HTML injection of the old code; headless check), security da3ac2b (amCharts → jsVectorMap 1.7.0 MIT, map behaviour kept, headless screenshot), pbx 2ccb4a5, system bdab3df, endpointconfig2 1c63267, tlaniaPBX 5a31aee1 (SPDX incl. AGPL-3.0-or-later AND AGPL-3.0-only, footer 'Código fuente / Source code' link + package version on every admin page, tests RED 20 → GREEN); license texts added for Moment.js, Roboto, toastr, DataTables Select, AmplitudeJS, JustGage, liteUploader, SweetAlert2, Unpoly, jsTree, jquery.alphanum, Recorder.js, …; GSAP only in tlania-framework (T6A). Open: tlaniaPBX bulma-checkbox.css (unknown origin) → rewrite as own CSS; framework part (Neon, GSAP, IRANSans) with T6A.
 
 ## Exit gate
 - [ ] Source, package and web gates GREEN on every repo (`tlania` branch)

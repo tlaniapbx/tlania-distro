@@ -12,7 +12,7 @@ Header forms found:
 | framework | GPL-3.0 text | GPL | GPL-2: 32, GPL-3+: 88 | IssabelFoundation/framework LICENSE GPLv3 | `GPL-2.0-only AND GPL-3.0-or-later` | conflict documented (both texts kept) |
 | firstboot | **none** | GPL | none | same family (no file upstream) | `GPL-3.0-or-later` | add LICENSE (GPLv3, as the rest of the Issabel 5 repos) |
 | config_helpers | GPL-3.0 | GPL | none | GPLv3 | `GPL-3.0-or-later` | — |
-| issabelPBX | GPL-3.0 | GPL | GPL-2(+): 23, GPL-3: 6 | IssabelFoundation/issabelPBX GPLv3; FreePBX 2.x GPL-2+ | `GPL-2.0-or-later AND GPL-3.0-or-later` | module headers keep FreePBX GPL-2+ |
+| issabelPBX (tlaniaPBX) | GPL-3.0 | GPL | GPL-2(+): 23, GPL-3: 6 | IssabelFoundation/issabelPBX GPLv3; FreePBX 2.x GPL-2+ | `GPL-2.0-or-later AND GPL-3.0-or-later AND AGPL-3.0-or-later AND AGPL-3.0-only` | module headers keep FreePBX GPL-2+; AGPL modules: callforward, sipsettings, userman (AGPLv3+), iaxsettings, managersettings (AGPLv3); §13 met by the admin footer source link with the package version (T6.11, tlaniaPBX 5a31aee1) |
 | pbx | GPL-3.0 | GPL | GPL-2: 23, GPL-3: 1 | GPLv3 | `GPL-2.0-only AND GPL-3.0-or-later` | conflict documented |
 | system | GPL-3.0 | GPL | GPL-2: 42 | GPLv3 | `GPL-2.0-only AND GPL-3.0-or-later` | conflict documented |
 | security | GPL-3.0 | GPL | GPL-2: 27 | GPLv3 | `GPL-2.0-only AND GPL-3.0-or-later` | conflict documented |
@@ -34,3 +34,6 @@ Rule for repos without a LICENSE file: the license text the source headers decla
 New repos (`tlania`, `tlania-release`, `tlania-asterisk`, `tlania-repo`): `tlania-asterisk` packages Asterisk under its own `GPL-2.0-only` (Asterisk is GPLv2 with the Digium/Sangoma exception text kept from the tarball); new Tlania code (release, renamer, build scripts) under `GPL-3.0-or-later`.
 
 Pending in T1.2 (applied in the new repos after T1.4, in one commit per repo): add the LICENSE files above, normalize `License:` in every spec, run `rpmlint` (inside `almalinux:10`) for `invalid-license`.
+
+## Removed before publication (T6.11, 2026-11-21)
+Non-free or unlicensed third-party code removed or replaced: Neon admin theme (Envato license, no redistribution with source), IRANSans (commercial font) → Vazirmatn (OFL-1.1), GSAP 1.9.3 (revocable no-charge license) → CSS transitions, amCharts 4 (linkware with a no-sale clause) → jsVectorMap 1.7.0 (MIT), jqueryTooltip.js (no license) → jQuery UI Tooltip (MIT). License texts added next to every vendored MIT/Apache component that lacked one.
