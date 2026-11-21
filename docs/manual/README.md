@@ -1,8 +1,11 @@
-# Manual de Tlania 1.0
+# Manual de Tlania 0.1.0 alpha
 
 Tlania es una distribución de central telefónica (PBX) basada en Issabel, construida para
 AlmaLinux OS 10. Este manual explica cómo instalarla, ponerla en marcha, migrar desde Issabel y
 mantenerla al día.
+
+> **Tlania 0.1.0 alpha es una prueba de concepto, no apta para producción.** Se publica solo en el
+> canal `testing`. Úsela en laboratorio o en equipos de prueba.
 
 Tlania se distribuye con paquetes de AlmaLinux OS 10; Tlania no es AlmaLinux OS ni está
 respaldada por la AlmaLinux OS Foundation.
@@ -34,9 +37,9 @@ respaldada por la AlmaLinux OS Foundation.
 | 12 | [Troncales](12-troncales.md) | Troncal PJSIP con una pasarela FXO (Grandstream GXW410x) |
 | 13 | [WebRTC](13-webrtc.md) | Teléfonos en el navegador |
 | 14 | [Actualizaciones](14-actualizaciones.md) | `dnf`, canales `stable` y `testing` |
-| 15 | [Límites conocidos](15-limites-conocidos.md) | Qué no incluye o no se probó en 1.0, sin DAHDI |
+| 15 | [Límites conocidos](15-limites-conocidos.md) | Qué no incluye o no se probó en esta alfa, sin DAHDI |
 
-Notas de la versión: [`../release/notes-1.0.md`](../release/notes-1.0.md). Licencias y marcas:
+Notas de la versión: [`../release/notes-0.1.0-alpha.md`](../release/notes-0.1.0-alpha.md). Licencias y marcas:
 [`../../LEGAL.md`](../../LEGAL.md).
 
 ## Convenciones
@@ -45,12 +48,12 @@ Notas de la versión: [`../release/notes-1.0.md`](../release/notes-1.0.md). Lice
 - `<servidor>` es la dirección IP o el nombre del equipo Tlania; `<IP-de-la-pasarela>` y
   valores similares se reemplazan por los de su red.
 - Las contraseñas nunca se escriben en la línea de comandos (se verían en `ps`).
-- Los nombres de paquetes, comandos, rutas y servicios son los de Tlania 1.0 (`tlania-*`). Los
+- Los nombres de paquetes, comandos, rutas y servicios son los de Tlania 0.1.0 alpha (`tlania-*`). Los
   documentos de laboratorio citados como fuente usan todavía los nombres de Issabel; la
   equivalencia está en `rename/map.tsv`.
-- `<<T9.x>>` y similares son marcadores de borrador: datos que se completan cuando terminan las
-  tareas de la ISO (fase 9), la migración (fase 7) o la publicación (fase 11). Cada página los
-  lista al final.
+- `<<T7.x>>`, `<<T11.7>>` y similares son marcadores de borrador: datos que se completan cuando
+  terminan las tareas de la migración (fase 7), el repositorio (fase 8), las pruebas finales
+  (fase 10) o la publicación (fase 11). Cada página los lista al final.
 
 ## Créditos
 
