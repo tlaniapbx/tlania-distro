@@ -59,11 +59,11 @@ Evidence:
 
 ### T6.6 Artwork and theme
 Specs: D15
-- [ ] Tlania wordmark SVG + PNG sizes, favicon, login logo, dashboard spinner, PDF report logo, email template logo → `tlania-branding` asset directory
-- [ ] Remove `tania-brand.js` runtime text rewriting once templates say Tlania natively; themes `tania*` keep their names (they are not "issabel")
-- [ ] Remove every Issabel/Elastix image file (inventory class "images"); visual check by listing image names + screenshots
+- [x] Tlania wordmark SVG + PNG sizes, favicon, login logo, dashboard spinner, PDF report logo, email template logo → `tlania-branding` asset directory
+- [x] Remove `tania-brand.js` runtime text rewriting once templates say Tlania natively; themes `tania*` keep their names (they are not "issabel")
+- [x] Remove every Issabel/Elastix image file (inventory class "images"); visual check by listing image names + screenshots
 - [ ] Verify: screenshots of login, dashboard, about, a PDF report, firstboot dialog
-Evidence:
+Evidence (T6A writer, 2026-11-21): tlania-framework 323309c, 090c6b7, 9284bd7 (Release 29): Neon/GSAP/lottie/IRANSans removed; official Bootstrap 3.4.1 dist (sha pinned) + own `css/tlania-shell.css`/`js/tlania-shell.js` (only `toggle_sidebar_menu()`/`readNoti()` are used by other code); farsi_rtl with Vazirmatn 33.003 + OFL.txt; monoline SVG wordmark, mark, spinner, favicon, PNG sizes, PDF and e-mail logos (masters in tlania-release a244f56/ec32d6f → `/usr/share/tlania/branding/`); Issabel/Elastix/Palosanto images and tania-brand.js removed; theme_licensing_test.php 58 checks (58 FAIL on old HEAD); framework loop 30/30, source gate 0, endpoint gate PASS; headless screenshots of login/dashboard/module/form/about for all 4 themes + mobile, no page errors/404s (scratchpad shot2). Follow-up done: tlania-reports a04ccfd cel.tpl → tlania-shell.css. Open: screenshots of a PDF report and the firstboot dialog (not in the framework-only image) → T6.4 seam / Phase 10; PDF and e-mail logos not wired into reports/e-mail modules yet.
 
 ### T6.7 Console and CLI surface
 - [ ] Commands renamed (14 in `/usr/bin`, 3 in `/usr/sbin`); `--help` texts say Tlania; firstboot dialog titles; `tlania-change-language`
@@ -91,11 +91,11 @@ Evidence:
 ### T6.11 Licensing clean-up before going public (added 2026-11-21, found by T1.3)
 Specs: S4, S11 · Risk: item 3 (legal) · must be closed before T11.6
 - [x] `tlania-reports` billing_rates `jqueryTooltip.js` ("todos los derechos reservados", no license): replace with jQuery UI tooltip (already shipped) or own code; test the page
-- [ ] IRANSans (farsi_rtl theme): replace with Vazirmatn (OFL-1.1) unless its license allows redistribution
-- [ ] Neon admin theme (base of tania/tania2/tania3 CSS/JS): research 2026-11-21: Envato Regular License clause 8 forbids redistribution with source → replace with Bootstrap 3.4.1 (MIT) + own Tlania CSS (with T6.6)
+- [x] IRANSans (farsi_rtl theme): replace with Vazirmatn (OFL-1.1) unless its license allows redistribution
+- [x] Neon admin theme (base of tania/tania2/tania3 CSS/JS): research 2026-11-21: Envato Regular License clause 8 forbids redistribution with source → replace with Bootstrap 3.4.1 (MIT) + own Tlania CSS (with T6.6)
 - [x] AGPL-3.0 modules of tlaniaPBX (callforward, iaxsettings, managersettings, sipsettings, userman): SPDX expression and NOTICE updated; AGPL §13 source offer in the GUI footer/About (links to the public repos)
-- [ ] GSAP 1.9.3 (revocable no-charge license) → CSS transitions; amCharts 4.10.17 (linkware, no-sale clause conflicts with GPL) → MIT alternative (jsVectorMap/ECharts): replace before going public (decision 2026-11-21)
-- [ ] Upstream licenses confirmed for the "not stated" JS/font files; THIRD_PARTY.md updated
+- [x] GSAP 1.9.3 (revocable no-charge license) → CSS transitions; amCharts 4.10.17 (linkware, no-sale clause conflicts with GPL) → MIT alternative (jsVectorMap/ECharts): replace before going public (decision 2026-11-21)
+- [x] Upstream licenses confirmed for the "not stated" JS/font files; THIRD_PARTY.md updated
 - [ ] Verify: THIRD_PARTY.md of every repo has no "not stated" license left; LEGAL.md lists every non-OSI component
 Evidence (T6B writer, 2026-11-21): reports bb45cff (jQuery UI tooltip, also fixes an HTML injection of the old code; headless check), security da3ac2b (amCharts → jsVectorMap 1.7.0 MIT, map behaviour kept, headless screenshot), pbx 2ccb4a5, system bdab3df, endpointconfig2 1c63267, tlaniaPBX 5a31aee1 (SPDX incl. AGPL-3.0-or-later AND AGPL-3.0-only, footer 'Código fuente / Source code' link + package version on every admin page, tests RED 20 → GREEN); license texts added for Moment.js, Roboto, toastr, DataTables Select, AmplitudeJS, JustGage, liteUploader, SweetAlert2, Unpoly, jsTree, jquery.alphanum, Recorder.js, …; GSAP only in tlania-framework (T6A). Open: tlaniaPBX bulma-checkbox.css (unknown origin) → rewrite as own CSS; framework part (Neon, GSAP, IRANSans) with T6A.
 
