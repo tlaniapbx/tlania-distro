@@ -3,6 +3,7 @@
 #
 #   iso/test-install.sh --iso tlania-0.1.0-alpha.1-x86_64.iso [--firmware bios|uefi|uefi-sb] [--dir DIR]
 #                       [--port N] [--stages "pages funca funcb battery"] [--battery "setup 00 ..."]
+#                       [--battery-ref REF]   (git ref of tlaniaPBX for its tests, default main)
 #
 # 1. Unattended fragment: a small disk labelled TLANIAKS with tlania-extra.ks (whole first disk,
 #    LVM, random root password, user "usuario" in wheel, root SSH key for the harness, poweroff)
@@ -32,12 +33,17 @@ lab=${TLANIA_LAB:-/home/desarrollo/tlania-lab}
 
 iso='' fw=uefi dir='' port='' stages="checks pages funca funcb battery"
 battery_stages=${BATTERY_STAGES:-setup 00 01 02 03 04 05 06 11 09 10}
+# The real-server battery must match the package names on the ISO: until the switch of main
+# (T7.12) the packages are pre-rename and the battery comes from tlaniaPBX "main", whatever branch
+# the working tree has checked out (Phase 6 works on branch "tlania").
+battery_ref=${BATTERY_REF:-main}
+tlaniapbx_repo=${TLANIAPBX_REPO:-$ws/tlaniaPBX}
 ovmf_dir=${OVMF_DIR:-/usr/share/edk2-ovmf/x64}
 ovmf_sb_dir=${OVMF_SB_DIR:-$lab/iso/ovmf-almalinux}
 while [ $# -gt 0 ]; do
     case $1 in
         --iso) iso=$2 ;; --firmware) fw=$2 ;; --dir) dir=$2 ;; --port) port=$2 ;;
-        --stages) stages=$2 ;; --battery) battery_stages=$2 ;; --ovmf-dir) ovmf_sb_dir=$2 ;;
+        --stages) stages=$2 ;; --battery) battery_stages=$2 ;; --battery-ref) battery_ref=$2 ;; --ovmf-dir) ovmf_sb_dir=$2 ;;
         -h|--help) sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
         *) echo "test-install: unknown option $1" >&2; exit 2 ;;
     esac
@@ -202,10 +208,14 @@ else note "first boot: NOT done after 20 min ($left)"; gssh root "journalctl -b 
 gssh root "mokutil --sb-state 2>/dev/null; cat /sys/firmware/efi/fw_platform_size 2>/dev/null || echo bios-boot" | sed 's/^/INFO: firmware: /' | tee -a "$summary"
 
 # ------------------------------------------------------------------ 3. provisioning for the batteries
+bsrc=$dir/battery-src
+rm -rf "$bsrc"; mkdir -p "$bsrc"
+git -C "$tlaniapbx_repo" archive "$battery_ref" tests/real-server tests/web tests/sipp | tar -x -C "$bsrc"
+note "battery source: tlaniaPBX $battery_ref $(git -C "$tlaniapbx_repo" rev-parse --short "$battery_ref")"
 gssh_in root "set -e; umask 077; install -d -m 700 $BATTERY_DIR $BATTERY_DIR/ipbxweb; cat > $BATTERY_DIR/credentials.txt" < "$dir/firstboot.answers"
 gssh root "umask 077; c=$BATTERY_DIR/credentials.txt; printf '%s=%s\n' $GUI_ENV_KEY_DB \"\$(sed -n 's/^$FIRSTBOOT_KEY_DB=//p' \$c)\" $GUI_ENV_KEY_ADMIN \"\$(sed -n 's/^$FIRSTBOOT_KEY_ADMIN=//p' \$c)\" | tee $GUI_ENV_FILE > $BATTERY_DIR/test.env"
 gssh_in root "install -m 700 /dev/stdin $BATTERY_DIR/web.sh" < "$here/lib/battery-web.sh"
-gssh_in root "install -m 600 /dev/stdin $BATTERY_DIR/ipbxweb/formpost.py" < "$ws/tlaniaPBX/tests/web/formpost.py"
+gssh_in root "install -m 600 /dev/stdin $BATTERY_DIR/ipbxweb/formpost.py" < "$bsrc/tests/web/formpost.py"
 # test fixture: the [test] context of the docker test stack (docker/asterisk/config/
 # extensions_custom.conf), as the lab context of the reference VM: the GUI battery's file editor
 # needs a non-empty extensions_custom.conf and its conference check calls Local/600@test
@@ -240,10 +250,10 @@ battery() { # the real-server battery; its stage 03 scenario uac_call.xml lives 
     local rest=() s
     for s in $battery_stages; do [ "$s" = setup ] || rest+=("$s"); done
     if [[ " $battery_stages " == *" setup "* ]]; then
-        "$ws/tlaniaPBX/tests/real-server/vm.sh" setup || return
+        "$bsrc/tests/real-server/vm.sh" setup || return
     fi
-    gssh_in root "install -D -m 600 /dev/stdin $BATTERY_DIR/t45/xml/uac_call.xml" < "$ws/tlaniaPBX/tests/sipp/uac_call.xml"
-    "$ws/tlaniaPBX/tests/real-server/vm.sh" "${rest[@]}"
+    gssh_in root "install -D -m 600 /dev/stdin $BATTERY_DIR/t45/xml/uac_call.xml" < "$bsrc/tests/sipp/uac_call.xml"
+    "$bsrc/tests/real-server/vm.sh" "${rest[@]}"
 }
 export DOCKER=$dir/bin/docker-over-ssh
 for st in $stages; do
