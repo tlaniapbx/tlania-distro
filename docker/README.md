@@ -67,7 +67,7 @@ make up "${V[@]}" PBX_IMAGE=tlania/tlaniapbx:alma10 && make smoke "${V[@]}" && m
 
 ## Prueba de humo (`tests/smoke.sh`)
 
-Verifica:
+Espera a que systemd termine el primer arranque (hasta 30 minutos; `SMOKE_BOOT_TIMEOUT` en segundos lo cambia: el primer arranque corre `install_amp` y los instaladores de módulos, y en un equipo cargado tarda 20 minutos o más). Verifica:
 
 - systemd en estado `running`;
 - `httpd`, `php-fpm`, `mariadb` y `asterisk` activos;
