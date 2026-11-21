@@ -11,14 +11,14 @@ Objective: Tlania 1.0 is public: code, signed repository, ISO, manual, licenses 
 
 ### T11.1 Manual (Spanish)
 `tlania-distro/docs/manual/` · skill: cognitive-doc-design
-- [ ] Requirements and hardware; download and checksum/signature verification
-- [ ] Install from ISO (screens), netinstall, remote install with `inst.rdp`
-- [ ] First boot and first login; passwords; language
-- [ ] Upgrade from Issabel (`from-issabel.md` of T7.10) — what is supported: the modernized Issabel on AlmaLinux 10; migration from Issabel 5 on Rocky 8 is "restore a backup on a fresh Tlania" and marked as not lab-tested (T12.5)
-- [ ] Backup/restore, firewall/fail2ban/portknock, SELinux notes, mail, trunks (GXW410x guide), WebRTC
-- [ ] Updates (`updates.md`), known limits (from `12-pruebas-modulos.md`), no DAHDI in 1.0
+- [x] Requirements and hardware; download and checksum/signature verification
+- [x] Install from ISO (screens), netinstall, remote install with `inst.rdp`
+- [x] First boot and first login; passwords; language
+- [x] Upgrade from Issabel (`from-issabel.md` of T7.10) — what is supported: the modernized Issabel on AlmaLinux 10; migration from Issabel 5 on Rocky 8 is "restore a backup on a fresh Tlania" and marked as not lab-tested (T12.5)
+- [x] Backup/restore, firewall/fail2ban/portknock, SELinux notes, mail, trunks (GXW410x guide), WebRTC
+- [x] Updates (`updates.md`), known limits (from `12-pruebas-modulos.md`), no DAHDI in 1.0
 - [ ] Verify: every command in the manual was executed during Phases 9-10 (trace to evidence)
-Evidence:
+Evidence (draft, 2026-11-21): tlania-distro 74635a5 `docs/manual/` 16 pages (es), each with a Fuentes table command → source path:line; placeholders `<<T9.x>>`, `<<T7.10>>`, `<<T10.x>>`, `<<T8.x>>`, `<<T11.x>>`, `<<U2>>` listed per page; gitleaks clean, no lab IP/phone/e-mail. Verify box open until Phases 9-10 have run every command.
 
 ### T11.2 READMEs and help
 - [ ] Each repo README (Spanish): what it is, "basada en Issabel", Créditos y licencia, AlmaLinux sentence (D1), build/test instructions, link to the manual
@@ -30,18 +30,18 @@ Evidence:
 - [ ] `LEGAL.md`: licenses summary, lineage, trademark notes (AlmaLinux OS is a trademark of the AlmaLinux OS Foundation; Asterisk of Sangoma; Issabel and Elastix belong to their owners; Tlania is not affiliated), source offer (T8.6)
 - [ ] Answer from AlmaLinux (U2) applied if received; if not received, the conservative setup of D2 ships
 - [ ] Remi decision (U3) applied
-Evidence:
+Evidence (draft): `LEGAL.md` (es + English summary), D1 trademark sentence, lineage, source offer; U2 pending (D2 conservative setup), U3 applied.
 
 ### T11.4 Release notes 1.0
-- [ ] What Tlania is; versions (AlmaLinux 10.3, Asterisk 24.0.0, PHP 8.5, MariaDB 11.8)
+- [ ] What Tlania is; versions (AlmaLinux 10.3, Asterisk 24.0.0, PHP 8.4 AppStream on new installs — Remi 8.5 kept on upgraded systems, D9 —, MariaDB 11.8)
 - [ ] Breaking changes vs Issabel: package names, paths, commands, table names, SOAP namespace, removed cloud features (registration, module repo, feeds), phone provisioning URL note
 - [ ] Known limitations (operator panel front end, no DAHDI, lab-untested items)
 - [ ] Checksums, key fingerprint, upgrade steps
-Evidence:
+Evidence (draft): `docs/release/notes-1.0.md` (es) with breaking changes (Phase 3 list, rename, cookie re-login, SOAP namespace), known limits, fingerprint; checksums/date placeholders for T11.7.
 
 ### T11.5 Final audits before going public
 Risk: item 2
-- [ ] gitleaks on full history of all 23 repos; personal-data scan (lab IPs, phone numbers, names) on docs and tests
+- [ ] gitleaks on full history of all 23 repos; personal-data scan (lab IPs, phone numbers, names, e-mail addresses — known: tlania-firstboot README carries a personal e-mail address) on docs and tests
 - [ ] License report (T1.2) regenerated; `NOTICE`/`THIRD_PARTY` current
 - [ ] All three gates green on `main`; CI green everywhere
 - [ ] Verify: audit report attached to the index log

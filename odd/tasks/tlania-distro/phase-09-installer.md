@@ -63,7 +63,7 @@ Evidence:
 ### T9.7 Netinstall script
 `tlania-distro/netinstall/tlania-netinstall.sh`
 - [ ] Preconditions: AlmaLinux 10.x x86_64, root, clean system warning, SELinux state kept
-- [ ] Imports the Tlania key only if the fingerprint equals the pinned one; installs `tlania-release`; enables EPEL, CRB, Remi stream; `dnf install @tlania`; triggers firstboot
+- [ ] Imports the Tlania key only if the fingerprint equals the pinned one; installs `tlania-release`; enables EPEL and CRB (no Remi: D9 revised — installs the AppStream `php8.4-*` packages and writes the `excludepkgs=php*-8.3.*` pin); `dnf install @tlania`; triggers firstboot
 - [ ] Idempotent re-run; `--yes` for automation; ShellCheck clean
 - [ ] Verify: run on a clean AlmaLinux 10.3 QEMU VM → same result as the ISO (package list diff explained)
 Evidence:
