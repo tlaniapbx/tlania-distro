@@ -201,12 +201,63 @@ To keep in mind for the rename and the bridge itself:
 - If MariaDB is down during the transaction, `meetme_delete.sql` is queued for the next first boot:
   `--prepare` must check the spool, `--finish` must remove any `*_delete.sql` left there.
 
+## 5. Bridge release (T7.2, built 2026-11-21)
+
+Branch `issabel-bridge` from tag `pre-rename` in the 15 component repos whose old scriptlets are
+**D** above (framework, firstboot, pbx, system, reports, agenda, security, email_admin,
+endpointconfig2, control-panel, extras, my_extension, storage, geoip, packetbl). Not bridged
+(no destructive scriptlet): config_helpers, issabelPBX, portknock, prosody-auth, themes-extra
+(built with framework anyway).
+
+- **Release = `<pre-rename release>.1`** (framework 5.0.0-27.1, packetbl 1.0-7.1.el10...): newer
+  than the VM and than `pre-rename`, older than every `tlania-*` package of branch `tlania`,
+  whose `Obsoletes: issabel-X < <pre-rename release + 1>` bounds therefore still cover it. Any
+  later change to those bounds must keep `tlania-X` > `issabel-X <R>.1`.
+- **Guard**, identical in every bridge spec, first lines of each guarded scriptlet (`%preun`;
+  also `%postun` of endpointconfig2):
+  ```
+  # Tlania bridge (T7.2): skip the uninstall actions while tlania-migrate-from-issabel --prepare
+  # marks the move to the tlania-* package that obsoletes this one (it keeps this state)
+  [ -e /var/lib/tlania/migrating ] && exit 0
+  ```
+  `exit 0` only ends the scriptlet; rpm still erases the files. Without the marker the scriptlet
+  runs unchanged (plain `dnf remove` keeps today's cleanup).
+- **framework**: the php.conf and httpd.conf reverts of `%preun` moved under `$1 -eq 0`, and a
+  new `%posttrans` re-applies both patches (anchored, idempotent) after the `%preun` of the
+  framework being upgraded, which still reverts them on the bridge upgrade itself.
+- **`/usr/bin/tlania-migrate-from-issabel`** (bridge framework, bash):
+  `--prepare` refuses (exit 1, naming the item) when an installed `issabel*` package has a
+  `%preun` without the guard (or endpointconfig2 a `%postun`), when a `*_delete.sql` is queued in
+  `/var/spool/issabel-mysqldbscripts`, when MariaDB does not answer, or when the free space of
+  `/var/lib/tlania` is below 2x the data; otherwise writes
+  `/var/lib/tlania/migration-backup/<YYYYmmddTHHMMSSZ>/` (0700 root, built as `.partial` and
+  renamed when complete): `etc.tar` (configuration paths of `handmade.md`, with ACLs/xattrs/
+  SELinux labels), `sqlite/*.db` (`.backup` + `integrity_check`), `mariadb/<db>.sql` (every
+  non-system database, `--single-transaction --routines --triggers --events`),
+  `packages.txt`, `units-enabled.txt`, `nftables.txt`, `selinux-modules.txt`, `SHA256SUMS`;
+  then the marker (`prepared=`, `backup=` lines, 0644). With the marker present it changes
+  nothing (exit 0). `--status` prints marker, backup and guard state. Tests:
+  `tlania-framework/tests/tlania_migrate_from_issabel_test.sh` (fake root, 28 checks).
+
+Results (`tlania-red:installed`, VM NEVRAs + tlania-asterisk 24.0.0-2):
+
+| Run | Command | Result |
+|---|---|---|
+| RED, no bridge | `REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT` | exit 1: menu 84→13, ACL 216→42, meetme dropped, 4 units, nftables, config lines (as §3) |
+| GREEN, bridge + `--prepare` | `BRIDGE_RPMS=dir REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT` | exit 0: 15/15 categories same, plus 16 one-by-one checks against the system as installed before the bridge (menu 84, ACL 216, meetme, issabel-firewall/portknock/geoip-update.timer/storage.path/amportal-reload enabled, `table inet issabel`, httpd/php/www.conf lines, also right after the bridge upgrade) |
+| Plain erase pin | `tests/upgrade/bridge_plain_erase.sh RPM_DIR BRIDGE_DIR OUT` | exit 0: `dnf remove issabel-agenda issabel-storage` without the marker removes the same set with the installed (VM) and with the bridge packages: 5 menu rows, 12 ACL rows, 2 enabled units (storage.path; tftp.socket, its package removed by dnf with the dependent endpointconfig2), 2 stopped |
+
+Not covered by the container (no SELinux on the host): `semodule -r issabel` and the
+`/tftpboot` fcontext are guarded by the same line but only observable on the VM / QEMU
+rehearsal (T7.10).
+
 ## Reproduce
 ```
 tests/upgrade/scriptlet_order_probe.sh OUT          # ~75 s, PASS = order of §1
 tests/upgrade/obsoletion_red.sh RPM_DIR OUT         # ~35 min first run (commits tlania-red:installed), exit 1 = RED
 REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT # ~2 min from the committed image
 CONTROL=1 REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT   # negative control, exit 0
-BRIDGE_RPMS=dir REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT   # T7.2: must exit 0
+BRIDGE_RPMS=dir REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT   # T7.2: bridge + --prepare, must exit 0
+tests/upgrade/bridge_plain_erase.sh RPM_DIR BRIDGE_DIR OUT        # T7.2: plain erase unchanged, must exit 0
 ```
 Needs `sudo docker`, network for the repositories; scratch outside every repo.

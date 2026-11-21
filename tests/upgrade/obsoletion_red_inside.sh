@@ -8,7 +8,8 @@
 #   stubs              build one "renamed" stub per installed issabel package (tlania-<x>,
 #                      Obsoletes + Provides issabel-<x>, no payload: every old path is a %ghost,
 #                      so the old files stay on disk and only scriptlet damage shows)
-#   obsolete           dnf install the stubs (the obsoleting transaction, no bridge)
+#   obsolete           dnf install the stubs (the obsoleting transaction)
+#   erase "PKG ..."    dnf remove these packages (plain erase, T7.2 pin)
 # Layout: /rpms (input RPMs), /t (this directory), /out (results), /stubs (built stubs).
 set -u
 OUT=/out
@@ -118,10 +119,20 @@ phase_obsolete() {
     return $rc
 }
 
+phase_erase() {
+    local t0=$(date +%s)
+    # shellcheck disable=SC2086
+    dnf -y remove $1 > $OUT/dnf-erase.log 2>&1; local rc=$?
+    say "erase of $1: rc=$rc in $(( $(date +%s) - t0 ))s"
+    grep -E '^ *Erasing' $OUT/dnf-erase.log | head -10
+    return $rc
+}
+
 case "${1:-}" in
     install) phase_install ;;
     snapshot) phase_snapshot "$2" ;;
     stubs) phase_stubs ;;
     obsolete) phase_obsolete ;;
-    *) echo "usage: $0 install|snapshot NAME|stubs|obsolete"; exit 2 ;;
+    erase) phase_erase "$2" ;;
+    *) echo "usage: $0 install|snapshot NAME|stubs|obsolete|erase PKGS"; exit 2 ;;
 esac
