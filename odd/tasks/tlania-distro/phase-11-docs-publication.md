@@ -37,7 +37,7 @@ Evidence (draft): `LEGAL.md` (es + English summary), D1 trademark sentence, line
 - [ ] Breaking changes vs Issabel: package names, paths, commands, table names, SOAP namespace, removed cloud features (registration, module repo, feeds), phone provisioning URL note
 - [ ] Known limitations (operator panel front end, no DAHDI, lab-untested items)
 - [ ] Checksums, key fingerprint, upgrade steps
-Evidence (draft): `docs/release/notes-1.0.md` (es) with breaking changes (Phase 3 list, rename, cookie re-login, SOAP namespace), known limits, fingerprint; checksums/date placeholders for T11.7.
+Evidence (draft): `docs/release/notes-0.1.0-alpha.md` (es) with breaking changes (Phase 3 list, rename, cookie re-login, SOAP namespace), known limits, fingerprint; checksums/date placeholders for T11.7.
 
 ### T11.5 Final audits before going public
 Risk: item 2
@@ -56,7 +56,7 @@ Evidence:
 
 ### T11.7 Release
 - [ ] Signed tags `v0.1.0-alpha.1` in all repos (same commit as the validated rc, or rc revalidated if anything changed)
-- [ ] Release workflow → promote `testing` → `stable`; ISO + `SHA256SUMS(.asc)` published
+- [ ] Release workflow → publish to `testing` (D21: no stable for the alpha); ISO + `SHA256SUMS(.asc)` published
 - [ ] Verify from outside the lab network: netinstall on a clean AlmaLinux 10.3 works against `stable`; ISO download checksum and signature verify
 Evidence:
 

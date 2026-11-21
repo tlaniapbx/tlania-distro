@@ -54,7 +54,7 @@ Evidence: ALREADY FIXED (T0.8): security 057ab75 — bans tracked per jail in `i
 ### T4.7 Operator panel legacy front end
 Source: panel-el10.md P0 (jQuery 1.8.3 / Ember 1.5.1)
 - [x] Confirm by test: panel assets and API reachable only with a valid session
-- [x] Record as known limitation for T11.4; real upgrade = T12.2 (in docs/release/notes-1.0.md known limitations)
+- [x] Record as known limitation for T11.4; real upgrade = T12.2 (in docs/release/notes-0.1.0-alpha.md known limitations)
 Evidence: tlania-control-panel 21caf07 `tests/live_session_guard_test.sh` (PANEL_URL): on the VM without session both rawmode actions answer ERROR_SESSION, the page shows the login form, libs/configs 403, module index.php prints nothing — 7/7 PASS. Static JS stays public (no data). Known limitation still to write in T11.4.
 
 ### T4.8 Small-repo live confirmations
