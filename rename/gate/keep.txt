@@ -16,21 +16,21 @@
 # The gate copy gate/keep.txt is generated: `tlania-rename --export-gate rename/gate`.
 
 # --- structural rules ---
-rule header (?i:copyright|\(c\)|©|license|licen[cs]ia|foundation|palosanto|version\s+\d|www\.issabel|issabel\s+\d|codificaci|author|autor|\$Id|gpl|\+-{5,}|\|\s|free\s+software|part\s+of|hope\s+that\s+it|warranty|redistribut|gnu)  # S9: license/copyright/author header lines of the leading comment block
+rule header (?i:copyright|\(c\)|©|license|licen[cs]ia|foundation|palosanto|version\s+\d|www\.issabel|issabel\s+\d|^\W*codificaci|author\b|autor\b|\$Id|gpl|\+-{5,}|\|\s|free\s+software|part\s+of|hope\s+that\s+it|warranty|redistribut|gnu)  # S9: license/copyright/author lines of the first comment block (it ends at the first blank line after a comment)
 rule changelog  # S9: %changelog is history; every entry before the rename stays, and the entries that describe the rename need the old name
 rule spec-deps ^\s*(?:Obsoletes|Provides|Conflicts)\s*:.*(?i:\b(?:issabel|elastix)[\w.+-]*)  # S9/D5: upgrade path from the issabel-*/elastix-* packages
 rule binary  # binary content (logos, sounds, .mo, .pyc) is never edited; .mo files are regenerated from .po
 
 # --- license texts, credits ---
 file **/{LICENSE*,LICENCE*,COPYING*,NOTICE*,THIRD_PARTY*}  # S9: license texts and notices are kept verbatim (also libs/js/jquery/licenses/LICENSE-blockUI.txt)
-span (?i:basad[ao]s?\s+en\s+Issabel)  # S9: credits sentence "basada en Issabel" (README, About page, spec %description)
-span (?i:based\s+on\s+Issabel)  # S9: the same credits sentence in English (spec %description "..., based on Issabel")
-span Issabel\x20Foundation  # S9: organization name (credits, copyright, Vendor history)
+span (?i:basad[ao]s?\s+en|based\s+on)\s+(?:\[Issabel\]\([^)\s]*(?:\s+"[^"]*")?\)|<a\b[^>]*>\s*Issabel\s*</a>|Issabel)  # S9: credits sentence "basada en Issabel" / "based on Issabel" (README, About page, spec %description), also as a Markdown link [Issabel](url "title") or an HTML anchor <a href=...>Issabel</a> (login/index/_aboutus.tpl)
+span (?<!Vendor:\x20)(?<!<publisher>)Issabel\x20Foundation  # S9: organization name in copyright and credit lines; NOT the spec Vendor: field nor module.xml <publisher> (parent decision: we distribute/publish, they become Tlania via map.tsv)
 span [\w./:@-]*IssabelFoundation[\w./-]*  # S9: organization handle and the upstream remotes github.com/IssabelFoundation/<repo>
 
 # --- hosts and URLs: never turned into non-existent tlania.* hosts ---
 span (?i:(?:https?://|ftp://|//)?(?:[\w-]+\.)*issabel\.(?:org|com|guru)\b(?:[:/][^\s'"<>)\]\\]*)?)  # hosts issabel.org, issabel.com, issabel.guru (any subdomain) and the URL path after them
 span (?i:[\w.+-]+@(?:[\w-]+\.)*issabel\.(?:org|com|guru)\b)  # mail addresses at those hosts
+span (?i:issabel)(?=['"]\s*\.\s*['"]\.(?:org|com|guru)\b)  # the same hosts split into concatenated literals: 'www.'.'issabel'.'.org' (libissabelpbx.install.php), 'cloud.issabel'.'.org' (module_repo_offline_test.php, dashboard_test.php)
 span (?i:issabel)\\\.\((?:org|com|guru)  # the same hosts written as a regex (tests/no_external_endpoints_test.sh pat=, dashboard News applet host check): they look for the old hosts
 
 # --- values that would break working installs ---
@@ -39,8 +39,12 @@ span issabel789  # the literal default AMI secret: changing the value breaks wor
 # --- history: names of the old product and of things on old systems ---
 span Issabel\x20(?:[345](?![.\d])|2\.4\b)  # old product releases Issabel 3/4/5 and 2.4 (help "multi-tenant setups such as Issabel 3", button "Migrate from Issabel 4", docs "the name Issabel 5 used"); Tlania has no release 3-5. "Issabel 4.0" (iCal PRODID) and the Elastix-era "Issabel 0.9/1.0" lang comments are renamed
 span Issabel\x20EL[5-8]\b  # the old Issabel EL8 packages/repositories (README/tests history: "the Issabel EL8 one fails the GPG check")
+span Issabel\.repo  # name of the old Issabel EL8 yum repo file (framework README.md:226, spec %changelog, docs)
+span issabel-cinco[\w-]* in=**/*.md  # old Issabel EL8 repo ids in docs history (README, docs/modernization). In code they are renamed: repoconfig manages ids by the ^issabel/^tlania prefix and betachannel's BETA_REPO plus tests/time_maint_test.php must change with it
 span Issabel5\.repo  # file name of the Issabel EL8 yum repository found on old systems (docs history, betachannel comment, tests/time_maint_test.php simulates it on an upgraded system)
 span iSsAbEl\.2o17  # old hard-coded MariaDB root password of Issabel (history): commented-out lines in issabel-firstboot.spec:129,148 (dead code, Phase 6 may delete them) and tests/backup_hw_test.php:401, which asserts the literal is gone from backupengine
+line s/freepbx_(?:settings|log)/issabelpbx_ in=setup/usr/sbin/{issabel,tlania}_migration.sh  # S9 reads old systems: lines 129-130 convert the table names of an old FreePBX/Issabel dump to the Issabel names the rest of the script expects (Phase 7 adds issabelpbx_* -> tlaniapbx_*)
+line LOCK\x20TABLES.*TABLES\x20`issabelpbx_ in=setup/usr/sbin/{issabel,tlania}_migration.sh  # S9 reads old systems: line 369 filters the tables of the old dump by their Issabel names
 span id="issabelpbx"\x20ver="2\.11 in=setup/usr/sbin/{issabel,tlania}_migration.sh  # S9 reads old systems: check_versions() (lines 264, 274) recognises the versions.xml of an Issabel/Elastix backup by its old program id
 
 # --- vendored third-party files patched by Issabel (T1.3) ---
@@ -62,8 +66,10 @@ file modules/backup_restore/themes/default/js/jquery-filestyle.min.js  # vendore
 file modules/dashboard/themes/default/js/2_jquery.flot.js  # vendored Flot, Issabel patch comment
 span (?i:an\x20)?Issabel\x20patch in=**/VERSION  # VERSION notes attribute the patches above to Issabel (history, matches the kept comments)
 
+line (?:Obsoletes|Provides|Conflicts):[^\x23]{0,40}?(?i:issabel|elastix)[\w.+-]* in=**/tests/**  # tests that assert the kept spec Obsoletes/Provides/Conflicts lines (tlania-geoip tests/packaging_test.sh:32) must keep the same old package names
+
 # --- legacy trees ---
-file build/**  # S9: legacy build/ spec trees are not edited
+file build/{2.5,4.0,6.0}/**  # S9: legacy build/ spec trees are not edited (build/5.0 is live: tlaniaPBX's spec installs build/5.0/files/issabelpbx.logrotate, so it is renamed)
 file */build/{2.5,4.0,6.0}/**  # S9: legacy build/ spec trees inside a module directory
 
 # --- the gate itself ---
