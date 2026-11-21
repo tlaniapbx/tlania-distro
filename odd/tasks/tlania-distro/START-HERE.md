@@ -54,6 +54,7 @@ Missing locally: `gitleaks`, `git-filter-repo`, `rpmlint`, `createrepo_c`, `mkks
 | U4 before T0.6 ends and before T10.2 | hypervisor snapshot of the VM is made by the user | yes: "snapshot hecho" or "sigue sin snapshot, bastan los respaldos" |
 | U5 at T8.2 | the user must receive the primary signing key | yes: tell where to leave it (e.g. `~/tlania-lab/keys/`, user moves it offline later) |
 | U3 before T9.4 | Remi PHP 8.5 vs AppStream PHP 8.4 for the ISO | yes |
+| U6 before ANY further phase work (added 2026-11-21) | user proposes rebase to Debian 13 + Asterisk 23 (lab host CPU is x86-64-v2 and cannot boot Alma 10) — see `docs/debian13-asterisk23-proposal.md`; packaging/CI/ISO/upgrade-path implications | no: user decides |
 | U6 at T9.4 | ISO hosting if > 2 GiB | yes |
 | T10.6 | PSTN call number and OK | yes, or "sin llamada PSTN" |
 | T10.7 | second machine/VM for the fresh install | yes: QEMU on the dev machine is the default if none is given |
