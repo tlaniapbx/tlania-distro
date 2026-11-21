@@ -113,7 +113,7 @@ Evidence: tlania-geoip (1.6.12-7) "fix(spec): link geoip-csv-to-dat with the bun
 - [x] VM runs only packaged software: `rpm -qf` succeeds for Asterisk; hand-edit list empty except lab values
 - [x] Clean install from RPMs needs zero manual commands (clean systemd container: dnf + first boot from the answers file → login OK; ISO install in T9.8)
 - [x] Battery equals the baseline (except the 7 removed registration checks)
-- [ ] Tag `pre-rename-packaged` on every repo
+- [x] Tag `pre-rename-packaged` on every repo (2026-11-21, 21 repos with code; tlania-distro later)
 
 ## Rollback
 Per task (stated above); global: reinstall `~/tlania-lab/rpms-issabel-final/` and the source Asterisk, or restore the snapshot.

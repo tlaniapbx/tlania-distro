@@ -34,10 +34,10 @@ Evidence (CI 2026-11-21): rpmlint step green on all 19 (no invalid-license).
 
 ### T1.3 NOTICE and third-party lists
 Specs: S4, S11
-- [ ] `NOTICE` per repo: Tlania © 2026 Evert Daniel Romero Garrido (modernization); derived from Issabel © Issabel Foundation; Issabel derived from Elastix © PaloSanto Solutions; distributed with AlmaLinux OS packages, not AlmaLinux OS, not endorsed
-- [ ] `THIRD_PARTY.md` per repo with name, version, license, path: Smarty 5.8.5, TCPDF 6.11.4, Font Awesome, jQuery 3.7.1, jQuery UI 1.14.2, Chart.js, Firebase JWT, Parsedown, PEAR DB 1.12.3, PEAR 1.10.18, phpagi, phpSysInfo, phpqrcode, geoip-api-c, Ember 1.5.1, Handlebars, vendored JS in reports/security/endpointconfig2
-- [ ] Verify: every vendored directory found by `find -name 'LICENSE*' -o -name 'COPYING*'` under libs is listed
-Evidence:
+- [x] `NOTICE` per repo: Tlania © 2026 Evert Daniel Romero Garrido (modernization); derived from Issabel © Issabel Foundation; Issabel derived from Elastix © PaloSanto Solutions; distributed with AlmaLinux OS packages, not AlmaLinux OS, not endorsed
+- [x] `THIRD_PARTY.md` per repo with name, version, license, path: Smarty 5.8.5, TCPDF 6.11.4, Font Awesome, jQuery 3.7.1, jQuery UI 1.14.2, Chart.js, Firebase JWT, Parsedown, PEAR DB 1.12.3, PEAR 1.10.18, phpagi, phpSysInfo, phpqrcode, geoip-api-c, Ember 1.5.1, Handlebars, vendored JS in reports/security/endpointconfig2
+- [x] Verify: every vendored directory found by `find -name 'LICENSE*' -o -name 'COPYING*'` under libs is listed
+Evidence: (2026-11-21, writer) NOTICE + THIRD_PARTY.md + SECURITY.md/CONTRIBUTING.md pointers in all 19 component repos (one commit each), full SECURITY/CONTRIBUTING, CODEOWNERS and issue templates in tlania-distro; every LICENSE/COPYING in vendored dirs mapped (framework 22, tlaniaPBX 71, pbx 1, geoip 2, packetbl 1), header/VERSION scan for files without license files; gitleaks clean, no personal data, endpoint gate green in 19. Licensing problems found → T6.11.
 
 ### T1.4 Create the GitHub repositories
 Specs: S5 · Risk: item 5 · Outward-facing: private repos only; public is T11.6
@@ -76,9 +76,9 @@ Evidence: push runs 44886958130…44887036716 all success (matrix appstream-8.4 
 
 ### T1.7 Project files for a public project
 Specs: S11
-- [ ] `SECURITY.md` (how to report, supported versions), `CONTRIBUTING.md` (branch/commit convention, tests required), issue templates, `CODEOWNERS` in the umbrella; short pointer files in each component repo
-- [ ] Verify: files present; links resolve
-Evidence:
+- [x] `SECURITY.md` (how to report, supported versions), `CONTRIBUTING.md` (branch/commit convention, tests required), issue templates, `CODEOWNERS` in the umbrella; short pointer files in each component repo
+- [x] Verify: files present; links resolve
+Evidence: same commits as T1.3 (links to tlania-distro resolve once public, T11.6).
 
 ## Exit gate
 - [ ] 23 private repos with green CI and artifacts

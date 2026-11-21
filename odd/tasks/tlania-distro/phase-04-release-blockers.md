@@ -117,9 +117,9 @@ Evidence: tlania-framework 25b4a85 "fix(pbxapi)!: authentication bypass through 
 Evidence: see T2.8 (same deploy, battery equal to baseline except the 7 removed registration checks) and T4.15 (framework 25b4a85 reinstalled after the deploy). gentle-ai outcomes in L12/L13/L14; T4.15 review pending.
 
 ## Exit gate
-- [ ] All blockers fixed or explicitly accepted with a release-note entry (only T4.7 is planned as accepted)
-- [ ] Battery equals baseline
-- [ ] Tag `pre-rename` on every repo: this is the frozen input of the rename (Phase 6) and the source of the bridge release (T7.2)
+- [x] All blockers fixed or explicitly accepted with a release-note entry (only T4.7 is planned as accepted)
+- [x] Battery equals baseline
+- [x] Tag `pre-rename` on every repo: this is the frozen input of the rename (Phase 6) and the source of the bridge release (T7.2)
 
 ## Rollback
 Per commit revert + previous RPM.

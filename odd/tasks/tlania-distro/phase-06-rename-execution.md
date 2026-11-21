@@ -11,10 +11,10 @@ Objective: every repo renamed on branch `tlania`. Paths cross repos, so a half-r
 ## Tasks
 
 ### T6.1 Branch and commit convention
-- [ ] Branch `tlania` from `pre-rename` in the 19 repos; CI sibling checkouts follow the branch (T1.6)
-- [ ] Commit 1 per repo, tool-only: `refactor(rename): mechanical issabel to tlania rename` + body with tool version, map hash and report counts (exception to the ~400-line slice: generated, S10)
+- [x] Branch `tlania` from `pre-rename` in the 19 repos; CI sibling checkouts follow the branch (T1.6)
+- [x] Commit 1 per repo, tool-only: `refactor(rename): mechanical issabel to tlania rename` + body with tool version, map hash and report counts (exception to the ~400-line slice: generated, S10)
 - [ ] Commit 2..n: hand fixes, small and reviewable
-Evidence:
+Evidence: (2026-11-21) tags pre-rename/pre-rename-packaged pushed on 21 repos; dry run at the tag: 0 unclassified except 3 length-dependent; `tlania-rename --apply --allow-length-dependent` commit 1 in 19 repos (framework 17cd67c 282 files, tlaniaPBX 3ae40813 1193 files, …); source gate GREEN in all 19; specs renamed (tlania-*.spec, tlaniaPBX.spec). Hand fixes delegated to 8 writers W0-W7 (W0 = framework, W8 umbrella later); shared brief /home/desarrollo/tlania-lab/w6-common.md.
 
 ### T6.2 `tlania-framework` first
 Route: inline (every other repo depends on its paths, helpers, Smarty wrapper and SELinux policy) · Risk: items 2, 3
@@ -86,6 +86,17 @@ Evidence:
 
 ### T6.10 Hold point
 - [ ] `tlania` branches are NOT merged to `main` yet: merge happens at T7.12 after the migration work, in all repos together
+Evidence:
+
+### T6.11 Licensing clean-up before going public (added 2026-11-21, found by T1.3)
+Specs: S4, S11 · Risk: item 3 (legal) · must be closed before T11.6
+- [ ] `tlania-reports` billing_rates `jqueryTooltip.js` ("todos los derechos reservados", no license): replace with jQuery UI tooltip (already shipped) or own code; test the page
+- [ ] IRANSans (farsi_rtl theme): replace with Vazirmatn (OFL-1.1) unless its license allows redistribution
+- [ ] Neon admin theme (base of tania/tania2/tania3 CSS/JS): research 2026-11-21: Envato Regular License clause 8 forbids redistribution with source → replace with Bootstrap 3.4.1 (MIT) + own Tlania CSS (with T6.6)
+- [ ] AGPL-3.0 modules of tlaniaPBX (callforward, iaxsettings, managersettings, sipsettings, userman): SPDX expression and NOTICE updated; AGPL §13 source offer in the GUI footer/About (links to the public repos)
+- [ ] GSAP 1.9.3 (revocable no-charge license) → CSS transitions; amCharts 4.10.17 (linkware, no-sale clause conflicts with GPL) → MIT alternative (jsVectorMap/ECharts): replace before going public (decision 2026-11-21)
+- [ ] Upstream licenses confirmed for the "not stated" JS/font files; THIRD_PARTY.md updated
+- [ ] Verify: THIRD_PARTY.md of every repo has no "not stated" license left; LEGAL.md lists every non-OSI component
 Evidence:
 
 ## Exit gate

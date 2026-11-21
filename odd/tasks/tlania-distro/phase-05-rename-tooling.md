@@ -72,7 +72,7 @@ Independent verifier (2026-11-21): FAIL — tool properties PASS (idempotent, di
 Correction 008162f (46 tests GREEN; also fixes `build/5.0` being live packaging input — only build/{2.5,4.0,6.0} are legacy — and keeps `issabel-cinco*` only in *.md because repoconfig manages repos by the `^issabel` prefix). Parent recheck of the verifier probes (fresh repo): credits with Markdown/HTML link, split hosts, Obsoletes regex in tests kept; second comment block renamed; `substr(...,8)=='issabel-'` reported unclassified and only renamed with `--allow-length-dependent` → PASS. Dry run 19 repos: 0 errors, 3 length-dependent lines (2 real: framework issabelutils.lib.php:96, security tests/fw_nft_test.php:274 → Phase 6 hand fixes; 1 false positive system backup_restore/index.php:566). Applied 19 copies: only new test failure = fw_nft_test.php:274 (expected).
 
 ## Exit gate
-- [ ] Renamer tests green; dry run on all 19 repos at `pre-rename` reports 0 unclassified hits
+- [x] Renamer tests green; dry run on all 19 repos at `pre-rename` reports 0 unclassified hits (except the 3 expected length-dependent lines: 2 hand fixes in Phase 6, 1 false positive)
 - [x] Map and allowlist reviewed (gentle-ai approved + independent verifier, corrected and rechecked)
 - [x] Gates exist and are RED for the right reason
 
