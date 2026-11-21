@@ -113,6 +113,13 @@ DOCKER="sudo docker" iso/test-install.sh --iso /home/desarrollo/tlania-lab/iso/o
   shims in `PATH` that add `-F <run>/ssh_config`, so `VM=tlania-guest` resolves to the guest; the
   battery's `web.sh`, `credentials.txt`, `test.env` and `ipbxweb/formpost.py` are provisioned in
   its working directory, as the manual install procedure left them on the reference VM).
+- Test sources come from git refs, not the working tree: the real-server battery and the
+  port knocking sample client from `main` of tlaniaPBX / tlania-security (`--battery-ref`,
+  `TLANIAPBX_REPO`, `TLANIA_SECURITY_REPO`), the GUI batteries from `HEAD` of this repository
+  (`GUI_REF`, `TLANIA_DISTRO_REPO`), so the Phase 6 rename work never runs against pre-rename
+  packages. A `[test]` dialplan context (as in the docker stack) is added as fixture.
+- `--stages` also accepts `noinstall` (re-use the disk of the run directory) and `sso-workaround`
+  (diagnostic only, finding F1 of results.md).
 - Test-only changes to the guest: `skip_if_unavailable=1` for the `tlania` repository (the Pages
   repository is not published yet, Phase 8), the GUI batteries' environment file while they run.
 - Inventory: RPM names and enabled units compared with `docs/baseline/vm-2026-11`
