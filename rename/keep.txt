@@ -75,3 +75,17 @@ file */build/{2.5,4.0,6.0}/**  # S9: legacy build/ spec trees inside a module di
 # --- the gate itself ---
 file tests/no_issabel_test.sh  # T5.5 source gate: it must name the word it forbids
 file tests/no_issabel/**  # T5.5 gate data (copy of this file and the checker)
+# --- added after the Phase 6 writers (2026-11-21), each from a writer report ---
+span (?i:(?:https?://)?issabel\.video\b(?:/[^\s'"<>)]*)?)  # third-party MiroTalk host of Meet (tlania-extras); tlania.video does not exist (W6)
+span (?i:issabel)\[\.\]\((?:org|com|guru)  # the endpoint gate writes the old hosts as a [.] regex too (W4)
+span (?i:issabel)\\\.(?:org|com|guru|video)  # old hosts written as escaped regex in scripts and tests (packetbl %post rbl\.issabel\.guru) (W4)
+span rbl\.issabel%s  # packetbl test fixtures build the old RBL host with printf (W4)
+span (?:Issabel\x20RBL|RBL\x20de\x20Issabel) in={tlania-packetbl.spec,tests/check_spec.sh}  # S9: the %post switches the old Issabel RBL off on upgraded systems (W4)
+span \.issabel-orig in={setup/usr/lib/tlania-email/tlania-email-config,tests/e1_config_test.sh}  # S9: backups made by issabel-email_admin on installed systems (W5)
+span \x23issabel-disabled: in=tests/e1_config_test.sh  # S9: cyrus.conf marker of the old package (W5)
+line Issabel\x20webmail:\x20written\x20by\x20issabel-webmail-config in={setup/usr/lib/tlania-email/tlania-webmail-config,tests/e1_webmail_config_test.sh}  # S9: old Roundcube config marker (W5)
+line (?:auto-generated\x20by\x20IssabelPBX|'issabelpbx',|old\x20IssabelPBX\x20banner) in={modules/file_editor/libs/paloSantoFileEditor.class.php,tests/modules_test.php}  # S9 (L11): file_editor recognises the Asterisk config banner written before the upgrade (W2)
+line ^El\x20panel\x20original\x20lo\x20mantiene\x20la\x20comunidad\x20de\x20Issabel\x20.*https://t\.me/IssabelPBXip\)\.$ in=README.md  # S9 credits: Issabel community and its real Telegram group (tlania-control-panel, W2)
+span issabelbackup(?=[-)]) in={README.md,modules/backup_restore/libs/backupFiles.lib.php,tests/live_fixes_test.php}  # L11/S9: restore accepts the Issabel 5 backup names (W3)
+span issabel-known-phones in={setup/usr/share/tlania/privileged/dhcpconfig,tests/network_dhcp_test.php}  # S9: reader of the ISC dhcpd.conf written by Issabel on EL8 (W3)
+span issabel456 in=tests/backupengine_fixes_test.php  # the test asserts the old default admin password is gone (W3)
