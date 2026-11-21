@@ -1,5 +1,5 @@
-# START HERE — resume the Tlania distro work in a new session
-**Plan v3 (2026-11-21): the base is Debian 13 "trixie" + Asterisk 24 LTS (D22). The active plan is `odd/tasks/tlania-debian13.md` (index) with its phases in `odd/tasks/tlania-debian13/`: read it until `## Log`, then its "Resume point". `odd/tasks/tlania-distro.md` is history. Phases 2, 7, 8, 9, 10 are superseded (EL10/RPM line, tag `el10-final`); sections below that mention the reference VM as a test target, RPM tools or the kickstart describe that old line — the VM 172.16.19.105 is now untouchable and tests run in the Proxmox lab and local QEMU. Inputs: `docs/debian/research-2026-11-21.md`, `docs/debian/el-assumptions-inventory.md`.**
+# START HERE (HISTORY — plan v2, AlmaLinux 10 line). The current guide is `odd/tasks/tlania-debian13/START-HERE.md`.
+**Plan v3 (2026-11-21): the base is Debian 13 "trixie" + Asterisk 24 LTS (D22). The active plan is `odd/tasks/tlania-debian13.md` (index) with its phases in `odd/tasks/tlania-debian13/`: read it until `## Log`, then its "Resume point". `odd/tasks/tlania-distro.md` is history. Phases 2, 7, 8, 9, 10 are superseded (EL10/RPM line, tag `el10-final`); sections below that mention the reference VM as a test target, RPM tools or the kickstart describe that old line — the VM <retired reference VM> is now untouchable and tests run in the Proxmox lab and local QEMU. Inputs: `docs/debian/research-2026-11-21.md`, `docs/debian/el-assumptions-inventory.md`.**
 Plan approved 2026-11-20; run started 2026-11-20 (L8). Progress: see the board in the index and its last Log entries.
 
 ## 1. What to read, in this order
@@ -17,7 +17,7 @@ Resume rule: the first unchecked `- [ ]` box of the first unfinished task is whe
 | Plan backup copy (refresh after each phase) | `/home/desarrollo/tlania-lab/plan-backup/` |
 | Research docs / baseline | `Tlania/tlania-distro/docs/research/`, `Tlania/tlania-distro/docs/baseline/` |
 | VM install procedure (source of Phase 2) | `PBX/issabelPBX/docs/modernization/install-el10/` |
-| VM test harness | `Tlania/tlaniaPBX/tests/real-server/vm.sh` (`VM=172.16.19.105 PSTN=0`; stage order `setup 00 01 02 03 04 05 06 11 10 09`) |
+| VM test harness | `Tlania/tlaniaPBX/tests/real-server/vm.sh` (`VM=<retired reference VM> PSTN=0`; stage order `setup 00 01 02 03 04 05 06 11 10 09`) |
 | Docker test stack (needs `DOCKER="sudo docker"`) | `Tlania/tlania-distro/docker/` |
 | PHP 8 lint | `PBX/tools/phpcs/` (vendor installed) or `Tlania/tlania-distro/tools/phpcs/` after `composer install` |
 | Lab folder (backups, old RPMs, secrets file; outside every repo) | `/home/desarrollo/tlania-lab/` |
@@ -27,7 +27,7 @@ Resume rule: the first unchecked `- [ ]` box of the first unfinished task is whe
 | Older feature docs for reference | `PBX/odd/tasks/real-server-validation.md`, `tlania-rebrand.md`, `issabelpbx-modernization.md` |
 
 ## 3. Access
-- VM: `usuario@172.16.19.105` (second NIC 172.16.20.122), sudo with the same password. Password file: `/home/desarrollo/tlania-lab/.sshpass` (mode 0600). Use `export SSHPASS=$(cat /home/desarrollo/tlania-lab/.sshpass)`; never in argv, never in a repo, never in a log.
+- VM: `usuario@<retired reference VM>` (retired), sudo with the same password. Password file: `/home/desarrollo/tlania-lab/.sshpass` (mode 0600). Use `export SSHPASS=$(cat /home/desarrollo/tlania-lab/.sshpass)`; never in argv, never in a repo, never in a log.
 - On the VM: `/root/issabel-install/` (sources, built RPMs, credentials of the install procedure, test scripts).
 - GitHub: account `tlaniapbx`, token in env `GITHUB_API_KEY` (not `GH_TOKEN`, which is another account); push through the one-shot credential helper (memory `github-push-credential-helper`).
 - Lab limits (never break): production PBX 172.16.20.1 and gateway GXW4104 172.16.20.160 config untouched; phone 172.16.20.180 ext 7904 never deleted; SELinux enforcing; firewall on; no `sshd stop`; a PSTN call only with the user's number and OK.

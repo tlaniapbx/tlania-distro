@@ -2,7 +2,7 @@
 > **SUPERSEDED 2026-11-21 by D22 (base Debian 13): replaced by phase 19. Kept as the record of the EL10/RPM line (tag `el10-final`); unchecked boxes below are not pending work.**
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S5, S7, S12 · Route: inline for the upgrade, per-action workers for long batteries, independent verifier at the end · Depends on: Phases 7, 8, 9
 
-Objective: the real server 172.16.19.105 becomes Tlania by the documented procedure and passes the same battery as before; a fresh ISO install passes it too.
+Objective: the real server <retired reference VM> becomes Tlania by the documented procedure and passes the same battery as before; a fresh ISO install passes it too.
 
 ## Constraints (carried from real-server-validation S3)
 - Production PBX 172.16.20.1 and the GXW4104 gateway config are never touched; gateway reboot only with user approval
@@ -51,7 +51,7 @@ Risk: item 1
 Evidence:
 
 ### T10.6 Real devices and PSTN
-- [ ] Phone 7904 (GXP1610) registered to 172.16.20.122 and can call *43
+- [ ] Phone 7904 (GXP1610) registered to <retired reference VM, 2nd NIC> and can call *43
 - [ ] Inbound: call to 5550101 → DID 400 → echo, with recording
 - [ ] Outbound: one call ≤ 30 s through `gw160`, only after the user gives the number and the OK; user told when it will ring (stage 05)
 - [ ] WebRTC real-browser test (`webrtc/run.sh`, ext 7906)

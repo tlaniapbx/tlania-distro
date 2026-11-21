@@ -1,6 +1,6 @@
 # Hand-made changes on the reference VM (T0.2, T0.4, T0.5)
 
-Captured 2026-11-20 on 172.16.19.105 (read-only). Raw data: `handmade-raw/` (`owners.txt`, `rpmVa-*.txt`, `unowned.txt`, `diffs/` against the pristine file extracted from the installed package), `selinux-cil/`, `logrotate.txt`.
+Captured 2026-11-20 on <retired reference VM> (read-only). Raw data: `handmade-raw/` (`owners.txt`, `rpmVa-*.txt`, `unowned.txt`, `diffs/` against the pristine file extracted from the installed package), `selinux-cil/`, `logrotate.txt`.
 
 Classes: (a) written by a package scriptlet or helper (fine, keeps working after the rename if the scriptlet is renamed with it); (b) hand edit that must move into a package (Phase 2 task); (c) installer / firstboot setting; (d) lab-only; (e) defect.
 

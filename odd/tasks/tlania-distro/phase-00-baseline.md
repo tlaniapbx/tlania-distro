@@ -1,7 +1,7 @@
 # Phase 0 — Freeze the reference VM
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S7 · Route: inline (VM read-only except T0.6) · Depends on: plan approval
 
-Objective: record exactly what the installed VM 172.16.19.105 is today, so every later phase can prove "same state, new name", and have restore points before anything changes.
+Objective: record exactly what the installed VM <retired reference VM> is today, so every later phase can prove "same state, new name", and have restore points before anything changes.
 
 ## Entry criteria
 - [x] Plan approved by the user
