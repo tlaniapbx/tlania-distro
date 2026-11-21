@@ -1,0 +1,9 @@
+[Main]
+Product=Tlania
+Version=1.0
+BugURL=https://github.com/tlaniapbx/tlania-distro/issues
+IsFinal=True
+UUID=202611210000.x86_64
+Variant=BaseOS
+[Compose]
+Lorax=40.5.19-1
