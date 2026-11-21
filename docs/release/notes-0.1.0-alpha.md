@@ -1,11 +1,15 @@
-# Tlania 1.0: notas de la versión
+# Tlania 0.1.0 alpha: notas de la versión
 
-Fecha: `<<T11.7: fecha de publicación>>`
+Fecha: `<<T11.7: fecha de publicación>>` · Etiqueta: `v0.1.0-alpha.1` · Canal: `testing`
 
-Tlania 1.0 es la primera versión de Tlania, una distribución de central telefónica (PBX) de
-software libre basada en Issabel, construida para AlmaLinux OS 10. Se instala desde una ISO sin
-conexión a Internet o con un netinstall sobre AlmaLinux 10, y reemplaza en sitio a un Issabel
-modernizado sobre AlmaLinux 10.
+> **Tlania 0.1.0 alpha es una prueba de concepto, no apta para producción.** Úsela en laboratorio
+> o en equipos de prueba. Puede tener errores conocidos (ver [Límites conocidos](#límites-conocidos))
+> y cambios incompatibles en versiones siguientes.
+
+Tlania 0.1.0 alpha es la primera versión publicada de Tlania, una distribución de central
+telefónica (PBX) de software libre basada en Issabel, construida para AlmaLinux OS 10. Se instala
+desde una ISO sin conexión a Internet o con un netinstall sobre AlmaLinux 10, y reemplaza en sitio
+a un Issabel modernizado sobre AlmaLinux 10.
 
 Tlania se distribuye con paquetes de AlmaLinux OS 10; Tlania no es AlmaLinux OS ni está respaldada
 por la AlmaLinux OS Foundation.
@@ -31,9 +35,12 @@ por la AlmaLinux OS Foundation.
 | PHP, sistemas actualizados desde Issabel modernizado | 8.5 de Remi (se conserva; la actualización no cambia PHP) |
 | MariaDB | 11.8 |
 | Roundcube (webmail, EPEL 10) | 1.6.20 |
-| Componentes de Tlania | Continúan la numeración de los componentes de Issabel modernizado (por ejemplo `tlania-framework` 5.0.0-27); "Tlania 1.0" es la versión del producto, en `tlania-release` |
+| Componentes de Tlania | Continúan la numeración de los componentes de Issabel modernizado (por ejemplo `tlania-framework` 5.0.0-27); "Tlania 0.1.0 alpha" es la versión del producto, en `tlania-release` 0.1.0 |
 
-Lista completa de paquetes y versiones de la ISO: `<<T9.4: lista de paquetes con origen>>`.
+Lista completa de paquetes de la ISO con su origen (AlmaLinux, EPEL o Tlania): archivo
+`packages.tsv` en la raíz de la ISO (1024 paquetes: 938 de AlmaLinux, 60 de EPEL y 27 de Tlania,
+todos con firma verificada; ningún paquete de Remi ni de PHP 8.3). `SOURCES.md`, en la misma raíz,
+indica dónde está el código fuente de cada uno.
 
 ## Cambios incompatibles respecto de Issabel
 
@@ -69,7 +76,7 @@ web inician sesión una vez más.
 
 ### Funciones de Issabel eliminadas o desactivadas
 
-| Función | En Tlania 1.0 |
+| Función | En Tlania 0.1.0 alpha |
 |---|---|
 | Registro en la nube de Issabel (módulo de registro) | Eliminado |
 | Registro de tarjetas en el applet de hardware de telefonía | Eliminado (detección local solamente) |
@@ -78,27 +85,49 @@ web inician sesión una vez más.
 | Noticias y eventos de Issabel enviados a los teléfonos | Eliminados |
 | Detección automática de IP pública (SIP NAT) | Requiere configurar `NAT_IP_DETECTION_URL` (vacío por defecto); la IP externa manual no cambia |
 | Listas RBL (packetbl) | Desactivadas por defecto; lista configurable |
-| Mapa GeoIP | Se calcula en el servidor con la base local (el navegador ya no consulta servicios externos) |
+| Mapa GeoIP | Se calcula en el servidor con la base local (el navegador ya no consulta servicios externos). Es un mapa plano (jsVectorMap) en lugar del globo de amCharts |
 | Diálogo de Patreon del primer arranque | Eliminado |
+
+### Interfaz web
+
+| Cambio | Qué hacer |
+|---|---|
+| Temas de administración reconstruidos sobre Bootstrap 3.4.1 con CSS propio de Tlania, sin el tema Neon (no redistribuible) | El aspecto puede variar. Las personalizaciones CSS que hagan referencia a archivos `neon-*` dejan de funcionar: rehágalas sobre los temas nuevos |
+| Tema `farsi_rtl`: fuente Vazirmatn en lugar de IRANSans | Nada |
+| Animaciones de GSAP reemplazadas por transiciones CSS; información emergente de los reportes con jQuery UI | Nada |
+| Pie de página "Código fuente / Source code" con la versión del paquete en cada página del administrador de la PBX (`tlaniaPBX`) | Nada: es el aviso de código fuente que exige la AGPL a sus módulos ([`LEGAL.md`](../../LEGAL.md)) |
 
 ### Sistema
 
 - **Firewall:** en instalaciones nuevas el firewall de Tlania reemplaza a firewalld en el primer
   arranque.
-- **PHP:** las instalaciones nuevas fijan `excludepkgs=php*-8.3.*` en `/etc/dnf/dnf.conf` para no
-  pasar a PHP 8.3 al instalar extensiones.
+- **PHP 8.4 de AppStream como base:** las instalaciones nuevas usan el PHP 8.4 de AlmaLinux
+  AppStream (`php8.4-*`) en lugar del PHP 8.5 de Remi, y fijan
+  `excludepkgs=php*-8.3.*` en `/etc/dnf/dnf.conf` para no pasar a PHP 8.3 al instalar extensiones.
+  Las extensiones de PHP se instalan con su nombre `php8.4-*`. Los sistemas actualizados conservan
+  su PHP.
 - **Sin chan_sip:** Asterisk 24 solo tiene PJSIP; las troncales y extensiones `chan_sip` se
   recrean como PJSIP.
 
 ## Límites conocidos
 
-- **Sin DAHDI:** las tarjetas telefónicas (FXO/FXS, E1/T1) no funcionan en 1.0; DAHDI está
-  planificado para 1.1. Use pasarelas SIP.
+- **Prueba de concepto:** no apta para producción; solo en el canal `testing`.
+- **Administrador de la PBX en instalaciones nuevas:** en una instalación nueva desde la ISO, el
+  administrador de la PBX pide su propio inicio de sesión en lugar de usar la sesión de la interfaz
+  de Tlania; se está corrigiendo.
+- **Repositorio en línea:** se activa con la publicación (`<<T11.7>>`); hasta entonces los
+  sistemas instalados no pueden actualizar en línea.
+- **Primer arranque:** muestra en la consola un `PHP Warning: unlink(...)` sin efecto en el
+  resultado.
+- **Sin DAHDI:** las tarjetas telefónicas (FXO/FXS, E1/T1) no funcionan en esta versión; DAHDI
+  está planificado para una versión posterior. Use pasarelas SIP.
 - **Panel de operador:** funciona, con una interfaz antigua (jQuery 1.8.3, Ember 1.5.1); rediseño
-  después de 1.0.
+  en una versión posterior.
+- **Temas:** sin el tema Neon; las personalizaciones CSS basadas en él deben rehacerse.
 - **Sin probar por falta de equipo:** migración desde Issabel 5 en Rocky 8, proveedor SIP de
-  Internet, correo hacia Internet, teléfonos Digium serie D, tarjetas DAHDI.
-- **Fuera de 1.0:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
+  Internet, correo hacia Internet, teléfonos Digium serie D, tarjetas DAHDI, instalación remota
+  por RDP.
+- **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
 - **GeoIP:** necesita una clave de MaxMind.
 
 Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md).
@@ -107,9 +136,11 @@ Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md).
 
 | Archivo | SHA-256 |
 |---|---|
-| `<<T9.4: nombre del archivo ISO>>` | `<<T11.7: suma SHA-256 de la ISO>>` |
+| `tlania-0.1.0-alpha.1-x86_64.iso` | `<<T11.7: suma SHA-256 de la ISO>>` |
 
-Tamaño: `<<T9.4: tamaño de la ISO>>`. Descarga: `<<T11.7: URL de descarga>>`.
+Tamaño: 2025193472 bytes (1,89 GiB). Etiqueta de volumen: `TLANIA-0-1-ALPHA-X86_64`. Descarga:
+`<<T11.7: URL de descarga>>`. La ISO arranca con BIOS, UEFI y UEFI con Secure Boot (cadena
+shim/GRUB/kernel de AlmaLinux sin cambios).
 
 Clave de firma de Tlania (`SHA256SUMS.asc`, paquetes y repositorio):
 
@@ -145,6 +176,12 @@ Daniel Romero Garrido. Licencias, marcas y oferta de código fuente: [`LEGAL.md`
 
 | Dato | Fuente |
 |---|---|
+| Nombre, etiqueta, canal y "prueba de concepto" | decisión D20 del plan |
+| ISO: nombre, etiqueta, tamaño, `packages.tsv`, `SOURCES.md`, firmas verificadas (938/60/27), BIOS/UEFI/Secure Boot | `iso/build-iso.sh:41-42,206-223`; `docs/installer/results.md:15-36` |
+| Problemas conocidos de la alfa | `docs/installer/results.md:81-100` |
+| Temas sin Neon, Vazirmatn, GSAP, jQuery UI, jsVectorMap | `docs/baseline/licenses.md:38-39`; `odd/tasks/tlania-distro/phase-06-rename-execution.md` T6.6, T6.11 |
+| Pie "Código fuente / Source code" (AGPL §13) | `docs/baseline/licenses.md:15`; `phase-06-rename-execution.md` T6.11 (tlaniaPBX 5a31aee1) |
+| PHP 8.4 de AppStream en instalaciones nuevas | `iso/tlania.ks:44-72`; `docs/baseline/iso-vs-vm.md:21` |
 | Versiones (AlmaLinux 10.3, Asterisk 24.0.0, pjproject 2.17, PHP, MariaDB 11.8) | spec S7 y decisiones D8, D9 del plan; `docs/installer/prototypes.md:128`; `tlaniaPBX/docs/modernization/install-el10/00-servidor.md:37-38` |
 | Roundcube 1.6.20 | `tlaniaPBX/docs/modernization/install-el10/12-pruebas-modulos.md:207` |
 | Numeración de componentes | decisión D5 |
@@ -165,6 +202,5 @@ Daniel Romero Garrido. Licencias, marcas y oferta de código fuente: [`LEGAL.md`
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T11.7: fecha de publicación>>`, `<<T11.7: suma SHA-256 de la ISO>>`, `<<T11.7: URL de descarga>>` | T11.7 |
-| `<<T9.4: lista de paquetes con origen>>`, `<<T9.4: nombre del archivo ISO>>`, `<<T9.4: tamaño de la ISO>>` | T9.4 |
+| `<<T11.7: fecha de publicación>>`, `<<T11.7: suma SHA-256 de la ISO>>`, `<<T11.7: URL de descarga>>`, `<<T11.7>>` (repositorio en línea) | T11.7 (la suma es la de la ISO que se publique; la de la última construcción del laboratorio no se fija aquí) |
 | `<<T7.10>>` (×2) | T7.10 (`docs/upgrade/from-issabel.md`) |
