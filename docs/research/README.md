@@ -1,5 +1,7 @@
 # Modernización de Issabel 5 — Investigación y ruta
 
+> Documento histórico: la investigación se hizo sobre Issabel 5 antes del cambio de nombre a Tlania (Fase 6). Los nombres `issabel-*`, `issabelPBX` y las referencias `ruta:línea` son los del código de entonces (tag `pre-rename` de cada repo); hoy los paquetes son `tlania-*` y `tlaniaPBX`.
+
 Fecha de la investigación: 2026-11-14. Alcance: los 27 repositorios de Issabel clonados en este espacio de trabajo, más fuentes públicas (Asterisk, PHP, Red Hat, Debian, FreePBX, GitHub de Issabel).
 
 ## Objetivo
@@ -30,7 +32,7 @@ Sacar a Issabel 5 de su base actual (Rocky Linux 8.8, PHP antiguo, Asterisk 16/1
 | [05-distro-evaluation.md](05-distro-evaluation.md) | Comparativa de distribuciones Linux: versiones, paquetes, Asterisk 24, ventajas/desventajas y matriz de puntaje. |
 | [06-installer-evaluation.md](06-installer-evaluation.md) | Cómo construir un instalador tipo Issabel 5 (ISO offline + script + firstboot) en cada distribución, con puntaje combinado y diseño recomendado. |
 
-Entorno de pruebas: [`../docker/`](../docker/README.md) — AlmaLinux 10 + Asterisk 24 en Docker.
+Entorno de pruebas: [`../../docker/`](../../docker/README.md) — AlmaLinux 10 + Asterisk 24 en Docker (imágenes `tlania/*`).
 
 ## Cómo se obtuvieron los números
 
