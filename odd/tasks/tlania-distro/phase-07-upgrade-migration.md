@@ -19,10 +19,10 @@ Those scriptlets live in the rpmdb of installed systems and cannot be changed by
 
 ### T7.1 Scriptlet audit (complete, per package)
 Risk: item 1 · Output: `tlania-distro/docs/upgrade/scriptlet-audit.md`
-- [ ] For each of the 20 packages: every action of `%pre`, `%post`, `%preun`, `%postun`, `%posttrans`, triggers, with the `$1` cases, classified: safe on obsoletion / destructive on obsoletion
-- [ ] Order of scriptlets in an obsoleting transaction written out (new `%pretrans` → new `%pre` → install → new `%post` → old `%preun` → erase → old `%postun` → `%posttrans`) and what state each sees
-- [ ] Verify: reproduced in a container: install Issabel RPMs, upgrade to renamed RPMs WITHOUT the bridge → damage observed and recorded (this is the RED of the phase)
-Evidence:
+- [x] For each of the 20 packages: every action of `%pre`, `%post`, `%preun`, `%postun`, `%posttrans`, triggers, with the `$1` cases, classified: safe on obsoletion / destructive on obsoletion
+- [x] Order of scriptlets in an obsoleting transaction written out (new `%pretrans` → new `%pre` → install → new `%post` → old `%preun` → erase → old `%postun` → `%posttrans`) and what state each sees
+- [x] Verify: reproduced in a container: install Issabel RPMs, upgrade to renamed RPMs WITHOUT the bridge → damage observed and recorded (this is the RED of the phase)
+Evidence: tlania-distro 047cb3c `docs/upgrade/scriptlet-audit.md` (every scriptlet of 21 packages with spec:line, $1 cases, class; bridge guard list), `tests/upgrade/scriptlet_order_probe.sh` (observed order on rpm 4.19: new %pretrans → new %pre/%post (framework first) → old triggers → old %preun/erase/%postun with $1=0 (modules first, framework last) → new %posttrans), `tests/upgrade/obsoletion_red.sh` (exit 1 = RED; CONTROL=1 negative control 15/15 PASS). RED with the VM's exact NEVRAs + renamed stubs: menu.db 84→13 rows, acl 216→42, MariaDB `meetme` dropped, 4 units disabled, `table inet issabel` deleted, httpd/php-fpm reverted to apache. Extra findings: two framework %preun reverts without $1 check (also on normal upgrades), firstboot %preun at pre-rename, units that keep their names, menuremove never deletes the last top menu, queued meetme_delete.sql when MariaDB is down, renamed issabelPBX %posttrans must wait for the T7.8 table migration; SELinux not observable in a container (T7.10). Image `tlania-red:installed` kept for T7.2.
 
 ### T7.2 Bridge release of the `issabel-*` packages
 Risk: item 1 · Built from tag `pre-rename` (old names), branch `issabel-bridge`
