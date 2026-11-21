@@ -19,6 +19,14 @@ Risk: item 3
 - [ ] Verify: one command lists the 22 repos with the same tag and green CI
 Evidence:
 
+### T19.1b Whole creation process from zero in the lab (S15)
+Risk: item 5
+- [ ] `lab/from-zero.sh` (tlania-distro), run on the lab builder VM 220 reverted to snapshot `clean`: bootstrap → clone the 22 repos at the rc tags → build every `.deb` (and source package) → aptly repository signed with a lab-only throwaway key → ISO build → output checksums. No artifact, cache or key from the dev machine; network only to Debian mirrors, GitHub and the upstream tarballs pinned by checksum
+- [ ] The ISO produced there is the one installed in T19.2 on a new clean VM (VMIDs 200-249), through the API recipes; the whole chain is one logged run with timings
+- [ ] Reproducibility check: the package list and versions equal the CI-built rc (binary equality where `SOURCE_DATE_EPOCH` builds allow; differences explained)
+- [ ] Verify: the run repeated once more from `clean` gives the same result (twice green)
+Evidence:
+
 ### T19.2 Fresh install on the lab
 - [ ] ISO uploaded to the Proxmox storage; VM 200 installed attended (console) and VM 202 unattended (answers disk); first boot; web login
 - [ ] Guest checks, pages, func A/B: the numbers of the functional baseline (S7 as amended: pages 84, func A 361, func B 459 — or the recorded reasons for each difference)

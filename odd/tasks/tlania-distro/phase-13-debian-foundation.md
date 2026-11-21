@@ -13,13 +13,15 @@ Inputs: `docs/debian/research-2026-11-21.md` (facts with sources, [V]/[I]/[NC] m
 
 ### T13.1 Freeze the EL10 line
 Risk: none (tags only)
-- [ ] Tag `el10-final` on the head of `tlania` in the 19 component repos, on `main` of tlania-asterisk, tlania-release and tlania-distro; tag `el10-bridge-final` on every `issabel-bridge` branch (15 repos) and on `bridge-tests` of tlania-distro; push the tags
-- [ ] `docs/el10-archive.md` in tlania-distro: what the EL10 line reached (RPM CI green on 19 repos, ISO built, T9.8 pending, T7.2 bridge built), where each artifact lives, how to rebuild it; the EL10 ISO copy kept in the Proxmox storage is the migration-source image for Phase 18
-- [ ] Branch `debian13` created from `tlania` in the 19 component repos and from `main` in tlania-asterisk / tlania-release; tlania-distro keeps working on `main` (umbrella); CI workflows on `debian13` get the new job in T13.4
-- [ ] Verify: `git tag -l el10-final` present on the 22 remotes; `git diff el10-final debian13` empty at creation
-Evidence:
+- [x] Tag `el10-final` on the head of `tlania` in the 19 component repos, on `main` of tlania-asterisk, tlania-release and tlania-distro; tag `el10-bridge-final` on every `issabel-bridge` branch (15 repos) and on `bridge-tests` of tlania-distro; push the tags
+- [x] `docs/el10-archive.md` in tlania-distro: what the EL10 line reached (RPM CI green on 19 repos, ISO built, T9.8 pending, T7.2 bridge built), where each artifact lives, how to rebuild it; the EL10 ISO copy kept in the Proxmox storage is the migration-source image for Phase 18
+- [x] Branch `debian13` created from `tlania` in the 19 component repos and from `main` in tlania-asterisk / tlania-release; tlania-distro keeps working on `main` (umbrella); CI workflows on `debian13` get the new job in T13.4
+- [x] Verify: `git tag -l el10-final` present on the 22 remotes; `git diff el10-final debian13` empty at creation
+Evidence (2026-11-21): annotated tags `el10-final` (22 repos) and `el10-bridge-final` (15 component repos + tlania-distro) pushed; `git ls-remote` shows tag + branch `debian13` on the 21 code remotes and the tag on tlania-distro (22/22); `git diff el10-final debian13` empty in the 21 repos; local checkouts switched to `debian13`; `docs/el10-archive.md` written. CI job on `debian13` comes in T13.4 (the `el10.yml` trigger lists `main, tlania`, so `debian13` pushes run no CI until then).
 
 ### T13.2 Build and test environments
+Specs: S15 (the lab must run the whole creation process from zero)
+- [ ] Lab builder VM (VMID 220, Debian 13 minimal from the official netinst, snapshot `clean`) + `lab/bootstrap-builder.sh` in tlania-distro: from that clean VM, with only git access to the repos, installs the build tools from Debian and nothing copied from the dev machine
 - [ ] Docker: `tlania/deb-build:13` image (debian:13 + build-essential, debhelper, devscripts, lintian, piuparts-slave tools, aptly, xorriso, php8.4-cli) in `tlania-distro/docker/deb-build/`; documented in `docker/README.md`
 - [ ] Docker test base `tlania/base:deb13` (debian:13 with systemd as PID 1, apache2 as www-data, php8.4-fpm pool `tlania` as user asterisk, mariadb 11.8, `policy-rc.d` handling documented); smoke: systemd `running`
 - [ ] Proxmox lab: Debian 13 cloud/netinst template VM (VMID 201) and LXC from the existing `debian-13-standard` template (VMID 211), created through the API recipes; snapshot `clean`; SSH key access; never VMIDs outside 200-249
