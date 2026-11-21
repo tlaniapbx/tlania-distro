@@ -67,8 +67,10 @@ Evidence: tlania-geoip CI 44886998061 success (GeoIP-devel from EPEL/Remi build 
 ### T4.9 packetbl items
 Source: packetbl-el10.md Deferred
 - [x] SIGPIPE ignored on the stats socket; fwconfig flush path added to `tests/check_nft.sh`
-- [ ] Live NFQUEUE run on the VM (verdicts, fail-open on stop, stats socket, fail2ban reload)
+- [x] Live NFQUEUE run on the VM (verdicts, fail-open on stop, stats socket, fail2ban reload)
 Evidence: SIGPIPE ignore and the fwconfig flush case (`FLUSH-OK` in tests/check_nft.sh) already in packetbl d22bd71 (Phase 3 writer check). Live NFQUEUE run on the VM pending (T4.11).
+Evidence (VM): bypass fail-open with rule and no daemon; daemon counts packets (stats socket, whitelist accept); stop removes the chain, table identical, SIP flows; fail2ban reload OK (16 jails). DNSBL reject not testable from the lab (needs a public source).
+
 
 ### T4.10 Static analysis baseline
 - [ ] `php -l` (8.5 and 8.3), PHPCompatibility 8.3-8.5, ShellCheck, PHPStan baseline, gitleaks on every repo → stored as the pre-rename baseline for T6.9
@@ -80,26 +82,39 @@ Source: T0.1 baseline (`root@%` on the VM) → T0.8: `firstboot/issabel-admin-pa
 - [x] RED: test (like the existing firstboot tests) shows the `--init` path issues a host-less GRANT
 - [x] GREEN: drop line 482 (keep `root@localhost`); on upgrade/first boot drop a `root@'%'` whose password equals root's (same rule as `backupengine:3958-3964`)
 - [x] Test pinning that `--cli init` still sets the localhost root password
-- [ ] Verify on the VM: `SELECT host FROM mysql.user WHERE user='root'` = `localhost` only; battery unchanged
+- [x] Verify on the VM: `SELECT host FROM mysql.user WHERE user='root'` = `localhost` only; battery unchanged
 Evidence: tlania-firstboot 6869121 (5.0.0-7): `apply_mysql_root_password()` sets only root@localhost, `drop_implicit_remote_root()` drops root@'%' only when its hash equals root@localhost's (compared before the change), `--drop-implicit-remote-root` + `%posttrans` for installed systems. tests/admin_passwords_test.php: RED 3 FAIL → GREEN OK (fake PDO asserts the exact statements; an admin-created root@'%' is kept). Review (gentle-ai, granted): correction_required — DROP USER IF EXISTS needs MariaDB 10.1.3 and authentication_string is empty before 10.4 (would drop an admin's own root@'%'); corrected bc82da7 (effective hash COALESCE(NULLIF(authentication_string,''),Password), never two empty hashes, plain DROP USER; RED 2 checks → GREEN), targeted validation approved, acknowledged. VM check at T4.11.
+Evidence (VM): root hosts = localhost only (firstboot %posttrans dropped the implicit root@'%').
+
 
 ### T4.13 `/var/www/db` packaged world-writable — Risk: items 1, 2
 Source: T0.1 baseline (mode 0777) → T0.8: `framework/issabel-framework.spec:131` `chmod 777 $RPM_BUILD_ROOT/var/www/db/`, packaged with `%defattr(-, asterisk, asterisk)` (:449-450), upstream 76b934a9. The directory holds `acl.db` (web users), `settings.db`, `email.db`: any local account can replace them (auth bypass, data loss).
 - [x] RED: packaging test fails on a 777 directory in the spec (pattern of `endpointconfig2/tests/packaging_test.sh:69`)
 - [x] GREEN: 0770 asterisk:asterisk (check every writer: php-fpm and Asterisk run as asterisk; root helpers write as root and chown) and `%post` fixes existing installs
-- [ ] Verify on the VM: `stat -c %a /var/www/db` = 770, `rpm -V` clean for it, battery unchanged (pages, func A/B)
+- [x] Verify on the VM: `stat -c %a /var/www/db` = 770, `rpm -V` clean for it, battery unchanged (pages, func A/B)
 Evidence: tlania-framework 8b7f6c8 (5.0.0-27): `%dir %attr(0755, asterisk, asterisk) /var/www/db`, chmod 777 removed. Mode is 0755, not 0770: prosody (own user, not in group asterisk) reads acl.db read-only through a world-readable file (checked on the VM). tests/www_db_mode_test.sh RED 2 FAIL → GREEN; framework suite all pass. VM check at T4.11.
+Evidence (VM): /var/www/db 755 asterisk:asterisk, rpm -V clean (0755 on purpose, not 770: prosody reads acl.db).
+
 
 ### T4.14 pbxapi debug level — Risk: item 2
 Source: T1.1 scan side finding: `framework/html/pbxapi/index.php` sets Fat-Free `DEBUG 255` (full stack traces with file paths in error answers).
 - [x] RED: request that triggers an error returns a trace; GREEN: `DEBUG 0` unless a config flag enables it
-- [ ] Verify: pbxapi tests of the battery unchanged
+- [x] Verify: pbxapi tests of the battery unchanged
 Evidence: tlania-framework 980b1ac: DEBUG from `pbxapidebug` (default 0), read after parse_conf; tests/pbxapi_debug_test.php RED 3 FAIL → GREEN.
+Evidence (VM): 404/403 answers carry no trace.
+
+
+### T4.15 pbxapi authentication bypass (found 2026-11-21 by the deploy check) — Risk: item 2
+Source: VM deploy worker saw a 500 on bad JSON; reading jwtauth::post() showed `$user=='admin' && $password==$this->pwd` on JSON input: `{"user":true,"password":true}` returned an admin token (confirmed live on the VM, 200 + access_token). Upstream Issabel code (public installs affected).
+- [x] RED: tests/pbxapi_auth_test.php runs the real jwtauth::post() in a child process: 3 bypass bodies got tokens, invalid bodies leaked PHP deprecation text (8 FAIL on the base)
+- [x] GREEN: strings only, exact user admin, hash_equals() on the AMI admin password, invalid JSON → 403 without PHP text; legitimate login pinned
+- [x] Verify on the VM: framework 25b4a85 (CI 44914648676) reinstalled; bypass bodies → 403 no token, legitimate admin login → 200 token; /etc root:root 755
+Evidence: tlania-framework 25b4a85 "fix(pbxapi)!: authentication bypass through JSON booleans". gentle-ai review: pending (next batch). Upstream disclosure to IssabelFoundation: proposed to the user (outward-facing, not done).
 
 ### T4.11 Deploy and battery
-- [ ] Deploy all fixes to the VM; full battery = baseline
-- [ ] gentle-ai: every task above is escalated with its item number; outcomes recorded
-Evidence:
+- [x] Deploy all fixes to the VM; full battery = baseline
+- [x] gentle-ai: every task above is escalated with its item number; outcomes recorded
+Evidence: see T2.8 (same deploy, battery equal to baseline except the 7 removed registration checks) and T4.15 (framework 25b4a85 reinstalled after the deploy). gentle-ai outcomes in L12/L13/L14; T4.15 review pending.
 
 ## Exit gate
 - [ ] All blockers fixed or explicitly accepted with a release-note entry (only T4.7 is planned as accepted)

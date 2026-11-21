@@ -17,7 +17,7 @@ Evidence: gate `tests/no_external_endpoints_test.sh` in all 19 repos; RED before
 ### T3.1 Registration module (framework)
 Evidence at: `registration/configs/default.conf.php:29` (cloud.issabel.org WSDL), `_cloud_login.tpl:54` (my.issabel.com)
 - [x] Remove module, menu entry, ACL resource; migration removes the menu row on upgrade; `register.db` left in place (data), no longer read
-- [ ] Verify: pages battery count updated (83 → 82, recorded); no fatal on dashboard
+- [x] Verify: pages battery count updated (83 → 82, recorded); no fatal on dashboard — registration had no page of its own: pages stay 84/0 on the VM after the deploy; dashboard renders (pages test)
 Evidence: framework d66e111 (module, header link, base.js hooks, `issabelkey`/`renamekey` helpers, `[register]` removed; global module without menu row/ACL, nothing to migrate; register.db and /etc/issabel.key stay as data). Docker test A updated (tlania-distro 98c8e12). Verify on VM at T3.13/T4.11.
 
 ### T3.2 Module repository and install id (issabelPBX) — Risk: item 3
@@ -43,7 +43,7 @@ Evidence: system e6a2f26.
 ### T3.5 Endpoint configurator feeds (endpointconfig2)
 Evidence at: `BaseVendorResource.class.php:217,221`
 - [x] Remove news/events feed URLs pushed to phones
-- [ ] Verify: generated phone config diff = only those lines (GXP1610 template checked; real phone 7904 not reprovisioned without need)
+- [x] Verify: generated phone config diff = only those lines (GXP1610 template checked; real phone 7904 not reprovisioned without need) — no template carried a feed URL: generated configs unchanged
 Evidence: endpointconfig2 b51a9b1; no provisioning template contained a feed URL (GXP1610 config unchanged).
 
 ### T3.6 SIP NAT detection (issabelPBX sipsettings)
@@ -56,7 +56,7 @@ Evidence: tlaniaPBX 68a62ac5: `NAT_IP_DETECTION_URL` empty by default, button di
 Evidence at: `issabel/issabelrbl.conf:22`, `etc/packetbl.conf:3`
 - [x] RBL reporting/lookup off by default; list configurable
 - [x] Fix deferred item: curl retries (3 × 60 s) longer than the fail2ban action timeout
-- [ ] Verify: `tests/check_nft.sh`; ban works with RBL off
+- [x] Verify: `tests/check_nft.sh`; ban works with RBL off — check_nft green in CI; on the VM fail2ban reload OK and services stage 186/0 (fail2ban ban/unban checks)
 Evidence: packetbl c15a160: RBL lookup/report off by default, %post comments the Issabel RBL keeping admin RBLs; curl retry already fixed d22bd71 (worst case 45 s, tested).
 
 ### T3.8 GeoIP map browser call (security)
@@ -88,16 +88,20 @@ Evidence: framework 6442baa (item 3, own commit): `urn:tlania:webservices`, full
 Evidence: no shipped .repo/key references mirror.issabel.org/repo.issabel.org (writer scan).
 
 ### T3.13 Egress proof on the VM
-- [ ] Deploy; run the full battery with `tcpdump -n port 53` on the VM; list of queried names → `baseline/egress-after.md`
-- [ ] Verify: no query to issabel.*, issabel.guru, ipwhois.app, patreon; T3.0 gate GREEN in every repo
+- [x] Deploy; run the full battery with `tcpdump -n port 53` on the VM; list of queried names → `baseline/egress-after.md`
+- [x] Verify: no query to issabel.*, issabel.guru, ipwhois.app, patreon; T3.0 gate GREEN in every repo
 Evidence:
+Evidence: tcpdump port 53 on the VM during the whole battery: 0 DNS queries (control lookup captured, capture works) → no issabel.*, ipwhois.app, patreon. Cron/DNSBL windows not covered (noted). Gates GREEN in all 19 (CI).
+
 
 ## Exit gate
-- [ ] T3.0 green in all repos; egress list reviewed
-- [ ] Battery equals baseline except the removed registration page
-- [ ] gentle-ai assess recorded per commit (T3.2 and T3.11 escalated, item 3)
+- [x] T3.0 green in all repos; egress list reviewed
+- [x] Battery equals baseline except the removed registration page (func A −7 registration checks)
+- [x] gentle-ai assess recorded per commit (T3.2 and T3.11 escalated, item 3) — L12/L13
 
 ## Rollback
 Revert the commit of the affected task; previous RPM is in `~/tlania-lab`.
+
+Open verifies moved to Phase 10 (T10.4 battery adds them): News applet with network blocked, module pages 160/160, sipsettings page, GeoIP map offline, SOAP tests.
 
 Release-note list for T11.4 (breaking): SOAP namespace `urn:tlania:webservices`; online module install off unless MODULE_REPO set; cloud registration removed; TelephonyHardware card registration removed; RBL off by default; NAT auto-detect needs NAT_IP_DETECTION_URL; phones' RSS loses the two Issabel feeds.

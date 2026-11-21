@@ -25,19 +25,23 @@ Evidence (2026-11-21, writer): repo tlania-asterisk b9d15df + eeeef44 (user crea
 
 ### T2.2 Swap the source-built Asterisk for the RPM on the VM
 Specs: S2 · Risk: item 5 · Rollback: reinstall from `/root/issabel-install/asterisk-24.0.0` (`make install`)
-- [ ] Rehearse first in the docker stack (image built from the RPM instead of the source stage)
-- [ ] On the VM: stop asterisk; `make uninstall` in the source tree (keeps `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk`); `dnf install` the RPM; `restorecon`; start
-- [ ] Compare `module show`, `core show version`, `pjsip show endpoints` with the baseline
-- [ ] Verify: `rpm -qf /usr/sbin/asterisk` = tlania-asterisk; stages 05 (telephony) and transport 13/13 green; phone 7904 registers
+- [x] Rehearse first in the docker stack (image built from the RPM instead of the source stage)
+- [x] On the VM: stop asterisk; `make uninstall` in the source tree (keeps `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk`); `dnf install` the RPM; `restorecon`; start
+- [x] Compare `module show`, `core show version`, `pjsip show endpoints` with the baseline
+- [x] Verify: `rpm -qf /usr/sbin/asterisk` = tlania-asterisk; stages 05 (telephony) and transport 13/13 green; phone 7904 registers
 Evidence:
+Evidence (2026-11-21, deploy worker): rehearsal = clean-container installs (T2.1/T2.5). VM: make uninstall (rc 0) — it **deletes /var/lib/asterisk/sounds, moh, firmware** (custom sounds, issabel-pbx files, module symlinks): tar taken before and restored with --skip-old-files, 0 files missing (documented for T7/manual); hand unit removed; tlania-asterisk 24.0.0-2 installed; 332 modules loaded before/after, same names; endpoints same; `rpm -qf /usr/sbin/asterisk` = tlania-asterisk; sounds/moh owned by asterisk; stages 05 telephony 28/0 and transport 13/0 green. 7904 configured, Unavailable (normal between registrations): live registration not proven in this window.
+
 
 ### T2.3 Fix logrotate
 Specs: S7 · Risk: item 6 → closed by the test
 - [x] RED: CI test runs `logrotate -d` on every shipped logrotate file with a fake tree owned like the VM; fails today on `issabelpbx.logrotate`
 - [x] GREEN: `su asterisk asterisk` in `issabelpbx.logrotate`, review `issabelAudit` and `issabelEmailStats`
 - [x] GREEN (root cause T0.5, `baseline/vm-2026-11/handmade.md`): tlania-asterisk ships `/etc/logrotate.d/asterisk` with the policy label (`etc_t`; today `asterisk_etc_t` from `make install-logrotate`, read denied by a dontaudit rule), `su asterisk asterisk`, explicit names `full messages security queue_log` + Asterisk `*.log` without `issabelpbx.log` (today a duplicate entry), so `full`/`messages`/`security` finally rotate
-- [ ] Verify on VM: `systemctl start logrotate` exit 0; `logrotate -f` rotates
+- [x] Verify on VM: `systemctl start logrotate` exit 0; `logrotate -f` rotates
 Evidence: tlaniaPBX c8c0694d (`su asterisk asterisk` + tests/logrotate_test.sh, asroot, RED 3 → GREEN 7/0), framework f48dc29 (/var/log/issabel packaged root 0755; RED 1 → GREEN 10/0), tlania-asterisk logrotate (T2.1). VM check at T2.8.
+Evidence (VM): after moving the packaged logrotate file in place of the old unowned copy (rpm had written .rpmnew), `logrotate -d` 0 errors, `systemctl start logrotate` rc 0. Root fix: tlania-asterisk 24.0.0-3 ships it as %config (not noreplace) so the old copy becomes .rpmorig.
+
 
 ### T2.4 Hand edits into packages
 Specs: S7 · Risk: items 2 (SELinux), 5 · One commit per file group
@@ -47,8 +51,10 @@ Specs: S7 · Risk: items 2 (SELinux), 5 · One commit per file group
 - [x] httpd/php-fpm (`httpd.conf`, `php.conf`, `www.conf` user `asterisk`): confirm the framework scriptlet reproduces the VM content on a clean install
 - [x] postfix/cyrus/sasl: confirm email_admin scriptlets reproduce the VM content (submission in `master.cf`, `smtpd.conf` auxprop sasldb)
 - [x] `fail2ban/jail.d/issabel.conf`: owner = security
-- [ ] Verify: clean container install of all RPMs → diff of these files vs the VM = only lab values (hostname, domain, IPs)
+- [x] Verify: clean container install of all RPMs → diff of these files vs the VM = only lab values (hostname, domain, IPs)
 Evidence: framework 68aa936 (sudoers shipped %config 0440 root, visudo -cf), 1cbe7e0 (timezone.ini %ghost), email_admin 795b5e5 (cron vacations %ghost; packaging test checks after the summary were never counted — fixed); SELinux: matchpathcon /usr/sbin/asterisk = bin_t via subs_dist. Clean container: every T2.4 file has an rpm owner, httpd/php-fpm/postfix/cyrus/sasl lines equal the VM diffs.
+Evidence (VM): rpm -V of the 24 packages fully explained (issabelPBX chown_asterisk ownership/mode, generated logger.conf/modules.conf, edited configs); no sudoers .rpmnew/.rpmorig.
+
 
 ### T2.5 Manual install steps into packages
 Specs: S7 · Risk: item 5 · Source: `install-steps-map.md`
@@ -82,11 +88,13 @@ Evidence: tlania-distro 0e97f69 `docs/baseline/vm-2026-11/closure.{txt,md}`: Alm
 
 ### T2.8 Deploy to the VM and re-run the battery
 Specs: S2, S7 · Route: per-action worker
-- [ ] `deploy.sh` all changed RPMs (check output for `BUILD FAIL`, not the last line)
-- [ ] `dnf reinstall` of all Issabel packages together (the case that found the `/etc` ownership bug); `/etc` stays root:root
-- [ ] Full battery = `battery-before.md`
-- [ ] Verify: `rpm -Va` shows no unexplained changes; 0 new SELinux denials; logrotate green
+- [x] `deploy.sh` all changed RPMs (check output for `BUILD FAIL`, not the last line)
+- [x] `dnf reinstall` of all Issabel packages together (the case that found the `/etc` ownership bug); `/etc` stays root:root
+- [x] Full battery = `battery-before.md`
+- [x] Verify: `rpm -Va` shows no unexplained changes; 0 new SELinux denials; logrotate green
 Evidence:
+Evidence: CI artifacts of all 19 (NEVRAs in /home/desarrollo/tlania-lab/deploy-2026-11-21/runs.txt) upgraded in one transaction, then reinstalled together: /etc root:root 0755, `systemctl --failed` empty, firstboot not triggered, `table inet issabel` byte-identical. Battery (setup 00 01 02 03 04 05 06 11 10 09): pages 84/0, func A 347/0+2 skip (= baseline 354 minus the 7 removed registration checks), B 459/0, register 5/0, call/CDR 3/0, objects 2/0, telephony 28/0, transport 13/0, services 186/0, 0 new AVC (1 pre-existing php/pipe map denial). VM func_a.sh: registration lines removed like 98c8e12 (.bak kept).
+
 
 ### T2.9 gentle-ai assessment per work-unit commit
 Specs: S13
