@@ -1,0 +1,94 @@
+kind	from	to	scope	persisted	reason
+# Rename map of tlania-rename (T5.2, S10). Tab separated; '#' lines are comments.
+# kind token  : case-sensitive literal, applied to tracked file names and contents. File order is the
+#               alternation order: an explicit token comes before the generic ones, and a later token
+#               may never start with an earlier one (the tool refuses a shadowed map).
+# kind wtoken : like token, but only where `from` starts a word (no letter/digit/_ before it).
+# kind stop   : Python regex; text it matches is NOT renamed by the generic tokens and counts as
+#               unclassified unless keep.txt keeps it (per-occurrence decision).
+# kind assert : documentation + self-check. The tool verifies that the tokens turn `from` into `to`
+#               exactly. persisted = P7 marks identifiers living on installed systems (files, DB rows,
+#               units, SELinux, nft, cookies, backups): Phase 7 migrates them (D6, D7, D18).
+# kind asset  : D15 logo/artwork file names: renamed by the tokens; the artwork itself is replaced in
+#               Phase 6, not by the renamer. Listed (and self-checked) so Phase 6 finds them.
+# scope: all (names and contents) | names | content. persisted: P7 | ext (external holder) | -.
+#
+# --- explicit entries (before the generic rules) ---
+token	panel-issabel5	tlania-control-panel	all	-	D5: folder/repo name of the operator panel; the generic rule would give panel-tlania5
+token	Panel-Issabel5	Tlania-Control-Panel	all	-	D5: same entry, capitalised spelling (keeps case preservation complete)
+token	ISSABEl	TLANIA	content	-	D15: Lottie layer name "ISSABEl" in animIssabel.json (4 theme copies); the artwork is replaced in Phase 6
+wtoken	an IssabelPBX	a TlaniaPBX	content	-	English article: "an Issabel" becomes "a Tlania" (13 occurrences: lang keys and their callers change alike)
+wtoken	An IssabelPBX	A TlaniaPBX	content	-	English article, capitalised
+wtoken	an Issabel	a Tlania	content	-	English article
+wtoken	An Issabel	A Tlania	content	-	English article, capitalised
+wtoken	an issabel	a tlania	content	-	English article, lower case
+stop	(?i:issabel5)	-	all	-	Issabel5/issabel5 are not covered by the generic rule (Tlania 1.0 is the product version, D5): each occurrence is decided in keep.txt
+# --- generic ordered, case-preserving rules (longest first) ---
+token	IssabelPBX	TlaniaPBX	all	-	generic: product name of the PBX layer (D5 package issabelPBX -> tlaniaPBX)
+token	issabelPBX	tlaniaPBX	all	-	generic: package/folder spelling issabelPBX
+token	issabelpbx	tlaniapbx	all	-	generic: lower case identifiers, tables issabelpbx_* (D7)
+token	ISSABELPBX	TLANIAPBX	all	-	generic: constants ISSABELPBX_*
+token	Issabelpbx	Tlaniapbx	all	-	generic: seen in backup_restore/lang/br.lang
+token	Issabel	Tlania	all	-	generic: product name
+token	issabel	tlania	all	-	generic: lower case names, paths, packages issabel-* -> tlania-* (D5)
+token	ISSABEL	TLANIA	all	-	generic: constants ISSABEL_*
+# --- D5 package names ---
+assert	issabel-control-panel	tlania-control-panel	all	-	D5: package name of the operator panel
+assert	issabel-framework	tlania-framework	all	-	D5: packages issabel-X -> tlania-X (Obsoletes/Provides added in Phase 6)
+assert	issabelPBX	tlaniaPBX	all	-	D5: package issabelPBX -> tlaniaPBX
+# --- persisted on installed systems: Phase 7 migration (D6, D7, D18) ---
+assert	/etc/issabel.conf	/etc/tlania.conf	content	P7	config file (165 refs); moved by %pretrans/%posttrans
+assert	/etc/issabelpbx.conf	/etc/tlaniapbx.conf	content	P7	config file (101 refs)
+assert	/etc/asterisk/issabelpbx.conf	/etc/asterisk/tlaniapbx.conf	content	P7	config file (61 refs)
+assert	/etc/issabel.key	/etc/tlania.key	content	P7	key file (20 refs)
+assert	/etc/issabel-docker.env	/etc/tlania-docker.env	content	-	docker test stack only (not on real systems)
+assert	/usr/share/issabel	/usr/share/tlania	all	P7	installed tree; module_installer *.info files track installed versions
+assert	/usr/libexec/issabelpbx	/usr/libexec/tlaniapbx	all	P7	installed tree (rpm owned)
+assert	/usr/bin/issabel-helper	/usr/bin/tlania-helper	all	P7	sudoers entries reference it (rpm owned sudoers file)
+assert	/var/log/issabel	/var/log/tlania	content	P7	log dir: rotate/move on upgrade
+assert	/var/log/asterisk/issabelpbx.log	/var/log/asterisk/tlaniapbx.log	content	P7	PBX log file
+assert	/var/lib/issabel	/var/lib/tlania	content	P7	state dir
+assert	/var/spool/issabel-mysqldbscripts	/var/spool/tlania-mysqldbscripts	content	P7	pending DB scripts of module_installer
+assert	/etc/cron.hourly/issabelPBX	/etc/cron.hourly/tlaniaPBX	all	ext	cron file; admins may reference it
+assert	issabelpbx_settings	tlaniapbx_settings	content	P7	D7 MariaDB table (240 rows on the VM)
+assert	issabelpbx_log	tlaniapbx_log	content	P7	D7 MariaDB table
+assert	issabelpbx_users	tlaniapbx_users	content	P7	D7 userman table: migrate only if it exists (optional module)
+assert	issabelpbx_users_settings	tlaniapbx_users_settings	content	P7	D7 userman table: migrate only if it exists
+assert	_issabelutils	_tlaniautils	all	P7	D18 menu id / ACL resource (menu.db, acl.db rows) of the utilities module
+assert	_issabelpanel	_tlaniapanel	all	P7	D18 menu id of the sidebar panels
+assert	issabel_version_release	tlania_version_release	content	P7	D18 SQLite settings key (settings.db)
+assert	uissabel	utlania	content	P7	D18 SQLite settings key written at runtime (misc.lib.php)
+assert	Issabel Meet	Tlania Meet	content	P7	D18 SQLite menu description (menu.db)
+assert	'issabelpbx'	'tlaniapbx'	content	P7	D18 MariaDB notifications module id
+assert	issabelSession	tlaniaSession	content	P7	cookie: one forced re-login after the upgrade (release note)
+assert	issabel-session:	tlania-session:	content	P7	session salt: same forced re-login
+assert	$_SESSION['issabel_user']	$_SESSION['tlania_user']	content	P7	session key: same forced re-login
+assert	auto-generated by IssabelPBX	auto-generated by TlaniaPBX	content	P7	Asterisk config marker parsed by pbx file_editor isGeneratedByIssabelPBX: Phase 6/7 code task, the reader must accept both markers
+assert	issabelbackup-	tlaniabackup-	content	P7	backup file names: new backups tlaniabackup-*.tar; Phase 7 task: restore accepts both names (D6, T7.9)
+assert	inet issabel	inet tlania	content	P7	nft table (regenerated from the DB on start)
+assert	issabel_input	tlania_input	content	P7	nft chain (regenerated)
+assert	(module issabel	(module tlania	content	P7	SELinux CIL module: semodule -r old + -i new in the upgrade
+assert	issabel_f2b_exec_t	tlania_f2b_exec_t	content	P7	SELinux type: relabel after the upgrade
+assert	issabel-firewall.service	tlania-firewall.service	all	P7	systemd unit: enable state carried over by the upgrade scriptlet
+assert	issabel-firstboot.service	tlania-firstboot.service	all	P7	systemd unit
+assert	issabel-portknock.service	tlania-portknock.service	all	P7	systemd unit
+assert	issabel-geoip-update.timer	tlania-geoip-update.timer	all	P7	systemd timer
+assert	issabeldialer.service	tlaniadialer.service	all	P7	systemd unit
+assert	jail.d/issabel.conf	jail.d/tlania.conf	all	P7	fail2ban jail file; its ignoreip is edited from the GUI: data to migrate
+assert	issabel-gui	tlania-gui	content	P7	fail2ban jail/filter name
+assert	nftables-issabel	nftables-tlania	all	P7	fail2ban action
+assert	issabel-tts.agi	tlania-tts.agi	all	ext	AGI name: admin dialplan in *_custom.conf may call it (reported, D18)
+assert	issabel-conference-booking	tlania-conference-booking	content	ext	dialplan context: admin *_custom.conf may jump to it (reported, D18)
+assert	authentication = "issabel"	authentication = "tlania"	content	P7	prosody auth module name in issabel.cfg.lua
+assert	Issabel Phonebook - Internal	Tlania Phonebook - Internal	content	ext	display name in provisioned phone configs (re-provisioning updates it)
+# --- D15 logo/artwork file names (artwork replaced in Phase 6) ---
+asset	issabel_logo_mini.png	tlania_logo_mini.png	names	-	D15 logo (framework themes, registration)
+asset	issabel_logo_mini2.png	tlania_logo_mini2.png	names	-	D15 logo (framework images, themes)
+asset	issabel_logo_pattern.png	tlania_logo_pattern.png	names	-	D15 loading spinner (dashboard appletgrid.tpl:15)
+asset	issabelpbx.png	tlaniapbx.png	names	-	D15 PBX logo (admin/images)
+asset	issabelpbx_small.png	tlaniapbx_small.png	names	-	D15 PBX footer logo (BRAND_IMAGE_ISSABELPBX_FOOT)
+asset	gota-issabel.png	gota-tlania.png	names	-	D15 map marker (sec_geoip_map)
+asset	uk_network_issabel.png	uk_network_tlania.png	names	-	D15 help screenshot (dashboard help)
+asset	animIssabel.json	animTlania.json	names	-	D15 Lottie animation (its layer names are artwork, replaced in Phase 6)
+asset	little_issabel.wav	little_tlania.wav	names	-	music-on-hold file name (sound is kept)
+asset	do_issabel_dream_of_electric_sheep.wav	do_tlania_dream_of_electric_sheep.wav	names	-	music-on-hold file name (sound is kept)
