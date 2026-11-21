@@ -1,7 +1,8 @@
 # Requisitos y hardware
 
-Tlania 1.0 se instala en equipos x86_64 con CPU x86-64-v3 (con AVX2), arranque UEFI o BIOS y al
-menos un disco de 20 GB. La ISO instala sin conexión a Internet.
+Tlania 0.1.0 alpha se instala en equipos x86_64 con CPU x86-64-v3 (con AVX2), arranque UEFI
+(con o sin Secure Boot) o BIOS y al menos un disco de 20 GB. La ISO instala sin conexión a
+Internet. Es una prueba de concepto, no apta para producción.
 
 ## Mínimos y referencia
 
@@ -10,7 +11,7 @@ menos un disco de 20 GB. La ISO instala sin conexión a Internet.
 | CPU | 2 vCPU x86-64-v3 (AVX2) | 2 vCPU |
 | Memoria | 4 GB | 7,5 GB |
 | Disco | 20 GB | 70 GB |
-| Firmware | UEFI (q35 + OVMF) | — |
+| Firmware | BIOS (SeaBIOS), UEFI (q35 + OVMF) y UEFI con Secure Boot | — |
 | Red | ninguna durante la instalación | una interfaz con salida a Internet para `dnf` |
 
 La columna "mínimo probado" es la máquina virtual con la que se probó la instalación desde la ISO;
@@ -20,8 +21,8 @@ dimensione la memoria y el disco según el número de llamadas simultáneas y de
 ## CPU
 
 La ISO de Tlania se construye sobre la ISO x86_64 de AlmaLinux 10.3, que exige CPUs x86-64-v3
-(AVX2). AlmaLinux publica además una variante x86_64_v2 para equipos sin AVX2; Tlania 1.0 no
-ofrece esa variante.
+(AVX2). AlmaLinux publica además una variante x86_64_v2 para equipos sin AVX2; Tlania 0.1.0 alpha
+no ofrece esa variante.
 
 ## Red y puertos
 
@@ -43,7 +44,7 @@ preferir IPv4 sin desactivar IPv6 (añadir `precedence ::ffff:0:0/96  100` a `/e
 
 ## Hardware de telefonía
 
-Tlania 1.0 no incluye DAHDI: las tarjetas analógicas o digitales (FXO/FXS, E1/T1) no se soportan
+Tlania 0.1.0 alpha no incluye DAHDI: las tarjetas analógicas o digitales (FXO/FXS, E1/T1) no se soportan
 en esta versión. Use pasarelas SIP (por ejemplo una Grandstream GXW410x, ver
 [Troncales](12-troncales.md)). Ver [Límites conocidos](15-limites-conocidos.md).
 
@@ -51,7 +52,8 @@ en esta versión. Use pasarelas SIP (por ejemplo una Grandstream GXW410x, ver
 
 | Dato | Fuente |
 |---|---|
-| VM de instalación: 2 vCPU, 4 GB, 20 GB, UEFI | `tlania-distro/docs/installer/prototypes.md:30` |
+| VM de instalación: 2 vCPU, 4 GB, 20 GB, UEFI | `tlania-distro/docs/installer/prototypes.md:30`; `iso/test-install.sh:150,174` |
+| BIOS, UEFI y Secure Boot probados con la ISO final | `docs/installer/results.md:32-36,145-147` |
 | Servidor de referencia | `tlaniaPBX/docs/modernization/install-el10/00-servidor.md:37-40` |
 | x86-64-v3 / variante v2 de AlmaLinux | `tlania-distro/docs/research/05-distro-evaluation.md:26`, `docs/research/03-target-decision.md:29`, `docs/research/06-installer-evaluation.md:31` |
 | ISO base AlmaLinux 10.3 x86_64 | `tlania-distro/docs/installer/prototypes.md:16` |

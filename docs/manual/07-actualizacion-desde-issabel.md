@@ -51,7 +51,7 @@ desde los paquetes nuevos. Por eso primero se instala una última versión de lo
 - Los archivos propios del administrador (`/etc/asterisk/*_custom.conf`) no se modifican; al final
   se listan los que mencionan nombres de Issabel para revisarlos a mano.
 - Nombres nuevos de paquetes, rutas, servicios y tablas: ver las
-  [notas de la versión](../release/notes-1.0.md#cambios-incompatibles-respecto-de-issabel).
+  [notas de la versión](../release/notes-0.1.0-alpha.md#cambios-incompatibles-respecto-de-issabel).
 
 ### Si la actualización se interrumpe
 
