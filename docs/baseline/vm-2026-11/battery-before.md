@@ -64,3 +64,9 @@ Not identical. Zero failures everywhere and 0 new AVC denials, but counts differ
 
 - VM: `/root/issabel-install/final-run-t07.log`, `/root/issabel-install/pages/report.txt`, `/root/issabel-install/func/a.txt`, `/root/issabel-install/func/b.txt` (func/ and pages/ overwritten by this run)
 - Dev machine (scratch, not durable): `/tmp/claude-1001/-home-desarrollo-github-PBX/2e135d90-db0d-4d24-9f5d-5e90b8fdf7bd/scratchpad/t07-vmsh.log`
+
+## Rerun of stage 11 in the right order (2026-11-21 00:12, parent)
+The first run ran stage `09` (cleanup, removes GUITEST 7901-7907) before `11`, so 2 service checks skipped and 23 fewer ran. Rerun `vm.sh 01 11 09` (PSTN=0): **services PASS=186 FAIL=0 SKIP=0** (webmail now runs; the `FAILURE(not-authorized)` and `LOGIN-REFUSED` lines are the expected negative-auth checks).
+
+## Baseline adopted for later phases (S7)
+pages 84/0, func A 354/0 (2 SKIP: conference live participant needs the lab dialplan 600@test; restore of custom sounds skipped because the directory holds non-test files), func B 459/0, register 5/0, call/CDR 3/0, objects 2/0, telephony 28/0, transport 13/13, services 186/0, SELinux 0 new AVC. Differences from L9 (2026-11-19) are test-suite growth (pages +1, B +2, telephony +2, services +15 incl. webmail) and the two A skips; no failure anywhere. Stage order for every later battery: `setup 00 01 02 03 04 05 06 11 10 09`.
