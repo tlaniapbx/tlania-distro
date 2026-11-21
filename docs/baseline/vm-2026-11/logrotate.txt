@@ -1,0 +1,140 @@
+## ls -lZ /etc/logrotate.d
+total 104
+-rw-r--r--. 1 root root system_u:object_r:asterisk_etc_t:s0  273 nov 18 21:00 asterisk
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0            91 jun 15  2025 bootlog
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           130 jun 22  2020 btmp
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0            98 nov  9 18:00 certbot
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           160 ago 27  2025 chrony
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           187 dic 11  2025 cyrus-imapd
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0            88 abr 24  2024 dnf
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           234 abr 25  2024 fail2ban
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0            93 ago 25 11:43 firewalld
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           331 oct 13 18:00 httpd
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           172 feb 15  2025 iscsiuiolog
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           101 nov 18 18:00 issabelAudit.logrotate
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0            99 nov 18 18:00 issabelEmailStats.logrotate
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           105 nov 19 18:00 issabelpbx.logrotate
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           162 nov 11 18:00 kvm_stat
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0          1702 oct 20 18:00 mariadb
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           203 nov 17 18:00 php-fpm
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           247 sep 26 18:00 prosody
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           308 sep 10  2025 psacct
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           107 oct 26 18:00 roundcubemail
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           221 sep  8 18:00 rsyslog
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           155 ago 16 18:00 samba
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0            68 nov 28  2024 sa-update
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           307 sep  7 18:00 sssd
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           188 ago 17 18:00 vsftpd
+-rw-r--r--. 1 root root system_u:object_r:etc_t:s0           145 jul 26  2021 wtmp
+
+## ls -ldZ /var/log/asterisk
+drwxrwxr-x. 5 asterisk asterisk unconfined_u:object_r:asterisk_log_t:s0 183 nov 18 21:11 /var/log/asterisk
+total 53008
+drwxrwxr-x. 2 asterisk asterisk unconfined_u:object_r:asterisk_log_t:s0       24 nov 18 21:34 cdr-csv
+drwxrwxr-x. 2 asterisk asterisk unconfined_u:object_r:asterisk_log_t:s0        6 nov 18 20:53 cdr-custom
+drwxrwxr-x. 2 asterisk asterisk unconfined_u:object_r:asterisk_log_t:s0        6 nov 18 20:53 cel-custom
+-rw-rw-r--. 1 asterisk asterisk system_u:object_r:asterisk_log_t:s0     29780244 nov 20 23:55 full
+-rw-rw-r--. 1 asterisk asterisk unconfined_u:object_r:asterisk_log_t:s0    41964 nov 18 21:11 issabelpbx_dbug
+-rw-rw-r--. 1 asterisk asterisk unconfined_u:object_r:asterisk_log_t:s0  2276411 nov 20 23:55 issabelpbx.log
+-rw-rw-r--. 1 asterisk asterisk system_u:object_r:asterisk_log_t:s0     16360093 nov 20 23:56 messages
+-rw-rw-r--. 1 asterisk asterisk system_u:object_r:asterisk_log_t:s0         2218 nov 18 21:11 messages.log
+-rw-rw-r--. 1 asterisk asterisk system_u:object_r:asterisk_log_t:s0        14809 nov 20 23:55 queue_log
+-rw-rw-r--. 1 asterisk asterisk system_u:object_r:asterisk_log_t:s0      3504800 nov 20 23:56 security
+
+## ausearch logrotate
+<no matches>
+
+## journal
+nov 19 00:24:20 localhost.localdomain systemd[1]: Starting logrotate.service - Rotate log files...
+nov 19 00:24:20 localhost.localdomain logrotate[245592]: error: failed to open config file asterisk: Permiso denegado
+nov 19 00:24:20 localhost.localdomain logrotate[245592]: error: found error in file asterisk, skipping
+nov 19 00:24:21 localhost.localdomain logrotate[245592]: error: skipping "/var/log/asterisk/issabelpbx.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+nov 19 00:24:21 localhost.localdomain systemd[1]: logrotate.service: Main process exited, code=exited, status=1/FAILURE
+nov 19 00:24:21 localhost.localdomain systemd[1]: logrotate.service: Failed with result 'exit-code'.
+nov 19 00:24:21 localhost.localdomain systemd[1]: Failed to start logrotate.service - Rotate log files.
+nov 20 00:54:29 localhost.localdomain systemd[1]: Starting logrotate.service - Rotate log files...
+nov 20 00:54:29 localhost.localdomain logrotate[1078475]: error: failed to open config file asterisk: Permiso denegado
+nov 20 00:54:29 localhost.localdomain logrotate[1078475]: error: found error in file asterisk, skipping
+nov 20 00:54:29 localhost.localdomain logrotate[1078475]: error: skipping "/var/log/asterisk/issabelpbx.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+nov 20 00:54:29 localhost.localdomain systemd[1]: logrotate.service: Main process exited, code=exited, status=1/FAILURE
+nov 20 00:54:29 localhost.localdomain systemd[1]: logrotate.service: Failed with result 'exit-code'.
+nov 20 00:54:29 localhost.localdomain systemd[1]: Failed to start logrotate.service - Rotate log files.
+
+## logrotate -d
+reading config file asterisk
+reading config file issabelAudit.logrotate
+reading config file issabelEmailStats.logrotate
+reading config file issabelpbx.logrotate
+error: issabelpbx.logrotate:1 duplicate log entry for /var/log/asterisk/issabelpbx.log
+error: found error in file issabelpbx.logrotate, skipping
+rotating pattern: /var/log/asterisk/*.log /var/log/asterisk/queue_log /var/log/asterisk/mmlog weekly empty log files are not rotated, (52 rotations), old logs are removed
+considering log /var/log/asterisk/issabelpbx.log
+error: skipping "/var/log/asterisk/issabelpbx.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+considering log /var/log/asterisk/messages.log
+error: skipping "/var/log/asterisk/messages.log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+considering log /var/log/asterisk/queue_log
+error: skipping "/var/log/asterisk/queue_log" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+considering log /var/log/asterisk/mmlog
+error: skipping "/var/log/asterisk/mmlog" because parent directory has insecure permissions (It's world writable or writable by group which is not "root") Set "su" directive in config file to tell logrotate which user/group should be used for rotation.
+  log /var/log/chrony/*.log does not exist -- skipping
+  log /var/log/imapd.log does not exist -- skipping
+  log /var/log/auth.log does not exist -- skipping
+considering log /var/log/httpd/error_log
+considering log /var/log/httpd/ssl_error_log
+  log /var/log/iscsiuio.log does not exist -- skipping
+rotating pattern: /var/log/issabel/audit.log monthly empty log files are rotated, (24 rotations), old logs are removed
+considering log /var/log/issabel/audit.log
+rotating pattern: /var/log/issabel/postfix_stats.log weekly empty log files are rotated, (5 rotations), old logs are removed
+considering log /var/log/issabel/postfix_stats.log
+rotating pattern: /var/log/asterisk/issabelpbx.log weekly empty log files are rotated, (5 rotations), old logs are removed
+  log /var/log/kvm_stat.csv does not exist -- skipping
+considering log /var/log/php-fpm/error.log
+considering log /var/log/roundcubemail/errors.log
+  log /var/log/samba/*log* does not exist -- skipping
+  log /var/log/sa-update.log does not exist -- skipping
+  log /var/log/sssd/*.log does not exist -- skipping
+  log /var/log/vsftpd.log does not exist -- skipping
+  log /var/log/xferlog does not exist -- skipping
+
+## cat logrotate.d/asterisk
+/var/log/asterisk/*.log /var/log/asterisk/queue_log /var/log/asterisk/mmlog {
+	weekly
+	missingok
+	rotate 52
+	compress
+	delaycompress
+	notifempty
+	create 640 root root
+	sharedscripts
+	postrotate
+		/usr/sbin/asterisk -rx 'logger reload' > /dev/null 2> /dev/null
+	endscript
+}
+
+## owners
+/etc/logrotate.d/asterisk el archivo /etc/logrotate.d/asterisk no es propiedad de ningún paquete
+/etc/logrotate.d/bootlog plymouth-24.004.60-17.el10.alma.2.x86_64
+/etc/logrotate.d/btmp logrotate-3.22.0-5.el10.x86_64
+/etc/logrotate.d/certbot certbot-5.5.0-1.el10_3.noarch
+/etc/logrotate.d/chrony chrony-4.8-2.el10.x86_64
+/etc/logrotate.d/cyrus-imapd cyrus-imapd-3.8.3-10.el10.x86_64
+/etc/logrotate.d/dnf dnf-data-4.20.0-28.el10.alma.1.noarch
+/etc/logrotate.d/fail2ban fail2ban-server-1.1.0-6.el10_0.noarch
+/etc/logrotate.d/firewalld firewalld-2.4.3-4.el10_2.noarch
+/etc/logrotate.d/httpd httpd-core-2.4.63-13.el10_2.8.x86_64
+/etc/logrotate.d/iscsiuiolog iscsi-initiator-utils-iscsiuio-6.2.1.11-4.git4b3e853.el10.x86_64
+/etc/logrotate.d/issabelAudit.logrotate issabel-framework-5.0.0-26.noarch
+/etc/logrotate.d/issabelEmailStats.logrotate issabel-framework-5.0.0-26.noarch
+/etc/logrotate.d/issabelpbx.logrotate issabelPBX-2.12.0-22.noarch
+/etc/logrotate.d/kvm_stat kernel-tools-6.12.0-264.16.1.el10_3.x86_64
+/etc/logrotate.d/mariadb mariadb11.8-server-11.8.8-2.el10_2.alma.2.x86_64
+/etc/logrotate.d/php-fpm php-fpm-8.5.13-1.module_php.8.5.el10.remi.x86_64
+/etc/logrotate.d/prosody prosody-13.0.7-1.el10_3.x86_64
+/etc/logrotate.d/psacct psacct-6.6.4-26.el10.x86_64
+/etc/logrotate.d/roundcubemail roundcubemail-1.6.20-1.el10_3.noarch
+/etc/logrotate.d/rsyslog rsyslog-8.2604.0-5.el10_3.1.x86_64
+/etc/logrotate.d/samba samba-common-4.24.5-101.el10.noarch
+/etc/logrotate.d/sa-update spamassassin-4.0.1-5.el10_0.x86_64
+/etc/logrotate.d/sssd sssd-common-2.13.1-3.el10_3.x86_64
+/etc/logrotate.d/vsftpd vsftpd-3.0.5-13.el10.x86_64
+/etc/logrotate.d/wtmp logrotate-3.22.0-5.el10.x86_64

@@ -1,0 +1,39 @@
+--- x/etc/postfix/main.cf	2026-06-24 18:00:00.000000000 -0600
++++ /etc/postfix/main.cf	2026-11-20 23:55:53.927318687 -0600
+@@ -136,7 +136,7 @@
+ #inet_interfaces = all
+ #inet_interfaces = $myhostname
+ #inet_interfaces = $myhostname, localhost
+-inet_interfaces = localhost
++inet_interfaces = all
+ 
+ # Enable IPv4, and IPv6 if supported
+ inet_protocols = all
+@@ -737,7 +737,7 @@
+ # trusted to sign either remote SMTP server certificates or intermediate CA
+ # certificates.
+ #
+-smtp_tls_CAfile = /etc/pki/tls/certs/ca-bundle.crt
++smtp_tls_CAfile = 
+ 
+ # Use TLS if this is supported by the remote SMTP server, otherwise use
+ # plaintext (opportunistic TLS outbound).
+@@ -747,3 +747,18 @@
+ default_database_type = lmdb
+ shlib_directory = /usr/lib64/postfix
+ meta_directory = /etc/postfix
++virtual_transport = lmtp:unix:/run/cyrus/socket/lmtp
++mynetworks = /etc/postfix/network_table
++virtual_alias_maps = lmdb:/etc/postfix/virtual
++smtpd_recipient_restrictions = permit_mynetworks, permit_auth_destination, defer_unauth_destination
++smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, defer_unauth_destination
++virtual_mailbox_domains = guitest.invalid
++relayhost = 
++broken_sasl_auth_clients = yes
++smtp_sasl_auth_enable = no
++smtpd_tls_received_header = no
++smtp_tls_note_starttls_offer = no
++smtp_sasl_security_options = noplaintext, noanonymous
++smtpd_tls_loglevel = 0
++smtp_sasl_password_maps = 
++smtpd_tls_auth_only = no

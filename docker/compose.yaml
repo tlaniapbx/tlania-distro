@@ -1,0 +1,95 @@
+name: issabel-dev
+
+networks:
+  pbxnet:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+# Image layers (build-only, never started). Build order: base -> asterisk -> framework -> issabelpbx.
+# The Makefile builds them in order; no buildx needed.
+services:
+  base:
+    image: issabel/base:alma10
+    build:
+      context: .
+      dockerfile: base/Dockerfile
+      args:
+        PHP_STREAM: ${PHP_STREAM:-remi-8.5}
+        MARIADB_PKG: ${MARIADB_PKG:-mariadb11.8}
+    profiles: ["build-only"]
+
+  asterisk:
+    image: issabel/pbx:alma10-ast${ASTERISK_VERSION:-24.0.0}
+    build:
+      context: .
+      dockerfile: asterisk/Dockerfile
+      args:
+        BASE_IMAGE: issabel/base:alma10
+        ASTERISK_VERSION: ${ASTERISK_VERSION:-24.0.0}
+    profiles: ["build-only"]
+
+  framework:
+    image: issabel/framework:alma10
+    build:
+      context: ../..                  # workspace root Tlania/: needs ../../tlania-framework, tlania-firstboot, tlania-config_helpers
+      dockerfile: tlania-distro/docker/framework/Dockerfile
+      args:
+        BASE_IMAGE: issabel/pbx:alma10-ast${ASTERISK_VERSION:-24.0.0}
+    profiles: ["build-only"]
+
+  issabelpbx:
+    image: issabel/issabelpbx:alma10
+    build:
+      context: ../..                  # workspace root Tlania/: needs ../../tlaniaPBX
+      dockerfile: tlania-distro/docker/issabelpbx/Dockerfile
+      args:
+        BASE_IMAGE: issabel/framework:alma10
+    profiles: ["build-only"]
+
+  # Runtime container. PBX_IMAGE selects the layer to run
+  # (e.g. PBX_IMAGE=issabel/pbx:alma10-ast24.0.0 for Asterisk only,
+  # PBX_IMAGE=issabel/issabelpbx:alma10 for framework + issabelPBX).
+  pbx:
+    image: ${PBX_IMAGE:-issabel/framework:alma10}
+    hostname: issabel-dev
+    # systemd as PID 1
+    cgroup: host
+    tmpfs: [/run, /run/lock, /tmp]
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - ..:/workspace:ro          # Issabel repos, read-only, for porting and linting
+    stop_signal: SIGRTMIN+3
+    networks:
+      pbxnet:
+        ipv4_address: 172.30.0.10
+    # Published on localhost only: never expose a test PBX to the network.
+    ports:
+      - "127.0.0.1:${PBX_HTTP_PORT:-18080}:80"
+      - "127.0.0.1:${PBX_HTTPS_PORT:-18443}:443"
+      - "127.0.0.1:${PBX_SIP_PORT:-15060}:5060/udp"
+      # issabelPBX binds its PJSIP transport-udp to 5060 without chan_sip
+      # (Asterisk 21+, published above); 5066 only where chan_sip is loaded.
+      - "127.0.0.1:${PBX_PJSIP_PORT:-15066}:5066/udp"
+
+  sipp:
+    image: issabel/sipp:${SIPP_VERSION:-v3.8.0}
+    build:
+      context: .
+      dockerfile: sipp/Dockerfile
+    profiles: ["test"]
+    # No fixed IP: back-to-back "compose run" containers would collide on it.
+    # Asterisk identifies the whole 172.30.0.0/24 as the sipp endpoint.
+    networks: [pbxnet]
+
+  # Fixed-IP sipp for the auth/registration tests (tests/sipp/register_auth.sh):
+  # the pbx identifies 172.30.0.50/32 with the authenticated endpoint 700
+  # (/32 beats the /24 anonymous identify by longest-prefix), so REGISTER
+  # flows are deterministic. Ephemeral sipp containers keep using other IPs.
+  sipptest:
+    image: issabel/sipp:${SIPP_VERSION:-v3.8.0}
+    profiles: ["test"]
+    entrypoint: ["/bin/sh", "-c", "sleep 100000"]
+    networks:
+      pbxnet:
+        ipv4_address: 172.30.0.50

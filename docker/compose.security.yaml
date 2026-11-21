@@ -1,0 +1,7 @@
+# Test-only override for the security layer (D7): nftables needs NET_ADMIN
+# inside the container network namespace. Use with
+#   docker compose -f compose.yaml -f compose.security.yaml up -d pbx
+# Ports stay published on 127.0.0.1 only (compose.yaml).
+services:
+  pbx:
+    cap_add: [NET_ADMIN, NET_RAW]

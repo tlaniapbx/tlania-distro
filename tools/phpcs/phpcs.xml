@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<ruleset name="Issabel-PHP8">
+    <description>PHP 8.3/8.4 compatibility check for the Issabel repositories.</description>
+
+    <arg name="extensions" value="php,inc,agi,module"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <ini name="memory_limit" value="1G"/>
+
+    <config name="testVersion" value="8.3-8.4"/>
+    <rule ref="PHPCompatibility"/>
+
+    <exclude-pattern>*/.git/*</exclude-pattern>
+    <exclude-pattern>*/build/2.5/*</exclude-pattern>
+    <exclude-pattern>*/build/4.0/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/tools/phpcs/*</exclude-pattern>
+    <!-- bundled third-party libraries (upstream code, not ported here) -->
+    <exclude-pattern>*/libs/tcpdf/*</exclude-pattern>
+    <exclude-pattern>*/libs/smarty/*</exclude-pattern>
+</ruleset>

@@ -1,0 +1,2922 @@
+{
+  "summary": {
+    "label": "issabel-dev-pbx-1",
+    "base": "https://127.0.0.1:18443",
+    "started": "2026-11-18T05:54:13.924Z",
+    "finished": "2026-11-18T05:58:57.677Z",
+    "pages": 83,
+    "pass": 80,
+    "fail": 3,
+    "libVersions": {
+      "jquery=1.11.2 ui=1.11.4 bootstrap=pre-3.1 (no VERSION) validate=present migrate=present": 83,
+      "jquery=3.6.0 ui=null bootstrap=null validate=null migrate=3.4.0": 2,
+      "jquery=null ui=null bootstrap=null validate=null migrate=null": 2
+    },
+    "grouped": [
+      {
+        "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) @ /modules/cdrreport/lang/datatables.en.json:0",
+        "pages": [
+          "cdrreport",
+          "reports"
+        ]
+      },
+      {
+        "error": "request: 404 xhr /modules/cdrreport/lang/datatables.en.json",
+        "pages": [
+          "cdrreport",
+          "reports"
+        ]
+      },
+      {
+        "error": "console: Failed to load resource: the server responded with a status of 404 (Not Found) @ /modules/monitoring/lang/datatables.en.json:0",
+        "pages": [
+          "monitoring"
+        ]
+      },
+      {
+        "error": "request: 404 xhr /modules/monitoring/lang/datatables.en.json",
+        "pages": [
+          "monitoring"
+        ]
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "system",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=system",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "agenda",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=agenda",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: 1 jQuery UI dialog(s) initialised",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "email_admin",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=email_admin",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "pbxconfig",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=pbxconfig",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/admin/config.php",
+          "jquery": "3.6.0",
+          "jqueryUI": null,
+          "bootstrap": null,
+          "validate": null,
+          "migrate": "3.4.0"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 1,
+      "pass": true
+    },
+    {
+      "id": "reports",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=reports",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=cdrreport&rawmode=yes&loading=yes",
+          "jquery": null,
+          "jqueryUI": null,
+          "bootstrap": null,
+          "validate": null,
+          "migrate": null
+        }
+      ],
+      "consoleErrors": [
+        {
+          "stage": "load",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "src": "/modules/cdrreport/lang/datatables.en.json:0"
+        }
+      ],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "stage": "load",
+          "status": 404,
+          "type": "xhr",
+          "url": "/modules/cdrreport/lang/datatables.en.json",
+          "jscss": false
+        }
+      ],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 1,
+      "pass": false
+    },
+    {
+      "id": "extras",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=extras",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "my_extension",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=my_extension",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "security",
+      "parent": "",
+      "type": "",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=security",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "calendar",
+      "parent": "agenda",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=calendar",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: 1 jQuery UI dialog(s) initialised",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "address_book",
+      "parent": "agenda",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=address_book",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "billing_rates",
+      "parent": "billing",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=billing_rates",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "billing_report",
+      "parent": "billing",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=billing_report",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "dest_distribution",
+      "parent": "billing",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=dest_distribution",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: input found, popup not visible",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "billing_setup",
+      "parent": "billing",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=billing_setup",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "email_domains",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=email_domains",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "email_accounts",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=email_accounts",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "email_relay",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=email_relay",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "antispam",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=antispam",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "remote_smtp",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=remote_smtp",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "email_list",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=email_list",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "email_stats",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=email_stats",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "vacations",
+      "parent": "email_admin",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=vacations",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: input found, popup not visible",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "extensions_batch",
+      "parent": "endpoints",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=extensions_batch",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "qr_batch",
+      "parent": "endpoints",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=qr_batch",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [
+        {
+          "stage": "load",
+          "text": "A <select> tag was parsed within another <select> tag and was converted into </select>. Please add the missing </select> end tag.",
+          "src": "/index.php?menu=qr_batch:1052"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "meet",
+      "parent": "extras",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=meet",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_fb_admin",
+      "parent": "fail2ban",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_fb_admin",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_fb_banned",
+      "parent": "fail2ban",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_fb_banned",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "myex_config",
+      "parent": "my_extension",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=myex_config",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "network_parameters",
+      "parent": "network",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=network_parameters",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=network&action=editInterfase&id=eth0",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present",
+          "stage": "edit-link"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: followed ?menu=network&action=editInterfase&id=eth0"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "dhcp_server",
+      "parent": "network",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=dhcp_server",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "dhcp_clientlist",
+      "parent": "network",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=dhcp_clientlist",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "dhcp_by_mac",
+      "parent": "network",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=dhcp_by_mac",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "ping",
+      "parent": "network",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=ping",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "pbxadmin",
+      "parent": "pbxconfig",
+      "type": "framed",
+      "link": "/admin/",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=pbxadmin",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/admin/config.php",
+          "jquery": "3.6.0",
+          "jqueryUI": null,
+          "bootstrap": null,
+          "validate": null,
+          "migrate": "3.4.0"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 1,
+      "pass": true
+    },
+    {
+      "id": "control_panel",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=control_panel",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [
+        {
+          "stage": "load",
+          "text": "You are running a production build of Ember on localhost and won't receive detailed error messages. If you want full error messages please use the non-minified build provided on the Ember website.",
+          "src": "/modules/control_panel/themes/default/js/ember-1.5.1.min.js:9"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "voicemail",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=voicemail",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "monitoring",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=monitoring",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [
+        {
+          "stage": "load",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "src": "/modules/monitoring/lang/datatables.en.json:0"
+        }
+      ],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "stage": "load",
+          "status": 404,
+          "type": "xhr",
+          "url": "/modules/monitoring/lang/datatables.en.json",
+          "jscss": false
+        }
+      ],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": false
+    },
+    {
+      "id": "endpoints",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=endpoints",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "conference",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=conference",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "tools",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=tools",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "endpoint_configurator",
+      "parent": "pbxconfig",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=endpoint_configurator",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [
+        {
+          "stage": "load",
+          "text": "You are running a production build of Ember on localhost and won't receive detailed error messages. If you want full error messages please use the non-minified build provided on the Ember website.",
+          "src": "/modules/endpoint_configurator/themes/default/js/ember-1.5.1.min.js:9"
+        }
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "language",
+      "parent": "preferences",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=language",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "time_config",
+      "parent": "preferences",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=time_config",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: opened",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "themes_system",
+      "parent": "preferences",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=themes_system",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "currency",
+      "parent": "preferences",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=currency",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "cdrreport",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=cdrreport",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=cdrreport&rawmode=yes&loading=yes",
+          "jquery": null,
+          "jqueryUI": null,
+          "bootstrap": null,
+          "validate": null,
+          "migrate": null
+        }
+      ],
+      "consoleErrors": [
+        {
+          "stage": "load",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "src": "/modules/cdrreport/lang/datatables.en.json:0"
+        }
+      ],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "stage": "load",
+          "status": 404,
+          "type": "xhr",
+          "url": "/modules/cdrreport/lang/datatables.en.json",
+          "jscss": false
+        }
+      ],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 1,
+      "pass": false
+    },
+    {
+      "id": "channelusage",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=channelusage",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "billing",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=billing",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "asterisk_log",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=asterisk_log",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "graphic_report",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=graphic_report",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: input found, popup not visible",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "summary_by_extension",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=summary_by_extension",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "missed_calls",
+      "parent": "reports",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=missed_calls",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_rules",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_rules",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: skipped (locator.click: Timeout 3000ms exceeded.)",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_ports",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_ports",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_portknock_if",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_portknock_if",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_portknock_users",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_portknock_users",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_whitelist",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_whitelist",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_geoip_key",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_geoip_key",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_geoip_map",
+      "parent": "sec_firewall",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_geoip_map",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_firewall",
+      "parent": "security",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_firewall",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: skipped (locator.click: Timeout 3000ms exceeded.)",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "fail2ban",
+      "parent": "security",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=fail2ban",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_accessaudit",
+      "parent": "security",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_accessaudit",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_weak_keys",
+      "parent": "security",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_weak_keys",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_advanced_settings",
+      "parent": "security",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_advanced_settings",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sec_letsencrypt",
+      "parent": "security",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sec_letsencrypt",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "dashboard",
+      "parent": "sysdash",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=dashboard",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "applet_admin",
+      "parent": "sysdash",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=applet_admin",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "sysdash",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=sysdash",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "network",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=network",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=network&action=editInterfase&id=eth0",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present",
+          "stage": "edit-link"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: followed ?menu=network&action=editInterfase&id=eth0"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "usermgr",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=usermgr",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=userlist&action=edit&id_user=1",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present",
+          "stage": "edit-link"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: followed ?menu=userlist&action=edit&id_user=1"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "shutdown",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=shutdown",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "hardware_detector",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=hardware_detector",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "backup_restore",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=backup_restore",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "betachannel",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=betachannel",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "storage",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=storage",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "preferences",
+      "parent": "system",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=preferences",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "asterisk_cli",
+      "parent": "tools",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=asterisk_cli",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "file_editor",
+      "parent": "tools",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=file_editor",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=file_editor&action=edit&file=asterisk.conf&search=",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present",
+          "stage": "edit-link"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: followed ?menu=file_editor&action=edit&file=asterisk.conf&search="
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "festival",
+      "parent": "tools",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=festival",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "recordings",
+      "parent": "tools",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=recordings",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "userlist",
+      "parent": "usermgr",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=userlist",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        },
+        {
+          "url": "/index.php?menu=userlist&action=edit&id_user=1",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present",
+          "stage": "edit-link"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: followed ?menu=userlist&action=edit&id_user=1"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "grouplist",
+      "parent": "usermgr",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=grouplist",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    },
+    {
+      "id": "group_permission",
+      "parent": "usermgr",
+      "type": "module",
+      "link": "",
+      "httpStatus": 200,
+      "loginShown": false,
+      "versions": [
+        {
+          "url": "/index.php?menu=group_permission",
+          "jquery": "1.11.2",
+          "jqueryUI": "1.11.4",
+          "bootstrap": "pre-3.1 (no VERSION)",
+          "validate": "present",
+          "migrate": "present"
+        }
+      ],
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "jqmigrate": [],
+      "interactions": [
+        "sidebar-collapse: toggled twice",
+        "sidebar-submenu: opened",
+        "dropdown: clicked",
+        "datepicker: none",
+        "dialog: none",
+        "edit-link: none"
+      ],
+      "frames": 0,
+      "pass": true
+    }
+  ]
+}

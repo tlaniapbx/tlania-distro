@@ -1,0 +1,17 @@
+## firewall-cmd --list-all-zones (active)
+Waiting on dbus connection...
+FirewallD is not running
+
+## nft tables/chains/sets (names only)
+table inet issabel {
+	set f2b_v4 {
+	set f2b_v6 {
+	set whitelist_v4 {
+	set whitelist_v6 {
+	chain input {
+	chain forward {
+	chain output {
+	chain issabel_input {
+	chain issabel_forward {
+	chain issabel_output {
+	chain geoip {

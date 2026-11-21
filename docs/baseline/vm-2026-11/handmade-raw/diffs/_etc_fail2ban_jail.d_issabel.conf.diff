@@ -1,0 +1,115 @@
+--- x/etc/fail2ban/jail.d/issabel.conf	2026-11-18 18:00:00.000000000 -0600
++++ /etc/fail2ban/jail.d/issabel.conf	2026-11-20 23:55:31.205382726 -0600
+@@ -15,70 +15,70 @@
+ logpath = /var/log/asterisk/messages
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-auth]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-badbots]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-noscript]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-overflows]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-nohome]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-botsearch]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-fakegooglebot]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-modsecurity]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [apache-shellshock]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [sshd]
+ banaction = nftables-issabel
+@@ -92,14 +92,14 @@
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [postfix-sasl]
+ banaction = nftables-issabel
+ enabled = 1
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [asterisk-ami]
+ banaction = nftables-issabel
+@@ -108,7 +108,7 @@
+ logpath = /var/log/asterisk/messages
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
+ 
+ [issabel-gui]
+ banaction = nftables-issabel
+@@ -117,4 +117,4 @@
+ logpath = /var/log/issabel/audit.log
+ maxretry = 5
+ bantime = 43200
+-ignoreip = 127.0.0.1 ::1
++ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184

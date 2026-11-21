@@ -1,0 +1,13 @@
+--- x/etc/httpd/conf/httpd.conf	2026-10-13 18:00:00.000000000 -0600
++++ /etc/httpd/conf/httpd.conf	2026-11-20 22:15:07.695359135 -0600
+@@ -68,8 +68,8 @@
+ # It is usually good practice to create a dedicated user and group for
+ # running httpd, as with most system services.
+ #
+-User apache
+-Group apache
++#User apache
++#Group apache
+ 
+ # 'Main' server configuration
+ #

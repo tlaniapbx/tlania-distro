@@ -1,0 +1,8 @@
+--- x/etc/sasl2/smtpd.conf	2026-06-24 18:00:00.000000000 -0600
++++ /etc/sasl2/smtpd.conf	2026-11-19 16:49:46.018621137 -0600
+@@ -1,2 +1,4 @@
+-pwcheck_method: saslauthd
++pwcheck_method: auxprop
+ mech_list: plain login
++auxprop_plugin: sasldb
++sasldb_path: /etc/sasl2/sasldb2

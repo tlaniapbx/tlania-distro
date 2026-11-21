@@ -1,0 +1,17 @@
+[Unit]
+Description=Issabel my_extension module first-boot install (docker, runs the RPM scriptlets)
+# Needs the framework databases, MariaDB and the system module already
+# installed (menus merged in order).
+After=issabel-systemmodule-init.service issabel-docker-init.service mariadb.service
+Requires=issabel-systemmodule-init.service mariadb.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/issabel-myextension-init
+TimeoutStartSec=10min
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

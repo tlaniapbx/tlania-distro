@@ -1,0 +1,113 @@
+## php -v
+PHP 8.5.13 (cli) (built: Nov 17 2026 14:30:51) (NTS gcc x86_64)
+Copyright (c) The PHP Group
+Built by Remi's RPM repository <https://rpms.remirepo.net/> #StandWithUkraine #NoAI
+Zend Engine v4.5.13, Copyright (c) Zend Technologies
+    with Zend OPcache v8.5.13, Copyright (c), by Zend Technologies
+
+## php -m
+[PHP Modules]
+bz2
+calendar
+Core
+ctype
+curl
+date
+dom
+enchant
+exif
+fileinfo
+filter
+ftp
+gd
+geoip
+gettext
+hash
+iconv
+imap
+intl
+json
+ldap
+lexbor
+libxml
+mbstring
+mysqli
+mysqlnd
+openssl
+pcntl
+pcre
+PDO
+pdo_mysql
+pdo_sqlite
+Phar
+posix
+random
+readline
+Reflection
+session
+shmop
+SimpleXML
+soap
+sockets
+sodium
+SPL
+sqlite3
+standard
+sysvmsg
+sysvsem
+sysvshm
+tokenizer
+uri
+xml
+xmlreader
+xmlwriter
+xsl
+Zend OPcache
+zip
+zlib
+
+[Zend Modules]
+Zend OPcache
+
+
+## php-fpm pool user/group
+[global]
+	pid = /run/php-fpm/php-fpm.pid
+	error_log = /var/log/php-fpm/error.log
+	syslog.ident = php-fpm
+	syslog.facility = 24
+	log_buffering = yes
+	log_level = unknown value
+	log_limit = 1024
+	emergency_restart_interval = 0s
+	emergency_restart_threshold = 0
+	process_control_timeout = 0s
+	process.max = 0
+	process.priority = undefined
+	daemonize = yes
+	rlimit_files = 0
+	rlimit_core = 0
+	events.mechanism = epoll
+	systemd_interval = 10s
+ 
+[www]
+	prefix = undefined
+	user = asterisk
+	group = asterisk
+	listen = /run/php-fpm/www.sock
+	listen.backlog = -1
+	listen.acl_users = asterisk,apache
+	listen.acl_groups = undefined
+	listen.owner = undefined
+	listen.group = undefined
+	listen.mode = undefined
+	listen.allowed_clients = 127.0.0.1
+	process.priority = undefined
+	process.dumpable = no
+	pm = dynamic
+	pm.max_children = 50
+	pm.start_servers = 5
+	pm.min_spare_servers = 5
+	pm.max_spare_servers = 35
+	pm.max_spawn_rate = 32
+	pm.process_idle_timeout = 10

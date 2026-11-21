@@ -1,0 +1,5 @@
+# Build context is the Tlania/ workspace root. Send only what this build COPYs.
+*
+!tlaniaPBX
+**/.git
+**/.github

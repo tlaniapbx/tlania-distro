@@ -1,0 +1,17 @@
+[Unit]
+Description=Issabel pbx module first-boot install (docker, runs the RPM scriptlets)
+# Needs issabelPBX installed (issabel-docker-init), MariaDB and Asterisk.
+After=issabel-docker-init.service mariadb.service asterisk.service
+Requires=issabel-docker-init.service mariadb.service
+Wants=asterisk.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/issabel-pbxmodule-init
+TimeoutStartSec=10min
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
