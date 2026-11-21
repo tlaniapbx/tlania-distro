@@ -1,4 +1,5 @@
 # Phase 2 — Package everything the VM has by hand (names unchanged)
+> **SUPERSEDED 2026-11-21 by D22 (base Debian 13): replaced by phase 13-15. Kept as the record of the EL10/RPM line (tag `el10-final`); unchecked boxes below are not pending work.**
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S7 · Route: inline · Depends on: Phase 1
 
 Objective: one layer at a time. Before renaming anything, the VM must be reproducible from RPMs alone: Asterisk as an RPM, no hand edits, no manual install step. Packages keep their `issabel-*` names here, so any failure is a packaging failure, not a rename failure.

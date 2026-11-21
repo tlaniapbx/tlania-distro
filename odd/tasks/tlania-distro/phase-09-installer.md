@@ -1,4 +1,5 @@
 # Phase 9 — Installer: ISO, kickstart, netinstall, automated install test
+> **SUPERSEDED 2026-11-21 by D22 (base Debian 13): replaced by phase 17. Kept as the record of the EL10/RPM line (tag `el10-final`); unchecked boxes below are not pending work.**
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S1, S7, D1, D2 · Route: inline · Depends on: Phase 8 (signed repo), Phase 2 (zero manual steps)
 
 Objective: boot the ISO, answer disk / network / root password, reboot, answer firstboot, log in to the Tlania web GUI. No Internet needed.

@@ -1,4 +1,5 @@
 # Phase 8 — Release package, signing key, dnf repository, release pipeline
+> **SUPERSEDED 2026-11-21 by D22 (base Debian 13): replaced by phase 16. Kept as the record of the EL10/RPM line (tag `el10-final`); unchecked boxes below are not pending work.**
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S5, S11, S12, D1, D10, D11 · Route: inline · Depends on: Phase 7 (T8.1-T8.3 can start after Phase 1)
 
 Objective: `dnf install tlania` works on any AlmaLinux 10 from a signed public repository, with sources published.

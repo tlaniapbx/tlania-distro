@@ -1,6 +1,8 @@
 # Proposal: rebase Tlania on Debian 13 + Asterisk 23 (PENDING USER DECISION)
 
-Status: **proposal recorded 2026-11-21 — NOT decided**. Registered in the plan log (L22)
+Status: **DECIDED 2026-11-21 (plan log L23, decision D22): Debian 13 + Asterisk 24 LTS** (24, not 23: Asterisk 23 is a standard release, security-fix-only since 2026-10-15, EOL 2027-10-15). The plan is in `odd/tasks/tlania-distro.md` (plan v3, phases 13-19); research in `docs/debian/`. Correction to open question 4 below: E5-26xx v3/v4 CPUs use socket LGA2011-3 and are not drop-in for an E5-2643 v1 board (from memory, not re-verified). The text below is the original proposal, kept as the record.
+
+Original status: proposal recorded 2026-11-21 — NOT decided. Registered in the plan log (L22)
 and as stop-point U6 in `odd/tasks/tlania-distro/START-HERE.md`. The user raised it while
 reviewing the Proxmox lab findings ("usar otra distro como base", "el cambio de distro base
 para debian 13 y asteris 23"). Nothing in the plan's established decisions (D9/D17/D20-D21,

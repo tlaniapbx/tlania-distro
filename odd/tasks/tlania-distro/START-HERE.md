@@ -1,4 +1,5 @@
 # START HERE — resume the Tlania distro work in a new session
+**Plan v3 (2026-11-21): the base is Debian 13 "trixie" + Asterisk 24 LTS (D22). Continue at the "Resume point (plan v3)" at the end of the index: Phase 13 first. Phases 2, 7, 8, 9, 10 are superseded (EL10/RPM line, tag `el10-final`); sections below that mention the reference VM as a test target, RPM tools or the kickstart describe that old line — the VM 172.16.19.105 is now untouchable and tests run in the Proxmox lab and local QEMU. Inputs: `docs/debian/research-2026-11-21.md`, `docs/debian/el-assumptions-inventory.md`.**
 Plan approved 2026-11-20; run started 2026-11-20 (L8). Progress: see the board in the index and its last Log entries.
 
 ## 1. What to read, in this order
@@ -54,7 +55,7 @@ Missing locally: `gitleaks`, `git-filter-repo`, `rpmlint`, `createrepo_c`, `mkks
 | U4 before T0.6 ends and before T10.2 | hypervisor snapshot of the VM is made by the user | yes: "snapshot hecho" or "sigue sin snapshot, bastan los respaldos" |
 | U5 at T8.2 | the user must receive the primary signing key | yes: tell where to leave it (e.g. `~/tlania-lab/keys/`, user moves it offline later) |
 | U3 before T9.4 | Remi PHP 8.5 vs AppStream PHP 8.4 for the ISO | yes |
-| U6 before ANY further phase work (added 2026-11-21) | user proposes rebase to Debian 13 + Asterisk 23 (lab host CPU is x86-64-v2 and cannot boot Alma 10) — see `docs/debian13-asterisk23-proposal.md`; packaging/CI/ISO/upgrade-path implications | no: user decides |
+| (resolved) U6 base distro | decided 2026-11-21 (L23, D22): Debian 13 + Asterisk 24 LTS; plan v3 = phases 13-19 | — |
 | U6 at T9.4 | ISO hosting if > 2 GiB | yes |
 | T10.6 | PSTN call number and OK | yes, or "sin llamada PSTN" |
 | T10.7 | second machine/VM for the fresh install | yes: QEMU on the dev machine is the default if none is given |

@@ -1,4 +1,5 @@
 # Phase 7 — Upgrade and data migration from Issabel to Tlania
+> **SUPERSEDED 2026-11-21 by D22 (base Debian 13): replaced by phase 18. Kept as the record of the EL10/RPM line (tag `el10-final`); unchecked boxes below are not pending work.**
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S7, S8, D5, D6, D7 · Route: inline, one commit per task, all high risk · Depends on: Phase 6
 
 Objective: an installed Issabel (the VM) becomes Tlania with one documented procedure and keeps all its data. This is the riskiest phase: persisted data (item 1), security policy (item 2), contracts (item 3).

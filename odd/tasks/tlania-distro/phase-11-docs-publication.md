@@ -1,4 +1,9 @@
 # Phase 11 — Documentation, publication, release 1.0
+> **Adapted 2026-11-21 by D22 (base Debian 13).** Depends on the Phase 19 exit gate (was Phase 10). Read every "AlmaLinux", "dnf", "RPM", "kickstart", "SELinux", "upgrade from Issabel" below as its plan v3 equivalent: Debian 13, apt, `.deb`, preseed, AppArmor as shipped, "migration from Issabel (export/import, Phase 18)". Extra boxes for v3:
+> - [ ] T11.1+ Manual rewritten for Debian: pages 01-07, 09-11, 14, 15 (requirements now say x86-64-v1 or newer; download/verify; ISO install screens of d-i; netinstall on Debian 13; first boot; migration with `tlania-export`/`tlania-import`; firewall/fail2ban; AppArmor note instead of SELinux; mail; updates with apt and the testing channel; known limits)
+> - [ ] T11.3+ LEGAL.md: Debian wording of D23 and trademark note (Debian is a trademark of Software in the Public Interest; Tlania is not affiliated), source offer per T16.5; the AlmaLinux lines and U2 removed
+> - [ ] T11.4+ Release notes: base Debian 13 + Asterisk 24 LTS, hardware reach, no in-place upgrade, DAHDI wording from T19.4
+> - [ ] T11.5+ Audits run on the `.deb` artifacts and the 22 repos' `main`; `el10-final`/`issabel-bridge` refs reviewed before going public (they become public history)
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S4, S11 · Route: inline · Depends on: Phase 10 exit gate
 
 Objective: Tlania 0.1.0 alpha is public: code, signed repository, ISO, manual, licenses and credits in order.

@@ -1,4 +1,5 @@
 # Phase 10 — Upgrade the real VM and validate everything
+> **SUPERSEDED 2026-11-21 by D22 (base Debian 13): replaced by phase 19. Kept as the record of the EL10/RPM line (tag `el10-final`); unchecked boxes below are not pending work.**
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S5, S7, S12 · Route: inline for the upgrade, per-action workers for long batteries, independent verifier at the end · Depends on: Phases 7, 8, 9
 
 Objective: the real server 172.16.19.105 becomes Tlania by the documented procedure and passes the same battery as before; a fresh ISO install passes it too.
