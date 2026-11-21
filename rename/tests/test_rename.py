@@ -570,6 +570,18 @@ class RpmGate(unittest.TestCase):
         self.assertIn('[scripts] /usr/bin/tlania-migrate-from-issabel /etc/issabel.conf', p.stdout)
         self.assertIn('2 issabel hit(s)', p.stdout)
 
+    def test_old_rbl_upgrade_reader_and_meet_host_pass(self):
+        # packetbl %post switches the old Issabel RBL off on upgraded systems (S9 reader, W4);
+        # tlania-extras describes the third-party issabel.video Meet host (W6)
+        p = self.gate('--fixture', self.pkg('ok',
+                      scripts="sed -i 's/^\\(.*rbl\\.issabel\\.guru.*\\)$/# Issabel RBL, off (Tlania) \\1/' /etc/packetbl.conf\n",
+                      header=CLEAN_PKG['header'] + 'Video rooms on the https://issabel.video service\n'))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+    def test_other_issabel_text_in_scripts_still_fails(self):
+        p = self.gate('--fixture', self.pkg('bad', scripts='rm -f /etc/issabel.conf  # Issabel RBL\n'))
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+
     def test_other_sections_fail(self):
         p = self.gate('--fixture', self.pkg('bad', name='issabel-x\n', requires='issabel-firstboot\n',
                                             provides=CLEAN_PKG['provides'] + 'config(issabel.conf)\n',

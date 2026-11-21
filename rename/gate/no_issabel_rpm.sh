@@ -19,7 +19,9 @@ word='[Ii][Ss][Ss][Aa][Bb][Ee][Ll]'
 tool='tlania-migrate-from-issabel'
 sections='name files scripts requires provides header'
 dep_ok="^(${word}[A-Za-z0-9_.+-]*|elastix[A-Za-z0-9_.+-]*)([[:space:]]|\$)"
-text_ok="[Bb]asad[ao]s?[[:space:]]+en[[:space:]]+Issabel|[Bb]ased[[:space:]]+on[[:space:]]+Issabel|Issabel[[:space:]]Foundation|IssabelFoundation|([A-Za-z0-9-]+\.)*${word}\.(org|com|guru)"
+text_ok="[Bb]asad[ao]s?[[:space:]]+en[[:space:]]+Issabel|[Bb]ased[[:space:]]+on[[:space:]]+Issabel|Issabel[[:space:]]Foundation|IssabelFoundation|([A-Za-z0-9-]+\.)*${word}\.(org|com|guru|video)"
+# scriptlet text that reads old systems (S9): packetbl %post switches the old Issabel RBL off
+script_ok="rbl(\\\\)?\.${word}(\\\\)?\.guru|${word}[[:space:]]RBL|RBL[[:space:]]de[[:space:]]${word}"
 
 query() {    # $1 rpm, $2 section: the raw rpm output the section checks
     case $2 in
@@ -69,7 +71,9 @@ report() {    # $1 package, $2 section, stdin: offending lines
 outside_tool() {    # lines that still contain the word once every tool-name token is removed
     local line
     while IFS= read -r line; do
-        [[ ${line//"$tool"/} =~ $word ]] && printf '%s\n' "$line"
+        local rest=${line//"$tool"/}
+        [ -n "${2:-}" ] && rest=$(sed -E "s/$2//g" <<<"$rest")
+        [[ $rest =~ $word ]] && printf '%s\n' "$line"
     done
     return 0
 }
@@ -78,7 +82,7 @@ for r in "$@"; do
     before=$total
     report "$b" name < <(get "$r" name | grep "$word")
     report "$b" files < <(get "$r" files | outside_tool)
-    report "$b" scripts < <(get "$r" scripts | outside_tool)
+    report "$b" scripts < <(get "$r" scripts | outside_tool "" "$script_ok")
     report "$b" requires < <(get "$r" requires | grep "$word")
     report "$b" provides < <(get "$r" provides | grep "$word" | grep -Ev "$dep_ok")
     report "$b" header < <(get "$r" header | sed -E "s/$text_ok//g" | grep "$word")
