@@ -1,5 +1,5 @@
 # Phase 18 — Migration from RPM systems: export on the old system, import on Tlania
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S7, S9, S14 · Route: inline, one commit per task, high risk (persisted data) · Depends on: T15.5 seam; independent of Phases 16-17
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S2, S7, S9, S14 · Route: inline, one commit per task, high risk (persisted data) · Depends on: T15.5 seam; independent of Phases 16-17
 
 Objective: an Issabel system (the modernized Issabel on AlmaLinux 10, and Issabel 4/5 on CentOS 7 / Rocky 8 as best effort) moves to a fresh Tlania on Debian 13 with one documented procedure and keeps its data. In-place upgrade is impossible across RPM → DEB (D22): the old system is only read; rollback is "keep using the old system". Replaces Phase 7 (bridge release and in-place migration).
 

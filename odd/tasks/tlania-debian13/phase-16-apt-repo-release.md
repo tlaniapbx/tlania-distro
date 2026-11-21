@@ -1,5 +1,5 @@
 # Phase 16 — APT repository, keyring, release packages, release workflow
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S4, S11, S14 · Route: inline · Depends on: T13.3 S-KEY; packages from Phase 15 (T16.1-T16.3 may start after Phase 13)
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S4, S11, S14 · Route: inline · Depends on: T13.3 S-KEY; packages from Phase 15 (T16.1-T16.3 may start after Phase 13)
 
 Objective: Tlania packages reach a machine through a signed APT repository with a testing channel (D21 kept: the alpha lives only in testing), the trust anchor is a keyring package with `Signed-By`, and one workflow builds, signs and publishes. Replaces Phase 8 (dnf repo), whose key work is reused.
 
@@ -23,7 +23,7 @@ Evidence:
 - [ ] aptly (in the `tlania/deb-build:13` image): local repos per suite, snapshot per publication, `Origin: Tlania`, `Label: Tlania`, components `main`, architectures `amd64 all source`; `InRelease` + `Release.gpg` signed with the subkey, SHA-512
 - [ ] Hosting measured, not assumed: size of the published tree with Asterisk + sounds + sources; GitHub Pages of `tlania-repo` (`/debian/`) if under the 1 GB limit with margin, else the fallback of D36 (SourceForge file release tree, as chosen for the ISO) — decision logged with the measured number
 - [ ] `docs/release/repository.md` rewritten for APT (client setup by hand, channel switch, verification)
-- [ ] Verify: a clean trixie container with only the keyring + sources installs `tlania` from the published testing suite (local HTTP server first, then the real host after T11.6)
+- [ ] Verify: a clean trixie container with only the keyring + sources installs `tlania` from the published testing suite (local HTTP server first, then the real host after T20.6)
 Evidence:
 
 ### T16.3 Signing in CI
@@ -52,4 +52,4 @@ Evidence:
 - [ ] Update policy files tested
 
 ## Rollback
-Unpublished until T11.6: delete the snapshot. After publication a bad package is superseded by a higher version, never removed in place.
+Unpublished until T20.6: delete the snapshot. After publication a bad package is superseded by a higher version, never removed in place.

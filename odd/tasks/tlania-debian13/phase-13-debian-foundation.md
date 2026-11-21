@@ -1,5 +1,5 @@
 # Phase 13 — Debian 13 foundation: environments, spikes, frozen EL10 line
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S7, S12, S14, D22-D36 · Route: inline + per-action workers for builds · Depends on: Phase 6 (rename on `tlania`, CI green)
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S7, S12, S14, D22-D36 · Route: inline + per-action workers for builds · Depends on: Phase 6 (rename on `tlania`, CI green)
 
 Objective: every later phase stands on measured facts, not on research notes: the build and test environments exist, the EL10 line is frozen and recoverable, and each risky assumption of D22-D36 has a spike with a recorded result. No product code changes in this phase except on throwaway branches.
 

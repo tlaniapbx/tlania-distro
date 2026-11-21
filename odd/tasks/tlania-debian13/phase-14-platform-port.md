@@ -1,5 +1,5 @@
 # Phase 14 — Platform port of the code (runtime, not packaging)
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S7, S8, S14 · Route: inline + parallel writers per repo group (disjoint repos) · Depends on: Phase 13 exit gate
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S7, S8, S14 · Route: inline + parallel writers per repo group (disjoint repos) · Depends on: Phase 13 exit gate
 
 Objective: the code that runs on an installed system stops assuming EL. Every service name, path, user, package query and log source that differs on Debian 13 goes through one small platform layer with tests; behaviour on the product is unchanged. Packaging is Phase 15: here only files executed at runtime and their tests change.
 

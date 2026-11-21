@@ -1,4 +1,5 @@
 # Phase 11 — Documentation, publication, release 1.0
+> **SUPERSEDED 2026-11-21 by `tlania-debian13/phase-20-publication.md` (D38). Its drafts are the starting point of Phase 20; unchecked boxes below are not pending work.**
 > **Adapted 2026-11-21 by D22 (base Debian 13).** Depends on the Phase 19 exit gate (was Phase 10). Read every "AlmaLinux", "dnf", "RPM", "kickstart", "SELinux", "upgrade from Issabel" below as its plan v3 equivalent: Debian 13, apt, `.deb`, preseed, AppArmor as shipped, "migration from Issabel (export/import, Phase 18)". Extra boxes for v3:
 > - [ ] T11.1+ Manual rewritten for Debian: pages 01-07, 09-11, 14, 15 (requirements now say x86-64-v1 or newer; download/verify; ISO install screens of d-i; netinstall on Debian 13; first boot; migration with `tlania-export`/`tlania-import`; firewall/fail2ban; AppArmor note instead of SELinux; mail; updates with apt and the testing channel; known limits)
 > - [ ] T11.3+ LEGAL.md: Debian wording of D23 and trademark note (Debian is a trademark of Software in the Public Interest; Tlania is not affiliated), source offer per T16.5; the AlmaLinux lines and U2 removed

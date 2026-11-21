@@ -1,5 +1,5 @@
 # Phase 17 — Installer: ISO, first boot, netinstall, automated install test
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S7, S12, S14 · Route: inline + per-action workers for ISO builds and QEMU runs · Depends on: Phase 15 seam (T15.5), Phase 16 T16.1-T16.2
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S7, S12, S14 · Route: inline + per-action workers for ISO builds and QEMU runs · Depends on: Phase 15 seam (T15.5), Phase 16 T16.1-T16.2
 
 Objective: a signed, offline-installable Tlania ISO built from the official Debian 13 netinst (boot chain untouched, Secure Boot kept), a first boot that needs no network, a netinstall script for an existing Debian 13, and an automated test that installs and checks the result on BIOS, UEFI and Secure Boot — and on x86-64-v1/v2 CPUs, the reason for the rebase. Replaces Phase 9 (kickstart ISO); its test harness is reused.
 
@@ -57,4 +57,4 @@ Evidence:
 - [ ] Results documented with evidence paths
 
 ## Rollback
-Nothing published before T11.7.
+Nothing published before T20.7.

@@ -1,5 +1,5 @@
 # Phase 19 — Validation on real machines: Proxmox lab, hardware, soak
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S7, S12, S14 · Route: inline + per-action workers for batteries + independent verifier · Depends on: Phases 15-18
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S2, S7, S12, S14 · Route: inline + per-action workers for batteries + independent verifier · Depends on: Phases 15-18
 
 Objective: the release candidate is proven on machines that are not containers: installed from the ISO in the Proxmox lab (real x86-64-v2 hardware), with the full battery, the migration, the telephony card and a soak. Replaces Phase 10 (upgrade of the reference VM): the reference VM 172.16.19.105 is now untouchable and serves only as the functional reference through its recorded baseline.
 

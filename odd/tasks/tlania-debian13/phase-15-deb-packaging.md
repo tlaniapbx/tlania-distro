@@ -1,5 +1,5 @@
 # Phase 15 — DEB packaging of the 22 packages
-Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S7, S8, S9, S11, S14 · Route: inline pilot, then parallel writers (disjoint repos) · Depends on: Phase 14 exit gate (T15.1 may start after T13.3 S-AST)
+Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S7, S8, S9, S11, S14 · Route: inline pilot, then parallel writers (disjoint repos) · Depends on: Phase 14 exit gate (T15.1 may start after T13.3 S-AST)
 
 Objective: every component builds as a policy-clean Debian package in `debian:13`, installs, upgrades, removes and purges cleanly, and the whole set installs together into a working system. The RPM spec and EL CI leave the `debian13` branch repo by repo as its `.deb` job goes green.
 
