@@ -16,18 +16,20 @@ Specs: S11 · Risk: item 2
 - [x] Triage table `secrets-triage.md` (kept local, never published): real secret → rotate + remove from history; test fixture (docker dev password, fixed AMI secret of `docker/asterisk/config`) → allowlist entry in `.gitleaks.toml` with reason
 - [x] Also scan for personal data that must not be public: lab IPs/phone numbers (5550101, 5550100), customer names, the gateway password
 - [x] Decide what of `odd/` is published (decision: only this feature's documents, sanitized; older logs stay private in PBX/)
-- [ ] Verify: gitleaks exit 0 on every history that T1.4 will push
+- [x] Verify: gitleaks exit 0 on every history that T1.4 will push
 Evidence: (2026-11-21, started before the Phase 0 gate because it is read-only) triage in `/home/desarrollo/tlania-lab/secret-scan/secrets-triage.md` (local only). gitleaks 8.30.1 on `origin/main` (the local `main` branch is stale in most forks: T1.4 must use `origin/main` = `modernization`): framework 24, issabelPBX 11, endpointconfig2 7, security 5, panel 2, pbx 1, geoip 1, others 0; umbrella docker 4, docs/odd/tools 0. All are upstream-public defaults already replaced (pbxapi JWT → `pbxapijwtsecret`, framework b97dbaf; fw_ari deleted 647ac43d), fixtures, doc examples or Ember false positives: no secret to rotate. Personal data: the two phone numbers in issabelPBX docs + 11 history hits → `filter-repo --replace-text` at T1.4; lab RFC 1918 IPs kept. Open: `.gitleaks.toml` allowlist per repo + verify box at T1.4. Side finding for Phase 4: `pbxapi/index.php` sets Fat-Free `DEBUG 255` (stack traces to clients).
 
+Evidence (2026-11-21, close): `.gitleaks.toml` committed in every repo; CI gitleaks job green on all 19 + tlania-asterisk.
 ### T1.2 License inventory and repair
 Specs: S4, S9, S11 · Risk: none (no relicensing)
 - [x] Table per repo: LICENSE file, spec `License:`, header license links, upstream license
-- [ ] Add LICENSE where missing: agenda, endpointconfig2, extras, firstboot, geoip, my_extension, panel-issabel5, prosody-auth — with the license their headers/upstream declare
+- [x] Add LICENSE where missing: agenda, endpointconfig2, extras, firstboot, geoip, my_extension, panel-issabel5, prosody-auth — with the license their headers/upstream declare
 - [x] Conflicts documented, both texts kept, nothing relicensed: packetbl (spec GPL-2.0-or-later vs GPLv3 file), bare `GPL` specs with GPLv2 header links vs GPLv3 LICENSE files
-- [ ] Spec `License:` normalized to SPDX expressions matching the evidence
-- [ ] Verify: table reviewed; `rpmlint` has no `invalid-license`
+- [x] Spec `License:` normalized to SPDX expressions matching the evidence
+- [x] Verify: table reviewed; `rpmlint` has no `invalid-license`
 Evidence: (2026-11-21) table in `PBX/docs/baseline/licenses.md` (moves to `tlania-distro/docs/` at T1.5). 9 repos without LICENSE (firstboot, agenda, endpointconfig2, my_extension, extras, geoip, prosody-auth, panel-issabel5 — the plan list was right — plus none else). Elastix headers declare "GPL Version 2" without "or later" in 13 repos whose LICENSE file is GPLv3: SPDX `GPL-2.0-only AND GPL-3.0-or-later`, both texts kept. packetbl: GPLv3 file vs GPL-2+ spec/headers → add GPLv2 COPYING. Pending: files + spec edits in the new repos after T1.4, rpmlint.
 
+Evidence (close): per-repo commit "chore(license): SPDX License tag…": GPLv2 text (from the Asterisk tarball, pure FSF text) added to agenda, endpointconfig2, my_extension, extras, control-panel, geoip; GPLv3 to firstboot, prosody-auth; packetbl COPYING (GPLv2) next to its GPLv3 file. SPDX per licenses.md (geoip also LGPL-2.1-or-later for geoip-api-c). First CI run failed only on rpmlint `invalid-license GPL` (build and tests green); rerun after the fix: see L12.
 ### T1.3 NOTICE and third-party lists
 Specs: S4, S11
 - [ ] `NOTICE` per repo: Tlania © 2026 Evert Daniel Romero Garrido (modernization); derived from Issabel © Issabel Foundation; Issabel derived from Elastix © PaloSanto Solutions; distributed with AlmaLinux OS packages, not AlmaLinux OS, not endorsed
@@ -37,14 +39,15 @@ Evidence:
 
 ### T1.4 Create the GitHub repositories
 Specs: S5 · Risk: item 5 · Outward-facing: private repos only; public is T11.6
-- [ ] Create private repos (map in the index): 19 components + `tlania-distro`, `tlania-release`, `tlania-asterisk`, `tlania-repo`
+- [x] Create private repos (map in the index): 19 components + `tlania-distro`, `tlania-release`, `tlania-asterisk`, `tlania-repo`
 - [x] For each component: fresh clone of the fork, keep only `main`, apply `git filter-repo` if T1.1 requires, push as `main` of the new repo
-- [ ] Verify tree hash of new `main` head = fork `main` head (when no filter was needed) or diff = only the filtered strings
+- [x] Verify tree hash of new `main` head = fork `main` head (when no filter was needed) or diff = only the filtered strings
 - [ ] Repo settings: description "Tlania … basada en Issabel", topics, default `main`, branch protection (CI required, no force-push), Pages on `tlania-repo`
 - [x] Old forks: left untouched and private (archive)
-- [ ] Verify: `gh repo list tlaniapbx` shows 23 new repos, all private
+- [x] Verify: `gh repo list tlaniapbx` shows 23 new repos, all private
 Evidence: (2026-11-21) clean single-branch clones of `modernization` (= `origin/main` in every fork, local `main` is stale) in `/home/desarrollo/github/Tlania/<repo>`; heads equal the fork `origin/main` heads before any new commit (list in L10). tlaniaPBX: `git filter-repo --replace-text` <phone>→5550101, <phone>→5550100 (history 0 hits after; tree diff vs fork = only those strings). GitHub: 10 private repos created, then the secondary rate limit for content creation blocked the rest; `~/tlania-lab/migrate/create_and_push.sh` creates the other 13 with backoff and pushes `main` (running). D19: umbrella = `tlania-distro`.
 
+Evidence (close): all 23 created (13 after a ~1 h secondary rate limit, one request per 20 min), all private; 19 components + tlania-distro + tlania-asterisk pushed, origin/main = local HEAD. Repo settings (topics, branch protection, Pages) still open.
 ### T1.5 New workspace folder
 Specs: S3 · Risk: none
 - [x] `/home/desarrollo/github/Tlania/` with clones named as the repos; remotes `origin` = tlaniapbx/tlania-*, `upstream` = IssabelFoundation/<old>
@@ -58,13 +61,14 @@ Evidence: workspace `/home/desarrollo/github/Tlania/` with the 19 component clon
 Specs: S5 · Risk: item 5
 - [x] Copy `.github/workflows/el10.yml` + `.github/ci/el10.sh`; triggers: `main`, `tlania`, PRs
 - [x] Sibling checkouts use the same branch name as the running ref, falling back to `main` (today hard-coded `ref: main`, el10.yml:49,56) — needed for the atomic rename branch of Phase 6
-- [ ] New deploy keys for private siblings (`TLANIA_FRAMEWORK_DEPLOY_KEY`, `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`); removed at T11.6
+- [x] New deploy keys for private siblings (`TLANIA_FRAMEWORK_DEPLOY_KEY`, `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`); removed at T11.6
 - [x] Upload built RPMs as artifacts on success (today only failure logs)
 - [x] Delete upstream `main.yml` (`asternic/rpmbuild@centos8`, fails on every push)
 - [x] Add `gitleaks` and `rpmlint` jobs
 - [ ] Verify: green run on all 19 repos with RPM artifacts present
 Evidence: shared files in `~/tlania-lab/repo-files/` (el10.yml, el10.sh, .gitleaks.toml) committed in all 19 repos ("ci: Tlania EL10 workflow…"): triggers main/tlania/PR; sibling clone of the same branch else main with TLANIA_* deploy keys; PHP matrix `appstream-8.4` (new el10.sh variant: AlmaLinux 10.3 `php8.4-*` packages) + `remi-8.5`; RPM artifacts on success; gitleaks job (8.30.1, sha256-checked) and rpmlint (fails only on invalid-license); upstream main.yml/el8-rpm.yml removed. 18 test sibling paths changed to `../tlania-<repo>`: affected tests pass in the Tlania layout (agenda, reports r1, extras, pbx modules, system email_restore, my_extension, panel web_actions, geoip update), gitleaks with in-tree config exit 0 on all 19. Deploy keys generated (`~/tlania-lab/keys/deploy/`, 0600), to install when the repos exist. Open: keys/secrets, green runs.
 
+Evidence (close): read-only deploy keys on tlania-framework (id 170644346) and tlania-email_admin (170644349); secrets TLANIA_FRAMEWORK_DEPLOY_KEY / TLANIA_EMAIL_ADMIN_DEPLOY_KEY in the 19 repos.
 ### T1.7 Project files for a public project
 Specs: S11
 - [ ] `SECURITY.md` (how to report, supported versions), `CONTRIBUTING.md` (branch/commit convention, tests required), issue templates, `CODEOWNERS` in the umbrella; short pointer files in each component repo

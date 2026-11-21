@@ -65,9 +65,9 @@ Evidence: XMPP login (prosody + lua-dbi + mod_auth_issabel) passed in stage 11 o
 
 ### T4.9 packetbl items
 Source: packetbl-el10.md Deferred
-- [ ] SIGPIPE ignored on the stats socket; fwconfig flush path added to `tests/check_nft.sh`
+- [x] SIGPIPE ignored on the stats socket; fwconfig flush path added to `tests/check_nft.sh`
 - [ ] Live NFQUEUE run on the VM (verdicts, fail-open on stop, stats socket, fail2ban reload)
-Evidence:
+Evidence: SIGPIPE ignore and the fwconfig flush case (`FLUSH-OK` in tests/check_nft.sh) already in packetbl d22bd71 (Phase 3 writer check). Live NFQUEUE run on the VM pending (T4.11).
 
 ### T4.10 Static analysis baseline
 - [ ] `php -l` (8.5 and 8.3), PHPCompatibility 8.3-8.5, ShellCheck, PHPStan baseline, gitleaks on every repo → stored as the pre-rename baseline for T6.9
@@ -80,7 +80,7 @@ Source: T0.1 baseline (`root@%` on the VM) → T0.8: `firstboot/issabel-admin-pa
 - [x] GREEN: drop line 482 (keep `root@localhost`); on upgrade/first boot drop a `root@'%'` whose password equals root's (same rule as `backupengine:3958-3964`)
 - [x] Test pinning that `--cli init` still sets the localhost root password
 - [ ] Verify on the VM: `SELECT host FROM mysql.user WHERE user='root'` = `localhost` only; battery unchanged
-Evidence: tlania-firstboot 6869121 (5.0.0-7): `apply_mysql_root_password()` sets only root@localhost, `drop_implicit_remote_root()` drops root@'%' only when its hash equals root@localhost's (compared before the change), `--drop-implicit-remote-root` + `%posttrans` for installed systems. tests/admin_passwords_test.php: RED 3 FAIL → GREEN OK (fake PDO asserts the exact statements; an admin-created root@'%' is kept). VM check at T4.11.
+Evidence: tlania-firstboot 6869121 (5.0.0-7): `apply_mysql_root_password()` sets only root@localhost, `drop_implicit_remote_root()` drops root@'%' only when its hash equals root@localhost's (compared before the change), `--drop-implicit-remote-root` + `%posttrans` for installed systems. tests/admin_passwords_test.php: RED 3 FAIL → GREEN OK (fake PDO asserts the exact statements; an admin-created root@'%' is kept). Review (gentle-ai, granted): correction_required — DROP USER IF EXISTS needs MariaDB 10.1.3 and authentication_string is empty before 10.4 (would drop an admin's own root@'%'); corrected bc82da7 (effective hash COALESCE(NULLIF(authentication_string,''),Password), never two empty hashes, plain DROP USER; RED 2 checks → GREEN), targeted validation approved, acknowledged. VM check at T4.11.
 
 ### T4.13 `/var/www/db` packaged world-writable — Risk: items 1, 2
 Source: T0.1 baseline (mode 0777) → T0.8: `framework/issabel-framework.spec:131` `chmod 777 $RPM_BUILD_ROOT/var/www/db/`, packaged with `%defattr(-, asterisk, asterisk)` (:449-450), upstream 76b934a9. The directory holds `acl.db` (web users), `settings.db`, `email.db`: any local account can replace them (auth bypass, data loss).

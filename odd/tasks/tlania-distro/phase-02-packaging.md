@@ -11,17 +11,17 @@ Objective: one layer at a time. Before renaming anything, the VM must be reprodu
 
 ### T2.1 Asterisk 24 RPM (repo `tlania-asterisk`)
 Specs: S7, D8 · Risk: item 5 · Test-first: build test + module-list diff
-- [ ] Spec `tlania-asterisk.spec`, reference: Fedora 45 `asterisk.spec` (24.0.0) for layout/scriptlets; recipe: `install-el10/02-asterisk.md`
-- [ ] `Source0` asterisk-24.0.0.tar.gz with sha256 check in `%prep`; `Source1` pjproject-2.17.tar.bz2 pre-placed so the build needs no network
-- [ ] `%configure --libdir=/usr/lib64 --with-pjproject-bundled --with-jansson-bundled=no`; `menuselect --disable BUILD_NATIVE --enable app_confbridge app_mixmonitor res_fax res_fax_spandsp cdr_adaptive_odbc res_odbc func_odbc` (exactly the VM)
-- [ ] `Provides: asterisk = %{version}`, `Conflicts: asterisk` (a future EPEL build must not replace ours)
-- [ ] `sysusers.d/asterisk.conf`: user/group `asterisk` uid/gid 990, member of `apache` (VM baseline) — framework's user creation becomes a no-op when it exists
-- [ ] `asterisk.service` = the VM unit; `tmpfiles.d` for `/run/asterisk`; logrotate file mode 0644 with `su asterisk asterisk` (T0.5)
-- [ ] `/etc/asterisk` owned as directory only; sample configs in `%doc` (install_amp writes the real ones)
-- [ ] Subpackages: `-devel`, `-sounds-core-en`, `-sounds-core-es` and MOH, same formats as the VM
-- [ ] SELinux: `%post` `restorecon` on the paths of `selinux.md`
+- [x] Spec `tlania-asterisk.spec`, reference: Fedora 45 `asterisk.spec` (24.0.0) for layout/scriptlets; recipe: `install-el10/02-asterisk.md`
+- [x] `Source0` asterisk-24.0.0.tar.gz with sha256 check in `%prep`; `Source1` pjproject-2.17.tar.bz2 pre-placed so the build needs no network
+- [x] `%configure --libdir=/usr/lib64 --with-pjproject-bundled --with-jansson-bundled=no`; `menuselect --disable BUILD_NATIVE --enable app_confbridge app_mixmonitor res_fax res_fax_spandsp cdr_adaptive_odbc res_odbc func_odbc` (exactly the VM)
+- [x] `Provides: asterisk = %{version}`, `Conflicts: asterisk` (a future EPEL build must not replace ours)
+- [x] `sysusers.d/asterisk.conf`: user/group `asterisk` uid/gid 990, member of `apache` (VM baseline) — framework's user creation becomes a no-op when it exists
+- [x] `asterisk.service` = the VM unit; `tmpfiles.d` for `/run/asterisk`; logrotate file mode 0644 with `su asterisk asterisk` (T0.5)
+- [x] `/etc/asterisk` owned as directory only; sample configs in `%doc` (install_amp writes the real ones)
+- [x] Subpackages: `-devel`, `-sounds-core-en`, `-sounds-core-es` and MOH, same formats as the VM
+- [x] SELinux: `%post` `restorecon` on the paths of `selinux.md`
 - [ ] Verify: built in CI; `rpm -qlp` module list vs `baseline/asterisk.txt` = identical 318; `rpmlint` reviewed
-Evidence:
+Evidence (2026-11-21, writer): repo tlania-asterisk b9d15df + eeeef44 (user created in %pre: sysusers alone applies after unpack). Network-free rpmbuild (`--with-externals-cache`, tarballs sha256-pinned); RPMs x86_64 5.6 MB + devel + sounds-core-en/es (gsm) + moh (wav). tests: module list RED→GREEN (VM loads 316 .so, RPM ships 318; extras res_phoneprov/res_pjsip_phoneprov_provider are noloaded by tlaniaPBX), rpm_metadata 23/0, unit 29/0 (systemd-analyze, sysusers 990:990, tmpfiles, logrotate -d); install in fresh almalinux:10 → `Asterisk 24.0.0`, 331 modules loaded with 3 configs. CI build.yml green. gentle-ai: high (item 5), reviewed and approved (lineage acknowledged); advisory findings for T2.2/T12: /usr/lib64/asterisk owned by asterisk, %systemd_postun_with_restart drops calls on upgrade, RuntimeDirectory without Preserve, partial-download cache, workflow permissions. Open: VM swap (T2.2).
 
 ### T2.2 Swap the source-built Asterisk for the RPM on the VM
 Specs: S2 · Risk: item 5 · Rollback: reinstall from `/root/issabel-install/asterisk-24.0.0` (`make install`)
@@ -35,7 +35,7 @@ Evidence:
 Specs: S7 · Risk: item 6 → closed by the test
 - [ ] RED: CI test runs `logrotate -d` on every shipped logrotate file with a fake tree owned like the VM; fails today on `issabelpbx.logrotate`
 - [ ] GREEN: `su asterisk asterisk` in `issabelpbx.logrotate`, review `issabelAudit` and `issabelEmailStats`
-- [ ] GREEN (root cause T0.5, `baseline/vm-2026-11/handmade.md`): tlania-asterisk ships `/etc/logrotate.d/asterisk` with the policy label (`etc_t`; today `asterisk_etc_t` from `make install-logrotate`, read denied by a dontaudit rule), `su asterisk asterisk`, explicit names `full messages security queue_log` + Asterisk `*.log` without `issabelpbx.log` (today a duplicate entry), so `full`/`messages`/`security` finally rotate
+- [x] GREEN (root cause T0.5, `baseline/vm-2026-11/handmade.md`): tlania-asterisk ships `/etc/logrotate.d/asterisk` with the policy label (`etc_t`; today `asterisk_etc_t` from `make install-logrotate`, read denied by a dontaudit rule), `su asterisk asterisk`, explicit names `full messages security queue_log` + Asterisk `*.log` without `issabelpbx.log` (today a duplicate entry), so `full`/`messages`/`security` finally rotate
 - [ ] Verify on VM: `systemctl start logrotate` exit 0; `logrotate -f` rotates
 Evidence:
 

@@ -26,48 +26,48 @@ Evidence: (2026-11-21, worker) `tlania-distro/rename/inventory.md` + 55 files in
 
 ### T5.2 Rename map
 Risk: item 3 · Output: `tlania-distro/rename/map.tsv`
-- [ ] Ordered rules, longest first, case-preserving: `IssabelPBX→TlaniaPBX`, `issabelPBX→tlaniaPBX`, `issabelpbx→tlaniapbx`, `ISSABELPBX→TLANIAPBX`, `Issabel→Tlania`, `issabel→tlania`, `ISSABEL→TLANIA`
-- [ ] Explicit entries where the generic rule is wrong or ambiguous: `panel-issabel5→tlania-control-panel`, `Issabel5→Tlania1`? (decide per occurrence), version strings, `issabel_logo_*` → new asset names
-- [ ] Exceptions that must NOT follow the generic rule listed with reason (wire names kept for compatibility are decided here, e.g. phone provisioning URL: keep old URL as an alias route in httpd → recorded as allowlisted)
-- [ ] Verify: every inventory class resolves to exactly one rule or one exception
-Evidence:
+- [x] Ordered rules, longest first, case-preserving: `IssabelPBX→TlaniaPBX`, `issabelPBX→tlaniaPBX`, `issabelpbx→tlaniapbx`, `ISSABELPBX→TLANIAPBX`, `Issabel→Tlania`, `issabel→tlania`, `ISSABEL→TLANIA`
+- [x] Explicit entries where the generic rule is wrong or ambiguous: `panel-issabel5→tlania-control-panel`, `Issabel5→Tlania1`? (decide per occurrence), version strings, `issabel_logo_*` → new asset names
+- [x] Exceptions that must NOT follow the generic rule listed with reason (wire names kept for compatibility are decided here, e.g. phone provisioning URL: keep old URL as an alias route in httpd → recorded as allowlisted)
+- [x] Verify: every inventory class resolves to exactly one rule or one exception
+Evidence: tlania-distro 7fb6730 `rename/map.tsv` (16 tokens, 1 stop, persisted flags) — decisions of L11 applied; vendored files kept per file (15 patched third-party files, sha256 pinned by js_libs_test).
 
 ### T5.3 Allowlist (what keeps the word Issabel)
 Risk: item 3 · Output: `tlania-distro/rename/keep.txt` (path globs + line regexes)
-- [ ] License/copyright header lines in the leading comment block (`Copyright`, `©`, `(C)`, `Issabel Foundation`, `PaloSanto`, `www.issabel.org` in headers)
-- [ ] `LICENSE*`, `NOTICE`, `THIRD_PARTY.md`, credits sentence "basada en Issabel" (README, About page, spec `%description`)
-- [ ] `%changelog` entries dated before the rename
-- [ ] Spec lines `Obsoletes|Provides|Conflicts` for `issabel-*`/`elastix-*`
+- [x] License/copyright header lines in the leading comment block (`Copyright`, `©`, `(C)`, `Issabel Foundation`, `PaloSanto`, `www.issabel.org` in headers)
+- [x] `LICENSE*`, `NOTICE`, `THIRD_PARTY.md`, credits sentence "basada en Issabel" (README, About page, spec `%description`)
+- [x] `%changelog` entries dated before the rename
+- [x] Spec lines `Obsoletes|Provides|Conflicts` for `issabel-*`/`elastix-*`
 - [ ] Migration code: `tlania-migrate-from-issabel` (T7.3), `issabel_migration*.sh` content that reads old systems, backup restore path map (T7.9), `tests/fixtures/issabel5/**`
-- [ ] Vendored third-party directories (T1.3), `build/**` legacy trees, binary files
-- [ ] Verify: each entry has a one-line reason; no entry is a bare directory wider than needed
-Evidence:
+- [x] Vendored third-party directories (T1.3), `build/**` legacy trees, binary files
+- [x] Verify: each entry has a one-line reason; no entry is a bare directory wider than needed
+Evidence: `rename/keep.txt` 34 entries each with a reason (headers, licenses, credits, whole %changelog, Obsoletes/Provides, hosts, IssabelFoundation, issabel789, history spans Issabel 2.4/3/4/5, migration readers). Open: T7.3 tool and fixtures (do not exist yet).
 
 ### T5.4 The renamer
 Test-first · Output: `tlania-distro/rename/tlania-rename` (Python 3 stdlib) + `tests/test_rename.py`
-- [ ] RED tests: case preservation; longest match; header allowlist; changelog cutoff; Obsoletes lines; binary skip; file/dir rename (deepest first); spec `%files` path consistency; idempotency (second run = 0 changes); refuses dirty tree; symlink targets; file mode preserved
-- [ ] `--dry-run`: report per repo — renames, hits per class, allowlisted hits, **unclassified hits** (must be 0 to apply)
-- [ ] `--apply`: `git mv` then content replace; writes `rename-report.json` (tool version, map hash, counts)
-- [ ] i18n safety: never changes a `.po` msgid without changing the caller key; `.mo` regenerated, not edited
-- [ ] GREEN: tests pass
+- [x] RED tests: case preservation; longest match; header allowlist; changelog cutoff; Obsoletes lines; binary skip; file/dir rename (deepest first); spec `%files` path consistency; idempotency (second run = 0 changes); refuses dirty tree; symlink targets; file mode preserved
+- [x] `--dry-run`: report per repo — renames, hits per class, allowlisted hits, **unclassified hits** (must be 0 to apply)
+- [x] `--apply`: `git mv` then content replace; writes `rename-report.json` (tool version, map hash, counts)
+- [x] i18n safety: never changes a `.po` msgid without changing the caller key; `.mo` regenerated, not edited
+- [x] GREEN: tests pass
 - [ ] Verify: dry run on a copy of `tlania-framework` at tag `pre-rename` reviewed by hand (sample 50 hits across classes)
-Evidence:
+Evidence: tlania-distro 5d6f6c3 + 40ee2df: `rename/tlania-rename` (690 lines, stdlib), 36 tests GREEN (also in almalinux:10 with rpm-build); dry run on all 19 repos: 0 unclassified, 0 errors; --apply on framework copy: its 23 tests still pass, second apply 0 changes; sample 50: 47 ok, 2 fixed, 1 left for the Phase 6 doc review (old package names in comments). Dry run at tag `pre-rename` pending (tag does not exist yet).
 
 ### T5.5 Gate tests (RED now, GREEN after Phase 6)
 Output: `tests/no_issabel_test.sh` (identical in every repo, synced like el10.sh) + web check in the VM battery
-- [ ] Source gate: fails on any `issabel` (case-insensitive) in names or contents outside `keep.txt`
-- [ ] Package gate (CI): `rpm -qlp` + scriptlets of every built RPM contain no `issabel` outside allowlisted Obsoletes/Provides/migration tool
+- [x] Source gate: fails on any `issabel` (case-insensitive) in names or contents outside `keep.txt`
+- [x] Package gate (CI): `rpm -qlp` + scriptlets of every built RPM contain no `issabel` outside allowlisted Obsoletes/Provides/migration tool
 - [ ] Web gate (battery): crawl all pages + issabelPBX module pages, HTML has no `issabel` except the credits page
 - [ ] Runtime gate (VM): no `issabel` in `systemctl list-units`, `semodule -l`, `fail2ban-client status`, `nft list tables`, MariaDB table names, `ls` of the path list
-- [ ] RED observed and counts recorded
-Evidence:
+- [x] RED observed and counts recorded
+Evidence: source gate `rename/gate/no_issabel_test.sh` (+ keep.txt, no_issabel_check.py; copies via `--export-gate`) RED: framework 1779, system 1048, tlaniaPBX 7487 hits; package gate `no_issabel_rpm.sh` (fixture mode tested) on lab RPMs: framework 176, system 69, issabelPBX 3544. Web and runtime gates: Phase 6/10.
 
 ### T5.6 Review of the tool, map and allowlist
 Specs: S13 · Risk: item 3
-- [ ] gentle-ai assess with `--escalate-item 3`; follow the returned transitions if `review_due`
+- [x] gentle-ai assess with `--escalate-item 3`; follow the returned transitions if `review_due`
 - [ ] Independent verifier on tool + map + allowlist (named high-risk item 3)
-- [ ] Corrections bounded: one batch, one recheck
-Evidence:
+- [x] Corrections bounded: one batch, one recheck
+Evidence: gentle-ai assess high + escalation item 3; review on the tool commits only (2051 lines; inventory excluded) granted by the user, lenses risk+reliability, approved and acknowledged (lineage review-a21ad926f349344c); 4 advisory findings fixed in 40ee2df (stop beats article rules, per-part dir keep, RPM gate token-only exemption + tests). Independent verifier: still to run before Phase 6.
 
 ## Exit gate
 - [ ] Renamer tests green; dry run on all 19 repos at `pre-rename` reports 0 unclassified hits
