@@ -1,5 +1,5 @@
 #!/bin/bash
-# build-iso.sh: builds the offline installer ISO of Tlania 1.0 (T9.4).
+# build-iso.sh: builds the offline installer ISO of Tlania 0.1.0 alpha (T9.4).
 #
 #   iso/build-iso.sh --rpms DIR --out DIR --keys DIR [options]
 #
@@ -25,7 +25,7 @@
 #     else is accepted: no Remi, no unsigned RPM), PHP 8.3 builds excluded;
 #  5. createrepo_c with the AlmaLinux BaseOS comps + comps/comps-tlania.xml;
 #  6. mkksiso: kickstart iso/tlania.ks, media repo at <ISO>/tlania, updates image (.buildstamp
-#     Product=Tlania, profile tlania), volume TLANIA-1-0-X86_64, boot menu titles, implantisomd5;
+#     Product=Tlania, profile tlania), volume TLANIA-0-1-ALPHA-X86_64, boot menu titles, implantisomd5;
 #  7. SHA256SUMS + detached SHA256SUMS.asc, packages.tsv (name, origin), boot menus extracted.
 # Secret material never leaves the throwaway GNUPGHOME; nothing is written into the repository.
 set -euo pipefail
@@ -38,8 +38,8 @@ lab=${TLANIA_LAB:-/home/desarrollo/tlania-lab}
 ALMA_FPR=EE6DB7B98F5BF5EDD9DA0DE5DEE5C11CC2A1E572
 TLANIA_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
 TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7
-VOLID=TLANIA-1-0-X86_64
-ISO_NAME=Tlania-1.0-x86_64.iso
+VOLID=TLANIA-0-1-ALPHA-X86_64
+ISO_NAME=tlania-0.1.0-alpha.1-x86_64.iso
 IMAGE=${ISOBUILD_IMAGE:-tlania/isobuild:alma10}
 
 rpms='' inputs='' out='' keys='' artwork='' cache=''
@@ -208,7 +208,7 @@ cp "$out/packages.tsv" "$extras/packages.tsv"
 {
     echo "# Sources of the software on this ISO"
     echo
-    echo "Tlania 1.0 (x86_64), volume $VOLID, built $(date -u +%Y-%m-%d)."
+    echo "Tlania 0.1.0 alpha (x86_64): prueba de concepto, no apta para producción. Volume $VOLID, built $(date -u +%Y-%m-%d)."
     echo "Package list with origins: packages.tsv on this ISO."
     echo
     echo "| Origin | Packages | Source code |"
@@ -233,18 +233,18 @@ cp "$here/tlania.ks" "$work/tlania.ks"
 # present when it started.
 for i in 0 1 2 3 4 5 6 7; do [ -e /dev/loop$i ] || mknod /dev/loop$i b 7 $i; done
 # Boot menu (both grub.cfg, BIOS and UEFI; mkksiso replaces per line, in this order):
-#   1 Install Tlania 1.0               (text, default)
-#   2 Install Tlania 1.0 (graphical)   (was "Test this media", rd.live.check -> inst.graphical)
-#   3 Test this media & install Tlania 1.0 (was the FIPS entry: FIPS is of no use for a PBX
+#   1 Install Tlania 0.1.0 alpha               (text, default)
+#   2 Install Tlania 0.1.0 alpha (graphical)   (was "Test this media", rd.live.check -> inst.graphical)
+#   3 Test this media & install Tlania 0.1.0 alpha (was the FIPS entry: FIPS is of no use for a PBX
 #     whose SIP digest authentication is MD5)
 #   Troubleshooting: basic graphics mode, Rescue a Tlania system
 mkksiso --ks "$work/tlania.ks" -a "$media" -a "$extras/LICENSE" -a "$extras/NOTICE" \
     -a "$extras/SOURCES.md" -a "$extras/packages.tsv" -u "$work/updates.img" -V "$VOLID" \
     -c "inst.profile=tlania" \
-    -R "Test this media & install AlmaLinux 10.3" "Install Tlania 1.0 (graphical)" \
-    -R "Install AlmaLinux 10.3 in FIPS mode" "Test this media & install Tlania 1.0" \
+    -R "Test this media & install AlmaLinux 10.3" "Install Tlania 0.1.0 alpha (graphical)" \
+    -R "Install AlmaLinux 10.3 in FIPS mode" "Test this media & install Tlania 0.1.0 alpha" \
     -R "Rescue an AlmaLinux system" "Rescue a Tlania system" \
-    -R "AlmaLinux 10.3" "Tlania 1.0" \
+    -R "AlmaLinux 10.3" "Tlania 0.1.0 alpha" \
     -R "rd.live.check quiet" "inst.graphical quiet" \
     -R "quiet fips=1" "rd.live.check inst.text quiet" \
     -R "-dvd quiet" "-dvd inst.text quiet" \
@@ -258,8 +258,8 @@ for f in /EFI/BOOT/grub.cfg /boot/grub2/grub.cfg; do
     xorriso -osirrox on -indev "$work/$ISO_NAME" -extract "$f" "$out/menu-$n" 2>/dev/null
     grep -E "menuentry|linux" "$out/menu-$n" | grep -q AlmaLinux && die "AlmaLinux title left in $f"
     [ "$(grep -c "inst.ks=hd:LABEL=$VOLID:/tlania.ks" "$out/menu-$n")" -ge 5 ] || die "inst.ks missing in $f"
-    grep -q "menuentry 'Install Tlania 1.0 (graphical)'" "$out/menu-$n" || die "graphical entry missing in $f"
-    awk "/^menuentry 'Install Tlania 1.0' /{getline; print}" "$out/menu-$n" | grep -q 'inst.text' || die "default entry is not text mode in $f"
+    grep -q "menuentry 'Install Tlania 0.1.0 alpha (graphical)'" "$out/menu-$n" || die "graphical entry missing in $f"
+    awk "/^menuentry 'Install Tlania 0.1.0 alpha' /{getline; print}" "$out/menu-$n" | grep -q 'inst.text' || die "default entry is not text mode in $f"
 done
 checkisomd5 --verbose "$work/$ISO_NAME" > "$work/checkisomd5.log" 2>&1 || die "checkisomd5 failed"
 tr '\r' '\n' < "$work/checkisomd5.log" | grep -E 'result is'

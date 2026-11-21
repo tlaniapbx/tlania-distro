@@ -2,7 +2,7 @@
 # test-netinstall.sh: runs netinstall/tlania-netinstall.sh on a clean AlmaLinux 10.3 QEMU guest and
 # checks the result as iso/test-install.sh checks an ISO install (T9.7).
 #
-#   netinstall/tests/test-netinstall.sh --iso Tlania-1.0-x86_64.iso [--dir DIR] [--stages "..."]
+#   netinstall/tests/test-netinstall.sh --iso tlania-0.1.0-alpha.1-x86_64.iso [--dir DIR] [--stages "..."]
 #
 # 1. Base system: the stock AlmaLinux 10.3 boot ISO installs "Minimal Install" from the AlmaLinux
 #    mirrors with a plain kickstart (ks.cfg on a disk labelled OEMDRV, which Anaconda reads by

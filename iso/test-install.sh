@@ -1,7 +1,7 @@
 #!/bin/bash
 # test-install.sh: automated install test of the Tlania ISO in QEMU/KVM (T9.8).
 #
-#   iso/test-install.sh --iso Tlania-1.0-x86_64.iso [--firmware bios|uefi|uefi-sb] [--dir DIR]
+#   iso/test-install.sh --iso tlania-0.1.0-alpha.1-x86_64.iso [--firmware bios|uefi|uefi-sb] [--dir DIR]
 #                       [--port N] [--stages "pages funca funcb battery"] [--battery "setup 00 ..."]
 #
 # 1. Unattended fragment: a small disk labelled TLANIAKS with tlania-extra.ks (whole first disk,
@@ -155,12 +155,24 @@ esac
 
 if [[ " $stages " != *" noinstall "* ]]; then
     log "install ($fw, no network) from $(basename "$iso")"
-    rm -f "$dir/disk.qcow2" "$dir/serial-install.log"
-    qemu-img create -q -f qcow2 "$dir/disk.qcow2" 20G
     ti=$(date +%s)
-    timeout 3600 qemu-system-x86_64 "${qargs[@]}" -no-reboot -nic none -cdrom "$iso" -boot order=d \
-        -drive "file=$img,if=virtio,format=raw,readonly=on" -serial "file:$dir/serial-install.log" \
-        || { note "install: qemu failed or timed out after $(( $(date +%s) - ti ))s"; exit 1; }
+    # The firmware sometimes never starts the installer (OVMF "failed to load Boot0002 UEFI QEMU
+    # DVD-ROM: Not Found", disk untouched, qemu ends after ~20 min; seen under host load, see
+    # docs/installer/results.md): one retry when the disk was never written, reported.
+    for attempt in 1 2; do
+        rm -f "$dir/disk.qcow2" "$dir/serial-install.log"
+        qemu-img create -q -f qcow2 "$dir/disk.qcow2" 20G
+        [ "$fw" != bios ] && rm -f "$dir/OVMF_VARS.fd" && cp "$([ "$fw" = uefi-sb ] && echo "$ovmf_sb_dir/OVMF_VARS.secboot.fd" || echo "$ovmf_dir/OVMF_VARS.4m.fd")" "$dir/OVMF_VARS.fd"
+        timeout 3600 qemu-system-x86_64 "${qargs[@]}" -no-reboot -nic none -cdrom "$iso" -boot order=d \
+            -drive "file=$img,if=virtio,format=raw,readonly=on" -serial "file:$dir/serial-install.log" \
+            || { note "install: qemu failed or timed out after $(( $(date +%s) - ti ))s"; exit 1; }
+        grep -q 'TLANIA-TEST: installed' "$dir/serial-install.log" && break
+        if [ "$attempt" = 1 ] && [ "$(stat -c %s "$dir/disk.qcow2")" -lt 10485760 ]; then
+            note "install ($fw): installer never started ($(grep -ao 'failed to load Boot[0-9]* "[^"]*"' "$dir/serial-install.log" | head -1)), retrying once"
+            continue
+        fi
+        break
+    done
     if grep -q 'TLANIA-TEST: installed' "$dir/serial-install.log"; then
         note "install ($fw): OK in $(( $(date +%s) - ti ))s, $(grep -o 'installed [0-9]* RPMs' "$dir/serial-install.log")"
     else note "install ($fw): FAILED, no completion marker (see $dir/serial-install.log)"; exit 1; fi
@@ -194,9 +206,10 @@ gssh_in root "set -e; umask 077; install -d -m 700 $BATTERY_DIR $BATTERY_DIR/ipb
 gssh root "umask 077; c=$BATTERY_DIR/credentials.txt; printf '%s=%s\n' $GUI_ENV_KEY_DB \"\$(sed -n 's/^$FIRSTBOOT_KEY_DB=//p' \$c)\" $GUI_ENV_KEY_ADMIN \"\$(sed -n 's/^$FIRSTBOOT_KEY_ADMIN=//p' \$c)\" | tee $GUI_ENV_FILE > $BATTERY_DIR/test.env"
 gssh_in root "install -m 700 /dev/stdin $BATTERY_DIR/web.sh" < "$here/lib/battery-web.sh"
 gssh_in root "install -m 600 /dev/stdin $BATTERY_DIR/ipbxweb/formpost.py" < "$ws/tlaniaPBX/tests/web/formpost.py"
-# test fixture, as the lab context of the reference VM: a custom dialplan context, so the file
-# editor of the GUI battery has a non-empty extensions_custom.conf to show
-gssh root "grep -q '^\[tlania-test-echo\]' /etc/asterisk/extensions_custom.conf || { printf '%s\n' '[tlania-test-echo]' 'exten => 600,1,Answer()' ' same => n,Echo()' ' same => n,Hangup()' >> /etc/asterisk/extensions_custom.conf; asterisk -rx 'dialplan reload' >/dev/null; }"
+# test fixture: the [test] context of the docker test stack (docker/asterisk/config/
+# extensions_custom.conf), as the lab context of the reference VM: the GUI battery's file editor
+# needs a non-empty extensions_custom.conf and its conference check calls Local/600@test
+gssh root "grep -q '^\[test\]' /etc/asterisk/extensions_custom.conf || { printf '%s\n' '[test]' 'exten => 600,1,Answer()' ' same => n,Wait(30)' ' same => n,Hangup()' >> /etc/asterisk/extensions_custom.conf; asterisk -rx 'dialplan reload' >/dev/null; }"
 
 result() { # SUITE RC LOGFILE: summary line from the RESUMEN/RESULT lines of LOGFILE
     local s=$1 rc=$2 f=$3 r
@@ -222,6 +235,16 @@ gui() { # SCRIPT OUTDIR: a docker/tests GUI battery against the guest, then its 
     [ -f "$2/report.txt" ] && cat "$2/report.txt"
     return "$rc"
 }
+battery() { # the real-server battery; its stage 03 scenario uac_call.xml lives in tests/sipp/,
+    # which vm.sh does not push (the reference VM had it from earlier runs): copied after setup
+    local rest=() s
+    for s in $battery_stages; do [ "$s" = setup ] || rest+=("$s"); done
+    if [[ " $battery_stages " == *" setup "* ]]; then
+        "$ws/tlaniaPBX/tests/real-server/vm.sh" setup || return
+    fi
+    gssh_in root "install -D -m 600 /dev/stdin $BATTERY_DIR/t45/xml/uac_call.xml" < "$ws/tlaniaPBX/tests/sipp/uac_call.xml"
+    "$ws/tlaniaPBX/tests/real-server/vm.sh" "${rest[@]}"
+}
 export DOCKER=$dir/bin/docker-over-ssh
 for st in $stages; do
     case $st in
@@ -235,10 +258,8 @@ for st in $stages; do
         funca) run_suite func-a "$dir/funca.log" gui gui_functional_a.sh "$dir/funca" ;;
         funcb) run_suite func-b "$dir/funcb.log" gui gui_functional_b.sh "$dir/funcb" ;;
         battery)
-            # shellcheck disable=SC2086  # one argument per battery stage
             SSHPASS=$(cat "$dir/pw-usuario") VM=tlania-guest VMUSER=usuario PSTN=0 PATH="$dir/bin:$PATH" \
-                run_suite "battery ($battery_stages)" "$dir/battery.log" \
-                "$ws/tlaniaPBX/tests/real-server/vm.sh" $battery_stages ;;
+                run_suite "battery ($battery_stages)" "$dir/battery.log" battery ;;
         noinstall) ;;
         *) echo "test-install: unknown stage $st" >&2; exit 2 ;;
     esac
