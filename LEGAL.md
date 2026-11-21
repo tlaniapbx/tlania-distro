@@ -7,8 +7,12 @@
   Garrido.
 - **Licenses:** every component keeps its original license; nothing was relicensed. Issabel/Elastix
   code is GPL-2.0-only and GPL-3.0-or-later (per file header), issabelPBX is GPL-2.0-or-later and
-  GPL-3.0-or-later (FreePBX 2.x lineage), Asterisk is GPL-2.0-only, new Tlania code is
+  GPL-3.0-or-later (FreePBX 2.x lineage) with five AGPL-3.0 modules (callforward, sipsettings,
+  userman, iaxsettings, managersettings), Asterisk is GPL-2.0-only, new Tlania code is
   GPL-3.0-or-later. The license text of each repository is in its `LICENSE`/`COPYING` file.
+- **Removed before publication:** third-party code without a license that allows redistribution
+  with source (the Neon admin theme, the IRANSans font, GSAP, amCharts 4, jqueryTooltip.js) was
+  removed or replaced by free alternatives.
 - **Trademarks:** Tlania is distributed with packages of AlmaLinux OS 10; Tlania is not AlmaLinux
   OS and is not endorsed by the AlmaLinux OS Foundation. AlmaLinux is a trademark of the AlmaLinux
   OS Foundation. Asterisk is a trademark of Sangoma Technologies. Issabel and Elastix belong to
@@ -24,7 +28,8 @@ El texto en español que sigue es el aviso completo.
 
 Tlania es una distribución de central telefónica (PBX) de software libre basada en Issabel, que a
 su vez deriva de Elastix, construida para AlmaLinux OS 10. Modernización y distribución Tlania:
-Evert Daniel Romero Garrido.
+Evert Daniel Romero Garrido. La primera versión publicada, Tlania 0.1.0 alpha, es una prueba de
+concepto, no apta para producción.
 
 ## Linaje
 
@@ -47,7 +52,7 @@ Ningún archivo se cambió de licencia. Cada repositorio conserva sus textos de 
 | Parte | Licencia |
 |---|---|
 | Módulos de Issabel/Elastix (framework, pbx, system, security, email_admin, reports, storage...) | GPL-2.0-only (cabeceras de Elastix) y GPL-3.0-or-later (cabeceras de Issabel 4/5), según cada archivo |
-| tlaniaPBX (linaje FreePBX 2.x) | GPL-2.0-or-later y GPL-3.0-or-later |
+| tlaniaPBX (linaje FreePBX 2.x) | GPL-2.0-or-later y GPL-3.0-or-later; módulos `callforward`, `sipsettings` y `userman` AGPL-3.0-or-later; `iaxsettings` y `managersettings` AGPL-3.0-only (ver abajo) |
 | agenda, endpointconfig2, my_extension, extras, panel de operador | GPL-2.0-only |
 | geoip, packetbl | GPL-2.0-or-later (geoip incluye geoip-api-c, LGPL-2.1-or-later) |
 | firstboot, config_helpers, portknock, prosody-auth | GPL-3.0-or-later |
@@ -57,6 +62,32 @@ Ningún archivo se cambió de licencia. Cada repositorio conserva sus textos de 
 | Paquetes de AlmaLinux OS y EPEL | Su propia licencia (campo `License` de cada paquete) |
 
 La tabla completa, con la evidencia por repositorio, está en `docs/baseline/licenses.md`.
+
+### Módulos AGPL y aviso de la sección 13
+
+Cinco módulos de tlaniaPBX conservan la licencia GNU Affero General Public License versión 3 de su
+origen: `callforward`, `sipsettings` y `userman` (AGPL-3.0-or-later), `iaxsettings` y
+`managersettings` (AGPL-3.0-only). La sección 13 de la AGPL obliga a ofrecer el código fuente a
+quien usa el programa a través de la red. Tlania lo cumple con el enlace "Código fuente / Source
+code" del pie de página de cada página del administrador de la PBX, que apunta a los repositorios
+públicos e indica la versión del paquete instalado. Si modifica esos módulos y ofrece la interfaz
+a otras personas por la red, debe ofrecerles también el código fuente de su versión modificada.
+
+### Componentes de terceros eliminados antes de publicar
+
+Se eliminaron o reemplazaron los componentes de terceros cuya licencia no permite redistribuirlos
+junto con el código fuente o que no tenían licencia:
+
+| Componente eliminado | Motivo | Reemplazo |
+|---|---|---|
+| Tema de administración Neon (base de los temas `tania*`) | Licencia de Envato: no permite redistribuirlo con el código fuente | Bootstrap 3.4.1 (MIT) con CSS propio de Tlania |
+| Fuente IRANSans (tema `farsi_rtl`) | Fuente comercial | Vazirmatn (OFL-1.1) |
+| GSAP 1.9.3 | Licencia gratuita revocable | Transiciones CSS |
+| amCharts 4 (mapa GeoIP) | Licencia con enlace obligatorio y cláusula que prohíbe la venta | jsVectorMap 1.7.0 (MIT) |
+| `jqueryTooltip.js` (reportes) | Sin licencia | jQuery UI Tooltip (MIT) |
+
+Además se añadieron los textos de licencia que faltaban junto a cada componente MIT o Apache
+incluido.
 
 ## Marcas
 
@@ -89,8 +120,8 @@ conservan; esos paquetes vienen del repositorio de Remi, no de Tlania.
   `tlania.repo`, deshabilitado por defecto).
 - **Repositorios Git públicos:** `https://github.com/tlaniapbx/tlania-distro` y un repositorio
   `tlania-*` por componente `<<T11.6: lista final de URL públicas>>`.
-- **ISO:** la raíz de la ISO incluye `LICENSE`, `NOTICE` y `SOURCES.md` con el origen de cada
-  paquete `<<T9.4/T8.6: confirmar contenido>>`.
+- **ISO:** la raíz de la ISO incluye `LICENSE`, `NOTICE`, `SOURCES.md` (dónde está el código
+  fuente) y `packages.tsv` (cada paquete con su origen: AlmaLinux, EPEL o Tlania).
 - Los paquetes de AlmaLinux OS y EPEL incluidos en la ISO tienen su código fuente en los
   repositorios de esos proyectos `<<T8.6: oferta de fuentes para los paquetes de terceros en la ISO>>`.
 
@@ -119,7 +150,10 @@ General Public License.
 | Lista de excepciones del nombre Issabel | spec S9 del plan |
 | PHP de AppStream, Remi conservado | decisión D9 (revisada, respuesta U3 del usuario 2026-11-20); `docs/installer/prototypes.md:128` |
 | SRPM en `el10/SRPMS`, `tlania-source` | `docs/release/repository.md:12,16`; `tlania-release/src/tlania.repo:13-19` |
-| `LICENSE`/`NOTICE`/`SOURCES.md` en la ISO | `odd/tasks/tlania-distro/phase-09-installer.md` T9.4 ("Outputs") |
+| `LICENSE`/`NOTICE`/`SOURCES.md`/`packages.tsv` en la ISO | `iso/build-iso.sh:206-223,241-242`; `docs/installer/results.md:28` |
+| Módulos AGPL y enlace de la sección 13 | `docs/baseline/licenses.md:15`; `odd/tasks/tlania-distro/phase-06-rename-execution.md` T6.11 (tlaniaPBX 5a31aee1) |
+| Componentes eliminados y reemplazos | `docs/baseline/licenses.md:38-39`; `phase-06-rename-execution.md` T6.6, T6.11 |
+| Prueba de concepto | decisión D20 |
 | Sin llamadas a Issabel | decisión D12; `odd/tasks/tlania-distro/phase-03-external-endpoints.md` T3.1-T3.9 |
 
 ## Marcadores pendientes
@@ -128,4 +162,4 @@ General Public License.
 |---|---|
 | `<<U2: ...>>` | T11.3 con la respuesta de AlmaLinux (U2) |
 | `<<T11.6: lista final de URL públicas>>` | T11.6 |
-| `<<T9.4/T8.6: confirmar contenido>>`, `<<T8.6: oferta de fuentes ...>>` | T8.6, T9.4 |
+| `<<T8.6: oferta de fuentes ...>>` | T8.6 |
