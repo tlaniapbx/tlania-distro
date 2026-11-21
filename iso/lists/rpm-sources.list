@@ -1,0 +1,22 @@
+# Repositories whose CI artifact rpms-<repo>-<sha> (newest green run on main) goes on the ISO.
+# Optional second column min=<sha>: the run must contain that commit.
+tlania-framework
+tlania-firstboot
+tlania-config_helpers
+tlaniaPBX
+tlania-pbx
+tlania-system
+tlania-security
+tlania-email_admin
+tlania-reports
+tlania-agenda
+tlania-endpointconfig2
+tlania-my_extension
+tlania-extras
+tlania-storage
+tlania-geoip min=d243788eba91b641df4e4aeceff1136b97bf1eff
+tlania-packetbl
+tlania-portknock
+tlania-prosody-auth
+tlania-control-panel
+tlania-release
