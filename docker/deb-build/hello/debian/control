@@ -1,0 +1,16 @@
+Source: tlania-hello
+Section: misc
+Priority: optional
+Maintainer: Tlania Project <packages@tlania.invalid>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+
+Package: tlania-hello
+Architecture: all
+Depends: ${misc:Depends}
+Description: Tlania packaging toolchain self-test
+ Minimal architecture-independent package used to prove that the
+ tlania/deb-build image builds a lintian-clean .deb which installs on
+ the Debian 13 test environments. It ships one shell script and is
+ never published in the Tlania repository.

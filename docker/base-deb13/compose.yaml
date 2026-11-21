@@ -1,0 +1,18 @@
+# Stand-alone run of the Debian 13 test base (no Tlania packages yet).
+# sudo docker compose -f base-deb13/compose.yaml up -d
+name: tl13
+services:
+  base:
+    image: tlania/base:deb13
+    build: .
+    hostname: tl13-base
+    # systemd as PID 1, same recipe as the alma10 stack
+    cgroup: host
+    tmpfs: [/run, /run/lock, /tmp]
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    stop_signal: SIGRTMIN+3
+    # Published on localhost only: never expose a test box to the network.
+    ports:
+      - "127.0.0.1:${TL13_HTTP_PORT:-39080}:80"
+      - "127.0.0.1:${TL13_HTTPS_PORT:-39443}:443"
