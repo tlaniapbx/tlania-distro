@@ -60,8 +60,9 @@ Evidence: tlania-control-panel 21caf07 `tests/live_session_guard_test.sh` (PANEL
 ### T4.8 Small-repo live confirmations
 Source: small-repos-el10.md
 - [x] prosody + lua-dbi: XMPP login in stage 11 on the VM
-- [ ] geoip: `GeoIP-devel` build in CI green
+- [x] geoip: `GeoIP-devel` build in CI green
 Evidence: XMPP login (prosody + lua-dbi + mod_auth_issabel) passed in stage 11 of the T0.7 rerun (services 186/0). GeoIP-devel: pending first green CI run of tlania-geoip.
+Evidence: tlania-geoip CI 44886998061 success (GeoIP-devel from EPEL/Remi build deps).
 
 ### T4.9 packetbl items
 Source: packetbl-el10.md Deferred

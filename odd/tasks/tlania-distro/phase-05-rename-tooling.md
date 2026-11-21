@@ -65,14 +65,16 @@ Evidence: source gate `rename/gate/no_issabel_test.sh` (+ keep.txt, no_issabel_c
 ### T5.6 Review of the tool, map and allowlist
 Specs: S13 · Risk: item 3
 - [x] gentle-ai assess with `--escalate-item 3`; follow the returned transitions if `review_due`
-- [ ] Independent verifier on tool + map + allowlist (named high-risk item 3)
+- [x] Independent verifier on tool + map + allowlist (named high-risk item 3)
 - [x] Corrections bounded: one batch, one recheck
 Evidence: gentle-ai assess high + escalation item 3; review on the tool commits only (2051 lines; inventory excluded) granted by the user, lenses risk+reliability, approved and acknowledged (lineage review-a21ad926f349344c); 4 advisory findings fixed in 40ee2df (stop beats article rules, per-part dir keep, RPM gate token-only exemption + tests). Independent verifier: still to run before Phase 6.
+Independent verifier (2026-11-21): FAIL — tool properties PASS (idempotent, dirty tree refused, modes kept, 36 unit tests), but S9 credits broken where a Markdown/HTML link sits before "Issabel" (19 READMEs, 7 templates), length-dependent literals (`substr(...,0,8)=='issabel-'`, a fixed offset in fw_nft_test), split host literals renamed into non-existent hosts, tests asserting kept Obsoletes lines, header rule too broad, migration readers not kept; applied copies 223 pass/7 fail vs 227/3. Parent decisions: `Issabel.repo`/`issabel-cinco*` kept as history; `Vendor:`/`<publisher>` become Tlania (copyright/credits keep Issabel Foundation). One correction batch sent to the renamer writer; one recheck limited to these blockers follows.
+Correction 008162f (46 tests GREEN; also fixes `build/5.0` being live packaging input — only build/{2.5,4.0,6.0} are legacy — and keeps `issabel-cinco*` only in *.md because repoconfig manages repos by the `^issabel` prefix). Parent recheck of the verifier probes (fresh repo): credits with Markdown/HTML link, split hosts, Obsoletes regex in tests kept; second comment block renamed; `substr(...,8)=='issabel-'` reported unclassified and only renamed with `--allow-length-dependent` → PASS. Dry run 19 repos: 0 errors, 3 length-dependent lines (2 real: framework issabelutils.lib.php:96, security tests/fw_nft_test.php:274 → Phase 6 hand fixes; 1 false positive system backup_restore/index.php:566). Applied 19 copies: only new test failure = fw_nft_test.php:274 (expected).
 
 ## Exit gate
 - [ ] Renamer tests green; dry run on all 19 repos at `pre-rename` reports 0 unclassified hits
-- [ ] Map and allowlist reviewed
-- [ ] Gates exist and are RED for the right reason
+- [x] Map and allowlist reviewed (gentle-ai approved + independent verifier, corrected and rechecked)
+- [x] Gates exist and are RED for the right reason
 
 ## Rollback
 None needed: nothing is renamed in this phase.
