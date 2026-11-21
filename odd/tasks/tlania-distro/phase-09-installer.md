@@ -10,25 +10,25 @@ Objective: boot the ISO, answer disk / network / root password, reboot, answer f
 ## Prototypes first (unverified items from the research)
 
 ### T9.1 Prototype: media repo path and comps group
-- [ ] Minimal remaster with `mkksiso -a repo/` and a kickstart using `repo --name=tlania-media --baseurl=file:///run/install/source/tlania`; from the installer shell (Ctrl+Alt+F2) check where the ISO is mounted (`/run/install/source` vs `/run/install/repo`)
-- [ ] `%packages @^minimal-environment @tlania` resolves from the media repo with the network cable unplugged
-- [ ] Verify: working path recorded here; the other removed from the kickstart
-Evidence:
+- [x] Minimal remaster with `mkksiso -a repo/` and a kickstart using `repo --name=tlania-media --baseurl=file:///run/install/source/tlania`; from the installer shell (Ctrl+Alt+F2) check where the ISO is mounted (`/run/install/source` vs `/run/install/repo`)
+- [x] `%packages @^minimal-environment @tlania` resolves from the media repo with the network cable unplugged
+- [x] Verify: working path recorded here; the other removed from the kickstart
+Evidence: tlania-distro 638f4f8 `docs/installer/prototypes.md`, scripts `iso/prototypes/`: boot ISO sha256 = CHECKSUM (clearsigned, good signature key EE6DB7B98F5BF5EDD9DA0DE5DEE5C11CC2A1E572 — pin it in T9.4); media mounted at **/run/install/repo** (`url --url=file:///run/install/repo/tlania`; /run/install/source does not exist); `@^minimal-environment @tlania` resolves offline (-nic none), 989 RPMs, ~16 min; media repo needs Anaconda's bootloader packages (grub2-tools-extra…); ISO 2.02 GB (< 2 GiB U6 threshold).
 
 ### T9.2 Prototype: installer branding
 Specs: D2
-- [ ] Try `.buildstamp` `Product=Tlania` via updates image (`mkksiso -u`) and `/etc/anaconda/profile.d/tlania.conf` with `inst.profile=tlania`
-- [ ] Record what the installer header shows in text and graphical mode, and whether AlmaLinux logos appear in graphical mode
-- [ ] Decision recorded: keep the working method; if none works, text mode default and boot-menu branding only
-- [ ] Draft the question to AlmaLinux (U2) with the screenshots
-Evidence:
+- [x] Try `.buildstamp` `Product=Tlania` via updates image (`mkksiso -u`) and `/etc/anaconda/profile.d/tlania.conf` with `inst.profile=tlania`
+- [x] Record what the installer header shows in text and graphical mode, and whether AlmaLinux logos appear in graphical mode
+- [x] Decision recorded: keep the working method; if none works, text mode default and boot-menu branding only
+- [x] Draft the question to AlmaLinux (U2) with the screenshots
+Evidence: updates image with .buildstamp Product=Tlania (Version must be 10.3, not 1.0: installer dnf uses it as releasever) + profile tlania.conf: headers say "TLANIA 1.0", UEFI entry "Tlania", VG `tlania`; AlmaLinux sidebar logo remains unless pixmaps are replaced in the same updates image (no rebuild, Secure Boot untouched); text mode shows no logos. Screenshots `/home/desarrollo/tlania-lab/iso-proto/shots/`. Decision D2 (parent): default text mode + updates image with replaced artwork (option 3), pending AlmaLinux's answer to U2 (draft `docs/installer/almalinux-question.md`; fallback option 1).
 
 ### T9.3 Prototype: PHP 8.4 offline (rewritten 2026-11-21 for D9 revised)
 AlmaLinux 10.3 AppStream ships PHP 8.4 as non-modular `php8.4-*` packages that Provide `php-*`, while plain `php`/`php-cli` are 8.3.36: a generic `Requires: php-cli` can resolve to 8.3.
-- [ ] Media repo + kickstart `%packages` naming the `php8.4-*` packages; confirm the installed PHP offline is 8.4 (no 8.3, no Remi)
-- [ ] Installed system: a later online `dnf upgrade` keeps 8.4 (does not switch to the 8.3 `php` packages); if it does, pin with an `excludepkgs`/`exclude` in tlania-release or a dnf versionlock-free method, decided here
-- [ ] Verify: offline install has PHP 8.4; first online `dnf upgrade` keeps 8.4 and updates it
-Evidence:
+- [x] Media repo + kickstart `%packages` naming the `php8.4-*` packages; confirm the installed PHP offline is 8.4 (no 8.3, no Remi)
+- [x] Installed system: a later online `dnf upgrade` keeps 8.4 (does not switch to the 8.3 `php` packages); if it does, pin with an `excludepkgs`/`exclude` in tlania-release or a dnf versionlock-free method, decided here
+- [x] Verify: offline install has PHP 8.4; first online `dnf upgrade` keeps 8.4 and updates it
+Evidence: offline install → PHP 8.4.27 (16 php8.4-* + php-pear), no 8.3, no Remi, with or without php8.4 named in %packages (keep naming them); `dnf upgrade` keeps 8.4; by-name `dnf install php-bcmath` picks 8.3 and conflicts → pin `excludepkgs=php*-8.3.*` (dnf.conf main) written by the kickstart %post only (not tlania-release, which also reaches the Remi 8.5 VM); tested in QEMU.
 
 ## Tasks
 
