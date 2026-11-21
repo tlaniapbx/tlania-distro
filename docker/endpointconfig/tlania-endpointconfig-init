@@ -1,7 +1,7 @@
 #!/bin/bash
-# First boot of the endpointconfig image: runs the issabel-endpointconfig2 %pre
+# First boot of the endpointconfig image: runs the tlania-endpointconfig2 %pre
 # and %post scriptlets as a fresh install (argument 1), after
-# issabel-emailmodule-init has installed issabel-email_admin (menus merged in
+# tlania-emailmodule-init has installed tlania-email_admin (menus merged in
 # layer order). The image installs the RPM with tsflags=noscripts because
 # MariaDB and the framework databases do not exist at build time. %post merges
 # the menu, creates the endpointconfig MariaDB schema and enables and starts
@@ -9,16 +9,16 @@
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/endpointconfig-installed
-IPBX_DONE=/var/lib/issabel-docker/emailmodule-installed
-log() { echo "issabel-endpointconfig-init: $*"; }
+DONE=/var/lib/tlania-docker/endpointconfig-installed
+IPBX_DONE=/var/lib/tlania-docker/emailmodule-installed
+log() { echo "tlania-endpointconfig-init: $*"; }
 
 if [[ -f $DONE ]]; then
-    log "issabel-endpointconfig2 scriptlets already run"
+    log "tlania-endpointconfig2 scriptlets already run"
     exit 0
 fi
 if [[ ! -f $IPBX_DONE ]]; then
-    log "issabel-email_admin is not installed (see journalctl -u issabel-emailmodule-init)" >&2
+    log "tlania-email_admin is not installed (see journalctl -u tlania-emailmodule-init)" >&2
     exit 1
 fi
 
@@ -27,8 +27,8 @@ trap 'rm -rf "$work"' EXIT
 
 run_scriptlet() {
     local tag=$1 prog
-    prog=$(rpm -q --qf "%{${tag}PROG}" issabel-endpointconfig2)
-    rpm -q --qf "%{${tag}}" issabel-endpointconfig2 > "$work/$tag"
+    prog=$(rpm -q --qf "%{${tag}PROG}" tlania-endpointconfig2)
+    rpm -q --qf "%{${tag}}" tlania-endpointconfig2 > "$work/$tag"
     if [[ $prog == "(none)" ]] || [[ $(cat "$work/$tag") == "(none)" ]]; then
         log "no $tag scriptlet"
         return 0
@@ -41,9 +41,9 @@ rc=0
 run_scriptlet PREIN || rc=$?
 [[ $rc -eq 0 ]] && { run_scriptlet POSTIN || rc=$?; }
 if [[ $rc -ne 0 ]]; then
-    log "issabel-endpointconfig2 scriptlet failed (exit $rc)" >&2
+    log "tlania-endpointconfig2 scriptlet failed (exit $rc)" >&2
     exit 1
 fi
 mkdir -p "${DONE%/*}"
 touch "$DONE"
-log "issabel-endpointconfig2 installed"
+log "tlania-endpointconfig2 installed"

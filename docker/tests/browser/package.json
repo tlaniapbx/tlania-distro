@@ -1,7 +1,7 @@
 {
-  "name": "issabel-gui-browser-test",
+  "name": "tlania-gui-browser-test",
   "private": true,
-  "description": "Headless Chromium crawler for the Issabel GUI (JS errors, library versions)",
+  "description": "Headless Chromium crawler for the Tlania GUI (JS errors, library versions)",
   "type": "commonjs",
   "dependencies": {
     "playwright-core": "1.65.1"

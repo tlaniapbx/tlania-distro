@@ -1,21 +1,21 @@
 #!/bin/bash
-# First boot of the agendamodule image: runs the issabel-agenda %pre and %post
-# scriptlets as a fresh install (argument 1), after issabel-securitymodule-init has
-# installed issabel-security. The image installs the RPM with tsflags=noscripts
+# First boot of the agendamodule image: runs the tlania-agenda %pre and %post
+# scriptlets as a fresh install (argument 1), after tlania-securitymodule-init has
+# installed tlania-security. The image installs the RPM with tsflags=noscripts
 # because MariaDB and the framework databases do not exist at build time.
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/agendamodule-installed
-IPBX_DONE=/var/lib/issabel-docker/securitymodule-installed
-log() { echo "issabel-agendamodule-init: $*"; }
+DONE=/var/lib/tlania-docker/agendamodule-installed
+IPBX_DONE=/var/lib/tlania-docker/securitymodule-installed
+log() { echo "tlania-agendamodule-init: $*"; }
 
 if [[ -f $DONE ]]; then
-    log "issabel-agenda scriptlets already run"
+    log "tlania-agenda scriptlets already run"
     exit 0
 fi
 if [[ ! -f $IPBX_DONE ]]; then
-    log "issabel-security is not installed (see journalctl -u issabel-securitymodule-init)" >&2
+    log "tlania-security is not installed (see journalctl -u tlania-securitymodule-init)" >&2
     exit 1
 fi
 
@@ -24,8 +24,8 @@ trap 'rm -rf "$work"' EXIT
 
 run_scriptlet() {
     local tag=$1 prog
-    prog=$(rpm -q --qf "%{${tag}PROG}" issabel-agenda)
-    rpm -q --qf "%{${tag}}" issabel-agenda > "$work/$tag"
+    prog=$(rpm -q --qf "%{${tag}PROG}" tlania-agenda)
+    rpm -q --qf "%{${tag}}" tlania-agenda > "$work/$tag"
     if [[ $prog == "(none)" ]] || [[ $(cat "$work/$tag") == "(none)" ]]; then
         log "no $tag scriptlet"
         return 0
@@ -38,9 +38,9 @@ rc=0
 run_scriptlet PREIN || rc=$?
 [[ $rc -eq 0 ]] && { run_scriptlet POSTIN || rc=$?; }
 if [[ $rc -ne 0 ]]; then
-    log "issabel-agenda scriptlet failed (exit $rc)" >&2
+    log "tlania-agenda scriptlet failed (exit $rc)" >&2
     exit 1
 fi
 mkdir -p "${DONE%/*}"
 touch "$DONE"
-log "issabel-agenda installed"
+log "tlania-agenda installed"

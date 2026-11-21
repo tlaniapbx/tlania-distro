@@ -1,21 +1,21 @@
 #!/bin/bash
-# First boot of the reportsmodule image: runs the issabel-reports %pre and %post
-# scriptlets as a fresh install (argument 1), after issabel-myextension-init has
-# installed issabel-my_extension. The image installs the RPM with tsflags=noscripts
+# First boot of the reportsmodule image: runs the tlania-reports %pre and %post
+# scriptlets as a fresh install (argument 1), after tlania-myextension-init has
+# installed tlania-my_extension. The image installs the RPM with tsflags=noscripts
 # because MariaDB and the framework databases do not exist at build time.
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/reportsmodule-installed
-IPBX_DONE=/var/lib/issabel-docker/myextension-installed
-log() { echo "issabel-reportsmodule-init: $*"; }
+DONE=/var/lib/tlania-docker/reportsmodule-installed
+IPBX_DONE=/var/lib/tlania-docker/myextension-installed
+log() { echo "tlania-reportsmodule-init: $*"; }
 
 if [[ -f $DONE ]]; then
-    log "issabel-reports scriptlets already run"
+    log "tlania-reports scriptlets already run"
     exit 0
 fi
 if [[ ! -f $IPBX_DONE ]]; then
-    log "issabel-my_extension is not installed (see journalctl -u issabel-myextension-init)" >&2
+    log "tlania-my_extension is not installed (see journalctl -u tlania-myextension-init)" >&2
     exit 1
 fi
 
@@ -24,8 +24,8 @@ trap 'rm -rf "$work"' EXIT
 
 run_scriptlet() {
     local tag=$1 prog
-    prog=$(rpm -q --qf "%{${tag}PROG}" issabel-reports)
-    rpm -q --qf "%{${tag}}" issabel-reports > "$work/$tag"
+    prog=$(rpm -q --qf "%{${tag}PROG}" tlania-reports)
+    rpm -q --qf "%{${tag}}" tlania-reports > "$work/$tag"
     if [[ $prog == "(none)" ]] || [[ $(cat "$work/$tag") == "(none)" ]]; then
         log "no $tag scriptlet"
         return 0
@@ -38,9 +38,9 @@ rc=0
 run_scriptlet PREIN || rc=$?
 [[ $rc -eq 0 ]] && { run_scriptlet POSTIN || rc=$?; }
 if [[ $rc -ne 0 ]]; then
-    log "issabel-reports scriptlet failed (exit $rc)" >&2
+    log "tlania-reports scriptlet failed (exit $rc)" >&2
     exit 1
 fi
 mkdir -p "${DONE%/*}"
 touch "$DONE"
-log "issabel-reports installed"
+log "tlania-reports installed"

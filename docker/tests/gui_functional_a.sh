@@ -5,9 +5,9 @@
 # date/time, currency) and pbx (extensions batch, QR, voicemail, monitoring,
 # conference, asterisk CLI, file editor, festival, recordings, PBX frame) and
 # my_extension, logged in as admin and as a GUITEST user, inside a running
-# Issabel container. Every step must answer the expected HTTP code, show no
+# Tlania container. Every step must answer the expected HTTP code, show no
 # PHP/SQL error in the page and add no PHP/error lines to the PHP-FPM, httpd
-# and issabelpbx logs.
+# and tlaniapbx logs.
 #
 # Test records carry the GUITEST marker (users guitest1, group GUITEST_grp,
 # extensions 7901/7902 "GUITEST 790x", DID 5557902, conference 79901, CDR
@@ -19,15 +19,15 @@
 # the backup restore only restores the GUITEST sounds it backed up.
 #
 # Usage: DOCKER="sudo docker" docker/tests/gui_functional_a.sh [container] [base-url]
-#   container  default issabel-runtime-pbx-1
+#   container  default tlania-runtime-pbx-1
 #   base-url   as seen inside the container, default https://127.0.0.1
 set -uo pipefail
 D=${DOCKER:-docker}
-C=${1:-issabel-runtime-pbx-1}
+C=${1:-tlania-runtime-pbx-1}
 BASE=${2:-https://127.0.0.1}
 
 for i in $(seq 1 180); do
-    pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "issabel*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
+    pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "tlania*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
     [ -z "$pending" ] && break
     sleep 5
 done
@@ -36,11 +36,11 @@ done
 $D exec -i "$C" bash -s "$BASE" <<'INNER'
 set -uo pipefail
 base=$1
-. /etc/issabel-docker.env
+. /etc/tlania-docker.env
 W=$(mktemp -d /tmp/guitest.XXXXXX); chmod 755 $W
 AJ=$W/admin.jar; UJ=$W/user.jar; J=$AJ
 UPW='Gt.Pass.123'; UPW2='Gt.Chg.456'
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/issabelpbx.log)
+logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 P=0; F=0; S=0
 ok()   { echo "PASS: $1"; P=$((P+1)); }
@@ -77,7 +77,7 @@ pwok() { local row; row=$(acl "SELECT password_hash||'|'||md5_password FROM acl_
   PW="$2" ROW="$row" php -r '[$h,$m]=explode("|",getenv("ROW"),2); $p=explode("$",$h);
     exit(count($p)==4 && $p[0]==="pbkdf2_sha256" && (int)$p[1]>=600000 && preg_match("/^[0-9a-f]{32}$/",$p[2])
       && hash_equals($p[3], hash_pbkdf2("sha256", getenv("PW"), $p[2], (int)$p[1], 64, false)) && $m==="" ? 0 : 1);'; }
-my()   { MYSQL_PWD="$ISSABEL_MYSQL_PW" mysql -uroot -N -B "$@" 2>/dev/null; }
+my()   { MYSQL_PWD="$TLANIA_MYSQL_PW" mysql -uroot -N -B "$@" 2>/dev/null; }
 mkwav() { php -r '$n=8000*(int)$argv[2];$d="";for($i=0;$i<$n;$i++)$d.=pack("v",(int)(3000*sin(2*M_PI*440*$i/8000))&0xFFFF);file_put_contents($argv[1],"RIFF".pack("V",36+strlen($d))."WAVEfmt ".pack("VvvVVvv",16,1,1,8000,16000,2,16)."data".pack("V",strlen($d)).$d);' "$1" "$2"; }
 pbxadmin() { curl -sk -b $AJ -c $AJ -e "$base/admin/config.php" -o /dev/null "$base/admin/config.php?$1"; }
 DAY=$(date +%Y/%m/%d); MONDIR=/var/spool/asterisk/monitor/$DAY
@@ -112,7 +112,7 @@ ls /var/www/backup > $W/backups.before 2>/dev/null
 
 cleanup_data() {
     set +e
-    J=$AJ; login admin "$ISSABEL_ADMIN_PW" $AJ >/dev/null
+    J=$AJ; login admin "$TLANIA_ADMIN_PW" $AJ >/dev/null
     asterisk -rx "core show channels concise" 2>/dev/null | grep -E '^(Local/600@test|CBAnn/booking_79901)' | cut -d'!' -f1 | while read -r ch; do asterisk -rx "channel request hangup $ch" >/dev/null; done
     uid=$(acl "SELECT id FROM acl_user WHERE name='guitest1' AND description LIKE 'GUITEST%'")
     [ -n "$uid" ] && curl -sk -b $AJ -o /dev/null "$base/index.php?menu=userlist" --data "delete=Delete&id_user=$uid"
@@ -142,7 +142,7 @@ cleanup() {
     [ -n "$SET_THEME" ] && sqlite3 /var/www/db/settings.db "UPDATE settings SET value='$SET_THEME' WHERE key='theme'"
     if [ -f $W/backups.before ]; then
         for f in $(comm -13 <(sort $W/backups.before) <(ls /var/www/backup | sort)); do
-            case $f in issabelbackup-*) rm -f "/var/www/backup/$f" ;; esac
+            case $f in tlaniabackup-*) rm -f "/var/www/backup/$f" ;; esac
         done
     fi
     [ "$CREATED_INI" = 1 ] && { rm -f $INI; systemctl reload php-fpm 2>/dev/null; }
@@ -151,9 +151,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-login admin "$ISSABEL_ADMIN_PW" $AJ || { echo "FATAL: admin login failed"; exit 2; }
+login admin "$TLANIA_ADMIN_PW" $AJ || { echo "FATAL: admin login failed"; exit 2; }
 cleanup_data     # leftovers of an interrupted run
-login admin "$ISSABEL_ADMIN_PW" $AJ || { echo "FATAL: admin login failed"; exit 2; }
+login admin "$TLANIA_ADMIN_PW" $AJ || { echo "FATAL: admin login failed"; exit 2; }
 if login admin wrong-pass $W/bad.jar; then ko "login: wrong password refused"; else ok "login: wrong password refused"; fi
 
 ######## framework: users, groups, permissions
@@ -203,20 +203,20 @@ hit "userlist (user): create denied" "200" "$U&action=new"
 check "userlist (user): not-allowed message" has "not allowed"
 hit "userlist (user): edit other user denied" "200" "$U&action=edit&id_user=1"
 hit "userlist (user): edit own user" "200" "$U&action=edit&id_user=$UID1"
-UT="$base/index.php?menu=_issabelutils&rawmode=yes"
-for a in dialogRPM versionRPM dialogPasswordIssabel showAboutUs; do hit "_issabelutils: $a" "200" "$UT&action=$a"; done
-hit "_issabelutils: versionRPM" "200" "$UT&action=versionRPM"; check "_issabelutils: versionRPM distro parsed" grep -qE '"Distro":\[\["[^"]+","[0-9]+"' $W/p.html
-hit "_issabelutils: search_module" "200" "$UT&action=search_module&term=voice"; check "_issabelutils: search finds voicemail" has 'voicemail'
-hit "_issabelutils: wrong old password" "200" "$UT" --data "action=changePasswordIssabel&oldPassword=nope&newPassword=$UPW&newRePassword=$UPW"
-check "_issabelutils: wrong old password refused" has '"statusResponse":"false"'
-hit "_issabelutils: change own password" "200" "$UT" --data "action=changePasswordIssabel&oldPassword=$UPW2&newPassword=$UPW&newRePassword=$UPW"
-check "_issabelutils: password changed in acl.db (salted PBKDF2)" pwok $UID1 $UPW
-hit "_issabelutils: save sticky note" "200" "$UT" --data "action=save_sticky_note&id_menu=voicemail&description=GUITEST+note&popup=0"
-hit "_issabelutils: get sticky note" "200" "$UT" --data "action=get_sticky_note&id_menu=voicemail"; check "_issabelutils: sticky note read back" has 'GUITEST note'
-hit "_issabelutils: add bookmark" "200" "$UT" --data "action=addBookmark&id_menu=voicemail"; check "_issabelutils: bookmark added" has '"action":"add"'
-hit "_issabelutils: remove bookmark" "200" "$UT" --data "action=deleteBookmark&id_menu=voicemail"; check "_issabelutils: bookmark removed" has '"action":"delete"'
-hit "_issabelutils: menu color" "200" "$UT" --data "action=changeColorMenu&menuColor=%23123456"
-hit "_issabelutils: toggle tab" "200" "$UT" --data "action=saveNeoToggleTab&id_menu=voicemail&action_status=false"
+UT="$base/index.php?menu=_tlaniautils&rawmode=yes"
+for a in dialogRPM versionRPM dialogPasswordTlania showAboutUs; do hit "_tlaniautils: $a" "200" "$UT&action=$a"; done
+hit "_tlaniautils: versionRPM" "200" "$UT&action=versionRPM"; check "_tlaniautils: versionRPM distro parsed" grep -qE '"Distro":\[\["[^"]+","[0-9]+"' $W/p.html
+hit "_tlaniautils: search_module" "200" "$UT&action=search_module&term=voice"; check "_tlaniautils: search finds voicemail" has 'voicemail'
+hit "_tlaniautils: wrong old password" "200" "$UT" --data "action=changePasswordTlania&oldPassword=nope&newPassword=$UPW&newRePassword=$UPW"
+check "_tlaniautils: wrong old password refused" has '"statusResponse":"false"'
+hit "_tlaniautils: change own password" "200" "$UT" --data "action=changePasswordTlania&oldPassword=$UPW2&newPassword=$UPW&newRePassword=$UPW"
+check "_tlaniautils: password changed in acl.db (salted PBKDF2)" pwok $UID1 $UPW
+hit "_tlaniautils: save sticky note" "200" "$UT" --data "action=save_sticky_note&id_menu=voicemail&description=GUITEST+note&popup=0"
+hit "_tlaniautils: get sticky note" "200" "$UT" --data "action=get_sticky_note&id_menu=voicemail"; check "_tlaniautils: sticky note read back" has 'GUITEST note'
+hit "_tlaniautils: add bookmark" "200" "$UT" --data "action=addBookmark&id_menu=voicemail"; check "_tlaniautils: bookmark added" has '"action":"add"'
+hit "_tlaniautils: remove bookmark" "200" "$UT" --data "action=deleteBookmark&id_menu=voicemail"; check "_tlaniautils: bookmark removed" has '"action":"delete"'
+hit "_tlaniautils: menu color" "200" "$UT" --data "action=changeColorMenu&menuColor=%23123456"
+hit "_tlaniautils: toggle tab" "200" "$UT" --data "action=saveNeoToggleTab&id_menu=voicemail&action_status=false"
 check "session: re-login with changed password" login guitest1 $UPW $UJ
 J=$AJ
 # registration (cloud.issabel.org) was removed in framework 5.0.0-27 (Tlania T3.1)
@@ -418,7 +418,7 @@ hit "recordings (user): save phone recording" "200" "$RC" --data "save=Save&opti
 check "recordings: phone recording stored" test -f /var/lib/asterisk/sounds/custom/7901/guitest_rec2.wav
 J=$AJ
 hit "pbxadmin: frame" "200" "$base/index.php?menu=pbxadmin"; check "pbxadmin: iframe /admin/" has 'src="/admin/"'
-hit "pbxadmin: issabelPBX with the Issabel session" "200" "$base/admin/config.php"; check "pbxadmin: no separate login" bash -c "! grep -q 'name=\"username\"' $W/p.html"
+hit "pbxadmin: tlaniaPBX with the Tlania session" "200" "$base/admin/config.php"; check "pbxadmin: no separate login" bash -c "! grep -q 'name=\"username\"' $W/p.html"
 
 ######## my_extension
 MX="$base/index.php?menu=myex_config"
@@ -519,7 +519,7 @@ hit "backup_restore: download outside the directory refused" "403" "$BR&action=d
 cp /var/www/backup/$BK $W/guitest.tar; before=$(ls /var/www/backup | sort)
 hit "backup_restore: upload" "200" "$BR" -F uploadbk=Upload -F "upload_backup_file=@$W/guitest.tar"; check "backup_restore: upload message" has 'Upload successfully'
 UPF=$(comm -13 <(echo "$before") <(ls /var/www/backup | sort) | head -1)
-check "backup_restore: upload stored under a managed name" bash -c "[[ '$UPF' =~ ^issabelbackup-[0-9]{14}-up\.tar$ ]] && cmp -s $W/guitest.tar /var/www/backup/$UPF"
+check "backup_restore: upload stored under a managed name" bash -c "[[ '$UPF' =~ ^tlaniabackup-[0-9]{14}-up\.tar$ ]] && cmp -s $W/guitest.tar /var/www/backup/$UPF"
 hit "backup_restore: restore form" "200" "$BR" --data "submit_restore[$BK]=Restore"; check "backup_restore: restore options" has 'name="as_config_files"'
 hit "backup_restore: restore without options refused" "200" "$BR" --data "process=Process&option_url=restore&backup_file=$BK"; check "backup_restore: choose option message" has 'Choose an option to restore'
 hit "backup_restore: restore form with a malformed button" "302" "$BR" --data "submit_restore=x"

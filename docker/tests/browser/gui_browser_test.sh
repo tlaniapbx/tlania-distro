@@ -1,19 +1,19 @@
 #!/bin/bash
-# Headless-Chromium crawl of every Issabel GUI menu (see crawl.js).
+# Headless-Chromium crawl of every Tlania GUI menu (see crawl.js).
 # Usage: DOCKER="sudo docker" gui_browser_test.sh [container] [base-url] [--strict] [--only id1,id2]
-#   container  default issabel-dev-pbx-1 (base https://127.0.0.1:18443);
-#              issabel-runtime-pbx-1 defaults to https://127.0.0.1:28543
-#   ISSABEL_ADMIN_PW  admin password (default: documented dev password)
+#   container  default tlania-dev-pbx-1 (base https://127.0.0.1:18443);
+#              tlania-runtime-pbx-1 defaults to https://127.0.0.1:28543
+#   TLANIA_ADMIN_PW  admin password (default: documented dev password)
 #   BROWSER_OUT       output dir (default: docker/tests/browser/out)
 #   BROWSER_LABEL     report basename (default: <container>-<timestamp>)
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 D=${DOCKER:-docker}
-C=${1:-issabel-dev-pbx-1}; [ $# -gt 0 ] && shift
+C=${1:-tlania-dev-pbx-1}; [ $# -gt 0 ] && shift
 case ${1:-} in http*) BASE=$1; shift ;; *)
-    case $C in issabel-runtime-pbx-1) BASE=https://127.0.0.1:28543 ;; *) BASE=https://127.0.0.1:18443 ;; esac ;;
+    case $C in tlania-runtime-pbx-1) BASE=https://127.0.0.1:28543 ;; *) BASE=https://127.0.0.1:18443 ;; esac ;;
 esac
-export ISSABEL_ADMIN_PW=${ISSABEL_ADMIN_PW:-IssabelDev.2026}
+export TLANIA_ADMIN_PW=${TLANIA_ADMIN_PW:-TlaniaDev.2026}
 OUT=${BROWSER_OUT:-$here/out}
 LABEL=${BROWSER_LABEL:-$C-$(date +%Y%m%dT%H%M%S)}
 [ -d "$here/node_modules/playwright-core" ] || (cd "$here" && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund >/dev/null) || exit 2

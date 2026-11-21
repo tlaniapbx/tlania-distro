@@ -1,35 +1,35 @@
 #!/bin/bash
-# Crawl every module of the Issabel web GUI (all entries of /var/www/db/menu.db)
+# Crawl every module of the Tlania web GUI (all entries of /var/www/db/menu.db)
 # logged in as admin, inside the running pbx container, and fail on:
 #   - HTTP status other than 200, or the login form instead of the module,
 #   - PHP/SQL error text in the page body,
-#   - new lines in the PHP-FPM, httpd or issabelpbx error logs while it loads.
+#   - new lines in the PHP-FPM, httpd or tlaniapbx error logs while it loads.
 # Framed entries (Type=framed, Link set) also load their target URL.
 #
 # Usage: DOCKER="sudo docker" docker/tests/gui_modules_test.sh [container]
-# The admin password is read inside the container (/etc/issabel-docker.env).
+# The admin password is read inside the container (/etc/tlania-docker.env).
 set -uo pipefail
 D=${DOCKER:-docker}
-C=${1:-issabel-dev-pbx-1}
+C=${1:-tlania-dev-pbx-1}
 OUT=${GUI_OUT:-$(mktemp -d)}
 
-# every image layer has its own issabel-*-init first-boot service that merges
-# its menus after issabel-docker-init: wait for all of them
+# every image layer has its own tlania-*-init first-boot service that merges
+# its menus after tlania-docker-init: wait for all of them
 for i in $(seq 1 180); do
-    pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "issabel*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
+    pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "tlania*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
     [ -z "$pending" ] && break
     sleep 5
 done
 [ -n "${pending:-}" ] && { echo "FATAL: first-boot services still running: $pending"; exit 2; }
-failed=$($D exec "$C" sh -c 'systemctl list-units --failed --no-legend "issabel*" | awk "{print \$1}"' 2>/dev/null)
+failed=$($D exec "$C" sh -c 'systemctl list-units --failed --no-legend "tlania*" | awk "{print \$1}"' 2>/dev/null)
 [ -n "$failed" ] && echo "WARN: failed first-boot services: $failed"
 
 $D exec -i "$C" bash -s "$OUT" <<'INNER' > "$OUT/report.txt" 2>&1
 set -uo pipefail
-. /etc/issabel-docker.env
+. /etc/tlania-docker.env
 base=https://127.0.0.1
 w=$(mktemp -d); jar=$w/jar
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/issabelpbx.log)
+logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { # $1 = counts before
@@ -42,7 +42,7 @@ new_log_lines() { # $1 = counts before
 }
 curl -sk -c $jar -b $jar -o /dev/null $base/
 curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin \
-     --data-urlencode "input_pass=$ISSABEL_ADMIN_PW" --data-urlencode submit_login= $base/index.php
+     --data-urlencode "input_pass=$TLANIA_ADMIN_PW" --data-urlencode submit_login= $base/index.php
 # no "curl | grep -q" under pipefail: grep exiting early makes curl fail (SIGPIPE)
 curl -sk -b $jar -o $w/home.html $base/index.php
 if ! grep -q logout=yes $w/home.html; then echo "FATAL: admin login failed"; exit 2; fi

@@ -2,9 +2,9 @@
 # Registro PJSIP con auth + fallo de autenticación 401 — escenario determinístico
 # para el lab docker (misión §11.4: "Registro PJSIP" y "fallos de autenticación").
 #
-# Requiere: stack `up` (PBX_IMAGE=issabel/issabelpbx:alma10) y el servicio
-# sipptest con IP fija 172.30.0.50 (compose.yaml). El rig agrega en el pbx un
-# trio pjsip 700 (endpoint/auth/aor) + identify /32 hacia 172.30.0.50 durante
+# Requiere: stack `up` (PBX_IMAGE=tlania/tlaniapbx:alma10) y el servicio
+# sipptest con IP fija SIPPTEST_IP (compose.yaml, 172.30.0.50 por omisión). El rig
+# agrega en el pbx un trio pjsip 700 (endpoint/auth/aor) + identify /32 hacia esa IP durante
 # el test y lo remueve al terminar (cleanup garantizado por trap).
 #
 # Uso: DOCKER="sudo docker" ./register_auth.sh
@@ -12,8 +12,11 @@ set -u
 cd "$(dirname "$0")"
 DOCKER="${DOCKER:-sudo docker}"
 COMPOSE="$DOCKER compose --profile test"
-PBX_C="issabel-dev-pbx-1"
-SIPP_C="issabel-dev-sipptest-1"
+PROJECT="${COMPOSE_PROJECT_NAME:-tlania-dev}"
+PBX_C="$PROJECT-pbx-1"
+SIPP_C="$PROJECT-sipptest-1"
+PBX_IP="${PBX_IP:-172.30.0.10}"
+SIPPTEST_IP="${SIPPTEST_IP:-172.30.0.50}"
 PASSED=0; FAILED=0
 check() { if [ "$2" -ge "$3" ]; then echo "PASS: $1"; PASSED=$((PASSED+1)); else echo "FAIL: $1 — obtenido $2, esperado >= $3"; FAILED=$((FAILED+1)); fi; }
 check_eq() { if [ "$2" = "$3" ]; then echo "PASS: $1"; PASSED=$((PASSED+1)); else echo "FAIL: $1 — obtenido $2, esperado $3"; FAILED=$((FAILED+1)); fi; }
@@ -42,10 +45,10 @@ echo "=== setup: servicio sipptest (IP fija) + fixture pjsip 700 ==="
 $COMPOSE up -d sipptest >/dev/null 2>&1
 sleep 2
 IP=$($DOCKER inspect "$SIPP_C" --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' 2>/dev/null)
-check_eq "IP de sipptest es 172.30.0.50" "$IP" "172.30.0.50" || exit 2
+check_eq "IP de sipptest es $SIPPTEST_IP" "$IP" "$SIPPTEST_IP" || exit 2
 echo "IP=$IP"
 
-$DOCKER exec "$PBX_C" bash -c '
+$DOCKER exec -e SIPPTEST_IP="$SIPPTEST_IP" "$PBX_C" bash -c '
 python3 - <<PYEOF
 s = open("/etc/asterisk/pjsip_custom.conf").read()
 if "[700]" not in s:
@@ -69,7 +72,7 @@ max_contacts=1
 [test700]
 type=identify
 endpoint=700
-match=172.30.0.50/32
+match=$SIPPTEST_IP/32
 """
 open("/etc/asterisk/pjsip_custom.conf","w").write(s)
 print("fixture ok")
@@ -83,13 +86,13 @@ $DOCKER cp "$PWD/reg_ok.xml" "$SIPP_C":/tmp/reg_ok.xml >/dev/null 2>&1
 $DOCKER cp "$PWD/reg_bad.xml" "$SIPP_C":/tmp/reg_bad.xml >/dev/null 2>&1
 
 echo '=== TEST A: password incorrecto (esperado: rechazo, sin contacto) ==='
-$COMPOSE exec -T sipptest sh -c 'printf "SEQUENTIAL\nwrongpass\n" > /tmp/inf.txt; sipp -sf /tmp/reg_bad.xml -inf /tmp/inf.txt 172.30.0.10:5060 -timeout 12s -m 1 >/dev/null 2>&1'
+$COMPOSE exec -T sipptest sh -c 'printf "SEQUENTIAL\nwrongpass\n" > /tmp/inf.txt; sipp -sf /tmp/reg_bad.xml -inf /tmp/inf.txt '"$PBX_IP"':5060 -timeout 12s -m 1 >/dev/null 2>&1'
 sleep 1
 N=$(contacts700)
 check_eq "TEST A: registro con password incorrecto rechazado (contactos=0)" "$N" "0"
 
 echo '=== TEST B: password correcto (esperado: contacto registrado) ==='
-$COMPOSE exec -T sipptest sh -c 'printf "SEQUENTIAL\ngoodpass\n" > /tmp/inf.txt; sipp -sf /tmp/reg_ok.xml -inf /tmp/inf.txt 172.30.0.10:5060 -timeout 12s -m 1 >/dev/null 2>&1'
+$COMPOSE exec -T sipptest sh -c 'printf "SEQUENTIAL\ngoodpass\n" > /tmp/inf.txt; sipp -sf /tmp/reg_ok.xml -inf /tmp/inf.txt '"$PBX_IP"':5060 -timeout 12s -m 1 >/dev/null 2>&1'
 sleep 1
 N=$(contacts700)
 check "TEST B: registro con password correcto aceptado (contactos>=1)" "$N" "1"

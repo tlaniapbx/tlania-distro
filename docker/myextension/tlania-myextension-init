@@ -1,21 +1,21 @@
 #!/bin/bash
-# First boot of the myextension image: runs the issabel-my_extension %pre and %post
-# scriptlets as a fresh install (argument 1), after issabel-systemmodule-init has
-# installed issabel-system. The image installs the RPM with tsflags=noscripts
+# First boot of the myextension image: runs the tlania-my_extension %pre and %post
+# scriptlets as a fresh install (argument 1), after tlania-systemmodule-init has
+# installed tlania-system. The image installs the RPM with tsflags=noscripts
 # because MariaDB and the framework databases do not exist at build time.
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/myextension-installed
-IPBX_DONE=/var/lib/issabel-docker/systemmodule-installed
-log() { echo "issabel-myextension-init: $*"; }
+DONE=/var/lib/tlania-docker/myextension-installed
+IPBX_DONE=/var/lib/tlania-docker/systemmodule-installed
+log() { echo "tlania-myextension-init: $*"; }
 
 if [[ -f $DONE ]]; then
-    log "issabel-my_extension scriptlets already run"
+    log "tlania-my_extension scriptlets already run"
     exit 0
 fi
 if [[ ! -f $IPBX_DONE ]]; then
-    log "issabel-system is not installed (see journalctl -u issabel-systemmodule-init)" >&2
+    log "tlania-system is not installed (see journalctl -u tlania-systemmodule-init)" >&2
     exit 1
 fi
 
@@ -24,8 +24,8 @@ trap 'rm -rf "$work"' EXIT
 
 run_scriptlet() {
     local tag=$1 prog
-    prog=$(rpm -q --qf "%{${tag}PROG}" issabel-my_extension)
-    rpm -q --qf "%{${tag}}" issabel-my_extension > "$work/$tag"
+    prog=$(rpm -q --qf "%{${tag}PROG}" tlania-my_extension)
+    rpm -q --qf "%{${tag}}" tlania-my_extension > "$work/$tag"
     if [[ $prog == "(none)" ]] || [[ $(cat "$work/$tag") == "(none)" ]]; then
         log "no $tag scriptlet"
         return 0
@@ -38,9 +38,9 @@ rc=0
 run_scriptlet PREIN || rc=$?
 [[ $rc -eq 0 ]] && { run_scriptlet POSTIN || rc=$?; }
 if [[ $rc -ne 0 ]]; then
-    log "issabel-my_extension scriptlet failed (exit $rc)" >&2
+    log "tlania-my_extension scriptlet failed (exit $rc)" >&2
     exit 1
 fi
 mkdir -p "${DONE%/*}"
 touch "$DONE"
-log "issabel-my_extension installed"
+log "tlania-my_extension installed"

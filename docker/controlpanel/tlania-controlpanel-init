@@ -1,7 +1,7 @@
 #!/bin/bash
 # First boot of the controlpanel image: runs the %pre and %post scriptlets of
-# issabel-control-panel as a fresh install (argument 1), after
-# issabel-smallmodules-init (menus merged in layer order). The image installs
+# tlania-control-panel as a fresh install (argument 1), after
+# tlania-smallmodules-init (menus merged in layer order). The image installs
 # the RPM with tsflags=noscripts because the framework databases (menu.db,
 # acl.db) do not exist at build time. %post merges the Operator Panel under
 # the PBX menu and, as asterisk, grants the Operator group the module and its
@@ -9,17 +9,17 @@
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/controlpanel-installed
-PREV_DONE=/var/lib/issabel-docker/smallmodules-installed
-PACKAGES=(issabel-control-panel)
-log() { echo "issabel-controlpanel-init: $*"; }
+DONE=/var/lib/tlania-docker/controlpanel-installed
+PREV_DONE=/var/lib/tlania-docker/smallmodules-installed
+PACKAGES=(tlania-control-panel)
+log() { echo "tlania-controlpanel-init: $*"; }
 
 if [[ -f $DONE ]]; then
     log "scriptlets already run"
     exit 0
 fi
 if [[ ! -f $PREV_DONE ]]; then
-    log "the small modules are not installed (see journalctl -u issabel-smallmodules-init)" >&2
+    log "the small modules are not installed (see journalctl -u tlania-smallmodules-init)" >&2
     exit 1
 fi
 

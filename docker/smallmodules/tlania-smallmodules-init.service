@@ -1,14 +1,14 @@
 [Unit]
-Description=Issabel small modules first-boot install (docker, runs the RPM scriptlets of geoip, prosody-auth, storage and extras)
+Description=Tlania small modules first-boot install (docker, runs the RPM scriptlets of geoip, prosody-auth, storage and extras)
 # Needs the framework databases and the endpointconfig layer already
 # installed (menus merged in order).
-After=issabel-endpointconfig-init.service issabel-docker-init.service mariadb.service
-Requires=issabel-endpointconfig-init.service
+After=tlania-endpointconfig-init.service tlania-docker-init.service mariadb.service
+Requires=tlania-endpointconfig-init.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/sbin/issabel-smallmodules-init
+ExecStart=/usr/local/sbin/tlania-smallmodules-init
 TimeoutStartSec=10min
 StandardOutput=journal
 StandardError=journal
