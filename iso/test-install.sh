@@ -38,6 +38,10 @@ battery_stages=${BATTERY_STAGES:-setup 00 01 02 03 04 05 06 11 09 10}
 # the working tree has checked out (Phase 6 works on branch "tlania").
 battery_ref=${BATTERY_REF:-main}
 tlaniapbx_repo=${TLANIAPBX_REPO:-$ws/tlaniaPBX}
+# the GUI batteries (docker/tests of this repository) come from a git ref as well, so uncommitted
+# rename work in the working tree never reaches a run against pre-rename packages
+gui_ref=${GUI_REF:-HEAD}
+distro_repo=${TLANIA_DISTRO_REPO:-$distro}
 ovmf_dir=${OVMF_DIR:-/usr/share/edk2-ovmf/x64}
 ovmf_sb_dir=${OVMF_SB_DIR:-$lab/iso/ovmf-almalinux}
 while [ $# -gt 0 ]; do
@@ -217,6 +221,9 @@ rm -rf "$dir/tlania-security"; mkdir -p "$dir/tlania-security"
 git -C "${TLANIA_SECURITY_REPO:-$ws/tlania-security}" archive "$battery_ref" setup/usr/src/portknock-client-sample \
     | tar -x -C "$dir/tlania-security" || note "WARNING: no port knocking sample client: the portknock battery cannot knock"
 note "battery source: tlaniaPBX $battery_ref $(git -C "$tlaniapbx_repo" rev-parse --short "$battery_ref")"
+git -C "$distro_repo" archive "$gui_ref" docker/tests/gui_modules_test.sh docker/tests/gui_functional_a.sh \
+    docker/tests/gui_functional_b.sh | tar -x -C "$bsrc"
+note "GUI battery source: tlania-distro $gui_ref $(git -C "$distro_repo" rev-parse --short "$gui_ref")"
 gssh_in root "set -e; umask 077; install -d -m 700 $BATTERY_DIR $BATTERY_DIR/ipbxweb; cat > $BATTERY_DIR/credentials.txt" < "$dir/firstboot.answers"
 gssh root "umask 077; c=$BATTERY_DIR/credentials.txt; printf '%s=%s\n' $GUI_ENV_KEY_DB \"\$(sed -n 's/^$FIRSTBOOT_KEY_DB=//p' \$c)\" $GUI_ENV_KEY_ADMIN \"\$(sed -n 's/^$FIRSTBOOT_KEY_ADMIN=//p' \$c)\" | tee $GUI_ENV_FILE > $BATTERY_DIR/test.env"
 gssh_in root "install -m 700 /dev/stdin $BATTERY_DIR/web.sh" < "$here/lib/battery-web.sh"
@@ -246,7 +253,7 @@ guest_checks() {
 }
 gui() { # SCRIPT OUTDIR: a docker/tests GUI battery against the guest, then its report
     local rc; mkdir -p "$2"
-    GUI_OUT=$2 "$distro/docker/tests/$1" guest; rc=$?
+    GUI_OUT=$2 "$bsrc/docker/tests/$1" guest; rc=$?
     [ -f "$2/report.txt" ] && cat "$2/report.txt"
     return "$rc"
 }
