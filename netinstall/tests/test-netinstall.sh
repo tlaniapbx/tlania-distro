@@ -145,7 +145,7 @@ if cmp -s "$dir/rpm-after-1.txt" "$dir/rpm-after-2.txt" && grep -q 'already inst
 else log "netinstall run 2: FAILED, packages changed or not detected as installed"; exit 1; fi
 gssh "umask 077; cat > $FIRSTBOOT_ANSWERS" < <(printf '%s=%s\n' "$FIRSTBOOT_KEY_DB" "$(cat "$dir/pw-mariadb")" "$FIRSTBOOT_KEY_ADMIN" "$(cat "$dir/pw-admin")")
 gssh "restorecon $FIRSTBOOT_ANSWERS; useradd -m -G wheel usuario 2>/dev/null; chpasswd" <<< "usuario:$(cat "$dir/pw-usuario")"
-gssh "sed -i '/^\[tlania\]/a skip_if_unavailable=1' /etc/yum.repos.d/tlania.repo; poweroff" || true
+gssh "sed -i '/^\[tlania\(-testing\)\{0,1\}\]/a skip_if_unavailable=1' /etc/yum.repos.d/tlania.repo; poweroff" || true
 for _ in $(seq 1 60); do kill -0 "$qpid" 2>/dev/null || break; sleep 2; done
 qpid=
 
