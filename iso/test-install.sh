@@ -211,6 +211,11 @@ gssh root "mokutil --sb-state 2>/dev/null; cat /sys/firmware/efi/fw_platform_siz
 bsrc=$dir/battery-src
 rm -rf "$bsrc"; mkdir -p "$bsrc"
 git -C "$tlaniapbx_repo" archive "$battery_ref" tests/real-server tests/web tests/sipp | tar -x -C "$bsrc"
+# vm.sh builds its port knocking client from ../../../tlania-security (relative to its own
+# directory, i.e. this run directory): the sample client of the same ref
+rm -rf "$dir/tlania-security"; mkdir -p "$dir/tlania-security"
+git -C "${TLANIA_SECURITY_REPO:-$ws/tlania-security}" archive "$battery_ref" setup/usr/src/portknock-client-sample \
+    | tar -x -C "$dir/tlania-security" || note "WARNING: no port knocking sample client: the portknock battery cannot knock"
 note "battery source: tlaniaPBX $battery_ref $(git -C "$tlaniapbx_repo" rev-parse --short "$battery_ref")"
 gssh_in root "set -e; umask 077; install -d -m 700 $BATTERY_DIR $BATTERY_DIR/ipbxweb; cat > $BATTERY_DIR/credentials.txt" < "$dir/firstboot.answers"
 gssh root "umask 077; c=$BATTERY_DIR/credentials.txt; printf '%s=%s\n' $GUI_ENV_KEY_DB \"\$(sed -n 's/^$FIRSTBOOT_KEY_DB=//p' \$c)\" $GUI_ENV_KEY_ADMIN \"\$(sed -n 's/^$FIRSTBOOT_KEY_ADMIN=//p' \$c)\" | tee $GUI_ENV_FILE > $BATTERY_DIR/test.env"
