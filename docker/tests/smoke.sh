@@ -13,8 +13,10 @@ pass() { printf 'PASS  %s\n' "$1"; }
 bad()  { printf 'FAIL  %s\n' "$1"; fail=1; }
 inpbx() { $COMPOSE exec -T pbx "$@"; }
 
-# Wait for systemd to finish booting (max 120 s).
-for _ in $(seq 60); do
+# Wait for systemd to finish booting. The first boot runs install_amp and the module
+# installers; on a loaded host it takes 20 minutes or more. SMOKE_BOOT_TIMEOUT (seconds)
+# overrides the default of 1800.
+for _ in $(seq $(( ${SMOKE_BOOT_TIMEOUT:-1800} / 2 ))); do
   state=$(inpbx systemctl is-system-running 2>/dev/null | tr -d '\r')
   [[ $state == running || $state == degraded ]] && break
   sleep 2
