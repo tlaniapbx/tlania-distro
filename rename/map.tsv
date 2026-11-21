@@ -16,6 +16,8 @@ kind	from	to	scope	persisted	reason
 # scope: all (names and contents) | names | content. persisted: P7 | ext (external holder) | -.
 #
 # --- explicit entries (before the generic rules) ---
+token	Vendor: Issabel Foundation	Vendor: Tlania	content	-	parent decision (T5.6): we distribute the packages, the spec Vendor is Tlania (copyright/credit lines keep Issabel Foundation)
+token	<publisher>Issabel Foundation</publisher>	<publisher>Tlania</publisher>	content	-	parent decision (T5.6): we publish the PBX modules (module.xml)
 token	panel-issabel5	tlania-control-panel	all	-	D5: folder/repo name of the operator panel; the generic rule would give panel-tlania5
 token	Panel-Issabel5	Tlania-Control-Panel	all	-	D5: same entry, capitalised spelling (keeps case preservation complete)
 token	ISSABEl	TLANIA	content	-	D15: Lottie layer name "ISSABEl" in animIssabel.json (4 theme copies); the artwork is replaced in Phase 6

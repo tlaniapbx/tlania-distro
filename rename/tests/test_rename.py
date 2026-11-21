@@ -215,6 +215,114 @@ class ContentRules(RepoCase):
         self.assertIn('i18n/es/amp.po:4', rep['repos'][0]['po_msgid_kept'])
 
 
+class VerifierProbes(RepoCase):
+    """Regression tests from the T5.6 verifier (correction batch)."""
+
+    def test_credits_with_markdown_link_or_html_anchor_kept(self):
+        md = ('Tlania, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").\n'
+              'Tlania, basada en [Issabel](https://www.issabel.org).\n')
+        tpl = ('<span data-tl-keep>TLANIA · basado en <a href="http://www.issabel.org" target="_blank" '
+               'rel="noopener">Issabel</a> {$ISSABEL_LICENSED}</span>\n'
+               '<span data-tl-keep>basado en <a href="http://www.issabel.org">Issabel</a></span>\n')
+        self.write('README.md', md)
+        self.write('themes/x/_common/login.tpl', tpl)
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('README.md'), md)
+        self.assertEqual(self.read('themes/x/_common/login.tpl'), tpl.replace('{$ISSABEL_LICENSED}', '{$TLANIA_LICENSED}'))
+
+    def test_length_dependent_literal_is_unclassified(self):
+        self.write('lib.php', "<?php\nif (substr($n, 0, 8) == 'issabel-') echo 1;\n"
+                              "foreach ($a as $line) if (strpos($line, 'add rule inet issabel input ') === 0) $r[] = substr($line, 28);\n"
+                              "$x = 'issabel';\n")
+        self.commit()
+        rep = self.dry()
+        self.assertEqual(rep['unclassified_hits'], 2)
+        self.assertEqual(sorted(rep['length_dependent']), ['lib.php:2', 'lib.php:3'])
+        self.assertTrue(all(u['why'] == 'length-dependent' for u in rep['unclassified']))
+        p = self.apply(expect=1)
+        self.assertIn('unclassified', p.stderr)
+        rep2 = os.path.join(self.tmp, 'ld.json')
+        self.run_tool('--apply', '--allow-length-dependent', '--report', rep2, expect=0)
+        self.assertIn("substr($n, 0, 8) == 'tlania-'", self.read('lib.php'))
+        with open(rep2) as fh:
+            self.assertEqual(sorted(json.load(fh)['repos'][0]['length_dependent']), ['lib.php:2', 'lib.php:3'])
+
+    def test_split_host_literals_kept(self):
+        src = ("<?php\nif ($v === 'www.'.'issabel'.'.org') echo 2;\n"
+               "$h = 'cloud.issabel'.'.org';\n$k = 'issabel';\n")
+        self.write('b.php', src)
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('b.php'), src.replace("$k = 'issabel'", "$k = 'tlania'"))
+
+    def test_tests_asserting_kept_spec_lines_kept(self):
+        line = ('check "spec: retires issabel-geoip-devel" grep -Eq '
+                "'^Obsoletes:[[:space:]]*issabel-geoip-devel' <<<\"$BODY\"\n")
+        self.write('tests/packaging_test.sh', line + 'echo issabel\n')
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('tests/packaging_test.sh'), line + 'echo tlania\n')
+
+    def test_header_is_only_the_first_comment_block(self):
+        self.write('b.php', "<?php\n/* Copyright 2018 Issabel Foundation */\n\n/*\n"
+                            " * opts['issabelpbx_auth'] - true (default) - authorize\n */\n")
+        self.write('c.php', "<?php\n/*\n * opts['issabelpbx_auth'] - true (default) - authorize\n */\n")
+        self.write('d.sh', "#!/bin/bash\n# | Copyright Issabel Foundation |\n\n# | issabel table version 2 |\n")
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('b.php'), "<?php\n/* Copyright 2018 Issabel Foundation */\n\n/*\n"
+                                             " * opts['tlaniapbx_auth'] - true (default) - authorize\n */\n")
+        self.assertIn("opts['tlaniapbx_auth']", self.read('c.php'))
+        self.assertEqual(self.read('d.sh'), "#!/bin/bash\n# | Copyright Issabel Foundation |\n\n# | tlania table version 2 |\n")
+
+    def test_migration_reader_lines_kept(self):
+        src = ("#!/bin/bash\n"
+               "    sed -i -e s/freepbx_settings/issabelpbx_settings/g $DATADIR/backup/mysqldb_asterisk/asterisk.sql\n"
+               "    sed -i -e s/freepbx_log/issabelpbx_log/g $DATADIR/backup/mysqldb_asterisk/asterisk.sql\n"
+               "    if grep -qE 'id=\"elastix\" ver=\"4|id=\"issabelpbx\" ver=\"2.11' $DATADIR/backup/versions.xml\n"
+               "    TABLES=$(grep \"^LOCK TABLES\" $MYSQLFILE | grep -v 'TABLES `issabelpbx_settings' | xargs)\n")
+        self.write('setup/usr/sbin/issabel_migration.sh', src + 'echo issabel\n')
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('setup/usr/sbin/tlania_migration.sh'), src + 'echo tlania\n')
+
+    def test_old_repository_names_kept(self):
+        src = "repos (`Issabel.repo`, `Issabel5.repo`) and issabel-cinco-beta, [issabel-cinco]\n"  # README.md: docs
+        self.write('README.md', src)
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('README.md'), src)
+
+    def test_only_legacy_build_trees_kept_build_50_is_live(self):
+        self.write('issabelPBX.spec', 'cp build/5.0/files/issabelpbx.logrotate %{buildroot}/etc/logrotate.d/\n')
+        self.write('build/5.0/files/issabelpbx.logrotate', '/var/log/asterisk/issabelpbx.log {\n')
+        self.write('build/4.0/issabel-x.spec', 'Name: issabel-x\n')
+        self.commit()
+        self.apply()
+        self.assertIn('build/5.0/files/tlaniapbx.logrotate', self.read('tlaniaPBX.spec'))
+        self.assertEqual(self.read('build/5.0/files/tlaniapbx.logrotate'), '/var/log/asterisk/tlaniapbx.log {\n')
+        self.assertEqual(self.read('build/4.0/issabel-x.spec'), 'Name: issabel-x\n')
+
+    def test_old_repo_ids_kept_in_docs_renamed_in_code(self):
+        self.write('docs/x.md', 'el repositorio `issabel-cinco-beta`\n')
+        self.write('priv/betachannel', "<?php\ndefine('BETA_REPO', 'issabel-cinco-beta');\n")
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('docs/x.md'), 'el repositorio `issabel-cinco-beta`\n')
+        self.assertIn("'tlania-cinco-beta'", self.read('priv/betachannel'))
+
+    def test_vendor_and_publisher_become_tlania(self):
+        self.write('x.spec', "# Copyright Issabel Foundation\nName: issabel-x\nVendor: Issabel Foundation\n")
+        self.write('module.xml', "<module>\n<publisher>Issabel Foundation</publisher>\n"
+                                 "<info>Credits: Issabel Foundation</info>\n</module>\n")
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('x.spec'), "# Copyright Issabel Foundation\nName: tlania-x\nVendor: Tlania\n")
+        self.assertEqual(self.read('module.xml'), "<module>\n<publisher>Tlania</publisher>\n"
+                                                  "<info>Credits: Issabel Foundation</info>\n</module>\n")
+
+
 class Names(RepoCase):
     def test_file_and_dir_rename_deepest_first(self):
         self.write('setup/usr/share/issabel/issabel-helper/issabel.conf', 'k=issabel\n')

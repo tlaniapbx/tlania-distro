@@ -274,12 +274,19 @@ SPEC_SECTION = re.compile(rb'^%(package|description|prep|build|install|check|cle
                           rb'transfiletrigger\w*|verifyscript|generate_buildrequires|conf|sourcelist|patchlist)\b')
 CL_DATE = re.compile(rb'^\*\s+\w{3}\s+(\w{3})\s+(\d{1,2})\s+(\d{4})')
 MONTHS = {m: i for i, m in enumerate(b'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
+# a renamed string literal on a line that cuts or pads by a fixed length: the number no longer fits
+LENGTH_FN = re.compile(rb'\b(?:substr|mb_substr|strncmp|strncasecmp|str_pad|substr_compare)\s*\([^;]*?,\s*-?\d+')
+STR_LIT = re.compile(rb"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"")
 PO_KEY = re.compile(rb'^\s*(msgid|msgid_plural|msgstr|msgctxt)\b')
 
 
 def header_lines(lines):
-    """Indexes of the leading comment block (same heuristic as inventory/scan.py)."""
-    idx, in_block = set(), False
+    """Indexes of the first comment block of the file (the license/copyright header).
+
+    Blank lines, `<?php` and a shebang before it are skipped; the block ends at the first line
+    that is neither a comment nor inside one, and at the first blank line once a comment was seen,
+    so a second comment block further down is ordinary text."""
+    idx, in_block, seen = set(), False, False
     for i, l in enumerate(lines[:120]):
         s = l.strip()
         if in_block:
@@ -287,16 +294,20 @@ def header_lines(lines):
             if b'*/' in s or b'-->' in s or b'*}' in s:
                 in_block = False
             continue
-        if not s or s.startswith(b'<?php') or s.startswith(b'#!') or s == b'<?':
+        if not s:
+            if seen:
+                break
+            continue
+        if s.startswith(b'<?php') or s.startswith(b'#!') or s == b'<?':
             if s.startswith(b'<?php') and b'/*' in s:
-                idx.add(i); in_block = b'*/' not in s.split(b'/*', 1)[1]
+                idx.add(i); seen = True; in_block = b'*/' not in s.split(b'/*', 1)[1]
             continue
         if s.startswith(b'/*') or s.startswith(b'<!--') or s.startswith(b'{*'):
-            idx.add(i)
+            idx.add(i); seen = True
             in_block = not (b'*/' in s[2:] or b'-->' in s[4:] or b'*}' in s[2:])
             continue
         if COMMENT_START.match(l):
-            idx.add(i)
+            idx.add(i); seen = True
             continue
         break
     return idx
@@ -360,7 +371,7 @@ class RepoPlan:
         self.r = {'repo': os.path.basename(os.path.abspath(repo)), 'head': '', 'renames': 0, 'changes': 0,
                   'renamed_hits': 0, 'allowlisted_hits': 0, 'unclassified_hits': 0, 'hits_by_class': {},
                   'renamed_by_rule': {}, 'allowlisted_by_rule': {}, 'persisted_hits': {}, 'unclassified': [],
-                  'binary_with_hits': [], 'mo_regenerate': [], 'po_msgid_kept': [], 'errors': [],
+                  'binary_with_hits': [], 'mo_regenerate': [], 'po_msgid_kept': [], 'length_dependent': [], 'errors': [],
                   'renamed_paths': []}
         self.moves = {}        # old -> new
         self.contents = {}     # old path -> new bytes
@@ -523,6 +534,14 @@ class RepoPlan:
                     r['po_msgid_kept'].append(f'{path}:{i + 1}')
                     hits = [(p, 'kept', 'po-msgid-caller-kept') for p, _, _ in hits]
                     new = line
+            if new != line and LENGTH_FN.search(line):
+                lits = [m.span() for m in STR_LIT.finditer(line)]
+                inlit = lambda p: any(a < p < b for a, b in lits)
+                if any(st == 'renamed' and inlit(p) for p, st, _ in hits):
+                    # Phase 6 fixes these lines by hand; --apply --allow-length-dependent renames them anyway
+                    r['length_dependent'].append(f'{path}:{i + 1}')
+                    hits = [(p, 'unclassified', 'length-dependent') if st == 'renamed' and inlit(p) else (p, st, d)
+                            for p, st, d in hits]
             self.count(cls, path, i + 1, line, hits)
             for kind, frm, to, scope, persisted, reason, n in self.rmap.asserts:
                 if persisted in ('P7', 'ext') and frm.encode() in line and new != line:
@@ -629,6 +648,9 @@ def main(argv=None):
     g.add_argument('--validate', action='store_true')
     g.add_argument('--export-gate', metavar='DIR')
     ap.add_argument('--json', metavar='FILE', help='dry-run/check: write the full report as JSON')
+    ap.add_argument('--allow-length-dependent', action='store_true',
+                    help='apply: rename the length-dependent literals too (they stay listed in the report as '
+                         'length_dependent for a hand fix)')
     ap.add_argument('--report', metavar='FILE', help='apply: report path (default <git-dir>/rename-report.json)')
     ap.add_argument('--show', type=int, default=20, help='unclassified/check examples printed per repo')
     ap.add_argument('--version', action='version', version=f'{TOOL} {VERSION}')
@@ -679,6 +701,8 @@ def main(argv=None):
     for r in reports:
         for u in r['unclassified'][:a.show]:
             print(f"  unclassified {r['repo']}/{u['path']}:{u['line']} [{u['why']}] {u['text']}")
+        for ld in r['length_dependent']:
+            print(f"  length-dependent {r['repo']}/{ld}")
         for e in r['errors'][:a.show]:
             print(f"  error {r['repo']}: {e}")
     if a.dry_run:
@@ -686,7 +710,12 @@ def main(argv=None):
             with open(a.json, 'w') as fh:
                 json.dump(doc, fh, indent=1)
         return 0
-    blocked = [r['repo'] for r in reports if r['unclassified_hits'] or r['errors']]
+    def blocking(r):
+        n = r['unclassified_hits']
+        if a.allow_length_dependent:
+            n -= sum(1 for u in r['unclassified'] if u['why'] == 'length-dependent')
+        return n or r['errors']
+    blocked = [r['repo'] for r in reports if blocking(r)]
     if blocked:
         print(f'{TOOL}: refusing --apply: unclassified hits or errors in {", ".join(blocked)}', file=sys.stderr)
         return 1
