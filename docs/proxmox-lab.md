@@ -11,6 +11,9 @@ those of the tlania-distro plan.
 > (API, ISO, template, VM 200, CT 210, Digium passthrough) and becomes usable for Tlania
 > once the host gets a v3-capable CPU (drop-in E5-26xx v3/v4) — until then, Tlania
 > install tests run on the dev machine's QEMU (D8, `-cpu host`), which is v3-capable.
+> NOTE: a PENDING user proposal to rebase Tlania on Debian 13 + Asterisk 23 (v2-compatible)
+> would remove this limitation and make the lab immediately usable — see
+> `tlania-distro/docs/debian13-asterisk23-proposal.md` and stop-point U6 in the plan.
 
 ## Host facts
 
