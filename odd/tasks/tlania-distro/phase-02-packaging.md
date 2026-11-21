@@ -94,6 +94,13 @@ Specs: S13
 - [ ] Record tier and outcome per commit in the index log
 Evidence:
 
+### T2.10 issabel-geoip without GeoIP from Remi (added 2026-11-21, found by T8.1)
+Specs: S7 · Risk: item 5
+- [x] RED: packaging test requires a static link with the bundled libGeoIP and no `Requires: GeoIP` (4 FAIL)
+- [x] GREEN: converter linked with a static archive from geoip-api-c-main (no autotools, no shared lib installed); GeoIP → Recommends
+- [x] Verify: el10.sh build + 3 tests in almalinux:10; clean AlmaLinux 10 + EPEL + CRB (no Remi) installs the RPM and `geoip-csv-to-dat` writes a .dat
+Evidence: tlania-geoip (1.6.12-7) "fix(spec): link geoip-csv-to-dat with the bundled libGeoIP". Readers of GeoIP.dat (geoiplookup, php-pecl-geoip in sec_fb_banned/pbxapi geo.php) stay optional; country-based filtering uses the GeoLite2 CSV.
+
 ## Exit gate
 - [ ] VM runs only packaged software: `rpm -qf` succeeds for Asterisk; hand-edit list empty except lab values
 - [ ] Clean install from RPMs needs zero manual commands

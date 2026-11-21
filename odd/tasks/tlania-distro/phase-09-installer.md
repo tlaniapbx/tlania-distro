@@ -23,10 +23,11 @@ Specs: D2
 - [ ] Draft the question to AlmaLinux (U2) with the screenshots
 Evidence:
 
-### T9.3 Prototype: Remi PHP stream offline
-- [ ] Media repo built with Remi's module metadata (`modules.yaml` via `modifyrepo_c`) or plain packages; confirm which PHP gets installed offline (must be 8.5, not AppStream 8.3)
-- [ ] Installed system: `/etc/dnf/modules.d/php.module` enables `remi-8.5` so later online updates follow the stream (written by kickstart `%post` if `dnf module enable` cannot run offline)
-- [ ] Verify: offline install has PHP 8.5; first online `dnf upgrade` keeps 8.5 and updates it
+### T9.3 Prototype: PHP 8.4 offline (rewritten 2026-11-21 for D9 revised)
+AlmaLinux 10.3 AppStream ships PHP 8.4 as non-modular `php8.4-*` packages that Provide `php-*`, while plain `php`/`php-cli` are 8.3.36: a generic `Requires: php-cli` can resolve to 8.3.
+- [ ] Media repo + kickstart `%packages` naming the `php8.4-*` packages; confirm the installed PHP offline is 8.4 (no 8.3, no Remi)
+- [ ] Installed system: a later online `dnf upgrade` keeps 8.4 (does not switch to the 8.3 `php` packages); if it does, pin with an `excludepkgs`/`exclude` in tlania-release or a dnf versionlock-free method, decided here
+- [ ] Verify: offline install has PHP 8.4; first online `dnf upgrade` keeps 8.4 and updates it
 Evidence:
 
 ## Tasks
