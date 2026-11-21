@@ -1,0 +1,17 @@
+#!/bin/bash
+# docker-over-ssh: stands in for "docker" for the GUI batteries of docker/tests/ (they only use
+# "docker exec [-i] CONTAINER CMD..."), so they run against an installed guest instead of a
+# container: the command runs as root on the host alias tlania-root of the ssh client config
+# next to this file (written by iso/test-install.sh). The container name is ignored.
+set -u
+cfg=$(dirname "$(readlink -f "$0")")/../ssh_config
+[ "${1:-}" = exec ] || { echo "docker-over-ssh: only 'exec' is supported" >&2; exit 2; }
+shift
+stdin=-n
+while [ $# -gt 0 ]; do
+    case $1 in -i) stdin= ;; -t|-it|-ti) echo "docker-over-ssh: no tty" >&2; exit 2 ;; -*) ;; *) break ;; esac
+    shift
+done
+shift # container
+cmd=$(printf '%q ' "$@")
+exec /usr/bin/ssh -F "$cfg" $stdin tlania-root -- "$cmd"
