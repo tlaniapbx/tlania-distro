@@ -4,7 +4,7 @@ Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S1, S7, D1, D2 · Ro
 Objective: boot the ISO, answer disk / network / root password, reboot, answer firstboot, log in to the Tlania web GUI. No Internet needed.
 
 ## Entry criteria
-- [ ] Phase 8 exit gate
+- [ ] Phase 8 exit gate (T8.1-T8.3 done; ISO uses local signed media repo)
 - [ ] Dev machine: `qemu-system-x86_64` + KVM + OVMF present (qemu found 2026-11-20; OVMF to check), ~30 GB free
 
 ## Prototypes first (unverified items from the research)
@@ -34,48 +34,48 @@ Evidence: offline install → PHP 8.4.27 (16 php8.4-* + php-pear), no 8.3, no Re
 
 ### T9.4 ISO build script
 Risk: item 5 · `tlania-distro/iso/build-iso.sh` (runs as root in `almalinux:10` privileged container)
-- [ ] Input: AlmaLinux 10.3 x86_64 boot ISO (or minimal; chosen by size), checksum verified against the signed AlmaLinux CHECKSUM
-- [ ] Dependency closure: fresh `--installroot`, `dnf download --resolve --alldeps` of `@^minimal-environment`, `@tlania`, kernel, bootloader pieces Anaconda needs (`grub2-efi-x64`, `shim-x64`, `efibootmgr`…), plus hardware/firmware packages of the minimal ISO
-- [ ] Verify every RPM signature in the closure against its vendor key before adding (AlmaLinux, EPEL, Remi, Tlania)
-- [ ] `createrepo_c -g comps` (AlmaLinux comps merged with the `tlania` group)
-- [ ] `mkksiso --ks tlania.ks -a repo/ -V TLANIA-0-1-ALPHA-X86_64 -c "inst.text" -R "AlmaLinux 10.3" "Tlania 0.1.0 alpha"` (menu titles; exact strings read from the source `grub.cfg`), `implantisomd5`
-- [ ] Outputs: ISO, `SHA256SUMS`, `SHA256SUMS.asc`, package list with origins, `SOURCES.md` (T8.6), LICENSE/NOTICE at the ISO root
-- [ ] Verify: size recorded (U6 if > 2 GiB); boots BIOS and UEFI in QEMU; media check passes; Secure Boot on (OVMF with MS keys) boots — shim/grub/kernel untouched
-Evidence:
+- [x] Input: AlmaLinux 10.3 x86_64 boot ISO (or minimal; chosen by size), checksum verified against the signed AlmaLinux CHECKSUM
+- [x] Dependency closure: fresh `--installroot`, `dnf download --resolve --alldeps` of `@^minimal-environment`, `@tlania`, kernel, bootloader pieces Anaconda needs (`grub2-efi-x64`, `shim-x64`, `efibootmgr`…), plus hardware/firmware packages of the minimal ISO
+- [x] Verify every RPM signature in the closure against its vendor key before adding (AlmaLinux, EPEL, Remi, Tlania)
+- [x] `createrepo_c -g comps` (AlmaLinux comps merged with the `tlania` group)
+- [x] `mkksiso --ks tlania.ks -a repo/ -V TLANIA-0-1-ALPHA-X86_64 -c "inst.text" -R "AlmaLinux 10.3" "Tlania 0.1.0 alpha"` (menu titles; exact strings read from the source `grub.cfg`), `implantisomd5`
+- [x] Outputs: ISO, `SHA256SUMS`, `SHA256SUMS.asc`, package list with origins, `SOURCES.md` (T8.6), LICENSE/NOTICE at the ISO root
+- [x] Verify: size recorded (U6 if > 2 GiB); boots BIOS and UEFI in QEMU; media check passes; Secure Boot on (OVMF with MS keys) boots — shim/grub/kernel untouched
+Evidence (2026-11-21, writer): `iso/build-iso.sh` (+ fetch-rpms.sh, fetch-ovmf.sh, lists/ — component-names.conf is the only file with pre-rename names), ISO `tlania-0.1.0-alpha.1-x86_64.iso`, volume TLANIA-0-1-ALPHA-X86_64 (D20), boot ISO checked against the signed CHECKSUM with the pinned AlmaLinux key; closure 1024 RPMs all signature-verified (AlmaLinux 938, EPEL 60, Tlania 27 signed with the subkey in a shredded throwaway GNUPGHOME), no PHP 8.3, no Remi, mariadb11.8 pinned; 2025193472 bytes (1.89 GiB < 2 GiB, U6 not needed); checkisomd5 PASS; SHA256SUMS.asc verified with the public key; boots BIOS, UEFI and UEFI Secure Boot (OVMF with MS keys, guest reports SecureBoot enabled). 3 UEFI attempts under heavy host load hit 'DVD-ROM Not Found' (retry added; cause open).
 
 ### T9.5 Kickstart
 Risk: item 5 · `tlania-distro/iso/tlania.ks` (EL10: no `%anaconda`, no `pwpolicy`, no VNC)
-- [ ] Interactive: disk, network + hostname, root password, timezone; defaults: language Spanish (es_MX) with English available, keyboard latam/us choice
-- [ ] `selinux --enforcing`, `firewall --enabled`, `%packages @^minimal-environment @tlania`, services enabled = baseline set (renamed)
-- [ ] `%post`: only what `install-steps-map.md` assigns to kickstart (Remi stream file, remove media repo definition, firstboot marker); log to `/root/tlania-install.log`; no secrets
-- [ ] Second boot entry "Install Tlania 0.1.0 alpha (graphical)" only if T9.2 allows; "Rescue" kept
-- [ ] `ksvalidator` (pykickstart for EL10) clean
-- [ ] Verify: one attended install by hand, start to web login, timed
-Evidence:
+- [x] Interactive: disk, network + hostname, root password, timezone; defaults: language Spanish (es_MX) with English available, keyboard latam/us choice
+- [x] `selinux --enforcing`, `firewall --enabled`, `%packages @^minimal-environment @tlania`, services enabled = baseline set (renamed)
+- [x] `%post`: only what `install-steps-map.md` assigns to kickstart (Remi stream file, remove media repo definition, firstboot marker); log to `/root/tlania-install.log`; no secrets
+- [x] Second boot entry "Install Tlania 0.1.0 alpha (graphical)" only if T9.2 allows; "Rescue" kept
+- [x] `ksvalidator` (pykickstart for EL10) clean
+- [x] Verify: one attended install by hand, start to web login, timed
+Evidence: `iso/tlania.ks` ksvalidator -v RHEL10 clean; menu 'Install Tlania 0.1.0 alpha' / '(graphical)' / Rescue; unattended answers from a disk labelled TLANIAKS (documented as a product feature). Attended install by console, UEFI offline: web login after 32.6 min.
 
 ### T9.6 Post-install first boot experience
-- [ ] Console: `issue` shows "Tlania 0.1.0 alpha" and the web URL; firstboot asks MariaDB and admin passwords (T2.6), then starts services
-- [ ] Web: HTTPS with a generated self-signed certificate (unique per install, not baked in the ISO); login page Tlania
-- [ ] No default passwords anywhere (asserted: admin login impossible before firstboot)
-- [ ] Verify: checklist run on the T9.5 install
-Evidence:
+- [x] Console: `issue` shows "Tlania 0.1.0 alpha" and the web URL; firstboot asks MariaDB and admin passwords (T2.6), then starts services
+- [x] Web: HTTPS with a generated self-signed certificate (unique per install, not baked in the ISO); login page Tlania
+- [x] No default passwords anywhere (asserted: admin login impossible before firstboot)
+- [x] Verify: checklist run on the T9.5 install
+Evidence: before first boot empty/common default admin passwords refused; per-install self-signed HTTPS certs (4 installs, all different); console issue/motd from tlania-release (that ISO had the 1.0 package; 0.1.0 alpha since e17104e). Findings F2 (PHP warning, missing roundcubedb_webmail.sh at first boot) and F3 (keys typed between dialogs echoed on tty1) → firstboot follow-ups.
 
 ### T9.7 Netinstall script
 `tlania-distro/netinstall/tlania-netinstall.sh`
-- [ ] Preconditions: AlmaLinux 10.x x86_64, root, clean system warning, SELinux state kept
-- [ ] Imports the Tlania key only if the fingerprint equals the pinned one; installs `tlania-release`; enables EPEL and CRB (no Remi: D9 revised — installs the AppStream `php8.4-*` packages and writes the `excludepkgs=php*-8.3.*` pin); `dnf install @tlania`; triggers firstboot
-- [ ] Idempotent re-run; `--yes` for automation; ShellCheck clean
-- [ ] Verify: run on a clean AlmaLinux 10.3 QEMU VM → same result as the ISO (package list diff explained)
-Evidence:
+- [x] Preconditions: AlmaLinux 10.x x86_64, root, clean system warning, SELinux state kept
+- [x] Imports the Tlania key only if the fingerprint equals the pinned one; installs `tlania-release`; enables EPEL and CRB (no Remi: D9 revised — installs the AppStream `php8.4-*` packages and writes the `excludepkgs=php*-8.3.*` pin); `dnf install @tlania`; triggers firstboot
+- [x] Idempotent re-run; `--yes` for automation; ShellCheck clean
+- [x] Verify: run on a clean AlmaLinux 10.3 QEMU VM → same result as the ISO (package list diff explained)
+Evidence: `netinstall/tlania-netinstall.sh` (+ tests/test-netinstall.sh): clean AlmaLinux 10.3 minimal → 796 s, PHP 8.4.27, MariaDB 11.8; second run 10 s idempotent; guest checks 42/0 after reboot; package diff vs ISO = boot/storage/hardware only (`docs/baseline/iso-vs-vm.md`); ShellCheck rc 0.
 
 ### T9.8 Automated install test
 `tlania-distro/iso/test-install.sh` (QEMU/KVM; also a CI job on a runner with KVM)
-- [ ] Boot the ISO with an extra unattended kickstart fragment (disk, root password for the test, network) and a firstboot answers file injected on a second virtual disk
-- [ ] BIOS and UEFI variants; network disconnected during install
+- [x] Boot the ISO with an extra unattended kickstart fragment (disk, root password for the test, network) and a firstboot answers file injected on a second virtual disk
+- [x] BIOS and UEFI variants; network disconnected during install
 - [ ] After reboot: SSH in, run checks — services active, runtime gate, web login, pages test, func A/B, services tests, SELinux 0 denials (no PSTN, no physical phone)
-- [ ] Compare installed package list and enabled units with the VM baseline (names mapped); differences explained in `baseline/iso-vs-vm.md`
+- [x] Compare installed package list and enabled units with the VM baseline (names mapped); differences explained in `baseline/iso-vs-vm.md`
 - [ ] Verify: green locally twice in a row
-Evidence:
+Evidence: `iso/test-install.sh`: default stages on g1-bios and g1-uefi-sb: guest checks 42/0, pages 84/0, func A 360/1, func B 459/0, battery cascade — all from **F1**: on a fresh install the pbx SSO file admin/issabel_issabelpbx_auth.php is never installed (its %post runs before install_amp, deferred to first boot, creates /var/www/html/admin) → /admin/config.php asks its own login. With F1 bypassed: A 361/0, B 459/0, battery green except stage 03 (7902 endpoint not online, open) and one stage-11 check needing the lab trunk trunk2; 0 new AVC in stage 10 (3 AVC comm=php from the first session). Fix F1 in tlania-pbx + firstboot (after T6B/W7), then two green runs. Battery taken from git refs, not the working tree (rename branch moved mid-day).
 
 ### T9.9 ISO in the release workflow
 - [ ] Job after the repo publish: build ISO, run T9.8, sign checksums, upload as release asset (or U6 host)

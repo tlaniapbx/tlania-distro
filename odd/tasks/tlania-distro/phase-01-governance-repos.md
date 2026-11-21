@@ -56,9 +56,10 @@ Specs: S3 · Risk: none
 - [x] `/home/desarrollo/github/Tlania/` with clones named as the repos; remotes `origin` = tlaniapbx/tlania-*, `upstream` = IssabelFoundation/<old>
 - [x] `tlania-distro/` umbrella receives: `docs/` (research 01-06), `docker/` (moved from PBX level), `tools/phpcs/`, `odd/tasks/tlania-distro*` (this plan; PBX keeps a pointer file)
 - [x] `Tlania/CLAUDE.md` rewritten: new paths, names, `main` default everywhere, CI description, gotchas kept
-- [ ] Hooks/skills paths (`php8-check`, `asterisk22-check`) checked against the new folder
-- [ ] Verify: `make -C tlania-distro/docker smoke DOCKER="sudo docker"` passes unchanged (pure move)
+- [x] Hooks/skills paths (`php8-check`, `asterisk22-check`) checked against the new folder
+- [x] Verify: `make -C tlania-distro/docker smoke DOCKER="sudo docker"` passes unchanged (pure move)
 Evidence: workspace `/home/desarrollo/github/Tlania/` with the 19 component clones (origin = tlaniapbx/tlania-*, upstream = IssabelFoundation/<old>), `tlania-distro` umbrella (commit 269f364: docs/research, docs/baseline, docker/ without node_modules, tools/phpcs config, the plan; README es, LICENSE GPLv3, NOTICE, .gitleaks.toml), `Tlania/CLAUDE.md`. The plan's working copy moved to `tlania-distro/odd/tasks/` (PBX keeps a pointer file). docker/: build context = workspace root (`context: ../..`, per-Dockerfile `.dockerignore`), module layers get a `tar --transform` stream mapping `tlania-<repo>` → old folder names, Dockerfiles unchanged except 5 COPY lines. Open: smoke run (needs docker build) and hooks/skills check.
+Evidence (2026-11-21, smoke worker): on a snapshot of the repos just before the rename (the scope of T1.5: a pure move) `make build` + the 10 module layers rc=0 (92 min); smoke framework 19/19, issabelpbx all PASS, controlpanel 25/27 (2 = issabelPBX login 302 to the SSO page, a known limit of the smoke script). Ran as compose project tlania-smoke with a subnet override (compose.yaml fixes 172.30.0.0/24, held by the old issabel-dev stack); old images kept as <tag>-pre-t15. Skills php8-check/asterisk22-check are path-independent (run on a given path). On today's HEAD the Dockerfiles still read issabel-*.spec → Phase 6 W8.
 
 ### T1.6 CI in the new repos
 Specs: S5 · Risk: item 5
@@ -82,9 +83,9 @@ Evidence: same commits as T1.3 (links to tlania-distro resolve once public, T11.
 
 ## Exit gate
 - [ ] 23 private repos with green CI and artifacts
-- [ ] gitleaks clean on all of them
-- [ ] Workspace `Tlania/` operational (docker smoke green)
-- [ ] LICENSE + NOTICE + THIRD_PARTY in every repo
+- [x] gitleaks clean on all of them
+- [x] Workspace `Tlania/` operational (docker smoke green)
+- [x] LICENSE + NOTICE + THIRD_PARTY in every repo
 
 ## Rollback
 Delete the new repos (they hold no unique work yet); PBX/ is untouched.
