@@ -1,5 +1,5 @@
-# Issabel base image: AlmaLinux 10 + systemd + web/DB runtime.
-# Every other Issabel image builds FROM this one.
+# Tlania base image: AlmaLinux 10 + systemd + web/DB runtime.
+# Every other Tlania image builds FROM this one.
 # Pinned to the plain amd64 (x86-64-v3) manifest: the 10.2 tag also lists an
 # amd64/v2 variant first, and Docker would pick it. Our target hardware is v3.
 FROM docker.io/almalinux/10-init:10.2@sha256:68b2a0e1700f2a2abbbe3f62ae51c1c891019d9b5b9c03d1b17154ce46490866
@@ -34,7 +34,7 @@ RUN dnf -y install epel-release dnf-plugins-core \
       libcurl uriparser libxslt \
  && dnf clean all
 
-# Issabel runs Apache, PHP-FPM and Asterisk as the "asterisk" user (uid 5000).
+# Tlania runs Apache, PHP-FPM and Asterisk as the "asterisk" user (uid 5000).
 # PHP-FPM workers run as asterisk, so the pool error_log in /var/log/php-fpm
 # (apache:root 0770 from the package) must be writable by them or PHP fatals
 # are lost; the pool logs E_ALL there and displays nothing to clients.

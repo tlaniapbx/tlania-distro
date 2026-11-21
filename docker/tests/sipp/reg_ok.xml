@@ -2,10 +2,10 @@
 <scenario name="register_ok">
   <send retrans="500">
     <![CDATA[
-REGISTER sip:172.30.0.10 SIP/2.0
+REGISTER sip:[remote_ip] SIP/2.0
 Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
-From: <sip:700@172.30.0.10>;tag=[call_id]
-To: <sip:700@172.30.0.10>
+From: <sip:700@[remote_ip]>;tag=[call_id]
+To: <sip:700@[remote_ip]>
 Call-ID: REG-ok-[call_id]
 CSeq: 1 REGISTER
 Contact: <sip:700@[local_ip]:[local_port]>
@@ -17,10 +17,10 @@ Content-Length: 0
   <recv response="401" auth="true"/>
   <send retrans="500">
     <![CDATA[
-REGISTER sip:172.30.0.10 SIP/2.0
+REGISTER sip:[remote_ip] SIP/2.0
 Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
-From: <sip:700@172.30.0.10>;tag=[call_id]
-To: <sip:700@172.30.0.10>
+From: <sip:700@[remote_ip]>;tag=[call_id]
+To: <sip:700@[remote_ip]>
 Call-ID: REG-ok-[call_id]
 CSeq: 2 REGISTER
 Contact: <sip:700@[local_ip]:[local_port]>

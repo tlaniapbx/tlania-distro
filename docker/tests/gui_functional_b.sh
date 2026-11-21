@@ -1,12 +1,12 @@
 #!/bin/bash
 # Functional test of the web GUI modules of reports, security (+portknock,
 # geoip), agenda, email_admin (+packetbl), endpointconfig2, storage, extras,
-# prosody-auth and panel-issabel5, inside the running pbx container, logged in
+# prosody-auth and tlania-control-panel, inside the running pbx container, logged in
 # as admin. Every module is exercised through the HTTP requests the browser
 # makes (list/filter/paginate/export, create/edit/delete with persistence
 # checked in SQLite/MariaDB, apply actions, AJAX/SSE endpoints) and each request
 # fails on: unexpected HTTP status, the login form, PHP/SQL error text in the
-# body, or new error lines in the PHP-FPM, httpd and issabelpbx logs.
+# body, or new error lines in the PHP-FPM, httpd and tlaniapbx logs.
 #
 # Test data is marked GUITEST (CDRs, trunk 9901, devices 1001-1003, rates,
 # contacts, events, domain guitest.invalid, MAC 00:00:5E:00:53:01, TEST-NET
@@ -20,11 +20,11 @@
 # Usage: DOCKER="sudo docker" docker/tests/gui_functional_b.sh [container]
 set -uo pipefail
 D=${DOCKER:-docker}
-C=${1:-issabel-dev-pbx-1}
+C=${1:-tlania-dev-pbx-1}
 OUT=${GUI_OUT:-$(mktemp -d)}
 
 for i in $(seq 1 180); do
-    pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "issabel*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
+    pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "tlania*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
     [ -z "$pending" ] && break
     sleep 5
 done
@@ -32,18 +32,18 @@ done
 
 $D exec -i "$C" bash -s <<'INNER' > "$OUT/report.txt" 2>&1
 set -uo pipefail
-. /etc/issabel-docker.env
+. /etc/tlania-docker.env
 export LC_ALL=C
 base=https://127.0.0.1
 W=$(mktemp -d /var/tmp/guiB.XXXXXX); jar=$W/jar; SNAP=$W/snap; mkdir -p $SNAP
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/issabelpbx.log)
+logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"
     for f in "${logs[@]}"; do n=${before[$i]:-0}; i=$((i+1)); [ -f "$f" ] || continue
         tail -n "+$((n+1))" "$f" | grep -E "$logpat" | sed "s|^|$(basename "$f"): |"; done; }
 login() { rm -f $jar; curl -sk -c $jar -b $jar -o /dev/null $base/
-  printf '%s' "$ISSABEL_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
+  printf '%s' "$TLANIA_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
   # no "curl | grep -q" under pipefail: grep exiting early makes curl fail (SIGPIPE)
   curl -sk -b $jar -o $W/login_home.html $base/index.php; grep -q logout=yes $W/login_home.html; }
 PASS=0; FAIL=0; SEC=''
@@ -62,10 +62,10 @@ req() { local label=$1 exp=$2; shift 2; local before; before=$(count_logs)
 expect() { local label=$1; shift; if "$@"; then PASS=$((PASS+1)); echo "PASS: $label"; else FAIL=$((FAIL+1)); echo "FAIL: [$SEC] $label"; fi; }
 has() { grep -aq -- "$1" $W/out; }
 U() { echo "$base/index.php?menu=$1${2:+&$2}"; }
-my() { MYSQL_PWD="$ISSABEL_MYSQL_PW" mariadb -uroot -N -B "$@" 2>/dev/null; }
-fields() { sed -n '/issabel_framework_webCommon/,/neo-sticky-note-textarea/p' $W/out | grep -aoiE '<(input|select|textarea|button|form)[^>]*>' | grep -aoiE '^<[a-z]+|(name|type|value|action|id)="[^"]{0,60}"' | paste -sd' ' | sed 's/ <\([a-z]\)/\n<\1/g' | head -${1:-40}; }
+my() { MYSQL_PWD="$TLANIA_MYSQL_PW" mariadb -uroot -N -B "$@" 2>/dev/null; }
+fields() { sed -n '/tlania_framework_webCommon/,/neo-sticky-note-textarea/p' $W/out | grep -aoiE '<(input|select|textarea|button|form)[^>]*>' | grep -aoiE '^<[a-z]+|(name|type|value|action|id)="[^"]{0,60}"' | paste -sd' ' | sed 's/ <\([a-z]\)/\n<\1/g' | head -${1:-40}; }
 links() { grep -aoE "(href|src|url *:|location[^=]*=)[ =]*['\"][^'\"]*(menu=$1|rawmode|action=)[^'\"]*" $W/out | sort -u | head -${2:-20}; }
-txt() { sed -n '/issabel_framework_webCommon/,$p' $W/out | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -v '^\s*$' | head -${1:-30}; }
+txt() { sed -n '/tlania_framework_webCommon/,$p' $W/out | sed 's/<[^>]*>/ /g' | tr -s ' \t' | grep -v '^\s*$' | head -${1:-30}; }
 
 # ---------------------------------------------------------------- foreign data
 fatal() { echo "FATAL: $*"; exit 2; }
@@ -81,11 +81,11 @@ for f in /etc/postfix/master.cf /etc/postfix/network_table /etc/mail/spamassassi
     [ -e "$f" ] && cp -p "$f" "$SNAP/$(echo $f | tr / _)" || touch "$SNAP/$(echo $f | tr / _).absent"; done
 sqlite3 /var/www/db/control_panel_design.db .dump | grep -E '^INSERT INTO "?(area|item_box)"? ' > $SNAP/cp.sql
 sqlite3 /var/www/db/email.db .dump | grep -E '^INSERT INTO "?email_relay"? ' > $SNAP/email_relay.sql
-sqlite3 /var/www/db/settings.db "select key||'|'||value from settings where key in ('default_rate','default_rate_offset','activatedIssabelPBX')" > $SNAP/settings.txt
+sqlite3 /var/www/db/settings.db "select key||'|'||value from settings where key in ('default_rate','default_rate_offset','activatedTlaniaPBX')" > $SNAP/settings.txt
 sqlite3 /var/www/db/meet.db .dump 2>/dev/null | grep -E '^INSERT INTO "?emailconfig"? ' > $SNAP/meet.sql
 for s in cyrus-imapd postfix fail2ban spamassassin; do echo "$s $(systemctl is-active $s) $(systemctl is-enabled $s 2>/dev/null)"; done > $SNAP/services.txt
 FW_WAS_ACTIVE=0; [ "$(sqlite3 /var/www/db/iptables.db 'select first_time from tmp_execute')" = 0 ] && FW_WAS_ACTIVE=1
-nft list chain inet issabel issabel_input >/dev/null 2>&1 && nft list chain inet issabel issabel_input | grep -q reject && FW_WAS_ACTIVE=1
+nft list chain inet tlania tlania_input >/dev/null 2>&1 && nft list chain inet tlania tlania_input | grep -q reject && FW_WAS_ACTIVE=1
 
 # ---------------------------------------------------------------- cleanup
 clean_markers() {
@@ -98,8 +98,8 @@ clean_markers() {
     sqlite3 /var/www/db/iptables.db "DELETE FROM filter WHERE ip_source='192.0.2.77/32'; DELETE FROM port WHERE name LIKE 'GUITEST%'"
     if [ -n "$(sqlite3 /var/www/db/iptables.db "select ip_address from whitelist where note like 'GUITEST%'")" ]; then
         sqlite3 /var/www/db/iptables.db "DELETE FROM whitelist WHERE note LIKE 'GUITEST%'"
-        /usr/bin/issabel-helper fwconfig --remove_wl=192.0.2.88 >/dev/null 2>&1; fi
-    [ -n "$(sqlite3 /var/www/db/iptables.db "select id from filter where protocol='GEOIP' and countries='AQ'")" ] && /usr/bin/issabel-helper fwconfig --none_country=AQ >/dev/null 2>&1
+        /usr/bin/tlania-helper fwconfig --remove_wl=192.0.2.88 >/dev/null 2>&1; fi
+    [ -n "$(sqlite3 /var/www/db/iptables.db "select id from filter where protocol='GEOIP' and countries='AQ'")" ] && /usr/bin/tlania-helper fwconfig --none_country=AQ >/dev/null 2>&1
     local pk; pk=$(sqlite3 /var/www/db/acl.db "select id from acl_user where name='guitest_pk' and description='GUITEST'")
     [ -n "$pk" ] && { sqlite3 /var/www/db/iptables.db "DELETE FROM portknock_user_auth WHERE id_user=$pk"; sqlite3 /var/www/db/acl.db "DELETE FROM acl_user WHERE id=$pk"; }
     for i in $(sqlite3 /var/www/db/address_book.db "select id from contact where name like 'GUITEST%'"); do rm -f /var/www/address_book_images/$i.* /var/www/address_book_images/${i}_Thumbnail.*; done
@@ -190,7 +190,7 @@ req alog_end 200 "$(U asterisk_log "filter=$TD&offset=0&nav=end&start=1")"
 req alog_bypage 200 "$(U asterisk_log)" -d filter=$TD -d nav=bypage -d page=2
 req graph 200 "$(U graphic_report)"
 for c in Extension Queue Trunk; do req graph_show_$c 200 "$(U graphic_report)" -d classify_by=$c -d call_to=1001 -d trunks= -d show=Show -d "date_from=$(date '+%d %b %Y')" -d "date_to=$(date '+%d %b %Y')"; done
-sed -n '/issabel_framework_webCommon/,$p' $W/out | grep -oE '<select name="(classify_by|trunks)"[^§]{0,400}' | head -3 
+sed -n '/tlania_framework_webCommon/,$p' $W/out | grep -oE '<select name="(classify_by|trunks)"[^§]{0,400}' | head -3 
 req sum 200 "$(U summary_by_extension)"
 req sum_show 200 "$(U summary_by_extension "option_fil=Ext&value_fil=100&date_from=$T&date_to=$T&show=Show")"; expect sum_has_1001 has 1001
 for o in 1 2 3 4 5 6; do req sum_order$o 200 "$(U summary_by_extension "option_fil=Ext&value_fil=&date_from=$T&date_to=$T&order_by=$o&order_type=asc")"; done
@@ -302,11 +302,11 @@ if [ "$FW_WAS_ACTIVE" = 0 ]; then
 req fw_activate_notoken 403 $base/index.php -d menu=sec_rules -d activatefirewall=1 -d rawmode=yes
 expect fw_notoken_inactive test "$(sqlite3 /var/www/db/iptables.db 'select first_time from tmp_execute')" = 1
 req fw_activate 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d activatefirewall=1 -d rawmode=yes; cat $W/out; echo
-expect fw_nft_loaded sh -c 'nft list tables | grep -q "inet issabel"'
+expect fw_nft_loaded sh -c 'nft list tables | grep -q "inet tlania"'
 req fw_isexec 200 $base/index.php -d menu=sec_rules -d action=isexecute -d rawmode=yes; cat $W/out; echo
 req fw_page_after 200 "$(U sec_rules)"
 req fw_deactivate 200 $base/index.php "${SH[@]}" -d menu=sec_rules -d desactivatefirewall=1 -d rawmode=yes; cat $W/out; echo
-expect fw_nft_flushed sh -c '! nft list chain inet issabel issabel_input >/dev/null 2>&1 || [ $(nft list chain inet issabel issabel_input | grep -c reject) = 0 ]'
+expect fw_nft_flushed sh -c '! nft list chain inet tlania tlania_input >/dev/null 2>&1 || [ $(nft list chain inet tlania tlania_input | grep -c reject) = 0 ]'
 else echo "SKIP: firewall active before the run, activate/deactivate cycle not exercised"; fi
 
 section "security: ports"
@@ -381,7 +381,7 @@ req gk_save_notoken 403 "$(U sec_geoip_key)" -d save_new=Save -d key=GUITESTkey0
 req gk_save 200 "$(U sec_geoip_key)" -d sec_csrf=$ST -d save_new=Save -d key=GUITESTkey0123456789; expect gk_save_msg has updated
 req gk_reload 200 "$(U sec_geoip_key)"; expect gk_persist has 'value="GUITESTkey0123456789"'
 [ -n "$orig" ] && req gk_restore 200 "$(U sec_geoip_key)" -d sec_csrf=$ST -d save_new=Save --data-urlencode "key=$orig"
-[ -n "$orig" ] && expect gk_restored test "$(/usr/bin/issabel-helper manage_geoip_key get 2>/dev/null)" = "$orig"   # an empty key is restored from the snapshot
+[ -n "$orig" ] && expect gk_restored test "$(/usr/bin/tlania-helper manage_geoip_key get 2>/dev/null)" = "$orig"   # an empty key is restored from the snapshot
 req gm 200 "$(U sec_geoip_map)"
 for a in f2b homecountry pass blocked getattacks; do req gm_$a 200 "$(U sec_geoip_map "rawmode=yes&$a=1")"; head -c 120 $W/out; echo; done
 req gm_block_get 403 "$(U sec_geoip_map "rawmode=yes&block=AQ")"; expect gm_block_get_nopersist test -z "$(sqlite3 /var/www/db/iptables.db "select id from filter where protocol='GEOIP' and countries='AQ'")"
@@ -409,7 +409,7 @@ req fb_save_bad 200 "$(U sec_fb_admin)" -d sec_csrf=$ST -d save=Save -d mode=edi
 expect fb_bad_nopersist test "$(sqlite3 $DB "select maxretry from jails where id=$JID")" = "${orig%%|*}"
 req fb_save 200 "$(U sec_fb_admin)" -d sec_csrf=$ST -d save=Save -d mode=edit -d idtemp=$JID -d maxretry=7 -d bantime=13 --data-urlencode 'ignoreip=127.0.0.1 ::1 192.0.2.0/24' -d enabled=on
 sqlite3 $DB "select * from jails where id=$JID"; expect fb_save_persist test "$(sqlite3 $DB "select maxretry||bantime from jails where id=$JID")" = 713
-expect fb_save_conf sh -c "grep -A8 '^\[sshd' /etc/fail2ban/jail.d/issabel.conf | grep -qE 'maxretry *= *7'"
+expect fb_save_conf sh -c "grep -A8 '^\[sshd' /etc/fail2ban/jail.d/tlania.conf | grep -qE 'maxretry *= *7'"
 IFS='|' read -r mr bt ig en <<< "$orig"
 req fb_restore 200 "$(U sec_fb_admin)" -d sec_csrf=$ST -d save=Save -d mode=edit -d idtemp=$JID -d maxretry=$mr -d bantime=$bt --data-urlencode "ignoreip=$ig" -d enabled=$([ "$en" = 1 ] && echo on || echo off)
 expect fb_restored test "$(sqlite3 $DB "select maxretry||'|'||bantime||'|'||ignoreip||'|'||enabled from jails where id=$JID")" = "$orig"
@@ -444,12 +444,12 @@ req wk_save 200 "$(U sec_weak_keys)" -d sec_csrf=$ST -d save=Save -d Extension=1
 expect wk_save_persist test "$(my -e "select data from asterisk.sip where id='1001' and keyword='secret'")" = GuiTestStr0ngKey9
 my -e "DELETE FROM asterisk.sip WHERE id='1001'"
 # advanced settings
-st=$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedIssabelPBX'")
-req adv_on_notoken 403 "$(U sec_advanced_settings)" -d action=update_status_ipbx_frontend -d new_status_ipbx_frontend=1 -d rawmode=yes; expect adv_notoken_nochange test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedIssabelPBX'")" = "$st"
+st=$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedTlaniaPBX'")
+req adv_on_notoken 403 "$(U sec_advanced_settings)" -d action=update_status_ipbx_frontend -d new_status_ipbx_frontend=1 -d rawmode=yes; expect adv_notoken_nochange test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedTlaniaPBX'")" = "$st"
 req adv_on 200 "$(U sec_advanced_settings)" "${SH[@]}" -d action=update_status_ipbx_frontend -d new_status_ipbx_frontend=1 -d rawmode=yes; cat $W/out; echo
-expect adv_on_persist test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedIssabelPBX'")" = 1
+expect adv_on_persist test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedTlaniaPBX'")" = 1
 req adv_restore 200 "$(U sec_advanced_settings)" "${SH[@]}" -d action=update_status_ipbx_frontend -d new_status_ipbx_frontend=${st:-0} -d rawmode=yes
-expect adv_restored test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedIssabelPBX'")" = "${st:-0}"
+expect adv_restored test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedTlaniaPBX'")" = "${st:-0}"
 req adv_sip 200 "$(U sec_advanced_settings)" "${SH[@]}" -d action=update_status_anonymous_sip -d new_status_anonymous_sip=1 -d rawmode=yes; cat $W/out; echo
 req adv_pw_mismatch 200 "$(U sec_advanced_settings)" -d sec_csrf=$ST -d update_advanced_security_settings=Save -d status_ipbx_frontend=off -d oldstatus_ipbx_frontend=0 -d ipbx_password=GuiTest.Pw1 -d ipbx_confirm_passwrod=Other.Pw2; txt 6 | head -4
 req le 200 "$(U sec_letsencrypt)"
@@ -471,7 +471,7 @@ req ab_filter_int 200 "$(U address_book "select_directory_type=internal&field=na
 req ab_show 200 "$(U address_book "action=show&type=external&id=$id")"; expect ab_show_has has 5551001
 req ab_img 200 "$(U address_book "type=external&action=getImage&idPhoto=$id&rawmode=yes")"; expect ab_img_resized sh -c "file -b $W/out | grep -q '280 x 210'"
 req ab_thumb 200 "$(U address_book "type=external&action=getImage&idPhoto=$id&thumbnail=yes&rawmode=yes")"; expect ab_thumb_48 sh -c "file -b $W/out | grep -q '48 x 36'"
-req ab_edit 200 "$(U address_book "action=show&type=external&id=$id")" ; sed -n "/issabel_framework_webCommon/,\$p" $W/out | grep -aoE "<input[^>]*(submit|hidden)[^>]*>" | head -8; T2=$(tok)
+req ab_edit 200 "$(U address_book "action=show&type=external&id=$id")" ; sed -n "/tlania_framework_webCommon/,\$p" $W/out | grep -aoE "<input[^>]*(submit|hidden)[^>]*>" | head -8; T2=$(tok)
 req ab_commit 200\|302 "$(U address_book)" -F commit=Save -F agenda_csrf=${T2:-$T} -F id=$id -F type=external -F address_book_options=new_contact -F name=GUITEST_ab -F last_name=Edited -F work_phone=5551009 -F address_book_status=isPrivate
 sqlite3 $ADB "select id,name,last_name,telefono,status from contact where id=$id"; expect ab_commit_persist test "$(sqlite3 $ADB "select last_name||telefono from contact where id=$id")" = Edited5551009
 req ab_csv 200 "$(U address_book "action=download_csv&rawmode=yes")"; expect ab_csv_has has GUITEST_ab; head -2 $W/out
@@ -692,7 +692,7 @@ req stg_badtok 200 "$(U storage)" -d targetaction=mount -d targetdevice=sdzz -d 
 req stg_baddev 200 "$(U storage)" -d targetaction=format --data-urlencode 'targetdevice=sdz;reboot' -d format=vfat -d storage_csrf=$ST; expect stg_baddev_msg has 'Invalid device'
 req stg_nodev 200 "$(U storage)" -d targetaction=mount -d targetdevice=sdzz -d storage_csrf=$ST; expect stg_nodev_msg has 'Permission denied'
 req stg_badfmt 200 "$(U storage)" -d targetaction=format -d targetdevice=sdzz -d 'format=ext4;x' -d storage_csrf=$ST; expect stg_badfmt_msg has 'Invalid format'
-# Operator panel (panel-issabel5)
+# Operator panel (tlania-control-panel)
 CPDB=/var/www/db/control_panel_design.db
 req cp 200 "$(U control_panel)"; CT=$(grep -aoE '\\?"CSRF_TOKEN\\?"\s*:\s*\\?"[a-f0-9]+' $W/out | grep -oE '[a-f0-9]{32,}' | head -1); echo ct=${CT:0:6}
 C() { curl -sk -b $jar -c $jar -o $W/out -w '%{http_code}' "$base/index.php?menu=control_panel&rawmode=yes" -d menu=control_panel -d rawmode=yes "$@"; }

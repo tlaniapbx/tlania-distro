@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Smoke test for the issabel-dev stack. Run from docker/: ./tests/smoke.sh
+# Smoke test for the tlania-dev stack. Run from docker/: ./tests/smoke.sh
 set -uo pipefail
 
 DOCKER=${DOCKER:-docker}
 COMPOSE="$DOCKER compose"
+PBX_IP=${PBX_IP:-172.30.0.10}   # compose.yaml PBX_IP (sipp calls go to the pbx inside pbxnet)
 EXPECTED_AST=${ASTERISK_VERSION:-24.0.0}
 fail=0
 LOGDIR=$(mktemp -d)   # SIPp output, kept only when a call test fails
@@ -33,7 +34,7 @@ if mods=$(inpbx asterisk -rx 'module show like chan_sip' 2>/dev/null) && [[ $mod
 else
   bad "cannot query asterisk modules"
 fi
-# The asterisk image binds PJSIP UDP to 5060; issabelPBX generates its own
+# The asterisk image binds PJSIP UDP to 5060; tlaniaPBX generates its own
 # transport-udp (5060 without chan_sip, 5066 when chan_sip holds 5060).
 sip_port=$(inpbx asterisk -rx 'pjsip show transport transport-udp' | tr -d '\r' | sed -n 's/^ *bind *: .*:\([0-9]*\)$/\1/p')
 [[ -n $sip_port ]] && pass "pjsip udp transport (port $sip_port)" || { bad "pjsip transport missing"; sip_port=5060; }
@@ -44,15 +45,15 @@ php=$(inpbx curl -fsSkL http://127.0.0.1/healthz.php)  # framework redirects htt
 
 inpbx mariadb-admin ping >/dev/null 2>&1 && pass "mariadb ping" || bad "mariadb ping"
 
-# Framework layer checks (only when the running image has issabel-framework).
-if inpbx test -x /usr/bin/issabel-dbprocess 2>/dev/null; then
-  inpbx systemctl is-active --quiet issabel-docker-init && pass "issabel-docker-init done" || bad "issabel-docker-init failed"
+# Framework layer checks (only when the running image has tlania-framework).
+if inpbx test -x /usr/bin/tlania-dbprocess 2>/dev/null; then
+  inpbx systemctl is-active --quiet tlania-docker-init && pass "tlania-docker-init done" || bad "tlania-docker-init failed"
   for db in acl menu settings; do
     inpbx test -s /var/www/db/$db.db && pass "sqlite $db.db" || bad "sqlite $db.db missing"
   done
   inpbx sh -c 'curl -sk https://127.0.0.1/ | grep -q "name=\"input_user\""' && pass "login page (https)" || bad "login page"
-  if inpbx sh -c '. /etc/issabel-docker.env; j=$(mktemp); curl -sk -c $j -b $j -o /dev/null https://127.0.0.1/;
-        curl -sk -c $j -b $j -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass=$ISSABEL_ADMIN_PW" \
+  if inpbx sh -c '. /etc/tlania-docker.env; j=$(mktemp); curl -sk -c $j -b $j -o /dev/null https://127.0.0.1/;
+        curl -sk -c $j -b $j -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass=$TLANIA_ADMIN_PW" \
              --data-urlencode submit_login= https://127.0.0.1/index.php;
         curl -sk -b $j https://127.0.0.1/index.php | grep -q "logout=yes"; r=$?; rm -f $j; exit $r'; then
     pass "admin login"
@@ -61,12 +62,12 @@ if inpbx test -x /usr/bin/issabel-dbprocess 2>/dev/null; then
   fi
 fi
 
-# issabelPBX layer checks (only when the running image has issabelPBX).
-if inpbx test -x /usr/src/issabelPBX/framework/install_amp 2>/dev/null; then
-  inpbx test -f /var/lib/issabel-docker/issabelpbx-installed && pass "issabelPBX install_amp completed" \
-    || bad "issabelPBX install_amp not completed (journalctl -u issabel-docker-init)"
-  # MariaDB root has the dev password once issabel-docker-init is done.
-  sql() { inpbx sh -c '. /etc/issabel-docker.env; mariadb -uroot -p"$ISSABEL_MYSQL_PW" -N -B -e "$1"' sh "$1" 2>/dev/null | tr -d '\r'; }
+# tlaniaPBX layer checks (only when the running image has tlaniaPBX).
+if inpbx test -x /usr/src/tlaniaPBX/framework/install_amp 2>/dev/null; then
+  inpbx test -f /var/lib/tlania-docker/tlaniapbx-installed && pass "tlaniaPBX install_amp completed" \
+    || bad "tlaniaPBX install_amp not completed (journalctl -u tlania-docker-init)"
+  # MariaDB root has the dev password once tlania-docker-init is done.
+  sql() { inpbx sh -c '. /etc/tlania-docker.env; mariadb -uroot -p"$TLANIA_MYSQL_PW" -N -B -e "$1"' sh "$1" 2>/dev/null | tr -d '\r'; }
   dbs=$(sql 'SHOW DATABASES')
   for db in asterisk asteriskcdrdb; do
     grep -qx "$db" <<<"$dbs" && pass "mariadb database $db" || bad "mariadb database $db missing"
@@ -85,22 +86,22 @@ if inpbx test -x /usr/src/issabelPBX/framework/install_amp 2>/dev/null; then
   else
     bad "extensions_additional.conf not generated"
   fi
-  # issabelPBX's own login (AUTHTYPE=database, user admin in ampusers): without
-  # the issabel-pbx module there is no Issabel single sign-on for /admin.
+  # tlaniaPBX's own login (AUTHTYPE=database, user admin in ampusers): without
+  # the tlania-pbx module there is no Tlania single sign-on for /admin.
   code=$(inpbx curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1/admin/config.php | tr -d '\r')
-  [[ $code == 200 ]] && pass "issabelPBX login page /admin/config.php" || bad "issabelPBX login page /admin/config.php: HTTP $code"
+  [[ $code == 200 ]] && pass "tlaniaPBX login page /admin/config.php" || bad "tlaniaPBX login page /admin/config.php: HTTP $code"
   if inpbx sh -s <<'ADMIN'
-. /etc/issabel-docker.env
+. /etc/tlania-docker.env
 j=$(mktemp); trap 'rm -f $j $j.html' EXIT
 curl -sk -c $j -b $j -o /dev/null --data-urlencode username=admin \
-     --data-urlencode "password=$ISSABEL_ADMIN_PW" https://127.0.0.1/admin/config.php
+     --data-urlencode "password=$TLANIA_ADMIN_PW" https://127.0.0.1/admin/config.php
 code=$(curl -sk -b $j -o $j.html -w '%{http_code}' 'https://127.0.0.1/admin/config.php?display=extensions')
 [ "$code" = 200 ] && grep -q 'Logout: admin' $j.html
 ADMIN
   then
-    pass "issabelPBX admin page after login (display=extensions)"
+    pass "tlaniaPBX admin page after login (display=extensions)"
   else
-    bad "issabelPBX admin page after login (display=extensions)"
+    bad "tlaniaPBX admin page after login (display=extensions)"
   fi
 fi
 
@@ -109,14 +110,14 @@ fi
 # container) and docker reuses the IP, so back-to-back runs repeat Call-IDs that
 # Asterisk still remembers and it answers them with an unexpected BYE.
 cid() { printf -- '-cid_str %%u-%%p-%s@%%s' "$(date +%s%N)"; }
-if $COMPOSE --profile test run --rm sipp 172.30.0.10:$sip_port $(cid) -sn uac -s 600 -m 20 -r 5 -l 10 -d 1000 \
+if $COMPOSE --profile test run --rm sipp "$PBX_IP":$sip_port $(cid) -sn uac -s 600 -m 20 -r 5 -l 10 -d 1000 \
      -nostdin -timeout 60s -trace_err -error_file /dev/stderr >"$LOGDIR/600.log" 2>&1; then
   pass "sipp 20 calls to 600"
 else
   bad "sipp calls to 600 (log: $LOGDIR/600.log)"
   grep -iE 'aborting|unexpected|while expecting|timeout' "$LOGDIR/600.log" | sort | uniq -c | head -5
 fi
-if $COMPOSE --profile test run --rm sipp 172.30.0.10:$sip_port $(cid) -sn uac_pcap -s 601 -m 5 -r 1 -l 5 \
+if $COMPOSE --profile test run --rm sipp "$PBX_IP":$sip_port $(cid) -sn uac_pcap -s 601 -m 5 -r 1 -l 5 \
      -nostdin -timeout 60s -trace_err -error_file /dev/stderr >"$LOGDIR/601.log" 2>&1; then
   pass "sipp 5 echo calls with RTP to 601"
 else

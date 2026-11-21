@@ -1,6 +1,6 @@
-# Issabel PBX image: Issabel base + Asterisk built from source.
-# Build issabel/base:alma10 first (the Makefile does it); works without buildx.
-ARG BASE_IMAGE=issabel/base:alma10
+# Tlania PBX image: Tlania base + Asterisk built from source.
+# Build tlania/base:alma10 first (the Makefile does it); works without buildx.
+ARG BASE_IMAGE=tlania/base:alma10
 
 # ---------- build stage ----------
 FROM ${BASE_IMAGE} AS build
@@ -36,12 +36,13 @@ RUN ./configure --libdir=/usr/lib64 --with-pjproject-bundled --with-jansson-bund
 # ---------- runtime stage ----------
 FROM ${BASE_IMAGE}
 ARG ASTERISK_VERSION=24.0.0
-LABEL org.opencontainers.image.title="issabel-pbx" \
-      org.opencontainers.image.description="Issabel dev/test image: AlmaLinux 10 + Asterisk ${ASTERISK_VERSION}"
+LABEL org.opencontainers.image.title="tlania-pbx" \
+      org.opencontainers.image.description="Tlania dev/test image: AlmaLinux 10 + Asterisk ${ASTERISK_VERSION}"
 
 COPY --from=build /stage/ /
 COPY asterisk/config/ /etc/asterisk/
 COPY asterisk/asterisk.service /etc/systemd/system/asterisk.service
+COPY asterisk/tlania-pbxnet-identify /usr/local/sbin/tlania-pbxnet-identify
 
 RUN ldconfig \
  && mkdir -p /var/lib/asterisk /var/spool/asterisk /var/log/asterisk /var/run/asterisk \

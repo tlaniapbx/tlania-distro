@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Full-page Chromium screenshots of a few representative Issabel GUI views,
+// Full-page Chromium screenshots of a few representative Tlania GUI views,
 // to compare the layout before/after a library upgrade:
 //   login, dashboard, a grid list, a form with a jQuery UI datepicker open,
 //   and a jQuery UI dialog open.
 // Usage: node screenshots.js --base https://127.0.0.1:18443 --out DIR [--label NAME]
-// Password: env ISSABEL_ADMIN_PW (default: the documented dev password).
+// Password: env TLANIA_ADMIN_PW (default: the documented dev password).
 // Compare two runs, e.g.: compare -metric AE a/login.png b/login.png diff.png
 'use strict';
 const fs = require('fs');
@@ -15,8 +15,8 @@ const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : def; };
 const BASE = opt('base', 'https://127.0.0.1:18443').replace(/\/$/, '');
 const OUT = path.join(opt('out', 'out'), opt('label', 'shots'));
-const USER = process.env.ISSABEL_ADMIN_USER || 'admin';
-const PASS = process.env.ISSABEL_ADMIN_PW || 'IssabelDev.2026';
+const USER = process.env.TLANIA_ADMIN_USER || 'admin';
+const PASS = process.env.TLANIA_ADMIN_PW || 'TlaniaDev.2026';
 const CHROME = process.env.CHROMIUM || '/usr/bin/chromium';
 
 const VIEWS = [
@@ -63,7 +63,7 @@ async function settle(page) {
       await page.waitForTimeout(600);
     }
     // the clock in the header changes every second; hide it for stable diffs
-    await page.addStyleTag({ content: '#issabel-clock, .issabel-clock { visibility: hidden !important; }' }).catch(() => {});
+    await page.addStyleTag({ content: '#tlania-clock, .tlania-clock { visibility: hidden !important; }' }).catch(() => {});
     await page.screenshot({ path: path.join(OUT, `${v.name}.png`), fullPage: true });
     console.log(`${v.name}: ${note || 'ok'}`);
   }

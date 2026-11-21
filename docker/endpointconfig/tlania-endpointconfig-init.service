@@ -1,14 +1,14 @@
 [Unit]
-Description=Issabel endpoint configurator first-boot install (docker, runs the RPM scriptlets)
+Description=Tlania endpoint configurator first-boot install (docker, runs the RPM scriptlets)
 # Needs the framework databases, MariaDB and the email module already
 # installed (menus merged in order).
-After=issabel-emailmodule-init.service issabel-docker-init.service mariadb.service
-Requires=issabel-emailmodule-init.service mariadb.service
+After=tlania-emailmodule-init.service tlania-docker-init.service mariadb.service
+Requires=tlania-emailmodule-init.service mariadb.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/sbin/issabel-endpointconfig-init
+ExecStart=/usr/local/sbin/tlania-endpointconfig-init
 TimeoutStartSec=10min
 StandardOutput=journal
 StandardError=journal

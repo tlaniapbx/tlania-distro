@@ -1,7 +1,7 @@
 #!/bin/bash
 # First boot of the smallmodules image: runs the %pre and %post scriptlets of
-# issabel-geoip, issabel-prosody-auth, issabel-storage and issabel-extras as
-# a fresh install (argument 1), after issabel-endpointconfig-init (menus
+# tlania-geoip, tlania-prosody-auth, tlania-storage and tlania-extras as
+# a fresh install (argument 1), after tlania-endpointconfig-init (menus
 # merged in layer order). The image installs the RPMs with tsflags=noscripts
 # because the framework databases (menu.db, acl.db) do not exist at build
 # time. geoip's %post enables and starts the update timer (first run 10 min
@@ -11,17 +11,17 @@
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/smallmodules-installed
-PREV_DONE=/var/lib/issabel-docker/endpointconfig-installed
-PACKAGES=(issabel-geoip issabel-prosody-auth issabel-storage issabel-extras)
-log() { echo "issabel-smallmodules-init: $*"; }
+DONE=/var/lib/tlania-docker/smallmodules-installed
+PREV_DONE=/var/lib/tlania-docker/endpointconfig-installed
+PACKAGES=(tlania-geoip tlania-prosody-auth tlania-storage tlania-extras)
+log() { echo "tlania-smallmodules-init: $*"; }
 
 if [[ -f $DONE ]]; then
     log "scriptlets already run"
     exit 0
 fi
 if [[ ! -f $PREV_DONE ]]; then
-    log "issabel-endpointconfig2 is not installed (see journalctl -u issabel-endpointconfig-init)" >&2
+    log "tlania-endpointconfig2 is not installed (see journalctl -u tlania-endpointconfig-init)" >&2
     exit 1
 fi
 

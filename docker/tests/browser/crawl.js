@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Headless Chromium crawl of the Issabel GUI: logs in, visits every menu id,
+// Headless Chromium crawl of the Tlania GUI: logs in, visits every menu id,
 // and records per page console errors/warnings, uncaught page errors, failed
 // same-origin requests, JQMIGRATE warnings (with the calling file:line) and
 // the loaded jQuery / jQuery UI /
@@ -10,7 +10,7 @@
 // Usage: node crawl.js --base https://127.0.0.1:18443 --menus menus.tsv \
 //          --out DIR [--label NAME] [--strict] [--only id1,id2]
 // menus.tsv: id<TAB>IdParent<TAB>Link<TAB>Type (from /var/www/db/menu.db)
-// Password: env ISSABEL_ADMIN_PW (default: the documented dev password).
+// Password: env TLANIA_ADMIN_PW (default: the documented dev password).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -24,8 +24,8 @@ const OUT = opt('out', 'out');
 const LABEL = opt('label', 'run');
 const STRICT = flag('strict');
 const ONLY = opt('only', '') ? opt('only').split(',') : null;
-const USER = process.env.ISSABEL_ADMIN_USER || 'admin';
-const PASS = process.env.ISSABEL_ADMIN_PW || 'IssabelDev.2026';
+const USER = process.env.TLANIA_ADMIN_USER || 'admin';
+const PASS = process.env.TLANIA_ADMIN_PW || 'TlaniaDev.2026';
 const CHROME = process.env.CHROMIUM || '/usr/bin/chromium';
 const NAV_TIMEOUT = 30000, IDLE_TIMEOUT = 8000;
 const origin = new URL(BASE).origin;
@@ -187,7 +187,7 @@ async function visit(ctx, m) {
   const started = new Date().toISOString();
   const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1366, height: 900 } });
-  // The framework no longer ships jQuery Migrate (issabel-framework 5.0.0-13):
+  // The framework no longer ships jQuery Migrate (tlania-framework 5.0.0-13):
   // prepend the vendored copy to jQuery UI, which every GUI page loads right
   // after jQuery core, so deprecated jQuery calls keep showing up as JQMIGRATE.
   const migrateSrc = fs.readFileSync(path.join(__dirname, 'vendor', 'jquery-migrate-3.6.0.js'), 'utf8');

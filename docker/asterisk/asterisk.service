@@ -7,6 +7,8 @@ Type=simple
 User=asterisk
 Group=asterisk
 RuntimeDirectory=asterisk
+# "+": runs as root (reads /proc/1/environ); test-only, see the script
+ExecStartPre=+/usr/local/sbin/tlania-pbxnet-identify
 ExecStart=/usr/sbin/asterisk -f -C /etc/asterisk/asterisk.conf
 ExecReload=/usr/sbin/asterisk -rx 'core reload'
 Restart=on-failure

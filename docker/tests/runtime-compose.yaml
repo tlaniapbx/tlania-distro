@@ -1,8 +1,8 @@
-name: issabel-runtime
+name: tlania-runtime
 
 # Proyecto DEDICADO para la validación runtime (misión §11/§12) — no interfiere
-# con el proyecto issabel-dev (red/puertos propios). La red usa 172.31.0.0/24
-# para evitar colisión de subred con issabel-dev_pbxnet (172.30.0.0/24).
+# con el proyecto tlania-dev (red/puertos propios). La red usa 172.31.0.0/24
+# para evitar colisión de subred con tlania-dev_pbxnet (172.30.0.0/24).
 
 networks:
   pbxnet:
@@ -12,8 +12,8 @@ networks:
 
 services:
   pbx:
-    image: ${PBX_IMAGE:-issabel/issabelpbx:alma10}
-    hostname: issabel-runtime
+    image: ${PBX_IMAGE:-tlania/tlaniapbx:alma10}
+    hostname: tlania-runtime
     cgroup: host
     tmpfs: [/run, /run/lock]
     volumes:
@@ -29,7 +29,7 @@ services:
 
   # IP fija para los escenarios de registro/auth 401 (identify /32 determinístico)
   sipptest:
-    image: issabel/sipp:${SIPP_VERSION:-v3.8.0}
+    image: tlania/sipp:${SIPP_VERSION:-v3.8.0}
     profiles: ["test"]
     entrypoint: ["/bin/sh", "-c", "sleep 100000"]
     networks:
@@ -38,6 +38,6 @@ services:
 
   # sipp efímero para llamadas (misma red; IP dinámica dentro de la /24)
   sipp:
-    image: issabel/sipp:${SIPP_VERSION:-v3.8.0}
+    image: tlania/sipp:${SIPP_VERSION:-v3.8.0}
     profiles: ["test"]
     networks: [pbxnet]

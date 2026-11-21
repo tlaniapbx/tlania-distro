@@ -1,21 +1,21 @@
 #!/bin/bash
-# First boot of the pbxmodule image: runs the issabel-pbx %pre and %post
-# scriptlets as a fresh install (argument 1), after issabel-docker-init has
-# installed issabelPBX. The image installs the RPM with tsflags=noscripts
-# because MariaDB and the issabelPBX database do not exist at build time.
+# First boot of the pbxmodule image: runs the tlania-pbx %pre and %post
+# scriptlets as a fresh install (argument 1), after tlania-docker-init has
+# installed tlaniaPBX. The image installs the RPM with tsflags=noscripts
+# because MariaDB and the tlaniaPBX database do not exist at build time.
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/pbxmodule-installed
-IPBX_DONE=/var/lib/issabel-docker/issabelpbx-installed
-log() { echo "issabel-pbxmodule-init: $*"; }
+DONE=/var/lib/tlania-docker/pbxmodule-installed
+IPBX_DONE=/var/lib/tlania-docker/tlaniapbx-installed
+log() { echo "tlania-pbxmodule-init: $*"; }
 
 if [[ -f $DONE ]]; then
-    log "issabel-pbx scriptlets already run"
+    log "tlania-pbx scriptlets already run"
     exit 0
 fi
 if [[ ! -f $IPBX_DONE ]]; then
-    log "issabelPBX is not installed (see journalctl -u issabel-docker-init)" >&2
+    log "tlaniaPBX is not installed (see journalctl -u tlania-docker-init)" >&2
     exit 1
 fi
 
@@ -24,8 +24,8 @@ trap 'rm -rf "$work"' EXIT
 
 run_scriptlet() {
     local tag=$1 prog
-    prog=$(rpm -q --qf "%{${tag}PROG}" issabel-pbx)
-    rpm -q --qf "%{${tag}}" issabel-pbx > "$work/$tag"
+    prog=$(rpm -q --qf "%{${tag}PROG}" tlania-pbx)
+    rpm -q --qf "%{${tag}}" tlania-pbx > "$work/$tag"
     if [[ $prog == "(none)" ]] || [[ $(cat "$work/$tag") == "(none)" ]]; then
         log "no $tag scriptlet"
         return 0
@@ -38,9 +38,9 @@ rc=0
 run_scriptlet PREIN || rc=$?
 [[ $rc -eq 0 ]] && { run_scriptlet POSTIN || rc=$?; }
 if [[ $rc -ne 0 ]]; then
-    log "issabel-pbx scriptlet failed (exit $rc)" >&2
+    log "tlania-pbx scriptlet failed (exit $rc)" >&2
     exit 1
 fi
 mkdir -p "${DONE%/*}"
 touch "$DONE"
-log "issabel-pbx installed"
+log "tlania-pbx installed"

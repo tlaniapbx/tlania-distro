@@ -1,23 +1,23 @@
 #!/bin/bash
-# First boot of the emailmodule image: runs the issabel-email_admin %pre and
+# First boot of the emailmodule image: runs the tlania-email_admin %pre and
 # %post scriptlets as a fresh install (argument 1), after
-# issabel-agendamodule-init has installed issabel-agenda. The image installs
+# tlania-agendamodule-init has installed tlania-agenda. The image installs
 # the RPM with tsflags=noscripts because MariaDB and the framework databases do
 # not exist at build time. Like the RPM, %post only enables cyrus-imapd,
 # postfix and rsyslog (they start on the next boot or by hand).
 # Idempotent: skipped once done. Output goes to the journal.
 set -euo pipefail
 
-DONE=/var/lib/issabel-docker/emailmodule-installed
-IPBX_DONE=/var/lib/issabel-docker/agendamodule-installed
-log() { echo "issabel-emailmodule-init: $*"; }
+DONE=/var/lib/tlania-docker/emailmodule-installed
+IPBX_DONE=/var/lib/tlania-docker/agendamodule-installed
+log() { echo "tlania-emailmodule-init: $*"; }
 
 if [[ -f $DONE ]]; then
-    log "issabel-email_admin scriptlets already run"
+    log "tlania-email_admin scriptlets already run"
     exit 0
 fi
 if [[ ! -f $IPBX_DONE ]]; then
-    log "issabel-agenda is not installed (see journalctl -u issabel-agendamodule-init)" >&2
+    log "tlania-agenda is not installed (see journalctl -u tlania-agendamodule-init)" >&2
     exit 1
 fi
 
@@ -26,8 +26,8 @@ trap 'rm -rf "$work"' EXIT
 
 run_scriptlet() {
     local tag=$1 prog
-    prog=$(rpm -q --qf "%{${tag}PROG}" issabel-email_admin)
-    rpm -q --qf "%{${tag}}" issabel-email_admin > "$work/$tag"
+    prog=$(rpm -q --qf "%{${tag}PROG}" tlania-email_admin)
+    rpm -q --qf "%{${tag}}" tlania-email_admin > "$work/$tag"
     if [[ $prog == "(none)" ]] || [[ $(cat "$work/$tag") == "(none)" ]]; then
         log "no $tag scriptlet"
         return 0
@@ -40,9 +40,9 @@ rc=0
 run_scriptlet PREIN || rc=$?
 [[ $rc -eq 0 ]] && { run_scriptlet POSTIN || rc=$?; }
 if [[ $rc -ne 0 ]]; then
-    log "issabel-email_admin scriptlet failed (exit $rc)" >&2
+    log "tlania-email_admin scriptlet failed (exit $rc)" >&2
     exit 1
 fi
 mkdir -p "${DONE%/*}"
 touch "$DONE"
-log "issabel-email_admin installed"
+log "tlania-email_admin installed"
