@@ -1,0 +1,32 @@
+tlania-framework	README.md	235	- SELinux: el módulo `issabel` deja que prosody lea la base de usuarios web (solo lectura); con enforcing el login XMPP fallaba siempre.
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	1	;; Issabel SELinux module (CIL). PHP-FPM and Asterisk run as unconfined
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	2	;; services (their binaries are labeled bin_t by issabel-framework %post);
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	5	;; issabel-prosody-auth (prosody_t) authenticates XMPP logins against
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	9	;; fail2ban (fail2ban_t) runs the Issabel ban helper /usr/libexec/issabel-f2b-nft
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	10	;; (issabel-security), which keeps its root-only state in /run and records attacks
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	13	(type issabel_f2b_exec_t)
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	14	(roletype object_r issabel_f2b_exec_t)
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	15	(typeattributeset file_type (issabel_f2b_exec_t))
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	16	(typeattributeset exec_type (issabel_f2b_exec_t))
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	17	(allow fail2ban_t issabel_f2b_exec_t (file (getattr open read execute map)))
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	19	(allow unconfined_service_t issabel_f2b_exec_t (file (entrypoint getattr open read execute map)))
+tlania-framework	additionals/usr/share/issabel/selinux/issabel.cil	20	(typetransition fail2ban_t issabel_f2b_exec_t process unconfined_service_t)
+tlania-framework	tests/selinux_policy_test.sh	8	cil="$root/additionals/usr/share/issabel/selinux/issabel.cil"
+tlania-framework	tests/selinux_policy_test.sh	17	'grep -qx "(typetransition fail2ban_t issabel_f2b_exec_t process unconfined_service_t)" "$cil" && grep -qx "(allow unconfined_service_t issabel_f2b_exec_t (file (entrypoint getattr open read execute map)))" "$cil"'
+tlania-framework	tests/selinux_policy_test.sh	18	check "%post labels the ban helper issabel_f2b_exec_t" 'grep -q "semanage fcontext -a -t issabel_f2b_exec_t /usr/libexec/issabel-f2b-nft" "$spec"'
+tlania-framework	tests/selinux_policy_test.sh	21	'[ "$(grep -n "semanage fcontext -d" <<< "$pre" | head -1 | cut -d: -f1)" -lt "$(grep -n "semodule -r issabel" <<< "$pre" | cut -d: -f1)" ]'
+tlania-framework	tests/selinux_policy_test.sh	23	check "spec installs the CIL module" 'grep -q "usr/share/issabel/selinux/issabel.cil" "$spec"'
+tlania-framework	tests/selinux_policy_test.sh	24	check "%post loads the module when SELinux is enabled" 'grep -q "selinuxenabled" "$spec" && grep -q "semodule -i /usr/share/issabel/selinux/issabel.cil" "$spec"'
+tlania-framework	tests/selinux_policy_test.sh	28	check "erase removes the module and the file contexts" 'grep -q "semodule -r issabel" "$spec" && grep -q "semanage fcontext -d" "$spec"'
+tlania-security	README.md	93	- fail2ban: el helper `issabel-f2b-nft` corre sin el opcache de CLI; con SELinux, PHP moría y ningún baneo llegaba a nftables.
+tlania-system	tests/network_dhcp_test.php	65	foreach (array('nmcli', 'ip', 'hostnamectl', 'systemctl', 'kea-dhcp4', 'issabel-helper', 'restorecon') as $c) {
+tlaniaPBX	docs/modernization/CHANGELOG.md	28	- Batería de punta a punta para un servidor instalado (`issabelPBX c6a5da65`, `fa0a368f`, `ecc075bf`, `b009ff43`, `5db97e3d`): GUI, llamadas, CDR, grabaciones, servicios, webmail y SELinux. Etapa 11 sin falsos negativos por contadores de nf
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	14	- SELinux en `enforcing` está soportado (issabel-framework >= 5.0.0-17, ver
+tlaniaPBX	docs/modernization/install-el10/selinux.md	3	Issabel funciona con SELinux en `enforcing` desde issabel-framework 5.0.0-17, sin
+tlaniaPBX	docs/modernization/install-el10/selinux.md	15	| fail2ban | `fail2ban_t` (confinado) | Su ayudante de Issabel `/usr/libexec/issabel-f2b-nft` (`issabel_f2b_exec_t`) corre como servicio no confinado: guarda su estado en `/run` y registra los ataques como `asterisk` |
+tlaniaPBX	docs/modernization/install-el10/selinux.md	28	semodule -i /usr/share/issabel/selinux/issabel.cil
+tlaniaPBX	docs/modernization/install-el10/selinux.md	51	- define `issabel_f2b_exec_t` con una transición `fail2ban_t → unconfined_service_t`
+tlaniaPBX	docs/modernization/install-el10/selinux.md	73	semanage permissive -l | grep -E 'httpd_t|asterisk_t' || echo "sin dominios permisivos de Issabel"
+tlaniaPBX	docs/modernization/install-el10/selinux.md	74	semodule -l | grep -x issabel                # issabel
+tlaniaPBX	framework/install_amp	1628	fatal("selinux is ENABLED. This is not supported. Please disable selinux before using IssabelPBX");
+tlaniaPBX	tests/real-server/README.md	44	`[issabel-test-echo]`, no reinicia nada, no desactiva SELinux ni el firewall y no

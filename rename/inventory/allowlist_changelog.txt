@@ -1,0 +1,98 @@
+tlania-agenda	issabel-agenda.spec	115	flite through issabel-tts.agi when installed (they always used Festival,
+tlania-agenda	issabel-agenda.spec	118	issabelPBX announcement module) ended silently.
+tlania-agenda	issabel-agenda.spec	124	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-agenda	issabel-agenda.spec	135	- Reminder text to speech uses flite through issabel-tts.agi when picotts is
+tlania-agenda	issabel-agenda.spec	150	Redirect, no asterisk -rx | grep), AMI admin secret from issabel.conf,
+tlania-config_helpers	issabel-config_helpers.spec	47	- issabel-change-language: parse /tmp/ipbx.lang instead of sourcing it as
+tlania-control-panel	issabel-control-panel.spec	88	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-control-panel	issabel-control-panel.spec	91	- Requires issabel-framework 5.0.0-8 (php-fpm flushes the SSE stream live);
+tlania-control-panel	issabel-control-panel.spec	100	- First package of the Operator Panel (removed from issabel-pbx upstream),
+tlania-email_admin	issabel-email_admin.spec	248	bans them through the Issabel firewall.
+tlania-email_admin	issabel-email_admin.spec	252	roundcubemail) set up by issabel-webmail-config: database roundcubedb, local
+tlania-email_admin	issabel-email_admin.spec	263	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-email_admin	issabel-email_admin.spec	273	4.6.1 instead of JpGraph PNGs (requires issabel-framework >= 5.0.0-9).
+tlania-email_admin	issabel-email_admin.spec	283	issabel-framework >= 5.0.0-9, php-cli, php-pdo, util-linux; spamassassin
+tlania-email_admin	issabel-email_admin.spec	287	of main.cf, imapd.conf and cyrus.conf: issabel-email-config applies the
+tlania-email_admin	issabel-email_admin.spec	288	Issabel settings in place (postconf -e, keyed edits) with lmdb maps,
+tlania-email_admin	issabel-email_admin.spec	290	/etc/sasl2/sasldb2 (root:mail 0640); first install keeps *.issabel-orig
+tlania-email_admin	issabel-email_admin.spec	294	root libraries in /usr/share/issabel/libs/email, root crons in
+tlania-email_admin	issabel-email_admin.spec	295	/usr/share/issabel/email; %%files lists only this package's files;
+tlania-endpointconfig2	issabel-endpointconfig2.spec	267	- Requires issabel-framework >= 5.0.0-14 (paloACL::checkPassword).
+tlania-endpointconfig2	issabel-endpointconfig2.spec	273	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-endpointconfig2	issabel-endpointconfig2.spec	279	- Requires issabelPBX (the engine reads /etc/amportal.conf and the
+tlania-extras	issabel-extras.spec	77	before it reaches the issabel.video iframe, escaped template output,
+tlania-firstboot	issabel-firstboot.spec	186	- issabel-admin-passwords sets the MariaDB root password for root@localhost
+tlania-firstboot	issabel-firstboot.spec	193	- issabel-firstboot.service shows its dialogs on tty1 before the login
+tlania-firstboot	issabel-firstboot.spec	198	- issabel-admin-passwords --cli init|change reads the passwords from
+tlania-firstboot	issabel-firstboot.spec	199	ISSABEL_MARIADB_PASSWORD / ISSABEL_ADMIN_PASSWORD when they are not given
+tlania-firstboot	issabel-firstboot.spec	203	- issabel-admin-passwords stores the web admin password as
+tlania-firstboot	issabel-firstboot.spec	204	acl_user.password_hash (PBKDF2-HMAC-SHA256, issabel-framework 5.0.0-14
+tlania-firstboot	issabel-firstboot.spec	209	- issabel-admin-passwords reads /tmp/ipbx.lang only when it is a root-owned
+tlania-framework	issabel-framework.spec	518	the client): DEBUG is 0 unless /etc/issabel.conf sets pbxapidebug=1..3.
+tlania-framework	issabel-framework.spec	530	- Tlania is described as based on Issabel (package Summary).
+tlania-framework	issabel-framework.spec	539	enabled or disabled (the GUI user could stop issabel-firewall, nftables,
+tlania-framework	issabel-framework.spec	552	- SELinux: the issabel module lets prosody (issabel-prosody-auth) read the web
+tlania-framework	issabel-framework.spec	553	user database read-only (XMPP logins with Issabel credentials were
+tlania-framework	issabel-framework.spec	554	refused under enforcing), and fail2ban runs the Issabel ban helper
+tlania-framework	issabel-framework.spec	555	(issabel_f2b_exec_t) as an unconfined service: confined in fail2ban_t it
+tlania-framework	issabel-framework.spec	560	issabelPBX log) used UTC: %post writes /etc/php.d/timezone.ini from the
+tlania-framework	issabel-framework.spec	570	and the "issabel" CIL module lets Apache (httpd_t) reach the PHP-FPM
+tlania-framework	issabel-framework.spec	574	- No longer installs the Issabel EL8 yum repositories (Issabel.repo,
+tlania-framework	issabel-framework.spec	575	Issabel5.repo): their packages are built for EL8 and their SHA1-signed key
+tlania-framework	issabel-framework.spec	576	is rejected by EL10; dnf tried to pull issabel-portknock 4.0 from them.
+tlania-framework	issabel-framework.spec	598	- sudoers: pin the arguments of the generic-cloexec and issabeldialer
+tlania-framework	issabel-framework.spec	615	names and verbs) plus the fixed issabeldialer name; chkconfig removed.
+tlania-framework	issabel-framework.spec	639	- generarDSNSistema() rawurlencodes DSN credentials; issabelSession cookie
+tlania-geoip	issabel-geoip.spec	116	- Daily systemd timer (issabel-geoip-update.timer) instead of cron.daily;
+tlania-geoip	issabel-geoip.spec	118	- New updater (/usr/libexec/issabel-geoip/geoip-update): private mktemp
+tlania-my_extension	issabel-my_extension.spec	87	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-my_extension	issabel-my_extension.spec	93	issabelPBX; strict number validation; requires issabel-framework
+tlania-packetbl	issabel-packetbl.spec	109	- nftables: own chain "packetbl" in table inet issabel after the Issabel
+tlania-packetbl	issabel-packetbl.spec	111	- fail2ban: issabelrbl report action added to the asterisk jail through
+tlania-pbx	issabel-pbx.spec	196	- issabelPBX direct access disabled: without an Issabel session,
+tlania-pbx	issabel-pbx.spec	197	/admin/config.php redirects to the Issabel login (the standalone
+tlania-pbx	issabel-pbx.spec	198	issabelPBX login still worked).
+tlania-pbx	issabel-pbx.spec	219	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-pbx	issabel-pbx.spec	224	- extensions_batch: IAX2 rows start at flag 2 (issabelPBX skips flags = 1,
+tlania-pbx	issabel-pbx.spec	230	and picotts as Suggests, issabel-my_extension and issabel-system as
+tlania-pbx	issabel-pbx.spec	235	sip_notify_custom_issabel.conf.
+tlania-portknock	issabel-portknock.spec	41	- License: GPL-3.0-or-later, like the other Issabel modules; LICENSE shipped.
+tlania-portknock	issabel-portknock.spec	58	- The mcrypt sample client is gone: issabel-security ships a working one
+tlania-prosody-auth	issabel-prosody-auth.spec	110	- mod_auth_issabel verifies acl_user.password_hash
+tlania-prosody-auth	issabel-prosody-auth.spec	118	package's issabel.crt/key through https_ssl (Prosody 13 ignored
+tlania-prosody-auth	issabel-prosody-auth.spec	123	- Port to AlmaLinux 10 with Prosody 13 and Lua 5.4: new mod_auth_issabel
+tlania-prosody-auth	issabel-prosody-auth.spec	126	and the Perl helper; configuration only for the "issabel" host with
+tlania-reports	issabel-reports.spec	121	- Requires issabel-pbx: the billing modules read its trunk.db.
+tlania-reports	issabel-reports.spec	132	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-reports	issabel-reports.spec	134	issabelPBX (numeric trunk names, extensions such as PJSIP/1001webrtc).
+tlania-reports	issabel-reports.spec	152	graphs are drawn with Chart.js; requires issabel-framework >= 5.0.0-6,
+tlania-security	issabel-security.spec	254	the authenticated mail submission of issabel-email (fail2ban postfix-sasl
+tlania-security	issabel-security.spec	272	- issabel-portknock-validate/-cleanup (root) no longer open acl.db or
+tlania-security	issabel-security.spec	283	- issabel-f2b-nft runs PHP with the CLI opcache off: confined in fail2ban_t
+tlania-security	issabel-security.spec	293	- issabel-portknock-validate refuses a user whose md5_password is empty or
+tlania-security	issabel-security.spec	305	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-security	issabel-security.spec	309	per jail (action passes <name>; root-only /run/issabel-f2b-nft): an
+tlania-security	issabel-security.spec	328	the Issabel rules are not loaded (--load exits 1, --boot 0).
+tlania-security	issabel-security.spec	330	AlmaLinux 10.2 today); %%preun deletes table inet issabel on erase.
+tlania-security	issabel-security.spec	331	- issabel-portknock.service is skipped when udp-portknock is missing;
+tlania-security	issabel-security.spec	338	and ipset-service; issabel-framework >= 5.0.0-6, issabel-pbx >= 5.0.0-6,
+tlania-security	issabel-security.spec	339	issabel-system >= 5.0.0-7, issabel-reports, util-linux, php-cli, php-pdo,
+tlania-security	issabel-security.spec	340	curl, unzip; php-pecl-geoip, GeoIP and issabel-portknock as Recommends.
+tlania-security	issabel-security.spec	343	checkFields, updateDatabase, compareVersion and reloadIssabelconf;
+tlania-security	issabel-security.spec	344	jail.d and jail.d/issabel.conf are root-owned again; issabel-firewall,
+tlania-security	issabel-security.spec	345	issabel-portknock and fail2ban are enabled (not started); the el8
+tlania-storage	issabel-storage.spec	105	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-system	issabel-system.spec	223	- betachannel: disabling the Issabel beta repository when it does not exist
+tlania-system	issabel-system.spec	224	(EL10 installs no Issabel EL8 repositories) succeeds; enabling it reports
+tlania-system	issabel-system.spec	228	- issabel_migration.sh no longer sets the issabelPBX admin password to
+tlania-system	issabel-system.spec	251	- Requires issabel-framework >= 5.0.0-11 (jQuery 3.7.1, jQuery UI 1.14.2).
+tlania-system	issabel-system.spec	274	issabel-email_admin libraries (/usr/share/issabel/libs/email), never the
+tlania-system	issabel-system.spec	278	- Recommends issabel-email_admin.
+tlania-system	issabel-system.spec	282	/var/lib/issabel.
+tlania-system	issabel-system.spec	284	works without issabel-reports.
+tlania-system	issabel-system.spec	288	- Uploaded backups are stored as issabelbackup-<date>-up.tar so the GUI can
+tlania-system	issabel-system.spec	302	with an allowlist of Issabel packages, repoconfig only edits Issabel
+tlaniaPBX	issabelPBX.spec	149	- sip2pjsip: new tool, /usr/libexec/issabelpbx/sip2pjsip, that converts the chan_sip devices of a
+tlaniaPBX	issabelPBX.spec	195	- Their pages declare an embedcategory: the Issabel login only grants pages
+tlaniaPBX	issabelPBX.spec	230	- PJSIP TLS default port is 5061 without chan_sip (the Issabel firewall
+tlaniaPBX	issabelPBX.spec	251	/usr/libexec/issabelpbx (DAHDI start/stop never ran); as root it runs

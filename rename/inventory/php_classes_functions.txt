@@ -1,0 +1,818 @@
+tlania-email_admin	modules/email_accounts/index.php	381	$configPostfix2 = isPostfixToIssabel2();// en misc.lib.php
+tlania-email_admin	modules/email_accounts/index.php	691	$configPostfix2 = isPostfixToIssabel2();// en misc.lib.php
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Aastra.class.php	123	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Aastra.class.php	126	$result = $this->listarAgendaIssabel(
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	77	protected function obtenerUsuarioIssabel($id_endpoint)
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	121	protected function listarAgendaIssabel($id_user, $addressBookType,
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Cisco.class.php	133	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Cisco.class.php	151	$result = $this->listarAgendaIssabel(
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Cisco.class.php	179	$result = $this->listarAgendaIssabel(
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	63	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	66	$result = $this->listarAgendaIssabel(is_null($userdata) ? NULL : $userdata['id_user'], $addressBookType);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Grandstream.class.php	60	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Grandstream.class.php	68	$result = $this->listarAgendaIssabel(is_null($userdata) ? NULL : $userdata['id_user'], $addressBookType);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Hanlong.class.php	66	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Hanlong.class.php	70	$result = $this->listarAgendaIssabel(is_null($userdata) ? NULL : $userdata['id_user'], $addressBookType);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Polycom.class.php	106	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Polycom.class.php	109	$result = $this->listarAgendaIssabel(
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Yealink.class.php	81	$userdata = $this->obtenerUsuarioIssabel($id_endpoint);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Yealink.class.php	87	$result = $this->listarAgendaIssabel(
+tlania-firstboot	issabel-admin-passwords	117	if (!issabel_cli_mysql_passwd($opt[1][1])) return FALSE;
+tlania-firstboot	issabel-admin-passwords	130	if (!issabel_cli_web_passwd(TRUE,$opt[1][2])) return FALSE;
+tlania-firstboot	issabel-admin-passwords	143	if (!issabel_cli_mysql_passwd($opt[1][1])) return FALSE;
+tlania-firstboot	issabel-admin-passwords	146	if (!issabel_cli_web_passwd(TRUE,$opt[1][2])) return FALSE;
+tlania-firstboot	issabel-admin-passwords	287	function issabel_cli_mysql_passwd($sMySQL_passwd)
+tlania-firstboot	issabel-admin-passwords	335	action_installIssabelPBX($langs['ipbxLang']);
+tlania-firstboot	issabel-admin-passwords	345	if (!issabel_prompt_mysql_passwd()) return FALSE;
+tlania-firstboot	issabel-admin-passwords	359	check_etc_issabel();
+tlania-firstboot	issabel-admin-passwords	361	if (!issabel_prompt_web_passwd(FALSE)) return FALSE;
+tlania-firstboot	issabel-admin-passwords	374	if (!issabel_prompt_mysql_passwd()) return FALSE;
+tlania-firstboot	issabel-admin-passwords	377	if (!issabel_prompt_web_passwd(TRUE)) return FALSE;
+tlania-firstboot	issabel-admin-passwords	413	function issabel_prompt_mysql_passwd()
+tlania-firstboot	issabel-admin-passwords	460	if (!issabel_cli_mysql_passwd($sMySQL_passwd[0])) return FALSE;
+tlania-firstboot	issabel-admin-passwords	576	function issabel_prompt_web_passwd($bRestart)
+tlania-firstboot	issabel-admin-passwords	1365	function check_etc_issabel() {
+tlania-firstboot	issabel-admin-passwords	1422	function action_installIssabelPBX($ipbxLang) {
+tlania-framework	framework/html/configs/default.conf.php	39	$arrConf['mainTheme'] = load_theme($arrConf['basePath']."/"); //theme para la parte plantilla principal de Issabel (se usa para la inclusion de los css)
+tlania-framework	framework/html/configs/default.conf.php	40	$arrConf['issabel_version'] = load_version_issabel($arrConf['basePath']."/"); //la version y le release del sistema Issabel
+tlania-framework	framework/html/configs/email.conf.php	25	$configPostfix2 = isPostfixToIssabel2();// en misc.lib.php
+tlania-framework	framework/html/index.php	25	function spl_issabel_class_autoload($sNombreClase)
+tlania-framework	framework/html/index.php	63	$pp = new IssabelFirstBoot();
+tlania-framework	framework/html/index.php	209	$iauth = new IssabelAuth();
+tlania-framework	framework/html/index.php	234	$iauth = new IssabelAuth();
+tlania-framework	framework/html/libs/IssabelAuth.class.php	22	class IssabelAuth {
+tlania-framework	framework/html/libs/IssabelFirstBoot.class.php	25	class IssabelFirstBoot {
+tlania-framework	framework/html/libs/IssabelSmarty.class.php	38	class IssabelSmarty extends \Smarty\Smarty
+tlania-framework	framework/html/libs/misc.lib.php	262	function load_version_issabel($ruta_base='')
+tlania-framework	framework/html/libs/misc.lib.php	636	function isPostfixToIssabel2(){
+tlania-framework	framework/html/libs/misc.lib.php	898	$smarty = new IssabelSmarty();
+tlania-framework	framework/html/modules/_issabelutils/index.php	78	function handleJSON_dialogPasswordIssabel($smarty, $local_templates_dir, $module_name)
+tlania-framework	framework/html/modules/_issabelutils/index.php	97	function handleJSON_changePasswordIssabel($smarty, $local_templates_dir, $module_name)
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	35	function issabelutils_parse_release($sRelease)
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	83	$result['Distro'][] = issabelutils_parse_release(file_get_contents('/etc/redhat-release'));
+tlania-my_extension	modules/myex_config/index.php	66	$myQR = new IssabelQRConfig();
+tlania-pbx	modules/conference/index.php	558	$arrDevices = $pConference->getDeviceIssabelPBX($dsnAsterisk);
+tlania-pbx	modules/conference/libs/paloSantoConference.php	449	function getDeviceIssabelPBX($dsn)
+tlania-pbx	modules/file_editor/index.php	222	if (paloSantoFileEditor::isGeneratedByIssabelPBX($sRuta)) {
+tlania-pbx	modules/file_editor/libs/paloSantoFileEditor.class.php	73	static function isGeneratedByIssabelPBX($path)
+tlania-pbx	modules/qr_batch/index.php	45	$myQR = new IssabelQRConfig();
+tlania-pbx	modules/qr_batch/index.php	74	$myQR = new IssabelQRConfig();
+tlania-pbx	modules/qr_batch/libs/IssabelQRConfig.class.php	27	class IssabelQRConfig {
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	16	function issabel_sso_is_https(array $server)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	28	function issabel_sso_session_cookie_params($https)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	45	function issabel_sso_log_sanitize($value, $maxlen = 256)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	69	function issabel_sso_unserialize_modules($data)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	82	function issabel_sso_dsn($engine, $user, $pass, $host, $dbname)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	93	function issabel_sso_bootstrap_request(array $request)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	174	$pDB = new paloDB(issabel_sso_dsn(
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	207	$unserialized = issabel_sso_unserialize_modules(is_array($module_serialized) && isset($module_serialized[0]) ? $module_serialized[0] : null);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	269	$logMSG .= issabel_sso_log_sanitize($_POST[$k])." ";
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	277	$logMSG .= $label.issabel_sso_log_sanitize($_POST[$k])." ";
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	281	$log_user = issabel_sso_log_sanitize($user, 64);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	282	$ipaddr = issabel_sso_log_sanitize(isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '', 64);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	285	writeLOG("audit.log", issabel_sso_log_sanitize("PBX $log_user: User $log_user performed an action [".trim($logMSG)."] from $ipaddr.", 2048));
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	289	writeLOG("audit.log", issabel_sso_log_sanitize("PBX $log_user: User $log_user applied changes from $ipaddr.", 2048));
+tlania-security	modules/sec_advanced_settings/index.php	81	$content = updateStatusIssabelPBXFrontend($arrConf);
+tlania-security	modules/sec_advanced_settings/index.php	97	$value_ipbx_frontend             = $pAdvancedSecuritySettings->isActivatedIssabelPBXFrontend();
+tlania-security	modules/sec_advanced_settings/index.php	117	function updateStatusIssabelPBXFrontend($arrConf)
+tlania-security	modules/sec_advanced_settings/index.php	221	$resultChangePass = $pAdvancedSecuritySettings->changeIssabelPBXPassword($ipbx_password, $arrConf);
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	53	function changeIssabelPBXPassword($ipbx_password, $arrConf)
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	64	if (!$this->updateIssabelPBXPasswordAdmin($ipbx_password)) return false;
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	98	private function updateIssabelPBXPasswordAdmin($ipbx_password)
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	139	function updateStatusIssabelPBXFrontend($status_ipbx_frontend)
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	146	function isActivatedIssabelPBXFrontend()
+tlania-security	modules/sec_geoip_key/index.php	102	$pGeoIP_KEY = new issabelGeoIP_KEY();
+tlania-security	modules/sec_geoip_key/index.php	134	$pGeoIP_KEY = new issabelGeoIP_KEY();
+tlania-security	modules/sec_geoip_key/libs/issabelGeoIP_KEY.class.php	31	class issabelGeoIP_KEY{
+tlania-security	modules/sec_geoip_map/index.php	68	$r = issabelGeoIPMap::countryAction($action, (string)getParameter($action));
+tlania-security	modules/sec_geoip_map/index.php	75	$return = issabelGeoIPMap::filterHomeCountry(issabelGeoIPMap::helperLine('--homecountry'));
+tlania-security	modules/sec_geoip_map/index.php	78	$return = issabelGeoIPMap::filterCountryList(issabelGeoIPMap::helperLine('--listgeopass'));
+tlania-security	modules/sec_geoip_map/index.php	81	$return = issabelGeoIPMap::filterCountryList(issabelGeoIPMap::helperLine('--listgeoblocked'));
+tlania-security	modules/sec_geoip_map/index.php	85	$pAttack = new issabelAttacks($pDB);
+tlania-security	modules/sec_geoip_map/index.php	86	$result = issabelGeoIPMap::filterAttacks($pAttack->getAttacks());
+tlania-security	modules/sec_geoip_map/index.php	88	echo issabelGeoIPMap::jsonForScript($result);
+tlania-security	modules/sec_geoip_map/index.php	101	$smarty->assign("LANG_JSON", issabelGeoIPMap::jsonForScript((object)$arrLang));
+tlania-security	modules/sec_geoip_map/index.php	103	$smarty->assign('GEOIP_UNAVAILABLE', issabelGeoIPMap::geoipAvailable()
+tlania-security	modules/sec_geoip_map/libs/issabelAttacks.class.php	25	class issabelAttacks {
+tlania-security	modules/sec_geoip_map/libs/issabelGeoIPMap.class.php	23	class issabelGeoIPMap
+tlania-security	modules/sec_whitelist/index.php	94	$pwhitelist = new Issabelwhitelist($pDB);
+tlania-security	modules/sec_whitelist/index.php	171	$oIssa = new Issabelwhitelist($pDB);
+tlania-security	modules/sec_whitelist/index.php	200	$oIssa = new Issabelwhitelist($pDB);
+tlania-security	modules/sec_whitelist/libs/Issabelwhitelist.class.php	28	class Issabelwhitelist{
+tlania-system	modules/betachannel/index.php	61	$pBetaChannel       = new IssabelBetaChannel($arrConf);
+tlania-system	modules/betachannel/index.php	76	$pBetaChannel            = new IssabelBetaChannel($arrConf);
+tlania-system	modules/betachannel/libs/IssabelBetaChannel.class.php	23	class IssabelBetaChannel {
+tlaniaPBX	announcement/functions.inc.php	137	die_issabelpbx($results->getMessage()."<br><br>Error selecting from announcement");
+tlaniaPBX	announcement/functions.inc.php	164	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from announcement");
+tlaniaPBX	announcement/functions.inc.php	207	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	announcement/functions.inc.php	218	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	announcement/functions.inc.php	240	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	announcement/install.php	22	die_issabelpbx("Can not create announcement table");
+tlaniaPBX	announcement/install.php	32	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	announcement/install.php	42	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	announcement/install.php	55	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	announcement/install.php	66	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	announcement/install.php	82	die_issabelpbx($results->getMessage());
+tlaniaPBX	announcement/install.php	102	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	announcement/install.php	114	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	announcement/install.php	130	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	announcement/install.php	158	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	announcement/install.php	162	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	backup/bin/restore.php	118	$dsn = issabelpbx_cdrdb_dsn($amp_conf);
+tlaniaPBX	backup/functions.inc/backup.php	15	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	21	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	95	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	108	die_issabelpbx($ret1->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	144	die_issabelpbx($ret2->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	187	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	198	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	269	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	279	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/backup.php	307	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/class.backup.php	245	issabelpbx_log(IPBX_LOG_FATAL, $error_string);
+tlaniaPBX	backup/functions.inc/class.backup.php	514	die_issabelpbx($q->getDebugInfo());
+tlaniaPBX	backup/functions.inc/restore.php	147	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/restore.php	428	issabelpbx_log(IPBX_LOG_ERROR,
+tlaniaPBX	backup/functions.inc/restore.php	456	issabelpbx_log(IPBX_LOG_ERROR, __("Failed converting asteriskcdr.sql to proper format, renaming to mysql-cdr.sql in current state"));
+tlaniaPBX	backup/functions.inc/servers.php	153	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/servers.php	164	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/servers.php	223	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/servers.php	284	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/servers.php	296	die_issabelpbx($ret1->getDebugInfo());
+tlaniaPBX	backup/functions.inc/templates.php	24	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/templates.php	115	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/templates.php	127	die_issabelpbx($ret1->getDebugInfo());
+tlaniaPBX	backup/functions.inc/templates.php	173	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/templates.php	184	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/functions.inc/templates.php	213	die_issabelpbx($ret->getDebugInfo());
+tlaniaPBX	backup/install.php	80	die_issabelpbx(__("Can't check for Backup table")."\n".$migrate->getMessage());
+tlaniaPBX	backup/install.php	130	die_issabelpbx(__('Can not migrate Backup table'));
+tlaniaPBX	blacklist/functions.inc.php	188	$exten = empty_issabelpbx($exten)?"s":$exten;
+tlaniaPBX	bosssecretary/install.php	28	die_issabelpbx("Can not drop bosssecretary_config table");
+tlaniaPBX	bosssecretary/install.php	43	die_issabelpbx("Can not create bosssecretary_chief table");
+tlaniaPBX	bosssecretary/install.php	55	die_issabelpbx("Can not create bosssecretary_boss table");
+tlaniaPBX	bosssecretary/install.php	64	die_issabelpbx("Can not create bosssecretary_group table");
+tlaniaPBX	bosssecretary/install.php	73	die_issabelpbx("Can not check bosssecretary_group table");
+tlaniaPBX	bosssecretary/install.php	85	die_issabelpbx("Can not alter bosssecretary_group table");
+tlaniaPBX	bosssecretary/install.php	93	die_issabelpbx("Can not alter bosssecretary_group table");
+tlaniaPBX	bosssecretary/install.php	101	die_issabelpbx("Can not modify bosssecretary_group.id_group column");
+tlaniaPBX	bosssecretary/install.php	115	die_issabelpbx("Can not create bosssecretary_secretary table");
+tlaniaPBX	bosssecretary/install.php	128	die_issabelpbx("Can not create bosssecretary_group_numbers_free");
+tlaniaPBX	callback/functions.inc.php	86	die_issabelpbx($results->getDebugInfo() . "SQL - <br /> $sql");
+tlaniaPBX	callback/install.php	20	die_issabelpbx( "Can not create `callback` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	callback/install.php	45	die_issabelpbx($results->getMessage());
+tlaniaPBX	callrecording/functions.inc.php	162	die_issabelpbx($results->getMessage()."<br><br>Error selecting from callrecording");
+tlaniaPBX	callrecording/functions.inc.php	172	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from callrecording");
+tlaniaPBX	callrecording/functions.inc.php	187	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	callrecording/functions.inc.php	198	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	callrecording/functions.inc.php	211	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	callrecording/install.php	29	die_issabelpbx("Can not create $t table\n");
+tlaniaPBX	cdr/functions.inc.php	204	die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_start));
+tlaniaPBX	cdr/functions.inc.php	241	die_issabelpbx($pass->getDebugInfo() . "SQL - <br /> " . htmlspecialchars($sql_next));
+tlaniaPBX	cdr/install.php	24	die_issabelpbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
+tlaniaPBX	cdr/install.php	41	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
+tlaniaPBX	cdr/install.php	49	die_issabelpbx($dbcdr->getDebugInfo());
+tlaniaPBX	cdr/install.php	85	issabelpbx_log(IPBX_LOG_ERROR,"failed to add recordingfile field to cdr table");
+tlaniaPBX	cdr/install.php	104	issabelpbx_log(IPBX_LOG_ERROR,"failed to add $cf field to cdr table");
+tlaniaPBX	cdr/install.php	153	die_issabelpbx("Can not create $db_cel_table_name table");
+tlaniaPBX	cdr/page.cdr.php	28	die_issabelpbx(sprintf(__("Unsupported Remote CDR DB Type (CDRDBTYPE) '%s': only 'mysql' (MySQL/MariaDB) is supported. Fix it in Advanced Settings."), preg_replace('/[^A-Za-z0-9_.-]/', '?', $cdr_db_type)));
+tlaniaPBX	cdr/page.cdr.php	45	$datasource = array_merge($datasource, issabelpbx_db_host_dsn($db_host));
+tlaniaPBX	cdr/page.cdr.php	53	die_issabelpbx($dbcdr->getDebugInfo());
+tlaniaPBX	cdr/page.cdr.php	68	issabelpbx_log(IPBX_LOG_ERROR, 'cdr: ' . $text . ': ' . $error->getMessage() . ' ' . $error->getDebugInfo());
+tlaniaPBX	cidlookup/functions.inc.php	57	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	cidlookup/functions.inc.php	66	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	cidlookup/functions.inc.php	117	$exten = (empty_issabelpbx($exten)?"s":$exten);
+tlaniaPBX	cidlookup/functions.inc.php	290	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	cidlookup/functions.inc.php	338	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	cidlookup/functions.inc.php	348	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	cidlookup/functions.inc.php	352	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	cidlookup/install.php	37	die_issabelpbx( "Can not create `cidlookup` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	cidlookup/install.php	69	die_issabelpbx( "Can not create `cidlookup_incomming` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	cidlookup/install.php	80	die_issabelpbx($result->getMessage());
+tlaniaPBX	cidlookup/install.php	91	die_issabelpbx($result->getMessage());
+tlaniaPBX	conferences/install.php	27	die_issabelpbx("Can not create meetme table");
+tlaniaPBX	conferences/install.php	38	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	conferences/install.php	60	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	conferences/install.php	72	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	conferences/install.php	88	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	core/functions.inc.php	6032	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	core/functions.inc.php	6120	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	core/functions.inc.php	6335	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to SIP table');
+tlaniaPBX	core/functions.inc.php	6346	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	6412	die_issabelpbx($result->getMessage()."<br><br>error adding to IAX table");
+tlaniaPBX	core/functions.inc.php	6423	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	6483	die_issabelpbx($result->getMessage()."<br><br>error adding to ZAP table");
+tlaniaPBX	core/functions.inc.php	6532	die_issabelpbx($result->getMessage()."<br><br>error adding to DAHDi table");
+tlaniaPBX	core/functions.inc.php	6542	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	6552	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	6770	die_issabelpbx($results->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	6996	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	core/functions.inc.php	7031	die_issabelpbx($results->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	7072	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	core/functions.inc.php	7087	die_issabelpbx($results->getMessage().$sql);
+tlaniaPBX	core/functions.inc.php	7120	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	core/functions.inc.php	7136	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	core/functions.inc.php	7208	die_issabelpbx($results->getMessage()."<br><br>".$sql);
+tlaniaPBX	core/functions.inc.php	7224	die_issabelpbx($results->getMessage()."<br><br>".$sql);
+tlaniaPBX	core/functions.inc.php	7237	die_issabelpbx($results->getMessage()."<br><br>".$sql);
+tlaniaPBX	core/functions.inc.php	7542	die_issabelpbx($result->getMessage()."<br><br>INSERT INTO $table (id, keyword, data, flags) values ('$trunknum',?,?,'$disable_flag')");
+tlaniaPBX	core/functions.inc.php	7696	die_issabelpbx($result->getDebugInfo()."<br><br>".'error updating trunk_dialpatterns');
+tlaniaPBX	core/functions.inc.php	7860	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	7877	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	7883	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	7889	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	7927	die_issabelpbx($sequence->getDebugInfo());
+tlaniaPBX	core/functions.inc.php	7996	die_issabelpbx($result->getDebugInfo()."<br><br>".'error reordering outbound_route_sequence');
+tlaniaPBX	core/functions.inc.php	8068	die_issabelpbx($trunks->getDebugInfo());
+tlaniaPBX	core/functions.inc.php	8163	die_issabelpbx($result->getDebugInfo()."<br><br>".'error updating outbound_route_patterns');
+tlaniaPBX	core/functions.inc.php	8183	die_issabelpbx($result->getDebugInfo()."<br><br>".'error updating outbound_route_trunks');
+tlaniaPBX	core/functions.inc.php	8213	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8218	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8224	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8229	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8234	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8239	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8244	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8249	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8254	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8259	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8264	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8269	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8274	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8279	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/functions.inc.php	8284	die_issabelpbx("function: $function has been deprecated and removed");
+tlaniaPBX	core/install.php	241	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	core/install.php	257	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	core/install.php	308	die_issabelpbx($check->getDebugInfo());
+tlaniaPBX	core/install.php	480	die_issabelpbx($result->getDebugInfo().'fatal error adding fields to incoming table');
+tlaniaPBX	core/install.php	501	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	core/install.php	517	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	core/install.php	540	issabelpbx_log(IPBX_LOG_ERROR, "Failed to add index $core_index_key to the $core_index_table table: ".$result->getMessage());
+tlaniaPBX	core/install.php	843	die_issabelpbx($globals->getMessage());
+tlaniaPBX	core/install.php	946	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	core/install.php	962	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	core/install.php	1107	die_issabelpbx($result->getDebugInfo()."<br><br>".'error initializing indications_zonelist');
+tlaniaPBX	core/page.advancedsettings.php	25	issabelpbx_log(IPBX_LOG_INFO,sprintf(__("Advanced Settings changed issabelpbx_conf setting: [$keyword] => [%s]"),$var['value']));
+tlaniaPBX	customappsreg/functions.inc.php	68	die_issabelpbx($results->getMessage()."<br><br>Error selecting from custom_destinations");
+tlaniaPBX	customappsreg/functions.inc.php	78	die_issabelpbx($results->getMessage()."<br><br>Error selecting from custom_extensions");
+tlaniaPBX	customappsreg/functions.inc.php	88	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from custom_destinations");
+tlaniaPBX	customappsreg/functions.inc.php	98	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from custom_extensions");
+tlaniaPBX	customappsreg/functions.inc.php	130	die_issabelpbx($results->getMessage()."<br><br>".$sql);
+tlaniaPBX	customappsreg/functions.inc.php	158	die_issabelpbx($results->getMessage()."<br><br>".$sql);
+tlaniaPBX	customappsreg/functions.inc.php	170	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	customappsreg/functions.inc.php	180	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	customappsreg/functions.inc.php	202	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	customappsreg/functions.inc.php	216	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	customappsreg/install.php	16	die_issabelpbx("Can not create custom_destinations table\n");
+tlaniaPBX	customappsreg/install.php	31	die_issabelpbx("Can not create custom_extensions table\n");
+tlaniaPBX	customerdb/functions.inc.php	18	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	28	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	37	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	46	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	51	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	56	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	61	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	66	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	71	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	76	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	81	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	86	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	91	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	96	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	101	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	106	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	111	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/functions.inc.php	116	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	customerdb/install.php	65	die_issabelpbx("Can not create annoucment table");
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	528	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	604	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	630	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	805	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	1124	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	1163	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	1180	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	1211	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	1228	die_issabelpbx($result);
+tlaniaPBX	dahdiconfig/install.php	30	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/install.php	111	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/install.php	128	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/install.php	147	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/install.php	258	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/uninstall.php	13	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	daynight/functions.inc.php	42	die_issabelpbx("No open connection to asterisk manager, can not access object.");
+tlaniaPBX	daynight/functions.inc.php	50	die_issabelpbx("You must create the object before setting the state.");
+tlaniaPBX	daynight/functions.inc.php	63	die_issabelpbx("No open connection to asterisk manager, can not access object.");
+tlaniaPBX	daynight/functions.inc.php	67	die_issabelpbx("Invalid state: $state");
+tlaniaPBX	daynight/functions.inc.php	78	die_issabelpbx("Object already exists and is in state: $current_state, you must delete it first");
+tlaniaPBX	daynight/functions.inc.php	91	die_issabelpbx("No open connection to asterisk manager, can not access object.");
+tlaniaPBX	daynight/functions.inc.php	95	die_issabelpbx("Invalid state: $state");
+tlaniaPBX	daynight/functions.inc.php	107	die_issabelpbx("No open connection to asterisk manager, can not access object.");
+tlaniaPBX	daynight/install.php	19	die_issabelpbx("Can not create daynight table");
+tlaniaPBX	digium_phones/classes/digium_phones.php	399	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	455	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	483	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	505	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	532	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	558	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	582	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	610	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	634	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	658	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	682	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	706	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	730	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	891	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	915	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1113	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1179	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1274	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1340	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1449	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1471	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1507	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1627	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1705	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1724	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1811	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1876	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	1961	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	2014	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	2118	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	2162	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	2239	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones.php	2282	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_package.php	62	die_issabelpbx($presults->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_package.php	77	die_issabelpbx($presults->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_package.php	83	die_issabelpbx($presults->getDebugInfo());
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_package.php	94	die_issabelpbx($fresults->getDebugInfo());
+tlaniaPBX	digium_phones/install.php	7	if (version_compare_issabel(getVersion(), '12', '>=')) {
+tlaniaPBX	digium_phones/install.php	8	IssabelPBX::create()->ModulesConf->removenoload('res_digium_phone.so');
+tlaniaPBX	digium_phones/install.php	19	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	digium_phones/install.php	272	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	digium_phones/install.php	284	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	digium_phones/uninstall.php	47	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	directory/agi-bin/directory.lib.php	18	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+tlaniaPBX	directory/agi-bin/directory.lib.php	142	'password' => issabelpbx_amportal_setting('AMPDBPASS'),
+tlaniaPBX	directory/functions.inc.php	445	die_issabelpbx(print_r($vals,true).' '.$foo->getDebugInfo());
+tlaniaPBX	directory/functions.inc.php	457	die_issabelpbx(print_r($vals,true).' '.$foo->getDebugInfo());
+tlaniaPBX	directory/install.php	52	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	directory/install.php	139	die_issabelpbx(__('Error migrating to new directory! ERROR: Could not create new Directory.' . $new->getDebugInfo()));
+tlaniaPBX	directory/install.php	155	die_issabelpbx(__('Error migrating to new directory! ERROR: Could not populate new Directory ' . $q->getDebugInfo()));
+tlaniaPBX	directory/install.php	171	die_issabelpbx(__('Error migrating to new directory! ERROR: Unable to mark Directory as migrated. Migration will probably be run again at next install/upgrade of this module. ' . $q->getDebugInfo()));
+tlaniaPBX	disa/install.php	37	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	disa/install.php	43	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	disa/install.php	48	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	disa/install.php	61	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	disa/install.php	72	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dynamicfeatures/functions.inc.php	33	die_issabelpbx($results->getMessage()."<br><br>Error selecting from dynamicfeatures");
+tlaniaPBX	dynamicfeatures/functions.inc.php	43	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from dynamicfeatures");
+tlaniaPBX	dynamicfeatures/functions.inc.php	61	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	dynamicfeatures/functions.inc.php	72	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	dynamicfeatures/functions.inc.php	88	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	dynamicfeatures/install.php	37	die_issabelpbx("Can not create dynamicfeatures table\n");
+tlaniaPBX	dynroute/install.php	83	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	92	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	101	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	110	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	119	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	128	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	137	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	146	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	149	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	158	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	167	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	176	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	dynroute/install.php	185	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	fax/functions.inc.php	250	issabelpbx_log(IPBX_LOG_NOTICE, sprintf('fax: Asterisk Manager not reachable, assuming %s/ReceiveFAX for Asterisk %s', $fax['module'], $astver));
+tlaniaPBX	fax/functions.inc.php	495	die_issabelpbx($results->getMessage()."<br><br>Error selecting from fax");
+tlaniaPBX	fax/install.php	39	die_issabelpbx( "Can not execute $statement : " . $check->getMessage() .  "\n");
+tlaniaPBX	fax/install.php	113	die_issabelpbx( "Can not execute $statement : " . $check->getMessage() .  "\n");
+tlaniaPBX	fax/install.php	167	die_issabelpbx( "Fatal error during migration: " . $result->getMessage() .  "\n");
+tlaniaPBX	fax/install.php	231	die_issabelpbx( "Fatal error during migration: " . $result->getMessage() .  "\n");
+tlaniaPBX	findmefollow/functions.inc.php	34	die_issabelpbx($grpnum->getDebugInfo());
+tlaniaPBX	findmefollow/functions.inc.php	428	die_issabelpbx($results->getMessage());
+tlaniaPBX	findmefollow/functions.inc.php	436	die_issabelpbx($results['voicemail']->getMessage());
+tlaniaPBX	findmefollow/functions.inc.php	527	die_issabelpbx($sql_results->getMessage());
+tlaniaPBX	findmefollow/functions.inc.php	642	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	findmefollow/functions.inc.php	664	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	findmefollow/functions.inc.php	676	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	34	die_issabelpbx("Can not create annoucment table");
+tlaniaPBX	findmefollow/install.php	52	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	findmefollow/install.php	64	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	findmefollow/install.php	68	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	findmefollow/install.php	72	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	findmefollow/install.php	81	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	findmefollow/install.php	100	die_issabelpbx($results->getMessage());
+tlaniaPBX	findmefollow/install.php	162	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	171	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	180	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	192	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	208	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	218	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	234	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	244	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	findmefollow/install.php	260	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	44	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	82	function issabelpbx_mysql_lookup_sources() {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	94	function issabelpbx_mysql_lookup_template($module, $query) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	118	function issabelpbx_mysql_lookup_build_query($template, $resolve, $escape) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	206	function issabelpbx_mysql_lookup_host($host) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	208	$dsn = function_exists('issabelpbx_db_host_dsn') ? issabelpbx_db_host_dsn($host) : array('hostspec' => $host);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	220	function issabelpbx_mysql_lookup_asterisk_db($conf_file) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	221	$engine = issabelpbx_amportal_setting('AMPDBENGINE', $conf_file);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	225	$webroot = issabelpbx_amportal_setting('AMPWEBROOT', $conf_file);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	233	$user = issabelpbx_amportal_setting('AMPDBUSER', $conf_file);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	237	$host = issabelpbx_amportal_setting('AMPDBHOST', $conf_file);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	238	$name = issabelpbx_amportal_setting('AMPDBNAME', $conf_file);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	239	return issabelpbx_mysql_lookup_host($host !== '' ? $host : 'localhost') + array(
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	241	'password' => issabelpbx_amportal_setting('AMPDBPASS', $conf_file),
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	250	function issabelpbx_mysql_lookup_load_source($link, $module, $id) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	251	$sources = issabelpbx_mysql_lookup_sources();
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	265	function issabelpbx_mysql_lookup_source_db($row) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	266	return issabelpbx_mysql_lookup_host($row['mysql_host']) + array(
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	277	function issabelpbx_mysql_lookup_connect($p) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	304	function issabelpbx_mysql_lookup_execute(array $args, $agi, $conf_file, $connect) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	305	$sources = issabelpbx_mysql_lookup_sources();
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	320	$params = issabelpbx_mysql_lookup_asterisk_db($conf_file);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	328	$row = issabelpbx_mysql_lookup_load_source($link, $module, $id);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	340	$link = call_user_func($connect, issabelpbx_mysql_lookup_source_db($row));
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	345	$query = issabelpbx_mysql_lookup_build_query(
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	346	issabelpbx_mysql_lookup_template($module, $row['mysql_query']),
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	389	function issabelpbx_mysql_lookup_run(array $args, $agi, $conf_file = '/etc/amportal.conf', $connect = 'issabelpbx_mysql_lookup_connect') {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	391	$error = issabelpbx_mysql_lookup_execute($args, $agi, $conf_file, $connect);
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	401	class IssabelpbxMysqlLookupAgi {
+tlaniaPBX	framework/amp_conf/bin/module_admin	282	if (version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']) < 0) {
+tlaniaPBX	framework/amp_conf/bin/module_admin	550	$vercomp = version_compare_issabel($modules[$name]['version'], $modules_online[$name]['version']);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	83	issabelpbx_log(IPBX_LOG_ERROR, "Can Not $dir to $targetdir");
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	154	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot remove the stale symlink %s. Check Permissions."),$dest));
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	192	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot symlink %s to %s. Check Permissions."),$src,$dest));
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	197	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("%s already exists, and it is not a symlink!"),$dest));
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	203	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__('%s already exists, and is linked to something else!'),$dest));
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	209	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("Cannot symlink %s to %s. Check Permissions."),$src,$dest));
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	238	issabelpbx_log(IPBX_LOG_ERROR, "$targetfile is a symblolic link, failed to unlink!");
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	250	issabelpbx_log(IPBX_LOG_ERROR, "$targetfile failed to copy from module directory");
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	300	issabelpbx_log(IPBX_LOG_ERROR, "php reported: '$escaped_string' after copy or unlink attempt!");
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	50	issabelpbx_log(IPBX_LOG_ERROR,"Bootstrap has already been called once, bad code somewhere");
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	100	$cdrdb = DB::connect(issabelpbx_cdrdb_dsn($amp_conf));
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	366	issabelpbx_log(IPBX_LOG_SECURITY, "Invalid Login ($username) from $ip");
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	230	issabelpbx_log(IPBX_LOG_NOTICE, __("Auto set ZAP2DAHDICOMPAT to true because we are running a version of Asterisk greater than 1.4.21"));
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	232	issabelpbx_log(IPBX_LOG_ERROR, __("issabelpbx setting  ZAP2DAHDICOMPAT not found, somethng is corrupt in the conf database?"));
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	592	function issabelpbx_get_contexts() {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/ampuser.class.php	62	die_issabelpbx($sql."<br>\n".$results->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	18	die_issabelpbx("pgsql support is deprecated. Please use mysql or mysqli only.");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	31	), issabelpbx_db_host_dsn($amp_conf['AMPDBHOST']));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	32	$db = issabelpbx_DB::connect($datasource); // intentar la conexión
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	37	die_issabelpbx("SQLite2 support is deprecated. Please use sqlite3 only.");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	41	$db = issabelpbx_DB::connect($datasource,array());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	47	die_issabelpbx('sqlite3.so extension must be loaded to run with sqlite3');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	51	die_issabelpbx("Your PHP installation has no PEAR/SQLite3 support. Please install php-sqlite3 and php-pear.");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	59	$db = issabelpbx_DB::connect($datasource, $options);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	63	die_issabelpbx( "Unknown SQL engine: [" . $amp_conf['AMPDBENGINE'] . "]");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	69	die_issabelpbx($db->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_host_dsn.php	18	function issabelpbx_db_host_dsn($host) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_host_dsn.php	43	function issabelpbx_cdrdb_dsn($amp_conf) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_host_dsn.php	57	$dsn = array_merge($dsn, issabelpbx_db_host_dsn($dsn['hostspec']));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/extensions.class.php	188	die_issabelpbx("died in splice $section $extension");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/featurecodes.class.php	18	die_issabelpbx('feature code class must be called with ModuleName and FeatureName');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/featurecodes.class.php	45	die_issabelpbx('FeatureCode: init already called!');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/featurecodes.class.php	87	die_issabelpbx('FeatureCode: class function init never called...will not update');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB.php	3	class issabelpbx_db extends DB {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB_extends.php	5	class issabelpbx_DB_mysqli extends DB_mysqli
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	37	class issabelpbx_conf {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	179	$obj = new issabelpbx_conf();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	186	function issabelpbx_conf() {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	338	die_issabelpbx(sprintf(__("Missing or unreadable config file [%s]...cannot continue"), $filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	647	die_issabelpbx(__("called set_conf_values with a non-array"));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	652	die_issabelpbx(sprintf(__("trying to set keyword [%s] to [%s] on uninitialized setting"),$keyword, $value));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	820	die_issabelpbx(sprintf(__("you can't convert an existing type, keyword [%s]"),$keyword));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	823	die_issabelpbx(sprintf(__("missing value and/or defaultval required for [%s]"),$keyword));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	831	die_issabelpbx(sprintf(__("missing options for keyword [%s] required if type is select"),$keyword));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	844	die_issabelpbx(sprintf(__("missing options array for keyword [%s] required if type is select"),$keyword));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	853	die_issabelpbx(sprintf(__("invalid validation options provided for keyword %s: %s"),$keyword,implode(',',$validate_options)));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	898	die_issabelpbx(
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1147	die_issabelpbx(sprintf(__("unknown type: [%s]"),$type));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1205	issabelpbx_log(IPBX_LOG_ERROR,'parse_amportal_conf() is deprecated. Use of bootstrap.php creates $amp_conf');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/legacy.functions.php	34	die_issabelpbx($sql."<br>\n".$results->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/legacy.functions.php	69	die_issabelpbx($sql."<br>\n".$result->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/legacy.functions.php	80	die_issabelpbx($sql."<br>\n".$result->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	162	if (version_compare_issabel($thisver, $mver, 'lt')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	172	if (version_compare_issabel($mver, $exposures[$rmod]['minver'], 'gt')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	255	if (version_compare_issabel($modules_local[$name]['version'], $new_modules[$name]['version']) < 0) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	409	die_issabelpbx($sql."<br>\n".$results->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	419	if (version_compare_issabel($row['version'], $modules[ $row['modulename'] ]['version']) == 0) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	509	if (version_compare_issabel($installed_ver, $compare_ver, $operator) ) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	592	if (version_compare_issabel($installed_ver, $compare_ver, $operator) ) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	858	issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	863	issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	906	issabelpbx_log(IPBX_LOG_ERROR,sprintf(__('Failed download module tarball from %s, server may be down'),$u));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	980	issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	985	issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1065	issabelpbx_log(IPBX_LOG_ERROR,sprintf(__("failed to open %s module archive into _cache directory."),$filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1070	issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to delete %s from cache directory after opening module archive."),$filename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1329	die_issabelpbx("Security problem, denying delete");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1346	die_issabelpbx($sql."<br>\n".$results->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1524	issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to include %s during %s of the %s module."),$items['fileinclude'][$type],$type,$modulename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1530	issabelpbx_log(IPBX_LOG_WARNING,sprintf(__("failed to include %s during %s of the %s module."),$filename,$type,$modulename));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	75	$this->_issabelpbx_log(IPBX_LOG_CRITICAL, $module, $id, $display_text, $extended_text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	91	$this->_issabelpbx_log(IPBX_LOG_SECURITY, $module, $id, $display_text, $extended_text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	107	$this->_issabelpbx_log(IPBX_LOG_UPDATE, $module, $id, $display_text, $extended_text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	123	$this->_issabelpbx_log(IPBX_LOG_ERROR, $module, $id, $display_text, $extended_text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	139	$this->_issabelpbx_log(IPBX_LOG_WARNING, $module, $id, $display_text, $extended_text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	155	$this->_issabelpbx_log(IPBX_LOG_NOTICE, $module, $id, $display_text, $extended_text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	468	function _issabelpbx_log($level, $module, $id, $display_text, $extended_text=null) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	474	issabelpbx_log($level,"[NOTIFICATION]-[$module]-[$id] - $display_text");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/sql.functions.php	25	die_issabelpbx($results->getDebugInfo() . "SQL - <br /> $sql" );
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	21	function issabelpbx_log($level, $message) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	130	function version_compare_issabel($version1, $version2, $op = null) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	182	issabelpbx_log(IPBX_LOG_WARNING,
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	192	function die_issabelpbx($text, $extended_text="", $type="FATAL") {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	200	issabelpbx_log(IPBX_LOG_FATAL, "die_issabelpbx(): ".$text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	287	die_issabelpbx($sql."<br>\n".$results->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	302	die_issabelpbx($sql."<br>\n".$version->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	313	die_issabelpbx($sql.$result->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	323	die_issabelpbx($sql.$row->getMessage());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	337	function issabelpbx_debug($string, $option='', $filename='') {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	415	function issabelpbx_error_handler($errno, $errstr, $errfile, $errline,  $errcontext=array()) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	450	issabelpbx_log(IPBX_LOG_PHP,$txt);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	477	issabelpbx_log(IPBX_LOG_INFO,$outn_function_buffer);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	496	issabelpbx_log(IPBX_LOG_ERROR,$text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	506	issabelpbx_log(IPBX_LOG_FATAL,$text);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	548	issabelpbx_log(IPBX_LOG_ERROR,sprintf(__('Failed to get remote file, mirror site may be down: %s'),$fn));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1456	issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1472	issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1504	issabelpbx_log(IPBX_LOG_ERROR,ipbx_ami_failure_detail($line));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1686	function empty_issabelpbx($var) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	86	die_issabelpbx("unknown");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	130	die_issabelpbx("../view/not allowed");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	145	die_issabelpbx("../view/not allowed");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/xml2Array.class.php	51	die_issabelpbx(sprintf("XML error: %s at line %d",
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	486	switch ( version_compare_issabel($modules[$module]['dbversion'], $modules_online[$module]['version'])) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	828	$vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	849	$vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	906	$vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	920	$vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	941	$vercomp = version_compare_issabel($modules_local[$name]['version'], $modules_online[$name]['version']);
+tlaniaPBX	framework/install.php	9	issabelpbx_log(IPBX_LOG_ERROR, sprintf(_("framework couldn't copy file to %s"),$dst));
+tlaniaPBX	framework/install.php	12	issabelpbx_log(IPBX_LOG_ERROR, _("cp error output: $error"));
+tlaniaPBX	framework/install.php	30	function version_compare_issabel($version1, $version2, $op = null) {
+tlaniaPBX	framework/install.php	112	issabelpbx_settings_init(true);
+tlaniaPBX	framework/install_amp	759	if (version_compare_issabel($version, $result[0], "gt")) {
+tlaniaPBX	framework/install_amp	1585	fatal("Asterisk 13 to 24 is required for this version of IssabelPBX (the dialplan uses CDR_PROP() and PJSIP). Detected version is: ".$matches[1]);
+tlaniaPBX	framework/install_amp	1590	fatal("Asterisk 13 to 24 is required for this version of IssabelPBX (newer releases are not tested yet). Detected version is: ".$matches[1]);
+tlaniaPBX	framework/install_amp	1867	outn("Installing new IssabelPBX files..");
+tlaniaPBX	framework/install_amp	2161	issabelpbx_settings_init(true);
+tlaniaPBX	framework/libissabelpbx.install.php	49	if (version_compare_issabel($check_version, $version) > 0) { // si check_version < version
+tlaniaPBX	framework/libissabelpbx.install.php	1292	function issabelpbx_settings_init($commit_to_db = false) {
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	32	die_issabelpbx($results->getMessage());
+tlaniaPBX	fw_langpacks/install.php	11	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("fw_langpacks couldn't copy file to %s"),$dst));
+tlaniaPBX	fw_langpacks/install.php	14	issabelpbx_log(IPBX_LOG_ERROR, sprintf(__("cp error output: %s"), $error));
+tlaniaPBX	fw_langpacks/install.php	27	function version_compare_issabel($version1, $version2, $op = null) {
+tlaniaPBX	hotelwakeup/install.php	44	die_issabelpbx( "Can not create hotelwakeup table: ".$sql." - ".$check->getMessage() .  "<br>");
+tlaniaPBX	hotelwakeup/install.php	57	die_issabelpbx( "Can not create hotelwakeup_calls table: ".$sql." - ".$check->getMessage() .  "<br>");
+tlaniaPBX	hotelwakeup/install.php	74	die_issabelpbx( "Can not update column ".$row[0].": " . $check->getMessage());
+tlaniaPBX	hotelwakeup/install.php	84	die_issabelpbx( "Can not remove column ".$row[0].": " . $check->getMessage());
+tlaniaPBX	hotelwakeup/install.php	124	die_issabelpbx( "Can not update column ".$row[0].": " . $check->getMessage() .  "<br>");
+tlaniaPBX	hotelwakeup/install.php	134	die_issabelpbx( "Can not remove column ".$row[0].": " . $check->getMessage() .  "<br>");
+tlaniaPBX	hotelwakeup/uninstall.php	9	die_issabelpbx( "Can not delete `hotelwakeup` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	hotelwakeup/uninstall.php	17	die_issabelpbx( "Can not delete `hotelwakeup_calls` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	iaxsettings/functions.inc.php	387	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to iaxsettings table'); }
+tlaniaPBX	inventorydb/functions.inc.php	18	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	33	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	42	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	51	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	56	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	61	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	66	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	71	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	76	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	81	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	86	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	91	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	96	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	101	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	106	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	111	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	116	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	121	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	126	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	131	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/functions.inc.php	136	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	inventorydb/install.php	32	die_issabelpbx("Can not create `inventorydb` table\n");
+tlaniaPBX	ivr/functions.inc.php	357	die_issabelpbx($res->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	370	die_issabelpbx($res->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	666	die_issabelpbx(print_r($vals,true).' '.$foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	680	die_issabelpbx(print_r($vals,true).' '.$foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	685	die_issabelpbx($foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	697	die_issabelpbx($foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	718	die_issabelpbx($res->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	783	die_issabelpbx($foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	787	die_issabelpbx($foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	809	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	832	die_issabelpbx($foo->getDebugInfo());
+tlaniaPBX	ivr/functions.inc.php	869	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	ivr/install.php	76	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	101	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	118	die_issabelpbx($upcheck->getDebugInfo());
+tlaniaPBX	ivr/install.php	131	if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ivr/install.php	148	die_issabelpbx($results->getMessage());
+tlaniaPBX	ivr/install.php	161	if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ivr/install.php	169	if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ivr/install.php	177	if($db->IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ivr/install.php	196	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	208	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	ivr/install.php	224	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	256	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	273	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	291	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	352	die_issabelpbx($ivr->getDebugInfo());
+tlaniaPBX	ivr/install.php	357	die_issabelpbx($ivr->getDebugInfo());
+tlaniaPBX	ivr/install.php	456	die_issabelpbx($res->getDebugInfo());
+tlaniaPBX	ivr/install.php	478	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	496	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	516	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ivr/install.php	534	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	languages/functions.inc.php	101	die_issabelpbx($results->getMessage()."<br><br>Error selecting from languages");
+tlaniaPBX	languages/functions.inc.php	111	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from languages");
+tlaniaPBX	languages/functions.inc.php	125	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	languages/functions.inc.php	136	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	languages/functions.inc.php	149	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	languages/install.php	27	die_issabelpbx("Can not create $t table\n");
+tlaniaPBX	manager/functions.inc.php	213	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to manager table');
+tlaniaPBX	manager/install.php	20	die_issabelpbx("Can not create `manager` table" .  $check->getMessage() .  "\n");
+tlaniaPBX	managersettings/functions.inc.php	234	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to managersettings table');    }
+tlaniaPBX	miscapps/functions.inc.php	48	die_issabelpbx($results->getMessage()."<br><br>Error selecting from miscapps");
+tlaniaPBX	miscapps/functions.inc.php	67	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from miscapps");
+tlaniaPBX	miscapps/functions.inc.php	86	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	miscapps/functions.inc.php	107	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	miscapps/functions.inc.php	123	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	miscapps/install.php	18	die_issabelpbx("Can not create miscdests table\n");
+tlaniaPBX	miscapps/install.php	33	die_issabelpbx($results->getMessage());
+tlaniaPBX	miscdests/install.php	17	die_issabelpbx("Can not create miscdests table\n");
+tlaniaPBX	motif/install.php	33	die_issabelpbx(__("Can not create Google Voice/Motif table"));
+tlaniaPBX	motif/install.php	38	die_issabelpbx(__("Unknown/Not Supported database type: ".$amp_conf["AMPDBENGINE"]));
+tlaniaPBX	outroutemsg/functions.inc.php	133	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	outroutemsg/functions.inc.php	148	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to outroutemsg table');
+tlaniaPBX	outroutemsg/install.php	17	die_issabelpbx(__("Can not create outroutemsg table"));
+tlaniaPBX	paging/functions.inc.php	505	die_issabelpbx($all_exts->getDebugInfo());
+tlaniaPBX	paging/functions.inc.php	795	die_issabelpbx("Error in paging_del(): ");
+tlaniaPBX	paging/functions.inc.php	802	die_issabelpbx("Error in paging_del(): ");
+tlaniaPBX	paging/install.php	37	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	42	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	52	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	67	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	78	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	90	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	97	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	paging/install.php	132	die_issabelpbx($results->getMessage());
+tlaniaPBX	paging/install.php	144	die_issabelpbx($results->getMessage());
+tlaniaPBX	parking/agi-bin/parkuser.php	23	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+tlaniaPBX	parking/agi-bin/parkuser.php	60	$ampmgrpass  = issabelpbx_amportal_setting("AMPMGRPASS");
+tlaniaPBX	parking/functions.inc.php	20	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	parking/functions.inc/geters_seters.php	89	die_issabelpbx($res->getDebugInfo() . "SQL - <br /> $sql" );
+tlaniaPBX	parking/install.php	49	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	pbdirectory/agi-bin/pbdirectory	361	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+tlaniaPBX	pbdirectory/agi-bin/pbdirectory	399	$ampmgrpass  = issabelpbx_amportal_setting("AMPMGRPASS");
+tlaniaPBX	phpagiconf/functions.inc.php	88	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	phpagiconf/functions.inc.php	108	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	pinsets/functions.inc.php	237	die_issabelpbx($selected_pinset->getMessage());
+tlaniaPBX	pinsets/install.php	27	die_issabelpbx("Can not create pinset tables\n".$check->getDebugInfo());
+tlaniaPBX	queuemetrics/functions.inc.php	92	die_issabelpbx($ret->getDebugInfo()."\n".$ret->getUserInfo()."\n".$db->last_query);
+tlaniaPBX	queuemetrics/functions.inc.php	108	die_issabelpbx($res->getDebugInfo());
+tlaniaPBX	queuemetrics/install.php	22	die_issabelpbx('could not create table');
+tlaniaPBX	queuemetrics/install.php	38	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queueprio/functions.inc.php	67	die_issabelpbx($results->getMessage()."<br><br>Error selecting from queueprio");
+tlaniaPBX	queueprio/functions.inc.php	77	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from queueprio");
+tlaniaPBX	queueprio/functions.inc.php	91	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	queueprio/functions.inc.php	102	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	queueprio/functions.inc.php	115	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	queueprio/install.php	16	die_issabelpbx("Can not create queueprio table\n");
+tlaniaPBX	queues/functions.inc/geters_seters.php	148	die_issabelpbx($result->getMessage()."<br><br>error adding to queues_details table");
+tlaniaPBX	queues/functions.inc/geters_seters.php	256	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	queues/functions.inc/geters_seters.php	261	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	queues/functions.inc/hook_core.php	130	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	queues/functions.inc/queue_conf.php	189	issabelpbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);
+tlaniaPBX	queues/functions.inc/queue_conf.php	206	issabelpbx_log(IPBX_LOG_NOTICE,"Ignoring State information for Queue Member: ".$matches[1]);
+tlaniaPBX	queues/install.php	48	die_issabelpbx($results->getMessage());
+tlaniaPBX	queues/install.php	371	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	385	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	411	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	420	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	432	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	queues/install.php	448	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	458	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	queues/install.php	474	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	512	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	527	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	542	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	557	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	572	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	587	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	602	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	617	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	632	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queues/install.php	647	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	recordings/audio.php	37	default: die_issabelpbx("<b>404 File not found! foo</b>"); break ;
+tlaniaPBX	recordings/install.php	48	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	recordings/install.php	102	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	recordings/install.php	116	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/functions.inc.php	282	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	ringgroups/functions.inc.php	296	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	ringgroups/functions.inc.php	393	die_issabelpbx("Cannot connect to Asterisk Manager as user ".$amp_conf["AMPMGRUSER"]." on ".($amp_conf["ASTMANAGERHOST"] ?? "localhost"));
+tlaniaPBX	ringgroups/install.php	32	die_issabelpbx("Can not create ringgroups table");
+tlaniaPBX	ringgroups/install.php	46	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	53	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	60	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	71	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	87	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	91	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	95	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	104	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	120	die_issabelpbx($results->getMessage());
+tlaniaPBX	ringgroups/install.php	141	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	151	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	161	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	171	if(DB::IsError($result)) { die_issabelpbx($result->getDebugInfo()); }
+tlaniaPBX	ringgroups/install.php	189	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	198	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	207	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	219	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	235	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	245	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	261	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	271	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	ringgroups/install.php	287	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	setcid/functions.inc.php	52	die_issabelpbx($results->getMessage()."<br><br>Error selecting from setcid");
+tlaniaPBX	setcid/functions.inc.php	78	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from setcid");
+tlaniaPBX	setcid/functions.inc.php	94	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	setcid/functions.inc.php	103	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	setcid/functions.inc.php	118	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	setcid/install.php	24	die_issabelpbx("Can not create setcid table\n");
+tlaniaPBX	sipsettings/functions.inc.php	664	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to sipsettings table');
+tlaniaPBX	sipsettings/functions.inc.php	670	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to sipsettings table');
+tlaniaPBX	sipsettings/functions.inc.php	685	die_issabelpbx($results->getMessage()."<br><br>".$sql);
+tlaniaPBX	sipsettings/functions.inc.php	835	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
+tlaniaPBX	sipsettings/functions.inc.php	842	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to pjsipsettings table');
+tlaniaPBX	superfecta/functions.inc.php	25	die_issabelpbx($scheme->getDebugInfo());
+tlaniaPBX	superfecta/functions.inc.php	160	die_issabelpbx($results->getDebugInfo());
+tlaniaPBX	superfecta/includes/ajax.inc.php	89	die_issabelpbx($settings->getDebugInfo());
+tlaniaPBX	superfecta/includes/ajax.inc.php	173	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	superfecta/install.php	33	die_issabelpbx("Can not create superfectaconfig table: " . $sql . " - " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	45	die_issabelpbx("Can not create superfectacache table: " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	59	die_issabelpbx("Can not create superfecta_to_incoming table: " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	85	die_issabelpbx("Can not create superfecta_mf table: " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	111	die_issabelpbx("Can not create superfecta_mf_child table: " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	141	die_issabelpbx("Can not update column " . $row['name'] . ": " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	148	die_issabelpbx("Can not remove column " . $row['name'] . ": " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	162	die_issabelpbx("Can not add column " . $key . ": " . $check->getMessage() . "<br>");
+tlaniaPBX	superfecta/install.php	225	die_issabelpbx("Can not copy value into superfectaconfig table: " . $check->getMessage() . "\n");
+tlaniaPBX	superfecta/install.php	234	die_issabelpbx("Can not delete superfectaoptions table: " . $check->getMessage() . "\n");
+tlaniaPBX	superfecta/sources/source-IssabelPBX_User_Mgr.module	14	class IssabelPBX_User_Mgr extends superfecta_base {
+tlaniaPBX	superfecta/sources/source-Superfecta_Cache.module	61	die_issabelpbx("Error: " . $sres->getMessage() . "<br>");
+tlaniaPBX	superfecta/uninstall.php	27	die_issabelpbx( "Can not delete superfectaconfig table: " . $check->getMessage() .  "\n");
+tlaniaPBX	superfecta/uninstall.php	34	die_issabelpbx( "Can not delete superfectacache table: " . $check->getMessage() .  "\n");
+tlaniaPBX	superfecta/uninstall.php	41	die_issabelpbx( "Can not delete superfecta_to_incoming table: " . $check->getMessage() .  "\n");
+tlaniaPBX	superfecta/uninstall.php	48	die_issabelpbx( "Can not delete superfecta_mf table: " . $check->getMessage() .  "\n");
+tlaniaPBX	superfecta/uninstall.php	55	die_issabelpbx( "Can not delete superfecta_mf_child table: " . $check->getMessage() .  "\n");
+tlaniaPBX	timeconditions/functions.inc.php	366	die_issabelpbx("No manager connection, can't get Time Condition State");
+tlaniaPBX	timeconditions/functions.inc.php	558	die_issabelpbx("No manager connection, can't update Time Condition State");
+tlaniaPBX	timeconditions/install.php	72	die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
+tlaniaPBX	timeconditions/install.php	95	die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
+tlaniaPBX	timeconditions/install.php	119	die_issabelpbx("Can not create `timeconditions` table: " .  $check->getMessage() .  "\n");
+tlaniaPBX	timeconditions/install.php	139	die_issabelpbx($results->getMessage());
+tlaniaPBX	timeconditions/install.php	172	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	timeconditions/install.php	209	if ($ver !== null && version_compare_issabel($ver,'2.5','lt')) {
+tlaniaPBX	trunkbalance/agi-bin/sqltrunkbal.php	102	function issabelpbx_amportal_setting($key, $file = '/etc/amportal.conf') {
+tlaniaPBX	trunkbalance/agi-bin/sqltrunkbal.php	177	$this->dbpass = issabelpbx_amportal_setting("AMPDBPASS");
+tlaniaPBX	trunkbalance/install.php	58	die_issabelpbx( "Can not create `$tablename` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	trunkbalance/install.php	72	die_issabelpbx( "Can not update column ".$row[0].": " . $check->getMessage() .  "<br>");
+tlaniaPBX	trunkbalance/install.php	95	die_issabelpbx( "Can not add column ".$key.": " . $check->getMessage() .  "<br>");
+tlaniaPBX	trunkbalance/uninstall.php	16	die_issabelpbx( "Can not remove `trunkbalance` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	trunkbalance/uninstall.php	21	die_issabelpbx( "Can not remove balanced trunk from `trunks` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	tts/functions.inc.php	70	die_issabelpbx($results->getMessage()."<br><br>Error selecting from tts");
+tlaniaPBX	tts/functions.inc.php	81	die_issabelpbx($results->getMessage()."<br><br>Error selecting from tts_engines");
+tlaniaPBX	tts/functions.inc.php	108	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from tts");
+tlaniaPBX	tts/functions.inc.php	119	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from tts");
+tlaniaPBX	tts/functions.inc.php	135	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	tts/functions.inc.php	148	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	tts/functions.inc.php	157	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	tts/functions.inc.php	166	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	tts/functions.inc.php	180	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	tts/functions.inc.php	194	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	tts/install.php	28	die_issabelpbx("Can not create $tablename table\n");
+tlaniaPBX	userman/functions.inc.php	7	return IssabelPBX::create()->Userman;
+tlaniaPBX	userman/functions.inc/guihooks.php	14	if(version_compare_issabel(getVersion(), '12.0', '<') && $pagename == 'userman') {
+tlaniaPBX	userman/install.php	33	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	userman/uninstall.php	8	die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	vmblast/functions.inc.php	162	die_issabelpbx($result->getDebugInfo()."<br><br>".'error adding to vmblast_groups table');
+tlaniaPBX	vmblast/functions.inc.php	203	die_issabelpbx($grplist->getDebugInfo()."<br><br>".'selecting from vmblast_groups table');
+tlaniaPBX	vmblast/install.php	19	die_issabelpbx($results->getMessage());
+tlaniaPBX	vmblast/install.php	33	die_issabelpbx($results->getMessage());
+tlaniaPBX	voicemail/functions.inc.php	840	die_issabelpbx('voicemail_mailbox_add failed: the voicemail mailbox already exists');
+tlaniaPBX	voicemail/functions.inc.php	971	if ($vmconf == null) die_issabelpbx('Error: Trying to write null Voicemail file! I refuse to contiune!');
+tlaniaPBX	voicemail/install.php	59	die_issabelpbx($globals->getMessage());
+tlaniaPBX	writequeuelog/functions.inc.php	62	die_issabelpbx($results->getMessage()."<br><br>Error selecting from writequeuelog");
+tlaniaPBX	writequeuelog/functions.inc.php	88	die_issabelpbx($row->getMessage()."<br><br>Error selecting row from writequeuelog");
+tlaniaPBX	writequeuelog/functions.inc.php	106	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	writequeuelog/functions.inc.php	115	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	writequeuelog/functions.inc.php	132	die_issabelpbx($result->getMessage().$sql);
+tlaniaPBX	writequeuelog/install.php	23	die_issabelpbx("Can not create writequeuelog table\n");

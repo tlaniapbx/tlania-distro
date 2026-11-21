@@ -1,0 +1,150 @@
+tlania-agenda	modules/calendar/themes/default/js/fullcalendar.js	3	* Issabel patch for jQuery 3: .bind/.unbind/.hover and event shorthands ->
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	243	menu:       getCurrentIssabelModule(),
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	278	menu:       getCurrentIssabelModule(),
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	312	'?menu=' + getCurrentIssabelModule() + '&action=phone_numbers&rawmode=yes',
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	448	var module_name = getCurrentIssabelModule();
+tlania-email_admin	modules/antispam/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-email_admin	modules/remote_smtp/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1064	$('#issabel-module-error-message-text').text(s);
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1065	$('#issabel-module-error-message').show('slow', 'linear', function() {
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1067	$('#issabel-module-error-message').fadeOut();
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1074	$('#issabel-module-info-message-text').text(s);
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1075	$('#issabel-module-info-message').show('slow', 'linear', function() {
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1077	$('#issabel-module-info-message').fadeOut();
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1084	$('#issabel-module-error-message-text-dialog').text(s);
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1085	$('#issabel-module-error-message-dialog').show('slow', 'linear', function() {
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/javascript.js	1087	$('#issabel-module-error-message-dialog').fadeOut();
+tlania-framework	framework/html/libs/js/base.js	111	$('.neo-modal-issabel-popup-content').html(html);
+tlania-framework	framework/html/libs/js/base.js	112	$('.neo-modal-issabel-popup-title').text(title);
+tlania-framework	framework/html/libs/js/base.js	117	$('.neo-modal-issabel-popup-blockmask').css({'width':maskWidth,'height':maskHeight});
+tlania-framework	framework/html/libs/js/base.js	119	$('.neo-modal-issabel-popup-blockmask').fadeIn(600);
+tlania-framework	framework/html/libs/js/base.js	120	$('.neo-modal-issabel-popup-blockmask').fadeTo("fast",0.8);
+tlania-framework	framework/html/libs/js/base.js	132	$('.neo-modal-issabel-popup-content').css({
+tlania-framework	framework/html/libs/js/base.js	140	$('.neo-modal-issabel-popup-content').css({
+tlania-framework	framework/html/libs/js/base.js	145	$('.neo-modal-issabel-popup-content').css({
+tlania-framework	framework/html/libs/js/base.js	151	$('.neo-modal-issabel-popup-box').css({
+tlania-framework	framework/html/libs/js/base.js	158	$('.neo-modal-issabel-popup-box').fadeIn(2000);
+tlania-framework	framework/html/libs/js/base.js	159	$('.neo-modal-issabel-popup-close').on('click', function() {
+tlania-framework	framework/html/libs/js/base.js	166	$('.neo-modal-issabel-popup-box').fadeOut(10);
+tlania-framework	framework/html/libs/js/base.js	167	$('.neo-modal-issabel-popup-blockmask').fadeOut(20);
+tlania-framework	framework/html/libs/js/base.js	168	$('.neo-modal-issabel-popup-content').html("");
+tlania-framework	framework/html/libs/js/base.js	191	function issabel_blockUI(msg)
+tlania-framework	framework/html/libs/js/base.js	209	menu:       '_issabelutils',
+tlania-framework	framework/html/libs/js/base.js	224	menu:       '_issabelutils',
+tlania-framework	framework/html/libs/js/base.js	234	// La plantilla tiene una referencia a script que llama a changePasswordIssabel
+tlania-framework	framework/html/libs/js/base.js	237	$('#dialogaboutissabel').on('click', function() {
+tlania-framework	framework/html/libs/js/base.js	239	menu:       '_issabelutils',
+tlania-framework	framework/html/libs/js/base.js	251	$('#search_module_issabel').autocomplete({
+tlania-framework	framework/html/libs/js/base.js	255	source:  'index.php?menu=_issabelutils&action=search_module&rawmode=yes',
+tlania-framework	framework/html/libs/js/base.js	325	// Recoger el valor del módulo activo a partir de issabel_framework_module_id
+tlania-framework	framework/html/libs/js/base.js	326	function getCurrentIssabelModule()
+tlania-framework	framework/html/libs/js/base.js	328	return $('#issabel_framework_module_id').val();
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	40	issabel_blockUI($('#get_note_label').val());
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	42	menu:  '_issabelutils',
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	43	id_menu: getCurrentIssabelModule(),
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	75	issabel_blockUI($('#save_note_label').val());
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	77	menu:           '_issabelutils',
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	78	id_menu:        getCurrentIssabelModule(),
+tlania-framework	framework/html/libs/js/sticky_note/sticky_note.js	92	$('#togglestickynote1').attr('src', 'themes/'+$('#issabel_theme_name').val()+'/images/'
+tlania-framework	framework/html/modules/_issabelutils/themes/default/js/change_password.js	16	menu:           '_issabelutils',
+tlania-framework	framework/html/modules/_issabelutils/themes/default/js/rpms_version.js	17	menu:  '_issabelutils',
+tlania-framework	framework/html/modules/registration/themes/default/js/javascript.js	37	$('.neo-modal-issabel-popup-box').css({
+tlania-framework	framework/html/modules/registration/themes/default/js/javascript.js	43	$('.neo-modal-issabel-popup-box').css({
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	187	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	316	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	567	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	948	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	1310	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	2115	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/bootstrap.js	2448	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/farsi_rtl/js/neon-custom.js	2195	menu:       '_issabelutils',
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	187	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	316	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	567	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	948	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	1310	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	2115	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/bootstrap.js	2448	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania/js/neon-custom.js	2195	menu:       '_issabelutils',
+tlania-framework	framework/html/themes/tania/js/tania-brand.js	1	/* TLANIA "tania" — UI rebranding: "IssabelPBX" -> "TlaniaPBX", "Issabel" -> "Tlania" on visible text only.
+tlania-framework	framework/html/themes/tania/js/tania-brand.js	3	* Lower-case "issabel" (URLs, domains, ids) is never touched; elements inside [data-tl-keep] are left as-is. */
+tlania-framework	framework/html/themes/tania/js/tania-brand.js	6	var RULES = [[/IssabelPBX/g, 'TlaniaPBX'], [/ISSABELPBX/g, 'TLANIAPBX'], [/Issabel/g, 'Tlania'], [/ISSABEL/g, 'TLANIA']];
+tlania-framework	framework/html/themes/tania/js/tania-brand.js	7	var TEST = /Issabel|ISSABEL/;
+tlania-framework	framework/html/themes/tania/js/tania.js	19	/* ---------- IssabelPBX (/admin/) iframe skin: inject tania CSS, never modify IssabelPBX files ---------- */
+tlania-framework	framework/html/themes/tania/js/tania.js	21	var input = document.getElementById('issabel_theme_name');
+tlania-framework	framework/html/themes/tania/js/tania.js	100	// Ctrl/Cmd+K focuses the real Issabel module search (if present)
+tlania-framework	framework/html/themes/tania/js/tania.js	103	var search = document.getElementById('search_module_issabel');
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	187	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	316	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	567	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	948	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	1310	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	2115	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/bootstrap.js	2448	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania2/js/neon-custom.js	2195	menu:       '_issabelutils',
+tlania-framework	framework/html/themes/tania2/js/tania-brand.js	1	/* TLANIA "tania" — UI rebranding: "IssabelPBX" -> "TlaniaPBX", "Issabel" -> "Tlania" on visible text only.
+tlania-framework	framework/html/themes/tania2/js/tania-brand.js	3	* Lower-case "issabel" (URLs, domains, ids) is never touched; elements inside [data-tl-keep] are left as-is. */
+tlania-framework	framework/html/themes/tania2/js/tania-brand.js	6	var RULES = [[/IssabelPBX/g, 'TlaniaPBX'], [/ISSABELPBX/g, 'TLANIAPBX'], [/Issabel/g, 'Tlania'], [/ISSABEL/g, 'TLANIA']];
+tlania-framework	framework/html/themes/tania2/js/tania-brand.js	7	var TEST = /Issabel|ISSABEL/;
+tlania-framework	framework/html/themes/tania2/js/tania-menu.js	3	* and maps Issabel menu ids/names to TLANIA v3 icon slugs. Exposes window.TaniaMenu.
+tlania-framework	framework/html/themes/tania2/js/tania-os.js	58	/* menu bar: brand + current app name + spotlight + clock + Issabel search */
+tlania-framework	framework/html/themes/tania2/js/tania.js	19	/* ---------- IssabelPBX (/admin/) iframe skin: inject tania CSS, never modify IssabelPBX files ---------- */
+tlania-framework	framework/html/themes/tania2/js/tania.js	21	var input = document.getElementById('issabel_theme_name');
+tlania-framework	framework/html/themes/tania2/js/tania.js	100	// Ctrl/Cmd+K focuses the real Issabel module search (if present)
+tlania-framework	framework/html/themes/tania2/js/tania.js	103	var search = document.getElementById('search_module_issabel');
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	187	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	316	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	567	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	948	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	1310	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	2115	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/bootstrap.js	2448	// Issabel: jQuery.proxy() is deprecated since jQuery 3.3
+tlania-framework	framework/html/themes/tania3/js/neon-custom.js	2195	menu:       '_issabelutils',
+tlania-framework	framework/html/themes/tania3/js/tania-brand.js	1	/* TLANIA "tania" — UI rebranding: "IssabelPBX" -> "TlaniaPBX", "Issabel" -> "Tlania" on visible text only.
+tlania-framework	framework/html/themes/tania3/js/tania-brand.js	3	* Lower-case "issabel" (URLs, domains, ids) is never touched; elements inside [data-tl-keep] are left as-is. */
+tlania-framework	framework/html/themes/tania3/js/tania-brand.js	6	var RULES = [[/IssabelPBX/g, 'TlaniaPBX'], [/ISSABELPBX/g, 'TLANIAPBX'], [/Issabel/g, 'Tlania'], [/ISSABEL/g, 'TLANIA']];
+tlania-framework	framework/html/themes/tania3/js/tania-brand.js	7	var TEST = /Issabel|ISSABEL/;
+tlania-framework	framework/html/themes/tania3/js/tania-menu.js	3	* and maps Issabel menu ids/names to TLANIA v3 icon slugs. Exposes window.TaniaMenu.
+tlania-framework	framework/html/themes/tania3/js/tania-nav.js	187	var moduleId = (document.getElementById('issabel_framework_module_id') || {}).value || (currentSub && currentSub.id) || '';
+tlania-framework	framework/html/themes/tania3/js/tania.js	19	/* ---------- IssabelPBX (/admin/) iframe skin: inject tania CSS, never modify IssabelPBX files ---------- */
+tlania-framework	framework/html/themes/tania3/js/tania.js	21	var input = document.getElementById('issabel_theme_name');
+tlania-framework	framework/html/themes/tania3/js/tania.js	100	// Ctrl/Cmd+K focuses the real Issabel module search (if present)
+tlania-framework	framework/html/themes/tania3/js/tania.js	103	var search = document.getElementById('search_module_issabel');
+tlania-pbx	modules/festival/themes/default/js/javascript.js	38	"<span id='issabel-callcenter-info-message-text'>"+ arrData['mb_title'] + arrData['mb_message'] +"</span>" +
+tlania-pbx	modules/festival/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-pbx	modules/monitoring/themes/default/js/javascript.js	454	doc.text(15, 15, "Issabel CDR");
+tlania-pbx	modules/monitoring/themes/default/js/javascript.js	461	{ text: 'Issabel CDR Chart', headlineLevel: 1 },
+tlania-reports	modules/cdrreport/themes/default/js/javascript.js	298	doc.text(15, 15, "Issabel CDR");
+tlania-reports	modules/cdrreport/themes/default/js/javascript.js	305	{text: 'Issabel CDR Chart', headlineLevel: 1},
+tlania-reports	modules/channelusage/themes/default/js/javascript.js	92	{text: 'Issabel Channel Usage', headlineLevel: 1},
+tlania-reports	modules/graphic_report/themes/default/js/javascript.js	209	{text: 'Issabel', headlineLevel: 1},
+tlania-security	modules/sec_advanced_settings/themes/default/js/javascript.js	48	"<span id='issabel-callcenter-info-message-text'>"+ arrData['message_title'] + arrData['message'] +"</span>" +
+tlania-security	modules/sec_advanced_settings/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-security	modules/sec_fb_admin/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-security	modules/sec_fb_banned/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-security	modules/sec_rules/themes/default/js/chosen.jquery.js	6	* Issabel: local group_selectable option; .bind/.unbind -> .on/.off,
+tlania-security	modules/sec_rules/themes/default/js/javascript.js	142	"<span id='issabel-callcenter-info-message-text'>"+ tittle + ": " + message_data +"</span>" +
+tlania-system	modules/betachannel/themes/default/js/javascript.js	48	"<span id='issabel-callcenter-info-message-text'>"+ arrData['message_title'] + arrData['message'] +"</span>" +
+tlania-system	modules/betachannel/themes/default/js/onoff_switch.js	2	* onoff_switch.js - minimal on/off switch for Issabel module checkboxes.
+tlania-system	modules/dashboard/applets/CommunicationActivity/js/javascript.js	7	menu:  getCurrentIssabelModule(),
+tlania-system	modules/dashboard/applets/HardDrives/js/javascript.js	3	$('#harddrives_dirspacereport').html("<img class='ima' src='modules/" + getCurrentIssabelModule() + "/images/loading.gif' border='0' align='absmiddle' />");
+tlania-system	modules/dashboard/applets/HardDrives/js/javascript.js	5	menu: getCurrentIssabelModule(),
+tlania-system	modules/dashboard/applets/ProcessesStatus/js/javascript.js	45	menu:  getCurrentIssabelModule(),
+tlania-system	modules/dashboard/applets/SystemResources/js/javascript.js	24	menu:  getCurrentIssabelModule(),
+tlania-system	modules/dashboard/applets/TelephonyHardware/js/javascript.js	4	menu: getCurrentIssabelModule(),
+tlania-system	modules/dashboard/applets/TelephonyHardware/js/javascript.js	24	menu: getCurrentIssabelModule(),
+tlania-system	modules/dashboard/themes/default/js/1_javascript.js	28	menu: getCurrentIssabelModule(),
+tlania-system	modules/dashboard/themes/default/js/1_javascript.js	52	menu: getCurrentIssabelModule(),
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	591	issabelpbx_reload_error(r);
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	603	issabelpbx_reload_error(r);
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	608	function issabelpbx_reload_error(txt) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	674	imageUrl: './images/issabelpbx_small.png',
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	677	imageAlt: 'Issabel Logo',
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	876	window.open($(this).data('brand_image_issabelpbx_link_left'), '_newtab');
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	739	*             ISSABELPBX RELOAD                      *
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	760	+ 'in IssabelPBX to your PBX engine and make them active.')
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	820	issabelpbx_reload_error(r);
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	834	issabelpbx_reload_error(r);
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	840	function issabelpbx_reload_error(txt) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	1020	window.open($(this).data('brand_image_issabelpbx_link_left'),'_newtab');
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/script.legacy.js	1106	/** Used in issabelpbx_helpers.php function ipbx_form_input_check() to enable/disable the text box as the check box is checked

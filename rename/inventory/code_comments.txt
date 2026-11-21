@@ -1,0 +1,825 @@
+tlania-agenda	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-agenda	modules/address_book/index.php	27	//incluir el framework de issabel
+tlania-agenda	modules/address_book/libs/agendaSecurity.lib.php	16	* Funciones auxiliares compartidas por los módulos address_book y calendar (issabel-agenda):
+tlania-agenda	modules/address_book/libs/core.class.php	267	* Punto funcional que consulta la libreta de direcciones del usuario autenticado. La libreta de direcciones tiene una parte interna que es la lista * de extensiones disponibles, y una parte externa que reside en una base de datos SQLITE adm
+tlania-agenda	modules/address_book/scenarios/SOAP_AddressBook.class.php	83	* que es una lista de extensiones disponibles, y una parte externa que reside en una base de datos SQLITE administrada por Issabel. Si
+tlania-agenda	modules/calendar/index.php	230	* Dashboard en el módulo issabel-system. Al invocarse, se asigna
+tlania-agenda	modules/calendar/libs/agendaMailer.class.php	25	* etiqueta como "issabel" o "localhost" recibe ".localdomain".
+tlania-agenda	modules/calendar/libs/calendarutils.lib.php	165	/* TRUE cuando el servidor festival (festival.service de issabel-pbx) está en ejecución. */
+tlania-agenda	modules/calendar/libs/paloSantoCalendar.class.php	139	* visor de calendario del GUI de Issabel.
+tlania-config_helpers	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-config_helpers	issabel-change-language	21	--infobox " O @ @\n @ @ O\n @ O O\n   O\nIssabel" \
+tlania-config_helpers	issabel-change-language	107	# /tmp/ipbx.lang lleva la selección a install_amp e issabel-admin-passwords
+tlania-config_helpers	issabel-change-sip	39	--infobox " O @ @\n @ @ O\n @ O O\n   O\nIssabel" \
+tlania-control-panel	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-control-panel	control_panel/index.php	31	* esquema control_panel_design que incluye issabel-pbx). */
+tlania-control-panel	control_panel/libs/AGI_AsteriskManager2.class.php	4	* clase phpagi-asmanager incluida con issabelPBX, pero implementa su propio
+tlania-control-panel	control_panel/libs/paloControlPanelStatus.class.php	32	* Estado del panel construido a partir de la base de datos de issabelPBX y mantenido al día con
+tlania-control-panel	control_panel/libs/paloControlPanelStatus.class.php	73	* para las bases de datos de issabelPBX y del panel.
+tlania-control-panel	control_panel/libs/paloControlPanelStatus.class.php	254	* Esta implementación lee desde la base de datos de issabelPBX */
+tlania-control-panel	control_panel/libs/paloControlPanelUtils.class.php	305	* @param   string  $queue  Nombre de la cola (extensión de cola de issabelPBX)
+tlania-control-panel	control_panel/libs/paloControlPanelUtils.class.php	398	* escrito por issabelPBX, p. ej. PJSIP/100). Devuelve array(dial, cidname)
+tlania-control-panel	setup/installer.php	16	* Instalador del módulo issabel-control-panel. El %post del RPM lo ejecuta como
+tlania-control-panel	setup/installer.php	18	* después de issabel-menumerge, nunca como root: acl.db pertenece a asterisk. No ejecuta
+tlania-control-panel	setup/installer.php	25	* La base de datos control_panel_design la instala issabel-pbx.
+tlania-control-panel	setup/installer.php	65	// Privilegios de módulo declarados en menu.xml (creados por issabel-menumerge)
+tlania-email_admin	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-email_admin	modules/antispam/index.php	28	//incluir el framework de issabel
+tlania-email_admin	modules/email_accounts/index.php	178	//$configPostfix2 = isPostfixToIssabel2();// en misc.lib.php
+tlania-email_admin	modules/email_list/index.php	23	//incluir el framework de issabel
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	20	* biblioteca de validadores mediante $GLOBALS['ISSABEL_EMAIL_VALIDATE_LIB'].
+tlania-email_admin	modules/email_stats/configs/default.conf.php	28	//ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
+tlania-email_admin	modules/remote_smtp/index.php	23	//incluir el framework de issabel
+tlania-email_admin	modules/remote_smtp/libs/paloSantoEmailRelay.class.php	166	* Ejecuta issabel-helper con un array argv (sin shell); $stdin se escribe en
+tlania-email_admin	modules/vacations/index.php	23	//incluir el framework de issabel
+tlania-email_admin	modules/vacations/libs/paloSantoVacations.class.php	377	/* - $email:      email del usuario issabel en session
+tlania-email_admin	setup/installer.php	25	* Instalador del módulo issabel-email_admin. El %post del RPM lo ejecuta como el usuario
+tlania-email_admin	setup/installer.php	27	* issabel-dbprocess creó o actualizó /var/www/db/email.db. No ejecuta
+tlania-email_admin	setup/installer.php	33	*    versión anterior cuyo historial de actualizaciones issabel-dbprocess no conoce.
+tlania-email_admin	setup/installer.php	37	* la gestiona issabel-email-config en el mismo %post, nunca aquí.
+tlania-email_admin	setup/paloSantoEmail.class.php	165	/** Ejecuta issabel-helper con los argumentos dados (primero el nombre del helper). */
+tlania-email_admin	setup/usr/lib/issabel-email/imapd.settings	1	# Issabel settings for the distribution /etc/imapd.conf (cyrus-imapd 3.8),
+tlania-email_admin	setup/usr/lib/issabel-email/imapd.settings	2	# applied in place by issabel-email-config as keyed edits: the first
+tlania-email_admin	setup/usr/lib/issabel-email/imapd.settings	8	#   always   set on every install and upgrade (the Issabel helpers depend on it)
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	2	# issabel-email-config: aplica los ajustes que Issabel necesita a la configuración de
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	6	# Uso: issabel-email-config install|upgrade
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	7	#   install  primera instalación: respalda una vez los archivos originales (*.issabel-orig),
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	12	# cambia. Lo ejecuta el %post de issabel-email_admin como root; nunca es accesible
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	13	# mediante issabel-helper. Ajustes: postfix-main.settings, imapd.settings
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	16	# Sobrescrituras para pruebas (entorno): ISSABEL_EMAIL_ETC (por defecto /etc),
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	17	# ISSABEL_EMAIL_SETTINGS (directorio de ajustes), ISSABEL_EMAIL_SASLDB_OWNER
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	187	# Issabel: authenticated mail submission (STARTTLS, mailbox user@domain and password)
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	2	# issabel-webmail-config: configura el Roundcube de la distribución (paquete EPEL
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	3	# roundcubemail) como el webmail de Issabel (Email -> Webmail, https://<server>/mail/).
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	18	# Idempotente. Lo ejecuta root desde el %post de issabel-email_admin y su
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	19	# trigger de roundcubemail; nunca es accesible mediante issabel-helper.
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	25	# Sobrescrituras para pruebas (entorno): RC_DIR, RC_ETC, RC_LOG, ISSABEL_CONF, MARIADB,
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	76	/* $MARKER (issabel-email_admin).
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	150	# Issabel webmail: written by issabel-webmail-config (issabel-email_admin).
+tlania-email_admin	setup/usr/lib/issabel-email/postfix-main.settings	1	# Issabel settings for the distribution /etc/postfix/main.cf, applied in place
+tlania-email_admin	setup/usr/lib/issabel-email/postfix-main.settings	6	#   always   set on every install and upgrade (the Issabel modules depend on it)
+tlania-email_admin	setup/usr/lib/issabel-email/postfix-main.settings	10	# Maps are lmdb: (EL10 postfix has no hash:/btree:). Mail for the Issabel
+tlania-email_admin	setup/usr/share/issabel/libs/email/cyradm.php	7	* Reescrito para Issabel en EL10 / PHP 8.5: los comandos se construyen a partir de
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	18	* defina $GLOBALS['ISSABEL_PRIV_PATHS'][$key]. Nunca desde la línea de comandos.
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailSieve.php	3	* Scripts Sieve gestionados por Issabel (antispam "scriptTest.sieve" y
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailValidate.php	3	* Validadores de entrada compartidos para los helpers y módulos de email de Issabel (D8).
+tlania-email_admin	setup/usr/share/issabel/libs/email/sieve-php.lib.php	10	* Portado para Issabel en EL10 / PHP 8.5: __construct en lugar del constructor
+tlania-email_admin	setup/usr/share/issabel/privileged/spamconfig	27	* Helper privilegiado: filtro SpamAssassin para las cuentas de correo de Issabel.
+tlania-endpointconfig2	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-endpointconfig2	modules/endpoint_configurator/index.php	630	* issabel-system-2.3.0-10 o superior. El spec de issabel-pbx ya tiene este
+tlania-endpointconfig2	modules/endpoint_configurator/libs/endpointconfig.lib.php	250	* como root mediante issabel-helper) imprime la ruta del socket en la primera línea de
+tlania-endpointconfig2	modules/endpoint_configurator/libs/endpointconfig.lib.php	287	/* Nombres de cuenta como los usan los dispositivos de issabelPBX (sin separadores ni espacios). */
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	179	// 2013-07-03 12:24:25 : INFO: (issabel-endpointconfig) (1/3) global configuration update for VOPTech...
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	192	// 2013-07-03 12:24:25 : INFO: (issabel-endpointconfig) (2/3) starting configuration for endpoint VOPTech@192.168.254.245 (1)...
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	71	// AUTHTOKEN es EXTENSION:PASSWORD del usuario de Issabel que posee la extensión
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	631	# del proxy de salida de Issabel, falló y provocó el bloqueo del teléfono
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	101	#sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile
+tlania-extras	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-extras	modules/meet/index.php	16	* Issabel Meet: videoconferencias alojadas por el servicio de terceros
+tlania-extras	modules/meet/index.php	17	* https://issabel.video (MiroTalk). El módulo crea un id de sala, envía las
+tlania-extras	modules/meet/libs/meetMailer.class.php	16	* Mailer mínimo para las invitaciones de Issabel Meet (reemplaza a PHPMailer, que
+tlania-extras	modules/meet/libs/meetMailer.class.php	17	* no está empaquetado para EL10). Mismo diseño que el mailer de issabel-agenda: el
+tlania-extras	modules/meet/libs/meetSecurity.lib.php	16	* Verificaciones de petición del módulo Issabel Meet: token CSRF, lista de permitidos de ids de sala
+tlania-extras	modules/meet/libs/meetSecurity.lib.php	51	/* Id de sala utilizable en la URL de issabel.video: letras, dígitos, _ y -. */
+tlania-extras	modules/meet/libs/meetSecurity.lib.php	57	/* Nuevo id de sala aleatorio (ISSABEL- + 20 letras y dígitos). */
+tlania-firstboot	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-firstboot	issabel-admin-passwords	34	// Las pruebas definen ISSABEL_HELPER_NO_MAIN para cargar las funciones sin ejecutarlas
+tlania-firstboot	issabel-admin-passwords	49	/* /tmp/ipbx.lang (escrito por issabel-change-language como root) solo es confiable
+tlania-firstboot	issabel-admin-passwords	253	* en los argumentos se toma de ISSABEL_MARIADB_PASSWORD /
+tlania-firstboot	issabel-admin-passwords	254	* ISSABEL_ADMIN_PASSWORD, de modo que no necesita aparecer en argv (visible en ps). */
+tlania-firstboot	issabel-admin-passwords	564	// sasldb), el mismo modo que mantiene issabel-email_admin.
+tlania-firstboot	issabel-admin-passwords	586	// Leer y establecer la nueva contraseña de administrador de IssabelPBX. Este procedimiento funciona con IssabelPBX 2.7.0
+tlania-firstboot	issabel-admin-passwords	803	* issabel-framework (duplicado para que este script no necesite clases del framework):
+tlania-firstboot	issabel-admin-passwords	812	/* actualizaciones sqlite que establecen la contraseña de administrador web de Issabel: password_hash
+tlania-firstboot	issabel-admin-passwords	874	//print "No Issabel CallCenter database found.\n";
+tlania-firstboot	issabel-admin-passwords	875	//dialog_infobox('Status',"No Issabel CallCenter database found.\n",7,70);
+tlania-firstboot	issabel-admin-passwords	878	//            print "Found Issabel CallCenter database.\n";
+tlania-firstboot	issabel-admin-passwords	1175	// manager y luego IssabelPBX una vez que el archivo está en disco.
+tlania-firstboot	issabel-admin-passwords	1380	// debemos copiar los archivos de issabelPBX
+tlania-firstboot	issabel-firstboot	3	# issabel-firstboot    This shell script sets up the various MySQL databases for the
+tlania-firstboot	issabel-firstboot	8	# description:    Issabel setup for first boot.
+tlania-firstboot	issabel-patreon	13	--yesno "Please consider support Issabel development.\nhttps://www.patreon.com/issabel" \
+tlania-framework	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-framework	additionals/etc/init.d/generic-cloexec	17	*) echo "generic-cloexec: service not managed by Issabel: $SERVICE" >&2; exit 2 ;;
+tlania-framework	additionals/etc/php.d/issabel.ini	6	;Issabel changes httpd daemon user to asterisk. Move PHP session dir back to /var/lib/php/session-asterisk
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	86	//No se encuentra el usuario admin por lo tanto se lo crea con la clave issabel789
+tlania-framework	additionals/usr/local/sbin/motd.sh	24	#echo -e " \e[1mIssabel \e[0m "
+tlania-framework	additionals/usr/sbin/issabel-helper	14	* Este programa (issabel-helper) pretende ser un único punto de entrada para
+tlania-framework	framework/html/configs/default.conf.php	48	* El módulo _issabelutils sirve para contener las utilidades json que
+tlania-framework	framework/html/configs/default.conf.php	49	* atienden requerimientos de varios widgets de la interfaz Issabel. Todo
+tlania-framework	framework/html/configs/default.conf.php	50	* requerimiento nuevo que no sea un módulo debe de agregarse en _issabelutils.
+tlania-framework	framework/html/configs/default.conf.php	51	* El módulo registration atiende las funcionalidades de registro de Issabel.
+tlania-framework	framework/html/configs/default.conf.php	52	* El módulo _issabelpanel redirige la petición al panel indicado por el parámetro panel.*/
+tlania-framework	framework/html/index.php	116	// cargar traducciones de modulos issabelPBX para menu
+tlania-framework	framework/html/index.php	328	/* El módulo pbxadmin que integra a IssabelPBX no construye enlaces con
+tlania-framework	framework/html/index.php	330	* usos sucesivos de enlaces en IssabelPBX embebido requiren recordar que se
+tlania-framework	framework/html/libs/IssabelSmarty.class.php	14	* Objeto Smarty entregado a cada módulo de Issabel mediante getSmarty().
+tlania-framework	framework/html/libs/IssabelSmarty.class.php	26	*    plantillas de Issabel. Smarty 5 eliminó {php}; este bloque muestra la
+tlania-framework	framework/html/libs/IssabelSmarty.class.php	30	* Todos los modificadores usados por las plantillas de Issabel (escape, date_format, truncate,
+tlania-framework	framework/html/libs/WSDLcreator.class.php	136	* Prefijo del espacio de nombres para issabel
+tlania-framework	framework/html/libs/misc.lib.php	496	* Función para obtener la clave del Cyrus Admin de Issabel.
+tlania-framework	framework/html/libs/misc.lib.php	521	* Función para obtener la clave MySQL de usuarios bien conocidos de Issabel.
+tlania-framework	framework/html/libs/misc.lib.php	591	* frecuentemente utilizadas en Issabel. Para cada base de datos reconocida, se
+tlania-framework	framework/html/libs/paloSantoGraphImage.lib.php	29	* PHP 8, por lo que los módulos de Issabel ahora dibujan sus gráficos en el navegador con
+tlania-framework	framework/html/libs/paloSantoGrid.class.php	276	* con el tema de Issabel, pero los temas estándar muestran el control como
+tlania-framework	framework/html/libs/paloSantoGrid.class.php	654	/* TCPDF no está en los repositorios de EL10 (y el paquete de Issabel para EL8
+tlania-framework	framework/html/libs/paloSantoInstaller.class.php	182	//PASO 2: Actualizar los permisos de menús de issabel.
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	92	// El paquete Issabel debe ir primero
+tlania-framework	framework/html/modules/registration/index.php	92	//$smarty->assign("DONT_HAVE_ACCOUNT", _tr("Don't have an Issabel Cloud account?"));
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	191	// antes registrados en la cuenta cloud issabel.
+tlania-framework	framework/html/modules/themes_system/libs/PaloSantoThemes.class.php	86	* Procedimiento para obtener de la base settings el tema actual de Issabel
+tlania-framework	framework/html/modules/themes_system/libs/PaloSantoThemes.class.php	97	* Procedimiento para actualizar el tema actual de Issabel
+tlania-framework	framework/html/pbxapi/controllers/extensions.php	1207	// Como la tabla users de IssabelPBX no tiene clave primaria, hay que sobrescribir
+tlania-framework	framework/html/pbxapi/controllers/extensions.php	1824	// el archivo issabelPBX.template
+tlania-framework	framework/html/pbxapi/controllers/modules.php	55	// module_xml no tiene la fila mod_serialized hasta que issabelPBX registra sus módulos
+tlania-framework	framework/html/pbxapi/controllers/queues.php	913	// devuelve la notación corta de IssabelPBX
+tlania-framework	framework/html/pbxapi/controllers/ringgroups.php	211	// Como la tabla users de IssabelPBX no tiene clave primaria, hay que sobrescribir
+tlania-framework	framework/html/pbxapi/models/rest.php	780	* Si reload es true, ejecuta el método apply changes de IssabelPBX
+tlania-geoip	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	3	# issabel-geoip-update: actualiza los datos de países GeoIP de Issabel.
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	25	# journal) y una vez por cada mensaje distinto como notificación de Issabel.
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	54	# Notificación de Issabel (dashboard), una vez por cada mensaje distinto. Se ejecuta como
+tlania-my_extension	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-my_extension	modules/myex_config/configs/default.conf.php	28	//ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
+tlania-my_extension	modules/myex_config/index.php	24	//incluir el framework de issabel
+tlania-my_extension	modules/myex_config/libs/paloSantoMyExtension.class.php	26	// AGI_AsteriskManager proviene de issabelPBX (las pruebas cargan uno simulado)
+tlania-my_extension	modules/myex_config/libs/paloSantoMyExtension.class.php	79	* callforward_set_number() de issabelPBX: Custom:<prefijo><extensión> y
+tlania-my_extension	modules/myex_config/libs/paloSantoMyExtension.class.php	81	* BUSY cuando la función está activa, NOT_INUSE cuando está desactivada. issabelPBX solo hace
+tlania-my_extension	setup/installer.php	25	* Instalador del módulo issabel-my_extension. El %post del RPM lo ejecuta como
+tlania-packetbl	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-packetbl	issabel/jail-packetbl.conf	2	# RBL (action issabelrbl).
+tlania-pbx	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-pbx	modules/conference/index.php	27	//include issabel framework
+tlania-pbx	modules/conference/libs/paloSantoConference.php	41	// Perfiles de ConfBridge integrados, también generados por el módulo de conferencias de issabelPBX
+tlania-pbx	modules/conference/libs/paloSantoConference.php	238	* reservada nunca se mezcle con una conferencia de issabelPBX (ext-meetme) que use
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	501	// Si el password de voicemail está definido, debe ser numérico (Issabel bug #1238)
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	544	* nombre de transporte PJSIP de issabelPBX, y encryption=yes de chan_sip pasa a SDES.
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	562	* Asigna un valor de transporte a uno de los transportes PJSIP que define issabelPBX
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	564	* el valor por defecto de issabelPBX para dispositivos PJSIP nuevos.
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	578	* por IssabelPBX es: el secreto debe ser de al menos 6 caracteres, y debe de
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	657	* Para PJSIP es exactamente el conjunto de palabras clave que la GUI de issabelPBX guarda para un nuevo
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	697	// PJSIP (issabelPBX core functions.inc.php, devtechs 'pjsip')
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	753	/* Como el guardado de un dispositivo en issabelPBX (core_devices_delsip + core_devices_addsip):
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	783	// Como core_devices_addiax2(): los flags empiezan en 2, issabelPBX omite las filas con flags = 1
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	926	// Parámetros obsoletos en IssabelPBX 2.11
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	930	// IssabelPBX 2.11: nuevos parámetros (dontcare|always|never)
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	938	// IssabelPBX 2.11: por ahora las siguientes propiedades no se setean desde archivo
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	1058	/* Los buzones de las extensiones eliminadas también se quitan (issabelPBX elimina la
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	1077	* Aplica la nueva configuración como lo hace "Apply Config" de issabelPBX (do_reload()):
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	1081	* needreload() de issabelPBX) para que la GUI siga ofreciendo "Apply Config".
+tlania-pbx	modules/festival/configs/default.conf.php	28	//ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
+tlania-pbx	modules/festival/index.php	23	//include issabel framework
+tlania-pbx	modules/file_editor/libs/paloSantoFileEditor.class.php	67	* Indica si el archivo lleva el banner de un archivo que IssabelPBX
+tlania-pbx	modules/monitoring/index.php	26	//include issabel framework
+tlania-pbx	modules/monitoring/index.php	177	// TODO: agregar filtro por extensión de usuario de Issabel sólo para reportany
+tlania-pbx	modules/monitoring/index.php	575	// Abstracción de privilegio por módulo hasta implementar (Issabel bug #1100).
+tlania-pbx	modules/recordings/index.php	26	//include issabel framework
+tlania-pbx	modules/userlist/plugins/extension/index.php	56	// TODO: ¿qué extensiones ya han sido asignadas a usuarios Issabel?
+tlania-pbx	modules/voicemail/index.php	513	// Abstracción de privilegio por módulo hasta implementar (Issabel bug #1100).
+tlania-pbx	setup/extensions_override_issabel.conf	43	; Validar nombre de archivo de grabacion bajo demanda en IssabelPBX 2.11
+tlania-pbx	setup/extensions_override_issabel.conf	52	; Validar si existe el archivo de grabacion bajo demanda en IssabelPBX 2.11 sin ruta
+tlania-pbx	setup/extensions_override_issabel.conf	76	; issabel-conference-booking,s,1. The AGI asks for the room number and PIN,
+tlania-pbx	setup/extensions_override_issabel.conf	77	; checks them and the booking time window, and sets ISSABEL_CONF_BRIDGE plus
+tlania-pbx	setup/installer.php	25	* Instalador del módulo issabel-pbx. El %post del RPM lo ejecuta como el usuario asterisk
+tlania-pbx	setup/installer.php	95	* issabel-dbprocess crea trunk.db solo con trunk_bill, por lo que una instalación nueva
+tlania-pbx	setup/installer.php	99	* Asterisk 21+; deben recrearse como troncales PJSIP en issabelPBX.
+tlania-pbx	setup/installer.php	212	* Copia el archivo SSO en el directorio web de issabelPBX. El directorio pertenece
+tlania-pbx	setup/installer.php	213	* a issabelPBX (install_amp lo crea como asterisk): cuando todavía no existe,
+tlania-pbx	setup/usr/share/issabel/privileged/festival	24	// Se ejecuta como root mediante issabel-helper: los argumentos se comparan con una
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	2	// Este archivo debería ser parte del módulo issabel-pbx versión 5, el único archivo necesario para envolver issabelPBX
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	5	// Es cargado por admin/config.php de issabelPBX antes que nada (config.php:6-7), por lo que
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	7	// sesión web de Issabel, arranca issabelPBX por sí mismo (con el login propio de issabelPBX omitido,
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	8	// siendo la sesión de Issabel el autenticador) y construye $_SESSION['AMP_user'] a partir del
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	9	// ACL de Issabel.
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	25	* Parámetros de la cookie de la sesión compartida "issabelSession". Lifetime 0 (sesión del navegador)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	26	* coincide con el login del framework Issabel, que mantiene los valores por defecto de php.ini.
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	66	* Decodifica el blob 'mod_serialized' de module_xml de issabelPBX. Nunca se instancia ningún objeto;
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	79	* DSN de paloDB para la base de datos de issabelPBX. paloDB::parseDSN() decodifica con rawurldecode() usuario y
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	88	* Las entradas de bootstrap que config.php de issabelPBX deriva de la petición antes de
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	96	// misma veracidad que config.php de issabelPBX ("0" significa sin restricción)
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	136	// set_language() de issabelPBX lee la cookie en esta misma petición
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	156	// y issabel-framework está instalado, autenticar con los usuarios de issabel en lugar de los de issabelpbx
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	164	// el login propio de issabelPBX (gui_auth.php): la sesión de Issabel autentica esta petición.
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	209	// sección especial de issabelPBX, no está en modules.xml, necesaria para la barra de recarga y también para la selección del tipo de dispositivo en la sección de extensiones
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	215	// No queremos mostrar la sección ampusers cuando se carga desde el framework de issabel
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	292	// Sin sesión de Issabel: con el acceso directo deshabilitado (Security -> Advanced
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	293	// settings) solo el login de Issabel conduce a issabelPBX. Establecer $display
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	295	// login independiente de issabelPBX seguía funcionando.
+tlania-portknock	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-portknock	udp-portknock.c	2	* udp-portknock: escucha de port knocking de un solo paquete para Issabel.
+tlania-prosody-auth	.github/ci/deps	1	# tests/mod_auth_issabel_test.lua (prueba en Lua)
+tlania-prosody-auth	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	1	-- Instalado por issabel-prosody-auth (Prosody 13).
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	4	-- mod_auth_issabel vive fuera del directorio de módulos de Prosody específico de la arquitectura.
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	8	-- Usuarios web de Issabel (acl_user en /var/www/db/acl.db), solo lectura.
+tlania-prosody-auth	setup/etc/prosody/conf.d/websocket.cfg.lua	1	-- Instalado por issabel-prosody-auth (Prosody 13).
+tlania-prosody-auth	setup/etc/prosody/conf.d/websocket.cfg.lua	8	-- https_ssl. El issabel.crt/key del paquete es legible por el usuario prosody
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	27	* Helper privilegiado (se ejecuta como root mediante issabel-helper): reescribe el
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	29	* web de Issabel y recarga mod_groups en el host "issabel".
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	31	* Uso: issabel-helper prosodygroup        (no recibe argumentos)
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	34	* lista de permitidos que mod_auth_issabel; el archivo se reemplaza atómicamente; Prosody
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	134	// prosodyctl shell module reload groups issabel -> module:reload("groups", "issabel")
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	1	-- mod_auth_issabel: proveedor de autenticación de Prosody 13 para Issabel.
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	3	-- Los usuarios y contraseñas son los usuarios web de Issabel (tabla acl_user en
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	6	-- administran en la interfaz web de Issabel, nunca desde XMPP.
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	18	-- Habilítelo por host con:  authentication = "issabel"
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	98	-- (minúsculas) al nombre de usuario SASL, por lo que el login de Issabel se compara
+tlania-reports	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-reports	modules/asterisk_log/configs/default.conf.php	27	// datos: logfiles de issabelPBX define 'full'; un logger.conf de Asterisk 24
+tlania-reports	modules/asterisk_log/index.php	26	//incluir el framework de issabel
+tlania-reports	modules/billing_rates/index.php	24	//incluir el framework de issabel
+tlania-reports	modules/billing_report/index.php	23	//incluir el framework de issabel
+tlania-reports	modules/billing_report/libs/paloSantobilling_report.class.php	32	* issabelPBX no configura. Las llamadas salientes son las llamadas contestadas cuyo
+tlania-reports	modules/graphic_report/index.php	30	//incluir el framework de issabel
+tlania-reports	modules/missed_calls/configs/default.conf.php	28	//ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
+tlania-reports	modules/missed_calls/index.php	23	//incluir el framework de issabel
+tlania-reports	modules/summary_by_extension/index.php	23	//incluir el framework de issabel
+tlania-reports	setup/paloSantoCDR.class.php	66	* queues_config pertenecen a módulos opcionales de issabelPBX; la lista se
+tlania-reports	setup/paloSantoCDR.class.php	227	/* Las troncales configuradas en issabelPBX; solo cuando no se pueden
+tlania-security	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-security	modules/sec_accessaudit/configs/default.conf.php	28	//ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
+tlania-security	modules/sec_accessaudit/index.php	25	//incluir el framework de issabel
+tlania-security	modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php	26	// LogParser_Full viene con el módulo de log de Asterisk de issabel-reports
+tlania-security	modules/sec_advanced_settings/index.php	23	//incluir el framework de issabel
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	81	/* Contraseña de asteriskuser en la configuración de issabelPBX, o NULL. */
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	141	//Actualizar la clave ActivatedIssabelPBX.
+tlania-security	modules/sec_fb_admin/libs/IssabelF2Bservice.class.php	219	// Ejecuta fb_client mediante issabel-helper (array argv, sin shell)
+tlania-security	modules/sec_fb_banned/index.php	69	// Ejecuta fb_client mediante issabel-helper (array argv, sin shell); devuelve su stdout
+tlania-security	modules/sec_geoip_key/index.php	24	//incluir el framework de issabel
+tlania-security	modules/sec_geoip_key/index.php	34	//incluir el archivo de idioma según la configuración de issabel
+tlania-security	modules/sec_portknock_if/libs/paloSantoPortKnockInterfaces.class.php	113	// Nombre de interfaz Linux (misma regla que issabel-portknock-launcher)
+tlania-security	modules/sec_ports/index.php	23	//incluir el framework de issabel
+tlania-security	modules/sec_ports/libs/paloSantoSecurityHelper.class.php	31	* Ejecuta issabel-helper con los argumentos dados (primero el nombre del helper).
+tlania-security	modules/sec_rules/libs/paloSantoRules.class.php	863	// si la cadena principal ISSABEL no está presente, advertir al usuario
+tlania-security	modules/sec_weak_keys/configs/default.conf.php	28	//ex1: $arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/base_name.db";
+tlania-security	modules/sec_weak_keys/index.php	23	//incluir el framework de issabel
+tlania-security	modules/sec_weak_keys/libs/paloSantoWeakKeys.class.php	58	* sip (issabelPBX core_devices_addsip(), palabra clave 'secret'), los dispositivos
+tlania-security	modules/sec_whitelist/index.php	22	//incluir el framework de issabel
+tlania-security	modules/sec_whitelist/index.php	33	//incluir el archivo de idioma según la configuración de issabel
+tlania-security	setup/installer.php	25	* Instalador del módulo issabel-security. El %post del RPM lo ejecuta como el usuario
+tlania-security	setup/usr/libexec/issabel-portknock-launcher	38	// issabel-portknock es solo una dependencia débil
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	28	* sip_general_additional.conf y la tabla sipsettings de issabelPBX).
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	36	* aplica (las llamadas PJSIP anónimas las gobierna issabelPBX), no se
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	151	// issabelPBX regenera sip_general_additional.conf a partir de sipsettings
+tlania-security	setup/usr/share/issabel/privileged/fb_client	240	// Solo los jails que configura Issabel; un grupo puede listar jails no presentes
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	78	* $GLOBALS['ISSABEL_PRIV_PATHS'] (solo en modo biblioteca, nunca desde el
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1083	// Direcciones almacenadas en un set de la tabla inet issabel.
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1112	* junto a firewalld) e informa que las reglas de Issabel no están
+tlania-security	setup/usr/share/issabel/privileged/setadminpwd	27	* Helper privilegiado: guarda la nueva contraseña de base de datos de issabelPBX
+tlania-security	setup/usr/share/issabel/privileged/setadminpwd	93	// generado por el core de issabelPBX a partir de AMPDBPASS (res_odbc, CDR/CEL)
+tlania-storage	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-storage	modules/storage/index.php	29	//incluir el framework de issabel
+tlania-storage	setup/usr/share/issabel/privileged/storage	19	# Helper de root del módulo storage, ejecutado mediante issabel-helper (sudo) o por
+tlania-system	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlania-system	modules/applet_admin/index.php	23	//include issabel framework
+tlania-system	modules/backup_restore/index.php	30	//include issabel framework
+tlania-system	modules/backup_restore/index.php	161	// Control to see if its an old elastix system to migrate, or a new issabel system to restore
+tlania-system	modules/backup_restore/index.php	186	// Obtener la versión de issabelPBX del backup
+tlania-system	modules/backup_restore/index.php	1122	// .tar simples reciben el nombre issabelbackup-<YmdHis>-up.tar que aceptan las
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	56	* (issabelbackup-YYYYmmddHHMMSS-xx.tar), los backups de FreePBX
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	71	* issabelbackup-<YmdHis>-up.tar para poder restaurarlo y eliminarlo desde
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	274	// Ejecuta un comando de issabel-helper dado como argv (sin shell); devuelve el código de salida
+tlania-system	modules/betachannel/index.php	22	//include issabel framework
+tlania-system	modules/currency/index.php	23	//include issabel framework
+tlania-system	modules/dashboard/applets/CommunicationActivity/index.php	25	// paloSantoTrunk.class.php comes from issabel-reports, which is not ported to
+tlania-system	modules/dashboard/applets/CommunicationActivity/index.php	349	/* Alternativa para getTrunks() (issabel-reports) en bases de datos de IssabelPBX 2.6+:
+tlania-system	modules/dhcp_by_mac/index.php	23	//include issabel framework
+tlania-system	modules/dhcp_clientlist/index.php	23	//include issabel framework
+tlania-system	modules/dhcp_server/libs/paloSantoDHCP.class.php	32	* Ejecuta issabel-helper dhcpconfig con un arreglo argv (sin shell).
+tlania-system	setup/installer.php	25	* Instalador del módulo issabel-system. Cada paso de instalación de este módulo lo
+tlania-system	setup/installer.php	26	* gestionan los scriptlets del RPM (issabel-menumerge, issabel-dbprocess), por lo que
+tlania-system	setup/paloSantoNetwork.class.php	316	// Ejecuta issabel-helper con un arreglo argv; establece errMsg ante un fallo
+tlania-system	setup/usr/sbin/issabel_migration.sh	23	# Se ejecuta como root (issabel-helper migration). La contraseña de root de MariaDB nunca
+tlania-system	setup/usr/sbin/issabel_migration.sh	162	# del administrador se mantiene tal cual. El administrador de issabelPBX (ampusers) conserva su propia
+tlania-system	setup/usr/sbin/issabel_migration.sh	533	#trato de acomodar modulos de issabelPBX
+tlania-system	setup/usr/sbin/issabel_migration_fpbx.sh	23	# Se ejecuta como root (issabel-helper migration). La contraseña de root de MariaDB nunca
+tlania-system	setup/usr/share/issabel/privileged/backupengine	73	/* La restauración del correo (em_db, em_mailbox) necesita issabel-email_admin: sus
+tlania-system	setup/usr/share/issabel/privileged/backupengine	483	* la versión del paquete issabelPBX no es superior a 2.6.x . Este
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2160	// Conservar la contraseña actual de administrador de Issabel durante la restauración
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2240	// Recargar IssabelPBX (module_admin reload como asterisk mediante el
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2577	/* Avisos de migración tras restaurar un respaldo de una instalación anterior (Issabel sobre
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2670	// eliminar los archivos astetc heredados de issabelPBX que entrarán en conflicto con versiones más nuevas
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2745	// Si restauramos una base de datos antigua de IssabelPBX, migrar los módulos para que la BD se actualice y el módulo se habilite
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2826	// La siguiente lista se toma de issabel-admin-passwords.
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2962	/* ---- email (issabel-email_admin) ----------------------------------------
+tlania-system	setup/usr/share/issabel/privileged/betachannel	25	* Conmutador del repositorio beta de Issabel. Se ejecuta como root mediante issabel-helper.
+tlania-system	setup/usr/share/issabel/privileged/betachannel	65	/* EL10 no instala repositorios de Issabel (el Issabel5.repo de EL8 que
+tlania-system	setup/usr/share/issabel/privileged/create_rm_crons	20	# o faxes antiguos. Se ejecuta como root mediante issabel-helper, por lo que cada argumento se
+tlania-system	setup/usr/share/issabel/privileged/dateconfig	29	* issabel-helper; cada argumento se valida y los comandos se ejecutan solo con argv
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	550	* Analiza un dhcpd.conf de ISC heredado generado por versiones anteriores de Issabel y lo convierte en
+tlania-system	setup/usr/share/issabel/privileged/hardware_detector	307	# Esto rompe los canales que no son Sangoma y el soporte de IssabelPBX salvo que se corrija aquí.
+tlania-system	setup/usr/share/issabel/privileged/migration	27	* directorio de backups. Se invoca como root mediante issabel-helper: el nombre del backup es
+tlania-system	setup/usr/share/issabel/privileged/rchkconfig	29	* lista fija de servicios. Se ejecuta como root mediante issabel-helper.
+tlania-system	setup/usr/share/issabel/privileged/repoconfig	29	* Este script espera una lista de todos los repositorios de Issabel que deben quedar habilitados.
+tlania-system	setup/usr/share/issabel/privileged/repoconfig	30	* Cualquier otro repositorio de Issabel que no se mencione en la lista se deshabilita.
+tlania-system	setup/usr/share/issabel/privileged/repoconfig	31	* Solo se edita la línea enabled= de los repositorios de Issabel (ids issabel*, más
+tlania-system	setup/usr/share/issabel/privileged/repoconfig	34	* archivos /etc/yum.repos.d/*.repo que yum. Se ejecuta como root mediante issabel-helper.
+tlania-system	setup/usr/share/issabel/privileged/ryum	28	* dnf restringido: solo paquetes de Issabel, solo estas operaciones, solo argv.
+tlania-system	setup/usr/share/issabel/privileged/ryum	29	* Se ejecuta como root mediante issabel-helper.
+tlania-system	setup/usr/share/issabel/privileged/ryum	32	*  ryum list [PACKAGE]          dnf -q list PACKAGE (por defecto: issabel*)
+tlania-system	setup/usr/share/issabel/privileged/ryum	35	* PACKAGE es un nombre de paquete de Issabel (issabel*, opcionalmente terminado en '*').
+tlaniaPBX	.gitleaks.toml	22	# Upstream ARI default (file deleted in issabelPBX 647ac43d)
+tlaniaPBX	accountcodepreserve/module.xml	13	*2.12.0.0* Issabel 5 release
+tlaniaPBX	accountcodepreserve/module.xml	14	*2.11.0.0* Initial Issabel Foundation release
+tlaniaPBX	announcement/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	announcement/install.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	announcement/module.xml	12	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	announcement/page.announcement.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	announcement/page.announcement.php	5	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	announcement/uninstall.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	asterisk-cli/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	asterisk-cli/module.xml	21	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	asterisk-cli/page.cli.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	asterisk-cli/page.cli.php	6	// Copyright 2022 Issabel Foundation
+tlaniaPBX	asteriskinfo/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	asteriskinfo/module.xml	23	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	backup/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	backup/functions.inc/class.backup.php	31	* Configuración de IssabelPBX, manejadores de base de datos y el lock del backup
+tlaniaPBX	backup/functions.inc/class.backup.php	463	//si este servidor es el almacén de datos del servidor primario de issabelpbx, lo registra
+tlaniaPBX	backup/functions.inc/class.backup.php	474	//si este servidor es el almacén de datos del servidor cdr primario de issabelpbx, lo registra
+tlaniaPBX	backup/module.xml	23	*2.11.0.22* Initial Issabel Foundation release
+tlaniaPBX	blacklist/functions.inc.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	blacklist/functions.inc.php	7	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	blacklist/install.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	blacklist/module.xml	16	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	blacklist/page.blacklist.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	blacklist/page.blacklist.php	7	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	bosssecretary/module.xml	6	*1.2* Revised to work with IssabelPBX 2.12. Refactor code
+tlaniaPBX	bulkdids/bulkdids.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	bulkdids/module.xml	21	*2.11.1.4* Initial Issabel Foundation release
+tlaniaPBX	bulkdids/page.bulkdids.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	bulkdids/page.bulkdids.php	7	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	bulkextensions/bulkextensions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	bulkextensions/module.xml	21	*2.11.0.7* Initial Issabel Foundation release
+tlaniaPBX	bulkextensions/page.bulkextensions.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	bulkextensions/page.bulkextensions.php	884	/* deviceid es obligatorio; si issabelpbx está en modo devicesandusers, deviceid no puede quedar en blanco. */
+tlaniaPBX	callback/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callback/module.xml	21	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	callback/page.callback.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callback/page.callback.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	callforward/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callforward/module.xml	10	*2.12.0.0* Issabel 5 release
+tlaniaPBX	callforward/module.xml	11	*2.11.5* Initial Issabel Foundation release
+tlaniaPBX	callrecording/bin/one_touch_record.php	7	//Inicializar IssabelPBX
+tlaniaPBX	callrecording/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callrecording/module.xml	26	*2.11.0.10* Embed in Issabel Menu
+tlaniaPBX	callrecording/module.xml	27	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	callrecording/page.callrecording.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callrecording/page.callrecording.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	callwaiting/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callwaiting/install.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	callwaiting/module.xml	12	*2.12.0.0* Issabel 5 release
+tlaniaPBX	callwaiting/module.xml	13	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	cdr/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	cdr/functions.inc.php	78	// NOTE: Esta función probablemente debería estar en una biblioteca de IssabelPBX
+tlaniaPBX	cdr/install.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	cdr/install.php	12	// Obtener el nombre de la base de datos y la tabla si están definidos; de lo contrario usar el valor predeterminado de IssabelPBX
+tlaniaPBX	cdr/install.php	40	// (issabelpbx_db_host_dsn() está definida en bootstrap.php)
+tlaniaPBX	cdr/module.xml	17	*2.11.0.12* Initial Issabel Foundation release
+tlaniaPBX	cdr/page.cdr.php	44	// (issabelpbx_db_host_dsn() está definida en bootstrap.php)
+tlaniaPBX	cdr/page.cdr.php	100	// ISSABELPBX-8845: cada valor de la solicitud llega al SQL de abajo solo como parámetro
+tlaniaPBX	cidlookup/bin/opencnam-alert.php	5	* Este script se ejecuta para disparar una advertencia de IssabelPBX a los usuarios que superan los
+tlaniaPBX	cidlookup/bin/opencnam-alert.php	13	// Inicializar el framework de IssabelPBX.
+tlaniaPBX	cidlookup/bin/opencnam-alert.php	20	* Dispara una advertencia de IssabelPBX avisando al usuario que superó sus
+tlaniaPBX	cidlookup/functions.inc.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	cidlookup/functions.inc.php	4	//  Copyright 2024 Issabel Foundation
+tlaniaPBX	cidlookup/module.xml	15	*2.11.1.12* Initial Issabel Foundation release
+tlaniaPBX	conferences/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	conferences/functions.inc.php	11	// Llamada mágica ::create() de IssabelPBX
+tlaniaPBX	conferences/module.xml	14	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	core/functions.inc.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	core/functions.inc.php	6	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	core/functions.inc.php	1650	* Puerto TLS de PJSIP predeterminado: 5061 (el estándar SIP, y el puerto que el firewall de Issabel
+tlaniaPBX	core/functions.inc.php	2085	// Antes eran globales migrados a issabelpbx_conf
+tlaniaPBX	core/functions.inc.php	2339	; ALERT_INFO está obsoleto en Asterisk 1.4 pero aún se usa en todo el dialplan de IssabelPBX y
+tlaniaPBX	core/functions.inc.php	3074	// nunca mostrar credenciales: out() también escribe en issabelpbx.log
+tlaniaPBX	core/functions.inc.php	8323	; Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications    ;
+tlaniaPBX	core/install.php	835	// arreglo de actualización para fijar los ajustes actuales en issabelpbx_conf antes de
+tlaniaPBX	core/install.php	1110	// Ahora obtener lo que tengamos y actualizarlo en las opciones de IssabelPBX Settings por si la BD fue modificada
+tlaniaPBX	core/module.xml	24	*2.11.0.35* Initial Issabel Foundation release
+tlaniaPBX	customappsreg/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	customappsreg/module.xml	25	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	customcontexts/module.xml	25	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	dahdiconfig/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dahdiconfig/functions.inc.php	15	* Esta clase contiene todas las funciones para configurar asterisk mediante issabelpbx
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	1257	//die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	dahdiconfig/install.php	154	// DAHDISHOWDIGITALCHANS en los Advanced Settings de IssabelPBX
+tlaniaPBX	dahdiconfig/module.xml	15	*2.11.53* Initial Issabel Foundation release
+tlaniaPBX	dahdiconfig/uninstall.php	19	//Remove IssabelPBX Advanced Setting
+tlaniaPBX	dashboard/class.average_rate_calculator.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dashboard/class.error.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dashboard/class.procinfo.php	14	// siempre genera una advertencia al fallar y el manejador de errores de IssabelPBX
+tlaniaPBX	dashboard/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dashboard/module.xml	23	*2.11.0.5* Initial Issabel Foundation release
+tlaniaPBX	daynight/functions.inc.php	4	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	daynight/functions.inc.php	6	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	daynight/module.xml	16	*2.12.0.0* Initial Issabel Foundation release
+tlaniaPBX	daynight/page.daynight.php	4	// Copyright 2022 Issabel Foundation
+tlaniaPBX	dialplaninjection/module.xml	14	*1.0.0* Issabel Foundation release for IssabelPBX 2.12
+tlaniaPBX	dictate/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dictate/module.xml	10	*2.12.0.o* Issabel 5 release
+tlaniaPBX	dictate/module.xml	11	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	digium_phones/classes/digium_phones.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/classes/digium_phones_firmware.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_conf.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_manager.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/classes/digium_phones_firmware_package.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/conf/digium_phones_contacts.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/conf/res_digium_phone_applications.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/conf/res_digium_phone_devices.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/conf/res_digium_phone_firmware.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/conf/res_digium_phone_general.php	5	* IssabelPBX Digium Phones Config Module
+tlaniaPBX	digium_phones/functions.inc.php	293	* Esta clase contiene todas las funciones para configurar digium_phones mediante issabelpbx.
+tlaniaPBX	digium_phones/module.xml	14	*2.12.0.0* Issabel 5 release
+tlaniaPBX	digium_phones/module.xml	16	*2.11.3.2* IssabelPBX initial release
+tlaniaPBX	directory/agi-bin/directory.lib.php	7	* issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+tlaniaPBX	directory/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	directory/install.php	111	// TODO: reestructurar sin die_issabelpbx() donde no sea crítico (p. ej. fallos al crear un directorio nuevo
+tlaniaPBX	directory/module.xml	27	*2.11.0.5* Initial Issabel Foundation release
+tlaniaPBX	disa/module.xml	22	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	disa/page.disa.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	disa/page.disa.php	5	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	donotdisturb/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	donotdisturb/module.xml	10	*2.12.0.0* Issabel 5 release
+tlaniaPBX	donotdisturb/module.xml	11	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	dundicheck/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dundicheck/module.xml	11	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	dynamicfeatures/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	dynamicfeatures/module.xml	19	*2.11.0.0* Initial Issabel Foundation release
+tlaniaPBX	dynroute/functions.inc.php	2	//    dynroute - Dynamic Route Module for IssabelPBX
+tlaniaPBX	dynroute/functions.inc.php	19	//    This file was originally a derived work of the issabelpbx ivr
+tlaniaPBX	dynroute/install.php	2	//    dynroute - Dynamic Route Module for IssabelPBX
+tlaniaPBX	dynroute/install.php	18	//    This file was originally a derived work of the issabelpbx ivr
+tlaniaPBX	dynroute/page.dynroute.php	2	//    dynroute - Dynamic Route Module for IssabelPBX
+tlaniaPBX	dynroute/page.dynroute.php	18	//    This file was originally a derived work of the issabelpbx ivr
+tlaniaPBX	dynroute/uninstall.php	2	//    dynroute - Dynamic Route Module for IssabelPBX
+tlaniaPBX	extensionsettings/module.xml	16	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	fax/bin/fax2mail.php	3	//include issabelpbx configuration
+tlaniaPBX	fax/functions.inc.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	fax/functions.inc.php	165	* se mantiene siempre en true para issabelpbx 2.7 porque actualmente no podemos detectarlo correctamente - MB
+tlaniaPBX	fax/module.xml	18	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	featurecodeadmin/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	featurecodeadmin/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	featurecodeadmin/page.featurecodeadmin.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	findmefollow/Findmefollow.class.php	166	* Establece las configuraciones de Follow-Me en la base de datos MySQL de IssabelPBX
+tlaniaPBX	findmefollow/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	findmefollow/module.xml	11	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	33	* issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	204	* host, con las formas que acepta issabelpbx_db_host_dsn(): unix(/socket), [ipv6]:port, host:port.
+tlaniaPBX	framework/amp_conf/astetc/chan_dahdi.conf.template	18	; include dahdi extensions defined in IssabelPBX
+tlaniaPBX	framework/amp_conf/astetc/indications.conf	2	; Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications ;
+tlaniaPBX	framework/amp_conf/astetc/issabelpbx_featurecodes.conf.template	6	; by each IssabelPBX module. It will not change modified values. This can
+tlaniaPBX	framework/amp_conf/astetc/issabelpbx_featurecodes.conf.template	32	; IssabelPBX will then begin using those entries. You will seem them displayed
+tlaniaPBX	framework/amp_conf/astetc/manager.conf	4	; IssabelPBX needs this to be enabled. Note that if you enable it on a different IP, you need
+tlaniaPBX	framework/amp_conf/astetc/modules.conf	20	; As IssabelPBX is using Local as the channel for queue members we need to make sure
+tlaniaPBX	framework/amp_conf/astetc/res_parking_additional.conf	2	; Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications ;
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	19	// el llamador la cargue con load_amp_conf_settings (amportal, issabelpbx_engine):
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	37	# definir el archivo de configuración de issabelpbx si aún no está establecido
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	110	# que root toma de IssabelPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	112	# de root. AMP* y AST* son los ajustes de IssabelPBX que usan los scripts;
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	303	# amportal lo instala el paquete issabelPBX; una copia dejada en AMPBIN
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	335	############ issabelpbx_engine_hooks #########################
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	340	# issabelpbx_engine_hook_*
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	403	# chown_asterisk entrega los archivos de IssabelPBX al usuario asterisk. Los directorios vienen de
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	406	# (con los enlaces simbólicos resueltos) sea uno de los directorios de IssabelPBX de
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	502	# rutas fijas en /etc propiedad de root (ISSABELPBX_CONF no es un ajuste)
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	4	// Script de línea de comandos issabelpbx_setting
+tlaniaPBX	framework/amp_conf/bin/module_admin	33	// soporte para IssabelPBX heredado
+tlaniaPBX	framework/amp_conf/bin/module_admin	685	// los módulos de issabelpbx incluirán los scripts de desinstalación usando
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	361	// se establece en false temporalmente, no con issabelpbx_conf porque no queremos que se confirme después
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	966	// Comprobar e instalar el administrador issabelpbx-cron-scheduler.php
+tlaniaPBX	framework/amp_conf/bin/sip2pjsip	6	* Asterisk 21+ no tiene chan_sip: tras restaurar un respaldo de un Issabel anterior los dispositivos
+tlaniaPBX	framework/amp_conf/bin/sip2pjsip	8	* reescribe las palabras clave de la tabla `sip` de cada dispositivo al formato que usa issabelPBX para
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	17	* bootstrap_settings['issabelpbx_error_handler'] - false no establecerlo, true usar el valor por defecto, un nombre usa lo que se pase
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	133	// auth si es necesario. Si se establece issabelpbx_auth pero estamos en modo cli, no molestarse en autenticar de
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	236	// No se permite el acceso directo si no lo permite la seguridad de issabel
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	21	//clase que maneja el ajuste global de issabelpbx. No cargar automáticamente: SIEMPRE la necesitamos de todos modos
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	26	//helpers de issabelpbx para depuración/registro/comparación
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	35	//compatibilidad emulada para versiones anteriores de issabelpbx
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	58	//helpers de GUI específicos de issabelpbx
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	87	//autoloader de issabelpbx
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	386	//exec($retrieve.'&>'.$asterisk_conf['astlogdir'].'/issabelpbx-retrieve.log', $output, $exit_val);
+tlaniaPBX	framework/amp_conf/htdocs/admin/helpers/issabelpbx_helpers.php	4	* short Generador de etiquetas de IssabelPBX. long
+tlaniaPBX	framework/amp_conf/htdocs/admin/helpers/issabelpbx_helpers.php	5	* Función usada para generar 'etiquetas' de IssabelPBX que pueden mostrar una ventana de
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/fwmsg.class.php	3	* Clase de mensajería y mensajes de error de IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB_extends.php	2	// issabelPBX solo habla con MariaDB mediante mysqli (las extensiones PHP heredadas mysql
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	2	/** Clase issabelpbx_conf. Esta clase
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	5	* la capacidad de bootstrap de IssabelPBX, que ahora depende de un
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	12	* de comportamientos en IssabelPBX, así como ajustes críticos como las ubicaciones de
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	16	* Settings de IssabelPBX Core.
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	173	*              de una clase issabelpbx_conf.
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	190	/** constructor de issabelpbx_conf. La
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	269	* se usa en todo IssabelPBX para muchos ajustes. El método determinará si necesita analizar el $filename
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	278	* asterisk.conf y establecerá los valores correspondientes. Esto se hace porque en todo IssabelPBX se
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	282	* También hay un array opcional $bootstrap_conf que se puede pasar. IssabelPBX lo usa para suministrar los
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	285	* para $amp_conf. Esto se hace para que IssabelPBX tenga acceso a estas credenciales de base de datos que necesita
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	492	* exactamente: load_amportal_conf (issabelpbx_engine, amportal), apply_conf.sh y las copias de issabelpbx_amportal_setting() en los
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	538	/** Devuelve el hash que se usa en varias partes de IssabelPBX como $asterisk_conf. Este hash y su uso
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	539	* deberían quedar obsoletos y eliminarse de IssabelPBX, ya que toda la información está disponible en el principal
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1182	/** OBSOLETO: usar $amp_conf proporcionado por bootstrap o la clase issabelpbx_conf.
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/modgettext.class.php	3	* IssabelPBX module based gettext class
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/modgettext.class.php	115	* We also special case core's domain since currenlty IssabelPBX does that. (something that
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	7	/** Obtener el último archivo module.xml para esta versión de IssabelPBX. Se guarda
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	47	// necesitamos conocer la versión mayor de issabelpbx en ejecución (p. ej. 2.1.2 es 2.1)
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	131	* @param string la versión base actual de issabelpbx si ya está disponible, o dejarla fuera
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	138	// necesitamos conocer la versión mayor de issabelpbx en ejecución (p. ej. 2.1.2 es 2.1)
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1878	// Issabel
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	3	* Notificaciones de IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	5	* @package IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	16	* Clase de notificaciones de IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	18	* @package IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	460	* Registro (logging) de IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	15	/** Facilidad de logging de IssabelPBX a ARCHIVO o syslog
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	128	/* version_compare que funciona con los números de versión de IssabelPBX
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	342	* Función de depuración de IssabelPBX.
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	501	//       si corresponde, reemplazándolo con logging y die_issabelpbx (que también debería registrar)
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1042	//si tenemos una ruta, agregarla a los ajustes de issabelpbx
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1370	* permite a IssabelPBX actualizar las credenciales del manager, usadas principalmente por Advanced Settings y Backup and Restore.
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1679	* Función empty de IssabelPBX que comprueba si el valor es numérico para determinar
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	82	* y siempre interpreta los archivos con el intérprete de PHP. (¿La mayor parte de?) el entorno de issabelpbx está
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	136	// indirecta. Re: ISSABELPBX-7117
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	143	//ISSABELPBX-7117 - Permitir ciertas funciones php y verificar que tengamos autenticación antes
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	258	* estándar de la interfaz de usuario de IssabelPBX. Por defecto tomará las variables POST/GET
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer.php	153	* cookies script.legacy.js - biblioteca de issabelpbx
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/issabelpbx.php	2	/** Vista principal de IssabelPBX: configura la página HTML base y el encabezado de IssabelPBX
+tlaniaPBX	framework/amp_conf/sbin/amportal	5	# definir el archivo de configuración de issabelpbx si aún no está definido
+tlaniaPBX	framework/amp_conf/sbin/amportal	25	# Copias propiedad de root de issabelpbx_engine y gen_amp_conf.php, instaladas por el paquete
+tlaniaPBX	framework/amp_conf/sbin/amportal	26	# issabelPBX. Las copias en AMPBIN son escribibles por el usuario asterisk, por lo
+tlaniaPBX	framework/amp_conf/sbin/amportal	44	# que root toma de IssabelPBX (salida de gen_amp_conf o amportal.conf), ambos bajo el control
+tlaniaPBX	framework/amp_conf/sbin/amportal	46	# de root. AMP* y AST* son los ajustes de IssabelPBX que usan los scripts;
+tlaniaPBX	framework/amportal.conf	3	# This file contains settings for components of IssabelPBX
+tlaniaPBX	framework/amportal.conf	9	# IssabelPBX installations). Once running, IssabelPBX will maintain these settings
+tlaniaPBX	framework/amportal.conf	12	# be used to bootstrap IssabelPBX and any associated programs. The content
+tlaniaPBX	framework/amportal.conf	14	# information needed to bootstrap IssabelPBX.
+tlaniaPBX	framework/amportal.conf	18	# in the Advanced Settings page of IssabelPBX and made available here for
+tlaniaPBX	framework/amportal.conf	25	#   ISSABELPBX_CONF
+tlaniaPBX	framework/amportal.conf	45	# and FOP for IssabelPBX.
+tlaniaPBX	framework/amportal.conf	51	# IssabelPBX Database configuration
+tlaniaPBX	framework/amportal.conf	52	# AMPDBHOST: Hostname where the IssabelPBX database resides
+tlaniaPBX	framework/amportal.conf	53	# AMPDBENGINE: Engine hosting the IssabelPBX database (e.g. mysql)
+tlaniaPBX	framework/amportal.conf	54	# AMPDBNAME: Name of the IssabelPBX database (e.g. asterisk)
+tlaniaPBX	framework/amportal.conf	55	# AMPDBUSER: Username used to connect to the IssabelPBX database
+tlaniaPBX	framework/amportal.conf	68	# AMPBIN: Location of the IssabelPBX command line scripts
+tlaniaPBX	framework/amportal.conf	100	# Sets the extension behavior in IssabelPBX.  If set to 'extensions', Devices and Users are
+tlaniaPBX	framework/apply_conf.sh	51	# install_amp), decodificado como lo hace load_amportal_conf de issabelpbx_engine, ya que amportal_generate
+tlaniaPBX	framework/apply_conf.sh	83	# ajustes de issabelpbx, con bootstrap desde $ISSABELPBX_CONF, como pares KEY VALUE separados
+tlaniaPBX	framework/install.php	26	*  IssabelPBX; incluido aquí porque hay algunas versiones antiguas de functions.inc.php que no lo
+tlaniaPBX	framework/install.php	55	// Estos son requeridos por la biblioteca libissabelpbx.install.php para las rutinas de actualización
+tlaniaPBX	framework/install_amp	21	// copias propiedad de root de issabelpbx_engine y gen_amp_conf.php (amportal solo ejecuta estas);
+tlaniaPBX	framework/install_amp	87	// misma decodificación que load_amportal_conf de issabelpbx_engine y cada copia de issabelpbx_amportal_setting():
+tlaniaPBX	framework/install_amp	471	/** Instalar en $dir las copias propiedad de root de issabelpbx_engine y gen_amp_conf.php que
+tlaniaPBX	framework/install_amp	472	*  ejecuta amportal (como root y como el usuario asterisk). El paquete issabelPBX
+tlaniaPBX	framework/install_amp	704	/** Ejecutar "issabelpbx_engine chown" (chown_asterisk) como root desde la copia
+tlaniaPBX	framework/install_amp	722	*  esto es principalmente para empaquetar core y framework con los tarballs de IssabelPBX
+tlaniaPBX	framework/install_amp	1505	//       de la base de datos, probablemente queremos escribir, aunque debería haber una clase issabelpbx_conf que haga eso y
+tlaniaPBX	framework/install_amp	1985	// que ocurra cualquier chown. Nota: issabelpbx_engine debe usarse la primera vez para asegurar que exista
+tlaniaPBX	framework/install_amp	1987	// e issabelpbx_setting termina con 10: sus valores salen entonces de amportal.conf
+tlaniaPBX	framework/install_amp	2001	// issabelpbx_setting carga el bootstrap escribible por asterisk: como ese usuario
+tlaniaPBX	framework/install_amp	2134	// decirle a amportal/issabelpbx_engine que use amportal.conf y no bootstrap si
+tlaniaPBX	framework/install_amp	2169	/* /tmp/ipbx.lang (escrito por issabel-change-language como root) solo es de confianza como archivo normal
+tlaniaPBX	framework/libissabelpbx.install.php	5	/* issabelpbxlib.install.php
+tlaniaPBX	framework/libissabelpbx.install.php	246	* como lo hace run_as_asterisk en amportal e issabelpbx_engine: runuser abandona root, setsid separa
+tlaniaPBX	framework/libissabelpbx.install.php	807	* chown -R a un directorio que creó amp_mkdir_root() hacia el usuario de IssabelPBX:
+tlaniaPBX	framework/libissabelpbx.install.php	833	* AMPBIN, AMPSBIN): como root, luego chown -R al usuario de IssabelPBX a menos
+tlaniaPBX	framework/libissabelpbx.install.php	1152	// instalación nueva (BD de IssabelPBX vacía): lo que hay sin registro lo
+tlaniaPBX	framework/libissabelpbx.install.php	1277	/*                          AJUSTES DE ISSABELPBX (AMPORTAL.CONF) DEFINIDOS AQUÍ                                           */
+tlaniaPBX	framework/libissabelpbx.install.php	1282	// issabelpbx_settings_init()
+tlaniaPBX	framework/module.xml	23	*2.11.0.43* Initial Issabel Foundation release
+tlaniaPBX	fw_langpacks/install.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	fw_langpacks/install.php	22	/** version_compare que funciona con los números de versión de IssabelPBX
+tlaniaPBX	fw_langpacks/module.xml	12	*2.11.2* Initial Issabel Foundation release
+tlaniaPBX	hotelwakeup/agi-bin/wake.inc.php	3	// Este archivo recopila las configuraciones de usuario del módulo de llamadas de despertador (Wakeup) de IssabelPBX
+tlaniaPBX	hotelwakeup/agi-bin/wake.inc.php	8	// Incluir la configuración del bootstrap de IssabelPBX
+tlaniaPBX	hotelwakeup/agi-bin/wake.inc.php	14	//  Con el bootstrap de IssabelPBX, podemos reutilizar esta función que obtiene la configuración del módulo dada por el usuario
+tlaniaPBX	hotelwakeup/install.php	101	// die_issabelpbx( "Can not add column ".$key.": " . $check->getMessage());
+tlaniaPBX	hotelwakeup/install.php	151	//die_issabelpbx( "Can not add column ".$key.": " . $check->getMessage() .  "<br>");
+tlaniaPBX	hotelwakeup/install.php	169	//        die_issabelpbx( "Can not create default values in `hotelwakeup` table: " . $check->getMessage() .  "\n");
+tlaniaPBX	hotelwakeup/module.xml	13	*2.11.3* Initial Issabel Foundation release
+tlaniaPBX	iaxsettings/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	iaxsettings/module.xml	19	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	infoservices/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	infoservices/module.xml	15	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	ivr/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	ivr/functions.inc.php	5	//    Copyright 2022 Issabel Foundation
+tlaniaPBX	ivr/module.xml	18	*2.11.0.10* Initial Issabel Foundation release
+tlaniaPBX	languages/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	languages/module.xml	24	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	logfiles/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	logfiles/functions.inc.php	12	// Llamada mágica ::create() de IssabelPBX
+tlaniaPBX	logfiles/module.xml	13	*2.11.1.3* Initial Issabel Foundation release
+tlaniaPBX	manager/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	manager/module.xml	16	*2.11.0.5* Initial Issabel Foundation release
+tlaniaPBX	manager/page.manager.php	59	//no hacer nada, estamos en conflicto con el usuario Asterisk Manager de IssabelPBX
+tlaniaPBX	managersettings/functions.inc.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	managersettings/functions.inc.php	5	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	managersettings/module.xml	19	*2.11.0.0* Initial Issabel Foundation release
+tlaniaPBX	miscapps/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	miscapps/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	miscapps/page.miscapps.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	miscapps/page.miscapps.php	5	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	miscdests/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	miscdests/module.xml	14	*2.12.0.4* Initial Issabel Foundation release
+tlaniaPBX	miscdests/page.miscdests.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	miscdests/page.miscdests.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	motif/module.xml	15	*2.12.0.0* Issabel 5 release
+tlaniaPBX	motif/module.xml	16	*2.11.17* Initial Issabel Foundation release
+tlaniaPBX	motif/page.motif.php	4	//if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	music/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	music/module.xml	16	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	outroutemsg/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	outroutemsg/functions.inc.php	4	// Copyright 2018 Issabel Foundation
+tlaniaPBX	outroutemsg/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	paging/functions.inc.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	paging/module.xml	16	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	parking/agi-bin/parkuser.php	12	* issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+tlaniaPBX	parking/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	parking/module.xml	18	*2.11.0.15* Initial Issabel Foundation release
+tlaniaPBX	pbdirectory/agi-bin/pbdirectory	350	* issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+tlaniaPBX	pbdirectory/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	pbdirectory/module.xml	13	*2.12.0.0* Issabel 5 release
+tlaniaPBX	pbdirectory/module.xml	14	*2.11.0.5* Issabel Foundation release
+tlaniaPBX	phonebook/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	phonebook/module.xml	17	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	phonebook/page.phonebook.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	phonebook/page.phonebook.php	4	// Copyright 2022 Issabel Foundation
+tlaniaPBX	phpagiconf/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	phpagiconf/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	phpagiconf/page.phpagiconf.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	phpinfo/module.xml	10	*2.11.0.1* Initial Issabel Foundation release
+tlaniaPBX	pinsets/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	pinsets/functions.inc.php	14	// Llamada mágica ::create() de IssabelPBX
+tlaniaPBX	pinsets/module.xml	14	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	printextensions/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	printextensions/module.xml	17	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	queuemetrics/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	queuemetrics/install.php	21	//die_issabelpbx($result->getDebugInfo());
+tlaniaPBX	queuemetrics/module.xml	22	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	queueprio/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	queueprio/module.xml	24	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	queues/functions.inc/queue_conf.php	10	// llamada ::create() mágica de IssabelPBX
+tlaniaPBX	queues/module.xml	23	*2.11.0.26* Initial Issabel Foundation release
+tlaniaPBX	recordings/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	recordings/module.xml	16	*3.4.0.3* Initial Issabel Foundation release
+tlaniaPBX	restart/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	restart/module.xml	13	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	ringgroups/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	ringgroups/module.xml	16	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	setcid/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	setcid/functions.inc.php	4	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	setcid/functions.inc.php	12	//Lo de abajo se quitó en ISSABELPBX-6740; consultar antes de volver a agregarlo
+tlaniaPBX	setcid/module.xml	20	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	setcid/page.setcid.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	setcid/page.setcid.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	sipsettings/functions.inc.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	sipsettings/functions.inc.php	5	//    Copyright 2018 Issabel Foundation.
+tlaniaPBX	sipsettings/install.php	89	// TLS: el 5061 estándar de SIP (abierto por el firewall de Issabel) salvo que chan_sip pueda ocuparlo
+tlaniaPBX	sipsettings/module.xml	24	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	speeddial/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	speeddial/module.xml	10	*2.12.0.0* Issabel 5 release
+tlaniaPBX	speeddial/module.xml	11	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	superfecta/callerid.html.php	3	* Endpoint Manager IssabelPBX AJAX Select File
+tlaniaPBX	superfecta/includes/config.php	7	//Esto es IssabelPBX 2.9+
+tlaniaPBX	superfecta/includes/config.php	11	//Esto es IssabelPBX 2.9+
+tlaniaPBX	superfecta/includes/config.php	15	//Esto es > IssabelPBX 2.8
+tlaniaPBX	superfecta/module.xml	18	*2.11.17* Initial Issabel Foundation release
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	86	// Two different access methods to database. It was discovered that if IssabelPBX mysql credentials are used in Superfecta, it would error out because of the mysql_close line
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	122	// search database using IssabelPBX settings
+tlaniaPBX	superfecta/sources/source-IssabelPBX_User_Mgr.module	5	* This module developed and tested using PIAF "black" IssabelPBX 12/Asterisk 12. Needs additional testing\
+tlaniaPBX	superfecta/sources/source-VoIPCNAM.module	11	// 1. Open IssabelPBX and goto the CID Superfecta Module. You can get this API Key from here:  http://www.voipcnam.com/index.php?page=account_api
+tlaniaPBX	superfecta/views/sources.html	191	// test for a function that seems to only be in issabelpbx 2.8+
+tlaniaPBX	timeconditions/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	timeconditions/module.xml	17	*2.11.1.1* Initial Issabel Foundation release
+tlaniaPBX	trunkbalance/agi-bin/sqltrunkbal.php	91	* issabelpbx_engine (amportal_generate lo escribe, retrieve_conf lo reescribe en cada
+tlaniaPBX	trunkbalance/agi-bin/tbtoggle.php	34	// incluir el bootstrap de IssabelPBX, requiere IssabelPBX 2.9+
+tlaniaPBX	trunkbalance/agi-bin/trunkbalance.php	10	// Usando el bootstrap de IssabelPBX para algunas funciones posteriores; requiere IssabelPBX 2.9 o superior
+tlaniaPBX	trunkbalance/agi-bin/trunkbalance.php	14	// establecer los globales de IssabelPBX
+tlaniaPBX	trunkbalance/agi-bin/trunkbalance.php	19	// las funciones originales no usan el Bootstrap de IssabelPBX para recopilar parámetros del usuario
+tlaniaPBX	trunkbalance/module.xml	12	*1.1.6* Revised to work with IssabelPBX 2.12.0.0
+tlaniaPBX	trunkbalance/module.xml	27	*0.0.3* IssabelPBX 2.6 dependency
+tlaniaPBX	userman/DB_Helper.class.php	269	* Este es un hook de compatibilidad de IssabelPBX para la función global 'sql' que
+tlaniaPBX	userman/module.xml.disabled	16	*2.11.14* Initial Issabel Foundation release
+tlaniaPBX	vmblast/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	vmblast/module.xml	16	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	voicemail/functions.inc.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	voicemail/functions.inc.php	172	// Nunca mostrar credenciales en la consola ni en issabelpbx.log; el global conserva el valor real.
+tlaniaPBX	voicemail/functions.inc.php	952	// el archivo .template de issabelPBX
+tlaniaPBX	voicemail/install.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	voicemail/module.xml	14	*2.11.1.6* Initial Issabel Foundation release
+tlaniaPBX	voicemail/page.voicemail.php	3	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	voicemail/page.voicemail.php	5	//    Copyright 2022 Issabel Foundation
+tlaniaPBX	weakpasswords/functions.inc.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	weakpasswords/module.xml	13	*2.11.0.1* Initial Issabel Foundation release
+tlaniaPBX	weakpasswords/page.weakpasswords.php	4	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	weakpasswords/uninstall.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	writequeuelog/functions.inc.php	4	//    License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	writequeuelog/functions.inc.php	5	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	writequeuelog/page.writequeuelog.php	3	//  License for all code of this IssabelPBX module can be found in the license file inside the module directory
+tlaniaPBX	writequeuelog/page.writequeuelog.php	4	//  Copyright 2022 Issabel Foundation
+tlania-distro	docker/Makefile	1	# Issabel dev stack. Use DOCKER="sudo docker" if your user is not in the docker group.
+tlania-distro	docker/agendamodule/Dockerfile	2	# a real RPM built from ../../agenda/issabel-agenda.spec and
+tlania-distro	docker/agendamodule/Dockerfile	3	# resolved by dnf (no --nodeps); the el8 issabel repositories are disabled. The package %post needs the framework
+tlania-distro	docker/agendamodule/Dockerfile	5	# is installed without scriptlets here and issabel-agendamodule-init runs its
+tlania-distro	docker/agendamodule/Dockerfile	21	--transform "s,^agenda,issabel-agenda-$ver," \
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	2	# First boot of the agendamodule image: runs the issabel-agenda %pre and %post
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	3	# scriptlets as a fresh install (argument 1), after issabel-securitymodule-init has
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	4	# installed issabel-security. The image installs the RPM with tsflags=noscripts
+tlania-distro	docker/base/Dockerfile	2	# Every other Issabel image builds FROM this one.
+tlania-distro	docker/base/Dockerfile	9	#             names as the distro (php-fpm, php-cli...), like Issabel 5 used php:remi-7.4.
+tlania-distro	docker/base/Dockerfile	37	# Issabel runs Apache, PHP-FPM and Asterisk as the "asterisk" user (uid 5000).
+tlania-distro	docker/compose.yaml	9	# Image layers (build-only, never started). Build order: base -> asterisk -> framework -> issabelpbx.
+tlania-distro	docker/compose.yaml	71	# issabelPBX binds its PJSIP transport-udp to 5060 without chan_sip
+tlania-distro	docker/controlpanel/Dockerfile	3	# ../../panel-issabel5 and resolved by dnf (no --nodeps); the el8 issabel
+tlania-distro	docker/controlpanel/Dockerfile	8	# which only exist after first boot. issabel-controlpanel-init runs its
+tlania-distro	docker/controlpanel/Dockerfile	10	# issabel-smallmodules-init). dnf runs with --refresh because the base image
+tlania-distro	docker/controlpanel/Dockerfile	12	# issabel-framework is rebuilt here from ../framework and, when newer than the
+tlania-distro	docker/controlpanel/Dockerfile	14	# requires issabel-framework >= 5.0.0-8, whose only change is the
+tlania-distro	docker/controlpanel/Dockerfile	32	--transform "s,^panel-issabel5,$nv," -czf "SOURCES/$nv.tar.gz" panel-issabel5; \
+tlania-distro	docker/controlpanel/Dockerfile	45	--transform "s,^framework,issabel-framework-$ver," \
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	3	# issabel-control-panel as a fresh install (argument 1), after
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	4	# issabel-smallmodules-init (menus merged in layer order). The image installs
+tlania-distro	docker/emailmodule/Dockerfile	2	# installed as real RPMs built from ../../email_admin/issabel-email_admin.spec
+tlania-distro	docker/emailmodule/Dockerfile	3	# and ../../packetbl/issabel-packetbl.spec and resolved by dnf (no --nodeps);
+tlania-distro	docker/emailmodule/Dockerfile	4	# the el8 issabel repositories are disabled and the build fails if any el8
+tlania-distro	docker/emailmodule/Dockerfile	5	# package is present. issabel-email_admin %post needs the framework databases
+tlania-distro	docker/emailmodule/Dockerfile	7	# installed without scriptlets here and issabel-emailmodule-init runs its
+tlania-distro	docker/emailmodule/Dockerfile	9	# cyrus-imapd, cyrus-sasl, rsyslog...) and issabel-packetbl are installed WITH
+tlania-distro	docker/emailmodule/Dockerfile	10	# their scriptlets. issabel-firstboot comes from the earlier layers (rebuild
+tlania-distro	docker/emailmodule/Dockerfile	11	# them with make if ../firstboot changed). issabel-system is rebuilt here from
+tlania-distro	docker/emailmodule/Dockerfile	13	# one in the systemmodule layer (issabel-systemmodule-init then runs the new
+tlania-distro	docker/emailmodule/Dockerfile	31	--transform "s,^email_admin,issabel-email_admin-$ver," \
+tlania-distro	docker/emailmodule/Dockerfile	45	--transform "s,^system,issabel-system-$ver," \
+tlania-distro	docker/emailmodule/Dockerfile	61	--transform "s,^packetbl,issabel-packetbl-$ver," \
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	2	# First boot of the emailmodule image: runs the issabel-email_admin %pre and
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	4	# issabel-agendamodule-init has installed issabel-agenda. The image installs
+tlania-distro	docker/endpointconfig/Dockerfile	5	# --nodeps); the el8 issabel repositories are disabled and the build fails if
+tlania-distro	docker/endpointconfig/Dockerfile	8	# is installed without scriptlets here and issabel-endpointconfig-init runs its
+tlania-distro	docker/endpointconfig/Dockerfile	12	# EPEL) are installed WITH their scriptlets. issabel-agenda (phonesrv uses its
+tlania-distro	docker/endpointconfig/Dockerfile	13	# address book libraries; Requires issabel-agenda >= 5.0.0-5) is rebuilt here
+tlania-distro	docker/endpointconfig/Dockerfile	15	# the one in the agendamodule layer (issabel-agendamodule-init then runs the
+tlania-distro	docker/endpointconfig/Dockerfile	32	--transform "s,^endpointconfig2,issabel-endpointconfig2-$ver," \
+tlania-distro	docker/endpointconfig/Dockerfile	46	--transform "s,^agenda,issabel-agenda-$ver," \
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	2	# First boot of the endpointconfig image: runs the issabel-endpointconfig2 %pre
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	4	# issabel-emailmodule-init has installed issabel-email_admin (menus merged in
+tlania-distro	docker/framework/Dockerfile	2	# + issabel-framework, installed as real RPMs built from the repos' own spec
+tlania-distro	docker/framework/Dockerfile	19	--transform "s,^$repo,issabel-$repo-$ver," \
+tlania-distro	docker/framework/Dockerfile	27	# Dev/test-only credentials, applied on first boot by issabel-docker-init.
+tlania-distro	docker/framework/issabel-docker-init	3	#  1. issabelPBX layer only: runs install_amp (creates the asterisk and
+tlania-distro	docker/framework/issabel-docker-init	6	#  2. sets the MariaDB root and Issabel admin passwords non-interactively.
+tlania-distro	docker/framework/issabel-docker-init	63	# Without issabelPBX (framework-only image) issabel-admin-passwords cannot
+tlania-distro	docker/framework/issabel-docker-init	64	# update the IssabelPBX admin password and fails by design: tolerate that
+tlania-distro	docker/framework/issabel-docker-init	65	# there, but with issabelPBX installed a failure is a real first-boot error.
+tlania-distro	docker/framework/issabel-docker-init	75	# issabel-admin-passwords updates asterisk.ampusers before acl.db and stops at
+tlania-distro	docker/framework/issabel-docker-init	76	# the first failure, so without issabelPBX the web admin password is never set.
+tlania-distro	docker/framework/issabel-docker-init	79	# Idempotent once issabelPBX exists.
+tlania-distro	docker/issabelpbx/Dockerfile	2	# built from ../../issabelPBX/issabelPBX.spec and resolved by dnf (no --nodeps).
+tlania-distro	docker/issabelpbx/Dockerfile	4	# from issabel-docker-init (see docker/framework/), not at build time.
+tlania-distro	docker/issabelpbx/Dockerfile	17	--transform "s,^issabelPBX,issabelPBX-$ver," \
+tlania-distro	docker/issabelpbx/Dockerfile	28	# /installamp; issabel-docker-init runs install_amp on first boot.
+tlania-distro	docker/myextension/Dockerfile	2	# a real RPM built from ../../my_extension/issabel-my_extension.spec and
+tlania-distro	docker/myextension/Dockerfile	5	# is installed without scriptlets here and issabel-myextension-init runs its
+tlania-distro	docker/myextension/Dockerfile	21	--transform "s,^my_extension,issabel-my_extension-$ver," \
+tlania-distro	docker/myextension/issabel-myextension-init	2	# First boot of the myextension image: runs the issabel-my_extension %pre and %post
+tlania-distro	docker/myextension/issabel-myextension-init	3	# scriptlets as a fresh install (argument 1), after issabel-systemmodule-init has
+tlania-distro	docker/myextension/issabel-myextension-init	4	# installed issabel-system. The image installs the RPM with tsflags=noscripts
+tlania-distro	docker/pbxmodule/Dockerfile	2	# built from ../../pbx/issabel-pbx.spec and resolved by dnf (no --nodeps).
+tlania-distro	docker/pbxmodule/Dockerfile	3	# The package scriptlets need MariaDB and the issabelPBX database, which only
+tlania-distro	docker/pbxmodule/Dockerfile	4	# exist after first boot (install_amp runs from issabel-docker-init), so the
+tlania-distro	docker/pbxmodule/Dockerfile	5	# RPM is installed without scriptlets here and issabel-pbxmodule-init runs its
+tlania-distro	docker/pbxmodule/Dockerfile	21	--transform "s,^pbx,issabel-pbx-$ver," \
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	2	# First boot of the pbxmodule image: runs the issabel-pbx %pre and %post
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	3	# scriptlets as a fresh install (argument 1), after issabel-docker-init has
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	4	# installed issabelPBX. The image installs the RPM with tsflags=noscripts
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	5	# because MariaDB and the issabelPBX database do not exist at build time.
+tlania-distro	docker/reportsmodule/Dockerfile	2	# a real RPM built from ../../reports/issabel-reports.spec and
+tlania-distro	docker/reportsmodule/Dockerfile	5	# is installed without scriptlets here and issabel-reportsmodule-init runs its
+tlania-distro	docker/reportsmodule/Dockerfile	21	--transform "s,^reports,issabel-reports-$ver," \
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	2	# First boot of the reportsmodule image: runs the issabel-reports %pre and %post
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	3	# scriptlets as a fresh install (argument 1), after issabel-myextension-init has
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	4	# installed issabel-my_extension. The image installs the RPM with tsflags=noscripts
+tlania-distro	docker/securitymodule/Dockerfile	2	# RPM built from ../../security/issabel-security.spec. Dependencies come from
+tlania-distro	docker/securitymodule/Dockerfile	3	# AlmaLinux/EPEL 10 and the earlier local layers; the el8 issabel repositories
+tlania-distro	docker/securitymodule/Dockerfile	4	# are disabled for the dependency install. issabel-reports is not ported yet:
+tlania-distro	docker/securitymodule/Dockerfile	7	# and with issabel-portknock built from ../../portknock; dnf resolves the
+tlania-distro	docker/securitymodule/Dockerfile	8	# security RPM itself (no --nodeps), weak dependencies best-effort. The %pre/%post scriptlets run on first boot (issabel-securitymodule-init).
+tlania-distro	docker/securitymodule/Dockerfile	22	--transform "s,^portknock,issabel-portknock-$ver," \
+tlania-distro	docker/securitymodule/Dockerfile	36	--transform "s,^security,issabel-security-$ver," \
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	2	# First boot of the securitymodule image: runs the issabel-security %pre and %post
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	3	# scriptlets as a fresh install (argument 1), after issabel-myextension-init has
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	4	# installed issabel-my_extension. The image installs the RPM with tsflags=noscripts
+tlania-distro	docker/smallmodules/Dockerfile	3	# issabel-prosody-auth (noarch: Prosody 13 auth module + shared roster),
+tlania-distro	docker/smallmodules/Dockerfile	4	# issabel-storage (noarch: USB/SD spool storage) and issabel-extras (noarch:
+tlania-distro	docker/smallmodules/Dockerfile	5	# Issabel Meet), each built as a real RPM from the working tree of
+tlania-distro	docker/smallmodules/Dockerfile	7	# the el8 issabel repositories are disabled and the build fails if any el8
+tlania-distro	docker/smallmodules/Dockerfile	12	# which only exist after first boot. issabel-smallmodules-init runs their
+tlania-distro	docker/smallmodules/Dockerfile	14	# issabel-endpointconfig-init). dnf runs with --refresh because the base image
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	3	# issabel-geoip, issabel-prosody-auth, issabel-storage and issabel-extras as
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	4	# a fresh install (argument 1), after issabel-endpointconfig-init (menus
+tlania-distro	docker/systemmodule/Dockerfile	2	# RPM built from ../../system/issabel-system.spec and resolved by dnf (no
+tlania-distro	docker/systemmodule/Dockerfile	4	# which only exist after first boot, so issabel-system is installed without
+tlania-distro	docker/systemmodule/Dockerfile	5	# scriptlets here and issabel-systemmodule-init runs its %pre/%post as a fresh
+tlania-distro	docker/systemmodule/Dockerfile	27	--transform "s,^system,issabel-system-$ver," \
+tlania-distro	docker/systemmodule/Dockerfile	38	#    (strict=False skips Recommends missing on EL10; dnf4); 2) issabel-system itself
+tlania-distro	docker/systemmodule/Dockerfile	39	#    without scriptlets (run on first boot by issabel-systemmodule-init).
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	2	# First boot of the systemmodule image: runs the issabel-system %pre and %post
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	3	# scriptlets as a fresh install (argument 1), after issabel-pbxmodule-init has
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	4	# installed issabel-pbx. The image installs the RPM with tsflags=noscripts

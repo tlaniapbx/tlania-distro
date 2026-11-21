@@ -1,0 +1,32 @@
+tlania-control-panel	README.md	31	- **Empaquetado:** RPM propio `issabel-control-panel` (`issabel-control-panel.spec`); ya no se
+tlania-control-panel	README.md	53	**Instalación:** `dnf install issabel-control-panel` (o el RPM construido desde este
+tlania-control-panel	issabel-control-panel.spec	4	Name: issabel-control-panel
+tlania-control-panel	setup/installer.php	16	* Instalador del módulo issabel-control-panel. El %post del RPM lo ejecuta como
+tlania-control-panel	tests/packaging_test.sh	2	# Comprobaciones estáticas de empaquetado de issabel-control-panel (Panel de Operadora) en EL10
+tlania-control-panel	tests/packaging_test.sh	9	SPEC=$REPO/issabel-control-panel.spec
+tlania-control-panel	tests/packaging_test.sh	23	check "spec: issabel-control-panel.spec exists" test -f "$SPEC"
+tlania-control-panel	tests/packaging_test.sh	36	check "spec: Name issabel-control-panel" grep -Eq '^Name:[[:space:]]*issabel-control-panel$' <<<"$BODY"
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	78	| 5 | `issabel-geoip`, `issabel-prosody-auth`, `issabel-storage`, `issabel-extras`, `issabel-portknock`, `issabel-packetbl`, `issabel-control-panel` | repos del mismo nombre, panel-issabel5 |
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	14	storage extras panel-issabel5; do
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	34	storage extras panel-issabel5; do
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	62	issabel-control-panel-5.0.0-4    issabel-prosody-auth-1.0-6
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	42	x86_64/issabel-packetbl-1*.el10.x86_64.rpm noarch/issabel-control-panel-*.rpm
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	13	endpointconfig2, storage, extras, prosody-auth y panel-issabel5.
+tlania-distro	docker/Makefile	73	controlpanel:     ## Build the Operator Panel layer, upgrading issabel-framework from ../framework (after editing ../panel-issabel5 or ../framework; needs the smallmodules image; run with -f compose.security.yaml)
+tlania-distro	docker/Makefile	74	tar -C ../.. --exclude=.git --exclude=.github --transform 's,^tlania-control-panel,panel-issabel5,;s,^tlania-framework,framework,;s,^tlania-distro/docker,docker,' -cf - tlania-control-panel tlania-framework tlania-distro/docker/controlpanel
+tlania-distro	docker/README.md	152	`make controlpanel` construye, sobre `issabel/smallmodules:alma10`, el RPM `issabel-control-panel` (noarch) desde el árbol de trabajo de `../panel-issabel5` (rama `modernization`) y lo instala con `dnf` (repositorios el8 desactivados; el bu
+tlania-distro	docker/controlpanel/Dockerfile	1	# controlpanel image: issabel/smallmodules + issabel-control-panel (the
+tlania-distro	docker/controlpanel/Dockerfile	3	# ../../panel-issabel5 and resolved by dnf (no --nodeps); the el8 issabel
+tlania-distro	docker/controlpanel/Dockerfile	17	# Build context: a tar stream of the workspace's panel-issabel5/, framework/
+tlania-distro	docker/controlpanel/Dockerfile	25	COPY panel-issabel5 /src/panel-issabel5
+tlania-distro	docker/controlpanel/Dockerfile	28	spec=$(ls /src/panel-issabel5/*.spec); \
+tlania-distro	docker/controlpanel/Dockerfile	30	echo "== panel-issabel5: $nv"; \
+tlania-distro	docker/controlpanel/Dockerfile	32	--transform "s,^panel-issabel5,$nv," -czf "SOURCES/$nv.tar.gz" panel-issabel5; \
+tlania-distro	docker/controlpanel/Dockerfile	53	org.opencontainers.image.description="Issabel dev/test image: smallmodules layer + issabel-control-panel (Operator Panel)"
+tlania-distro	docker/controlpanel/Dockerfile	67	need=$(for p in $rpms; do rpm -qp --requires "$p"; done | grep -v -e '^rpmlib(' -e '^config(' -e '^issabel-control-panel' \
+tlania-distro	docker/controlpanel/Dockerfile	76	rpm -q issabel-control-panel issabel-pbx issabel-reports issabelPBX issabel-framework; \
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	3	# issabel-control-panel as a fresh install (argument 1), after
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	14	PACKAGES=(issabel-control-panel)
+tlania-distro	docker/controlpanel/issabel-controlpanel-init.service	2	Description=Issabel Operator Panel first-boot install (docker, runs the RPM scriptlets of issabel-control-panel)
+tlania-distro	docker/tests/gui_functional_b.sh	4	# prosody-auth and panel-issabel5, inside the running pbx container, logged in
+tlania-distro	docker/tests/gui_functional_b.sh	695	# Operator panel (panel-issabel5)

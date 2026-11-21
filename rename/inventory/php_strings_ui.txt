@@ -1,0 +1,604 @@
+tlania-agenda	modules/address_book/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/address_book.db";
+tlania-agenda	modules/address_book/configs/default.conf.php	29	$arrConfModule['dsn_conn_database2'] = "sqlite3:///$arrConf[issabel_dbdir]/acl.db";
+tlania-agenda	modules/address_book/libs/core.class.php	190	$pDB_acl = $this->_getDB($arrConf['issabel_dsn']['acl']);
+tlania-agenda	modules/calendar/configs/default.conf.php	28	$arrConfModule['dsn_conn_database']  = "sqlite3:///$arrConf[issabel_dbdir]/calendar.db";
+tlania-agenda	modules/calendar/configs/default.conf.php	29	$arrConfModule['dsn_conn_database3'] = "sqlite3:///$arrConf[issabel_dbdir]/address_book.db";
+tlania-agenda	modules/calendar/index.php	282	$pDB     = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-agenda	modules/calendar/libs/calendarutils.lib.php	134	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-agenda	modules/calendar/libs/core.class.php	193	$pDB_acl = $this->_getDB($arrConf['issabel_dsn']['acl']);
+tlania-agenda	modules/calendar/libs/paloSantoCalendar.class.php	708	$pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-control-panel	control_panel/configs/default.conf.php	27	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/control_panel_design.db";
+tlania-control-panel	control_panel/index.php	163	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-email_admin	modules/email_accounts/configs/default.conf.php	26	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/email.db";
+tlania-email_admin	modules/email_accounts/index.php	163	$ppDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-email_admin	modules/email_accounts/index.php	234	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-email_admin	modules/email_domains/configs/default.conf.php	26	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/email.db";
+tlania-email_admin	modules/email_list/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/email.db";
+tlania-email_admin	modules/email_stats/configs/default.conf.php	30	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/email.db";
+tlania-email_admin	modules/remote_smtp/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/email.db";
+tlania-email_admin	modules/vacations/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/email.db";
+tlania-email_admin	modules/vacations/index.php	51	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-email_admin	modules/vacations/index.php	263	$smarty->assign("mb_message",_tr('Email is not correct. Please write the email assigned to your issabel account.'));
+tlania-email_admin	setup/installer.php	112	throw new RuntimeException("$path not found (issabel-dbprocess did not create it)");
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	180	if (preg_match('|^(\S+ \S+) : \w+: \(issabel-endpointconfig\) \((\d+)/(\d+)\) global configuration update (failed)?\s*for|', $s, $regs)) {
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	193	} elseif (preg_match('|^(\S+ \S+) : \w+: \(issabel-endpointconfig\) \((\d+)/(\d+)\) (\w+) configuration for endpoint \S+@(\S+) \((\d+)\)|', $s, $regs)) {
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	67	$pdbACL  = new paloDB($arrConf["issabel_dsn"]["acl"]);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Aastra.class.php	61	$xml->addChild('Title',  str_replace('&', '&amp;', _tr('Issabel services for Aastra')));
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	95	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	216	'Issabel News',
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	220	'Issabel Training',
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Cisco.class.php	80	$xml->setTitle(_tr('Issabel services for Cisco'))
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	76	'internal'  =>  array('Internal', 'Issabel Phonebook - Internal'),
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	77	'external'  =>  array('External', 'Issabel Phonebook - External'),
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Polycom.class.php	63	'title' =>  _tr('Polycom for Issabel'),
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Polycom.class.php	71	'title'             =>  _tr('Issabel services for Polycom'),
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Yealink.class.php	55	$xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8" ?><IssabelIPPhoneDirectory/>');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Yealink.class.php	83	$xml = new SimpleXMLElement('<?xml version="1.0" encoding="UTF-8" ?><IssabelIPPhoneDirectory/>');
+tlania-extras	modules/meet/index.php	199	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-extras	modules/meet/index.php	210	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-extras	modules/meet/index.php	229	$link = "https://issabel.video/".rawurlencode($roomid);
+tlania-extras	modules/meet/index.php	252	'subject' => 'Issabel Meet Invitation',
+tlania-extras	modules/meet/index.php	254	"<a href='{LINK}'>click here</a> to join or go to https://issabel.video and enter the Room ID {ROOMID}",
+tlania-firstboot	issabel-admin-passwords	29	define('BACKTITLE', 'Issabel password configuration');
+tlania-firstboot	issabel-admin-passwords	328	dialog_infobox('Status', ' O O O\n O O O\n O O O\n   O\nIssabel',7,11);
+tlania-firstboot	issabel-admin-passwords	416	"The Issabel system uses the open-source database engine MariaDB for " .
+tlania-firstboot	issabel-admin-passwords	579	"Several Issabel components have administrative interfaces that can " .
+tlania-firstboot	issabel-admin-passwords	584	"be used for: Issabel Web Login and IssabelPBX.\n\n";
+tlania-firstboot	issabel-admin-passwords	592	"$sDialogPurpose Please enter your new password for IssabelPBX 'admin':",
+tlania-firstboot	issabel-admin-passwords	623	"Please (re)confirm your new password for IssabelPBX 'admin':",
+tlania-firstboot	issabel-admin-passwords	699	'IssabelPBX database password' => array(
+tlania-firstboot	issabel-admin-passwords	748	'IssabelPBX admin password' => array(
+tlania-firstboot	issabel-admin-passwords	793	'Issabel admin password' => array(
+tlania-firstboot	issabel-admin-passwords	877	dialog_infobox('Status',"Found Issabel CallCenter database.\n",7,70);
+tlania-firstboot	issabel-admin-passwords	1062	dialog_infobox('Status', ' O O O\n O O O\n O O O\n   O\nIssabel',7,11);
+tlania-firstboot	issabel-admin-passwords	1426	dialog_infobox('Status', "Installing IssabelPBX, please wait...", 7, 70);
+tlania-framework	additionals/usr/bin/issabel-menumerge	27	file. This file indicates the menus that are to be merged into an Issabel menu
+tlania-framework	additionals/usr/bin/issabel-menumerge	46	$pDB = new paloDB($arrConf['issabel_dsn']['menu']);
+tlania-framework	additionals/usr/bin/issabel-menumerge	47	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	additionals/usr/bin/issabel-menuremove	49	$pDB = new paloDB($arrConf['issabel_dsn']['menu']);
+tlania-framework	additionals/usr/bin/issabel-menuremove	50	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	additionals/usr/bin/issabel-notification	79	$pNoti = new paloNotification($arrConf['issabel_dsn']['acl']);
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	87	$secret = "issabel789";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	91	secret = issabel789
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	153	echo "Secret not found for user admin... Adding the default key \"issabel789\" to admin\n";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	154	writeSecret("issabel789",$admin_line,$path_file);
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	155	$secret = "issabel789";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	169	echo "Secret not found for user admin... Adding the default key \"issabel789\" to admin\n";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	170	writeSecret("issabel789",$admin_line,$path_file);
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	171	$secret = "issabel789";
+tlania-framework	framework/html/configs/default.conf.php	27	$arrConf['issabel_dbdir'] = '/var/www/db';
+tlania-framework	framework/html/configs/default.conf.php	28	$arrConf['issabel_dsn'] = array(
+tlania-framework	framework/html/configs/default.conf.php	29	"acl"       =>  "sqlite3:///$arrConf[issabel_dbdir]/acl.db",
+tlania-framework	framework/html/configs/default.conf.php	30	"settings"  =>  "sqlite3:///$arrConf[issabel_dbdir]/settings.db",
+tlania-framework	framework/html/configs/default.conf.php	31	"menu"      =>  "sqlite3:///$arrConf[issabel_dbdir]/menu.db",
+tlania-framework	framework/html/configs/default.conf.php	32	"samples"   =>  "sqlite3:///$arrConf[issabel_dbdir]/samples.db",
+tlania-framework	framework/html/configs/default.conf.php	37	checkFrameworkDatabases($arrConf['issabel_dbdir']);
+tlania-framework	framework/html/configs/default.conf.php	53	$arrConf['elx_framework_globalmodules'] = array('_issabelutils', 'registration', '_issabelpanel');
+tlania-framework	framework/html/index.php	37	spl_autoload_register('spl_issabel_class_autoload');
+tlania-framework	framework/html/index.php	130	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/index.php	147	$tfa  = new TwoFactorAuth('Issabel');
+tlania-framework	framework/html/index.php	176	$smarty->assign("WELCOME", _tr('Welcome to Issabel'));
+tlania-framework	framework/html/index.php	197	$tfa  = new TwoFactorAuth('Issabel');
+tlania-framework	framework/html/index.php	224	$smarty->assign("WELCOME", _tr('Welcome to Issabel'));
+tlania-framework	framework/html/index.php	268	$pMenu = new paloMenu($arrConf['issabel_dsn']['menu']);
+tlania-framework	framework/html/index.php	299	$smarty->assign("IssabelWebsite", _tr('Issabel Website'));
+tlania-framework	framework/html/index.php	305	$smarty->assign("ABOUT_ISSABEL", _tr('About Issabel')." ".$arrConf['issabel_version']);
+tlania-framework	framework/html/index.php	362	$sModuleContent.="$('.neo-modal-issabel-popup-content').css('left','0');$('.neo-modal-issabel-popup-content').css('right','0');$('.neo-modal-issabel-popup-content').css('bottom','0');\n";
+tlania-framework	framework/html/index.php	398	'LBL_ISSABEL_PANELS_SIDEBAR'    =>  _tr('Panels'),
+tlania-framework	framework/html/index.php	443	$smarty->assign("WELCOME", _tr('Welcome to Issabel'));
+tlania-framework	framework/html/issabel_warning_authentication.php	8	$image = "/images/issabel_logo_mini2.png";
+tlania-framework	framework/html/issabel_warning_authentication.php	19	<title>Issabel - <?php echo $title; ?></title>
+tlania-framework	framework/html/libs/IssabelFirstBoot.class.php	46	$this->lang['es']['Issabel Initial Setup']='Configuración Inicial Issabel';
+tlania-framework	framework/html/libs/IssabelFirstBoot.class.php	122	<title>Issabel Initial Setup</title>
+tlania-framework	framework/html/libs/IssabelFirstBoot.class.php	474	<img id='profile-img' style='display:block; margin: 0 auto;' src='themes/tania3/images/issabel_logo_mini.png' />
+tlania-framework	framework/html/libs/SOAPhandler.class.php	184	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/libs/WSDLcreator.class.php	395	$doc->createAttributeNS($this->targetNamespace,                  "{$this->prefix_ns_elx}:issabel");
+tlania-framework	framework/html/libs/misc.lib.php	269	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/libs/misc.lib.php	271	$theme=get_key_settings($pDB,'issabel_version_release');
+tlania-framework	framework/html/libs/misc.lib.php	275	set_key_settings($pDB,'issabel_version_release','?');
+tlania-framework	framework/html/libs/misc.lib.php	304	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/libs/misc.lib.php	342	die('No themes found under '.$ruta_base.'themes/. At least one theme must exist for Issabel GUI.');
+tlania-framework	framework/html/libs/misc.lib.php	403	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/libs/misc.lib.php	576	$ret = "issabel789";
+tlania-framework	framework/html/libs/misc.lib.php	583	$ret = "issabel789";
+tlania-framework	framework/html/libs/misc.lib.php	752	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/libs/misc.lib.php	896	require_once(__DIR__ . '/IssabelSmarty.class.php');
+tlania-framework	framework/html/libs/misc.lib.php	916	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/libs/paloSantoACL.class.php	969	return hash('sha256', 'issabel-session:'.$sStored);
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	80	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	91	if (strpos($arrConf['issabel_dsn']['acl'], 'sqlite3:////') === 0) {
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	94	array(str_replace('sqlite3:////', '/', $arrConf['issabel_dsn']['acl'])));
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	125	if (strpos($arrConf['issabel_dsn']['acl'], 'sqlite3:////') === 0) {
+tlania-framework	framework/html/libs/paloSantoSampler.class.php	56	$this->rutaDB = $arrConf['issabel_dsn']['samples'];
+tlania-framework	framework/html/modules/_issabelpanel/index.php	32	if (isset($_REQUEST['issabelpanel']) &&
+tlania-framework	framework/html/modules/_issabelpanel/index.php	33	preg_match('/^([\w_]+)$/', $_REQUEST['issabelpanel']) &&
+tlania-framework	framework/html/modules/_issabelpanel/index.php	34	file_exists("panels/{$_REQUEST['issabelpanel']}/index.php") &&
+tlania-framework	framework/html/modules/_issabelpanel/index.php	37	$panelname = $_REQUEST['issabelpanel'];
+tlania-framework	framework/html/modules/_issabelutils/configs/default.conf.php	25	$arrConfModule['module_name']       = '_issabelutils';
+tlania-framework	framework/html/modules/_issabelutils/index.php	29	require_once "modules/$module_name/libs/issabelutils.lib.php";
+tlania-framework	framework/html/modules/_issabelutils/index.php	91	'title' =>  _tr('Change Issabel Password'),
+tlania-framework	framework/html/modules/_issabelutils/index.php	171	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/index.php	189	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/index.php	218	$smarty->assign('ABOUT_ISSABEL_CONTENT', _tr('About Issabel Content'));
+tlania-framework	framework/html/modules/_issabelutils/index.php	221	? _tr('About Issabel2')
+tlania-framework	framework/html/modules/_issabelutils/index.php	222	: _tr('About Issabel') . " " . $arrConf['issabel_version']),
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	57	'Issabel'   =>  array('issabel*'),
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	61	'IssablPBX'     =>  array('issabelPBX'),
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	91	} elseif ($sTag == 'Issabel') {
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	93	if (isset($packageVersions['issabel']))
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	94	$result[$sTag][] = $packageVersions['issabel'];
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	96	if (substr($packageName, 0, 8) == 'issabel-')
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	138	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	150	$arrResult['msg'] = _tr("Issabel password has been changed.");
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	153	$arrResult['msg'] = _tr("Impossible to change your Issabel password.");
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	156	$arrResult['msg'] = _tr("Impossible to change your Issabel password. User does not exist or password is wrong");
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	177	$pACL = new paloACL($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	178	$pMenu = new paloMenu($arrConf['issabel_dsn']['menu']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	232	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	261	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	303	? _tr('Bookmark cannot be removed. Please try again or contact with your Issabel administrator and notify the next error')
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	304	: _tr('Bookmark cannot be added. Please try again or contact with your Issabel administrator and notify the next error')
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	335	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	354	$arrResult['msg'] = _tr("Request cannot be completed. Please try again or contact with your Issabel administrator and notify the next error: ").$pdbACL->errMsg;
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	369	$arrResult['msg'] = _tr("Request cannot be completed. Please try again or contact with your Issabel administrator and notify the next error: ").$pdbACL->errMsg;
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	392	$pdbACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	409	$arrResult['msg'] = _tr("Request cannot be completed. Please try again or contact with your Issabel administrator and notify the next error: ").$pdbACL->errMsg;
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	424	$arrResult['msg'] = _tr("Request cannot be completed. Please try again or contact with your Issabel administrator and notify the next error: ").$pdbACL->errMsg;
+tlania-framework	framework/html/modules/group_permission/index.php	196	$oMenu = new paloMenu($arrConf['issabel_dsn']['menu']);
+tlania-framework	framework/html/modules/grouplist/index.php	40	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/grouplist/index.php	246	$smarty->assign("mb_message", _tr("The administrator group cannot be deleted because is the default Issabel Group. You can delete any other group."));
+tlania-framework	framework/html/modules/language/index.php	58	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/modules/registration/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/register.db";
+tlania-framework	framework/html/modules/registration/index.php	47	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/registration/index.php	94	$smarty->assign("ACCESS_ACCOUNT",_tr("Access my account Issabel Cloud"));
+tlania-framework	framework/html/modules/registration/index.php	102	$smarty->assign("PATREON_LEGEND", _tr("Consider supporting the Issabel project on Patreon:"));
+tlania-framework	framework/html/modules/registration/index.php	103	$smarty->assign("PATREON", "<a href='https://www.patreon.com/bePatron?u=25268006'><img src='modules/{$module_name}/images/patreon-small.png' height='40px' alt='Patreon.com/issabel' style='align:top;'></a>");
+tlania-framework	framework/html/modules/registration/index.php	135	$msgResponse['msgloading'] = _tr("Getting infomation from Issabel Web Services.");
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	159	$this->errMsg = "Impossible connect to Issabel Web services. Please check your internet connection.";
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	411	$this->errMsg = "Your Issabel Server is not registered";
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	442	$this->errMsg  = "Impossible connect to Issabel Web services. Please check your internet connection. Showing local information cache.";
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	450	$this->errMsg = "Unable to get local information cache. Nor from Issabel Web services.";
+tlania-framework	framework/html/modules/themes_system/index.php	55	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-framework	framework/html/modules/userlist/index.php	43	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/modules/userlist/index.php	445	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/rest.php	50	$pACL = new paloACL($arrConf['issabel_dsn']['acl']);
+tlania-framework	framework/html/themes/farsi_rtl/themesetup.php	74	"ABOUT_ISSABEL2"            =>  _tr('About Issabel'),
+tlania-framework	framework/html/themes/farsi_rtl/themesetup.php	79	"CHANGE_PASSWORD"           =>  _tr("Change Issabel Password"),
+tlania-framework	framework/html/themes/tania/themesetup.php	74	"ABOUT_ISSABEL2"            =>  _tr('About Issabel'),
+tlania-framework	framework/html/themes/tania/themesetup.php	79	"CHANGE_PASSWORD"           =>  _tr("Change Issabel Password"),
+tlania-framework	framework/html/themes/tania2/themesetup.php	74	"ABOUT_ISSABEL2"            =>  _tr('About Issabel'),
+tlania-framework	framework/html/themes/tania2/themesetup.php	79	"CHANGE_PASSWORD"           =>  _tr("Change Issabel Password"),
+tlania-framework	framework/html/themes/tania3/themesetup.php	74	"ABOUT_ISSABEL2"            =>  _tr('About Issabel'),
+tlania-framework	framework/html/themes/tania3/themesetup.php	79	"CHANGE_PASSWORD"           =>  _tr("Change Issabel Password"),
+tlania-my_extension	modules/myex_config/index.php	64	if(file_exists("modules/qr_batch/libs/IssabelQRConfig.class.php")) {
+tlania-my_extension	modules/myex_config/index.php	65	require_once("modules/qr_batch/libs/IssabelQRConfig.class.php");
+tlania-my_extension	modules/myex_config/index.php	131	return _tr("Select a phone brand and an Issabel host to display the QR code");
+tlania-my_extension	modules/myex_config/libs/core.class.php	151	$pDB_acl = $this->_getDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/asterisk_cli/index.php	24	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL lo recibe por referencia
+tlania-pbx	modules/conference/index.php	206	$pACL = new paloACL($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php	763	$flag = 2;  // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
+tlania-pbx	modules/file_editor/index.php	45	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']); // paloACL lo recibe por referencia
+tlania-pbx	modules/file_editor/libs/paloSantoFileEditor.class.php	81	&& (stripos($head, 'issabelpbx') !== FALSE || stripos($head, 'freepbx') !== FALSE);
+tlania-pbx	modules/monitoring/index.php	52	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/monitoring/index.php	477	'issabelSession'   =>  session_id(),
+tlania-pbx	modules/monitoring/index.php	485	<head><title>Issabel</title></head>
+tlania-pbx	modules/monitoring/index.php	581	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/qr_batch/index.php	29	require_once "modules/$module_name/libs/IssabelQRConfig.class.php";
+tlania-pbx	modules/recordings/index.php	55	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/recordings/libs/paloSantoRecordings.class.php	70	$pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/recordings/libs/paloSantoRecordings.class.php	81	$pDB_acl = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/voicemail/index.php	48	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/voicemail/index.php	388	'issabelSession' =>  session_id(),
+tlania-pbx	modules/voicemail/index.php	393	<head><title>Issabel</title></head>
+tlania-pbx	modules/voicemail/index.php	519	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	modules/voicemail/lib/core.class.php	211	$pDB_acl = $this->_getDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	setup/installer.php	206	echo "macros issabel written.\n";
+tlania-pbx	setup/installer.php	220	fwrite(STDOUT, "NOTICE: $adminDir not present (issabelPBX not installed yet), SSO file not installed\n");
+tlania-pbx	setup/installer.php	227	writeFileAtomic("$adminDir/issabel_issabelpbx_auth.php", $content);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	140	$pDBsq = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	149	$pDBSettings = new paloDB($arrConf['issabel_dsn']["settings"]);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	151	$allow_direct_access =  get_key_settings($pDBSettings,"activatedIssabelPBX");
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	168	$bootstrap_settings['issabelpbx_auth'] = false;
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	266	$logMSG = "issabelPBX ";
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	40	const PROSODY_HOST        = 'issabel';
+tlania-prosody-auth	setup/usr/share/issabel/privileged/prosodygroup	78	$content = "[Issabel]\n";
+tlania-reports	modules/billing_rates/configs/default.conf.php	27	$arrConfModule['dsn_conn_database']  = "sqlite3:///$arrConf[issabel_dbdir]/rate.db";
+tlania-reports	modules/billing_rates/configs/default.conf.php	28	$arrConfModule['dsn_conn_database2'] = "sqlite3:///$arrConf[issabel_dbdir]/trunk.db";
+tlania-reports	modules/billing_rates/configs/default.conf.php	29	$arrConfModule['dsn_conn_database3'] = "sqlite3:///$arrConf[issabel_dbdir]/settings.db";
+tlania-reports	modules/billing_report/configs/default.conf.php	27	$arrConfModule['dsn_conn_database_1'] = "sqlite3:///$arrConf[issabel_dbdir]/trunk.db";
+tlania-reports	modules/billing_report/configs/default.conf.php	28	$arrConfModule['dsn_conn_database_2'] = "sqlite3:///$arrConf[issabel_dbdir]/rate.db";
+tlania-reports	modules/billing_report/index.php	54	$pDBSet   = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-reports	modules/billing_setup/configs/default.conf.php	27	$arrConfModule['dsn_conn_database_1'] = "sqlite3:///$arrConf[issabel_dbdir]/trunk.db";
+tlania-reports	modules/billing_setup/index.php	58	$pDBSetting = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-reports	modules/cdrreport/index.php	59	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-reports	modules/cdrreport/index.php	506	$pDB = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-reports	modules/cdrreport/libs/core.class.php	179	$pDB_acl = $this->_getDB($arrConf['issabel_dsn']['acl']);
+tlania-reports	modules/dest_distribution/configs/default.conf.php	27	$arrConfModule['dsn_conn_database_1'] = "sqlite3:///$arrConf[issabel_dbdir]/trunk.db";
+tlania-reports	modules/dest_distribution/configs/default.conf.php	28	$arrConfModule['dsn_conn_database_2'] = "sqlite3:///$arrConf[issabel_dbdir]/rate.db";
+tlania-reports	modules/dest_distribution/index.php	219	$pDBSet = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-reports	modules/missed_calls/index.php	53	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-security	modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php	41	$this->errMsg = _tr('The audit log viewer needs the Asterisk log module (issabel-reports package), which is not installed');
+tlania-security	modules/sec_advanced_settings/index.php	131	$arrData['message']       = _tr("Access direct to IssabelPBX has been $word.");
+tlania-security	modules/sec_advanced_settings/index.php	135	$arrData['message']       = _tr("Access direct to IssabelPBX has not been $word.");
+tlania-security	modules/sec_advanced_settings/index.php	187	$msgValidationEmptyFields .= _tr("Database and Web Administration IssabelPBX Password")."<br/>";
+tlania-security	modules/sec_advanced_settings/index.php	261	"status_ipbx_frontend"    => array ("LABEL"                  => _tr('Enable direct access (Non-embedded) to IssabelPBX'),
+tlania-security	modules/sec_advanced_settings/index.php	275	"ipbx_password"       => array ("LABEL"                  => _tr("Database and Web Administration IssabelPBX Password"),
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	142	$pDBSettings = new paloDB($this->arrConf['issabel_dsn']["settings"]);
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	143	return (set_key_settings($pDBSettings,"activatedIssabelPBX",$status_ipbx_frontend));
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	148	$pDBSettings = new paloDB($this->arrConf['issabel_dsn']["settings"]);
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	149	return (get_key_settings($pDBSettings,"activatedIssabelPBX"));
+tlania-security	modules/sec_geoip_key/index.php	32	include_once "modules/$module_name/libs/issabelGeoIP_KEY.class.php";
+tlania-security	modules/sec_geoip_map/configs/default.conf.php	29	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/attacks.db";
+tlania-security	modules/sec_geoip_map/index.php	28	include_once "modules/$module_name/libs/issabelAttacks.class.php";
+tlania-security	modules/sec_geoip_map/index.php	29	include_once "modules/$module_name/libs/issabelGeoIPMap.class.php";
+tlania-security	modules/sec_letsencrypt/installcert.php	32	$pDB  = new paloDB($arrConf["issabel_dsn"]["acl"]);
+tlania-security	modules/sec_portknock_if/index.php	231	$pACL = new paloACL($arrConf['issabel_dsn']['acl']);
+tlania-security	modules/sec_portknock_if/libs/paloSantoPortKnockInterfaces.class.php	125	'issabel-portknock', 'restart'),
+tlania-security	modules/sec_portknock_users/index.php	73	$pACL = new paloACL($arrConf['issabel_dsn']['acl']);
+tlania-security	modules/sec_portknock_users/index.php	131	$pACL = new paloACL($arrConf['issabel_dsn']['acl']);
+tlania-security	modules/sec_whitelist/index.php	31	include_once "modules/$module_name/libs/Issabelwhitelist.class.php";
+tlania-security	setup/installer.php	98	if (!file_exists($path)) throw new RuntimeException("$path does not exist (issabel-dbprocess did not run?)");
+tlania-security	setup/usr/bin/issabel-portknock-validate	69	fputs(STDERR, "Usage: issabel-portknock-validate eth-in source-ip username base64payload\n");
+tlania-security	setup/usr/libexec/issabel-f2b-nft	46	define('NFT_TABLE', 'issabel');
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	191	$lines = @file(as_path('issabel_conf'));
+tlania-security	setup/usr/share/issabel/privileged/fb_client	52	'issabel-gui'),
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	50	(firewalld mantiene su propia tabla; las reglas de Issabel no se cargan entonces):
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	66	define('FW_T', 'inet issabel');     // familia y nombre de la tabla
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	591	$map = array('INPUT' => 'issabel_input', 'OUTPUT' => 'issabel_output', 'FORWARD' => 'issabel_forward');
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	863	$own = array('issabel_input', 'issabel_forward', 'issabel_output', 'geoip');
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	865	$body = array('issabel_input' => array(), 'issabel_forward' => array(), 'issabel_output' => array());
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	907	$l[] = "add rule $t input jump issabel_input";
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	908	$l[] = "add rule $t forward jump issabel_forward";
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	909	$l[] = "add rule $t output jump issabel_output";
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	925	$own = array('issabel_input', 'issabel_forward', 'issabel_output', 'geoip');
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	985	$d = $base.'/issabel-fwconfig.'.bin2hex(random_bytes(8));
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1027	$items = fw_nft_json(array('list', 'chain', 'inet', 'issabel', $chain));
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1031	&& isset($it['chain']['table']) && $it['chain']['table'] === 'issabel') return TRUE;
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1051	$items = fw_nft_json(array('list', 'chain', 'inet', 'issabel', 'geoip'));
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1086	$items = fw_nft_json(array('list', 'set', 'inet', 'issabel', $set));
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1163	if (fw_nft_chain_exists('issabel_input')) {
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1225	if (!fw_nft_chain_exists('issabel_input')) {
+tlania-system	modules/applet_admin/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/dashboard.db";
+tlania-system	modules/applet_admin/libs/paloSantoAppletAdmin.class.php	36	$dsn = "sqlite3:///$arrConf[issabel_dbdir]/dashboard.db";
+tlania-system	modules/applet_admin/libs/paloSantoAppletAdmin.class.php	38	$pDB2 = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-system	modules/applet_admin/libs/paloSantoAppletAdmin.class.php	88	$dsn = "sqlite3:///$arrConf[issabel_dbdir]/dashboard.db";
+tlania-system	modules/applet_admin/libs/paloSantoAppletAdmin.class.php	92	$pDB2 = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-system	modules/backup_restore/configs/default.conf.php	30	((is_array($arrConf) && isset($arrConf['issabel_dbdir'])) ? $arrConf['issabel_dbdir'] : '/var/www/db').'/FTP.db';
+tlania-system	modules/backup_restore/index.php	191	if ((string)$program['id'] == 'issabelpbx') {
+tlania-system	modules/backup_restore/index.php	210	if(preg_match("/\w*-\d{4}\d{2}\d{2}\d{2}\d{2}\d{2}-\w{2}\.\w*/",$nombre_archivo)){ //issabelbackup-20110720122759-p7.tar
+tlania-system	modules/backup_restore/index.php	237	$arrTmp[3] = "<input type='submit' name='submit_migrate[".$nombre_html."]' value='"._tr('Migrate from Issabel 4')."' class='button' />";
+tlania-system	modules/backup_restore/index.php	330	} elseif (!preg_match('/(^issabel)backup-\d{14}-\w{2}\.tar$/', $file_name)) {
+tlania-system	modules/backup_restore/index.php	516	if (!preg_match('/(^issabel|^cloud)backup-\d{14}-\w{2}\.tar$/', $archivo_post)) {
+tlania-system	modules/backup_restore/index.php	566	$sArchivoBackup = 'issabelbackup-'.date('YmdHis').'-'.substr(session_id(), 0, 1).substr(session_id(), -1, 1).'.tar';
+tlania-system	modules/backup_restore/index.php	693	if (!preg_match('/(^issabel|cloud)backup-\d{14}-\w{2}\.tar$/', $backup_file)) {
+tlania-system	modules/backup_restore/index.php	759	"endpoint" => array("issabel-pbx"),
+tlania-system	modules/backup_restore/index.php	760	"fax" => array("issabel-fax"),
+tlania-system	modules/backup_restore/index.php	761	"email" => array("issabel","issabel-email_admin"),
+tlania-system	modules/backup_restore/index.php	762	"asterisk" => array("asterisk","dahdi","wanpipe-util","issabelpbx","issabel"),
+tlania-system	modules/backup_restore/index.php	763	"otros" => array("issabel-vtigercrm","issabel-a2billing","issabel","issabel-pbx","issabel-sugarcrm-addon"),
+tlania-system	modules/backup_restore/index.php	764	"otros_new" => array("issabel-pbx","issabel-agenda")
+tlania-system	modules/backup_restore/index.php	795	$packageList = array('asterisk', 'dahdi', 'wanpipe-util', 'issabelPBX',
+tlania-system	modules/backup_restore/index.php	796	'issabel', 'issabel-pbx', 'issabel-email_admin', 'issabel-agenda',
+tlania-system	modules/backup_restore/index.php	797	'issabel-fax', 'issabel-vtigercrm', 'issabel-a2billing',
+tlania-system	modules/backup_restore/index.php	798	'issabel-sugarcrm-addon');
+tlania-system	modules/backup_restore/index.php	811	if ($sPackageName == 'issabelPBX') $sPackageName = 'issabelpbx';
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	63	preg_match('/^(issabel|elastix|cloud)backup-\d{14}-\w{2}\.tar$/D', $sName) === 1 ||
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	80	return 'issabelbackup-'.date('YmdHis', is_null($iTimestamp) ? time() : (int)$iTimestamp).'-up.tar';
+tlania-system	modules/betachannel/index.php	89	$arrData['message']       = sprintf(_tr("Issabel Beta repository is now %s"),$word);
+tlania-system	modules/betachannel/index.php	92	$arrData['message']       = sprintf(_tr("Problem setting Issabel Beta repository to %s state."),$word);
+tlania-system	modules/currency/index.php	47	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-system	modules/dashboard/applets/Calendar/index.php	47	$dbAcl = new paloDB($arrConf["issabel_dsn"]["acl"]);
+tlania-system	modules/dashboard/applets/Calendar/index.php	73	$sDBFile = "{$arrConf['issabel_dbdir']}/calendar.db";
+tlania-system	modules/dashboard/applets/Faxes/index.php	34	$sDBFile = "{$arrConf['issabel_dbdir']}/fax.db";
+tlania-system	modules/dashboard/applets/HardDrives/index.php	195	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-system	modules/dashboard/applets/News/index.php	48	$pDB = new paloDB($arrConf['issabel_dsn']['settings']);
+tlania-system	modules/dashboard/applets/News/index.php	49	$channel=get_key_settings($pDB,'issabel_news_channel');
+tlania-system	modules/dashboard/applets/ProcessesStatus/index.php	139	$pDBACL = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-system	modules/dashboard/applets/ProcessesStatus/index.php	192	'Dialer'    =>  array(array('issabeldialer'),       'Call Center CE',            TRUE),
+tlania-system	modules/dashboard/applets/System/index.php	47	} elseif (!file_exists("{$arrConf['issabel_dbdir']}/email.db")) {
+tlania-system	modules/dashboard/applets/System/index.php	58	$dbAcl = new paloDB($arrConf["issabel_dsn"]["acl"]);
+tlania-system	modules/dashboard/applets/System/index.php	130	$sDBFile = "{$arrConf['issabel_dbdir']}/email.db";
+tlania-system	modules/dashboard/applets/TelephonyHardware/index.php	235	return new paloDB("sqlite3:///{$arrConf['issabel_dbdir']}/hardware_detector.db");
+tlania-system	modules/dashboard/libs/Applet_ReportForExtension.class.php	45	$dbAcl = new paloDB($arrConf["issabel_dsn"]["acl"]);
+tlania-system	modules/dashboard/libs/paloSantoApplets.class.php	41	$this->_db = new paloDB("sqlite3:///{$arrConf['issabel_dbdir']}/dashboard.db");
+tlania-system	modules/dashboard/libs/paloSantoApplets.class.php	60	$pDB2 = new paloDB($arrConf['issabel_dsn']['acl']);
+tlania-system	modules/dhcp_by_mac/libs/paloSantoDHCP_Configuration.class.php	273	$this->errMsg = 'Failed to run issabel-helper';
+tlania-system	modules/dhcp_clientlist/libs/paloSantoDhcpClient.class.php	66	$this->errMsg = 'Failed to run issabel-helper';
+tlania-system	setup/paloSantoNetwork.class.php	323	if ($this->errMsg == '') $this->errMsg = 'issabel-helper failed';
+tlania-system	setup/usr/share/issabel/privileged/backupengine	580	array('--backupfile', 'issabelbackup-'.date('YmdHis').'-ab.tar'),
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1323	$sTemp = $sParent.'/.issabel-restore.'.bin2hex(random_bytes(6));
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1530	$sDir = be_private_dir($BE_SECRET_BASE, 'issabel-backupengine');
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1842	$packageList = array('asterisk', 'dahdi', 'wanpipe-util', 'issabelPBX',
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1843	'issabel', 'issabel-pbx', 'issabel-email_admin', 'issabel-agenda',
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1844	'issabel-fax', 'issabel-vtigercrm', 'issabel-a2billing',
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1845	'issabel-sugarcrm-addon');
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1858	if ($sPackageName == 'issabelPBX') $sPackageName = 'issabelpbx';
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2711	$fpbxConf['AMPBIN'].'/bounce_op.sh', $astConf['astlogdir'].'/issabelpbx-bounce_op.log')), $output);
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2742	fwrite(STDERR, "WARN: $sLevelTag: failed to reset IssabelPBX update flag!\n");
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3014	return "issabel-email_admin is not installed ($sDir/cyradm.php not found)";
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3657	$sUser = 'issabel_rst_'.bin2hex(random_bytes(6));
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3871	$sScratch = 'issabel_restore_mysql_'.bin2hex(random_bytes(6));
+tlania-system	setup/usr/share/issabel/privileged/backupengine	4034	fwrite(STDERR, "ERR: $sLevelTag: failed to restore admin password for Issabel\n");
+tlania-system	setup/usr/share/issabel/privileged/betachannel	35	define('BETA_REPO', 'issabel-cinco-beta');
+tlania-system	setup/usr/share/issabel/privileged/betachannel	71	fwrite(STDERR, "The Issabel beta repository (".BETA_REPO.") is not configured on this system\n");
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	319	$sConf = dc_path('issabel_conf');
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	407	$classes[] = array('name' => 'issabel-known-phones', 'test' => implode(' or ', $tests));
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	408	$pool['client-classes'] = array('issabel-known-phones');
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	579	} elseif (strpos($line, 'issabel-known-phones') !== FALSE && preg_match('/^\s*allow\s+members/', $line)) {
+tlania-system	setup/usr/share/issabel/privileged/migration	87	? MIGRATION_SCRIPT_DIR.'/issabel_migration_fpbx.sh'
+tlania-system	setup/usr/share/issabel/privileged/migration	88	: MIGRATION_SCRIPT_DIR.'/issabel_migration.sh';
+tlania-system	setup/usr/share/issabel/privileged/repoconfig	52	return (bool)preg_match('/^(issabel[A-Za-z0-9._\-]*|commercial-addons)$/D', $sRepo);
+tlania-system	setup/usr/share/issabel/privileged/ryum	49	$sPackage = (count($args) == 2) ? $args[1] : 'issabel*';
+tlania-system	setup/usr/share/issabel/privileged/ryum	69	return (bool)preg_match('/^issabel[A-Za-z0-9._+\-]*\*?$/D', $s)
+tlaniaPBX	backup/bin/backup.php	5	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	backup/bin/backup.php	96	$escape = '$bootstrap_settings["issabelpbx_auth"] = false;
+tlaniaPBX	backup/bin/restore.php	5	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	backup/functions.inc.php	89	$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');
+tlaniaPBX	backup/functions.inc/backup.php	328	$cron['command'] = 'ID=issabelpbx_backup_' . $b['id'] . ' ' . $amp_conf['AMPBIN'] . '/backup.php --id=' . $b['id'];
+tlaniaPBX	backup/functions.inc/class.backup.php	329	$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');
+tlaniaPBX	backup/install.php	66	db_e($db->query($q), 'die_issabelpbx', 0, __("Can not create backup tables"));
+tlaniaPBX	blacklist/functions.inc.php	187	if (function_exists("empty_issabelpbx")) {
+tlaniaPBX	bulkextensions/page.bulkextensions.php	1245	echo __("You are running IssabelPBX in <b>deviceanduser</b> mode");
+tlaniaPBX	bulkextensions/page.bulkextensions.php	1246	echo "<br>".__("This module is only supported when IssabelPBX is in <b>extensions</b> mode");
+tlaniaPBX	callback/bin/callback	26	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	callrecording/bin/one_touch_record.php	8	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	cdr/install.php	188	$set['description'] = 'Setting this true will enable the CDR module to drill down on CEL data for each CDR. Although the CDR module will assure there is a CEL table available, the reporting functionality in Asterisk and associated ODBC data
+tlaniaPBX	cidlookup/functions.inc.php	116	if (function_exists('empty_issabelpbx')) {
+tlaniaPBX	cidlookup/functions.inc.php	185	$url = sprintf('https://%sapi.opencnam.com/v2/phone/${CALLERID(num)}?format=pbx&ref=issabelpbx', $auth);
+tlaniaPBX	core/install.php	1212	$set['description'] = 'Whether the Asterisk HTTP interface is enabled or not. This is for Asterisk, it is not directly related for IssabelPBX usage and the value of this setting is irrelevant for accessing core IssabelPBX settings. Default 
+tlaniaPBX	core/page.advancedsettings.php	91	echo "<h2>".__("IssabelPBX Advanced Settings")."</h2>";
+tlaniaPBX	core/page.routing.php	226	curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; IssabelPBX Local Trunks Configuration)");
+tlaniaPBX	core/page.trunks.php	306	curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Linux; IssabelPBX Local Trunks Configuration)");
+tlaniaPBX	customappsreg/page.customextens.php	83	$helptext = __("Custom Extensions provides you with a facility to register any custom extensions or feature codes that you have created in a custom file and IssabelPBX doesn't otherwise know about them. This allows the Extension Registry to
+tlaniaPBX	customappsreg/page.customextens.php	100	<td><a href="#" class="info"><?php echo __("Custom Extension")?><span><?php echo __("This is the Extension or Feature Code you are using in your dialplan that you want the IssabelPBX Extension Registry to be aware of.")?></span></a></td>
+tlaniaPBX	dahdiconfig/functions.inc.php	63	$output[] = "; include dahdi groups defined by DAHDI module of IssabelPBX";
+tlaniaPBX	dahdiconfig/functions.inc.php	66	$output[] = "; include dahdi extensions defined in IssabelPBX";
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	162	$this->header[] = "# Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications to ;";
+tlaniaPBX	dahdiconfig/page.dahdi.php	18	$brand = !empty($amp_conf['DASHBOARD_ISSABELPBX_BRAND'])?$amp_conf['DASHBOARD_ISSABELPBX_BRAND']:'IssabelPBX';
+tlaniaPBX	dahdiconfig/uninstall.php	18	out('Remove IssabelPBX Advanced Setting');
+tlaniaPBX	dahdiconfig/uninstall.php	23	if(file_exists($amp_conf['AMPBIN'].'/issabelpbx_engine_hook_dahdiconfig')) {
+tlaniaPBX	dahdiconfig/uninstall.php	24	unlink($amp_conf['AMPBIN'].'/issabelpbx_engine_hook_dahdiconfig');
+tlaniaPBX	dashboard/page.index.php	5	if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
+tlaniaPBX	dashboard/page.index.php	23	$title=sprintf("%s: Sysinfo Info", DASHBOARD_ISSABELPBX_BRAND);
+tlaniaPBX	dashboard/page.index.php	270	$out .= "<h3 class=\"ui-widget-header ui-corner-all has-text-light\">".sprintf(__("%s Statistics"), DASHBOARD_ISSABELPBX_BRAND)."</h3>";
+tlaniaPBX	dashboard/page.index.php	276	$out .= "<br/><h4>".sprintf(__("%s Connections"), DASHBOARD_ISSABELPBX_BRAND)."</h4>";
+tlaniaPBX	dashboard/page.index.php	351	$out .= draw_status_box(__("Manager Proxy"), "warn", sprintf(__('Asterisk Manager Proxy is not running, %s will fall back to using Asterisk directly, which may result in poor performance'), DASHBOARD_ISSABELPBX_BRAND));
+tlaniaPBX	dashboard/page.index.php	422	$out .= "<h3 class=\"ui-widget-header ui-corner-all has-text-light\">".sprintf(__("%s Notices"), DASHBOARD_ISSABELPBX_BRAND)."</h3>";
+tlaniaPBX	dashboard/page.index.php	650	<h2><?php echo sprintf(__("%s System Status"), DASHBOARD_ISSABELPBX_BRAND);?></h2>
+tlaniaPBX	digium_phones/views/digium_phones_general_settings.php	25	$table->add_row(ipbx_label('Easy Mode:', 'When Easy Mode is enabled, defaults are used for many options, a number of options are not configurable, and Phone Configurations will be automatically created or deleted based on IssabelPBX extensi
+tlaniaPBX	digium_phones/views/digium_phones_phones.php	435	<th style="border-style:inset; border-width:1px; "><a href="#" class="info"><?php echo ($easymode)?'Ext. #':'Extension(s)'?><span>The IssabelPBX extension that is assigned to a particular line key.</span></a></th>
+tlaniaPBX	digium_phones/views/digium_phones_phones.php	675	echo ipbx_label('Available Extensions', 'Displays IssabelPBX extensions that may be assigned to a phone. Extensions that are greyed out are in use by another phone already and may not be re-assigned without being first unassigned.');
+tlaniaPBX	directory/agi-bin/directory.lib.php	5	if (!function_exists('issabelpbx_amportal_setting')) {
+tlaniaPBX	directory/agi-bin/directory.lib.php	45	@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+tlaniaPBX	extensionsettings/page.extensionsettings.php	35	$html_txt .= '<h2>'.__("IssabelPBX Extension Settings").'</h2>';
+tlaniaPBX	fax/functions.inc.php	661	$html.='<tr class="legacyemail"'.($legacy_checked=='' ? ' style="display: none;"':'').'><td><a href="#" class="info">'.__("Fax Email Destination").'<span>'.__('Address to email faxes to on fax detection.<br />PLEASE NOTE: In this version of
+tlaniaPBX	fax/functions.inc.php	904	. '-c "IssabelPBX" '
+tlaniaPBX	findmefollow/Findmefollow.class.php	10	throw new Exception("Not given a IssabelPBX Object");
+tlaniaPBX	findmefollow/Findmefollow.class.php	45	$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grpconf");
+tlaniaPBX	findmefollow/Findmefollow.class.php	57	$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grpconf", $value);
+tlaniaPBX	findmefollow/Findmefollow.class.php	67	$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grplist", $follow_me_list);
+tlaniaPBX	findmefollow/Findmefollow.class.php	77	$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grplist");
+tlaniaPBX	findmefollow/Findmefollow.class.php	88	$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/grptime", $follow_me_listring_time);
+tlaniaPBX	findmefollow/Findmefollow.class.php	98	$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/grptime");
+tlaniaPBX	findmefollow/Findmefollow.class.php	109	$this->IssabelPBX->astman->database_put('AMPUSER', "$exten/followme/prering", $follow_me_prering_time);
+tlaniaPBX	findmefollow/Findmefollow.class.php	119	$response = $this->IssabelPBX->astman->database_get("AMPUSER","$exten/followme/prering");
+tlaniaPBX	findmefollow/Findmefollow.class.php	131	$response = $this->IssabelPBX->astman->database_put('AMPUSER',"$exten/followme/ddial",$value_opt);
+tlaniaPBX	findmefollow/Findmefollow.class.php	137	if ($this->IssabelPBX->Config->get_conf_setting('USEDEVSTATE')) {
+tlaniaPBX	findmefollow/Findmefollow.class.php	139	$devices = $this->IssabelPBX->astman->database_get("AMPUSER",$exten."/device");
+tlaniaPBX	findmefollow/Findmefollow.class.php	142	$this->IssabelPBX->astman->set_global($this->IssabelPBX->Config->get_conf_setting('AST_FUNC_DEVICE_STATE') . "(Custom:FOLLOWME$device)", $value_opt);
+tlaniaPBX	findmefollow/Findmefollow.class.php	154	$response = $this->IssabelPBX->astman->database_get("AMPUSER",$exten."/followme/ddial");
+tlaniaPBX	findmefollow/Findmefollow.class.php	161	return $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_DISABLED') ? true : false;
+tlaniaPBX	findmefollow/Findmefollow.class.php	209	$results['strategy'] = $this->IssabelPBX->Config->get_conf_setting('FOLLOWME_RG_STRATEGY');
+tlaniaPBX	findmefollow/Findmefollow.class.php	213	if ($this->IssabelPBX->astman->Connected()) {
+tlaniaPBX	findmefollow/Findmefollow.class.php	231	$fixedcid = $this->IssabelPBX->astman->database_get("AMPUSER",$grpnum."/followme/fixedcid");
+tlaniaPBX	findmefollow/Findmefollow.class.php	332	if ($this->IssabelPBX->astman->Connected()) {
+tlaniaPBX	findmefollow/Findmefollow.class.php	333	$this->IssabelPBX->astman->database_deltree("AMPUSER/".$grpnum."/followme");
+tlaniaPBX	findmefollow/page.findmefollow.php	234	<b><?php echo __("*-prim")?></b>:  <?php echo __("these modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is IssabelPBX DND, it won't be rung. 
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	31	if (!function_exists('issabelpbx_amportal_setting')) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	71	@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	227	if (!function_exists('issabelpbx_db_host_dsn')) {
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	307	return 'usage: issabelpbx-mysql-lookup.php,<cidlookup|dynroute>,<id>,<target>';
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	394	$agi->verbose("issabelpbx-mysql-lookup: $what: $error", 1);
+tlaniaPBX	framework/amp_conf/bin/archive_recordings	6	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	26	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	33	fwrite(STDERR, "IssabelPBX settings (\$amp_conf) could not be loaded\n");
+tlaniaPBX	framework/amp_conf/bin/generate_hints.php	5	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	4	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	37	$nt->delete('issabelpbx', 'NOEMAIL');
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	68	if (mail($email, __("IssabelPBX: New Online Updates Available"), $text)) {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	69	$nt->delete('issabelpbx', 'EMAILFAIL');
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	71	$nt->add_error('issabelpbx', 'EMAILFAIL', __('Failed to send online update email'), sprintf(__('An attempt to send email to: %s with online update status failed'),$email));
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	75	$nt->add_notice('issabelpbx', 'NOEMAIL', __('No email address for online update checks'), __('You are automatically checking for online updates nightly but you have no email address setup to send the results. This can be set in Module Admin
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	20	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/libissabelpbx.confgen.php	20	$warning_banner = __("; do not edit this file, this is an auto-generated file by issabelpbx\n; all modifications must be done from the web gui\n\n");
+tlaniaPBX	framework/amp_conf/bin/libissabelpbx.confgen.php	110	$warning_banner = __("; do not edit this file, this is an auto-generated file by issabelpbx\n; all modifications must be done from the web gui\n\n");
+tlaniaPBX	framework/amp_conf/bin/libissabelpbx.confgen.php	192	$warning_banner = __("; do not edit this file, this is an auto-generated file by issabelpbx\n; all modifications must be done from the web gui\n\n");
+tlaniaPBX	framework/amp_conf/bin/libissabelpbx.confgen.php	256	$warning_banner = __("; do not edit this file, this is an auto-generated file by issabelpbx\n; all modifications must be done from the web gui\n\n");
+tlaniaPBX	framework/amp_conf/bin/module_admin	20	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	5	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	398	$nt->add_warning('core', 'MEMERR', __("Low Memory Limit"), sprintf(__("Your memory_limit, %sM, is set too low and may cause problems. IssabelPBX is not able to change this on your system. You should increase this to %sM in you php.ini confi
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	489	$nt->add_notice('framework', 'BROWSER_STATS', __("Collecting Anonymous Browser Stats"), __("The IssabelPBX project is collecting anonymous browser statistics using google analytics. These are used to focus development efforts based on real 
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	834	$nt->add_error('framework', 'AMPORTAL_NO_WRITE', __("amportal.conf not writeable"), __("Your amportal.conf file is not writeable. IssabelPBX is running in a crippled mode until changed. You can run 'amportal chown' from the Linux command li
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	962	file_put_contents($cron_file, "#!/bin/sh\nsudo -u asterisk ".$amp_conf['AMPBIN']."/issabelpbx-cron-scheduler.php\n");
+tlaniaPBX	framework/amp_conf/bin/sip2pjsip	147	$flag = 2;   // issabelPBX omite las filas con flags = 1 al generar pjsip.conf
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	63	$bootstrap_settings['issabelpbx_error_handler'] = isset($bootstrap_settings['issabelpbx_error_handler']) ? $bootstrap_settings['issabelpbx_error_handler'] : true;
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	64	$bootstrap_settings['issabelpbx_auth'] = isset($bootstrap_settings['issabelpbx_auth']) ? $bootstrap_settings['issabelpbx_auth'] : true;
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	77	if ($bootstrap_settings['issabelpbx_error_handler']) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	78	$error_handler = $bootstrap_settings['issabelpbx_error_handler'] === true ? 'issabelpbx_error_handler' : $bootstrap_settings['issabelpbx_error_handler'];
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	138	if (!$bootstrap_settings['issabelpbx_auth'] || (php_sapi_name() == 'cli')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	6	if(is_file("issabel_issabelpbx_auth.php")) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	7	require_once("issabel_issabelpbx_auth.php");
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	22	require_once($dirname . '/libraries/issabelpbx_conf.class.php');
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	59	require_once($dirname . '/helpers/issabelpbx_helpers.php');
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	377	$notify->add_error('issabelpbx','reload_pre_script', sprintf(__('Could not run %s script.'), $setting_pre_reload), $desc);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	381	$notify->delete('issabelpbx', 'reload_pre_script');
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	396	$notify->add_critical('issabelpbx','RCONFFAIL', __("retrieve_conf failed, config not applied"), $return['message']);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	402	$return['message'] = __('Reload failed because IssabelPBX could not connect to the asterisk manager interface.');
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	404	$notify->add_critical('issabelpbx','RCONFFAIL', __("retrieve_conf failed, config not applied"), $return['message']);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	407	$notify->delete('issabelpbx', 'RCONFFAIL');
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	436	$notify->add_error('issabelpbx','reload_post_script', sprintf(__('Could not run %s script.'), $setting_post_reload), $desc);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	440	$notify->delete('issabelpbx', 'reload_post_script');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	13	require_once(__DIR__ . '/issabelpbx_DB.php');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_host_dsn.php	9	if (!function_exists('issabelpbx_db_host_dsn')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_host_dsn.php	37	if (!function_exists('issabelpbx_cdrdb_dsn')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB.php	39	include(dirname(__FILE__).'/issabelpbx_DB_extends.php');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB.php	41	$classname = class_exists('issabelpbx_'.$classname) ? 'issabelpbx_'.$classname : $classname;
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB_extends.php	4	if(!class_exists('issabelpbx_DB_mysqli') && class_exists('DB_mysqli')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	440	$conf_string .= __("Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications to");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	448	$conf_string .= __("All settings can be set from the Advanced Settings page accessible in IssabelPBX");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	231	$notifications->add_notice('issabelpbx', 'NEWMODS', sprintf(__('%s New modules are available'),$cnt), $extext, '', $reset_value, true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	275	$notifications->add_update('issabelpbx', 'NEWUPDATES', $text, $extext, '', $passive_value);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	277	$notifications->delete('issabelpbx', 'NEWUPDATES');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	305	$notifications->add_security('issabelpbx', 'VULNERABILITIES', $text, $extext, '');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	307	$notifications->delete('issabelpbx', 'VULNERABILITIES');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	512	$errors[] = _module_comparison_error_message('IssabelPBX', $compare_ver, $installed_ver, $operator);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1611	Obtiene los anuncios, advertencias de seguridad, etc. que puedan estar relacionados con la versión actual de issabelpbx. También transmite un
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1763	$notifications->add_error('issabelpbx', 'modules_disabled', $text, $desc, '?type=tool&display=modules');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1765	$notifications->delete('issabelpbx', 'modules_disabled');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1771	$notifications->add_critical('issabelpbx', 'modules_broken', $text, $desc, '?type=tool&display=modules', false);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1773	$notifications->delete('issabelpbx', 'modules_broken');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1880	$pbx_type = 'issabel';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/sql.functions.php	97	function db_e($obj, $action = 'die_issabelpbx', $debug_level = 4, $args = '') {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	36	if($bt[1]['function'] == 'issabelpbx_error_handler') {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	38	} elseif ($bt[1]['function'] == 'out' || $bt[1]['function'] == 'die_issabelpbx') {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	79	syslog(constant($log_type),"IssabelPBX - $txt");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	195	if(!isset($amp_conf['DIE_ISSABELPBX_VERBOSE'])) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	196	$amp_conf['DIE_ISSABELPBX_VERBOSE'] = true;
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	261	if ($amp_conf['DIE_ISSABELPBX_VERBOSE']) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	448	case 'issabelpbxlog':
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	562	$nt->add_warning('issabelpbx', 'MODULEADMINWGET', $text, $extext, '', false, true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	21	$nt->add_warning('core', 'MEMERR', __("Low Memory Limit"), sprintf(__("Your memory_limit, %sM, is set too low and may cause problems. IssabelPBX is not able to change this on your system. You should increase this to %sM in you php.ini confi
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	578	$nt->delete('issabelpbx', 'NEWMODS');
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	76	$update_blurb   = htmlspecialchars(__("Add your email here to receive important security and module updates. The email address you provide is NEVER transmitted to the IssabelPBX remote servers. The email is ONLY used by your local PBX to se
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	644	echo "<p>".__('You can upload a tar gzip file containing a IssabelPBX module from your local system. If a module with the same name already exists, it will be overwritten.')."</p>\n";
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	1233	$tooltip .= __(" The modules in the Extended repository are less common and may receive lower levels of support. The Unsupported repository has modules that are not supported by the IssabelPBX team but may receive some level of support by t
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	1235	$tooltip .= '<br /><br /><small><i>('.__("Checking for updates will transmit your IssabelPBX, Distro, Asterisk and PHP version numbers along with a unique but random identifier. This is used to provide proper update information and track ve
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/bad_refferer.php	21	<p>".__("You are attempting to modify settings from a URL that does not appear to have come from a IssabelPBX page link or button. This can occur if you manually typed in the URL below. This action has been blocked because the HTTP_REFERER 
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer.php	83	$ipbx['msg']['framework']['confirmreload'] = __("Reloading will apply all configuration changes made in IssabelPBX to your PBX engine and make them active.");
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer_content.php	18	. $amp_conf['BRAND_IMAGE_ISSABELPBX_LINK_FOOT']
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer_content.php	20	. '<img id="footer_logo1" src="'.$amp_conf['BRAND_IMAGE_ISSABELPBX_FOOT'].$version_tag
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer_content.php	21	. '" alt="'.$amp_conf['BRAND_ISSABELPBX_ALT_FOOT'] .'"/></a>';
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer_content.php	27	$html .= __('IssabelPBX') . ' ' . $version . ' ' . __('is licensed under the')
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/header.php	104	. 'The IssabelPBX administration interface requires Javascript to run properly. '
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/login.php	37	$html .= '<div class="login_item_title"><a href="#" class="login_item" id="login_admin" style="background-image: url(assets/images/sys-admin.png);"/>&nbsp</a><span class="login_item_text" style="display: block;width: 160px;text-align: cente
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	10	. "<a class='navbar-item' href='".$amp_conf['BRAND_IMAGE_ISSABELPBX_LINK_LEFT']."'>";
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	13	. '" alt="' . $amp_conf['BRAND_ISSABELPBX_ALT_LEFT']
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	14	. '" title="' . $amp_conf['BRAND_ISSABELPBX_ALT_LEFT']
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	29	if ($amp_conf['USE_ISSABELPBX_MENU_CONF']) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/panel.php	9	show_view($amp_conf['VIEW_ISSABELPBX'], $template);
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/reports.php	19	show_view($amp_conf['VIEW_ISSABELPBX'], $template);
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/welcome.php	3	printf( "<h1 class='title'>%s</h1>", __("Welcome to IssabelPBX.") );
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/welcome.php	38	echo __( "If you're new to IssabelPBX, Welcome. Here are some quick instructions to get you started");
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/welcome.php	56	"If you are having any problems there is a community based <a href='%s' target='_new'>IssabelPBX Web Forum</a> where you can post
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/welcome.php	61	print( "<p>" . __("We hope you enjoy using IssabelPBX!") . "</p>\n" );
+tlaniaPBX	framework/install.php	20	include "libissabelpbx.install.php";
+tlaniaPBX	framework/install.php	29	if (!function_exists('version_compare_issabel')) {
+tlaniaPBX	framework/install.php	114	out("[ERROR] Function: 'upgrade_all' not present, libissabelpbx.install.php seems not to be installed");
+tlaniaPBX	framework/install.php	124	$rem_files[] = dirname(__FILE__) . "/libissabelpbx.install.php";
+tlaniaPBX	framework/install_amp	11	require_once ("libissabelpbx.install.php");
+tlaniaPBX	framework/install_amp	47	out("  --issabelpbxip <ip>      IssabelPBX web interface is accessed from <ip>",false);
+tlaniaPBX	framework/install_amp	48	out("  --webroot <path>         Web root where IssabelPBX will be installed",false);
+tlaniaPBX	framework/install_amp	73	out("  --set-issabelpbx-settings   Force set the internal IssabelPBX DB Settings with install time parameters",false);
+tlaniaPBX	framework/install_amp	74	out("  --installdb              Set up the IssabelPBX database",false);
+tlaniaPBX	framework/install_amp	78	out("  --uninstall              Completely Uninstall IssabelPBX",false);
+tlaniaPBX	framework/install_amp	486	foreach (array('issabelpbx_engine', 'gen_amp_conf.php') as $name) {
+tlaniaPBX	framework/install_amp	710	exec(escapeshellarg(IPBX_LIBEXEC.'/issabelpbx_engine').' chown 2>&1', $output, $retval);
+tlaniaPBX	framework/install_amp	712	out("[WARNING] issabelpbx_engine chown failed (exit $retval)");
+tlaniaPBX	framework/install_amp	916	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	framework/install_amp	919	out(_("IssabelPBX already installed, bootstrapping"));
+tlaniaPBX	framework/install_amp	921	out(_("IssabelPBX already installed, bootstrapping"));
+tlaniaPBX	framework/install_amp	978	"issabelpbxip=",
+tlaniaPBX	framework/install_amp	992	"set-issabelpbx-settings",
+tlaniaPBX	framework/install_amp	1026	$install_config_fresh = false; // se establece cuando la BD de IssabelPBX está vacía (instalación nueva)
+tlaniaPBX	framework/install_amp	1114	case "--set-issabelpbx-settings":
+tlaniaPBX	framework/install_amp	1169	case "--issabelpbxip":
+tlaniaPBX	framework/install_amp	1278	outn("Remove All IssabelPBX Tools in ".$oldampconf['AMPBIN']."?:\n [y] ");
+tlaniaPBX	framework/install_amp	1280	$files = array("archive_recordings","issabelpbx_engine", "gen_amp_conf.php", "libissabelpbx.confgen.php", "retrieve_conf", "issabelpbx-cron-scheduler.php", "issabelpbx_setting", "generate_hints.php", "module_admin", "retrieve_parse_amportal
+tlaniaPBX	framework/install_amp	1322	outn("Reinitalize & Reinstall IssabelPBX's Asterisk Database?:\n [y] ");
+tlaniaPBX	framework/install_amp	1337	fatal("Try not selecting 'y' on Reinitalize & Reinstall IssabelPBX's Asterisk Database");
+tlaniaPBX	framework/install_amp	1354	outn("Uninstall IssabelPBX's Asterisk Database?:\n [y] ");
+tlaniaPBX	framework/install_amp	1392	die("Successfully Uninstalled IssabelPBX\n");
+tlaniaPBX	framework/install_amp	1597	fatal("Asterisk 13 to 24 is required for this version of IssabelPBX; Asterisk Business Edition is not supported. Detected version is: ".$matches[1]);
+tlaniaPBX	framework/install_amp	1603	out("that your Asterisk version is compatible with IssabelPBX. Whilst this probably");
+tlaniaPBX	framework/install_amp	1814	outn("Checking state of IssabelPBX DB...");
+tlaniaPBX	framework/install_amp	1816	outn("IssabelPBX DB is empty, inserting standard rows...");
+tlaniaPBX	framework/install_amp	1827	out("IssabelPBX DB is already populated skipping");
+tlaniaPBX	framework/install_amp	1968	foreach (array('issabelpbx_engine', 'issabelpbx_setting', 'gen_amp_conf.php', 'retrieve_conf', 'module_admin') as $name) {
+tlaniaPBX	framework/install_amp	1991	exec(escapeshellarg($ipbx_libexec."/issabelpbx_engine")." admin issabelpbx_setting AMPASTERISKWEBGROUP ".escapeshellarg($runas_gid)." 2>&1", $engine_out, $retval);
+tlaniaPBX	framework/install_amp	1996	install_error("issabelpbx_engine admin issabelpbx_setting AMPASTERISKWEBGROUP failed (exit $retval)");
+tlaniaPBX	framework/install_amp	2002	$ipbx_setting = $amp_conf["AMPBIN"]."/issabelpbx_setting";
+tlaniaPBX	framework/install_amp	2006	install_step(array($ipbx_setting, $setting, $value), "issabelpbx_setting $setting");
+tlaniaPBX	framework/install_amp	2160	outn("Creating or updating issabelpbx_conf settings..");
+tlaniaPBX	framework/install_amp	2198	out("Setting issabelpbx settings from " . AMP_CONF);
+tlaniaPBX	framework/install_amp	2203	out("issabelpbx setting [$keyword] set to [$value]");
+tlaniaPBX	framework/install_amp	2205	out("issabelpbx setting [$keyword] DOES NOT EXIST, can't set to [$value]");
+tlaniaPBX	framework/install_amp	2277	exec(escapeshellarg(IPBX_LIBEXEC.'/issabelpbx_engine').' a r');
+tlaniaPBX	framework/libissabelpbx.install.php	43	usort($versions, "version_compare_issabel");
+tlaniaPBX	framework/libissabelpbx.install.php	1224	return install_step_stdin(array($ampbin."/issabelpbx_setting", 'AMPMGRPASS', '-'), $password."\n", "issabelpbx_setting AMPMGRPASS");
+tlaniaPBX	framework/libissabelpbx.install.php	1298	if (!class_exists('issabelpbx_conf')) {
+tlaniaPBX	framework/libissabelpbx.install.php	1299	include_once (__DIR__.'/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+tlaniaPBX	framework/libissabelpbx.install.php	1486	. "Description = IssabelPBX connection to the '$database' database\n"
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	7	if (!class_exists('issabelpbx_conf')) {
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	8	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+tlaniaPBX	framework/upgrades/2.11.0.47/migration.php	6	if (!class_exists('issabelpbx_conf')) {
+tlaniaPBX	framework/upgrades/2.11.0.47/migration.php	7	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	6	if (!class_exists('issabelpbx_conf')) {
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	7	include_once (__DIR__.'/../../amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php');
+tlaniaPBX	fw_langpacks/install.php	26	if (!function_exists('version_compare_issabel')) {
+tlaniaPBX	hotelwakeup/agi-bin/wake.inc.php	9	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	hotelwakeup/page.hotelwakeup.php	235	$helptext = __("Wake Up calls can be used to schedule a reminder or wakeup call to any valid destination. To schedule a call, dial the feature code assigned in IssabelPBX Feature Codes or use the form below.");
+tlaniaPBX	miscapps/page.miscapps.php	76	$helptext = __("Misc Applications are for adding feature codes that you can dial from internal phones that go to various destinations available in IssabelPBX. This is in contrast to the <strong>Misc Destinations</strong> module, which is fo
+tlaniaPBX	miscdests/page.miscdests.php	56	$helptext = __("Misc Destinations are for adding destinations that can be used by other IssabelPBX modules, generally used to route incoming calls. If you want to create feature codes that can be dialed by internal users and go to various d
+tlaniaPBX	motif/install.php	67	if(preg_match('/rtp settings are defined in the chan_motif issabelpbx module/i',$rtp_contents)) {
+tlaniaPBX	paging/functions.inc.php	274	Entrada:  número de dispositivo de IssabelPBX a llamar que requiere autoanswer
+tlaniaPBX	parking/agi-bin/parkuser.php	10	if (!function_exists('issabelpbx_amportal_setting')) {
+tlaniaPBX	parking/agi-bin/parkuser.php	50	@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+tlaniaPBX	pbdirectory/agi-bin/pbdirectory	348	if (!function_exists('issabelpbx_amportal_setting')) {
+tlaniaPBX	pbdirectory/agi-bin/pbdirectory	388	@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+tlaniaPBX	phpagiconf/page.phpagiconf.php	14	$hostname = isset($_REQUEST['hostname'])?$_REQUEST['hostname']:'issabelpbx.example.com';
+tlaniaPBX	printextensions/page.printextensions.php	60	$html_txt .= '<h2>'.__("IssabelPBX Extension Layout").'</h2>';
+tlaniaPBX	queues/bin/generate_queue_hints.php	5	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	queues/bin/queue_reset_stats.php	5	$bootstrap_settings['issabelpbx_auth']     = false;
+tlaniaPBX	queues/page.queues.php	418	<td><a href="#" class="info"><?php echo __("Agent Restrictions")?><span><?php echo __("When set to 'Call as Dialed' the queue will call an extension just as if the queue were another user. Any Follow-Me or Call Forward states active on the 
+tlaniaPBX	queues/page.queues.php	668	<td valign="top"><a href="#" class="info"><?php echo __("Static Agents") ?><span><br><?php echo __("Static agents are extensions that are assumed to always be on the queue.  Static agents do not need to 'log in' to the queue, and cannot 'lo
+tlaniaPBX	queues/page.queues.php	962	$tt .= '<li><b>'.__("No").'</b> '.__("Callers will not be admitted if all agents are paused, show an invalid state for their device, or have penalty values less then QUEUE_MAX_PENALTY (not currently set in IssabelPBX dialplan).").'</li>';
+tlaniaPBX	queues/page.queues.php	996	$tt .= '<li><b>'.__("Yes").'</b> '.__("Callers will exit if all agents are paused, show an invalid state for their device or have penalty values less then QUEUE_MAX_PENALTY (not currently set in IssabelPBX dialplan)..").'</li>';
+tlaniaPBX	recordings/popup.php	16	<TITLE>IssabelPBX Recording Review</TITLE>
+tlaniaPBX	ringgroups/page.ringgroups.php	231	<b><?php echo __("*-prim")?></b>:  <?php echo __("These modes act as described above. However, if the primary extension (first in list) is occupied, the other extensions will not be rung. If the primary is IssabelPBX DND, it won't be rung. 
+tlaniaPBX	superfecta/includes/config.php	8	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	superfecta/includes/config.php	12	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	superfecta/sources/source-Asteridex.module	19	'description' => 'Host address of the database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-CNAM_RF.module	23	$url = "http://api.cnamrf.ru/getName/{$thenumber}/?apikey={$run_param['API_Key']}&client=IssabelPBX";
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	21	'Use_Native_IssabelPBX_Connection' => array(
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	22	'description' => '<b>This setting is recommended</b>. Database connection is automatically configured using native IssabelPBX connection to the `asterisk` MySQL database. If this setting does not work, disable and manually configure databas
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	27	'description' => 'Host address of the FOP2 database. (localhost if the database is on the same server as IssabelPBX). Only required when the `Native IssabelPBX Connection` above is not enabled.',
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	32	'description' => 'Database name of the FOP2 database. Only required when the `Native IssabelPBX Connection` above is not enabled.',
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	37	'description' => 'Username used to connect to the FOP2 database. Only required when the `Native IssabelPBX Connection` above is not enabled.',
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	42	'description' => 'Password used to connect to the FOP2 database. Only required when the `Native IssabelPBX Connection` above is not enabled.',
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	87	if ($run_param['Use_Native_IssabelPBX_Connection'] != 'on') {
+tlaniaPBX	superfecta/sources/source-FOP2_Phonebook.module	123	$this->DebugPrint("Connecting to Database with native IssabelPBX credentials ....");
+tlaniaPBX	superfecta/sources/source-IssabelPBX_User_Mgr.module	15	public $description = "Look up name from the IssabelPBX User Management module";
+tlaniaPBX	superfecta/sources/source-IssabelPBX_User_Mgr.module	36	$this->DebugPrint("Searching IssabelPBX UCP ... ");
+tlaniaPBX	superfecta/sources/source-Open79XX.module	19	'description' => 'Host address of the Open79XX MySQL database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-OpenEMR.module	23	'description' => 'Host address of the OpenEMR database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-SFDatabase.module	33	'description' => 'Host address of the database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-SugarCRM.module	26	'description' => 'Host address of the Sugar database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-TAB_Reloaded.module	13	'description' => 'Host address of TAB Reloaded database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-Theaddressbook.module	22	'description' => 'Host address of The Address Book database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	superfecta/sources/source-iAddressBook.module	34	'description' => 'Host address of the database. (localhost if the database is on the same server as IssabelPBX)',
+tlaniaPBX	timeconditions/bin/schedtc.php	6	$bootstrap_settings['issabelpbx_auth'] = false;
+tlaniaPBX	timeconditions/bin/schedtc.php	58	error_log("FATAL: IssabelPBX Time Conditions {$argv[0]} failed to create temporary file: $tmp/$call_file");
+tlaniaPBX	timeconditions/bin/schedtc.php	62	error_log("ERROR: IssabelPBX Time Conditions {$argv[0]} failed to set time on temporary file: $tmp/$call_file");
+tlaniaPBX	timeconditions/bin/schedtc.php	66	error_log("FATAL: IssabelPBX Time Conditions {$argv[0]} failed to install call file: $call_spool/$call_file");
+tlaniaPBX	trunkbalance/agi-bin/sqltrunkbal.php	89	if (!function_exists('issabelpbx_amportal_setting')) {
+tlaniaPBX	trunkbalance/agi-bin/sqltrunkbal.php	129	@fwrite($stderr, "issabelpbx_amportal_setting: $key not loaded: $why\n");
+tlaniaPBX	trunkbalance/agi-bin/tbtoggle.php	20	IssabelPBX host, will allow a user to enable or disable a defined balanced trunk.
+tlaniaPBX	trunkbalance/agi-bin/trunkbalance.php	15	global $db;  // conector de la base de datos asterisk de IssabelPBX
+tlaniaPBX	userman/Userman.class.php	12	private $brand = 'IssabelPBX';
+tlaniaPBX	userman/Userman.class.php	25	if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
+tlaniaPBX	userman/Userman.class.php	35	$this->brand = DASHBOARD_ISSABELPBX_BRAND;
+tlaniaPBX	userman/Userman.class.php	163	if (!defined('DASHBOARD_ISSABELPBX_BRAND')) {
+tlaniaPBX	userman/functions.inc.php	6	if(version_compare(getVersion(), '12.0', '>=') && class_exists('IssabelPBX')) {
+tlaniaPBX	userman/views/welcome.php	2	<p style="width:80%"><?php echo sprintf(__('%s User Manager is taking the place of several modules which have attempted to create and manage users separate from Extensions. Modules such as iSymphony and RestAPI are examples of these type of
+tlaniaPBX	userman/views/welcome.php	3	<p style="width:80%"><?php echo sprintf(__('In %s User Manager you can create users that have access to Extensions or Device/User Mode Users and the settings associated with those Devices. For example, a new user can be created that can log
+tlaniaPBX	voicemail/install.php	225	$set['description'] = 'Setting this flag with generate the required dialplan to integrate with res_mwi_blf which is included with the Official IssabelPBX Distro. It allows users to subscribe to other voicemail box and be notified via BLF of

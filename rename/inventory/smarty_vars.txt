@@ -1,0 +1,11 @@
+tlania-framework	framework/html/modules/_issabelutils/themes/default/_aboutus.tpl	5	{$ABOUT_ISSABEL_CONTENT}<br />
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	250	<li><a href="#" id="dialogaboutissabel"><i class="fa fa-info-circle"></i>{$ABOUT_ISSABEL2}</a></li>
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	99	<span id="panel-header-text">{$LBL_ISSABEL_PANELS_SIDEBAR|escape:html}</span>
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	260	<li><a href="#" id="dialogaboutissabel"><i class="fa fa-info-circle"></i>{$ABOUT_ISSABEL2}</a></li>
+tlania-framework	framework/html/themes/tania/_common/index.tpl	104	<span id="panel-header-text">{$LBL_ISSABEL_PANELS_SIDEBAR|escape:html}</span>
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	260	<li><a href="#" id="dialogaboutissabel"><i class="fa fa-info-circle"></i>{$ABOUT_ISSABEL2}</a></li>
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	105	<span id="panel-header-text">{$LBL_ISSABEL_PANELS_SIDEBAR|escape:html}</span>
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	260	<li><a href="#" id="dialogaboutissabel"><i class="fa fa-info-circle"></i>{$ABOUT_ISSABEL2}</a></li>
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	105	<span id="panel-header-text">{$LBL_ISSABEL_PANELS_SIDEBAR|escape:html}</span>
+tlania-my_extension	modules/myex_config/themes/default/form.tpl	112	<label for = "template" class = "col-sm-3 control-label">{$ISSABEL_HOST_IP}</label>
+tlania-pbx	modules/qr_batch/themes/default/qrbatch.tpl	37	{$ISSABEL_HOST_IP}

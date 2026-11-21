@@ -1,0 +1,215 @@
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	22	#   bloqueando mediante el firewall de Issabel; solo cuando su acción nftables-issabel
+tlania-packetbl	README.md	25	en `%{_unitdir}` y el paquete requiere `issabel-security` y `nftables`.
+tlania-packetbl	issabel/packetbl.nft	2	# packetbl: hook NFQUEUE en la tabla nftables de Issabel.
+tlania-packetbl	issabel/packetbl.nft	5	# ExecStopPost ("nft delete chain inet issabel packetbl"). Idempotente: la
+tlania-packetbl	issabel/packetbl.nft	7	# de Issabel (issabel-security fwconfig), por lo que "add" nunca las cambia, y la
+tlania-packetbl	issabel/packetbl.nft	10	# Cadena base propia con prioridad filter + 10: la cadena input de Issabel (prioridad
+tlania-packetbl	issabel/packetbl.nft	13	# las reglas de Issabel descartan. Un ACCEPT de la cola solo termina esta cadena.
+tlania-packetbl	issabel/packetbl.nft	22	add table inet issabel
+tlania-packetbl	issabel/packetbl.nft	23	add set inet issabel whitelist_v4 { type ipv4_addr; flags interval; auto-merge; }
+tlania-packetbl	issabel/packetbl.nft	24	add chain inet issabel packetbl { type filter hook input priority filter + 10; policy accept; }
+tlania-packetbl	issabel/packetbl.nft	25	flush chain inet issabel packetbl
+tlania-packetbl	issabel/packetbl.nft	26	add rule inet issabel packetbl iif "lo" return
+tlania-packetbl	issabel/packetbl.nft	27	add rule inet issabel packetbl ip saddr @whitelist_v4 return
+tlania-packetbl	issabel/packetbl.nft	28	add rule inet issabel packetbl meta nfproto ipv4 meta l4proto { udp, tcp } th dport { 5060, 5061, 5066, 5067 } ct state new queue num 1 bypass
+tlania-packetbl	packetbl.service	17	ExecStopPost=-/usr/sbin/nft delete chain inet issabel packetbl
+tlania-packetbl	tests/check_nft.sh	2	# Verificaciones de issabel/packetbl.nft: texto estático y, cuando nft y unshare están
+tlania-packetbl	tests/check_nft.sh	10	NFT_FILE=../issabel/packetbl.nft
+tlania-packetbl	tests/check_nft.sh	18	has 'add table inet issabel' 'table inet issabel (add, never delete)'
+tlania-packetbl	tests/check_nft.sh	20	has 'add chain inet issabel packetbl { type filter hook input priority filter + 10; policy accept; }' 'own base chain after the Issabel input chain, policy accept'
+tlania-packetbl	tests/check_nft.sh	21	has 'flush chain inet issabel packetbl' 'chain flushed before its rules (idempotent)'
+tlania-packetbl	tests/check_nft.sh	26	if grep -v '^#' "$NFT_FILE" | grep -Eq '(delete|flush) (table|set)|flush chain inet issabel (input|forward|output|issabel_|geoip)|(add|insert) rule inet issabel (input|issabel_input)'; then
+tlania-packetbl	tests/check_nft.sh	49	before=$(nft list chain inet issabel input; nft list set inet issabel whitelist_v4)
+tlania-packetbl	tests/check_nft.sh	53	after=$(nft list chain inet issabel input; nft list set inet issabel whitelist_v4)
+tlania-packetbl	tests/check_nft.sh	55	echo "RULES=$(nft list chain inet issabel packetbl | grep -c "queue\|return")"
+tlania-packetbl	tests/check_nft.sh	56	nft list chain inet issabel packetbl | grep -q "queue flags bypass to 1\|queue to 1 bypass\|queue num 1 bypass" && echo QUEUE-BYPASS
+tlania-packetbl	tests/check_nft.sh	59	echo "AFTER-FLUSH=$(nft list chain inet issabel packetbl | grep -c "queue\|return")"
+tlania-packetbl	tests/check_nft.sh	60	nft delete chain inet issabel packetbl
+tlania-packetbl	tests/check_nft.sh	61	nft list table inet issabel | grep -q "chain packetbl" && echo STILL-THERE
+tlania-packetbl	tests/check_nft.sh	62	nft list set inet issabel whitelist_v4 >/dev/null && echo TABLE-KEPT
+tlania-packetbl	tests/check_nft.sh	64	nft delete table inet issabel
+tlania-packetbl	tests/check_nft.sh	76	echo "$out" | grep -q '^TABLE-KEPT$' && ok 'deleting the chain keeps the Issabel table' || ko 'deleting the chain keeps the Issabel table'
+tlania-packetbl	tests/check_spec.sh	49	yes_ "grep -qx 'ExecStopPost=-/usr/sbin/nft delete chain inet issabel packetbl' $UNIT" 'ExecStopPost deletes the chain, errors ignored'
+tlania-packetbl	tests/check_spec.sh	61	no_ "grep -rqi 'iptables' issabel/ $UNIT $BODY" 'no iptables actions shipped'
+tlania-packetbl	tests/check_spec.sh	62	no_ "test -e issabel/iptables-multiport-issabelrbl.conf" 'iptables-multiport-issabelrbl action removed'
+tlania-packetbl	tests/fixture-security-flush.nft	1	# Conjunto de reglas de issabel-security fwconfig para un firewall deshabilitado
+tlania-packetbl	tests/fixture-security-flush.nft	5	add table inet issabel
+tlania-packetbl	tests/fixture-security-flush.nft	8	add chain inet issabel input { type filter hook input priority filter; policy accept; }
+tlania-packetbl	tests/fixture-security-flush.nft	9	add chain inet issabel forward { type filter hook forward priority filter; policy accept; }
+tlania-packetbl	tests/fixture-security-flush.nft	10	add chain inet issabel output { type filter hook output priority filter; policy accept; }
+tlania-packetbl	tests/fixture-security-flush.nft	11	add chain inet issabel issabel_input
+tlania-packetbl	tests/fixture-security-flush.nft	12	add chain inet issabel issabel_forward
+tlania-packetbl	tests/fixture-security-flush.nft	13	add chain inet issabel issabel_output
+tlania-packetbl	tests/fixture-security-flush.nft	14	add chain inet issabel geoip
+tlania-packetbl	tests/fixture-security-flush.nft	15	add set inet issabel whitelist_v4 { type ipv4_addr; flags interval; auto-merge; }
+tlania-packetbl	tests/fixture-security-flush.nft	16	add set inet issabel whitelist_v6 { type ipv6_addr; flags interval; auto-merge; }
+tlania-packetbl	tests/fixture-security-flush.nft	17	flush chain inet issabel input
+tlania-packetbl	tests/fixture-security-flush.nft	18	flush chain inet issabel forward
+tlania-packetbl	tests/fixture-security-flush.nft	19	flush chain inet issabel output
+tlania-packetbl	tests/fixture-security-flush.nft	20	flush chain inet issabel issabel_input
+tlania-packetbl	tests/fixture-security-flush.nft	21	flush chain inet issabel issabel_forward
+tlania-packetbl	tests/fixture-security-flush.nft	22	flush chain inet issabel issabel_output
+tlania-packetbl	tests/fixture-security-flush.nft	23	flush chain inet issabel geoip
+tlania-packetbl	tests/fixture-security-flush.nft	24	delete chain inet issabel issabel_input
+tlania-packetbl	tests/fixture-security-flush.nft	25	delete chain inet issabel issabel_forward
+tlania-packetbl	tests/fixture-security-flush.nft	26	delete chain inet issabel issabel_output
+tlania-packetbl	tests/fixture-security-flush.nft	27	delete chain inet issabel geoip
+tlania-packetbl	tests/fixture-security-flush.nft	28	flush set inet issabel whitelist_v4
+tlania-packetbl	tests/fixture-security-flush.nft	29	flush set inet issabel whitelist_v6
+tlania-packetbl	tests/fixture-security.nft	1	# Tabla mínima del firewall de Issabel (issabel-security fwconfig, contrato D2),
+tlania-packetbl	tests/fixture-security.nft	3	add table inet issabel
+tlania-packetbl	tests/fixture-security.nft	4	add set inet issabel whitelist_v4 { type ipv4_addr; flags interval; auto-merge; }
+tlania-packetbl	tests/fixture-security.nft	5	add set inet issabel whitelist_v6 { type ipv6_addr; flags interval; auto-merge; }
+tlania-packetbl	tests/fixture-security.nft	8	add chain inet issabel input { type filter hook input priority filter; policy accept; }
+tlania-packetbl	tests/fixture-security.nft	9	add chain inet issabel forward { type filter hook forward priority filter; policy accept; }
+tlania-packetbl	tests/fixture-security.nft	10	add chain inet issabel output { type filter hook output priority filter; policy accept; }
+tlania-packetbl	tests/fixture-security.nft	11	add chain inet issabel issabel_input
+tlania-packetbl	tests/fixture-security.nft	12	add chain inet issabel issabel_forward
+tlania-packetbl	tests/fixture-security.nft	13	add chain inet issabel issabel_output
+tlania-packetbl	tests/fixture-security.nft	14	add chain inet issabel geoip
+tlania-packetbl	tests/fixture-security.nft	15	add element inet issabel whitelist_v4 { 198.51.100.0/24 }
+tlania-packetbl	tests/fixture-security.nft	16	add rule inet issabel input ip saddr @whitelist_v4 accept
+tlania-packetbl	tests/fixture-security.nft	17	add rule inet issabel input ip6 saddr @whitelist_v6 accept
+tlania-packetbl	tests/fixture-security.nft	20	add rule inet issabel input ct state established,related accept
+tlania-packetbl	tests/fixture-security.nft	21	add rule inet issabel input iif "lo" accept
+tlania-packetbl	tests/fixture-security.nft	22	add rule inet issabel input jump geoip
+tlania-packetbl	tests/fixture-security.nft	23	add rule inet issabel input jump issabel_input
+tlania-security	README.md	29	atómica con `nft -f`; `issabel-firewall.service` la restaura al arrancar. No se usan
+tlania-security	README.md	95	- portknock: `issabel-portknock-validate` y `-cleanup` (root) ya no abren `acl.db` ni `iptables.db` (son de `asterisk`): las consultas corren en un proceso hijo como `asterisk`.
+tlania-security	modules/sec_fb_admin/configs/default.conf.php	25	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/iptables.db";
+tlania-security	modules/sec_fb_banned/configs/default.conf.php	26	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/iptables.db";
+tlania-security	modules/sec_portknock_if/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/iptables.db";
+tlania-security	modules/sec_portknock_users/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/iptables.db";
+tlania-security	modules/sec_ports/configs/default.conf.php	28	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/iptables.db";
+tlania-security	modules/sec_whitelist/configs/default.conf.php	27	$arrConfModule['dsn_conn_database'] = "sqlite3:///$arrConf[issabel_dbdir]/iptables.db";
+tlania-security	setup/installer.php	27	* issabel-dbprocess creó o actualizó iptables.db y countries.db. No ejecuta
+tlania-security	setup/usr/lib/systemd/system/issabel-firewall.service	1	# Issabel firewall: loads table inet issabel (nftables) from
+tlania-security	setup/usr/lib/systemd/system/issabel-firewall.service	9	Description=Issabel firewall (nftables table inet issabel)
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	25	Backend del firewall de Issabel: nftables nativo (tabla inet issabel).
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	32	table inet issabel
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	39	chain issabel_input/_forward/_output, geoip
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	43	replies accept -> jump geoip -> jump issabel_input (reglas de iptables.db).
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1120	fw_err(($boot ? 'WARNING' : 'ERR').": firewalld is active. The Issabel firewall manages nftables directly and ".
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1122	"drop rules (table inet issabel). Stop and disable firewalld (systemctl disable --now firewalld) and retry.\n");
+tlania-security	tests/f2b_action_test.php	25	$D2_SETS = "add table inet issabel\n".
+tlania-security	tests/f2b_action_test.php	31	'iptables-multiport-issabel action is gone');
+tlania-security	tests/f2b_action_test.php	33	ok(is_array($ini) && isset($ini['Definition']), 'nftables-issabel.conf parses with a [Definition] section');
+tlania-security	tests/f2b_action_test.php	131	"unban {$u[0]}: nft destroy element inet issabel {$u[1]}");
+tlania-security	tests/f2b_client_test.php	26	// instancias): con nftables-issabel eso registraba dos filas en attacks.db por bloqueo.
+tlania-security	tests/fw_golden_default.nft	1	add table inet issabel
+tlania-security	tests/fw_golden_default.nft	4	add chain inet issabel input { type filter hook input priority filter; policy accept; }
+tlania-security	tests/fw_golden_default.nft	5	add chain inet issabel forward { type filter hook forward priority filter; policy accept; }
+tlania-security	tests/fw_golden_default.nft	6	add chain inet issabel output { type filter hook output priority filter; policy accept; }
+tlania-security	tests/fw_golden_default.nft	7	add chain inet issabel issabel_input
+tlania-security	tests/fw_golden_default.nft	8	add chain inet issabel issabel_forward
+tlania-security	tests/fw_golden_default.nft	9	add chain inet issabel issabel_output
+tlania-security	tests/fw_golden_default.nft	10	add chain inet issabel geoip
+tlania-security	tests/fw_golden_default.nft	11	add set inet issabel whitelist_v4 { type ipv4_addr; flags interval; auto-merge; }
+tlania-security	tests/fw_golden_default.nft	12	add set inet issabel whitelist_v6 { type ipv6_addr; flags interval; auto-merge; }
+tlania-security	tests/fw_golden_default.nft	13	flush chain inet issabel input
+tlania-security	tests/fw_golden_default.nft	14	flush chain inet issabel forward
+tlania-security	tests/fw_golden_default.nft	15	flush chain inet issabel output
+tlania-security	tests/fw_golden_default.nft	16	flush chain inet issabel issabel_input
+tlania-security	tests/fw_golden_default.nft	17	flush chain inet issabel issabel_forward
+tlania-security	tests/fw_golden_default.nft	18	flush chain inet issabel issabel_output
+tlania-security	tests/fw_golden_default.nft	19	flush chain inet issabel geoip
+tlania-security	tests/fw_golden_default.nft	20	flush set inet issabel whitelist_v4
+tlania-security	tests/fw_golden_default.nft	21	flush set inet issabel whitelist_v6
+tlania-security	tests/fw_golden_default.nft	22	add element inet issabel whitelist_v4 { 203.0.113.5, 198.51.100.0/24 }
+tlania-security	tests/fw_golden_default.nft	23	add element inet issabel whitelist_v6 { 2001:db8:1::/48 }
+tlania-security	tests/fw_golden_default.nft	24	add rule inet issabel input ip saddr @whitelist_v4 accept
+tlania-security	tests/fw_golden_default.nft	25	add rule inet issabel input ip6 saddr @whitelist_v6 accept
+tlania-security	tests/fw_golden_default.nft	28	add rule inet issabel input ct state established,related accept
+tlania-security	tests/fw_golden_default.nft	29	add rule inet issabel input iif "lo" accept
+tlania-security	tests/fw_golden_default.nft	30	add rule inet issabel input icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, nd-router-solicit } accept
+tlania-security	tests/fw_golden_default.nft	31	add rule inet issabel input ip6 saddr fe80::/10 udp sport 547 udp dport 546 accept
+tlania-security	tests/fw_golden_default.nft	32	add rule inet issabel input jump geoip
+tlania-security	tests/fw_golden_default.nft	33	add rule inet issabel input jump issabel_input
+tlania-security	tests/fw_golden_default.nft	34	add rule inet issabel forward jump issabel_forward
+tlania-security	tests/fw_golden_default.nft	35	add rule inet issabel output jump issabel_output
+tlania-security	tests/fw_golden_default.nft	36	add rule inet issabel issabel_input iifname "lo" accept
+tlania-security	tests/fw_golden_default.nft	37	add rule inet issabel issabel_input meta l4proto { icmp, ipv6-icmp } accept
+tlania-security	tests/fw_golden_default.nft	38	add rule inet issabel issabel_input udp dport 67-68 accept
+tlania-security	tests/fw_golden_default.nft	39	add rule inet issabel issabel_input tcp dport 4445 accept
+tlania-security	tests/fw_golden_default.nft	40	add rule inet issabel issabel_input tcp dport 8088-8089 accept
+tlania-security	tests/fw_golden_default.nft	41	add rule inet issabel issabel_input tcp dport 5281 accept
+tlania-security	tests/fw_golden_default.nft	42	add rule inet issabel issabel_input udp dport 5004-5082 accept
+tlania-security	tests/fw_golden_default.nft	43	add rule inet issabel issabel_input udp dport 4569 accept
+tlania-security	tests/fw_golden_default.nft	44	add rule inet issabel issabel_input udp dport 5036 accept
+tlania-security	tests/fw_golden_default.nft	45	add rule inet issabel issabel_input udp dport 10000-20000 accept
+tlania-security	tests/fw_golden_default.nft	46	add rule inet issabel issabel_input udp dport 2727 accept
+tlania-security	tests/fw_golden_default.nft	47	add rule inet issabel issabel_input udp sport 53 accept
+tlania-security	tests/fw_golden_default.nft	48	add rule inet issabel issabel_input udp dport 69 accept
+tlania-security	tests/fw_golden_default.nft	49	add rule inet issabel issabel_input tcp dport 22 accept
+tlania-security	tests/fw_golden_default.nft	50	add rule inet issabel issabel_input tcp dport 25 accept
+tlania-security	tests/fw_golden_default.nft	51	add rule inet issabel issabel_input tcp dport 80 accept
+tlania-security	tests/fw_golden_default.nft	52	add rule inet issabel issabel_input tcp dport 110 accept
+tlania-security	tests/fw_golden_default.nft	53	add rule inet issabel issabel_input tcp dport 143 accept
+tlania-security	tests/fw_golden_default.nft	54	add rule inet issabel issabel_input tcp dport 443 accept
+tlania-security	tests/fw_golden_default.nft	55	add rule inet issabel issabel_input tcp dport 993 accept
+tlania-security	tests/fw_golden_default.nft	56	add rule inet issabel issabel_input tcp dport 995 accept
+tlania-security	tests/fw_golden_default.nft	57	add rule inet issabel issabel_input tcp dport 5222 accept
+tlania-security	tests/fw_golden_default.nft	58	add rule inet issabel issabel_input tcp dport 9090 accept
+tlania-security	tests/fw_golden_default.nft	59	add rule inet issabel issabel_input tcp dport 5060 accept
+tlania-security	tests/fw_golden_default.nft	60	add rule inet issabel issabel_input tcp dport 5061 accept
+tlania-security	tests/fw_golden_default.nft	61	add rule inet issabel issabel_input ct state { established, related } accept
+tlania-security	tests/fw_golden_default.nft	62	add rule inet issabel issabel_input tcp dport 587 accept
+tlania-security	tests/fw_golden_default.nft	63	add rule inet issabel issabel_input reject
+tlania-security	tests/fw_golden_default.nft	64	add rule inet issabel issabel_forward reject
+tlania-security	tests/fw_nft_test.php	3	* Pruebas del backend nftables de setup/usr/share/issabel/privileged/fwconfig
+tlania-security	tests/fw_nft_test.php	201	$ACTIVE_FX = array('nft -j list chain inet issabel issabel_input' => json_chain('issabel_input'));
+tlania-security	tests/fw_nft_test.php	323	fixtures(array('nft -j list chain inet issabel geoip' => json_chain('geoip', array(geo_expr('geoip_cn_v4', 'drop'), geo_expr('geoip_cn_v6', 'drop')))));
+tlania-security	tests/fw_nft_test.php	326	$expect = "add table inet issabel
+tlania-security	tests/fw_nft_test.php	329	add chain inet issabel input { type filter hook input priority filter; policy accept; }
+tlania-security	tests/fw_nft_test.php	330	add chain inet issabel forward { type filter hook forward priority filter; policy accept; }
+tlania-security	tests/fw_nft_test.php	331	add chain inet issabel output { type filter hook output priority filter; policy accept; }
+tlania-security	tests/fw_nft_test.php	332	add chain inet issabel issabel_input
+tlania-security	tests/fw_nft_test.php	333	add chain inet issabel issabel_forward
+tlania-security	tests/fw_nft_test.php	334	add chain inet issabel issabel_output
+tlania-security	tests/fw_nft_test.php	335	add chain inet issabel geoip
+tlania-security	tests/fw_nft_test.php	338	flush chain inet issabel input
+tlania-security	tests/fw_nft_test.php	339	flush chain inet issabel forward
+tlania-security	tests/fw_nft_test.php	340	flush chain inet issabel output
+tlania-security	tests/fw_nft_test.php	341	flush chain inet issabel issabel_input
+tlania-security	tests/fw_nft_test.php	342	flush chain inet issabel issabel_forward
+tlania-security	tests/fw_nft_test.php	343	flush chain inet issabel issabel_output
+tlania-security	tests/fw_nft_test.php	344	flush chain inet issabel geoip
+tlania-security	tests/fw_nft_test.php	345	delete chain inet issabel issabel_input
+tlania-security	tests/fw_nft_test.php	346	delete chain inet issabel issabel_forward
+tlania-security	tests/fw_nft_test.php	347	delete chain inet issabel issabel_output
+tlania-security	tests/fw_nft_test.php	348	delete chain inet issabel geoip
+tlania-security	tests/fw_nft_test.php	374	$GLOBALS['ISSABEL_PRIV_PATHS']['iptables_db'] = "$tmp/missing-dir/iptables.db";
+tlania-security	tests/fw_nft_test.php	382	$GLOBALS['ISSABEL_PRIV_PATHS']['iptables_db'] = "$tmp/iptables.db";
+tlania-security	tests/fw_nft_test.php	532	check($rc === 0 && $out === "ISSABEL FIREWALL enabled\n", '--isactive enabled from nft -j chain listing');
+tlania-security	tests/fw_nft_test.php	535	check($rc === 1 && $out === "ISSABEL FIREWALL disabled\n", '--isactive disabled when the chain is missing');
+tlania-security	tests/fw_nft_test.php	536	fixtures(array('nft -j list chain inet issabel issabel_input' => 'not json'));
+tlania-security	tests/fw_nft_test.php	539	fixtures(array('nft -j list chain inet issabel issabel_input' => json_chain('other')));
+tlania-security	tests/fw_nft_test.php	541	check($rc === 1, '--isactive requires the issabel_input chain object');
+tlania-security	tests/fw_nft_test.php	548	fixtures(array('nft -j list chain inet issabel geoip' => $geoChain));
+tlania-security	tests/fw_nft_test.php	603	fixtures($ACTIVE_FX + array('nft -j list chain inet issabel geoip' => json_chain('geoip', array(geo_expr('geoip_ru_v4', 'drop')))));
+tlania-security	tests/fw_nft_test.php	609	check(count($l) == 1 && strpos($text, "add chain inet issabel geoip\nflush chain inet issabel geoip\ndelete set inet issabel geoip_ru_v4\n") === 0
+tlania-security	tests/fw_nft_test.php	733	$GLOBALS["ISSABEL_PRIV_PATHS"] = array("nft" => '.var_export($nftReal, TRUE).', "systemctl" => '.var_export("$bin/systemctl", TRUE).',
+tlania-security	tests/fw_nft_test.php	750	echo '== geoip'; $nft list chain inet issabel geoip
+tlania-security	tests/fw_nft_test.php	752	echo '== wl'; $nft list set inet issabel whitelist_v4
+tlania-security	tests/fw_nft_test.php	755	echo '== after flush'; $nft list table inet issabel
+tlania-security	tests/fw_nft_test.php	766	check(strpos($out, "ISSABEL FIREWALL enabled\n") !== FALSE, '--isactive parses real nft -j output');
+tlania-security	tests/packaging_test.sh	89	check "spec: %preun deletes table inet issabel on erase, after disabling the units" \
+tlania-security	tests/packaging_test.sh	90	awk '/^if \[ \$1 -eq 0 \]/{e=1} e && /disable issabel-firewall/{d=1} e && d && /nft delete table inet issabel/{ok=1} /^fi$/{e=0} END{exit !ok}' <<<"$PREUN"
+tlania-security	tests/spec_setup_modules_test.php	47	// iptables.db tal como la deja issabel-dbprocess, sin las columnas heredadas
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	11	El firewall de Issabel (módulo security, `issabel-firewall.service`, tabla nftables
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	16	firewalld is active. The Issabel firewall manages nftables directly and cannot run
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	53	nft list tables                                    # table inet issabel
+tlaniaPBX	tests/real-server/11_services.sh	51	# un toque armado por el cliente de ejemplo en Go, issabel-portknock-validate y la regla nft generada.
+tlaniaPBX	tests/real-server/11_services.sh	92	nft list chain inet issabel issabel_input 2>/dev/null | grep -E "$KIP" | head -3 | sed 's/^/  nft: /'
+tlaniaPBX	tests/real-server/11_services.sh	93	expect "portknock: nft accepts $KIP -> tcp 9 on $IFACE" sh -c "nft list table inet issabel | grep -E 'iifname \"$IFACE\".*ip saddr $KIP.*tcp dport 9.*accept' -q"
+tlaniaPBX	tests/real-server/11_services.sh	106	expect "portknock: nft grant gone" sh -c "! nft list table inet issabel | grep -q '$KIP'"
+tlaniaPBX	tests/real-server/11_services.sh	183	nftlist() { nft list table inet issabel | sed -E 's/ expires [0-9a-z]+//g'; }
+tlaniaPBX	tests/real-server/11_services.sh	188	expect "nft: not loaded yet before Apply (exec_in_sys pending)" sh -c "! nft list table inet issabel | grep -q '192.0.2.0/24'"
+tlaniaPBX	tests/real-server/11_services.sh	191	nft list table inet issabel | grep -n '192.0.2.0/24' | sed 's/^/  nft: /'
+tlaniaPBX	tests/real-server/11_services.sh	192	expect "nft: rule present after apply" sh -c "nft list table inet issabel | grep -qE 'ip saddr 192.0.2.0/24 tcp dport 9 .*drop'"
+tlaniaPBX	tests/real-server/11_services.sh	196	expect "nft: rule gone after delete" sh -c "! nft list table inet issabel | grep -q '192.0.2.0/24'"
+tlaniaPBX	tests/real-server/11_services.sh	202	expect "SSH still accepted in nft (tcp dport 22 accept)" sh -c "nft list table inet issabel | grep -qE 'tcp dport 22 .*accept'"
+tlania-distro	docker/tests/gui_functional_b.sh	88	nft list chain inet issabel issabel_input >/dev/null 2>&1 && nft list chain inet issabel issabel_input | grep -q reject && FW_WAS_ACTIVE=1
+tlania-distro	docker/tests/gui_functional_b.sh	102	[ -n "$(sqlite3 /var/www/db/iptables.db "select id from filter where protocol='GEOIP' and countries='AQ'")" ] && /usr/bin/issabel-helper fwconfig --none_country=AQ >/dev/null 2>&1
+tlania-distro	docker/tests/gui_functional_b.sh	305	expect fw_nft_loaded sh -c 'nft list tables | grep -q "inet issabel"'
+tlania-distro	docker/tests/gui_functional_b.sh	309	expect fw_nft_flushed sh -c '! nft list chain inet issabel issabel_input >/dev/null 2>&1 || [ $(nft list chain inet issabel issabel_input | grep -c reject) = 0 ]'

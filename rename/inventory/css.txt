@@ -1,0 +1,204 @@
+tlania-framework	framework/html/themes/farsi_rtl/css/rtl.css	93	table.issabel-standard-table>thead>tr, table.issabel-standard-table>tfoot>tr{
+tlania-framework	framework/html/themes/farsi_rtl/css/rtl.css	97	table.issabel-standard-table>thead>tr>th:first-child{
+tlania-framework	framework/html/themes/farsi_rtl/css/rtl.css	100	table.issabel-standard-table>thead>tr>th:last-child{
+tlania-framework	framework/html/themes/farsi_rtl/css/rtl.css	103	table.issabel-standard-table>tbody>tr>td{
+tlania-framework	framework/html/themes/farsi_rtl/css/rtl.css	143	table.issabel-standard-table>tfoot>tr>th:first-child{
+tlania-framework	framework/html/themes/farsi_rtl/css/rtl.css	147	table.issabel-standard-table>tfoot>tr>th:last-child{
+tlania-framework	framework/html/themes/farsi_rtl/styles.css	1290	.neo-modal-issabel-popup-blockmask {
+tlania-framework	framework/html/themes/farsi_rtl/styles.css	1298	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/farsi_rtl/styles.css	1319	.neo-modal-issabel-popup-title {
+tlania-framework	framework/html/themes/farsi_rtl/styles.css	1330	.neo-modal-issabel-popup-close {
+tlania-framework	framework/html/themes/farsi_rtl/styles.css	1339	.neo-modal-issabel-popup-content {
+tlania-framework	framework/html/themes/farsi_rtl/table.css	116	table.issabel-standard-table
+tlania-framework	framework/html/themes/farsi_rtl/table.css	121	table.issabel-standard-table>thead>tr,
+tlania-framework	framework/html/themes/farsi_rtl/table.css	122	table.issabel-standard-table>tfoot>tr
+tlania-framework	framework/html/themes/farsi_rtl/table.css	132	table.issabel-standard-table>thead>tr>td,
+tlania-framework	framework/html/themes/farsi_rtl/table.css	133	table.issabel-standard-table>tfoot>tr>td
+tlania-framework	framework/html/themes/farsi_rtl/table.css	139	table.issabel-standard-table>thead>tr>th,
+tlania-framework	framework/html/themes/farsi_rtl/table.css	140	table.issabel-standard-table>tfoot>tr>th
+tlania-framework	framework/html/themes/farsi_rtl/table.css	153	table.issabel-standard-table>thead>tr>th:first-child
+tlania-framework	framework/html/themes/farsi_rtl/table.css	157	table.issabel-standard-table>thead>tr>th:last-child
+tlania-framework	framework/html/themes/farsi_rtl/table.css	161	table.issabel-standard-table>tfoot>tr>th:first-child
+tlania-framework	framework/html/themes/farsi_rtl/table.css	165	table.issabel-standard-table>tfoot>tr>th:last-child
+tlania-framework	framework/html/themes/farsi_rtl/table.css	170	table.issabel-standard-table>thead>tr>th a.link_summary_off,
+tlania-framework	framework/html/themes/farsi_rtl/table.css	171	table.issabel-standard-table>tfoot>tr>th a.link_summary_off
+tlania-framework	framework/html/themes/farsi_rtl/table.css	177	table.issabel-standard-table>thead>tr>th a.link_summary_on,
+tlania-framework	framework/html/themes/farsi_rtl/table.css	178	table.issabel-standard-table>tfoot>tr>th a.link_summary_on
+tlania-framework	framework/html/themes/farsi_rtl/table.css	185	table.issabel-standard-table>tbody>tr {
+tlania-framework	framework/html/themes/farsi_rtl/table.css	189	table.issabel-standard-table>tbody>tr:hover {
+tlania-framework	framework/html/themes/farsi_rtl/table.css	193	table.issabel-standard-table>tbody>tr>td {
+tlania-framework	framework/html/themes/tania/css/tania-pbx.css	2	* TLANIA "tania" — IssabelPBX (/admin/) skin.
+tlania-framework	framework/html/themes/tania/css/tania-pbx.css	3	* Injected by tania.js into the same-origin #myframe iframe; IssabelPBX files are never modified.
+tlania-framework	framework/html/themes/tania/css/tania-pbx.css	181	/* ------------------------------------------------ IssabelPBX dashboard (display=index) */
+tlania-framework	framework/html/themes/tania/css/tania-pbx.css	241	/* ------------------------------------------------ brand replacement inside IssabelPBX */
+tlania-framework	framework/html/themes/tania/css/tania.css	310	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/tania/css/tania.css	314	.neo-modal-issabel-popup-title { color: var(--tl-text) !important; font-family: var(--tl-font-display); border-bottom: 1px solid var(--tl-border-soft); }
+tlania-framework	framework/html/themes/tania/css/tania.css	315	.neo-modal-issabel-popup-blockmask { background: rgba(0, 0, 0, .55) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	449	/* ===================================================================== brand replacement (Issabel logos -> TLANIA), CSS only */
+tlania-framework	framework/html/themes/tania/css/tania.css	450	/* el indicador de carga lo fija dashboard/appletgrid.tpl en /themes/tania/images/issabel_logo_pattern.png */
+tlania-framework	framework/html/themes/tania/css/tania.css	452	/* About / Registration dialogs draw the Issabel lottie logo inside #animIssabel */
+tlania-framework	framework/html/themes/tania/css/tania.css	453	#animIssabel { background: url(../images/tania/tania-logo.webp) center / contain no-repeat; }
+tlania-framework	framework/html/themes/tania/css/tania.css	454	#animIssabel > svg { display: none !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	509	.neo-modal-issabel-popup-content { color: var(--tl-text) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	510	.neo-modal-issabel-popup-content :is(p, span, div, td, label, b, strong, font) { color: inherit !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	511	.neo-modal-issabel-popup-content a { color: var(--tl-link) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	512	.neo-modal-issabel-popup-content a:hover { color: var(--tl-gold-text) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	513	.neo-modal-issabel-popup-content :is(input[type=text], input[type=password], input[type=email], input:not([type]), select, textarea) {
+tlania-framework	framework/html/themes/tania/css/tania.css	516	.neo-modal-issabel-popup-content :is(input, select, textarea):focus { border-color: var(--tl-focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-glow) 22%, transparent) !important; outline: none; }
+tlania-framework	framework/html/themes/tania/css/tania.css	517	.neo-modal-issabel-popup-content :is(.input-group-addon, .input-group-text) { background: var(--tl-surface-raised) !important; color: var(--tl-gold-text) !important; border-color: var(--tl-border) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	518	.neo-modal-issabel-popup-content :is(button, input[type=button], input[type=submit], .btn) {
+tlania-framework	framework/html/themes/tania/css/tania.css	521	.neo-modal-issabel-popup-content :is(button, input[type=button], input[type=submit], .btn):hover { border-color: var(--tl-gold-text) !important; color: var(--tl-gold-text) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	522	.neo-modal-issabel-popup-content :is(.btn-primary, .btn-warning, .btn-success, #register_button, .register) {
+tlania-framework	framework/html/themes/tania/css/tania.css	525	.neo-modal-issabel-popup-content table { background: transparent !important; color: var(--tl-text) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	526	.neo-modal-issabel-popup-content :is(th, td) { border-color: var(--tl-border-soft) !important; background: transparent !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	527	.neo-modal-issabel-popup-content th { background: var(--tl-surface-raised) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	528	.neo-modal-issabel-popup-close { filter: invert(1) brightness(1.4); opacity: .8; }
+tlania-framework	framework/html/themes/tania/css/tania.css	530	.neo-modal-issabel-popup-content .btn-shine {
+tlania-framework	framework/html/themes/tania/css/tania.css	534	.neo-modal-issabel-popup-content :is(.cloud-login-img-in, .cloud-login-img-input, img[src*="icon_user"], img[src*="icon_password"]) {
+tlania-framework	framework/html/themes/tania/css/tania.css	539	/* Issabel modules hardcode <font color="green">, style="color:red", etc. tuned for white pages. */
+tlania-framework	framework/html/themes/tania/css/tania.css	540	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="green" i], font[color="#008000" i], font[color="#00ff00" i], font[color="lime" i], [style*="color: green" i], [style*="color:green" i], [style*="color: #008
+tlania-framework	framework/html/themes/tania/css/tania.css	541	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="red" i], font[color="#ff0000" i], font[color="#f00" i], font[color="#cc0000" i], [style*="color: red" i], [style*="color:red" i], [style*="color: #ff0000" i
+tlania-framework	framework/html/themes/tania/css/tania.css	542	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="blue" i], font[color="#0000ff" i], [style*="color: blue" i], [style*="color:blue" i]) { color: var(--tl-info) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	543	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="orange" i], font[color="#ff9900" i], [style*="color: orange" i], [style*="color:orange" i]) { color: var(--tl-warning) !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	544	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color], [style*="color"]) :is(b, strong, span) { color: inherit !important; }
+tlania-framework	framework/html/themes/tania/css/tania.css	552	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="gray" i], font[color="grey" i], font[color="#808080" i], font[color="#999999" i], [style*="color: gray" i], [style*="color:gray" i]) { color: var(--tl-text-
+tlania-framework	framework/html/themes/tania/styles.css	1295	.neo-modal-issabel-popup-blockmask {
+tlania-framework	framework/html/themes/tania/styles.css	1303	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/tania/styles.css	1324	.neo-modal-issabel-popup-title {
+tlania-framework	framework/html/themes/tania/styles.css	1335	.neo-modal-issabel-popup-close {
+tlania-framework	framework/html/themes/tania/styles.css	1344	.neo-modal-issabel-popup-content {
+tlania-framework	framework/html/themes/tania/table.css	116	table.issabel-standard-table
+tlania-framework	framework/html/themes/tania/table.css	121	table.issabel-standard-table>thead>tr,
+tlania-framework	framework/html/themes/tania/table.css	122	table.issabel-standard-table>tfoot>tr
+tlania-framework	framework/html/themes/tania/table.css	132	table.issabel-standard-table>thead>tr>td,
+tlania-framework	framework/html/themes/tania/table.css	133	table.issabel-standard-table>tfoot>tr>td
+tlania-framework	framework/html/themes/tania/table.css	139	table.issabel-standard-table>thead>tr>th,
+tlania-framework	framework/html/themes/tania/table.css	140	table.issabel-standard-table>tfoot>tr>th
+tlania-framework	framework/html/themes/tania/table.css	153	table.issabel-standard-table>thead>tr>th:first-child
+tlania-framework	framework/html/themes/tania/table.css	157	table.issabel-standard-table>thead>tr>th:last-child
+tlania-framework	framework/html/themes/tania/table.css	161	table.issabel-standard-table>tfoot>tr>th:first-child
+tlania-framework	framework/html/themes/tania/table.css	165	table.issabel-standard-table>tfoot>tr>th:last-child
+tlania-framework	framework/html/themes/tania/table.css	170	table.issabel-standard-table>thead>tr>th a.link_summary_off,
+tlania-framework	framework/html/themes/tania/table.css	171	table.issabel-standard-table>tfoot>tr>th a.link_summary_off
+tlania-framework	framework/html/themes/tania/table.css	177	table.issabel-standard-table>thead>tr>th a.link_summary_on,
+tlania-framework	framework/html/themes/tania/table.css	178	table.issabel-standard-table>tfoot>tr>th a.link_summary_on
+tlania-framework	framework/html/themes/tania/table.css	185	table.issabel-standard-table>tbody>tr {
+tlania-framework	framework/html/themes/tania/table.css	189	table.issabel-standard-table>tbody>tr:hover {
+tlania-framework	framework/html/themes/tania/table.css	193	table.issabel-standard-table>tbody>tr>td {
+tlania-framework	framework/html/themes/tania2/css/tania-os.css	221	/* the Issabel search keeps working when moved into the menu bar */
+tlania-framework	framework/html/themes/tania2/css/tania-pbx.css	2	* TLANIA "tania" — IssabelPBX (/admin/) skin.
+tlania-framework	framework/html/themes/tania2/css/tania-pbx.css	3	* Injected by tania.js into the same-origin #myframe iframe; IssabelPBX files are never modified.
+tlania-framework	framework/html/themes/tania2/css/tania-pbx.css	181	/* ------------------------------------------------ IssabelPBX dashboard (display=index) */
+tlania-framework	framework/html/themes/tania2/css/tania-pbx.css	241	/* ------------------------------------------------ brand replacement inside IssabelPBX */
+tlania-framework	framework/html/themes/tania2/css/tania.css	310	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/tania2/css/tania.css	314	.neo-modal-issabel-popup-title { color: var(--tl-text) !important; font-family: var(--tl-font-display); border-bottom: 1px solid var(--tl-border-soft); }
+tlania-framework	framework/html/themes/tania2/css/tania.css	315	.neo-modal-issabel-popup-blockmask { background: rgba(0, 0, 0, .55) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	449	/* ===================================================================== brand replacement (Issabel logos -> TLANIA), CSS only */
+tlania-framework	framework/html/themes/tania2/css/tania.css	450	/* el indicador de carga lo fija dashboard/appletgrid.tpl en /themes/tania2/images/issabel_logo_pattern.png */
+tlania-framework	framework/html/themes/tania2/css/tania.css	452	/* About / Registration dialogs draw the Issabel lottie logo inside #animIssabel */
+tlania-framework	framework/html/themes/tania2/css/tania.css	453	#animIssabel { background: url(../images/tania/tania-logo.webp) center / contain no-repeat; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	454	#animIssabel > svg { display: none !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	509	.neo-modal-issabel-popup-content { color: var(--tl-text) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	510	.neo-modal-issabel-popup-content :is(p, span, div, td, label, b, strong, font) { color: inherit !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	511	.neo-modal-issabel-popup-content a { color: var(--tl-link) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	512	.neo-modal-issabel-popup-content a:hover { color: var(--tl-gold-text) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	513	.neo-modal-issabel-popup-content :is(input[type=text], input[type=password], input[type=email], input:not([type]), select, textarea) {
+tlania-framework	framework/html/themes/tania2/css/tania.css	516	.neo-modal-issabel-popup-content :is(input, select, textarea):focus { border-color: var(--tl-focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-glow) 22%, transparent) !important; outline: none; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	517	.neo-modal-issabel-popup-content :is(.input-group-addon, .input-group-text) { background: var(--tl-surface-raised) !important; color: var(--tl-gold-text) !important; border-color: var(--tl-border) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	518	.neo-modal-issabel-popup-content :is(button, input[type=button], input[type=submit], .btn) {
+tlania-framework	framework/html/themes/tania2/css/tania.css	521	.neo-modal-issabel-popup-content :is(button, input[type=button], input[type=submit], .btn):hover { border-color: var(--tl-gold-text) !important; color: var(--tl-gold-text) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	522	.neo-modal-issabel-popup-content :is(.btn-primary, .btn-warning, .btn-success, #register_button, .register) {
+tlania-framework	framework/html/themes/tania2/css/tania.css	525	.neo-modal-issabel-popup-content table { background: transparent !important; color: var(--tl-text) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	526	.neo-modal-issabel-popup-content :is(th, td) { border-color: var(--tl-border-soft) !important; background: transparent !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	527	.neo-modal-issabel-popup-content th { background: var(--tl-surface-raised) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	528	.neo-modal-issabel-popup-close { filter: invert(1) brightness(1.4); opacity: .8; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	530	.neo-modal-issabel-popup-content .btn-shine {
+tlania-framework	framework/html/themes/tania2/css/tania.css	534	.neo-modal-issabel-popup-content :is(.cloud-login-img-in, .cloud-login-img-input, img[src*="icon_user"], img[src*="icon_password"]) {
+tlania-framework	framework/html/themes/tania2/css/tania.css	539	/* Issabel modules hardcode <font color="green">, style="color:red", etc. tuned for white pages. */
+tlania-framework	framework/html/themes/tania2/css/tania.css	540	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="green" i], font[color="#008000" i], font[color="#00ff00" i], font[color="lime" i], [style*="color: green" i], [style*="color:green" i], [style*="color: #008
+tlania-framework	framework/html/themes/tania2/css/tania.css	541	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="red" i], font[color="#ff0000" i], font[color="#f00" i], font[color="#cc0000" i], [style*="color: red" i], [style*="color:red" i], [style*="color: #ff0000" i
+tlania-framework	framework/html/themes/tania2/css/tania.css	542	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="blue" i], font[color="#0000ff" i], [style*="color: blue" i], [style*="color:blue" i]) { color: var(--tl-info) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	543	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="orange" i], font[color="#ff9900" i], [style*="color: orange" i], [style*="color:orange" i]) { color: var(--tl-warning) !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	544	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color], [style*="color"]) :is(b, strong, span) { color: inherit !important; }
+tlania-framework	framework/html/themes/tania2/css/tania.css	552	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="gray" i], font[color="grey" i], font[color="#808080" i], font[color="#999999" i], [style*="color: gray" i], [style*="color:gray" i]) { color: var(--tl-text-
+tlania-framework	framework/html/themes/tania2/styles.css	1295	.neo-modal-issabel-popup-blockmask {
+tlania-framework	framework/html/themes/tania2/styles.css	1303	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/tania2/styles.css	1324	.neo-modal-issabel-popup-title {
+tlania-framework	framework/html/themes/tania2/styles.css	1335	.neo-modal-issabel-popup-close {
+tlania-framework	framework/html/themes/tania2/styles.css	1344	.neo-modal-issabel-popup-content {
+tlania-framework	framework/html/themes/tania2/table.css	116	table.issabel-standard-table
+tlania-framework	framework/html/themes/tania2/table.css	121	table.issabel-standard-table>thead>tr,
+tlania-framework	framework/html/themes/tania2/table.css	122	table.issabel-standard-table>tfoot>tr
+tlania-framework	framework/html/themes/tania2/table.css	132	table.issabel-standard-table>thead>tr>td,
+tlania-framework	framework/html/themes/tania2/table.css	133	table.issabel-standard-table>tfoot>tr>td
+tlania-framework	framework/html/themes/tania2/table.css	139	table.issabel-standard-table>thead>tr>th,
+tlania-framework	framework/html/themes/tania2/table.css	140	table.issabel-standard-table>tfoot>tr>th
+tlania-framework	framework/html/themes/tania2/table.css	153	table.issabel-standard-table>thead>tr>th:first-child
+tlania-framework	framework/html/themes/tania2/table.css	157	table.issabel-standard-table>thead>tr>th:last-child
+tlania-framework	framework/html/themes/tania2/table.css	161	table.issabel-standard-table>tfoot>tr>th:first-child
+tlania-framework	framework/html/themes/tania2/table.css	165	table.issabel-standard-table>tfoot>tr>th:last-child
+tlania-framework	framework/html/themes/tania2/table.css	170	table.issabel-standard-table>thead>tr>th a.link_summary_off,
+tlania-framework	framework/html/themes/tania2/table.css	171	table.issabel-standard-table>tfoot>tr>th a.link_summary_off
+tlania-framework	framework/html/themes/tania2/table.css	177	table.issabel-standard-table>thead>tr>th a.link_summary_on,
+tlania-framework	framework/html/themes/tania2/table.css	178	table.issabel-standard-table>tfoot>tr>th a.link_summary_on
+tlania-framework	framework/html/themes/tania2/table.css	185	table.issabel-standard-table>tbody>tr {
+tlania-framework	framework/html/themes/tania2/table.css	189	table.issabel-standard-table>tbody>tr:hover {
+tlania-framework	framework/html/themes/tania2/table.css	193	table.issabel-standard-table>tbody>tr>td {
+tlania-framework	framework/html/themes/tania3/css/tania-pbx.css	2	* TLANIA "tania" — IssabelPBX (/admin/) skin.
+tlania-framework	framework/html/themes/tania3/css/tania-pbx.css	3	* Injected by tania.js into the same-origin #myframe iframe; IssabelPBX files are never modified.
+tlania-framework	framework/html/themes/tania3/css/tania-pbx.css	181	/* ------------------------------------------------ IssabelPBX dashboard (display=index) */
+tlania-framework	framework/html/themes/tania3/css/tania-pbx.css	241	/* ------------------------------------------------ brand replacement inside IssabelPBX */
+tlania-framework	framework/html/themes/tania3/css/tania.css	310	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/tania3/css/tania.css	314	.neo-modal-issabel-popup-title { color: var(--tl-text) !important; font-family: var(--tl-font-display); border-bottom: 1px solid var(--tl-border-soft); }
+tlania-framework	framework/html/themes/tania3/css/tania.css	315	.neo-modal-issabel-popup-blockmask { background: rgba(0, 0, 0, .55) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	449	/* ===================================================================== brand replacement (Issabel logos -> TLANIA), CSS only */
+tlania-framework	framework/html/themes/tania3/css/tania.css	450	/* el indicador de carga lo fija dashboard/appletgrid.tpl en /themes/tania3/images/issabel_logo_pattern.png */
+tlania-framework	framework/html/themes/tania3/css/tania.css	452	/* About / Registration dialogs draw the Issabel lottie logo inside #animIssabel */
+tlania-framework	framework/html/themes/tania3/css/tania.css	453	#animIssabel { background: url(../images/tania/tania-logo.webp) center / contain no-repeat; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	454	#animIssabel > svg { display: none !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	509	.neo-modal-issabel-popup-content { color: var(--tl-text) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	510	.neo-modal-issabel-popup-content :is(p, span, div, td, label, b, strong, font) { color: inherit !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	511	.neo-modal-issabel-popup-content a { color: var(--tl-link) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	512	.neo-modal-issabel-popup-content a:hover { color: var(--tl-gold-text) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	513	.neo-modal-issabel-popup-content :is(input[type=text], input[type=password], input[type=email], input:not([type]), select, textarea) {
+tlania-framework	framework/html/themes/tania3/css/tania.css	516	.neo-modal-issabel-popup-content :is(input, select, textarea):focus { border-color: var(--tl-focus) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tl-glow) 22%, transparent) !important; outline: none; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	517	.neo-modal-issabel-popup-content :is(.input-group-addon, .input-group-text) { background: var(--tl-surface-raised) !important; color: var(--tl-gold-text) !important; border-color: var(--tl-border) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	518	.neo-modal-issabel-popup-content :is(button, input[type=button], input[type=submit], .btn) {
+tlania-framework	framework/html/themes/tania3/css/tania.css	521	.neo-modal-issabel-popup-content :is(button, input[type=button], input[type=submit], .btn):hover { border-color: var(--tl-gold-text) !important; color: var(--tl-gold-text) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	522	.neo-modal-issabel-popup-content :is(.btn-primary, .btn-warning, .btn-success, #register_button, .register) {
+tlania-framework	framework/html/themes/tania3/css/tania.css	525	.neo-modal-issabel-popup-content table { background: transparent !important; color: var(--tl-text) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	526	.neo-modal-issabel-popup-content :is(th, td) { border-color: var(--tl-border-soft) !important; background: transparent !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	527	.neo-modal-issabel-popup-content th { background: var(--tl-surface-raised) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	528	.neo-modal-issabel-popup-close { filter: invert(1) brightness(1.4); opacity: .8; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	530	.neo-modal-issabel-popup-content .btn-shine {
+tlania-framework	framework/html/themes/tania3/css/tania.css	534	.neo-modal-issabel-popup-content :is(.cloud-login-img-in, .cloud-login-img-input, img[src*="icon_user"], img[src*="icon_password"]) {
+tlania-framework	framework/html/themes/tania3/css/tania.css	539	/* Issabel modules hardcode <font color="green">, style="color:red", etc. tuned for white pages. */
+tlania-framework	framework/html/themes/tania3/css/tania.css	540	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="green" i], font[color="#008000" i], font[color="#00ff00" i], font[color="lime" i], [style*="color: green" i], [style*="color:green" i], [style*="color: #008
+tlania-framework	framework/html/themes/tania3/css/tania.css	541	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="red" i], font[color="#ff0000" i], font[color="#f00" i], font[color="#cc0000" i], [style*="color: red" i], [style*="color:red" i], [style*="color: #ff0000" i
+tlania-framework	framework/html/themes/tania3/css/tania.css	542	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="blue" i], font[color="#0000ff" i], [style*="color: blue" i], [style*="color:blue" i]) { color: var(--tl-info) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	543	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="orange" i], font[color="#ff9900" i], [style*="color: orange" i], [style*="color:orange" i]) { color: var(--tl-warning) !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	544	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color], [style*="color"]) :is(b, strong, span) { color: inherit !important; }
+tlania-framework	framework/html/themes/tania3/css/tania.css	552	body.page-body :is(.main-content, .neo-modal-issabel-popup-content) :is(font[color="gray" i], font[color="grey" i], font[color="#808080" i], font[color="#999999" i], [style*="color: gray" i], [style*="color:gray" i]) { color: var(--tl-text-
+tlania-framework	framework/html/themes/tania3/styles.css	1295	.neo-modal-issabel-popup-blockmask {
+tlania-framework	framework/html/themes/tania3/styles.css	1303	.neo-modal-issabel-popup-box {
+tlania-framework	framework/html/themes/tania3/styles.css	1324	.neo-modal-issabel-popup-title {
+tlania-framework	framework/html/themes/tania3/styles.css	1335	.neo-modal-issabel-popup-close {
+tlania-framework	framework/html/themes/tania3/styles.css	1344	.neo-modal-issabel-popup-content {
+tlania-framework	framework/html/themes/tania3/table.css	116	table.issabel-standard-table
+tlania-framework	framework/html/themes/tania3/table.css	121	table.issabel-standard-table>thead>tr,
+tlania-framework	framework/html/themes/tania3/table.css	122	table.issabel-standard-table>tfoot>tr
+tlania-framework	framework/html/themes/tania3/table.css	132	table.issabel-standard-table>thead>tr>td,
+tlania-framework	framework/html/themes/tania3/table.css	133	table.issabel-standard-table>tfoot>tr>td
+tlania-framework	framework/html/themes/tania3/table.css	139	table.issabel-standard-table>thead>tr>th,
+tlania-framework	framework/html/themes/tania3/table.css	140	table.issabel-standard-table>tfoot>tr>th
+tlania-framework	framework/html/themes/tania3/table.css	153	table.issabel-standard-table>thead>tr>th:first-child
+tlania-framework	framework/html/themes/tania3/table.css	157	table.issabel-standard-table>thead>tr>th:last-child
+tlania-framework	framework/html/themes/tania3/table.css	161	table.issabel-standard-table>tfoot>tr>th:first-child
+tlania-framework	framework/html/themes/tania3/table.css	165	table.issabel-standard-table>tfoot>tr>th:last-child
+tlania-framework	framework/html/themes/tania3/table.css	170	table.issabel-standard-table>thead>tr>th a.link_summary_off,
+tlania-framework	framework/html/themes/tania3/table.css	171	table.issabel-standard-table>tfoot>tr>th a.link_summary_off
+tlania-framework	framework/html/themes/tania3/table.css	177	table.issabel-standard-table>thead>tr>th a.link_summary_on,
+tlania-framework	framework/html/themes/tania3/table.css	178	table.issabel-standard-table>tfoot>tr>th a.link_summary_on
+tlania-framework	framework/html/themes/tania3/table.css	185	table.issabel-standard-table>tbody>tr {
+tlania-framework	framework/html/themes/tania3/table.css	189	table.issabel-standard-table>tbody>tr:hover {
+tlania-framework	framework/html/themes/tania3/table.css	193	table.issabel-standard-table>tbody>tr>td {

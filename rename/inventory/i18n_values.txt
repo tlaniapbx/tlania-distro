@@ -1,0 +1,223 @@
+tlania-agenda	modules/calendar/lang/bg.lang	217	"footer" => "Issabel is licensed under GPL",
+tlania-agenda	modules/calendar/lang/en.lang	120	"footer" => "Issabel is licensed under GPL",
+tlania-agenda	modules/calendar/lang/es.lang	120	"footer" => "Issabel esta bajo licencia GPL",
+tlania-agenda	modules/calendar/lang/fa.lang	156	"copyrightNotification" => "Issabel is licensed under GPL",
+tlania-agenda	modules/calendar/lang/ru.lang	120	"footer" => "Issabel is licensed under GPL",
+tlania-agenda	modules/calendar/lang/uk.lang	124	"footer" => "Issabel має ліцензію GPL",
+tlania-email_admin	modules/email_relay/lang/br.lang	31	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/br.lang	33	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/ca.lang	31	"message about email relay" => "Aquestes xarxes son les que tenen permès enviar correu a dominis externs, mitjançant SMTP, <br>a traves de l'Issabel.
+tlania-email_admin	modules/email_relay/lang/ca.lang	33	Per exemple, per permetre RELAY des del propi Issabel s'ha de posar 127.0.0.1/32.<br>
+tlania-email_admin	modules/email_relay/lang/cn.lang	27	"message about email relay"=>"这些网络可以通过Issabel使用SMTP协议 <br> 向外部域发送邮件.
+tlania-email_admin	modules/email_relay/lang/cn.lang	29	<b>IP/MASK</b>.<br>比如说，为了使Issabel支持RELAY，你必须输入
+tlania-email_admin	modules/email_relay/lang/da.lang	31	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/da.lang	33	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/de.lang	27	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/de.lang	29	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/el.lang	31	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/el.lang	33	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/en.lang	30	"message about email relay"=>"These networks are allowed to send emails to external domains through Issabel, <br> using the SMTP protocol.<br><br>For example, to allow RELAY from Issabel you must insert 127.0.0.1/32.<br>",
+tlania-email_admin	modules/email_relay/lang/es.lang	27	"message about email relay" => "Estas redes son las que tienen permitido enviar correo a dominios externos, vía SMTP, <br>a través del Issabel.<br><br>Por ejemplo, para permitir RELAY desde el propio Issabel se debe ingresar 127.0.0.1/32.<b
+tlania-email_admin	modules/email_relay/lang/hr.lang	31	"message about email relay" => "Ovim mrežama je dozvoljeno slanje e-pošte prema vanjskim domenama kroz Issabel <br> korištenjem SMTP protokola.
+tlania-email_admin	modules/email_relay/lang/hr.lang	33	<b>IP/MASKA</b>.<br>Na primjer, za dozvolu releja s Issabel-a mora se upisati <br>
+tlania-email_admin	modules/email_relay/lang/hu.lang	31	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/hu.lang	33	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/it.lang	31	"message about email relay" => "Queste Reti sono abilitate all\'invio di email a domini esterni tramite Issabel <br>usando il protocollo SMTP. Devi inserire un indirizzo per riga ed ognuno deve <br />avere il formato <b>IP/MASK.</b> <br />P
+tlania-email_admin	modules/email_relay/lang/ja.lang	34	Issabelからメールを外部に送信できます。<br>メール中継を許可するネットワークを
+tlania-email_admin	modules/email_relay/lang/ja.lang	35	<b>IPアドレス/ネットマスク</b>形式で1行ずつ設定してください。<br>一例として、Issabel自身からのメール中継を許可するために、
+tlania-email_admin	modules/email_relay/lang/ko.lang	27	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/ko.lang	29	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/pl.lang	30	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/pl.lang	32	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/pt-br.lang	31	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/pt-br.lang	33	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/ro.lang	31	"message about email relay" => "Aceste retele permit trecerea emailurilor la domenii externe prin Issabel <br> folosind protocolul SMTP.
+tlania-email_admin	modules/email_relay/lang/ro.lang	33	<b>IP/MASK</b>.<br>Spre exemplu pentru a permite Relay de la Issabel trebuie sa introduceti
+tlania-email_admin	modules/email_relay/lang/ru.lang	27	"message about email relay" => "Эти сети могут отправлять электронную почту на внешние домены через Issabel <br> с использованием протокола SMTP.
+tlania-email_admin	modules/email_relay/lang/ru.lang	29	<b>IP/MASK</b>.<br>Для примера, чтобы разрешить RELAY из Issabel вы должны вставить 127.0.0.1/32. <br> Мы рекомендуем сохранить сеть 127.0.0.1/32 в конфигурации, <br>потому что это требуется для некоторых процессов.",
+tlania-email_admin	modules/email_relay/lang/sl.lang	27	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/sl.lang	29	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/sr.lang	27	"message about email relay" => "These networks are allowed to send e-mail to external domains through the Issabel <br> using the SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/sr.lang	29	<b>IP/MASK</b>.<br>For example, to allow RELAY from the Issabel you must insert
+tlania-email_admin	modules/email_relay/lang/sv.lang	27	"message about email relay" => "Dessa nätverk är tillåtna att skicka e-post till externa domäner genom Issabel <br>SMTP protocol.
+tlania-email_admin	modules/email_relay/lang/sv.lang	29	<b>IP/MASK.</B> Till exempel, för att tillåta RELAY från Issabel måste du skriva in <br>
+tlania-email_admin	modules/email_relay/lang/uk.lang	31	"message about email relay" => "Цим мережам дозволено надсилати електронні листи до зовнішніх доменів через Issabel, <br> за допомогою протоколу SMTP.<br><br>Наприклад, щоб дозволити РЕТРАНСЛЮВАТИ від Issabel, потрібно вставити 127.0.0.1/32
+tlania-email_admin	modules/vacations/lang/es.lang	44	"User isn't allowed to view this content." => "Su usuario de Issabel no está permitido ver este contenido.",
+tlania-framework	framework/html/lang/br.lang	68	/*Login to Issabel*/
+tlania-framework	framework/html/lang/br.lang	75	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/br.lang	120	// Issabel 0.9
+tlania-framework	framework/html/lang/br.lang	146	/* Start About Issabel */
+tlania-framework	framework/html/lang/br.lang	152	/* End About Issabel */
+tlania-framework	framework/html/lang/br.lang	197	"Bookmark cannot be added. Please try again or contact with your elastix administrator and notify the next error: " => "Bookmark cannot be added. Please try again or contact with your Issabel administrator and notify the next error: ",
+tlania-framework	framework/html/lang/br.lang	199	"Bookmark cannot be removed. Please try again or contact with your elastix administrator and notify the next error: " => "Bookmark cannot be removed. Please try again or contact with your Issabel administrator and notify the next error: ",
+tlania-framework	framework/html/lang/br.lang	201	"Request cannot be completed. Please try again or contact with your elastix administrator and notify the next error: " => "Request cannot be completed. Please try again or contact with your Issabel administrator and notify the next error: "
+tlania-framework	framework/html/lang/ca.lang	66	/*Login to Issabel*/
+tlania-framework	framework/html/lang/ca.lang	73	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/ca.lang	153	/* Start About Issabel */
+tlania-framework	framework/html/lang/ca.lang	163	/* End About Issabel */
+tlania-framework	framework/html/lang/ca.lang	165	//Issabel 0.9.1
+tlania-framework	framework/html/lang/cn.lang	47	/*Login to Issabel*/
+tlania-framework	framework/html/lang/cn.lang	54	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/cn.lang	114	// Issabel 0.9
+tlania-framework	framework/html/lang/cn.lang	140	/* Start About Issabel */
+tlania-framework	framework/html/lang/cn.lang	146	/* End About Issabel */
+tlania-framework	framework/html/lang/cn.lang	148	//Issabel 0.9.1
+tlania-framework	framework/html/lang/cn.lang	154	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/da.lang	51	/*Login to Issabel*/
+tlania-framework	framework/html/lang/da.lang	58	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/da.lang	141	/* Start About Issabel */
+tlania-framework	framework/html/lang/da.lang	147	/* End About Issabel */
+tlania-framework	framework/html/lang/da.lang	149	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/de.lang	48	/*Login to Issabel*/
+tlania-framework	framework/html/lang/de.lang	55	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/de.lang	112	// Issabel 0.9
+tlania-framework	framework/html/lang/de.lang	137	/* Start About Issabel */
+tlania-framework	framework/html/lang/de.lang	143	/* End About Issabel */
+tlania-framework	framework/html/lang/de.lang	145	//Issabel 0.9.1
+tlania-framework	framework/html/lang/de.lang	151	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/el.lang	54	/*Login to Issabel*/
+tlania-framework	framework/html/lang/el.lang	61	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/el.lang	149	/* Start About Issabel */
+tlania-framework	framework/html/lang/el.lang	155	/* end About Issabel */
+tlania-framework	framework/html/lang/en.lang	71	/*Login to Issabel*/
+tlania-framework	framework/html/lang/en.lang	78	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/en.lang	123	// Issabel 0.9
+tlania-framework	framework/html/lang/en.lang	149	/* Start About Issabel */
+tlania-framework	framework/html/lang/en.lang	155	/* End About Issabel */
+tlania-framework	framework/html/lang/es.lang	49	/*Login to Issabel*/
+tlania-framework	framework/html/lang/es.lang	56	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/es.lang	126	// Issabel 0.9
+tlania-framework	framework/html/lang/es.lang	153	/* Start About Issabel */
+tlania-framework	framework/html/lang/es.lang	159	/* End About Issabel */
+tlania-framework	framework/html/lang/es.lang	161	//Issabel 0.9.1
+tlania-framework	framework/html/lang/es.lang	166	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/fa.lang	70	/*Login to Issabel*/
+tlania-framework	framework/html/lang/fa.lang	77	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/fa.lang	149	/* Start About Issabel */
+tlania-framework	framework/html/lang/fa.lang	155	/* End About Issabel */
+tlania-framework	framework/html/lang/hr.lang	53	/*Login to Issabel*/
+tlania-framework	framework/html/lang/hr.lang	60	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/hr.lang	123	// Issabel 0.9
+tlania-framework	framework/html/lang/hr.lang	149	/* Start About Issabel */
+tlania-framework	framework/html/lang/hr.lang	155	/* End About Issabel */
+tlania-framework	framework/html/lang/hr.lang	157	//Issabel 0.9.1
+tlania-framework	framework/html/lang/hr.lang	163	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/hu.lang	55	/*Login to Issabel*/
+tlania-framework	framework/html/lang/hu.lang	62	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/hu.lang	151	/* Start About Issabel */
+tlania-framework	framework/html/lang/hu.lang	157	/* end About Issabel */
+tlania-framework	framework/html/lang/hu.lang	159	//Issabel 0.9.1
+tlania-framework	framework/html/lang/it.lang	52	/*Login to Issabel*/
+tlania-framework	framework/html/lang/it.lang	59	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/it.lang	146	/* Start About Issabel */
+tlania-framework	framework/html/lang/it.lang	152	/* end About Issabel */
+tlania-framework	framework/html/lang/it.lang	154	//Issabel 0.9.1
+tlania-framework	framework/html/lang/ja.lang	115	// Issabel 0.9
+tlania-framework	framework/html/lang/ja.lang	142	/* Start About Issabel */
+tlania-framework	framework/html/lang/ja.lang	150	/* End About Issabel */
+tlania-framework	framework/html/lang/ja.lang	152	//Issabel 0.9.1
+tlania-framework	framework/html/lang/ja.lang	158	/* Issabel 1.0 */
+tlania-framework	framework/html/lang/ko.lang	48	/*Login to Issabel*/
+tlania-framework	framework/html/lang/ko.lang	55	/*Login to Issabel*/
+tlania-framework	framework/html/lang/ko.lang	118	// Issabel 0.9
+tlania-framework	framework/html/lang/ko.lang	143	/* Start About Issabel */
+tlania-framework	framework/html/lang/ko.lang	149	/* End About Issabel */
+tlania-framework	framework/html/lang/ko.lang	151	//Issabel 0.9.1
+tlania-framework	framework/html/lang/ko.lang	157	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/pl.lang	52	/*Login to Issabel*/
+tlania-framework	framework/html/lang/pl.lang	59	/*Login to Issabel*/
+tlania-framework	framework/html/lang/pl.lang	123	// Issabel 0.9
+tlania-framework	framework/html/lang/pl.lang	148	/* Start About Issabel */
+tlania-framework	framework/html/lang/pl.lang	154	/* End About Issabel */
+tlania-framework	framework/html/lang/pl.lang	156	//Issabel 0.9.1
+tlania-framework	framework/html/lang/pl.lang	162	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/pt-br.lang	109	// Issabel 0.9
+tlania-framework	framework/html/lang/pt-br.lang	135	/* Start About Issabel */
+tlania-framework	framework/html/lang/pt-br.lang	141	/* End About Issabel */
+tlania-framework	framework/html/lang/pt-br.lang	143	//Issabel 0.9.1
+tlania-framework	framework/html/lang/pt-br.lang	157	/* Issabel 1.0 */
+tlania-framework	framework/html/lang/ro.lang	52	/*Login to Issabel*/
+tlania-framework	framework/html/lang/ro.lang	59	/*Login to Issabel*/
+tlania-framework	framework/html/lang/ro.lang	123	// Issabel 0.9
+tlania-framework	framework/html/lang/ro.lang	148	/* Start About Issabel */
+tlania-framework	framework/html/lang/ro.lang	154	/* End About Issabel */
+tlania-framework	framework/html/lang/ro.lang	163	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/ru.lang	48	/*Login to Issabel*/
+tlania-framework	framework/html/lang/ru.lang	55	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/ru.lang	121	// Issabel 0.9
+tlania-framework	framework/html/lang/ru.lang	230	/* Start About Issabel */
+tlania-framework	framework/html/lang/ru.lang	236	/* end About Issabel */
+tlania-framework	framework/html/lang/ru.lang	238	//Issabel 0.9.1
+tlania-framework	framework/html/lang/sl.lang	48	/*Login to Issabel*/
+tlania-framework	framework/html/lang/sl.lang	55	/*Login to Issabel*/
+tlania-framework	framework/html/lang/sl.lang	118	// Issabel 0.9
+tlania-framework	framework/html/lang/sl.lang	143	/* Start About Issabel */
+tlania-framework	framework/html/lang/sl.lang	149	/* End About Issabel */
+tlania-framework	framework/html/lang/sl.lang	151	//Issabel 0.9.1
+tlania-framework	framework/html/lang/sl.lang	157	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/sr.lang	48	/*Login to Issabel*/
+tlania-framework	framework/html/lang/sr.lang	55	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/sr.lang	116	// Issabel 0.9
+tlania-framework	framework/html/lang/sr.lang	141	/* Start About Issabel */
+tlania-framework	framework/html/lang/sr.lang	147	/* End About Issabel */
+tlania-framework	framework/html/lang/sr.lang	149	//Issabel 0.9.1
+tlania-framework	framework/html/lang/sr.lang	155	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/sv.lang	47	/*Login to Issabel*/
+tlania-framework	framework/html/lang/sv.lang	54	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/sv.lang	117	// Issabel 0.9
+tlania-framework	framework/html/lang/sv.lang	141	/* Start About Issabel */
+tlania-framework	framework/html/lang/sv.lang	147	/* End About Issabel */
+tlania-framework	framework/html/lang/sv.lang	149	//Issabel 0.9.1
+tlania-framework	framework/html/lang/sv.lang	155	/** Issabel 1.0 **/
+tlania-framework	framework/html/lang/tr.lang	72	/*Login to Issabel*/
+tlania-framework	framework/html/lang/tr.lang	79	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/tr.lang	123	// Issabel 0.9
+tlania-framework	framework/html/lang/tr.lang	238	/* Start About Issabel */
+tlania-framework	framework/html/lang/tr.lang	244	/* End About Issabel */
+tlania-framework	framework/html/lang/uk.lang	52	/*Login to Issabel*/
+tlania-framework	framework/html/lang/uk.lang	59	/*end Login to Issabel*/
+tlania-framework	framework/html/lang/uk.lang	175	/* Start About Issabel */
+tlania-framework	framework/html/lang/uk.lang	181	/* end About Issabel */
+tlania-framework	framework/html/lang/uk.lang	183	//Issabel 0.9.1
+tlania-framework	framework/html/modules/_issabelutils/lang/en.lang	27	'Bookmark cannot be added. Please try again or contact with your Issabel administrator and notify the next error' =>
+tlania-framework	framework/html/modules/_issabelutils/lang/en.lang	28	'Bookmark cannot be added. Please try again or contact with your Issabel administrator and notify the next error',
+tlania-framework	framework/html/modules/_issabelutils/lang/en.lang	29	'Bookmark cannot be removed. Please try again or contact with your Issabel administrator and notify the next error' =>
+tlania-framework	framework/html/modules/_issabelutils/lang/en.lang	30	'Bookmark cannot be removed. Please try again or contact with your Issabel administrator and notify the next error',
+tlania-framework	framework/html/modules/_issabelutils/lang/es.lang	27	'Bookmark cannot be added. Please try again or contact with your Issabel administrator and notify the next error' =>
+tlania-framework	framework/html/modules/_issabelutils/lang/es.lang	28	'No se puede agregar marcador. Por favor vuelva a intentarlo o contacte al administrador de Issabel y notifique el error',
+tlania-framework	framework/html/modules/_issabelutils/lang/es.lang	29	'Bookmark cannot be removed. Please try again or contact with your Issabel administrator and notify the next error' =>
+tlania-framework	framework/html/modules/_issabelutils/lang/es.lang	30	'No se puede quitar marcador. Por favor vuelva a intentarlo o contacte al administrador de Issabel y notifique el error',
+tlania-framework	framework/html/modules/registration/lang/en.lang	36	"registration" => "Issabel Server Registration Form",
+tlania-framework	framework/html/modules/registration/lang/en.lang	37	"registration_server" => "Register your server with Issabel",
+tlania-framework	framework/html/modules/registration/lang/en.lang	38	"alert_message_unregister" => "By Registering your Issabel server, you will be able to install addons for Issabel. To access the gallery of available addons, just click on the Addons tab. If you already have a Elatix Cloud account, proceed 
+tlania-framework	framework/html/modules/registration/lang/en.lang	39	"alert_message_form" => "Be sure to correctly fill out the fields of this form, and remember the email field, because its your username which will allow you to get access to your Issabel Cloud Interface and any licenses of addons that you w
+tlania-framework	framework/html/modules/registration/lang/en.lang	40	"alert_message_registered" => "Thanks for register your Issabel Server. Now you can enjoy the posibility of install Issabel Addons. To access the gallery of available addons, click on the Addons tab. <br />Your Issabel Server its NOW REGIST
+tlania-framework	framework/html/modules/registration/lang/en.lang	46	"Your information cannot be saved. Please try again." => "Your information cannot be saved on Issabel Cloud. Please try again.",
+tlania-framework	framework/html/modules/registration/lang/es.lang	36	"registration" => "Formulario de Registro de su Servidor Issabel",
+tlania-framework	framework/html/modules/registration/lang/es.lang	37	"registration_server" => "Registre su servidor con Issabel",
+tlania-framework	framework/html/modules/registration/lang/es.lang	38	"alert_message_unregister" => "Al registrar su servidor Issabel, usted podrá instalar addons para Issabel. Para acceder a la galería de addons disponibles, haga clic en la pestaña Addons. Si ya posee una cuenta Issabel Cloud, proceda al reg
+tlania-framework	framework/html/modules/registration/lang/es.lang	39	"alert_message_form" => "Asegurese de llenar correctamente los datos en el formulario, y recordar que el campo de email que llena es a su vez el username con el cual conseguira acceso a su interfaz de Issabel Cloud y al cual le llegarán las
+tlania-framework	framework/html/modules/registration/lang/es.lang	40	"alert_message_registered" => "Gracias por Registrar su Servidor Issabel. Ahora podra disfrutar de la posibilidad de instalar Addons Issabel Desarrollados por Terceros. Para acceder a la galería de addons disponibles, haga clic en la pestañ
+tlania-framework	framework/html/modules/registration/lang/es.lang	46	"Your information cannot be saved. Please try again." => "Su información no pudo ser guardada en \"Issabel en la nube\". Por favor intente de nuevo.",
+tlania-framework	framework/html/modules/registration/lang/es.lang	91	"INFO_REGISTER" => "Obtenga información y beneficios Issabel.  El registro es indispensable para acceder a los diferentes Addons de Issabel",
+tlania-framework	framework/html/modules/registration/lang/uk.lang	40	"registration" => "Форма реєстрації сервера Issabel",
+tlania-framework	framework/html/modules/registration/lang/uk.lang	41	"registration_server" => "Зареєструйте свій сервер в Issabel",
+tlania-framework	framework/html/modules/registration/lang/uk.lang	42	"alert_message_unregister" => "Зареєструвавши свій сервер Issabel, ви зможете встановлювати доповнення для Issabel. Щоб отримати доступ до галереї доступних доповнень, просто натисніть на вкладку \"Додатки\". Якщо у вас вже є обліковий запи
+tlania-framework	framework/html/modules/registration/lang/uk.lang	43	"alert_message_form" => "Переконайтеся, що ви правильно заповнили поля цієї форми, і не забудьте про поле електронної пошти, тому що це ваше ім'я користувача, яке дозволить вам отримати доступ до вашого хмарного інтерфейсу Issabel і будь-як
+tlania-framework	framework/html/modules/registration/lang/uk.lang	44	"alert_message_registered" => "Дякуємо за реєстрацію сервера Issabel. Тепер ви можете насолоджуватися можливістю встановлення Issabel Addons. Щоб отримати доступ до галереї доступних додатків, клацніть вкладку Додатки. <br />Ваш сервер Issa
+tlania-framework	framework/html/modules/registration/lang/uk.lang	50	"Your information cannot be saved. Please try again." => "Ваші дані не можуть бути збережені в Issabel Cloud. Будь ласка, спробуйте ще раз.",
+tlania-pbx	modules/voicemail/lang/fa.lang	5	| Issabel version 4.0                                                  |
+tlania-pbx	modules/voicemail/lang/fa.lang	6	| http://www.issabel.org                                               |
+tlania-pbx	modules/voicemail/lang/fa.lang	8	| Copyright (c) 2019 Issabel Foundation                                |
+tlania-security	modules/sec_advanced_settings/lang/br.lang	48	"Enable direct access (Non-embedded) to IssabelPBX in \"Security >> Advanced Security Settings\" menu."
+tlania-security	modules/sec_advanced_settings/lang/br.lang	49	=> "Habilite o acesso direto (não incorporado) ao IssabelPBX no menu \"Segurança >> Configurações de segurança avançadas\".",
+tlania-security	modules/sec_advanced_settings/lang/en.lang	47	"Enable direct access (Non-embedded) to IssabelPBX in \"Security >> Advanced Security Settings\" menu."
+tlania-security	modules/sec_advanced_settings/lang/en.lang	48	=> "Enable direct access (Non-embedded) to IssabelPBX in \"Security >> Advanced Security Settings\" menu",
+tlania-security	modules/sec_advanced_settings/lang/es.lang	48	"Enable direct access (Non-embedded) to IssabelPBX in \"Security >> Advanced Security Settings\" menu."
+tlania-security	modules/sec_advanced_settings/lang/es.lang	49	=> "Habilite el acceso directo (No embebido) a IssabelPBX en el menú \"Seguridad >> Configuraciones de Seguridad Avanzada\".",
+tlania-security	modules/sec_advanced_settings/lang/ru.lang	47	"Enable direct access (Non-embedded) to IssabelPBX in \"Security >> Advanced Security Settings\" menu."
+tlania-security	modules/sec_advanced_settings/lang/ru.lang	48	=> "Разрешить прямой доступ (Невстроенный) к IssabelPBX® в меню \"Безопасность >> Расширенные Настройки\".",
+tlania-security	modules/sec_letsencrypt/lang/es.lang	32	"2.- Be sure that you domain is redirected to your PBX Service."=>"2.- Asegúrese de apuntar el nuevo dominio a la dirección IP de su servidor Issabel.",
+tlania-system	modules/backup_restore/lang/en.lang	28	"Decrypt Desc" => "You are about to decrypt a backup file often obtained from my.issabel.com portal. Once decrypted it you will see a new cloudbackup-* entry on your backups list.<br>Passphrase should be the web admin password from the Issa
+tlania-system	modules/backup_restore/lang/es.lang	26	"Decrypt Desc" => "Está a punto de desencriptar un archivo de respaldo que a menudo se obtiene del portal my.issabel.com. Una vez hecho, verá una nueva entrada cloudbackup-* en su lista de copias de seguridad.<br>
+tlania-system	modules/backup_restore/lang/es.lang	27	La <i>Passphrase</i> debería ser la contraseña de administrador web del sistema Issabel donde se realizó la copia de seguridad.",

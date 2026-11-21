@@ -1,0 +1,212 @@
+tlania-email_admin	README.md	79	- Webmail: los logins fallidos se registran y la jail de fail2ban `roundcube-auth` banea por el firewall de Issabel (5 intentos, 12 h).
+tlania-email_admin	README.md	82	- Envío autenticado (puerto 587): Postfix ofrece el servicio *submission* con STARTTLS obligatorio y autenticación (usuario `buzón@dominio` y la contraseña del buzón), para clientes de correo fuera de las redes locales. El puerto 25 sigue i
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	26	# SPOOL_DIR, USERMOD, SYSTEMCTL, ISSABEL_WEBMAIL_USER, F2B_ETC.
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	141	[ -f "$F2B_ETC/action.d/nftables-issabel.conf" ] && [ -f "$F2B_ETC/filter.d/roundcube-auth.conf" ] || return 0
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	149	cat > "$F2B_ETC/jail.d/issabel-webmail.conf" <<EOF
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	152	banaction = nftables-issabel
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	161	chmod 0644 "$F2B_ETC/jail.d/issabel-webmail.conf"
+tlania-email_admin	tests/e1_webmail_config_test.sh	14	touch "$S/f2b/action.d/nftables-issabel.conf" "$S/f2b/filter.d/roundcube-auth.conf"
+tlania-email_admin	tests/e1_webmail_config_test.sh	39	USERMOD=$S/bin/usermod SYSTEMCTL=$S/bin/systemctl F2B_ETC=$S/f2b RC_LOG=$S/rclog ISSABEL_WEBMAIL_USER=nosuchuser-webmail bash "$SCRIPT" "$@"; }
+tlania-email_admin	tests/e1_webmail_config_test.sh	56	J=$S/f2b/jail.d/issabel-webmail.conf
+tlania-email_admin	tests/e1_webmail_config_test.sh	58	check "jail bans through the Issabel firewall" grep -qx 'banaction = nftables-issabel' "$J"
+tlania-email_admin	tests/e1_webmail_config_test.sh	96	# 5. sin la acción del firewall de Issabel no se escribe ningún jail (fail2ban lo haría fallar)
+tlania-email_admin	tests/e1_webmail_config_test.sh	97	rm -f "$S/f2b/jail.d/issabel-webmail.conf" "$S/f2b/action.d/nftables-issabel.conf"
+tlania-email_admin	tests/e1_webmail_config_test.sh	99	check "no nftables-issabel action: no jail" test ! -e "$S/f2b/jail.d/issabel-webmail.conf"
+tlania-endpointconfig2	README.md	84	- Grandstream: se borra el servidor SIP de respaldo (failover) de cada cuenta; un teléfono traído de otra central lo seguía registrando a través de Issabel y fail2ban lo bloqueaba.
+tlania-framework	README.md	238	- `generic-cloexec` (servicios vía sudo para la interfaz): solo puede arrancar, detener, habilitar o deshabilitar los servicios que administra Issabel; antes el usuario de la web podía detener el firewall, nftables o fail2ban.
+tlania-framework	additionals/etc/init.d/generic-cloexec	14	# debe poder detener ni deshabilitar issabel-firewall, nftables, fail2ban...
+tlania-framework	tests/generic_cloexec_test.sh	5	# podía detener o deshabilitar issabel-firewall, nftables o fail2ban.
+tlania-framework	tests/generic_cloexec_test.sh	14	for u in issabel-firewall nftables fail2ban sshd firewalld auditd; do
+tlania-framework	tests/generic_cloexec_test.sh	24	for u in sshd fail2ban issabel-firewall asterisk; do
+tlania-framework	tests/selinux_policy_test.sh	16	check "CIL: fail2ban runs the Issabel ban helper as an unconfined service" \
+tlania-packetbl	README.md	48	- **fail2ban:** `jail.d/packetbl.conf` agrega la acción `issabelrbl` a la jaula `asterisk` de
+tlania-packetbl	issabel/issabelrbl.conf	1	# Fail2Ban action: report a banned address to the Issabel RBL.
+tlania-packetbl	issabel/issabelrbl.conf	4	# done by the jail's banaction (nftables-issabel, issabel-security).
+tlania-packetbl	issabel/jail-packetbl.conf	1	# packetbl: report the addresses banned by the asterisk jail to the Issabel
+tlania-packetbl	issabel/jail-packetbl.conf	4	# The asterisk jail and its ban action belong to issabel-security
+tlania-packetbl	issabel/jail-packetbl.conf	5	# (jail.d/issabel.conf, banaction nftables-issabel). This file is read after
+tlania-packetbl	issabel/packetbl-rbl-report	4	# Acción issabelrbl de Fail2Ban: informa una dirección bloqueada al RBL de Issabel
+tlania-packetbl	issabel/packetbl.nft	11	# filter: lista blanca, bloqueos de fail2ban, established, geoip, reglas issabel_input)
+tlania-packetbl	tests/check_spec.sh	33	for r in nftables issabel-security fail2ban-server curl; do
+tlania-packetbl	tests/check_spec.sh	66	yes_ "grep -qx '\\[asterisk\\]' issabel/jail-packetbl.conf && grep -Fqx 'action = %(known/action)s' issabel/jail-packetbl.conf && grep -qx '  *issabelrbl' issabel/jail-packetbl.conf" 'drop-in appends issabelrbl to the known asterisk action'
+tlania-packetbl	tests/check_spec.sh	67	no_ "grep -Eq '^(banaction|enabled|logpath|maxretry|bantime)' issabel/jail-packetbl.conf" 'drop-in does not replace the security jail settings'
+tlania-packetbl	tests/check_spec.sh	69	yes_ "grep -q '^url = https://' issabel/issabelrbl.conf && grep -q '^actionban = /usr/libexec/packetbl-rbl-report <ip> <failures> <url>\$' issabel/issabelrbl.conf" 'report action over https through the validating helper'
+tlania-packetbl	tests/fixture-security-flush.nft	6	add set inet issabel f2b_v4 { type ipv4_addr; flags timeout; }
+tlania-packetbl	tests/fixture-security-flush.nft	7	add set inet issabel f2b_v6 { type ipv6_addr; flags timeout; }
+tlania-packetbl	tests/fixture-security-flush.nft	30	add rule inet issabel input ip saddr @f2b_v4 drop
+tlania-packetbl	tests/fixture-security-flush.nft	31	add rule inet issabel input ip6 saddr @f2b_v6 drop
+tlania-packetbl	tests/fixture-security.nft	6	add set inet issabel f2b_v4 { type ipv4_addr; flags timeout; }
+tlania-packetbl	tests/fixture-security.nft	7	add set inet issabel f2b_v6 { type ipv6_addr; flags timeout; }
+tlania-packetbl	tests/fixture-security.nft	18	add rule inet issabel input ip saddr @f2b_v4 drop
+tlania-packetbl	tests/fixture-security.nft	19	add rule inet issabel input ip6 saddr @f2b_v6 drop
+tlania-security	README.md	42	- **fail2ban:** acción propia `nftables-issabel` que agrega las direcciones a los conjuntos
+tlania-security	modules/sec_fb_admin/help/en.hlp	8	<p>The module "Fail2Ban Jails" of the menu "Security" in Issabel allows setting up preferences for Fail2Ban jails, like ban time, whitelist, etc.</p>
+tlania-security	modules/sec_fb_admin/help/es.hlp	8	<p>El módulo "Jaulas Fail2Ban" del menú "Seguridad" es Issabel le permite configurar preerencias de jaulas Fail2ban, como ser tiempo de bloqueo, lista blanca, etc.</p>
+tlania-security	modules/sec_fb_admin/help/uk.hlp	8	<p>Модуль "Fail2Ban" в меню "Безпека" в Issabel дозволяє налаштувати параметри для в'язниць Fail2Ban, такі як час бану, білий список тощо.</p>
+tlania-security	modules/sec_fb_admin/index.php	28	include_once "modules/$module_name/libs/IssabelF2Bservice.class.php";
+tlania-security	modules/sec_fb_admin/index.php	70	IssabelF2BService::runHelper(array('start'));
+tlania-security	modules/sec_fb_admin/index.php	76	IssabelF2BService::runHelper(array('stop'));
+tlania-security	modules/sec_fb_admin/index.php	90	$iJails = new IssabelF2BService($pDB);
+tlania-security	modules/sec_fb_admin/index.php	172	$iJails  = new IssabelF2BService($pDB);
+tlania-security	modules/sec_fb_admin/index.php	195	$iJails = new IssabelF2BService($pDB);
+tlania-security	modules/sec_fb_admin/index.php	286	$ignoreip = IssabelF2BService::normalizeIgnoreIp($ignoreip);
+tlania-security	modules/sec_fb_admin/index.php	288	$iJails = new IssabelF2BService($pDB);
+tlania-security	modules/sec_fb_admin/libs/IssabelF2Bservice.class.php	20	class IssabelF2BService {
+tlania-security	modules/sec_fb_admin/libs/IssabelF2Bservice.class.php	27	// Whitelist por defecto de cada jail, como en /etc/fail2ban/jail.d/issabel.conf
+tlania-security	modules/sec_fb_admin/libs/IssabelF2Bservice.class.php	196	/* Escribe los jails de la base de datos en /etc/fail2ban/jail.d/issabel.conf
+tlania-security	modules/sec_geoip_map/index.php	72	$return = issabelGeoIPMap::filterF2bJson(issabelGeoIPMap::helperLine('--listfail2banblocked'));
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	1	# Fail2Ban action for Issabel: bans into the nftables sets of the Issabel
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	2	# firewall (table inet issabel, sets f2b_v4 / f2b_v6 with flags timeout).
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	4	# The firewall (fwconfig, issabel-firewall.service) owns the chains and drops
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	11	# All the work is done by /usr/libexec/issabel-f2b-nft, which validates its
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	18	actionstart = /usr/libexec/issabel-f2b-nft start
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	24	actioncheck = /usr/libexec/issabel-f2b-nft check
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	29	actionban = /usr/libexec/issabel-f2b-nft ban <ip> <bantime> <name>
+tlania-security	setup/etc/fail2ban/action.d/nftables-issabel.conf	31	actionunban = /usr/libexec/issabel-f2b-nft unban <ip> <name>
+tlania-security	setup/etc/fail2ban/filter.d/asterisk-ami.conf	7	# The jail reads /var/log/asterisk/messages (issabelPBX logger: notice,
+tlania-security	setup/etc/fail2ban/filter.d/issabel-gui.conf	1	# Fail2Ban filter for Issabel web interface failed logins
+tlania-security	setup/etc/fail2ban/filter.d/issabel-gui.conf	3	# The framework (index.php, writeLOG) appends to /var/log/issabel/audit.log:
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	1	# Issabel jails. Root-owned (0644): the web interface changes enabled,
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	3	# /usr/share/issabel/privileged/fb_client, which validates the values.
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	4	# Bans go to the nftables sets of the Issabel firewall (action nftables-issabel).
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	5	# Asterisk jails read /var/log/asterisk/messages, which the issabelPBX logger
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	9	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	11	# which nftables-issabel does not need (a ban covers every port) and which
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	21	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	28	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	35	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	42	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	49	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	56	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	63	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	70	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	77	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	84	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	91	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	98	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	105	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	113	[issabel-gui]
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	114	banaction = nftables-issabel
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	116	filter = issabel-gui
+tlania-security	setup/etc/fail2ban/jail.d/issabel.conf	117	logpath = /var/log/issabel/audit.log
+tlania-security	setup/installer.php	33	*     (antiguo reloadIssabelconf). /etc/fail2ban/jail.d/issabel.conf es de root
+tlania-security	setup/installer.php	119	$st->execute(array($jail, 5, 12, '127.0.0.1 ::1', 1));   // igual que en jail.d/issabel.conf
+tlania-security	setup/usr/libexec/issabel-f2b-nft	16	* Backend de la acción de fail2ban nftables-issabel (action.d/nftables-issabel.conf).
+tlania-security	setup/usr/libexec/issabel-f2b-nft	47	define('STATE_DIR', '/run/issabel-f2b-nft');
+tlania-security	setup/usr/libexec/issabel-f2b-nft	87	fwrite(STDERR, "Usage: issabel-f2b-nft start|check|ban IP BANTIME [JAIL]|unban IP [JAIL]\n");
+tlania-security	setup/usr/share/issabel/privileged/fb_client	15	* Control de fail2ban para la interfaz web. Se ejecuta como root mediante issabel-helper;
+tlania-security	setup/usr/share/issabel/privileged/fb_client	17	* Este helper es el único que escribe /etc/fail2ban/jail.d/issabel.conf, que
+tlania-security	setup/usr/share/issabel/privileged/fb_client	27	*                            Actualiza los jails de TARGET en jail.d/issabel.conf,
+tlania-security	setup/usr/share/issabel/privileged/fb_client	33	*  migrate                   Apunta cada jail a la acción nftables-issabel,
+tlania-security	setup/usr/share/issabel/privileged/fb_client	41	define('JAIL_FILE', '/etc/fail2ban/jail.d/issabel.conf');
+tlania-security	setup/usr/share/issabel/privileged/fb_client	42	define('BANACTION', 'nftables-issabel');
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	30	acción de fail2ban nftables-issabel):
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	137	'boot'                  => FALSE,   // issabel-firewall.service: --load, tabla solo-f2b ante errores de BD
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1121	"cannot run together with firewalld: the Issabel firewall rules are not loaded, only the fail2ban ".
+tlania-security	tests/f2b_action_test.php	7	$__helper = file(dirname(__DIR__).'/setup/usr/libexec/issabel-f2b-nft');
+tlania-security	tests/f2b_action_test.php	9	echo "FAIL: issabel-f2b-nft runs PHP without the CLI opcache (shebang)\n"; exit(1);
+tlania-security	tests/f2b_action_test.php	11	echo "PASS: issabel-f2b-nft runs PHP without the CLI opcache (shebang)\n";
+tlania-security	tests/f2b_action_test.php	13	* Acción de fail2ban nftables-issabel (action.d/nftables-issabel.conf) y su
+tlania-security	tests/f2b_action_test.php	14	* backend root /usr/libexec/issabel-f2b-nft: los comandos nft generados para
+tlania-security	tests/f2b_action_test.php	23	$ACTION = "$REPO/setup/etc/fail2ban/action.d/nftables-issabel.conf";
+tlania-security	tests/f2b_action_test.php	24	$BACKEND = "$REPO/setup/usr/libexec/issabel-f2b-nft";
+tlania-security	tests/f2b_action_test.php	26	"add set inet issabel f2b_v4 { type ipv4_addr; flags timeout; }\n".
+tlania-security	tests/f2b_action_test.php	27	"add set inet issabel f2b_v6 { type ipv6_addr; flags timeout; }\n";
+tlania-security	tests/f2b_action_test.php	30	ok(!file_exists("$REPO/setup/etc/fail2ban/action.d/iptables-multiport-issabel.conf"),
+tlania-security	tests/f2b_action_test.php	36	'actionstart'   => '/usr/libexec/issabel-f2b-nft start',
+tlania-security	tests/f2b_action_test.php	37	'actioncheck'   => '/usr/libexec/issabel-f2b-nft check',
+tlania-security	tests/f2b_action_test.php	38	'actionban'     => '/usr/libexec/issabel-f2b-nft ban <ip> <bantime> <name>',
+tlania-security	tests/f2b_action_test.php	39	'actionunban'   => '/usr/libexec/issabel-f2b-nft unban <ip> <name>',
+tlania-security	tests/f2b_action_test.php	63	'/run/issabel-f2b-nft'  => $stateDir,
+tlania-security	tests/f2b_action_test.php	65	ok(!is_null($script), 'backend /usr/libexec/issabel-f2b-nft exists');
+tlania-security	tests/f2b_action_test.php	106	ok($rc === 0 && array_values($calls) === array(array('add', 'element', 'inet', 'issabel', 'f2b_v4', '{ 203.0.113.5 timeout 43200s }')),
+tlania-security	tests/f2b_action_test.php	107	'ban IPv4: nft add element inet issabel f2b_v4 { 203.0.113.5 timeout 43200s }');
+tlania-security	tests/f2b_action_test.php	117	ok($rc === 0 && array_values(nftCalls($sb)) === array(array('add', 'element', 'inet', 'issabel', 'f2b_v6', '{ 2001:db8::7 }')),
+tlania-security	tests/f2b_action_test.php	123	ok(array_values(nftCalls($sb)) === array(array('add', 'element', 'inet', 'issabel', 'f2b_v4', '{ 198.51.100.1 timeout 601s }')),
+tlania-security	tests/f2b_action_test.php	144	ok(array_values(nftCalls($sb)) === array(array('add', 'element', 'inet', 'issabel', 'f2b_v4', '{ 198.51.100.20 timeout 600s }')),
+tlania-security	tests/f2b_action_test.php	149	ok($rc === 0 && preg_match('/^destroy element inet issabel f2b_v4 \{ 198\.51\.100\.20 \}\nadd element inet issabel f2b_v4 \{ 198\.51\.100\.20 timeout (4319[0-9]|43200)s \}\n\z/', (string)$t),
+tlania-security	tests/f2b_action_test.php	154	ok($rc === 0 && preg_match('/^destroy element inet issabel f2b_v4 \{ 198\.51\.100\.20 \}\nadd element inet issabel f2b_v4 \{ 198\.51\.100\.20 timeout (4319[0-9]|43200)s \}\n\z/', (string)$t),
+tlania-security	tests/f2b_action_test.php	158	ok($rc === 0 && array_values(nftCalls($sb)) === array(array('destroy', 'element', 'inet', 'issabel', 'f2b_v4', '{ 198.51.100.20 }')),
+tlania-security	tests/f2b_action_test.php	164	ok($t === NULL && count(nftCalls($sb)) == 2 && strpos((string)$sb->stdinOf(array_keys(nftCalls($sb))[1]), "add element inet issabel f2b_v6 { 2001:db8::20 }\n") !== FALSE,
+tlania-security	tests/f2b_action_test.php	169	ok(preg_match('/add element inet issabel f2b_v6 \{ 2001:db8::20 timeout (59[0-9]|600)s \}\n\z/', (string)$t) === 1,
+tlania-security	tests/f2b_action_test.php	173	ok(array_values(nftCalls($sb)) === array(array('destroy', 'element', 'inet', 'issabel', 'f2b_v6', '{ 2001:db8::20 }')),
+tlania-security	tests/f2b_client_test.php	3	* fb_client (helper root, único escritor de jail.d/issabel.conf): validación de
+tlania-security	tests/f2b_client_test.php	5	* argv de fail2ban-client/systemctl, y el jail.d/issabel.conf distribuido.
+tlania-security	tests/f2b_client_test.php	12	$JAILS = "$REPO/setup/etc/fail2ban/jail.d/issabel.conf";
+tlania-security	tests/f2b_client_test.php	14	/* jail.d/issabel.conf distribuido */
+tlania-security	tests/f2b_client_test.php	16	ok(is_array($conf) && count($conf) >= 4, 'jail.d/issabel.conf parses');
+tlania-security	tests/f2b_client_test.php	20	if (!isset($opts['banaction']) || $opts['banaction'] !== 'nftables-issabel') $bad[] = $jail;
+tlania-security	tests/f2b_client_test.php	22	ok(count($conf) > 0 && count($bad) == 0, 'every jail uses banaction = nftables-issabel'.($bad ? ' ('.implode(',', $bad).')' : ''));
+tlania-security	tests/f2b_client_test.php	24	foreach (array('asterisk', 'asterisk-ami', 'issabel-gui', 'sshd') as $j) ok(isset($conf[$j]), "jail [$j] present");
+tlania-security	tests/f2b_client_test.php	33	'asterisk jail reads /var/log/asterisk/messages (issabelPBX logger: notice,warning,error,security)');
+tlania-security	tests/f2b_client_test.php	37	'issabel-gui jail reads /var/log/issabel/audit.log');
+tlania-security	tests/f2b_client_test.php	54	'/etc/fail2ban/jail.d/issabel.conf' => $jailFile,
+tlania-security	tests/f2b_client_test.php	58	"[asterisk]\nbanaction = nftables-issabel\nenabled = 1\nlogpath = /var/log/asterisk/messages\nmaxretry = 5\nbantime = 43200\nignoreip = 127.0.0.1\n\n".
+tlania-security	tests/f2b_client_test.php	59	"[sshd]\nbanaction = nftables-issabel\nenabled = 1\nmaxretry = 5\nbantime = 43200\nignoreip = 127.0.0.1\n\n".
+tlania-security	tests/f2b_client_test.php	60	"[asterisk-ami]\nbanaction = nftables-issabel\nenabled = 1\nfilter = asterisk-ami\nmaxretry = 5\nbantime = 43200\nignoreip = 127.0.0.1\n";
+tlania-security	tests/f2b_client_test.php	68	"[asterisk]\nbanaction = nftables-issabel\nenabled = 0\nlogpath = /var/log/asterisk/messages\nmaxretry = 7\nbantime = 7200\nignoreip = 127.0.0.1 10.0.0.0/8 2001:db8::/32\nfindtime = 600\n\n".
+tlania-security	tests/f2b_client_test.php	69	"[sshd]\nbanaction = nftables-issabel\nenabled = 1\nmaxretry = 5\nbantime = 43200\nignoreip = 127.0.0.1\n\n".
+tlania-security	tests/f2b_client_test.php	70	"[asterisk-ami]\nbanaction = nftables-issabel\nenabled = 0\nfilter = asterisk-ami\nmaxretry = 7\nbantime = 7200\nignoreip = 127.0.0.1 10.0.0.0/8 2001:db8::/32\nfindtime = 600\n";
+tlania-security	tests/f2b_client_test.php	144	array(array('unban', 'issabel-gui', '2001:DB8::1'), array(array('fail2ban-client', 'set', 'issabel-gui', 'unbanip', '2001:db8::1'))),
+tlania-security	tests/f2b_client_test.php	163	file_put_contents($jailFile, "[asterisk]\nbanaction = iptables-multiport-issabel\nmaxretry = 5\nport = 0:65535\n[issabel-gui]\nbanaction = iptables-multiport-issabel\nenabled = 1\nport = 80,443\n[sshd]\nenabled = 1\n");
+tlania-security	tests/f2b_client_test.php	167	"[asterisk]\nbanaction = nftables-issabel\nmaxretry = 5\naction = %(banaction)s\n[issabel-gui]\nbanaction = nftables-issabel\nenabled = 1\n[sshd]\nenabled = 1\nbanaction = nftables-issabel\n",
+tlania-security	tests/f2b_client_test.php	168	'migrate switches every jail to nftables-issabel, drops port, single action in [asterisk]');
+tlania-security	tests/f2b_client_test.php	172	file_put_contents($jailFile, "[asterisk]\nbanaction = iptables-multiport-issabel\n".
+tlania-security	tests/f2b_client_test.php	177	"[asterisk]\nbanaction = nftables-issabel\naction = %(banaction)s\nmaxretry = 5\n[sshd]\nenabled = 1\nbanaction = nftables-issabel\n",
+tlania-security	tests/f2b_client_test.php	179	file_put_contents($jailFile, "[asterisk]\nbanaction = nftables-issabel\nmaxretry = 5\n");
+tlania-security	tests/f2b_filters_test.php	3	* Filtros de fail2ban asterisk-ami e issabel-gui contra las líneas de log de ejemplo
+tlania-security	tests/f2b_module_test.php	3	* sec_fb_admin IssabelF2BService: constructor de PHP 8, validación de whitelist y
+tlania-security	tests/f2b_module_test.php	4	* el argv de fb_client enviado mediante issabel-helper cuando se guarda un jail.
+tlania-security	tests/f2b_module_test.php	10	$CLASS = "$REPO/modules/sec_fb_admin/libs/IssabelF2Bservice.class.php";
+tlania-security	tests/f2b_module_test.php	29	ok(!is_null($copy), 'IssabelF2Bservice.class.php exists');
+tlania-security	tests/f2b_module_test.php	31	ok(!preg_match('/function\s+IssabelF2BService\s*\(/i', $code) && strpos($code, 'function __construct') !== FALSE,
+tlania-security	tests/f2b_module_test.php	38	ok(IssabelF2BService::normalizeIgnoreIp(" 127.0.0.1,10.0.0.0/8\n2001:db8::/32 ") === '127.0.0.1 10.0.0.0/8 2001:db8::/32',
+tlania-security	tests/f2b_module_test.php	40	ok(IssabelF2BService::normalizeIgnoreIp('') === '', 'empty whitelist accepted');
+tlania-security	tests/f2b_module_test.php	42	ok(is_null(IssabelF2BService::normalizeIgnoreIp($bad)), 'whitelist rejected: '.str_replace("\n", '\n', $bad));
+tlania-security	tests/f2b_module_test.php	51	$svc = new IssabelF2BService($db);
+tlania-security	tests/f2b_module_test.php	63	$svc2 = new IssabelF2BService($empty);
+tlania-security	tests/fw_golden_default.nft	2	add set inet issabel f2b_v4 { type ipv4_addr; flags timeout; }
+tlania-security	tests/fw_golden_default.nft	3	add set inet issabel f2b_v6 { type ipv6_addr; flags timeout; }
+tlania-security	tests/fw_golden_default.nft	26	add rule inet issabel input ip saddr @f2b_v4 drop
+tlania-security	tests/fw_golden_default.nft	27	add rule inet issabel input ip6 saddr @f2b_v6 drop
+tlania-security	tests/fw_nft_test.php	290	'input chain: whitelist -> f2b drop -> established/related -> lo -> ICMPv6 ND -> DHCPv6 -> geoip -> issabel_input');
+tlania-security	tests/fw_nft_test.php	300	if (preg_match('/^(flush|delete|destroy) (set|element) inet issabel f2b_/', $line)) return FALSE;
+tlania-security	tests/fw_nft_test.php	304	return strpos($text, "add set inet issabel f2b_v4 { type ipv4_addr; flags timeout; }\n") !== FALSE
+tlania-security	tests/fw_nft_test.php	305	&& strpos($text, "add set inet issabel f2b_v6 { type ipv6_addr; flags timeout; }\n") !== FALSE;
+tlania-security	tests/fw_nft_test.php	315	check(strpos($text, 'f2b') === FALSE && strpos($text, 'flush chain inet issabel input') === FALSE, "$k update leaves f2b sets and base chains alone");
+tlania-security	tests/fw_nft_test.php	327	add set inet issabel f2b_v4 { type ipv4_addr; flags timeout; }
+tlania-security	tests/fw_nft_test.php	328	add set inet issabel f2b_v6 { type ipv6_addr; flags timeout; }
+tlania-security	tests/fw_nft_test.php	353	add rule inet issabel input ip saddr @f2b_v4 drop
+tlania-security	tests/fw_nft_test.php	354	add rule inet issabel input ip6 saddr @f2b_v6 drop
+tlania-security	tests/fw_nft_test.php	364	&& strpos($l[0]['file'], "add rule inet issabel input ip saddr @f2b_v4 drop\n") !== FALSE, '--load with first_time=1 installs the f2b-only table');
+tlania-security	tests/fw_nft_test.php	367	check($rc === 0 && count($l) == 1 && strpos($l[0]['file'], 'jump issabel_input') === FALSE, '--boot with the firewall inactive installs the f2b-only table');
+tlania-security	tests/fw_nft_test.php	386	// firewalld en ejecución: las reglas de Issabel no se cargan, pero sí la tabla solo-f2b
+tlania-security	tests/fw_nft_test.php	393	&& strpos($l[0]['file'], "add rule inet issabel input ip saddr @f2b_v4 drop\n") !== FALSE
+tlania-security	tests/fw_nft_test.php	399	&& strpos($l[0]['file'], "add rule inet issabel input ip6 saddr @f2b_v6 drop\n") !== FALSE
+tlania-security	tests/fw_nft_test.php	557	$f2b4 = nft_json(array(array('set' => array('family' => 'inet', 'name' => 'f2b_v4', 'table' => 'issabel', 'type' => 'ipv4_addr',
+tlania-security	tests/fw_nft_test.php	564	$f2b6 = nft_json(array(array('set' => array('family' => 'inet', 'name' => 'f2b_v6', 'table' => 'issabel', 'type' => 'ipv6_addr',
+tlania-security	tests/fw_nft_test.php	566	fixtures(array('nft -j list set inet issabel f2b_v4' => $f2b4, 'nft -j list set inet issabel f2b_v6' => $f2b6));
+tlania-security	tests/fw_nft_test.php	611	&& strpos($text, 'issabel_input') === FALSE && strpos($text, 'f2b') === FALSE, '--block_country rebuilds only chain geoip and removes stale sets');
+tlania-security	tests/fw_nft_test.php	742	$nft add element inet issabel f2b_v4 '{ 192.0.2.7 timeout 1h }'
+tlania-security	tests/fw_nft_test.php	743	$nft add element inet issabel f2b_v6 '{ 2001:db8:dead::1 timeout 1h }'
+tlania-security	tests/fw_nft_test.php	745	echo '== after reload'; $nft list set inet issabel f2b_v4; $nft list set inet issabel f2b_v6
+tlania-security	tests/mod_csrf_test.php	80	'sec_fb_admin start' => array('sec_fb_admin', array('post' => array('start' => '1')), array('IssabelF2BService::runHelper')),
+tlania-security	tests/mod_csrf_test.php	81	'sec_fb_admin stop' => array('sec_fb_admin', array('post' => array('stop' => '1')), array('IssabelF2BService::runHelper')),
+tlania-security	tests/mod_csrf_test.php	84	array('IssabelF2BService::updateJail'), array('IssabelF2BService::normalizeIgnoreIp' => '127.0.0.1')),
+tlania-security	tests/mod_csrf_test.php	203	'sec_fb_admin view'        => array('sec_fb_admin', array('action' => 'view', 'id' => '2'), 'IssabelF2BService::loadJail'),
+tlania-security	tests/packaging_test.sh	31	for pkg in nftables fail2ban-server fail2ban-sendmail issabel-reports util-linux php-cli php-pdo php-process; do
+tlania-security	tests/packaging_test.sh	51	refute "spec: jail.d/issabel.conf is not given to asterisk" grep -Eq 'chown[^\n]*asterisk[^\n]*/etc/fail2ban' "$BODY"
+tlania-security	tests/packaging_test.sh	52	check "spec: jail.d and issabel.conf back to root" grep -q 'chown root:root /etc/fail2ban/jail.d /etc/fail2ban/jail.d/issabel.conf' "$BODY"
+tlania-security	tests/packaging_test.sh	79	echo '[sshd]' > "$JD/jail.d/issabel.conf"
+tlania-security	tests/packaging_test.sh	86	check "jail.d audit: issabel.conf left in place" test -f "$JD/jail.d/issabel.conf"
+tlania-security	tests/packaging_test.sh	103	check "%files: jail.d/issabel.conf noreplace root 0644" grep -Eq '^%config\(noreplace\) %attr\(0644, root, root\).*jail\.d/issabel\.conf' <<<"$FILES"
+tlaniaPBX	docs/modernization/CHANGELOG.md	58	- Actualizaciones de RPM que salteaban las migraciones de base de datos (`endpointconfig2 65a7ec0`, `agenda 9fcf2bb`); `reports` requiere `issabel-pbx` (`d7a462b`).
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	191	| fail2ban baneaba el teléfono: conservaba como servidor de respaldo (`P2312`, `P2412`) la central anterior y lo registraba a través del proxy de Issabel; ese registro fallaba | Se vacía el servidor de respaldo de cada cuenta |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	261	| `generic-cloexec` (sudo para `asterisk`) podía detener o deshabilitar cualquier servicio (firewall, nftables, fail2ban) | framework 5.0.0-23: solo cambia el estado de los servicios que administra la interfaz; consultar sigue permitido. Ve
+tlaniaPBX	docs/modernization/install-el10/selinux.md	52	para el ayudante de baneo, y el `%post` etiqueta `/usr/libexec/issabel-f2b-nft`.
+tlaniaPBX	docs/modernization/install-el10/selinux.md	53	Confinado, el ayudante no podía crear `/run/issabel-f2b-nft` ni ejecutar `runuser`.
+tlaniaPBX	docs/modernization/install-el10/selinux.md	61	`nft list set inet issabel f2b_v4` contiene la IP; `unbanip` la quita.
+tlaniaPBX	tests/real-server/11_services.sh	216	expect "nft: 192.0.2.66 in set f2b_v4 (action nftables-issabel)" sh -c "nft list set inet issabel f2b_v4 | grep -q 192.0.2.66"
+tlaniaPBX	tests/real-server/11_services.sh	219	expect "fail2ban: unbanned" sh -c "! nft list set inet issabel f2b_v4 | grep -q 192.0.2.66 && ! fail2ban-client status sshd | grep -q 192.0.2.66"
+tlania-distro	docker/README.md	118	- `issabel-emailmodule-init` corre el `%pre`/`%post` de `issabel-email_admin` en el primer arranque (necesita las bases del framework). Igual que el RPM, solo **habilita** `cyrus-imapd`, `postfix` y `rsyslog`; lo mismo pasa con `issabel-fir
+tlania-distro	docker/tests/gui_functional_b.sh	412	expect fb_save_conf sh -c "grep -A8 '^\[sshd' /etc/fail2ban/jail.d/issabel.conf | grep -qE 'maxretry *= *7'"
