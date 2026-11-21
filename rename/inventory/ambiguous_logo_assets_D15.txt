@@ -1,0 +1,21 @@
+tlania-framework	framework/html/issabel_warning_authentication.php	8	$image = "/images/issabel_logo_mini2.png";
+tlania-framework	framework/html/libs/IssabelFirstBoot.class.php	474	<img id='profile-img' style='display:block; margin: 0 auto;' src='themes/tania3/images/issabel_logo_mini.png' />
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_registered.tpl	7	<img src="modules/{$module_name}/images/issabel_logo_mini.png" alt="issabel log" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	107	<img src="{$WEBPATH}themes/{$THEMENAME}/images/issabel_logo_mini2.png" width="120" alt="" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	63	<!--img src="{$WEBPATH}themes/{$THEMENAME}/images/issabel_logo_mini.png" width="200" height="62" alt="Issabel logo" /-->
+tlania-framework	framework/html/themes/tania/css/tania.css	450	/* el indicador de carga lo fija dashboard/appletgrid.tpl en /themes/tania/images/issabel_logo_pattern.png */
+tlania-framework	framework/html/themes/tania2/css/tania.css	450	/* el indicador de carga lo fija dashboard/appletgrid.tpl en /themes/tania2/images/issabel_logo_pattern.png */
+tlania-framework	framework/html/themes/tania3/css/tania.css	450	/* el indicador de carga lo fija dashboard/appletgrid.tpl en /themes/tania3/images/issabel_logo_pattern.png */
+tlania-security	modules/sec_geoip_map/themes/default/map.tpl	138	marker.href = "modules/sec_geoip_map/images/gota-issabel.png";
+tlania-system	modules/dashboard/help/uk.hlp	78	<div align="center" class="hlp_figures"><img src="../modules/{$node_id}/images/help/uk_network_issabel.png" border="0" />
+tlania-system	modules/dashboard/themes/default/appletgrid.tpl	15	<div class='appletwindow_wait'><img src='/themes/tania3/images/issabel_logo_pattern.png' class="imageSpin"></div>
+tlania-system	modules/dashboard/themes/default/appletgrid.tpl	33	<div class='appletwindow_wait'><img src='/themes/tania3/images/issabel_logo_pattern.png' class="imageSpin"></div>
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	921	| framework/amp_conf/htdocs/admin/images/issabelpbx.png | Imagen | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	922	| framework/amp_conf/htdocs/admin/images/issabelpbx_small.png | Imagen | framework |
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	175	INSERT INTO `issabelpbx_settings` VALUES ('BRAND_IMAGE_ISSABELPBX_FOOT','images/issabelpbx_small.png','Image: Footer',1,'Logo in footer.  Path is relative to admin.','text','','images/issabelpbx_small.png',1,0,'Styling and Logos','',1,50);
+tlaniaPBX	framework/amp_conf/htdocs/admin/assets/js/pbxlib.js	674	imageUrl: './images/issabelpbx_small.png',
+tlaniaPBX	framework/initial_settings.csv	131	"Styling and Logos","BRAND_IMAGE_ISSABELPBX_FOOT","images/issabelpbx_small.png","","Image: Footer","Logo in footer.  Path is relative to admin.","1","1","1","text"
+tlaniaPBX	framework/upgrades/2.11.0.md5	160	fe4136ce40bf48a458cdc2fb1822d09f  htdocs/admin/images/issabelpbx.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	164	a1c6843ef66ca9a07a850728a0d0fafb  htdocs/admin/images/issabelpbx_small.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	1983	fe4136ce40bf48a458cdc2fb1822d09f  htdocs/admin/modules/framework/amp_conf/htdocs/admin/images/issabelpbx.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	1987	a1c6843ef66ca9a07a850728a0d0fafb  htdocs/admin/modules/framework/amp_conf/htdocs/admin/images/issabelpbx_small.png

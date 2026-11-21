@@ -1,0 +1,709 @@
+tlania-agenda	README.md	16	Agenda de Issabel: libreta de direcciones (contactos externos e internos, llamar y transferir
+tlania-agenda	README.md	24	forks `framework`, `issabelPBX`, `pbx` y `system`.
+tlania-agenda	README.md	28	actualiza las bases con `issabel-dbprocess`. El RPM solo es dueño de sus dos módulos y del
+tlania-agenda	README.md	30	`issabel-framework >= 5.0.0-6`, `issabelPBX`, `php-gd` y `php-pdo`.
+tlania-agenda	README.md	35	`/etc/issabel.conf`). La transferencia busca el canal del usuario y su par puenteado con
+tlania-agenda	README.md	79	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). El calendario funciona con jQuery 3 y jQuery UI 1.14 (FullCalendar y datetimepicker parchados, casillas con checkboxradio).
+tlania-agenda	README.md	80	- Recordatorios por llamada: usan flite (vía `issabel-tts.agi`) cuando está instalado, igual que la prueba de voz; antes siempre usaban Festival, que EL10 no trae, y la llamada salía sin audio.
+tlania-config_helpers	README.md	22	del port de Issabel a AlmaLinux 10, PHP 8.5 y MariaDB 11.8 (ver
+tlania-control-panel	README.md	21	Versión mantenida por la comunidad de Issabel (gracias a Julio Pacheco y a la comunidad de
+tlania-control-panel	README.md	22	Issabel en Telegram, https://t.me/IssabelPBXip).
+tlania-control-panel	README.md	28	junto con los forks `framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx`, `system`
+tlania-control-panel	README.md	29	y `my_extension`. Upstream retiró el panel de `issabel-pbx`; aquí vuelve como paquete propio.
+tlania-control-panel	README.md	31	- **Empaquetado:** RPM propio `issabel-control-panel` (`issabel-control-panel.spec`); ya no se
+tlania-control-panel	README.md	35	instalando `issabel-pbx`. Requiere `issabel-framework >= 5.0.0-7`, `issabel-pbx`,
+tlania-control-panel	README.md	36	`issabel-reports` (`paloSantoTrunk`) e `issabelPBX` (`phpagi-asmanager`).
+tlania-control-panel	README.md	53	**Instalación:** `dnf install issabel-control-panel` (o el RPM construido desde este
+tlania-control-panel	README.md	80	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Ember 1.5.1 parchado para arrancar con jQuery 3; se eliminó la copia de jQuery 1.8.3 y las APIs obsoletas.
+tlania-email_admin	README.md	16	Módulo de administración de correo de Issabel sobre Cyrus IMAP, Postfix y Cyrus SASL:
+tlania-email_admin	README.md	24	forks `framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx`, `system` (restauración
+tlania-email_admin	README.md	47	`sieve-php`, validadores) vive en `/usr/share/issabel/libs/email/` y nunca se carga desde
+tlania-email_admin	README.md	77	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3 y se modernizó el código jQuery de los módulos.
+tlania-email_admin	README.md	78	- Webmail (Correo → Webmail, `https://<servidor>/mail/`): Roundcube de EPEL (`roundcubemail`, dependencia recomendada) configurado por `issabel-webmail-config`: base `roundcubedb` (el nombre de Issabel 5), IMAP y SMTP locales, solo se publi
+tlania-endpointconfig2	README.md	25	junto con los forks `framework`, `firstboot`, `issabelPBX`, `pbx`, `system` y `agenda` (cuyas
+tlania-endpointconfig2	README.md	33	- **Python 3:** el motor `issabel-endpointconfig` y el detector `detect_endpoints` corren en
+tlania-endpointconfig2	README.md	38	reinician con `PJSIPNotify` (mismos eventos que issabelPBX; el `%post` crea
+tlania-endpointconfig2	README.md	49	MD5 de la clave ya no sirve como credencial (requiere `issabel-framework >= 5.0.0-14`).
+tlania-endpointconfig2	README.md	77	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Ember 1.5.1 parchado para arrancar con jQuery 3; se eliminaron las APIs obsoletas de jQuery.
+tlania-extras	README.md	16	Extras para Issabel. Contiene el módulo **Issabel Meet** (menú Extras → Issabel Meet): crea una
+tlania-extras	README.md	22	Las salas se alojan en **https://issabel.video** (basado en [MiroTalk](https://sfu.mirotalk.com/)),
+tlania-extras	README.md	32	`firstboot`, `config_helpers`, `issabelPBX`, `pbx` y `system`.
+tlania-extras	README.md	38	`issabel-framework >= 5.0.0-7` y `php-pdo`; recomienda `postfix` y `php-mbstring`.
+tlania-extras	README.md	41	`issabel-agenda`. Cada destinatario se valida; se aceptan como máximo 20 por envío
+tlania-firstboot	README.md	23	de Issabel a AlmaLinux 10, PHP 8.5 y MariaDB 11.8 (ver
+tlania-firstboot	README.md	34	- `issabel-admin-passwords` aplica el modo `0644` a la base de SASL en la ruta que usa EL10,
+tlania-firstboot	README.md	37	- Al cambiar la contraseña de AMI, `issabel-admin-passwords` escribe `manager.conf`, recarga
+tlania-firstboot	README.md	38	el manager de Asterisk y recién después regenera issabelPBX (`module_admin reload`,
+tlania-firstboot	README.md	49	- `manager.conf`, `amportal.conf`, los demás `/etc/asterisk/*.conf` y `/etc/issabel.conf` se
+tlania-firstboot	README.md	51	modo y dueño; `/etc/issabel.conf` queda siempre en 0600 `asterisk:asterisk`. Si una
+tlania-firstboot	README.md	56	issabel-framework (`pbkdf2_sha256$600000$<sal>$<derivada>`; agrega la columna si falta), y
+tlania-firstboot	README.md	64	issabel-admin-passwords --cli init '<contraseña-root-de-mariadb>' '<contraseña-admin>'
+tlania-firstboot	README.md	71	- `issabel-admin-passwords` actualiza `asterisk.ampusers` (de issabelPBX) antes que el
+tlania-firstboot	README.md	72	`acl.db` de la interfaz web, y se detiene en el primer error. Por eso, sin issabelPBX
+tlania-firstboot	README.md	75	del usuario `cyrus`. Es el modo que Issabel siempre usó; conviene restringirlo (por ejemplo,
+tlania-firstboot	README.md	96	- `issabel-admin-passwords --cli init` (sin argumentos) toma las contraseñas de
+tlania-firstboot	README.md	97	`ISSABEL_MARIADB_PASSWORD` e `ISSABEL_ADMIN_PASSWORD`, para que no queden visibles en `ps`.
+tlania-firstboot	README.md	98	- El servicio `issabel-firstboot` muestra los diálogos de contraseñas en `tty1`, antes del login
+tlania-framework	README.md	16	Framework principal de la interfaz gráfica de Issabel.
+tlania-framework	README.md	23	sin cambios del original (IssabelFoundation, commit `8f0a6f3`).
+tlania-framework	README.md	41	- `getSmarty()` devuelve `IssabelSmarty` (`libs/IssabelSmarty.class.php`), que mantiene
+tlania-framework	README.md	48	que se quiera usar como modificador hay que registrarla en `IssabelSmarty`.
+tlania-framework	README.md	54	- **`issabel-dbprocess`:** detecta MariaDB 10.5 o superior, cuyo proceso se llama `mariadbd`.
+tlania-framework	README.md	75	ver=$(rpmspec -q --srpm --qf '%{version}' framework/issabel-framework.spec)
+tlania-framework	README.md	76	tar --exclude=.git --exclude=framework/build --transform "s,^framework,issabel-framework-$ver," \
+tlania-framework	README.md	77	-czf ~/rpmbuild/SOURCES/issabel-framework-$ver.tar.gz framework
+tlania-framework	README.md	78	rpmbuild -bb framework/issabel-framework.spec
+tlania-framework	README.md	81	Se instala con `dnf` junto con `issabel-firstboot` e `issabel-config_helpers`, de
+tlania-framework	README.md	96	- `pbxapi` necesita la base de datos `asterisk`, que crea issabelPBX (todavía no portado).
+tlania-framework	README.md	102	- Sin issabelPBX instalado, `issabel-admin-passwords --cli init` no fija la contraseña del
+tlania-framework	README.md	127	los paquetes del repositorio Issabel EL8 (`issabel-cinco-noarch`) no se pueden
+tlania-framework	README.md	137	a 2,2 MB); el detalle está en `libs/tcpdf/README.issabel`. Si falta la
+tlania-framework	README.md	172	así que no necesitan URLs externas. El tema original `tenant` de Issabel se eliminó. Los temas de
+tlania-framework	README.md	173	Issabel 2.4 van en `issabel-framework-themes-extra`.
+tlania-framework	README.md	226	- El paquete ya no instala los repositorios yum de Issabel EL8 (`Issabel.repo`, `Issabel5.repo`):
+tlania-framework	README.md	228	`issabel-portknock` 4.0 de ahí.
+tlania-framework	README.md	230	y el módulo CIL `issabel` deja que Apache (confinado en `httpd_t`) llegue al socket de PHP-FPM.
+tlania-framework	README.md	234	- Zona horaria de PHP: al instalar se crea `/etc/php.d/timezone.ini` con la zona del sistema; antes, todo lo que corre fuera de la web (install_amp, crons, AGI, log de issabelPBX) usaba UTC.
+tlania-framework	framework/html/panels/README.en	1	Panel support for Issabel sidebar
+tlania-framework	framework/html/panels/README.en	4	The Issabel framework supports displaying a sidebar in the web interface since
+tlania-framework	framework/html/panels/README.en	9	user or the displayed Issabel module. The following is the implemented API model
+tlania-framework	framework/html/panels/README.en	24	selected with: 'div#issabel-panel-{MODULE_NAME} > div.panel-body' .
+tlania-framework	framework/html/panels/README.en	29	be automatically loaded by the Issabel framework, and therefore it is not
+tlania-framework	framework/html/panels/README.en	65	icon is a path to an icon file, relative from the base URL of the Issabel
+tlania-framework	framework/html/panels/README.en	80	menu: '_issabelpanel',
+tlania-framework	framework/html/panels/README.en	81	issabelpanel: {MODULE_NAME},
+tlania-framework	framework/html/panels/README.en	88	The value of menu is always '_issabelpanel'. The issabelpanel parameter is
+tlania-framework	framework/html/panels/README.es	1	Soporte para paneles en la barra lateral de Issabel
+tlania-framework	framework/html/panels/README.es	6	Issabel (para los temas tenant, blackmin, elastixneo, elastixwave, giox). En
+tlania-framework	framework/html/panels/README.es	26	seleccionado con: 'div#issabel-panel-{NOMBRE_DEL_MODULO} > div.panel-body' .
+tlania-framework	framework/html/panels/README.es	31	Estos archivos serán cargados automáticamente por el framework de Issabel, y
+tlania-framework	framework/html/panels/README.es	69	framework de Issabel. El valor de iconclass es una definición de clase CSS que
+tlania-framework	framework/html/panels/README.es	84	menu: '_issabelpanel',
+tlania-framework	framework/html/panels/README.es	85	issabelpanel: {NOMBRE_DEL_MODULO},
+tlania-framework	framework/html/panels/README.es	92	El valor de menu es siempre '_issabelpanel'. El parámetro issabelpanel es
+tlania-framework	framework/html/panels/README.uk	1	ϳ������� ����� ��� ���� ����� Issabel
+tlania-framework	framework/html/panels/README.uk	4	³���� ��������� Issabel ������� ����������� ���� ����� � ���-���������
+tlania-framework	framework/html/panels/README.uk	9	���������� ��� ����������� ������ Issabel. ����� �������� ���������� ������ API
+tlania-framework	framework/html/panels/README.uk	24	������� �� ���������: 'div#issabel-panel-{MODULE_NAME} > div.panel-body' .
+tlania-framework	framework/html/panels/README.uk	29	���� ����������� ������������ ����������� Issabel, � ����, �� �������������
+tlania-framework	framework/html/panels/README.uk	65	icon � �� ���� �� ����� ������, �������� �� ������ URL-������ Issabel
+tlania-framework	framework/html/panels/README.uk	80	menu: '_issabelpanel',
+tlania-framework	framework/html/panels/README.uk	81	issabelpanel: {MODULE_NAME},
+tlania-framework	framework/html/panels/README.uk	88	�������� ���� ������ '_issabelpanel'. �������� issabelpanel �
+tlania-framework	framework/html/pbxapi/README.md	26	>**Issabel Framework 4.0.0-6, released on October 2018 has the API already installed, you do not need to follow this instructions if you have this version.**
+tlania-framework	framework/html/pbxapi/README.md	28	Edit /etc/httpd/conf.d/issabel-htaccess.conf and add at the end (if not already there):
+tlania-framework	framework/html/pbxapi/README.md	52	/usr/share/issabel/privileged/applychanges
+tlania-framework	framework/html/pbxapi/README.md	120	This resource lets you access extensions on your Issabel PBX system
+tlania-framework	framework/html/pbxapi/README.md	307	This resource lets you access ring groups on your Issabel PBX system:
+tlania-geoip	README.md	16	Datos de geolocalización por país para Issabel: las reglas por país del firewall (módulo de
+tlania-geoip	README.md	43	`GeoIPv6.dat` (pertenece a `GeoIP-GeoLite-data-extra` y nada de Issabel lo usa).
+tlania-geoip	README.md	46	- **Seguridad:** el actualizador (`/usr/libexec/issabel-geoip/geoip-update`) usa un directorio
+tlania-geoip	README.md	50	Los errores van al journal y, una sola vez por mensaje, a las notificaciones de Issabel
+tlania-geoip	README.md	51	(`issabel-notification` como `asterisk`, sin SQL desde el script).
+tlania-my_extension	README.md	24	junto con los forks `framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx` y `system`.
+tlania-my_extension	README.md	29	`issabel-framework >= 5.0.0-6`.
+tlania-my_extension	README.md	33	- **Asterisk 24 e issabelPBX:** No Molestar y el desvío actualizan también los estados de
+tlania-my_extension	README.md	35	issabelPBX, para que las luces BLF de los teléfonos queden bien.
+tlania-my_extension	README.md	65	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). bootstrap-select actualizado a 1.13.18 para jQuery 3 y Bootstrap 3.4.
+tlania-packetbl	README.md	10	https://en.wikipedia.org/wiki/Comparison_of_DNS_blacklists); la lista negra de VoIP de Issabel
+tlania-packetbl	README.md	19	(dueño de la tabla `inet issabel` y de la jaula `asterisk`) y `portknock`.
+tlania-packetbl	README.md	27	cadena base `packetbl` a la tabla `inet issabel`:
+tlania-packetbl	README.md	36	La cadena corre después de la cadena de entrada de Issabel, así que las reglas del
+tlania-packetbl	README.md	49	`issabel-security` sin cambiar su bloqueo; `/usr/libexec/packetbl-rbl-report` (curl, solo
+tlania-packetbl	README.md	50	https, argumentos validados) informa la dirección a la RBL de Issabel. Al instalar se
+tlania-pbx	README.md	16	Módulos de PBX de la interfaz de Issabel: consola de Asterisk, conferencias, carga masiva de
+tlania-pbx	README.md	18	grabaciones, voicemail y el inicio de sesión único (SSO) hacia issabelPBX (`/admin`).
+tlania-pbx	README.md	24	junto con los forks `framework`, `firstboot`, `config_helpers` e `issabelPBX`.
+tlania-pbx	README.md	33	- `issabel-my_extension` e `issabel-system` ya están portados en sus propios forks, pero no
+tlania-pbx	README.md	43	de que issabelPBX lo llene): `installer.php` lo copia cuando issabelPBX ya está instalado. El
+tlania-pbx	README.md	50	reservas; el acceso por teléfono pasa por `issabel-conference-booking.agi` (sala, PIN y
+tlania-pbx	README.md	51	horario, en la zona horaria del servidor) y el contexto `[issabel-conference-booking]`, al que
+tlania-pbx	README.md	55	las mismas claves que guarda la interfaz de issabelPBX, y recarga como lo hace issabelPBX.
+tlania-pbx	README.md	71	el RPM sobre la imagen de issabelPBX para probarlo en vivo.
+tlania-pbx	README.md	94	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3, las gráficas de monitoring usan el Chart.js 4 del framework y se modernizó el c
+tlania-pbx	README.md	96	- Con el acceso directo a issabelPBX desactivado, `/admin/config.php` sin sesión de Issabel redirige al login de Issabel (antes el login propio de issabelPBX seguía funcionando).
+tlania-portknock	README.md	16	Demonio de port knocking de Issabel (`/usr/sbin/udp-portknock`, paquete `issabel-portknock`).
+tlania-portknock	README.md	28	de `issabel-security` arranca un proceso por cada interfaz protegida con
+tlania-portknock	README.md	29	`/usr/bin/issabel-portknock-validate`. El cliente de ejemplo está en `issabel-security`
+tlania-portknock	README.md	74	- Licencia: GPL-3.0-or-later, como el resto de los módulos de Issabel (upstream solo declaraba "GPL" sin versión); el paquete instala `LICENSE`.
+tlania-prosody-auth	README.md	16	Autenticación y lista de contactos compartida de Issabel para el servidor XMPP Prosody: los
+tlania-prosody-auth	README.md	17	usuarios web de Issabel inician sesión en el dominio XMPP `issabel` con su misma clave y se ven
+tlania-prosody-auth	README.md	18	entre sí en el grupo compartido `Issabel`.
+tlania-prosody-auth	README.md	24	junto con los forks `framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx` y `system`.
+tlania-prosody-auth	README.md	26	- **Autenticación:** el nuevo módulo `mod_auth_issabel` (API de Prosody 13) reemplaza a
+tlania-prosody-auth	README.md	35	- **Configuración:** `conf.d/issabel.cfg.lua` define el host `issabel` (autenticación, grupos,
+tlania-prosody-auth	README.md	36	websocket y certificado) y agrega `/usr/share/issabel/prosody/modules` a `plugin_paths`, por
+tlania-prosody-auth	README.md	41	`issabel-helper prosodygroup` al crear o borrar usuarios) no acepta argumentos, reescribe
+tlania-prosody-auth	README.md	43	`mod_groups` con `prosodyctl shell module reload groups issabel` (sin `mod_admin_telnet` ni
+tlania-prosody-auth	README.md	45	- **Certificado:** si no existen `/etc/pki/prosody/issabel.crt` ni `.key`, el `%post` crea uno
+tlania-prosody-auth	README.md	50	**Pruebas:** `lua5.4 tests/mod_auth_issabel_test.lua`, `php tests/prosodygroup_test.php` y
+tlania-reports	README.md	16	Módulos de reportes de Issabel: registro de llamadas (CDR, también por SOAP), llamadas
+tlania-reports	README.md	25	junto con los forks `framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx`, `system`,
+tlania-reports	README.md	29	RPM solo es dueño de los archivos del módulo. Requiere `issabel-framework >= 5.0.0-6`,
+tlania-reports	README.md	39	en PHP con su historial, en lugar de `master.db`, que no existe en issabelPBX/EL10.
+tlania-reports	README.md	70	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Las gráficas usan el Chart.js 4 del framework (sin copias de Chart.js 2) y se añadió la traducción inglesa de DataTables. El modal de DataTables Responsive de cdrrep
+tlania-reports	README.md	71	- El paquete depende de `issabel-pbx`: los módulos de facturación leen su `trunk.db`.
+tlania-security	README.md	16	Módulos de seguridad de Issabel: cortafuegos (reglas, puertos, lista blanca y filtrado por
+tlania-security	README.md	24	junto con los forks `framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx`, `system`,
+tlania-security	README.md	28	backend. `fwconfig --load` genera la tabla `inet issabel` (IPv4 e IPv6) y la carga de forma
+tlania-security	README.md	36	la tabla `inet issabel`. Requiere `issabel-reports`. `certbot` y `python3-certbot-apache` son
+tlania-security	README.md	38	página de Let's Encrypt avisa que no está instalado. `issabel-portknock` también es opcional.
+tlania-security	README.md	55	escapar a un shell. `issabel-portknock-validate` rechaza a un usuario cuyo `md5_password`
+tlania-security	README.md	91	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3 y se modernizó el código jQuery de los módulos (Chosen y DataTables de sec_rules
+tlania-security	README.md	97	- Ajustes avanzados: si falla un paso del cambio de contraseña de la base de issabelPBX, se deshacen los anteriores (antes MariaDB y los archivos de configuración podían quedar con contraseñas distintas).
+tlania-storage	README.md	24	`framework`, `firstboot`, `config_helpers`, `issabelPBX`, `pbx` y `system`. Funciona con
+tlania-storage	README.md	25	cualquier disco USB o tarjeta SD, no solo con el hardware de Issabel.
+tlania-storage	README.md	29	queda en `/usr/libexec/issabel-storage/storage.sh` (nada en `/usr/local`). Dependencias de
+tlania-storage	README.md	31	`issabel-framework >= 5.0.0-7`. El RPM es dueño del directorio de solicitudes
+tlania-storage	README.md	32	`/usr/share/issabel/storage` (`root:asterisk`, 0770) y solo de sus propios archivos.
+tlania-storage	README.md	34	`issabel-helper` se ejecutan con `proc_open` y un arreglo de argumentos. La interfaz pedía
+tlania-storage	README.md	42	exacto, con respaldo en `/etc/fstab.issabel-storage.bak` y entradas `UUID=`. Antes de montar
+tlania-storage	README.md	76	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). facebox parchado para funcionar con jQuery 3.
+tlania-system	README.md	16	Módulos de sistema de la interfaz de Issabel: red, DHCP, fecha y hora, apagado, respaldos
+tlania-system	README.md	24	junto con los forks `framework`, `firstboot`, `config_helpers`, `issabelPBX` y `pbx`.
+tlania-system	README.md	59	`issabelbackup-<fecha>-up.tar`.
+tlania-system	README.md	89	Requiere `issabel-framework >= 5.0.0-11` (jQuery 3.7.1, jQuery UI 1.14.2). Se reemplazó jquery.ibutton por un interruptor on/off propio compatible con jQuery 3 y se modernizó el código jQuery de los módulos (flot, facebox y jquery-filestyle
+tlania-system	README.md	90	- Canal beta: en EL10 no hay repositorio beta de Issabel; desactivarlo ya no da error y activarlo informa que no está configurado.
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	1	Integración de un applet nuevo en el Dashboard de Issabel
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	4	En la actualización a issabel-system-2.4.0-9 se ha reorganizado el módulo
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	5	Dashboard de Issabel. En esta reorganización se ha limpiado el código del módulo
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	9	misma manera en que muestra los applets del núcleo de Issabel.
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	66	los archivos de traducciones es idéntico al de un módulo ordinario de Issabel.
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	134	lo proporcione llamando a la función getCurrentIssabelModule().
+tlania-system	modules/dashboard/applets/para-agregar-applet-nuevo.txt	145	menu:       getCurrentIssabelModule(),
+tlaniaPBX	README.md	1	IssabelPBX
+tlaniaPBX	README.md	4	IssabelPBX es una interfaz gráfica de código abierto que controla y administra Asterisk (PBX).
+tlaniaPBX	README.md	14	Este fork ([tlaniapbx/issabelPBX](https://github.com/tlaniapbx/issabelPBX), privado) es
+tlaniaPBX	README.md	15	parte del port de Issabel a una plataforma actual, junto con
+tlaniaPBX	README.md	21	- `master` es una copia sin cambios del original (IssabelFoundation, commit `0f77edaa`).
+tlaniaPBX	README.md	33	- **Spec RPM para EL10** (`issabelPBX.spec`, release 7):
+tlaniaPBX	README.md	40	de la contraseña root de `/etc/issabel.conf` y ya no ejecuta `pear install DB` por red.
+tlaniaPBX	README.md	53	`amportal` y `issabelpbx_engine` cargan la configuración con `gen_amp_conf.php`, que exporta
+tlaniaPBX	README.md	58	`issabelpbx.conf`, `amportal.conf` no es escribible, `FORCE_AMPORTAL_CONF` o salida
+tlaniaPBX	README.md	68	`/etc/issabelpbx.conf` los puede modificar el usuario `asterisk`, así que root ya no ejecuta
+tlaniaPBX	README.md	69	código de esas rutas. El RPM instala `issabelpbx_engine` y `gen_amp_conf.php` como
+tlaniaPBX	README.md	70	`root:root` (0755) en `/usr/libexec/issabelpbx/`; `install_amp` instala las mismas copias si
+tlaniaPBX	README.md	72	`/usr/libexec/issabelpbx/issabelpbx_engine` (si falta, termina con error, sin buscar en
+tlaniaPBX	README.md	73	`AMPBIN`) y ejecuta `/usr/libexec/issabelpbx/gen_amp_conf.php` como el usuario `asterisk`
+tlaniaPBX	README.md	75	`issabelpbx.conf` y `bootstrap.php`; su salida se valida como antes. `gen_amp_conf.php`
+tlaniaPBX	README.md	78	cambian lo que ejecuta root. En `issabelpbx_engine`, `amportal admin` ejecuta
+tlaniaPBX	README.md	79	`module_admin`, `issabelpbx_setting`, `mysql` y el `php` de `unlock` como el usuario
+tlaniaPBX	README.md	82	`issabelpbx_engine_hook_*` solo se cargan del directorio del motor: un *hook* que un módulo
+tlaniaPBX	README.md	84	que copiarlo como root a `/usr/libexec/issabelpbx/`.
+tlaniaPBX	README.md	90	`module_admin` (`install`, `enable`, `checkdepends`), `issabelpbx_setting`, `retrieve_conf`
+tlaniaPBX	README.md	104	legible por ese usuario, como el de `/usr/src/issabelPBX` del RPM). Cada archivo se escribe
+tlaniaPBX	README.md	110	que dejaron instalaciones anteriores con `/usr/libexec/issabelpbx/issabelpbx_engine chown`
+tlaniaPBX	README.md	112	`amportal.conf`) y carga `issabelpbx_conf.class.php` y `cronmanager.class.php` del árbol de
+tlaniaPBX	README.md	113	fuentes (`/usr/src/issabelPBX`), no de `AMPWEBROOT`; las migraciones desde versiones
+tlaniaPBX	README.md	116	`/usr/libexec/issabelpbx/issabelpbx_engine chown`, no a la copia de `AMPBIN`.
+tlaniaPBX	README.md	117	Si falla un paso (`issabelpbx_setting`, `module_admin install/enable` de la segunda
+tlaniaPBX	README.md	121	`issabelpbx_setting` no se ejecuta antes de crear la tabla de ajustes (fallaba siempre con
+tlaniaPBX	README.md	140	El secreto de AMI (`AMPMGRPASS`) llega a `issabelpbx_setting` por la entrada estándar
+tlaniaPBX	README.md	141	(`issabelpbx_setting AMPMGRPASS -`), no como argumento visible en `ps`.
+tlaniaPBX	README.md	147	`/var/www` (no `/var/www` en sí), `/var/lib/php/session` y `/tmp/issabelpbx_debug.log`; las
+tlaniaPBX	README.md	161	- **Cron horario:** el RPM instala `/etc/cron.hourly/issabelPBX` (al actualizar desde el8,
+tlaniaPBX	README.md	254	- **cidlookup, dynroute:** las fuentes MySQL usan el AGI `issabelpbx-mysql-lookup.php` en lugar de
+tlaniaPBX	README.md	268	**Compilar el RPM** (desde el directorio que contiene el repositorio `issabelPBX`):
+tlaniaPBX	README.md	271	ver=$(rpmspec -q --srpm --qf '%{version}' issabelPBX/issabelPBX.spec)
+tlaniaPBX	README.md	272	tar --exclude=.git --exclude=.github --transform "s,^issabelPBX,issabelPBX-$ver," \
+tlaniaPBX	README.md	273	-czf ~/rpmbuild/SOURCES/issabelPBX-$ver.tar.gz issabelPBX
+tlaniaPBX	README.md	274	rpmbuild -bb issabelPBX/issabelPBX.spec
+tlaniaPBX	README.md	277	**Instalar** con `dnf` (sin `--nodeps`) sobre `issabel-framework`, con Asterisk 24 instalado y
+tlaniaPBX	README.md	281	dnf install ~/rpmbuild/RPMS/noarch/issabelPBX-*.rpm
+tlaniaPBX	README.md	285	detenidos), se ejecuta antes de `issabel-admin-passwords --cli init`:
+tlaniaPBX	README.md	288	cd /usr/src/issabelPBX/framework
+tlaniaPBX	README.md	297	repositorio) tiene una pila de imágenes en capas: `issabel/base:alma10` →
+tlaniaPBX	README.md	298	`issabel/pbx` (Asterisk) → `issabel/framework:alma10` → `issabel/issabelpbx:alma10`. Esta
+tlaniaPBX	README.md	303	make -C docker issabelpbx DOCKER="sudo docker"
+tlaniaPBX	README.md	304	make -C docker up smoke PBX_IMAGE=issabel/issabelpbx:alma10 DOCKER="sudo docker"
+tlaniaPBX	README.md	339	| Build de las 5 capas y `dnf install` de `issabelPBX-2.12.0-7` sin `--nodeps` | OK, 0 errores de permisos |
+tlaniaPBX	README.md	340	| Smoke `issabel/framework:alma10` / `issabel/issabelpbx:alma10` | 19/19 y 27/27 |
+tlaniaPBX	README.md	369	Asterisk 21. El dialplan llama ahora a `AGI(issabelpbx-mysql-lookup.php,<módulo>,<id>,<variable>)`:
+tlaniaPBX	README.md	390	- Contraseñas a la vista: `install_amp`, `apply_conf.sh`, `issabelpbx_setting`, `retrieve_conf`,
+tlaniaPBX	README.md	398	- `install_amp` pasaba la contraseña sin comillas a `issabelpbx_setting`.
+tlaniaPBX	README.md	415	- Sin inicio de sesión único desde la interfaz de Issabel hacia `/admin` hasta que se porte el
+tlaniaPBX	README.md	417	- `issabel-framework` instala `/etc/yum.repos.d/Issabel5.repo`, que habilita en EL10 un
+tlaniaPBX	README.md	429	IssabelPBX usa, entre otros: [Asterisk], [Pear DB], [Pear Console::Getopt], [jQuery],
+tlaniaPBX	bosssecretary/README.md	1	### bosssecretary module for IssabelPBX
+tlaniaPBX	dialplaninjection/README.md	1	issabelpbx-dialplan-injection
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	1	# ARCHITECTURE — arquitectura actual de IssabelPBX (modernización Tlania)
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	3	Repo: `tlaniapbx/issabelPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente ve
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	9	└─ issabel/pbx:alma10-ast24.0.0     Asterisk 24 compilado desde fuente (sin chan_sip)
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	10	└─ issabel/framework:alma10     RPMs: config_helpers + firstboot + framework
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	11	└─ issabel/issabelpbx:alma10  issabelPBX (install_amp --scripted primer arranque)
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	15	- El repo `issabelPBX` contiene el árbol instalable: `framework/amp_conf/` (webroot + binarios + configs) y un dir por módulo en el top-level (78 módulos con `module.xml`; `install_amp` instala 76 y deja `motif` y `digium_phones` para insta
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	17	- El lab docker (`docker/tests/runtime-compose.yaml`, proyecto `issabel-runtime`, red `172.31.0.0/24`) es el entorno de validación runtime dedicado.
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	19	## 2. Internos de IssabelPBX
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	39	| Issabel framework | **paloDB** (PDO) sobre SQLite `/var/www/db/*.db` + MariaDB (`asterisk`) | framework, core |
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	40	| issabelPBX módulos | **PEAR DB** (vendido en `libraries/pear/`) sobre MariaDB (`asterisk`) vía mysqli | módulos (F4-B migró CRUD a placeholders) |
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	48	- AGI: `dialparties.agi` (routing de llamadas — migrado a `HASH(__SIPHEADERS)` TD-30), `page.agi` (paging con rama PJSIP TD-34), `queue_devstate.agi`, `superfecta.agi` (callerid), `issabelpbx-mysql-lookup.php` (cidlookup/dynroute — reemplaz
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	60	docker/tests/runtime-compose.yaml  (proyecto issabel-runtime, red 172.31.0.0/24 dedicada)
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	61	├─ pbx (issabel/issabelpbx:alma10, 172.31.0.10, puertos 28xxx localhost-only)
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	68	- El proyecto `issabel-dev` (otra sesión) usa 172.30.0.0/24 — no interferir.
+tlaniaPBX	docs/modernization/ASTERISK24_COMPATIBILITY.md	20	| `MYSQL(` | clases `ext_mysql_*` (:1614-1696) **sin llamadores** — cidlookup/dynroute usan AGI `issabelpbx-mysql-lookup.php` (tests :98-112) | explorador |
+tlaniaPBX	docs/modernization/CHANGELOG.md	3	Formato: unidades de trabajo commiteadas en `modernization` (Conventional Commits). El historial previo del port (PHP 8/EL10, olas T0–T23v) está en `odd/tasks/issabelpbx-el10.md`, no se duplica aquí.
+tlaniaPBX	docs/modernization/CHANGELOG.md	9	- **`sip2pjsip`: conversor de dispositivos `chan_sip` a PJSIP** (`2.12.0-22`, `/usr/libexec/issabelpbx/sip2pjsip`): simulación por defecto, `--apply` guarda las filas originales y convierte en una transacción; probado en la VM hasta el regi
+tlaniaPBX	docs/modernization/CHANGELOG.md	10	- **`res_phoneprov` descargado** (`2.12.0-21`): ningún módulo usa el provisionamiento HTTP de Asterisk (los teléfonos van por `endpointconfig2`) y sin `serveraddr` avisaba en cada carga. `modules.conf` descarga `res_phoneprov.so` y `res_pjs
+tlaniaPBX	docs/modernization/CHANGELOG.md	12	## [1.3.0] — 2026-11-19 — Tlania: basada en Issabel, comentarios en español, tema `tenant` eliminado
+tlaniaPBX	docs/modernization/CHANGELOG.md	14	- **Atribución.** Tlania se describe como distribución de código abierto basada en Issabel (los 18 README y el `Summary` del spec del framework dejan de derivarla de Elastix) y cada repo tiene una sección "Créditos y licencia" que la acredi
+tlaniaPBX	docs/modernization/CHANGELOG.md	33	**issabelPBX**
+tlaniaPBX	docs/modernization/CHANGELOG.md	34	- `install_amp` instala 76 de los 78 módulos (16 nuevos; una sola vez en actualizaciones); 12 páginas que el login de Issabel no mostraba (TD-55, `d508a161`). `installed-config.md5` con modo fijo (`ea12e217`).
+tlaniaPBX	docs/modernization/CHANGELOG.md	48	- Cambio de contraseña de base de datos con vuelta atrás (`security 5216824`); hardware_detector sin seguir symlinks y DHCP solo-teléfonos cerrado (`system 41559d0`, `053557b`); acceso directo a issabelPBX bloqueado cuando está deshabilitad
+tlaniaPBX	docs/modernization/CHANGELOG.md	59	- CI propia en los 19 forks: RPM y pruebas en `almalinux:10` en cada push a `main`, PHP 8.5 y bajo pedido 8.3 (ver TEST_PLAN.md). Destapó pruebas que solo pasaban en la máquina de desarrollo (`pbx 8c543dd`, `reports 03813d3`, `prosody-auth 
+tlaniaPBX	docs/modernization/COMMITS.md	24	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), deferred fix
+tlaniaPBX	docs/modernization/COMMITS.md	29	issabelpbx_engine and start_asterisk now always send
+tlaniaPBX	docs/modernization/COMMITS.md	44	- Live (issabel-dev-pbx-1): amportal restart printed "Waiting for
+tlaniaPBX	docs/modernization/COMMITS.md	54	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), deferred fix
+tlaniaPBX	docs/modernization/COMMITS.md	73	- Live (issabel-dev-pbx-1):
+tlaniaPBX	docs/modernization/COMMITS.md	85	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8; installer and
+tlaniaPBX	docs/modernization/COMMITS.md	122	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), deferred fix
+tlaniaPBX	docs/modernization/COMMITS.md	123	[T10]. On an upgrade from el8, /etc/cron.hourly/issabelPBX already
+tlaniaPBX	docs/modernization/COMMITS.md	131	a %pre left only issabelPBX.rpmnew and no working file. Every % in
+tlaniaPBX	docs/modernization/COMMITS.md	134	Evidence (rpm upgrade simulation in a throwaway issabel/framework:
+tlaniaPBX	docs/modernization/COMMITS.md	148	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8, A1), deferred fix
+tlaniaPBX	docs/modernization/COMMITS.md	160	Evidence (issabel-dev-pbx-1, Asterisk 24.0.0):
+tlaniaPBX	docs/modernization/COMMITS.md	172	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8, S7c), deferred
+tlaniaPBX	docs/modernization/COMMITS.md	194	Task T15b of odd/tasks/issabelpbx-el10.md (spec S8), a gap W17
+tlaniaPBX	docs/modernization/COMMITS.md	207	Evidence (issabel-dev-pbx-1):
+tlaniaPBX	docs/modernization/COMMITS.md	232	issabelpbx_engine: wait_asterisk_stop was called with unquoted
+tlaniaPBX	docs/modernization/COMMITS.md	242	libissabelpbx.install.php: install_odbc_ini kept the mode of an existing
+tlaniaPBX	docs/modernization/COMMITS.md	257	how the default "*)" branch of issabelpbx_engine detects an unknown
+tlaniaPBX	docs/modernization/COMMITS.md	266	Found by the T15v live run. Checked live in issabel-dev-pbx-1:
+tlaniaPBX	docs/modernization/COMMITS.md	330	- issabelpbx_db_host_dsn($host) maps a host value to PEAR DB array DSN
+tlaniaPBX	docs/modernization/COMMITS.md	334	- issabelpbx_cdrdb_dsn($amp_conf) builds the whole cdrdb DSN: CDRDB*
+tlaniaPBX	docs/modernization/COMMITS.md	376	retrieve_conf, the format issabel-tts.agi and issabelpbx_engine already
+tlaniaPBX	docs/modernization/COMMITS.md	377	read) through an identical guarded issabelpbx_amportal_setting() block:
+tlaniaPBX	docs/modernization/COMMITS.md	383	Including /etc/issabelpbx.conf instead would run the full bootstrap and
+tlaniaPBX	docs/modernization/COMMITS.md	394	PASS. Loader checked in issabel-dev-pbx-1 as user asterisk: AMPDBPASS,
+tlaniaPBX	docs/modernization/COMMITS.md	418	amportal and issabelpbx_engine: new load_amp_conf_settings() replaces the
+tlaniaPBX	docs/modernization/COMMITS.md	430	issabelpbx_engine stop_asterisk: when asterisk.service has Restart=always
+tlaniaPBX	docs/modernization/COMMITS.md	436	libissabelpbx.install.php install_odbc_ini: when the temp file cannot be
+tlaniaPBX	docs/modernization/COMMITS.md	470	DB was exported into the root amportal/issabelpbx_engine shell, so a DB
+tlaniaPBX	docs/modernization/COMMITS.md	491	issabelpbx_engine: asterisk_unit_restarts_on_clean_exit() used
+tlaniaPBX	docs/modernization/COMMITS.md	516	issabelpbx_engine ran ". /etc/amportal.conf" in five fallback branches
+tlaniaPBX	docs/modernization/COMMITS.md	556	- New libraries/db_host_dsn.php holds issabelpbx_db_host_dsn() and
+tlaniaPBX	docs/modernization/COMMITS.md	557	issabelpbx_cdrdb_dsn(), moved unchanged from bootstrap.php (with their
+tlaniaPBX	docs/modernization/COMMITS.md	560	issabelpbx_db_host_dsn($amp_conf['AMPDBHOST']): unix(/path), [ipv6]:port,
+tlaniaPBX	docs/modernization/COMMITS.md	566	- issabelpbx_amportal_setting() (7 byte-identical AGI copies) now writes
+tlaniaPBX	docs/modernization/COMMITS.md	594	load_amportal_conf (identical in amportal and issabelpbx_engine): the
+tlaniaPBX	docs/modernization/COMMITS.md	618	### 5e79852e — fix(framework): escape amportal.conf values written into issabelpbx.conf
+tlaniaPBX	docs/modernization/COMMITS.md	620	fix(framework): escape amportal.conf values written into issabelpbx.conf
+tlaniaPBX	docs/modernization/COMMITS.md	622	Pre-existing issue reported by the T17v verifier. When /etc/issabelpbx.conf
+tlaniaPBX	docs/modernization/COMMITS.md	623	is missing, issabelpbx_engine's write_issabelpbxconf() generated it by
+tlaniaPBX	docs/modernization/COMMITS.md	677	New framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php, called as
+tlaniaPBX	docs/modernization/COMMITS.md	678	AGI(issabelpbx-mysql-lookup.php,<cidlookup|dynroute>,<id>,<target>):
+tlaniaPBX	docs/modernization/COMMITS.md	682	byte-identical issabelpbx_amportal_setting() block) and the host form
+tlaniaPBX	docs/modernization/COMMITS.md	683	through issabelpbx_db_host_dsn() from AMPWEBROOT's db_host_dsn.php;
+tlaniaPBX	docs/modernization/COMMITS.md	719	issabelpbx-mysql-lookup.php read each ${...} placeholder with GET FULL
+tlaniaPBX	docs/modernization/COMMITS.md	749	goes through issabelpbx_mysql_lookup_template('cidlookup', ...).
+tlaniaPBX	docs/modernization/COMMITS.md	766	Checked live in issabel-dev-pbx-1 (no extensions): extensionsettings,
+tlaniaPBX	docs/modernization/COMMITS.md	777	issabelpbx_engine and gen_amp_conf.php from AMPBIN
+tlaniaPBX	docs/modernization/COMMITS.md	781	- issabelPBX.spec installs issabelpbx_engine and gen_amp_conf.php to
+tlaniaPBX	docs/modernization/COMMITS.md	782	%{_libexecdir}/issabelpbx (root:root 0755) and lists them in %files;
+tlaniaPBX	docs/modernization/COMMITS.md	785	- amportal runs only /usr/libexec/issabelpbx/issabelpbx_engine (clear
+tlaniaPBX	docs/modernization/COMMITS.md	787	requires /etc/issabelpbx.conf and bootstrap.php (asterisk-writable),
+tlaniaPBX	docs/modernization/COMMITS.md	793	- issabelpbx_engine (root):
+tlaniaPBX	docs/modernization/COMMITS.md	798	- admin subcommands (module_admin, issabelpbx_setting, mysql with
+tlaniaPBX	docs/modernization/COMMITS.md	817	S13 follow-up. The engine sources issabelpbx_engine_hook_* files from
+tlaniaPBX	docs/modernization/COMMITS.md	818	its own directory. From /usr/libexec/issabelpbx that is root-owned, but
+tlaniaPBX	docs/modernization/COMMITS.md	820	setPerms -> issabelpbx_engine chown), and there it sourced hooks the
+tlaniaPBX	docs/modernization/COMMITS.md	826	(dahdiconfig) installs it as root next to /usr/libexec/issabelpbx's
+tlaniaPBX	docs/modernization/COMMITS.md	840	gen_amp_conf.php runs as asterisk, and it includes /etc/issabelpbx.conf
+tlaniaPBX	docs/modernization/COMMITS.md	845	exported LD_PRELOAD, BASH_ENV, PATH or ISSABELPBX_CONF to root
+tlaniaPBX	docs/modernization/COMMITS.md	846	(probe p1). A DB row or amportal.conf line named ISSABELPBX_CONF also
+tlaniaPBX	docs/modernization/COMMITS.md	847	pointed write_issabelpbxconf at any root path (pre-existing, probe p2).
+tlaniaPBX	docs/modernization/COMMITS.md	851	issabelpbx_engine) accepts AMP*/AST* names (upper case) plus the few
+tlaniaPBX	docs/modernization/COMMITS.md	859	ISSABELPBX_CONF, FORCE_AMPORTAL_CONF, PIDOF, PATH, LD_* etc. can no
+tlaniaPBX	docs/modernization/COMMITS.md	867	BASH_ENV, PATH, ISSABELPBX_CONF, PIDOF, AMPOK) — RED on the previous
+tlaniaPBX	docs/modernization/COMMITS.md	883	0 new issabelpbx.log lines.
+tlaniaPBX	docs/modernization/COMMITS.md	893	/usr/libexec/issabelpbx let the install continue and the next exec of
+tlaniaPBX	docs/modernization/COMMITS.md	905	install_amp / libissabelpbx.install.php (root, from the RPM %post):
+tlaniaPBX	docs/modernization/COMMITS.md	907	issabelpbx_setting calls and the #include touch now run as the
+tlaniaPBX	docs/modernization/COMMITS.md	916	chown / a r are replaced by the libexec engine; the issabelpbx_conf and
+tlaniaPBX	docs/modernization/COMMITS.md	918	module_admin setPerms: runs /usr/libexec/issabelpbx/issabelpbx_engine
+tlaniaPBX	docs/modernization/COMMITS.md	921	issabelpbx_engine chown_asterisk: targets come from settings, so each
+tlaniaPBX	docs/modernization/COMMITS.md	925	below /var/www, /var/lib/php/session, /tmp/issabelpbx_debug.log); never
+tlaniaPBX	docs/modernization/COMMITS.md	939	module_admin/issabelpbx_setting, setPerms engine path, chown_asterisk
+tlaniaPBX	docs/modernization/COMMITS.md	987	Issabel framework's PHP session directory (php.d/issabel.ini,
+tlaniaPBX	docs/modernization/COMMITS.md	988	issabel-framework.spec); it is now in the allowlist.
+tlaniaPBX	docs/modernization/COMMITS.md	1021	include issabelpbx_conf.class.php from the root-owned source tree, not
+tlaniaPBX	docs/modernization/COMMITS.md	1023	- Return codes: issabelpbx_setting (incl. AMPMGRPASS), module_admin and
+tlaniaPBX	docs/modernization/COMMITS.md	1047	retrieve_conf, module_admin, issabelpbx_engine... there, root-owned
+tlaniaPBX	docs/modernization/COMMITS.md	1124	`issabelpbx_setting AMPMGRPASS -`, which reads the value from stdin, so
+tlaniaPBX	docs/modernization/COMMITS.md	1125	the password is no longer in argv/ps. issabelpbx_setting's root
+tlaniaPBX	docs/modernization/COMMITS.md	1149	install_amp sets $install_config_fresh when the IssabelPBX DB is empty
+tlaniaPBX	docs/modernization/COMMITS.md	1713	issabel-tts.agi engine switch was missing break: elevenlabs fell through
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	1	# Instalación de Issabel en AlmaLinux 10
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	7	Lo descrito aquí está validado en el laboratorio Docker (imágenes `issabel/*:alma10`,
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	30	**No use los repositorios Issabel EL8** (`issabel-cinco-*`): su clave GPG está
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	66	## 4. Paquetes Issabel
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	74	| 1 | `issabel-framework`, `issabel-firstboot`, `issabel-config_helpers` | framework, firstboot, config_helpers |
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	75	| 2 | `issabelPBX` | issabelPBX |
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	76	| 3 | `issabel-pbx`, `issabel-system`, `issabel-my_extension`, `issabel-reports`, `issabel-security`, `issabel-portknock` | pbx, system, my_extension, reports, security, portknock |
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	77	| 4 | `issabel-agenda`, `issabel-email_admin`, `issabel-endpointconfig2` | agenda, email_admin, endpointconfig2 |
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	78	| 5 | `issabel-geoip`, `issabel-prosody-auth`, `issabel-storage`, `issabel-extras`, `issabel-portknock`, `issabel-packetbl`, `issabel-control-panel` | repos del mismo nombre, panel-issabel5 |
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	88	`/usr/src/issabelPBX/framework` (unos 5 minutos): crea la base `asterisk` e instala los
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	89	módulos de issabelPBX. En el laboratorio lo hace el servicio de primer arranque
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	91	3. Defina las contraseñas con `issabel-admin-passwords` (administrador web, MariaDB,
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	93	`ISSABEL_MARIADB_PASSWORD` / `ISSABEL_ADMIN_PASSWORD`
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	137	en Bootstrap 3.1) y no se reemplazó. issabelPBX (`/admin`) trae su propio jQuery.
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	139	Cada carpeta tiene un archivo `VERSION` o `README.issabel` con el origen y el
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	153	instalaciones existentes y migración desde Issabel/FreePBX anteriores:
+tlaniaPBX	docs/modernization/INVENTORY.md	9	- Árboles en top-level: **82** (81 módulos de aplicación + `build/` legacy, incluyendo `framework/` — núcleo: generador de dialplan, install_amp, librerías, PEAR vendor) + `issabelPBX.spec` (empaquetado raíz).
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	189	| build/5.0/files/issabelpbx.logrotate | Otro | build |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	487	| dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig | Otro | dahdiconfig |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	802	| framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	811	| framework/amp_conf/astetc/issabelpbx_featurecodes.conf.template | Plantilla | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	812	| framework/amp_conf/astetc/issabelpbx_menu.conf.template | Plantilla | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	813	| framework/amp_conf/astetc/issabelpbx_module_admin.conf | Config | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	839	| framework/amp_conf/bin/issabelpbx-cron-scheduler.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	840	| framework/amp_conf/bin/issabelpbx_engine | Otro | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	841	| framework/amp_conf/bin/issabelpbx_setting | Otro | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	842	| framework/amp_conf/bin/libissabelpbx.confgen.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	889	| framework/amp_conf/htdocs/admin/helpers/issabelpbx_helpers.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	921	| framework/amp_conf/htdocs/admin/images/issabelpbx.png | Imagen | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	922	| framework/amp_conf/htdocs/admin/images/issabelpbx_small.png | Imagen | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	947	| framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	948	| framework/amp_conf/htdocs/admin/libraries/issabelpbx_DB_extends.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	949	| framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	984	| framework/amp_conf/htdocs/admin/views/issabelpbx.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	1006	| framework/libissabelpbx.install.php | PHP | framework |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	1100	| issabelPBX.spec | RPM | issabelPBX.spec |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	1720	| superfecta/sources/source-IssabelPBX_User_Mgr.module | PHP | superfecta |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	1819	| tts/agi-bin/issabel-tts.agi | PHP | tts |
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	1847	| userman/functions.inc/auth/issabelpbx.php | PHP | userman |
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	3	Procedimientos basados en lo **validado en runtime** durante el programa (docker lab: install limpio + smoke 27/27 con Asterisk 24/PHP 8.5.12; olas T0–T23v de hardening de `install_amp` documentadas en `odd/tasks/issabelpbx-el10.md`) y el r
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	14	issabel/pbx:alma10-ast24.0.0   (Asterisk 24 desde fuente)
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	16	issabel/framework:alma10   (config_helpers + firstboot + framework instalados)
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	18	issabel/issabelpbx:alma10  (issabelPBX: install_amp --scripted primer arranque, 82 módulos)
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	21	Validado: primer arranque ejecuta `install_amp --dbuser=root --installdb --scripted` (~5 min, 80+ módulos), credenciales sin interacción (`issabel-admin-passwords`), `retrieve_conf` genera el dialplan sin APIs eliminadas, smoke 27/27 (TEST_
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	27	3. Primer arranque: `install_amp --scripted` (instala los 82 módulos del RPM), credenciales por `issabel-admin-passwords`.
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	34	Mecanismo validado en las olas T14–T23v (`odd/tasks/issabelpbx-el10.md`):
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	43	## 3. Migración desde instalaciones legacy (Issabel/FreePBX 2.x)
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	70	- Los `macro-*` custom que sobrescriben uno de IssabelPBX deben seguir la misma forma (Gosub + `Return()`); `retrieve_conf` agrega `Return()` y el manejo de `h` solo a los contextos que genera, no a los de `*_custom.conf`.
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	82	Mientras no hay un respaldo real de un Issabel en EL8, se armó uno sintético en la VM AlmaLinux 10 con el propio motor (`backupengine --backup`), cambiado a mano para parecerse al origen: dump de la base sin los comentarios de MariaDB 11, u
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	86	- **Dispositivos `chan_sip` → PJSIP:** `sip2pjsip` (`issabelPBX 2.12.0-22`) los convierte con las mismas palabras clave que guarda el formulario de la GUI. Es una acción explícita del administrador, nunca automática:
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	89	runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip              # solo muestra el plan, no cambia nada
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	90	runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip --apply      # guarda las filas originales (0600) y convierte en una transacción
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	95	- **Ruido del log, ya corregido (`issabelPBX 2.12.0-20`):** `Context 'X' tries to include nonexistent context 'X-custom'` en cada recarga (decenas de miles de líneas al día). El generador de dialplan crea ahora un encabezado vacío para todo
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	100	1. Propietario de `/etc/amportal.conf`: debe pertenecer al usuario asterisk (`AMPASTERISKUSER`, por defecto `asterisk`). `issabelpbx_engine` se niega a ejecutar `module_admin`, `retrieve_conf` y demás herramientas como ese usuario si el arc
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	109	| La migración desde un Issabel en EL8 se probó con un respaldo sintético, no con uno real: hacer una restauración de prueba antes de migrar un servidor en producción. Las extensiones y troncales `chan_sip` hay que recrearlas como PJSIP (el
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	120	El RPM incluye los 78 módulos de issabelPBX en `/usr/src/issabelPBX/`. `install_amp` instala y habilita **76**: los 60 de `$base_modules` más 16 que antes quedaban sin instalar (`accountcodepreserve`, `asternicivr`, `customerdb`, `dahdiconf
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	124	- **Menú de Issabel:** el login de Issabel solo da acceso a las páginas de módulos con `<embedcategory>` en su `module.xml`; los 12 de estos que tienen página la declaran.
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	125	- `dahdiconfig` no escribe la configuración DAHDI mientras `DAHDIDISABLEWRITE` siga activo (valor por defecto), así que no pisa la del detector de hardware de Issabel.
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	3	> Verificar contra el estado real de Git antes de continuar: `git -C issabelPBX status --short --branch && git log -1 --oneline`. Nunca asumir que una tarea está terminada porque aparece aquí (misión §17). Estados permitidos (misión §15): *
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	39	| Migración desde Issabel 4/5 en EL8 | **No probado** | no hay un respaldo de un servidor EL8 para restaurar |
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	56	- Smoke 27/27 en `issabel-dev`. Contra `issabel-runtime` las llamadas SIPp del smoke fallan porque el endpoint de prueba `sipp` de la imagen se identifica por `172.30.0.0/24` y ese stack usa `172.31.0.0/24` (configuración de laboratorio, no
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	64	| Migración desde Issabel en EL8 | un respaldo de un servidor EL8 |
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	74	2. **`issabelpbx-mysql-lookup`**: se acepta la segunda conexión por búsqueda (cada AGI es un proceso: no hay caché entre invocaciones; el costo es una conexión local).
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	77	5. **Laboratorio**: el endpoint de prueba `sipp` de la imagen identifica `172.30.0.0/24`; el smoke se corre en `issabel-dev` y las baterías en `issabel-runtime` (limitación solo del laboratorio).
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	87	Prueba de migración desde un Issabel EL8, cuando haya un respaldo. Después, las validaciones de hardware de la tabla de pendientes, a medida que haya equipos.
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	90	Detalle de las olas anteriores (SEC, F4-A..E, entrega con 4 PRs apilados por área y fast-forward de `main`): CHANGELOG.md, COMMITS.md y `odd/tasks/issabelpbx-modernization.md` (nivel workspace).
+tlaniaPBX	docs/modernization/MODULE_AUDIT.md	86	| userman | 24 | estática completada | LOW | sintaxis OK; E_ALL No probado | sin APIs eliminadas; llamadas No probadas | PDO DB_Helper; driver issabelpbx = stub vacío upstream |
+tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	31	| W6 | framework/amp_conf/astetc/vm_email.inc, vm_general.inc; userman/functions.inc/auth/issabelpbx.php | `NoCodeFound` — sin código PHP detectable (¿short open tags?) | mixto: los .inc son config de voicemail (no PHP); **userman auth .php
+tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	38	- Constructores PHP4: **0 riesgos vivos**; shims que delegan a `__construct` verificados (issabelpbx_conf.class.php:186→201, PEAR.php:194→160, XML_Parser.php:183→199); `function AGI(` en phpagi es método AMI, no ctor.
+tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	52	- `userman/functions.inc/auth/issabelpbx.php`: **vacío (0 bytes) también en master upstream** (stub de origen, `git log` = Initial commit). No es regresión; la verificación funcional del login userman va a las pruebas E2E (Fase 6).
+tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	56	Fase 3 restante: TD-7 (inspección debug_backtrace) y decisión TD-3 (vendor PEAR). Fase 4: corrida E_ALL por módulo con log a `/var/log/asterisk/issabelpbx.log` para cero warnings propios.
+tlaniaPBX	docs/modernization/README.md	1	# Modernización integral de issabelPBX — Tlania
+tlaniaPBX	docs/modernization/README.md	7	Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `/home/desarrollo/github/PBX/odd/tasks/issabelpbx-modernization.md`; este directorio c
+tlaniaPBX	docs/modernization/README.md	32	- La evidencia cruda de corridas largas vive en `/tmp/issabelpbx-baseline/` (efímero); los resúmenes destilados se copian aquí con comando y fecha.
+tlaniaPBX	docs/modernization/README.md	33	- Referencias de trabajo previo (fuera de este programa): waves T0–T23v en `odd/tasks/issabelpbx-el10.md` (port EL10, hardening de install_amp y privilegios).
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	3	Método: auditoría profunda del explorador (segunda pasada, 2026-11-15) sobre los 61 árboles restantes + triage de la primera pasada. Los límites root/asterisk/apache y el hardening de `install_amp`/`amportal` ya están cubiertos por las olas
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	63	| SEC-21 | MEDIUM | CWE-78 + dialplan | `tts/agi-bin/issabel-tts.agi` + `functions.inc.php` | exec sin escapar; texto corrompía extensions_additional.conf | corregido `96e5433e` |
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	66	| SEC-24 | HIGH | CWE-732 (permisos incorrectos sobre un recurso crítico) | framework `paloSantoConfig.class.php` | `paloConfig::escribir_configuracion()` restauraba el DIRECTORIO con el dueño del ARCHIVO. El `%post` del framework (`search_
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	85	| R7 | HIGH (CWE-78) | `tts/agi-bin/issabel-tts.agi` | Motor `custom`: `{TEXT}` crudo en el shell (el texto puede traer `${CALLERID(name)}`); "piper sin break" era falso positivo | `955327f8` |
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	88	Además, preexistentes en upstream: TD-32 seguía roto también en el horario `custom` (`17c76b99`), y sin `ext-gettext` todo issabelPBX moría con `Cannot redeclare __()` (`7acb4565`).
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	94	| SEC-24 (I118) | LOW | CWE-59 + CWE-400 | `framework/libissabelpbx.install.php` (`recursive_copy`, `checkDiff`), `framework/install_amp` (`ask_overwrite`, chequeo `vm_email`) | `install_amp` (root) leía como root archivos de directorios de
+tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	95	| SEC-25 (I104) | LOW (root) | CWE-250 | `dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig` | Al instalar el hook como root (TD-57): `DAHDIEXEC` sale de `amportal.conf` (editable por asterisk) y el hook entregaba a asterisk `/etc/modprobe
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	12	| TD-2 | LOW | `userman/functions.inc/auth/issabelpbx.php` | Archivo vacío (0 bytes) también en master upstream — stub de origen, no regresión | phpcs W6 + git | resuelto como hallazgo; **verificación funcional del login userman → Fase 6** 
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	22	| TD-12 | MEDIUM | `framework/amp_conf/astetc/cbmysql.conf:11-12` | `ConfApp=MeetMe` — si el callback conf carga en Ast 24, confbridge pediría MeetMe | explorador | **cerrado** (2026-11-19, VM Asterisk 24.0.0): `cbmysql.conf` es inerte — ni
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	24	| TD-14 | MEDIUM | dashboard/phpsysinfo/class.Linux.inc.php | parsing /proc de kernels EL10 sin verificar | explorador | **cerrado** (2026-11-19, AlmaLinux 10 / kernel EL10): carga, CPU (0 % en reposo, 100 % con 2 núcleos ocupados), memoria
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	71	| TD-46 | HIGH | `tts/agi-bin/issabel-tts.agi:166` | switch sin break → hasta 5 execs por síntesis | corregido `96e5433e` |
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	86	| TD-55 | MEDIUM (empaquetado) | `framework/install_amp`, `libissabelpbx.install.php` | `install_amp` instalaba 60 de los 78 módulos del RPM; los otros 18 no aparecían en ningún lado | **corregido** (2026-11-19) `d508a161`: instala 16 más (
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	90	- **TD-56 corregido**: causa raíz `module_uninstall()` borraba la fila del módulo sin invalidar la lista cacheada (`module_xml` `mod_serialized`), a diferencia de `module_install()` y `_module_setenabled()`; `module_getinfo(false, MODULE_ST
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	94	## Cierre del backlog `issabelpbx-el10` (triage 2026-11-18)
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	96	El triage del backlog (`odd/tasks/issabelpbx-el10.md`, ítems I1–I126) verificó contra el código **107 ítems corregidos**. Evidencia por commit: `ca912bae` I64 · `8ab9a01d` I4, I58, I60, I61, I65 · `7e6a14ce` I57, I67 · `3d49eb66` I54, I68, 
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	100	| TD-57 (I104) | LOW | `issabelPBX.spec`, `dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig` | El hook de dahdiconfig solo se instalaba en AMPBIN y el engine (root) solo carga hooks de `/usr/libexec/issabelpbx`: arranque/parada de DAHDI s
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	103	| TD-59 (I82) | LOW | `fax/functions.inc.php` | Con AMI caído, el fax supone res_fax/ReceiveFAX (`'assumed'`) sin dejar rastro | **corregido** — aviso NOTICE una vez por ejecución en el log de IssabelPBX; prueba `framework/tests/t16d_fixes_
+tlaniaPBX	docs/modernization/TEST_PLAN.md	3	Estados por escenario: **Verificado** / **Corregido, pendiente de validación** / **No probado** / **Bloqueado** / **No compatible**. Corrida: contenedor compose servicio `pbx` con `PBX_IMAGE=issabel/issabelpbx:alma10` (imagen instalada; la 
+tlaniaPBX	docs/modernization/TEST_PLAN.md	22	| I1 | Install limpio | `PBX_IMAGE=issabel/issabelpbx:alma10 make up` | init sin FATAL; retrieve_conf exit 0; extensions_additional.conf generado |
+tlaniaPBX	docs/modernization/TEST_PLAN.md	26	| I5 | Reload sin errores | `module_admin reload` + `asterisk -rx "dialplan reload"` | exit 0; sin errores en `/var/log/asterisk/issabelpbx.log` |
+tlaniaPBX	docs/modernization/TEST_PLAN.md	31	Setup: extensiones PJSIP 600/601 + escenario eco; imagen `issabel/sipp:v3.8.0` (smoke ya valida registro+llamada+RTP).
+tlaniaPBX	docs/modernization/TEST_PLAN.md	55	RPM rebuild (`make issabelpbx`) como parte de I1; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	9	- Entorno: PHP 8.5.12 CLI (`/tmp/issabelpbx-baseline/php-version.txt`).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	11	- Resultado: **TOTAL=571 FAIL=0** (`/tmp/issabelpbx-baseline/php-lint-summary.txt`). Los 571 PHP versionados compilan sin errores de sintaxis en PHP 8.5.12.
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	16	- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary issabelPBX`
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	18	- Línea base (pre-fix): **3 ERROR + 22 WARNING en 14 archivos** (exit 2) — detalle crudo: `/tmp/issabelpbx-baseline/phpcompat-detail-8.3-8.5.txt`.
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	19	- Post-fix (2026-11-15): **1 ERROR + 22 WARNING en 13 archivos** (`/tmp/issabelpbx-baseline/phpcompat-summary-postfix3.txt`):
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	44	- Arnés completo post-wave: **21/21 PASS** (7 shell + 14 PHP, incluye los 5 nuevos) — `/tmp/issabelpbx-baseline/harness2/`.
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	59	- Arnés completo post-Wave SEC-2: **22/22 PASS** (`/tmp/issabelpbx-baseline/harness3/`, `harness4/`); phpcs global estable **1E+22W**.
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	75	- Arnés completo: **25/25 PASS** (`/tmp/issabelpbx-baseline/harness6/`); phpcs global estable **1E+22W**; compuerta E_ALL **exit 0** (0 hallazgos vivos en 94 archivos; db_connect NEEDS-RUNTIME y vendor PEAR excluidos por diseño).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	92	**No probado** — plan en TEST_PLAN.md (Fase 6). El entorno docker documentado (`issabel/base:alma10` → `issabel/pbx` → `issabel/framework` → `issabel/issabelpbx`) debe inspeccionarse antes de usarse (misión §12: no presuponer disponibilidad
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	98	| Arnés completo `framework/tests/` (7 shell + 4 PHP, 11 runners) | **11/11 PASS** (logs: `/tmp/issabelpbx-baseline/harness/`) | **Verificado** — línea base de regresión del programa |
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	121	Entorno: `docker/` compose (proyecto `issabel-dev`), imagen instalada `issabel/issabelpbx:alma10` (rebuild desde este repo), Asterisk **24.0.0**, PHP **8.5.12**, MariaDB activa.
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	125	- `issabel-docker-init` completó `install_amp --scripted` (los ~80 módulos instalan en ~5 min; la primer corrida del smoke fue una carrera de timing — se necesita una espera de instalación en `docker/tests/smoke.sh`, mejora pendiente en el 
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	143	Método: login por curl (AUTHTYPE=database) + GET de los 14 módulos tocados por las olas; delta de `/var/log/asterisk/issabelpbx.log`. Los 7 módulos no empaquetados en el RPM se instalaron desde el workspace (`module_admin install`, como ast
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	168	- **TD-56** MEDIUM (upgrade/uninstall edge): si un módulo se desinstala y su dir queda en el webroot, `retrieve_conf` muere (`queues_check_extensions()` consulta tablas eliminadas → `die_issabelpbx`). Reproducido en el lab al desinstalar `q
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	203	> **Superado (2026-11-16, sesión de revisión).** Las secciones siguientes sobre el registro (escenarios 1/16, "bloqueado", sniffer, tcpdump, pjproject log_level) son el historial de depuración. El registro con auth digest quedó **Verificado
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	228	Los escenarios 1 (registro) y 16 (auth-401) requieren ~1 min de configuración de prueba en el contenedor pbx, pero el stack docker compartido está siendo ciclado por otra sesión activa (recrea `issabel-dev-pbx-1` con imágenes distintas cada
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	242	Durante la ejecución de los escenarios de misión, la sesión concurrente recreó `issabel-dev-pbx-1` (ahora con `issabel/emailmodule:alma10`) al menos 3 veces en ~20 min (cada recreación borra fixtures de `/etc/asterisk`, registros y el estad
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	245	- `docker compose -p issabel-runtime` con red propia (`172.31.0.0/24`, evita colisión de subred con `issabel-dev`) y puertos host propios (PBX_HTTPS_PORT=28443→28543, SIP=25060/25066, etc.).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	246	- `PBX_IMAGE=issabel/issabelpbx:alma10` (imagen instalada validada).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	255	`docker/tests/runtime_scenarios.sh` sobre `issabel-runtime`: **PASS=8 FAIL=2** — los 2 FAIL son artefactos de medición del propio script, con la realidad verificada manualmente:
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	280	Análisis multi-red: los paquetes desde contenedores de la red issabel-dev (172.30.x) SÍ llegan al pbx runtime (172.31.0.10 — evidenciado por drops de parseo en el log), y los paquetes con tag estático desde la red runtime (172.31.0.50) tamb
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	292	3. REGISTER desde .2 (red issabel-dev): paquetes que llegan (drops de parseo del From con tag @ — bug del XML, ya corregido con tags estáticos).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	302	- CDR: 0 filas nuevas — correcto: **no hay nada que responda** en el stack dedicado (sin UAS) → las llamadas sin respuesta no generan filas con este backend. La persistencia ODBC→MariaDB quedó verificada con las 25 filas ANSWERED del smoke 
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	330	Los otros 8 escenarios de misión verificados no dependen de este caso (llamadas via identify del endpoint sipp por la red issabel-dev — el patrón que funciona en ese lab).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	393	- **`tests/sipp/mission_scenarios.sh` podía borrar datos ajenos** (limpieza con `DELETE ... WHERE id=1` sin filtro): ahora un preflight aborta (exit 2) si los IDs de la batería tienen filas sin su marca y la limpieza solo borra filas marcad
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	395	Evidencia (imagen `issabel/issabelpbx:alma10` reconstruida con el fix; Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8):
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	401	| `mission_scenarios.sh` en `issabel-runtime` (corrida 1 y 2) | **15/15 PASS** las dos veces; 0d: crontab `38 21 25 3 * .../queue_reset_stats.php --id=800` |
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	403	| `docker/tests/smoke.sh` en `issabel-dev` (stack por defecto) | **27/27 PASS** (incluye 20 llamadas SIPp a 600 y 5 con RTP a 601) |
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	404	| `smoke.sh` contra `issabel-runtime` | 25/27: las 2 llamadas SIPp fallan por el identify `172.30.0.0/24` del endpoint de prueba (config de lab, no producto) |
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	409	Imagen `issabel/issabelpbx:alma10` reconstruida con todos los fixes hasta `1f0395a3` (Asterisk 24.0.0, PHP 8.5.12, MariaDB 11.8.8).
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	415	| Batería de misión `tests/sipp/mission_scenarios.sh` (`issabel-runtime`) | **18/18 PASS** | nuevos G (auth rechazada), H (transferencia ciega por REFER → `from-internal-xfer`), I (saliente por troncal PJSIP con su puerto propio, CDR por la
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	416	| Smoke `docker/tests/smoke.sh` (`issabel-dev`) | **27/27 PASS** | |
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	417	| CRUD web `tests/web/crud_test.sh` (`issabel-dev`) | **25/25 PASS** (3 corridas) | login/sesión/Referer; alta-lectura-aplicar-edición-baja de extensión PJSIP, ring group y destino misc con verificación en BD, dialplan, PJSIP y astdb; logs 
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	436	| 18 módulos opcionales (`issabel-runtime`) | los 18 instalan, generan dialplan y renderizan; 10 corregidos (`08e91dca`); no probables en lab: hardware DAHDI, `res_digium_phones`, `chan_motif`, pares DUNDi, envío de correo |
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	447	**Nivel 1 — análisis estático** (`abb67324`, `0897ed36`, `11f9362f`): ShellCheck v0.10.0 (20 scripts), gitleaks v8.21.2 (árbol + historial), PHPStan 2.1.17 nivel 2 (`phpVersion` 8.3, terceros excluidos; config y baseline en `tools/phpstan/`
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	451	**Prueba completa final** sobre imágenes reconstruidas (capas `framework` con `firstboot` e `issabelpbx`): batería 23/23, transporte 30/30, smoke 27/27, CRUD web 25/25, páginas de módulos 160/160, contraseña AMI en vivo OK, 60 módulos habil
+tlaniaPBX	docs/modernization/install-el10/00-servidor.md	32	mkdir -p /root/issabel-install
+tlaniaPBX	docs/modernization/install-el10/01-repositorios.md	65	# Issabel install: this network has an IPv6 route without Internet access; prefer IPv4
+tlaniaPBX	docs/modernization/install-el10/02-asterisk.md	8	cd /root/issabel-install
+tlaniaPBX	docs/modernization/install-el10/02-asterisk.md	35	una configuración para arrancar; `install_amp` (paso de issabelPBX) la reemplaza
+tlaniaPBX	docs/modernization/install-el10/02-asterisk.md	42	# El RPM issabel-framework crea este usuario si no existe; se crea aquí porque
+tlaniaPBX	docs/modernization/install-el10/02-asterisk.md	43	# Asterisk tiene que correr antes de instalar issabelPBX.
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	1	# Paso 3: construcción de los RPM de Issabel
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	12	for r in config_helpers firstboot framework issabelPBX pbx system my_extension security \
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	14	storage extras panel-issabel5; do
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	19	Se copian a `/root/issabel-install/src/` en el servidor y se extraen en
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	28	cd /root/issabel-install
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	32	for repo in config_helpers firstboot framework issabelPBX pbx system my_extension security \
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	34	storage extras panel-issabel5; do
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	40	rpmbuild -bb --define "_topdir /root/issabel-install/rpmbuild" "$spec" > "build-$repo.log" 2>&1 \
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	45	**No excluir el directorio `build/`** del tarball: `issabelPBX` toma de ahí
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	46	`build/5.0/files/issabelpbx.logrotate` y `geoip` toma
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	50	cp: cannot stat '.../build/5.0/files/issabelpbx.logrotate': No such file or directory
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	60	issabel-agenda-5.0.0-8           issabel-pbx-5.0.0-10
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	61	issabel-config_helpers-5.0.0-2   issabel-portknock-5.0.0-1.el10 (x86_64)
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	62	issabel-control-panel-5.0.0-4    issabel-prosody-auth-1.0-6
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	63	issabel-email_admin-5.0.0-8      issabel-reports-5.0.0-7
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	64	issabel-endpointconfig2-5.0.0-6  issabel-security-5.0.0-7
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	65	issabel-extras-5.0.0-3           issabel-storage-4.0.0-4
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	66	issabel-firstboot-5.0.0-4        issabel-system-5.0.0-16
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	67	issabel-framework-5.0.0-15       issabel-geoip-1.6.12-6 (x86_64)
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	68	issabel-framework-themes-extra-5.0.0-15
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	69	issabel-my_extension-5.0.0-3     issabel-packetbl-1.0-6.el10 (x86_64)
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	70	issabelPBX-2.12.0-8
+tlaniaPBX	docs/modernization/install-el10/04-base.md	6	`mariadb11.8-server`. Los RPM de Issabel aceptan cualquiera
+tlaniaPBX	docs/modernization/install-el10/04-base.md	22	cd /root/issabel-install/rpmbuild/RPMS
+tlaniaPBX	docs/modernization/install-el10/04-base.md	23	dnf -y install noarch/issabel-framework-5*.rpm noarch/issabel-firstboot-*.rpm \
+tlaniaPBX	docs/modernization/install-el10/04-base.md	24	noarch/issabel-config_helpers-*.rpm
+tlaniaPBX	docs/modernization/install-el10/04-base.md	32	- configura Apache (`/etc/httpd/conf.d/issabel.conf`: `User/Group asterisk`) y
+tlaniaPBX	docs/modernization/install-el10/04-base.md	35	- crea `/etc/issabel.conf` (0600, `asterisk`) con `amiadminpwd`, `cyrususerpwd` y
+tlaniaPBX	docs/modernization/install-el10/04-base.md	37	- habilita `httpd`, `php-fpm` e `issabel-firstboot`.
+tlaniaPBX	docs/modernization/install-el10/04-base.md	63	Issabel necesita escribir en varios lugares (`/var/www/db`, `/var/www/html/var`,
+tlaniaPBX	docs/modernization/install-el10/04-base.md	65	desde PHP. Desde issabel-framework 5.0.0-17 el propio paquete lo resuelve (PHP-FPM y
+tlaniaPBX	docs/modernization/install-el10/05-issabelpbx.md	1	# Paso 5: issabelPBX
+tlaniaPBX	docs/modernization/install-el10/05-issabelpbx.md	8	cd /root/issabel-install/rpmbuild/RPMS
+tlaniaPBX	docs/modernization/install-el10/05-issabelpbx.md	9	dnf -y install noarch/issabelPBX-*.rpm
+tlaniaPBX	docs/modernization/install-el10/05-issabelpbx.md	19	Installing new IssabelPBX files..OK (199 files copied, 0 skipped)
+tlaniaPBX	docs/modernization/install-el10/05-issabelpbx.md	27	`/usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted`.
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	3	`issabel-admin-passwords` define la contraseña de `root` de MariaDB y la del
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	4	usuario web `admin` (también la del admin de issabelPBX y la de la AMI).
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	8	- **En la consola del servidor:** al reiniciar, el servicio `issabel-firstboot`
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	9	muestra los diálogos en la terminal 2 (`issabel-admin-passwords --init`).
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	11	entorno (`ISSABEL_MARIADB_PASSWORD`, `ISSABEL_ADMIN_PASSWORD`, desde
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	12	issabel-firstboot 5.0.0-5) para que no aparezcan en `ps`. Solo se aceptan
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	16	cd /root/issabel-install
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	19	printf 'ISSABEL_MARIADB_PASSWORD=%s\nISSABEL_ADMIN_PASSWORD=%s\n' "$(gen)" "$(gen)" > credentials.txt
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	21	/usr/bin/issabel-admin-passwords --cli init
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	27	Updating IssabelPBX admin password
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	29	Updating Issabel admin password
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	41	sed -n 's/^ISSABEL_ADMIN_PASSWORD=//p' credentials.txt | tr -d '\n' > $W/pw
+tlaniaPBX	docs/modernization/install-el10/06-contrasenas.md	49	grep -c '^mysqlrootpwd=' /etc/issabel.conf    # 1
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	1	# Paso 7: módulos de Issabel
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	8	## Antes: no usar los repositorios Issabel EL8
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	10	`issabel-framework` hasta 5.0.0-15 instalaba `/etc/yum.repos.d/Issabel.repo` e
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	11	`Issabel5.repo` (repositorios de **EL8**) habilitados. Al instalar `issabel-security`
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	12	(que requiere `issabel-portknock`) `dnf` intentó bajar `issabel-portknock-4.0.0-2`
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	21	Corregido en issabel-framework 5.0.0-16 (ya no instala esos archivos; al actualizar
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	25	ls /etc/yum.repos.d/ | grep -i issabel || echo "sin repositorios Issabel"
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	30	`issabel-security` requiere `issabel-portknock`: se instala el RPM local en la misma
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	34	cd /root/issabel-install/rpmbuild/RPMS
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	35	dnf -y install noarch/issabel-pbx-*.rpm noarch/issabel-system-*.rpm \
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	36	noarch/issabel-my_extension-*.rpm noarch/issabel-reports-*.rpm \
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	37	noarch/issabel-security-*.rpm x86_64/issabel-portknock-5*.el10.x86_64.rpm
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	38	dnf -y install noarch/issabel-agenda-*.rpm noarch/issabel-email_admin-*.rpm \
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	39	noarch/issabel-endpointconfig2-*.rpm
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	40	dnf -y install x86_64/issabel-geoip-1*.x86_64.rpm noarch/issabel-prosody-auth-*.rpm \
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	41	noarch/issabel-storage-*.rpm noarch/issabel-extras-*.rpm \
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	42	x86_64/issabel-packetbl-1*.el10.x86_64.rpm noarch/issabel-control-panel-*.rpm
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	43	rpm -qa 'issabel*' | wc -l     # 19 (más issabelPBX)
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	55	PHP-FPM, Apache ni issabelPBX.
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	12	postfix issabel-portknock issabel-firewall      # todos active
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	15	## `issabel-firstboot` fallaba con SIGHUP
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	17	Hasta issabel-firstboot 5.0.0-5 el servicio hacía `chvt 2` y mostraba los diálogos
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	1	# Paso 10: firewall (firewalld → firewall de Issabel)
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	12	`inet issabel`) no convive con firewalld: si firewalld está activo, `fwconfig` solo
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	20	## Reglas por defecto del firewall de Issabel
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	38	2. Activar el firewall de Issabel: en la web, **Seguridad → Firewall → Activate
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	6	en el Issabel nuevo (`172.16.20.122`, interfaz `ens19`).
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	41	Automatizar la GUI de issabelPBX con `curl` requiere la cabecera `Referer` del
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	45	### Corregido en issabelPBX 2.12.0-9
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	112	del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	137	; Issabel install test: two-way audio check through a trunk (echo test, 60 s max, recorded)
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	138	[issabel-test-echo]
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	174	| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Issabel) |
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	180	### Issabel: ruta entrante
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	233	restaurar porque el gateway no la muestra; queda la que se usó con Issabel (la cuenta
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	236	En Issabel la troncal `trunk2` y la ruta entrante DID 400 siguen configuradas; el
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	13	endpointconfig2, storage, extras, prosody-auth y panel-issabel5.
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	16	error PHP/SQL o líneas nuevas de error en los logs de PHP-FPM, Apache o issabelPBX.
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	22	`/etc/issabel.conf`), no en la línea de comandos: el login usa
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	32	cd /root/issabel-install && ./runfunc.sh
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	40	| `betachannel: result true` | El repositorio beta `issabel-cinco-beta` estaba en `Issabel5.repo` (EL8), que el framework ya no instala; desactivarlo fallaba | system 5.0.0-17: desactivar un repositorio inexistente ya es el estado pedido; a
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	82	| Paginación/intercomunicador: nadie sonaba (`macro-autoanswer` caía al vacío tras el paso de Macro a Gosub) | issabelPBX 2.12.0-10: `Return()` explícito |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	83	| IVR: con MariaDB estricto se perdían las opciones (`''` en `ivr_ret`, tinyint) | issabelPBX 2.12.0-10 |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	84	| TLS en 5067 mientras el firewall abre 5061 | issabelPBX 2.12.0-10 + sipsettings 2.12.0.1 (migra 5067 → 5061) |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	85	| CEL: eventos de puentes con varios canales rechazados (`peer` varchar(80)) | issabelPBX 2.12.0-11 + cdr 2.12.0.1 (`peer`, `appdata` → 1024) |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	86	| Condiciones de horario sin `</select>`; aviso en sígueme sin usuarios | issabelPBX 2.12.0-10 |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	117	- Módulos de issabelPBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) no
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	118	se muestran dentro de Issabel (diseño de la integración).
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	135	callfile: Data: issabel-tts.agi,"GUITEST reminder",flite,L3Vzci9iaW4vZmxpdGU=,
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	136	res_agi.c: Launched AGI Script /var/lib/asterisk/agi-bin/issabel-tts.agi
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	144	| El recordatorio usaba siempre Festival (no existe en EL10): llamada muda | agenda 5.0.0-9: mismo motor que la prueba de voz (flite vía `issabel-tts.agi`) |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	145	| `picotts.agi` lo instala el módulo announcement de issabelPBX, pero `pico2wave` no existe en EL10: la agenda lo elegía y la llamada era muda | agenda 5.0.0-9: picotts solo con `pico2wave` instalado |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	175	teléfono quedó registrado en Issabel (`pjsip show contacts` → `7904 ... Avail`),
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	177	servidor (`P47`, `P237` = IP de Issabel; descarga por TFTP).
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	207	EPEL 10 trae Roundcube (`roundcubemail` 1.6.20). issabel-email_admin 5.0.0-9/-10 lo
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	209	Webmail** (todos los grupos) que muestra `https://<servidor>/mail/` dentro de Issabel.
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	210	`/usr/lib/issabel-email/issabel-webmail-config` (en el `%post` y cada vez que se
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	213	- base `roundcubedb` (el nombre de Issabel 5) y usuario `roundcube@localhost` con
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	224	banea por el firewall de Issabel (5 intentos, 12 h).
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	251	| Avisos al recargar el plan de marcado: `Unable to register extension 's' ... in 'macro-hangupcall', already in use` | Esperado: `extensions_override_issabel.conf` (paquete pbx) reemplaza `[macro-hangupcall]` y se carga antes. Su versión t
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	264	| Acceso directo a issabelPBX desactivado pero el login propio funcionaba | pbx 5.0.0-13: sin sesión de Issabel, `/admin/config.php` redirige al login de Issabel. Verificado en la VM |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	287	| reports sin dependencia de issabel-pbx | reports 5.0.0-8: `Requires: issabel-pbx` |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	301	el usuario de la web. No se encontró la causa en el código (el motor de issabelPBX
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	340	- **Dashboard de issabelPBX**: cada refresco AJAX fallaba (`Undefined constant
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	341	NOTIFICATION_TYPE_CRITICAL`, 106 veces en el log). Corregido en issabelPBX 2.12.0-13.
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	353	| TD-14 lecturas de `/proc` en EL10 | Correctas: carga, CPU (0 % en reposo, 100 % con carga), memoria, swap, discos y red coinciden con el sistema. Las tasas de red marcaban 0 con refrescos de 10 s o más (la configuración ofrece de 6 a 600 
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	358	(contraseña nueva en `/root/issabel-install/phone_7904_secret`, 0600) y se reaprovisionó; la
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	365	en la VM (copiados de `/usr/src/issabelPBX`, `module_admin install`, aplicar cambios): los 18
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	370	| Actualización a issabelPBX 2.12.0-15 | Instala los 16 nuevos una vez (`admin.pkg_modules_batch` = 1); `motif` y `digium_phones` no; 76 módulos habilitados |
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	371	| Páginas dentro de Issabel | Las 12 páginas de esos módulos abren con el usuario de Issabel, sin errores PHP. Antes respondían "No encontrado": el login de Issabel solo da acceso a módulos con `<embedcategory>` |
+tlaniaPBX	docs/modernization/install-el10/README.md	3	Registro reproducible de una instalación completa de Issabel modernizado sobre un
+tlaniaPBX	docs/modernization/install-el10/README.md	16	| 3 | [Construcción de los RPM de Issabel](03-rpms.md) |
+tlaniaPBX	docs/modernization/install-el10/README.md	18	| 5 | [issabelPBX](05-issabelpbx.md) |
+tlaniaPBX	docs/modernization/install-el10/README.md	20	| 7 | [Módulos de Issabel](07-modulos.md) |
+tlaniaPBX	docs/modernization/install-el10/README.md	23	| 10 | [Firewall: firewalld → firewall de Issabel](10-firewall.md) |
+tlaniaPBX	docs/modernization/install-el10/README.md	29	- `/root/issabel-install` es el directorio de trabajo (fuentes, registros, RPM).
+tlaniaPBX	docs/modernization/install-el10/selinux.md	13	| PHP-FPM | `unconfined_service_t` | El código de Issabel ejecuta ayudantes como root con `sudo` (red, firewall, servicios, respaldos), escribe bases SQLite y la configuración de Asterisk |
+tlaniaPBX	docs/modernization/install-el10/selinux.md	23	## Qué hace el RPM `issabel-framework` (`%post`)
+tlaniaPBX	docs/modernization/install-el10/selinux.md	38	- La primera regla del módulo CIL `issabel`: Apache puede conectarse al socket
+tlaniaPBX	docs/modernization/install-el10/selinux.md	46	Desde issabel-framework 5.0.0-20 el módulo también:
+tlaniaPBX	docs/modernization/install-el10/selinux.md	49	credenciales de Issabel falla: `Cannot open /var/www/db/acl.db: unable to open
+tlaniaPBX	docs/modernization/install-el10/selinux.md	55	Además (issabel-security 5.0.0-9) el ayudante corre PHP con `-dopcache.enable_cli=0`:
+tlaniaPBX	docs/modernization/install-el10/selinux.md	85	P=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf)
+tlaniaPBX	dynroute/CHANGES.txt	1	dynroute - Dynamic Route Module for IssabelPBX
+tlaniaPBX	framework/README.md	1	IssabelPBX
+tlaniaPBX	framework/README.md	4	IssabelPBX is an opensource GUI (graphical user interface) that controls and manages Asterisk (PBX).
+tlaniaPBX	framework/README.md	6	IssabelPBX is derived/forked from FreePBX that was also forked/renamed from the original AMP released
+tlaniaPBX	framework/README.md	18	IssabelPBX uses a number of open source projects to work properly:
+tlaniaPBX	framework/README.md	32	IssabelPBX uses a number of visual graphics packages to render properly:
+tlaniaPBX	framework/README.md	39	IssabelPBX incorporates a number of royalty-free, creative commons licensed music files. These files are distributed under the Creative Commons Attribution-ShareAlike 3.0 license through explicit permission from their authors. The license c
+tlaniaPBX	hotelwakeup/README	1	IssabelPBX Module Name:   Hotel Style Wakeup Calls
+tlaniaPBX	motif/README.md	1	# MOTIF (GoogleVoice) IssabelPBX Module #
+tlaniaPBX	motif/README.md	4	This Module was designed by the IssabelPBX team.
+tlaniaPBX	tests/real-server/README.md	3	Pruebas de punta a punta de un Issabel modernizado **instalado en un servidor**
+tlaniaPBX	tests/real-server/README.md	5	SSH; todo corre en el servidor bajo `/root/issabel-install/t45`.
+tlaniaPBX	tests/real-server/README.md	8	`/root/issabel-install/{credentials.txt,web.sh}`), `sshpass` en la máquina local y,
+tlaniaPBX	tests/real-server/README.md	25	| 01 | Extensiones GUITEST 7901-7903 y 7905-7907 creadas por la GUI de issabelPBX (7904 queda libre para un teléfono físico: `PHONE_EXT`, que ninguna etapa crea, cambia ni borra) |
+tlaniaPBX	tests/real-server/README.md	36	**Fax (TD-17), aparte:** el módulo `fax` no se empaqueta todavía (TD-55). `fax_td17.sh <árbol issabelPBX>`
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	5	`issabel-runtime` (`docker/tests/runtime-compose.yaml`), inmune al churn del lab
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	36	lleva al transferido al contexto de `TRANSFER_CONTEXT`, que IssabelPBX fija a
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	41	desde un UAS sipp y no aporta cobertura adicional del dialplan de IssabelPBX.
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	51	`trunk_fixture apply|clean` arranca IssabelPBX con `/etc/issabelpbx.conf`
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	74	Los IVR de IssabelPBX no ocupan extensión propia en `from-internal`; el fixture
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	221	dentro del contenedor (`/etc/issabel.conf`, `mysqlrootpwd`); nunca aparece en el
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	231	Requiere los contenedores `issabel-runtime-pbx-1` y `issabel-runtime-sipptest-1`
+tlaniaPBX	tests/sipp/README-mission-scenarios.md	232	del proyecto `issabel-runtime` en ejecución. Código de salida = número de
+tlaniaPBX	tests/sipp/README-transport-scenarios.md	5	dedicado `issabel-runtime` (`docker/tests/runtime-compose.yaml`): Asterisk 24,
+tlaniaPBX	tests/sipp/README-transport-scenarios.md	17	| T0a | HTTPS por defecto | PEM combinado (cert+clave, CN `issabel-transport-lab`) en `/etc/asterisk/keys/asterisk.pem`, la ruta por defecto de `HTTPSCERTFILE`; `retrieve_conf` | `tlsenable=yes` en `http_additional.conf` |
+tlaniaPBX	tests/sipp/README-transport-scenarios.md	72	funciona (con un `PHP-NOTICE fwrite(): … Broken pipe` en `issabelpbx.log`).
+tlaniaPBX	tests/sipp/README-transport-scenarios.md	79	REGISTER/INVITE llegados por otro transporte, e IssabelPBX no ofrece otro
+tlaniaPBX	tests/sipp/README-transport-scenarios.md	149	Requiere `issabel-runtime-pbx-1` e `issabel-runtime-sipptest-1` en ejecución
+tlaniaPBX	tests/upgrade/README.md	3	Comprueba que actualizar issabelPBX en el lugar (`dnf upgrade` de un RPM viejo
+tlaniaPBX	tests/upgrade/README.md	16	`rpmbuild` en un contenedor descartable de `issabel/framework:alma10`. Si los
+tlaniaPBX	tests/upgrade/README.md	19	`issabelPBX.spec` no se modifica.
+tlaniaPBX	tests/upgrade/README.md	21	puertos publicados) desde `issabel/framework:alma10`, con
+tlaniaPBX	tests/upgrade/README.md	22	`issabel-docker-init` retenido (un drop-in con `ConditionPathExists`; la
+tlaniaPBX	tests/upgrade/README.md	25	`issabelpbx`, el RPM viejo se instala con `dnf` (sin `--nodeps`) con Asterisk
+tlaniaPBX	tests/upgrade/README.md	27	(`issabel-docker-init`) corre `install_amp` y fija las contraseñas.
+tlaniaPBX	tests/upgrade/README.md	34	`/etc/logrotate.d/issabelpbx.logrotate` (`%config(noreplace)` del RPM);
+tlaniaPBX	tests/upgrade/README.md	37	con la clave de root de `/etc/issabel.conf`; luego `retrieve_conf` y recarga.
+tlaniaPBX	tests/upgrade/README.md	51	- secretos sin cambios: `AMPDBUSER`/`AMPDBPASS` (`/etc/issabelpbx.conf`),
+tlaniaPBX	tests/upgrade/README.md	63	`issabel.conf`, `amportal.conf`) y cada `/etc/asterisk/*.conf` igual al de la
+tlaniaPBX	tests/upgrade/README.md	67	`retrieve_conf`, journal, `issabelpbx.log`, estados y `result.txt`) quedan en
+tlaniaPBX	tests/web/README.md	1	# Prueba CRUD web de la GUI de IssabelPBX
+tlaniaPBX	tests/web/README.md	4	HTTPS con `curl` contra el stack docker por defecto (`issabel-dev`, contenedor
+tlaniaPBX	tests/web/README.md	5	`issabel-dev-pbx-1`, imagen `issabel/issabelpbx:alma10`) y comprueba alta,
+tlaniaPBX	tests/web/README.md	12	# con el stack levantado: make -C docker up DOCKER="sudo docker" PBX_IMAGE=issabel/issabelpbx:alma10
+tlaniaPBX	tests/web/README.md	13	DOCKER="sudo docker" issabelPBX/tests/web/crud_test.sh
+tlaniaPBX	tests/web/README.md	21	| `PBX_CONTAINER` | `issabel-dev-pbx-1` | contenedor a probar |
+tlaniaPBX	tests/web/README.md	23	| `ISSABEL_ADMIN_USER` / `ISSABEL_ADMIN_PW` | `admin` / clave de desarrollo de `docker/README.md` | login de issabelPBX |
+tlaniaPBX	tests/web/README.md	25	| `ISSABEL_SSO` | `0` | `1`: inicia sesión por el login de Issabel (`index.php`, `input_user`/`input_pass`) en vez del de issabelPBX; sin sesión `config.php` muestra la vista *noaccess* |
+tlaniaPBX	tests/web/README.md	36	| L | ninguna línea nueva de error/warning PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` ni `[PHP]`/`[ERROR]`/`[WARNING]`/`[FATAL]`/`[CRITICAL]` en `/var/log/asterisk/issabelpbx.log` |
+tlaniaPBX	tests/web/README.md	62	(`/etc/issabel.conf`, `mysqlrootpwd`). La clave web se pasa a `curl` por
+tlaniaPBX	tests/web/README.md	65	`issabelpbx.log`; es esperada y no cuenta como error.
+tlaniaPBX	tests/web/README.md	70	módulo habilitado de IssabelPBX y falla si alguna no se ve bien. Solo hace
+tlaniaPBX	tests/web/README.md	76	DOCKER="sudo docker" issabelPBX/tests/web/module_pages_test.sh
+tlaniaPBX	tests/web/README.md	78	MODULES="core queues" DOCKER="sudo docker" issabelPBX/tests/web/module_pages_test.sh
+tlaniaPBX	tests/web/README.md	83	Con la instalación limpia del stack `issabel-dev` (60 módulos) visita unas 160
+tlaniaPBX	tests/web/README.md	89	| `PBX_CONTAINER`, `PBX_URL`, `ISSABEL_ADMIN_USER`, `ISSABEL_ADMIN_PW` | como `crud_test.sh` | contenedor, URL y login |
+tlaniaPBX	tests/web/README.md	120	| logs | aparece alguna línea nueva de error/warning/deprecación PHP en `/var/log/php-fpm/*.log`, `/var/log/httpd/*error_log` o `[PHP…]` (el manejador de issabelPBX escribe `[PHP-WARNING]`, `[PHP-DEPRECATED]`…)/`[ERROR]`/`[WARNING]`/`[FATAL
+tlaniaPBX	tests/web/README.md	126	# Servidor Issabel real (sin docker)
+tlaniaPBX	tests/web/README.md	129	locales y la sesión de Issabel:
+tlaniaPBX	tests/web/README.md	132	ISSABEL_ADMIN_PW=... PBX_CONTAINER=local ISSABEL_SSO=1 PBX_URL=https://127.0.0.1 ./crud_test.sh
+tlaniaPBX	tests/web/README.md	133	ISSABEL_ADMIN_PW=... PBX_CONTAINER=local ISSABEL_SSO=1 PBX_URL=https://127.0.0.1 ./module_pages_test.sh
+tlaniaPBX	tests/web/README.md	137	`docker exec`. Con `ISSABEL_SSO=1`, `module_pages_test.sh` omite (y lista como
+tlaniaPBX	tests/web/README.md	139	`core/ampusers`: `issabel_issabelpbx_auth.php` (repo `pbx`) solo habilita esas
+tlaniaPBX	tests/web/README.md	140	secciones dentro de Issabel, así que muestran *noaccess* por diseño.
+tlaniaPBX	trunkbalance/README.md	1	The IssabelPBX Trunk Balancing Module
+tlaniaPBX	trunkbalance/README.md	4	The IssabelPBX Trunk Balancing module can be used to limit usage of IssabelPBX trunks after defined thresholds
+tlaniaPBX	trunkbalance/README.md	15	Don't decompress the archive. In IssabelPBX, Module Admin, upload modules, browse to the tarball and upload
+tlania-distro	docker/README.md	3	Base del nuevo Issabel: **AlmaLinux 10 + PHP 8.5 + MariaDB 11.8 + Asterisk 24** (decisión en `../docs/03-target-decision.md`).
+tlania-distro	docker/README.md	13	| `issabel/framework:alma10` | Parte de `pbx` y agrega `issabel-config_helpers`, `issabel-firstboot` e `issabel-framework`, **compilados con `rpmbuild` desde los spec de `../config_helpers`, `../firstboot` y `../framework` e instalados con 
+tlania-distro	docker/README.md	14	| `issabel/issabelpbx:alma10` | Parte de `framework` y agrega issabelPBX, **compilado con `rpmbuild` desde `../issabelPBX/issabelPBX.spec` e instalado con `dnf`** (sin `--nodeps`). `install_amp` necesita Asterisk y MariaDB en marcha, por es
+tlania-distro	docker/README.md	15	| `issabel/sipp:v3.8.0` | Generador de llamadas SIPp (no está en EPEL 10; se compila desde el código fuente). |
+tlania-distro	docker/README.md	24	make build        # construye base -> pbx -> framework, sipp e issabelpbx (sin buildx)
+tlania-distro	docker/README.md	26	make issabelpbx   # reconstruye solo la capa issabelPBX tras editar ../issabelPBX
+tlania-distro	docker/README.md	40	PBX_IMAGE=issabel/pbx:alma10-ast24.0.0 make up      # solo Asterisk, sin framework
+tlania-distro	docker/README.md	41	PBX_IMAGE=issabel/issabelpbx:alma10 make up         # framework + issabelPBX
+tlania-distro	docker/README.md	45	- Puertos publicados **solo en 127.0.0.1**: web en 18080/18443, SIP en 15060/udp (5060 del contenedor: el `transport-udp` PJSIP, tanto en la imagen `pbx` como con issabelPBX sin `chan_sip`) y 15066/udp (5066, el puerto PJSIP de issabelPBX c
+tlania-distro	docker/README.md	50	- Usuario `admin`, contraseña `IssabelDev.2026`. Es la misma clave de root de MariaDB; se cambian con los build args `ISSABEL_ADMIN_PW` e `ISSABEL_MYSQL_PW` (`docker/framework/Dockerfile`). **Son solo de desarrollo.**
+tlania-distro	docker/README.md	61	- con la capa framework: `issabel-docker-init` completado, bases SQLite `acl`, `menu` y `settings`, página de login y login de `admin`;
+tlania-distro	docker/README.md	62	- con la capa issabelPBX: `install_amp` completado, bases `asterisk` y `asteriskcdrdb`, usuario `admin` en `ampusers`, `retrieve_conf` sin errores, ningún `Macro(` en `extensions_additional.conf`, la página de login `/admin/config.php` y un
+tlania-distro	docker/README.md	81	- Smarty 5.8.5, incluido en el repo detrás de `IssabelSmarty`, que es compatible con los módulos;
+tlania-distro	docker/README.md	90	| API REST (`pbxapi`) | El código funciona, pero en este stack responde 500 `Unknown database 'asterisk'`: esa base la crea issabelPBX (la próxima capa) |
+tlania-distro	docker/README.md	91	| `issabel-admin-passwords` sin issabelPBX | Actualiza `asterisk.ampusers` antes que `acl.db` y se detiene en el primer error, y termina con éxito aunque imprima `FATAL`. `issabel-docker-init` fija la clave web en `acl.db` mientras no exist
+tlania-distro	docker/README.md	97	## Primer arranque de la capa issabelPBX
+tlania-distro	docker/README.md	103	3. ejecuta `issabel-admin-passwords --cli init`, que fija la clave de root de MariaDB y la de `admin`.
+tlania-distro	docker/README.md	105	La salida queda en el journal (`journalctl -u issabel-docker-init`). Cada paso se salta si ya se hizo (`/var/lib/issabel-docker/issabelpbx-installed` y `mysqlrootpwd` en `/etc/issabel.conf`), así que reiniciar el contenedor no repite la ins
+tlania-distro	docker/README.md	107	`install_amp` reemplaza `/etc/asterisk/*.conf` con sus plantillas. Por eso la configuración de prueba de `asterisk/config/` vive en los archivos `*_custom.conf` que issabelPBX incluye y no sobrescribe: `extensions_custom.conf` (extensiones 
+tlania-distro	docker/README.md	109	## Capa de correo y packetbl (`issabel/emailmodule:alma10`)
+tlania-distro	docker/README.md	111	`make emailmodule` construye, sobre `issabel/agendamodule:alma10`, los RPM de `../email_admin` (noarch) y `../packetbl` (x86_64, con `dotconf-devel`, `libnetfilter_queue-devel` y `ldns-devel` de CRB/EPEL) y los instala con `dnf` (repositori
+tlania-distro	docker/README.md	115	sudo env PBX_IMAGE=issabel/emailmodule:alma10 docker compose -f compose.yaml -f compose.security.yaml up -d pbx
+tlania-distro	docker/README.md	123	## Capa del configurador de teléfonos (`issabel/endpointconfig:alma10`)
+tlania-distro	docker/README.md	125	`make endpointconfig` construye, sobre `issabel/emailmodule:alma10`, el RPM de `../endpointconfig2` (Endpoint Configurator: aprovisionamiento por TFTP, escaneo de red con `nmap`, motor en Python 3) y lo instala con `dnf` (repositorios el8 d
+tlania-distro	docker/README.md	129	sudo env PBX_IMAGE=issabel/endpointconfig:alma10 docker compose -f compose.yaml -f compose.security.yaml up -d pbx
+tlania-distro	docker/README.md	132	- `issabel-endpointconfig-init` corre el `%pre`/`%post` de `issabel-endpointconfig2` en el primer arranque (después de `issabel-emailmodule-init`): agrega el menú, crea la base `endpointconfig` en MariaDB con `GRANT` a `asteriskuser` y habi
+tlania-distro	docker/README.md	137	## Capa de módulos pequeños (`issabel/smallmodules:alma10`)
+tlania-distro	docker/README.md	139	`make smallmodules` construye, sobre `issabel/endpointconfig:alma10`, los RPM de `../geoip` (x86_64: compila `geoip-csv-to-dat` con `gcc-c++` y `GeoIP-devel` de remi-safe, que solo se instalan en la etapa de build), `../prosody-auth`, `../s
+tlania-distro	docker/README.md	143	sudo env PBX_IMAGE=issabel/smallmodules:alma10 docker compose -f compose.yaml -f compose.security.yaml up -d pbx
+tlania-distro	docker/README.md	150	## Capa del panel de operador (`issabel/controlpanel:alma10`)
+tlania-distro	docker/README.md	152	`make controlpanel` construye, sobre `issabel/smallmodules:alma10`, el RPM `issabel-control-panel` (noarch) desde el árbol de trabajo de `../panel-issabel5` (rama `modernization`) y lo instala con `dnf` (repositorios el8 desactivados; el bu
+tlania-distro	docker/README.md	156	sudo env PBX_IMAGE=issabel/controlpanel:alma10 docker compose -f compose.yaml -f compose.security.yaml up -d pbx
+tlania-distro	docker/README.md	159	- `issabel-controlpanel-init` corre el `%pre`/`%post` del paquete en el primer arranque, después de `issabel-smallmodules-init`: agrega el menú **PBX → Operator Panel** (`control_panel`) y, como usuario `asterisk`, da al grupo `Operator` el
+tlania-distro	docker/README.md	167	- Los builds de `framework` e `issabelpbx` usan como contexto la raíz del workspace; `../.dockerignore` limita lo que se envía a `config_helpers/`, `framework/`, `firstboot/`, `issabelPBX/` y `docker/framework/` (sin `.git`).
+tlania-distro	docker/tests/browser/baseline/issabel-dev-pbx-1.md	1	# GUI browser crawl: issabel-dev-pbx-1
+tlania-distro	docker/tests/browser/baseline/issabel-runtime-pbx-1.md	1	# GUI browser crawl: issabel-runtime-pbx-1

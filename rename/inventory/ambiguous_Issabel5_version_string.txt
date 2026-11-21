@@ -1,0 +1,37 @@
+tlania-email_admin	README.md	78	- Webmail (Correo → Webmail, `https://<servidor>/mail/`): Roundcube de EPEL (`roundcubemail`, dependencia recomendada) configurado por `issabel-webmail-config`: base `roundcubedb` (el nombre de Issabel 5), IMAP y SMTP locales, solo se publi
+tlania-framework	README.md	226	- El paquete ya no instala los repositorios yum de Issabel EL8 (`Issabel.repo`, `Issabel5.repo`):
+tlania-system	setup/usr/share/issabel/privileged/betachannel	65	/* EL10 no instala repositorios de Issabel (el Issabel5.repo de EL8 que
+tlania-system	tests/time_maint_test.php	283	file_put_contents("$rd/Issabel5.repo", $issabelRepo);
+tlania-system	tests/time_maint_test.php	287	$after = file_get_contents("$rd/Issabel5.repo");
+tlania-system	tests/time_maint_test.php	293	file_put_contents("$rd/Issabel5.repo", $issabelRepo);
+tlania-system	tests/time_maint_test.php	295	ok($rc !== 0 && file_get_contents("$rd/Issabel5.repo") === $issabelRepo
+tlaniaPBX	README.md	417	- `issabel-framework` instala `/etc/yum.repos.d/Issabel5.repo`, que habilita en EL10 un
+tlaniaPBX	accountcodepreserve/module.xml	13	*2.12.0.0* Issabel 5 release
+tlaniaPBX	callforward/module.xml	10	*2.12.0.0* Issabel 5 release
+tlaniaPBX	callwaiting/module.xml	12	*2.12.0.0* Issabel 5 release
+tlaniaPBX	dictate/module.xml	10	*2.12.0.o* Issabel 5 release
+tlaniaPBX	digium_phones/module.xml	14	*2.12.0.0* Issabel 5 release
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	78	| 5 | `issabel-geoip`, `issabel-prosody-auth`, `issabel-storage`, `issabel-extras`, `issabel-portknock`, `issabel-packetbl`, `issabel-control-panel` | repos del mismo nombre, panel-issabel5 |
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	14	storage extras panel-issabel5; do
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	34	storage extras panel-issabel5; do
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	11	`Issabel5.repo` (repositorios de **EL8**) habilitados. Al instalar `issabel-security`
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	13	endpointconfig2, storage, extras, prosody-auth y panel-issabel5.
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	40	| `betachannel: result true` | El repositorio beta `issabel-cinco-beta` estaba en `Issabel5.repo` (EL8), que el framework ya no instala; desactivarlo fallaba | system 5.0.0-17: desactivar un repositorio inexistente ya es el estado pedido; a
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	213	- base `roundcubedb` (el nombre de Issabel 5) y usuario `roundcube@localhost` con
+tlaniaPBX	donotdisturb/module.xml	10	*2.12.0.0* Issabel 5 release
+tlaniaPBX	motif/module.xml	15	*2.12.0.0* Issabel 5 release
+tlaniaPBX	pbdirectory/module.xml	13	*2.12.0.0* Issabel 5 release
+tlaniaPBX	speeddial/module.xml	10	*2.12.0.0* Issabel 5 release
+tlania-distro	docker/Makefile	73	controlpanel:     ## Build the Operator Panel layer, upgrading issabel-framework from ../framework (after editing ../panel-issabel5 or ../framework; needs the smallmodules image; run with -f compose.security.yaml)
+tlania-distro	docker/Makefile	74	tar -C ../.. --exclude=.git --exclude=.github --transform 's,^tlania-control-panel,panel-issabel5,;s,^tlania-framework,framework,;s,^tlania-distro/docker,docker,' -cf - tlania-control-panel tlania-framework tlania-distro/docker/controlpanel
+tlania-distro	docker/README.md	11	| `issabel/base:alma10` | `almalinux/10-init:10.2` (systemd, x86_64, fijada por digest) + EPEL + CRB + Apache, PHP-FPM, MariaDB, SQLite y bibliotecas de ejecución. Apache y PHP-FPM corren como usuario `asterisk` (uid 5000), igual que en Iss
+tlania-distro	docker/README.md	152	`make controlpanel` construye, sobre `issabel/smallmodules:alma10`, el RPM `issabel-control-panel` (noarch) desde el árbol de trabajo de `../panel-issabel5` (rama `modernization`) y lo instala con `dnf` (repositorios el8 desactivados; el bu
+tlania-distro	docker/base/Dockerfile	9	#             names as the distro (php-fpm, php-cli...), like Issabel 5 used php:remi-7.4.
+tlania-distro	docker/controlpanel/Dockerfile	3	# ../../panel-issabel5 and resolved by dnf (no --nodeps); the el8 issabel
+tlania-distro	docker/controlpanel/Dockerfile	17	# Build context: a tar stream of the workspace's panel-issabel5/, framework/
+tlania-distro	docker/controlpanel/Dockerfile	25	COPY panel-issabel5 /src/panel-issabel5
+tlania-distro	docker/controlpanel/Dockerfile	28	spec=$(ls /src/panel-issabel5/*.spec); \
+tlania-distro	docker/controlpanel/Dockerfile	30	echo "== panel-issabel5: $nv"; \
+tlania-distro	docker/controlpanel/Dockerfile	32	--transform "s,^panel-issabel5,$nv," -czf "SOURCES/$nv.tar.gz" panel-issabel5; \
+tlania-distro	docker/tests/gui_functional_b.sh	4	# prosody-auth and panel-issabel5, inside the running pbx container, logged in
+tlania-distro	docker/tests/gui_functional_b.sh	695	# Operator panel (panel-issabel5)

@@ -1,0 +1,553 @@
+tlania-config_helpers	issabel-change-language	140	source /etc/issabel.conf
+tlania-config_helpers	issabel-change-sip	45	source /etc/issabel.conf
+tlania-config_helpers	issabel-change-sip	48	echo "ERROR: Cannot load /etc/issabel.conf"
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	18	* llamada al helper relayconfig mediante /usr/bin/issabel-helper con un array
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	24	const HELPER = '/usr/bin/issabel-helper';
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	25	const VALIDATE_LIB = '/usr/share/issabel/libs/email/emailValidate.php';
+tlania-email_admin	modules/remote_smtp/libs/paloSantoEmailRelay.class.php	27	const HELPER = '/usr/bin/issabel-helper';
+tlania-email_admin	modules/remote_smtp/libs/paloSantoEmailRelay.class.php	28	const VALIDATE_LIB = '/usr/share/issabel/libs/email/emailValidate.php';
+tlania-email_admin	modules/vacations/libs/paloSantoVacations.class.php	53	// NULL cuando falta cyrususerpwd en /etc/issabel.conf (sin valor por defecto)
+tlania-email_admin	setup/etc/httpd/conf.d/zz-issabel-webmail.conf	1	# Issabel webmail (Email -> Webmail): the distribution Roundcube at /mail/.
+tlania-email_admin	setup/paloSantoEmail.class.php	36	const HELPER = '/usr/bin/issabel-helper';
+tlania-email_admin	setup/paloSantoEmail.class.php	41	const LIBDIR = '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/stats/postfix_stats.cron	1	01 * * * * root /usr/bin/php -q /usr/share/issabel/email/postfix_stats.php
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	33	ISSABEL_CONF=${ISSABEL_CONF:-/etc/issabel.conf}
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	35	SPOOL_DIR=${SPOOL_DIR:-/var/spool/issabel-mysqldbscripts}
+tlania-email_admin	setup/usr/share/issabel/email/checkSpamFolder.php	7	* Instalado con dueño root como /usr/share/issabel/email/checkSpamFolder.php.
+tlania-email_admin	setup/usr/share/issabel/email/checkSpamFolder.php	11	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/email/checkSpamFolder.php	26	$rc = email_run(array(email_path('spamconfig', '/usr/share/issabel/privileged/spamconfig'),
+tlania-email_admin	setup/usr/share/issabel/email/deleteSpam.php	8	* Instalado con dueño root como /usr/share/issabel/email/deleteSpam.php.
+tlania-email_admin	setup/usr/share/issabel/email/deleteSpam.php	12	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/email/disable_vacations.php	25	* Instalado con dueño root como /usr/share/issabel/email/disable_vacations.php.
+tlania-email_admin	setup/usr/share/issabel/email/disable_vacations.php	29	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/email/postfix_stats.php	35	* Instalado con dueño root como /usr/share/issabel/email/postfix_stats.php.
+tlania-email_admin	setup/usr/share/issabel/email/postfix_stats.php	39	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/libs/email/cyradm.php	14	* Instalado con dueño root 0644 como /usr/share/issabel/libs/email/cyradm.php;
+tlania-email_admin	setup/usr/share/issabel/libs/email/cyradm.php	20	* cyradm_load_config() desde /etc/issabel.conf.
+tlania-email_admin	setup/usr/share/issabel/libs/email/cyradm.php	426	* cyrususerpwd en /etc/issabel.conf (legible por root). NULL cuando falta el archivo o
+tlania-email_admin	setup/usr/share/issabel/libs/email/cyradm.php	429	function cyradm_load_config($path = '/etc/issabel.conf')
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	4	* spamconfig, vacationconfig, /usr/share/issabel/email/*): sobrescrituras de rutas,
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	8	* Instalado con dueño root 0644 como /usr/share/issabel/libs/email/emailHelper.php.
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	176	return cyradm_load_config(email_path('issabel_conf', '/etc/issabel.conf'));
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	191	fwrite(STDERR, "ERR: Cyrus admin password (cyrususerpwd) is not configured in /etc/issabel.conf\n");
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailSieve.php	7	* Instalado con dueño root 0644 como /usr/share/issabel/libs/email/emailSieve.php.
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailTransport.php	7	* Instalado con dueño root 0644 como /usr/share/issabel/libs/email/emailTransport.php.
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailValidate.php	4	* Instalado con dueño root 0644 como /usr/share/issabel/libs/email/emailValidate.php
+tlania-email_admin	setup/usr/share/issabel/libs/email/sieve-php.lib.php	18	* Instalado con dueño root 0644 como /usr/share/issabel/libs/email/sieve-php.lib.php.
+tlania-email_admin	setup/usr/share/issabel/privileged/email_account	46	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/privileged/relayconfig	43	'validate_lib'  => '/usr/share/issabel/libs/email/emailValidate.php',
+tlania-email_admin	setup/usr/share/issabel/privileged/remotesmtp	47	'validate_lib'    => '/usr/share/issabel/libs/email/emailValidate.php',
+tlania-email_admin	setup/usr/share/issabel/privileged/spamconfig	44	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/privileged/spamconfig	162	$content = "55 23 * * * root /usr/bin/php -q /usr/share/issabel/email/checkSpamFolder.php\n".
+tlania-email_admin	setup/usr/share/issabel/privileged/spamconfig	163	"59 23 * * * root /usr/bin/php -q /usr/share/issabel/email/deleteSpam.php ".(int)$period."\n";
+tlania-email_admin	setup/usr/share/issabel/privileged/vacationconfig	32	* automáticas de vacaciones (/usr/share/issabel/email/disable_vacations.php).
+tlania-email_admin	setup/usr/share/issabel/privileged/vacationconfig	41	? $GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir'] : '/usr/share/issabel/libs/email';
+tlania-email_admin	setup/usr/share/issabel/privileged/vacationconfig	56	"59 00 * * * root /usr/bin/php -q /usr/share/issabel/email/disable_vacations.php\n") ? 0 : 1;
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloSantoEndpoints.class.php	205	$sComando = '/usr/bin/issabel-helper detect_endpoints '.escapeshellarg($netmask).' 2>&1';
+tlania-endpointconfig2	setup/etc/httpd/conf.d/issabel-endpointconfig.conf	1	# Endpoint Configurator (issabel-endpointconfig2)
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	67	under /usr/share/issabel/endpoint-classes/class/vendor with no changes to the
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	122	sys.path.append('/usr/share/issabel/endpoint-classes/class')
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/BaseEndpoint.py	44	ENDPOINT_DIR = '/usr/share/issabel/endpoint-classes'
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/BaseEndpoint.py	45	ENDPOINT_CUSTOM_DIR = '/usr/local/share/issabel/endpoint-classes'
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/ami.py	303	def read_issabel_conf_value(key, path='/etc/issabel.conf'):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/ami.py	316	issabel_conf='/etc/issabel.conf'):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/ami.py	321	Asterisk enforces), else amiadminpwd in /etc/issabel.conf, else the
+tlania-endpointconfig2	setup/usr/share/issabel/privileged/detect_endpoints	75	sys.path.append('/usr/share/issabel/endpoint-classes/class')
+tlania-firstboot	change-passwords	3	exec /usr/bin/issabel-admin-passwords --change
+tlania-firstboot	issabel-admin-passwords	30	$PASSWD_PATH = array('/etc/issabel.conf');
+tlania-firstboot	issabel-admin-passwords	31	//$PASSWD_PATH = array('/etc/elastix.conf','/etc/issabel.conf');
+tlania-firstboot	issabel-admin-passwords	72	system("/usr/bin/issabel-patreon > /dev/null 2>&1");
+tlania-firstboot	issabel-admin-passwords	210	function apply_updatesql($sSpoolDir = '/var/spool/issabel-mysqldbscripts') {
+tlania-firstboot	issabel-admin-passwords	383	system("/usr/bin/issabel-change-language > /dev/null 2>&1");
+tlania-firstboot	issabel-admin-passwords	387	system("/usr/bin/issabel-change-sip > /dev/null 2>&1");
+tlania-firstboot	issabel-admin-passwords	530	fwrite(STDERR, "FATAL: MariaDB root password changed but not saved to /etc/issabel.conf\n");
+tlania-firstboot	issabel-admin-passwords	758	'/etc/issabelpbx.conf',
+tlania-firstboot	issabel-admin-passwords	1381	echo "Copying /etc/asterisk/issabel configuration files ...\n";
+tlania-firstboot	issabel-admin-passwords	1382	$dir = @opendir('/etc/asterisk.issabel');
+tlania-firstboot	issabel-admin-passwords	1385	copy('/etc/asterisk.issabel/'.$file,'/etc/asterisk/'.$file);
+tlania-firstboot	issabel-admin-passwords	1407	exec("sed --in-place \"s|.*astmoddir.*|astmoddir => $LIBDIR|g\" /etc/asterisk.issabel/asterisk.conf", $output, $status);
+tlania-firstboot	issabel-admin-passwords	1427	exec("/usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=$ipbxLang", $output, $ret);
+tlania-firstboot	issabel-admin-passwords	1428	file_put_contents("/tmp/install_issabelPBX.log",$output,FILE_APPEND);
+tlania-firstboot	issabel-firstboot	20	if [ -f "/usr/share/issabel/privileged/fwconfig" ]; then
+tlania-firstboot	issabel-firstboot	21	/usr/bin/issabel-helper fwconfig --load 2>&1
+tlania-firstboot	issabel-firstboot	33	echo "Firewall can't be actived. Don't exits file /usr/share/issabel/privileged/fwconfig"
+tlania-firstboot	issabel-firstboot	41	/usr/bin/issabel-admin-passwords --init
+tlania-firstboot	issabel-firstboot	46	[ $ret -eq 0 -a -d /var/lock/subsys ] && touch /var/lock/subsys/issabel-firstboot
+tlania-firstboot	issabel-firstboot	52	[ -f "/var/lock/subsys/issabel-firstboot" ] && rm -f /var/lock/subsys/issabel-firstboot
+tlania-framework	additionals/etc/cron.d/issabel.cron	1	*/5 * * * *  root /usr/bin/php -q /usr/local/issabel/sampler.php
+tlania-framework	additionals/etc/httpd/conf.d/issabel.conf	1	# Apache-level configuration for Issabel administration interface
+tlania-framework	additionals/etc/logrotate.d/issabelAudit.logrotate	1	/var/log/issabel/audit.log {
+tlania-framework	additionals/etc/logrotate.d/issabelEmailStats.logrotate	1	/var/log/issabel/postfix_stats.log {
+tlania-framework	additionals/etc/sudoers	10	asterisk ALL = NOPASSWD: /sbin/service issabeldialer start, /sbin/service issabeldialer stop, /sbin/service issabeldialer restart, /sbin/service issabeldialer status
+tlania-framework	additionals/etc/sudoers	11	asterisk ALL = NOPASSWD: /usr/sbin/issabel-helper
+tlania-framework	additionals/usr/bin/issabel-dbprocess	297	if(is_file("/etc/issabel.conf")) {
+tlania-framework	additionals/usr/bin/issabel-dbprocess	298	$confIssabel = new paloConfig("/etc","issabel.conf"," = ","[[:space:]]*=[[:space:]]*");
+tlania-framework	additionals/usr/bin/issabel-dbprocess	305	if(is_file("/etc/issabel.conf")) {
+tlania-framework	additionals/usr/bin/issabel-dbprocess	306	$confIssabel = new paloConfig("/etc","issabel.conf"," = ","[[:space:]]*=[[:space:]]*");
+tlania-framework	additionals/usr/bin/issabel-dbprocess	406	$dstpath = "/var/spool/issabel-mysqldbscripts/{$dbName}_{$action}.sql";
+tlania-framework	additionals/usr/bin/issabel-dbprocess	422	$fullpath = "/var/spool/issabel-mysqldbscripts/$dbName"."_$action.sql";
+tlania-framework	additionals/usr/bin/issabel-helper	6	/usr/sbin/close-on-exec.pl sudo -u root /usr/sbin/issabel-helper "$@"
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	32	if(file_exists("/etc/issabel.conf")){
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	35	$file = file("/etc/issabel.conf");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	38	echo "The key amiadminpwd already exist in /etc/issabel.conf... Nothing to do\n";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	50	file_put_contents("/etc/issabel.conf",implode("",$content));
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	51	chown("/etc/issabel.conf","asterisk");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	52	chgrp("/etc/issabel.conf","asterisk");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	56	if(file_exists("/etc/issabel.conf")){
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	59	$file = file("/etc/issabel.conf");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	62	echo "The key amiadminpwd already exist in /etc/issabel.conf... Nothing to do\n";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	74	file_put_contents("/etc/issabel.conf",implode("",$content));
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	75	chown("/etc/issabel.conf","asterisk");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	76	chgrp("/etc/issabel.conf","asterisk");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	108	$fhandler = fopen("/etc/issabel.conf","a");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	109	echo "Writing the key amiadminpwd in /etc/issabel.conf\n";
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	112	chown("/etc/issabel.conf","asterisk");
+tlania-framework	additionals/usr/bin/search_ami_admin_pwd	113	chgrp("/etc/issabel.conf","asterisk");
+tlania-framework	additionals/usr/sbin/issabel-helper	16	* El programa debe instalarse como /usr/sbin/issabel-helper e invocarse mediante el
+tlania-framework	additionals/usr/sbin/issabel-helper	17	* wrapper /usr/bin/issabel-helper, que cierra los descriptores de archivo adicionales con
+tlania-framework	additionals/usr/sbin/issabel-helper	24	* Los paquetes deben instalar los programas helper en /usr/share/issabel/privileged. Toda la
+tlania-framework	additionals/usr/sbin/issabel-helper	28	define ('HELPER_DIR', '/usr/share/issabel/privileged');
+tlania-framework	additionals/usr/sbin/issabel-helper	32	Usage: /usr/sbin/issabel-helper [helper-name] [helper-parameters]
+tlania-framework	additionals/usr/sbin/issabel-helper	33	Run as /usr/bin/issabel-helper for proper sudo wrapping.
+tlania-framework	framework/html/libs/IssabelFirstBoot.class.php	79	$sComando = "/usr/bin/issabel-helper change_issabel_passwords -a $consolepwd -m $mariadbpwd -r $rootpwd";
+tlania-framework	framework/html/libs/misc.lib.php	497	* La clave es obtenida de /etc/issabel.conf
+tlania-framework	framework/html/libs/misc.lib.php	507	function obtenerClaveCyrusAdmin($ruta_base='', $archivo='/etc/issabel.conf')
+tlania-framework	framework/html/libs/misc.lib.php	522	* Los usuarios conocidos hasta ahora son 'root' (sacada de /etc/issabel.conf)
+tlania-framework	framework/html/libs/misc.lib.php	542	if(is_file("/etc/issabel.conf")) {
+tlania-framework	framework/html/libs/misc.lib.php	543	$pConfig = new paloConfig("/etc", "issabel.conf", "=", "[[:space:]]*=[[:space:]]*");
+tlania-framework	framework/html/libs/misc.lib.php	577	if(is_file('/etc/issabel.conf')) {
+tlania-framework	framework/html/libs/misc.lib.php	578	$pConfig = new paloConfig("/etc", "issabel.conf", "=", "[[:space:]]*=[[:space:]]*");
+tlania-framework	framework/html/libs/misc.lib.php	592	* busca la clave en /etc/issabel.conf o en /etc/amportal.conf según corresponda.
+tlania-framework	framework/html/libs/misc.lib.php	610	if(is_file("/etc/issabelpbx.conf")) {
+tlania-framework	framework/html/libs/misc.lib.php	611	$pConfig = new paloConfig("/etc", "issabelpbx.conf", "=", "[[:space:]]*=[[:space:]]*");
+tlania-framework	framework/html/libs/misc.lib.php	667	$logPATH = "/var/log/issabel";
+tlania-framework	framework/html/libs/paloSantoACL.class.php	257	if(is_file("/usr/share/issabel/privileged/prosodygroup")) {
+tlania-framework	framework/html/libs/paloSantoACL.class.php	258	$sComando = '/usr/bin/issabel-helper prosodygroup';
+tlania-framework	framework/html/libs/paloSantoACL.class.php	387	if(is_file("/usr/share/issabel/privileged/prosodygroup")) {
+tlania-framework	framework/html/libs/paloSantoACL.class.php	388	$sComando = '/usr/bin/issabel-helper prosodygroup';
+tlania-framework	framework/html/libs/paloSantoConfig.class.php	362	// sacamos comillas simples del freepbx.conf o issabelpbx.conf donde entradas comienzan con $
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	140	if (!is_file("/etc/issabel.key")) {
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	145	$rsa_key = file_get_contents("/etc/issabel.key");
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	182	$h = popen('/usr/bin/issabel-helper issabelkey', 'w');
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	228	if (is_file("/etc/issabel.key")) {
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	267	$key = file_get_contents("/etc/issabel.key");
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	273	$key = file_get_contents("/etc/issabel.key");
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	446	$dataLocalCache['identitykeyReg'] = file_get_contents("/etc/issabel.key");
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	458	$sComando = '/usr/bin/issabel-helper renamekey';
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	468	if (is_file("/etc/issabel.key"))
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	469	$serverKey = file_get_contents("/etc/issabel.key");
+tlania-framework	framework/html/pbxapi/index.php	31	if(!is_file("/etc/issabel.conf")) {
+tlania-framework	framework/html/pbxapi/index.php	32	throw new RuntimeException('/etc/issabel.conf not found');
+tlania-framework	framework/html/pbxapi/index.php	35	$data    = parse_conf("/etc/issabel.conf");
+tlania-framework	framework/html/pbxapi/models/jwtauth.php	54	if(is_file("/etc/issabel.conf")) {
+tlania-framework	framework/html/pbxapi/models/jwtauth.php	55	$data      = parse_conf("/etc/issabel.conf");
+tlania-framework	framework/html/pbxapi/models/rest.php	793	if(is_file("/usr/share/issabel/privileged/applychanges")) {
+tlania-framework	framework/html/pbxapi/models/rest.php	794	$sComando = '/usr/bin/issabel-helper applychanges';
+tlania-framework	framework/html/themes/tania/js/tania-brand.js	2	* Runtime, theme-scoped, reversible: no Issabel/IssabelPBX language files are modified.
+tlania-framework	framework/html/themes/tania2/js/tania-brand.js	2	* Runtime, theme-scoped, reversible: no Issabel/IssabelPBX language files are modified.
+tlania-framework	framework/html/themes/tania3/js/tania-brand.js	2	* Runtime, theme-scoped, reversible: no Issabel/IssabelPBX language files are modified.
+tlania-framework	framework/setup/usr/share/issabel/privileged/change_issabel_passwords	19	MARIADB_PASS=$(cat /etc/issabel.conf  | grep mysqlrootpwd | cut -d"=" -f2)
+tlania-framework	framework/setup/usr/share/issabel/privileged/change_issabel_passwords	91	/usr/bin/issabel-admin-passwords --cli change $MARIADB_NEWPASS $ADMINPASS
+tlania-framework	framework/setup/usr/share/issabel/privileged/issabelkey	26	/* Escribe lo que haya en stdin en /etc/issabel.key y luego aplica chown 600
+tlania-framework	framework/setup/usr/share/issabel/privileged/issabelkey	28	$h = fopen('/etc/issabel.key', 'w');
+tlania-framework	framework/setup/usr/share/issabel/privileged/issabelkey	33	chmod('/etc/issabel.key', 0600);
+tlania-framework	framework/setup/usr/share/issabel/privileged/issabelkey	34	chown('/etc/issabel.key', 'asterisk');
+tlania-framework	framework/setup/usr/share/issabel/privileged/issabelkey	35	chgrp('/etc/issabel.key', 'asterisk');
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	26	/* Escribe lo que haya en stdin en /etc/issabel.key y luego aplica chown 600
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	30	if(!is_file("/etc/issabel.key")) {
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	31	rename("/etc/elastix.key","/etc/issabel.key");
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	37	if(!is_file("/etc/issabel.key")) {
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	38	chmod('/etc/issabel.key', 0600);
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	39	chown('/etc/issabel.key', 'asterisk');
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	40	chgrp('/etc/issabel.key', 'asterisk');
+tlania-framework	tests/sudoers_test.php	58	foreach (array('generic-cloexec asterisk status', 'generic-cloexec issabeldialer start',
+tlania-framework	tests/sudoers_test.php	60	'issabeldialer start', 'issabeldialer stop') as $a) {
+tlania-framework	tests/sudoers_test.php	67	'issabeldialer ../../x --full-restart', 'issabeldialer start --full-restart',
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	33	LIBEXEC=${ISSABEL_GEOIP_LIBEXEC:-/usr/libexec/issabel-geoip}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	34	STATE_DIR=${ISSABEL_GEOIP_STATE_DIR:-/var/lib/issabel-geoip}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	38	NOTIFY=${ISSABEL_GEOIP_NOTIFY:-/usr/bin/issabel-notification}
+tlania-pbx	modules/festival/libs/paloSantoFestival.class.php	80	exec('/usr/bin/issabel-helper festival --enable 2>&1', $output, $retval);
+tlania-pbx	modules/festival/libs/paloSantoFestival.class.php	101	exec('/usr/bin/issabel-helper festival --disable', $output, $retval);
+tlania-pbx	setup/installer.php	218	$src = "$SetupDir/var/www/html/admin/issabel_issabelpbx_auth.php";
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	170	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	171	include_once('/etc/asterisk/issabelpbx.conf');
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	5	plugin_paths = { "/usr/share/issabel/prosody/modules" }
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	12	-- Roster compartido escrito por /usr/share/issabel/privileged/prosodygroup.
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	16	certificate = "/etc/pki/prosody/issabel.crt";
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	17	key = "/etc/pki/prosody/issabel.key";
+tlania-prosody-auth	setup/etc/prosody/conf.d/websocket.cfg.lua	11	certificate = "/etc/pki/prosody/issabel.crt";
+tlania-prosody-auth	setup/etc/prosody/conf.d/websocket.cfg.lua	12	key = "/etc/pki/prosody/issabel.key";
+tlania-reports	modules/cdrreport/libs/core.class.php	85	* DSN de la base de datos asteriskcdrdb (credenciales de issabelpbx.conf,
+tlania-security	modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php	39	$this->astLog = new LogParser_Full("/var/log/issabel","audit");
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	84	$sFile = isset($this->arrConf['ipbx_conf']) ? $this->arrConf['ipbx_conf'] : '/etc/issabelpbx.conf';
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	126	array('/usr/bin/issabel-helper', 'setadminpwd', '--stdin'), $ipbx_password."\n");
+tlania-security	modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php	182	list($retval) = self::runHelper(array('/usr/bin/issabel-helper', 'anonymoussip',
+tlania-security	modules/sec_fb_admin/libs/IssabelF2Bservice.class.php	222	$cmd = array_merge(array('/usr/bin/issabel-helper', 'fb_client'), $args);
+tlania-security	modules/sec_fb_banned/index.php	72	$cmd = array_merge(array('/usr/bin/issabel-helper', 'fb_client'), $args);
+tlania-security	modules/sec_letsencrypt/libs/letsencrypt.lib.php	21	define('LE_HELPER', '/usr/bin/issabel-helper');
+tlania-security	modules/sec_ports/libs/paloSantoSecurityHelper.class.php	16	* Ejecuta /usr/bin/issabel-helper con un array argv (sin shell), de modo que la
+tlania-security	modules/sec_ports/libs/paloSantoSecurityHelper.class.php	22	const HELPER = '/usr/bin/issabel-helper';
+tlania-security	setup/etc/cron.d/issabel-portknock.cron	2	0 * * * * root /usr/bin/issabel-portknock-cleanup
+tlania-security	setup/etc/cron.daily/renewssl	8	exec /usr/share/issabel/privileged/ssl_certbot renewcertificate >/dev/null
+tlania-security	setup/usr/bin/issabel-portknock-cleanup	35	define('FWCONFIG', '/usr/share/issabel/privileged/fwconfig');
+tlania-security	setup/usr/bin/issabel-portknock-validate	59	define('FWCONFIG', '/usr/share/issabel/privileged/fwconfig');
+tlania-security	setup/usr/bin/issabel-portknock-validate	60	define('STATE_DIR', '/run/issabel-portknock');
+tlania-security	setup/usr/libexec/issabel-portknock-launcher	30	define('VALIDATE', '/usr/bin/issabel-portknock-validate');
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	50	'issabel_conf' => '/etc/issabel.conf',
+tlania-security	setup/usr/share/issabel/privileged/setadminpwd	111	// issabelpbx.conf (y el freepbx.conf de FreePBX 2.11) son código PHP:
+tlania-security	setup/usr/share/issabel/privileged/setadminpwd	114	foreach (array('freepbx.conf', 'issabelpbx.conf') as $name) {
+tlania-security	setup/usr/share/issabel/privileged/ssl_certbot	15	* Helper privilegiado (se ejecuta como root mediante issabel-helper/sudo) para el
+tlania-storage	modules/storage/libs/storage.lib.php	23	if (!defined('STORAGE_HELPER')) define('STORAGE_HELPER', '/usr/bin/issabel-helper');
+tlania-storage	modules/storage/libs/storage.lib.php	25	if (!defined('STORAGE_REQUEST_DIR')) define('STORAGE_REQUEST_DIR', '/usr/share/issabel/storage');
+tlania-storage	setup/usr/libexec/issabel-storage/storage.sh	10	REQUEST_DIR=/usr/share/issabel/storage
+tlania-storage	setup/usr/libexec/issabel-storage/storage.sh	11	HELPER=/usr/share/issabel/privileged/storage
+tlania-storage	setup/usr/share/issabel/privileged/storage	34	FSTAB_BACKUP=/etc/fstab.issabel-storage.bak
+tlania-system	modules/backup_restore/index.php	570	$retval = backup_restore_run(array('/usr/bin/issabel-helper', 'backupengine', '--backup',
+tlania-system	modules/backup_restore/index.php	608	$retval = backup_restore_run(array('/usr/bin/issabel-helper', 'backupengine', '--restore',
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	55	* migrate or delete: Issabel/Elastix/cloud backups
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	294	$retval = $this->_runHelper(array('/usr/bin/issabel-helper', 'backupengine', '--autobackup', $time), $output);
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	309	$retval = $this->_runHelper(array('/usr/bin/issabel-helper', 'create_rm_crons', '--backups', (string)$time), $output);
+tlania-system	modules/backup_restore/restore.php	52	array('/usr/bin/issabel-helper', 'migration', $filename),
+tlania-system	modules/betachannel/libs/IssabelBetaChannel.class.php	37	exec('/usr/bin/issabel-helper betachannel --enable', $output, $retval);
+tlania-system	modules/betachannel/libs/IssabelBetaChannel.class.php	39	exec('/usr/bin/issabel-helper betachannel --disable', $output, $retval);
+tlania-system	modules/betachannel/libs/IssabelBetaChannel.class.php	47	exec('/usr/bin/issabel-helper betachannel --status', $output, $retval);
+tlania-system	modules/dashboard/applets/HardDrives/index.php	65	DashboardHelper::runCommand(array('/usr/bin/issabel-helper', 'hdmodelreport'), $output);
+tlania-system	modules/dashboard/applets/HardDrives/index.php	171	DashboardHelper::runCommand(array('/usr/bin/issabel-helper', 'dirspacereport'), $output);
+tlania-system	modules/dashboard/applets/ProcessesStatus/index.php	157	DashboardHelper::runCommand(array('/usr/bin/issabel-helper',
+tlania-system	modules/dashboard/applets/SystemResources/index.php	46	$lastdata = DashboardHelper::previousWebLogin(glob('/var/log/issabel/audit.log*'));
+tlania-system	modules/dhcp_by_mac/libs/paloSantoDHCP_Configuration.class.php	267	$proc = @proc_open(array('/usr/bin/issabel-helper', 'dhcpconfig', '--refresh'), array(
+tlania-system	modules/dhcp_clientlist/libs/paloSantoDhcpClient.class.php	60	$proc = @proc_open(array('/usr/bin/issabel-helper', 'dhcpconfig', '--dumpleases'), array(
+tlania-system	modules/dhcp_server/libs/paloSantoDHCP.class.php	37	return self::runCommand(array_merge(array('/usr/bin/issabel-helper', 'dhcpconfig'), $args));
+tlania-system	modules/hardware_detector/libs/PaloSantoHardwareDetection.class.php	231	$command = array('/usr/bin/issabel-helper', 'hardware_detector');
+tlania-system	modules/hardware_detector/libs/PaloSantoHardwareDetection.class.php	396	$sComando = '/usr/bin/issabel-helper dahdiconfig --refresh 2>&1';
+tlania-system	modules/hardware_detector/libs/paloSantoConfEcho.class.php	133	$sComando = '/usr/bin/issabel-helper dahdiconfig --refresh 2>&1';
+tlania-system	modules/time_config/index.php	124	exec('/usr/bin/issabel-helper dateconfig --datetime '.escapeshellarg($fecha).' 2>&1',
+tlania-system	modules/time_config/index.php	136	$sComando = '/usr/bin/issabel-helper dateconfig'.
+tlania-system	setup/automatic_backup.php	29	$command = array('/usr/share/issabel/privileged/backupengine', '--automatic');
+tlania-system	setup/paloSantoNetwork.class.php	34	'helper'    => '/usr/bin/issabel-helper',
+tlania-system	setup/usr/sbin/issabel_migration.sh	26	MYSQL_CNF_DIR=$(mktemp -d /run/issabel-migration.XXXXXX) || {
+tlania-system	setup/usr/sbin/issabel_migration.sh	31	MYSQLPWD=$(sed -n 's/^[[:space:]]*mysqlrootpwd[[:space:]]*=[[:space:]]*//p' /etc/issabel.conf | head -n 1)
+tlania-system	setup/usr/sbin/issabel_migration.sh	50	DATADIR=$(mktemp -d "/var/spool/issabel_migration.$(date +%s).XXXXXX") || {
+tlania-system	setup/usr/sbin/issabel_migration.sh	55	#DATADIR="/var/spool/issabel_migration"
+tlania-system	setup/usr/sbin/issabel_migration.sh	521	#update issabel.conf
+tlania-system	setup/usr/sbin/issabel_migration.sh	525	ISSABEL_CONF_TMP=$(mktemp /etc/.issabel.conf.XXXXXX) \
+tlania-system	setup/usr/sbin/issabel_migration.sh	527	/etc/issabel.conf > "$ISSABEL_CONF_TMP" \
+tlania-system	setup/usr/sbin/issabel_migration.sh	528	&& cat "$ISSABEL_CONF_TMP" > /etc/issabel.conf
+tlania-system	setup/usr/sbin/issabel_migration_fpbx.sh	26	MYSQL_CNF_DIR=$(mktemp -d /run/issabel-migration.XXXXXX) || {
+tlania-system	setup/usr/sbin/issabel_migration_fpbx.sh	31	MYSQLPWD=$(sed -n 's/^[[:space:]]*mysqlrootpwd[[:space:]]*=[[:space:]]*//p' /etc/issabel.conf | head -n 1)
+tlania-system	setup/usr/sbin/issabel_migration_fpbx.sh	50	DATADIR=$(mktemp -d "/var/spool/issabel_migration.$(date +%s).XXXXXX") || {
+tlania-system	setup/usr/share/issabel/privileged/backupengine	72	define('PASSWD_PATH', '/etc/issabel.conf');
+tlania-system	setup/usr/share/issabel/privileged/backupengine	74	* bibliotecas propiedad de root en /usr/share/issabel/libs/email (cyradm.php,
+tlania-system	setup/usr/share/issabel/privileged/backupengine	541	$BE_WORK_BASE = '/var/lib/issabel/backupengine';
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1502	* ya la lee de /etc/issabel.conf). */
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1558	$sCommand = 'root /usr/share/issabel/privileged/backupengine --automatic';
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2001	// Sin alternativa integrada: la contraseña debe provenir de /etc/issabel.conf
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2630	.' convert the devices with /usr/libexec/issabelpbx/sip2pjsip and recreate the trunks as PJSIP before the cutover';
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2721	// Restaurar la contraseña de administrador desde /etc/issabel.conf
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2825	// Restaurar la contraseña de /etc/issabel.conf en cada ubicación conocida.
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2949	if (!is_executable('/usr/share/issabel/privileged/faxconfig')) {
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2954	$retval = be_run(array('/usr/share/issabel/privileged/faxconfig', '--refresh'), $output);
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2967	* administrador de Cyrus desde /etc/issabel.conf, virtdomains). email.db es propiedad de asterisk:
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2981	'lib_dir'   =>  '/usr/share/issabel/libs/email',
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3143	fwrite(STDERR, "ERR: $sLevelTag: Cyrus admin password (cyrususerpwd) is not configured in /etc/issabel.conf\n");
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3928	* cuando la contraseña de root en issabel.conf no funciona). */
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3951	* a la de issabel.conf sin crear nunca la cuenta. */
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3973	fwrite(STDERR, "ERR: $sLevelTag: failed to find amiadminpwd in issabel.conf\n");
+tlania-system	setup/usr/share/issabel/privileged/create_rm_crons	46	'# Generated by /usr/share/issabel/privileged/create_rm_crons - do not edit' \
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	28	* Helper privilegiado (se ejecuta como root mediante issabel-helper/sudo) para el
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	123	'issabel_conf'  => '/etc/issabel.conf',
+tlania-system	setup/usr/share/issabel/privileged/dirspacereport	35	// Se ejecuta como root mediante issabel-helper/sudo: nunca confiar en el PATH de quien llama.
+tlania-system	setup/usr/share/issabel/privileged/hardware_detector	183	if ! hd_read /etc/asterisk/chan_dahdi.conf | hd_write /etc/asterisk/chan_dahdi.conf.issabelsave \
+tlania-system	setup/usr/share/issabel/privileged/hdmodelreport	36	// Se ejecuta como root mediante issabel-helper/sudo: nunca confiar en el PATH de quien llama.
+tlania-system	setup/usr/share/issabel/privileged/netconfig	29	* Helper privilegiado (se ejecuta como root mediante issabel-helper/sudo) para la
+tlaniaPBX	backup/bin/backup.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	backup/bin/backup.php	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	backup/bin/backup.php	99	if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
+tlaniaPBX	backup/bin/backup.php	100	include_once("/etc/asterisk/issabelpbx.conf");
+tlaniaPBX	backup/bin/restore.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	backup/bin/restore.php	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	backup/install.php	686	. 'WHERE template_id = 2 AND path = "/etc/issabelpbx.conf"');
+tlaniaPBX	backup/install.php	689	sql('DELETE FROM backup_template_details WHERE type = "file" and path = "/etc/issabelpbx.conf" and template_id = 2');
+tlaniaPBX	backup/views/backup/backup.php	136	//ya que no es un servidor local, en el sentido de que no depende del sistema de archivos (depende de todo el entorno issabelpbx/asterisk)
+tlaniaPBX	callback/bin/callback	27	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	callback/bin/callback	28	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	callrecording/bin/one_touch_record.php	9	if(!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	callrecording/bin/one_touch_record.php	10	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	cidlookup/bin/opencnam-alert.php	14	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	cidlookup/bin/opencnam-alert.php	15	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig	5	# /usr/libexec/issabelpbx. DAHDIEXEC y los demás ajustes DAHDI* vienen de
+tlaniaPBX	directory/agi-bin/directory.lib.php	3	//require_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.php');
+tlaniaPBX	fax/bin/fax2mail.php	5	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	fax/bin/fax2mail.php	6	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/agi-bin/issabelpbx-mysql-lookup.php	22	* El script no carga /etc/issabelpbx.conf (el bootstrap completo) ni phpagi: lee las credenciales
+tlaniaPBX	framework/amp_conf/astetc/cbmysql.conf	5	; the AMPDBPASS of /etc/issabelpbx.conf if the conference booking database is used.
+tlaniaPBX	framework/amp_conf/astetc/issabelpbx_featurecodes.conf.template	3	; issabelpbx_featurecodes.conf
+tlaniaPBX	framework/amp_conf/astetc/issabelpbx_menu.conf.template	2	; in the IssabelPBX GUI. To enable it, change the name to issabelpbx_menu.conf and put
+tlaniaPBX	framework/amp_conf/astetc/issabelpbx_menu.conf.template	4	; You must also enable the Advanced Setting "Use issabelpbx_menu.conf Configuration"
+tlaniaPBX	framework/amp_conf/astetc/res_mysql.conf	14	; is not used by IssabelPBX; set dbpass to the AMPDBPASS of /etc/issabelpbx.conf
+tlaniaPBX	framework/amp_conf/bin/archive_recordings	8	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/bin/archive_recordings	9	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	5	// PHP que incluye (/etc/issabelpbx.conf, AMPWEBROOT/admin/bootstrap.php) es escribible por él. Esto no
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	6	// es un límite de seguridad (leer issabelpbx.conf sí lo es); evita
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	29	if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
+tlaniaPBX	framework/amp_conf/bin/gen_amp_conf.php	30	include_once("/etc/asterisk/issabelpbx.conf");
+tlaniaPBX	framework/amp_conf/bin/generate_hints.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/bin/generate_hints.php	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	5	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	6	if(!is_readable('/etc/asterisk/issabelpbx.conf')) { die(); }
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	23	# función para eventualmente llevar issabelpbx.conf a /etc
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	25	if [ -e /etc/asterisk/issabelpbx.conf -a ! -e /etc/issabelpbx.conf ]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	26	echo moving /etc/asterisk/issabelpbx.conf to /etc/issabelpbx.conf
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	27	mv /etc/asterisk/issabelpbx.conf /etc/
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	32	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	39	if [ -e "/etc/issabelpbx.conf" ]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	40	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	41	elif [ -e "/etc/asterisk/issabelpbx.conf" ]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	42	ISSABELPBX_CONF="/etc/asterisk/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	45	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	59	IPBXDBUGFILE=/var/log/asterisk/issabelpbx_debug
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	86	if [ -e /etc/asterisk/issabelpbx.conf -a ! -e /etc/issabelpbx.conf ]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	87	echo moving /etc/asterisk/issabelpbx.conf to /etc/issabelpbx.conf
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	88	mv /etc/asterisk/issabelpbx.conf /etc/
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	194	# /etc/issabelpbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	234	# run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	283	# incluye PHP que el usuario asterisk puede escribir (/etc/issabelpbx.conf, AMPWEBROOT):
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	290	elif [ -e "/etc/amportal.conf" ]; then # Comprobar si el archivo existe; si existe, leerlo y luego escribir /etc/issabelpbx.conf
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	337	# Buscar cualquier archivo en ESTE directorio (el /usr/libexec/issabelpbx propiedad de root
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	430	/tmp/issabelpbx_debug.log)
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	866	# como el usuario asterisk: incluye issabelpbx.conf y los archivos de
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	872	if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	873	include_once("/etc/asterisk/issabelpbx.conf");
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	22	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	23	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/bin/module_admin	26	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/bin/module_admin	27	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/bin/module_admin	384	system('/usr/libexec/issabelpbx/issabelpbx_engine chown');
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	952	$cron_file = "/etc/cron.hourly/issabelPBX";
+tlaniaPBX	framework/amp_conf/bin/sip2pjsip	15	*   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip [--apply] [--id=<extensión>] [--backup-dir=<directorio>]
+tlaniaPBX	framework/amp_conf/bin/sip2pjsip	17	* Se ejecuta como el usuario asterisk, con la copia propiedad de root de /usr/libexec/issabelpbx: la de
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	84	// bootstrap.php siempre debe llamarse desde issabelpbx.conf, por lo que la configuración de la
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	103	// llamar a bootstrap.php a través de issabelpbx.conf
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	104	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/config.php	105	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	316	// Ahora nos aseguramos de que el valor ASTVERSION de issabelpbx_setting/amp_conf esté definido y establecido
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	77	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	80	if(!$issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	81	$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => true),true,true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	94	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	97	if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	98	$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => false),true,true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/featurecodes.class.php	20	$fd = $amp_conf['ASTETCDIR'].'/issabelpbx_featurecodes.conf';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/featurecodes.functions.php	23	$fd = $amp_conf['ASTETCDIR'].'/issabelpbx_featurecodes.conf';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	6	* archivo de bootstrap issabelpbx.conf muy corto que contiene las credenciales de la
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	77	'IPBXDBUGFILE'    => array(CONF_TYPE_DIR, '/tmp/issabelpbx_debug.log'),
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	283	* valores del array bootstrap $amp_conf, configurado normalmente en /etc/issabelpbx.conf. Estos valores se agregan al hash
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1198	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1199	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	60	//$fn = "/usr/src/issabelpbx-modules/modules.xml";
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1807	$brandfile = "/etc/issabel/pbx-brand";
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1879	} elseif (is_dir('/usr/share/issabel')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1892	if (!$pbx_version && file_exists('/usr/share/issabel/pre_issabel_version.info')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1893	$pbx_version = trim(file_get_contents('/usr/share/issabel/pre_issabel_version.info'));
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/php-asmanager.php	20	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/php-asmanager.php	21	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	88	$log_file    = isset($amp_conf['IPBX_LOG_FILE']) ? $amp_conf['IPBX_LOG_FILE'] : '/tmp/issabelpbx_pre_install.log';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	817	$amp_conf['IPBXDBUGFILE'] = '/var/log/asterisk/issabelpbx_dbug';
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	731	$fd = $amp_conf['ASTETCDIR'].'/issabelpbx_module_admin.conf';
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	27	// Si issabelpbx_menu.conf existe, usarlo para definir/redefinir categorías
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	30	$fd = $amp_conf['ASTETCDIR'].'/issabelpbx_menu.conf';
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	62	issabelpbx_log('IPBX_LOG_ERROR', __("Syntax error in your issabelpbx_menu.conf file"));
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/menu.php	71	if (isset($ipbx_menu) && is_array($ipbx_menu)) {    // && issabelpbx_menu.conf no definido
+tlaniaPBX	framework/amp_conf/sbin/amportal	7	if [ -e "/etc/issabelpbx.conf" ]; then
+tlaniaPBX	framework/amp_conf/sbin/amportal	8	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/sbin/amportal	9	elif [ -e "/etc/asterisk/issabelpbx.conf" ]; then
+tlaniaPBX	framework/amp_conf/sbin/amportal	10	ISSABELPBX_CONF="/etc/asterisk/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/sbin/amportal	12	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/amp_conf/sbin/amportal	28	IPBX_LIBEXEC=/usr/libexec/issabelpbx
+tlaniaPBX	framework/amp_conf/sbin/amportal	140	# /etc/issabelpbx.conf y AMPWEBROOT son escribibles por ese usuario. El nombre viene de ajustes que ese
+tlaniaPBX	framework/amp_conf/sbin/amportal	180	# run_as_asterisk /usr/libexec/issabelpbx/gen_amp_conf.php) desde "/". Su salida solo se evalúa cuando el comando termina
+tlaniaPBX	framework/amp_conf/sbin/amportal	222	# escribir (/etc/issabelpbx.conf, AMPWEBROOT): ejecutarlo como ese usuario
+tlaniaPBX	framework/amportal.conf	11	# a based issabelpbx.conf configuration file, usually in /etc, that will
+tlaniaPBX	framework/amportal.conf	23	# The issabelpbx.conf file can also be specified in an evnironment variable:
+tlaniaPBX	framework/amportal.conf	47	# Run /usr/src/issabelPBX/framework/apply_conf.sh after making changes to
+tlaniaPBX	framework/apply_conf.sh	4	if [ -e "/etc/issabelpbx.conf" ]; then
+tlaniaPBX	framework/apply_conf.sh	5	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/apply_conf.sh	6	elif [ -e "/etc/asterisk/issabelpbx.conf" ]; then
+tlaniaPBX	framework/apply_conf.sh	7	ISSABELPBX_CONF="/etc/asterisk/issabelpbx.conf"
+tlaniaPBX	framework/apply_conf.sh	9	ISSABELPBX_CONF="/etc/issabelpbx.conf"
+tlaniaPBX	framework/apply_conf.sh	94	if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {
+tlaniaPBX	framework/apply_conf.sh	95	include_once("/etc/asterisk/issabelpbx.conf");
+tlaniaPBX	framework/install_amp	24	define("IPBX_LIBEXEC",  "/usr/libexec/issabelpbx");
+tlaniaPBX	framework/install_amp	918	if (@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/install_amp	920	} else if (@include_once('/etc/asterisk/issabelpbx.conf')) {
+tlaniaPBX	framework/install_amp	1245	if(file_exists('/etc/issabelpbx.conf')) {
+tlaniaPBX	framework/install_amp	1246	outn("Remove /etc/issabelpbx.conf?:\n [y] ");
+tlaniaPBX	framework/install_amp	1255	outn("Removing /etc/issabelpbx.conf.....");
+tlaniaPBX	framework/install_amp	1256	unlink('/etc/issabelpbx.conf');
+tlaniaPBX	framework/install_amp	1989	// llamada al engine (para issabelpbx.conf) y no se espera ningún fallo.
+tlaniaPBX	framework/sqlite.readme	37	cat newinstall.sqlite.sql | sqlite3 /var/lib/asterisk/issabelpbx.db
+tlaniaPBX	framework/sqlite.readme	45	AMPDBFILE=/var/lib/asterisk/issabelpbx.db
+tlaniaPBX	framework/sqlite.readme	47	These new entries, will cause the following entries to be obsolete (you can safely remove them from amportal.conf/issabelpbx.conf):
+tlaniaPBX	framework/sqlite.readme	55	chown www-data.www-data /var/lib/asterisk/issabelpbx.db
+tlaniaPBX	framework/sqlite.readme	56	chmod g+rw /var/lib/issabelpbx/issabelpbx.db
+tlaniaPBX	framework/upgrades/2.11.0.md5	5	ea7a7a0d4759bf7ce3133773b39f6117  astetc/issabelpbx_featurecodes.conf.template
+tlaniaPBX	framework/upgrades/2.11.0.md5	15	21d30a693826efd21d399a8a8f967223  astetc/issabelpbx_menu.conf.template
+tlaniaPBX	hotelwakeup/agi-bin/wake.inc.php	10	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	hotelwakeup/agi-bin/wake.inc.php	11	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	queues/bin/generate_queue_hints.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	queues/bin/generate_queue_hints.php	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	queues/bin/queue_reset_stats.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	queues/bin/queue_reset_stats.php	7	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	superfecta/includes/config.php	6	if(file_exists("/etc/issabelpbx.conf")) {
+tlaniaPBX	superfecta/includes/config.php	9	require_once("/etc/issabelpbx.conf");
+tlaniaPBX	superfecta/includes/config.php	10	} elseif(file_exists("/etc/asterisk/issabelpbx.conf")) {
+tlaniaPBX	superfecta/includes/config.php	13	require_once("/etc/asterisk/issabelpbx.conf");
+tlaniaPBX	timeconditions/bin/schedtc.php	7	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	timeconditions/bin/schedtc.php	8	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	trunkbalance/agi-bin/sqltrunkbal.php	165	$this->dbfile = '/var/lib/asterisk/issabelpbx.db';
+tlaniaPBX	trunkbalance/agi-bin/tbtoggle.php	35	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	trunkbalance/agi-bin/tbtoggle.php	36	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	trunkbalance/agi-bin/trunkbalance.php	11	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {
+tlaniaPBX	trunkbalance/agi-bin/trunkbalance.php	12	include_once('/etc/asterisk/issabelpbx.conf');
+tlaniaPBX	voicemail/install.php	239	exec('sed -i.2.8.0-1.bak "s/\s*preload\s*=>\s*chan_local.so/&\npreload => res_mwi_blf.so ;auto-inserted by IssabelPBX/" '.$mod_conf,$output,$ret);
+tlania-distro	docker/Makefile	30	| $(DOCKER) build -t issabel/pbxmodule:alma10 \
+tlania-distro	docker/Makefile	31	--build-arg BASE_IMAGE=issabel/issabelpbx:alma10 -f docker/pbxmodule/Dockerfile -
+tlania-distro	docker/Makefile	35	| $(DOCKER) build -t issabel/systemmodule:alma10 \
+tlania-distro	docker/Makefile	36	--build-arg BASE_IMAGE=issabel/pbxmodule:alma10 $(if $(SPEC_SED),--build-arg SPEC_SED="$(SPEC_SED)") -f docker/systemmodule/Dockerfile -
+tlania-distro	docker/Makefile	40	| $(DOCKER) build -t issabel/myextension:alma10 \
+tlania-distro	docker/Makefile	41	--build-arg BASE_IMAGE=issabel/systemmodule:alma10 -f docker/myextension/Dockerfile -
+tlania-distro	docker/Makefile	45	| $(DOCKER) build -t issabel/reportsmodule:alma10 \
+tlania-distro	docker/Makefile	46	--build-arg BASE_IMAGE=issabel/myextension:alma10 -f docker/reportsmodule/Dockerfile -
+tlania-distro	docker/Makefile	50	| $(DOCKER) build -t issabel/securitymodule:alma10 \
+tlania-distro	docker/Makefile	51	--build-arg BASE_IMAGE=issabel/reportsmodule:alma10 -f docker/securitymodule/Dockerfile -
+tlania-distro	docker/Makefile	55	| $(DOCKER) build -t issabel/agendamodule:alma10 \
+tlania-distro	docker/Makefile	56	--build-arg BASE_IMAGE=issabel/securitymodule:alma10 -f docker/agendamodule/Dockerfile -
+tlania-distro	docker/Makefile	60	| $(DOCKER) build -t issabel/emailmodule:alma10 \
+tlania-distro	docker/Makefile	61	--build-arg BASE_IMAGE=issabel/agendamodule:alma10 -f docker/emailmodule/Dockerfile -
+tlania-distro	docker/Makefile	65	| $(DOCKER) build -t issabel/endpointconfig:alma10 \
+tlania-distro	docker/Makefile	66	--build-arg BASE_IMAGE=issabel/emailmodule:alma10 -f docker/endpointconfig/Dockerfile -
+tlania-distro	docker/Makefile	70	| $(DOCKER) build -t issabel/smallmodules:alma10 \
+tlania-distro	docker/Makefile	71	--build-arg BASE_IMAGE=issabel/endpointconfig:alma10 -f docker/smallmodules/Dockerfile -
+tlania-distro	docker/Makefile	75	| $(DOCKER) build -t issabel/controlpanel:alma10 \
+tlania-distro	docker/Makefile	76	--build-arg BASE_IMAGE=issabel/smallmodules:alma10 -f docker/controlpanel/Dockerfile -
+tlania-distro	docker/Makefile	78	up:               ## Start the pbx container (PBX_IMAGE=issabel/issabelpbx:alma10 or issabel/pbxmodule:alma10)
+tlania-distro	docker/Makefile	97	$(DOCKER) image rm -f issabel/controlpanel:alma10 issabel/smallmodules:alma10 issabel/endpointconfig:alma10 issabel/emailmodule:alma10 issabel/agendamodule:alma10 issabel/securitymodule:alma10 issabel/reportsmodule:alma10 issabel/myextensio
+tlania-distro	docker/agendamodule/Dockerfile	1	# agenda image: issabel/securitymodule + issabel-agenda, installed as
+tlania-distro	docker/agendamodule/Dockerfile	10	ARG BASE_IMAGE=issabel/securitymodule:alma10
+tlania-distro	docker/agendamodule/Dockerfile	30	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-agenda/
+tlania-distro	docker/agendamodule/Dockerfile	31	RUN set -e; rpm=$(ls /usr/src/issabel-agenda/issabel-agenda-*.noarch.rpm); \
+tlania-distro	docker/agendamodule/Dockerfile	42	COPY docker/agendamodule/issabel-agendamodule-init /usr/local/sbin/issabel-agendamodule-init
+tlania-distro	docker/agendamodule/Dockerfile	44	RUN chmod 755 /usr/local/sbin/issabel-agendamodule-init \
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	9	DONE=/var/lib/issabel-docker/agendamodule-installed
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	10	IPBX_DONE=/var/lib/issabel-docker/securitymodule-installed
+tlania-distro	docker/compose.yaml	13	image: issabel/base:alma10
+tlania-distro	docker/compose.yaml	23	image: issabel/pbx:alma10-ast${ASTERISK_VERSION:-24.0.0}
+tlania-distro	docker/compose.yaml	28	BASE_IMAGE: issabel/base:alma10
+tlania-distro	docker/compose.yaml	33	image: issabel/framework:alma10
+tlania-distro	docker/compose.yaml	38	BASE_IMAGE: issabel/pbx:alma10-ast${ASTERISK_VERSION:-24.0.0}
+tlania-distro	docker/compose.yaml	42	image: issabel/issabelpbx:alma10
+tlania-distro	docker/compose.yaml	47	BASE_IMAGE: issabel/framework:alma10
+tlania-distro	docker/compose.yaml	51	# (e.g. PBX_IMAGE=issabel/pbx:alma10-ast24.0.0 for Asterisk only,
+tlania-distro	docker/compose.yaml	52	# PBX_IMAGE=issabel/issabelpbx:alma10 for framework + issabelPBX).
+tlania-distro	docker/compose.yaml	76	image: issabel/sipp:${SIPP_VERSION:-v3.8.0}
+tlania-distro	docker/compose.yaml	90	image: issabel/sipp:${SIPP_VERSION:-v3.8.0}
+tlania-distro	docker/controlpanel/Dockerfile	1	# controlpanel image: issabel/smallmodules + issabel-control-panel (the
+tlania-distro	docker/controlpanel/Dockerfile	15	# flushpackets block in the unmodified %config /etc/httpd/conf.d/issabel.conf):
+tlania-distro	docker/controlpanel/Dockerfile	19	ARG BASE_IMAGE=issabel/smallmodules:alma10
+tlania-distro	docker/controlpanel/Dockerfile	54	COPY --from=rpms /rpmbuild/RPMS/ /usr/src/issabel-controlpanel/
+tlania-distro	docker/controlpanel/Dockerfile	55	COPY --from=fwrpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-framework-upgrade/
+tlania-distro	docker/controlpanel/Dockerfile	57	# build fails if issabel.conf was not replaced (a modified %config(noreplace)
+tlania-distro	docker/controlpanel/Dockerfile	61	install /usr/src/issabel-framework-upgrade/issabel-framework-5*.noarch.rpm; \
+tlania-distro	docker/controlpanel/Dockerfile	63	grep -q 'flushpackets=auto' /etc/httpd/conf.d/issabel.conf; \
+tlania-distro	docker/controlpanel/Dockerfile	65	RUN set -e; rpms=$(find /usr/src/issabel-controlpanel -name '*.rpm' | sort); \
+tlania-distro	docker/controlpanel/Dockerfile	79	COPY docker/controlpanel/issabel-controlpanel-init /usr/local/sbin/issabel-controlpanel-init
+tlania-distro	docker/controlpanel/Dockerfile	81	RUN chmod 755 /usr/local/sbin/issabel-controlpanel-init \
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	12	DONE=/var/lib/issabel-docker/controlpanel-installed
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	13	PREV_DONE=/var/lib/issabel-docker/smallmodules-installed
+tlania-distro	docker/emailmodule/Dockerfile	1	# email image: issabel/agendamodule + issabel-email_admin and issabel-packetbl,
+tlania-distro	docker/emailmodule/Dockerfile	20	ARG BASE_IMAGE=issabel/agendamodule:alma10
+tlania-distro	docker/emailmodule/Dockerfile	70	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-email_admin/
+tlania-distro	docker/emailmodule/Dockerfile	71	COPY --from=pblrpms /rpmbuild/RPMS/x86_64/ /usr/src/issabel-packetbl/
+tlania-distro	docker/emailmodule/Dockerfile	72	COPY --from=sysrpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-system-upgrade/
+tlania-distro	docker/emailmodule/Dockerfile	76	install /usr/src/issabel-system-upgrade/issabel-system-*.noarch.rpm; \
+tlania-distro	docker/emailmodule/Dockerfile	78	RUN set -e; rpm=$(ls /usr/src/issabel-email_admin/issabel-email_admin-*.noarch.rpm); \
+tlania-distro	docker/emailmodule/Dockerfile	87	dnf -y --disablerepo='issabel*' install /usr/src/issabel-packetbl/issabel-packetbl-[0-9]*.x86_64.rpm; \
+tlania-distro	docker/emailmodule/Dockerfile	91	COPY docker/emailmodule/issabel-emailmodule-init /usr/local/sbin/issabel-emailmodule-init
+tlania-distro	docker/emailmodule/Dockerfile	94	RUN chmod 755 /usr/local/sbin/issabel-emailmodule-init \
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	11	DONE=/var/lib/issabel-docker/emailmodule-installed
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	12	IPBX_DONE=/var/lib/issabel-docker/agendamodule-installed
+tlania-distro	docker/endpointconfig/Dockerfile	1	# endpointconfig image: issabel/emailmodule + issabel-endpointconfig2 (Endpoint
+tlania-distro	docker/endpointconfig/Dockerfile	21	ARG BASE_IMAGE=issabel/emailmodule:alma10
+tlania-distro	docker/endpointconfig/Dockerfile	56	COPY --from=agendarpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-agenda-upgrade/
+tlania-distro	docker/endpointconfig/Dockerfile	60	install /usr/src/issabel-agenda-upgrade/issabel-agenda-*.noarch.rpm; \
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	12	DONE=/var/lib/issabel-docker/endpointconfig-installed
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	13	IPBX_DONE=/var/lib/issabel-docker/emailmodule-installed
+tlania-distro	docker/framework/Dockerfile	1	# Issabel framework image: issabel/pbx + issabel-config_helpers + issabel-firstboot
+tlania-distro	docker/framework/Dockerfile	5	ARG BASE_IMAGE=issabel/pbx:alma10-ast24.0.0
+tlania-distro	docker/framework/Dockerfile	32	RUN dnf -y install /tmp/rpms/issabel-config_helpers-*.rpm /tmp/rpms/issabel-firstboot-*.rpm \
+tlania-distro	docker/framework/Dockerfile	33	/tmp/rpms/issabel-framework-5*.rpm \
+tlania-distro	docker/framework/Dockerfile	39	COPY tlania-distro/docker/framework/issabel-docker-init /usr/local/sbin/issabel-docker-init
+tlania-distro	docker/framework/Dockerfile	41	RUN chmod 755 /usr/local/sbin/issabel-docker-init \
+tlania-distro	docker/framework/Dockerfile	42	&& printf 'ISSABEL_MYSQL_PW=%s\nISSABEL_ADMIN_PW=%s\n' "$ISSABEL_MYSQL_PW" "$ISSABEL_ADMIN_PW" > /etc/issabel-docker.env \
+tlania-distro	docker/framework/Dockerfile	43	&& chmod 600 /etc/issabel-docker.env \
+tlania-distro	docker/framework/issabel-docker-init	10	IPBX_SRC=/usr/src/issabelPBX
+tlania-distro	docker/framework/issabel-docker-init	11	IPBX_DONE=/var/lib/issabel-docker/issabelpbx-installed
+tlania-distro	docker/framework/issabel-docker-init	14	passwords_set() { [[ -f /etc/issabel.conf ]] && grep -q '^mysqlrootpwd=' /etc/issabel.conf; }
+tlania-distro	docker/framework/issabel-docker-init	66	if ! /usr/bin/issabel-admin-passwords --cli init "$ISSABEL_MYSQL_PW" "$ISSABEL_ADMIN_PW"; then
+tlania-distro	docker/issabelpbx/Dockerfile	1	# issabelPBX image: issabel/framework + issabelPBX, installed as a real RPM
+tlania-distro	docker/issabelpbx/Dockerfile	6	ARG BASE_IMAGE=issabel/framework:alma10
+tlania-distro	docker/issabelpbx/Dockerfile	29	RUN dnf -y install /tmp/rpms/issabelPBX-*.rpm \
+tlania-distro	docker/myextension/Dockerfile	1	# my_extension image: issabel/systemmodule + issabel-my_extension, installed as
+tlania-distro	docker/myextension/Dockerfile	10	ARG BASE_IMAGE=issabel/systemmodule:alma10
+tlania-distro	docker/myextension/Dockerfile	30	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-my_extension/
+tlania-distro	docker/myextension/Dockerfile	31	RUN set -e; rpm=$(ls /usr/src/issabel-my_extension/issabel-my_extension-*.noarch.rpm); \
+tlania-distro	docker/myextension/Dockerfile	37	COPY docker/myextension/issabel-myextension-init /usr/local/sbin/issabel-myextension-init
+tlania-distro	docker/myextension/Dockerfile	39	RUN chmod 755 /usr/local/sbin/issabel-myextension-init \
+tlania-distro	docker/myextension/issabel-myextension-init	9	DONE=/var/lib/issabel-docker/myextension-installed
+tlania-distro	docker/myextension/issabel-myextension-init	10	IPBX_DONE=/var/lib/issabel-docker/systemmodule-installed
+tlania-distro	docker/pbxmodule/Dockerfile	1	# pbx module image: issabel/issabelpbx + issabel-pbx, installed as a real RPM
+tlania-distro	docker/pbxmodule/Dockerfile	10	ARG BASE_IMAGE=issabel/issabelpbx:alma10
+tlania-distro	docker/pbxmodule/Dockerfile	30	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-pbx/
+tlania-distro	docker/pbxmodule/Dockerfile	34	RUN dnf -y --setopt=tsflags=noscripts install /usr/src/issabel-pbx/issabel-pbx-*.noarch.rpm \
+tlania-distro	docker/pbxmodule/Dockerfile	36	COPY docker/pbxmodule/issabel-pbxmodule-init /usr/local/sbin/issabel-pbxmodule-init
+tlania-distro	docker/pbxmodule/Dockerfile	38	RUN chmod 755 /usr/local/sbin/issabel-pbxmodule-init \
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	9	DONE=/var/lib/issabel-docker/pbxmodule-installed
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	10	IPBX_DONE=/var/lib/issabel-docker/issabelpbx-installed
+tlania-distro	docker/reportsmodule/Dockerfile	1	# reports image: issabel/myextension + issabel-reports, installed as
+tlania-distro	docker/reportsmodule/Dockerfile	10	ARG BASE_IMAGE=issabel/myextension:alma10
+tlania-distro	docker/reportsmodule/Dockerfile	30	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-reports/
+tlania-distro	docker/reportsmodule/Dockerfile	31	RUN set -e; rpm=$(ls /usr/src/issabel-reports/issabel-reports-*.noarch.rpm); \
+tlania-distro	docker/reportsmodule/Dockerfile	37	COPY docker/reportsmodule/issabel-reportsmodule-init /usr/local/sbin/issabel-reportsmodule-init
+tlania-distro	docker/reportsmodule/Dockerfile	39	RUN chmod 755 /usr/local/sbin/issabel-reportsmodule-init \
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	9	DONE=/var/lib/issabel-docker/reportsmodule-installed
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	10	IPBX_DONE=/var/lib/issabel-docker/myextension-installed
+tlania-distro	docker/securitymodule/Dockerfile	1	# security image: issabel/myextension + issabel-security, installed as a real
+tlania-distro	docker/securitymodule/Dockerfile	6	# build). Built FROM issabel/reportsmodule (issabel-reports installed normally)
+tlania-distro	docker/securitymodule/Dockerfile	11	ARG BASE_IMAGE=issabel/reportsmodule:alma10
+tlania-distro	docker/securitymodule/Dockerfile	45	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-security/
+tlania-distro	docker/securitymodule/Dockerfile	46	COPY --from=pkrpms /rpmbuild/RPMS/x86_64/ /usr/src/issabel-portknock/
+tlania-distro	docker/securitymodule/Dockerfile	47	RUN set -e; dnf -y --disablerepo='issabel*' install /usr/src/issabel-portknock/issabel-portknock-5*.x86_64.rpm; \
+tlania-distro	docker/securitymodule/Dockerfile	49	RUN set -e; rpm=$(ls /usr/src/issabel-security/issabel-security-*.noarch.rpm); \
+tlania-distro	docker/securitymodule/Dockerfile	61	COPY docker/securitymodule/issabel-securitymodule-init /usr/local/sbin/issabel-securitymodule-init
+tlania-distro	docker/securitymodule/Dockerfile	63	RUN chmod 755 /usr/local/sbin/issabel-securitymodule-init \
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	9	DONE=/var/lib/issabel-docker/securitymodule-installed
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	10	IPBX_DONE=/var/lib/issabel-docker/myextension-installed
+tlania-distro	docker/smallmodules/Dockerfile	1	# smallmodules image: issabel/endpointconfig + the four small Issabel ports
+tlania-distro	docker/smallmodules/Dockerfile	18	ARG BASE_IMAGE=issabel/endpointconfig:alma10
+tlania-distro	docker/smallmodules/Dockerfile	46	COPY --from=rpms /rpmbuild/RPMS/ /usr/src/issabel-smallmodules/
+tlania-distro	docker/smallmodules/Dockerfile	47	RUN set -e; rpms=$(find /usr/src/issabel-smallmodules -name '*.rpm' ! -name '*-debug*' | sort); \
+tlania-distro	docker/smallmodules/Dockerfile	61	COPY docker/smallmodules/issabel-smallmodules-init /usr/local/sbin/issabel-smallmodules-init
+tlania-distro	docker/smallmodules/Dockerfile	63	RUN chmod 755 /usr/local/sbin/issabel-smallmodules-init \
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	14	DONE=/var/lib/issabel-docker/smallmodules-installed
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	15	PREV_DONE=/var/lib/issabel-docker/endpointconfig-installed
+tlania-distro	docker/systemmodule/Dockerfile	1	# system module image: issabel/pbxmodule + issabel-system, installed as a real
+tlania-distro	docker/systemmodule/Dockerfile	12	ARG BASE_IMAGE=issabel/pbxmodule:alma10
+tlania-distro	docker/systemmodule/Dockerfile	36	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-system/
+tlania-distro	docker/systemmodule/Dockerfile	40	RUN set -e; rpm=$(ls /usr/src/issabel-system/issabel-system-*.noarch.rpm); \
+tlania-distro	docker/systemmodule/Dockerfile	46	COPY docker/systemmodule/issabel-systemmodule-init /usr/local/sbin/issabel-systemmodule-init
+tlania-distro	docker/systemmodule/Dockerfile	48	RUN chmod 755 /usr/local/sbin/issabel-systemmodule-init \
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	9	DONE=/var/lib/issabel-docker/systemmodule-installed
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	10	IPBX_DONE=/var/lib/issabel-docker/pbxmodule-installed

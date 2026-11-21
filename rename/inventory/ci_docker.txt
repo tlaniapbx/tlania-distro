@@ -1,0 +1,113 @@
+tlania-distro	docker/Makefile	11	.PHONY: build framework issabelpbx pbxmodule systemmodule myextension reportsmodule securitymodule agendamodule emailmodule endpointconfig smallmodules controlpanel up smoke shell cli logs down clean
+tlania-distro	docker/Makefile	13	build:            ## Build the layers in order (no buildx needed); sipp before issabelpbx, the layer most likely to fail
+tlania-distro	docker/Makefile	18	$(COMPOSE) --profile build-only build issabelpbx
+tlania-distro	docker/Makefile	23	issabelpbx:       ## Rebuild only the issabelPBX layer (after editing ../issabelPBX; needs the framework image)
+tlania-distro	docker/Makefile	24	$(COMPOSE) --profile build-only build issabelpbx
+tlania-distro	docker/Makefile	28	pbxmodule:        ## Build the pbx module layer (after editing ../pbx; needs the issabelpbx image)
+tlania-distro	docker/Makefile	58	emailmodule:      ## Build the email_admin + packetbl layer, upgrading issabel-system from ../system (after editing ../email_admin, ../packetbl or ../system; needs the agendamodule image; run with -f compose.security.yaml)
+tlania-distro	docker/Makefile	63	endpointconfig:   ## Build the endpointconfig2 layer, upgrading issabel-agenda from ../agenda (after editing ../endpointconfig2 or ../agenda; needs the emailmodule image; run with -f compose.security.yaml)
+tlania-distro	docker/Makefile	73	controlpanel:     ## Build the Operator Panel layer, upgrading issabel-framework from ../framework (after editing ../panel-issabel5 or ../framework; needs the smallmodules image; run with -f compose.security.yaml)
+tlania-distro	docker/Makefile	74	tar -C ../.. --exclude=.git --exclude=.github --transform 's,^tlania-control-panel,panel-issabel5,;s,^tlania-framework,framework,;s,^tlania-distro/docker,docker,' -cf - tlania-control-panel tlania-framework tlania-distro/docker/controlpanel
+tlania-distro	docker/agendamodule/Dockerfile	18	spec=/src/agenda/issabel-agenda.spec; \
+tlania-distro	docker/agendamodule/Dockerfile	22	-czf "SOURCES/issabel-agenda-$ver.tar.gz" agenda; \
+tlania-distro	docker/agendamodule/Dockerfile	28	LABEL org.opencontainers.image.title="issabel-agendamodule" \
+tlania-distro	docker/agendamodule/Dockerfile	29	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + my_extension + reports + security + agenda"
+tlania-distro	docker/agendamodule/Dockerfile	37	if [ -n "$need" ]; then dnf -y --disablerepo='issabel*' install $need; fi; \
+tlania-distro	docker/agendamodule/Dockerfile	38	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \
+tlania-distro	docker/agendamodule/Dockerfile	39	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install "$rpm"; \
+tlania-distro	docker/compose.yaml	1	name: issabel-dev
+tlania-distro	docker/compose.yaml	41	issabelpbx:
+tlania-distro	docker/compose.yaml	45	dockerfile: tlania-distro/docker/issabelpbx/Dockerfile
+tlania-distro	docker/compose.yaml	54	image: ${PBX_IMAGE:-issabel/framework:alma10}
+tlania-distro	docker/compose.yaml	55	hostname: issabel-dev
+tlania-distro	docker/compose.yaml	61	- ..:/workspace:ro          # Issabel repos, read-only, for porting and linting
+tlania-distro	docker/controlpanel/Dockerfile	23	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build \
+tlania-distro	docker/controlpanel/Dockerfile	25	COPY panel-issabel5 /src/panel-issabel5
+tlania-distro	docker/controlpanel/Dockerfile	28	spec=$(ls /src/panel-issabel5/*.spec); \
+tlania-distro	docker/controlpanel/Dockerfile	30	echo "== panel-issabel5: $nv"; \
+tlania-distro	docker/controlpanel/Dockerfile	38	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build && dnf clean all
+tlania-distro	docker/controlpanel/Dockerfile	42	spec=/src/framework/issabel-framework.spec; \
+tlania-distro	docker/controlpanel/Dockerfile	46	-czf "SOURCES/issabel-framework-$ver.tar.gz" framework; \
+tlania-distro	docker/controlpanel/Dockerfile	52	LABEL org.opencontainers.image.title="issabel-controlpanel" \
+tlania-distro	docker/controlpanel/Dockerfile	53	org.opencontainers.image.description="Issabel dev/test image: smallmodules layer + issabel-control-panel (Operator Panel)"
+tlania-distro	docker/controlpanel/Dockerfile	59	RUN set -e; rpm -q issabel-framework; \
+tlania-distro	docker/controlpanel/Dockerfile	60	dnf -y --refresh --disablerepo='issabel*' --setopt=tsflags=noscripts \
+tlania-distro	docker/controlpanel/Dockerfile	62	rpm -q issabel-framework; \
+tlania-distro	docker/controlpanel/Dockerfile	67	need=$(for p in $rpms; do rpm -qp --requires "$p"; done | grep -v -e '^rpmlib(' -e '^config(' -e '^issabel-control-panel' \
+tlania-distro	docker/controlpanel/Dockerfile	73	if [ -n "$need" ]; then dnf -y --refresh --disablerepo='issabel*' install $need; fi; \
+tlania-distro	docker/controlpanel/Dockerfile	74	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \
+tlania-distro	docker/controlpanel/Dockerfile	75	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install $rpms; \
+tlania-distro	docker/controlpanel/Dockerfile	76	rpm -q issabel-control-panel issabel-pbx issabel-reports issabelPBX issabel-framework; \
+tlania-distro	docker/emailmodule/Dockerfile	28	spec=/src/email_admin/issabel-email_admin.spec; \
+tlania-distro	docker/emailmodule/Dockerfile	32	-czf "SOURCES/issabel-email_admin-$ver.tar.gz" email_admin; \
+tlania-distro	docker/emailmodule/Dockerfile	42	spec=/src/system/issabel-system.spec; \
+tlania-distro	docker/emailmodule/Dockerfile	46	-czf "SOURCES/issabel-system-$ver.tar.gz" system; \
+tlania-distro	docker/emailmodule/Dockerfile	52	RUN dnf -y --refresh --disablerepo='issabel*' --enablerepo=crb install rpm-build gcc make pkgconfig \
+tlania-distro	docker/emailmodule/Dockerfile	58	spec=/src/packetbl/issabel-packetbl.spec; \
+tlania-distro	docker/emailmodule/Dockerfile	62	-czf "SOURCES/issabel-packetbl-$ver.tar.gz" packetbl; \
+tlania-distro	docker/emailmodule/Dockerfile	68	LABEL org.opencontainers.image.title="issabel-emailmodule" \
+tlania-distro	docker/emailmodule/Dockerfile	69	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + my_extension + reports + security + agenda + email_admin + packetbl"
+tlania-distro	docker/emailmodule/Dockerfile	74	RUN set -e; rpm -q issabel-system; \
+tlania-distro	docker/emailmodule/Dockerfile	75	dnf -y --refresh --disablerepo='issabel*' --setopt=tsflags=noscripts \
+tlania-distro	docker/emailmodule/Dockerfile	77	rpm -q issabel-system; dnf clean all
+tlania-distro	docker/emailmodule/Dockerfile	84	if [ -n "$need" ]; then dnf -y --refresh --disablerepo='issabel*' install $need; fi; \
+tlania-distro	docker/emailmodule/Dockerfile	85	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \
+tlania-distro	docker/emailmodule/Dockerfile	86	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install "$rpm"; \
+tlania-distro	docker/endpointconfig/Dockerfile	39	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build && dnf clean all
+tlania-distro	docker/endpointconfig/Dockerfile	43	spec=/src/agenda/issabel-agenda.spec; \
+tlania-distro	docker/endpointconfig/Dockerfile	47	-czf "SOURCES/issabel-agenda-$ver.tar.gz" agenda; \
+tlania-distro	docker/endpointconfig/Dockerfile	53	LABEL org.opencontainers.image.title="issabel-endpointconfig" \
+tlania-distro	docker/endpointconfig/Dockerfile	54	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + my_extension + reports + security + agenda + email_admin + packetbl + endpointconfig2"
+tlania-distro	docker/endpointconfig/Dockerfile	58	RUN set -e; rpm -q issabel-agenda; \
+tlania-distro	docker/endpointconfig/Dockerfile	59	dnf -y --refresh --disablerepo='issabel*' --setopt=tsflags=noscripts \
+tlania-distro	docker/endpointconfig/Dockerfile	61	rpm -q issabel-agenda; dnf clean all
+tlania-distro	docker/endpointconfig/Dockerfile	68	if [ -n "$need" ]; then dnf -y --refresh --disablerepo='issabel*' install $need; fi; \
+tlania-distro	docker/endpointconfig/Dockerfile	69	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \
+tlania-distro	docker/endpointconfig/Dockerfile	70	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install "$rpm"; \
+tlania-distro	docker/framework/Dockerfile	16	spec=/src/$repo/issabel-$repo.spec; \
+tlania-distro	docker/framework/Dockerfile	20	-czf "SOURCES/issabel-$repo-$ver.tar.gz" "$repo"; \
+tlania-distro	docker/framework/Dockerfile	28	ARG ISSABEL_MYSQL_PW=IssabelDev.2026
+tlania-distro	docker/framework/Dockerfile	29	ARG ISSABEL_ADMIN_PW=IssabelDev.2026
+tlania-distro	docker/issabelpbx/Dockerfile	11	COPY tlaniaPBX /src/issabelPBX
+tlania-distro	docker/issabelpbx/Dockerfile	14	spec=/src/issabelPBX/issabelPBX.spec; \
+tlania-distro	docker/issabelpbx/Dockerfile	18	-czf "SOURCES/issabelPBX-$ver.tar.gz" issabelPBX; \
+tlania-distro	docker/issabelpbx/Dockerfile	24	LABEL org.opencontainers.image.title="issabel-issabelpbx" \
+tlania-distro	docker/issabelpbx/Dockerfile	25	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX"
+tlania-distro	docker/myextension/Dockerfile	18	spec=/src/my_extension/issabel-my_extension.spec; \
+tlania-distro	docker/myextension/Dockerfile	22	-czf "SOURCES/issabel-my_extension-$ver.tar.gz" my_extension; \
+tlania-distro	docker/myextension/Dockerfile	28	LABEL org.opencontainers.image.title="issabel-myextension" \
+tlania-distro	docker/myextension/Dockerfile	29	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + my_extension"
+tlania-distro	docker/myextension/Dockerfile	33	| grep -v -e '^rpmlib(' -e '^issabel' -e '^/' | awk '{print $1}' | sort -u); \
+tlania-distro	docker/pbxmodule/Dockerfile	18	spec=/src/pbx/issabel-pbx.spec; \
+tlania-distro	docker/pbxmodule/Dockerfile	22	-czf "SOURCES/issabel-pbx-$ver.tar.gz" pbx; \
+tlania-distro	docker/pbxmodule/Dockerfile	28	LABEL org.opencontainers.image.title="issabel-pbxmodule" \
+tlania-distro	docker/pbxmodule/Dockerfile	29	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + issabel-pbx"
+tlania-distro	docker/reportsmodule/Dockerfile	18	spec=/src/reports/issabel-reports.spec; \
+tlania-distro	docker/reportsmodule/Dockerfile	22	-czf "SOURCES/issabel-reports-$ver.tar.gz" reports; \
+tlania-distro	docker/reportsmodule/Dockerfile	28	LABEL org.opencontainers.image.title="issabel-reportsmodule" \
+tlania-distro	docker/reportsmodule/Dockerfile	29	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + reports"
+tlania-distro	docker/reportsmodule/Dockerfile	33	| grep -v -e '^rpmlib(' -e '^issabel' -e '^/' | awk '{print $1}' | sort -u); \
+tlania-distro	docker/securitymodule/Dockerfile	15	RUN dnf -y --disablerepo='issabel*' --enablerepo=crb install rpm-build gcc make libpcap-devel && dnf clean all
+tlania-distro	docker/securitymodule/Dockerfile	19	spec=/src/portknock/issabel-portknock.spec; \
+tlania-distro	docker/securitymodule/Dockerfile	23	-czf "SOURCES/issabel-portknock-$ver.tar.gz" portknock; \
+tlania-distro	docker/securitymodule/Dockerfile	33	spec=/src/security/issabel-security.spec; \
+tlania-distro	docker/securitymodule/Dockerfile	37	-czf "SOURCES/issabel-security-$ver.tar.gz" security; \
+tlania-distro	docker/securitymodule/Dockerfile	43	LABEL org.opencontainers.image.title="issabel-securitymodule" \
+tlania-distro	docker/securitymodule/Dockerfile	44	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + my_extension + security"
+tlania-distro	docker/securitymodule/Dockerfile	50	rpm -q issabel-reports issabel-portknock; \
+tlania-distro	docker/securitymodule/Dockerfile	56	if [ -n "$need" ]; then dnf -y --disablerepo='issabel*' install $need; fi; \
+tlania-distro	docker/securitymodule/Dockerfile	57	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \
+tlania-distro	docker/securitymodule/Dockerfile	58	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install "$rpm"; \
+tlania-distro	docker/smallmodules/Dockerfile	44	LABEL org.opencontainers.image.title="issabel-smallmodules" \
+tlania-distro	docker/smallmodules/Dockerfile	45	org.opencontainers.image.description="Issabel dev/test image: endpointconfig layer + geoip + prosody-auth + storage + extras"
+tlania-distro	docker/smallmodules/Dockerfile	49	need=$(for p in $rpms; do rpm -qp --requires "$p"; done | grep -v -e '^rpmlib(' -e '^config(' -e '^issabel-geoip' \
+tlania-distro	docker/smallmodules/Dockerfile	50	-e '^issabel-prosody-auth' -e '^issabel-storage' -e '^issabel-extras' | awk '{print $1}' | sort -u \
+tlania-distro	docker/smallmodules/Dockerfile	55	if [ -n "$need" ]; then dnf -y --refresh --disablerepo='issabel*' install $need; fi; \
+tlania-distro	docker/smallmodules/Dockerfile	56	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \
+tlania-distro	docker/smallmodules/Dockerfile	57	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install $rpms; \
+tlania-distro	docker/smallmodules/Dockerfile	58	rpm -q issabel-geoip issabel-prosody-auth issabel-storage issabel-extras prosody lua-dbi GeoIP; \
+tlania-distro	docker/systemmodule/Dockerfile	23	spec=/src/system/issabel-system.spec; \
+tlania-distro	docker/systemmodule/Dockerfile	28	-czf "SOURCES/issabel-system-$ver.tar.gz" system; \
+tlania-distro	docker/systemmodule/Dockerfile	34	LABEL org.opencontainers.image.title="issabel-systemmodule" \
+tlania-distro	docker/systemmodule/Dockerfile	35	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + issabel-pbx + issabel-system"
+tlania-distro	docker/systemmodule/Dockerfile	42	| grep -v -e '^rpmlib(' -e '^issabel-' -e '^/' | awk '{print $1}' | sort -u); \

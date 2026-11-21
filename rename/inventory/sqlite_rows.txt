@@ -1,0 +1,6 @@
+tlania-extras	menu.xml	6	<menuitem menuid="meet"               desc="Issabel Meet"             parent="extras"            module="yes"  link="" order="1">
+tlania-framework	framework/setup/db/install/settings/1_schema.sql	7	INSERT INTO "settings" VALUES('issabel_version_release','1.0-16');
+tlania-framework	framework/setup/db/update/settings/version_sql/1_1.3-2_1.4-1.sql	2	UPDATE settings SET value='1.4-1' WHERE key='issabel_version_release';
+tlania-framework	framework/setup/db/update/settings/version_sql/2_1.4-4_1.4-5.sql	2	UPDATE settings SET value='1.1-4' WHERE key='issabel_version_release';
+tlania-framework	framework/setup/db/update/settings/version_sql/3_1.5.2-2.2_1.5.2-2.3.sql	2	UPDATE settings SET value='1.5.2-2.2' WHERE key='issabel_version_release';
+tlania-framework	framework/setup/db/update/settings/version_sql/5_2.0.0-6_2.0.0-7.sql	2	UPDATE settings SET value='2.0.0' WHERE key='issabel_version_release';

@@ -1,0 +1,125 @@
+tlania-agenda	modules/calendar/themes/default/address_book_list.tpl	5	<title>Issabel</title>
+tlania-agenda	modules/calendar/themes/default/address_book_list.tpl	24	<input type="hidden" id="issabel_framework_module_id" value="{$module_name}" />
+tlania-agenda	modules/calendar/themes/default/icalout.tpl	2	PRODID:-//Issabel Development Department// Issabel 4.0 //EN
+tlania-email_admin	modules/vacations/themes/default/emailsGrid.tpl	5	<title>Issabel</title>
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/reporte_endpoints.tpl	3	id="issabel-module-info-message"
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/reporte_endpoints.tpl	8	<span id="issabel-module-info-message-text"></span>
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/reporte_endpoints.tpl	13	id="issabel-module-error-message"
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/reporte_endpoints.tpl	18	<span id="issabel-module-error-message-text"></span>
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/reporte_endpoints.tpl	173	id="issabel-module-error-message-dialog"
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/reporte_endpoints.tpl	178	<span id="issabel-module-error-message-text-dialog"></span>
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Aastra_local_cfg.tpl	31	xml application title: "Issabel Services for Aastra"
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Atlinks_local_cfg.tpl	107	Name = Issabel Phonebook - Internal
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Atlinks_local_cfg.tpl	112	Name = Issabel Phonebook - External
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Atlinks_local_cfg.tpl	117	Name = Issabel Search - Internal
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Atlinks_local_cfg.tpl	122	Name = Issabel Search - External
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Cisco_local_SEP.tpl	33	<!-- <name>IssabelPBX</name> -->
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Elastix_LXPx50_cfg.tpl	1084	Config.RemotePhoneBook.REMOTE_PHONE_BOOK0.DisplayName = Issabel Phonebook - Internal
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Elastix_LXPx50_cfg.tpl	1087	Config.RemotePhoneBook.REMOTE_PHONE_BOOK1.DisplayName = Issabel Phonebook - External
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Linksys_local_spa.tpl	23	<Text_Logo ua="na">Issabel</Text_Logo>
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Yealink_local_SIP-T2x.tpl	86	Name = Issabel Phonebook - Internal
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Yealink_local_SIP-T2x.tpl	91	Name = Issabel Phonebook - External
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Yealink_local_SIP-T2x.tpl	96	Name = Issabel Search - Internal
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Yealink_local_SIP-T2x.tpl	101	Name = Issabel Search - External
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Yealink_local_VP530.tpl	95	remote_phonebook.data.1.name = Issabel Phonebook - Internal
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/tpl/Yealink_local_VP530.tpl	97	remote_phonebook.data.2.name = Issabel Phonebook - External
+tlania-extras	modules/meet/themes/default/new.tpl	87	src="https://issabel.video/{$roomid|escape:'url'}"
+tlania-framework	framework/html/modules/_issabelutils/themes/default/_aboutus.tpl	1	<div id="animIssabel" style='width:200px; height:200px; margin:auto;'></div>
+tlania-framework	framework/html/modules/_issabelutils/themes/default/_aboutus.tpl	14	container: document.getElementById('animIssabel'),
+tlania-framework	framework/html/modules/_issabelutils/themes/default/_aboutus.tpl	21	path: '{$WEBPATH}themes/{$THEMENAME}/images/animIssabel.json'
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	9	container: document.getElementById('animIssabel'),
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	16	path: '{$WEBPATH}themes/{$THEMENAME}/images/animIssabel.json'
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	37	<div id="animIssabel" style='width:90px; height:90px; margin:auto;'></div>
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	40	<img src="modules/{$module_name}/images/icon_user.png" height="18px" alt="issabel log" class="cloud-login-img-input"/>
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	44	<img src="modules/{$module_name}/images/icon_password.png" alt="issabel log" class="cloud-login-img-input"/>
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_registered.tpl	7	<img src="modules/{$module_name}/images/issabel_logo_mini.png" alt="issabel log" />
+tlania-framework	framework/html/modules/userlist/themes/default/edit_userExtension.tpl	5	<title>Issabel</title>
+tlania-framework	framework/html/themes/farsi_rtl/_common/_list.tpl	1	<form class="issabel-standard-formgrid" id="idformgrid" method="POST" style="margin-bottom:0;" action="{$url}">
+tlania-framework	framework/html/themes/farsi_rtl/_common/_list.tpl	138	<table class="issabel-standard-table" align="center" width="100%" >
+tlania-framework	framework/html/themes/farsi_rtl/_common/_list.tpl	270	$('form.issabel-standard-formgrid>table.issabel-standard-table').each(function() {
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	98	<input type="hidden" id="issabel_theme_name" value="{$THEMENAME}" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	107	<img src="{$WEBPATH}themes/{$THEMENAME}/images/issabel_logo_mini2.png" width="120" alt="" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	130	<input type="text" id="search_module_issabel" name="search_module_issabel" class="search-input" placeholder="{$MODULES_SEARCH}"/>
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	302	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	345	<input type="hidden" id="issabel_framework_module_id" value="{if empty($idSubMenu2Selected)}{$idSubMenuSelected}{else}{$idSubMenu2Selected}{/if}" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	346	<input type="hidden" id="issabel_framework_webCommon" value="{$WEBCOMMON}" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	6	<title>Issabel</title>
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	86	<div class="neo-modal-issabel-popup-box">
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	87	<div class="neo-modal-issabel-popup-title"></div>
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	88	<div class="neo-modal-issabel-popup-close"></div>
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	89	<div class="neo-modal-issabel-popup-content"></div>
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	91	<div class="neo-modal-issabel-popup-blockmask"></div>
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	92	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	101	<div id="issabel-panels" class="panel-group joined">
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	102	{foreach from=$ISSABEL_PANELS key=panelname item=paneldata name=issabelpanel}
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	106	<a data-toggle="collapse" data-parent="#issabel-panels" href="#issabel-panel-{$panelname}">
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	120	<div id="issabel-panel-{$panelname}" class="panel-collapse collapse{if $smarty.foreach.issabelpanel.first} in{/if}">
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	8	<meta name="description" content="Issabel Admin" />
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	11	<title>Issabel - {$PAGE_NAME}</title>
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	43	container: document.getElementById('animIssabel'),
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	50	path: '{$WEBPATH}themes/{$THEMENAME}/images/animIssabel.json'
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	63	<!--img src="{$WEBPATH}themes/{$THEMENAME}/images/issabel_logo_mini.png" width="200" height="62" alt="Issabel logo" /-->
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	64	<div id="animIssabel" style='width:200px; height:200px; margin:auto;'></div>
+tlania-framework	framework/html/themes/farsi_rtl/_common/popup.tpl	30	<title>Issabel</title>
+tlania-framework	framework/html/themes/tania/_common/_list.tpl	1	<form class="issabel-standard-formgrid" id="idformgrid" method="POST" style="margin-bottom:0;" action="{$url}">
+tlania-framework	framework/html/themes/tania/_common/_list.tpl	138	<table class="issabel-standard-table" align="center" width="100%" >
+tlania-framework	framework/html/themes/tania/_common/_list.tpl	270	$('form.issabel-standard-formgrid>table.issabel-standard-table').each(function() {
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	98	<input type="hidden" id="issabel_theme_name" value="{$THEMENAME}" />
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	134	<input type="text" id="search_module_issabel" name="search_module_issabel" class="search-input" placeholder="{$MODULES_SEARCH}"/>
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	312	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	356	<input type="hidden" id="issabel_framework_module_id" value="{if empty($idSubMenu2Selected)}{$idSubMenuSelected}{else}{$idSubMenu2Selected}{/if}" />
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	357	<input type="hidden" id="issabel_framework_webCommon" value="{$WEBCOMMON}" />
+tlania-framework	framework/html/themes/tania/_common/index.tpl	91	<div class="neo-modal-issabel-popup-box">
+tlania-framework	framework/html/themes/tania/_common/index.tpl	92	<div class="neo-modal-issabel-popup-title"></div>
+tlania-framework	framework/html/themes/tania/_common/index.tpl	93	<div class="neo-modal-issabel-popup-close"></div>
+tlania-framework	framework/html/themes/tania/_common/index.tpl	94	<div class="neo-modal-issabel-popup-content"></div>
+tlania-framework	framework/html/themes/tania/_common/index.tpl	96	<div class="neo-modal-issabel-popup-blockmask"></div>
+tlania-framework	framework/html/themes/tania/_common/index.tpl	97	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/tania/_common/index.tpl	106	<div id="issabel-panels" class="panel-group joined">
+tlania-framework	framework/html/themes/tania/_common/index.tpl	107	{foreach from=$ISSABEL_PANELS key=panelname item=paneldata name=issabelpanel}
+tlania-framework	framework/html/themes/tania/_common/index.tpl	111	<a data-toggle="collapse" data-parent="#issabel-panels" href="#issabel-panel-{$panelname}">
+tlania-framework	framework/html/themes/tania/_common/index.tpl	125	<div id="issabel-panel-{$panelname}" class="panel-collapse collapse{if $smarty.foreach.issabelpanel.first} in{/if}">
+tlania-framework	framework/html/themes/tania2/_common/_list.tpl	1	<form class="issabel-standard-formgrid" id="idformgrid" method="POST" style="margin-bottom:0;" action="{$url}">
+tlania-framework	framework/html/themes/tania2/_common/_list.tpl	138	<table class="issabel-standard-table" align="center" width="100%" >
+tlania-framework	framework/html/themes/tania2/_common/_list.tpl	270	$('form.issabel-standard-formgrid>table.issabel-standard-table').each(function() {
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	98	<input type="hidden" id="issabel_theme_name" value="{$THEMENAME}" />
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	134	<input type="text" id="search_module_issabel" name="search_module_issabel" class="search-input" placeholder="{$MODULES_SEARCH}"/>
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	312	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	356	<input type="hidden" id="issabel_framework_module_id" value="{if empty($idSubMenu2Selected)}{$idSubMenuSelected}{else}{$idSubMenu2Selected}{/if}" />
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	357	<input type="hidden" id="issabel_framework_webCommon" value="{$WEBCOMMON}" />
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	92	<div class="neo-modal-issabel-popup-box">
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	93	<div class="neo-modal-issabel-popup-title"></div>
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	94	<div class="neo-modal-issabel-popup-close"></div>
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	95	<div class="neo-modal-issabel-popup-content"></div>
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	97	<div class="neo-modal-issabel-popup-blockmask"></div>
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	98	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	107	<div id="issabel-panels" class="panel-group joined">
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	108	{foreach from=$ISSABEL_PANELS key=panelname item=paneldata name=issabelpanel}
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	112	<a data-toggle="collapse" data-parent="#issabel-panels" href="#issabel-panel-{$panelname}">
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	126	<div id="issabel-panel-{$panelname}" class="panel-collapse collapse{if $smarty.foreach.issabelpanel.first} in{/if}">
+tlania-framework	framework/html/themes/tania3/_common/_list.tpl	1	<form class="issabel-standard-formgrid" id="idformgrid" method="POST" style="margin-bottom:0;" action="{$url}">
+tlania-framework	framework/html/themes/tania3/_common/_list.tpl	138	<table class="issabel-standard-table" align="center" width="100%" >
+tlania-framework	framework/html/themes/tania3/_common/_list.tpl	270	$('form.issabel-standard-formgrid>table.issabel-standard-table').each(function() {
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	98	<input type="hidden" id="issabel_theme_name" value="{$THEMENAME}" />
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	134	<input type="text" id="search_module_issabel" name="search_module_issabel" class="search-input" placeholder="{$MODULES_SEARCH}"/>
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	312	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	356	<input type="hidden" id="issabel_framework_module_id" value="{if empty($idSubMenu2Selected)}{$idSubMenuSelected}{else}{$idSubMenu2Selected}{/if}" />
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	357	<input type="hidden" id="issabel_framework_webCommon" value="{$WEBCOMMON}" />
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	92	<div class="neo-modal-issabel-popup-box">
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	93	<div class="neo-modal-issabel-popup-title"></div>
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	94	<div class="neo-modal-issabel-popup-close"></div>
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	95	<div class="neo-modal-issabel-popup-content"></div>
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	97	<div class="neo-modal-issabel-popup-blockmask"></div>
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	98	{if $ISSABEL_PANELS}
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	107	<div id="issabel-panels" class="panel-group joined">
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	108	{foreach from=$ISSABEL_PANELS key=panelname item=paneldata name=issabelpanel}
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	112	<a data-toggle="collapse" data-parent="#issabel-panels" href="#issabel-panel-{$panelname}">
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	126	<div id="issabel-panel-{$panelname}" class="panel-collapse collapse{if $smarty.foreach.issabelpanel.first} in{/if}">
+tlania-reports	modules/asterisk_log/themes/default/loglist.tpl	31	<form class="issabel-standard-formgrid" id="idformgrid" method="POST" style="margin-bottom:0;" action="{$url}">
+tlania-reports	modules/asterisk_log/themes/default/loglist.tpl	268	$('form.issabel-standard-formgrid>table.issabel-standard-table').each(function() {
+tlania-reports	modules/cdrreport/themes/default/cel.tpl	6	<title>Issabel</title>
+tlania-security	modules/sec_geoip_map/themes/default/map.tpl	138	marker.href = "modules/sec_geoip_map/images/gota-issabel.png";
+tlania-security	modules/sec_geoip_map/themes/default/map.tpl	248	"title": lang["My Issabel"]
+tlania-system	modules/dashboard/applets/News/tpl/rssfeed.tpl	5	<a href="https://twitter.com/share?original_referer={$WEBSITE|escape:"url"}&related=&source=tweetbutton&text={$NEWS_ITEM.title|escape:"url"}&url={$NEWS_ITEM.link|escape:"url"}&via=issabelGui"  target="_blank">
+tlania-system	modules/dashboard/themes/default/appletgrid.tpl	15	<div class='appletwindow_wait'><img src='/themes/tania3/images/issabel_logo_pattern.png' class="imageSpin"></div>
+tlania-system	modules/dashboard/themes/default/appletgrid.tpl	33	<div class='appletwindow_wait'><img src='/themes/tania3/images/issabel_logo_pattern.png' class="imageSpin"></div>

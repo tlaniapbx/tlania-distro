@@ -1,0 +1,194 @@
+tlania-agenda	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-config_helpers	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-control-panel	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-email_admin	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-endpointconfig2	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-extras	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-firstboot	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-framework	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-framework	README.md	23	sin cambios del original (IssabelFoundation, commit `8f0a6f3`).
+tlania-framework	issabel-framework.spec	7	Vendor: Issabel Foundation
+tlania-geoip	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-my_extension	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-packetbl	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-pbx	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-pbx	modules/voicemail/lang/fa.lang	8	| Copyright (c) 2019 Issabel Foundation                                |
+tlania-portknock	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-portknock	issabel-portknock.spec	8	URL: https://github.com/IssabelFoundation/portknock
+tlania-portknock	issabel-portknock.spec	13	Packager: Issabel Foundation
+tlania-prosody-auth	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-prosody-auth	issabel-prosody-auth.spec	10	Vendor: Issabel Foundation
+tlania-reports	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-security	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-storage	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-system	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlaniaPBX	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlaniaPBX	README.md	21	- `master` es una copia sin cambios del original (IssabelFoundation, commit `0f77edaa`).
+tlaniaPBX	README.md	22	- `upstream` apunta a [IssabelFoundation/issabelPBX](https://github.com/IssabelFoundation/issabelPBX).
+tlaniaPBX	accountcodepreserve/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	accountcodepreserve/module.xml	14	*2.11.0.0* Initial Issabel Foundation release
+tlaniaPBX	announcement/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	announcement/module.xml	12	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	announcement/page.announcement.php	5	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	asterisk-cli/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	asterisk-cli/module.xml	21	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	asterisk-cli/page.cli.php	6	// Copyright 2022 Issabel Foundation
+tlaniaPBX	asteriskinfo/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	asteriskinfo/module.xml	23	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	asternicivr/i18n/en_US/LC_MESSAGES/asternicivr.po	13	"Last-Translator: Issabel Foundation\n"
+tlaniaPBX	asternicivr/i18n/en_US/LC_MESSAGES/asternicivr.po	14	"Language-Team: Issabel Foundation\n"
+tlaniaPBX	backup/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	backup/module.xml	23	*2.11.0.22* Initial Issabel Foundation release
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	23	"Last-Translator: Issabel Foundation\n"
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	24	"Language-Team: Issabel Foundation\n"
+tlaniaPBX	blacklist/functions.inc.php	7	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	blacklist/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	blacklist/module.xml	16	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	blacklist/page.blacklist.php	7	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	bosssecretary/module.xml	11	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bulkdids/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bulkdids/module.xml	21	*2.11.1.4* Initial Issabel Foundation release
+tlaniaPBX	bulkdids/page.bulkdids.php	7	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	bulkextensions/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bulkextensions/module.xml	21	*2.11.0.7* Initial Issabel Foundation release
+tlaniaPBX	callback/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callback/module.xml	21	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	callback/page.callback.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	callforward/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callforward/module.xml	11	*2.11.5* Initial Issabel Foundation release
+tlaniaPBX	callrecording/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callrecording/module.xml	27	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	callrecording/page.callrecording.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	callwaiting/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callwaiting/module.xml	13	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	cdr/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	cdr/module.xml	17	*2.11.0.12* Initial Issabel Foundation release
+tlaniaPBX	cidlookup/functions.inc.php	4	//  Copyright 2024 Issabel Foundation
+tlaniaPBX	cidlookup/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	cidlookup/module.xml	15	*2.11.1.12* Initial Issabel Foundation release
+tlaniaPBX	conferences/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	conferences/module.xml	14	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	core/functions.inc.php	6	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	core/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	core/module.xml	24	*2.11.0.35* Initial Issabel Foundation release
+tlaniaPBX	customappsreg/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	customappsreg/module.xml	25	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	customcontexts/module.xml	25	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	dahdiconfig/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dahdiconfig/module.xml	15	*2.11.53* Initial Issabel Foundation release
+tlaniaPBX	dashboard/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dashboard/module.xml	23	*2.11.0.5* Initial Issabel Foundation release
+tlaniaPBX	daynight/functions.inc.php	6	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	daynight/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	daynight/module.xml	16	*2.12.0.0* Initial Issabel Foundation release
+tlaniaPBX	daynight/page.daynight.php	4	// Copyright 2022 Issabel Foundation
+tlaniaPBX	dialplaninjection/module.xml	14	*1.0.0* Issabel Foundation release for IssabelPBX 2.12
+tlaniaPBX	dictate/module.xml	5	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dictate/module.xml	11	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	directory/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	directory/module.xml	27	*2.11.0.5* Initial Issabel Foundation release
+tlaniaPBX	disa/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	disa/module.xml	22	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	disa/page.disa.php	5	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	docs/modernization/ARCHITECTURE.md	3	Repo: `tlaniapbx/issabelPBX` (fork privado del IssabelFoundation; upstream = referencia histórica). Rama de trabajo `modernization` (= `main` del fork). **Estado**: Fases 1–4 completas (SEC-1..22, TD-1..52), Fase 6 runtime parcialmente ve
+tlaniaPBX	donotdisturb/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	donotdisturb/module.xml	11	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	dundicheck/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dundicheck/module.xml	11	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	dynamicfeatures/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dynamicfeatures/module.xml	19	*2.11.0.0* Initial Issabel Foundation release
+tlaniaPBX	extensionsettings/module.xml	16	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	fax/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	fax/module.xml	18	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	featurecodeadmin/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	featurecodeadmin/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	findmefollow/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	findmefollow/module.xml	11	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	framework/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	framework/module.xml	23	*2.11.0.43* Initial Issabel Foundation release
+tlaniaPBX	fw_langpacks/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	fw_langpacks/module.xml	12	*2.11.2* Initial Issabel Foundation release
+tlaniaPBX	hotelwakeup/module.xml	13	*2.11.3* Initial Issabel Foundation release
+tlaniaPBX	iaxsettings/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	iaxsettings/module.xml	19	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	infoservices/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	infoservices/module.xml	15	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	ivr/functions.inc.php	5	//    Copyright 2022 Issabel Foundation
+tlaniaPBX	ivr/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	ivr/module.xml	18	*2.11.0.10* Initial Issabel Foundation release
+tlaniaPBX	languages/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	languages/module.xml	24	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	logfiles/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	logfiles/module.xml	13	*2.11.1.3* Initial Issabel Foundation release
+tlaniaPBX	manager/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	manager/module.xml	16	*2.11.0.5* Initial Issabel Foundation release
+tlaniaPBX	managersettings/functions.inc.php	5	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	managersettings/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	managersettings/module.xml	19	*2.11.0.0* Initial Issabel Foundation release
+tlaniaPBX	miscapps/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	miscapps/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	miscapps/page.miscapps.php	5	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	miscdests/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	miscdests/module.xml	14	*2.12.0.4* Initial Issabel Foundation release
+tlaniaPBX	miscdests/page.miscdests.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	motif/module.xml	4	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	motif/module.xml	16	*2.11.17* Initial Issabel Foundation release
+tlaniaPBX	music/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	music/module.xml	16	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	outroutemsg/functions.inc.php	4	// Copyright 2018 Issabel Foundation
+tlaniaPBX	outroutemsg/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	outroutemsg/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	paging/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	paging/module.xml	16	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	parking/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	parking/module.xml	18	*2.11.0.15* Initial Issabel Foundation release
+tlaniaPBX	pbdirectory/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	pbdirectory/module.xml	14	*2.11.0.5* Issabel Foundation release
+tlaniaPBX	phonebook/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	phonebook/module.xml	17	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	phonebook/page.phonebook.php	4	// Copyright 2022 Issabel Foundation
+tlaniaPBX	phpagiconf/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	phpagiconf/module.xml	19	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	phpinfo/module.xml	10	*2.11.0.1* Initial Issabel Foundation release
+tlaniaPBX	pinsets/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	pinsets/module.xml	14	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	printextensions/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	printextensions/module.xml	17	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	queuemetrics/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	queuemetrics/module.xml	22	*2.11.0.3* Initial Issabel Foundation release
+tlaniaPBX	queueprio/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	queueprio/module.xml	24	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	queues/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	queues/module.xml	23	*2.11.0.26* Initial Issabel Foundation release
+tlaniaPBX	recordings/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	recordings/module.xml	16	*3.4.0.3* Initial Issabel Foundation release
+tlaniaPBX	restart/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	restart/module.xml	13	*2.11.0.2* Initial Issabel Foundation release
+tlaniaPBX	ringgroups/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	ringgroups/module.xml	16	*2.11.0.6* Initial Issabel Foundation release
+tlaniaPBX	setcid/functions.inc.php	4	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	setcid/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	setcid/module.xml	20	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	setcid/page.setcid.php	4	//  Copyright 2022 Issabel Foundation
+tlaniaPBX	sipsettings/functions.inc.php	5	//    Copyright 2018 Issabel Foundation.
+tlaniaPBX	sipsettings/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	sipsettings/module.xml	24	*2.11.0.9* Initial Issabel Foundation release
+tlaniaPBX	speeddial/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	speeddial/module.xml	11	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	superfecta/module.xml	9	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	superfecta/module.xml	18	*2.11.17* Initial Issabel Foundation release
+tlaniaPBX	timeconditions/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	timeconditions/module.xml	17	*2.11.1.1* Initial Issabel Foundation release
+tlaniaPBX	tts/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	userman/module.xml.disabled	5	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	userman/module.xml.disabled	16	*2.11.14* Initial Issabel Foundation release
+tlaniaPBX	vmblast/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	vmblast/module.xml	16	*2.11.0.4* Initial Issabel Foundation release
+tlaniaPBX	voicemail/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	voicemail/module.xml	14	*2.11.1.6* Initial Issabel Foundation release
+tlaniaPBX	voicemail/page.voicemail.php	5	//    Copyright 2022 Issabel Foundation
+tlaniaPBX	weakpasswords/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	weakpasswords/module.xml	13	*2.11.0.1* Initial Issabel Foundation release
+tlaniaPBX	writequeuelog/functions.inc.php	5	//    Copyright 2018 Issabel Foundation
+tlaniaPBX	writequeuelog/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	writequeuelog/page.writequeuelog.php	4	//  Copyright 2022 Issabel Foundation

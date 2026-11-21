@@ -1,0 +1,743 @@
+tlaniaPBX	announcement/i18n/announcement.pot	1	# IssabelPBX language template for announcement
+tlaniaPBX	announcement/i18n/bg_BG/LC_MESSAGES/announcement.po	1	# IssabelPBX language for announcement
+tlaniaPBX	announcement/i18n/hu_HU/LC_MESSAGES/announcement.po	16	# IssabelPBX language for announcement
+tlaniaPBX	announcement/i18n/ja_JP/LC_MESSAGES/announcement.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	announcement/i18n/ja_JP/LC_MESSAGES/announcement.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	announcement/i18n/ja_JP/LC_MESSAGES/announcement.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	announcement/i18n/ja_JP/LC_MESSAGES/announcement.po	33	# IssabelPBX language template for announcement
+tlaniaPBX	announcement/i18n/ru_RU/LC_MESSAGES/announcement.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	announcement/i18n/sv_SE/LC_MESSAGES/announcement.po	16	# IssabelPBX language for announcement
+tlaniaPBX	announcement/i18n/zh_CN/LC_MESSAGES/announcement.po	16	# IssabelPBX language for announcement
+tlaniaPBX	asterisk-cli/i18n/asterisk-cli.pot	1	# IssabelPBX language template for asterisk-cli
+tlaniaPBX	asterisk-cli/i18n/he_IL/LC_MESSAGES/asterisk-cli.po	1	# Hebrew version for Asterisk CLI IssabelPBX Administration.
+tlaniaPBX	asterisk-cli/i18n/ru_RU/LC_MESSAGES/asterisk-cli.po	16	# IssabelPBX language template for asterisk-cli
+tlaniaPBX	asterisk-cli/i18n/sv_SE/LC_MESSAGES/asterisk-cli.po	16	# IssabelPBX language for asterisk-cli
+tlaniaPBX	asteriskinfo/i18n/asteriskinfo.pot	1	# IssabelPBX language template for asterisk info
+tlaniaPBX	asteriskinfo/i18n/fr_FR/LC_MESSAGES/asteriskinfo.po	1	# IssabelPBX language template for asterisk info
+tlaniaPBX	asteriskinfo/i18n/he_IL/LC_MESSAGES/asteriskinfo.po	16	# IssabelPBX language template for asteriskinfo
+tlaniaPBX	asteriskinfo/i18n/ru_RU/LC_MESSAGES/asteriskinfo.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	asteriskinfo/i18n/sv_SE/LC_MESSAGES/asteriskinfo.po	16	# IssabelPBX language for asteriskinfo
+tlaniaPBX	asternicivr/i18n/asternicivr.pot	5	# IssabelPBX language template for asternic ivr module
+tlaniaPBX	asternicivr/i18n/en_US/LC_MESSAGES/asternicivr.po	5	# IssabelPBX language template for asternic ivr module
+tlaniaPBX	asternicivr/i18n/es_ES/LC_MESSAGES/asternicivr.po	5	# IssabelPBX language template for asternic ivr module
+tlaniaPBX	asternicivr/i18n/fr_FR/LC_MESSAGES/asternicivr.po	5	# IssabelPBX language template for asternic ivr module
+tlaniaPBX	backup/i18n/backup.pot	1	# IssabelPBX language template for backup
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	223	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	228	#~ "необратимо ще презапише всички IssabelPBX и Asterisk файлове\\nЩе изгубите "
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	281	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	284	#~ "презапише всички IssabelPBX и Asterisk файлове!"
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	199	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	266	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	269	#~ "esto, sobreescribirá definitivamente todos los archivos IssabelPBX y "
+tlaniaPBX	backup/i18n/fr_FR/LC_MESSAGES/backup.po	216	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "
+tlaniaPBX	backup/i18n/fr_FR/LC_MESSAGES/backup.po	221	#~ "écrasera de façon permanente tous les fichiers de IssabelPBX et d'Asterisk"
+tlaniaPBX	backup/i18n/he_IL/LC_MESSAGES/backup.po	16	#  Hebrew version for IssabelPBX Backup Module.
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	33	# IssabelPBX language template for backup
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	802	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose "
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	865	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	868	#~ "isso substituirá permanentemente todos os arquivos IssabelPBX e Asterisk."
+tlaniaPBX	backup/i18n/ru_RU/LC_MESSAGES/backup.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	218	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	223	#~ "\\nDetta kommmer permanent skriva över alla filer för IssabelPBX och Asterisk"
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	280	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	283	#~ "kommer att skriva över alla filer för IssabelPBX och Asterisk!"
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	422	#~ "Backup the admin web directory (i.e. the static IssabelPBX web files). This "
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	426	#~ "Säkerhetskopiera webkatalogen admin (där alla IssabelPBX websidor finns). "
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	805	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose "
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	868	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	871	#~ "isso substituirá permanentemente todos os arquivos IssabelPBX e Asterisk."
+tlaniaPBX	blacklist/i18n/blacklist.pot	1	# IssabelPBX language template for blacklist
+tlaniaPBX	blacklist/i18n/he_IL/LC_MESSAGES/blacklist.po	1	# Hebrew version for BlackList IssabelPBX Module.
+tlaniaPBX	blacklist/i18n/ja_JP/LC_MESSAGES/blacklist.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	blacklist/i18n/ja_JP/LC_MESSAGES/blacklist.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	blacklist/i18n/ja_JP/LC_MESSAGES/blacklist.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	blacklist/i18n/ja_JP/LC_MESSAGES/blacklist.po	33	# IssabelPBX language template for blacklist
+tlaniaPBX	blacklist/i18n/pl/LC_MESSAGES/blacklist.po	16	# IssabelPBX language template for blacklist
+tlaniaPBX	blacklist/i18n/ru_RU/LC_MESSAGES/blacklist.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	blacklist/i18n/sv_SE/LC_MESSAGES/blacklist.po	16	# IssabelPBX language for blacklist
+tlaniaPBX	bulkdids/i18n/bg/LC_MESSAGES/bulkdids.po	16	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkdids/i18n/bg_BG/LC_MESSAGES/bulkdids.po	16	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkdids/i18n/bulkdids.pot	1	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkdids/i18n/fr_FR/LC_MESSAGES/bulkdids.pot	1	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkdids/i18n/he_IL/LC_MESSAGES/bulkdids.po	16	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkdids/i18n/ja_JP/LC_MESSAGES/bulkdids.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	bulkdids/i18n/ja_JP/LC_MESSAGES/bulkdids.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	bulkdids/i18n/ja_JP/LC_MESSAGES/bulkdids.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	bulkdids/i18n/ja_JP/LC_MESSAGES/bulkdids.po	33	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkdids/i18n/ru_RU/LC_MESSAGES/bulkdids.po	16	# IssabelPBX language template for bulkdids
+tlaniaPBX	bulkextensions/i18n/bulkextensions.pot	1	# IssabelPBX language template for bulkextensions
+tlaniaPBX	bulkextensions/i18n/fr_FR/LC_MESSAGES/bulkextensions.pot	1	# IssabelPBX language template for bulkextensions
+tlaniaPBX	bulkextensions/i18n/he_IL/LC_MESSAGES/bulkextensions.po	16	# IssabelPBX language template for bulkextensions
+tlaniaPBX	callback/i18n/callback.pot	1	# IssabelPBX language template for callback
+tlaniaPBX	callback/i18n/fr_FR/LC_MESSAGES/callback.pot	1	# IssabelPBX language template for callback
+tlaniaPBX	callback/i18n/he_IL/LC_MESSAGES/callback.po	1	# Hebrew version for Callback IssabelPBX Module.
+tlaniaPBX	callback/i18n/ja_JP/LC_MESSAGES/callback.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	callback/i18n/ja_JP/LC_MESSAGES/callback.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	callback/i18n/ja_JP/LC_MESSAGES/callback.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	callback/i18n/ja_JP/LC_MESSAGES/callback.po	33	# IssabelPBX language template for callback
+tlaniaPBX	callback/i18n/ru_RU/LC_MESSAGES/callback.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	callback/i18n/sv_SE/LC_MESSAGES/callback.po	16	# IssabelPBX language for callback
+tlaniaPBX	callforward/i18n/callforward.pot	1	# IssabelPBX language template for callforward
+tlaniaPBX	callforward/i18n/he_IL/LC_MESSAGES/callforward.po	16	# IssabelPBX language template for callforward
+tlaniaPBX	callforward/i18n/ja_JP/LC_MESSAGES/callforward.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	callforward/i18n/ja_JP/LC_MESSAGES/callforward.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	callforward/i18n/ja_JP/LC_MESSAGES/callforward.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	callforward/i18n/ja_JP/LC_MESSAGES/callforward.po	33	# IssabelPBX language template for callforward
+tlaniaPBX	callforward/i18n/ru_RU/LC_MESSAGES/callforward.po	16	# IssabelPBX language template for callforward
+tlaniaPBX	callforward/i18n/sv_SE/LC_MESSAGES/callforward.po	16	# IssabelPBX language for callforward
+tlaniaPBX	callrecording/i18n/fr_FR/LC_MESSAGES/callrecording.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	callrecording/i18n/ja_JP/LC_MESSAGES/callrecording.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	callrecording/i18n/ja_JP/LC_MESSAGES/callrecording.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	callrecording/i18n/ja_JP/LC_MESSAGES/callrecording.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	callrecording/i18n/ja_JP/LC_MESSAGES/callrecording.po	33	# IssabelPBX language template for callrecording
+tlaniaPBX	callrecording/i18n/ru_RU/LC_MESSAGES/callrecording.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	callwaiting/i18n/callwaiting.pot	1	# IssabelPBX language template for callwaiting
+tlaniaPBX	callwaiting/i18n/he_IL/LC_MESSAGES/callwaiting.po	16	# IssabelPBX language template for callwaiting
+tlaniaPBX	callwaiting/i18n/sv_SE/LC_MESSAGES/callwaiting.po	16	# IssabelPBX language for callwaiting
+tlaniaPBX	cdr/i18n/bg/LC_MESSAGES/cdr.po	1	# IssabelPBX language template for cdr
+tlaniaPBX	cdr/i18n/cdr.pot	5	# IssabelPBX language template for cdr
+tlaniaPBX	cdr/i18n/he_IL/LC_MESSAGES/cdr.po	16	# IssabelPBX language template for cdr
+tlaniaPBX	cdr/i18n/ja_JP/LC_MESSAGES/cdr.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	cdr/i18n/ja_JP/LC_MESSAGES/cdr.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	cdr/i18n/ja_JP/LC_MESSAGES/cdr.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	cdr/i18n/ja_JP/LC_MESSAGES/cdr.po	33	# IssabelPBX language template for cdr
+tlaniaPBX	cdr/i18n/ru_RU/LC_MESSAGES/cdr.po	16	# IssabelPBX language template for cdr
+tlaniaPBX	cdr/i18n/sv_SE/LC_MESSAGES/cdr.po	16	# IssabelPBX language template for cdr
+tlaniaPBX	cidlookup/i18n/cidlookup.pot	5	# IssabelPBX language template for cidlookup
+tlaniaPBX	cidlookup/i18n/he_IL/LC_MESSAGES/cidlookup.po	16	# Hebrew version for CID Lookup IssabelPBX Module.
+tlaniaPBX	cidlookup/i18n/ja_JP/LC_MESSAGES/cidlookup.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	cidlookup/i18n/ja_JP/LC_MESSAGES/cidlookup.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	cidlookup/i18n/ja_JP/LC_MESSAGES/cidlookup.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	cidlookup/i18n/ja_JP/LC_MESSAGES/cidlookup.po	33	# IssabelPBX language template for cidlookup
+tlaniaPBX	cidlookup/i18n/ru_RU/LC_MESSAGES/cidlookup.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	conferences/i18n/conferences.pot	1	# IssabelPBX language template for asterisk info
+tlaniaPBX	conferences/i18n/he_IL/LC_MESSAGES/conferences.po	16	# Hebrew version for Asterisk Conferences IssabelPBX Module.
+tlaniaPBX	conferences/i18n/ja_JP/LC_MESSAGES/conferences.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	conferences/i18n/ja_JP/LC_MESSAGES/conferences.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	conferences/i18n/ja_JP/LC_MESSAGES/conferences.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	conferences/i18n/ja_JP/LC_MESSAGES/conferences.po	33	# IssabelPBX language template for conferences
+tlaniaPBX	conferences/i18n/ru_RU/LC_MESSAGES/conferences.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	customappsreg/i18n/customappsreg.pot	1	# IssabelPBX language template for asterisk info
+tlaniaPBX	customappsreg/i18n/he_IL/LC_MESSAGES/customappsreg.po	16	# IssabelPBX language template for customappsreg
+tlaniaPBX	customappsreg/i18n/ru_RU/LC_MESSAGES/customappsreg.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	customappsreg/i18n/sv_SE/LC_MESSAGES/customappsreg.po	16	# IssabelPBX language for customappsreg
+tlaniaPBX	customappsreg/i18n/zh_CN/LC_MESSAGES/customappsreg.po	218	#~ "IssabelPBX doesn't otherwise know about them. This allows the Extension "
+tlaniaPBX	customappsreg/i18n/zh_CN/LC_MESSAGES/customappsreg.po	226	#~ "义分机和功能代码原来是你在自己的配置文件中创建的，IssabelPBX并不了解它们。这"
+tlaniaPBX	customcontexts/i18n/bg/LC_MESSAGES/customcontexts.po	16	# IssabelPBX language template for customcontexts
+tlaniaPBX	customcontexts/i18n/bg_BG/LC_MESSAGES/customcontexts.po	16	# IssabelPBX language template for customcontexts
+tlaniaPBX	customcontexts/i18n/customcontexts.pot	5	# IssabelPBX language template for customcontexts
+tlaniaPBX	customcontexts/i18n/he_IL/LC_MESSAGES/customcontexts.po	16	# IssabelPBX language template for customcontexts
+tlaniaPBX	dahdiconfig/i18n/bg/LC_MESSAGES/dahdiconfig.po	16	# IssabelPBX language template for dahdiconfig
+tlaniaPBX	dahdiconfig/i18n/dahdiconfig.pot	5	# IssabelPBX language template for dahdiconfig
+tlaniaPBX	dahdiconfig/i18n/he_IL/LC_MESSAGES/dahdiconfig.po	16	# IssabelPBX language template for dahdiconfig
+tlaniaPBX	dahdiconfig/i18n/ja_JP/LC_MESSAGES/dahdiconfig.po	5	# IssabelPBX language template for dahdiconfig
+tlaniaPBX	dahdiconfig/i18n/pt_BR/LC_MESSAGES/dahdiconfig.po	16	# IssabelPBX language template for dahdiconfig
+tlaniaPBX	dahdiconfig/i18n/ru_RU/LC_MESSAGES/dahdiconfig.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	dahdiconfig/i18n/zh_CN/LC_MESSAGES/dahdiconfig.po	5	# IssabelPBX language template for dahdiconfig
+tlaniaPBX	dashboard/i18n/dashboard.pot	1	# IssabelPBX language template
+tlaniaPBX	dashboard/i18n/he_IL/LC_MESSAGES/dashboard.po	16	# IssabelPBX language template for dashboard
+tlaniaPBX	dashboard/i18n/ru_RU/LC_MESSAGES/dashboard.po	18	# Russian IssabelPBX ver. translation
+tlaniaPBX	daynight/i18n/daynight.pot	5	# IssabelPBX language template for daynight
+tlaniaPBX	daynight/i18n/fr_FR/LC_MESSAGES/daynight.po	16	# IssabelPBX French language for daynight
+tlaniaPBX	daynight/i18n/he_IL/LC_MESSAGES/daynight.po	16	# IssabelPBX language template for daynight
+tlaniaPBX	daynight/i18n/ja_JP/LC_MESSAGES/daynight.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	daynight/i18n/ja_JP/LC_MESSAGES/daynight.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	daynight/i18n/ja_JP/LC_MESSAGES/daynight.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	daynight/i18n/ja_JP/LC_MESSAGES/daynight.po	33	# IssabelPBX language template for daynight
+tlaniaPBX	daynight/i18n/ru_RU/LC_MESSAGES/daynight.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	dictate/i18n/dictate.pot	1	# IssabelPBX language template
+tlaniaPBX	dictate/i18n/he_IL/LC_MESSAGES/dictate.po	16	# IssabelPBX language template for dictate
+tlaniaPBX	dictate/i18n/ru_RU/LC_MESSAGES/dictate.po	16	# IssabelPBX language template for dictate
+tlaniaPBX	dictate/i18n/sv_SE/LC_MESSAGES/dictate.po	16	# IssabelPBX language for dictate
+tlaniaPBX	digium_phones/i18n/digium_phones.pot	5	# IssabelPBX language template for digium_phones
+tlaniaPBX	digium_phones/i18n/fa_IR/LC_MESSAGES/digium_phones.po	5	# IssabelPBX language template for digium_phones
+tlaniaPBX	digium_phones/i18n/fr_FR/LC_MESSAGES/digium_phones.po	5	# IssabelPBX language template for digium_phones
+tlaniaPBX	directory/i18n/directory.pot	1	# IssabelPBX language template
+tlaniaPBX	directory/i18n/he_IL/LC_MESSAGES/directory.po	16	# IssabelPBX language template for directory
+tlaniaPBX	directory/i18n/ja_JP/LC_MESSAGES/directory.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	directory/i18n/ja_JP/LC_MESSAGES/directory.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	directory/i18n/ja_JP/LC_MESSAGES/directory.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	directory/i18n/ja_JP/LC_MESSAGES/directory.po	33	# IssabelPBX language template for directory
+tlaniaPBX	directory/i18n/ru_RU/LC_MESSAGES/directory.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	directory/i18n/sv_SE/LC_MESSAGES/directory.po	16	# IssabelPBX Swedish language for directory
+tlaniaPBX	disa/i18n/disa.pot	1	# IssabelPBX language template
+tlaniaPBX	disa/i18n/he_IL/LC_MESSAGES/disa.po	16	# Hebrew version for DISA IssabelPBX Module.
+tlaniaPBX	disa/i18n/ja_JP/LC_MESSAGES/disa.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	disa/i18n/ja_JP/LC_MESSAGES/disa.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	disa/i18n/ja_JP/LC_MESSAGES/disa.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	disa/i18n/ja_JP/LC_MESSAGES/disa.po	33	# IssabelPBX language template for disa
+tlaniaPBX	disa/i18n/ru_RU/LC_MESSAGES/disa.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	donotdisturb/i18n/donotdisturb.pot	1	# IssabelPBX language template
+tlaniaPBX	donotdisturb/i18n/he_IL/LC_MESSAGES/donotdisturb.po	16	# IssabelPBX language template for donotdisturb
+tlaniaPBX	donotdisturb/i18n/ru_RU/LC_MESSAGES/donotdisturb.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	donotdisturb/i18n/sv_SE/LC_MESSAGES/donotdisturb.po	16	# IssabelPBX language for donotdisturb
+tlaniaPBX	dundicheck/i18n/dundicheck.pot	1	# IssabelPBX language template
+tlaniaPBX	dundicheck/i18n/he_IL/LC_MESSAGES/dundicheck.po	16	# IssabelPBX language template for dundicheck
+tlaniaPBX	dynamicfeatures/i18n/dynamicfeatures.pot	1	# IssabelPBX language template
+tlaniaPBX	dynroute/i18n/dynroute.pot	1	#    dynroute - Dynamic Route Module for IssabelPBX
+tlaniaPBX	dynroute/i18n/dynroute.pot	17	#    This file was originally a derived work of the issabelpbx ivr
+tlaniaPBX	extensionsettings/i18n/extensionsettings.pot	16	# IssabelPBX language template for extensionsettings
+tlaniaPBX	extensionsettings/i18n/he_IL/LC_MESSAGES/extensionsettings.po	16	# IssabelPBX language template for extensionsettings
+tlaniaPBX	fax/i18n/fax.pot	1	# IssabelPBX language template
+tlaniaPBX	fax/i18n/fr_FR/LC_MESSAGES/fax.po	16	# IssabelPBX French language for fax
+tlaniaPBX	fax/i18n/he_IL/LC_MESSAGES/fax.po	16	# IssabelPBX language template for fax
+tlaniaPBX	fax/i18n/ja_JP/LC_MESSAGES/fax.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	fax/i18n/ja_JP/LC_MESSAGES/fax.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	fax/i18n/ja_JP/LC_MESSAGES/fax.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	fax/i18n/ja_JP/LC_MESSAGES/fax.po	33	# IssabelPBX language template for fax
+tlaniaPBX	fax/i18n/ru_RU/LC_MESSAGES/fax.po	16	# IssabelPBX language template for fax
+tlaniaPBX	fax/i18n/ru_RU/LC_MESSAGES/fax.po	19	# Russian IssabelPBX ver. translation
+tlaniaPBX	fax/i18n/zh_CN/LC_MESSAGES/fax.po	15	# IssabelPBX Chimsese language for fax
+tlaniaPBX	featurecodeadmin/i18n/featurecodeadmin.pot	1	# IssabelPBX language template
+tlaniaPBX	featurecodeadmin/i18n/he_IL/LC_MESSAGES/featurecodeadmin.po	1	# Hebrew version for Feature Code Admin IssabelPBX Module.
+tlaniaPBX	featurecodeadmin/i18n/ru_RU/LC_MESSAGES/featurecodeadmin.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	findmefollow/i18n/findmefollow.pot	1	# IssabelPBX language template
+tlaniaPBX	findmefollow/i18n/he_IL/LC_MESSAGES/findmefollow.po	1	# Hebrew version for Find Me Follow IssabelPBX Module.
+tlaniaPBX	findmefollow/i18n/ru_RU/LC_MESSAGES/findmefollow.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	5	# IssabelPBX language template for amp
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5618	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5619	#~ msgstr "IssabelPBX: Флаш Оператор Панел"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5624	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5625	#~ msgstr "IssabelPBX: Подробни Отчети на Разговорите"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5714	#~ "Reloading will apply all configuration changes made in IssabelPBX to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5717	#~ "Презареждането ще приложи всички промени направени в IssabelPBX на вашата "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	6210	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	6217	#~ "препраща на email ако е посочен.<br />Това ще изпрати вашите IssabelPBX и "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	1	# French translation for IssabelPBX amp
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5699	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5700	#~ msgstr "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5707	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5708	#~ msgstr "IssabelPBX : Rapports CDR"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5818	#~ "Reloading will apply all configuration changes made in IssabelPBX to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5822	#~ "IssabelPBX à votre PaBX et les rendra actifs."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	6345	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	6353	#~ "transmettra les numéros de version IssabelPBX et Asterisk avec un "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	1	# Hebrew version for IssabelPBX Administration.
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	5334	#~ msgid "IssabelPBX Framework"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	5335	#~ msgstr "IssabelPBX מסגרת"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5617	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5618	#~ msgstr "IssabelPBX: Pannello Operatore"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5623	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5624	#~ msgstr "IssabelPBX: Dettagli Chiamate"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5718	#~ "Reloading will apply all configuration changes made in IssabelPBX to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5721	#~ "Ricaricando, tutte le configurazioni finora effettuate in IssabelPBX saranno "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	6224	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	6233	#~ "Asterisk e IssabelPBX in uso, così come anche un numero identificativo "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	33	# IssabelPBX language template for framework
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	5978	#~ "IssabelPBX allows you to automatically check for updates online. The updates "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	5986	#~ "IssabelPBXは自動的にアップデートを確認することができます。アップデートは自動"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6027	#~ msgid "IssabelPBX Framework"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6028	#~ msgstr "IssabelPBXフレームワーク"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6045	#~ "internal issabelpbx_conf configuration names are shown in the tooltip. If "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6049	#~ "通常、フレンドリー名はこのページに表示さ、内部の issabelpbx_conf 設定名は"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6146	#~ "IssabelPBX appends versioning tags on the CSS and javascript files and some "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6154	#~ "IssabelPBXはCSSとjavascriptファイルと、いくつかのメインロゴイメージにバージョ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6180	#~ "Full path and name of IssabelPBX debug file. Used by the dbug() function by "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6183	#~ "IssabelPBXデバッグファイルのフルパス名。開発者によってdbug()関数で使われま"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6199	#~ msgid "Disable IssabelPBX dbug Logging"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6200	#~ msgstr "IssabelPBX dbugロギングを無効にる"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6287	#~ "Provides a very verbose traceback when die_issabelpbx() is called including "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6290	#~ "die_issabelpbx()が呼び出されたときに、トレースバックないに存在している場合は"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6297	#~ "IssabelPBX packages several javascript libraries and components into a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6298	#~ "compressed file called libissabelpbx.javascript.js. By default this will be "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6300	#~ "false will force IssabelPBX to load all the libraries as individual "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6303	#~ "IssabelPBXは、いくつかのjavascriptライブラリとコンポーネントをlibissabelpbx."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6306	#~ "をfalseにすることにより、IssabelPBXは強制的に個別の圧縮されていないファイルと"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6584	#~ "into asterisk, IssabelPBX will auto detect and change this value if set "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6588	#~ "る場合は、IssabelPBXが自動的に検出し、間違った値を修正します。app_confbridge"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6595	#~ "If set to true, IssabelPBX will check if you have chan_dahdi installed. If "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6602	#~ "trueに設定された場合、IssabelPBXはchan_dahdiがインストールされているかどうか"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6632	#~ "Normally IssabelPBX auto-generates a custom context that may be usable for "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6633	#~ "adding custom dialplan to modify the normal behavior of IssabelPBX. It takes "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6638	#~ "includes, you can set this to true. If you comment it out IssabelPBX will "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6641	#~ "普通は、IssabelPBXは通常の動作を修正するためにカスタムダイヤルプランを追加す"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	6648	#~ "ば、IssabelPBXはレガシーの動作に戻りコンテキストをincludeするようになります。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7050	#~ msgid "IssabelPBX bin Dir"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7051	#~ msgstr "IssabelPBX bin ディレクトリ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7053	#~ msgid "Location of the IssabelPBX command line scripts."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7054	#~ msgstr "IssabelPBXのコマンドラインスクリプトの場所。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7056	#~ msgid "IssabelPBX sbin Dir"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7057	#~ msgstr "IssabelPBX sbin ディレクトリ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7062	#~ msgid "IssabelPBX Web Root Dir"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7063	#~ msgstr "IssabelPBX Web Root ディレクトリ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7130	#~ "When set to the default value of true, all requests into IssabelPBX that "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7137	#~ "デフォル値のtrueに設定された時、IssabelPBXへのすべてのリクエスト、おそらく"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7173	#~ msgid "Use issabelpbx_menu.conf Configuration"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7174	#~ msgstr "issabelpbx_menu.confの設定を使用する"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7177	#~ "When set to true, the system will check for a issabelpbx_menu.conf file "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7180	#~ "with IssabelPBX for details on how to do this."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7182	#~ "trueに設定すると、通常の設定ファイルの中から、issabelpbx_menu.confの有無を確"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7184	#~ "用されます。詳細については、IssabelPBXから提供されるテンプレートをご覧くださ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7192	#~ "file open type calls to URLs that go back to the issabel.org server. If "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7198	#~ "occur. Setting this value will force IssabelPBX to avoid the attempt to open "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7201	#~ "モジュールアドミンはissabel.orgサーバーへ戻るURLに対して、通常ダイレクトな"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7208	#~ "す。この値を設定することにより、IssabelPBXはURLをオープンし、wgetコールを直接"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7288	#~ "not use the default values provided by IssabelPBX.<br>Hostname of db server "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7291	#~ "使い方が不な場合は設定しないでください。IssabelPBXのデフォルト値を使用しな"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7300	#~ "not use the default values provided by IssabelPBX.<br>Name of database used "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7303	#~ "使い方が不明な場合は設定しないでください。IssabelPBXのデフォルト値を使用しな"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7311	#~ "not use the default values provided by IssabelPBX.<br>Password for "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7314	#~ "使い方がわからない場合は設定しないでください。IssabelPBXによって提供されてい"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7323	#~ "not use the default values provided by IssabelPBX.<br>Port number for db "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7326	#~ "使い方がわからない場合は設定しないでください。IssabelPBXによって提供されてい"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7334	#~ "not use the default values provided by IssabelPBX. Name of the table in the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7337	#~ "使い方がわからない場合は設定しないでください。IssabelPBXによって提供されてい"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7346	#~ "not use the default values provided by IssabelPBX. Defaults to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7349	#~ "使い方がわからない場合は設定しないでください。IssabelPBXによって提供されてい"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7358	#~ "not use the default values provided by IssabelPBX. Username to connect to db "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7361	#~ "使い方が不明な場合は設定しないでください。IssabelPBXのデフォルト値を使用しな"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7400	#~ "IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7402	#~ "画像やタイトルにマウスを乗せた際に使用されるalt属性。デフォトではIssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7411	#~ "link to follow when clicking on logo, defaults to http://www.issabel.org"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7413	#~ "ロゴをクリックした際のリンク先。デフォルトではhttp://www.issabel.org"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7454	#~ msgid "View: issabelpbx_admin.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7455	#~ msgstr "ビュー： issabelpbx_admin.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7458	#~ "issabelpbx_admin.php view. This should never be changed except for very "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7461	#~ "issabelpbx_admin.phpビュー。システム開発責任者以外は、一切変更しないでくださ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7464	#~ msgid "View: issabelpbx.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7465	#~ msgstr "ビュー: issabelpbx.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7468	#~ "issabelpbx.php view. This should never be changed except for very advanced "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7471	#~ "issabelpbx.phpビュー。システム開発責任者以外は、一切変更しないでください。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7473	#~ msgid "View: issabelpbx_reload.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7474	#~ msgstr "ビュー: issabelpbx_reload.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7477	#~ "issabelpbx_reload.php view. This should never be changed except for very "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7480	#~ "issabelpbx_reload.phpビュー。システム開発責者以外は、一切変更しないでくださ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7483	#~ msgid "View: issabelpbx_reloadbar.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7484	#~ msgstr "ビュー： issabelpbx_reloadbar.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7487	#~ "issabelpbx_reloadbar.php view. This should never be changed except for very "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7490	#~ "issabelpbx_reloadbar.phpビュー。システム開発責任者以外は、一切変更しないでく"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7685	#~ msgid "IssabelPBX Log Routing"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7686	#~ msgstr "IssabelPBXログルーティング"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7693	#~ "IssabelPBX Log' (AMPDISABLELOG) false. There are two places to route the log "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7694	#~ "messages. 'FILE' will send all log messages to the defined 'IssabelPBX Log "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7701	#~ "ログが有効(「IssabelPBXログを無効にする」いいえ)の際、ログ情報を送信先を決定"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7703	#~ "IssabelPBXログファイル(IPBX_LOG_FILE)に全ログを出力します。他の全設定は指定さ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7708	#~ msgid "Disable IssabelPBX Log"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7709	#~ msgstr "IssabelPBXログを無効"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7711	#~ msgid "Whether or not to invoke the IssabelPBX log facility."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7712	#~ msgstr "IssabelPBXのログファシリティ呼び出の有無。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7718	#~ "IssabelPBX has many verbose and useful messages displayed to users during "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7723	#~ "IssabelPBXはモジュールインストール、システムインストール、設定の再読み込み時"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7737	#~ msgid "IssabelPBX Log File"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7738	#~ msgstr "IssabelPBX ログファイル"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7741	#~ "Full path and name of the IssabelPBX Log File used in conjunction with the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7744	#~ "issabelpbx_pre_install.log when it is first bootstrapping the installer."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7746	#~ "Syslogのレベル(AMPSYSLOGLEVEL)が'FILE'に設定された際のIssabelPBXのログファイ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7748	#~ "issabelpbx_pre_install.logに出力さます。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7754	#~ "Where to send PHP errors, warnings and notices by the IssabelPBX PHP error "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7756	#~ "whether dbug Loggin is disabled or not. Set to 'issabelpbxlog' will send "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7757	#~ "them to the IssabelPBX Log. Set to 'off' and they will be ignored."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7759	#~ "dIssabelPBXのPHPエラーハンドラーによるPHPのエラー、ワーニング、通知出力先。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7761	#~ "に出力されます。'issabelpbxlog'に設定すると、IssabelPBXログファイルに出力されま"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7768	#~ "When set to true IssabelPBX will update its extension map every page load. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7773	#~ "true設定時、IssabelPBXはページ読み込み毎に内線マップを更新します。これはクラ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7782	#~ "Sets the extension behavior in IssabelPBX.  If set to <b>extensions</b>, "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7790	#~ "IssabelPBXの内線の動作を設定します。<b>内線</b>設定は、デバイスとユーザーは統"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7805	#~ "provided security at the apache level. When set to webserver, IssabelPBX "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7814	#~ "い。<b>ウェブサーバー</b>設定は、IssabelPBXはapache側の認証となりますが、ユー"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7821	#~ "When Set to True, admin access to the IssabelPBX GUI will be allowed using "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7822	#~ "the IssabelPBX configured AMPDBUSER and AMPDBPASS credentials. This only "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7825	#~ "trueに設定された場合、IssabelPBX GUIにアクセスする管理者はIssabelPBXの設定された"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7886	#~ "Normally IssabelPBX gets the current Asterisk version directly from "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7893	#~ "通常IssabelPBXはAsteriskから直接現在のAsteriskバージョンを取得します。これ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7901	#~ msgid "IssabelPBX Web Address"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7902	#~ msgstr "IssabelPBX ウェブアドレス"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7931	#~ "The user group Asterisk should be running as, used by issabelpbx_engine. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7934	#~ "Asteriskを実行するユーザーグループ。issabelpbx_engineに使用さます。ほとんど"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7941	#~ "The user Asterisk should be running as, used by issabelpbx_engine. Most "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7944	#~ "Asteriskを起動しているユーザー、issabelpbx_engineに使用されます。ほとんどのシ"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7952	#~ "issabelpbx_engine. Examples include /dev/zap, /dev/dahdi, /dev/misdn, /dev/"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7955	#~ "様々なデバイスディレクトリが設定されるユーザーグループ、issabelpbx_engineに"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7964	#~ "issabelpbx_engine. Examples include /dev/zap, /dev/dahdi, /dev/misdn, /dev/"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7967	#~ "様なデバイスディレクトリが設定されるユーザー、issabelpbx_engineによって使用"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7975	#~ "The user group your httpd should be running as, used by issabelpbx_engine. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7978	#~ "httpdを起動しているユーザーグループ、issabelpbx_engineに使用されます。ほとん"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7985	#~ "The user your httpd should be running as, used by issabelpbx_engine. Most "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	7988	#~ "httpdを起動しているユーザー、issabelpbx_engineに使用されます。ほとんどのシス"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8006	#~ "if accessing remote or multiple different IssabelPBX systems since the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8009	#~ "systems. IssabelPBX will always fallback to the locally available libraries "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8014	#~ "キャッシュされないため、リモート接続、若しくは複数のIssabelPBXシステムにアク"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8015	#~ "セスする場合は、効果的です。もしCDNにアクセスできない場合は、IssabelPBXは常に"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8128	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8129	#~ msgstr "IssabelPBX: Flash オペレータ パネル"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8131	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8132	#~ msgstr "IssabelPBX: コールの詳細レポート"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8191	#~ "The IssabelPBX administration interface requires Javascript to run properly. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8192	#~ msgstr "IssabelPBX管理インターフェイスを正しく動かすにはJavascriptが必要で。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8295	#~ "Set to true if you want FOP started by issabelpbx_engine (amportal_start), "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8298	#~ "FOPをissabelpbx_engine (amportal_start)から起動させたい場合はtrueに設定しま"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8320	#~ "Legacy setting, use BRAND_IMAGE_ISSABELPBX_RIGHT in the future. If set, this "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8321	#~ "will override BRAND_IMAGE_ISSABELPBX_RIGHT. The setting is the name of the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8328	#~ "レガシー設定、将来的には BRAND_IMAGE_ISSABELPBX_RIGHT を使用してください。設"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8329	#~ "定された場合は、 BRAND_IMAGE_ISSABELPBX_RIGHT を上書きします。この設定は、画"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8376	#~ msgid "Hide Left IssabelPBX Version"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8377	#~ msgstr "左のIssabelPBXバージンを非表示にする。"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8381	#~ "Setting to true will hide the IssabelPBX version information below the left "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8392	#~ "trueにすることで左上ヘッダーに表示されているIssabelPBXのバージョン情報が非表"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8723	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	8731	#~ "にIssabelPBXとAsteriskバージョン番号を送します。これは、適切なアップデート"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	16	# IssabelPBX language template for amp
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5665	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5666	#~ msgstr "IssabelPBX: Operator Flash Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5671	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5672	#~ msgstr "IssabelPBX: Raport delatiat Apeluri"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5781	#~ "Reloading will apply all configuration changes made in IssabelPBX to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5785	#~ "configuratie facute in IssabelPBX pentru PBX-ul dumneavoastra."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	6290	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	6298	#~ "transmite versiunile in uz IssabelPBX si Asterisk  precum si un numar "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6004	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6005	#~ msgstr "IssabelPBX: Флэш Панель Оператора"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6010	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6011	#~ msgstr "IssabelPBX: Отчеты о соединениях"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6103	#~ "The IssabelPBX administration interface requires Javascript to run properly. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6104	#~ msgstr "Интерфейс IssabelPBX требует правильной работы Javascript в бровзере"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6133	#~ msgid "IssabelPBX Framework"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6134	#~ msgstr "Основа IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6151	#~ "internal issabelpbx_conf configuration names are shown in the tooltip. If "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6156	#~ "внутренние конфигурационные названия issabelpbx_conf видны во всплывающих "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6249	#~ "IssabelPBX appends versioning tags on the CSS and javascript files and some "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6257	#~ "IssabelPBX добавляет таги версий в файлы CSS, скрипты javascript и некоторые "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6284	#~ "Full path and name of IssabelPBX debug file. Used by the dbug() function by "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6287	#~ "Полный путь и имя файла до файла отладки IssabelPBX. Используе функцию dbug"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6304	#~ msgid "Disable IssabelPBX dbug Logging"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6305	#~ msgstr "Отключить журналирование отладки IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6389	#~ "Provides a very verbose traceback when die_issabelpbx() is called including "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6392	#~ "Обеспечивает очень подробную трассировку при вызове функции die_issabelpbx() "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6400	#~ "IssabelPBX packages several javascript libraries and components into a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6401	#~ "compressed file called libissabelpbx.javascript.js. By default this will be "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6403	#~ "false will force IssabelPBX to load all the libraries as individual "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6406	#~ "IssabelPBX использует несколько библиотек javascripts и их компонентов "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6407	#~ "упакованных в сжатые файлы libissabelpbx.javascript.js. Они загружаются по "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6409	#~ "в false приводит к загрузке IssabelPBX всех библиотек как отдельные "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6684	#~ "If set to true, IssabelPBX will check if you have chan_dahdi installed. If "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6691	#~ "Если установлено в true, IssabelPBX проверяет установлен ли канал "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6723	#~ "Normally IssabelPBX auto-generates a custom context that may be usable for "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6724	#~ "adding custom dialplan to modify the normal behavior of IssabelPBX. It takes "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6729	#~ "includes, you can set this to true. If you comment it out IssabelPBX will "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6732	#~ "Обычным образом IssabelPBX автоматически генерирует кастомные контексты "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6734	#~ "чтоы изменить стандартное поведение IssabelPBX. Это требует хорошего "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	6740	#~ "true. В противном случае IssabelPBX генерирует несуществующие инклюды в "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7115	#~ msgid "IssabelPBX bin Dir"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7116	#~ msgstr "Директория bin IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7118	#~ msgid "Location of the IssabelPBX command line scripts."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7119	#~ msgstr "Местонахождение скриптов командной строки IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7121	#~ msgid "IssabelPBX sbin Dir"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7127	#~ msgid "IssabelPBX Web Root Dir"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7128	#~ msgstr "Корневая директория вэб IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7204	#~ "Set to true if you want FOP started by issabelpbx_engine (amportal_start), "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7208	#~ "issabelpbx_engine (amportal_start), в противном случае - false."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7236	#~ "When set to the default value of true, all requests into IssabelPBX that "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7244	#~ "среду IssabelPBX которые могут добавлять/редактировать/удалять настройки "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7295	#~ "file open type calls to URLs that go back to the issabel.org server. If "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7301	#~ "occur. Setting this value will force IssabelPBX to avoid the attempt to open "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7305	#~ "о модулях на сервере issabel.org используяю прямые вызовы URL. Если они "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7312	#~ "форсировать IssabelPBX не пытаться открывать URL, и сразу использовать "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7375	#~ "not use the default values provided by IssabelPBX.<br>Hostname of db server "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7380	#~ "IssabelPBX.<br>Имя хоста сервера базы данных, отличное от  AMPDBHOST."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7387	#~ "not use the default values provided by IssabelPBX.<br>Name of database used "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7391	#~ "Это используется только если значения по умолчанию IssabelPBX не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7400	#~ "not use the default values provided by IssabelPBX.<br>Password for "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7404	#~ "Это используется только если значения по умолчанию IssabelPBX не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7413	#~ "not use the default values provided by IssabelPBX.<br>Port number for db "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7417	#~ "Это используется только если значения по умолчанию IssabelPBX не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7426	#~ "not use the default values provided by IssabelPBX. Name of the table in the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7430	#~ "Это используется только если значения по умолчанию IssabelPBX не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7439	#~ "not use the default values provided by IssabelPBX. Defaults to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7443	#~ "Это используется только если значения по умолчанию IssabelPBX не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7451	#~ "not use the default values provided by IssabelPBX. Username to connect to db "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7455	#~ "Это используется только если значения по умолчанию IssabelPBX не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7466	#~ "Legacy setting, use BRAND_IMAGE_ISSABELPBX_RIGHT in the future. If set, this "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7467	#~ "will override BRAND_IMAGE_ISSABELPBX_RIGHT. The setting is the name of the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7475	#~ "регулируется через параметр BRAND_IMAGE_ISSABELPBX_RIGHT. Если установлен, "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7476	#~ "то переписывает значение BRAND_IMAGE_ISSABELPBX_RIGHT. Установка его "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7484	#~ msgid "View: issabelpbx.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7485	#~ msgstr "Вид: issabelpbx.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7565	#~ "IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7568	#~ "умолчанию - IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7580	#~ "link to follow when clicking on logo, defaults to http://www.issabel.org"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7582	#~ "Ссылка при кликанье на логотип, по умолчанию - на http://www.issabel.org"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7596	#~ msgid "Hide Left IssabelPBX Version"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7597	#~ msgstr "Скрывать версию  IssabelPBX слева"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7600	#~ "Setting to true will hide the IssabelPBX version information below the left "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7603	#~ "При установке в true информация о врсии IssabelPBX в верхнем левом углу "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7635	#~ msgid "View: issabelpbx_admin.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7636	#~ msgstr "Вид: issabelpbx_admin.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7639	#~ "issabelpbx_admin.php view. This should never be changed except for very "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7642	#~ "Содержание issabelpbx_admin.php. Эту опцию никогда не следует менят, кроме "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7646	#~ "issabelpbx.php view. This should never be changed except for very advanced "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7649	#~ "Содержание issabelpbx.php. Эту опцию никогда не следует менять, кроме очень "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7652	#~ msgid "View: issabelpbx_reload.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7653	#~ msgstr "Вид: issabelpbx_reload.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7656	#~ "issabelpbx_reload.php view. This should never be changed except for very "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7659	#~ "Содержание issabelpbx_reload.php. Эту опцию никогда не следует менять, кроме "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7662	#~ msgid "View: issabelpbx_reloadbar.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7663	#~ msgstr "Вид: issabelpbx_reloadbar.php"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7666	#~ "issabelpbx_reloadbar.php view. This should never be changed except for very "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7669	#~ "Содержание issabelpbx.php. Эту опцию никогда не следует менять, кроме очень "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7800	#~ msgid "IssabelPBX Log Routing"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7801	#~ msgstr "Маршрутизировать журнал IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7808	#~ "IssabelPBX Log' (AMPDISABLELOG) false. There are two places to route the log "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7809	#~ "messages. 'FILE' will send all log messages to the defined 'IssabelPBX Log "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7817	#~ "журнал включен (Флаг 'Отключить журнал IssabelPBX' AMPDISABLELOG в "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7820	#~ "'Файл системного журнала IssabelPBX' (IPBX_LOG_FILE). Все другие настройки "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7827	#~ msgid "Disable IssabelPBX Log"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7828	#~ msgstr "Отключить журнал IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7830	#~ msgid "Whether or not to invoke the IssabelPBX log facility."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7831	#~ msgstr "Включать или нет использование журнала IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7837	#~ "IssabelPBX has many verbose and useful messages displayed to users during "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7842	#~ "IssabelPBX имеет множество детальных и полезных сообщеий пользователям, "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7857	#~ msgid "IssabelPBX Log File"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7858	#~ msgstr "Файл журнала IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7861	#~ "Full path and name of the IssabelPBX Log File used in conjunction with the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7864	#~ "issabelpbx_pre_install.log when it is first bootstrapping the installer."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7866	#~ "Полный путь к файлу журнала IssabelPBX в соответствии с системным уровнем "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7869	#~ "начальной инсталляции будет сожраняться в /tmp/issabelpbx_pre_install.log "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7876	#~ "Where to send PHP errors, warnings and notices by the IssabelPBX PHP error "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7878	#~ "whether dbug Loggin is disabled or not. Set to 'issabelpbxlog' will send "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7879	#~ "them to the IssabelPBX Log. Set to 'off' and they will be ignored."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7882	#~ "замечания из обработчика ошибок РНР IssabelPBX. Если установлено в 'dbug', "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7884	#~ "ли отладочное журналирование или нет. Установка в 'issabelpbxlog' будет "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7885	#~ "посылать сообщени в журнал IssabelPBX. Установка в 'off' будет игнорировать "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7892	#~ "Sets the extension behavior in IssabelPBX.  If set to <b>extensions</b>, "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7900	#~ "Установки обработки для внутренних номеров IssabelPBX. Если установлено во "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7918	#~ "provided security at the apache level. When set to webserver, IssabelPBX "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7929	#~ "уровне безопасности сервера apache. Если становлено в webserver, IssabelPBX "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7938	#~ "When Set to True, admin access to the IssabelPBX GUI will be allowed using "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7939	#~ "the IssabelPBX configured AMPDBUSER and AMPDBPASS credentials. This only "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7942	#~ "Если установлено в true, доступ в администрирование IssabelPBX будет "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	7994	#~ "Normally IssabelPBX gets the current Asterisk version directly from "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8001	#~ "Обычным образом IssabelPBX получает ответ на запрос о номере версии Астериск "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8010	#~ msgid "IssabelPBX Web Address"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8011	#~ msgstr "Вэб адре IssabelPBX"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8028	#~ "The user group Asterisk should be running as, used by issabelpbx_engine. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8032	#~ "issabelpbx_engine. Для большинства систем это значение не надо менть."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8038	#~ "The user Asterisk should be running as, used by issabelpbx_engine. Most "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8042	#~ "issabelpbx_engine. Для большинства систем это значение не надо менять."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8049	#~ "issabelpbx_engine. Examples include /dev/zap, /dev/dahdi, /dev/misdn, /dev/"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8053	#~ "для исполнения issabelpbx_engine. Например - /dev/zap, /dev/dahdi, /dev/"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8062	#~ "issabelpbx_engine. Examples include /dev/zap, /dev/dahdi, /dev/misdn, /dev/"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8066	#~ "исполнения issabelpbx_engine. Например - /dev/zap, /dev/dahdi, /dev/misdn, /"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8074	#~ "The user group your httpd should be running as, used by issabelpbx_engine. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8078	#~ "issabelpbx_engine. Для большинства систем это значение не надо менять."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8084	#~ "The user your httpd should be running as, used by issabelpbx_engine. Most "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8088	#~ "используют скрипт issabelpbx_engine. Для большинства систем это значение не "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8558	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	8566	#~ "<br />Проверка обновлений передаст комбинацию из версий ваших IssabelPBX и "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	1	# Swedish translation for IssabelPBX.
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5784	#~ "Checking for updates will transmit your IssabelPBX and Asterisk version "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5790	#~ "Genom att kontrollera uppdateringar kommer dina versioner av IssabelPBX och "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5812	#~ "modules are believed to work with IssabelPBX, they are either developed by "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5814	#~ "not directly sponsored by the core IssabelPBX team and may not receive the "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5819	#~ "moduler förväntas att fungera med IssabelPBX, är dom utvecklade av "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5821	#~ "inte direkt stödda av kärnutvecklarna för IssabelPBX, och har inte samma "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5824	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5825	#~ msgstr "IssabelPBX: Operatörspanelen"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5830	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5850	#~ "have come from a IssabelPBX page link or button. This can occur if you "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5857	#~ "annan plats än en IssabelPBX-länk eller knapp. Detta kan inträffa om du "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5912	#~ "Reloading will apply all configuration changes made in IssabelPBX to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5916	#~ "IssabelPBX."
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	6548	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	6557	#~ "IssabelPBX och Asterisk tillsammans med en slumpmässig unik identifierare. "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	6571	#~ "till IssabelPBX. Lämnas detta fält tomt kommer du inte att få besked om "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	5513	#~ msgid "IssabelPBX: Flash Operator Panel"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	5514	#~ msgstr "IssabelPBX：Flash 操作面版"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	5519	#~ msgid "IssabelPBX: Call Detail Reports"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	5520	#~ msgstr "IssabelPBX：呼叫详细记录"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	5609	#~ "Reloading will apply all configuration changes made in IssabelPBX to your "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	6060	#~ "will transmit your IssabelPBX and Asterisk version numbers along with a "
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	6067	#~ "新，你的IssabelPBX和Asterisk的版本号以及一个随机标识符将被发送到服务器。这么"
+tlaniaPBX	fw_langpacks/i18n/fw_langpacks.pot	1	# IssabelPBX language template
+tlaniaPBX	fw_langpacks/i18n/he_IL/LC_MESSAGES/fw_langpacks.po	16	# IssabelPBX language template for fw_langpacks
+tlaniaPBX	fw_langpacks/i18n/ru_RU/LC_MESSAGES/fw_langpacks.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	fw_langpacks/i18n/sv_SE/LC_MESSAGES/fw_langpacks.po	16	# IssabelPBX Swedish language for fw_langpacks
+tlaniaPBX	iaxsettings/i18n/he_IL/LC_MESSAGES/iaxsettings.po	16	# IssabelPBX language template for iaxsettings
+tlaniaPBX	iaxsettings/i18n/iaxsettings.pot	1	# IssabelPBX language template
+tlaniaPBX	iaxsettings/i18n/ru_RU/LC_MESSAGES/iaxsettings.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	infoservices/i18n/he_IL/LC_MESSAGES/infoservices.po	16	# IssabelPBX language template for infoservices
+tlaniaPBX	infoservices/i18n/infoservices.pot	1	# IssabelPBX language template
+tlaniaPBX	infoservices/i18n/ja_JP/LC_MESSAGES/infoservices.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	infoservices/i18n/ja_JP/LC_MESSAGES/infoservices.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	infoservices/i18n/ja_JP/LC_MESSAGES/infoservices.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	infoservices/i18n/ja_JP/LC_MESSAGES/infoservices.po	33	# IssabelPBX language template for infoservices
+tlaniaPBX	infoservices/i18n/sv_SE/LC_MESSAGES/infoservices.po	16	# IssabelPBX language for infoservice
+tlaniaPBX	inventorydb/i18n/he_IL/LC_MESSAGES/inventorydb.po	1	# Hebrew version for Inventory DB IssabelPBX Module.
+tlaniaPBX	ivr/i18n/he_IL/LC_MESSAGES/ivr.po	1	# Hebrew version for IVR IssabelPBX Module.
+tlaniaPBX	ivr/i18n/ivr.pot	1	# IssabelPBX language template
+tlaniaPBX	ivr/i18n/ja_JP/LC_MESSAGES/ivr.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	ivr/i18n/ja_JP/LC_MESSAGES/ivr.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	ivr/i18n/ja_JP/LC_MESSAGES/ivr.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	ivr/i18n/ja_JP/LC_MESSAGES/ivr.po	33	# IssabelPBX language template for ivr
+tlaniaPBX	ivr/i18n/ru_RU/LC_MESSAGES/ivr.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	ivr/i18n/sv_SE/LC_MESSAGES/ivr.po	16	# IssabelPBX Swedish language for IVR
+tlaniaPBX	languages/i18n/he_IL/LC_MESSAGES/languages.po	16	# IssabelPBX language template for languages
+tlaniaPBX	languages/i18n/ja_JP/LC_MESSAGES/languages.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	languages/i18n/ja_JP/LC_MESSAGES/languages.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	languages/i18n/ja_JP/LC_MESSAGES/languages.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	languages/i18n/ja_JP/LC_MESSAGES/languages.po	33	# IssabelPBX language template for languages
+tlaniaPBX	languages/i18n/languages.pot	1	# IssabelPBX language template
+tlaniaPBX	languages/i18n/ru_RU/LC_MESSAGES/languages.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	languages/i18n/sv_SE/LC_MESSAGES/languages.po	16	# IssabelPBX Swedish language languages
+tlaniaPBX	logfiles/i18n/he_IL/LC_MESSAGES/logfiles.po	16	# IssabelPBX language template for logfiles
+tlaniaPBX	logfiles/i18n/ja_JP/LC_MESSAGES/logfiles.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	logfiles/i18n/ja_JP/LC_MESSAGES/logfiles.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	logfiles/i18n/ja_JP/LC_MESSAGES/logfiles.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	logfiles/i18n/ja_JP/LC_MESSAGES/logfiles.po	33	# IssabelPBX language template for logfiles
+tlaniaPBX	logfiles/i18n/logfiles.pot	1	# IssabelPBX language template
+tlaniaPBX	logfiles/i18n/ru_RU/LC_MESSAGES/logfiles.po	16	# IssabelPBX language template for logfiles
+tlaniaPBX	manager/i18n/he_IL/LC_MESSAGES/manager.po	1	# Hebrew version for Managers IssabelPBX Module
+tlaniaPBX	manager/i18n/manager.pot	1	# IssabelPBX language template
+tlaniaPBX	manager/i18n/ru_RU/LC_MESSAGES/manager.po	16	# IssabelPBX language template for fax
+tlaniaPBX	manager/i18n/ru_RU/LC_MESSAGES/manager.po	19	# Russian IssabelPBX ver. translation
+tlaniaPBX	manager/i18n/sv_SE/LC_MESSAGES/manager.po	16	# IssabelPBX language for manager
+tlaniaPBX	managersettings/i18n/managersettings.pot	1	# IssabelPBX language template
+tlaniaPBX	managersettings/i18n/managersettings.pot	5	# Nicolas Gudino <nicolas@issabel.com>, 2018.
+tlaniaPBX	miscapps/i18n/he_IL/LC_MESSAGES/miscapps.po	16	# IssabelPBX language template for miscapps
+tlaniaPBX	miscapps/i18n/miscapps.pot	1	# IssabelPBX language template
+tlaniaPBX	miscapps/i18n/ru_RU/LC_MESSAGES/miscapps.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	miscapps/i18n/sv_SE/LC_MESSAGES/miscapps.po	16	# IssabelPBX language for miscapps
+tlaniaPBX	miscdests/i18n/he_IL/LC_MESSAGES/miscdests.po	1	# Hebrew version for Misc. Destinations  IssabelPBX Module.
+tlaniaPBX	miscdests/i18n/ja_JP/LC_MESSAGES/miscdests.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	miscdests/i18n/ja_JP/LC_MESSAGES/miscdests.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	miscdests/i18n/ja_JP/LC_MESSAGES/miscdests.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	miscdests/i18n/ja_JP/LC_MESSAGES/miscdests.po	33	# IssabelPBX language template for miscdests
+tlaniaPBX	miscdests/i18n/miscdests.pot	1	# IssabelPBX language template
+tlaniaPBX	miscdests/i18n/ru_RU/LC_MESSAGES/miscdests.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	motif/i18n/bg/LC_MESSAGES/motif.po	16	# IssabelPBX language template for motif
+tlaniaPBX	motif/i18n/es/LC_MESSAGES/motif.po	16	# IssabelPBX language template for motif
+tlaniaPBX	motif/i18n/motif.pot	1	# IssabelPBX language template
+tlaniaPBX	music/i18n/he_IL/LC_MESSAGES/music.po	1	# Hebrew version for Music IssabelPBX Module.
+tlaniaPBX	music/i18n/ja_JP/LC_MESSAGES/music.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	music/i18n/ja_JP/LC_MESSAGES/music.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	music/i18n/ja_JP/LC_MESSAGES/music.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	music/i18n/ja_JP/LC_MESSAGES/music.po	33	# IssabelPBX language template for music
+tlaniaPBX	music/i18n/music.pot	1	# IssabelPBX language template
+tlaniaPBX	music/i18n/sv_SE/LC_MESSAGES/music.po	16	# IssabelPBX Swedish language för music
+tlaniaPBX	outroutemsg/i18n/he_IL/LC_MESSAGES/outroutemsg.po	16	# IssabelPBX language template for outroutemsg
+tlaniaPBX	outroutemsg/i18n/outroutemsg.pot	1	# IssabelPBX language template
+tlaniaPBX	outroutemsg/i18n/sv_SE/LC_MESSAGES/outroutemsg.po	16	# IssabelPBX language template for announcement
+tlaniaPBX	paging/i18n/he_IL/LC_MESSAGES/paging.po	1	# Hebrew version for Paging IssabelPBX Module.
+tlaniaPBX	paging/i18n/paging.pot	1	# IssabelPBX language template
+tlaniaPBX	paging/i18n/sv_SE/LC_MESSAGES/paging.po	16	# IssabelPBX language for paging
+tlaniaPBX	parking/i18n/ja_JP/LC_MESSAGES/parking.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	parking/i18n/ja_JP/LC_MESSAGES/parking.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	parking/i18n/ja_JP/LC_MESSAGES/parking.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	parking/i18n/ja_JP/LC_MESSAGES/parking.po	33	# IssabelPBX language template for parking
+tlaniaPBX	parking/i18n/parking.pot	1	# IssabelPBX language template
+tlaniaPBX	parking/i18n/ru_RU/LC_MESSAGES/parking.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	pbdirectory/i18n/fa_IR/LC_MESSAGES/pbdirectory.po	5	# IssabelPBX language template for pbdirectory
+tlaniaPBX	pbdirectory/i18n/he_IL/LC_MESSAGES/pbdirectory.po	16	# IssabelPBX language template for pbdirectory
+tlaniaPBX	pbdirectory/i18n/ja_JP/LC_MESSAGES/pbdirectory.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	pbdirectory/i18n/ja_JP/LC_MESSAGES/pbdirectory.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	pbdirectory/i18n/ja_JP/LC_MESSAGES/pbdirectory.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	pbdirectory/i18n/ja_JP/LC_MESSAGES/pbdirectory.po	33	# IssabelPBX language template for pbdirectory
+tlaniaPBX	pbdirectory/i18n/pbdirectory.pot	5	# IssabelPBX language template for pbdirectory
+tlaniaPBX	pbdirectory/i18n/sv_SE/LC_MESSAGES/pbdirectory.po	16	# IssabelPBX language for pbdirectory
+tlaniaPBX	phonebook/i18n/he_IL/LC_MESSAGES/phonebook.po	1	# Hebrew version for phonebook module of IssabelPBX
+tlaniaPBX	phonebook/i18n/phonebook.pot	1	# IssabelPBX language template
+tlaniaPBX	phonebook/i18n/ru_RU/LC_MESSAGES/phonebook.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	phonebook/i18n/sv_SE/LC_MESSAGES/phonebook.po	16	# IssabelPBX language for phonebook
+tlaniaPBX	phpagiconf/i18n/he_IL/LC_MESSAGES/phpagiconf.po	1	# Hebrew version of PHPAGICONF module of IssabelPBX
+tlaniaPBX	phpagiconf/i18n/ja_JP/LC_MESSAGES/phpagiconf.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	phpagiconf/i18n/ja_JP/LC_MESSAGES/phpagiconf.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	phpagiconf/i18n/ja_JP/LC_MESSAGES/phpagiconf.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	phpagiconf/i18n/ja_JP/LC_MESSAGES/phpagiconf.po	33	# IssabelPBX language template for phpagiconf
+tlaniaPBX	phpagiconf/i18n/phpagiconf.pot	5	# IssabelPBX language template for phpagiconf
+tlaniaPBX	phpagiconf/i18n/ru_RU/LC_MESSAGES/phpagiconf.po	16	# IssabelPBX language template for phpagiconf
+tlaniaPBX	phpagiconf/i18n/sv_SE/LC_MESSAGES/phpagiconf.po	16	# IssabelPBX language for phpagiconf
+tlaniaPBX	phpinfo/i18n/he_IL/LC_MESSAGES/phpinfo.po	16	# IssabelPBX language template for phpinfo
+tlaniaPBX	phpinfo/i18n/phpinfo.pot	16	# IssabelPBX language template for phpinfo
+tlaniaPBX	phpinfo/i18n/sv_SE/LC_MESSAGES/phpinfo.po	16	# IssabelPBX language for phpinfo
+tlaniaPBX	pinsets/i18n/he_IL/LC_MESSAGES/pinsets.po	16	# IssabelPBX language template for printextensions
+tlaniaPBX	pinsets/i18n/he_IL/LC_MESSAGES/pinsets.po	18	# Hebrew version for PIN Sets IssabelPBX Module.
+tlaniaPBX	pinsets/i18n/ja_JP/LC_MESSAGES/pinsets.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	pinsets/i18n/ja_JP/LC_MESSAGES/pinsets.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	pinsets/i18n/ja_JP/LC_MESSAGES/pinsets.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	pinsets/i18n/ja_JP/LC_MESSAGES/pinsets.po	33	# IssabelPBX language template for pinsets
+tlaniaPBX	pinsets/i18n/pinsets.pot	1	# IssabelPBX language template
+tlaniaPBX	pinsets/i18n/sv_SE/LC_MESSAGES/pinsets.po	16	# IssabelPBX Swedish language för pinsets
+tlaniaPBX	printextensions/i18n/he_IL/LC_MESSAGES/printextensions.po	16	# IssabelPBX language template for printextensions
+tlaniaPBX	printextensions/i18n/ja_JP/LC_MESSAGES/printextensions.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	printextensions/i18n/ja_JP/LC_MESSAGES/printextensions.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	printextensions/i18n/ja_JP/LC_MESSAGES/printextensions.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	printextensions/i18n/ja_JP/LC_MESSAGES/printextensions.po	33	# IssabelPBX language template for printextensions
+tlaniaPBX	printextensions/i18n/printextensions.pot	5	# IssabelPBX language template for printextensions
+tlaniaPBX	queuemetrics/i18n/en_US/LC_MESSAGES/queuemetrics.po	5	# IssabelPBX language template for queuemetrics
+tlaniaPBX	queuemetrics/i18n/queuemetrics.pot	5	# IssabelPBX language template for queuemetrics
+tlaniaPBX	queueprio/i18n/he_IL/LC_MESSAGES/queueprio.po	16	# IssabelPBX language template for queueprio
+tlaniaPBX	queueprio/i18n/ja_JP/LC_MESSAGES/queueprio.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	queueprio/i18n/ja_JP/LC_MESSAGES/queueprio.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	queueprio/i18n/ja_JP/LC_MESSAGES/queueprio.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	queueprio/i18n/ja_JP/LC_MESSAGES/queueprio.po	33	# IssabelPBX language template for queueprio
+tlaniaPBX	queueprio/i18n/queueprio.pot	1	# IssabelPBX language template
+tlaniaPBX	queueprio/i18n/ru_RU/LC_MESSAGES/queueprio.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	queueprio/i18n/sv_SE/LC_MESSAGES/queueprio.po	16	# IssabelPBX language for queueprio
+tlaniaPBX	queues/i18n/he_IL/LC_MESSAGES/queues.po	16	# IssabelPBX language template for queues
+tlaniaPBX	queues/i18n/he_IL/LC_MESSAGES/queues.po	18	# Hebrew version for Queues IssabelPBX Module.
+tlaniaPBX	queues/i18n/ja_JP/LC_MESSAGES/queues.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	queues/i18n/ja_JP/LC_MESSAGES/queues.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	queues/i18n/ja_JP/LC_MESSAGES/queues.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	queues/i18n/ja_JP/LC_MESSAGES/queues.po	33	# IssabelPBX language template for queues
+tlaniaPBX	queues/i18n/queues.pot	1	# IssabelPBX language template
+tlaniaPBX	queues/i18n/ru_RU/LC_MESSAGES/queues.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	recordings/i18n/he_IL/LC_MESSAGES/recordings.po	1	# Hebrew version for Recordings IssabelPBX Module.
+tlaniaPBX	recordings/i18n/ja_JP/LC_MESSAGES/recordings.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	recordings/i18n/ja_JP/LC_MESSAGES/recordings.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	recordings/i18n/ja_JP/LC_MESSAGES/recordings.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	recordings/i18n/ja_JP/LC_MESSAGES/recordings.po	33	# IssabelPBX language template for recordings
+tlaniaPBX	recordings/i18n/recordings.pot	1	# IssabelPBX language template
+tlaniaPBX	recordings/i18n/ru_RU/LC_MESSAGES/recordings.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	recordings/i18n/sv_SE/LC_MESSAGES/recordings.po	16	# IssabelPBX language for recordings
+tlaniaPBX	restart/i18n/he_IL/LC_MESSAGES/restart.po	16	# IssabelPBX language template for restart
+tlaniaPBX	restart/i18n/restart.pot	5	# IssabelPBX language template for restart
+tlaniaPBX	ringgroups/i18n/he_IL/LC_MESSAGES/ringgroups.po	1	# Hebrew version for Ring Groups IssabelPBX Module.
+tlaniaPBX	ringgroups/i18n/ringgroups.pot	1	# IssabelPBX language template
+tlaniaPBX	ringgroups/i18n/ru_RU/LC_MESSAGES/ringgroups.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	setcid/i18n/he_IL/LC_MESSAGES/setcid.po	16	# IssabelPBX language template for setcid
+tlaniaPBX	setcid/i18n/setcid.pot	1	# IssabelPBX language template
+tlaniaPBX	sipsettings/i18n/he_IL/LC_MESSAGES/sipsettings.po	16	# IssabelPBX language template for sipsettings
+tlaniaPBX	sipsettings/i18n/ru_RU/LC_MESSAGES/sipsettings.po	16	# Russian IssabelPBX ver. translation
+tlaniaPBX	sipsettings/i18n/sipsettings.pot	1	# IssabelPBX language template
+tlaniaPBX	speeddial/i18n/fa_IR/LC_MESSAGES/speeddial.po	5	# IssabelPBX language template for speeddial
+tlaniaPBX	speeddial/i18n/he_IL/LC_MESSAGES/speeddial.po	16	# IssabelPBX language template for speeddial
+tlaniaPBX	speeddial/i18n/ja_JP/LC_MESSAGES/speeddial.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	speeddial/i18n/ja_JP/LC_MESSAGES/speeddial.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	speeddial/i18n/ja_JP/LC_MESSAGES/speeddial.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	speeddial/i18n/ja_JP/LC_MESSAGES/speeddial.po	33	# IssabelPBX language template for speeddial
+tlaniaPBX	speeddial/i18n/ru_RU/LC_MESSAGES/speeddial.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	speeddial/i18n/speeddial.pot	5	# IssabelPBX language template for speeddial
+tlaniaPBX	speeddial/i18n/sv_SE/LC_MESSAGES/speeddial.po	16	# IssabelPBX language for announcement
+tlaniaPBX	superfecta/i18n/en_US/LC_MESSAGES/superfecta.po	5	# IssabelPBX language template for superfecta
+tlaniaPBX	superfecta/i18n/superfecta.pot	5	# IssabelPBX language template for superfecta
+tlaniaPBX	superfecta/i18n/zh_CN/LC_MESSAGES/superfecta.po	5	# IssabelPBX language template for superfecta
+tlaniaPBX	timeconditions/i18n/he_IL/LC_MESSAGES/timeconditions.po	1	# Hebrew version for Time Conditions IssabelPBX Module.
+tlaniaPBX	timeconditions/i18n/ja_JP/LC_MESSAGES/timeconditions.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	timeconditions/i18n/ja_JP/LC_MESSAGES/timeconditions.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	timeconditions/i18n/ja_JP/LC_MESSAGES/timeconditions.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	timeconditions/i18n/ja_JP/LC_MESSAGES/timeconditions.po	33	# IssabelPBX language template for timeconditions
+tlaniaPBX	timeconditions/i18n/ru_RU/LC_MESSAGES/timeconditions.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	timeconditions/i18n/timeconditions.pot	5	# IssabelPBX language template for timeconditions
+tlaniaPBX	userman/i18n/bg/LC_MESSAGES/userman.po	16	# IssabelPBX language template for userman
+tlaniaPBX	userman/i18n/en_US/LC_MESSAGES/userman.po	16	# IssabelPBX language template for userman
+tlaniaPBX	userman/i18n/ja_JP/LC_MESSAGES/userman.po	16	# IssabelPBX language template for userman
+tlaniaPBX	userman/i18n/userman.pot	16	# IssabelPBX language template for userman
+tlaniaPBX	vmblast/i18n/he_IL/LC_MESSAGES/vmblast.po	16	# IssabelPBX language template for vmblast
+tlaniaPBX	vmblast/i18n/ru_RU/LC_MESSAGES/vmblast.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	vmblast/i18n/sv_SE/LC_MESSAGES/vmblast.po	16	# IssabelPBX Swedish language for vmblast
+tlaniaPBX	vmblast/i18n/vmblast.pot	1	# IssabelPBX language template
+tlaniaPBX	voicemail/i18n/he_IL/LC_MESSAGES/voicemail.po	16	# IssabelPBX language template for voicemail
+tlaniaPBX	voicemail/i18n/ja_JP/LC_MESSAGES/voicemail.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi
+tlaniaPBX	voicemail/i18n/ja_JP/LC_MESSAGES/voicemail.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).
+tlaniaPBX	voicemail/i18n/ja_JP/LC_MESSAGES/voicemail.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,
+tlaniaPBX	voicemail/i18n/ja_JP/LC_MESSAGES/voicemail.po	33	# IssabelPBX language template for voicemail
+tlaniaPBX	voicemail/i18n/ru_RU/LC_MESSAGES/voicemail.po	1	# Russian IssabelPBX ver. translation
+tlaniaPBX	voicemail/i18n/voicemail.pot	1	# IssabelPBX language template
+tlaniaPBX	weakpasswords/i18n/he_IL/LC_MESSAGES/weakpasswords.po	16	# IssabelPBX language template for weakpasswords
+tlaniaPBX	weakpasswords/i18n/weakpasswords.pot	1	# IssabelPBX language template

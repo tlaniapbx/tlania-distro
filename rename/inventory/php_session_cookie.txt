@@ -1,0 +1,136 @@
+tlania-agenda	modules/address_book/index.php	122	echo addressBookMicrosip($pDB, $dsnAsterisk, $pACL->getIdUser($_SESSION["issabel_user"]));
+tlania-agenda	modules/address_book/index.php	168	$id_user      = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	184	$isAdminGroup = $pACL->isUserAdministratorGroup($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	377	$user   = $_SESSION["issabel_user"];
+tlania-agenda	modules/address_book/index.php	729	$id_user   = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	730	$isAdminGroup = $pACL->isUserAdministratorGroup($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	941	$id_user      = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	974	$id_user = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	975	$isAdminGroup = $pACL->isUserAdministratorGroup($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	1108	$id_user = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	1244	$id_user    = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/index.php	1330	$id_user      = $pACL->getIdUser($_SESSION["issabel_user"]);
+tlania-agenda	modules/address_book/libs/agendaSecurity.lib.php	78	if (!isset($_SESSION['issabel_user'])) return agendaRestSameOrigin();
+tlania-agenda	modules/calendar/index.php	270	$_SESSION['issabel_user']
+tlania-agenda	modules/calendar/index.php	284	$id_user = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-control-panel	control_panel/index.php	159	$user = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user']))
+tlania-control-panel	control_panel/index.php	160	? $_SESSION['issabel_user'] : '';
+tlania-control-panel	control_panel/libs/paloServerSentEvents.class.php	110	$this->_sessionUser = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user']))
+tlania-control-panel	control_panel/libs/paloServerSentEvents.class.php	111	? $_SESSION['issabel_user'] : NULL;
+tlania-control-panel	control_panel/libs/paloServerSentEvents.class.php	325	&& (!isset($_SESSION['issabel_user']) || $_SESSION['issabel_user'] !== $this->_sessionUser))
+tlania-email_admin	modules/email_accounts/index.php	165	$userAccount = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-email_admin	modules/email_accounts/index.php	238	$userAccount = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-email_admin	modules/vacations/index.php	59	$setany = $pACL->hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'setanyemail');
+tlania-email_admin	modules/vacations/index.php	90	$id_user = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-email_admin	modules/vacations/index.php	119	$userAccount = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-email_admin	modules/vacations/index.php	238	$userAccount = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-email_admin	modules/vacations/index.php	327	$userAccount = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-extras	modules/meet/index.php	97	$pDB, (string)$_SESSION['issabel_user']);
+tlania-extras	modules/meet/index.php	198	if (!isset($_SESSION['issabel_user']) || !is_string($_SESSION['issabel_user'])) return FALSE;
+tlania-extras	modules/meet/index.php	201	$r = $pACL->isUserAdministratorGroup($_SESSION['issabel_user']);
+tlania-extras	modules/meet/index.php	209	$sUser = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user'])) ? $_SESSION['issabel_user'] : '';
+tlania-framework	framework/html/help/frameLeft.php	34	session_name("issabelSession");
+tlania-framework	framework/html/help/frameLeft.php	53	if(!empty($_SESSION['issabel_user'])) {
+tlania-framework	framework/html/help/frameLeft.php	54	$idUser = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-framework	framework/html/help/frameRight.php	28	session_name("issabelSession");
+tlania-framework	framework/html/help/frameRight.php	66	if(isset($_SESSION['issabel_user_permission']))
+tlania-framework	framework/html/help/frameRight.php	67	$arrMenu = $_SESSION['issabel_user_permission'];
+tlania-framework	framework/html/help/frameRight.php	83	$arrMenu = $_SESSION['issabel_user_permission'];
+tlania-framework	framework/html/help/index.php	29	session_name("issabelSession");
+tlania-framework	framework/html/index.php	66	session_name("issabelSession");
+tlania-framework	framework/html/index.php	83	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"unknown";
+tlania-framework	framework/html/index.php	86	session_name("issabelSession");
+tlania-framework	framework/html/index.php	158	$_SESSION['issabel_user'] = $_SESSION['2fa_user'];
+tlania-framework	framework/html/index.php	159	$_SESSION['issabel_pass'] = $pACL->sessionToken($_SESSION['2fa_user']);
+tlania-framework	framework/html/index.php	239	$_SESSION['issabel_user'] = $_POST['input_user'];
+tlania-framework	framework/html/index.php	240	$_SESSION['issabel_pass'] = $pACL->sessionToken($_POST['input_user']);
+tlania-framework	framework/html/index.php	256	if (isset($_SESSION['issabel_user']) &&
+tlania-framework	framework/html/index.php	257	isset($_SESSION['issabel_pass']) &&
+tlania-framework	framework/html/index.php	258	$pACL->checkSessionToken($_SESSION['issabel_user'], $_SESSION['issabel_pass'])) {
+tlania-framework	framework/html/index.php	260	$postLogin = get_post_login_redirect($pACL, $_SESSION['issabel_user']);
+tlania-framework	framework/html/index.php	266	setcookie('issaUser',$_SESSION['issabel_user']);
+tlania-framework	framework/html/index.php	267	$idUser = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-framework	framework/html/libs/paloSantoACL.class.php	959	* Credencial de sesión guardada en $_SESSION['issabel_pass']: derivada de la
+tlania-framework	framework/html/libs/paloSantoInstaller.class.php	183	if(isset($_SESSION['issabel_user_permission']))
+tlania-framework	framework/html/libs/paloSantoInstaller.class.php	184	unset($_SESSION['issabel_user_permission']);
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	88	if ($uissabel && isset($_SESSION['issabel_user_permission']))
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	89	return $_SESSION['issabel_user_permission'];
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	166	if ($uissabel) $_SESSION['issabel_user_permission'] = $arrMenuFiltered;
+tlania-framework	framework/html/libs/paloSantoNavigation.class.php	215	$user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : 'unknown';
+tlania-framework	framework/html/modules/_issabelutils/index.php	173	$idUser = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-framework	framework/html/modules/_issabelutils/index.php	231	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	137	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	151	$_SESSION['issabel_pass'] = $pACL->sessionToken($user);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	179	$arrSessionPermissions = $pMenu->filterAuthorizedMenus($pACL->getIdUser($_SESSION['issabel_user']));
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	231	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	259	if ($menu == '' || !isset($_SESSION['issabel_user'])) return $arrResult;
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	263	$uid = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	333	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-framework	framework/html/modules/_issabelutils/libs/issabelutils.lib.php	391	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-framework	framework/html/modules/registration/index.php	105	$user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : "";
+tlania-framework	framework/html/modules/registration/index.php	149	$user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : "";
+tlania-framework	framework/html/modules/userlist/index.php	83	$id_user_session = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-framework	framework/html/modules/userlist/index.php	88	$bViewAllUsers = hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'viewany');
+tlania-framework	framework/html/modules/userlist/index.php	93	$bEditAnyUser = hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'editany');
+tlania-framework	framework/html/modules/userlist/index.php	98	$bDeleteAnyUser = hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'deleteany');
+tlania-framework	framework/html/modules/userlist/index.php	159	($bEditAnyUser || $user[1] == $_SESSION['issabel_user'])
+tlania-framework	framework/html/modules/userlist/index.php	173	if (hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'create')) {
+tlania-framework	framework/html/modules/userlist/index.php	184	if (!hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'create')) {
+tlania-framework	framework/html/modules/userlist/index.php	202	$id_user_session = $pACL->getIdUser($_SESSION['issabel_user']);
+tlania-framework	framework/html/modules/userlist/index.php	203	$privileged = hasModulePrivilege($_SESSION['issabel_user'], $module_name, 'editany');
+tlania-framework	framework/html/modules/userlist/index.php	218	$_REQUEST['id_user'] = $pACL->getIdUser($_SESSION['issabel_user']); // HACK
+tlania-framework	framework/html/modules/userlist/index.php	349	if ($r && $pACL->getIdUser($_SESSION['issabel_user']) == $id_user) {
+tlania-framework	framework/html/modules/userlist/index.php	351	$_SESSION['issabel_pass'] = $pACL->sessionToken($_SESSION['issabel_user']);
+tlania-framework	framework/html/pbxapi/models/jwtauth.php	75	session_name("issabelSession");
+tlania-framework	framework/html/rest.php	59	session_name("issabelSession");
+tlania-framework	framework/html/rest.php	61	if (isset($_SESSION['issabel_user']) && isset($_SESSION['issabel_pass'])) {
+tlania-framework	framework/html/rest.php	62	$auth_user = $_SESSION['issabel_user'];
+tlania-framework	framework/html/rest.php	63	$auth_ok = $pACL->checkSessionToken($auth_user, $_SESSION['issabel_pass']);
+tlania-framework	framework/html/rest.php	64	$_SERVER['PHP_AUTH_USER'] = $_SESSION['issabel_user'];
+tlania-framework	framework/html/themes/farsi_rtl/themesetup.php	72	$extension = $pACL->getUserExtension($_SESSION['issabel_user']);
+tlania-framework	framework/html/themes/farsi_rtl/themesetup.php	76	"USER_LOGIN"                =>  $_SESSION['issabel_user'],
+tlania-framework	framework/html/themes/tania/themesetup.php	72	$extension = $pACL->getUserExtension($_SESSION['issabel_user']);
+tlania-framework	framework/html/themes/tania/themesetup.php	76	"USER_LOGIN"                =>  $_SESSION['issabel_user'],
+tlania-framework	framework/html/themes/tania2/themesetup.php	72	$extension = $pACL->getUserExtension($_SESSION['issabel_user']);
+tlania-framework	framework/html/themes/tania2/themesetup.php	76	"USER_LOGIN"                =>  $_SESSION['issabel_user'],
+tlania-framework	framework/html/themes/tania3/themesetup.php	72	$extension = $pACL->getUserExtension($_SESSION['issabel_user']);
+tlania-framework	framework/html/themes/tania3/themesetup.php	76	"USER_LOGIN"                =>  $_SESSION['issabel_user'],
+tlania-my_extension	modules/myex_config/index.php	51	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-pbx	modules/asterisk_cli/index.php	23	$user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
+tlania-pbx	modules/conference/index.php	207	$listaWC = $pConfWeb->listarConferencias($pACL->isUserAdministratorGroup($_SESSION['issabel_user']));
+tlania-pbx	modules/file_editor/index.php	47	$user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : '';
+tlania-pbx	modules/monitoring/index.php	54	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-pbx	modules/recordings/index.php	232	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-pbx	modules/recordings/libs/paloSantoRecordings.class.php	72	$username = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : '';
+tlania-pbx	modules/recordings/libs/paloSantoRecordings.class.php	83	$username = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : '';
+tlania-pbx	modules/voicemail/index.php	56	$user = isset($_SESSION['issabel_user'])?$_SESSION['issabel_user']:"";
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	117	session_name("issabelSession");
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	120	$user = (isset($_SESSION['issabel_user']) && is_string($_SESSION['issabel_user'])) ? $_SESSION['issabel_user'] : '';
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	135	setcookie("lang", $finallang, array('secure' => $issabel_sso_https, 'samesite' => 'Lax'));
+tlania-reports	modules/cdrreport/index.php	67	$user = $_SESSION['issabel_user'];
+tlania-reports	modules/missed_calls/index.php	68	$viewany = $pACL->hasModulePrivilege($_SESSION['issabel_user'],
+tlania-reports	modules/missed_calls/index.php	70	$sExtension = $viewany ? '' : $pACL->getUserExtension($_SESSION['issabel_user']);
+tlania-security	modules/sec_letsencrypt/installcert.php	29	session_name("issabelSession");
+tlania-security	modules/sec_letsencrypt/installcert.php	34	$issabel_user = isset($_SESSION["issabel_user"]) ? $_SESSION["issabel_user"] : "";
+tlania-system	modules/applet_admin/index.php	68	$arrApplets = $pAppletAdmin->getApplets_User($_SESSION["issabel_user"]);
+tlania-system	modules/applet_admin/index.php	106	$ok = $pAppletAdmin->setApplets_User($arrIDs_DAU, $_SESSION["issabel_user"]);
+tlania-system	modules/backup_restore/restore.php	29	session_name("issabelSession");
+tlania-system	modules/backup_restore/restore.php	31	$issabel_user = (isset($_SESSION["issabel_user"]))?$_SESSION["issabel_user"]:null;
+tlania-system	modules/dashboard/applets/Calendar/index.php	37	$issabeluser = $_SESSION['issabel_user'];
+tlania-system	modules/dashboard/applets/ProcessesStatus/index.php	148	} elseif (!$pACL->isUserAdministratorGroup($_SESSION['issabel_user'])) {
+tlania-system	modules/dashboard/applets/System/index.php	32	$issabeluser = $_SESSION['issabel_user'];
+tlania-system	modules/dashboard/index.php	37	$appletlist = $paloApplets->leerAppletsActivados($_SESSION["issabel_user"]);
+tlania-system	modules/dashboard/index.php	127	if (!$paloApplets->actualizarOrdenApplets($_SESSION["issabel_user"], $_REQUEST['appletorder'])) {
+tlania-system	modules/dashboard/libs/Applet_ReportForExtension.class.php	35	$issabeluser = $_SESSION['issabel_user'];
+tlania-system	modules/ping/generate.php	27	session_name("issabelSession");
+tlania-system	modules/ping/generate.php	29	$issabel_user = (isset($_SESSION["issabel_user"]))?$_SESSION["issabel_user"]:null;
+tlania-system	modules/shutdown/index.php	44	$user = isset($_SESSION['issabel_user']) ? $_SESSION['issabel_user'] : 'unknown';
+tlaniaPBX	dashboard/page.index.php	6	if (!empty($_SESSION['DASHBOARD_ISSABELPBX_BRAND'])) {
+tlaniaPBX	dashboard/page.index.php	7	define('DASHBOARD_ISSABELPBX_BRAND', $_SESSION['DASHBOARD_ISSABELPBX_BRAND']);
+tlaniaPBX	dashboard/page.index.php	12	$_SESSION['DASHBOARD_ISSABELPBX_BRAND'] = DASHBOARD_ISSABELPBX_BRAND;
+tlaniaPBX	userman/Userman.class.php	26	if (!empty($_SESSION['DASHBOARD_ISSABELPBX_BRAND'])) {
+tlaniaPBX	userman/Userman.class.php	27	define('DASHBOARD_ISSABELPBX_BRAND', $_SESSION['DASHBOARD_ISSABELPBX_BRAND']);
+tlaniaPBX	userman/Userman.class.php	32	$_SESSION['DASHBOARD_ISSABELPBX_BRAND'] = DASHBOARD_ISSABELPBX_BRAND;
+tlaniaPBX	userman/Userman.class.php	164	if (!empty($_SESSION['DASHBOARD_ISSABELPBX_BRAND'])) {
+tlaniaPBX	userman/Userman.class.php	165	define('DASHBOARD_ISSABELPBX_BRAND', $_SESSION['DASHBOARD_ISSABELPBX_BRAND']);
+tlaniaPBX	userman/Userman.class.php	170	$_SESSION['DASHBOARD_ISSABELPBX_BRAND'] = DASHBOARD_ISSABELPBX_BRAND;

@@ -1,0 +1,71 @@
+tlania-agenda	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-agenda	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	106	var d = saveEventDialog('/rest.php/' + getCurrentIssabelModule() + '/CalendarEvent');
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	135	events: '/rest.php/' + getCurrentIssabelModule() + '/CalendarEvent?format=fullcalendar',
+tlania-agenda	modules/calendar/themes/default/js/javascript.js	328	if (event_id != undefined && event_id != '') openEventDialog('/rest.php/' + getCurrentIssabelModule() + '/CalendarEvent/' + event_id);
+tlania-config_helpers	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-config_helpers	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-control-panel	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-control-panel	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-email_admin	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-email_admin	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-email_admin	setup/usr/lib/issabel-email/postfix-main.settings	2	# with "postconf -e" by issabel-email-config (the rest of main.cf stays as
+tlania-endpointconfig2	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-endpointconfig2	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	91	TFTP server from which configuration files may be downloaded. If the Issabel
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	94	of Issabel. This results in the TFTP directory configuration being absent, or
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	549	and static provisioning supported. Can be linked to the Issabel internal and
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	568	Remote reboot supported. Static provisioning supported for BT200, GXP140x (and Issabel),
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	52	<dd>La configuración predeterminada de fábrica de la mayoría de los endpoints soportados usan DHCP para obtener una dirección IP en la red local. El protocolo DHCP soporta el envío de parámetros además de una dirección IP disponible, tal co
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	357	<li>Atlinks: Temporis IP800. Parte de la familia Yealink. Soporta reinicio remoto y provisionamiento estático. Puede ser enlazado con la agenda interna y externa de Issabel. Soporta las siguientes propiedades adicionales: bridge, timezone, 
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	367	Soporta reinicio remoto. Provisionamiento estático soportado por BT200, GXP140x (y Issabel), GXP1450, y GXV series, no soportado para los demás. Puede ser enlazado con la agenda interna y externa de Issabel. Soporta las siguientes propiedad
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	383	Soporta reinicio remoto y provisionamiento estático. Puede ser enlazado con la agenda interna y externa de Issabel. Soporta las siguientes propiedades adicionales: bridge, timezone.</li>
+tlania-endpointconfig2	modules/endpoint_configurator/help/uk.hlp	91	TFTP-сервера, з якого можна завантажити файли конфігурації. Якщо сервер Issabel
+tlania-endpointconfig2	modules/endpoint_configurator/help/uk.hlp	94	Issabel. Це призводить до того, що конфігурація каталогу TFTP відсутня, або
+tlania-endpointconfig2	modules/endpoint_configurator/libs/endpointconfig.lib.php	196	return rtrim(sys_get_temp_dir(), '/').'/issabel-endpointconfig';
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloSantoEndpoints.class.php	463	exec('/usr/bin/issabel-endpointconfig --clearconfig 2>&1', $output, $ret);
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloSantoEndpoints.class.php	504	exec('/usr/bin/issabel-endpointconfig --applyconfig --progressfile '.escapeshellarg($logfile).' 2>&1',
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	308	$dir = rtrim(sys_get_temp_dir(), '/').'/issabel-endpointconfig-rss';
+tlania-extras	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-extras	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-firstboot	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-firstboot	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-firstboot	issabel-admin-passwords	1272	fwrite(STDERR, "FATAL: pbxapijwtsecret in /etc/issabel.conf must contain at least 32 random bytes encoded as Base64\n");
+tlania-firstboot	issabel-admin-passwords	1291	fwrite(STDERR, "FATAL: unable to save pbxapijwtsecret in /etc/issabel.conf\n");
+tlania-framework	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-framework	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-framework	framework/html/libs/SOAPhandler.class.php	222	$sWsdlFile = tempnam(sys_get_temp_dir(), 'issabel-wsdl-');
+tlania-framework	framework/html/libs/SOAPhandler.class.php	285	header('WWW-Authenticate: Basic realm="IssabelWebService"');
+tlania-framework	framework/html/pbxapi/index.php	37	// /etc/issabel.conf sets pbxapidebug=1..3 for troubleshooting.
+tlania-framework	framework/html/pbxapi/index.php	43	throw new RuntimeException('Missing pbxapijwtsecret in /etc/issabel.conf');
+tlania-framework	framework/html/rest.php	71	header('WWW-Authenticate: Basic realm="IssabelWebService"');
+tlania-framework	framework/html/rest.php	80	header('WWW-Authenticate: Basic realm="IssabelWebService"');
+tlania-geoip	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-geoip	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-my_extension	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-my_extension	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-packetbl	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-packetbl	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-pbx	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-pbx	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-portknock	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-portknock	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-prosody-auth	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-prosody-auth	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-reports	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-reports	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-security	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-security	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-storage	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-storage	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-system	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlania-system	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlaniaPBX	.gitleaks.toml	32	# Upstream default JWT key of pbxapi (public in IssabelFoundation/framework since 38ab9fb5;
+tlaniaPBX	.gitleaks.toml	33	# replaced by pbxapijwtsecret from /etc/issabel.conf in b97dbaf)
+tlania-distro	docker/endpointconfig/Dockerfile	4	# ../../endpointconfig2/issabel-endpointconfig2.spec and resolved by dnf (no
+tlania-distro	docker/endpointconfig/Dockerfile	29	spec=/src/endpointconfig2/issabel-endpointconfig2.spec; \
+tlania-distro	docker/endpointconfig/Dockerfile	33	-czf "SOURCES/issabel-endpointconfig2-$ver.tar.gz" endpointconfig2; \
+tlania-distro	docker/endpointconfig/Dockerfile	55	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-endpointconfig2/
+tlania-distro	docker/endpointconfig/Dockerfile	62	RUN set -e; rpm=$(ls /usr/src/issabel-endpointconfig2/issabel-endpointconfig2-*.noarch.rpm); \
+tlania-distro	docker/endpointconfig/Dockerfile	75	COPY docker/endpointconfig/issabel-endpointconfig-init /usr/local/sbin/issabel-endpointconfig-init
+tlania-distro	docker/endpointconfig/Dockerfile	77	RUN chmod 755 /usr/local/sbin/issabel-endpointconfig-init \

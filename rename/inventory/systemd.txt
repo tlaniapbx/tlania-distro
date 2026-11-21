@@ -1,0 +1,168 @@
+tlania-email_admin	setup/usr/lib/sysusers.d/issabel-email.conf	1	# issabel-email_admin system users (systemd-sysusers, run from %post)
+tlania-email_admin	tests/e1_packaging_test.sh	53	check "spec: systemd-sysusers for issabel-email.conf" grep -q 'systemd-sysusers %{_sysusersdir}/issabel-email.conf' <<<"$POST"
+tlania-endpointconfig2	setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf	1	# Installed by issabel-endpointconfig2 as
+tlania-endpointconfig2	setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf	2	# /usr/lib/systemd/system/tftp.service.d/issabel-endpointconfig.conf
+tlania-endpointconfig2	tests/packaging_test.sh	12	DROPIN=$REPO/setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf
+tlania-firstboot	tests/firstboot_unit_test.sh	2	# issabel-firstboot.service debe mostrar sus diálogos en la consola que le pertenece:
+tlania-framework	additionals/etc/init.d/generic-cloexec	6	# los verbos que usa la interfaz de Issabel (systemctl link/edit/... daría acceso root)
+tlania-geoip	README.md	32	- **Actualización:** un temporizador de systemd (`issabel-geoip-update.timer`, diario con retardo
+tlania-geoip	setup/usr/lib/systemd/system-preset/90-issabel-geoip.preset	1	# Actualización diaria de datos GeoIP (issabel-geoip): habilitada por %systemd_post
+tlania-geoip	setup/usr/lib/systemd/system-preset/90-issabel-geoip.preset	2	enable issabel-geoip-update.timer
+tlania-geoip	setup/usr/lib/systemd/system/issabel-geoip-update.service	2	Description=Update the Issabel GeoIP country data (DB-IP lite or MaxMind GeoLite2)
+tlania-geoip	setup/usr/lib/systemd/system/issabel-geoip-update.service	8	ExecStart=/usr/libexec/issabel-geoip/geoip-update
+tlania-geoip	setup/usr/lib/systemd/system/issabel-geoip-update.service	13	# issabel-notification como asterisk, la tabla de notificaciones en acl.db.
+tlania-geoip	setup/usr/lib/systemd/system/issabel-geoip-update.service	17	StateDirectory=issabel-geoip
+tlania-geoip	setup/usr/lib/systemd/system/issabel-geoip-update.timer	2	Description=Daily update of the Issabel GeoIP country data
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	4	# Lo ejecuta issabel-geoip-update.service (timer); es seguro ejecutarlo a mano como root.
+tlania-geoip	tests/packaging_test.sh	10	SERVICE=$UNITS/issabel-geoip-update.service
+tlania-geoip	tests/packaging_test.sh	11	TIMER=$UNITS/issabel-geoip-update.timer
+tlania-geoip	tests/packaging_test.sh	49	grep -Eq '^[^#]*(curl|wget|geoip_update\.sh|/issabel-geoip/geoip-update|systemctl[[:space:]]+start[[:space:]]+[^ ]*\.service)' <<<"$SCRIPTS"
+tlania-geoip	tests/packaging_test.sh	51	check "spec: %systemd_post on the timer" grep -q '^%systemd_post issabel-geoip-update.timer' <<<"$SCRIPTS"
+tlania-geoip	tests/packaging_test.sh	52	check "spec: %systemd_preun on timer and service" grep -q '^%systemd_preun issabel-geoip-update.timer issabel-geoip-update.service' <<<"$SCRIPTS"
+tlania-geoip	tests/packaging_test.sh	53	check "spec: %systemd_postun_with_restart on the timer" grep -q '^%systemd_postun_with_restart issabel-geoip-update.timer' <<<"$SCRIPTS"
+tlania-geoip	tests/packaging_test.sh	58	check "%install: units in %{_unitdir}" grep -q '%{buildroot}%{_unitdir}/issabel-geoip-update.timer' <<<"$INSTALL"
+tlania-geoip	tests/packaging_test.sh	59	check "%files: service unit" grep -qx '%{_unitdir}/issabel-geoip-update.service' <<<"$FILES"
+tlania-geoip	tests/packaging_test.sh	60	check "%files: timer unit" grep -qx '%{_unitdir}/issabel-geoip-update.timer' <<<"$FILES"
+tlania-geoip	tests/packaging_test.sh	76	check "service: runs the libexec updater" grep -qx 'ExecStart=/usr/libexec/issabel-geoip/geoip-update' "$SERVICE"
+tlania-geoip	tests/packaging_test.sh	92	sed "s|^ExecStart=/usr/libexec/issabel-geoip/|ExecStart=$LIBEXEC/|" "$SERVICE" >"$V/issabel-geoip-update.service"
+tlania-geoip	tests/packaging_test.sh	95	"$V/issabel-geoip-update.service" "$V/issabel-geoip-update.timer"
+tlania-packetbl	ChangeLog	3	- First Issabel release for Centos with proper systemd and config files
+tlania-packetbl	packetbl.service	3	Documentation=file:///usr/share/doc/issabel-packetbl/README.md
+tlania-packetbl	packetbl.service	4	After=issabel-firewall.service network-online.target nss-lookup.target
+tlania-packetbl	packetbl.service	14	# Cadena "packetbl" en la tabla inet issabel (queue num 1 bypass): falla en abierto
+tlania-packetbl	tests/check_spec.sh	46	yes_ "grep -q '^After=.*issabel-firewall.service' $UNIT && grep -q '^After=.*network-online.target' $UNIT" 'After=issabel-firewall.service network-online.target'
+tlania-pbx	setup/etc/systemd/system/festival.service	6	# los binarios se instalen a mano. Se habilita desde la página Festival de Issabel.
+tlania-pbx	tests/packaging_test.sh	2	# Comprobaciones estáticas de empaquetado de issabel-pbx en EL10 (AlmaLinux 10, dnf, systemd).
+tlania-portknock	README.md	27	Descifrar y autorizar es tarea del validador. En Issabel, la unidad `issabel-portknock.service`
+tlania-security	modules/sec_portknock_if/libs/paloSantoPortKnockInterfaces.class.php	119	/* Reinicia issabel-portknock.service para que los listeners sigan a portknock_eth.
+tlania-security	modules/sec_portknock_if/libs/paloSantoPortKnockInterfaces.class.php	121	* systemctl restart issabel-portknock.service; array argv, sin shell. */
+tlania-security	setup/usr/lib/systemd/system/issabel-firewall.service	6	# path is installed (the Issabel rules are not loaded) and a warning is
+tlania-security	setup/usr/lib/systemd/system/issabel-firewall.service	19	ExecStart=/usr/share/issabel/privileged/fwconfig --boot
+tlania-security	setup/usr/lib/systemd/system/issabel-firewall.service	20	ExecReload=/usr/share/issabel/privileged/fwconfig --boot
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	2	Description=Issabel port knocking listeners (udp-portknock)
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	4	After=network-online.target issabel-firewall.service
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	6	# udp-portknock comes from issabel-portknock (only Recommends): without it the
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	14	# applied with "systemctl restart issabel-portknock".
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	17	ExecStart=/usr/libexec/issabel-portknock-launcher
+tlania-security	setup/usr/libexec/issabel-f2b-nft	23	*                      fwconfig (issabel-firewall.service), que conserva los
+tlania-security	setup/usr/libexec/issabel-portknock-launcher	16	* ExecStart de issabel-portknock.service (root). Inicia un listener udp-portknock
+tlania-security	tests/fw_nft_test.php	704	echo "--- issabel-firewall.service\n";
+tlania-security	tests/fw_nft_test.php	705	$unit = (string)@file_get_contents("$ROOT/setup/usr/lib/systemd/system/issabel-firewall.service");
+tlania-security	tests/fw_nft_test.php	706	foreach (array('Type=oneshot', 'RemainAfterExit=yes', 'ExecStart=/usr/share/issabel/privileged/fwconfig --boot',
+tlania-security	tests/packaging_test.sh	61	check "spec: enables issabel-firewall.service" grep -q 'systemctl enable issabel-firewall.service' <<<"$POST"
+tlania-security	tests/packaging_test.sh	100	check "%files: systemd units" grep -Eq '^%\{_unitdir\}/issabel-\*\.service' <<<"$FILES"
+tlania-security	tests/pk_portknock_test.php	3	* Port knocking: issabel-portknock.service y su launcher (un
+tlania-security	tests/pk_portknock_test.php	15	$UNIT = "$REPO/setup/usr/lib/systemd/system/issabel-portknock.service";
+tlania-security	tests/pk_portknock_test.php	20	ok(isset($unit['Service']['ExecStart']) && $unit['Service']['ExecStart'] === '/usr/libexec/issabel-portknock-launcher',
+tlania-storage	setup/usr/lib/systemd/system/storage.path	2	Description=Issabel storage module request watcher
+tlania-storage	setup/usr/lib/systemd/system/storage.path	6	PathChanged=/usr/share/issabel/storage/
+tlania-storage	setup/usr/lib/systemd/system/storage.service	2	Description=Issabel storage module mount and unmount requests
+tlania-storage	setup/usr/lib/systemd/system/storage.service	6	ExecStart=/usr/libexec/issabel-storage/storage.sh
+tlania-storage	tests/packaging_test.sh	72	check "preset: enables storage.path" grep -Fxq 'enable storage.path' "$REPO/setup/usr/lib/systemd/system-preset/90-issabel-storage.preset"
+tlania-storage	tests/packaging_test.sh	76	grep -Fxq 'ExecStart=/usr/libexec/issabel-storage/storage.sh' "$UNITS/storage.service"
+tlania-system	setup/usr/share/issabel/privileged/hardware_detector	32	# Se ejecuta como root mediante issabel-helper. Los servicios se manejan con systemctl y
+tlania-system	setup/usr/share/issabel/privileged/rchkconfig	48	'issabeldialer' => 'issabeldialer.service',
+tlania-system	tests/packaging_test.sh	2	# Comprobaciones estáticas de empaquetado de issabel-system en EL10 (AlmaLinux 10, dnf, systemd).
+tlania-system	tests/time_maint_test.php	228	array(array('is-enabled', 'issabeldialer'), array('systemctl', 'is-enabled', 'issabeldialer.service')),
+tlaniaPBX	README.md	47	- **`amportal`, `issabelpbx_engine`, `start_asterisk`:** localizan la unidad de systemd con
+tlaniaPBX	docs/modernization/COMMITS.md	222	Task T15 of odd/tasks/issabelpbx-el10.md (spec S8): Asterisk 13 to 24 accepted by install_amp, graceful Asterisk stop under systemd, amportal loading settings with eval and escapeshellarg, the %pretrans cleanup of the el8 cron file, and the
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	12	issabel/base:alma10        (EL10 + systemd + Apache/PHP-FPM remi-8.5 + MariaDB 11.8)
+tlaniaPBX	docs/modernization/MODERNIZATION_STATUS.md	8	Modernización integral de issabelPBX para Tlania: AlmaLinux 10 x86_64 / Asterisk 24 / PHP 8.5 (piso 8.3) / MariaDB 11.8 / Apache 2.4 + PHP-FPM / PJSIP / CDR-CEL ODBC / systemd / RPM-DNF.
+tlaniaPBX	docs/modernization/README.md	3	Programa de auditoría y modernización integral de issabelPBX: AlmaLinux 10 x86_64, Asterisk 24, PHP 8.5 (piso de compatibilidad 8.3), MariaDB 11.8, PJSIP, CDR/CEL por ODBC, systemd, RPM/DNF.
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	22	issabel-firstboot.service: Main process exited, code=killed, status=1/HUP
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	23	issabel-firstboot.service: Failed with result 'signal'.
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	32	systemd[1]: Starting issabel-firstboot.service...
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	33	systemd[1]: issabel-firstboot.service: Deactivated successfully.
+tlaniaPBX	docs/modernization/install-el10/08-reinicio.md	34	systemd[1]: Finished issabel-firstboot.service.
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	52	systemctl is-active firewalld issabel-firewall    # inactive active
+tlaniaPBX	docs/modernization/install-el10/10-firewall.md	57	`issabel-firewall.service` vuelve a cargar las reglas en cada arranque.
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	281	| GeoLite2 sin actualización periódica | Sin cambio: `issabel-geoip-update.timer` (diario) está activo; falta solo la clave de MaxMind |
+tlaniaPBX	tests/real-server/11_services.sh	393	systemctl status issabel-geoip-update.service --no-pager 2>/dev/null | sed -n '3p;$p' | cut -c1-160 | sed 's/^/  geoip-update: /'
+tlaniaPBX	tests/upgrade/README.md	20	2. **Instalación vieja.** Contenedor nuevo `issabel-upgrade-test` (systemd, sin
+tlaniaPBX	tests/upgrade/rpm_upgrade_test.sh	105	d=etc/systemd/system/issabel-docker-init.service.d
+tlaniaPBX	tests/upgrade/rpm_upgrade_test.sh	137	inc rm -f /etc/systemd/system/issabel-docker-init.service.d/upgrade-test-hold.conf
+tlaniaPBX	tests/upgrade/rpm_upgrade_test.sh	139	if inc systemctl start issabel-docker-init; then
+tlania-distro	docker/README.md	11	| `issabel/base:alma10` | `almalinux/10-init:10.2` (systemd, x86_64, fijada por digest) + EPEL + CRB + Apache, PHP-FPM, MariaDB, SQLite y bibliotecas de ejecución. Apache y PHP-FPM corren como usuario `asterisk` (uid 5000), igual que en Iss
+tlania-distro	docker/README.md	12	| `issabel/pbx:alma10-ast24.0.0` | Parte de la base y agrega Asterisk compilado desde el código fuente (pjproject incluido, `BUILD_NATIVE` desactivado, sin chan_sip), una unidad systemd y una configuración mínima de prueba. |
+tlania-distro	docker/README.md	99	`issabel-docker-init` (unidad `issabel-docker-init.service`, después de `mariadb` y `asterisk`) detecta issabelPBX por `/usr/src/issabelPBX/framework/install_amp` y:
+tlania-distro	docker/README.md	146	- `issabel-smallmodules-init` corre el `%pre`/`%post` de los cuatro paquetes en el primer arranque, después de `issabel-endpointconfig-init` (que a su vez arranca unos minutos después del contenedor). geoip habilita y arranca `issabel-geoip
+tlania-distro	docker/README.md	148	- Las invitaciones de Issabel Meet salen por `sendmail`: `postfix` queda habilitado por la capa de correo pero inactivo en el primer arranque (`systemctl start postfix`).
+tlania-distro	docker/agendamodule/Dockerfile	43	COPY docker/agendamodule/issabel-agendamodule-init.service /etc/systemd/system/issabel-agendamodule-init.service
+tlania-distro	docker/agendamodule/Dockerfile	45	&& systemctl enable issabel-agendamodule-init.service
+tlania-distro	docker/agendamodule/issabel-agendamodule-init.service	2	Description=Issabel agenda module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/agendamodule/issabel-agendamodule-init.service	5	After=issabel-securitymodule-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/agendamodule/issabel-agendamodule-init.service	6	Requires=issabel-securitymodule-init.service mariadb.service
+tlania-distro	docker/agendamodule/issabel-agendamodule-init.service	11	ExecStart=/usr/local/sbin/issabel-agendamodule-init
+tlania-distro	docker/base/Dockerfile	1	# Issabel base image: AlmaLinux 10 + systemd + web/DB runtime.
+tlania-distro	docker/controlpanel/Dockerfile	80	COPY docker/controlpanel/issabel-controlpanel-init.service /etc/systemd/system/issabel-controlpanel-init.service
+tlania-distro	docker/controlpanel/Dockerfile	82	&& systemctl enable issabel-controlpanel-init.service
+tlania-distro	docker/controlpanel/issabel-controlpanel-init.service	2	Description=Issabel Operator Panel first-boot install (docker, runs the RPM scriptlets of issabel-control-panel)
+tlania-distro	docker/controlpanel/issabel-controlpanel-init.service	5	After=issabel-smallmodules-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/controlpanel/issabel-controlpanel-init.service	6	Requires=issabel-smallmodules-init.service
+tlania-distro	docker/controlpanel/issabel-controlpanel-init.service	11	ExecStart=/usr/local/sbin/issabel-controlpanel-init
+tlania-distro	docker/emailmodule/Dockerfile	92	COPY docker/emailmodule/issabel-emailmodule-init.service /etc/systemd/system/issabel-emailmodule-init.service
+tlania-distro	docker/emailmodule/Dockerfile	95	&& systemctl enable issabel-emailmodule-init.service
+tlania-distro	docker/emailmodule/issabel-emailmodule-init.service	2	Description=Issabel email module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/emailmodule/issabel-emailmodule-init.service	5	After=issabel-agendamodule-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/emailmodule/issabel-emailmodule-init.service	6	Requires=issabel-agendamodule-init.service mariadb.service
+tlania-distro	docker/emailmodule/issabel-emailmodule-init.service	11	ExecStart=/usr/local/sbin/issabel-emailmodule-init
+tlania-distro	docker/endpointconfig/Dockerfile	25	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build unzip systemd-rpm-macros && dnf clean all
+tlania-distro	docker/endpointconfig/Dockerfile	76	COPY docker/endpointconfig/issabel-endpointconfig-init.service /etc/systemd/system/issabel-endpointconfig-init.service
+tlania-distro	docker/endpointconfig/Dockerfile	78	&& systemctl enable issabel-endpointconfig-init.service
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	2	Description=Issabel endpoint configurator first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	5	After=issabel-emailmodule-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	6	Requires=issabel-emailmodule-init.service mariadb.service
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	11	ExecStart=/usr/local/sbin/issabel-endpointconfig-init
+tlania-distro	docker/framework/Dockerfile	36	&& systemctl disable issabel-firstboot.service amportal-reload.service
+tlania-distro	docker/framework/Dockerfile	40	COPY tlania-distro/docker/framework/issabel-docker-init.service /etc/systemd/system/issabel-docker-init.service
+tlania-distro	docker/framework/Dockerfile	44	&& systemctl enable issabel-docker-init.service \
+tlania-distro	docker/framework/issabel-docker-init.service	2	Description=Issabel first-boot initialisation (docker, non-interactive)
+tlania-distro	docker/framework/issabel-docker-init.service	3	# asterisk.service: the issabelPBX layer runs install_amp, which needs a
+tlania-distro	docker/framework/issabel-docker-init.service	13	EnvironmentFile=/etc/issabel-docker.env
+tlania-distro	docker/framework/issabel-docker-init.service	14	ExecStart=/usr/local/sbin/issabel-docker-init
+tlania-distro	docker/framework/issabel-docker-init.service	15	# install_amp installs every issabelPBX module: allow time.
+tlania-distro	docker/myextension/Dockerfile	38	COPY docker/myextension/issabel-myextension-init.service /etc/systemd/system/issabel-myextension-init.service
+tlania-distro	docker/myextension/Dockerfile	40	&& systemctl enable issabel-myextension-init.service
+tlania-distro	docker/myextension/issabel-myextension-init.service	2	Description=Issabel my_extension module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/myextension/issabel-myextension-init.service	5	After=issabel-systemmodule-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/myextension/issabel-myextension-init.service	6	Requires=issabel-systemmodule-init.service mariadb.service
+tlania-distro	docker/myextension/issabel-myextension-init.service	11	ExecStart=/usr/local/sbin/issabel-myextension-init
+tlania-distro	docker/pbxmodule/Dockerfile	37	COPY docker/pbxmodule/issabel-pbxmodule-init.service /etc/systemd/system/issabel-pbxmodule-init.service
+tlania-distro	docker/pbxmodule/Dockerfile	39	&& systemctl enable issabel-pbxmodule-init.service
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init.service	2	Description=Issabel pbx module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init.service	3	# Needs issabelPBX installed (issabel-docker-init), MariaDB and Asterisk.
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init.service	4	After=issabel-docker-init.service mariadb.service asterisk.service
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init.service	5	Requires=issabel-docker-init.service mariadb.service
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init.service	11	ExecStart=/usr/local/sbin/issabel-pbxmodule-init
+tlania-distro	docker/reportsmodule/Dockerfile	38	COPY docker/reportsmodule/issabel-reportsmodule-init.service /etc/systemd/system/issabel-reportsmodule-init.service
+tlania-distro	docker/reportsmodule/Dockerfile	40	&& systemctl enable issabel-reportsmodule-init.service
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init.service	2	Description=Issabel reports module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init.service	5	After=issabel-myextension-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init.service	6	Requires=issabel-myextension-init.service mariadb.service
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init.service	11	ExecStart=/usr/local/sbin/issabel-reportsmodule-init
+tlania-distro	docker/securitymodule/Dockerfile	62	COPY docker/securitymodule/issabel-securitymodule-init.service /etc/systemd/system/issabel-securitymodule-init.service
+tlania-distro	docker/securitymodule/Dockerfile	64	&& systemctl enable issabel-securitymodule-init.service
+tlania-distro	docker/securitymodule/issabel-securitymodule-init.service	2	Description=Issabel security module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/securitymodule/issabel-securitymodule-init.service	5	After=issabel-myextension-init.service issabel-reportsmodule-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/securitymodule/issabel-securitymodule-init.service	6	Requires=issabel-myextension-init.service mariadb.service
+tlania-distro	docker/securitymodule/issabel-securitymodule-init.service	11	ExecStart=/usr/local/sbin/issabel-securitymodule-init
+tlania-distro	docker/smallmodules/Dockerfile	2	# issabel-geoip (x86_64: GeoIP country data updater, systemd timer),
+tlania-distro	docker/smallmodules/Dockerfile	24	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build systemd-rpm-macros gcc-c++ GeoIP-devel \
+tlania-distro	docker/smallmodules/Dockerfile	62	COPY docker/smallmodules/issabel-smallmodules-init.service /etc/systemd/system/issabel-smallmodules-init.service
+tlania-distro	docker/smallmodules/Dockerfile	64	&& systemctl enable issabel-smallmodules-init.service
+tlania-distro	docker/smallmodules/issabel-smallmodules-init.service	2	Description=Issabel small modules first-boot install (docker, runs the RPM scriptlets of geoip, prosody-auth, storage and extras)
+tlania-distro	docker/smallmodules/issabel-smallmodules-init.service	5	After=issabel-endpointconfig-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/smallmodules/issabel-smallmodules-init.service	6	Requires=issabel-endpointconfig-init.service
+tlania-distro	docker/smallmodules/issabel-smallmodules-init.service	11	ExecStart=/usr/local/sbin/issabel-smallmodules-init
+tlania-distro	docker/systemmodule/Dockerfile	47	COPY docker/systemmodule/issabel-systemmodule-init.service /etc/systemd/system/issabel-systemmodule-init.service
+tlania-distro	docker/systemmodule/Dockerfile	49	&& systemctl enable issabel-systemmodule-init.service
+tlania-distro	docker/systemmodule/issabel-systemmodule-init.service	2	Description=Issabel system module first-boot install (docker, runs the RPM scriptlets)
+tlania-distro	docker/systemmodule/issabel-systemmodule-init.service	3	# Needs the framework databases (issabel-docker-init), MariaDB and the pbx
+tlania-distro	docker/systemmodule/issabel-systemmodule-init.service	5	After=issabel-pbxmodule-init.service issabel-docker-init.service mariadb.service
+tlania-distro	docker/systemmodule/issabel-systemmodule-init.service	6	Requires=issabel-pbxmodule-init.service mariadb.service
+tlania-distro	docker/systemmodule/issabel-systemmodule-init.service	11	ExecStart=/usr/local/sbin/issabel-systemmodule-init
+tlania-distro	docker/tests/gui_functional_a.sh	30	pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "issabel*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
+tlania-distro	docker/tests/gui_functional_b.sh	27	pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "issabel*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
+tlania-distro	docker/tests/gui_modules_test.sh	19	pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "issabel*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
+tlania-distro	docker/tests/gui_modules_test.sh	24	failed=$($D exec "$C" sh -c 'systemctl list-units --failed --no-legend "issabel*" | awk "{print \$1}"' 2>/dev/null)
+tlania-distro	docker/tests/smoke.sh	49	inpbx systemctl is-active --quiet issabel-docker-init && pass "issabel-docker-init done" || bad "issabel-docker-init failed"

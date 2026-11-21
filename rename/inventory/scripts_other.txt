@@ -1,0 +1,253 @@
+tlania-config_helpers	issabel-change-language	185	selLang=$((dialog --backtitle "Issabel" --no-tags \
+tlania-config_helpers	issabel-change-sip	42	BACKTITLE=Issabel
+tlania-config_helpers	issabel-change-sip	52	selSIP=$((dialog --backtitle "Issabel" --no-tags \
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	27	ETC=${ISSABEL_EMAIL_ETC:-/etc}
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	28	SETTINGS=${ISSABEL_EMAIL_SETTINGS:-$(dirname "$(readlink -f "$0")")}
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	44	SASLDB_OWNER=${ISSABEL_EMAIL_SASLDB_OWNER:-root:mail}
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	47	err() { echo "issabel-email-config: $*" >&2; errors=$((errors + 1)); }
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	69	[ -e "$file.issabel-orig" ] && return 0
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	70	cp -p "$file" "$file.issabel-orig" || err "failed to back up $file"
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-email-config	163	-e '/^[[:space:]]*https?[[:space:]]+cmd=/s/^/#issabel-disabled: /' \
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	38	WEB_USER=${ISSABEL_WEBMAIL_USER:-asterisk}
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	40	MARKER='Issabel webmail: written by issabel-webmail-config'
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	45	echo "issabel-webmail-config: roundcubemail is not installed, nothing to do"
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	65	echo "issabel-webmail-config: $CONFIG was changed by hand: it and the database user are left as they are"
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	85	\$config['product_name'] = 'Issabel Webmail';
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	113	pw=$(sed -n 's/^mysqlrootpwd=//p' "$ISSABEL_CONF" 2>/dev/null | head -1)
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	122	echo "issabel-webmail-config: MariaDB is not running, database setup queued for firstboot"
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	125	echo "issabel-webmail-config: MariaDB is not running, database not configured" >&2
+tlania-email_admin	setup/usr/lib/issabel-email/issabel-webmail-config	131	echo "issabel-webmail-config: Roundcube schema created in $DB"
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/Extension.py	89	'''Read the bindport keyword of an issabelPBX {tech}settings table'''
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/ami.py	338	secret = read_issabel_conf_value('amiadminpwd', issabel_conf)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/ami.py	340	secret = 'issabel789'
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	30	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	33	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	34	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	35	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	106	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	34	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	35	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	36	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	37	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atlinks.py	30	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atlinks.py	32	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atlinks.py	33	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/AudioCodes.py	31	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/AudioCodes.py	32	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	33	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	34	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	35	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	36	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	147	for sPathName in glob.glob(issabel.BaseEndpoint.TFTP_DIR + '/P0S*.sb2'):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	152	logging.error('Failed to find firmware file P0S*.sb2 in ' + issabel.BaseEndpoint.TFTP_DIR)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	161	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/CiscoSPA.py	37	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/CiscoSPA.py	38	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Damall.py	30	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Damall.py	31	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Damall.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Digium.py	41	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	30	import issabel.vendor.Grandstream
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	31	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	32	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	39	class Endpoint(issabel.vendor.Grandstream.Endpoint):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Escene.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Escene.py	31	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Escene.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	32	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	33	import issabel.vendor.Atcom
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	34	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	36	class Endpoint(issabel.vendor.Atcom.Endpoint):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	125	return issabel.vendor.Atcom.Endpoint._transferConfig2Phone(self, sConfigFile)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	37	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	38	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	39	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	40	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	30	import issabel.vendor.Grandstream
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	34	class Endpoint(issabel.vendor.Grandstream.Endpoint):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	77	'P3316' :   'Issabel - Internal',
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	79	'P3312' :   'Issabel - External',
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/INCOM.py	33	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/INCOM.py	34	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/INCOM.py	35	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/LGERICSSON.py	31	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/LGERICSSON.py	32	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Linksys.py	37	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Linksys.py	38	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	29	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	60	os.makedirs(issabel.BaseEndpoint.TFTP_DIR + sDir, 0o775)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	77	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	30	import issabel.vendor.Escene
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	36	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	37	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	39	class Endpoint(issabel.vendor.Escene.Endpoint):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	33	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	34	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	35	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	102	sConfigPath = '%s/snom%s.htm' % (issabel.BaseEndpoint.TFTP_DIR, sModel)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/VOPTech.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/VOPTech.py	31	import issabel.vendor.Atcom
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/VOPTech.py	33	class Endpoint(issabel.vendor.Atcom.Endpoint):
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Xorcom.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Yealink.py	32	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Yealink.py	33	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	29	import issabel.BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	61	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	69	os.makedirs(issabel.BaseEndpoint.TFTP_DIR + '/' + sModel, 0o775)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/_webclient.py	14	namespace that issabel-endpointconfig imports as issabel.vendor.<NAME>.
+tlania-firstboot	generate_self_signed.sh	21	Issabel
+tlania-firstboot	issabel-firstboot	17	issabel_activate_firewall(){
+tlania-firstboot	issabel-firstboot	19	dialog --colors --title "\Z1 Attention" --backtitle "Issabel Firewall Settings" --ok-label "Continue" --msgbox "Default Firewall Rules will be activated on the system upon finishing the installation.\n\nIf you want to review or modify the a
+tlania-firstboot	issabel-firstboot	30	echo "Firewall can't be actived. Please activated your Firewall from from Issabel web interface: Security > Firewall > Firewall Rules."
+tlania-framework	additionals/etc/init.d/generic-cloexec	16	asterisk|httpd|postfix|mariadb|mysqld|prosody|openfire|hylafax|issabeldialer|issabel-portknock) ;;
+tlania-framework	additionals/usr/local/sbin/motd.sh	20	echo -e "  O \e[96m@ \e[91m@    \e[0mIssabel is a product meant to be configured through a web browser."
+tlania-framework	additionals/usr/local/sbin/motd.sh	26	echo "To access your Issabel System, using a separate workstation (PC/MAC/Linux)"
+tlania-framework	additionals/usr/local/sbin/motd.sh	65	echo -e "\e[1mYour opportunity to give back: \e[4mhttp://www.patreon.com/issabel\e[0m"
+tlania-framework	framework/setup/usr/share/issabel/privileged/change_issabel_passwords	77	echo -e "Change Issabel passwords"
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	31	DATADIR=${ISSABEL_GEOIP_DATADIR:-/usr/share/GeoIP}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	32	KEY_CONF=${ISSABEL_GEOIP_KEY_CONF:-/etc/geoip_key.conf}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	35	CURL=${ISSABEL_GEOIP_CURL:-/usr/bin/curl}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	36	UNZIP=${ISSABEL_GEOIP_UNZIP:-/usr/bin/unzip}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	37	RUNUSER=${ISSABEL_GEOIP_RUNUSER:-/usr/sbin/runuser}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	39	MIN_V4_NETWORKS=${ISSABEL_GEOIP_MIN_V4:-1000}
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	52	log() { echo "issabel-geoip-update: $*" >&2; }
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-update	165	work=$(mktemp -d "$DATADIR/.issabel-geoip.XXXXXXXX")
+tlania-storage	setup/usr/share/issabel/privileged/storage	242	stage=$(mktemp -d "$STAGE_PARENT/issabel-storage.XXXXXX") || die "mktemp failed"
+tlania-system	setup/usr/sbin/issabel_migration.sh	264	if grep -qE 'id="elastix" ver="4|id="elastix" ver="2.5|id="issabelpbx" ver="2.11' $DATADIR/backup/versions.xml
+tlania-system	setup/usr/sbin/issabel_migration.sh	274	if grep -qE 'id="freepbx" ver="2.11|id="issabelpbx" ver="2.11' $DATADIR/backup/versions.xml
+tlania-system	setup/usr/sbin/issabel_migration.sh	529	rm -f -- "$ISSABEL_CONF_TMP"
+tlania-system	setup/usr/sbin/issabel_migration.sh	543	echo "Updating IssabelPBX module: $i"
+tlaniaPBX	dynroute/update_i18n.sh	3	/bin/sed -i 's/PACKAGE VERSION/IssabelPBX dynroute module/g' i18n/dynroute.pot
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	24	move_issabelpbxconf() {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	29	echo "unable to move, IssabelPBX will function fine but you will"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	38	if [ -z "$ISSABELPBX_CONF" ]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	43	move_issabelpbxconf
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	69	write_issabelpbxconf() {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	70	if [ ! -e $ISSABELPBX_CONF  ]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	73	cat > $ISSABELPBX_CONF <<-EOF
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	90	echo "unable to move, IssabelPBX will function fine but you will"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	131	echo "ERROR: cannot read $_acp_file, IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	248	echo "ERROR: $_gac_name failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	252	echo "ERROR: $_gac_name output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	260	echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	274	if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	292	write_issabelpbxconf
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	295	echo "IssabelPBX config file not found!";
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	296	echo "Have you installed IssabelPBX?";
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	306	echo "ignoring $AMPBIN/amportal: amportal is updated by the issabelPBX package"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	352	for VAR in "$CURDIR"/issabelpbx_engine_hook_*
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	367	for VAR in "$AMPBIN"/issabelpbx_engine_hook_*; do
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	434	echo "WARNING: not changing permissions of '$1' ($_iop_real): outside the IssabelPBX directories" >&2
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	504	chown -h -- "$_ca_webown" "$ISSABELPBX_CONF"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	506	[ -L "$ISSABELPBX_CONF" ] || chmod 660 "$ISSABELPBX_CONF"
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	827	issabelpbx_setting|fs)
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	828	run_as_asterisk "$AMPBIN/issabelpbx_setting" $3 $4
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	831	run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE database
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	834	run_as_asterisk "$AMPBIN/issabelpbx_setting" AUTHTYPE none
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	859	run_as_asterisk "$AMPBIN/issabelpbx_setting" IPBXDBUGDISABLE 0
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	869	$bootstrap_settings["issabelpbx_auth"] = false;
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	902	${b}dbug$bx:  Shows the issabelpbx debug log file and any update
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	923	echo "-------------IssabelPBX Control Script-----------------------------------------------"
+tlaniaPBX	framework/amp_conf/sbin/amportal	6	if [ -z "$ISSABELPBX_CONF" ]; then
+tlaniaPBX	framework/amp_conf/sbin/amportal	65	echo "ERROR: cannot read $_acp_file, IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/sbin/amportal	194	echo "ERROR: $_gac_name failed (exit $_gac_rc), IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/sbin/amportal	198	echo "ERROR: $_gac_name output is incomplete (no end marker), IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/sbin/amportal	206	echo "ERROR: $_gac_name printed unexpected output (line $_gac_n), IssabelPBX settings not loaded from it" >&2
+tlaniaPBX	framework/amp_conf/sbin/amportal	219	if [[ -e $ISSABELPBX_CONF && -w "/etc/amportal.conf" && -z "$FORCE_AMPORTAL_CONF" ]]; then        # Comprobar si el archivo existe.
+tlaniaPBX	framework/amp_conf/sbin/amportal	224	echotr "Fetching IssabelPBX settings with gen_amp_conf.php.."
+tlaniaPBX	framework/amp_conf/sbin/amportal	237	echotr "IssabelPBX settings could not be fetched and no backup config file found!";
+tlaniaPBX	framework/amp_conf/sbin/amportal	239	echotr "Have you installed IssabelPBX?";
+tlaniaPBX	framework/amp_conf/sbin/amportal	247	echotr "IssabelPBX config file not found!";
+tlaniaPBX	framework/amp_conf/sbin/amportal	249	echotr "Have you installed IssabelPBX?";
+tlaniaPBX	framework/amp_conf/sbin/amportal	255	if [ -x "$IPBX_LIBEXEC/issabelpbx_engine" ]; then
+tlaniaPBX	framework/amp_conf/sbin/amportal	256	"$IPBX_LIBEXEC/issabelpbx_engine" "$@"
+tlaniaPBX	framework/amp_conf/sbin/amportal	258	echotr "FATAL: can not find issabelpbx_engine to start Asterisk"
+tlaniaPBX	framework/amp_conf/sbin/amportal	259	echo " ($IPBX_LIBEXEC/issabelpbx_engine is missing, reinstall the issabelPBX package)" >&2
+tlaniaPBX	framework/apply_conf.sh	3	if [ -z "$ISSABELPBX_CONF" ]; then
+tlaniaPBX	framework/apply_conf.sh	18	echo "If config file is not specified, IssabelPBX must be installed and"
+tlaniaPBX	framework/apply_conf.sh	90	$bootstrap_settings["issabelpbx_auth"] = false;
+tlaniaPBX	framework/apply_conf.sh	109	elif [[ -e $ISSABELPBX_CONF ]]; then
+tlaniaPBX	framework/apply_conf.sh	110	export ISSABELPBX_CONF
+tlaniaPBX	framework/apply_conf.sh	114	echo "IssabelPBX config file not found!";
+tlaniaPBX	framework/apply_conf.sh	115	echo "specificy amportal.conf as argument if IssabelPBX is not yet installed";
+tlaniaPBX	framework/start_asterisk	142	echo "-------------IssabelPBX Control Script-----------------------------------------------"
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	11	log() { echo "issabel-agendamodule-init: $*"; }
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	14	log "issabel-agenda scriptlets already run"
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	18	log "issabel-security is not installed (see journalctl -u issabel-securitymodule-init)" >&2
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	27	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-agenda)
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	28	rpm -q --qf "%{${tag}}" issabel-agenda > "$work/$tag"
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	41	log "issabel-agenda scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/agendamodule/issabel-agendamodule-init	46	log "issabel-agenda installed"
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	14	PACKAGES=(issabel-control-panel)
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	15	log() { echo "issabel-controlpanel-init: $*"; }
+tlania-distro	docker/controlpanel/issabel-controlpanel-init	22	log "the small modules are not installed (see journalctl -u issabel-smallmodules-init)" >&2
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	13	log() { echo "issabel-emailmodule-init: $*"; }
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	16	log "issabel-email_admin scriptlets already run"
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	20	log "issabel-agenda is not installed (see journalctl -u issabel-agendamodule-init)" >&2
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	29	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-email_admin)
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	30	rpm -q --qf "%{${tag}}" issabel-email_admin > "$work/$tag"
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	43	log "issabel-email_admin scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/emailmodule/issabel-emailmodule-init	48	log "issabel-email_admin installed"
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	14	log() { echo "issabel-endpointconfig-init: $*"; }
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	17	log "issabel-endpointconfig2 scriptlets already run"
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	21	log "issabel-email_admin is not installed (see journalctl -u issabel-emailmodule-init)" >&2
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	30	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-endpointconfig2)
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	31	rpm -q --qf "%{${tag}}" issabel-endpointconfig2 > "$work/$tag"
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	44	log "issabel-endpointconfig2 scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	49	log "issabel-endpointconfig2 installed"
+tlania-distro	docker/framework/issabel-docker-init	12	log() { echo "issabel-docker-init: $*"; }
+tlania-distro	docker/framework/issabel-docker-init	16	has_issabelpbx() { [[ -x $IPBX_SRC/framework/install_amp ]]; }
+tlania-distro	docker/framework/issabel-docker-init	18	install_issabelpbx() {
+tlania-distro	docker/framework/issabel-docker-init	20	log "issabelPBX already installed"
+tlania-distro	docker/framework/issabel-docker-init	48	log "issabelPBX installed"
+tlania-distro	docker/framework/issabel-docker-init	54	if has_issabelpbx; then
+tlania-distro	docker/framework/issabel-docker-init	55	install_issabelpbx || ipbx_rc=1
+tlania-distro	docker/framework/issabel-docker-init	68	log "issabel-admin-passwords failed with issabelPBX installed"
+tlania-distro	docker/framework/issabel-docker-init	71	log "issabel-admin-passwords failed (expected without issabelPBX)"
+tlania-distro	docker/framework/issabel-docker-init	80	admin_md5=$(printf '%s' "$ISSABEL_ADMIN_PW" | md5sum | cut -d' ' -f1)
+tlania-distro	docker/framework/issabel-docker-init	86	[[ $ipbx_rc -eq 0 ]] || { log "finished with errors (see the issabelPBX install and password steps above)" >&2; exit 1; }
+tlania-distro	docker/myextension/issabel-myextension-init	11	log() { echo "issabel-myextension-init: $*"; }
+tlania-distro	docker/myextension/issabel-myextension-init	14	log "issabel-my_extension scriptlets already run"
+tlania-distro	docker/myextension/issabel-myextension-init	18	log "issabel-system is not installed (see journalctl -u issabel-systemmodule-init)" >&2
+tlania-distro	docker/myextension/issabel-myextension-init	27	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-my_extension)
+tlania-distro	docker/myextension/issabel-myextension-init	28	rpm -q --qf "%{${tag}}" issabel-my_extension > "$work/$tag"
+tlania-distro	docker/myextension/issabel-myextension-init	41	log "issabel-my_extension scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/myextension/issabel-myextension-init	46	log "issabel-my_extension installed"
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	11	log() { echo "issabel-pbxmodule-init: $*"; }
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	14	log "issabel-pbx scriptlets already run"
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	18	log "issabelPBX is not installed (see journalctl -u issabel-docker-init)" >&2
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	27	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-pbx)
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	28	rpm -q --qf "%{${tag}}" issabel-pbx > "$work/$tag"
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	41	log "issabel-pbx scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/pbxmodule/issabel-pbxmodule-init	46	log "issabel-pbx installed"
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	11	log() { echo "issabel-reportsmodule-init: $*"; }
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	14	log "issabel-reports scriptlets already run"
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	18	log "issabel-my_extension is not installed (see journalctl -u issabel-myextension-init)" >&2
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	27	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-reports)
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	28	rpm -q --qf "%{${tag}}" issabel-reports > "$work/$tag"
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	41	log "issabel-reports scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/reportsmodule/issabel-reportsmodule-init	46	log "issabel-reports installed"
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	11	log() { echo "issabel-securitymodule-init: $*"; }
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	14	log "issabel-security scriptlets already run"
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	18	log "issabel-my_extension is not installed (see journalctl -u issabel-myextension-init)" >&2
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	27	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-security)
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	28	rpm -q --qf "%{${tag}}" issabel-security > "$work/$tag"
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	41	log "issabel-security scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/securitymodule/issabel-securitymodule-init	46	log "issabel-security installed"
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	16	PACKAGES=(issabel-geoip issabel-prosody-auth issabel-storage issabel-extras)
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	17	log() { echo "issabel-smallmodules-init: $*"; }
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	24	log "issabel-endpointconfig2 is not installed (see journalctl -u issabel-endpointconfig-init)" >&2
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	11	log() { echo "issabel-systemmodule-init: $*"; }
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	14	log "issabel-system scriptlets already run"
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	18	log "issabel-pbx is not installed (see journalctl -u issabel-pbxmodule-init)" >&2
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	27	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-system)
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	28	rpm -q --qf "%{${tag}}" issabel-system > "$work/$tag"
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	41	log "issabel-system scriptlet failed (exit $rc)" >&2
+tlania-distro	docker/systemmodule/issabel-systemmodule-init	46	log "issabel-system installed"

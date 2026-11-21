@@ -1,0 +1,707 @@
+tlania-agenda	modules/calendar/libs/calendarutils.lib.php	127	function searchCalendarContacts($search, $issabeluser)
+tlania-agenda	modules/calendar/libs/calendarutils.lib.php	136	$id_user = $pACL->getIdUser($issabeluser);
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	33	require_once isset($GLOBALS['ISSABEL_EMAIL_VALIDATE_LIB'])
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	34	? $GLOBALS['ISSABEL_EMAIL_VALIDATE_LIB'] : self::VALIDATE_LIB;
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	60	$file = isset($GLOBALS['ISSABEL_EMAIL_NETWORK_TABLE'])
+tlania-email_admin	modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php	61	? $GLOBALS['ISSABEL_EMAIL_NETWORK_TABLE'] : self::NETWORK_TABLE;
+tlania-email_admin	modules/remote_smtp/libs/paloSantoEmailRelay.class.php	72	require_once isset($GLOBALS['ISSABEL_EMAIL_VALIDATE_LIB'])
+tlania-email_admin	modules/remote_smtp/libs/paloSantoEmailRelay.class.php	73	? $GLOBALS['ISSABEL_EMAIL_VALIDATE_LIB'] : self::VALIDATE_LIB;
+tlania-email_admin	setup/usr/share/issabel/email/checkSpamFolder.php	10	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-email_admin	setup/usr/share/issabel/email/deleteSpam.php	11	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-email_admin	setup/usr/share/issabel/email/disable_vacations.php	28	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-email_admin	setup/usr/share/issabel/email/postfix_stats.php	38	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	22	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && is_array($GLOBALS['ISSABEL_PRIV_PATHS']) &&
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	23	array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-email_admin	setup/usr/share/issabel/libs/email/emailHelper.php	24	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-email_admin	setup/usr/share/issabel/privileged/email_account	45	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-email_admin	setup/usr/share/issabel/privileged/relayconfig	48	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-email_admin	setup/usr/share/issabel/privileged/relayconfig	49	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-email_admin	setup/usr/share/issabel/privileged/remotesmtp	56	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-email_admin	setup/usr/share/issabel/privileged/remotesmtp	57	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-email_admin	setup/usr/share/issabel/privileged/spamconfig	43	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-email_admin	setup/usr/share/issabel/privileged/vacationconfig	40	$__emailLib = (isset($GLOBALS['ISSABEL_PRIV_PATHS']['email_lib_dir']))
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	26	define('ISSABEL_BASE', '/var/www/html/');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	27	require_once(ISSABEL_BASE.'libs/misc.lib.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	28	require_once(ISSABEL_BASE.'configs/default.conf.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	29	require_once(ISSABEL_BASE.'libs/paloSantoDB.class.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	30	include_once(ISSABEL_BASE."libs/paloSantoACL.class.php");
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	85	$dsn = generarDSNSistema('asteriskuser', 'endpointconfig', ISSABEL_BASE);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/phonesrv.php	26	define('ISSABEL_BASE', '/var/www/html/');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/phonesrv.php	27	require_once(ISSABEL_BASE.'libs/misc.lib.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/phonesrv.php	28	require_once(ISSABEL_BASE.'configs/default.conf.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/phonesrv.php	29	require_once(ISSABEL_BASE.'libs/paloSantoDB.class.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/phonesrv.php	66	$dsn = generarDSNSistema('asteriskuser', 'endpointconfig', ISSABEL_BASE);
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Aastra.class.php	43	readfile(ISSABEL_BASE.'images/elastix.bmp');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	26	require_once(ISSABEL_BASE.'configs/default.conf.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	27	require_once(ISSABEL_BASE.'modules/address_book/libs/paloSantoAdressBook.class.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	28	require_once(ISSABEL_BASE.'modules/address_book/configs/default.conf.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	29	require_once(ISSABEL_BASE.'libs/misc.lib.php');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	142	$astDSN = generarDSNSistema('asteriskuser', 'asterisk', ISSABEL_BASE.'/');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Cisco.class.php	43	readfile(ISSABEL_BASE.'images/elastix.bmp');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Polycom.class.php	42	readfile(ISSABEL_BASE.'images/elastix.bmp');
+tlania-extras	modules/meet/libs/meetSecurity.lib.php	61	$id = 'ISSABEL-';
+tlania-firstboot	issabel-admin-passwords	35	if (!defined('ISSABEL_HELPER_NO_MAIN')) {
+tlania-firstboot	issabel-admin-passwords	257	foreach (array(1 => 'ISSABEL_MARIADB_PASSWORD', 2 => 'ISSABEL_ADMIN_PASSWORD') as $i => $sVar) {
+tlania-firstboot	issabel-admin-passwords	299	function issabel_cli_web_passwd($bRestart,$sIssabelPBX_passwd)
+tlania-firstboot	issabel-admin-passwords	301	$res_connection = test_MySQLcon($sIssabelPBX_passwd);
+tlania-firstboot	issabel-admin-passwords	303	$updateList = phase1_mkarray_updates_passwd($res_connection['qPwd'],$sIssabelPBX_passwd);
+tlania-firstboot	issabel-admin-passwords	306	if (!phase2_cond_updates($updateList,$res_connection['db'],$sIssabelPBX_passwd)) return FALSE;
+tlania-firstboot	issabel-admin-passwords	309	$res_connection['psswd']['amiadminpwd'] = $sIssabelPBX_passwd;
+tlania-firstboot	issabel-admin-passwords	587	$sIssabelPBX_passwd = array('', '');
+tlania-firstboot	issabel-admin-passwords	588	while ($sIssabelPBX_passwd[0] == '') {
+tlania-firstboot	issabel-admin-passwords	589	while ($sIssabelPBX_passwd[0] == '') {
+tlania-firstboot	issabel-admin-passwords	595	$sIssabelPBX_passwd[0] = $retstatus['password'];
+tlania-firstboot	issabel-admin-passwords	596	if ($sIssabelPBX_passwd[0] == '') {
+tlania-firstboot	issabel-admin-passwords	600	} elseif (!preg_match(REGEXP_VALID_PASSWORD, $sIssabelPBX_passwd[0])) {
+tlania-firstboot	issabel-admin-passwords	601	$sIssabelPBX_passwd[0] = '';
+tlania-firstboot	issabel-admin-passwords	606	$passwordCheck = "echo $sIssabelPBX_passwd[0] | cracklib-check";
+tlania-firstboot	issabel-admin-passwords	615	$sIssabelPBX_passwd[0] = '';
+tlania-firstboot	issabel-admin-passwords	620	while ($sIssabelPBX_passwd[1] == '') {
+tlania-firstboot	issabel-admin-passwords	626	$sIssabelPBX_passwd[1] = $retstatus['password'];
+tlania-firstboot	issabel-admin-passwords	628	if ($sIssabelPBX_passwd[0] != $sIssabelPBX_passwd[1]) {
+tlania-firstboot	issabel-admin-passwords	632	$sIssabelPBX_passwd[0] = $sIssabelPBX_passwd[1] = '';
+tlania-firstboot	issabel-admin-passwords	635	$res_connection = test_MySQLcon($sIssabelPBX_passwd[0]);
+tlania-firstboot	issabel-admin-passwords	637	$updateList = phase1_mkarray_updates_passwd($res_connection['qPwd'],$sIssabelPBX_passwd[0]);
+tlania-firstboot	issabel-admin-passwords	639	if (!phase2_cond_updates($updateList,$res_connection['db'],$sIssabelPBX_passwd[0])) return FALSE;
+tlania-firstboot	issabel-admin-passwords	642	$res_connection['psswd']['amiadminpwd'] = $sIssabelPBX_passwd[0];
+tlania-firstboot	issabel-admin-passwords	1390	$issabel_ami_password = $passwords['amiadminpwd'];
+tlania-framework	additionals/usr/bin/issabel-dbprocess	85	if (!($documentRoot = getenv('ISSABEL_ROOT'))) $documentRoot="/var/www/html";
+tlania-framework	additionals/usr/bin/issabel-dbprocess	299	$contentFile = $confIssabel->leer_configuracion();
+tlania-framework	additionals/usr/bin/issabel-dbprocess	301	$password = $confIssabel->privado_get_valor($contentFile,"mysqlrootpwd");
+tlania-framework	additionals/usr/bin/issabel-dbprocess	307	$contentFile = $confIssabel->leer_configuracion();
+tlania-framework	additionals/usr/bin/issabel-dbprocess	309	$password = $confIssabel->privado_get_valor($contentFile,"mysqlrootpwd");
+tlania-framework	additionals/usr/bin/issabel-menumerge	34	if (!($documentRoot = getenv('ISSABEL_ROOT'))) $documentRoot="/var/www/html";
+tlania-framework	additionals/usr/bin/issabel-menuremove	38	if (!($documentRoot = getenv('ISSABEL_ROOT'))) $documentRoot="/var/www/html";
+tlania-framework	additionals/usr/bin/issabel-notification	28	if (!($documentRoot = getenv('ISSABEL_ROOT'))) $documentRoot="/var/www/html";
+tlania-framework	framework/html/index.php	140	$smarty->assign("ISSABEL_LICENSED", _tr("is licensed under"));
+tlania-framework	framework/html/index.php	178	$smarty->assign("ISSABEL_LICENSED", _tr("is licensed under"));
+tlania-framework	framework/html/index.php	226	$smarty->assign("ISSABEL_LICENSED", _tr("is licensed under"));
+tlania-framework	framework/html/index.php	399	'ISSABEL_PANELS'                =>  $panels,
+tlania-framework	framework/html/libs/misc.lib.php	754	$uissabel = get_key_settings($pDB, 'uissabel');
+tlania-framework	framework/html/libs/misc.lib.php	755	if ((int)$uissabel != 0) return TRUE;
+tlania-framework	framework/html/libs/misc.lib.php	918	$uissabel = get_key_settings($pDB, 'uissabel');
+tlania-framework	framework/html/libs/misc.lib.php	919	if ((int)$uissabel != 0) return '';
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	78	$uissabel = FALSE;
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	82	$uissabel = get_key_settings($pDB, 'uissabel');
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	83	$uissabel = ((int)$uissabel != 0);
+tlania-framework	framework/html/modules/registration/index.php	95	$smarty->assign("ISSABEL_LICENSED", _tr("is licensed under"));
+tlania-my_extension	modules/myex_config/index.php	72	'ISSABEL_HOST_IP'   => _tr("Issabel Host/IP Address"),
+tlania-pbx	modules/qr_batch/index.php	54	'ISSABEL_HOST_IP'   =>  _tr("Issabel Host/IP Address"),
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	110	$issabel_web_root = dirname(dirname(__FILE__)).'/';
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	111	$issabel_sso_https = issabel_sso_is_https($_SERVER);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	116	session_set_cookie_params(issabel_sso_session_cookie_params($issabel_sso_https));
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	122	$issabel_framework_present = is_file($issabel_web_root.'libs/misc.lib.php');
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	124	if ($issabel_framework_present) {
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	126	require_once $issabel_web_root.'libs/misc.lib.php';
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	127	require_once $issabel_web_root.'configs/default.conf.php';
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	128	require_once $issabel_web_root.'libs/paloSantoDB.class.php';
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	129	require_once $issabel_web_root.'libs/paloSantoACL.class.php';
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	133	$lang = get_language($issabel_web_root);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	158	if($issabel_framework_present && $user!='') {
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	165	$issabel_sso_boot = issabel_sso_bootstrap_request($_REQUEST);
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	166	$restrict_mods = $issabel_sso_boot['restrict_mods'];
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	167	$bootstrap_settings['skip_astman'] = $issabel_sso_boot['skip_astman'];
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	198	if (!defined('ISSABELPBX_IS_AUTH')) {
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	199	define('ISSABELPBX_IS_AUTH', 'TRUE');
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	247	$issabel_sso_logfields = array(
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	272	foreach ($issabel_sso_logfields as $k => $label) {
+tlania-pbx	setup/var/www/html/admin/issabel_issabelpbx_auth.php	296	if ($issabel_framework_present && (string)$allow_direct_access !== '1') {
+tlania-security	modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php	27	define('ISSABEL_ACCESSAUDIT_PARSER', 'modules/asterisk_log/libs/LogParser_Full.class.php');
+tlania-security	modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php	28	if (!class_exists('LogParser_Full', FALSE) && stream_resolve_include_path(ISSABEL_ACCESSAUDIT_PARSER) !== FALSE)
+tlania-security	modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php	29	include_once ISSABEL_ACCESSAUDIT_PARSER;
+tlania-security	modules/sec_advanced_settings/index.php	121	$statusIssabelPBXFrontend    = getParameter("new_status_ipbx_frontend");
+tlania-security	modules/sec_advanced_settings/index.php	122	$result = $pAdvanceSecuritySettings->updateStatusIssabelPBXFrontend($statusIssabelPBXFrontend);
+tlania-security	modules/sec_advanced_settings/index.php	125	if($statusIssabelPBXFrontend == "1")
+tlania-security	modules/sec_letsencrypt/installcert.php	38	if (!$pACL->isUserAdministratorGroup($issabel_user)) {
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	54	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-security	setup/usr/share/issabel/privileged/anonymoussip	55	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	90	if (isset($GLOBALS['ISSABEL_PRIV_PATHS'][$key])) return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1164	echo "ISSABEL FIREWALL enabled\n";
+tlania-security	setup/usr/share/issabel/privileged/fwconfig	1167	echo "ISSABEL FIREWALL disabled\n";
+tlania-security	setup/usr/share/issabel/privileged/manage_geoip_key	54	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-security	setup/usr/share/issabel/privileged/manage_geoip_key	55	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-security	setup/usr/share/issabel/privileged/setadminpwd	48	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-security	setup/usr/share/issabel/privileged/setadminpwd	49	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-security	setup/usr/share/issabel/privileged/ssl_certbot	58	if (isset($GLOBALS['ISSABEL_PRIV_PATHS']) && array_key_exists($key, $GLOBALS['ISSABEL_PRIV_PATHS']))
+tlania-security	setup/usr/share/issabel/privileged/ssl_certbot	59	return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-system	modules/backup_restore/index.php	154	$issabelPBX_current_version = ($xml !== FALSE) ? (string)$xml->version : '';
+tlania-system	modules/backup_restore/index.php	155	$partes = explode(".",$issabelPBX_current_version);
+tlania-system	modules/backup_restore/index.php	156	$issabelPBX_current_version = implode(".",array_slice($partes,0,2));
+tlania-system	modules/backup_restore/index.php	189	$issabelPBX_backup_version = '';
+tlania-system	modules/backup_restore/index.php	192	$issabelPBX_backup_version = (string)$program['ver'];
+tlania-system	modules/backup_restore/index.php	195	$partes = explode(".",$issabelPBX_backup_version);
+tlania-system	modules/backup_restore/index.php	196	$issabelPBX_backup_version = implode(".",array_slice($partes,0,2));
+tlania-system	modules/backup_restore/index.php	197	if(version_compare($issabelPBX_backup_version,$issabelPBX_current_version,'!=')) {
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	26	define ('ISSABEL_BACKUP_DIR', '/var/www/backup');
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	158	$sRutaLocal = ISSABEL_BACKUP_DIR.'/'.$sNombreArchivo;
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	184	$sRutaLocal = ISSABEL_BACKUP_DIR.'/'.$sNombreArchivo;
+tlania-system	modules/backup_restore/restore.php	34	$isUserAuth = $pACL->isUserAuthorized($issabel_user,"access",$module_name);
+tlania-system	modules/dashboard/applets/Calendar/index.php	49	$userId  = $pACL->getIdUser($issabeluser);
+tlania-system	modules/dashboard/applets/HardDrives/index.php	194	$uissabel = FALSE;
+tlania-system	modules/dashboard/applets/HardDrives/index.php	197	$uissabel = get_key_settings($pDB, 'uissabel');
+tlania-system	modules/dashboard/applets/HardDrives/index.php	198	$uissabel = ((int)$uissabel != 0);
+tlania-system	modules/dashboard/applets/HardDrives/index.php	201	return $uissabel;
+tlania-system	modules/dashboard/applets/System/index.php	60	$userId  = $pACL->getIdUser($issabeluser);
+tlania-system	modules/dashboard/libs/Applet_ReportForExtension.class.php	47	$extension = $pACL->getUserExtension($issabeluser);
+tlania-system	modules/ping/generate.php	32	$isUserAuth = $pACL->isUserAuthorized($issabel_user,"access",$module_name);
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1418	'define("ISSABEL_HELPER_NO_MAIN", TRUE); ob_start(); require $argv[1]; ob_end_clean();'
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3326	'define("ISSABEL_HELPER_NO_MAIN", TRUE); ob_start(); require $argv[1]; ob_end_clean();'
+tlania-system	setup/usr/share/issabel/privileged/backupengine	4040	if (!defined('ISSABEL_HELPER_NO_MAIN')) exit(be_main($argv));
+tlania-system	setup/usr/share/issabel/privileged/dahdiconfig	403	if (!defined('ISSABEL_HELPER_NO_MAIN')) exit(dahdiconfig_main($argv));
+tlania-system	setup/usr/share/issabel/privileged/dhcpconfig	126	if (isset($GLOBALS['ISSABEL_PRIV_PATHS'][$key])) return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlania-system	setup/usr/share/issabel/privileged/migration	105	if (!defined('ISSABEL_HELPER_NO_MAIN')) exit(migration_main());
+tlania-system	setup/usr/share/issabel/privileged/netconfig	103	if (isset($GLOBALS['ISSABEL_PRIV_PATHS'][$key])) return $GLOBALS['ISSABEL_PRIV_PATHS'][$key];
+tlaniaPBX	announcement/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	announcement/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	announcement/page.announcement.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	announcement/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asterisk-cli/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asterisk-cli/page.cli.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asteriskinfo/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asteriskinfo/page.asteriskinfo.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asternicivr/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asternicivr/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asternicivr/install.php	4	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	asternicivr/install.php	19	$issabelpbx_conf->define_conf_setting('IVR_REGISTER_OPTIONS_ASTERNIC',$set,true);
+tlaniaPBX	asternicivr/page.asternic.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asternicivr/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	asternicivr/uninstall.php	4	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	asternicivr/uninstall.php	5	$issabelpbx_conf->remove_conf_setting('IVR_REGISTER_OPTIONS_ASTERNIC');
+tlaniaPBX	backup/bin/backup.php	28	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	backup/bin/backup.php	29	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+tlaniaPBX	backup/bin/restore.php	26	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	backup/bin/restore.php	27	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+tlaniaPBX	backup/bin/restore.php	359	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	backup/bin/restore.php	360	ipbx_ami_update($issabelpbx_conf->get_conf_setting('AMPMGRUSER', true),
+tlaniaPBX	backup/bin/restore.php	361	$issabelpbx_conf->get_conf_setting('AMPMGRPASS', true));
+tlaniaPBX	backup/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	backup/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	backup/install.php	685	$full_issabelpbx_conf = $db->getOne('select path FROM backup_template_details '
+tlaniaPBX	backup/install.php	688	if ($full_issabelpbx_conf) {
+tlaniaPBX	backup/install.php	692	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	backup/install.php	707	$issabelpbx_conf->define_conf_setting('AMPBACKUPEMAILFROM',$set,true);
+tlaniaPBX	backup/page.backup.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	backup/page.backup_restore.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	backup/page.backup_servers.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	backup/page.backup_templates.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	backup/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	blacklist/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	blacklist/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	blacklist/page.blacklist.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	bulkdids/bulkdids.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	bulkdids/page.bulkdids.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	bulkextensions/bulkextensions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	bulkextensions/page.bulkextensions.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callback/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callback/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callback/page.callback.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callback/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callforward/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callforward/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callrecording/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callrecording/install.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callrecording/page.callrecording.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callrecording/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callwaiting/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	callwaiting/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cdr/cdr_audio.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cdr/cdr_play.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cdr/crypt.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cdr/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cdr/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cdr/install.php	172	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	cdr/install.php	173	if (!$issabelpbx_conf->conf_setting_exists('CEL_ENABLED')) {
+tlaniaPBX	cdr/install.php	190	$issabelpbx_conf->define_conf_setting('CEL_ENABLED',$set,true);
+tlaniaPBX	cdr/page.cdr.php	7	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cidlookup/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cidlookup/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cidlookup/page.cidlookup.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	cidlookup/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	conferences/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	conferences/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	conferences/page.conferences.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/export.html.php	5	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/functions.inc.php	219	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	core/functions.inc.php	222	$output .= "enabled=".($issabelpbx_conf->get_conf_setting('HTTPENABLED') ? 'yes' : 'no')."\n";
+tlaniaPBX	core/functions.inc.php	223	$output .= "enablestatic=".($issabelpbx_conf->get_conf_setting('HTTPENABLESTATIC') ? 'yes' : 'no')."\n";
+tlaniaPBX	core/functions.inc.php	224	$output .= "bindaddr=".$issabelpbx_conf->get_conf_setting('HTTPBINDADDRESS')."\n";
+tlaniaPBX	core/functions.inc.php	225	$output .= "bindport=".$issabelpbx_conf->get_conf_setting('HTTPBINDPORT')."\n";
+tlaniaPBX	core/functions.inc.php	226	$output .= "prefix=".$issabelpbx_conf->get_conf_setting('HTTPPREFIX')."\n";
+tlaniaPBX	core/functions.inc.php	229	$https_cert = $issabelpbx_conf->get_conf_setting('HTTPSCERTFILE');
+tlaniaPBX	core/functions.inc.php	230	$https_key  = $issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY');
+tlaniaPBX	core/functions.inc.php	231	$https_ok   = $issabelpbx_conf->get_conf_setting('HTTPSENABLED')
+tlaniaPBX	core/functions.inc.php	235	$output .= "tlsbindaddr=".$issabelpbx_conf->get_conf_setting('HTTPSBINDADDRESS')."\n";
+tlaniaPBX	core/functions.inc.php	236	$output .= "tlscertfile=".$issabelpbx_conf->get_conf_setting('HTTPSCERTFILE')."\n";
+tlaniaPBX	core/functions.inc.php	237	$output .= "tlsprivatekey=".$issabelpbx_conf->get_conf_setting('HTTPSPRIVATEKEY')."\n";
+tlaniaPBX	core/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/install.php	44	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	core/install.php	129	$issabelpbx_conf->define_conf_setting('OUTBOUND_CID_UPDATE',$set);
+tlaniaPBX	core/install.php	145	$issabelpbx_conf->define_conf_setting('OUTBOUND_DIAL_UPDATE',$set);
+tlaniaPBX	core/install.php	584	$issabelpbx_conf->define_conf_setting('VMX_CONTEXT',$set);
+tlaniaPBX	core/install.php	600	$issabelpbx_conf->define_conf_setting('VMX_PRI',$set);
+tlaniaPBX	core/install.php	616	$issabelpbx_conf->define_conf_setting('VMX_TIMEDEST_CONTEXT',$set);
+tlaniaPBX	core/install.php	632	$issabelpbx_conf->define_conf_setting('VMX_TIMEDEST_EXT',$set);
+tlaniaPBX	core/install.php	648	$issabelpbx_conf->define_conf_setting('VMX_TIMEDEST_PRI',$set);
+tlaniaPBX	core/install.php	664	$issabelpbx_conf->define_conf_setting('VMX_LOOPDEST_CONTEXT',$set);
+tlaniaPBX	core/install.php	680	$issabelpbx_conf->define_conf_setting('VMX_LOOPDEST_EXT',$set);
+tlaniaPBX	core/install.php	696	$issabelpbx_conf->define_conf_setting('VMX_LOOPDEST_PRI',$set);
+tlaniaPBX	core/install.php	712	$issabelpbx_conf->define_conf_setting('MIXMON_DIR',$set);
+tlaniaPBX	core/install.php	728	$issabelpbx_conf->define_conf_setting('MIXMON_POST',$set);
+tlaniaPBX	core/install.php	744	$issabelpbx_conf->define_conf_setting('MIXMON_FORMAT',$set);
+tlaniaPBX	core/install.php	760	$issabelpbx_conf->define_conf_setting('DIAL_OPTIONS',$set);
+tlaniaPBX	core/install.php	776	$issabelpbx_conf->define_conf_setting('TRUNK_OPTIONS',$set);
+tlaniaPBX	core/install.php	792	$issabelpbx_conf->define_conf_setting('INBOUND_NOTRANS',$set);
+tlaniaPBX	core/install.php	810	$issabelpbx_conf->define_conf_setting('RINGTIMER',$set);
+tlaniaPBX	core/install.php	827	$issabelpbx_conf->define_conf_setting('CONNECTEDLINE_PRESENCESTATE',$set);
+tlaniaPBX	core/install.php	853	$issabelpbx_conf->set_conf_values($update_arr,true);
+tlaniaPBX	core/install.php	857	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	core/install.php	906	$issabelpbx_conf->set_conf_values(array('AMPSYSLOGLEVEL' => 'FILE'));
+tlaniaPBX	core/install.php	913	$issabelpbx_conf->define_conf_setting('AMPSYSLOGLEVEL',$set,true);
+tlaniaPBX	core/install.php	1091	global $db, $issabelpbx_conf;
+tlaniaPBX	core/install.php	1136	$issabelpbx_conf->define_conf_setting('TONEZONE',$set,$commit);
+tlaniaPBX	core/install.php	1206	if(!$issabelpbx_conf->conf_setting_exists('HTTPENABLED')) {
+tlaniaPBX	core/install.php	1217	$issabelpbx_conf->define_conf_setting('HTTPENABLED',$set);
+tlaniaPBX	core/install.php	1229	$issabelpbx_conf->define_conf_setting('HTTPENABLESTATIC',$set);
+tlaniaPBX	core/install.php	1241	$issabelpbx_conf->define_conf_setting('HTTPBINDADDRESS',$set);
+tlaniaPBX	core/install.php	1254	$issabelpbx_conf->define_conf_setting('HTTPBINDPORT',$set);
+tlaniaPBX	core/install.php	1266	$issabelpbx_conf->define_conf_setting('HTTPPREFIX',$set);
+tlaniaPBX	core/install.php	1268	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	core/install.php	1290	$issabelpbx_conf->set_conf_values($settings,true);
+tlaniaPBX	core/install.php	1314	$issabelpbx_conf->set_conf_values($settings,true);
+tlaniaPBX	core/install.php	1326	$issabelpbx_conf->set_conf_values(array('HTTPENABLED' => true),true,true);
+tlaniaPBX	core/install.php	1328	if(!$issabelpbx_conf->conf_setting_exists('HTTPSENABLED')) {
+tlaniaPBX	core/install.php	1339	$issabelpbx_conf->define_conf_setting('HTTPSENABLED',$set);
+tlaniaPBX	core/install.php	1341	$issabelpbx_conf->set_conf_values(array('HTTPSENABLED' => true),true,true);
+tlaniaPBX	core/install.php	1344	if(!$issabelpbx_conf->conf_setting_exists('HTTPSBINDADDR')) {
+tlaniaPBX	core/install.php	1355	$issabelpbx_conf->define_conf_setting('HTTPSBINDADDRESS',$set);
+tlaniaPBX	core/install.php	1357	$issabelpbx_conf->set_conf_values(array('HTTPSBINDADDR' => '0.0.0.0:8089'),true,true);
+tlaniaPBX	core/install.php	1360	if(!$issabelpbx_conf->conf_setting_exists('HTTPSCERTFILE')) {
+tlaniaPBX	core/install.php	1371	$issabelpbx_conf->define_conf_setting('HTTPSCERTFILE',$set);
+tlaniaPBX	core/install.php	1373	$issabelpbx_conf->set_conf_values(array('HTTPSCERTFILE' => '/etc/asterisk/keys/asterisk.pem'),true,true);
+tlaniaPBX	core/install.php	1376	if(!$issabelpbx_conf->conf_setting_exists('HTTPSPRIVATEKEY')) {
+tlaniaPBX	core/install.php	1387	$issabelpbx_conf->define_conf_setting('HTTPSPRIVATEKEY',$set);
+tlaniaPBX	core/install.php	1389	$issabelpbx_conf->set_conf_values(array('HTTPSPRIVATEKEY' => ''),true,true);
+tlaniaPBX	core/install.php	1392	if(!$issabelpbx_conf->conf_setting_exists('CERTLISTFILE')) {
+tlaniaPBX	core/install.php	1403	$issabelpbx_conf->define_conf_setting('CERTLISTFILE',$set);
+tlaniaPBX	core/install.php	1405	$issabelpbx_conf->set_conf_values(array('CERTLISTFILE' => '/etc/pki/tls/certs/ca-bundle.crt'),true,true);
+tlaniaPBX	core/install.php	1409	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	core/page.advancedsettings.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.advancedsettings.php	12	if ($issabelpbx_conf->conf_setting_exists($keyword)) {
+tlaniaPBX	core/page.advancedsettings.php	22	$issabelpbx_conf->set_conf_values(array($keyword => trim($var['value'])),true,$amp_conf['AS_OVERRIDE_READONLY']);
+tlaniaPBX	core/page.advancedsettings.php	23	$status = $issabelpbx_conf->get_last_update_status();
+tlaniaPBX	core/page.advancedsettings.php	33	$amportal_canwrite = $issabelpbx_conf->amportal_canwrite() ? 'true' : 'false';
+tlaniaPBX	core/page.advancedsettings.php	94	$conf                    = $issabelpbx_conf->get_conf_settings();
+tlaniaPBX	core/page.ampusers.php	7	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.dahdichandids.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.devices.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.did.php	4	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.extensions.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.routing.php	6	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.trunks.php	7	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	core/page.users.php	5	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customappsreg/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customappsreg/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customappsreg/page.customdests.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customappsreg/page.customextens.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customappsreg/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customcontexts/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customcontexts/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customcontexts/page.customcontexts.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customcontexts/page.customcontextsadmin.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	customcontexts/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dahdiconfig/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dahdiconfig/includes/ajax.inc.php	19	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	dahdiconfig/includes/ajax.inc.php	22	$issabelpbx_conf->set_conf_values($array,true);
+tlaniaPBX	dahdiconfig/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dahdiconfig/install.php	152	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	dahdiconfig/install.php	167	$issabelpbx_conf->define_conf_setting('DAHDISHOWDIGITALCHANS',$set,true);
+tlaniaPBX	dahdiconfig/install.php	180	$issabelpbx_conf->define_conf_setting('DAHDIDISABLEWRITE',$set,true);
+tlaniaPBX	dahdiconfig/install.php	193	$issabelpbx_conf->define_conf_setting('DAHDIEXEC',$set,true);
+tlaniaPBX	dahdiconfig/install.php	206	$issabelpbx_conf->define_conf_setting('DAHDIMODPROBELOC',$set,true);
+tlaniaPBX	dahdiconfig/install.php	219	$issabelpbx_conf->define_conf_setting('DAHDISYSTEMLOC',$set,true);
+tlaniaPBX	dahdiconfig/install.php	232	$issabelpbx_conf->define_conf_setting('DAHDIMODULESLOC',$set,true);
+tlaniaPBX	dahdiconfig/install.php	247	$issabelpbx_conf->define_conf_setting('DAHDIECHOCAN',$set,true);
+tlaniaPBX	dahdiconfig/install.php	394	$mod_loc = $issabelpbx_conf->get_conf_setting('DAHDIMODULESLOC');
+tlaniaPBX	dahdiconfig/page.dahdi.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dahdiconfig/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dahdiconfig/uninstall.php	20	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	dahdiconfig/uninstall.php	21	$issabelpbx_conf->remove_conf_settings('DAHDISHOWDIGITALCHANS');
+tlaniaPBX	dahdiconfig/uninstall.php	22	$issabelpbx_conf->remove_conf_settings('DAHDIDISABLEWRITE');
+tlaniaPBX	dashboard/class.astinfo.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/class.average_rate_calculator.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/class.error.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/class.procinfo.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/install.php	4	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	dashboard/install.php	16	if ($issabelpbx_conf->conf_setting_exists('DASHBOARD_STATS_UPDATE_TIME') || $issabelpbx_conf->conf_setting_exists('DASHBOARD_INFO_UPDATE_TIME')) {
+tlaniaPBX	dashboard/install.php	17	$full_settings = $issabelpbx_conf->get_conf_settings();
+tlaniaPBX	dashboard/install.php	21	$issabelpbx_conf->remove_conf_setting('DASHBOARD_STATS_UPDATE_TIME');
+tlaniaPBX	dashboard/install.php	35	$issabelpbx_conf->remove_conf_setting('DASHBOARD_INFO_UPDATE_TIME');
+tlaniaPBX	dashboard/install.php	64	$issabelpbx_conf->define_conf_setting('DASHBOARD_STATS_UPDATE_TIME',$set);
+tlaniaPBX	dashboard/install.php	80	$issabelpbx_conf->define_conf_setting('DASHBOARD_INFO_UPDATE_TIME',$set);
+tlaniaPBX	dashboard/install.php	96	$issabelpbx_conf->define_conf_setting('SSHPORT',$set);
+tlaniaPBX	dashboard/install.php	112	$issabelpbx_conf->define_conf_setting('MAXCALLS',$set);
+tlaniaPBX	dashboard/install.php	114	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	dashboard/page.index.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dashboard/page.index.php	9	define('DASHBOARD_ISSABELPBX_BRAND', 'IssabelPBX');
+tlaniaPBX	daynight/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	daynight/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	daynight/install.php	87	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	daynight/install.php	102	$issabelpbx_conf->define_conf_setting('DAYNIGHTTCHOOK',$set,true);
+tlaniaPBX	daynight/page.daynight.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	daynight/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dictate/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dictate/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	directory/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	directory/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	directory/page.directory.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	directory/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	disa/functions.inc.php	6	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	disa/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	disa/page.disa.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	donotdisturb/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	donotdisturb/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dundicheck/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dundicheck/page.dundicheck.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynamicfeatures/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynamicfeatures/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynamicfeatures/page.dynamicfeatures.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynamicfeatures/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynroute/functions.inc.php	22	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynroute/install.php	21	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynroute/page.dynroute.php	23	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	dynroute/uninstall.php	19	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	extensionsettings/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	extensionsettings/page.extensionsettings.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	fax/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	fax/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	fax/install.php	313	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	fax/install.php	314	$issabelpbx_conf->define_conf_setting('PDFAUTHOR', $set, true);
+tlaniaPBX	fax/page.fax.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	fax/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	featurecodeadmin/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	featurecodeadmin/page.featurecodeadmin.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	findmefollow/Findmefollow.class.php	5	public $IssabelPBX;
+tlaniaPBX	findmefollow/Findmefollow.class.php	8	public function __construct($issabelpbx = null) {
+tlaniaPBX	findmefollow/Findmefollow.class.php	9	if ($issabelpbx == null) {
+tlaniaPBX	findmefollow/Findmefollow.class.php	13	$this->IssabelPBX = $issabelpbx;
+tlaniaPBX	findmefollow/Findmefollow.class.php	14	$this->db = $issabelpbx->Database;
+tlaniaPBX	findmefollow/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	findmefollow/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	findmefollow/install.php	297	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	findmefollow/install.php	313	$issabelpbx_conf->define_conf_setting('FOLLOWME_AUTO_CREATE',$set);
+tlaniaPBX	findmefollow/install.php	329	$issabelpbx_conf->define_conf_setting('FOLLOWME_DISABLED',$set);
+tlaniaPBX	findmefollow/install.php	350	$issabelpbx_conf->define_conf_setting('FOLLOWME_TIME',$set);
+tlaniaPBX	findmefollow/install.php	371	$issabelpbx_conf->define_conf_setting('FOLLOWME_PRERING',$set);
+tlaniaPBX	findmefollow/install.php	388	$issabelpbx_conf->define_conf_setting('FOLLOWME_RG_STRATEGY',$set);
+tlaniaPBX	findmefollow/install.php	390	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	findmefollow/page.findmefollow.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	findmefollow/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	11	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	42	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	54	$web_user = $issabelpbx_conf->get_conf_setting('AMPASTERISKWEBUSER');
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	68	if (!$issabelpbx_conf->amportal_canwrite()) {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	76	if (!$issabelpbx_conf->conf_setting_exists($keyword)) {
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	86	$cur_value = $issabelpbx_conf->get_conf_setting($keyword);
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	94	$issabelpbx_conf->set_conf_values(array($keyword => trim($value)),false,true);
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	95	$status = $issabelpbx_conf->get_last_update_status();
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_setting	105	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	framework/amp_conf/bin/module_admin	40	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+tlaniaPBX	framework/amp_conf/bin/module_admin	345	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/bin/module_admin	346	$conf = $issabelpbx_conf->get_conf_settings();
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	14	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	17	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	490	$issabelpbx_conf->set_conf_values(array('NOTICE_BROWSER_STATS' => true), true, true);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	494	if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_DEVICE_STATE')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	509	$issabelpbx_conf->define_conf_setting('AST_FUNC_DEVICE_STATE',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	511	if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_EXTENSION_STATE')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	526	$issabelpbx_conf->define_conf_setting('AST_FUNC_EXTENSION_STATE',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	528	if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_PRESENCE_STATE')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	543	$issabelpbx_conf->define_conf_setting('AST_FUNC_PRESENCE_STATE',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	545	if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_SHARED')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	560	$issabelpbx_conf->define_conf_setting('AST_FUNC_SHARED',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	562	if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_CONNECTEDLINE')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	577	$issabelpbx_conf->define_conf_setting('AST_FUNC_CONNECTEDLINE',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	579	if (!$issabelpbx_conf->conf_setting_exists('AST_FUNC_MASTER_CHANNEL')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	594	$issabelpbx_conf->define_conf_setting('AST_FUNC_MASTER_CHANNEL',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	596	if (!$issabelpbx_conf->conf_setting_exists('AST_APP_VQA')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	611	$issabelpbx_conf->define_conf_setting('AST_APP_VQA',$set);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	635	$issabelpbx_conf->set_conf_values($update_arr, true, true);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	648	$issabelpbx_conf->set_conf_values(array('ASTCONFAPP' => 'app_confbridge'), true, true);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	656	$issabelpbx_conf->set_conf_values(array('ASTCONFAPP' => 'app_meetme'), true, true);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	830	if ($issabelpbx_conf->amportal_canwrite()) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	831	file_put_contents('/etc/amportal.conf',$issabelpbx_conf->amportal_generate(true));
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	842	if ($amp_conf['AMPMGRPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPMGRPASS')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	852	if ($amp_conf['ARI_ADMIN_PASSWORD'] == $issabelpbx_conf->get_conf_default_setting('ARI_ADMIN_PASSWORD')) {
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	862	if ($amp_conf['AMPDBPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPDBPASS')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	91	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	94	$amp_conf = $issabelpbx_conf->parse_amportal_conf("/etc/amportal.conf",$amp_conf);
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	95	$asterisk_conf = $issabelpbx_conf->get_asterisk_conf();
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	139	if (!defined('ISSABELPBX_IS_AUTH')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	140	define('ISSABELPBX_IS_AUTH', 'TRUE');
+tlaniaPBX	framework/amp_conf/htdocs/admin/bootstrap.php	146	if (!isset($no_auth) && !defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }//nunca deberíamos necesitar esto, solo es otra línea de defensa
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	227	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	228	if ($issabelpbx_conf->conf_setting_exists('ZAP2DAHDICOMPAT')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	229	$issabelpbx_conf->set_conf_values(array('ZAP2DAHDICOMPAT' => true), true, true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	322	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	323	if (!$issabelpbx_conf->conf_setting_exists('ASTVERSION')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	338	$issabelpbx_conf->define_conf_setting('ASTVERSION',$set,true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	344	$issabelpbx_conf->set_conf_values(array('ASTVERSION' => $engine_info['version']), true, true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	356	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	358	$setting_pre_reload = $issabelpbx_conf->get_conf_setting('PRE_RELOAD', $passthru);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	359	$setting_ampbin = $issabelpbx_conf->get_conf_setting('AMPBIN', $passthru);
+tlaniaPBX	framework/amp_conf/htdocs/admin/functions.inc.php	360	$setting_post_reload = $issabelpbx_conf->get_conf_setting('POST_RELOAD', $passthru);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	7	$issabelpbx_pear_dir = __DIR__ . '/pear';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	8	if (strpos(get_include_path(), $issabelpbx_pear_dir) === false) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	9	set_include_path($issabelpbx_pear_dir . PATH_SEPARATOR . get_include_path());
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/db_connect.php	11	unset($issabelpbx_pear_dir);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/gui_auth.php	59	define('ISSABELPBX_IS_AUTH', 'TRUE');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1203	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	1206	return $issabelpbx_conf->parse_amportal_conf($conf);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1292	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1293	$issabelpbx_conf->remove_module_settings($modulename);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1781	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1786	foreach ($issabelpbx_conf->conf as $key=>$value) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1883	$issabel_db = new PDO('sqlite:/var/www/db/settings.db');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1884	$result = $issabel_db->query("SELECT value FROM settings WHERE key='issabel_version_release'");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	288	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	291	if (!$issabelpbx_conf->conf_setting_exists($setting)) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	304	$issabelpbx_conf->define_conf_setting($setting,$set,true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	306	$issabelpbx_conf->set_conf_values(array($setting => true), true, true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	322	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/notifications.class.php	325	$issabelpbx_conf->remove_conf_setting($setting);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	173	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	177	$issabelpbx_conf->set_conf_values($val_update, true, true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	556	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	557	$issabelpbx_conf->set_conf_values(array('MODULEADMINWGET' => true),true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1014	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1015	$which = $issabelpbx_conf->get_conf_setting('WHICH_' . $app);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1058	$issabelpbx_conf->define_conf_setting('WHICH_' . $app, $set);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1059	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1481	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1482	if ($amp_conf['AMPMGRPASS'] == $issabelpbx_conf->get_conf_default_setting('AMPMGRPASS')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	31	global $issabelpbx_conf;
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	43	if (!$issabelpbx_conf->conf_setting_exists('LANGUAGE')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	57	$issabelpbx_conf->define_conf_setting('LANGUAGE',$set,true);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	144	if (!isset($allowed_functions[$function_key]) || !defined('ISSABELPBX_IS_AUTH')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	560	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	566	if ($issabelpbx_conf->conf_setting_exists('ARI_ADMIN_USERNAME')
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	567	&& $issabelpbx_conf->conf_setting_exists('ARI_ADMIN_PASSWORD')
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	569	$issabelpbx_conf->set_conf_values(
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	573	if ($issabelpbx_conf->get_last_update_status
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/view.functions.php	574	!= $issabelpbx_conf->get_conf_default_setting('ARI_ADMIN_PASSWORD')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	61	$issabelpbx_version = get_framework_version();
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	62	$issabelpbx_version = $issabelpbx_version ? $issabelpbx_version : getversion();
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	982	echo '<p>'.__('More info').': <a href="'."$issabelpbx_help_url&issabelpbx_module=".urlencode($name).'" target="help">'.sprintf(__("Get help for %s"),$name_text).'</a></p>';
+tlaniaPBX	framework/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	framework/install_amp	296	global $issabelpbxip;
+tlaniaPBX	framework/install_amp	316	$amp_conf["AMPWEBADDRESS"] = $issabelpbxip;
+tlaniaPBX	framework/install_amp	386	outn("Enter the IP ADDRESS or hostname used to access the AMP web-admin:\n [$issabelpbxip] ");
+tlaniaPBX	framework/install_amp	388	if (preg_match('/^$/',$key)) $amp_conf["AMPWEBADDRESS"] = $issabelpbxip;
+tlaniaPBX	framework/install_amp	1047	$issabelpbxip = "";
+tlaniaPBX	framework/install_amp	1170	$issabelpbxip = $arg[1];
+tlaniaPBX	framework/install_amp	1171	out("Setting IP address of web interface to $issabelpbxip");
+tlaniaPBX	framework/install_amp	2186	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/install_amp	2187	if ($issabelpbx_conf->conf_setting_exists('LANGUAGE')) {
+tlaniaPBX	framework/install_amp	2188	$issabelpbx_conf->set_conf_values(array('LANGUAGE' => $language),true,true);
+tlaniaPBX	framework/install_amp	2199	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/install_amp	2201	if ($issabelpbx_conf->conf_setting_exists($keyword)) {
+tlaniaPBX	framework/install_amp	2202	$issabelpbx_conf->set_conf_values(array($keyword => $value),true,true);
+tlaniaPBX	framework/install_amp	2213	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/install_amp	2215	if ($issabelpbx_conf->conf_setting_exists('AMPWEBROOT')) {
+tlaniaPBX	framework/install_amp	2216	$issabelpbx_conf->set_conf_values(array('AMPWEBROOT' => $webroot),true,true);
+tlaniaPBX	framework/libissabelpbx.install.php	1302	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/libissabelpbx.install.php	1325	$issabelpbx_conf->define_conf_setting($keyword,$set);
+tlaniaPBX	framework/libissabelpbx.install.php	1355	if (isset($amp_conf[$setting])  && !$issabelpbx_conf->conf_setting_exists($setting)) {
+tlaniaPBX	framework/libissabelpbx.install.php	1369	$issabelpbx_conf->define_conf_setting($setting,$mod_set);
+tlaniaPBX	framework/libissabelpbx.install.php	1374	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	framework/libissabelpbx.install.php	1379	if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php')) {
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	10	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	15	$issabelpbx_conf->remove_conf_settings('BRAND_ISSABELPBX_ALT_RIGHT');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	16	$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_ISSABELPBX_LINK_RIGHT');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	17	$issabelpbx_conf->remove_conf_settings('BRAND_HIDE_LOGO_RIGHT');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	18	$issabelpbx_conf->remove_conf_settings('BRAND_HIDE_HEADER_VERSION');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	19	$issabelpbx_conf->remove_conf_settings('BRAND_HIDE_HEADER_MENUS');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	20	$issabelpbx_conf->remove_conf_settings('AMPADMINLOGO');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	21	$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_HIDE_NAV_BACKGROUND');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	22	$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_SHADOW_SIDE_BACKGROUND');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	23	$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_ISSABELPBX_RIGHT');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	24	$issabelpbx_conf->remove_conf_settings('BRAND_IMAGE_RELOAD_LOADING');
+tlaniaPBX	framework/upgrades/2.10.1/migration.php	27	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	framework/upgrades/2.11.0.47/migration.php	9	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/upgrades/2.11.0.47/migration.php	10	$issabelpbx_conf->set_conf_values(array('JQUERYUI_VER' => '1.9.1'),true);
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	9	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	10	$issabelpbx_conf->set_conf_values(array('JQUERY_VER' => '3.6.0'),true,true);
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	11	if (!$issabelpbx_conf->conf_setting_exists('LANGUAGE')) {
+tlaniaPBX	framework/upgrades/2.12.0.0/migration.php	25	$issabelpbx_conf->define_conf_setting('LANGUAGE',$set,true);
+tlaniaPBX	fw_langpacks/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	iaxsettings/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	iaxsettings/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	iaxsettings/page.iaxsettings.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	iaxsettings/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	infoservices/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	infoservices/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	infoservices/install.php	70	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	infoservices/install.php	85	$issabelpbx_conf->define_conf_setting('TIMEFORMAT',$set,true);
+tlaniaPBX	ivr/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	ivr/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	ivr/install.php	543	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	ivr/install.php	558	$issabelpbx_conf->define_conf_setting('IVR_USE_VOSK_GRAMMAR',$set,true);
+tlaniaPBX	ivr/page.ivr.php	7	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	ivr/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	languages/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	languages/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	languages/page.languages.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	languages/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	logfiles/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	logfiles/header.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	logfiles/install.php	4	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed');}
+tlaniaPBX	logfiles/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed');}
+tlaniaPBX	manager/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	manager/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	manager/page.manager.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	managersettings/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	managersettings/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	managersettings/page.managersettings.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	managersettings/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscapps/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscapps/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscapps/page.miscapps.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscapps/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscdests/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscdests/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	miscdests/page.miscdests.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	music/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	music/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	music/install.php	44	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	music/install.php	59	$issabelpbx_conf->define_conf_setting('AMPMPG123',$set,true);
+tlaniaPBX	music/page.music.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	outroutemsg/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	outroutemsg/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	outroutemsg/page.outroutemsg.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	outroutemsg/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	paging/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	paging/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	paging/page.paging.php	4	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	paging/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	parking/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed');}
+tlaniaPBX	parking/functions.inc/dialplan.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	parking/functions.inc/geters_seters.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	parking/functions.inc/registries.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	parking/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	parking/page.parking.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed');}
+tlaniaPBX	parking/views/header.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	pbdirectory/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	pbdirectory/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	phonebook/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	phonebook/page.phonebook.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	phpagiconf/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	phpagiconf/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	phpagiconf/page.phpagiconf.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	phpinfo/page.phpinfo.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	pinsets/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	pinsets/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	pinsets/page.pinsets.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	pinsets/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	printextensions/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	printextensions/page.printextensions.php	4	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queuemetrics/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queuemetrics/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queuemetrics/page.queuemetrics.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queuemetrics/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queueprio/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queueprio/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queueprio/page.queueprio.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queueprio/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/functions.inc.php	6	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/functions.inc/dialplan.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/functions.inc/geters_seters.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/functions.inc/hook_core.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/functions.inc/hook_ivr.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/functions.inc/queue_conf.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/install.php	654	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	queues/install.php	670	$issabelpbx_conf->define_conf_setting('QUEUES_PESISTENTMEMBERS',$set);
+tlaniaPBX	queues/install.php	686	$issabelpbx_conf->define_conf_setting('QUEUES_LOGMEMBERNAME',$set);
+tlaniaPBX	queues/install.php	703	$issabelpbx_conf->define_conf_setting('QUEUES_SHARED_LASTCALL',$set);
+tlaniaPBX	queues/install.php	719	$issabelpbx_conf->define_conf_setting('QUEUES_UPDATECDR',$set);
+tlaniaPBX	queues/install.php	735	$issabelpbx_conf->define_conf_setting('QUEUES_MIX_MONITOR',$set);
+tlaniaPBX	queues/install.php	751	$issabelpbx_conf->define_conf_setting('QUEUES_HIDE_NOANSWER',$set);
+tlaniaPBX	queues/install.php	767	$issabelpbx_conf->define_conf_setting('USEQUEUESTATE',$set,true);
+tlaniaPBX	queues/install.php	783	$issabelpbx_conf->define_conf_setting('GENERATE_LEGACY_QUEUE_CODES',$set,true);
+tlaniaPBX	queues/install.php	799	$issabelpbx_conf->define_conf_setting('QUEUES_EVENTS_WHEN_CALLED_DEFAULT', $set, true);
+tlaniaPBX	queues/install.php	815	$issabelpbx_conf->define_conf_setting('QUEUES_EVENTS_MEMBER_STATUS_DEFAULT', $set, true);
+tlaniaPBX	queues/install.php	830	$issabelpbx_conf->define_conf_setting('QUEUES_LOG_TRANSFERS', $set, true);
+tlaniaPBX	queues/page.queues.php	6	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	queues/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/audio.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/crypt.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/install.php	123	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	recordings/install.php	138	$issabelpbx_conf->define_conf_setting('AMPPLAYKEY',$set,true);
+tlaniaPBX	recordings/page.recordings.php	6	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/popup.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	recordings/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	restart/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	restart/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	restart/page.restart.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	ringgroups/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	ringgroups/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	ringgroups/install.php	324	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	ringgroups/install.php	340	$issabelpbx_conf->define_conf_setting('EXTENSION_LIST_RINGGROUPS',$set, true);
+tlaniaPBX	ringgroups/page.ringgroups.php	7	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	setcid/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	setcid/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	setcid/page.setcid.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	setcid/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	sipsettings/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	sipsettings/install.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	sipsettings/natget.html.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	sipsettings/page.pjsipsettings.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	sipsettings/page.sipsettings.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	sipsettings/uninstall.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	speeddial/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	speeddial/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	timeconditions/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	timeconditions/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	timeconditions/install.php	251	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	timeconditions/install.php	267	$issabelpbx_conf->define_conf_setting('TCINTERVAL',$set);
+tlaniaPBX	timeconditions/install.php	282	$issabelpbx_conf->define_conf_setting('TCMAINT',$set);
+tlaniaPBX	timeconditions/install.php	284	$issabelpbx_conf->commit_conf_settings();
+tlaniaPBX	timeconditions/page.timeconditions.php	4	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	timeconditions/page.timegroups.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	timeconditions/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	trunkbalance/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	tts/functions.inc.php	21	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	tts/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	tts/page.tts.php	21	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	tts/page.ttsadmin.php	21	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	tts/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	userman/Userman.class.php	14	private $IssabelPBX;
+tlaniaPBX	userman/Userman.class.php	16	public function __construct($issabelpbx = null) {
+tlaniaPBX	userman/Userman.class.php	17	if ($issabelpbx == null) {
+tlaniaPBX	userman/Userman.class.php	21	$this->IssabelPBX = $issabelpbx;
+tlaniaPBX	userman/Userman.class.php	22	$this->db = $issabelpbx->Database;
+tlaniaPBX	userman/Userman.class.php	29	define('DASHBOARD_ISSABELPBX_BRAND', 'IssabelPBX');
+tlaniaPBX	userman/Userman.class.php	167	define('DASHBOARD_ISSABELPBX_BRAND', 'IssabelPBX');
+tlaniaPBX	userman/install.php	49	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	userman/install.php	63	$issabelpbx_conf->define_conf_setting('AMPUSERMANEMAILFROM',$set,true);
+tlaniaPBX	vmblast/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	vmblast/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	vmblast/page.vmblast.php	4	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	voicemail/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	voicemail/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	voicemail/install.php	195	$issabelpbx_conf =& issabelpbx_conf::create();
+tlaniaPBX	voicemail/install.php	211	$issabelpbx_conf->define_conf_setting('VM_SHOW_IMAP',$set,true);
+tlaniaPBX	voicemail/install.php	227	$issabelpbx_conf->define_conf_setting('USERESMWIBLF',$set,true);
+tlaniaPBX	voicemail/page.voicemail.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	weakpasswords/functions.inc.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	weakpasswords/page.weakpasswords.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	weakpasswords/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	writequeuelog/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	writequeuelog/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	writequeuelog/page.writequeuelog.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }
+tlaniaPBX	writequeuelog/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }

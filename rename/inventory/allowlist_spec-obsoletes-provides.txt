@@ -1,0 +1,3 @@
+tlania-geoip	issabel-geoip.spec	18	Obsoletes: issabel-geoip-devel < %{version}-%{release}
+tlania-security	issabel-security.spec	79	Obsoletes: issabel-geoip_key
+tlania-security	issabel-security.spec	80	Provides: issabel-geoip_key

@@ -1,0 +1,643 @@
+tlania-agenda	issabel-agenda.spec	3	Summary: Issabel Agenda Module
+tlania-agenda	issabel-agenda.spec	4	Name: issabel-agenda
+tlania-agenda	issabel-agenda.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-agenda	issabel-agenda.spec	12	# %%pre: rpm -q; %%post: issabel-menumerge, issabel-dbprocess
+tlania-agenda	issabel-agenda.spec	15	Requires(post): issabel-framework >= 5.0.0-11
+tlania-agenda	issabel-agenda.spec	16	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-agenda	issabel-agenda.spec	19	Requires: issabel-framework >= 5.0.0-11
+tlania-agenda	issabel-agenda.spec	21	Requires: issabelPBX >= 2.12.0
+tlania-agenda	issabel-agenda.spec	35	# mediante issabel-tts.agi de issabelPBX, si no festival (no distribuido en EL10)
+tlania-agenda	issabel-agenda.spec	41	Issabel Module Agenda
+tlania-agenda	issabel-agenda.spec	58	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-agenda	issabel-agenda.spec	59	mv setup/   %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-agenda	issabel-agenda.spec	60	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-agenda	issabel-agenda.spec	63	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-agenda	issabel-agenda.spec	64	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-agenda	issabel-agenda.spec	66	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-agenda	issabel-agenda.spec	70	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-agenda	issabel-agenda.spec	74	# Agregar los módulos a los menús de Issabel.
+tlania-agenda	issabel-agenda.spec	75	issabel-menumerge "$pathModule/menu.xml"
+tlania-agenda	issabel-agenda.spec	79	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-agenda	issabel-agenda.spec	81	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+tlania-agenda	issabel-agenda.spec	88	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-agenda	issabel-agenda.spec	91	issabel-menuremove "%{modname}"
+tlania-agenda	issabel-agenda.spec	94	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-agenda	issabel-agenda.spec	102	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-config_helpers	issabel-config_helpers.spec	3	Summary: Issabel Configuration Helpers
+tlania-config_helpers	issabel-config_helpers.spec	4	Name:    issabel-config_helpers
+tlania-config_helpers	issabel-config_helpers.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-config_helpers	issabel-config_helpers.spec	33	cp issabel-change-language $RPM_BUILD_ROOT/usr/bin/
+tlania-config_helpers	issabel-config_helpers.spec	34	cp issabel-change-sip $RPM_BUILD_ROOT/usr/bin/
+tlania-config_helpers	issabel-config_helpers.spec	42	/usr/bin/issabel-change-language
+tlania-config_helpers	issabel-config_helpers.spec	43	/usr/bin/issabel-change-sip
+tlania-control-panel	issabel-control-panel.spec	3	Summary: Issabel Operator Panel (real-time PBX control panel)
+tlania-control-panel	issabel-control-panel.spec	4	Name: issabel-control-panel
+tlania-control-panel	issabel-control-panel.spec	11	# %%post: issabel-menumerge; setup/installer.php se ejecuta como asterisk mediante
+tlania-control-panel	issabel-control-panel.spec	13	Requires(post): issabel-framework >= 5.0.0-11
+tlania-control-panel	issabel-control-panel.spec	17	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-control-panel	issabel-control-panel.spec	18	Requires: issabel-framework >= 5.0.0-11
+tlania-control-panel	issabel-control-panel.spec	20	Requires: issabel-pbx >= 5.0.0-6
+tlania-control-panel	issabel-control-panel.spec	22	Requires: issabel-reports >= 5.0.0-4
+tlania-control-panel	issabel-control-panel.spec	24	Requires: issabelPBX >= 2.12.0
+tlania-control-panel	issabel-control-panel.spec	29	Issabel Operator Panel: real-time view of extensions, queues, trunks,
+tlania-control-panel	issabel-control-panel.spec	43	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-control-panel	issabel-control-panel.spec	44	mv setup/   %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-control-panel	issabel-control-panel.spec	45	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-control-panel	issabel-control-panel.spec	48	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-control-panel	issabel-control-panel.spec	51	issabel-menumerge "$pathModule/menu.xml"
+tlania-control-panel	issabel-control-panel.spec	68	issabel-menuremove "%{modname}"
+tlania-control-panel	issabel-control-panel.spec	74	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-email_admin	issabel-email_admin.spec	3	Summary: Issabel Email Module
+tlania-email_admin	issabel-email_admin.spec	4	Name: issabel-email_admin
+tlania-email_admin	issabel-email_admin.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-email_admin	issabel-email_admin.spec	14	# %%pre: rpm -q; %%post: systemd-sysusers, issabel-menumerge,
+tlania-email_admin	issabel-email_admin.spec	15	# issabel-dbprocess, installer.php como asterisk (setsid, runuser),
+tlania-email_admin	issabel-email_admin.spec	16	# issabel-email-config (postconf, postmap, postalias, awk, sed, cmp), systemctl
+tlania-email_admin	issabel-email_admin.spec	19	Requires(post): issabel-framework >= 5.0.0-11
+tlania-email_admin	issabel-email_admin.spec	32	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-email_admin	issabel-email_admin.spec	33	Requires: issabel-framework >= 5.0.0-11
+tlania-email_admin	issabel-email_admin.spec	61	# Webmail (Email -> Webmail): el Roundcube de EPEL, configurado por issabel-webmail-config
+tlania-email_admin	issabel-email_admin.spec	74	Issabel Email Module
+tlania-email_admin	issabel-email_admin.spec	95	install -d %{buildroot}/usr/share/issabel/libs/email/
+tlania-email_admin	issabel-email_admin.spec	96	install -m 0644 setup/usr/share/issabel/libs/email/* %{buildroot}/usr/share/issabel/libs/email/
+tlania-email_admin	issabel-email_admin.spec	97	install -d %{buildroot}/usr/share/issabel/email/
+tlania-email_admin	issabel-email_admin.spec	98	install -m 0755 setup/usr/share/issabel/email/* %{buildroot}/usr/share/issabel/email/
+tlania-email_admin	issabel-email_admin.spec	100	# Helpers privilegiados (se ejecutan como root mediante issabel-helper, que requiere
+tlania-email_admin	issabel-email_admin.spec	102	install -d %{buildroot}/usr/share/issabel/privileged/
+tlania-email_admin	issabel-email_admin.spec	103	install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
+tlania-email_admin	issabel-email_admin.spec	106	install -d %{buildroot}/usr/lib/issabel-email/
+tlania-email_admin	issabel-email_admin.spec	107	install -m 0755 setup/usr/lib/issabel-email/issabel-email-config %{buildroot}/usr/lib/issabel-email/
+tlania-email_admin	issabel-email_admin.spec	108	install -m 0644 setup/usr/lib/issabel-email/*.settings %{buildroot}/usr/lib/issabel-email/
+tlania-email_admin	issabel-email_admin.spec	109	install -m 0755 setup/usr/lib/issabel-email/issabel-webmail-config %{buildroot}/usr/lib/issabel-email/
+tlania-email_admin	issabel-email_admin.spec	111	install -m 0644 setup/etc/httpd/conf.d/zz-issabel-webmail.conf %{buildroot}%{_sysconfdir}/httpd/conf.d/
+tlania-email_admin	issabel-email_admin.spec	115	install -m 0644 setup/usr/lib/sysusers.d/issabel-email.conf %{buildroot}%{_sysusersdir}/
+tlania-email_admin	issabel-email_admin.spec	122	install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/
+tlania-email_admin	issabel-email_admin.spec	123	cp -a setup/db %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/
+tlania-email_admin	issabel-email_admin.spec	124	install -m 0644 setup/installer.php %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/
+tlania-email_admin	issabel-email_admin.spec	125	install -m 0644 menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-email_admin	issabel-email_admin.spec	128	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-email_admin	issabel-email_admin.spec	129	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-email_admin	issabel-email_admin.spec	131	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-email_admin	issabel-email_admin.spec	135	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-email_admin	issabel-email_admin.spec	140	systemd-sysusers %{_sysusersdir}/issabel-email.conf || :
+tlania-email_admin	issabel-email_admin.spec	142	# Agregar el módulo a los menús de Issabel.
+tlania-email_admin	issabel-email_admin.spec	143	issabel-menumerge "$pathModule/menu.xml"
+tlania-email_admin	issabel-email_admin.spec	146	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-email_admin	issabel-email_admin.spec	148	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+tlania-email_admin	issabel-email_admin.spec	157	# Ajustes que Issabel necesita, aplicados in situ al main.cf de la distribución,
+tlania-email_admin	issabel-email_admin.spec	158	# imapd.conf y cyrus.conf (la primera instalación conserva respaldos *.issabel-orig);
+tlania-email_admin	issabel-email_admin.spec	161	/usr/lib/issabel-email/issabel-email-config install || :
+tlania-email_admin	issabel-email_admin.spec	163	/usr/lib/issabel-email/issabel-email-config upgrade || :
+tlania-email_admin	issabel-email_admin.spec	173	/usr/lib/issabel-email/issabel-webmail-config || :
+tlania-email_admin	issabel-email_admin.spec	177	/usr/lib/issabel-email/issabel-webmail-config || :
+tlania-email_admin	issabel-email_admin.spec	181	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-email_admin	issabel-email_admin.spec	183	issabel-menuremove "%{modname}"
+tlania-email_admin	issabel-email_admin.spec	186	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-email_admin	issabel-email_admin.spec	204	/usr/share/issabel/module_installer/*
+tlania-email_admin	issabel-email_admin.spec	205	%dir /usr/share/issabel/libs
+tlania-email_admin	issabel-email_admin.spec	206	%dir /usr/share/issabel/libs/email
+tlania-email_admin	issabel-email_admin.spec	207	%attr(0644, root, root) /usr/share/issabel/libs/email/*
+tlania-email_admin	issabel-email_admin.spec	208	%dir /usr/share/issabel/email
+tlania-email_admin	issabel-email_admin.spec	209	%attr(0755, root, root) /usr/share/issabel/email/*
+tlania-email_admin	issabel-email_admin.spec	210	%attr(0755, root, root) /usr/share/issabel/privileged/*
+tlania-email_admin	issabel-email_admin.spec	211	%dir /usr/lib/issabel-email
+tlania-email_admin	issabel-email_admin.spec	212	%attr(0755, root, root) /usr/lib/issabel-email/issabel-email-config
+tlania-email_admin	issabel-email_admin.spec	213	%attr(0644, root, root) /usr/lib/issabel-email/*.settings
+tlania-email_admin	issabel-email_admin.spec	214	%attr(0755, root, root) /usr/lib/issabel-email/issabel-webmail-config
+tlania-email_admin	issabel-email_admin.spec	215	%config(noreplace) %attr(0644, root, root) %{_sysconfdir}/httpd/conf.d/zz-issabel-webmail.conf
+tlania-email_admin	issabel-email_admin.spec	216	%attr(0644, root, root) %{_sysusersdir}/issabel-email.conf
+tlania-endpointconfig2	issabel-endpointconfig2.spec	3	Summary: Issabel Endpoint Configurator Module
+tlania-endpointconfig2	issabel-endpointconfig2.spec	4	Name: issabel-endpointconfig2
+tlania-endpointconfig2	issabel-endpointconfig2.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-endpointconfig2	issabel-endpointconfig2.spec	14	# %%pre: rpm -q; %%post: issabel-menumerge, issabel-dbprocess, systemctl
+tlania-endpointconfig2	issabel-endpointconfig2.spec	17	Requires(post): issabel-framework >= 5.0.0-14
+tlania-endpointconfig2	issabel-endpointconfig2.spec	19	Requires(preun): issabel-framework >= 5.0.0-14
+tlania-endpointconfig2	issabel-endpointconfig2.spec	22	Requires: issabel-framework >= 5.0.0-14
+tlania-endpointconfig2	issabel-endpointconfig2.spec	24	Requires: issabel-agenda >= 5.0.0-5
+tlania-endpointconfig2	issabel-endpointconfig2.spec	26	Requires: issabelPBX >= 2.12.0
+tlania-endpointconfig2	issabel-endpointconfig2.spec	35	# Motor de configuración (issabel-endpointconfig) y clases de fabricantes
+tlania-endpointconfig2	issabel-endpointconfig2.spec	47	The Issabel Endpoint Configurator is a complete rewrite and reimplementation of
+tlania-endpointconfig2	issabel-endpointconfig2.spec	50	eventually be integrated as the new standard configurator in issabel-pbx.
+tlania-endpointconfig2	issabel-endpointconfig2.spec	66	services, such as a phonebook browser, for better integration with Issabel.
+tlania-endpointconfig2	issabel-endpointconfig2.spec	88	install -D -m 0644 setup/etc/httpd/conf.d/issabel-endpointconfig.conf \
+tlania-endpointconfig2	issabel-endpointconfig2.spec	89	%{buildroot}/etc/httpd/conf.d/issabel-endpointconfig.conf
+tlania-endpointconfig2	issabel-endpointconfig2.spec	92	install -D -m 0644 setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf \
+tlania-endpointconfig2	issabel-endpointconfig2.spec	93	%{buildroot}%{_unitdir}/tftp.service.d/issabel-endpointconfig.conf
+tlania-endpointconfig2	issabel-endpointconfig2.spec	96	install -D -m 0755 setup/usr/bin/issabel-endpointconfig \
+tlania-endpointconfig2	issabel-endpointconfig2.spec	97	%{buildroot}/usr/bin/issabel-endpointconfig
+tlania-endpointconfig2	issabel-endpointconfig2.spec	98	install -D -m 0755 setup/usr/share/issabel/privileged/detect_endpoints \
+tlania-endpointconfig2	issabel-endpointconfig2.spec	99	%{buildroot}/usr/share/issabel/privileged/detect_endpoints
+tlania-endpointconfig2	issabel-endpointconfig2.spec	100	mkdir -p %{buildroot}/usr/share/issabel/
+tlania-endpointconfig2	issabel-endpointconfig2.spec	101	mv setup/usr/share/issabel/endpoint-classes %{buildroot}/usr/share/issabel/
+tlania-endpointconfig2	issabel-endpointconfig2.spec	102	find %{buildroot}/usr/share/issabel/endpoint-classes -name __pycache__ -prune -exec rm -rf {} +
+tlania-endpointconfig2	issabel-endpointconfig2.spec	105	mkdir -p %{buildroot}/usr/local/share/issabel/endpoint-classes/tpl
+tlania-endpointconfig2	issabel-endpointconfig2.spec	114	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/
+tlania-endpointconfig2	issabel-endpointconfig2.spec	115	mv setup/db %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/
+tlania-endpointconfig2	issabel-endpointconfig2.spec	116	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-endpointconfig2	issabel-endpointconfig2.spec	120	find %{buildroot}/usr/share/issabel/endpoint-classes %{buildroot}/tftpboot \
+tlania-endpointconfig2	issabel-endpointconfig2.spec	121	%{buildroot}/usr/share/issabel/module_installer -type f -exec chmod 0644 {} +
+tlania-endpointconfig2	issabel-endpointconfig2.spec	124	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-endpointconfig2	issabel-endpointconfig2.spec	125	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-endpointconfig2	issabel-endpointconfig2.spec	127	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-endpointconfig2	issabel-endpointconfig2.spec	131	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	135	# Agregar el módulo a los menús de Issabel.
+tlania-endpointconfig2	issabel-endpointconfig2.spec	136	issabel-menumerge "$pathModule/menu.xml"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	140	issabel-menuremove "endpointconfig2"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	144	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	146	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	171	# Cargar issabel-endpointconfig.conf (phonesrv sin redirección a HTTPS)
+tlania-endpointconfig2	issabel-endpointconfig2.spec	181	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	184	issabel-menuremove "endpoint_configurator"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	187	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-endpointconfig2	issabel-endpointconfig2.spec	205	%config(noreplace) %attr(0644, root, root) /etc/httpd/conf.d/issabel-endpointconfig.conf
+tlania-endpointconfig2	issabel-endpointconfig2.spec	207	%attr(0644, root, root) %{_unitdir}/tftp.service.d/issabel-endpointconfig.conf
+tlania-endpointconfig2	issabel-endpointconfig2.spec	208	%attr(0755, root, root) /usr/bin/issabel-endpointconfig
+tlania-endpointconfig2	issabel-endpointconfig2.spec	209	%attr(0755, root, root) /usr/share/issabel/privileged/detect_endpoints
+tlania-endpointconfig2	issabel-endpointconfig2.spec	210	/usr/share/issabel/endpoint-classes
+tlania-endpointconfig2	issabel-endpointconfig2.spec	211	%dir /usr/local/share/issabel
+tlania-endpointconfig2	issabel-endpointconfig2.spec	212	%dir /usr/local/share/issabel/endpoint-classes
+tlania-endpointconfig2	issabel-endpointconfig2.spec	213	%dir /usr/local/share/issabel/endpoint-classes/tpl
+tlania-endpointconfig2	issabel-endpointconfig2.spec	219	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-extras	issabel-extras.spec	3	Summary: Issabel Extras
+tlania-extras	issabel-extras.spec	4	Name: issabel-extras
+tlania-extras	issabel-extras.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-extras	issabel-extras.spec	12	# %%post: issabel-menumerge; %%preun: issabel-menuremove
+tlania-extras	issabel-extras.spec	13	Requires(post): issabel-framework >= 5.0.0-7
+tlania-extras	issabel-extras.spec	14	Requires(preun): issabel-framework >= 5.0.0-7
+tlania-extras	issabel-extras.spec	16	Requires: issabel-framework >= 5.0.0-7
+tlania-extras	issabel-extras.spec	25	Issabel Extras: Issabel Meet, video conferences on the hosted
+tlania-extras	issabel-extras.spec	26	https://issabel.video service (third party) with email invitations.
+tlania-extras	issabel-extras.spec	39	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-extras	issabel-extras.spec	40	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-extras	issabel-extras.spec	43	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-extras	issabel-extras.spec	45	# Agregar el módulo a los menús de Issabel (meet.db la crea el propio módulo).
+tlania-extras	issabel-extras.spec	46	issabel-menumerge "$pathModule/menu.xml"
+tlania-extras	issabel-extras.spec	54	issabel-menuremove "%{modname}"
+tlania-extras	issabel-extras.spec	60	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-firstboot	issabel-firstboot.spec	7	Summary: Issabel First Boot Setup
+tlania-firstboot	issabel-firstboot.spec	8	Name:    issabel-firstboot
+tlania-firstboot	issabel-firstboot.spec	13	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-firstboot	issabel-firstboot.spec	26	Requires: issabel-config_helpers
+tlania-firstboot	issabel-firstboot.spec	51	mkdir -p $RPM_BUILD_ROOT/var/spool/issabel-mysqldbscripts/
+tlania-firstboot	issabel-firstboot.spec	52	mkdir -p $RPM_BUILD_ROOT/usr/share/issabel-firstboot/
+tlania-firstboot	issabel-firstboot.spec	56	cp issabel-firstboot $RPM_BUILD_ROOT/etc/init.d/
+tlania-firstboot	issabel-firstboot.spec	57	cp change-passwords issabel-admin-passwords $RPM_BUILD_ROOT/usr/bin/
+tlania-firstboot	issabel-firstboot.spec	58	cp issabel-patreon $RPM_BUILD_ROOT/usr/bin/
+tlania-firstboot	issabel-firstboot.spec	60	mv compat-dbscripts/ $RPM_BUILD_ROOT/usr/share/issabel-firstboot/
+tlania-firstboot	issabel-firstboot.spec	65	cat > /usr/lib/systemd/system/issabel-firstboot.service <<'ISSABELFIRSTBOOT'
+tlania-firstboot	issabel-firstboot.spec	67	Description=issabel-firstboot.service
+tlania-firstboot	issabel-firstboot.spec	77	ExecStart=/bin/bash -c "dmesg -D; /usr/bin/issabel-admin-passwords --init; rc=$?; dmesg -E; exit $rc"
+tlania-firstboot	issabel-firstboot.spec	90	ISSABELFIRSTBOOT
+tlania-firstboot	issabel-firstboot.spec	91	systemctl enable issabel-firstboot.service
+tlania-firstboot	issabel-firstboot.spec	110	chkconfig --del issabel-firstboot
+tlania-firstboot	issabel-firstboot.spec	111	chkconfig --add issabel-firstboot
+tlania-firstboot	issabel-firstboot.spec	112	chkconfig --level 2345 issabel-firstboot on
+tlania-firstboot	issabel-firstboot.spec	119	cp /usr/share/issabel-firstboot/compat-dbscripts/02-asteriskuser-password.sql /var/spool/issabel-mysqldbscripts/
+tlania-firstboot	issabel-firstboot.spec	126	if [ ! -e /etc/issabel.conf ] ; then
+tlania-firstboot	issabel-firstboot.spec	127	echo "Installing in active system - creating empty /etc/issabel.conf"
+tlania-firstboot	issabel-firstboot.spec	128	touch /etc/issabel.conf
+tlania-firstboot	issabel-firstboot.spec	129	#echo "mysqlrootpwd=iSsAbEl.2o17" >> /etc/issabel.conf
+tlania-firstboot	issabel-firstboot.spec	131	if [ -f /etc/issabel.conf  ] ; then
+tlania-firstboot	issabel-firstboot.spec	132	grep 'cyrususerpwd' /etc/issabel.conf &> /dev/null
+tlania-firstboot	issabel-firstboot.spec	135	echo "cyrususerpwd=issabel" >> /etc/issabel.conf
+tlania-firstboot	issabel-firstboot.spec	142	# Si se está actualizando y no existe /etc/issabel.conf , se genera un archivo por defecto con
+tlania-firstboot	issabel-firstboot.spec	145	if [ ! -e /etc/issabel.conf ] ; then
+tlania-firstboot	issabel-firstboot.spec	146	echo "Updating in active system -  creating empty /etc/issabel.conf"
+tlania-firstboot	issabel-firstboot.spec	147	touch /etc/issabel.conf
+tlania-firstboot	issabel-firstboot.spec	148	#echo "mysqlrootpwd=iSsAbEl.2o17" >> /etc/issabel.conf
+tlania-firstboot	issabel-firstboot.spec	150	if [ -f /etc/issabel.conf  ] ; then
+tlania-firstboot	issabel-firstboot.spec	151	grep 'cyrususerpwd' /etc/issabel.conf &> /dev/null
+tlania-firstboot	issabel-firstboot.spec	154	echo "cyrususerpwd=issabel" >> /etc/issabel.conf
+tlania-firstboot	issabel-firstboot.spec	159	# Si se está actualizando, asegurar que issabel-firstboot se ejecute ahora al apagar
+tlania-firstboot	issabel-firstboot.spec	161	touch /var/lock/subsys/issabel-firstboot
+tlania-firstboot	issabel-firstboot.spec	168	/usr/bin/issabel-admin-passwords --drop-implicit-remote-root || :
+tlania-firstboot	issabel-firstboot.spec	177	%dir %{_localstatedir}/spool/issabel-mysqldbscripts/
+tlania-firstboot	issabel-firstboot.spec	178	/usr/share/issabel-firstboot/compat-dbscripts/02-asteriskuser-password.sql
+tlania-firstboot	issabel-firstboot.spec	180	/usr/bin/issabel-admin-passwords
+tlania-firstboot	issabel-firstboot.spec	181	/usr/bin/issabel-patreon
+tlania-framework	issabel-framework.spec	2	Summary: Tlania, a web based software to administrate a PBX based in open source programs, based on Issabel
+tlania-framework	issabel-framework.spec	3	Name:    issabel-framework
+tlania-framework	issabel-framework.spec	7	Vendor: Issabel Foundation
+tlania-framework	issabel-framework.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-framework	issabel-framework.spec	29	Requires: issabel-firstboot >= 5.0.0-2
+tlania-framework	issabel-framework.spec	31	#Requires: issabelPBX
+tlania-framework	issabel-framework.spec	76	# FIXME: /usr/local/issabel/sampler.php requiere /usr/sbin/asterisk pero
+tlania-framework	issabel-framework.spec	77	# issabel-framework debería ser autosuficiente, sin depender de asterisk.
+tlania-framework	issabel-framework.spec	80	Issabel is a Web based software to administrate a PBX based in open source programs
+tlania-framework	issabel-framework.spec	83	Summary: Issabel GUI themes from 2.4 and earlier
+tlania-framework	issabel-framework.spec	86	Requires: issabel-framework = %{version}-%{release}
+tlania-framework	issabel-framework.spec	89	This package provides the Issabel GUI themes from earlier versions.
+tlania-framework	issabel-framework.spec	108	mkdir -p $RPM_BUILD_ROOT/usr/local/issabel
+tlania-framework	issabel-framework.spec	112	mkdir -p $RPM_BUILD_ROOT/usr/share/issabel
+tlania-framework	issabel-framework.spec	114	mkdir -p $RPM_BUILD_ROOT/usr/share/issabel/privileged
+tlania-framework	issabel-framework.spec	115	mkdir -p $RPM_BUILD_ROOT/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-framework	issabel-framework.spec	126	# ** Instalación de la interfaz web de issabel ** #
+tlania-framework	issabel-framework.spec	129	# ** Instalación de los módulos web de issabel ** #
+tlania-framework	issabel-framework.spec	132	chmod 755 $RPM_BUILD_ROOT/usr/share/issabel/privileged
+tlania-framework	issabel-framework.spec	135	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/etc/httpd/conf.d/issabel.conf        $RPM_BUILD_ROOT/etc/httpd/conf.d/
+tlania-framework	issabel-framework.spec	136	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/etc/httpd/conf.d/issabel-htaccess.conf  $RPM_BUILD_ROOT/etc/httpd/conf.d/
+tlania-framework	issabel-framework.spec	137	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/etc/php.d/issabel.ini                $RPM_BUILD_ROOT/etc/php.d/
+tlania-framework	issabel-framework.spec	140	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/etc/cron.d/issabel.cron              $RPM_BUILD_ROOT/etc/cron.d/
+tlania-framework	issabel-framework.spec	146	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/etc/sudoers                          $RPM_BUILD_ROOT/usr/share/issabel/
+tlania-framework	issabel-framework.spec	152	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/local/issabel/sampler.php        $RPM_BUILD_ROOT/usr/local/issabel/
+tlania-framework	issabel-framework.spec	160	mv $RPM_BUILD_DIR/%{name}-%{version}/framework/setup/usr/share/issabel/privileged/*   $RPM_BUILD_ROOT/usr/share/issabel/privileged/
+tlania-framework	issabel-framework.spec	161	rmdir framework/setup/usr/share/issabel/privileged/ framework/setup/usr/share/issabel
+tlania-framework	issabel-framework.spec	163	mv $RPM_BUILD_DIR/%{name}-%{version}/framework/setup/                                 $RPM_BUILD_ROOT/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-framework	issabel-framework.spec	164	mv $RPM_BUILD_DIR/%{name}-%{version}/framework/menu.xml                               $RPM_BUILD_ROOT/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-framework	issabel-framework.spec	166	# ** Archivos issabel -* ** #
+tlania-framework	issabel-framework.spec	167	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/bin/issabel-menumerge            $RPM_BUILD_ROOT/usr/bin/
+tlania-framework	issabel-framework.spec	168	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/bin/issabel-menuremove           $RPM_BUILD_ROOT/usr/bin/
+tlania-framework	issabel-framework.spec	169	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/bin/issabel-dbprocess            $RPM_BUILD_ROOT/usr/bin/
+tlania-framework	issabel-framework.spec	172	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/bin/issabel-add-yum-exclude             $RPM_BUILD_ROOT/usr/bin/
+tlania-framework	issabel-framework.spec	173	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/bin/issabel-notification             $RPM_BUILD_ROOT/usr/bin/
+tlania-framework	issabel-framework.spec	175	mkdir -p $RPM_BUILD_ROOT/usr/share/issabel/selinux
+tlania-framework	issabel-framework.spec	176	install -m 0644 $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/share/issabel/selinux/issabel.cil $RPM_BUILD_ROOT/usr/share/issabel/selinux/issabel.cil
+tlania-framework	issabel-framework.spec	179	# ** Moviendo issabel_helper
+tlania-framework	issabel-framework.spec	180	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/bin/issabel-helper               $RPM_BUILD_ROOT/usr/bin/
+tlania-framework	issabel-framework.spec	181	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/usr/sbin/issabel-helper              $RPM_BUILD_ROOT/usr/sbin/
+tlania-framework	issabel-framework.spec	183	chmod 755 $RPM_BUILD_ROOT/usr/sbin/issabel-helper
+tlania-framework	issabel-framework.spec	184	chmod 755 $RPM_BUILD_ROOT/usr/bin/issabel-helper
+tlania-framework	issabel-framework.spec	197	# Archivo de log de auditoría de acceso de Issabel
+tlania-framework	issabel-framework.spec	198	mkdir -p    $RPM_BUILD_ROOT/var/log/issabel
+tlania-framework	issabel-framework.spec	199	touch       $RPM_BUILD_ROOT/var/log/issabel/audit.log
+tlania-framework	issabel-framework.spec	200	touch     $RPM_BUILD_ROOT/var/log/issabel/postfix_stats.log
+tlania-framework	issabel-framework.spec	203	#Para conocer la version de issabel antes de actualizar o instalar
+tlania-framework	issabel-framework.spec	204	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-framework	issabel-framework.spec	205	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_framework.info
+tlania-framework	issabel-framework.spec	207	rpm -q --queryformat='%{VERSION}-%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_framework.info
+tlania-framework	issabel-framework.spec	248	cat   /usr/share/issabel/sudoers > /etc/sudoers.d/issabel
+tlania-framework	issabel-framework.spec	249	rm -f /usr/share/issabel/sudoers
+tlania-framework	issabel-framework.spec	254	/usr/bin/issabel-add-yum-exclude /etc/yum.repos.d/CentOS-Base.repo 'redhat-logos' 'php53*' 'kernel*'
+tlania-framework	issabel-framework.spec	257	# Parchear httpd.conf para que las directivas User y Group de issabel.conf surtan efecto
+tlania-framework	issabel-framework.spec	264	# ** Uso de issabel-dbprocess ** #
+tlania-framework	issabel-framework.spec	265	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-framework	issabel-framework.spec	275	issabelversion=`rpm -q --queryformat='%{VERSION}-%{RELEASE}' issabel`
+tlania-framework	issabel-framework.spec	276	verifyVersion=`echo $issabelversion | grep -oE "^[0-9]+(\.[0-9]+){1,2}-[0-9]+$"`
+tlania-framework	issabel-framework.spec	278	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-framework	issabel-framework.spec	280	issabel-dbprocess "update"  "$pathModule/setup/db" "$verifyVersion"
+tlania-framework	issabel-framework.spec	288	issabel-dbprocess "update"  "$pathModule/setup/db" "$preversion"
+tlania-framework	issabel-framework.spec	291	# Para versiones menores a 2.2.0-15 se debe reiniciar el apache debido a cambios en issabel.conf
+tlania-framework	issabel-framework.spec	302	# Se revisa la clave de ami si esta en /etc/issabel.conf
+tlania-framework	issabel-framework.spec	311	if [ "`sqlite3 /var/www/db/settings.db "select count(key) from settings where key='issabel_version_release';"`" = "0" ]; then
+tlania-framework	issabel-framework.spec	312	`sqlite3 /var/www/db/settings.db "insert into settings (key, value) values('issabel_version_release','%{version}-%{release}');"`
+tlania-framework	issabel-framework.spec	315	`sqlite3 /var/www/db/settings.db "update settings set value='%{version}-%{release}' where key='issabel_version_release';"`
+tlania-framework	issabel-framework.spec	321	# Parchear issabel.ini para sortear %config(noreplace) en versiones anteriores
+tlania-framework	issabel-framework.spec	322	sed --in-place "s,/tmp,/var/lib/php/session-asterisk,g" /etc/php.d/issabel.ini
+tlania-framework	issabel-framework.spec	324	# SELinux (enforcing en EL10): el código PHP de Issabel ejecuta helpers de root mediante
+tlania-framework	issabel-framework.spec	329	# el módulo issabel permite a Apache, aún confinado en httpd_t, llegar a PHP-FPM.
+tlania-framework	issabel-framework.spec	331	semodule -i /usr/share/issabel/selinux/issabel.cil || :
+tlania-framework	issabel-framework.spec	336	# el helper de ban de fail2ban de Issabel (issabel-security) se ejecuta sin confinar (ver issabel.cil)
+tlania-framework	issabel-framework.spec	337	semanage fcontext -a -t issabel_f2b_exec_t /usr/libexec/issabel-f2b-nft 2> /dev/null \
+tlania-framework	issabel-framework.spec	338	|| semanage fcontext -m -t issabel_f2b_exec_t /usr/libexec/issabel-f2b-nft 2> /dev/null || :
+tlania-framework	issabel-framework.spec	339	[ -e /usr/libexec/issabel-f2b-nft ] && restorecon -F /usr/libexec/issabel-f2b-nft 2> /dev/null || :
+tlania-framework	issabel-framework.spec	357	# (issabel.conf) y mantener las sesiones donde las pone issabel.ini; el pool
+tlania-framework	issabel-framework.spec	358	# de fábrica fuerza /var/lib/php/session (root:apache) y sobrescribe issabel.ini.
+tlania-framework	issabel-framework.spec	376	# Para versiones menores a 2.4.0-11 se debe reiniciar el apache debido a cambios en issabel.ini
+tlania-framework	issabel-framework.spec	380	# Parchear issabel.ini, reubicar los archivos de sesión a la nueva ruta.
+tlania-framework	issabel-framework.spec	400	issabel-menumerge $pathModule/menu.xml
+tlania-framework	issabel-framework.spec	403	chmod 644 /etc/logrotate.d/issabelAudit.logrotate
+tlania-framework	issabel-framework.spec	404	chmod 644 /etc/logrotate.d/issabelEmailStats.logrotate
+tlania-framework	issabel-framework.spec	407	/usr/bin/issabel-admin-passwords --ensure-jwt-secret >/dev/null 2>&1 || :
+tlania-framework	issabel-framework.spec	412	# primero los contextos de archivo: uno nombra issabel_f2b_exec_t, un tipo del módulo,
+tlania-framework	issabel-framework.spec	414	for b in /usr/bin/php-fpm /usr/bin/asterisk /usr/libexec/issabel-f2b-nft ; do
+tlania-framework	issabel-framework.spec	417	semodule -r issabel > /dev/null 2>&1 || :
+tlania-framework	issabel-framework.spec	419	[ -e /usr/libexec/issabel-f2b-nft ] && restorecon -F /usr/libexec/issabel-f2b-nft 2> /dev/null || :
+tlania-framework	issabel-framework.spec	432	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-framework	issabel-framework.spec	435	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-framework	issabel-framework.spec	452	/var/log/issabel/audit.log
+tlania-framework	issabel-framework.spec	453	/var/log/issabel/postfix_stats.log
+tlania-framework	issabel-framework.spec	468	/usr/share/issabel/selinux/issabel.cil
+tlania-framework	issabel-framework.spec	475	/usr/share/issabel/*
+tlania-framework	issabel-framework.spec	477	/usr/local/issabel/sampler.php
+tlania-framework	issabel-framework.spec	480	/usr/bin/issabel-menumerge
+tlania-framework	issabel-framework.spec	481	/usr/bin/issabel-menuremove
+tlania-framework	issabel-framework.spec	482	/usr/bin/issabel-dbprocess
+tlania-framework	issabel-framework.spec	483	/usr/bin/issabel-helper
+tlania-framework	issabel-framework.spec	484	/usr/bin/issabel-add-yum-exclude
+tlania-framework	issabel-framework.spec	485	/usr/bin/issabel-notification
+tlania-framework	issabel-framework.spec	488	/usr/sbin/issabel-helper
+tlania-framework	issabel-framework.spec	490	%config(noreplace) /etc/cron.d/issabel.cron
+tlania-framework	issabel-framework.spec	491	%config(noreplace) /etc/httpd/conf.d/issabel.conf
+tlania-framework	issabel-framework.spec	492	%config(noreplace) /etc/php.d/issabel.ini
+tlania-framework	issabel-framework.spec	493	%config(noreplace) /etc/logrotate.d/issabelAudit.logrotate
+tlania-framework	issabel-framework.spec	494	%config(noreplace) /etc/logrotate.d/issabelEmailStats.logrotate
+tlania-framework	issabel-framework.spec	495	%config /etc/httpd/conf.d/issabel-htaccess.conf
+tlania-framework	issabel-framework.spec	498	/usr/share/issabel/privileged/*
+tlania-geoip	issabel-geoip.spec	2	Name: issabel-geoip
+tlania-geoip	issabel-geoip.spec	5	Summary: Issabel GeoIP country data updater
+tlania-geoip	issabel-geoip.spec	9	Url: http://www.issabel.org
+tlania-geoip	issabel-geoip.spec	11	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-geoip	issabel-geoip.spec	36	# Notificaciones de fallo en el dashboard (issabel-notification); opcional.
+tlania-geoip	issabel-geoip.spec	37	Recommends: issabel-framework
+tlania-geoip	issabel-geoip.spec	40	Keeps the GeoIP country data of Issabel up to date through a systemd timer:
+tlania-geoip	issabel-geoip.spec	61	install -D -m 0755 setup/usr/libexec/issabel-geoip/geoip-update \
+tlania-geoip	issabel-geoip.spec	62	%{buildroot}%{_libexecdir}/issabel-geoip/geoip-update
+tlania-geoip	issabel-geoip.spec	63	install -D -m 0755 setup/usr/libexec/issabel-geoip/geoip-convert \
+tlania-geoip	issabel-geoip.spec	64	%{buildroot}%{_libexecdir}/issabel-geoip/geoip-convert
+tlania-geoip	issabel-geoip.spec	66	%{buildroot}%{_libexecdir}/issabel-geoip/geoip-csv-to-dat
+tlania-geoip	issabel-geoip.spec	67	install -D -m 0644 setup/usr/lib/systemd/system/issabel-geoip-update.service \
+tlania-geoip	issabel-geoip.spec	68	%{buildroot}%{_unitdir}/issabel-geoip-update.service
+tlania-geoip	issabel-geoip.spec	69	install -D -m 0644 setup/usr/lib/systemd/system/issabel-geoip-update.timer \
+tlania-geoip	issabel-geoip.spec	70	%{buildroot}%{_unitdir}/issabel-geoip-update.timer
+tlania-geoip	issabel-geoip.spec	71	install -D -m 0644 setup/usr/lib/systemd/system-preset/90-issabel-geoip.preset \
+tlania-geoip	issabel-geoip.spec	72	%{buildroot}%{_presetdir}/90-issabel-geoip.preset
+tlania-geoip	issabel-geoip.spec	75	%systemd_post issabel-geoip-update.timer
+tlania-geoip	issabel-geoip.spec	79	# (%%systemd_post habilita el timer mediante 90-issabel-geoip.preset)
+tlania-geoip	issabel-geoip.spec	82	systemctl start issabel-geoip-update.timer >/dev/null 2>&1 || :
+tlania-geoip	issabel-geoip.spec	87	%systemd_preun issabel-geoip-update.timer issabel-geoip-update.service
+tlania-geoip	issabel-geoip.spec	90	%systemd_postun_with_restart issabel-geoip-update.timer
+tlania-geoip	issabel-geoip.spec	91	%systemd_postun issabel-geoip-update.service
+tlania-geoip	issabel-geoip.spec	99	%dir %{_libexecdir}/issabel-geoip
+tlania-geoip	issabel-geoip.spec	100	%{_libexecdir}/issabel-geoip/geoip-update
+tlania-geoip	issabel-geoip.spec	101	%{_libexecdir}/issabel-geoip/geoip-convert
+tlania-geoip	issabel-geoip.spec	102	%{_libexecdir}/issabel-geoip/geoip-csv-to-dat
+tlania-geoip	issabel-geoip.spec	103	%{_unitdir}/issabel-geoip-update.service
+tlania-geoip	issabel-geoip.spec	104	%{_unitdir}/issabel-geoip-update.timer
+tlania-geoip	issabel-geoip.spec	105	%{_presetdir}/90-issabel-geoip.preset
+tlania-my_extension	issabel-my_extension.spec	3	Summary: Issabel My Extension
+tlania-my_extension	issabel-my_extension.spec	4	Name: issabel-my_extension
+tlania-my_extension	issabel-my_extension.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-my_extension	issabel-my_extension.spec	12	# %%post: issabel-menumerge, issabel-menuremove; setup/installer.php se ejecuta como
+tlania-my_extension	issabel-my_extension.spec	14	Requires(post): issabel-framework >= 5.0.0-11
+tlania-my_extension	issabel-my_extension.spec	18	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-my_extension	issabel-my_extension.spec	20	Requires: issabel-framework >= 5.0.0-11
+tlania-my_extension	issabel-my_extension.spec	22	Requires: issabelPBX >= 2.12.0
+tlania-my_extension	issabel-my_extension.spec	32	Issabel My Extension
+tlania-my_extension	issabel-my_extension.spec	45	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-my_extension	issabel-my_extension.spec	46	mv setup/   %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-my_extension	issabel-my_extension.spec	47	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-my_extension	issabel-my_extension.spec	50	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-my_extension	issabel-my_extension.spec	52	# Agregar el módulo a los menús de Issabel.
+tlania-my_extension	issabel-my_extension.spec	53	issabel-menumerge "$pathModule/menu.xml"
+tlania-my_extension	issabel-my_extension.spec	57	issabel-menuremove "myextension"
+tlania-my_extension	issabel-my_extension.spec	71	issabel-menuremove "%{modname}"
+tlania-my_extension	issabel-my_extension.spec	77	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-packetbl	issabel-packetbl.spec	4	Name: issabel-packetbl
+tlania-packetbl	issabel-packetbl.spec	8	Url: http://www.issabel.org
+tlania-packetbl	issabel-packetbl.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-packetbl	issabel-packetbl.spec	22	Requires:       issabel-security
+tlania-packetbl	issabel-packetbl.spec	31	chain of the Issabel nftables table (inet issabel), after the Issabel
+tlania-packetbl	issabel-packetbl.spec	48	install -D -m 0644 issabel/packetbl.nft %{buildroot}%{_datadir}/packetbl/packetbl.nft
+tlania-packetbl	issabel-packetbl.spec	49	install -D -m 0755 issabel/packetbl-rbl-report %{buildroot}%{_libexecdir}/packetbl-rbl-report
+tlania-packetbl	issabel-packetbl.spec	50	install -D -m 0644 issabel/issabelrbl.conf %{buildroot}%{_sysconfdir}/fail2ban/action.d/issabelrbl.conf
+tlania-packetbl	issabel-packetbl.spec	51	install -D -m 0644 issabel/jail-packetbl.conf %{buildroot}%{_sysconfdir}/fail2ban/jail.d/packetbl.conf
+tlania-packetbl	issabel-packetbl.spec	56	# jail.local; el jail ahora pertenece a issabel-security (jail.d/issabel.conf)
+tlania-packetbl	issabel-packetbl.spec	92	%config(noreplace) %{_sysconfdir}/fail2ban/action.d/issabelrbl.conf
+tlania-pbx	issabel-pbx.spec	2	Summary: Issabel PBX Module
+tlania-pbx	issabel-pbx.spec	3	Name:    issabel-pbx
+tlania-pbx	issabel-pbx.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-pbx	issabel-pbx.spec	18	# %%post: issabel-menumerge, issabel-dbprocess; installer.php como asterisk
+tlania-pbx	issabel-pbx.spec	19	Requires(post): issabel-framework >= 5.0.0-11
+tlania-pbx	issabel-pbx.spec	28	Requires: issabel-framework >= 5.0.0-11
+tlania-pbx	issabel-pbx.spec	29	Requires: issabelPBX >= 2.12.0
+tlania-pbx	issabel-pbx.spec	50	# issabel-my_extension e issabel-system aún no están portados a EL10: como dependencias
+tlania-pbx	issabel-pbx.spec	71	Issabel PBX Module
+tlania-pbx	issabel-pbx.spec	79	# Archivos provistos por todos los módulos de Issabel
+tlania-pbx	issabel-pbx.spec	98	# Single sign-on desde el login de Issabel hacia issabelPBX (/admin pertenece a issabelPBX)
+tlania-pbx	issabel-pbx.spec	100	# /admin root:root antes de install_amp de issabelPBX (que corre como asterisk)
+tlania-pbx	issabel-pbx.spec	104	# Helpers privilegiados (se ejecutan como root mediante issabel-helper)
+tlania-pbx	issabel-pbx.spec	105	install -d %{buildroot}/usr/share/issabel/privileged/
+tlania-pbx	issabel-pbx.spec	106	install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
+tlania-pbx	issabel-pbx.spec	111	install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-pbx	issabel-pbx.spec	112	mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-pbx	issabel-pbx.spec	115	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-pbx	issabel-pbx.spec	116	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-pbx	issabel-pbx.spec	118	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-pbx	issabel-pbx.spec	122	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-pbx	issabel-pbx.spec	126	# Agregar el módulo a los menús de Issabel.
+tlania-pbx	issabel-pbx.spec	127	issabel-menumerge "$pathModule/menu.xml"
+tlania-pbx	issabel-pbx.spec	130	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-pbx	issabel-pbx.spec	132	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+tlania-pbx	issabel-pbx.spec	142	# Cargar el nuevo extensions_override_issabel.conf.
+tlania-pbx	issabel-pbx.spec	154	issabel-menuremove endpoints_batch
+tlania-pbx	issabel-pbx.spec	162	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-pbx	issabel-pbx.spec	164	issabel-menuremove "pbxconfig"
+tlania-pbx	issabel-pbx.spec	167	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-pbx	issabel-pbx.spec	179	/usr/share/issabel/module_installer/*
+tlania-pbx	issabel-pbx.spec	180	%attr(0755, root, root) /usr/share/issabel/privileged/*
+tlania-portknock	issabel-portknock.spec	3	Summary: Single-packet port-knocking utility for Issabel
+tlania-portknock	issabel-portknock.spec	4	Name: issabel-portknock
+tlania-portknock	issabel-portknock.spec	8	URL: https://github.com/IssabelFoundation/portknock
+tlania-portknock	issabel-portknock.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-portknock	issabel-portknock.spec	13	Packager: Issabel Foundation
+tlania-portknock	issabel-portknock.spec	18	Issabel on selected network interfaces. This program only verifies that the
+tlania-prosody-auth	issabel-prosody-auth.spec	3	Summary: Issabel authentication and shared roster for the Prosody XMPP server
+tlania-prosody-auth	issabel-prosody-auth.spec	4	Name: issabel-prosody-auth
+tlania-prosody-auth	issabel-prosody-auth.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-prosody-auth	issabel-prosody-auth.spec	10	Vendor: Issabel Foundation
+tlania-prosody-auth	issabel-prosody-auth.spec	11	Packager: info@issabel.org
+tlania-prosody-auth	issabel-prosody-auth.spec	17	# mod_auth_issabel lee acl.db mediante lua-dbi (driver SQLite3).
+tlania-prosody-auth	issabel-prosody-auth.spec	30	Authenticates Prosody (XMPP) users of the "issabel" virtual host against the
+tlania-prosody-auth	issabel-prosody-auth.spec	31	Issabel web users (acl.db) and publishes them as a shared roster group.
+tlania-prosody-auth	issabel-prosody-auth.spec	40	cd issabel-%{modname}-%{version}
+tlania-prosody-auth	issabel-prosody-auth.spec	41	install -D -m 0644 setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua \
+tlania-prosody-auth	issabel-prosody-auth.spec	42	%{buildroot}%{_datadir}/issabel/prosody/modules/mod_auth_issabel.lua
+tlania-prosody-auth	issabel-prosody-auth.spec	43	install -D -m 0755 setup/usr/share/issabel/privileged/prosodygroup \
+tlania-prosody-auth	issabel-prosody-auth.spec	44	%{buildroot}%{_datadir}/issabel/privileged/prosodygroup
+tlania-prosody-auth	issabel-prosody-auth.spec	45	install -D -m 0644 setup/etc/prosody/conf.d/issabel.cfg.lua \
+tlania-prosody-auth	issabel-prosody-auth.spec	46	%{buildroot}%{_sysconfdir}/prosody/conf.d/issabel.cfg.lua
+tlania-prosody-auth	issabel-prosody-auth.spec	56	printf '\n-- Added by issabel-prosody-auth\nInclude "conf.d/*.cfg.lua"\n' >> "$cfg"
+tlania-prosody-auth	issabel-prosody-auth.spec	59	# Certificado autofirmado para el host "issabel"; nunca sobrescribir uno.
+tlania-prosody-auth	issabel-prosody-auth.spec	60	crt=%{_sysconfdir}/pki/prosody/issabel.crt
+tlania-prosody-auth	issabel-prosody-auth.spec	61	key=%{_sysconfdir}/pki/prosody/issabel.key
+tlania-prosody-auth	issabel-prosody-auth.spec	65	-subj "/CN=issabel" -addext "subjectAltName=DNS:issabel" \
+tlania-prosody-auth	issabel-prosody-auth.spec	72	echo "issabel-prosody-auth: could not create $crt" >&2
+tlania-prosody-auth	issabel-prosody-auth.spec	76	# Roster compartido desde los usuarios de Issabel (conserva un archivo existente si acl.db
+tlania-prosody-auth	issabel-prosody-auth.spec	78	%{_datadir}/issabel/privileged/prosodygroup || :
+tlania-prosody-auth	issabel-prosody-auth.spec	80	printf '[Issabel]\n' > %{_sysconfdir}/prosody/sharedgroups.txt
+tlania-prosody-auth	issabel-prosody-auth.spec	86	# de Issabel, así que habilitarlo (e iniciarlo cuando systemd está en ejecución).
+tlania-prosody-auth	issabel-prosody-auth.spec	100	%dir %{_datadir}/issabel/prosody
+tlania-prosody-auth	issabel-prosody-auth.spec	101	%dir %{_datadir}/issabel/prosody/modules
+tlania-prosody-auth	issabel-prosody-auth.spec	102	%{_datadir}/issabel/prosody/modules/mod_auth_issabel.lua
+tlania-prosody-auth	issabel-prosody-auth.spec	103	%{_datadir}/issabel/privileged/prosodygroup
+tlania-prosody-auth	issabel-prosody-auth.spec	104	%config(noreplace) %{_sysconfdir}/prosody/conf.d/issabel.cfg.lua
+tlania-reports	issabel-reports.spec	2	Summary: Issabel Reports Module
+tlania-reports	issabel-reports.spec	3	Name: issabel-reports
+tlania-reports	issabel-reports.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-reports	issabel-reports.spec	11	# %%pre: rpm -q; %%post: issabel-menumerge, issabel-dbprocess
+tlania-reports	issabel-reports.spec	14	Requires(post): issabel-framework >= 5.0.0-11
+tlania-reports	issabel-reports.spec	16	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-reports	issabel-reports.spec	18	Requires: issabel-framework >= 5.0.0-11
+tlania-reports	issabel-reports.spec	19	# billing_report, billing_rates y dest_distribution leen trunk.db (issabel-pbx)
+tlania-reports	issabel-reports.spec	20	Requires: issabel-pbx
+tlania-reports	issabel-reports.spec	32	Issabel Reports Module
+tlania-reports	issabel-reports.spec	40	# Archivos provistos por todos los módulos de Issabel
+tlania-reports	issabel-reports.spec	44	# Bibliotecas compartidas (también usadas por issabel-system, issabel-pbx, el panel y
+tlania-reports	issabel-reports.spec	54	install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-reports	issabel-reports.spec	55	mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-reports	issabel-reports.spec	58	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-reports	issabel-reports.spec	59	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-reports	issabel-reports.spec	61	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-reports	issabel-reports.spec	65	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-reports	issabel-reports.spec	69	# Agregar el módulo a los menús de Issabel.
+tlania-reports	issabel-reports.spec	70	issabel-menumerge "$pathModule/menu.xml"
+tlania-reports	issabel-reports.spec	74	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-reports	issabel-reports.spec	76	issabel-dbprocess "update"  "$pathModule/setup/db" "$preversion"
+tlania-reports	issabel-reports.spec	84	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-reports	issabel-reports.spec	87	issabel-menuremove "%{modname}"
+tlania-reports	issabel-reports.spec	90	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-reports	issabel-reports.spec	109	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-security	issabel-security.spec	3	Summary: Issabel Security
+tlania-security	issabel-security.spec	4	Name: issabel-security
+tlania-security	issabel-security.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-security	issabel-security.spec	14	# %%pre: rpm -q; %%post: issabel-menumerge, issabel-dbprocess, installer.php
+tlania-security	issabel-security.spec	18	Requires(post): issabel-framework >= 5.0.0-11
+tlania-security	issabel-security.spec	27	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-security	issabel-security.spec	31	Requires: issabel-framework >= 5.0.0-11
+tlania-security	issabel-security.spec	32	Requires: issabelPBX >= 2.12.0
+tlania-security	issabel-security.spec	34	Requires: issabel-pbx >= 5.0.0-6
+tlania-security	issabel-security.spec	36	Requires: issabel-system >= 5.0.0-7
+tlania-security	issabel-security.spec	38	Requires: issabel-reports
+tlania-security	issabel-security.spec	40	# Firewall: conjunto de reglas nftables nativo (tabla inet issabel) cargado por fwconfig
+tlania-security	issabel-security.spec	41	# e issabel-firewall.service; iptables-services, ipset-service y
+tlania-security	issabel-security.spec	44	# fail2ban (EPEL) con la acción nftables-issabel
+tlania-security	issabel-security.spec	71	Recommends: issabel-portknock
+tlania-security	issabel-security.spec	83	Issabel Security
+tlania-security	issabel-security.spec	95	# Helpers privilegiados (se ejecutan como root mediante issabel-helper, que requiere
+tlania-security	issabel-security.spec	97	install -d %{buildroot}/usr/share/issabel/privileged/
+tlania-security	issabel-security.spec	98	install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
+tlania-security	issabel-security.spec	100	# unidades systemd (issabel-firewall.service, issabel-portknock.service) y
+tlania-security	issabel-security.spec	109	install -m 0644 setup/etc/cron.d/issabel-portknock.cron %{buildroot}%{_sysconfdir}/cron.d/
+tlania-security	issabel-security.spec	120	install -m 0755 setup/usr/bin/issabel-portknock* %{buildroot}%{_bindir}/
+tlania-security	issabel-security.spec	130	install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-security	issabel-security.spec	131	mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-security	issabel-security.spec	134	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-security	issabel-security.spec	135	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-security	issabel-security.spec	137	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-security	issabel-security.spec	141	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-security	issabel-security.spec	145	# Agregar el módulo a los menús de Issabel.
+tlania-security	issabel-security.spec	146	issabel-menumerge "$pathModule/menu.xml"
+tlania-security	issabel-security.spec	149	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-security	issabel-security.spec	151	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+tlania-security	issabel-security.spec	156	# el8: issabel-firewall.service (fwconfig --boot) carga la versión nftables
+tlania-security	issabel-security.spec	164	# por asterisk e issabel.conf propiedad de asterisk (una vía de ejecución de comandos como root).
+tlania-security	issabel-security.spec	165	# El banaction viene de jail.d/issabel.conf, no de un bloque en jail.local.
+tlania-security	issabel-security.spec	166	chown root:root /etc/fail2ban/jail.d /etc/fail2ban/jail.d/issabel.conf 2>/dev/null || :
+tlania-security	issabel-security.spec	168	chmod 0644 /etc/fail2ban/jail.d/issabel.conf 2>/dev/null || :
+tlania-security	issabel-security.spec	174	find /etc/fail2ban/jail.d -mindepth 1 -maxdepth 1 ! -name issabel.conf ! -name '*.quarantine' \
+tlania-security	issabel-security.spec	181	if [ -f /etc/fail2ban/jail.local ] && grep -q '^#START issabel' /etc/fail2ban/jail.local ; then
+tlania-security	issabel-security.spec	182	sed -i '/^#START issabel/,/^#END issabel/d' /etc/fail2ban/jail.local
+tlania-security	issabel-security.spec	187	/usr/share/issabel/privileged/anonymoussip --conddisable >/dev/null || :
+tlania-security	issabel-security.spec	190	/usr/share/issabel/privileged/ssl_certbot writeasteriskcert || :
+tlania-security	issabel-security.spec	196	systemctl enable issabel-firewall.service >/dev/null 2>&1 || :
+tlania-security	issabel-security.spec	197	systemctl enable issabel-portknock.service >/dev/null 2>&1 || :
+tlania-security	issabel-security.spec	202	if /usr/share/issabel/privileged/fwconfig --isactive >/dev/null 2>&1 ; then
+tlania-security	issabel-security.spec	204	/usr/share/issabel/privileged/fwconfig --load || :
+tlania-security	issabel-security.spec	206	# jail.d/issabel.conf es %config(noreplace): cambiar un archivo el8 conservado de
+tlania-security	issabel-security.spec	207	# la acción iptables a nftables-issabel antes de que fail2ban reinicie.
+tlania-security	issabel-security.spec	208	/usr/share/issabel/privileged/fb_client migrate >/dev/null || :
+tlania-security	issabel-security.spec	214	systemctl --no-reload disable --now issabel-portknock.service >/dev/null 2>&1 || :
+tlania-security	issabel-security.spec	215	systemctl --no-reload disable issabel-firewall.service >/dev/null 2>&1 || :
+tlania-security	issabel-security.spec	216	# solo al desinstalar: quitar el conjunto de reglas de Issabel (incluidos los bans); las actualizaciones lo conservan
+tlania-security	issabel-security.spec	217	nft delete table inet issabel >/dev/null 2>&1 || :
+tlania-security	issabel-security.spec	219	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-security	issabel-security.spec	221	issabel-menuremove "%{modname}"
+tlania-security	issabel-security.spec	224	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-security	issabel-security.spec	233	/usr/share/issabel/module_installer/*
+tlania-security	issabel-security.spec	234	%attr(0755, root, root) /usr/share/issabel/privileged/*
+tlania-security	issabel-security.spec	235	%{_unitdir}/issabel-*.service
+tlania-security	issabel-security.spec	236	%attr(0755, root, root) %{_libexecdir}/issabel-*
+tlania-security	issabel-security.spec	237	%attr(0644, root, root) %{_sysconfdir}/cron.d/issabel-portknock.cron
+tlania-security	issabel-security.spec	242	%config(noreplace) %attr(0644, root, root) %{_sysconfdir}/fail2ban/jail.d/issabel.conf
+tlania-security	issabel-security.spec	243	%attr(0755, root, root) %{_bindir}/issabel-portknock-cleanup
+tlania-security	issabel-security.spec	244	%attr(0755, root, root) %{_bindir}/issabel-portknock-validate
+tlania-storage	issabel-storage.spec	3	Summary: Issabel Storage
+tlania-storage	issabel-storage.spec	4	Name: issabel-storage
+tlania-storage	issabel-storage.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-storage	issabel-storage.spec	14	# %%post: issabel-menumerge; %%preun: issabel-menuremove
+tlania-storage	issabel-storage.spec	15	Requires(post): issabel-framework >= 5.0.0-11
+tlania-storage	issabel-storage.spec	16	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-storage	issabel-storage.spec	17	# issabel-helper (sudo), framework PHP 8.5, Smarty 5
+tlania-storage	issabel-storage.spec	18	Requires: issabel-framework >= 5.0.0-11
+tlania-storage	issabel-storage.spec	20	Requires: issabel-system
+tlania-storage	issabel-storage.spec	35	Issabel Storage: formats USB disks and SD cards and mounts one of them as
+tlania-storage	issabel-storage.spec	49	# Helper de root (issabel-helper storage ...), manejador de solicitudes y sus unidades
+tlania-storage	issabel-storage.spec	50	install -D -m 0755 setup/usr/share/issabel/privileged/storage %{buildroot}%{_datadir}/issabel/privileged/storage
+tlania-storage	issabel-storage.spec	51	install -D -m 0755 setup/usr/libexec/issabel-storage/storage.sh %{buildroot}%{_libexecdir}/issabel-storage/storage.sh
+tlania-storage	issabel-storage.spec	54	install -D -m 0644 setup/usr/lib/systemd/system-preset/90-issabel-storage.preset %{buildroot}%{_presetdir}/90-issabel-storage.preset
+tlania-storage	issabel-storage.spec	57	mkdir -p %{buildroot}%{_datadir}/issabel/storage
+tlania-storage	issabel-storage.spec	60	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-storage	issabel-storage.spec	61	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-storage	issabel-storage.spec	64	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-storage	issabel-storage.spec	66	# Agregar el módulo a los menús de Issabel.
+tlania-storage	issabel-storage.spec	67	issabel-menumerge "$pathModule/menu.xml"
+tlania-storage	issabel-storage.spec	69	# Habilitado mediante 90-issabel-storage.preset; iniciado en la primera instalación.
+tlania-storage	issabel-storage.spec	78	issabel-menuremove "%{modname}"
+tlania-storage	issabel-storage.spec	90	%attr(0755, root, root) %{_datadir}/issabel/privileged/storage
+tlania-storage	issabel-storage.spec	91	%dir %{_libexecdir}/issabel-storage
+tlania-storage	issabel-storage.spec	92	%attr(0755, root, root) %{_libexecdir}/issabel-storage/storage.sh
+tlania-storage	issabel-storage.spec	95	%{_presetdir}/90-issabel-storage.preset
+tlania-storage	issabel-storage.spec	96	%dir %attr(1770, root, asterisk) %{_datadir}/issabel/storage
+tlania-storage	issabel-storage.spec	97	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}
+tlania-system	issabel-system.spec	2	Name: issabel-system
+tlania-system	issabel-system.spec	3	Summary: Issabel System Module
+tlania-system	issabel-system.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz
+tlania-system	issabel-system.spec	11	# %%pre: rpm -q; %%post: issabel-menumerge, issabel-dbprocess
+tlania-system	issabel-system.spec	14	Requires(post): issabel-framework >= 5.0.0-11
+tlania-system	issabel-system.spec	16	Requires(preun): issabel-framework >= 5.0.0-11
+tlania-system	issabel-system.spec	17	Requires: issabel-framework >= 5.0.0-11
+tlania-system	issabel-system.spec	32	# el8 de issabel, cuya clave SHA1 EL10 rechaza); el applet se degrada sin él.
+tlania-system	issabel-system.spec	80	# el respaldo/restauración de email necesita las bibliotecas propiedad de root de issabel-email_admin
+tlania-system	issabel-system.spec	84	Recommends: issabel-email_admin
+tlania-system	issabel-system.spec	91	Issabel System Module
+tlania-system	issabel-system.spec	99	# Archivos provistos por todos los módulos de Issabel
+tlania-system	issabel-system.spec	108	install -d -m 0700 %{buildroot}/var/lib/issabel/backupengine
+tlania-system	issabel-system.spec	111	# Helpers privilegiados (se ejecutan como root mediante issabel-helper, que requiere
+tlania-system	issabel-system.spec	113	install -d %{buildroot}/usr/share/issabel/privileged/
+tlania-system	issabel-system.spec	114	install -m 0755 setup/usr/share/issabel/privileged/* %{buildroot}/usr/share/issabel/privileged/
+tlania-system	issabel-system.spec	116	# switch_wanpipe_media, issabel_migration*.sh
+tlania-system	issabel-system.spec	123	install -d %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-system	issabel-system.spec	124	mv setup/ menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-system	issabel-system.spec	127	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/
+tlania-system	issabel-system.spec	128	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-system	issabel-system.spec	130	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info
+tlania-system	issabel-system.spec	134	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-system	issabel-system.spec	138	# Agregar el módulo a los menús de Issabel.
+tlania-system	issabel-system.spec	139	issabel-menumerge "$pathModule/menu.xml"
+tlania-system	issabel-system.spec	143	issabel-dbprocess "install" "$pathModule/setup/db"
+tlania-system	issabel-system.spec	153	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"
+tlania-system	issabel-system.spec	160	sed -i 's#root[[:space:]].*/var/www/backup/automatic_backup\.php.*$#root /usr/share/issabel/privileged/backupengine --automatic#' /etc/cron.d/automatic_backup.cron
+tlania-system	issabel-system.spec	168	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"
+tlania-system	issabel-system.spec	171	issabel-menuremove "%{modname}"
+tlania-system	issabel-system.spec	174	issabel-dbprocess "delete" "$pathModule/setup/db"
+tlania-system	issabel-system.spec	181	%dir %attr(0755, root, root) /var/lib/issabel
+tlania-system	issabel-system.spec	182	%dir %attr(0700, root, root) /var/lib/issabel/backupengine
+tlania-system	issabel-system.spec	183	/usr/share/issabel/module_installer/*
+tlania-system	issabel-system.spec	184	%attr(0755, root, root) /usr/share/issabel/privileged/*
+tlaniaPBX	issabelPBX.spec	1	Name:           issabelPBX
+tlaniaPBX	issabelPBX.spec	4	Summary:        issabelPBX
+tlaniaPBX	issabelPBX.spec	7	URL:            www.issabel.org
+tlaniaPBX	issabelPBX.spec	8	Source0:        issabelPBX-2.12.0.tar.gz
+tlaniaPBX	issabelPBX.spec	29	# runuser, usado por /etc/cron.hourly/issabelPBX
+tlaniaPBX	issabelPBX.spec	42	issabelPBX
+tlaniaPBX	issabelPBX.spec	50	mkdir -p %{buildroot}/usr/src/issabelPBX
+tlaniaPBX	issabelPBX.spec	51	cp -a * %{buildroot}/usr/src/issabelPBX
+tlaniaPBX	issabelPBX.spec	53	rm -f %{buildroot}/usr/src/issabelPBX/framework/upgrades/installed-config.md5
+tlaniaPBX	issabelPBX.spec	56	cp        %{buildroot}/usr/src/issabelPBX/build/5.0/files/issabelpbx.logrotate  %{buildroot}/etc/logrotate.d/
+tlaniaPBX	issabelPBX.spec	59	# Planificador cron horario de IssabelPBX. retrieve_conf se ejecuta como asterisk y no puede
+tlaniaPBX	issabelPBX.spec	62	cat > %{buildroot}/etc/cron.hourly/issabelPBX <<'CRONEOF'
+tlaniaPBX	issabelPBX.spec	64	# Planificador cron de IssabelPBX (instalado por el paquete issabelPBX)
+tlaniaPBX	issabelPBX.spec	65	[ -x /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php ] || exit 0
+tlaniaPBX	issabelPBX.spec	66	exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php
+tlaniaPBX	issabelPBX.spec	68	chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX
+tlaniaPBX	issabelPBX.spec	74	mkdir -p %{buildroot}%{_libexecdir}/issabelpbx
+tlaniaPBX	issabelPBX.spec	75	install -m 0755 framework/amp_conf/bin/issabelpbx_engine %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine
+tlaniaPBX	issabelPBX.spec	76	install -m 0755 framework/amp_conf/bin/gen_amp_conf.php %{buildroot}%{_libexecdir}/issabelpbx/gen_amp_conf.php
+tlaniaPBX	issabelPBX.spec	78	install -m 0755 framework/amp_conf/bin/sip2pjsip %{buildroot}%{_libexecdir}/issabelpbx/sip2pjsip
+tlaniaPBX	issabelPBX.spec	81	install -m 0755 dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig %{buildroot}%{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig
+tlaniaPBX	issabelPBX.spec	84	-- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/issabelPBX
+tlaniaPBX	issabelPBX.spec	90	local f = "/etc/cron.hourly/issabelPBX"
+tlaniaPBX	issabelPBX.spec	96	local cmd = "sudo %%-u asterisk /[^%%s]*/issabelpbx%%-cron%%-scheduler%%.php\n?$"
+tlaniaPBX	issabelPBX.spec	111	MYSQL_ROOTPWD=$(sed -n 's/^mysqlrootpwd=//p' /etc/issabel.conf 2>/dev/null | head -n 1)
+tlaniaPBX	issabelPBX.spec	114	/usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
+tlaniaPBX	issabelPBX.spec	117	IPBX_INSTALL_DBPASS="$MYSQL_ROOTPWD" /usr/src/issabelPBX/framework/install_amp --dbuser=root --installdb --scripted --language=en || :
+tlaniaPBX	issabelPBX.spec	131	# /usr/src/issabelPBX propiedad de root (eso fallaba con "Permission denied").
+tlaniaPBX	issabelPBX.spec	133	chmod 644 /etc/logrotate.d/issabelpbx.logrotate
+tlaniaPBX	issabelPBX.spec	136	/usr/src/issabelPBX/
+tlaniaPBX	issabelPBX.spec	137	%config(noreplace) /etc/logrotate.d/issabelpbx.logrotate
+tlaniaPBX	issabelPBX.spec	138	%config(noreplace) %attr(0755,root,root) /etc/cron.hourly/issabelPBX
+tlaniaPBX	issabelPBX.spec	139	%dir %attr(0755,root,root) %{_libexecdir}/issabelpbx
+tlaniaPBX	issabelPBX.spec	140	%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine
+tlaniaPBX	issabelPBX.spec	141	%attr(0755,root,root) %{_libexecdir}/issabelpbx/gen_amp_conf.php
+tlaniaPBX	issabelPBX.spec	142	%attr(0755,root,root) %{_libexecdir}/issabelpbx/sip2pjsip
+tlaniaPBX	issabelPBX.spec	143	%attr(0755,root,root) %{_libexecdir}/issabelpbx/issabelpbx_engine_hook_dahdiconfig

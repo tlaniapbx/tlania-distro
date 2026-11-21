@@ -1,0 +1,933 @@
+tlania-agenda	issabel-agenda.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-config_helpers	issabel-config_helpers.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-email_admin	issabel-email_admin.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-email_admin	setup/stats/postfix_stats.cron	1	01 * * * * root /usr/bin/php -q /usr/share/issabel/email/postfix_stats.php	fs_paths
+tlania-email_admin	tests/e1_config_test.sh	145	check "install: main.cf backup keeps the original" test "$(cat "$E/postfix/main.cf.issabel-orig")" = "$ORIG_MAIN"	tests
+tlania-email_admin	tests/e1_config_test.sh	146	check "install: imapd.conf backup keeps the original" test "$(cat "$E/imapd.conf.issabel-orig")" = "$ORIG_IMAPD"	tests
+tlania-email_admin	tests/e1_config_test.sh	147	check "install: cyrus.conf backup made" test -f "$E/cyrus.conf.issabel-orig"	tests
+tlania-email_admin	tests/e1_config_test.sh	199	check "second install keeps the first backup" test "$(cat "$E/postfix/main.cf.issabel-orig")" = "$ORIG_MAIN"	tests
+tlania-email_admin	tests/e1_config_test.sh	216	check "upgrade makes no new backup over the first" test "$(cat "$E/imapd.conf.issabel-orig")" = "$ORIG_IMAPD"	tests
+tlania-email_admin	tests/e1_config_test.sh	227	refute "upgrade makes no backup" test -e "$U/postfix/main.cf.issabel-orig"	tests
+tlania-email_admin	tests/e1_packaging_test.sh	112	check "cron: stats from /usr/share/issabel/email/postfix_stats.php" grep -q ' root /usr/bin/php -q /usr/share/issabel/email/postfix_stats.php$' "$REPO/setup/stats/postfix_stats.cron"	tests
+tlania-email_admin	tests/e2_spam_vacation_test.php	110	"59 23 * * * root /usr/bin/php -q /usr/share/issabel/email/deleteSpam.php 14\n", 'spam cron fixed content');	tests
+tlania-email_admin	tests/e2_spam_vacation_test.php	174	check(file_get_contents($vc) === "59 00 * * * root /usr/bin/php -q /usr/share/issabel/email/disable_vacations.php\n", 'vacations cron fixed content');	tests
+tlania-endpointconfig2	README.md	33	- **Python 3:** el motor `issabel-endpointconfig` y el detector `detect_endpoints` corren en	docs
+tlania-endpointconfig2	issabel-endpointconfig2.spec	3	Summary: Issabel Endpoint Configurator Module	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	4	Name: issabel-endpointconfig2	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	14	# %%pre: rpm -q; %%post: issabel-menumerge, issabel-dbprocess, systemctl	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	17	Requires(post): issabel-framework >= 5.0.0-14	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	19	Requires(preun): issabel-framework >= 5.0.0-14	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	22	Requires: issabel-framework >= 5.0.0-14	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	24	Requires: issabel-agenda >= 5.0.0-5	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	26	Requires: issabelPBX >= 2.12.0	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	35	# Motor de configuración (issabel-endpointconfig) y clases de fabricantes	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	47	The Issabel Endpoint Configurator is a complete rewrite and reimplementation of	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	50	eventually be integrated as the new standard configurator in issabel-pbx.	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	66	services, such as a phonebook browser, for better integration with Issabel.	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	88	install -D -m 0644 setup/etc/httpd/conf.d/issabel-endpointconfig.conf \	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	89	%{buildroot}/etc/httpd/conf.d/issabel-endpointconfig.conf	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	92	install -D -m 0644 setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf \	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	93	%{buildroot}%{_unitdir}/tftp.service.d/issabel-endpointconfig.conf	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	96	install -D -m 0755 setup/usr/bin/issabel-endpointconfig \	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	97	%{buildroot}/usr/bin/issabel-endpointconfig	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	98	install -D -m 0755 setup/usr/share/issabel/privileged/detect_endpoints \	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	99	%{buildroot}/usr/share/issabel/privileged/detect_endpoints	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	100	mkdir -p %{buildroot}/usr/share/issabel/	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	101	mv setup/usr/share/issabel/endpoint-classes %{buildroot}/usr/share/issabel/	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	102	find %{buildroot}/usr/share/issabel/endpoint-classes -name __pycache__ -prune -exec rm -rf {} +	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	105	mkdir -p %{buildroot}/usr/local/share/issabel/endpoint-classes/tpl	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	114	mkdir -p    %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	115	mv setup/db %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/setup/	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	116	mv menu.xml %{buildroot}/usr/share/issabel/module_installer/%{name}-%{version}-%{release}/	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	120	find %{buildroot}/usr/share/issabel/endpoint-classes %{buildroot}/tftpboot \	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	121	%{buildroot}/usr/share/issabel/module_installer -type f -exec chmod 0644 {} +	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	124	mkdir -p /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	125	touch /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	127	rpm -q --queryformat='%%{VERSION}-%%{RELEASE}' %{name} > /usr/share/issabel/module_installer/%{name}-%{version}-%{release}/preversion_%{modname}.info	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	131	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	135	# Agregar el módulo a los menús de Issabel.	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	136	issabel-menumerge "$pathModule/menu.xml"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	140	issabel-menuremove "endpointconfig2"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	144	issabel-dbprocess "install" "$pathModule/setup/db"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	146	issabel-dbprocess "update" "$pathModule/setup/db" "$preversion"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	171	# Cargar issabel-endpointconfig.conf (phonesrv sin redirección a HTTPS)	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	181	pathModule="/usr/share/issabel/module_installer/%{name}-%{version}-%{release}"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	184	issabel-menuremove "endpoint_configurator"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	187	issabel-dbprocess "delete" "$pathModule/setup/db"	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	205	%config(noreplace) %attr(0644, root, root) /etc/httpd/conf.d/issabel-endpointconfig.conf	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	207	%attr(0644, root, root) %{_unitdir}/tftp.service.d/issabel-endpointconfig.conf	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	208	%attr(0755, root, root) /usr/bin/issabel-endpointconfig	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	209	%attr(0755, root, root) /usr/share/issabel/privileged/detect_endpoints	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	210	/usr/share/issabel/endpoint-classes	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	211	%dir /usr/local/share/issabel	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	212	%dir /usr/local/share/issabel/endpoint-classes	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	213	%dir /usr/local/share/issabel/endpoint-classes/tpl	spec_fields
+tlania-endpointconfig2	issabel-endpointconfig2.spec	219	/usr/share/issabel/module_installer/%{name}-%{version}-%{release}	spec_fields
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	91	TFTP server from which configuration files may be downloaded. If the Issabel	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	94	of Issabel. This results in the TFTP directory configuration being absent, or	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	549	and static provisioning supported. Can be linked to the Issabel internal and	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/en.hlp	568	Remote reboot supported. Static provisioning supported for BT200, GXP140x (and Issabel),	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	52	<dd>La configuración predeterminada de fábrica de la mayoría de los endpoints soportados usan DHCP para obtener una dirección IP en la red local. El protocolo DHCP soporta el envío de parámetros además de una dirección IP disponible, tal co	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	357	<li>Atlinks: Temporis IP800. Parte de la familia Yealink. Soporta reinicio remoto y provisionamiento estático. Puede ser enlazado con la agenda interna y externa de Issabel. Soporta las siguientes propiedades adicionales: bridge, timezone, 	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	367	Soporta reinicio remoto. Provisionamiento estático soportado por BT200, GXP140x (y Issabel), GXP1450, y GXV series, no soportado para los demás. Puede ser enlazado con la agenda interna y externa de Issabel. Soporta las siguientes propiedad	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/es.hlp	383	Soporta reinicio remoto y provisionamiento estático. Puede ser enlazado con la agenda interna y externa de Issabel. Soporta las siguientes propiedades adicionales: bridge, timezone.</li>	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/uk.hlp	91	TFTP-сервера, з якого можна завантажити файли конфігурації. Якщо сервер Issabel	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/help/uk.hlp	94	Issabel. Це призводить до того, що конфігурація каталогу TFTP відсутня, або	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/libs/endpointconfig.lib.php	196	return rtrim(sys_get_temp_dir(), '/').'/issabel-endpointconfig';	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/libs/endpointconfig.lib.php	250	* como root mediante issabel-helper) imprime la ruta del socket en la primera línea de	code_comments
+tlania-endpointconfig2	modules/endpoint_configurator/libs/endpointconfig.lib.php	287	/* Nombres de cuenta como los usan los dispositivos de issabelPBX (sin separadores ni espacios). */	code_comments
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	179	// 2013-07-03 12:24:25 : INFO: (issabel-endpointconfig) (1/3) global configuration update for VOPTech...	code_comments
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	180	if (preg_match('|^(\S+ \S+) : \w+: \(issabel-endpointconfig\) \((\d+)/(\d+)\) global configuration update (failed)?\s*for|', $s, $regs)) {	php_strings_ui
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	192	// 2013-07-03 12:24:25 : INFO: (issabel-endpointconfig) (2/3) starting configuration for endpoint VOPTech@192.168.254.245 (1)...	code_comments
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php	193	} elseif (preg_match('|^(\S+ \S+) : \w+: \(issabel-endpointconfig\) \((\d+)/(\d+)\) (\w+) configuration for endpoint \S+@(\S+) \((\d+)\)|', $s, $regs)) {	php_strings_ui
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloSantoEndpoints.class.php	463	exec('/usr/bin/issabel-endpointconfig --clearconfig 2>&1', $output, $ret);	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/libs/paloSantoEndpoints.class.php	504	exec('/usr/bin/issabel-endpointconfig --applyconfig --progressfile '.escapeshellarg($logfile).' 2>&1',	wire_api
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/contacts.php	85	$dsn = generarDSNSistema('asteriskuser', 'endpointconfig', ISSABEL_BASE);	php_constants_globals
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/phonesrv.php	66	$dsn = generarDSNSistema('asteriskuser', 'endpointconfig', ISSABEL_BASE);	php_constants_globals
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	308	$dir = rtrim(sys_get_temp_dir(), '/').'/issabel-endpointconfig-rss';	wire_api
+tlania-endpointconfig2	setup/db/install/endpointconfig/1_schema.sql	159	/* La cuenta asteriskuser la crea issabelPBX (install_amp) y su	mariadb_rows
+tlania-endpointconfig2	setup/db/install/endpointconfig/1_schema.sql	160	* contraseña la establece issabel-firstboot; esto solo le concede el esquema. Un GRANT	mariadb_rows
+tlania-endpointconfig2	setup/etc/httpd/conf.d/issabel-endpointconfig.conf	1	# Endpoint Configurator (issabel-endpointconfig2)	fs_paths
+tlania-endpointconfig2	setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf	1	# Installed by issabel-endpointconfig2 as	systemd
+tlania-endpointconfig2	setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf	2	# /usr/lib/systemd/system/tftp.service.d/issabel-endpointconfig.conf	systemd
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	30	Configurator. The Endpoint Configurator (EC) is an Issabel module that tries to	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	33	each phone in order to point the phone to the Issabel server. Currently the	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	47	it and make it read the configuration from the Issabel server (for the common	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	67	under /usr/share/issabel/endpoint-classes/class/vendor with no changes to the	fs_paths
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	85	Issabel system. Also, all endpoints to configure must have a specific model	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	93	is used to build the package to load dynamically (issabel.vendor.{VENDORNAME}),	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	100	For each extension to associate with the endpoint, an issabel.Extension class	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	107	issabel.vendor.{VENDORNAME}.Endpoint.updateGlobalConfig() is called for each	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	122	sys.path.append('/usr/share/issabel/endpoint-classes/class')	fs_paths
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	123	import issabel	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	124	from issabel import ami as issabel_ami	asterisk
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	174	dbpool = issabel.ThreadConnectionPool(lambda: MySQLdb.connect(	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	186	# Conectar a Asterisk (usuario AMI admin, véase issabel.ami.get_admin_credentials)	asterisk
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	187	amipool = issabel_ami.AMIPool()	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	202	pkg = 'issabel.vendor.' + pkgname	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	213	raise issabel.ConfigException('manufacturer %s does not implement model: %s' %	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	219	raise issabel.ConfigException('manufacturer %s model %s rejected parameters: %s' %	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	235	raise issabel.ConfigException('global configuration update failed for %s' % (endpointVendor,))	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	248	raise issabel.ConfigException('global configuration clear failed for %s' % (endpointVendor,))	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	253	except issabel.ConfigException as e:	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	294	except issabel.ConfigException as e:	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	328	raise issabel.ConfigException('failed to get database credentials\n')	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	370	extension = issabel.Extension(dbconn, row[0], row[1])	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	376	raise issabel.ConfigException('Endpoint %s@%s cannot configure more than %d accounts, got %d' %	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	396	raise issabel.ConfigException('No loaded endpoints were found or associated, expected at least 1')	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	458	except (issabel_ami.AMIError, OSError) as e:	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	463	for peerAccount, peerIP in issabel_ami.pjsip_registered_contacts(ami):	asterisk
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	467	except (issabel_ami.AMIError, OSError) as e:	other
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	473	for peerAccount, peerIP in issabel_ami.parse_iax2_peers(ami.command('iax2 show peers')):	asterisk
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	477	except (issabel_ami.AMIError, OSError) as e:	other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	106	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	147	for sPathName in glob.glob(issabel.BaseEndpoint.TFTP_DIR + '/P0S*.sb2'):	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	152	logging.error('Failed to find firmware file P0S*.sb2 in ' + issabel.BaseEndpoint.TFTP_DIR)	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	161	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	60	os.makedirs(issabel.BaseEndpoint.TFTP_DIR + sDir, 0o775)	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	77	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	101	#sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile	code_comments
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	102	sConfigPath = '%s/snom%s.htm' % (issabel.BaseEndpoint.TFTP_DIR, sModel)	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	61	sConfigPath = issabel.BaseEndpoint.TFTP_DIR + '/' + sConfigFile	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	69	os.makedirs(issabel.BaseEndpoint.TFTP_DIR + '/' + sModel, 0o775)	scripts_other
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/_webclient.py	14	namespace that issabel-endpointconfig imports as issabel.vendor.<NAME>.	scripts_other
+tlania-endpointconfig2	tests/packaging_test.sh	2	# Comprobaciones estáticas de empaquetado de issabel-endpointconfig2 en EL10 (AlmaLinux 10,	tests
+tlania-endpointconfig2	tests/packaging_test.sh	9	SPEC=$REPO/issabel-endpointconfig2.spec	tests
+tlania-endpointconfig2	tests/packaging_test.sh	11	HTTPD=$REPO/setup/etc/httpd/conf.d/issabel-endpointconfig.conf	tests
+tlania-endpointconfig2	tests/packaging_test.sh	12	DROPIN=$REPO/setup/etc/systemd/tftp.service.d/issabel-endpointconfig.conf	systemd
+tlania-endpointconfig2	tests/packaging_test.sh	87	grep -Eq '%\{_unitdir\}/tftp\.service\.d/issabel-endpointconfig\.conf' <<<"$BODY"	tests
+tlania-endpointconfig2	tests/packaging_test.sh	98	check "%files: issabel-endpointconfig 0755" grep -Eq '^%attr\(0755, *root, *root\) /usr/bin/issabel-endpointconfig$' <<<"$FILES"	tests
+tlania-endpointconfig2	tests/packaging_test.sh	101	check "%files: tftp drop-in" grep -Eq '%\{_unitdir\}/tftp\.service\.d/issabel-endpointconfig\.conf$' <<<"$FILES"	tests
+tlania-endpointconfig2	tests/packaging_test.sh	103	grep -Eq '^%config\(noreplace\).*/etc/httpd/conf\.d/issabel-endpointconfig\.conf$' <<<"$FILES"	tests
+tlania-endpointconfig2	tests/packaging_test.sh	140	| grep -vxE 'setup/usr/bin/issabel-endpointconfig|setup/usr/share/issabel/privileged/detect_endpoints')	tests
+tlania-endpointconfig2	tests/packaging_test.sh	144	check "engine daemonizes with umask 022" grep -q 'DaemonContext(umask=0o022)' "$REPO/setup/usr/bin/issabel-endpointconfig"	tests
+tlania-endpointconfig2	tests/test_core_endpoint.py	1	'''Tests for the provisioning core: issabel.BaseEndpoint and issabel.Extension.	tests
+tlania-endpointconfig2	tests/test_core_scripts.py	1	'''Tests for setup/usr/bin/issabel-endpointconfig and	tests
+tlania-endpointconfig2	tests/test_core_scripts.py	45	endpointconfig = load_script('ec_endpointconfig', 'bin/issabel-endpointconfig')	tests
+tlania-endpointconfig2	tests/test_vendor_modules.py	67	'''Import a vendor the way issabel-endpointconfig does.'''	tests
+tlania-endpointconfig2	tests/test_vendor_modules.py	176	# issabel-endpointconfig quita '-' del nombre del fabricante	tests
+tlania-endpointconfig2	tests/web_forget_test.php	67	$haveTool = is_executable('/usr/bin/issabel-endpointconfig');	tests
+tlania-endpointconfig2	tests/web_forget_test.php	76	echo "SKIP: /usr/bin/issabel-endpointconfig installed, detected-endpoint case not run\n";	tests
+tlania-endpointconfig2	tests/web_sse_test.php	195	is_string($own) && strpos($own, "$scratch/issabel-endpointconfig/endpointconfig-") === 0, (string)$own);	tests
+tlania-endpointconfig2	tests/web_sse_test.php	196	check('private directory is 0700', (fileperms("$scratch/issabel-endpointconfig") & 0777) == 0700);	tests
+tlania-endpointconfig2	tests/web_sse_test.php	206	!endpointconfigIsConfigLogPath("$scratch/issabel-endpointconfig/../victim.log"));	tests
+tlania-endpointconfig2	tests/web_sse_test.php	208	!endpointconfigIsConfigLogPath("$scratch/issabel-endpointconfig/endpointconfig-abcdef\n"));	tests
+tlania-endpointconfig2	tests/web_sse_test.php	223	file_put_contents($log, "2026-11-19 10:44:26 : INFO: (issabel-endpointconfig) BEGIN ENDPOINT CONFIGURATION\n");	tests
+tlania-endpointconfig2	tests/web_sse_test.php	227	file_put_contents($log, "2026-11-19 10:44:27 : INFO: (issabel-endpointconfig) END ENDPOINT CONFIGURATION\n", FILE_APPEND);	tests
+tlania-endpointconfig2	tests/web_sse_test.php	233	$_SESSION[$m]['estadoCliente']['configLog'] = "$scratch/issabel-endpointconfig/endpointconfig-gone99";	tests
+tlania-extras	issabel-extras.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-firstboot	issabel-firstboot.spec	13	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-framework	README.md	77	-czf ~/rpmbuild/SOURCES/issabel-framework-$ver.tar.gz framework	docs
+tlania-framework	README.md	234	- Zona horaria de PHP: al instalar se crea `/etc/php.d/timezone.ini` con la zona del sistema; antes, todo lo que corre fuera de la web (install_amp, crons, AGI, log de issabelPBX) usaba UTC.	docs
+tlania-framework	additionals/etc/cron.d/issabel.cron	1	*/5 * * * *  root /usr/bin/php -q /usr/local/issabel/sampler.php	fs_paths
+tlania-framework	issabel-framework.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-framework	issabel-framework.spec	140	mv $RPM_BUILD_DIR/%{name}-%{version}/additionals/etc/cron.d/issabel.cron              $RPM_BUILD_ROOT/etc/cron.d/	spec_fields
+tlania-framework	issabel-framework.spec	339	[ -e /usr/libexec/issabel-f2b-nft ] && restorecon -F /usr/libexec/issabel-f2b-nft 2> /dev/null || :	spec_fields
+tlania-framework	issabel-framework.spec	419	[ -e /usr/libexec/issabel-f2b-nft ] && restorecon -F /usr/libexec/issabel-f2b-nft 2> /dev/null || :	spec_fields
+tlania-framework	issabel-framework.spec	490	%config(noreplace) /etc/cron.d/issabel.cron	spec_fields
+tlania-geoip	issabel-geoip.spec	11	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-my_extension	issabel-my_extension.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-packetbl	issabel-packetbl.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-packetbl	packetbl.service	4	After=issabel-firewall.service network-online.target nss-lookup.target	systemd
+tlania-packetbl	tests/check_spec.sh	46	yes_ "grep -q '^After=.*issabel-firewall.service' $UNIT && grep -q '^After=.*network-online.target' $UNIT" 'After=issabel-firewall.service network-online.target'	systemd
+tlania-pbx	issabel-pbx.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-portknock	issabel-portknock.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-prosody-auth	issabel-prosody-auth.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-reports	issabel-reports.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-security	issabel-security.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-security	issabel-security.spec	109	install -m 0644 setup/etc/cron.d/issabel-portknock.cron %{buildroot}%{_sysconfdir}/cron.d/	spec_fields
+tlania-security	issabel-security.spec	237	%attr(0644, root, root) %{_sysconfdir}/cron.d/issabel-portknock.cron	spec_fields
+tlania-security	setup/etc/cron.d/issabel-portknock.cron	2	0 * * * * root /usr/bin/issabel-portknock-cleanup	fs_paths
+tlania-security	setup/etc/cron.daily/renewssl	8	exec /usr/share/issabel/privileged/ssl_certbot renewcertificate >/dev/null	fs_paths
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	4	After=network-online.target issabel-firewall.service	systemd
+tlania-security	tests/packaging_test.sh	127	check "renewssl: uses the ssl_certbot helper" grep -q '/usr/share/issabel/privileged/ssl_certbot renewcertificate' "$REPO/setup/etc/cron.daily/renewssl"	tests
+tlania-security	tests/pk_portknock_test.php	29	$cron = (string)@file_get_contents("$REPO/setup/etc/cron.d/issabel-portknock.cron");	tests
+tlania-security	tests/pk_portknock_test.php	30	ok(preg_match('/^0 \* \* \* \* root \/usr\/bin\/issabel-portknock-cleanup\n\z/m', $cron) === 1,	tests
+tlania-storage	issabel-storage.spec	9	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-storage	setup/usr/share/issabel/privileged/storage	34	FSTAB_BACKUP=/etc/fstab.issabel-storage.bak	fs_paths
+tlania-system	README.md	59	`issabelbackup-<fecha>-up.tar`.	docs
+tlania-system	issabel-system.spec	8	Source0: issabel-%{modname}-%{version}.tar.gz	spec_fields
+tlania-system	issabel-system.spec	108	install -d -m 0700 %{buildroot}/var/lib/issabel/backupengine	spec_fields
+tlania-system	issabel-system.spec	160	sed -i 's#root[[:space:]].*/var/www/backup/automatic_backup\.php.*$#root /usr/share/issabel/privileged/backupengine --automatic#' /etc/cron.d/automatic_backup.cron	spec_fields
+tlania-system	issabel-system.spec	182	%dir %attr(0700, root, root) /var/lib/issabel/backupengine	spec_fields
+tlania-system	modules/backup_restore/configs/default.conf.php	30	((is_array($arrConf) && isset($arrConf['issabel_dbdir'])) ? $arrConf['issabel_dbdir'] : '/var/www/db').'/FTP.db';	php_strings_ui
+tlania-system	modules/backup_restore/help/en.hlp	10	<p>The option "Backup/Restore" of the menu "System" allows you to back up and restore the configuration of Issabel. If you have made a backup any time before this will appear in the list <i>(Figure 1)</i>. To download a backup from the list	ui_help_text
+tlania-system	modules/backup_restore/help/en.hlp	17	<p>To create a backup just click on "Perform a Backup" button. Select all the configurations you want to back up from Issabel and click on "Process" button.</p>	ui_help_text
+tlania-system	modules/backup_restore/help/en.hlp	52	<p>To download backup files to Issabel Server just drag the file from Server FTP section to Local section.</p>	ui_help_text
+tlania-system	modules/backup_restore/help/es.hlp	52	<p>Para descargar los archivos de respaldo a nuestro servidor Issabel usted debe arrastrar el archivo desde la sección Servidor FTP hasta la sección Local.</p>	ui_help_text
+tlania-system	modules/backup_restore/help/uk.hlp	10	<p>Опція "Бекап/Відновлення" меню "Система" дозволяє створити резервну копію та відновити конфігурацію Issabel. Якщо ви робили резервну копію будь-коли раніше, це з’явиться в списку <i>(Зображення 1)</i>. Щоб завантажити резервну копію зі с	ui_help_text
+tlania-system	modules/backup_restore/help/uk.hlp	17	<p>Щоб створити резервну копію, просто натисніть кнопку "Створити Резервну Копію...". Виберіть всі конфігурації, які ви хочете створити резервну копію з Issabel, і натисніть кнопку "Розпочати Процес".</p>	ui_help_text
+tlania-system	modules/backup_restore/help/uk.hlp	52	<p>Щоб завантажити файли резервних копій на сервер Issabel, просто перетягніть файл з розділу FTP-Сервер в розділ Локальний Сервер.</p>	ui_help_text
+tlania-system	modules/backup_restore/index.php	30	//include issabel framework	code_comments
+tlania-system	modules/backup_restore/index.php	154	$issabelPBX_current_version = ($xml !== FALSE) ? (string)$xml->version : '';	php_constants_globals
+tlania-system	modules/backup_restore/index.php	155	$partes = explode(".",$issabelPBX_current_version);	php_constants_globals
+tlania-system	modules/backup_restore/index.php	156	$issabelPBX_current_version = implode(".",array_slice($partes,0,2));	php_constants_globals
+tlania-system	modules/backup_restore/index.php	161	// Control to see if its an old elastix system to migrate, or a new issabel system to restore	code_comments
+tlania-system	modules/backup_restore/index.php	186	// Obtener la versión de issabelPBX del backup	code_comments
+tlania-system	modules/backup_restore/index.php	189	$issabelPBX_backup_version = '';	php_constants_globals
+tlania-system	modules/backup_restore/index.php	191	if ((string)$program['id'] == 'issabelpbx') {	php_strings_ui
+tlania-system	modules/backup_restore/index.php	192	$issabelPBX_backup_version = (string)$program['ver'];	php_constants_globals
+tlania-system	modules/backup_restore/index.php	195	$partes = explode(".",$issabelPBX_backup_version);	php_constants_globals
+tlania-system	modules/backup_restore/index.php	196	$issabelPBX_backup_version = implode(".",array_slice($partes,0,2));	php_constants_globals
+tlania-system	modules/backup_restore/index.php	197	if(version_compare($issabelPBX_backup_version,$issabelPBX_current_version,'!=')) {	php_constants_globals
+tlania-system	modules/backup_restore/index.php	210	if(preg_match("/\w*-\d{4}\d{2}\d{2}\d{2}\d{2}\d{2}-\w{2}\.\w*/",$nombre_archivo)){ //issabelbackup-20110720122759-p7.tar	php_strings_ui
+tlania-system	modules/backup_restore/index.php	237	$arrTmp[3] = "<input type='submit' name='submit_migrate[".$nombre_html."]' value='"._tr('Migrate from Issabel 4')."' class='button' />";	php_strings_ui
+tlania-system	modules/backup_restore/index.php	330	} elseif (!preg_match('/(^issabel)backup-\d{14}-\w{2}\.tar$/', $file_name)) {	php_strings_ui
+tlania-system	modules/backup_restore/index.php	516	if (!preg_match('/(^issabel|^cloud)backup-\d{14}-\w{2}\.tar$/', $archivo_post)) {	php_strings_ui
+tlania-system	modules/backup_restore/index.php	566	$sArchivoBackup = 'issabelbackup-'.date('YmdHis').'-'.substr(session_id(), 0, 1).substr(session_id(), -1, 1).'.tar';	php_strings_ui
+tlania-system	modules/backup_restore/index.php	570	$retval = backup_restore_run(array('/usr/bin/issabel-helper', 'backupengine', '--backup',	fs_paths
+tlania-system	modules/backup_restore/index.php	608	$retval = backup_restore_run(array('/usr/bin/issabel-helper', 'backupengine', '--restore',	fs_paths
+tlania-system	modules/backup_restore/index.php	693	if (!preg_match('/(^issabel|cloud)backup-\d{14}-\w{2}\.tar$/', $backup_file)) {	php_strings_ui
+tlania-system	modules/backup_restore/index.php	759	"endpoint" => array("issabel-pbx"),	php_strings_ui
+tlania-system	modules/backup_restore/index.php	760	"fax" => array("issabel-fax"),	php_strings_ui
+tlania-system	modules/backup_restore/index.php	761	"email" => array("issabel","issabel-email_admin"),	php_strings_ui
+tlania-system	modules/backup_restore/index.php	762	"asterisk" => array("asterisk","dahdi","wanpipe-util","issabelpbx","issabel"),	php_strings_ui
+tlania-system	modules/backup_restore/index.php	763	"otros" => array("issabel-vtigercrm","issabel-a2billing","issabel","issabel-pbx","issabel-sugarcrm-addon"),	php_strings_ui
+tlania-system	modules/backup_restore/index.php	764	"otros_new" => array("issabel-pbx","issabel-agenda")	php_strings_ui
+tlania-system	modules/backup_restore/index.php	795	$packageList = array('asterisk', 'dahdi', 'wanpipe-util', 'issabelPBX',	php_strings_ui
+tlania-system	modules/backup_restore/index.php	796	'issabel', 'issabel-pbx', 'issabel-email_admin', 'issabel-agenda',	php_strings_ui
+tlania-system	modules/backup_restore/index.php	797	'issabel-fax', 'issabel-vtigercrm', 'issabel-a2billing',	php_strings_ui
+tlania-system	modules/backup_restore/index.php	798	'issabel-sugarcrm-addon');	php_strings_ui
+tlania-system	modules/backup_restore/index.php	811	if ($sPackageName == 'issabelPBX') $sPackageName = 'issabelpbx';	php_strings_ui
+tlania-system	modules/backup_restore/index.php	1122	// .tar simples reciben el nombre issabelbackup-<YmdHis>-up.tar que aceptan las	code_comments
+tlania-system	modules/backup_restore/lang/bg.lang	56	"Issabel Database" => "Issabel База Данни",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	129	"issabelpbx" => "IssabelPBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	130	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	132	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	133	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	134	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	135	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	136	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	137	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	138	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/bg.lang	142	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	60	"Issabel Database" => "Banco de Dados do Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	136	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	137	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	139	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	140	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	141	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	142	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	143	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	144	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	145	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/br.lang	149	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Verifique se a senha do mysql está correta em /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	57	"Issabel Database" => "Base de dades d'Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	133	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	134	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	136	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	137	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	138	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	139	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	140	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	141	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	142	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ca.lang	146	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	57	"Issabel Database" => "Βάση δεδομένων Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	133	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	134	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	136	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	137	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	138	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	139	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	140	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	141	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	142	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/el.lang	146	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	28	"Decrypt Desc" => "You are about to decrypt a backup file often obtained from my.issabel.com portal. Once decrypted it you will see a new cloudbackup-* entry on your backups list.<br>Passphrase should be the web admin password from the Issa	i18n_values
+tlania-system	modules/backup_restore/lang/en.lang	61	"Issabel Database"=>"Issabel Database",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	138	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	139	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	141	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	142	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	143	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	144	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	145	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	146	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	147	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/en.lang	152	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	26	"Decrypt Desc" => "Está a punto de desencriptar un archivo de respaldo que a menudo se obtiene del portal my.issabel.com. Una vez hecho, verá una nueva entrada cloudbackup-* en su lista de copias de seguridad.<br>	i18n_values
+tlania-system	modules/backup_restore/lang/es.lang	27	La <i>Passphrase</i> debería ser la contraseña de administrador web del sistema Issabel donde se realizó la copia de seguridad.",	i18n_values
+tlania-system	modules/backup_restore/lang/es.lang	59	"Issabel Database" => "Base de Datos",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	135	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	136	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	138	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	139	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	140	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	141	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	142	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	143	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	144	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	148	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Por favor verifique la clave de mysql si esta correcta en /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/es.lang	150	"Migrate from Issabel 4" => "Migrar desde Issabel 4",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	56	"Issabel Database" => "Base de données Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	129	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	130	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	132	"issabel-pbx" => "PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	133	"issabel-email_admin" => "Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	134	"issabel-agenda" => "Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	135	"issabel-fax" => "Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	136	"issabel-vtigercrm" => "VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	137	"issabel-a2billing" => "A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	138	"issabel-sugarcrm-addon" => "SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/fr.lang	142	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Veuillez vérifier si le mot de passe mysql est valide dans /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	57	"Issabel Database" => "Issabel baza",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	133	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	134	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	136	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	137	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	138	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	139	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	140	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	141	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	142	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/hr.lang	146	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	57	"Issabel Database" => "Issabel adatbázis",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	133	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	134	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	136	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	137	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	138	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	139	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	140	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	141	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	142	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/hu.lang	146	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	57	"Issabel Database" => "Issabel Database",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	133	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	134	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	136	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	137	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	138	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	139	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	140	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	141	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	142	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/it.lang	146	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	55	"Issabel Database" => "Issabelデータベース",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	131	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	132	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	134	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	135	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	136	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	137	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	138	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	139	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	140	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ja.lang	144	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	59	"Issabel Database" => "Banco de Dados do Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	135	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	136	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	138	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	139	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	140	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	141	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	142	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	143	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	144	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/pt-br.lang	148	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	57	"Issabel Database" => "Baza de date Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	133	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	134	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	136	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	137	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	138	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	139	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	140	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	141	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	142	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ro.lang	146	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	53	"Issabel Database" => "База данных Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	126	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	127	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	129	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	130	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	131	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	132	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	133	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	134	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	135	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/ru.lang	138	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	53	"Issabel Database" => "Issabel Databas",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	129	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	130	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	132	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	133	"issabel-email_admin" => "Issabel Email",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	134	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	135	"issabel-fax" => "Issabel Fax",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	136	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	137	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	138	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/sv.lang	142	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	57	"Issabel Database" => "База Даних Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	130	"issabelpbx" => "Issabelpbx",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	131	"issabel" => "Issabel",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	133	"issabel-pbx" => "Issabel PBX",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	134	"issabel-email_admin" => "Issabel Пошта",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	135	"issabel-agenda" => "Issabel Agenda",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	136	"issabel-fax" => "Issabel Факс",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	137	"issabel-vtigercrm" => "Issabel VtigerCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	138	"issabel-a2billing" => "Issabel A2billing",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	139	"issabel-sugarcrm-addon" => "Issabel SugarCRM",	i18n_keys
+tlania-system	modules/backup_restore/lang/uk.lang	142	"Please verify if the mysql password is the correct in /etc/issabel.conf (mysqlrootpwd)" => "Будь ласка, переконайтеся, що пароль mysql є правильним в /etc/issabel.conf (mysqlrootpwd)",	i18n_keys
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	55	* migrate or delete: Issabel/Elastix/cloud backups	fs_paths
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	56	* (issabelbackup-YYYYmmddHHMMSS-xx.tar), los backups de FreePBX	code_comments
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	63	preg_match('/^(issabel|elastix|cloud)backup-\d{14}-\w{2}\.tar$/D', $sName) === 1 ||	php_strings_ui
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	71	* issabelbackup-<YmdHis>-up.tar para poder restaurarlo y eliminarlo desde	code_comments
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	80	return 'issabelbackup-'.date('YmdHis', is_null($iTimestamp) ? time() : (int)$iTimestamp).'-up.tar';	php_strings_ui
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	26	define ('ISSABEL_BACKUP_DIR', '/var/www/backup');	php_constants_globals
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	158	$sRutaLocal = ISSABEL_BACKUP_DIR.'/'.$sNombreArchivo;	php_constants_globals
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	184	$sRutaLocal = ISSABEL_BACKUP_DIR.'/'.$sNombreArchivo;	php_constants_globals
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	274	// Ejecuta un comando de issabel-helper dado como argv (sin shell); devuelve el código de salida	code_comments
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	294	$retval = $this->_runHelper(array('/usr/bin/issabel-helper', 'backupengine', '--autobackup', $time), $output);	fs_paths
+tlania-system	modules/backup_restore/libs/paloSantoFTPBackup.class.php	309	$retval = $this->_runHelper(array('/usr/bin/issabel-helper', 'create_rm_crons', '--backups', (string)$time), $output);	fs_paths
+tlania-system	modules/backup_restore/restore.php	29	session_name("issabelSession");	php_session_cookie
+tlania-system	modules/backup_restore/restore.php	31	$issabel_user = (isset($_SESSION["issabel_user"]))?$_SESSION["issabel_user"]:null;	php_session_cookie
+tlania-system	modules/backup_restore/restore.php	34	$isUserAuth = $pACL->isUserAuthorized($issabel_user,"access",$module_name);	php_constants_globals
+tlania-system	modules/backup_restore/restore.php	52	array('/usr/bin/issabel-helper', 'migration', $filename),	fs_paths
+tlania-system	modules/hardware_detector/lang/bg.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Не е възможно да се запази файла chan_dahdi.conf като chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/br.lang	42	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Não foi possível efetuar backup do arquivo chan_dahdi.conf para chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/ca.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "No s'ha pogut copiar l'arxiu chan_dahdi.conf per chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/cn.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/da.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/de.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/el.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/en.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/es.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/fr.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Impossible de sauvegarder le fichier chan_dahdi.conf vers chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/hr.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/hu.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Nem tud a chan_dahdi.conf file-ról mentést készíteni a chan_dahdi.conf_replace_for_issabel-ba",	i18n_keys
+tlania-system	modules/hardware_detector/lang/it.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Impossibile per Issabel fare il backup su chan_dahdi.conf da chan_dahdi.conf.replace",	i18n_keys
+tlania-system	modules/hardware_detector/lang/ja.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "chan_dahdi.conf を chan_dahdi.conf.replace_for_issabel にバックアップできませんでした",	i18n_keys
+tlania-system	modules/hardware_detector/lang/ko.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/pl.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/pt-br.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Não foi possível efetuar o backup do arquivo chan_dahdi.conf pelo chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/ro.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Nu s-a reusit salvarea fisierului chan_dahdi.conf de catre chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/ru.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/sl.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/sr.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/sv.lang	41	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Kunde inte backupa filen chan_dahdi.conf av chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	modules/hardware_detector/lang/uk.lang	42	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_issabel" => "Не вдається створити резервну копію файлу chan_dahdi.conf за допомогою chan_dahdi.conf.replace_for_issabel",	i18n_keys
+tlania-system	setup/automatic_backup.php	29	$command = array('/usr/share/issabel/privileged/backupengine', '--automatic');	fs_paths
+tlania-system	setup/usr/sbin/issabel_migration.sh	129	sed -i -e s/freepbx_settings/issabelpbx_settings/g $DATADIR/backup/mysqldb_asterisk/asterisk.sql	mariadb_tables
+tlania-system	setup/usr/sbin/issabel_migration.sh	130	sed -i -e s/freepbx_log/issabelpbx_log/g $DATADIR/backup/mysqldb_asterisk/asterisk.sql	mariadb_tables
+tlania-system	setup/usr/sbin/issabel_migration.sh	264	if grep -qE 'id="elastix" ver="4|id="elastix" ver="2.5|id="issabelpbx" ver="2.11' $DATADIR/backup/versions.xml	scripts_other
+tlania-system	setup/usr/sbin/issabel_migration.sh	274	if grep -qE 'id="freepbx" ver="2.11|id="issabelpbx" ver="2.11' $DATADIR/backup/versions.xml	scripts_other
+tlania-system	setup/usr/share/issabel/privileged/backupengine	72	define('PASSWD_PATH', '/etc/issabel.conf');	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	73	/* La restauración del correo (em_db, em_mailbox) necesita issabel-email_admin: sus	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	74	* bibliotecas propiedad de root en /usr/share/issabel/libs/email (cyradm.php,	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	483	* la versión del paquete issabelPBX no es superior a 2.6.x . Este	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	541	$BE_WORK_BASE = '/var/lib/issabel/backupengine';	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	580	array('--backupfile', 'issabelbackup-'.date('YmdHis').'-ab.tar'),	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1323	$sTemp = $sParent.'/.issabel-restore.'.bin2hex(random_bytes(6));	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1418	'define("ISSABEL_HELPER_NO_MAIN", TRUE); ob_start(); require $argv[1]; ob_end_clean();'	php_constants_globals
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1502	* ya la lee de /etc/issabel.conf). */	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1530	$sDir = be_private_dir($BE_SECRET_BASE, 'issabel-backupengine');	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1558	$sCommand = 'root /usr/share/issabel/privileged/backupengine --automatic';	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1842	$packageList = array('asterisk', 'dahdi', 'wanpipe-util', 'issabelPBX',	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1843	'issabel', 'issabel-pbx', 'issabel-email_admin', 'issabel-agenda',	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1844	'issabel-fax', 'issabel-vtigercrm', 'issabel-a2billing',	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1845	'issabel-sugarcrm-addon');	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	1858	if ($sPackageName == 'issabelPBX') $sPackageName = 'issabelpbx';	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2001	// Sin alternativa integrada: la contraseña debe provenir de /etc/issabel.conf	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2160	// Conservar la contraseña actual de administrador de Issabel durante la restauración	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2240	// Recargar IssabelPBX (module_admin reload como asterisk mediante el	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2577	/* Avisos de migración tras restaurar un respaldo de una instalación anterior (Issabel sobre	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2630	.' convert the devices with /usr/libexec/issabelpbx/sip2pjsip and recreate the trunks as PJSIP before the cutover';	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2670	// eliminar los archivos astetc heredados de issabelPBX que entrarán en conflicto con versiones más nuevas	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2711	$fpbxConf['AMPBIN'].'/bounce_op.sh', $astConf['astlogdir'].'/issabelpbx-bounce_op.log')), $output);	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2721	// Restaurar la contraseña de administrador desde /etc/issabel.conf	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2728	$sth = $conn->prepare("UPDATE issabelpbx_settings SET value=? WHERE keyword IN ('ARI_ADMIN_PASSWORD','AMPMGRPASS')");	mariadb_tables
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2742	fwrite(STDERR, "WARN: $sLevelTag: failed to reset IssabelPBX update flag!\n");	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2745	// Si restauramos una base de datos antigua de IssabelPBX, migrar los módulos para que la BD se actualice y el módulo se habilite	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2825	// Restaurar la contraseña de /etc/issabel.conf en cada ubicación conocida.	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2826	// La siguiente lista se toma de issabel-admin-passwords.	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2949	if (!is_executable('/usr/share/issabel/privileged/faxconfig')) {	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2954	$retval = be_run(array('/usr/share/issabel/privileged/faxconfig', '--refresh'), $output);	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2962	/* ---- email (issabel-email_admin) ----------------------------------------	code_comments
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2967	* administrador de Cyrus desde /etc/issabel.conf, virtdomains). email.db es propiedad de asterisk:	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2981	'lib_dir'   =>  '/usr/share/issabel/libs/email',	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3014	return "issabel-email_admin is not installed ($sDir/cyradm.php not found)";	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3143	fwrite(STDERR, "ERR: $sLevelTag: Cyrus admin password (cyrususerpwd) is not configured in /etc/issabel.conf\n");	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3326	'define("ISSABEL_HELPER_NO_MAIN", TRUE); ob_start(); require $argv[1]; ob_end_clean();'	php_constants_globals
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3657	$sUser = 'issabel_rst_'.bin2hex(random_bytes(6));	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3871	$sScratch = 'issabel_restore_mysql_'.bin2hex(random_bytes(6));	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3928	* cuando la contraseña de root en issabel.conf no funciona). */	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3951	* a la de issabel.conf sin crear nunca la cuenta. */	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	3973	fwrite(STDERR, "ERR: $sLevelTag: failed to find amiadminpwd in issabel.conf\n");	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/backupengine	4034	fwrite(STDERR, "ERR: $sLevelTag: failed to restore admin password for Issabel\n");	php_strings_ui
+tlania-system	setup/usr/share/issabel/privileged/backupengine	4040	if (!defined('ISSABEL_HELPER_NO_MAIN')) exit(be_main($argv));	php_constants_globals
+tlania-system	setup/usr/share/issabel/privileged/create_rm_crons	20	# o faxes antiguos. Se ejecuta como root mediante issabel-helper, por lo que cada argumento se	code_comments
+tlania-system	setup/usr/share/issabel/privileged/create_rm_crons	46	'# Generated by /usr/share/issabel/privileged/create_rm_crons - do not edit' \	fs_paths
+tlania-system	setup/usr/share/issabel/privileged/migration	27	* directorio de backups. Se invoca como root mediante issabel-helper: el nombre del backup es	code_comments
+tlania-system	tests/backup_hw_test.php	4	* hardware del módulo system de Issabel (tarea Y3, specs S4 S6).	tests
+tlania-system	tests/backup_hw_test.php	15	define('ISSABEL_HELPER_NO_MAIN', TRUE);	tests
+tlania-system	tests/backup_hw_test.php	18	$PRIV = "$REPO/setup/usr/share/issabel/privileged";	tests
+tlania-system	tests/backup_hw_test.php	44	$d = $base.'/issabel-backup-hw-test.'.bin2hex(random_bytes(6));	tests
+tlania-system	tests/backup_hw_test.php	103	'issabelbackup-20240101010101-ab.tar', 'elastix-old.tgz', 'other.tar.gz') as $f) {	tests
+tlania-system	tests/backup_hw_test.php	120	$real = migration_resolve_backup('issabelbackup-20240101010101-ab.tar', $backupDir);	tests
+tlania-system	tests/backup_hw_test.php	121	check($real === realpath("$backupDir/issabelbackup-20240101010101-ab.tar"),	tests
+tlania-system	tests/backup_hw_test.php	123	check(migration_resolve_backup("$backupDir/issabelbackup-20240101010101-ab.tar", $backupDir) === $real,	tests
+tlania-system	tests/backup_hw_test.php	125	check(migration_command($real, FALSE) === array('/usr/sbin/issabel_migration.sh', '-b', $real),	tests
+tlania-system	tests/backup_hw_test.php	127	check(migration_command($real, TRUE) === array('/usr/sbin/issabel_migration.sh', '-d', '-b', $real),	tests
+tlania-system	tests/backup_hw_test.php	130	check(is_string($tgz) && migration_command($tgz, FALSE) === array('/usr/sbin/issabel_migration_fpbx.sh', '-b', $tgz),	tests
+tlania-system	tests/backup_hw_test.php	146	check(backup_restore_is_valid_name('issabelbackup-20240101010101-ab.tar'), 'backup_restore accepts a generated backup name');	tests
+tlania-system	tests/backup_hw_test.php	156	check(backup_restore_resolve($backupDir, 'issabelbackup-20240101010101-ab.tar') === realpath("$backupDir/issabelbackup-20240101010101-ab.tar"),	tests
+tlania-system	tests/backup_hw_test.php	162	file_put_contents("$tarSrc/backup/versions.xml", '<versions><program id="issabelpbx" ver="2.11.0" rel="1"/></versions>');	tests
+tlania-system	tests/backup_hw_test.php	167	check(is_string($s) && strpos($s, 'issabelpbx') !== FALSE, 'tar member read from an archive whose path has shell metacharacters');	tests
+tlania-system	tests/backup_hw_test.php	306	check(preg_match("/RUNUSER -u $ME -- mysql --user=issabel_rst_[0-9a-f]{12} /", $rlog) === 1	tests
+tlania-system	tests/backup_hw_test.php	345	array('--backupfile', 'issabelbackup-20240101010101-ab.tar'), array('--tmpdir', $outDir),	tests
+tlania-system	tests/backup_hw_test.php	348	$tarball = "$outDir/issabelbackup-20240101010101-ab.tar";	tests
+tlania-system	tests/backup_hw_test.php	363	array('--backupfile', 'issabelbackup-20240101010101-ab.tar'), array('--tmpdir', $outDir),	tests
+tlania-system	tests/backup_hw_test.php	374	$cli = array(PHP_BINARY, '-r', 'define("ISSABEL_HELPER_NO_MAIN", TRUE); require $argv[1];'	tests
+tlania-system	tests/backup_hw_test.php	393	check(be_is_valid_backup_filename('issabelbackup-20240101010101-ab.tar'), 'backupengine accepts a generated backup name');	tests
+tlania-system	tests/backup_hw_test.php	396	&& strpos(be_autobackup_cron('daily'), 'root /usr/share/issabel/privileged/backupengine --automatic') !== FALSE,	tests
+tlania-system	tests/backup_hw_test.php	401	check(strpos($beSrc, 'iSsAbEl.2o17') === FALSE, 'backupengine has no hardcoded MariaDB root password fallback');	tests
+tlania-system	tests/backup_hw_test.php	457	foreach (array('issabel_migration.sh', 'issabel_migration_fpbx.sh') as $f) {	tests
+tlania-system	tests/backup_hw_test.php	462	"$f never derives the issabelPBX admin password from the web password hash (sha1 of the MD5, or of '' once it is cleared)");	tests
+tlania-system	tests/backup_legacy_scan_test.php	14	define('ISSABEL_HELPER_NO_MAIN', TRUE);	tests
+tlania-system	tests/backup_legacy_scan_test.php	15	$ENGINE = getenv('BACKUPENGINE') ?: dirname(__DIR__).'/setup/usr/share/issabel/privileged/backupengine';	tests
+tlania-system	tests/backupengine_fixes_test.php	33	define('ISSABEL_HELPER_NO_MAIN', TRUE);	tests
+tlania-system	tests/backupengine_fixes_test.php	36	$ENGINE = getenv('BACKUPENGINE') ?: "$REPO/setup/usr/share/issabel/privileged/backupengine";	tests
+tlania-system	tests/backupengine_fixes_test.php	37	$LIBSRC = getenv('EMAIL_LIB_DIR') ?: dirname($REPO).'/tlania-email_admin/setup/usr/share/issabel/libs/email';	tests
+tlania-system	tests/backupengine_fixes_test.php	203	$d = sys_get_temp_dir().'/issabel-be-fixes-test.'.bin2hex(random_bytes(6));	tests
+tlania-system	tests/backupengine_fixes_test.php	254	$keys = "$SCRATCH/issabel.conf";	tests
+tlania-system	tests/backupengine_fixes_test.php	362	$scratchDb = preg_match('/CREATE DATABASE `(issabel_restore_mysql_[0-9a-f]+)`/', $sql, $m) ? $m[1] : NULL;	tests
+tlania-system	tests/backupengine_fixes_test.php	379	&& preg_match("/CREATE USER (?!'issabel_rst_)/", $sql) === 0 && strpos($sql, 'GRANT SELECT ON') === FALSE,	tests
+tlania-system	tests/backupengine_fixes_test.php	397	$acct = preg_match("/CREATE USER '(issabel_rst_[0-9a-f]{12})'@'localhost' IDENTIFIED BY '[0-9a-f]{48}'/", $sql, $m) ? $m[1] : NULL;	tests
+tlania-system	tests/backupengine_fixes_test.php	414	check($r === FALSE && preg_match("/DROP USER IF EXISTS 'issabel_rst_[0-9a-f]{12}'@'localhost'/", $sql) === 1,	tests
+tlania-system	tests/backupengine_fixes_test.php	426	&& preg_match("/DROP USER IF EXISTS 'issabel_rst_/", $sql) === 1,	tests
+tlania-system	tests/backupengine_fixes_test.php	441	check(preg_match('/\[--user=issabel_rst_[0-9a-f]{12}\]/', $my) === 1 && strpos($my, '[--user=root]') === FALSE,	tests
+tlania-system	tests/backupengine_fixes_test.php	534	$GLOBALS['ISSABEL_PRIV_PATHS'] = array('imap_transport_factory' => 'test_imap_factory',	tests
+tlania-system	tests/backupengine_fixes_test.php	535	'issabel_conf' => "$SCRATCH/cyrus.conf", 'imapd_conf' => "$SCRATCH/imapd.conf");	tests
+tlania-system	tests/backupengine_fixes_test.php	621	check(strpos($beSrc, "'issabel456'") === FALSE, 'no fixed default admin password in backupengine');	tests
+tlania-system	tests/email_restore_test.php	7	* (/usr/share/issabel/libs/email: cyradm.php, emailValidate.php,	tests
+tlania-system	tests/email_restore_test.php	15	* checkout hermano ../tlania-email_admin/setup/usr/share/issabel/libs/email); las	tests
+tlania-system	tests/email_restore_test.php	31	define('ISSABEL_HELPER_NO_MAIN', TRUE);	tests
+tlania-system	tests/email_restore_test.php	34	$ENGINE = getenv('BACKUPENGINE') ?: "$REPO/setup/usr/share/issabel/privileged/backupengine";	tests
+tlania-system	tests/email_restore_test.php	35	$LIBSRC = getenv('EMAIL_LIB_DIR') ?: dirname($REPO).'/tlania-email_admin/setup/usr/share/issabel/libs/email';	tests
+tlania-system	tests/email_restore_test.php	123	$d = sys_get_temp_dir().'/issabel-email-restore-test.'.bin2hex(random_bytes(6));	tests
+tlania-system	tests/email_restore_test.php	192	check(strpos($beSrc, '/usr/share/issabel/libs/email') !== FALSE, 'backupengine loads the email libraries from /usr/share/issabel/libs/email');	tests
+tlania-system	tests/email_restore_test.php	222	file_put_contents("$SCRATCH/issabel.conf", "mysqlrootpwd=x\ncyrususerpwd=secret\n");	tests
+tlania-system	tests/email_restore_test.php	224	$GLOBALS['ISSABEL_PRIV_PATHS'] = array(	tests
+tlania-system	tests/email_restore_test.php	226	'issabel_conf' => "$SCRATCH/issabel.conf",	tests
+tlania-system	tests/email_restore_test.php	329	check(strpos($imap, 'LOGIN "cyrus" "secret"') !== FALSE, 'IMAP admin password read from issabel.conf');	tests
+tlania-system	tests/gui_functional_test.php	64	foreach (array('issabelbackup-20260101010101-ab.tar', 'other.txt') as $f) touch("$SCRATCH/$f");	tests
+tlania-system	tests/gui_functional_test.php	69	check($files === array('issabelbackup-20260101010101-ab.tar'), 'obtainFiles: lists the .tar file names only');	tests
+tlania-system	tests/live_fixes_test.php	76	check(backup_restore_upload_target_name('my backup.tar', $ts) === 'issabelbackup-20260405010203-up.tar',	tests
+tlania-system	tests/live_fixes_test.php	77	'plain .tar upload is stored as issabelbackup-<YmdHis>-up.tar');	tests
+tlania-system	tests/live_fixes_test.php	78	check(backup_restore_upload_target_name('../../x;id.tar', $ts) === 'issabelbackup-20260405010203-up.tar',	tests
+tlania-system	tests/live_fixes_test.php	80	check(backup_restore_upload_target_name('issabelbackup-20240101010101-ab.tar', $ts) === 'issabelbackup-20240101010101-ab.tar',	tests
+tlania-system	tests/live_fixes_test.php	81	'upload already named like an Issabel backup keeps its name');	tests
+tlania-system	tests/live_fixes_test.php	91	$restoreRegex = '/(^issabel|^cloud)backup-\d{14}-\w{2}\.tar$/';	tests
+tlania-system	tests/live_fixes_test.php	96	check(!backup_restore_is_managed_name('x.tar') && !backup_restore_is_managed_name('../issabelbackup-20240101010101-ab.tar')	tests
+tlania-system	tests/live_fixes_test.php	97	&& !backup_restore_is_managed_name('issabelbackup-20240101010101-ab.tar;id'),	tests
+tlania-system	tests/live_fixes_test.php	138	check($r === TRUE && @file_get_contents($cron) === "59 23 * * * root /usr/share/issabel/privileged/backupengine --automatic\n",	tests
+tlania-system	tests/live_fixes_test.php	187	$r = run_engine('action_runBackup', array(array('--backupfile', 'issabelbackup-20260101010101-ab.tar'),	tests
+tlania-system	tests/live_fixes_test.php	190	$tar = "$outDir/issabelbackup-20260101010101-ab.tar";	tests
+tlania-system	tests/live_fixes_test.php	216	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010102-ab.tar").' backup');	tests
+tlania-system	tests/live_fixes_test.php	218	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010102-ab.tar'),	tests
+tlania-system	tests/live_fixes_test.php	233	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010103-ab.tar").' backup');	tests
+tlania-system	tests/live_fixes_test.php	240	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010103-ab.tar'),	tests
+tlania-system	tests/live_fixes_test.php	248	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010104-ab.tar").' backup');	tests
+tlania-system	tests/live_fixes_test.php	249	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010104-ab.tar'),	tests
+tlania-system	tests/live_fixes_test.php	254	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010105-ab.tar").' backup');	tests
+tlania-system	tests/live_fixes_test.php	255	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010105-ab.tar'),	tests
+tlania-system	tests/network_dhcp_test.php	65	foreach (array('nmcli', 'ip', 'hostnamectl', 'systemctl', 'kea-dhcp4', 'issabel-helper', 'restorecon') as $c) {	selinux
+tlania-system	tests/restore_safety_test.php	22	define('ISSABEL_HELPER_NO_MAIN', TRUE);	tests
+tlania-system	tests/restore_safety_test.php	25	$ENGINE = getenv('BACKUPENGINE') ?: "$REPO/setup/usr/share/issabel/privileged/backupengine";	tests
+tlania-system	tests/restore_safety_test.php	51	$d = $base.'/issabel-restore-safety-test.'.bin2hex(random_bytes(6));	tests
+tlania-system	tests/restore_safety_test.php	210	'parentdir' => '/usr', 'dirname' => 'issabel-restore-test-missing', 'backupfile' => 'root.tgz'))),	tests
+tlania-system	tests/restore_safety_test.php	363	$acct = preg_match("/RUNUSER -u $ME -- mysql --user=(issabel_rst_[0-9a-f]{12}) -h localhost asterisk/", $log, $m) ? $m[1] : NULL;	tests
+tlania-system	tests/restore_safety_test.php	382	'root.tgz' => tgz(array(array('issabel-restore-test-missing/x', 'f', "x\n")))));	tests
+tlaniaPBX	README.md	112	`amportal.conf`) y carga `issabelpbx_conf.class.php` y `cronmanager.class.php` del árbol de	docs
+tlaniaPBX	README.md	161	- **Cron horario:** el RPM instala `/etc/cron.hourly/issabelPBX` (al actualizar desde el8,	docs
+tlaniaPBX	README.md	273	-czf ~/rpmbuild/SOURCES/issabelPBX-$ver.tar.gz issabelPBX	docs
+tlaniaPBX	backup/bin/backup.php	5	$bootstrap_settings['issabelpbx_auth'] = false;	php_strings_ui
+tlaniaPBX	backup/bin/backup.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {	fs_paths
+tlaniaPBX	backup/bin/backup.php	7	include_once('/etc/asterisk/issabelpbx.conf');	fs_paths
+tlaniaPBX	backup/bin/backup.php	28	$issabelpbx_conf =& issabelpbx_conf::create();	php_constants_globals
+tlaniaPBX	backup/bin/backup.php	29	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');	php_constants_globals
+tlaniaPBX	backup/bin/backup.php	96	$escape = '$bootstrap_settings["issabelpbx_auth"] = false;	php_strings_ui
+tlaniaPBX	backup/bin/backup.php	99	if (!@include_once(getenv("ISSABELPBX_CONF") ? getenv("ISSABELPBX_CONF") : "/etc/issabelpbx.conf")) {	fs_paths
+tlaniaPBX	backup/bin/backup.php	100	include_once("/etc/asterisk/issabelpbx.conf");	fs_paths
+tlaniaPBX	backup/bin/restore.php	5	$bootstrap_settings['issabelpbx_auth'] = false;	php_strings_ui
+tlaniaPBX	backup/bin/restore.php	6	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {	fs_paths
+tlaniaPBX	backup/bin/restore.php	7	include_once('/etc/asterisk/issabelpbx.conf');	fs_paths
+tlaniaPBX	backup/bin/restore.php	26	$issabelpbx_conf =& issabelpbx_conf::create();	php_constants_globals
+tlaniaPBX	backup/bin/restore.php	27	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');	php_constants_globals
+tlaniaPBX	backup/bin/restore.php	118	$dsn = issabelpbx_cdrdb_dsn($amp_conf);	php_classes_functions
+tlaniaPBX	backup/bin/restore.php	359	$issabelpbx_conf =& issabelpbx_conf::create();	php_constants_globals
+tlaniaPBX	backup/bin/restore.php	360	ipbx_ami_update($issabelpbx_conf->get_conf_setting('AMPMGRUSER', true),	php_constants_globals
+tlaniaPBX	backup/bin/restore.php	361	$issabelpbx_conf->get_conf_setting('AMPMGRPASS', true));	php_constants_globals
+tlaniaPBX	backup/functions.inc.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/functions.inc.php	3	// License for all code of this IssabelPBX module can be found in the license file inside the module directory	code_comments
+tlaniaPBX	backup/functions.inc.php	89	$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');	php_strings_ui
+tlaniaPBX	backup/functions.inc/backup.php	15	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	21	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	95	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	108	die_issabelpbx($ret1->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	144	die_issabelpbx($ret2->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	187	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	198	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	269	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	279	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	307	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/backup.php	328	$cron['command'] = 'ID=issabelpbx_backup_' . $b['id'] . ' ' . $amp_conf['AMPBIN'] . '/backup.php --id=' . $b['id'];	php_strings_ui
+tlaniaPBX	backup/functions.inc/class.backup.php	31	* Configuración de IssabelPBX, manejadores de base de datos y el lock del backup	code_comments
+tlaniaPBX	backup/functions.inc/class.backup.php	245	issabelpbx_log(IPBX_LOG_FATAL, $error_string);	php_classes_functions
+tlaniaPBX	backup/functions.inc/class.backup.php	329	$email_options = array('useragent' => 'issabelpbx', 'protocol' => 'mail');	php_strings_ui
+tlaniaPBX	backup/functions.inc/class.backup.php	333	: 'issabel@issabel.org';	url_external
+tlaniaPBX	backup/functions.inc/class.backup.php	463	//si este servidor es el almacén de datos del servidor primario de issabelpbx, lo registra	code_comments
+tlaniaPBX	backup/functions.inc/class.backup.php	474	//si este servidor es el almacén de datos del servidor cdr primario de issabelpbx, lo registra	code_comments
+tlaniaPBX	backup/functions.inc/class.backup.php	514	die_issabelpbx($q->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/restore.php	147	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/restore.php	428	issabelpbx_log(IPBX_LOG_ERROR,	php_classes_functions
+tlaniaPBX	backup/functions.inc/restore.php	456	issabelpbx_log(IPBX_LOG_ERROR, __("Failed converting asteriskcdr.sql to proper format, renaming to mysql-cdr.sql in current state"));	php_classes_functions
+tlaniaPBX	backup/functions.inc/servers.php	153	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/servers.php	164	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/servers.php	223	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/servers.php	284	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/servers.php	296	die_issabelpbx($ret1->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/templates.php	24	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/templates.php	115	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/templates.php	127	die_issabelpbx($ret1->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/templates.php	173	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/templates.php	184	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/functions.inc/templates.php	213	die_issabelpbx($ret->getDebugInfo());	php_classes_functions
+tlaniaPBX	backup/i18n/backup.pot	1	# IssabelPBX language template for backup	i18n_po_comments
+tlaniaPBX	backup/i18n/backup.pot	22	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	20	"Project-Id-Version: IssabelPBX v2.5\n"	i18n_po_header
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	41	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	42	msgstr "Архивирай & Възстанови за вашата IssabelPBX система"	i18n_po_msgstr
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	223	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "	i18n_po_comments
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	228	#~ "необратимо ще презапише всички IssabelPBX и Asterisk файлове\\nЩе изгубите "	i18n_po_comments
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	281	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"	i18n_po_comments
+tlaniaPBX	backup/i18n/bg_BG/LC_MESSAGES/backup.po	284	#~ "презапише всички IssabelPBX и Asterisk файлове!"	i18n_po_comments
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	21	"Project-Id-Version: IssabelPBX - Spanish translation\n"	i18n_po_header
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	34	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	199	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "	i18n_po_comments
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	266	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"	i18n_po_comments
+tlaniaPBX	backup/i18n/es_ES/LC_MESSAGES/backup.po	269	#~ "esto, sobreescribirá definitivamente todos los archivos IssabelPBX y "	i18n_po_comments
+tlaniaPBX	backup/i18n/fr_FR/LC_MESSAGES/backup.po	36	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/fr_FR/LC_MESSAGES/backup.po	37	msgstr "Sauvegarde & Restauration pour votre environnement IssabelPBX"	i18n_po_msgstr
+tlaniaPBX	backup/i18n/fr_FR/LC_MESSAGES/backup.po	216	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "	i18n_po_comments
+tlaniaPBX	backup/i18n/fr_FR/LC_MESSAGES/backup.po	221	#~ "écrasera de façon permanente tous les fichiers de IssabelPBX et d'Asterisk"	i18n_po_comments
+tlaniaPBX	backup/i18n/he_IL/LC_MESSAGES/backup.po	16	#  Hebrew version for IssabelPBX Backup Module.	i18n_po_comments
+tlaniaPBX	backup/i18n/he_IL/LC_MESSAGES/backup.po	21	"Project-Id-Version: IssabelPBX 2.2.0\n"	i18n_po_header
+tlaniaPBX	backup/i18n/he_IL/LC_MESSAGES/backup.po	36	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/hu_HU/LC_MESSAGES/backup.po	38	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/it_IT/LC_MESSAGES/backup.po	38	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	8	# first-ever Japanese localization of IssabelPBX by Kenichi Fukaumi	i18n_po_comments
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	9	# and Kazuhiro Tokuyama (IssabelPBX Japanized Project).	i18n_po_comments
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	13	# expand it for compatibility with IssabelPBX 2.11. Our work is,	i18n_po_comments
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	33	# IssabelPBX language template for backup	i18n_po_comments
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	38	"Project-Id-Version: IssabelPBX 2.10.0.41\n"	i18n_po_header
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	160	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/ja_JP/LC_MESSAGES/backup.po	161	msgstr "IssabelPBX環境のバックアップとリストアができます。"	i18n_po_msgstr
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	21	"Project-Id-Version: IssabelPBX - Portuguese translation\n"	i18n_po_header
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	34	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	802	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose "	i18n_po_comments
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	865	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"	i18n_po_comments
+tlaniaPBX	backup/i18n/pl/LC_MESSAGES/backup.po	868	#~ "isso substituirá permanentemente todos os arquivos IssabelPBX e Asterisk."	i18n_po_comments
+tlaniaPBX	backup/i18n/ru_RU/LC_MESSAGES/backup.po	16	# Russian IssabelPBX ver. translation	i18n_po_comments
+tlaniaPBX	backup/i18n/ru_RU/LC_MESSAGES/backup.po	40	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/ru_RU/LC_MESSAGES/backup.po	41	msgstr "Резервное копирование и восстановление для вашего IssabelPBX"	i18n_po_msgstr
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	20	"Project-Id-Version: IssabelPBX backup\n"	i18n_po_header
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	38	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	39	msgstr "Säkerhestkopieringsmodul för IssabelPBX"	i18n_po_msgstr
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	218	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose all "	i18n_po_comments
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	223	#~ "\\nDetta kommmer permanent skriva över alla filer för IssabelPBX och Asterisk"	i18n_po_comments
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	280	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"	i18n_po_comments
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	283	#~ "kommer att skriva över alla filer för IssabelPBX och Asterisk!"	i18n_po_comments
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	422	#~ "Backup the admin web directory (i.e. the static IssabelPBX web files). This "	i18n_po_comments
+tlaniaPBX	backup/i18n/sv_SE/LC_MESSAGES/backup.po	426	#~ "Säkerhetskopiera webkatalogen admin (där alla IssabelPBX websidor finns). "	i18n_po_comments
+tlaniaPBX	backup/install.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/install.php	66	db_e($db->query($q), 'die_issabelpbx', 0, __("Can not create backup tables"));	php_strings_ui
+tlaniaPBX	backup/install.php	80	die_issabelpbx(__("Can't check for Backup table")."\n".$migrate->getMessage());	php_classes_functions
+tlaniaPBX	backup/install.php	130	die_issabelpbx(__('Can not migrate Backup table'));	php_classes_functions
+tlaniaPBX	backup/install.php	685	$full_issabelpbx_conf = $db->getOne('select path FROM backup_template_details '	php_constants_globals
+tlaniaPBX	backup/install.php	686	. 'WHERE template_id = 2 AND path = "/etc/issabelpbx.conf"');	fs_paths
+tlaniaPBX	backup/install.php	688	if ($full_issabelpbx_conf) {	php_constants_globals
+tlaniaPBX	backup/install.php	689	sql('DELETE FROM backup_template_details WHERE type = "file" and path = "/etc/issabelpbx.conf" and template_id = 2');	fs_paths
+tlaniaPBX	backup/install.php	692	$issabelpbx_conf =& issabelpbx_conf::create();	php_constants_globals
+tlaniaPBX	backup/install.php	707	$issabelpbx_conf->define_conf_setting('AMPBACKUPEMAILFROM',$set,true);	php_constants_globals
+tlaniaPBX	backup/module.xml	6	<publisher>Issabel Foundation</publisher>	other
+tlaniaPBX	backup/module.xml	10	<description>Backup &amp; Restore for your IssabelPBX environment</description>	other
+tlaniaPBX	backup/module.xml	23	*2.11.0.22* Initial Issabel Foundation release	code_comments
+tlaniaPBX	backup/page.backup.php	3	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/page.backup_restore.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/page.backup_servers.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/page.backup_templates.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	21	"Project-Id-Version: IssabelPBX - Brazilian Portuguese translation\n"	i18n_po_header
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	23	"Last-Translator: Issabel Foundation\n"	i18n_po_header
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	24	"Language-Team: Issabel Foundation\n"	i18n_po_header
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	37	msgid "Backup & Restore for your IssabelPBX environment"	i18n_po_msgid
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	805	#~ "permanently over-write all IssabelPBX and Asterisk files\\nYou will lose "	i18n_po_comments
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	868	#~ "Permanently Over-Write all IssabelPBX and Asterisk Files!"	i18n_po_comments
+tlaniaPBX	backup/pt_BR/LC_MESSAGES/backup.po	871	#~ "isso substituirá permanentemente todos os arquivos IssabelPBX e Asterisk."	i18n_po_comments
+tlaniaPBX	backup/uninstall.php	2	if (!defined('ISSABELPBX_IS_AUTH')) { die('No direct script access allowed'); }	php_constants_globals
+tlaniaPBX	backup/views/backup/backup.php	136	//ya que no es un servidor local, en el sentido de que no depende del sistema de archivos (depende de todo el entorno issabelpbx/asterisk)	fs_paths
+tlaniaPBX	dahdiconfig/functions.inc.php	41	//Quick Backup http://www.issabel.org/trac/ticket/4558	url_external
+tlaniaPBX	docs/modernization/CHANGELOG.md	9	- **`sip2pjsip`: conversor de dispositivos `chan_sip` a PJSIP** (`2.12.0-22`, `/usr/libexec/issabelpbx/sip2pjsip`): simulación por defecto, `--apply` guarda las filas originales y convierte en una transacción; probado en la VM hasta el regi	docs
+tlaniaPBX	docs/modernization/CHANGELOG.md	10	- **`res_phoneprov` descargado** (`2.12.0-21`): ningún módulo usa el provisionamiento HTTP de Asterisk (los teléfonos van por `endpointconfig2`) y sin `serveraddr` avisaba en cada carga. `modules.conf` descarga `res_phoneprov.so` y `res_pjs	docs
+tlaniaPBX	docs/modernization/CHANGELOG.md	58	- Actualizaciones de RPM que salteaban las migraciones de base de datos (`endpointconfig2 65a7ec0`, `agenda 9fcf2bb`); `reports` requiere `issabel-pbx` (`d7a462b`).	fail2ban
+tlaniaPBX	docs/modernization/COMMITS.md	123	[T10]. On an upgrade from el8, /etc/cron.hourly/issabelPBX already	docs
+tlaniaPBX	docs/modernization/COMMITS.md	222	Task T15 of odd/tasks/issabelpbx-el10.md (spec S8): Asterisk 13 to 24 accepted by install_amp, graceful Asterisk stop under systemd, amportal loading settings with eval and escapeshellarg, the %pretrans cleanup of the el8 cron file, and the	systemd
+tlaniaPBX	docs/modernization/INSTALL_EL10.md	77	| 4 | `issabel-agenda`, `issabel-email_admin`, `issabel-endpointconfig2` | agenda, email_admin, endpointconfig2 |	docs
+tlaniaPBX	docs/modernization/INVENTORY_FILES.md	839	| framework/amp_conf/bin/issabelpbx-cron-scheduler.php | PHP | framework |	docs
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	82	Mientras no hay un respaldo real de un Issabel en EL8, se armó uno sintético en la VM AlmaLinux 10 con el propio motor (`backupengine --backup`), cambiado a mano para parecerse al origen: dump de la base sin los comentarios de MariaDB 11, u	docs
+tlaniaPBX	docs/modernization/MIGRATION_GUIDE.md	109	| La migración desde un Issabel en EL8 se probó con un respaldo sintético, no con uno real: hacer una restauración de prueba antes de migrar un servidor en producción. Las extensiones y troncales `chan_sip` hay que recrearlas como PJSIP (el	docs
+tlaniaPBX	docs/modernization/TECHNICAL_DEBT.md	86	| TD-55 | MEDIUM (empaquetado) | `framework/install_amp`, `libissabelpbx.install.php` | `install_amp` instalaba 60 de los 78 módulos del RPM; los otros 18 no aparecían en ningún lado | **corregido** (2026-11-19) `d508a161`: instala 16 más (	docs
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	401	| `mission_scenarios.sh` en `issabel-runtime` (corrida 1 y 2) | **15/15 PASS** las dos veces; 0d: crontab `38 21 25 3 * .../queue_reset_stats.php --id=800` |	docs
+tlaniaPBX	docs/modernization/install-el10/03-rpms.md	64	issabel-endpointconfig2-5.0.0-6  issabel-security-5.0.0-7	docs
+tlaniaPBX	docs/modernization/install-el10/07-modulos.md	39	noarch/issabel-endpointconfig2-*.rpm	docs
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	13	endpointconfig2, storage, extras, prosody-auth y panel-issabel5.	docs
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	177	servidor (`P47`, `P237` = IP de Issabel; descarga por TFTP).	docs
+tlaniaPBX	docs/modernization/install-el10/12-pruebas-modulos.md	358	(contraseña nueva en `/root/issabel-install/phone_7904_secret`, 0600) y se reaprovisionó; la	docs
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	96	INSERT INTO `issabelpbx_settings` VALUES ('CRONMAN_UPDATES_CHECK','1','Update Notifications',0,'IssabelPBX allows you to automatically check for updates online. The updates will NOT be automatically installed. It is STRONGYLY advised that y	mariadb_tables
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	291	INSERT INTO `issabelpbx_settings` VALUES ('AMPBACKUPEMAILFROM','','Email \"From:\" Address',0,'The From: field for emails when using the backup email feature.','text','','',0,0,'Backup Module','backup',1,0);	mariadb_tables
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	4	$bootstrap_settings['issabelpbx_auth'] = false;	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	5	if (!@include_once(getenv('ISSABELPBX_CONF') ? getenv('ISSABELPBX_CONF') : '/etc/issabelpbx.conf')) {	fs_paths
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	6	if(!is_readable('/etc/asterisk/issabelpbx.conf')) { die(); }	fs_paths
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	7	include_once('/etc/asterisk/issabelpbx.conf');	fs_paths
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	11	$lang = $issabelpbx_conf->get_conf_setting('LANGUAGE');	php_constants_globals
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	37	$nt->delete('issabelpbx', 'NOEMAIL');	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	68	if (mail($email, __("IssabelPBX: New Online Updates Available"), $text)) {	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	69	$nt->delete('issabelpbx', 'EMAILFAIL');	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	71	$nt->add_error('issabelpbx', 'EMAILFAIL', __('Failed to send online update email'), sprintf(__('An attempt to send email to: %s with online update status failed'),$email));	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/issabelpbx-cron-scheduler.php	75	$nt->add_notice('issabelpbx', 'NOEMAIL', __('No email address for online update checks'), __('You are automatically checking for online updates nightly but you have no email address setup to send the results. This can be set in Module Admin	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	952	$cron_file = "/etc/cron.hourly/issabelPBX";	fs_paths
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	962	file_put_contents($cron_file, "#!/bin/sh\nsudo -u asterisk ".$amp_conf['AMPBIN']."/issabelpbx-cron-scheduler.php\n");	php_strings_ui
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	966	// Comprobar e instalar el administrador issabelpbx-cron-scheduler.php	code_comments
+tlaniaPBX	framework/amp_conf/bin/sip2pjsip	15	*   runuser -u asterisk -- /usr/libexec/issabelpbx/sip2pjsip [--apply] [--id=<extensión>] [--backup-dir=<directorio>]	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	599	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	2050	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	2169	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	2903	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	4536	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	608	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	2069	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	2209	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	2942	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	4653	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/de_DE/LC_MESSAGES/amp.po	599	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/de_DE/LC_MESSAGES/amp.po	2012	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/de_DE/LC_MESSAGES/amp.po	2132	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/de_DE/LC_MESSAGES/amp.po	2843	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/de_DE/LC_MESSAGES/amp.po	4481	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po	5933	msgid "IssabelPBX settings could not be fetched and no backup config file found!"	i18n_po_msgid
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	611	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	2111	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	2250	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	2997	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	4720	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	576	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	1989	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	2107	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	2815	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	4422	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/hu_HU/LC_MESSAGES/amp.po	589	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/hu_HU/LC_MESSAGES/amp.po	2023	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/hu_HU/LC_MESSAGES/amp.po	2141	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/hu_HU/LC_MESSAGES/amp.po	2862	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/hu_HU/LC_MESSAGES/amp.po	4505	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	608	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	2068	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	2206	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	2945	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	4654	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	646	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	2231	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	2374	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	3158	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	5018	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po	582	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po	2000	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po	2120	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po	2831	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po	4461	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	623	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	2096	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	2219	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	2966	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	4695	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	626	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	2188	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	2329	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	3126	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	5002	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	615	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	2093	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	2229	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	2980	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	4734	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	603	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	2042	#: amp_conf/bin/issabelpbx-cron-scheduler.php:59	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	2173	#: amp_conf/bin/issabelpbx-cron-scheduler.php:56	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	2896	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	4564	#: amp_conf/bin/issabelpbx-cron-scheduler.php:63	i18n_po_refs
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	77	$issabelpbx_conf =& issabelpbx_conf::create();	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	80	if(!$issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	81	$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => true),true,true);	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	94	$issabelpbx_conf =& issabelpbx_conf::create();	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	97	if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK')) {	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/cronmanager.class.php	98	$issabelpbx_conf->set_conf_values(array('CRONMAN_UPDATES_CHECK' => false),true,true);	fs_paths
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/utility.functions.php	1370	* permite a IssabelPBX actualizar las credenciales del manager, usadas principalmente por Advanced Settings y Backup and Restore.	code_comments
+tlaniaPBX	framework/amp_conf/sbin/amportal	237	echotr "IssabelPBX settings could not be fetched and no backup config file found!";	scripts_other
+tlaniaPBX	framework/initial_settings.csv	181	"System Setup","CRONMAN_UPDATES_CHECK","1","","Update Notifications","IssabelPBX allows you to automatically check for updates online. The updates will NOT be automatically installed. It is STRONGYLY advised that you keep this enabled and k	mariadb_rows
+tlaniaPBX	framework/install_amp	1280	$files = array("archive_recordings","issabelpbx_engine", "gen_amp_conf.php", "libissabelpbx.confgen.php", "retrieve_conf", "issabelpbx-cron-scheduler.php", "issabelpbx_setting", "generate_hints.php", "module_admin", "retrieve_parse_amportal	php_strings_ui
+tlaniaPBX	framework/install_amp	1750	$tables = array('admin', 'ampusers', 'cronmanager', 'dahdi', 'devices', 'extensions', 'featurecodes', 'issabelpbx_log', 'issabelpbx_settings', 'globals', 'iax', 'incoming', 'module_xml', 'modules', 'notifications', 'outbound_route_patterns'	mariadb_tables
+tlaniaPBX	framework/libissabelpbx.install.php	1379	if($issabelpbx_conf->get_conf_setting('CRONMAN_UPDATES_CHECK') && file_exists(__DIR__.'/amp_conf/htdocs/admin/libraries/cronmanager.class.php')) {	php_constants_globals
+tlaniaPBX	framework/tests/backup_fixes_test.php	42	$root = dirname(__DIR__, 2); // raíz del repositorio issabelPBX	tests
+tlaniaPBX	framework/tests/cdrdb_dsn_test.php	68	// issabelpbx_cdrdb_dsn(): semántica de bootstrap/restore	tests
+tlaniaPBX	framework/tests/cdrdb_dsn_test.php	103	'backup/bin/restore.php' => 'issabelpbx_cdrdb_dsn(',	tests
+tlaniaPBX	framework/tests/queues_cron_test.php	28	/* Stubs de las funciones de issabelPBX de las que depende queues_set_backup_cron(). */	tests
+tlaniaPBX	framework/upgrades/2.11.0.md5	24	ae35ef57f270500491763bdc57df488d  bin/issabelpbx-cron-scheduler.php	other
+tlaniaPBX	framework/upgrades/2.11.0.md5	2089	ae35ef57f270500491763bdc57df488d  htdocs/admin/modules/framework/amp_conf/bin/issabelpbx-cron-scheduler.php	other
+tlaniaPBX	issabelPBX.spec	8	Source0:        issabelPBX-2.12.0.tar.gz	spec_fields
+tlaniaPBX	issabelPBX.spec	29	# runuser, usado por /etc/cron.hourly/issabelPBX	spec_fields
+tlaniaPBX	issabelPBX.spec	59	# Planificador cron horario de IssabelPBX. retrieve_conf se ejecuta como asterisk y no puede	spec_fields
+tlaniaPBX	issabelPBX.spec	62	cat > %{buildroot}/etc/cron.hourly/issabelPBX <<'CRONEOF'	spec_fields
+tlaniaPBX	issabelPBX.spec	64	# Planificador cron de IssabelPBX (instalado por el paquete issabelPBX)	spec_fields
+tlaniaPBX	issabelPBX.spec	65	[ -x /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php ] || exit 0	spec_fields
+tlaniaPBX	issabelPBX.spec	66	exec runuser -u asterisk -- /var/lib/asterisk/bin/issabelpbx-cron-scheduler.php	spec_fields
+tlaniaPBX	issabelPBX.spec	68	chmod 755 %{buildroot}/etc/cron.hourly/issabelPBX	spec_fields
+tlaniaPBX	issabelPBX.spec	84	-- Upgrades from el8: retrieve_conf used to write /etc/cron.hourly/issabelPBX	spec_fields
+tlaniaPBX	issabelPBX.spec	90	local f = "/etc/cron.hourly/issabelPBX"	spec_fields
+tlaniaPBX	issabelPBX.spec	96	local cmd = "sudo %%-u asterisk /[^%%s]*/issabelpbx%%-cron%%-scheduler%%.php\n?$"	spec_fields
+tlaniaPBX	issabelPBX.spec	138	%config(noreplace) %attr(0755,root,root) /etc/cron.hourly/issabelPBX	spec_fields
+tlaniaPBX	tests/real-server/11_services.sh	228	CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in issabelbackup-*) rm -f /var/www/backup/\$f;; esac; done")	tests
+tlaniaPBX	tests/real-server/11_services.sh	242	expect "restore: no issabel_rst_ MariaDB account left (before=$rsts0)" test "$(my -e "select count(*) from mysql.user where user like 'issabel\\_rst\\_%'")" = 0	tests
+tlaniaPBX	tests/real-server/11_services.sh	352	CLEAN+=("i=\$(MYSQL_PWD=\"\$ISSABEL_MYSQL_PW\" mariadb -uroot -N -B -e \"select id from endpointconfig.endpoint where mac_address='$MAC'\"); [ -n \"\$i\" ] && curl -sk -b $jar -o /dev/null -H 'X-CSRF-Token: $ECT' '$base/index.php?menu=endpo	tests
+tlaniaPBX	tests/real-server/vm.sh	29	root 'set -e; mkdir -p /root/issabel-install/t45; cd /root/issabel-install/t45; dnf -y -q install cmake libpcap-devel openssl-devel ncurses-devel gcc-c++ >/dev/null; tar xzf /tmp/t45push/sipp.tar.gz; rm -rf /tmp/t45push; cd sipp-3.7.3; cmak	tests
+tlaniaPBX	tests/upgrade/rpm_upgrade_test.sh	63	git -C "$REPO" archive --format=tar.gz --prefix="issabelPBX-$ver/" -o "$d/SOURCES/issabelPBX-$ver.tar.gz" "$2" || return 1	tests
+tlaniaPBX	tests/upgrade/rpm_upgrade_test.sh	191	file.issabelpbx.logrotate file.cron.hourly.issabelPBX \	tests
+tlaniaPBX	tests/upgrade/state.sh	19	echo "file.cron.hourly.issabelPBX=$(fh /etc/cron.hourly/issabelPBX)"	tests
+tlania-distro	docker/Makefile	11	.PHONY: build framework issabelpbx pbxmodule systemmodule myextension reportsmodule securitymodule agendamodule emailmodule endpointconfig smallmodules controlpanel up smoke shell cli logs down clean	ci_docker
+tlania-distro	docker/Makefile	63	endpointconfig:   ## Build the endpointconfig2 layer, upgrading issabel-agenda from ../agenda (after editing ../endpointconfig2 or ../agenda; needs the emailmodule image; run with -f compose.security.yaml)	ci_docker
+tlania-distro	docker/Makefile	65	| $(DOCKER) build -t issabel/endpointconfig:alma10 \	fs_paths
+tlania-distro	docker/Makefile	66	--build-arg BASE_IMAGE=issabel/emailmodule:alma10 -f docker/endpointconfig/Dockerfile -	fs_paths
+tlania-distro	docker/Makefile	71	--build-arg BASE_IMAGE=issabel/endpointconfig:alma10 -f docker/smallmodules/Dockerfile -	fs_paths
+tlania-distro	docker/Makefile	97	$(DOCKER) image rm -f issabel/controlpanel:alma10 issabel/smallmodules:alma10 issabel/endpointconfig:alma10 issabel/emailmodule:alma10 issabel/agendamodule:alma10 issabel/securitymodule:alma10 issabel/reportsmodule:alma10 issabel/myextensio	fs_paths
+tlania-distro	docker/README.md	123	## Capa del configurador de teléfonos (`issabel/endpointconfig:alma10`)	docs
+tlania-distro	docker/README.md	125	`make endpointconfig` construye, sobre `issabel/emailmodule:alma10`, el RPM de `../endpointconfig2` (Endpoint Configurator: aprovisionamiento por TFTP, escaneo de red con `nmap`, motor en Python 3) y lo instala con `dnf` (repositorios el8 d	docs
+tlania-distro	docker/README.md	129	sudo env PBX_IMAGE=issabel/endpointconfig:alma10 docker compose -f compose.yaml -f compose.security.yaml up -d pbx	docs
+tlania-distro	docker/README.md	132	- `issabel-endpointconfig-init` corre el `%pre`/`%post` de `issabel-endpointconfig2` en el primer arranque (después de `issabel-emailmodule-init`): agrega el menú, crea la base `endpointconfig` en MariaDB con `GRANT` a `asteriskuser` y habi	docs
+tlania-distro	docker/README.md	139	`make smallmodules` construye, sobre `issabel/endpointconfig:alma10`, los RPM de `../geoip` (x86_64: compila `geoip-csv-to-dat` con `gcc-c++` y `GeoIP-devel` de remi-safe, que solo se instalan en la etapa de build), `../prosody-auth`, `../s	docs
+tlania-distro	docker/README.md	146	- `issabel-smallmodules-init` corre el `%pre`/`%post` de los cuatro paquetes en el primer arranque, después de `issabel-endpointconfig-init` (que a su vez arranca unos minutos después del contenedor). geoip habilita y arranca `issabel-geoip	systemd
+tlania-distro	docker/agendamodule/Dockerfile	22	-czf "SOURCES/issabel-agenda-$ver.tar.gz" agenda; \	ci_docker
+tlania-distro	docker/controlpanel/Dockerfile	32	--transform "s,^panel-issabel5,$nv," -czf "SOURCES/$nv.tar.gz" panel-issabel5; \	code_comments
+tlania-distro	docker/controlpanel/Dockerfile	46	-czf "SOURCES/issabel-framework-$ver.tar.gz" framework; \	ci_docker
+tlania-distro	docker/emailmodule/Dockerfile	32	-czf "SOURCES/issabel-email_admin-$ver.tar.gz" email_admin; \	ci_docker
+tlania-distro	docker/emailmodule/Dockerfile	46	-czf "SOURCES/issabel-system-$ver.tar.gz" system; \	ci_docker
+tlania-distro	docker/emailmodule/Dockerfile	62	-czf "SOURCES/issabel-packetbl-$ver.tar.gz" packetbl; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	1	# endpointconfig image: issabel/emailmodule + issabel-endpointconfig2 (Endpoint	fs_paths
+tlania-distro	docker/endpointconfig/Dockerfile	4	# ../../endpointconfig2/issabel-endpointconfig2.spec and resolved by dnf (no	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	5	# --nodeps); the el8 issabel repositories are disabled and the build fails if	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	8	# is installed without scriptlets here and issabel-endpointconfig-init runs its	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	12	# EPEL) are installed WITH their scriptlets. issabel-agenda (phonesrv uses its	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	13	# address book libraries; Requires issabel-agenda >= 5.0.0-5) is rebuilt here	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	15	# the one in the agendamodule layer (issabel-agendamodule-init then runs the	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	21	ARG BASE_IMAGE=issabel/emailmodule:alma10	fs_paths
+tlania-distro	docker/endpointconfig/Dockerfile	25	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build unzip systemd-rpm-macros && dnf clean all	systemd
+tlania-distro	docker/endpointconfig/Dockerfile	29	spec=/src/endpointconfig2/issabel-endpointconfig2.spec; \	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	32	--transform "s,^endpointconfig2,issabel-endpointconfig2-$ver," \	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	33	-czf "SOURCES/issabel-endpointconfig2-$ver.tar.gz" endpointconfig2; \	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	39	RUN dnf -y --refresh --disablerepo='issabel*' install rpm-build && dnf clean all	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	43	spec=/src/agenda/issabel-agenda.spec; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	46	--transform "s,^agenda,issabel-agenda-$ver," \	code_comments
+tlania-distro	docker/endpointconfig/Dockerfile	47	-czf "SOURCES/issabel-agenda-$ver.tar.gz" agenda; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	53	LABEL org.opencontainers.image.title="issabel-endpointconfig" \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	54	org.opencontainers.image.description="Issabel dev/test image: framework + issabelPBX + pbx + system + my_extension + reports + security + agenda + email_admin + packetbl + endpointconfig2"	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	55	COPY --from=rpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-endpointconfig2/	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	56	COPY --from=agendarpms /rpmbuild/RPMS/noarch/ /usr/src/issabel-agenda-upgrade/	fs_paths
+tlania-distro	docker/endpointconfig/Dockerfile	58	RUN set -e; rpm -q issabel-agenda; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	59	dnf -y --refresh --disablerepo='issabel*' --setopt=tsflags=noscripts \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	60	install /usr/src/issabel-agenda-upgrade/issabel-agenda-*.noarch.rpm; \	fs_paths
+tlania-distro	docker/endpointconfig/Dockerfile	61	rpm -q issabel-agenda; dnf clean all	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	62	RUN set -e; rpm=$(ls /usr/src/issabel-endpointconfig2/issabel-endpointconfig2-*.noarch.rpm); \	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	68	if [ -n "$need" ]; then dnf -y --refresh --disablerepo='issabel*' install $need; fi; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	69	if [ -n "$weak" ]; then dnf -y --disablerepo='issabel*' --setopt=strict=False install $weak || true; fi; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	70	dnf -y --disablerepo='issabel*' --setopt=tsflags=noscripts install "$rpm"; \	ci_docker
+tlania-distro	docker/endpointconfig/Dockerfile	75	COPY docker/endpointconfig/issabel-endpointconfig-init /usr/local/sbin/issabel-endpointconfig-init	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	76	COPY docker/endpointconfig/issabel-endpointconfig-init.service /etc/systemd/system/issabel-endpointconfig-init.service	systemd
+tlania-distro	docker/endpointconfig/Dockerfile	77	RUN chmod 755 /usr/local/sbin/issabel-endpointconfig-init \	wire_api
+tlania-distro	docker/endpointconfig/Dockerfile	78	&& systemctl enable issabel-endpointconfig-init.service	systemd
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	2	# First boot of the endpointconfig image: runs the issabel-endpointconfig2 %pre	code_comments
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	4	# issabel-emailmodule-init has installed issabel-email_admin (menus merged in	code_comments
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	12	DONE=/var/lib/issabel-docker/endpointconfig-installed	fs_paths
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	13	IPBX_DONE=/var/lib/issabel-docker/emailmodule-installed	fs_paths
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	14	log() { echo "issabel-endpointconfig-init: $*"; }	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	17	log "issabel-endpointconfig2 scriptlets already run"	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	21	log "issabel-email_admin is not installed (see journalctl -u issabel-emailmodule-init)" >&2	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	30	prog=$(rpm -q --qf "%{${tag}PROG}" issabel-endpointconfig2)	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	31	rpm -q --qf "%{${tag}}" issabel-endpointconfig2 > "$work/$tag"	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	44	log "issabel-endpointconfig2 scriptlet failed (exit $rc)" >&2	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init	49	log "issabel-endpointconfig2 installed"	scripts_other
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	2	Description=Issabel endpoint configurator first-boot install (docker, runs the RPM scriptlets)	systemd
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	5	After=issabel-emailmodule-init.service issabel-docker-init.service mariadb.service	systemd
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	6	Requires=issabel-emailmodule-init.service mariadb.service	systemd
+tlania-distro	docker/endpointconfig/issabel-endpointconfig-init.service	11	ExecStart=/usr/local/sbin/issabel-endpointconfig-init	systemd
+tlania-distro	docker/framework/Dockerfile	20	-czf "SOURCES/issabel-$repo-$ver.tar.gz" "$repo"; \	ci_docker
+tlania-distro	docker/issabelpbx/Dockerfile	18	-czf "SOURCES/issabelPBX-$ver.tar.gz" issabelPBX; \	ci_docker
+tlania-distro	docker/myextension/Dockerfile	22	-czf "SOURCES/issabel-my_extension-$ver.tar.gz" my_extension; \	ci_docker
+tlania-distro	docker/pbxmodule/Dockerfile	22	-czf "SOURCES/issabel-pbx-$ver.tar.gz" pbx; \	ci_docker
+tlania-distro	docker/reportsmodule/Dockerfile	22	-czf "SOURCES/issabel-reports-$ver.tar.gz" reports; \	ci_docker
+tlania-distro	docker/securitymodule/Dockerfile	23	-czf "SOURCES/issabel-portknock-$ver.tar.gz" portknock; \	ci_docker
+tlania-distro	docker/securitymodule/Dockerfile	37	-czf "SOURCES/issabel-security-$ver.tar.gz" security; \	ci_docker
+tlania-distro	docker/smallmodules/Dockerfile	1	# smallmodules image: issabel/endpointconfig + the four small Issabel ports	fs_paths
+tlania-distro	docker/smallmodules/Dockerfile	14	# issabel-endpointconfig-init). dnf runs with --refresh because the base image	code_comments
+tlania-distro	docker/smallmodules/Dockerfile	18	ARG BASE_IMAGE=issabel/endpointconfig:alma10	fs_paths
+tlania-distro	docker/smallmodules/Dockerfile	45	org.opencontainers.image.description="Issabel dev/test image: endpointconfig layer + geoip + prosody-auth + storage + extras"	ci_docker
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	4	# a fresh install (argument 1), after issabel-endpointconfig-init (menus	code_comments
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	15	PREV_DONE=/var/lib/issabel-docker/endpointconfig-installed	fs_paths
+tlania-distro	docker/smallmodules/issabel-smallmodules-init	24	log "issabel-endpointconfig2 is not installed (see journalctl -u issabel-endpointconfig-init)" >&2	scripts_other
+tlania-distro	docker/smallmodules/issabel-smallmodules-init.service	5	After=issabel-endpointconfig-init.service issabel-docker-init.service mariadb.service	systemd
+tlania-distro	docker/smallmodules/issabel-smallmodules-init.service	6	Requires=issabel-endpointconfig-init.service	systemd
+tlania-distro	docker/systemmodule/Dockerfile	28	-czf "SOURCES/issabel-system-$ver.tar.gz" system; \	ci_docker
+tlania-distro	docker/tests/gui_functional_a.sh	145	case $f in issabelbackup-*) rm -f "/var/www/backup/$f" ;; esac	tests
+tlania-distro	docker/tests/gui_functional_a.sh	525	check "backup_restore: upload stored under a managed name" bash -c "[[ '$UPF' =~ ^issabelbackup-[0-9]{14}-up\.tar$ ]] && cmp -s $W/guitest.tar /var/www/backup/$UPF"	tests
+tlania-distro	docker/tests/gui_functional_b.sh	384	[ -n "$orig" ] && expect gk_restored test "$(/usr/bin/issabel-helper manage_geoip_key get 2>/dev/null)" = "$orig"   # an empty key is restored from the snapshot	tests
+tlania-distro	docker/tests/gui_functional_b.sh	452	expect adv_restored test "$(sqlite3 /var/www/db/settings.db "select value from settings where key='activatedIssabelPBX'")" = "${st:-0}"	tests

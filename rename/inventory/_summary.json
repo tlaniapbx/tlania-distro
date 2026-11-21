@@ -1,0 +1,857 @@
+{
+ "asterisk": {
+  "occ": 169,
+  "lines": 155,
+  "files": 69,
+  "repos": [
+   "tlania-agenda",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-endpointconfig2",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-pbx",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/modules/calendar/libs/calendarutils.lib.php:37",
+   "tlania-system/setup/usr/share/issabel/privileged/dhcpconfig:599",
+   "tlaniaPBX/directory/agi-bin/directory.agi:220"
+  ]
+ },
+ "ci_docker": {
+  "occ": 145,
+  "lines": 113,
+  "files": 14,
+  "repos": [
+   "tlania-distro"
+  ],
+  "examples": [
+   "tlania-distro/docker/Makefile:11",
+   "tlania-distro/docker/controlpanel/Dockerfile:74",
+   "tlania-distro/docker/issabelpbx/Dockerfile:25"
+  ]
+ },
+ "code_comments": {
+  "occ": 868,
+  "lines": 825,
+  "files": 438,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/.gitleaks.toml:22",
+   "tlania-system/modules/backup_restore/index.php:161",
+   "tlaniaPBX/framework/amportal.conf:9"
+  ]
+ },
+ "css": {
+  "occ": 208,
+  "lines": 204,
+  "files": 16,
+  "repos": [
+   "tlania-framework"
+  ],
+  "examples": [
+   "tlania-framework/framework/html/themes/farsi_rtl/css/rtl.css:93",
+   "tlania-framework/framework/html/themes/tania/styles.css:1344",
+   "tlania-framework/framework/html/themes/tania2/table.css:157"
+  ]
+ },
+ "docs": {
+  "occ": 909,
+  "lines": 709,
+  "files": 69,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/README.md:16",
+   "tlaniaPBX/docs/modernization/ARCHITECTURE.md:39",
+   "tlaniaPBX/docs/modernization/install-el10/02-asterisk.md:42"
+  ]
+ },
+ "fail2ban": {
+  "occ": 252,
+  "lines": 212,
+  "files": 45,
+  "repos": [
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-framework",
+   "tlania-packetbl",
+   "tlania-security",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-email_admin/README.md:79",
+   "tlania-security/setup/etc/fail2ban/jail.d/issabel.conf:4",
+   "tlania-security/tests/f2b_client_test.php:33"
+  ]
+ },
+ "fs_paths": {
+  "occ": 740,
+  "lines": 553,
+  "files": 182,
+  "repos": [
+   "tlania-config_helpers",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-pbx",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-config_helpers/issabel-change-language:140",
+   "tlania-security/modules/sec_fb_admin/libs/IssabelF2Bservice.class.php:222",
+   "tlaniaPBX/framework/amp_conf/sbin/amportal:28"
+  ]
+ },
+ "i18n_keys": {
+  "occ": 1027,
+  "lines": 554,
+  "files": 151,
+  "repos": [
+   "tlania-email_admin",
+   "tlania-framework",
+   "tlania-my_extension",
+   "tlania-pbx",
+   "tlania-security",
+   "tlania-system"
+  ],
+  "examples": [
+   "tlania-email_admin/modules/vacations/lang/en.lang:47",
+   "tlania-framework/framework/html/lang/sv.lang:146",
+   "tlania-system/modules/backup_restore/lang/ca.lang:146"
+  ]
+ },
+ "i18n_po_comments": {
+  "occ": 746,
+  "lines": 743,
+  "files": 281,
+  "repos": [
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlaniaPBX/announcement/i18n/announcement.pot:1",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po:6298",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po:7842"
+  ]
+ },
+ "i18n_po_header": {
+  "occ": 335,
+  "lines": 335,
+  "files": 331,
+  "repos": [
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlaniaPBX/accountcodepreserve/i18n/es_ES/LC_MESSAGES/accountcodepreserve.po:21",
+   "tlaniaPBX/dictate/i18n/zh_CN/LC_MESSAGES/dictate.po:8",
+   "tlaniaPBX/music/i18n/sv_SE/LC_MESSAGES/music.po:20"
+  ]
+ },
+ "i18n_po_msgid": {
+  "occ": 1026,
+  "lines": 990,
+  "files": 181,
+  "repos": [
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlaniaPBX/backup/i18n/backup.pot:22",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po:5714",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po:2087"
+  ]
+ },
+ "i18n_po_msgstr": {
+  "occ": 520,
+  "lines": 500,
+  "files": 98,
+  "repos": [
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlaniaPBX/backup/i18n/bg_BG/LC_MESSAGES/backup.po:42",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po:5430",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/pt_BR/LC_MESSAGES/amp.po:5974"
+  ]
+ },
+ "i18n_po_refs": {
+  "occ": 611,
+  "lines": 611,
+  "files": 13,
+  "repos": [
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/amp.pot:258",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po:1925",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po:4461"
+  ]
+ },
+ "i18n_values": {
+  "occ": 243,
+  "lines": 223,
+  "files": 64,
+  "repos": [
+   "tlania-agenda",
+   "tlania-email_admin",
+   "tlania-framework",
+   "tlania-pbx",
+   "tlania-security",
+   "tlania-system"
+  ],
+  "examples": [
+   "tlania-agenda/modules/calendar/lang/bg.lang:217",
+   "tlania-framework/framework/html/lang/de.lang:143",
+   "tlania-framework/framework/html/lang/ru.lang:236"
+  ]
+ },
+ "js": {
+  "occ": 168,
+  "lines": 150,
+  "files": 50,
+  "repos": [
+   "tlania-agenda",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-framework",
+   "tlania-pbx",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/modules/calendar/themes/default/js/fullcalendar.js:3",
+   "tlania-framework/framework/html/modules/registration/themes/default/js/javascript.js:37",
+   "tlania-framework/framework/html/themes/tania3/js/bootstrap.js:2448"
+  ]
+ },
+ "mariadb_rows": {
+  "occ": 96,
+  "lines": 56,
+  "files": 4,
+  "repos": [
+   "tlania-endpointconfig2",
+   "tlania-security",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-endpointconfig2/setup/db/install/endpointconfig/1_schema.sql:159",
+   "tlaniaPBX/framework/initial_settings.csv:104",
+   "tlaniaPBX/framework/initial_settings.csv:151"
+  ]
+ },
+ "mariadb_tables": {
+  "occ": 428,
+  "lines": 314,
+  "files": 24,
+  "repos": [
+   "tlania-config_helpers",
+   "tlania-firstboot",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-config_helpers/issabel-change-language:74",
+   "tlaniaPBX/framework/SQL/upgradefromfpbx.db:142",
+   "tlaniaPBX/framework/SQL/upgradefromfpbx.db:249"
+  ]
+ },
+ "nft_firewall": {
+  "occ": 306,
+  "lines": 215,
+  "files": 27,
+  "repos": [
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-packetbl",
+   "tlania-security",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-email_admin/setup/usr/lib/issabel-email/issabel-webmail-config:22",
+   "tlania-packetbl/tests/fixture-security.nft:17",
+   "tlania-security/tests/fw_golden_default.nft:49"
+  ]
+ },
+ "other": {
+  "occ": 161,
+  "lines": 155,
+  "files": 93,
+  "repos": [
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-packetbl",
+   "tlania-prosody-auth",
+   "tlania-security",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-email_admin/setup/usr/lib/sysusers.d/issabel-email.conf:4",
+   "tlaniaPBX/bosssecretary/module.xml:11",
+   "tlaniaPBX/framework/upgrades/2.11.0.md5:1987"
+  ]
+ },
+ "php_classes_functions": {
+  "occ": 828,
+  "lines": 818,
+  "files": 179,
+  "repos": [
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-my_extension",
+   "tlania-pbx",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-email_admin/modules/email_accounts/index.php:381",
+   "tlaniaPBX/customerdb/functions.inc.php:56",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/view.functions.php:86"
+  ]
+ },
+ "php_constants_globals": {
+  "occ": 797,
+  "lines": 707,
+  "files": 331,
+  "repos": [
+   "tlania-agenda",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-my_extension",
+   "tlania-pbx",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/modules/calendar/libs/calendarutils.lib.php:127",
+   "tlaniaPBX/core/functions.inc.php:237",
+   "tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/notifications.class.php:304"
+  ]
+ },
+ "php_session_cookie": {
+  "occ": 187,
+  "lines": 136,
+  "files": 49,
+  "repos": [
+   "tlania-agenda",
+   "tlania-control-panel",
+   "tlania-email_admin",
+   "tlania-extras",
+   "tlania-framework",
+   "tlania-my_extension",
+   "tlania-pbx",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/modules/address_book/index.php:122",
+   "tlania-framework/framework/html/index.php:240",
+   "tlania-framework/framework/html/themes/farsi_rtl/themesetup.php:76"
+  ]
+ },
+ "php_strings_ui": {
+  "occ": 676,
+  "lines": 604,
+  "files": 230,
+  "repos": [
+   "tlania-agenda",
+   "tlania-control-panel",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-my_extension",
+   "tlania-pbx",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/modules/address_book/configs/default.conf.php:28",
+   "tlania-pbx/setup/var/www/html/admin/issabel_issabelpbx_auth.php:266",
+   "tlaniaPBX/framework/amp_conf/bin/gen_amp_conf.php:26"
+  ]
+ },
+ "scripts_other": {
+  "occ": 273,
+  "lines": 253,
+  "files": 54,
+  "repos": [
+   "tlania-config_helpers",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-config_helpers/issabel-change-language:185",
+   "tlania-endpointconfig2/setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py:30",
+   "tlaniaPBX/framework/amp_conf/sbin/amportal:255"
+  ]
+ },
+ "selinux": {
+  "occ": 44,
+  "lines": 32,
+  "files": 10,
+  "repos": [
+   "tlania-framework",
+   "tlania-security",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-framework/README.md:235",
+   "tlania-framework/additionals/usr/share/issabel/selinux/issabel.cil:17",
+   "tlania-security/README.md:93"
+  ]
+ },
+ "smarty_text": {
+  "occ": 149,
+  "lines": 125,
+  "files": 35,
+  "repos": [
+   "tlania-agenda",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-framework",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-system"
+  ],
+  "examples": [
+   "tlania-agenda/modules/calendar/themes/default/address_book_list.tpl:5",
+   "tlania-framework/framework/html/themes/farsi_rtl/_common/_menu.tpl:130",
+   "tlania-framework/framework/html/themes/tania2/_common/_list.tpl:138"
+  ]
+ },
+ "smarty_vars": {
+  "occ": 15,
+  "lines": 11,
+  "files": 11,
+  "repos": [
+   "tlania-framework",
+   "tlania-my_extension",
+   "tlania-pbx"
+  ],
+  "examples": [
+   "tlania-framework/framework/html/modules/_issabelutils/themes/default/_aboutus.tpl:5",
+   "tlania-framework/framework/html/themes/tania/_common/_menu.tpl:260",
+   "tlania-framework/framework/html/themes/tania2/_common/index.tpl:105"
+  ]
+ },
+ "spec_fields": {
+  "occ": 722,
+  "lines": 643,
+  "files": 19,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/issabel-agenda.spec:3",
+   "tlania-firstboot/issabel-firstboot.spec:178",
+   "tlania-prosody-auth/issabel-prosody-auth.spec:17"
+  ]
+ },
+ "sqlite_rows": {
+  "occ": 6,
+  "lines": 6,
+  "files": 6,
+  "repos": [
+   "tlania-extras",
+   "tlania-framework"
+  ],
+  "examples": [
+   "tlania-extras/menu.xml:6",
+   "tlania-framework/framework/setup/db/update/settings/version_sql/1_1.3-2_1.4-1.sql:2",
+   "tlania-framework/framework/setup/db/update/settings/version_sql/3_1.5.2-2.2_1.5.2-2.3.sql:2"
+  ]
+ },
+ "systemd": {
+  "occ": 209,
+  "lines": 168,
+  "files": 72,
+  "repos": [
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-email_admin/setup/usr/lib/sysusers.d/issabel-email.conf:1",
+   "tlania-storage/setup/usr/lib/systemd/system/storage.path:2",
+   "tlania-distro/docker/endpointconfig/issabel-endpointconfig-init.service:5"
+  ]
+ },
+ "tests": {
+  "occ": 1737,
+  "lines": 1497,
+  "files": 200,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/tests/agenda_test.php:23",
+   "tlania-prosody-auth/tests/packaging_test.sh:2",
+   "tlaniaPBX/framework/tests/gen_amp_conf_test.sh:68"
+  ]
+ },
+ "ui_help_text": {
+  "occ": 246,
+  "lines": 224,
+  "files": 141,
+  "repos": [
+   "tlania-agenda",
+   "tlania-control-panel",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-framework",
+   "tlania-pbx",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system"
+  ],
+  "examples": [
+   "tlania-agenda/modules/address_book/help/en.hlp:9",
+   "tlania-framework/framework/html/help/content/en_fop.hlp:25",
+   "tlania-reports/modules/missed_calls/help/uk.hlp:8"
+  ]
+ },
+ "url_external": {
+  "occ": 367,
+  "lines": 172,
+  "files": 110,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/README.md:9",
+   "tlania-packetbl/etc/packetbl.conf:3",
+   "tlaniaPBX/core/etc/sip_notify.conf:4"
+  ]
+ },
+ "wire_api": {
+  "occ": 77,
+  "lines": 71,
+  "files": 32,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ],
+  "examples": [
+   "tlania-agenda/.gitleaks.toml:32",
+   "tlania-endpointconfig2/modules/endpoint_configurator/help/uk.hlp:94",
+   "tlania-packetbl/.gitleaks.toml:32"
+  ]
+ },
+ "file_dir_names": {
+  "occ": 312,
+  "files": 273,
+  "dirs": 17,
+  "repos": [
+   "tlania-agenda",
+   "tlania-config_helpers",
+   "tlania-control-panel",
+   "tlania-distro",
+   "tlania-email_admin",
+   "tlania-endpointconfig2",
+   "tlania-extras",
+   "tlania-firstboot",
+   "tlania-framework",
+   "tlania-geoip",
+   "tlania-my_extension",
+   "tlania-packetbl",
+   "tlania-pbx",
+   "tlania-portknock",
+   "tlania-prosody-auth",
+   "tlania-reports",
+   "tlania-security",
+   "tlania-storage",
+   "tlania-system",
+   "tlaniaPBX"
+  ]
+ },
+ "allow:binary": {
+  "occ": 16,
+  "files": 3
+ },
+ "allow:changelog": {
+  "occ": 111,
+  "files": 19
+ },
+ "allow:header": {
+  "occ": 5075,
+  "files": 1865
+ },
+ "allow:legacy-build": {
+  "occ": 699,
+  "files": 24
+ },
+ "allow:names-binary": {
+  "occ": 19,
+  "files": 19
+ },
+ "allow:names-legacy-build": {
+  "occ": 18,
+  "files": 18
+ },
+ "allow:names-vendored": {
+  "occ": 1,
+  "files": 1
+ },
+ "allow:spec-obsoletes-provides": {
+  "occ": 3,
+  "files": 2
+ },
+ "allow:vendored": {
+  "occ": 65,
+  "files": 30
+ },
+ "elastix": {
+  "occ": 269,
+  "files": 124
+ },
+ "external_holders": {
+  "lines": 933,
+  "files": 211
+ },
+ "ambig:IssabelFoundation outside headers": {
+  "lines": 194,
+  "files": 125,
+  "examples": [
+   "tlania-agenda/.gitleaks.toml:32",
+   "tlania-config_helpers/.gitleaks.toml:32",
+   "tlania-control-panel/.gitleaks.toml:32"
+  ]
+ },
+ "ambig:migration/backup readers (S9)": {
+  "lines": 165,
+  "files": 86,
+  "examples": [
+   "tlania-agenda/modules/calendar/help/en.hlp:33",
+   "tlania-agenda/tests/packaging_test.sh:82",
+   "tlania-email_admin/modules/email_relay/lang/en.lang:30"
+  ]
+ },
+ "ambig:panel-issabel5": {
+  "lines": 32,
+  "files": 14,
+  "examples": [
+   "tlania-control-panel/README.md:31",
+   "tlania-control-panel/README.md:53",
+   "tlania-control-panel/issabel-control-panel.spec:4"
+  ]
+ },
+ "ambig:Issabel5 / version string": {
+  "lines": 37,
+  "files": 23,
+  "examples": [
+   "tlania-email_admin/README.md:78",
+   "tlania-framework/README.md:226",
+   "tlania-system/setup/usr/share/issabel/privileged/betachannel:65"
+  ]
+ },
+ "ambig:logo assets (D15)": {
+  "lines": 21,
+  "files": 16,
+  "examples": [
+   "tlania-framework/framework/html/issabel_warning_authentication.php:8",
+   "tlania-framework/framework/html/libs/IssabelFirstBoot.class.php:474",
+   "tlania-framework/framework/html/modules/registration/themes/default/_cloud_registered.tpl:7"
+  ]
+ },
+ "ambig:issabelle-like words": {
+  "lines": 2,
+  "files": 1,
+  "examples": [
+   "tlania-system/modules/betachannel/lang/br.lang:25",
+   "tlania-system/modules/betachannel/lang/br.lang:26"
+  ]
+ },
+ "variants": {
+  "issabel": 5100,
+  "issabelpbx": 3519,
+  "IssabelPBX": 3034,
+  "Issabel": 2304,
+  "ISSABELPBX": 497,
+  "issabelPBX": 440,
+  "ISSABEL": 336,
+  "Issabelpbx": 17,
+  "issabel5": 17,
+  "Issabel5": 9,
+  "ISSABEl": 4,
+  "iSsAbEl": 3
+ },
+ "variant_examples": {
+  "issabelPBX": "tlania-agenda/.gitleaks.toml:22",
+  "Issabel": "tlania-agenda/.gitleaks.toml:32",
+  "issabel": "tlania-agenda/.gitleaks.toml:33",
+  "issabelpbx": "tlania-config_helpers/issabel-change-language:74",
+  "IssabelPBX": "tlania-config_helpers/issabel-change-language:74",
+  "ISSABEL": "tlania-email_admin/modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php:20",
+  "iSsAbEl": "tlania-firstboot/issabel-firstboot.spec:129",
+  "Issabel5": "tlania-framework/README.md:226",
+  "ISSABEl": "tlania-framework/framework/html/themes/farsi_rtl/images/animIssabel.json:1",
+  "ISSABELPBX": "tlania-framework/framework/html/themes/tania/js/tania-brand.js:6",
+  "Issabelpbx": "tlania-system/modules/backup_restore/lang/br.lang:136",
+  "issabel5": "tlaniaPBX/docs/modernization/INSTALL_EL10.md:78"
+ }
+}

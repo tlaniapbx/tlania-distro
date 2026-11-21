@@ -1,0 +1,165 @@
+tlania-agenda	modules/calendar/help/en.hlp	33	<tr><td>Text to speech</td><td>Write the message you want to hear from Issabel when you receive a call to your extension announcing the event. This option is available if the Festival service is enabled (go to PBX->Tools->Festival).</td></t
+tlania-agenda	tests/packaging_test.sh	82	refute "module: no AMPMGRPASS (AMI secret from issabel.conf)" grep -rq 'AMPMGRPASS' --include=*.php "$REPO/modules"
+tlania-email_admin	modules/email_relay/lang/en.lang	30	"message about email relay"=>"These networks are allowed to send emails to external domains through Issabel, <br> using the SMTP protocol.<br><br>For example, to allow RELAY from Issabel you must insert 127.0.0.1/32.<br>",
+tlania-email_admin	tests/e1_webmail_config_test.sh	70	check "root password from issabel.conf, via MYSQL_PWD" grep -q "PWD=R00t-pw" "$S/mariadb.log"
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	124	from issabel import ami as issabel_ami
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/BaseEndpoint.py	42	from issabel.ami import AMIError
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/__init__.py	1	from issabel import ami, BaseEndpoint, Extension, ConfigException
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	33	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	34	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	35	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	34	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	35	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	36	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atcom.py	37	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atlinks.py	32	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Atlinks.py	33	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/AudioCodes.py	31	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/AudioCodes.py	32	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	34	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	35	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Cisco.py	36	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/CiscoSPA.py	37	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/CiscoSPA.py	38	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Damall.py	31	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Damall.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Digium.py	41	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	31	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	32	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Escene.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Escene.py	31	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Escene.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	32	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Fanvil.py	34	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	37	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	38	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	39	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	40	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Hanlong.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/INCOM.py	33	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/INCOM.py	34	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/INCOM.py	35	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/LGERICSSON.py	31	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/LGERICSSON.py	32	from issabel.telnetclient import TelnetClient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Linksys.py	37	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Linksys.py	38	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Polycom.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	36	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/RCA.py	37	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	32	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	33	from issabel.vendor._webclient import urlencode
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Snom.py	35	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/VOPTech.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Xorcom.py	29	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Yealink.py	32	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Yealink.py	33	from issabel.vendor import _webclient
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Zultys.py	30	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	tests/test_core_ami.py	54	from issabel import ami  # noqa: E402
+tlania-endpointconfig2	tests/test_core_endpoint.py	30	from issabel import BaseEndpoint as BE  # noqa: E402
+tlania-endpointconfig2	tests/test_core_scripts.py	22	from issabel import ami  # noqa: E402
+tlania-endpointconfig2	tests/test_vendor_modules.py	161	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	tests/test_vendor_modules.py	244	from issabel.BaseEndpoint import BaseEndpoint
+tlania-endpointconfig2	tests/test_vendor_telnetclient.py	20	from issabel import telnetclient  # noqa: E402
+tlania-endpointconfig2	tests/test_vendor_telnetclient.py	21	from issabel.telnetclient import TelnetClient, IAC, DO, DONT, WILL, WONT, SB, SE  # noqa: E402
+tlania-firstboot	issabel-firstboot	30	echo "Firewall can't be actived. Please activated your Firewall from from Issabel web interface: Security > Firewall > Firewall Rules."
+tlania-framework	framework/html/modules/registration/index.php	135	$msgResponse['msgloading'] = _tr("Getting infomation from Issabel Web Services.");
+tlania-framework	framework/html/modules/registration/lang/en.lang	51	"Getting infomation from Issabel Web Services." => "Getting infomation from Issabel Web Services.",
+tlania-framework	framework/html/modules/registration/lang/en.lang	76	"Unable to get local information cache. Nor from Issabel Web services." => "Unable to get local information cache. Nor from Issabel Web services.",
+tlania-framework	framework/html/modules/registration/lang/es.lang	51	"Getting infomation from Issabel Web Services." => "Obteniendo información desde Issabel Web Services.",
+tlania-framework	framework/html/modules/registration/lang/es.lang	76	"Unable to get local information cache. Nor from Issabel Web services." => "No se puede obtener información local de cache. Ni tampoco desde Issabel Web services",
+tlania-framework	framework/html/modules/registration/lang/uk.lang	55	"Getting infomation from Issabel Web Services." => "Отримання інформації від Веб Сервісів Issabel.",
+tlania-framework	framework/html/modules/registration/lang/uk.lang	80	"Unable to get local information cache. Nor from Issabel Web services." => "Не вдалося отримати локальний інформаційний кеш. А також від веб-сервісів Issabel.",
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	450	$this->errMsg = "Unable to get local information cache. Nor from Issabel Web services.";
+tlania-pbx	tests/packaging_test.sh	99	check "docker: pbxmodule Dockerfile builds FROM issabelpbx" \
+tlania-security	setup/usr/lib/systemd/system/issabel-portknock.service	6	# udp-portknock comes from issabel-portknock (only Recommends): without it the
+tlania-security	tests/mod_change_password_test.php	84	check('asteriskuser gets its previous password back (read from issabelpbx.conf)',
+tlania-system	README.md	59	`issabelbackup-<fecha>-up.tar`.
+tlania-system	issabel-system.spec	116	# switch_wanpipe_media, issabel_migration*.sh
+tlania-system	modules/backup_restore/help/en.hlp	17	<p>To create a backup just click on "Perform a Backup" button. Select all the configurations you want to back up from Issabel and click on "Process" button.</p>
+tlania-system	modules/backup_restore/index.php	210	if(preg_match("/\w*-\d{4}\d{2}\d{2}\d{2}\d{2}\d{2}-\w{2}\.\w*/",$nombre_archivo)){ //issabelbackup-20110720122759-p7.tar
+tlania-system	modules/backup_restore/index.php	237	$arrTmp[3] = "<input type='submit' name='submit_migrate[".$nombre_html."]' value='"._tr('Migrate from Issabel 4')."' class='button' />";
+tlania-system	modules/backup_restore/index.php	566	$sArchivoBackup = 'issabelbackup-'.date('YmdHis').'-'.substr(session_id(), 0, 1).substr(session_id(), -1, 1).'.tar';
+tlania-system	modules/backup_restore/index.php	1122	// .tar simples reciben el nombre issabelbackup-<YmdHis>-up.tar que aceptan las
+tlania-system	modules/backup_restore/lang/es.lang	150	"Migrate from Issabel 4" => "Migrar desde Issabel 4",
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	56	* (issabelbackup-YYYYmmddHHMMSS-xx.tar), los backups de FreePBX
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	71	* issabelbackup-<YmdHis>-up.tar para poder restaurarlo y eliminarlo desde
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	80	return 'issabelbackup-'.date('YmdHis', is_null($iTimestamp) ? time() : (int)$iTimestamp).'-up.tar';
+tlania-system	modules/dashboard/applets/CommunicationActivity/index.php	25	// paloSantoTrunk.class.php comes from issabel-reports, which is not ported to
+tlania-system	setup/usr/sbin/issabel_migration.sh	50	DATADIR=$(mktemp -d "/var/spool/issabel_migration.$(date +%s).XXXXXX") || {
+tlania-system	setup/usr/sbin/issabel_migration.sh	55	#DATADIR="/var/spool/issabel_migration"
+tlania-system	setup/usr/sbin/issabel_migration.sh	522	AMIPWD=$(echo "select value from issabelpbx_settings where keyword = 'AMPMGRPASS' limit 1" | mysql -s -N -uroot asterisk)
+tlania-system	setup/usr/sbin/issabel_migration_fpbx.sh	50	DATADIR=$(mktemp -d "/var/spool/issabel_migration.$(date +%s).XXXXXX") || {
+tlania-system	setup/usr/share/issabel/privileged/backupengine	580	array('--backupfile', 'issabelbackup-'.date('YmdHis').'-ab.tar'),
+tlania-system	setup/usr/share/issabel/privileged/migration	87	? MIGRATION_SCRIPT_DIR.'/issabel_migration_fpbx.sh'
+tlania-system	setup/usr/share/issabel/privileged/migration	88	: MIGRATION_SCRIPT_DIR.'/issabel_migration.sh';
+tlania-system	tests/backup_hw_test.php	103	'issabelbackup-20240101010101-ab.tar', 'elastix-old.tgz', 'other.tar.gz') as $f) {
+tlania-system	tests/backup_hw_test.php	120	$real = migration_resolve_backup('issabelbackup-20240101010101-ab.tar', $backupDir);
+tlania-system	tests/backup_hw_test.php	121	check($real === realpath("$backupDir/issabelbackup-20240101010101-ab.tar"),
+tlania-system	tests/backup_hw_test.php	123	check(migration_resolve_backup("$backupDir/issabelbackup-20240101010101-ab.tar", $backupDir) === $real,
+tlania-system	tests/backup_hw_test.php	125	check(migration_command($real, FALSE) === array('/usr/sbin/issabel_migration.sh', '-b', $real),
+tlania-system	tests/backup_hw_test.php	127	check(migration_command($real, TRUE) === array('/usr/sbin/issabel_migration.sh', '-d', '-b', $real),
+tlania-system	tests/backup_hw_test.php	130	check(is_string($tgz) && migration_command($tgz, FALSE) === array('/usr/sbin/issabel_migration_fpbx.sh', '-b', $tgz),
+tlania-system	tests/backup_hw_test.php	146	check(backup_restore_is_valid_name('issabelbackup-20240101010101-ab.tar'), 'backup_restore accepts a generated backup name');
+tlania-system	tests/backup_hw_test.php	156	check(backup_restore_resolve($backupDir, 'issabelbackup-20240101010101-ab.tar') === realpath("$backupDir/issabelbackup-20240101010101-ab.tar"),
+tlania-system	tests/backup_hw_test.php	345	array('--backupfile', 'issabelbackup-20240101010101-ab.tar'), array('--tmpdir', $outDir),
+tlania-system	tests/backup_hw_test.php	348	$tarball = "$outDir/issabelbackup-20240101010101-ab.tar";
+tlania-system	tests/backup_hw_test.php	363	array('--backupfile', 'issabelbackup-20240101010101-ab.tar'), array('--tmpdir', $outDir),
+tlania-system	tests/backup_hw_test.php	393	check(be_is_valid_backup_filename('issabelbackup-20240101010101-ab.tar'), 'backupengine accepts a generated backup name');
+tlania-system	tests/backup_hw_test.php	457	foreach (array('issabel_migration.sh', 'issabel_migration_fpbx.sh') as $f) {
+tlania-system	tests/email_restore_test.php	329	check(strpos($imap, 'LOGIN "cyrus" "secret"') !== FALSE, 'IMAP admin password read from issabel.conf');
+tlania-system	tests/gui_functional_test.php	64	foreach (array('issabelbackup-20260101010101-ab.tar', 'other.txt') as $f) touch("$SCRATCH/$f");
+tlania-system	tests/gui_functional_test.php	69	check($files === array('issabelbackup-20260101010101-ab.tar'), 'obtainFiles: lists the .tar file names only');
+tlania-system	tests/live_fixes_test.php	76	check(backup_restore_upload_target_name('my backup.tar', $ts) === 'issabelbackup-20260405010203-up.tar',
+tlania-system	tests/live_fixes_test.php	77	'plain .tar upload is stored as issabelbackup-<YmdHis>-up.tar');
+tlania-system	tests/live_fixes_test.php	78	check(backup_restore_upload_target_name('../../x;id.tar', $ts) === 'issabelbackup-20260405010203-up.tar',
+tlania-system	tests/live_fixes_test.php	80	check(backup_restore_upload_target_name('issabelbackup-20240101010101-ab.tar', $ts) === 'issabelbackup-20240101010101-ab.tar',
+tlania-system	tests/live_fixes_test.php	96	check(!backup_restore_is_managed_name('x.tar') && !backup_restore_is_managed_name('../issabelbackup-20240101010101-ab.tar')
+tlania-system	tests/live_fixes_test.php	97	&& !backup_restore_is_managed_name('issabelbackup-20240101010101-ab.tar;id'),
+tlania-system	tests/live_fixes_test.php	187	$r = run_engine('action_runBackup', array(array('--backupfile', 'issabelbackup-20260101010101-ab.tar'),
+tlania-system	tests/live_fixes_test.php	190	$tar = "$outDir/issabelbackup-20260101010101-ab.tar";
+tlania-system	tests/live_fixes_test.php	216	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010102-ab.tar").' backup');
+tlania-system	tests/live_fixes_test.php	218	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010102-ab.tar'),
+tlania-system	tests/live_fixes_test.php	233	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010103-ab.tar").' backup');
+tlania-system	tests/live_fixes_test.php	240	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010103-ab.tar'),
+tlania-system	tests/live_fixes_test.php	248	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010104-ab.tar").' backup');
+tlania-system	tests/live_fixes_test.php	249	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010104-ab.tar'),
+tlania-system	tests/live_fixes_test.php	254	exec('tar -C '.escapeshellarg("$SCRATCH/mk").' -cf '.escapeshellarg("$outDir/issabelbackup-20260101010105-ab.tar").' backup');
+tlania-system	tests/live_fixes_test.php	255	$r = run_engine('action_runRestore', array(array('--backupfile', 'issabelbackup-20260101010105-ab.tar'),
+tlania-system	tests/packaging_test.sh	132	for m in issabel_migration.sh issabel_migration_fpbx.sh; do
+tlaniaPBX	docs/modernization/COMMITS.md	210	- On this stack CDRDBTYPE comes from issabelpbx_settings (empty, so
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/amp.pot	5041	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/bg_BG/LC_MESSAGES/amp.po	5165	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/de_DE/LC_MESSAGES/amp.po	4964	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po	4155	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/fr_FR/LC_MESSAGES/amp.po	5236	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/he_IL/LC_MESSAGES/amp.po	4902	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/hu_HU/LC_MESSAGES/amp.po	4991	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/it_IT/LC_MESSAGES/amp.po	5166	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po	5551	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_BR/LC_MESSAGES/amp.po	3896	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/pt_PT/LC_MESSAGES/amp.po	4944	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po	5211	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/ru_RU/LC_MESSAGES/amp.po	5537	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/sv_SE/LC_MESSAGES/amp.po	5249	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po	5066	msgid "fatal error deleting rows from issabelpbx_settings, sql query: %s"
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	236	$sql = 'SELECT * FROM issabelpbx_settings ORDER BY category, sortorder, name';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	586	$sql = "SELECT `value` FROM issabelpbx_settings WHERE `keyword` = '$keyword'";
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	947	$sql = "DELETE FROM issabelpbx_settings WHERE keyword in ('".implode("','",$settings)."')";
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	950	die_issabelpbx(__('fatal error deleting rows from issabelpbx_settings, sql query: %s').$sql);
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	972	$sql = "DELETE FROM issabelpbx_settings WHERE module = '$module'";
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	975	die_issabelpbx(__('fatal error deleting rows from issabelpbx_settings, sql query: %s').$sql);
+tlaniaPBX	framework/install_amp	1859	$sql = "SELECT count(*) FROM issabelpbx_settings";
+tlaniaPBX	framework/install_amp	2022	out("running apply_conf.sh from issabelpbx_settings");
+tlaniaPBX	framework/libissabelpbx.install.php	1290	// select category,keyword,value,options,name,description,emptyok,level,readonly,type from issabelpbx_settings where module ='' order by category,keyword INTO OUTFILE '/tmp/settings.csv' FIELDS ENCLOSED BY '"' TERMINATED BY ',' ESCAPED BY '
+tlaniaPBX	framework/tests/engine_stop_test.sh	89	check "stop_asterisk extracted from issabelpbx_engine" $?
+tlaniaPBX	tests/real-server/11_services.sh	228	CLEAN+=("for f in \$(comm -13 <(echo '$before') <(ls /var/www/backup | sort)); do case \$f in issabelbackup-*) rm -f /var/www/backup/\$f;; esac; done")
+tlaniaPBX	tests/upgrade/state.sh	24	echo "secret.AMPMGRPASS.db=$(q "SELECT value FROM issabelpbx_settings WHERE keyword='AMPMGRPASS'" | h)"
+tlaniaPBX	tests/upgrade/state.sh	25	echo "secret.AMPMGRUSER.db=$(q "SELECT value FROM issabelpbx_settings WHERE keyword='AMPMGRUSER'" | h)"
+tlania-distro	docker/issabelpbx/Dockerfile	4	# from issabel-docker-init (see docker/framework/), not at build time.
+tlania-distro	docker/pbxmodule/Dockerfile	4	# exist after first boot (install_amp runs from issabel-docker-init), so the
+tlania-distro	docker/securitymodule/Dockerfile	6	# build). Built FROM issabel/reportsmodule (issabel-reports installed normally)
+tlania-distro	docker/tests/gui_functional_a.sh	145	case $f in issabelbackup-*) rm -f "/var/www/backup/$f" ;; esac
+tlania-distro	docker/tests/gui_functional_a.sh	525	check "backup_restore: upload stored under a managed name" bash -c "[[ '$UPF' =~ ^issabelbackup-[0-9]{14}-up\.tar$ ]] && cmp -s $W/guitest.tar /var/www/backup/$UPF"

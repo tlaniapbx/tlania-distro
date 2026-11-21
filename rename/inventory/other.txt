@@ -1,0 +1,155 @@
+tlania-email_admin	setup/usr/lib/sysusers.d/issabel-email.conf	4	u spamfilter - "Issabel spam filter" / /usr/sbin/nologin
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	30	Configurator. The Endpoint Configurator (EC) is an Issabel module that tries to
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	33	each phone in order to point the phone to the Issabel server. Currently the
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	47	it and make it read the configuration from the Issabel server (for the common
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	85	Issabel system. Also, all endpoints to configure must have a specific model
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	93	is used to build the package to load dynamically (issabel.vendor.{VENDORNAME}),
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	100	For each extension to associate with the endpoint, an issabel.Extension class
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	107	issabel.vendor.{VENDORNAME}.Endpoint.updateGlobalConfig() is called for each
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	123	import issabel
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	174	dbpool = issabel.ThreadConnectionPool(lambda: MySQLdb.connect(
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	187	amipool = issabel_ami.AMIPool()
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	202	pkg = 'issabel.vendor.' + pkgname
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	213	raise issabel.ConfigException('manufacturer %s does not implement model: %s' %
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	219	raise issabel.ConfigException('manufacturer %s model %s rejected parameters: %s' %
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	235	raise issabel.ConfigException('global configuration update failed for %s' % (endpointVendor,))
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	248	raise issabel.ConfigException('global configuration clear failed for %s' % (endpointVendor,))
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	253	except issabel.ConfigException as e:
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	294	except issabel.ConfigException as e:
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	328	raise issabel.ConfigException('failed to get database credentials\n')
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	370	extension = issabel.Extension(dbconn, row[0], row[1])
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	376	raise issabel.ConfigException('Endpoint %s@%s cannot configure more than %d accounts, got %d' %
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	396	raise issabel.ConfigException('No loaded endpoints were found or associated, expected at least 1')
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	458	except (issabel_ami.AMIError, OSError) as e:
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	467	except (issabel_ami.AMIError, OSError) as e:
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	477	except (issabel_ami.AMIError, OSError) as e:
+tlania-endpointconfig2	setup/usr/share/issabel/privileged/detect_endpoints	76	import issabel
+tlania-endpointconfig2	setup/usr/share/issabel/privileged/detect_endpoints	232	dbpool = issabel.ThreadConnectionPool(lambda: MySQLdb.connect(
+tlania-endpointconfig2	setup/usr/share/issabel/privileged/detect_endpoints	450	pkg = 'issabel.vendor.' + pkgname
+tlania-framework	framework/html/themes/farsi_rtl/images/animIssabel.json	1	{"v":"5.7.3","fr":25,"ip":0,"op":225,"w":500,"h":650,"nm":"animIssabel","ddd":0,"assets":[{"id":"comp_0","layers":[{"ddd":0,"ind":1,"ty":4,"nm":"ISSABEl","sr":1,"ks":{"o":{"a":1,"k":[{"i":{"x":[0.833],"y":[0.833]},"o":{"x":[0.167],"y":[0.16
+tlania-framework	framework/html/themes/farsi_rtl/js/VERSION	5	dbd2a35e72edc7d6bde483481a912f1c38aa57fab2747d9b071d317339ee03a2) carries an Issabel patch because Bootstrap 3 is end of life: $.proxy ->
+tlania-framework	framework/html/themes/tania/images/animIssabel.json	1	{"v":"5.7.3","fr":25,"ip":0,"op":135,"w":500,"h":650,"nm":"animIssabel","ddd":0,"assets":[{"id":"comp_0","layers":[{"ddd":0,"ind":1,"ty":4,"nm":"ISSABEl","sr":1,"ks":{"o":{"a":1,"k":[{"i":{"x":[0.833],"y":[0.833]},"o":{"x":[0.167],"y":[0.16
+tlania-framework	framework/html/themes/tania/js/VERSION	5	dbd2a35e72edc7d6bde483481a912f1c38aa57fab2747d9b071d317339ee03a2) carries an Issabel patch because Bootstrap 3 is end of life: $.proxy ->
+tlania-framework	framework/html/themes/tania2/images/animIssabel.json	1	{"v":"5.7.3","fr":25,"ip":0,"op":135,"w":500,"h":650,"nm":"animIssabel","ddd":0,"assets":[{"id":"comp_0","layers":[{"ddd":0,"ind":1,"ty":4,"nm":"ISSABEl","sr":1,"ks":{"o":{"a":1,"k":[{"i":{"x":[0.833],"y":[0.833]},"o":{"x":[0.167],"y":[0.16
+tlania-framework	framework/html/themes/tania2/js/VERSION	5	dbd2a35e72edc7d6bde483481a912f1c38aa57fab2747d9b071d317339ee03a2) carries an Issabel patch because Bootstrap 3 is end of life: $.proxy ->
+tlania-framework	framework/html/themes/tania3/images/animIssabel.json	1	{"v":"5.7.3","fr":25,"ip":0,"op":135,"w":500,"h":650,"nm":"animIssabel","ddd":0,"assets":[{"id":"comp_0","layers":[{"ddd":0,"ind":1,"ty":4,"nm":"ISSABEl","sr":1,"ks":{"o":{"a":1,"k":[{"i":{"x":[0.833],"y":[0.833]},"o":{"x":[0.167],"y":[0.16
+tlania-framework	framework/html/themes/tania3/js/VERSION	5	dbd2a35e72edc7d6bde483481a912f1c38aa57fab2747d9b071d317339ee03a2) carries an Issabel patch because Bootstrap 3 is end of life: $.proxy ->
+tlania-geoip	setup/usr/libexec/issabel-geoip/geoip-convert	2	"""Country data converters for issabel-geoip-update.
+tlania-packetbl	issabel/jail-packetbl.conf	12	issabelrbl
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	7	VirtualHost "issabel"
+tlania-prosody-auth	setup/etc/prosody/conf.d/issabel.cfg.lua	9	authentication = "issabel"
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	25	local db_path = module:get_option_string("issabel_acl_db", "/var/www/db/acl.db");
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	32	local NOT_SUPPORTED = "Accounts and passwords are managed in the Issabel web interface";
+tlania-prosody-auth	setup/usr/share/issabel/prosody/modules/mod_auth_issabel.lua	115	module:log("warn", "Login %s matches several Issabel users (case), refused", username);
+tlania-security	setup/usr/src/portknock-client-sample/portknock-client.go	29	flag.StringVar(&serverIP, "serverIP", "servidor.issabel", "Server IP address")
+tlaniaPBX	accountcodepreserve/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	announcement/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	asterisk-cli/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	asteriskinfo/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	backup/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	backup/module.xml	10	<description>Backup &amp; Restore for your IssabelPBX environment</description>
+tlaniaPBX	blacklist/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bosssecretary/module.xml	11	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bulkdids/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bulkextensions/i18n/sv_SE/LC_MESSAGES/table.csv	43	"devicetype","fixed","fixed, adhoc",,"Anknytningar kräver att enhetstypen sätts till fixed. Om enhetstypen är adhoc måste IssabelPBX hantera den i <b>Device and Users mode</b> i stället för <b>Extensions mode</b>."
+tlaniaPBX	bulkextensions/i18n/sv_SE/LC_MESSAGES/table.csv	75	"strategy","ringallv2","ringallv2, ringallv2-prim, ringall, ringall-prim, hunt, hunt-prim, memoryhunt, memoryhunt-prim, firstavailable, firstnotonphone","Ringstrategi: (Sidan Följ-mig)","<b>ringallv2</b>:  Ring på den primära anknytningen d
+tlaniaPBX	bulkextensions/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	bulkextensions/table.csv	49	"devicetype","fixed","fixed, adhoc","","Extensions require that devicetype be fixed. If devicetype is adhoc, IssabelPBX must manage it in Device and Users mode, not Extensions mode."
+tlaniaPBX	bulkextensions/table.csv	79	"strategy","ringallv2","ringallv2, ringallv2-prim, ringall, ringall-prim, hunt, hunt-prim, memoryhunt, memoryhunt-prim, firstavailable, firstnotonphone","Ring Strategy: (Follow Me page)","<b>ringallv2</b>:  ring primary extension for initia
+tlaniaPBX	callback/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callforward/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callrecording/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	callwaiting/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	cdr/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	cidlookup/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	conferences/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	core/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	customappsreg/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dahdiconfig/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dashboard/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dashboard/module.xml	16	<dashboard display="index" access="all">IssabelPBX System Status</dashboard>
+tlaniaPBX	daynight/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dictate/bin/audio-email.pl	101	my $boundary = '------ISSABELPBX_AUDIO_MAIL:';
+tlaniaPBX	dictate/module.xml	5	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	digium_phones/Doxyfile	28	PROJECT_NAME           = "Digium Phones Module for IssabelPBX"
+tlaniaPBX	directory/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	disa/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	disa/module.xml	19	<description>DISA Allows you "Direct Inward System Access". This gives you the ability to have an option on an IVR that gives you a dial tone, and you are able to dial out from the IssabelPBX machine as if you were connected to a standard e
+tlaniaPBX	donotdisturb/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dundicheck/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	dynamicfeatures/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	fax/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	featurecodeadmin/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	findmefollow/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	framework/module.xml	5	<name>IssabelPBX Framework</name>
+tlaniaPBX	framework/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	framework/sqlite.readme	15	The first step will be creating a default "database" for issabelpbx to use. We cannot use the
+tlaniaPBX	framework/sqlite.readme	22	Look at the install.php of the IssabelPBX modules to see a work-around.
+tlaniaPBX	framework/sqlite.readme	40	2) Configuring issabelpbx to use sqlite3 instead of mysql
+tlaniaPBX	framework/upgrades/2.11.0.md5	23	bde1eed55d3fc1c4f9d95d5420f83982  bin/issabelpbx_setting
+tlaniaPBX	framework/upgrades/2.11.0.md5	24	ae35ef57f270500491763bdc57df488d  bin/issabelpbx-cron-scheduler.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	25	fcc13986de855c00335e434fbbbabc23  bin/issabelpbx_engine
+tlaniaPBX	framework/upgrades/2.11.0.md5	28	4fd157aa8634041b8b7afd74983681cd  bin/libissabelpbx.confgen.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	112	7a64fd059549811e0922e38115cfaf9d  htdocs/admin/helpers/issabelpbx_helpers.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	160	fe4136ce40bf48a458cdc2fb1822d09f  htdocs/admin/images/issabelpbx.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	164	a1c6843ef66ca9a07a850728a0d0fafb  htdocs/admin/images/issabelpbx_small.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	181	4fc8dbdea8ab30b0f4656a01f996235a  htdocs/admin/libraries/issabelpbx_conf.class.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	222	d4d8eeeaafbae0718dfccad47dde615b  htdocs/admin/views/issabelpbx.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	564	b27c3e02f0430d386026b64f45e0fc2d  htdocs/admin/modules/endpointman/bin/issabelpbx_engine_hook_endpointman
+tlaniaPBX	framework/upgrades/2.11.0.md5	1200	ab64d6d90d02be33c72218838fe700be  htdocs/admin/modules/dahdiconfig/bin/issabelpbx_engine_hook_dahdiconfig
+tlaniaPBX	framework/upgrades/2.11.0.md5	1426	81e4310435692671ac18b3a239c0d7a9  htdocs/admin/modules/fw_fop/bin/issabelpbx_engine_hook_fw_fop
+tlaniaPBX	framework/upgrades/2.11.0.md5	1935	7a64fd059549811e0922e38115cfaf9d  htdocs/admin/modules/framework/amp_conf/htdocs/admin/helpers/issabelpbx_helpers.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	1983	fe4136ce40bf48a458cdc2fb1822d09f  htdocs/admin/modules/framework/amp_conf/htdocs/admin/images/issabelpbx.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	1987	a1c6843ef66ca9a07a850728a0d0fafb  htdocs/admin/modules/framework/amp_conf/htdocs/admin/images/issabelpbx_small.png
+tlaniaPBX	framework/upgrades/2.11.0.md5	2004	4fc8dbdea8ab30b0f4656a01f996235a  htdocs/admin/modules/framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	2045	d4d8eeeaafbae0718dfccad47dde615b  htdocs/admin/modules/framework/amp_conf/htdocs/admin/views/issabelpbx.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	2088	bde1eed55d3fc1c4f9d95d5420f83982  htdocs/admin/modules/framework/amp_conf/bin/issabelpbx_setting
+tlaniaPBX	framework/upgrades/2.11.0.md5	2089	ae35ef57f270500491763bdc57df488d  htdocs/admin/modules/framework/amp_conf/bin/issabelpbx-cron-scheduler.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	2090	fcc13986de855c00335e434fbbbabc23  htdocs/admin/modules/framework/amp_conf/bin/issabelpbx_engine
+tlaniaPBX	framework/upgrades/2.11.0.md5	2093	4fd157aa8634041b8b7afd74983681cd  htdocs/admin/modules/framework/amp_conf/bin/libissabelpbx.confgen.php
+tlaniaPBX	framework/upgrades/2.11.0.md5	2104	ae7a21772073aaf938d33a10551430ff  htdocs/admin/modules/framework/libissabelpbx.install.php
+tlaniaPBX	fw_langpacks/module.xml	5	<name>IssabelPBX Localization Updates</name>
+tlaniaPBX	fw_langpacks/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	fw_langpacks/module.xml	15	This module provides a facility to install new and updated localization translations for all components in IssabelPBX. Localization i18n translations are still kept with each module and other components such as the User Portal (ARI). This p
+tlaniaPBX	hotelwakeup/module.xml	9	<description>IssabelPBX module for generating reminder and wakeup calls</description>
+tlaniaPBX	iaxsettings/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	infoservices/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	ivr/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	languages/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	logfiles/module.xml	7	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	manager/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	managersettings/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	miscapps/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	miscapps/module.xml	12	Adds the ability to create feature codes that can go to any IssabelPBX destination (such as an IVR or queue)
+tlaniaPBX	miscdests/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	motif/module.xml	4	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	music/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	outroutemsg/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	paging/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	parking/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	pbdirectory/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	phonebook/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	phonebook/module.xml	9	<description>Provides a phonebook for IssabelPBX, it can be used as base for Caller ID Lookup and Speed Dial</description>
+tlaniaPBX	phpagiconf/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	phpinfo/module.xml	6	<publisher>IssabelPBX</publisher>
+tlaniaPBX	pinsets/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	printextensions/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	queuemetrics/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	queueprio/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	queues/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	recordings/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	restart/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	ringgroups/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	setcid/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	sipsettings/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	speeddial/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	superfecta/module.xml	9	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	superfecta/views/header.html	17	<div class='is-flex'><h2>{$title}</h2><div class="infohelp">?<span style="display:none;">{function="_('CallerID Superfecta for IssabelPBX is a utility program which adds incoming CallerID name lookups to your Asterisk system using multiple 
+tlaniaPBX	timeconditions/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	tts/module.xml	8	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	userman/module.xml.disabled	5	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	userman/module.xml.disabled	10	This Module manages all IssabelPBX users excluding Administrators (at this time).
+tlaniaPBX	vmblast/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	voicemail/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	weakpasswords/module.xml	6	<publisher>Issabel Foundation</publisher>
+tlaniaPBX	writequeuelog/module.xml	8	<publisher>Issabel Foundation</publisher>

@@ -1,0 +1,54 @@
+tlania-agenda	modules/calendar/themes/default/js/bootstrap-datetimepicker.min.js	1	/* Issabel: jQuery.isArray(x) -> Array.isArray(x); $.proxy(f, this) -> (f && f.bind(this)) (undefined stays undefined, as with $.proxy), the window
+tlania-agenda	modules/calendar/themes/default/js/bootstrap-datetimepicker.min.js	2	resize handler kept in this._issabelPlace so hide() still removes it (jQuery 3.3 deprecations). */
+tlania-agenda	modules/calendar/themes/default/js/bootstrap-datetimepicker.min.js	3	!function(e){if(!("indexOf" in Array.prototype)){Array.prototype.indexOf=function(k,j){if(j===undefined){j=0}if(j<0){j+=this.length}if(j<0){j=0}for(var l=this.length;j<l;j++){if(j in this&&this[j]===k){return j}}return -1}}function b(k){var
+tlania-agenda	tests/jquery3_compat_test.php	7	* (modules/, or control_panel/ in panel-issabel5):
+tlania-control-panel	control_panel/themes/default/js/ember-1.5.1.min.js	10	* Issabel patch: the dataTransfer fixHooks setup is skipped when
+tlania-control-panel	tests/jquery3_compat_test.php	7	* (modules/, or control_panel/ in panel-issabel5):
+tlania-email_admin	tests/jquery3_compat_test.php	7	* (modules/, o control_panel/ en panel-issabel5):
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/ember-1.5.1.min.js	10	* Issabel patch: the dataTransfer fixHooks setup is skipped when
+tlania-endpointconfig2	modules/endpoint_configurator/themes/default/js/jquery.liteuploader.js	2	/* Issabel patch: .change(fn) shorthand -> .on('change', fn) for jQuery 3. */
+tlania-endpointconfig2	tests/jquery3_compat_test.php	7	* (modules/, or control_panel/ in panel-issabel5):
+tlania-extras	modules/meet/themes/default/js/jquery-te-1.4.0.min.js	1	/* Issabel: jQuery 3 without Migrate - .click(fn) bound with .on("click"),
+tlania-extras	tests/jquery3_compat_test.php	7	* (modules/, or control_panel/ in panel-issabel5):
+tlania-framework	framework/html/libs/js/chart.js/VERSION	6	Shared copy for the Issabel modules: load libs/js/chart.js/chart.umd.min.js.
+tlania-framework	framework/html/libs/js/jquery/VERSION	1	jQuery and jQuery UI libraries loaded on every Issabel GUI page.
+tlania-framework	framework/html/libs/js/jquery/VERSION	8	jQuery Migrate is no longer shipped (removed in issabel-framework 5.0.0-13
+tlania-framework	framework/html/libs/js/jquery/VERSION	18	upstream .js sha256 9f55d4a7b192849980532a343880b424a64b6b0bad65de50274ae15621022c52). Issabel patch (upstream is unmaintained):
+tlania-framework	framework/html/libs/js/jquery/VERSION	23	Issabel patch (upstream is unmaintained): $.isFunction -> typeof,
+tlania-framework	framework/html/libs/js/jquery/VERSION	27	Issabel patch (upstream is unmaintained):
+tlania-framework	framework/html/libs/js/jquery/VERSION	31	unchanged; jquery-upl-edwidgets.js is Issabel code.
+tlania-framework	framework/html/libs/js/jquery/jquery-upl-colorpicker.js	391	var id = opt.id_colorPicker;//'collorpicker_' + parseInt(Math.random() * 1000); // cambio para issabel
+tlania-framework	framework/html/libs/js/jquery/licenses/LICENSE-blockUI.txt	4	Dual licensed under the MIT and GPL (v2) licenses; Issabel uses it under
+tlania-framework	framework/html/libs/tcpdf/README.issabel	1	TCPDF 6.11.4 vendored for the Issabel framework
+tlania-framework	framework/html/libs/tcpdf/README.issabel	10	Why:     EL10 has no php-tcpdf package and the Issabel EL8 one fails the GPG
+tlania-my_extension	tests/jquery3_compat_test.php	7	* (modules/, or control_panel/ in panel-issabel5):
+tlania-pbx	modules/monitoring/themes/default/js/3_datatables.min.js	1	/* Issabel: Responsive modal close binds with .on("click") (no Migrate warning). */
+tlania-pbx	modules/monitoring/themes/default/js/3_datatables.min.js	2	/* Issabel: Buttons disable() sets disabled="disabled" (jQuery 3 boolean attribute). */
+tlania-pbx	tests/jquery3_compat_test.php	7	* (modules/, o control_panel/ en panel-issabel5):
+tlania-reports	modules/cdrreport/themes/default/js/3_datatables.min.js	1	/* Issabel: Responsive modal close binds with .on("click") (no Migrate warning). */
+tlania-reports	modules/cdrreport/themes/default/js/3_datatables.min.js	2	/* Issabel: Buttons disable() sets disabled="disabled" (jQuery 3 boolean attribute). */
+tlania-reports	tests/jquery3_compat_test.php	7	* (modules/, o control_panel/ en panel-issabel5):
+tlania-security	modules/sec_rules/themes/default/js/dataTables.1.min.js	1	/* Issabel: jQuery.isArray(x) -> Array.isArray(x) (deprecated in jQuery 3.2). */
+tlania-security	modules/sec_rules/themes/default/js/dataTables.buttons.min.js	1	/* Issabel: jQuery.isArray(x) -> Array.isArray(x) (deprecated in jQuery 3.2). Buttons disable() sets disabled="disabled". */
+tlania-security	modules/sec_rules/themes/default/js/toastr.min.js	6	* Issabel: jQuery 3 without Migrate - .hover()/.click() shorthands replaced by
+tlania-security	tests/jquery3_compat_test.php	7	* (modules/, o control_panel/ en panel-issabel5):
+tlania-system	modules/backup_restore/themes/default/js/jquery-filestyle.min.js	8	* Issabel patch for jQuery 3: event shorthands -> .on()/.trigger().
+tlania-system	modules/dashboard/themes/default/js/2_jquery.flot.js	3	Issabel patch for jQuery 3: .bind/.unbind and event shorthands -> .on/.off,
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	92	var noPorts   = $('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content #labelNoPorts').val();
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	94	$('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content #idCard').val(SpanNum);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	96	$('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content #port_desc').text(noPorts);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	97	$('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content .viewButton').attr("style","display: none;");
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	100	$('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content #port_desc').text(port_desc);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	101	$('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content .viewButton').attr("style","display: block; margin-top:10px;");
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	151	$('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content #config_echo_div').html(html);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	152	$('.neo-modal-issabel-popup-box').css('display',"block");
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	153	var alt= $('body .neo-modal-issabel-popup-box .neo-modal-issabel-popup-content #config_echo_div').height();
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	162	$('.neo-modal-issabel-popup-box').css('top',  top-50);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	163	$('.neo-modal-issabel-popup-box').css('height',  alt+80);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	164	$('.neo-modal-issabel-popup-content').css('bottom',  10);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	166	$('.neo-modal-issabel-popup-box .neo-modal-issabel-popup-content .viewButton').css('margin-top',  0);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	254	$('.neo-modal-issabel-popup-box').css('height', 225);
+tlania-system	modules/hardware_detector/themes/default/js/jquery2.javascript.js	282	ShowModalPopUP(arrData['title'],300,800,arrData['html']);$('.neo-modal-issabel-popup-box').css('display',  "none");
+tlania-system	tests/jquery3_compat_test.php	7	* (modules/, o control_panel/ en panel-issabel5):
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/pear/LICENSE	16	driver is shipped because issabelPBX connects to MariaDB through mysqli.
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php	52	// issabelPBX modernization: track_errors/$php_errormsg were removed in PHP 8.0, so this is a proven no-op there; line kept untouched for PHP 7.x compatibility (vendored PEAR)

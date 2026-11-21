@@ -1,0 +1,241 @@
+tlania-agenda	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-agenda	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-agenda	issabel-agenda.spec	38	Obsoletes: elastix-agenda
+tlania-agenda	modules/address_book/libs/core.class.php	380	* de tener un elemento 'phone'. Véase bug Elastix #1730. */
+tlania-agenda	modules/address_book/libs/paloSantoAdressBook.class.php	59	// SIEMPRE se debe filtrar por usuario activo. Véase bug Elastix #1529.
+tlania-agenda	modules/calendar/configs/default.conf.php	22	$Id: default.conf.php,v 1.1 2010-01-05 11:01:26 Bruno Macias V. bmacias@elastix.org Exp $ */
+tlania-agenda	modules/calendar/lang/en.lang	22	$Id: en.lang,v 1.1 2010-01-05 11:01:26 Bruno Macias V. bmacias@elastix.org Exp $ */
+tlania-agenda	modules/calendar/lang/es.lang	22	$Id: en.lang,v 1.1 2010-01-05 11:01:26 Bruno Macias V. bmacias@elastix.org Exp $ */
+tlania-agenda	modules/calendar/themes/default/address_book_list.tpl	13	{if $THEMENAME eq "elastixneo"}
+tlania-config_helpers	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-config_helpers	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-config_helpers	issabel-config_helpers.spec	21	Provides: elastix-config_helpers
+tlania-control-panel	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-control-panel	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-email_admin	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-email_admin	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-email_admin	issabel-email_admin.spec	71	Obsoletes: elastix-email_admin
+tlania-email_admin	modules/email_relay/lang/fa.lang	31	"message about email relay"=>"These networks are allowed to send emails to external domains through Elastix, <br> using the SMTP protocol.<br><br>For example, to allow RELAY from Elastix you must inse
+tlania-email_admin	modules/email_stats/lang/es.lang	23	$Id: en.lang,v 1.2 2014-02-23 11:19:04 Armando Chuto achuto@elastix.com, XDiana Panchana dpanchana@palosanto.com Exp $*/
+tlania-email_admin	modules/vacations/lang/fa.lang	51	"Email is not correct. Please write the email assigned to your elastix account." => "Email is not correct. Please write the email assigned to your elastix account.",
+tlania-email_admin	modules/vacations/themes/default/emailsGrid.tpl	14	{if $THEMENAME eq "elastixneo"}
+tlania-endpointconfig2	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-endpointconfig2	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-endpointconfig2	issabel-endpointconfig2.spec	48	the elastix-pbx module known as the Endpoint Configurator. This rewrite
+tlania-endpointconfig2	issabel-endpointconfig2.spec	300	- %files owns only this package's files; obsolete elastix
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Aastra.class.php	43	readfile(ISSABEL_BASE.'images/elastix.bmp');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	66	* Procedimiento para intentar obtener un usuario de Elastix que esté
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	71	* Esta implementación asume el esquema de Elastix 2.
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	106	* Procedimiento para listar y buscar en las agendas de Elastix. Este método
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	215	'elastixnews'       =>  array(
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	219	'elastixtraining'   =>  array(
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Cisco.class.php	43	readfile(ISSABEL_BASE.'images/elastix.bmp');
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	28	// An Elastix LXP200 phone is a rebranded Grandstream 140x.
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	29	class Elastix extends Grandstream
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Elastix.class.php	41	if ($tupla['manufacturer_name'] == 'Elastix'&&
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/Polycom.class.php	42	readfile(ISSABEL_BASE.'images/elastix.bmp');
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	10	("Elastix", "PaloSanto Solution"),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	116	(2, 1, 1, 1, "LXP100", "LXP100", (SELECT `id` FROM manufacturer WHERE `name` = "Elastix")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	117	(2, 1, 1, 1, "LXP200", "LXP200", (SELECT `id` FROM manufacturer WHERE `name` = "Elastix")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	245	("max_sip_accounts", "2", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP100")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	246	("max_iax2_accounts", "0", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP100")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	247	("max_sip_accounts", "2", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP200")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	248	("max_iax2_accounts", "0", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP200")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	434	("http_password", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP100")),
+tlania-endpointconfig2	setup/db/install/endpointconfig/2_data.sql	435	("http_password", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP200")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	1	/* Creación del modelo Elastix LXP180 */
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	3	(2, 1, 1, 1, "LXP180", "Elastix LXP180", (SELECT `id` FROM manufacturer WHERE `name` = "Elastix"));
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	6	("max_sip_accounts", "2", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP180")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	7	("max_iax2_accounts", "0", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP180")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	8	("http_username", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP180")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	9	("http_password", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP180"));
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	12	((SELECT `id` FROM manufacturer WHERE `name` = "Elastix"), "30:6C:BE", "Elastix");
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	14	/* Creación del modelo Elastix LXP150 */
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	16	(1, 1, 1, 1, "LXP150", "Elastix LXP150", (SELECT `id` FROM manufacturer WHERE `name` = "Elastix")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	17	(3, 1, 1, 1, "LXP250", "Elastix LXP250", (SELECT `id` FROM manufacturer WHERE `name` = "Elastix"));
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	20	("max_sip_accounts", "1", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP150")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	21	("max_iax2_accounts", "0", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP150")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	22	("http_username", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP150")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	23	("http_password", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP150")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	24	("max_sip_accounts", "3", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP250")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	25	("max_iax2_accounts", "0", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP250")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	26	("http_username", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP250")),
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	27	("http_password", "admin", (SELECT model.id FROM manufacturer, model WHERE manufacturer.id = model.id_manufacturer AND manufacturer.name = "Elastix" AND model.name = "LXP250"));
+tlania-endpointconfig2	setup/db/update/endpointconfig/version_sql/4_2.5.0-1_2.5.0-2.sql	30	((SELECT `id` FROM manufacturer WHERE `name` = "Elastix"), "0C:11:05", "Elastix");
+tlania-endpointconfig2	setup/usr/bin/issabel-endpointconfig	27	2012-06-23 in the 2.3.0 branch of the Elastix SVN repository.
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/BaseEndpoint.py	446	This method is frequently used to make the phone use the Elastix server
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Aastra.py	166	# Set the Elastix server as the provisioning server
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	41	BaseEndpoint.__init__(self, 'Elastix', amipool, dbpool, sServerIP, sIP, mac)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	46	''' Probe specific model of Elastix phone. This method should only be
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Elastix.py	291	self._writeTemplate('Elastix_LXPx50_cfg.tpl', vars, sConfigPath)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	93	# Try detecting Elastix LXP200 with updated firmware
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	101	if '1395' in jsonvars['body'] and jsonvars['body']['1395'] == 'Elastix':
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	102	self._saveVendor('Elastix')
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	124	# If this matches, this is an Elastix phone (rebranded Grandstream)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	125	m = re.search(r'Elastix (\S+)\s', text)
+tlania-endpointconfig2	setup/usr/share/issabel/endpoint-classes/class/issabel/vendor/Grandstream.py	127	self._saveVendor('Elastix')
+tlania-endpointconfig2	tests/packaging_test.sh	55	refute "spec: no Conflicts/Obsoletes on elastix packages" grep -Eiq '^(Conflicts|Obsoletes):.*elastix' <<<"$BODY"
+tlania-extras	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-extras	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-firstboot	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-firstboot	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-firstboot	issabel-admin-passwords	31	//$PASSWD_PATH = array('/etc/elastix.conf','/etc/issabel.conf');
+tlania-firstboot	issabel-firstboot.spec	29	Obsoletes: elastix-firstboot
+tlania-firstboot	issabel-firstboot.spec	30	Provides: elastix-firstboot
+tlania-framework	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-framework	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-framework	additionals/docs/ChangeLog	14	- Se lanza la primera versión pública de Elastix
+tlania-framework	framework/html/configs/default.conf.php	55	// cadena_dsn es sólo para compatibilidad con versiones de elastix-callcenter < 2.2.0-6 (Elastix bug #1795)
+tlania-framework	framework/html/issabel_warning_authentication.php	2	$theme = isset($content['theme'])?$content['theme']:"elastixneo";
+tlania-framework	framework/html/lang/br.lang	197	"Bookmark cannot be added. Please try again or contact with your elastix administrator and notify the next error: " => "Bookmark cannot be added. Please try again or contact with your Issabel administ
+tlania-framework	framework/html/lang/br.lang	199	"Bookmark cannot be removed. Please try again or contact with your elastix administrator and notify the next error: " => "Bookmark cannot be removed. Please try again or contact with your Issabel admi
+tlania-framework	framework/html/lang/br.lang	201	"Request cannot be completed. Please try again or contact with your elastix administrator and notify the next error: " => "Request cannot be completed. Please try again or contact with your Issabel ad
+tlania-framework	framework/html/lang/fa.lang	71	"Welcome to Elastix"=>"به voiz خوش آمدید",
+tlania-framework	framework/html/lang/fa.lang	124	// Elastix 0.9
+tlania-framework	framework/html/libs/misc.lib.php	268	//conectarse a la base de settings para obtener la version y release del sistema elastix
+tlania-framework	framework/html/libs/misc.lib.php	319	$available_themes = array('elastixneo', 'tania3', 'tania2', 'tania', 'blackmin', 'giox', 'default');
+tlania-framework	framework/html/libs/misc.lib.php	321	$available_themes = array('tania3', 'tania2', 'tania', 'elastixneo', 'blackmin', 'giox', 'default');
+tlania-framework	framework/html/libs/misc.lib.php	644	$band = TRUE; // si la configuración de postfix es para Elastix 2.0
+tlania-framework	framework/html/libs/misc.lib.php	647	$band = FALSE;// si la configuración de postfix es para Elastix 1.6
+tlania-framework	framework/html/libs/paloSantoDB.class.php	112	* truncamiento de dicho cero. Véase bug Elastix #1694. Además
+tlania-framework	framework/html/libs/paloSantoDB.class.php	115	* INT_MAX. Véase bug Elastix #2477.*/
+tlania-framework	framework/html/libs/paloSantoGrid.class.php	431	* elastix_icons.ttf . Por eso se verifica con strlen(). */
+tlania-framework	framework/html/libs/paloSantoMenu.class.php	172	* MÉTODO DEPRECADO: sólo existe por compatibilidad con elastix-developer viejo.
+tlania-framework	framework/html/libs/paloSantoNavigation.class.php	312	case 'elastixblue':
+tlania-framework	framework/html/libs/paloSantoNavigation.class.php	313	case 'elastixneo':  $jquery_ui_theme = 'redmond'; break;
+tlania-framework	framework/html/libs/paloSantoNavigation.class.php	315	case 'elastixwine':
+tlania-framework	framework/html/modules/_issabelutils/index.php	220	'title' =>  (in_array($arrConf['mainTheme'], array('elastixwave', 'elastixneo'))
+tlania-framework	framework/html/modules/_issabelutils/lang/en.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-framework	framework/html/modules/_issabelutils/lang/es.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-framework	framework/html/modules/grouplist/lang/en.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-framework	framework/html/modules/grouplist/lang/fa.lang	35	"The administrator group cannot be deleted because is the default Elastix Group. You can delete any other group." => "گروه مدیر قابل حذف نیست زیرا گروه پیش فرض سیستم است، شما می توانید هر گروه دیگری ر
+tlania-framework	framework/html/modules/language/lang/en.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-framework	framework/html/modules/registration/lang/fa.lang	46	"Impossible connect to Elastix Web services. Please check your internet connection." => "امكان دسترسي به سرور هاي الستيكس نيست، اينترنت خود را بررسي نماييد",
+tlania-framework	framework/html/modules/registration/lang/fa.lang	48	"Getting infomation from Elastix Web Services." => "گرفتن اطلاعات از سرويس‌هاي الستيكس",
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	457	if(is_file("/etc/elastix.key")) {
+tlania-framework	framework/html/modules/themes_system/lang/en.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-framework	framework/html/modules/userlist/index.php	439	// Abstracción de privilegio por módulo hasta implementar (Elastix bug #1100).
+tlania-framework	framework/html/modules/userlist/lang/fa.lang	37	"The admin user cannot be deleted because is the default Elastix administrator. You can delete any other user." => "این کاربر قابل حذف نیست زیرا کاربر پیش فرض سیستم می باشد، هر کاربر دیگری قابل حذف می
+tlania-framework	framework/html/modules/userlist/themes/default/edit_userExtension.tpl	14	{if $THEMENAME eq "elastixneo"}
+tlania-framework	framework/html/panels/README.en	5	elastix-framework-2.5.0-15 and elastix-framework-4.0.0-13 (for themes tenant,
+tlania-framework	framework/html/panels/README.en	6	blackmin, elastixneo, elastixwave, giox). This sidebar can display one or more
+tlania-framework	framework/html/panels/README.es	4	Desde las versiones de elastix-framework-2.5.0-15 y elastix-framework-4.0.0-13
+tlania-framework	framework/html/panels/README.es	6	Issabel (para los temas tenant, blackmin, elastixneo, elastixwave, giox). En
+tlania-framework	framework/html/panels/README.uk	5	elastix-framework-2.5.0-15 � elastix-framework-4.0.0-13 (��� �������� ���,
+tlania-framework	framework/html/panels/README.uk	6	blackmin, elastixneo, elastixwave, giox). �� ���� ������ ���� ���������� ���� ��� �������
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	3	var themeName='elastixneo'; //nombre del tema
+tlania-framework	framework/html/themes/farsi_rtl/themesetup.php	26	/* El tema elastixneo muestra hasta 7 items de menú de primer nivel, y
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	3	var themeName='elastixneo'; //nombre del tema
+tlania-framework	framework/html/themes/tania/themesetup.php	26	/* El tema elastixneo muestra hasta 7 items de menú de primer nivel, y
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	3	var themeName='elastixneo'; //nombre del tema
+tlania-framework	framework/html/themes/tania2/themesetup.php	26	/* El tema elastixneo muestra hasta 7 items de menú de primer nivel, y
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	3	var themeName='elastixneo'; //nombre del tema
+tlania-framework	framework/html/themes/tania3/themesetup.php	26	/* El tema elastixneo muestra hasta 7 items de menú de primer nivel, y
+tlania-framework	framework/setup/db/update/settings/version_sql/4_2.0.0-1_2.0.0-2.sql	2	UPDATE settings SET value='elastixwine' WHERE key='theme';
+tlania-framework	framework/setup/db/update/settings/version_sql/5_2.0.0-6_2.0.0-7.sql	3	UPDATE settings SET value='elastixblue' WHERE key='theme';
+tlania-framework	framework/setup/db/update/settings/version_sql/6_2.0.0-9_2.0.0-10.sql	2	UPDATE settings SET value='elastixwave' WHERE key='theme';
+tlania-framework	framework/setup/db/update/settings/version_sql/8_2.2.0-12_2.2.0-13.sql	2	UPDATE settings SET value='elastixneo' WHERE key='theme';
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	29	if(is_file("/etc/elastix.key")) {
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	31	rename("/etc/elastix.key","/etc/issabel.key");
+tlania-framework	framework/setup/usr/share/issabel/privileged/renamekey	33	unlink("/etc/elastix.key");
+tlania-framework	issabel-framework.spec	36	Obsoletes: elastix-additionals
+tlania-framework	issabel-framework.spec	37	Conflicts: elastix-system <= 4.0.0-8
+tlania-framework	issabel-framework.spec	38	Conflicts: elastix-callcenter <= 2.0.0-16
+tlania-framework	issabel-framework.spec	39	Conflicts: elastix-pbx <= 2.2.0-16
+tlania-framework	issabel-framework.spec	40	Conflicts: elastix-fax <= 2.2.0-5
+tlania-framework	issabel-framework.spec	41	Conflicts: elastix-email_admin <= 2.3.0-8
+tlania-framework	issabel-framework.spec	42	Conflicts: elastix-developer <= 2.3.0-4
+tlania-framework	issabel-framework.spec	43	Conflicts: elastix-addons <= 2.5.0-3
+tlania-framework	issabel-framework.spec	44	Conflicts: elastix-monitoring_services <= 5.4.1-8
+tlania-framework	issabel-framework.spec	51	Obsoletes: elastix <= 2.2.0-17
+tlania-framework	issabel-framework.spec	58	Obsoletes: elastix-framework
+tlania-framework	issabel-framework.spec	59	Provides: elastix-framework
+tlania-framework	issabel-framework.spec	194	# Los archivos de logrotate TIENEN que ser 0644 (http://bugs.elastix.org/view.php?id=2608)
+tlania-framework	issabel-framework.spec	250	rm -f /etc/yum.repos.d/elastix.repo
+tlania-framework	issabel-framework.spec	402	# Los archivos de logrotate TIENEN que ser 0644 (http://bugs.elastix.org/view.php?id=2608)
+tlania-geoip	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-geoip	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-my_extension	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-my_extension	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-my_extension	issabel-my_extension.spec	28	Obsoletes: elastix-my_extension
+tlania-my_extension	issabel-my_extension.spec	29	Provides: elastix-my_extension
+tlania-my_extension	modules/myex_config/lang/es.lang	23	| Email: jbriones@elastix.com                                         |
+tlania-packetbl	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-packetbl	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-pbx	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-pbx	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-pbx	issabel-pbx.spec	68	Obsoletes: elastix-pbx
+tlania-pbx	issabel-pbx.spec	147	# Corregir la configuración de vsftpd dejada por paquetes antiguos de Elastix.
+tlania-pbx	modules/conference/index.php	831	// elastix-conferenceroom-2.2.0-5 requiere de $arrLang
+tlania-pbx	modules/conference/index.php	882	// elastix-conferenceroom-2.2.0-5 requiere de $arrLang
+tlania-pbx	modules/conference/index.php	914	// elastix-conferenceroom-2.2.0-5 requiere de $arrLang
+tlania-pbx	modules/conference/index.php	939	// elastix-conferenceroom-2.2.0-5 requiere de $arrLang
+tlania-pbx	modules/conference/index.php	975	// elastix-conferenceroom-2.2.0-5 requiere de $arrLang
+tlania-pbx	modules/recordings/index.php	34	//include file language agree to elastix configuration
+tlania-pbx	setup/etc/httpd/conf.d/wstunnel-asterisk.conf	4	# IfModule guard, this should have no effect on Elastix 2.x.
+tlania-pbx	setup/extensions_override_issabel.conf	6	; del lado origen antes que el destino conteste (Elastix bug #422)
+tlania-pbx	setup/installer.php	96	* replaces it with the full schema. A database from Elastix 1.x/2.0 (provider
+tlania-portknock	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-portknock	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-portknock	issabel-portknock.spec	14	Obsoletes: elastix-portknock
+tlania-prosody-auth	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-prosody-auth	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-reports	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-reports	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-reports	issabel-reports.spec	29	Obsoletes: elastix-reports
+tlania-reports	modules/cdrreport/index.php	500	// Abstracción de privilegio por módulo hasta implementar (Elastix bug #1100).
+tlania-security	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-security	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-security	issabel-security.spec	78	Obsoletes: elastix-security
+tlania-security	modules/sec_accessaudit/lang/es.lang	23	| Email: jbriones@elastix.com                                         |
+tlania-storage	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-storage	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-storage	modules/storage/themes/default/css/style.css	86	altura 0 (Elastix bug #1526) */
+tlania-system	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlania-system	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlania-system	issabel-system.spec	18	Conflicts: elastix-agenda < 2.2.0-1
+tlania-system	issabel-system.spec	19	Conflicts: elastix-pbx <= 2.4.0-15
+tlania-system	issabel-system.spec	20	Obsoletes: elastix-system
+tlania-system	modules/backup_restore/index.php	68	case 'submit_migrate': //BOTON DE MIGRACION desde Elastix o Systemas antiguos
+tlania-system	modules/backup_restore/index.php	161	// Control to see if its an old elastix system to migrate, or a new issabel system to restore
+tlania-system	modules/backup_restore/index.php	233	$arrTmp[3] = "<input type='submit' name='submit_migrate[".$nombre_html."]' value='"._tr('Migrate from Elastix')."' class='button' />";
+tlania-system	modules/backup_restore/lang/es.lang	152	"Migrate from Elastix" => "Migrar desde Elastix",
+tlania-system	modules/backup_restore/lang/es.lang	156	'Elastix Version OK'=>'Version de Elastix correcta',
+tlania-system	modules/backup_restore/lang/es.lang	157	'Wrong Elastix Version or Backup File'=>'Versión de Elastix no compatible o archivo de backup incorrecto',
+tlania-system	modules/backup_restore/lang/fa.lang	57	"Elastix Database" => "پایگاه داده ",
+tlania-system	modules/backup_restore/lang/fa.lang	134	"elastix" => "الستيكس",
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	55	* migrate or delete: Issabel/Elastix/cloud backups
+tlania-system	modules/backup_restore/libs/backupFiles.lib.php	63	preg_match('/^(issabel|elastix|cloud)backup-\d{14}-\w{2}\.tar$/D', $sName) === 1 ||
+tlania-system	modules/backup_restore/themes/default/css/style.css	109	altura 0 (Elastix bug #1526) */
+tlania-system	modules/backup_restore/themes/default/versionCompareDetail.tpl	3	<link rel='stylesheet' href='themes/elastixneo/styles.css'>
+tlania-system	modules/backup_restore/themes/default/versionCompareDetail.tpl	4	<link rel='stylesheet' href='themes/elastixneo/table.css'>
+tlania-system	modules/dashboard/applets/HardDrives/lang/en.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-system	modules/dashboard/applets/HardDrives/lang/es.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-system	modules/dashboard/applets/HardDrives/lang/fr.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-system	modules/dashboard/applets/ProcessesStatus/lang/br.lang	40	"Elastix Call Center Service" => "Call Center",
+tlania-system	modules/dashboard/lang/fa.lang	61	"Elastix Call Center Service"=>"مرکز تماس",
+tlania-system	modules/dhcp_clientlist/lang/es.lang	23	| Email: jbriones@elastix.com                                         |
+tlania-system	modules/hardware_detector/lang/fa.lang	42	"Unable to backup file chan_dahdi.conf by chan_dahdi.conf.replace_for_elastix" => "شکست در گرفتن پشتیبان از فایل chan_dahdi.conf توسط chan_dahdi.conf.replace_for_elastix",
+tlania-system	modules/hardware_detector/themes/default/listPorts.tpl	8	{if $THEMENAME eq "elastixneo"}
+tlania-system	modules/hardware_detector/themes/default/listPorts.tpl	32	{if $THEMENAME eq "elastixneo"}
+tlania-system	modules/hardware_detector/themes/default/listPorts.tpl	42	{if $THEMENAME eq "elastixneo"}
+tlania-system	modules/time_config/lang/en.lang	22	$Id: en.lang,v 1.1 2008-10-30 09:10:15 Bruno Macias bmacias@elastix.org Exp $ */
+tlania-system	setup/usr/sbin/issabel_migration.sh	264	if grep -qE 'id="elastix" ver="4|id="elastix" ver="2.5|id="issabelpbx" ver="2.11' $DATADIR/backup/versions.xml
+tlania-system	setup/usr/sbin/issabel_migration.sh	266	print 'Elastix Version OK'
+tlania-system	setup/usr/sbin/issabel_migration.sh	269	print 'Wrong Elastix Version or Backup File'
+tlania-system	setup/usr/share/issabel/privileged/backupengine	2801	/* Workaround for Elastix bug #164. If backing up in 32-bit and restoring in
+tlania-system	setup/usr/share/issabel/privileged/migration	26	/* Runs the Elastix/FreePBX migration scripts on a backup tarball kept in the
+tlania-system	tests/backup_hw_test.php	103	'issabelbackup-20240101010101-ab.tar', 'elastix-old.tgz', 'other.tar.gz') as $f) {
+tlania-system	tests/backup_hw_test.php	129	$tgz = migration_resolve_backup('elastix-old.tgz', $backupDir);
+tlania-system	tests/live_fixes_test.php	82	check(backup_restore_upload_target_name('elastixbackup-20240101010101-ab.tar', $ts) === 'elastixbackup-20240101010101-ab.tar',
+tlania-system	tests/live_fixes_test.php	83	'Elastix backup upload keeps its name (migration)');
+tlaniaPBX	.gitleaks.toml	16	# Elastix 1.6 -> 2.x migration tool, removed upstream: sample password
+tlaniaPBX	.gitleaks.toml	19	'''setup/usr/share/elastix/endpoint-classes/tpl/''',
+tlaniaPBX	docs/modernization/CHANGELOG.md	14	- **Atribución.** Tlania se describe como distribución de código abierto basada en Issabel (los 18 README y el `Summary` del spec del framework dejan de derivarla de Elastix) y cada repo tiene una sec
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1858	// Elastix
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1859	} elseif (is_dir('/usr/share/elastix') || file_exists('/usr/share/elastix/pre_elastix_version.info')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1860	$pbx_type = 'elastix';
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1863	$elastix_db = new PDO('sqlite:/var/www/db/settings.db');
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1864	$result = $elastix_db->query("SELECT value FROM settings WHERE key='elastix_version_release'");
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1872	if (!$pbx_version && file_exists('/usr/share/elastix/pre_elastix_version.info')) {
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/module.functions.php	1873	$pbx_version = trim(file_get_contents('/usr/share/elastix/pre_elastix_version.info'));

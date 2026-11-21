@@ -1,0 +1,172 @@
+tlania-agenda	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-agenda	README.md	87	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-config_helpers	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-config_helpers	README.md	56	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-control-panel	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-control-panel	README.md	87	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-email_admin	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-email_admin	README.md	87	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-endpointconfig2	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-endpointconfig2	README.md	91	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	217	($lang == 'es') ? 'http://www.issabel.org/newses' : 'http://www.issabel.org/newsen'
+tlania-endpointconfig2	modules/endpoint_configurator/phonesrv/vendor/BaseVendorResource.class.php	221	($lang == 'es') ? 'http://www.issabel.com/eventses' : 'http://www.issabel.com/eventsen'
+tlania-extras	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-extras	README.md	78	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-extras	tests/meet_test.php	397	check('mailer: sender of a single-label host gets .localdomain', meetMailSender('issabel') === 'noreply@issabel.localdomain');
+tlania-firstboot	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-firstboot	README.md	104	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-framework	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-framework	README.md	243	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-framework	framework/html/issabel_warning_authentication.php	27	<a target="_blank" href="http://www.issabel.org">
+tlania-framework	framework/html/issabel_warning_authentication.php	37	<div align="center" class="copyright"><a href="http://www.issabel.org" target='_blank'>Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target='_blank'>GPL</a>. 2006 - <?php echo $currentYear; ?>.
+tlania-framework	framework/html/libs/SOAPhandler.class.php	98	$this->targetNamespace = "http://cloud.issabel.org/webservices";
+tlania-framework	framework/html/libs/WSDLcreator.class.php	388	// elx  para el espacio de nombres (issabel), ej. http://cloud.issabel.org/webservices/
+tlania-framework	framework/html/modules/_issabelutils/themes/default/_aboutus.tpl	6	<a href='http://www.issabel.org' target='_blank'>www.issabel.org</a>
+tlania-framework	framework/html/modules/registration/configs/default.conf.php	29	$arrConfModule['url_webservice']    = "http://cloud.issabel.org/wsdl.php?type=wsdl&name=register";
+tlania-framework	framework/html/modules/registration/libs/paloSantoRegistration.class.php	434	//administración del cloud.issabel.org haya cambiado.
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	54	<a class="cloud-link_subscription" href="https://my.issabel.com/forgot.php" >{$FORGET_PASSWORD}</a>
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_login.tpl	66	<div class="cloud-footernote" style="width:95%;margin:auto;"><a href="http://www.issabel.org" style="text-decoration: none;" target='_blank'>Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" style=
+tlania-framework	framework/html/modules/registration/themes/default/_cloud_registered.tpl	42	<div class="cloud-footernote"><a href="http://www.issabel.org" style="text-decoration: none;" target='_blank'>Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" style="text-decoration: none;" target
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	249	<li><a href="http://www.issabel.org" target="_blank"><i class="fa fa-external-link"></i>Issabel Website</a></li>
+tlania-framework	framework/html/themes/farsi_rtl/_common/_menu.tpl	331	<!--a href="http://help.issabel.org" target="_bank"-->
+tlania-framework	framework/html/themes/farsi_rtl/_common/index.tpl	59	<a href="http://www.issabel.org" style="color: #444; text-decoration: none;" target='_blank'>Issabel</a> is licensed under <a href="http://www.opensource.org/licenses/gpl-license.php" target='_blank' style="color: #445; text-decoration: non
+tlania-framework	framework/html/themes/farsi_rtl/_common/login.tpl	128	<a href="http://www.issabel.org" style="text-decoration: none;" target='_blank'>Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" style="text-decoration: none;" target='_blank'>GPL</a>. 2006 - {$cu
+tlania-framework	framework/html/themes/farsi_rtl/script/enlacer.js	3	window.open("http://www.issabel.org/documentation/issabel_administrator_manual.pdf", "Issabel", "height=600,width=600");
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	259	<li><a href="http://www.issabel.org" target="_blank"><i class="fa fa-external-link"></i>{$IssabelWebsite}</a></li>
+tlania-framework	framework/html/themes/tania/_common/_menu.tpl	342	<!--a href="http://help.issabel.org" target="_bank"-->
+tlania-framework	framework/html/themes/tania/_common/index.tpl	64	<span data-tl-keep>basado en <a href="http://www.issabel.org" target="_blank" rel="noopener">Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target="_blank" rel="noopener">GPL</a> · 2006 - {$curr
+tlania-framework	framework/html/themes/tania/_common/login.tpl	69	<span data-tl-keep>TLANIA · basado en <a href="http://www.issabel.org" target="_blank" rel="noopener">Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target="_blank" rel="noopener">GPL</a> · 2006
+tlania-framework	framework/html/themes/tania/script/enlacer.js	3	window.open("http://www.issabel.org/documentation/issabel_administrator_manual.pdf", "Issabel", "height=600,width=600");
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	259	<li><a href="http://www.issabel.org" target="_blank"><i class="fa fa-external-link"></i>{$IssabelWebsite}</a></li>
+tlania-framework	framework/html/themes/tania2/_common/_menu.tpl	342	<!--a href="http://help.issabel.org" target="_bank"-->
+tlania-framework	framework/html/themes/tania2/_common/index.tpl	65	<span data-tl-keep>basado en <a href="http://www.issabel.org" target="_blank" rel="noopener">Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target="_blank" rel="noopener">GPL</a> · 2006 - {$curr
+tlania-framework	framework/html/themes/tania2/_common/login.tpl	69	<span data-tl-keep>TLANIA · basado en <a href="http://www.issabel.org" target="_blank" rel="noopener">Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target="_blank" rel="noopener">GPL</a> · 2006
+tlania-framework	framework/html/themes/tania2/script/enlacer.js	3	window.open("http://www.issabel.org/documentation/issabel_administrator_manual.pdf", "Issabel", "height=600,width=600");
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	259	<li><a href="http://www.issabel.org" target="_blank"><i class="fa fa-external-link"></i>{$IssabelWebsite}</a></li>
+tlania-framework	framework/html/themes/tania3/_common/_menu.tpl	342	<!--a href="http://help.issabel.org" target="_bank"-->
+tlania-framework	framework/html/themes/tania3/_common/index.tpl	65	<span data-tl-keep>basado en <a href="http://www.issabel.org" target="_blank" rel="noopener">Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target="_blank" rel="noopener">GPL</a> · 2006 - {$curr
+tlania-framework	framework/html/themes/tania3/_common/login.tpl	69	<span data-tl-keep>TLANIA · basado en <a href="http://www.issabel.org" target="_blank" rel="noopener">Issabel</a> {$ISSABEL_LICENSED} <a href="http://www.opensource.org/licenses/gpl-license.php" target="_blank" rel="noopener">GPL</a> · 2006
+tlania-framework	framework/html/themes/tania3/script/enlacer.js	3	window.open("http://www.issabel.org/documentation/issabel_administrator_manual.pdf", "Issabel", "height=600,width=600");
+tlania-geoip	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-geoip	README.md	81	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-my_extension	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-my_extension	README.md	71	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-packetbl	AUTHORS	8	Nicolás Gudiño  nicolas@issabel.com
+tlania-packetbl	README.md	11	es `rbl.issabel.guru`. Funciones: un hilo por paquete revisado, consultas directas a un
+tlania-packetbl	README.md	69	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-packetbl	config	3	blacklistbl   rbl.issabel.guru
+tlania-packetbl	etc/packetbl.conf	3	blacklistbl   rbl.issabel.guru
+tlania-packetbl	issabel/issabelrbl.conf	22	url = https://rbl.issabel.guru
+tlania-packetbl	issabel/packetbl-rbl-report	12	url=${3:-https://rbl.issabel.guru}
+tlania-packetbl	tests/check_scripts.sh	28	&& echo "$out" | grep -qx 'https://rbl.issabel.guru/report/' && echo "$out" | grep -qx -- '--get' \
+tlania-packetbl	tests/check_scripts.sh	30	ok 'IPv4 report: GET https://rbl.issabel.guru/report/ ip= count='
+tlania-packetbl	tests/check_scripts.sh	64	for bad in 'http://rbl.issabel.guru' 'file:///etc/passwd' 'https://x/$(id)' 'https://a b'; do
+tlania-packetbl	tests/test_core.c	195	CHECK(pbl_dnsbl_name(&ip, "rbl.issabel.guru", buf, sizeof(buf)) == 0);
+tlania-packetbl	tests/test_core.c	196	CHECK(strcmp(buf, "7.113.0.203.rbl.issabel.guru") == 0);
+tlania-packetbl	tests/test_core.c	197	CHECK(pbl_dnsbl_name(&ip, "rbl.issabel.guru", tiny, sizeof(tiny)) == -1);
+tlania-pbx	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-pbx	README.md	102	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-portknock	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-portknock	README.md	79	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-prosody-auth	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-prosody-auth	README.md	76	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver la etiqueta `License` del paquete y las cabeceras de cad
+tlania-prosody-auth	tests/prosodygroup_test.php	55	check('build_groups writes the [Issabel] group with user@issabel lines',
+tlania-prosody-auth	tests/prosodygroup_test.php	56	prosody_build_groups(array('admin', 'john.doe')) === "[Issabel]\nadmin@issabel\njohn.doe@issabel\n");
+tlania-reports	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-reports	README.md	76	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-security	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-security	README.md	102	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-storage	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-storage	README.md	81	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-system	README.md	9	Tlania es una distribución y una interfaz gráfica de código abierto para sistemas de comunicaciones unificadas, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").
+tlania-system	README.md	98	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlania-system	modules/dashboard/applets/News/index.php	51	set_key_settings($pDB,'issabel_news_channel','https://cloud.issabel.org/news.php');
+tlania-system	modules/dashboard/applets/News/index.php	52	$channel='https://cloud.issabel.org/news.php';
+tlania-system	modules/dashboard/applets/News/index.php	92	'WEBSITE'   =>  'http://www.issabel.com',
+tlania-system	modules/dashboard/applets/TelephonyHardware/index.php	28	'http://cloud.issabel.org/modules/serial_hardware_telephony/webservice/telephonyHardware.wsdl');
+tlania-system	modules/dashboard/help/en.hlp	32	<p><b>News: </b>Keep track of the latest news about Issabel from www.issabel.org</p>
+tlania-system	modules/dashboard/help/es.hlp	31	<p><b>Anuncios: </b>Muestra los últimos anuncios sobre Issabel desde la página web www.issabel.org</p>
+tlania-system	modules/dashboard/help/uk.hlp	32	<p><b>Новини: </b>Слідкуйте за останніми новинами про Іссабель на сайті www.issabel.org</p>
+tlania-system	modules/ping/index.php	38	$default_host="www.issabel.org";
+tlania-system	setup/usr/sbin/issabel_migration.sh	132	echo "update issabelpbx_settings set value='http://cloud.issabel.org,http://cloud2.issabel.org',defaultval='http://cloud.issabel.org,http://cloud2.issabel.org' where keyword='MODULE_REPO';" | mysql -uroot asterisk
+tlania-system	tests/network_dhcp_test.php	452	check(ping_build_command('ping', 'www.issabel.org') === array('/usr/bin/ping', '-c', '4', '--', 'www.issabel.org'), 'ping argv for hostname');
+tlania-system	tests/network_dhcp_test.php	454	check(ping_build_command('ping', "'www.issabel.org'") === array('/usr/bin/ping', '-c', '4', '--', 'www.issabel.org'), 'legacy quoted hostname accepted');
+tlania-system	tests/network_dhcp_test.php	458	check(ping_build_command('rm', 'www.issabel.org') === NULL, 'ping rejects unknown command');
+tlaniaPBX	README.md	22	- `upstream` apunta a [IssabelFoundation/issabelPBX](https://github.com/IssabelFoundation/issabelPBX).
+tlaniaPBX	README.md	470	Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto. Este repositorio conserva las licencias y los avisos de copyright del software original (ver el archivo `LICENSE`, la etiqueta `License` del paquete 
+tlaniaPBX	backup/functions.inc/class.backup.php	333	: 'issabel@issabel.org';
+tlaniaPBX	callback/install.sql	1	# archivo vacío; para más detalles ver http://issabel.org/trac/ticket/1277
+tlaniaPBX	cdr/etc/cdr_adaptive_odbc.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	cdr/etc/cel.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	cdr/etc/cel_odbc.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	conferences/etc/confbridge.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	core/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	core/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	core/etc/extensions.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/features.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/func_odbc.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/http.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/iax.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/pjsip.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/res_odbc.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/rtp.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/sip.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/sip_notify.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	core/etc/udptl.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	customcontexts/functions.inc.php	300	//preferiría usar la clase base de extensiones para escribirlo normalmente, pero hay un bug en la clase, ver el ticket http://www.issabel.org/trac/ticket/1453
+tlaniaPBX	customcontexts/functions.inc.php	459	//        $currentcomponent->addguielem('_bottom', new gui_link('help', __(customcontexts_getmodulevalue('moduledisplayname')." v".customcontexts_getmodulevalue('moduleversion')), 'http://www.issabel.org/support/documentation/module-documen
+tlaniaPBX	customcontexts/functions.inc.php	629	//        $currentcomponent->addguielem('_bottom', new gui_link('ver', __(customcontexts_getmodulevalue('moduledisplayname')." v".customcontexts_getmodulevalue('moduleversion')), 'http://www.issabel.org/support/documentation/module-document
+tlaniaPBX	dahdiconfig/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	dahdiconfig/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	dahdiconfig/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	dahdiconfig/functions.inc.php	41	//Quick Backup http://www.issabel.org/trac/ticket/4558
+tlaniaPBX	dahdiconfig/includes/dahdi_cards.class.php	164	$this->header[] = "# custom modifications, details at: http://issabel.org/configuration_files       ;";
+tlaniaPBX	dialplaninjection/functions.inc.php	255	// $currentcomponent->addguielem('_bottom', new gui_link('link', __(dialplaninjection_getmodulevalue('moduledisplayname')." v".dialplaninjection_getmodulevalue('moduleversion')), 'http://www.issabel.org', true, false), 9);
+tlaniaPBX	digium_phones/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	digium_phones/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	digium_phones/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	docs/modernization/README.md	5	Autor de la modernización: **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)). Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto: se conservan las licencias y los avisos
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	149	asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 extension s@issabel-test-echo"
+tlaniaPBX	fax/bin/fax2mail.php	11	$var['from']  = $var['from'] ? $var['from'] : 'fax@issabel.pbx';
+tlaniaPBX	fax/install.php	303	$set['value'] = 'www.issabel.org';
+tlaniaPBX	framework/SQL/newinstall.sql	169	INSERT INTO `globals` VALUES("FAX_RX_FROM","fax@issabel.org");
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	135	INSERT INTO `issabelpbx_settings` VALUES ('MODULEADMINWGET','0','Use wget For Module Admin',0,'Module Admin normally tries to get its online information through direct file open type calls to URLs that go back to the issabel.org server. If 
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	180	INSERT INTO `issabelpbx_settings` VALUES ('BRAND_IMAGE_ISSABELPBX_LINK_LEFT','http://www.issabel.org','Link for Left Logo',1,'link to follow when clicking on logo, defaults to http://www.issabel.org','text','','http://www.issabel.org',1,0,'
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	181	INSERT INTO `issabelpbx_settings` VALUES ('BRAND_IMAGE_ISSABELPBX_LINK_FOOT','http://www.issabel.org','Link for Footer Logo',1,'link to follow when clicking on logo, defaults to http://www.issabel.org','text','','http://www.issabel.org',1,0
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	223	INSERT INTO `issabelpbx_settings` VALUES ('MODULE_REPO','http://cloud.issabel.org,http://cloud2.issabel.org','Repo Server',10,'repo server','text','','http://cloud.issabel.org,http://cloud2.issabel.org',1,1,'Internal Use','',0,110);
+tlaniaPBX	framework/SQL/upgradefromfpbx.db	260	INSERT INTO `issabelpbx_settings` VALUES ('PDFAUTHOR','www.issabel.org','tiff2pdf Author',0,'Author to pass to tiff2pdf\'s -a option','text','','www.issabel.org',1,1,'Styling and Logos','',0,0);
+tlaniaPBX	framework/amp_conf/astetc/res_parking_additional.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	framework/amp_conf/bin/issabelpbx_engine	840	extip_url='http://myip.issabel.org:5060/whatismyip.php'
+tlaniaPBX	framework/amp_conf/bin/module_admin	448	out("      Shows any annoucements that maybe displayed at issabel.org for this version",false);
+tlaniaPBX	framework/amp_conf/bin/retrieve_conf	307	define("WARNING_BANNER", __(";--------------------------------------------------------------------------------;\n; Do NOT edit this file as it is auto-generated by IssabelPBX. All modifications ;\n; to this file must be done via the web gui
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/issabelpbx_conf.class.php	445	$conf_string .= " http://issabel.org/configuration_files\n";
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/xml2Array.class.php	66	//que reiniciar las claves del array http://issues.issabel.org/browse/ISSABELPBX-6411
+tlaniaPBX	framework/amp_conf/htdocs/admin/libraries/xml2Array.class.php	190	$arrModules[$RAWNAME]['info'] = isset($INFO)?$INFO:'http://www.issabel.org/wiki/'.$RAWNAME;
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	63	$issabelpbx_help_url = "http://www.issabel.org/issabelpbx-help-system?issabelpbx_version=".urlencode($issabelpbx_version);
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	1192	$baseurl = 'http://issabel.org/trac/ticket/';
+tlaniaPBX	framework/amp_conf/htdocs/admin/page.modules.php	1199	$baseurl = 'http://issabel.org/trac/changeset/';
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/footer_content.php	26	$html .= '<a href="http://www.issabel.org" target="_blank">IssabelPBX</a> ' . br();
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/login.php	47	//$html .= '<div class="login_item_title"><a href="http://www.issabel.com" '
+tlaniaPBX	framework/amp_conf/htdocs/admin/views/welcome.php	58	"http://forums.issabel.org"  );
+tlaniaPBX	framework/initial_settings.csv	100	"GUI Behavior","MODULEADMINWGET","0","","Use wget For Module Admin","Module Admin normally tries to get its online information through direct file open type calls to URLs that go back to the issabel.org server. If it fails, typically becaus
+tlaniaPBX	framework/initial_settings.csv	116	"Internal Use","MODULE_REPO","http://cloud.issabel.org,http://cloud2.issabel.org","","Repo Server","repo server","0","10","1","text"
+tlaniaPBX	framework/initial_settings.csv	132	"Styling and Logos","BRAND_IMAGE_ISSABELPBX_LINK_FOOT","https://www.issabel.org","","Link for Footer Logo","link to follow when clicking on logo, defaults to https://www.issabel.org","1","1","1","text"
+tlaniaPBX	framework/initial_settings.csv	133	"Styling and Logos","BRAND_IMAGE_ISSABELPBX_LINK_LEFT","https://www.issabel.org","","Link for Left Logo","link to follow when clicking on logo, defaults to https://www.issabel.org","1","1","1","text"
+tlaniaPBX	framework/initial_settings.csv	142	"Styling and Logos","PDFAUTHOR","www.issabel.org","","tiff2pdf Author","Author to pass to tiff2pdf's -a option","0","0","1","text"
+tlaniaPBX	logfiles/etc/logger.conf	4	; custom modifications, details at: http://issabel.org/configuration_files       ;
+tlaniaPBX	pbdirectory/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	pbdirectory/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	pbdirectory/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	printextensions/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	printextensions/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	printextensions/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	restart/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	restart/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	restart/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	sipsettings/natget.html.php	7	$fn = "http://myip.issabel.org:5060/whatismyip.php";
+tlaniaPBX	speeddial/README.md	13	This is a module for [IssabelPBX©](http://www.issabel.org/ "IssabelPBX Home Page"). [IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is an open source GUI (graphical user interface) that controls and manages [Asterisk©](http://w
+tlaniaPBX	speeddial/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
+tlaniaPBX	speeddial/README.md	19	Please file bug reports at http://issues.issabel.org
+tlaniaPBX	userman/Userman.class.php	663	$from = !empty($amp_conf['AMPUSERMANEMAILFROM']) ? $amp_conf['AMPUSERMANEMAILFROM'] : 'issabel@issabel.org';
+tlania-distro	docker/README.md	120	- Con `fail2ban` activo, la acción `issabelrbl` de packetbl informa las IP públicas baneadas a `https://rbl.issabel.guru` (Internet); desde packetbl 1.0-5 omite las privadas, de loopback, link-local y CGNAT (la red Docker). Para probar sin 
