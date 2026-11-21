@@ -103,6 +103,21 @@ class ContentRules(RepoCase):
         self.apply()
         self.assertEqual(self.read('a.lang'), '"Install a Tlania module" => "x", "Jordan Tlania" => "y", "A TlaniaPBX" => "z"\n')
 
+    def test_stop_wins_over_article_token(self):
+        # R3: "an Issabel5" must go to the Issabel5 stop (explicit decision), not to the article token
+        self.write('a.txt', 'install an Issabel5 server; an issabel5 box\n')
+        self.commit()
+        rep = self.dry()
+        self.assertEqual(rep['unclassified_hits'], 2)
+        self.assertTrue(all(u['why'].startswith('stop:') for u in rep['unclassified']), rep['unclassified'])
+        self.assertEqual(rep['changes'], 0)
+
+    def test_explicit_token_covering_a_stop_still_renames(self):
+        self.write('a.txt', 'cd panel-issabel5\n')
+        self.commit()
+        self.apply()
+        self.assertEqual(self.read('a.txt'), 'cd tlania-control-panel\n')
+
     def test_map_rejects_shadowed_token(self):
         bad = os.path.join(self.tmp, 'bad.tsv')
         with open(bad, 'w') as fh:
@@ -236,6 +251,30 @@ class Names(RepoCase):
         self.assertIn('refus', p.stderr.lower())
         self.assertTrue(os.path.exists(os.path.join(self.repo, 'setup/usr/share/issabel/x.php')))
 
+    def test_kept_file_keeps_only_its_own_name(self):
+        # R3: a `file` keep entry (here **/LICENSE*) keeps the file name and content, not its parent directories
+        self.write('issabel-x/LICENSE', 'Copyright Issabel Foundation; issabel\n')
+        self.write('issabel-x/a.txt', 'issabel\n')
+        self.write('issabel-x.spec', "Name: issabel-x\n%files\n/usr/share/doc/issabel-x/LICENSE\n"
+                                     "/usr/share/doc/issabel-x/a.txt\n")
+        self.commit()
+        rep = self.dry()
+        self.assertEqual(rep['errors'], [])
+        self.assertEqual(rep['unclassified_hits'], 0)
+        self.apply()
+        self.assertEqual(self.read('tlania-x/LICENSE'), 'Copyright Issabel Foundation; issabel\n')
+        self.assertEqual(self.read('tlania-x/a.txt'), 'tlania\n')
+        self.assertFalse(os.path.exists(os.path.join(self.repo, 'issabel-x')))
+        self.assertIn('/usr/share/doc/tlania-x/LICENSE\n', self.read('tlania-x.spec'))
+
+    def test_tree_keep_keeps_directory_names(self):
+        # a tree entry (dir/**) still keeps the directory it names
+        self.write('tests/no_issabel/keep.txt', 'issabel\n')
+        self.commit()
+        rep = self.apply()
+        self.assertTrue(os.path.isfile(os.path.join(self.repo, 'tests/no_issabel/keep.txt')))
+        self.assertEqual(rep['repos'][0]['renames'], 0)
+
     def test_symlink_target_renamed(self):
         self.write('setup/usr/share/issabel/tool', '#!/bin/sh\n', mode=0o755)
         os.makedirs(os.path.join(self.repo, 'setup/usr/bin'))
@@ -363,6 +402,104 @@ class Gate(RepoCase):
         self.commit()
         p = subprocess.run(['bash', gate, self.repo], capture_output=True, text=True, env=GIT_ENV)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+
+RPM_GATE = os.path.join(GATE_DIR, 'no_issabel_rpm.sh')
+CLEAN_PKG = {
+    'name': 'tlania-framework\n',
+    'files': '/usr/bin/tlania-migrate-from-issabel\n/usr/share/doc/tlania-migrate-from-issabel/README\n'
+             '/usr/share/tlania/x.php\n',
+    'scripts': 'postinstall scriptlet (using /bin/sh):\n/usr/bin/tlania-migrate-from-issabel --check || :\n',
+    'requires': 'php-cli\ntlania-firstboot >= 5.0\n',
+    'provides': 'tlania-framework = 5.0.0-27\nissabel-framework = 5.0.0-27\nissabelPBX = 2.11\n'
+                'issabel-framework < 5.0.0-27\nelastix-framework\n',
+    'header': 'Tlania framework, based on Issabel\nBasada en Issabel (Issabel Foundation)\n'
+              'https://github.com/IssabelFoundation/framework\nhttps://www.issabel.org/\n',
+}
+
+
+class RpmGate(unittest.TestCase):
+    """Package gate (T5.5) in fixture mode: captured rpm query output, no rpm needed."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix='tlania-rpm-gate-test.')
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def pkg(self, dirname, **over):
+        d = os.path.join(self.tmp, dirname)
+        os.mkdir(d)
+        for k, v in dict(CLEAN_PKG, **over).items():
+            if v is not None:
+                with open(os.path.join(d, k), 'w') as fh:
+                    fh.write(v)
+        return d
+
+    def gate(self, *args):
+        return subprocess.run(['bash', RPM_GATE, *args], capture_output=True, text=True)
+
+    def test_clean_package_passes(self):
+        # allowed Obsoletes/Provides issabel-*, the migration tool path and scriptlet, kept header credits/hosts
+        p = self.gate('--fixture', self.pkg('clean'))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn('0 issabel hit(s) in 1 package(s)', p.stdout)
+
+    def test_leftover_path_fails(self):
+        p = self.gate('--fixture', self.pkg('clean'),
+                      self.pkg('bad', files=CLEAN_PKG['files'] + '/usr/share/issabel/y.php\n'))
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn('[files] /usr/share/issabel/y.php', p.stdout)
+        self.assertIn('1 issabel hit(s) in 2 package(s)', p.stdout)
+
+    def test_tool_name_does_not_exempt_the_rest_of_the_line(self):
+        # R1-001: only the tool-name token is exempt, not the whole line
+        p = self.gate('--fixture', self.pkg('bad',
+                      files=CLEAN_PKG['files'] + '/usr/share/issabel/tlania-migrate-from-issabel\n',
+                      scripts='/usr/bin/tlania-migrate-from-issabel /etc/issabel.conf\n'))
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn('[files] /usr/share/issabel/tlania-migrate-from-issabel', p.stdout)
+        self.assertIn('[scripts] /usr/bin/tlania-migrate-from-issabel /etc/issabel.conf', p.stdout)
+        self.assertIn('2 issabel hit(s)', p.stdout)
+
+    def test_other_sections_fail(self):
+        p = self.gate('--fixture', self.pkg('bad', name='issabel-x\n', requires='issabel-firstboot\n',
+                                            provides=CLEAN_PKG['provides'] + 'config(issabel.conf)\n',
+                                            header=CLEAN_PKG['header'] + 'The Issabel GUI\n'))
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        for sec in ('name', 'requires', 'provides', 'header'):
+            self.assertIn(f'[{sec}]', p.stdout)
+        self.assertIn('4 issabel hit(s)', p.stdout)
+
+    def test_usage_and_missing_input_exit_2(self):
+        self.assertEqual(self.gate().returncode, 2)
+        self.assertEqual(self.gate('--fixture').returncode, 2)
+        self.assertEqual(self.gate('--fixture', os.path.join(self.tmp, 'nope')).returncode, 2)
+        p = self.gate('--fixture', self.pkg('partial', scripts=None))
+        self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
+        self.assertIn('scripts', p.stderr)
+
+    @unittest.skipUnless(shutil.which('rpm') and shutil.which('rpmbuild'), 'needs rpm and rpmbuild')
+    def test_live_rpms(self):
+        top = os.path.join(self.tmp, 'rpmbuild')
+        rpms = []
+        for name, files in (('tlania-ok', '/usr/bin/tlania-migrate-from-issabel'),
+                            ('tlania-bad', '/usr/share/issabel/y.php')):
+            spec = os.path.join(self.tmp, name + '.spec')
+            with open(spec, 'w') as fh:
+                fh.write(f'Name: {name}\nVersion: 1\nRelease: 1\nSummary: test, based on Issabel\nLicense: GPLv2\n'
+                         f'BuildArch: noarch\nObsoletes: issabel-x < 2\nProvides: issabel-x = 1\n'
+                         f'%description\ntest\n%install\nmkdir -p %{{buildroot}}{os.path.dirname(files)}\n'
+                         f'touch %{{buildroot}}{files}\n%files\n{files}\n')
+            subprocess.run(['rpmbuild', '-bb', '--define', f'_topdir {top}', spec], check=True, capture_output=True)
+            rpms.append(os.path.join(top, 'RPMS', 'noarch', f'{name}-1-1.noarch.rpm'))
+        self.assertEqual(self.gate(rpms[0]).returncode, 0)
+        p = self.gate(*rpms)
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn('[files] /usr/share/issabel/y.php', p.stdout)
+        cap = os.path.join(self.tmp, 'cap')
+        self.assertEqual(self.gate('--capture', rpms[1], cap).returncode, 0)
+        self.assertEqual(self.gate('--fixture', cap).returncode, 1)
 
 
 if __name__ == '__main__':

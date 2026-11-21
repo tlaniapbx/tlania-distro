@@ -106,8 +106,6 @@ class RenameMap:
                     if etyp == 't' and frm.startswith(self.tokens[eidx][0]):
                         raise ConfigError(f'{path}:{n}: token {frm!r} is shadowed by the earlier token '
                                           f'{self.tokens[eidx][0]!r} (line {self.tokens[eidx][3]})')
-                    if etyp == 's' and re.match(self.stops[eidx][0], frm):
-                        raise ConfigError(f'{path}:{n}: token {frm!r} is shadowed by the stop on line {self.stops[eidx][2]}')
             seen.append((typ, idx))
         self.regex = {s: self._compile(s) for s in ('names', 'content')}
         self.to = {frm.encode(): to.encode() for frm, to, _, _ in self.tokens}
@@ -118,39 +116,52 @@ class RenameMap:
                 raise ConfigError(f'{path}:{n}: {kind} {frm!r} -> {to!r}, but the tokens give {got!r}')
 
     def _compile(self, scope):
-        parts = []
+        """Two regexes per scope: the tokens in file order, and the stops (checked first, see rewrite)."""
+        toks, stops = [], []
         for typ, idx in self.order:
             if typ == 't':
                 frm, _, sc, _ = self.tokens[idx]
                 if sc in ('all', scope):
                     lb = '(?<![A-Za-z0-9_])' if idx in self.wordstart else ''
-                    parts.append(f'(?P<t{idx}>{lb}{re.escape(frm)})')
+                    toks.append(f'(?P<t{idx}>{lb}{re.escape(frm)})')
             else:
                 rx, sc, _ = self.stops[idx]
                 if sc in ('all', scope):
-                    parts.append(f'(?P<s{idx}>{rx})')
-        return re.compile('|'.join(parts).encode()) if parts else None
+                    stops.append(f'(?P<s{idx}>{rx})')
+        return tuple(re.compile('|'.join(p).encode()) if p else None for p in (toks, stops))
 
     def rewrite(self, text, protect, scope):
-        """Return (new_text, hits); hits = [(pos, status, detail)], status renamed|kept|unclassified."""
+        """Return (new_text, hits); hits = [(pos, status, detail)], status renamed|kept|unclassified.
+
+        Stops win over every token: a token match that overlaps a stop match is dropped, unless it
+        covers the whole stop match (an explicit entry such as panel-issabel5 names the stopped text
+        itself). "an Issabel5" therefore goes to the Issabel5 stop, not to the article token."""
         hit_pos = [m.start() for m in WORD.finditer(text)]
         if not hit_pos:
             return text, []
-        covered = []           # (s, e, status, detail)
-        out, last = [], 0
-        rx = self.regex[scope]
-        for m in (rx.finditer(text) if rx else ()):
+        trx, srx = self.regex[scope]
+        prot = lambda s, e: any(s < pe and ps < e for ps, pe, _ in protect)
+        stops = [(m.start(), m.end(), 'stop:' + str(self.stops[int(m.lastgroup[1:])][2]))
+                 for m in (srx.finditer(text) if srx else ()) if m.end() > m.start() and not prot(*m.span())]
+        renamed = []           # (s, e, frm, to)
+        pos = 0
+        while trx:
+            m = trx.search(text, pos)
+            if not m:
+                break
             s, e = m.span()
-            if any(s < pe and ps < e for ps, pe, _ in protect):
+            frm, to, _, _ = self.tokens[int(m.lastgroup[1:])]
+            if prot(s, e) or any(s < se and ss < e and not (s <= ss and se <= e) for ss, se, _ in stops):
+                pos = s + 1    # dropped: a later or shorter token may still match inside it
                 continue
-            g = m.lastgroup
-            if g[0] == 's':
-                covered.append((s, e, 'unclassified', 'stop:' + str(self.stops[int(g[1:])][2])))
-                continue
-            frm, to, _, n = self.tokens[int(g[1:])]
-            covered.append((s, e, 'renamed', frm))
+            renamed.append((s, e, frm, to))
+            pos = e
+        stops = [st for st in stops if not any(s <= st[0] and st[1] <= e for s, e, _, _ in renamed)]
+        out, last = [], 0
+        for s, e, _, to in renamed:
             out.append(text[last:s]); out.append(to.encode()); last = e
         out.append(text[last:])
+        covered = [(s, e, 'renamed', frm) for s, e, frm, _ in renamed] + [(s, e, 'unclassified', d) for s, e, d in stops]
         hits = []
         for p in hit_pos:
             for ps, pe, kid in protect:
@@ -233,6 +244,11 @@ class Keep:
 
     def name_kept(self, path):
         return self.file_kept(path) or next((k for g, k in self.names if g.match(path)), None)
+
+    def dir_kept(self, d):
+        """A directory keeps its name only when an entry names the directory itself or its tree (dir/**);
+        an entry that matches a file below it (**/LICENSE*) keeps that file's own name only."""
+        return self.name_kept(d) or self.name_kept(d + '/')
 
     def line_kept(self, path, line):
         for rx, within, kid in self.lines:
@@ -374,20 +390,20 @@ class RepoPlan:
         # names: per unique path component
         comp_seen = {}
         for path, mode in files:
-            kid = self.keep.name_kept(path)
             parts = path.split('/')
             new_parts = []
             for i, comp in enumerate(parts):
                 prefix = '/'.join(parts[:i + 1])
                 cb = comp.encode('utf-8', 'surrogateescape')
+                # each component is decided by its own path: the file by its entry, a directory by dir_kept
+                kid = self.keep.name_kept(path) if i == len(parts) - 1 else self.keep.dir_kept(prefix)
                 if kid:
                     hits = [(m.start(), 'kept', kid) for m in WORD.finditer(cb)]
                     new = cb
                 else:
                     new, hits = self.rmap.rewrite(cb, self.keep.protect(path, cb), 'names')
-                key = (prefix, bool(kid))
-                if key not in comp_seen:
-                    comp_seen[key] = True
+                if prefix not in comp_seen:
+                    comp_seen[prefix] = True
                     self.count('name', path, 0, cb, hits)
                 new_parts.append(new.decode('utf-8', 'surrogateescape'))
             newpath = '/'.join(new_parts)

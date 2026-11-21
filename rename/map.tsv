@@ -4,8 +4,10 @@ kind	from	to	scope	persisted	reason
 #               alternation order: an explicit token comes before the generic ones, and a later token
 #               may never start with an earlier one (the tool refuses a shadowed map).
 # kind wtoken : like token, but only where `from` starts a word (no letter/digit/_ before it).
-# kind stop   : Python regex; text it matches is NOT renamed by the generic tokens and counts as
-#               unclassified unless keep.txt keeps it (per-occurrence decision).
+# kind stop   : Python regex; text it matches is NOT renamed and counts as unclassified unless keep.txt
+#               keeps it (per-occurrence decision). Stops win over every token whatever their order: a
+#               token match overlapping a stop match is dropped, unless it covers the whole stop match
+#               (an explicit token naming the stopped text itself, e.g. panel-issabel5).
 # kind assert : documentation + self-check. The tool verifies that the tokens turn `from` into `to`
 #               exactly. persisted = P7 marks identifiers living on installed systems (files, DB rows,
 #               units, SELinux, nft, cookies, backups): Phase 7 migrates them (D6, D7, D18).
