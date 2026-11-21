@@ -20,6 +20,7 @@ Resume rule: the first unchecked `- [ ]` box of the first unfinished task is whe
 | Docker test stack (needs `DOCKER="sudo docker"`) | `Tlania/tlania-distro/docker/` |
 | PHP 8 lint | `PBX/tools/phpcs/` (vendor installed) or `Tlania/tlania-distro/tools/phpcs/` after `composer install` |
 | Lab folder (backups, old RPMs, secrets file; outside every repo) | `/home/desarrollo/tlania-lab/` |
+| Proxmox test lab (install-test VMs/CTs; docs + hard rules) | `/home/desarrollo/github/proxmox/` (integration doc: `tlania-distro/docs/proxmox-lab.md`) |
 | New workspace (created in T1.5) | `/home/desarrollo/github/Tlania/` |
 | Baseline output until T1.5 exists | `PBX/docs/baseline/vm-2026-11/` (moves to `Tlania/tlania-distro/docs/baseline/`) |
 | Older feature docs for reference | `PBX/odd/tasks/real-server-validation.md`, `tlania-rebrand.md`, `issabelpbx-modernization.md` |
@@ -29,6 +30,7 @@ Resume rule: the first unchecked `- [ ]` box of the first unfinished task is whe
 - On the VM: `/root/issabel-install/` (sources, built RPMs, credentials of the install procedure, test scripts).
 - GitHub: account `tlaniapbx`, token in env `GITHUB_API_KEY` (not `GH_TOKEN`, which is another account); push through the one-shot credential helper (memory `github-push-credential-helper`).
 - Lab limits (never break): production PBX 172.16.20.1 and gateway GXW4104 172.16.20.160 config untouched; phone 172.16.20.180 ext 7904 never deleted; SELinux enforcing; firewall on; no `sshd stop`; a PSTN call only with the user's number and OK.
+- Proxmox lab 192.168.100.200: source `~/tlania-lab/pve.env` → API via `pve_auth_header` (token `claude@pve!claude-code`; secret `~/tlania-lab/pve-api-token`, 0600) and SSH via `pve_ssh "<cmd>"`. Test VMIDs 200–249 only; never touch VMs 100–109 or CTs 9000–9001. Recipes: `/home/desarrollo/github/proxmox/docs/automation-recipes.md`.
 
 ## 4. Tools on the dev machine (checked 2026-11-20)
 Present: `sshpass`, `gh`, `gentle-ai`, `qemu-system-x86_64`, OVMF (`/usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd`, `.secboot.4m.fd`), docker (sudo), PHP 8.3, 1.1 TB free in /home.
