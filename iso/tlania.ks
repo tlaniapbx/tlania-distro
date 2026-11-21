@@ -1,8 +1,8 @@
-# Tlania 1.0 installer kickstart (T9.5), embedded in the ISO by iso/build-iso.sh (mkksiso --ks).
+# Tlania 0.1.0 alpha (proof of concept, not for production) installer kickstart (T9.5), embedded in the ISO by iso/build-iso.sh (mkksiso --ks).
 #
 # Partial kickstart: the installer still asks for the disk, network and host name, root password
 # (or an administrator user) and offers the time zone, language and keyboard below as defaults.
-# The display mode comes from the boot menu (inst.text by default, "Install Tlania 1.0
+# The display mode comes from the boot menu (inst.text by default, "Install Tlania 0.1.0 alpha
 # (graphical)" as second entry), so there is no "text"/"graphical" command here.
 # Everything is installed from the media repository the ISO carries (no network needed):
 # AlmaLinux OS 10.3 packages, EPEL 10 packages and the Tlania packages (group tlania).

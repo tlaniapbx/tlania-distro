@@ -1,5 +1,5 @@
 #!/bin/bash
-# tlania-netinstall.sh: turns an installed AlmaLinux OS 10 x86_64 system into Tlania 1.0 over the
+# tlania-netinstall.sh: turns an installed AlmaLinux OS 10 x86_64 system into Tlania 0.1.0 alpha over the
 # network (T9.7), with the same result as the ISO (iso/tlania.ks).
 #
 #   tlania-netinstall.sh [--yes] [--reboot] [--repo URL] [--key-url URL] [--no-repo-gpgcheck]
