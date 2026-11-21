@@ -62,7 +62,7 @@ CREATE USER `spikeuser`@`localhost` IDENTIFIED BY PASSWORD '*95CEF616...'
 $ MYSQL_PWD=sp1kePw mariadb -u spikeuser -e 'SELECT current_user();'
 spikeuser@localhost
 ```
-Despite `NO_AUTO_CREATE_USER` in `sql_mode`, MariaDB accepts it (the mode is a MySQL-compat no-op here); `install_amp:881,894` and `tlania-admin-passwords:725-733` work unchanged.
+`NO_AUTO_CREATE_USER` is active in `sql_mode` but does not apply: it only refuses a `GRANT` that would create a user *without* authentication data, and every product statement carries `IDENTIFIED BY` (a bare `GRANT` to a new user would fail); `install_amp:881,894` and `tlania-admin-passwords:725-733` work unchanged.
 
 ### H3 — `0000-00-00 00:00:00` default (accepted)
 ```
@@ -123,7 +123,7 @@ $ echo 'select version(), current_user();' | isql -v tl13test spike sp1kePw2
 `install_odbc_ini()`'s path probes all miss on trixie and its fallback **name** `MariaDB` does not exist (`MariaDB Unicode` does) → the generated `res_odbc.conf`/`odbc.ini` would fail. Fix: probe `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` and fall back to the driver name `MariaDB Unicode`.
 
 ## Result
-**Established.** Defaults: root = `mysql_native_password USING 'invalid' OR unix_socket`, `sql_mode` with strict + `NO_AUTO_CREATE_USER` (a MariaDB no-op), utf8mb4/`uca1400_ai_ci`, InnoDB strict on, socket `/run/mysqld/mysqld.sock`. Bootstrap behaviour: H2, H3, H4, H6 all pass unchanged; two real defects found — H1 (root statement kills socket auth) and H7 (`/sbin/pidof` path) — plus the ODBC driver name fallback. Strict mode/charset are identical to the already-working alma10 line (H5).
+**Established.** Defaults: root = `mysql_native_password USING 'invalid' OR unix_socket`, `sql_mode` with strict + `NO_AUTO_CREATE_USER` (harmless here: every product `GRANT` that creates a user carries `IDENTIFIED BY`), utf8mb4/`uca1400_ai_ci`, InnoDB strict on, socket `/run/mysqld/mysqld.sock`. Bootstrap behaviour: H2, H3, H4, H6 all pass unchanged; two real defects found — H1 (root statement kills socket auth) and H7 (`/sbin/pidof` path) — plus the ODBC driver name fallback. Strict mode/charset are identical to the already-working alma10 line (H5).
 
 ## Decision
 No D-number of this spike's own changes; D22/D23/D30 unaffected. **Two platform items for T14.1** (confirmed failures with fixes): (1) `tlania-admin-passwords:514` must use `ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('<pw>')` instead of `GRANT USAGE ... IDENTIFIED BY` (both auth paths proven working); (2) `tlania-dbprocess:549` must use `pidof` instead of `/sbin/pidof`. Third item: `install_odbc_ini()` must probe `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` and use the driver name `MariaDB Unicode` (a working DSN over `/run/mysqld/mysqld.sock` is proven with `isql`). No `mariadb.conf.d` override is needed (H3/H4 pass with stock defaults).
