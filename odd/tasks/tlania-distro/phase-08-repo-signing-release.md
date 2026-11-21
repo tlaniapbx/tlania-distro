@@ -10,7 +10,7 @@ Objective: `dnf install tlania` works on any AlmaLinux 10 from a signed public r
 
 ### T8.1 `tlania-release` packages
 Risk: item 5 · Spec `tlania-release.spec` (noarch)
-- [x] `tlania-release`: `/etc/tlania-release` ("Tlania 1.0"), `/etc/yum.repos.d/tlania.repo` (`[tlania]` enabled, `gpgcheck=1`, `repo_gpgcheck=1`, `gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Tlania`; `[tlania-source]` and `[tlania-testing]` disabled), the public key, `/etc/issue.d/tlania.issue`, `/etc/motd.d/tlania`, dnf var `tlaniarelease`
+- [x] `tlania-release`: `/etc/tlania-release` ("Tlania 0.1.0 alpha"), `/etc/yum.repos.d/tlania.repo` (`[tlania]` enabled, `gpgcheck=1`, `repo_gpgcheck=1`, `gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Tlania`; `[tlania-source]` and `[tlania-testing]` disabled), the public key, `/etc/issue.d/tlania.issue`, `/etc/motd.d/tlania`, dnf var `tlaniarelease`
 - [x] Does NOT provide `system-release`/`redhat-release`; `/etc/os-release` untouched (D1) — asserted by test
 - [x] `Requires: epel-release`; Remi: `Requires: remi-release` (resolvable from the ISO repo or installed first by netinstall)
 - [x] `tlania` meta package: requires the 20 components + `tlania-asterisk`; replaces the phantom `issabel` package queried by framework (spec:275 → `rpm -q tlania`)

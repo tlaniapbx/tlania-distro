@@ -38,7 +38,7 @@ Risk: item 5 · `tlania-distro/iso/build-iso.sh` (runs as root in `almalinux:10`
 - [ ] Dependency closure: fresh `--installroot`, `dnf download --resolve --alldeps` of `@^minimal-environment`, `@tlania`, kernel, bootloader pieces Anaconda needs (`grub2-efi-x64`, `shim-x64`, `efibootmgr`…), plus hardware/firmware packages of the minimal ISO
 - [ ] Verify every RPM signature in the closure against its vendor key before adding (AlmaLinux, EPEL, Remi, Tlania)
 - [ ] `createrepo_c -g comps` (AlmaLinux comps merged with the `tlania` group)
-- [ ] `mkksiso --ks tlania.ks -a repo/ -V TLANIA-1-0-X86_64 -c "inst.text" -R "AlmaLinux 10.3" "Tlania 1.0"` (menu titles; exact strings read from the source `grub.cfg`), `implantisomd5`
+- [ ] `mkksiso --ks tlania.ks -a repo/ -V TLANIA-0-1-ALPHA-X86_64 -c "inst.text" -R "AlmaLinux 10.3" "Tlania 0.1.0 alpha"` (menu titles; exact strings read from the source `grub.cfg`), `implantisomd5`
 - [ ] Outputs: ISO, `SHA256SUMS`, `SHA256SUMS.asc`, package list with origins, `SOURCES.md` (T8.6), LICENSE/NOTICE at the ISO root
 - [ ] Verify: size recorded (U6 if > 2 GiB); boots BIOS and UEFI in QEMU; media check passes; Secure Boot on (OVMF with MS keys) boots — shim/grub/kernel untouched
 Evidence:
@@ -48,13 +48,13 @@ Risk: item 5 · `tlania-distro/iso/tlania.ks` (EL10: no `%anaconda`, no `pwpolic
 - [ ] Interactive: disk, network + hostname, root password, timezone; defaults: language Spanish (es_MX) with English available, keyboard latam/us choice
 - [ ] `selinux --enforcing`, `firewall --enabled`, `%packages @^minimal-environment @tlania`, services enabled = baseline set (renamed)
 - [ ] `%post`: only what `install-steps-map.md` assigns to kickstart (Remi stream file, remove media repo definition, firstboot marker); log to `/root/tlania-install.log`; no secrets
-- [ ] Second boot entry "Install Tlania 1.0 (graphical)" only if T9.2 allows; "Rescue" kept
+- [ ] Second boot entry "Install Tlania 0.1.0 alpha (graphical)" only if T9.2 allows; "Rescue" kept
 - [ ] `ksvalidator` (pykickstart for EL10) clean
 - [ ] Verify: one attended install by hand, start to web login, timed
 Evidence:
 
 ### T9.6 Post-install first boot experience
-- [ ] Console: `issue` shows "Tlania 1.0" and the web URL; firstboot asks MariaDB and admin passwords (T2.6), then starts services
+- [ ] Console: `issue` shows "Tlania 0.1.0 alpha" and the web URL; firstboot asks MariaDB and admin passwords (T2.6), then starts services
 - [ ] Web: HTTPS with a generated self-signed certificate (unique per install, not baked in the ISO); login page Tlania
 - [ ] No default passwords anywhere (asserted: admin login impossible before firstboot)
 - [ ] Verify: checklist run on the T9.5 install

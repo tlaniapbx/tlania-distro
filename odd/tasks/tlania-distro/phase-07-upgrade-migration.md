@@ -109,7 +109,7 @@ Evidence:
 
 ### T7.12 Atomic switch of `main`
 - [ ] All 19 repos: `tlania` fast-forwarded into `main` in one session, CI green on every `main`
-- [ ] Tag `tlania-1.0-rc1`
+- [ ] Tag `tlania-0.1.0-alpha.1-rc1`
 - [ ] Branch `issabel-bridge` kept (source of the bridge RPMs)
 Evidence:
 

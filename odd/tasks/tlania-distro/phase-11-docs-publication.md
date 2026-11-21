@@ -1,7 +1,7 @@
 # Phase 11 — Documentation, publication, release 1.0
 Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S4, S11 · Route: inline · Depends on: Phase 10 exit gate
 
-Objective: Tlania 1.0 is public: code, signed repository, ISO, manual, licenses and credits in order.
+Objective: Tlania 0.1.0 alpha is public: code, signed repository, ISO, manual, licenses and credits in order.
 
 ## Entry criteria
 - [ ] Phase 10 exit gate
@@ -55,7 +55,7 @@ Outward-facing, irreversible in practice — needs the user's explicit go (U7)
 Evidence:
 
 ### T11.7 Release
-- [ ] Signed tags `v1.0.0` in all repos (same commit as the validated rc, or rc revalidated if anything changed)
+- [ ] Signed tags `v0.1.0-alpha.1` in all repos (same commit as the validated rc, or rc revalidated if anything changed)
 - [ ] Release workflow → promote `testing` → `stable`; ISO + `SHA256SUMS(.asc)` published
 - [ ] Verify from outside the lab network: netinstall on a clean AlmaLinux 10.3 works against `stable`; ISO download checksum and signature verify
 Evidence:

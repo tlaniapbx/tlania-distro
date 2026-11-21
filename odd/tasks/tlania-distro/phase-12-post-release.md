@@ -1,7 +1,7 @@
 # Phase 12 — After 1.0 (tracked, not part of the 1.0 acceptance)
 Index: [../tlania-distro.md](../tlania-distro.md) · Each item becomes its own ODD feature document when started.
 
-### T12.1 DAHDI for Tlania 1.1
+### T12.1 DAHDI for Tlania 0.2
 Specs: D13 · Risk: items 2, 5
 - [ ] Repo `tlania-dahdi`: dahdi-linux (master snapshot, or 3.4.0 + the 8-patch series in `assets/dahdi-3.4.0-modern-kernels/`) as kmod built per EL10 kernel; dahdi-tools; libpri
 - [ ] `tlania-asterisk-dahdi` subpackage (chan_dahdi, res_timing_dahdi) without changing the base package

@@ -72,7 +72,7 @@ Evidence:
 Evidence:
 
 ### T6.8 Version bookkeeping
-- [ ] Each spec: Release bumped, `%changelog` entry "Renamed from issabel-X; part of Tlania 1.0" (older entries untouched)
+- [ ] Each spec: Release bumped, `%changelog` entry "Renamed from issabel-X; part of Tlania 0.1.0 alpha" (older entries untouched)
 - [ ] `Obsoletes: issabel-X < V-R` and `Provides: issabel-X = %{version}-%{release}` verified with `rpm -qp --obsoletes --provides`
 - [ ] `elastix-*` Obsoletes/Provides/Conflicts kept as they were
 Evidence:
