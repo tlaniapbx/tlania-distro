@@ -181,3 +181,20 @@ sudo env PBX_IMAGE=tlania/controlpanel:alma10 docker compose -f compose.yaml -f 
 - La configuración de `asterisk/config/` es **solo de prueba**: el endpoint `sipp` acepta llamadas sin autenticación desde la red Docker, y la contraseña AMI es fija. No usarla fuera de este entorno.
 - El contenedor `pbx` monta `/sys/fs/cgroup` y usa `cgroup: host` para que systemd funcione. Es un entorno de laboratorio, no de producción.
 - Los builds de `framework` y `tlaniapbx` usan como contexto la raíz del workspace `Tlania/`; el `Dockerfile.dockerignore` de cada uno limita lo que se envía a `tlania-config_helpers/`, `tlania-framework/`, `tlania-firstboot/`, `tlaniaPBX/` y `tlania-distro/docker/framework/` (sin `.git`).
+
+## Imágenes Debian 13 (línea `debian13`, T13.2)
+
+- `tlania/deb-build:13` — debian:13 + build-essential, debhelper, devscripts, lintian,
+  piuparts, aptly, xorriso, debootstrap y php8.4-cli. Usuario no root `build` (uid 1000,
+  `BUILD_UID`), sudo limitado a `piuparts`, `debootstrap` y `apt-get`.
+  `sudo docker build -t tlania/deb-build:13 deb-build`
+- `tlania/base:deb13` — debian:13 con systemd como PID 1, apache2 (`www-data`),
+  pool php8.4-fpm `tlania` como `asterisk`, mariadb 11.8. Trae `policy-rc.d` propio:
+  bloquea los servicios durante el build y los deja arrancar cuando systemd es PID 1.
+  `sudo docker build -t tlania/base:deb13 base-deb13`
+  `sudo docker compose -f base-deb13/compose.yaml up -d` (proyecto `tl13`, contenedor
+  `tl13-base-1`, solo 127.0.0.1:39080/39443)
+- Prueba de humo Debian: `docker/deb-build/hello/` se construye con `dpkg-buildpackage`
+  (lintian sin errores) en `deb-build:13` y se instala en el contenedor base corriendo;
+  `curl -sk https://127.0.0.1:39443/healthz.php` debe responder `ok php=8.4… user=asterisk`.
+- Medición completa y salidas observadas: `docs/debian/spikes/ENV-docker.md`.

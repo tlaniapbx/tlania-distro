@@ -1,0 +1,3 @@
+#!/bin/sh
+# Self-test payload of the tlania-hello package.
+echo "tlania-hello ok on Debian $(cat /etc/debian_version)"
