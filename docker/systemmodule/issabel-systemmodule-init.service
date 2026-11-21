@@ -1,0 +1,17 @@
+[Unit]
+Description=Issabel system module first-boot install (docker, runs the RPM scriptlets)
+# Needs the framework databases (issabel-docker-init), MariaDB and the pbx
+# module already installed (its menus are merged first).
+After=issabel-pbxmodule-init.service issabel-docker-init.service mariadb.service
+Requires=issabel-pbxmodule-init.service mariadb.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/issabel-systemmodule-init
+TimeoutStartSec=10min
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=Issabel first-boot initialisation (docker, non-interactive)
+# asterisk.service: the issabelPBX layer runs install_amp, which needs a
+# running Asterisk. Wants= (not Requires=) so a failed Asterisk still lets the
+# password step run and the failure shows up in the smoke test.
+After=mariadb.service httpd.service php-fpm.service asterisk.service
+Requires=mariadb.service
+Wants=asterisk.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=/etc/issabel-docker.env
+ExecStart=/usr/local/sbin/issabel-docker-init
+# install_amp installs every issabelPBX module: allow time.
+TimeoutStartSec=15min
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

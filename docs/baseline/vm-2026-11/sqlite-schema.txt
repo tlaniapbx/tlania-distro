@@ -1,0 +1,440 @@
+## /var/www/db/acl.db
+CREATE TABLE acl_action (description varchar(200), id INTEGER PRIMARY KEY, name varchar(10));
+CREATE TABLE acl_group (description TEXT, id INTEGER PRIMARY KEY, name varchar(200));
+CREATE TABLE acl_membership (
+  id INTEGER  NOT NULL   PRIMARY KEY,
+  id_user INTEGER  NOT NULL default '0',
+  id_group INTEGER   NOT NULL default '0'
+);
+CREATE TABLE acl_user (id INTEGER PRIMARY KEY, name varchar(50), description varchar(180), md5_password varchar(50), extension varchar(20), password_hash TEXT DEFAULT '');
+CREATE TABLE acl_user_permission (id INTEGER PRIMARY KEY, id_action int(11), id_user int(11), id_resource int(11));
+CREATE TABLE acl_resource (id INTEGER PRIMARY KEY, name varchar(50), description varchar(180));
+CREATE TABLE acl_group_permission (id INTEGER NOT NULL PRIMARY KEY,  id_action INTEGER NOT NULL, id_group INTEGER NOT NULL, id_resource INTEGER NOT NULL);
+CREATE TABLE acl_user_shortcut(
+       id           INTEGER     NOT NULL   PRIMARY KEY,
+       id_user      INTEGER     NOT NULL,
+       id_resource  INTEGER     NOT NULL,
+       type         VARCHAR(25) NOT NULL,
+       description  VARCHAR(25)
+);
+CREATE TABLE sticky_note(
+       id           INTEGER   NOT NULL   PRIMARY KEY,
+       id_user      INTEGER   NOT NULL,
+       id_resource  INTEGER   NOT NULL,
+       date_edit    DATETIME  NOT NULL,
+       description  TEXT
+, auto_popup INTEGER NOT NULL DEFAULT '0');
+CREATE TABLE acl_notification
+(
+    id              INTEGER     NOT NULL    PRIMARY KEY,
+    datetime_create DATETIME    NOT NULL,
+    level           VARCHAR(32) NOT NULL    DEFAULT 'info',
+    id_user         INTEGER,
+    id_resource     INTEGER,
+    content         TEXT,
+
+    FOREIGN KEY (id_user) REFERENCES acl_user(id),
+    FOREIGN KEY (id_resource) REFERENCES acl_resource(id)
+);
+CREATE TABLE acl_module_privileges (
+    id              INTEGER     NOT NULL    PRIMARY KEY,
+    id_resource     INTEGER     NOT NULL,
+    privilege       VARCHAR(32) NOT NULL,
+    desc_privilege  TEXT,
+
+    FOREIGN KEY (id_resource) REFERENCES acl_resource(id)
+);
+CREATE TABLE acl_module_user_permissions (
+    id                  INTEGER     NOT NULL    PRIMARY KEY,
+    id_user             INTEGER     NOT NULL,
+    id_module_privilege INTEGER     NOT NULL,
+
+    FOREIGN KEY (id_user) REFERENCES acl_user(id),
+    FOREIGN KEY (id_module_privilege) REFERENCES acl_module_privileges(id)
+);
+CREATE TABLE acl_module_group_permissions (
+    id                  INTEGER     NOT NULL    PRIMARY KEY,
+    id_group            INTEGER     NOT NULL,
+    id_module_privilege INTEGER     NOT NULL,
+
+    FOREIGN KEY (id_group) REFERENCES acl_group(id),
+    FOREIGN KEY (id_module_privilege) REFERENCES acl_module_privileges(id)
+);
+CREATE TABLE acl_profile_properties
+(
+       id_profile   INTEGER     NOT NULL,
+       property     VARCHAR(32) NOT NULL,
+       value        VARCHAR(256),
+
+       PRIMARY KEY (id_profile, property),
+       FOREIGN KEY (id_profile) REFERENCES acl_user_profile (id_profile)
+);
+CREATE TABLE acl_user_profile
+(
+       id_profile   INTEGER     NOT NULL,
+       id_user      INTEGER     NOT NULL,
+       id_resource  INTEGER     NOT NULL,
+       profile      VARCHAR(32) NOT NULL,
+
+       PRIMARY KEY (id_profile),
+       FOREIGN KEY (id_user)     REFERENCES acl_user(id),
+       FOREIGN KEY (id_resource) REFERENCES acl_resource(id)
+);
+
+## /var/www/db/address_book.db
+CREATE TABLE contact (
+       id          integer primary key autoincrement,
+       name        varchar(35),
+       last_name   varchar(35),
+       telefono    varchar(12),
+       extension   varchar(7),
+       email       varchar(30),
+       iduser      int
+, picture varchar(50), address varchar(100), company varchar(30), notes varchar(200), status varchar(30) DEFAULT 'isPrivate', cell_phone varchar(50), home_phone varchar(50), fax1 varchar(50), fax2 varchar(50), province varchar(100), city varchar(100), company_contact varchar(100), contact_rol varchar(50), directory varchar(8) DEFAULT 'external', department varchar(100), im varchar(100));
+CREATE TABLE sqlite_sequence(name,seq);
+
+## /var/www/db/attacks.db
+CREATE TABLE attacks (source text not null, datetime datetime, done int default 0, ip text);
+
+## /var/www/db/calendar.db
+CREATE TABLE events(
+       id                    INTEGER PRIMARY KEY,
+       uid                   INTEGER,
+       startdate             DATE,
+       enddate               DATE,
+       starttime             DATETIME,
+       eventtype             INTEGER,
+       subject               VARCHAR(255),
+       description           LONGTEXT,
+       asterisk_call         VARCHAR(10),
+       recording             VARCHAR(100),
+       call_to               VARCHAR(20),
+       notification          VARCHAR(50),
+       emails_notification   LONGTEXT,
+       endtime               DATETIME,
+       each_repeat           INTEGER,
+       days_repeat           VARCHAR(30)
+, reminderTimer VARCHAR(5), color VARCHAR(10) DEFAULT '#3366CC');
+
+## /var/www/db/control_panel_design.db
+CREATE TABLE item_box 
+(
+    id                   INTEGER PRIMARY KEY,
+    id_area              INTEGER,
+    id_device            INTEGER,
+    FOREIGN KEY(id_area) REFERENCES area(id)
+);
+CREATE TABLE area 
+(
+    id              INTEGER PRIMARY KEY,
+    name            varchar (80),
+    height          INTEGER,
+    width           INTEGER,
+    description     varchar (100),
+    no_column       INTEGER
+, color VARCHAR(7));
+
+## /var/www/db/countries.db
+CREATE TABLE continents (code varchar(2) primary key, name varchar(255));
+CREATE TABLE `countries` (
+  `country_id` INTEGER PRIMARY KEY ASC,
+  `code` varchar(2) UNIQUE,
+  `name` varchar(64),
+  `full_name` varchar(128),
+  `iso3` varchar(3),
+  `number` INTEGER unsigned,
+  `continent_code` varchar(2),
+  `display_order` INTEGER NOT NULL DEFAULT '900',
+  FOREIGN KEY(continent_code) REFERENCES continents(code)
+);
+
+## /var/www/db/dashboard.db
+CREATE TABLE default_applet_by_user(
+      id         integer        primary key,
+      id_applet  integer        not null,
+      username   varchar(100)   not null,
+      foreign key(id_applet)    references applet(id)
+);
+CREATE TABLE applet(
+      id         integer        primary key,
+      code       varchar(100)   not null,
+      name       varchar(100)
+, icon varchar(50));
+CREATE TABLE activated_applet_by_user(
+      id         integer        primary key,
+      id_dabu    integer        not null,
+      order_no   integer, username varchar(100),
+      foreign key(id_dabu)      references default_applet_by_user(id)
+);
+
+## /var/www/db/dhcp_client.db
+
+## /var/www/db/email.db
+CREATE TABLE accountuser (
+        username    varchar(100),
+        password    varchar(30),
+        id_domain   integer,
+        quota       integer
+);
+CREATE TABLE domain (
+        id          INTEGER PRIMARY KEY, 
+        domain_name varchar(50)
+);
+CREATE TABLE email_list (
+        id          INTEGER PRIMARY KEY,
+        id_domain   INTEGER,
+        listname    varchar (50),
+        password    varchar (15),
+        mailadmin   varchar(25)
+);
+CREATE TABLE email_relay (
+        id          INTEGER PRIMARY KEY,
+        name        varchar (80),
+        value       varchar (100)
+);
+CREATE TABLE member_list (
+        id              INTEGER PRIMARY KEY,
+        mailmember      varchar (50),
+        id_emaillist    INTEGER, namemember varchar(50),
+        FOREIGN KEY(id_emaillist) REFERENCES email_list(id)
+);
+CREATE TABLE virtual (
+        id          integer not null primary key,
+        alias       varchar(255) not null,
+        username    varchar(50) not null
+);
+CREATE TABLE statistics(
+        id          integer not null primary key,
+        date        datetime,
+        unix_time   integer,
+        total       integer,
+        type        integer
+);
+CREATE TABLE messages_vacations(
+        id          INTEGER PRIMARY KEY,
+        account     varchar(50),
+        subject     varchar(50),
+        body        text,
+        vacation varchar(5) default 'no'
+, ini_date date, end_date date);
+
+## /var/www/db/FTP.db
+CREATE TABLE serverFTP (
+      id               integer       primary key    not null,
+      server           varchar(20),
+      port             integer,
+      user             varchar(20),
+      password         varchar(20),
+      pathServer       varchar(20)
+);
+CREATE TABLE automatic_backup(
+       id             integer     primary key,
+       status         varchar(255)
+);
+
+## /var/www/db/hardware_detector.db
+CREATE TABLE card (
+    id           INTEGER PRIMARY KEY,
+    id_card      INTEGER,
+    type         varchar (80),
+    additonal    varchar (80)
+);
+CREATE TABLE echo_canceller (
+    id              INTEGER PRIMARY KEY,
+    num_port        varchar(10),
+    name_port       varchar(10),
+    echocanceller   varchar (10),
+    id_card         INTEGER,
+    FOREIGN KEY(id_card) REFERENCES card(id)
+);
+CREATE TABLE span_parameter (
+       id               INTEGER PRIMARY KEY,
+       span_num         INTEGER,
+       timing_source    INTEGER,
+       linebuildout     INTEGER,
+       framing          varchar(10),
+       coding           varchar(10),
+       id_card          INTEGER, wanpipe_force_media varchar(8), crc varchar(16) NOT NULL DEFAULT 'ncrc4',
+       FOREIGN KEY(id_card) REFERENCES card(id)
+);
+CREATE TABLE card_parameter (
+        id            INTEGER PRIMARY KEY,
+        manufacturer  varchar(40),
+        num_serie     varchar(40),
+        id_card       INTEGER,
+        FOREIGN KEY(id_card) REFERENCES card(id)
+);
+CREATE TABLE car_system (
+        id          INTEGER PRIMARY KEY, 
+        hwd         varchar (80), 
+        module      varchar (80),
+        vendor      varchar (80),
+        num_serie   varchar(40),
+        data        varchar(200) 
+);
+
+## /var/www/db/iptables.db
+CREATE TABLE filter(
+    id                  integer       primary key,
+    traffic             varchar(15)   not null,
+    eth_in              varchar(15)   not null,
+    eth_out             varchar(15)   not null,
+    ip_source           varchar(50),
+    ip_destiny          varchar(50),
+    protocol            varchar(10)   not null,
+    sport               varchar(20),
+    dport               varchar(20),
+    icmp_type           varchar(50),
+    number_ip           varchar(25),
+    target              varchar(15)   not null,
+    rule_order          integer       not null,
+    activated           integer       not null default 1,
+    state               varchar(50),
+    countries           TEXT,
+    continents          TEXT
+);
+CREATE TABLE port(
+    id                  integer       primary key,
+    name                varchar(15)   not null,
+    protocol            varchar(7)    not null,
+    details             varchar(50)   not null,
+    comment             varchar(100)
+);
+CREATE TABLE tmp_execute(
+    id                  integer       primary key,
+    exec_in_sys         integer       not null,
+    first_time          integer       not null
+);
+CREATE TABLE whitelist(
+    ip_address TEXT NOT NULL UNIQUE, 
+    note TEXT
+);
+CREATE TABLE portknock_eth
+(
+    eth_in      varchar(15) NOT NULL,   /* Interfaz (eth0,eth1) */
+    udp_port    integer     NOT NULL    /* Puerto a usar para las escuchas */
+);
+CREATE TABLE portknock_user_auth
+(
+    id          integer     PRIMARY KEY,
+    id_user     integer     NOT NULL,   /* ID de usuario en acl.db acl_user.id */
+    id_port     integer     NOT NULL,    /* ID de regla en port.id */
+    
+    FOREIGN KEY (id_port) REFERENCES port(id) 
+);
+CREATE TABLE portknock_user_current_rule
+(
+    id                  integer     PRIMARY KEY,
+    eth_in              varchar(15) NOT NULL,   /* Interfaz por la que vino la petición */
+    ip_source           varchar(50) NOT NULL,   /* IP desde la que vino la petición */
+    id_portknock_auth   integer     NOT NULL,   /* ID de autorización en portknock_user_auth */
+    rule_start          datetime    NOT NULL,   /* Fecha y hora en la que autorizó */
+    
+    FOREIGN KEY (id_portknock_auth) REFERENCES portknock_user_auth(id)
+);
+CREATE TABLE jails (id integer primary key, name varchar(30) not null, maxretry integer, bantime integer, ignoreip text, enabled integer);
+
+## /var/www/db/meet.db
+CREATE TABLE emailconfig (id integer primary key, subject varchar(255) not null, content text);
+
+## /var/www/db/menu.db
+CREATE TABLE menu (id varchar(40), IdParent varchar(40), Link varchar(250), Name varchar(250), Type varchar(20), order_no Integer);
+
+## /var/www/db/network.db
+CREATE TABLE dhcp_conf (
+        id           INTEGER PRIMARY KEY,
+        hostname     varchar(20),
+        ipaddress    varchar(20),
+        macaddress   varchar(20)
+);
+
+## /var/www/db/rate.db
+CREATE TABLE rate (
+       id               INTEGER PRIMARY KEY, 
+       name             varchar(200), 
+       prefix           varchar(50), 
+       rate             float, 
+       rate_offset      float, 
+       trunk            TEXT
+, estado VARCHAR(20) DEFAULT 'activo', fecha_creacion DATETIME DEFAULT '2005-01-01 10:00:00', fecha_cierre DATETIME, hided_digits INTEGER DEFAULT 0, idParent INTEGER DEFAULT 0);
+
+## /var/www/db/register.db
+CREATE TABLE register(
+       id                   integer     primary key,
+       contact_name         varchar(25),
+       email                varchar(25),
+       phone                varchar(20),
+       company              varchar(25),
+       address              varchar(100),
+       city                 varchar(25),
+       country              varchar(25),
+       idPartner            varchar(25)
+);
+
+## /var/www/db/samples.db
+CREATE TABLE graph (id INTEGER PRIMARY KEY, name varchar(200));
+CREATE TABLE graph_vs_line (id INTEGER PRIMARY KEY, id_graph integer, id_line integer);
+CREATE TABLE line (color varchar(20), id INTEGER PRIMARY KEY, line_type varchar(20), name varchar(200));
+CREATE TABLE samples (id INTEGER PRIMARY KEY, id_line integer, timestamp timestamp, value varchar(200));
+
+## /var/www/db/settings.db
+CREATE TABLE settings (key varchar(32), value varchar(32));
+
+## /var/www/db/trunk.db
+CREATE TABLE attribute 
+(
+       id                INTEGER    PRIMARY KEY,
+       type              VARCHAR(20),
+       qualify           VARCHAR(20),
+       insecure          VARCHAR(20),
+       host              VARCHAR(20),
+       fromuser          VARCHAR(20),
+       fromdomain        VARCHAR(20),
+       dtmfmode          VARCHAR(20),
+       disallow          VARCHAR(20),
+       context           VARCHAR(20),
+       allow             VARCHAR(20),
+       trustrpid         VARCHAR(20),
+       sendrpid          VARCHAR(20),
+       canreinvite       VARCHAR(20),
+       id_provider       INTEGER,
+       FOREIGN KEY(id_provider) REFERENCES provider(id)
+);
+CREATE TABLE provider
+(
+       id                INTEGER    PRIMARY KEY,
+       name              VARCHAR(20),
+       domain            VARCHAR(20),
+       type_trunk        VARCHAR(20),
+       description       VARCHAR(20)
+, orden integer);
+CREATE TABLE trunk_bill
+(
+       trunk             VARCHAR(50)
+);
+CREATE TABLE provider_account
+(
+       id                INTEGER       PRIMARY KEY,
+       account_name      VARCHAR(40),
+       username          VARCHAR(40),
+       password          VARCHAR(40),
+       callerID          VARCHAR(40)   DEFAULT '',
+       type              VARCHAR(20),
+       qualify           VARCHAR(20),
+       insecure          VARCHAR(20),
+       host              VARCHAR(20),
+       fromuser          VARCHAR(20),
+       fromdomain        VARCHAR(20),
+       dtmfmode          VARCHAR(20),
+       disallow          VARCHAR(20),
+       context           VARCHAR(20),
+       allow             VARCHAR(20),
+       trustrpid         VARCHAR(20),
+       sendrpid          VARCHAR(20),
+       canreinvite       VARCHAR(20),
+       type_trunk        VARCHAR(20),
+       status            VARCHAR(20)   DEFAULT 'activate',
+       id_provider       INTEGER, id_trunk INTEGER,
+       FOREIGN KEY(id_provider) REFERENCES provider(id)
+);
+

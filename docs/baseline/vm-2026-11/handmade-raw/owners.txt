@@ -1,0 +1,13 @@
+/etc/chrony.conf|chrony-4.8-2.el10.x86_64
+/etc/cyrus.conf|cyrus-imapd-3.8.3-10.el10.x86_64
+/etc/fail2ban/jail.d/issabel.conf|issabel-security-5.0.0-17.noarch
+/etc/gai.conf|glibc-2.39-147.el10_3.alma.1.x86_64
+/etc/httpd/conf.d/php.conf|php-fpm-8.5.13-1.module_php.8.5.el10.remi.x86_64
+/etc/httpd/conf/httpd.conf|httpd-core-2.4.63-13.el10_2.8.x86_64
+/etc/imapd.conf|cyrus-imapd-3.8.3-10.el10.x86_64
+/etc/odbc.ini|unixODBC-2.3.12-6.el10.x86_64
+/etc/php-fpm.d/www.conf|php-fpm-8.5.13-1.module_php.8.5.el10.remi.x86_64
+/etc/postfix/main.cf|postfix-3.8.5-11.el10.x86_64
+/etc/postfix/master.cf|postfix-3.8.5-11.el10.x86_64
+/etc/sasl2/smtpd.conf|postfix-3.8.5-11.el10.x86_64
+/etc/selinux/targeted/contexts/files/file_contexts.local|selinux-policy-targeted-42.1.27-2.el10_3.2.noarch

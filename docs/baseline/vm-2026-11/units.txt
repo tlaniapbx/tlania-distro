@@ -1,0 +1,118 @@
+## enabled unit files
+UNIT FILE                          STATE   PRESET
+storage.path                       enabled enabled
+amportal-reload.service            enabled disabled
+asterisk.service                   enabled disabled
+atd.service                        enabled enabled
+audit-rules.service                enabled enabled
+auditd.service                     enabled enabled
+bluetooth.service                  enabled enabled
+chronyd.service                    enabled enabled
+crond.service                      enabled enabled
+cyrus-imapd.service                enabled disabled
+dbus-broker.service                enabled enabled
+fail2ban.service                   enabled disabled
+fips-crypto-policy-overlay.service enabled enabled
+getty@.service                     enabled enabled
+httpd.service                      enabled disabled
+irqbalance.service                 enabled enabled
+iscsi-onboot.service               enabled enabled
+iscsi-starter.service              enabled enabled
+issabel-firewall.service           enabled disabled
+issabel-firstboot.service          enabled disabled
+issabel-portknock.service          enabled disabled
+kdump.service                      enabled enabled
+libstoragemgmt.service             enabled enabled
+lvm2-monitor.service               enabled enabled
+mariadb.service                    enabled disabled
+mcelog.service                     enabled enabled
+mdmonitor.service                  enabled enabled
+multipathd.service                 enabled enabled
+NetworkManager-dispatcher.service  enabled enabled
+NetworkManager-wait-online.service enabled enabled
+NetworkManager.service             enabled enabled
+nvmefc-boot-connections.service    enabled enabled
+php-fpm.service                    enabled disabled
+postfix.service                    enabled disabled
+prosody.service                    enabled disabled
+qemu-guest-agent.service           enabled enabled
+rsyslog.service                    enabled enabled
+selinux-autorelabel-mark.service   enabled enabled
+smartd.service                     enabled enabled
+sshd.service                       enabled enabled
+sssd.service                       enabled enabled
+systemd-confext.service            enabled enabled
+systemd-network-generator.service  enabled enabled
+systemd-pstore.service             enabled enabled
+systemd-sysext.service             enabled enabled
+tuned.service                      enabled enabled
+udisks2.service                    enabled enabled
+cockpit.socket                     enabled enabled
+dbus.socket                        enabled enabled
+dm-event.socket                    enabled enabled
+iscsid.socket                      enabled enabled
+iscsiuio.socket                    enabled enabled
+lvm2-lvmpolld.socket               enabled enabled
+sssd-kcm.socket                    enabled enabled
+systemd-userdbd.socket             enabled enabled
+tftp.socket                        enabled disabled
+reboot.target                      enabled enabled
+remote-cryptsetup.target           enabled enabled
+remote-fs.target                   enabled enabled
+certbot-renew.timer                enabled enabled
+dnf-makecache.timer                enabled enabled
+fstrim.timer                       enabled enabled
+issabel-geoip-update.timer         enabled enabled
+logrotate.timer                    enabled enabled
+plocate-updatedb.timer             enabled enabled
+raid-check.timer                   enabled enabled
+sa-update.timer                    enabled enabled
+unbound-anchor.timer               enabled enabled
+
+68 unit files listed.
+
+## running services
+  UNIT                     LOAD   ACTIVE SUB     DESCRIPTION
+  asterisk.service         loaded active running Asterisk PBX
+  atd.service              loaded active running Deferred execution scheduler
+  auditd.service           loaded active running Security Audit Logging Service
+  chronyd.service          loaded active running NTP client/server
+  crond.service            loaded active running Command Scheduler
+  cyrus-imapd.service      loaded active running Cyrus-imapd IMAP/POP3 email server
+  dbus-broker.service      loaded active running D-Bus System Message Bus
+  fail2ban.service         loaded active running Fail2Ban Service
+  getty@tty1.service       loaded active running Getty on tty1
+  httpd.service            loaded active running The Apache HTTP Server
+  irqbalance.service       loaded active running irqbalance daemon
+  libstoragemgmt.service   loaded active running libstoragemgmt plug-in server daemon
+  mariadb.service          loaded active running MariaDB 11.8 database server
+  mcelog.service           loaded active running Machine Check Exception Logging Daemon
+  NetworkManager.service   loaded active running Network Manager
+  php-fpm.service          loaded active running The PHP FastCGI Process Manager
+  polkit.service           loaded active running Authorization Manager
+  postfix.service          loaded active running Postfix Mail Transport Agent
+  prosody.service          loaded active running Prosody XMPP (Jabber) server
+  rsyslog.service          loaded active running System Logging Service
+  sshd.service             loaded active running OpenSSH server daemon
+  systemd-journald.service loaded active running Journal Service
+  systemd-logind.service   loaded active running User Login Management
+  systemd-udevd.service    loaded active running Rule-based Manager for Device Events and Files
+  systemd-userdbd.service  loaded active running User Database Manager
+  tuned.service            loaded active running Dynamic System Tuning Daemon
+  user@1000.service        loaded active running User Manager for UID 1000
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+27 loaded units listed.
+
+## failed units
+  UNIT              LOAD   ACTIVE SUB    DESCRIPTION
+● logrotate.service loaded failed failed Rotate log files
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+1 loaded units listed.

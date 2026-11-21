@@ -1,0 +1,17 @@
+[Unit]
+Description=Issabel agenda module first-boot install (docker, runs the RPM scriptlets)
+# Needs the framework databases, MariaDB and the security module already
+# installed (menus merged in order).
+After=issabel-securitymodule-init.service issabel-docker-init.service mariadb.service
+Requires=issabel-securitymodule-init.service mariadb.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/issabel-agendamodule-init
+TimeoutStartSec=10min
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

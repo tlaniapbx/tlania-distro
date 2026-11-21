@@ -1,0 +1,14 @@
+{
+    "name": "pbx/phpcs-tools",
+    "minimum-stability": "alpha",
+    "require": {},
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "require-dev": {
+        "phpcompatibility/php-compatibility": "10.0.0-alpha2",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+    }
+}

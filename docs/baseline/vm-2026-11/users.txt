@@ -1,0 +1,10 @@
+## getent passwd/group asterisk
+asterisk:x:990:990:Asterisk PBX:/var/lib/asterisk:/bin/bash
+uid=990(asterisk) gid=990(asterisk) grupos=990(asterisk),48(apache)
+
+## ownership
+drwxr-xr-x. 126 root     root     system_u:object_r:etc_t:s0                  8192 nov 20 22:15 /etc
+drwxrwxr-x.  16 asterisk asterisk unconfined_u:object_r:asterisk_var_lib_t:s0 4096 nov 20 23:01 /var/lib/asterisk
+drwxr-xr-x.   7 root     root     system_u:object_r:httpd_sys_content_t:s0      84 nov 18 21:18 /var/www
+drwxrwxrwx.   2 asterisk asterisk system_u:object_r:httpd_sys_content_t:s0    4096 nov 20 23:45 /var/www/db
+drwxr-xr-x.  16 asterisk asterisk system_u:object_r:httpd_sys_content_t:s0    4096 nov 20 22:14 /var/www/html

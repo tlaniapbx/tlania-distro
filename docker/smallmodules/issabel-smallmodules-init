@@ -1,0 +1,55 @@
+#!/bin/bash
+# First boot of the smallmodules image: runs the %pre and %post scriptlets of
+# issabel-geoip, issabel-prosody-auth, issabel-storage and issabel-extras as
+# a fresh install (argument 1), after issabel-endpointconfig-init (menus
+# merged in layer order). The image installs the RPMs with tsflags=noscripts
+# because the framework databases (menu.db, acl.db) do not exist at build
+# time. geoip's %post enables and starts the update timer (first run 10 min
+# later); prosody-auth's %post writes the shared roster from acl.db, creates
+# the self-signed certificate and only try-restarts prosody (it does not
+# enable it); storage's %post enables and starts storage.path.
+# Idempotent: skipped once done. Output goes to the journal.
+set -euo pipefail
+
+DONE=/var/lib/issabel-docker/smallmodules-installed
+PREV_DONE=/var/lib/issabel-docker/endpointconfig-installed
+PACKAGES=(issabel-geoip issabel-prosody-auth issabel-storage issabel-extras)
+log() { echo "issabel-smallmodules-init: $*"; }
+
+if [[ -f $DONE ]]; then
+    log "scriptlets already run"
+    exit 0
+fi
+if [[ ! -f $PREV_DONE ]]; then
+    log "issabel-endpointconfig2 is not installed (see journalctl -u issabel-endpointconfig-init)" >&2
+    exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+run_scriptlet() {
+    local pkg=$1 tag=$2 prog
+    prog=$(rpm -q --qf "%{${tag}PROG}" "$pkg")
+    rpm -q --qf "%{${tag}}" "$pkg" > "$work/$pkg.$tag"
+    if [[ $prog == "(none)" ]] || [[ $(cat "$work/$pkg.$tag") == "(none)" ]]; then
+        log "$pkg: no $tag scriptlet"
+        return 0
+    fi
+    log "$pkg: running $tag ($prog)"
+    "$prog" "$work/$pkg.$tag" 1
+}
+
+for pkg in "${PACKAGES[@]}"; do
+    rc=0
+    run_scriptlet "$pkg" PREIN || rc=$?
+    [[ $rc -eq 0 ]] && { run_scriptlet "$pkg" POSTIN || rc=$?; }
+    if [[ $rc -ne 0 ]]; then
+        log "$pkg scriptlet failed (exit $rc)" >&2
+        exit 1
+    fi
+    log "$pkg installed"
+done
+mkdir -p "${DONE%/*}"
+touch "$DONE"
+log "all small modules installed"

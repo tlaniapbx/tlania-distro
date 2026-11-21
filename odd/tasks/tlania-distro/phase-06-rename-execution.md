@@ -1,0 +1,97 @@
+# Phase 6 — Execute the rename (atomic branch `tlania`)
+Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S3, S8, S9, S10 · Route: T6.2 inline, T6.3 delegated parallel writers (Writer trigger a), rest inline · Depends on: Phases 2, 3, 4 (tag `pre-rename`), Phase 5
+
+Objective: every repo renamed on branch `tlania`. Paths cross repos, so a half-renamed system cannot work: `main` moves in all repos at the same time, only after the seam check and Phase 7 (migration) are green.
+
+## Entry criteria
+- [ ] Tag `pre-rename` on all repos; battery equals baseline
+- [ ] Phase 5 exit gate
+- [ ] `main` frozen: no other change lands until the switch (T6.10)
+
+## Tasks
+
+### T6.1 Branch and commit convention
+- [ ] Branch `tlania` from `pre-rename` in the 19 repos; CI sibling checkouts follow the branch (T1.6)
+- [ ] Commit 1 per repo, tool-only: `refactor(rename): mechanical issabel to tlania rename` + body with tool version, map hash and report counts (exception to the ~400-line slice: generated, S10)
+- [ ] Commit 2..n: hand fixes, small and reviewable
+Evidence:
+
+### T6.2 `tlania-framework` first
+Route: inline (every other repo depends on its paths, helpers, Smarty wrapper and SELinux policy) · Risk: items 2, 3
+- [ ] `tlania-rename --apply`; commit 1
+- [ ] Spec renamed (`tlania-framework.spec`): Name, subpackage `tlania-framework-themes-extra`, `%files`, scriptlet command names; `Obsoletes`/`Provides` added per D5 (bounds = next release)
+- [ ] `IssabelSmarty` → `TlaniaSmarty` (+ plugin registrations), `/usr/share/tlania`, `/etc/tlania.conf`, helpers `tlania-helper`, `tlania-menumerge`, `tlania-menuremove`, `tlania-dbprocess`
+- [ ] SELinux source `tlania.cil` (types renamed); sudoers file `tlania`; httpd confs `tlania*.conf`
+- [ ] `php -l`, PHPCompatibility, repo tests, source gate GREEN
+- [ ] Verify: CI green; package gate GREEN on its RPMs
+Evidence:
+
+### T6.3 Remaining repos in parallel
+Route: delegated — 8 writers launched together; parent owns git, the map and the allowlist (writers report needed map changes, never edit them)
+| Writer | Repos (allowed edit surface = these repos only) |
+|---|---|
+| W1 | tlaniaPBX (incl. `tests/real-server/`, harness default dir `/root/tlania-install`) |
+| W2 | tlania-pbx, tlania-control-panel |
+| W3 | tlania-system, tlania-config_helpers |
+| W4 | tlania-security, tlania-packetbl, tlania-portknock, tlania-geoip |
+| W5 | tlania-email_admin, tlania-prosody-auth, tlania-storage |
+| W6 | tlania-reports, tlania-agenda, tlania-my_extension, tlania-extras |
+| W7 | tlania-endpointconfig2, tlania-firstboot |
+| W8 | tlania umbrella: docs, docker stack (`issabel/*` images → `tlania-distro/*`), CLAUDE.md |
+- [ ] Each prompt carries: `## Allowed edit surfaces`, spec reference (this file, T6.3, S3/S8/S9/S10), the invariants (use the renamer only; reuse framework's renamed helpers; no repo-wide formatters; no map edits), test-first policy and runner, `## Verification` commands, Key Learnings block
+- [ ] W1 … W8 returned and each diff checked against its surface (8 boxes: W1 [ ] W2 [ ] W3 [ ] W4 [ ] W5 [ ] W6 [ ] W7 [ ] W8 [ ])
+- [ ] Per repo: source gate GREEN, CI green on `tlania`
+- [ ] Verify (seam check, once): build all RPMs from `tlania` branches and install them together in a clean AlmaLinux 10.3 systemd container
+Evidence:
+
+### T6.4 Cross-repo identifiers
+Risk: item 3
+- [ ] Privileged helper names called from other modules; `/etc/tlania.conf` keys; shared tables; Smarty plugin names; menu ids referenced across modules
+- [ ] grep of each old cross-repo identifier over the whole workspace = 0 outside allowlist
+- [ ] Verify: container install → every menu page returns 200 (pages test in docker as rehearsal)
+Evidence:
+
+### T6.5 UI text and i18n
+- [ ] All languages: value "Issabel" → "Tlania"; keys consistent with callers; `.mo` regenerated
+- [ ] Sweeps re-run: `i18n_printf_test.php`, `.lang` `php -l` (security/reports)
+- [ ] Verify: pages test with server language es, en and br: no fatal, web gate GREEN
+Evidence:
+
+### T6.6 Artwork and theme
+Specs: D15
+- [ ] Tlania wordmark SVG + PNG sizes, favicon, login logo, dashboard spinner, PDF report logo, email template logo → `tlania-branding` asset directory
+- [ ] Remove `tania-brand.js` runtime text rewriting once templates say Tlania natively; themes `tania*` keep their names (they are not "issabel")
+- [ ] Remove every Issabel/Elastix image file (inventory class "images"); visual check by listing image names + screenshots
+- [ ] Verify: screenshots of login, dashboard, about, a PDF report, firstboot dialog
+Evidence:
+
+### T6.7 Console and CLI surface
+- [ ] Commands renamed (14 in `/usr/bin`, 3 in `/usr/sbin`); `--help` texts say Tlania; firstboot dialog titles; `tlania-change-language`
+- [ ] Docs/help updated for each renamed command
+- [ ] Verify: each command runs `--help`/no-arg without error in the container
+Evidence:
+
+### T6.8 Version bookkeeping
+- [ ] Each spec: Release bumped, `%changelog` entry "Renamed from issabel-X; part of Tlania 1.0" (older entries untouched)
+- [ ] `Obsoletes: issabel-X < V-R` and `Provides: issabel-X = %{version}-%{release}` verified with `rpm -qp --obsoletes --provides`
+- [ ] `elastix-*` Obsoletes/Provides/Conflicts kept as they were
+Evidence:
+
+### T6.9 Static analysis and regression after rename
+- [ ] `php -l`, PHPCompatibility, ShellCheck, PHPStan vs the T4.10 baseline: no new finding
+- [ ] All repo test suites green on PHP 8.5 and with `php=appstream`
+- [ ] Docker stack full run (rehearsal only): harness, battery, smoke, CRUD, module pages
+- [ ] Differential check: for each renamed CLI command, same stdout/stderr/exit code as the `pre-rename` one modulo the name map
+Evidence:
+
+### T6.10 Hold point
+- [ ] `tlania` branches are NOT merged to `main` yet: merge happens at T7.12 after the migration work, in all repos together
+Evidence:
+
+## Exit gate
+- [ ] Source, package and web gates GREEN on every repo (`tlania` branch)
+- [ ] Seam install green in a clean container
+- [ ] No regression vs `pre-rename` in suites and static analysis
+
+## Rollback
+Delete branch `tlania` in the affected repo and re-run the tool; `main` is untouched during this phase.

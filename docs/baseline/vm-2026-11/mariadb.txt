@@ -1,0 +1,29 @@
+## version / sql_mode / charset
+11.8.8-MariaDB
+STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
+utf8mb4	utf8mb4_uca1400_ai_ci
+
+## databases
+asterisk
+asteriskcdrdb
+endpointconfig
+information_schema
+meetme
+mysql
+performance_schema
+roundcubedb
+sys
+
+## tables whose name contains issabel
+asterisk	issabelpbx_log	0
+asterisk	issabelpbx_settings	240
+
+## columns whose name contains issabel
+
+## users
+asteriskuser	localhost
+mariadb.sys	localhost
+mysql	localhost
+root	%
+root	localhost
+roundcube	localhost

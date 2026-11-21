@@ -1,0 +1,13 @@
+/etc/chrony.conf
+/etc/cyrus.conf
+/etc/fail2ban/jail.d/issabel.conf
+/etc/httpd/conf.d/php.conf
+/etc/httpd/conf.d/php.conf
+/etc/httpd/conf/httpd.conf
+/etc/imapd.conf
+/etc/odbc.ini
+/etc/php-fpm.d/www.conf
+/etc/postfix/main.cf
+/etc/postfix/master.cf
+/etc/sasl2/smtpd.conf
+/etc/selinux/targeted/contexts/files/file_contexts.local

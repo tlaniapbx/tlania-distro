@@ -1,0 +1,18 @@
+--- x/etc/odbc.ini	2024-10-28 18:00:00.000000000 -0600
++++ /etc/odbc.ini	2026-11-18 21:11:20.839192951 -0600
+@@ -0,0 +1,15 @@
++[asterisk]
++Description = IssabelPBX connection to the 'asterisk' database
++Driver = /usr/lib64/libmaodbc.so
++Server = localhost
++Socket = /var/lib/mysql/mysql.sock
++Database = asterisk
++Charset = utf8mb4
++
++[MySQL-asteriskcdrdb]
++Description = IssabelPBX connection to the 'asteriskcdrdb' database
++Driver = /usr/lib64/libmaodbc.so
++Server = localhost
++Socket = /var/lib/mysql/mysql.sock
++Database = asteriskcdrdb
++Charset = utf8mb4

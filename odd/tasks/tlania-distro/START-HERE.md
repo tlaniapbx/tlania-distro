@@ -1,0 +1,70 @@
+# START HERE — resume the Tlania distro work in a new session
+Plan approved by the user on 2026-11-20 ("si aprobado, pero no arranques"). Nothing has been executed: next task is **T0.1**.
+
+## 1. What to read, in this order
+1. `/home/desarrollo/github/PBX/odd/tasks/tlania-distro.md` — index: Specs S1-S13, Decisions D1-D18, progress board, user-pending list U1-U7, Log (read until `## Log`, then the last log entries)
+2. The phase file of the first phase whose Status is not `done` in the board: `/home/desarrollo/github/PBX/odd/tasks/tlania-distro/phase-NN-*.md`
+3. `/home/desarrollo/github/PBX/CLAUDE.md` (workspace rules) and memory `issabel-review-gotchas` (VM and lab gotchas)
+Resume rule: the first unchecked `- [ ]` box of the first unfinished task is where to continue. Reconcile with reality first (git state of the repos, VM state) before trusting a checkbox.
+
+## 2. Paths
+| What | Path |
+|---|---|
+| Current workspace (19 forks, independent clones, branch `modernization` = `main`) | `/home/desarrollo/github/PBX/` |
+| Plan index / phase files | `PBX/odd/tasks/tlania-distro.md` / `PBX/odd/tasks/tlania-distro/` |
+| Plan backup copy (refresh after each phase) | `/home/desarrollo/tlania-lab/plan-backup/` |
+| Research docs | `PBX/docs/01..06-*.md` |
+| VM install procedure (source of Phase 2) | `PBX/issabelPBX/docs/modernization/install-el10/` |
+| VM test harness | `PBX/issabelPBX/tests/real-server/vm.sh` (`VM=172.16.19.105 VMUSER=usuario SSHPASS=…`) |
+| Docker test stack (needs `DOCKER="sudo docker"`) | `PBX/docker/` |
+| PHP 8 lint | `PBX/tools/phpcs/` |
+| Lab folder (backups, old RPMs, secrets file; outside every repo) | `/home/desarrollo/tlania-lab/` |
+| New workspace (created in T1.5) | `/home/desarrollo/github/Tlania/` |
+| Baseline output until T1.5 exists | `PBX/docs/baseline/vm-2026-11/` (moves to `Tlania/tlania-distro/docs/baseline/`) |
+| Older feature docs for reference | `PBX/odd/tasks/real-server-validation.md`, `tlania-rebrand.md`, `issabelpbx-modernization.md` |
+
+## 3. Access
+- VM: `usuario@172.16.19.105` (second NIC 172.16.20.122), sudo with the same password. Password file: `/home/desarrollo/tlania-lab/.sshpass` (mode 0600). Use `export SSHPASS=$(cat /home/desarrollo/tlania-lab/.sshpass)`; never in argv, never in a repo, never in a log.
+- On the VM: `/root/issabel-install/` (sources, built RPMs, credentials of the install procedure, test scripts).
+- GitHub: account `tlaniapbx`, token in env `GITHUB_API_KEY` (not `GH_TOKEN`, which is another account); push through the one-shot credential helper (memory `github-push-credential-helper`).
+- Lab limits (never break): production PBX 172.16.20.1 and gateway GXW4104 172.16.20.160 config untouched; phone 172.16.20.180 ext 7904 never deleted; SELinux enforcing; firewall on; no `sshd stop`; a PSTN call only with the user's number and OK.
+
+## 4. Tools on the dev machine (checked 2026-11-20)
+Present: `sshpass`, `gh`, `gentle-ai`, `qemu-system-x86_64`, OVMF (`/usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd`, `.secboot.4m.fd`), docker (sudo), PHP 8.3, 1.1 TB free in /home.
+Missing locally: `gitleaks`, `git-filter-repo`, `rpmlint`, `createrepo_c`, `mkksiso`, `xorriso`. Run the RPM/ISO tools inside an `almalinux:10` container (`sudo docker run --privileged`), as CI does; get `gitleaks` and `git-filter-repo` as user-level binaries in `~/.local/bin` (no system package install without asking).
+
+## 5. How to run it (ODD + subagents)
+- The parent session orchestrates, owns git and the progress board, and writes inline unless a trigger holds. Planned delegations (each phase file names them):
+  - Explorer (read-only): T5.1 inventory.
+  - Parallel writers: T6.3 (W1-W8, disjoint repos, launched together in one message, each with `## Allowed edit surfaces`).
+  - Per-action workers for long runs: batteries T0.7, T2.8, T7.10, T10.4; builds of the Asterisk RPM and the ISO.
+  - Independent verifiers: T5.6, T7.11, T10.9.
+  - Phases 2, 3, 4 and 5 are independent of each other after Phase 1: when the parent context is large, hand a whole phase to one bounded writer per phase (context backstop), each on its own repos; Phase 3 and 4 touch the same repos as Phase 2, so give them disjoint files or run them one after another.
+- Every delegated prompt carries: the spec reference (`Spec: odd/tasks/tlania-distro/phase-NN-….md, T<n>, S#`), "read the index until `## Log`", allowed edit surfaces, the test-first policy and runner, `## Verification` commands, and the Key Learnings closing block. English for artifacts, Spanish for READMEs/manual.
+- After each task: tick the boxes with an evidence line, update the Done column of the board, append a Log line. After each work-unit commit: `gentle-ai review assess --cwd <repo> --agent claude-code --base-ref <last reviewed boundary> --committed-only --json` (escalations listed in the index).
+- Commits: conventional commits, no AI attribution lines (user rule). Branch first; push to the `tlaniapbx` repos is already the working convention; PRs are not used.
+- At the end of each phase: check the exit gate, tag the checkpoint, refresh the backup copy, write a memory note.
+
+## 6. Where the run must stop (cannot be automated away)
+| Point | Why | Can be answered in advance |
+|---|---|---|
+| U4 before T0.6 ends and before T10.2 | hypervisor snapshot of the VM is made by the user | yes: "snapshot hecho" or "sigue sin snapshot, bastan los respaldos" |
+| U5 at T8.2 | the user must receive the primary signing key | yes: tell where to leave it (e.g. `~/tlania-lab/keys/`, user moves it offline later) |
+| U3 before T9.4 | Remi PHP 8.5 vs AppStream PHP 8.4 for the ISO | yes |
+| U6 at T9.4 | ISO hosting if > 2 GiB | yes |
+| T10.6 | PSTN call number and OK | yes, or "sin llamada PSTN" |
+| T10.7 | second machine/VM for the fresh install | yes: QEMU on the dev machine is the default if none is given |
+| U7 at T11.6 | making the repos public | must be explicit at that moment |
+| T10.8 | 24 h soak | wall-clock wait |
+Everything else continues without asking (memory `issabel-modernization-autonomy`: decide, log and apply). A blocked proof becomes one "Needs your decision" result, not a stop of unrelated work: keep going with the tasks that do not depend on it.
+
+## 7. Kickoff prompt for the new session (paste as is, edit the answers)
+```
+Retoma la distro Tlania. Lee /home/desarrollo/github/PBX/odd/tasks/tlania-distro/START-HERE.md y sigue el plan aprobado desde la primera casilla sin marcar. Usa ODD y gentle-ai, subagentes donde el plan lo indica (en paralelo cuando sean independientes), actualiza las casillas, el tablero y la bitácora al terminar cada tarea, y no pares hasta terminar la fase 11; solo detente en los puntos de la sección 6 que no haya contestado aquí:
+- Snapshot de la VM: <hecho / sigue sin snapshot>
+- Clave de firma principal: déjala en <ruta>
+- PHP de la ISO: <Remi 8.5 / AppStream 8.4>
+- Hosting de la ISO si pasa de 2 GiB: <SourceForge / otro / decide tú>
+- Llamada PSTN: <número y OK / sin llamada>
+- Instalación limpia: <QEMU local / otra VM: datos>
+```

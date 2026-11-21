@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Smoke test for the issabel-dev stack. Run from docker/: ./tests/smoke.sh
+set -uo pipefail
+
+DOCKER=${DOCKER:-docker}
+COMPOSE="$DOCKER compose"
+EXPECTED_AST=${ASTERISK_VERSION:-24.0.0}
+fail=0
+LOGDIR=$(mktemp -d)   # SIPp output, kept only when a call test fails
+
+pass() { printf 'PASS  %s\n' "$1"; }
+bad()  { printf 'FAIL  %s\n' "$1"; fail=1; }
+inpbx() { $COMPOSE exec -T pbx "$@"; }
+
+# Wait for systemd to finish booting (max 120 s).
+for _ in $(seq 60); do
+  state=$(inpbx systemctl is-system-running 2>/dev/null | tr -d '\r')
+  [[ $state == running || $state == degraded ]] && break
+  sleep 2
+done
+[[ ${state:-} == running ]] && pass "systemd running" || bad "systemd state: ${state:-unknown} ($(inpbx systemctl --failed --no-legend | tr '\n' ' '))"
+
+for unit in httpd php-fpm mariadb asterisk; do
+  inpbx systemctl is-active --quiet "$unit" && pass "service $unit active" || bad "service $unit not active"
+done
+
+for _ in $(seq 30); do inpbx asterisk -rx 'core waitfullybooted' >/dev/null 2>&1 && break; sleep 2; done
+ver=$(inpbx asterisk -rx 'core show version' | tr -d '\r')
+[[ $ver == *"Asterisk $EXPECTED_AST"* ]] && pass "asterisk version $EXPECTED_AST" || bad "asterisk version: $ver"
+
+if mods=$(inpbx asterisk -rx 'module show like chan_sip' 2>/dev/null) && [[ $mods == *"modules loaded"* ]]; then
+  [[ $mods == *chan_sip.so* ]] && bad "chan_sip present" || pass "chan_sip absent (removed in 21)"
+else
+  bad "cannot query asterisk modules"
+fi
+# The asterisk image binds PJSIP UDP to 5060; issabelPBX generates its own
+# transport-udp (5060 without chan_sip, 5066 when chan_sip holds 5060).
+sip_port=$(inpbx asterisk -rx 'pjsip show transport transport-udp' | tr -d '\r' | sed -n 's/^ *bind *: .*:\([0-9]*\)$/\1/p')
+[[ -n $sip_port ]] && pass "pjsip udp transport (port $sip_port)" || { bad "pjsip transport missing"; sip_port=5060; }
+inpbx asterisk -rx 'dialplan show 602@test' | grep -q 'Gosub' && pass "dialplan loaded (Gosub)" || bad "dialplan not loaded"
+
+php=$(inpbx curl -fsSkL http://127.0.0.1/healthz.php)  # framework redirects http -> https
+[[ $php == "ok php="* ]] && pass "httpd + php-fpm: $php" || bad "httpd/php-fpm: $php"
+
+inpbx mariadb-admin ping >/dev/null 2>&1 && pass "mariadb ping" || bad "mariadb ping"
+
+# Framework layer checks (only when the running image has issabel-framework).
+if inpbx test -x /usr/bin/issabel-dbprocess 2>/dev/null; then
+  inpbx systemctl is-active --quiet issabel-docker-init && pass "issabel-docker-init done" || bad "issabel-docker-init failed"
+  for db in acl menu settings; do
+    inpbx test -s /var/www/db/$db.db && pass "sqlite $db.db" || bad "sqlite $db.db missing"
+  done
+  inpbx sh -c 'curl -sk https://127.0.0.1/ | grep -q "name=\"input_user\""' && pass "login page (https)" || bad "login page"
+  if inpbx sh -c '. /etc/issabel-docker.env; j=$(mktemp); curl -sk -c $j -b $j -o /dev/null https://127.0.0.1/;
+        curl -sk -c $j -b $j -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass=$ISSABEL_ADMIN_PW" \
+             --data-urlencode submit_login= https://127.0.0.1/index.php;
+        curl -sk -b $j https://127.0.0.1/index.php | grep -q "logout=yes"; r=$?; rm -f $j; exit $r'; then
+    pass "admin login"
+  else
+    bad "admin login"
+  fi
+fi
+
+# issabelPBX layer checks (only when the running image has issabelPBX).
+if inpbx test -x /usr/src/issabelPBX/framework/install_amp 2>/dev/null; then
+  inpbx test -f /var/lib/issabel-docker/issabelpbx-installed && pass "issabelPBX install_amp completed" \
+    || bad "issabelPBX install_amp not completed (journalctl -u issabel-docker-init)"
+  # MariaDB root has the dev password once issabel-docker-init is done.
+  sql() { inpbx sh -c '. /etc/issabel-docker.env; mariadb -uroot -p"$ISSABEL_MYSQL_PW" -N -B -e "$1"' sh "$1" 2>/dev/null | tr -d '\r'; }
+  dbs=$(sql 'SHOW DATABASES')
+  for db in asterisk asteriskcdrdb; do
+    grep -qx "$db" <<<"$dbs" && pass "mariadb database $db" || bad "mariadb database $db missing"
+  done
+  [[ $(sql "SELECT username FROM asterisk.ampusers WHERE username='admin'") == admin ]] \
+    && pass "ampusers has admin" || bad "ampusers has no admin"
+  if out=$(inpbx runuser -u asterisk -- /var/lib/asterisk/bin/retrieve_conf 2>&1); then
+    pass "retrieve_conf exit 0"
+  else
+    bad "retrieve_conf failed: $(tail -3 <<<"$out" | tr '\r\n' '  ')"
+  fi
+  gen=/etc/asterisk/extensions_additional.conf
+  if inpbx test -s $gen; then
+    n=$(inpbx grep -c 'Macro(' $gen | tr -d '\r')
+    [[ $n == 0 ]] && pass "no Macro( in extensions_additional.conf" || bad "$n lines with Macro( in extensions_additional.conf"
+  else
+    bad "extensions_additional.conf not generated"
+  fi
+  # issabelPBX's own login (AUTHTYPE=database, user admin in ampusers): without
+  # the issabel-pbx module there is no Issabel single sign-on for /admin.
+  code=$(inpbx curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1/admin/config.php | tr -d '\r')
+  [[ $code == 200 ]] && pass "issabelPBX login page /admin/config.php" || bad "issabelPBX login page /admin/config.php: HTTP $code"
+  if inpbx sh -s <<'ADMIN'
+. /etc/issabel-docker.env
+j=$(mktemp); trap 'rm -f $j $j.html' EXIT
+curl -sk -c $j -b $j -o /dev/null --data-urlencode username=admin \
+     --data-urlencode "password=$ISSABEL_ADMIN_PW" https://127.0.0.1/admin/config.php
+code=$(curl -sk -b $j -o $j.html -w '%{http_code}' 'https://127.0.0.1/admin/config.php?display=extensions')
+[ "$code" = 200 ] && grep -q 'Logout: admin' $j.html
+ADMIN
+  then
+    pass "issabelPBX admin page after login (display=extensions)"
+  else
+    bad "issabelPBX admin page after login (display=extensions)"
+  fi
+fi
+
+# 20 calls to 600 (answer/wait/hangup) and 5 echo calls with RTP to 601.
+# Unique Call-IDs per run: SIPp's default "%u-%p@%s" uses the PID (always 1 in a
+# container) and docker reuses the IP, so back-to-back runs repeat Call-IDs that
+# Asterisk still remembers and it answers them with an unexpected BYE.
+cid() { printf -- '-cid_str %%u-%%p-%s@%%s' "$(date +%s%N)"; }
+if $COMPOSE --profile test run --rm sipp 172.30.0.10:$sip_port $(cid) -sn uac -s 600 -m 20 -r 5 -l 10 -d 1000 \
+     -nostdin -timeout 60s -trace_err -error_file /dev/stderr >"$LOGDIR/600.log" 2>&1; then
+  pass "sipp 20 calls to 600"
+else
+  bad "sipp calls to 600 (log: $LOGDIR/600.log)"
+  grep -iE 'aborting|unexpected|while expecting|timeout' "$LOGDIR/600.log" | sort | uniq -c | head -5
+fi
+if $COMPOSE --profile test run --rm sipp 172.30.0.10:$sip_port $(cid) -sn uac_pcap -s 601 -m 5 -r 1 -l 5 \
+     -nostdin -timeout 60s -trace_err -error_file /dev/stderr >"$LOGDIR/601.log" 2>&1; then
+  pass "sipp 5 echo calls with RTP to 601"
+else
+  bad "sipp echo calls to 601 (log: $LOGDIR/601.log)"
+  grep -iE 'aborting|unexpected|while expecting|timeout' "$LOGDIR/601.log" | sort | uniq -c | head -5
+fi
+
+[[ $fail -eq 0 ]] && rm -rf "$LOGDIR"
+
+exit $fail
