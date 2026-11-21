@@ -11,7 +11,7 @@ Este repositorio reúne lo que no pertenece a un componente concreto:
 | `docs/baseline/` | Estado de referencia del servidor de laboratorio (paquetes, servicios, SELinux, cambios manuales, licencias) |
 | `docker/` | Entorno de pruebas en contenedores (capas base, Asterisk, framework, tlaniaPBX y módulos) |
 | `tools/phpcs/` | Configuración de PHPCompatibility para revisar compatibilidad con PHP 8 |
-| `odd/tasks/` | Plan de trabajo de la distribución Tlania 1.0, por fases, con su bitácora |
+| `odd/tasks/` | Plan de trabajo de la distribución Tlania 0.1.0 alpha (prueba de concepto), por fases, con su bitácora |
 
 ## Espacio de trabajo
 
