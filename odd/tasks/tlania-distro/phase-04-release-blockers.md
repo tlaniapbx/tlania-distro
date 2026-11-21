@@ -53,15 +53,15 @@ Evidence: ALREADY FIXED (T0.8): security 057ab75 — bans tracked per jail in `i
 
 ### T4.7 Operator panel legacy front end
 Source: panel-el10.md P0 (jQuery 1.8.3 / Ember 1.5.1)
-- [ ] Confirm by test: panel assets and API reachable only with a valid session
+- [x] Confirm by test: panel assets and API reachable only with a valid session
 - [ ] Record as known limitation for T11.4; real upgrade = T12.2
-Evidence:
+Evidence: tlania-control-panel 21caf07 `tests/live_session_guard_test.sh` (PANEL_URL): on the VM without session both rawmode actions answer ERROR_SESSION, the page shows the login form, libs/configs 403, module index.php prints nothing — 7/7 PASS. Static JS stays public (no data). Known limitation still to write in T11.4.
 
 ### T4.8 Small-repo live confirmations
 Source: small-repos-el10.md
-- [ ] prosody + lua-dbi: XMPP login in stage 11 on the VM
+- [x] prosody + lua-dbi: XMPP login in stage 11 on the VM
 - [ ] geoip: `GeoIP-devel` build in CI green
-Evidence:
+Evidence: XMPP login (prosody + lua-dbi + mod_auth_issabel) passed in stage 11 of the T0.7 rerun (services 186/0). GeoIP-devel: pending first green CI run of tlania-geoip.
 
 ### T4.9 packetbl items
 Source: packetbl-el10.md Deferred
@@ -76,24 +76,24 @@ Evidence:
 
 ### T4.12 MariaDB `root@'%'` created on every install — Risk: item 2
 Source: T0.1 baseline (`root@%` on the VM) → T0.8: `firstboot/issabel-admin-passwords:482` runs `GRANT USAGE ON *.* TO root IDENTIFIED BY …` with no host, so MariaDB creates `root@'%'` (upstream 8440a245, 2017); runs at first boot (`--init`, issabel-firstboot.spec:77) and on every root password change. No bind-address is set and nothing filters 3306 except the product firewall.
-- [ ] RED: test (like the existing firstboot tests) shows the `--init` path issues a host-less GRANT
-- [ ] GREEN: drop line 482 (keep `root@localhost`); on upgrade/first boot drop a `root@'%'` whose password equals root's (same rule as `backupengine:3958-3964`)
-- [ ] Test pinning that `--cli init` still sets the localhost root password
+- [x] RED: test (like the existing firstboot tests) shows the `--init` path issues a host-less GRANT
+- [x] GREEN: drop line 482 (keep `root@localhost`); on upgrade/first boot drop a `root@'%'` whose password equals root's (same rule as `backupengine:3958-3964`)
+- [x] Test pinning that `--cli init` still sets the localhost root password
 - [ ] Verify on the VM: `SELECT host FROM mysql.user WHERE user='root'` = `localhost` only; battery unchanged
-Evidence:
+Evidence: tlania-firstboot 6869121 (5.0.0-7): `apply_mysql_root_password()` sets only root@localhost, `drop_implicit_remote_root()` drops root@'%' only when its hash equals root@localhost's (compared before the change), `--drop-implicit-remote-root` + `%posttrans` for installed systems. tests/admin_passwords_test.php: RED 3 FAIL → GREEN OK (fake PDO asserts the exact statements; an admin-created root@'%' is kept). VM check at T4.11.
 
 ### T4.13 `/var/www/db` packaged world-writable — Risk: items 1, 2
 Source: T0.1 baseline (mode 0777) → T0.8: `framework/issabel-framework.spec:131` `chmod 777 $RPM_BUILD_ROOT/var/www/db/`, packaged with `%defattr(-, asterisk, asterisk)` (:449-450), upstream 76b934a9. The directory holds `acl.db` (web users), `settings.db`, `email.db`: any local account can replace them (auth bypass, data loss).
-- [ ] RED: packaging test fails on a 777 directory in the spec (pattern of `endpointconfig2/tests/packaging_test.sh:69`)
-- [ ] GREEN: 0770 asterisk:asterisk (check every writer: php-fpm and Asterisk run as asterisk; root helpers write as root and chown) and `%post` fixes existing installs
+- [x] RED: packaging test fails on a 777 directory in the spec (pattern of `endpointconfig2/tests/packaging_test.sh:69`)
+- [x] GREEN: 0770 asterisk:asterisk (check every writer: php-fpm and Asterisk run as asterisk; root helpers write as root and chown) and `%post` fixes existing installs
 - [ ] Verify on the VM: `stat -c %a /var/www/db` = 770, `rpm -V` clean for it, battery unchanged (pages, func A/B)
-Evidence:
+Evidence: tlania-framework 8b7f6c8 (5.0.0-27): `%dir %attr(0755, asterisk, asterisk) /var/www/db`, chmod 777 removed. Mode is 0755, not 0770: prosody (own user, not in group asterisk) reads acl.db read-only through a world-readable file (checked on the VM). tests/www_db_mode_test.sh RED 2 FAIL → GREEN; framework suite all pass. VM check at T4.11.
 
 ### T4.14 pbxapi debug level — Risk: item 2
 Source: T1.1 scan side finding: `framework/html/pbxapi/index.php` sets Fat-Free `DEBUG 255` (full stack traces with file paths in error answers).
-- [ ] RED: request that triggers an error returns a trace; GREEN: `DEBUG 0` unless a config flag enables it
+- [x] RED: request that triggers an error returns a trace; GREEN: `DEBUG 0` unless a config flag enables it
 - [ ] Verify: pbxapi tests of the battery unchanged
-Evidence:
+Evidence: tlania-framework 980b1ac: DEBUG from `pbxapidebug` (default 0), read after parse_conf; tests/pbxapi_debug_test.php RED 3 FAIL → GREEN.
 
 ### T4.11 Deploy and battery
 - [ ] Deploy all fixes to the VM; full battery = baseline

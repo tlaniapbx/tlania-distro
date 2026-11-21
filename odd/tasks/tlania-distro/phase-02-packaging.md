@@ -52,7 +52,7 @@ Evidence:
 
 ### T2.5 Manual install steps into packages
 Specs: S7 · Risk: item 5 · Source: `install-steps-map.md`
-- [ ] Repos: handled by `tlania-release` (T8.1); PHP AppStream `php:8.4` stream enable handled by kickstart/netinstall (T9.3, D9 revised)
+- [ ] Repos: handled by `tlania-release` (T8.1); PHP 8.4 = AppStream packages `php8.4-*` installed by name from the kickstart/netinstall instructions (T9.3, D9 revised)
 - [ ] MariaDB strict settings and initial secure setup → firstboot/framework scriptlet
 - [ ] `install_amp` (today a manual step, `05-issabelpbx.md`) → run by issabelPBX `%posttrans` when MariaDB and Asterisk are available, otherwise deferred to firstboot (marker file); idempotent
 - [ ] Module batch install (`admin.pkg_modules_batch`, 76/78 modules) → same deferred step

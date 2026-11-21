@@ -6,7 +6,7 @@ Source: `issabelPBX/docs/modernization/install-el10/00..12` and `selinux.md` (20
 |---|---|---|---|---|
 | 1 | 00-servidor.md:18 | check OS, SELinux, firewalld, repos, reach Remi/asterisk.org | docs (pre-install check) — the ISO is offline, so the reachability lines are netinstall-only | T11 manual |
 | 2 | 00-servidor.md:31 | `mkdir /root/issabel-install` | gone (no work dir with RPMs) | — |
-| 3 | 01-repositorios.md:3 | epel-release, crb, remi-release, `module enable php:remi-8.5` | release (EPEL + CRB repo files, Requires `epel-release`) + ks (`dnf config-manager --set-enabled crb`); PHP: AppStream `php:8.4` stream enabled by ks/netinstall (D9 revised), Remi not configured | T8.1, T9.3 |
+| 3 | 01-repositorios.md:3 | epel-release, crb, remi-release, `module enable php:remi-8.5` | release (EPEL + CRB repo files, Requires `epel-release`) + ks (`dnf config-manager --set-enabled crb`); PHP: AppStream `php8.4-*` packages installed by ks/netinstall (D9 revised), Remi not configured | T8.1, T9.3 |
 | 4 | 01-repositorios.md:15 | verify repolist/module | docs | — |
 | 5 | 01-repositorios.md:28 | output of the pjproject download failure | output | — |
 | 6 | 01-repositorios.md:46,55 | diagnose IPv6 without Internet | docs (lab network) | — |

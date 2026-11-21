@@ -4,8 +4,8 @@ Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S4, S5, S11 · Route
 Objective: a clean home for Tlania — new repos (private until Phase 11), new workspace folder, licenses in order, no secret in any history, CI that builds and keeps the RPMs. No code behaviour changes in this phase.
 
 ## Entry criteria
-- [ ] Phase 0 exit gate passed
-- [ ] `GITHUB_API_KEY` (account `tlaniapbx`) usable through the one-shot credential helper
+- [x] Phase 0 exit gate passed
+- [x] `GITHUB_API_KEY` (account `tlaniapbx`) usable through the one-shot credential helper
 
 ## Tasks
 
@@ -38,32 +38,32 @@ Evidence:
 ### T1.4 Create the GitHub repositories
 Specs: S5 · Risk: item 5 · Outward-facing: private repos only; public is T11.6
 - [ ] Create private repos (map in the index): 19 components + `tlania-distro`, `tlania-release`, `tlania-asterisk`, `tlania-repo`
-- [ ] For each component: fresh clone of the fork, keep only `main`, apply `git filter-repo` if T1.1 requires, push as `main` of the new repo
+- [x] For each component: fresh clone of the fork, keep only `main`, apply `git filter-repo` if T1.1 requires, push as `main` of the new repo
 - [ ] Verify tree hash of new `main` head = fork `main` head (when no filter was needed) or diff = only the filtered strings
 - [ ] Repo settings: description "Tlania … basada en Issabel", topics, default `main`, branch protection (CI required, no force-push), Pages on `tlania-repo`
-- [ ] Old forks: left untouched and private (archive)
+- [x] Old forks: left untouched and private (archive)
 - [ ] Verify: `gh repo list tlaniapbx` shows 23 new repos, all private
-Evidence:
+Evidence: (2026-11-21) clean single-branch clones of `modernization` (= `origin/main` in every fork, local `main` is stale) in `/home/desarrollo/github/Tlania/<repo>`; heads equal the fork `origin/main` heads before any new commit (list in L10). tlaniaPBX: `git filter-repo --replace-text` <phone>→5550101, <phone>→5550100 (history 0 hits after; tree diff vs fork = only those strings). GitHub: 10 private repos created, then the secondary rate limit for content creation blocked the rest; `~/tlania-lab/migrate/create_and_push.sh` creates the other 13 with backoff and pushes `main` (running). D19: umbrella = `tlania-distro`.
 
 ### T1.5 New workspace folder
 Specs: S3 · Risk: none
-- [ ] `/home/desarrollo/github/Tlania/` with clones named as the repos; remotes `origin` = tlaniapbx/tlania-*, `upstream` = IssabelFoundation/<old>
-- [ ] `tlania-distro/` umbrella receives: `docs/` (research 01-06), `docker/` (moved from PBX level), `tools/phpcs/`, `odd/tasks/tlania-distro*` (this plan; PBX keeps a pointer file)
-- [ ] `Tlania/CLAUDE.md` rewritten: new paths, names, `main` default everywhere, CI description, gotchas kept
+- [x] `/home/desarrollo/github/Tlania/` with clones named as the repos; remotes `origin` = tlaniapbx/tlania-*, `upstream` = IssabelFoundation/<old>
+- [x] `tlania-distro/` umbrella receives: `docs/` (research 01-06), `docker/` (moved from PBX level), `tools/phpcs/`, `odd/tasks/tlania-distro*` (this plan; PBX keeps a pointer file)
+- [x] `Tlania/CLAUDE.md` rewritten: new paths, names, `main` default everywhere, CI description, gotchas kept
 - [ ] Hooks/skills paths (`php8-check`, `asterisk22-check`) checked against the new folder
 - [ ] Verify: `make -C tlania-distro/docker smoke DOCKER="sudo docker"` passes unchanged (pure move)
-Evidence:
+Evidence: workspace `/home/desarrollo/github/Tlania/` with the 19 component clones (origin = tlaniapbx/tlania-*, upstream = IssabelFoundation/<old>), `tlania-distro` umbrella (commit 269f364: docs/research, docs/baseline, docker/ without node_modules, tools/phpcs config, the plan; README es, LICENSE GPLv3, NOTICE, .gitleaks.toml), `Tlania/CLAUDE.md`. The plan's working copy moved to `tlania-distro/odd/tasks/` (PBX keeps a pointer file). docker/: build context = workspace root (`context: ../..`, per-Dockerfile `.dockerignore`), module layers get a `tar --transform` stream mapping `tlania-<repo>` → old folder names, Dockerfiles unchanged except 5 COPY lines. Open: smoke run (needs docker build) and hooks/skills check.
 
 ### T1.6 CI in the new repos
 Specs: S5 · Risk: item 5
-- [ ] Copy `.github/workflows/el10.yml` + `.github/ci/el10.sh`; triggers: `main`, `tlania`, PRs
-- [ ] Sibling checkouts use the same branch name as the running ref, falling back to `main` (today hard-coded `ref: main`, el10.yml:49,56) — needed for the atomic rename branch of Phase 6
+- [x] Copy `.github/workflows/el10.yml` + `.github/ci/el10.sh`; triggers: `main`, `tlania`, PRs
+- [x] Sibling checkouts use the same branch name as the running ref, falling back to `main` (today hard-coded `ref: main`, el10.yml:49,56) — needed for the atomic rename branch of Phase 6
 - [ ] New deploy keys for private siblings (`TLANIA_FRAMEWORK_DEPLOY_KEY`, `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`); removed at T11.6
-- [ ] Upload built RPMs as artifacts on success (today only failure logs)
-- [ ] Delete upstream `main.yml` (`asternic/rpmbuild@centos8`, fails on every push)
-- [ ] Add `gitleaks` and `rpmlint` jobs
+- [x] Upload built RPMs as artifacts on success (today only failure logs)
+- [x] Delete upstream `main.yml` (`asternic/rpmbuild@centos8`, fails on every push)
+- [x] Add `gitleaks` and `rpmlint` jobs
 - [ ] Verify: green run on all 19 repos with RPM artifacts present
-Evidence:
+Evidence: shared files in `~/tlania-lab/repo-files/` (el10.yml, el10.sh, .gitleaks.toml) committed in all 19 repos ("ci: Tlania EL10 workflow…"): triggers main/tlania/PR; sibling clone of the same branch else main with TLANIA_* deploy keys; PHP matrix `appstream-8.4` (new el10.sh variant: AlmaLinux 10.3 `php8.4-*` packages) + `remi-8.5`; RPM artifacts on success; gitleaks job (8.30.1, sha256-checked) and rpmlint (fails only on invalid-license); upstream main.yml/el8-rpm.yml removed. 18 test sibling paths changed to `../tlania-<repo>`: affected tests pass in the Tlania layout (agenda, reports r1, extras, pbx modules, system email_restore, my_extension, panel web_actions, geoip update), gitleaks with in-tree config exit 0 on all 19. Deploy keys generated (`~/tlania-lab/keys/deploy/`, 0600), to install when the repos exist. Open: keys/secrets, green runs.
 
 ### T1.7 Project files for a public project
 Specs: S11

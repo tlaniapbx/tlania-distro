@@ -1,23 +1,24 @@
 # START HERE — resume the Tlania distro work in a new session
-Plan approved by the user on 2026-11-20 ("si aprobado, pero no arranques"). Nothing has been executed: next task is **T0.1**.
+Plan approved 2026-11-20; run started 2026-11-20 (L8). Progress: see the board in the index and its last Log entries.
 
 ## 1. What to read, in this order
-1. `/home/desarrollo/github/PBX/odd/tasks/tlania-distro.md` — index: Specs S1-S13, Decisions D1-D18, progress board, user-pending list U1-U7, Log (read until `## Log`, then the last log entries)
-2. The phase file of the first phase whose Status is not `done` in the board: `/home/desarrollo/github/PBX/odd/tasks/tlania-distro/phase-NN-*.md`
-3. `/home/desarrollo/github/PBX/CLAUDE.md` (workspace rules) and memory `issabel-review-gotchas` (VM and lab gotchas)
+1. `/home/desarrollo/github/Tlania/tlania-distro/odd/tasks/tlania-distro.md` — index: Specs S1-S13, Decisions D1-D18, progress board, user-pending list U1-U7, Log (read until `## Log`, then the last log entries)
+2. The phase file of the first phase whose Status is not `done` in the board: `/home/desarrollo/github/Tlania/tlania-distro/odd/tasks/tlania-distro/phase-NN-*.md`
+3. `/home/desarrollo/github/Tlania/CLAUDE.md` (workspace rules; the old `PBX/CLAUDE.md` describes the archive) and memory `issabel-review-gotchas` (VM and lab gotchas)
 Resume rule: the first unchecked `- [ ]` box of the first unfinished task is where to continue. Reconcile with reality first (git state of the repos, VM state) before trusting a checkbox.
 
 ## 2. Paths
 | What | Path |
 |---|---|
-| Current workspace (19 forks, independent clones, branch `modernization` = `main`) | `/home/desarrollo/github/PBX/` |
-| Plan index / phase files | `PBX/odd/tasks/tlania-distro.md` / `PBX/odd/tasks/tlania-distro/` |
+| Workspace (Tlania repos, branch `main`) | `/home/desarrollo/github/Tlania/` |
+| Old Issabel workspace (frozen archive, forks `tlaniapbx/<repo>`) | `/home/desarrollo/github/PBX/` |
+| Plan index / phase files | `Tlania/tlania-distro/odd/tasks/tlania-distro.md` / `Tlania/tlania-distro/odd/tasks/tlania-distro/` |
 | Plan backup copy (refresh after each phase) | `/home/desarrollo/tlania-lab/plan-backup/` |
-| Research docs | `PBX/docs/01..06-*.md` |
+| Research docs / baseline | `Tlania/tlania-distro/docs/research/`, `Tlania/tlania-distro/docs/baseline/` |
 | VM install procedure (source of Phase 2) | `PBX/issabelPBX/docs/modernization/install-el10/` |
-| VM test harness | `PBX/issabelPBX/tests/real-server/vm.sh` (`VM=172.16.19.105 VMUSER=usuario SSHPASS=…`) |
-| Docker test stack (needs `DOCKER="sudo docker"`) | `PBX/docker/` |
-| PHP 8 lint | `PBX/tools/phpcs/` |
+| VM test harness | `Tlania/tlaniaPBX/tests/real-server/vm.sh` (`VM=172.16.19.105 PSTN=0`; stage order `setup 00 01 02 03 04 05 06 11 10 09`) |
+| Docker test stack (needs `DOCKER="sudo docker"`) | `Tlania/tlania-distro/docker/` |
+| PHP 8 lint | `PBX/tools/phpcs/` (vendor installed) or `Tlania/tlania-distro/tools/phpcs/` after `composer install` |
 | Lab folder (backups, old RPMs, secrets file; outside every repo) | `/home/desarrollo/tlania-lab/` |
 | New workspace (created in T1.5) | `/home/desarrollo/github/Tlania/` |
 | Baseline output until T1.5 exists | `PBX/docs/baseline/vm-2026-11/` (moves to `Tlania/tlania-distro/docs/baseline/`) |

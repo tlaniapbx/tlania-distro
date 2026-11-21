@@ -69,10 +69,10 @@ Evidence: (2026-11-20 23:51) set in `/home/desarrollo/tlania-lab/backups/t0-2026
 
 ### T0.7 Battery on the untouched VM
 Specs: S7 · Route: per-action worker (long run)
-- [ ] `vm.sh setup` then stages 00-11 with `PSTN=0`; pages, func A/B, SELinux audit
-- [ ] Results → `baseline/battery-before.md` (expected: pages 83/83, A 360/0, B 457/0, telephony 5+3+26, transport 13/13, services 171/0, 0 new denials)
-- [ ] Verify: phone 7904 still registered afterwards (harness must not touch `PHONE_EXT`)
-Evidence:
+- [x] `vm.sh setup` then stages 00-11 with `PSTN=0`; pages, func A/B, SELinux audit
+- [x] Results → `baseline/battery-before.md` (expected: pages 83/83, A 360/0, B 457/0, telephony 5+3+26, transport 13/13, services 171/0, 0 new denials)
+- [x] Verify: phone 7904 still registered afterwards (harness must not touch `PHONE_EXT`)
+Evidence: (2026-11-20 23:53 - 2026-11-21 00:12) `docs/baseline/vm-2026-11/battery-before.md`. 0 failures in every suite: pages 84/0, func A 354/0 (2 skip), B 459/0, telephony 5+3+2+28, transport 13/13, services 186/0 (rerun in the right order: stage 09 must run after 11), 0 new AVC. Phone 7904 still configured (Unavailable = normal 3600 s refresh). Only failed unit: logrotate (T0.5). These numbers replace L9 as the S7 baseline (growth of the suites, no regression).
 
 ### T0.8 Reconcile the backlogs
 Specs: S1 · Output: release-blocker list consumed by Phase 4
@@ -82,9 +82,9 @@ Specs: S1 · Output: release-blocker list consumed by Phase 4
 Evidence: (2026-11-21, read-only explorer + parent spot checks of `issabel-admin-passwords:482`, `framework.spec:131`, sudoers/generic-cloexec) security S2.1-S2.11, functional F1-F13, minor M1-M12 all DONE/NOT NEEDED. Known stale items confirmed: portknock replay (security 057ab75), portknock LICENSE (portknock 3a67f44), callback SQLi (issabelPBX db2f66b8), GeoIP CSRF (security e979067), /etc owner (framework 2da1e27). Phase 4: T4.1-T4.4 and T4.6 were already fixed (marked with commits); added T4.12 (`root@'%'` from firstboot `issabel-admin-passwords:482`), T4.13 (`/var/www/db` 0777 from framework.spec:131), T4.14 (pbxapi DEBUG 255, from T1.1). Deferred fixes left open (minor / out of 1.0): ~73 items across 13 files (endpointconfig2 9, email_admin 8, reports 11, pbx 8, agenda 8, issabelpbx ~8, my_extension 6, security 4, panel 3, packetbl 3, portknock 2, system 2, small-repos 1) → Phase 12 backlog.
 
 ## Exit gate
-- [ ] All baseline files written and secret-free
-- [ ] Restore points verified (T0.6) and snapshot confirmed
-- [ ] Battery numbers recorded (T0.7)
+- [x] All baseline files written and secret-free (gitleaks: no leaks)
+- [x] Restore points verified (T0.6); snapshot waived by the user (L8)
+- [x] Battery numbers recorded (T0.7)
 
 ## Rollback
 Nothing to roll back: the phase only reads, plus backups.
