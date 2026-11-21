@@ -107,7 +107,7 @@ install -m 0600 -o root -g root /root/.tlania-test-answers $FIRSTBOOT_ANSWERS
 rm -f /root/.tlania-test-answers
 restorecon -v $FIRSTBOOT_ANSWERS
 # test only: the online Tlania repository (GitHub Pages) is not published yet (Phase 8)
-sed -i '/^\[tlania\]/a skip_if_unavailable=1' /etc/yum.repos.d/tlania.repo
+sed -i '/^\[tlania\(-testing\)\{0,1\}\]/a skip_if_unavailable=1' /etc/yum.repos.d/tlania.repo
 echo "TLANIA-TEST: installed \$(rpm -qa | wc -l) RPMs" > /dev/ttyS0
 %end
 EOF
