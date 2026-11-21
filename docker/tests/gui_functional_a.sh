@@ -219,10 +219,7 @@ hit "_issabelutils: menu color" "200" "$UT" --data "action=changeColorMenu&menuC
 hit "_issabelutils: toggle tab" "200" "$UT" --data "action=saveNeoToggleTab&id_menu=voicemail&action_status=false"
 check "session: re-login with changed password" login guitest1 $UPW $UJ
 J=$AJ
-RG="$base/index.php?menu=registration&rawmode=yes"
-for a in cloudlogin isRegistered getDataRegisterServer showAboutAs showRPMS_Version; do hit "registration: $a" "200" "$RG&action=$a"; done
-hit "registration: validation only (partial form)" "200" "$RG" --data "action=saveregister&contactNameReg=GUITEST&emailReg=a@b.com&emailConfReg=c@d.com"
-check "registration: validation errors returned" has 'Please fill the correct values'
+# registration (cloud.issabel.org) was removed in framework 5.0.0-27 (Tlania T3.1)
 L="$base/index.php?menu=language"
 hit "language: form" "200" "$L"
 hit "language: switch to es" "302" "$L" --data "language=es&save_language=Save"
