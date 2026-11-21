@@ -1,0 +1,29 @@
+.E....................................................W.....  60 / 169 (36%)
+.WEE..WE....E....W.W.E.WE..E................................ 120 / 169 (71%)
+.................................................            169 / 169 (100%)
+
+
+
+PHP CODE SNIFFER REPORT SUMMARY
+--------------------------------------------------------------------------------
+FILE                                                            ERRORS  WARNINGS
+--------------------------------------------------------------------------------
+.../tlania-framework/additionals/usr/share/pear/DB/sqlite3.php  9       0
+.../tlania-framework/framework/html/pbxapi/index.php  1       0
+.../tlania-framework/framework/html/pbxapi/lib/auth.php  0       1
+.../tlania-framework/framework/html/pbxapi/lib/base.php  6       3
+.../tlania-framework/framework/html/pbxapi/lib/image.php  0       10
+.../tlania-framework/framework/html/pbxapi/lib/session.php  0       4
+.../tlania-framework/framework/html/pbxapi/lib/test.php  1       1
+.../tlania-framework/framework/html/pbxapi/lib/web.php  2       1
+.../tlania-framework/framework/html/pbxapi/lib/db/sql.php  3       0
+...ania-framework/framework/html/pbxapi/lib/db/jig/session.php  0       4
+...ia-framework/framework/html/pbxapi/lib/db/mongo/session.php  0       4
+...lania-framework/framework/html/pbxapi/lib/db/sql/mapper.php  1       0
+...ania-framework/framework/html/pbxapi/lib/db/sql/session.php  0       4
+...tlania-framework/framework/html/pbxapi/lib/web/pingback.php  8       0
+--------------------------------------------------------------------------------
+A TOTAL OF 31 ERRORS AND 32 WARNINGS WERE FOUND IN 169 FILES
+--------------------------------------------------------------------------------
+
+Time: 4.54 secs; Memory: 46MB

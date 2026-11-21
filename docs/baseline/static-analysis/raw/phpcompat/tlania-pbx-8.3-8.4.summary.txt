@@ -1,0 +1,19 @@
+.WW..W..................................W.......W........... 60 / 65 (92%)
+.....                                                        65 / 65 (100%)
+
+
+
+PHP CODE SNIFFER REPORT SUMMARY
+--------------------------------------------------------------------------------
+FILE                                                            ERRORS  WARNINGS
+--------------------------------------------------------------------------------
+.../tlania-pbx/modules/qr_batch/libs/phpqrcode/index.php  0       1
+...rc/tlania-pbx/modules/qr_batch/libs/phpqrcode/phpqrcode.php  0       1
+.../tlania-pbx/setup/asterisk/agi-bin/imap.agi  0       1
+.../tlania-pbx/setup/asterisk/agi-bin/wakeconfirm.agi  0       1
+.../tlania-pbx/setup/asterisk/agi-bin/weather.agi  0       1
+--------------------------------------------------------------------------------
+A TOTAL OF 0 ERRORS AND 5 WARNINGS WERE FOUND IN 65 FILES
+--------------------------------------------------------------------------------
+
+Time: 2.26 secs; Memory: 42MB
