@@ -17,17 +17,18 @@ paquetes `tlania-*`, y aplíquela fuera del horario de llamadas.
 
 | Repositorio | Habilitado | Contenido |
 |---|---|---|
-| `tlania` (stable) | sí | Versiones validadas |
-| `tlania-testing` | no | Candidatas a versión, para probar antes de que lleguen a stable |
+| `tlania` (stable) | no | Versiones validadas; vacío hasta la primera versión que no sea alpha |
+| `tlania-testing` | sí | Tlania 0.1.0 alpha y sus actualizaciones |
 | `tlania-source` | no | Paquetes fuente (SRPM) |
 
-Probar una candidata en un equipo de pruebas:
+Tlania 0.1.0 alpha es una prueba de concepto y se publica solo en `tlania-testing`, que viene
+habilitado. Actualizar:
 
 ```sh
-dnf --enablerepo=tlania-testing upgrade
+dnf upgrade
 ```
 
-No use `testing` en producción. La regla de promoción de `testing` a `stable` y la ruta de los
+No use Tlania 0.1.0 alpha en producción. La regla de promoción de `testing` a `stable` y la ruta de los
 arreglos de seguridad están en `<<T8.5: docs/release/updates.md>>`.
 
 ## Firma del repositorio
@@ -71,7 +72,7 @@ versiones 24.x nuevas se publican primero en `testing` `<<T8.5: guía de exclusi
 | Remi 8.5 en sistemas actualizados | decisión D9 (revisada) |
 | Asterisk solo de `tlania`; 24.x por testing | `odd/tasks/tlania-distro/phase-08-repo-signing-release.md` T8.5; `phase-12-post-release.md` T12.3 |
 | `dnf upgrade` | `prototypes.md:138-141` |
-| `dnf --enablerepo=tlania-testing upgrade` | opción estándar de dnf sobre `tlania.repo:21-27`; **no ejecutado todavía** (`<<T8.4>>`: el canal testing se llena con rc1) |
+| `dnf upgrade` | `tlania.repo` de tlania-release (D21: `tlania-testing` habilitado, `tlania` deshabilitado); **no ejecutado todavía** (`<<T8.4>>`: el canal testing se llena con rc1) |
 
 ## Marcadores pendientes
 
