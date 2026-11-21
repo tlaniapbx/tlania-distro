@@ -64,9 +64,9 @@ the current `tlania-asterisk` RPM is built **without** dahdi (`chan_dahdi`) — 
 ## Hard rules (enforced by the proxmox workspace CLAUDE.md)
 
 1. Test VMIDs `200–249` only; never touch VMs `100–109` or CTs `9000–9001`.
-2. Untouchables unchanged: prod PBX `172.16.20.1`, gateway `172.16.20.160`, reference VM
-   `172.16.19.105` (no snapshots/reboots there without the user). U4 is unaffected:
-   hypervisor snapshots of `.105` remain a user decision.
+2. Untouchables: prod PBX `172.16.20.1` and gateway `172.16.20.160`. The former reference VM is
+   retired (user, 2026-11-21: nothing points at it any more): never contact it; every test target
+   is new infrastructure created in this lab.
 3. Secrets never in repos/argv/logs/commits (gitleaks); access only via the
    `pve_auth_header` / `pve_ssh` helpers; no `sshpass -p` inline.
 4. Destructive operations only on resources the session created; report every cleanup.

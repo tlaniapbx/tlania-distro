@@ -547,7 +547,7 @@ tlaniaPBX	docs/modernization/install-el10/10-firewall.md	1	# Paso 10: firewall (
 tlaniaPBX	docs/modernization/install-el10/10-firewall.md	12	`inet issabel`) no convive con firewalld: si firewalld está activo, `fwconfig` solo
 tlaniaPBX	docs/modernization/install-el10/10-firewall.md	20	## Reglas por defecto del firewall de Issabel
 tlaniaPBX	docs/modernization/install-el10/10-firewall.md	38	2. Activar el firewall de Issabel: en la web, **Seguridad → Firewall → Activate
-tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	6	en el Issabel nuevo (`172.16.20.122`, interfaz `ens19`).
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	6	en el Issabel nuevo (`<retired reference VM, 2nd NIC>`, interfaz `ens19`).
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	41	Automatizar la GUI de issabelPBX con `curl` requiere la cabecera `Referer` del
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	45	### Corregido en issabelPBX 2.12.0-9
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	112	del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.

@@ -1,6 +1,6 @@
 # Battery on the untouched reference VM (T0.7, S7)
 
-- VM: 172.16.19.105 (AlmaLinux 10, Issabel modernization install, untouched since L9)
+- VM: <retired reference VM> (AlmaLinux 10, Issabel modernization install, untouched since L9)
 - Run: 2026-11-20 23:53 CST (final.sh start) to 2026-11-21 00:06 CST (stage 11 end)
 - PSTN=0 (no outbound PSTN call); no repository or VM fix applied; no test rerun (no failure occurred)
 
@@ -8,7 +8,7 @@
 
 1. On the VM as root: `cd /root/issabel-install && nohup ./final.sh > final-run-t07.log 2>&1 &`
    (writes `final-start`, `final-audit-mark`, runs `pages_test.sh pages` and `runfunc.sh`)
-2. From the dev machine: `cd issabelPBX/tests/real-server && VM=172.16.19.105 PSTN=0 ./vm.sh setup 00 01 02 03 04 05 06 09 10 11`
+2. From the dev machine: `cd issabelPBX/tests/real-server && VM=<retired reference VM> PSTN=0 ./vm.sh setup 00 01 02 03 04 05 06 09 10 11`
    (SIPp already built, setup only pushed the stage scripts; exit code 0)
 3. AVC count since `final-audit-mark`: `tail -n +$((mark+1)) /var/log/audit/audit.log | grep -c 'type=AVC'`
 4. `asterisk -rx 'pjsip show endpoint 7904'`, `systemctl --failed`
