@@ -1,0 +1,274 @@
+#!/bin/bash
+# shellcheck disable=SC2086,SC2046,SC2015,SC2012  # word lists on purpose; ok/bad always return 0
+# Seam install of every Tlania .deb together (T15.5, boxes 1-6), run as root inside a throwaway
+# systemd container started from tlania/base:deb13-clean (destructive: never on a real system).
+#
+#   tests/deb/seam.sh <phase> [args]      results and logs go to $SEAM_OUT (default /out)
+#
+# Phases, in the order the seam run uses them:
+#   fslist NAME          file list of the system (type + path, volatile trees left out) and the
+#                        dpkg package list: $SEAM_OUT/fs-NAME.txt, $SEAM_OUT/dpkg-NAME.txt
+#   install REPO         REPO is a directory with the .deb files and a Packages index
+#                        (dpkg-scanpackages): added as a trusted file: source, then ONE
+#                        `apt-get install` of every binary package in it except the `tlania`
+#                        metapackage; every package must end "ii" and the log must not say
+#                        "trying to overwrite" (box 1, box 2 install half)
+#   firstboot            /etc/tlania-firstboot.answers (0600 root) and tlania-firstboot.service
+#                        started once; a runtime drop-in sends its tty1 I/O to the journal (a
+#                        container has no tty1); the unit must end inactive with nothing pending
+#   gui                  log in as admin (index.php) and GET index.php?menu=<id> for every row
+#                        of menu.db: each 200 and logged in; /admin/config.php 200 with the same
+#                        session and no login form (box 1)
+#   onepass              box 3: module-sync.log lines of the install run, one applied line per
+#                        module; `tlania-module-sync --check` exits 0; `apt-get install
+#                        --reinstall` of one module leaves menu.db and acl.db identical
+#   clash                box 2: `dpkg -i` of the whole set on the installed system, no
+#                        "trying to overwrite" (tests/deb/file_clash.sh is the static half)
+#   snapshot NAME        comparable state: menus, ACL, every SQLite dump, MariaDB dumps,
+#                        enabled/active units, `nft list table inet tlania` → $SEAM_OUT/snap/NAME
+#   upgrade REPO         replace the apt source with REPO (the rebuilt set) and `apt-get upgrade`
+#   purge-all            `apt-get purge --autoremove` of the whole set (box 5)
+#   purge-order modules|framework
+#                        box 6: purge the module packages first, or tlania-framework first
+#                        (`dpkg --purge --force-depends`), then everything else; no failed
+#                        postrm; lists what remains
+# Each phase prints PASS:/FAIL: lines and ends with "tests: pass=N fail=M" (exit 1 on a FAIL).
+# Passwords used by the run: SEAM_MARIADB_PW / SEAM_ADMIN_PW (test values by default).
+set -u
+OUT=${SEAM_OUT:-/out}
+mkdir -p "$OUT"
+export DEBIAN_FRONTEND=noninteractive
+MPW=${SEAM_MARIADB_PW:-SeamRoot.2026}
+APW=${SEAM_ADMIN_PW:-SeamAdmin.2026}
+SLOG=/var/log/tlania/module-sync.log
+pass=0; fail=0
+ok()  { pass=$((pass + 1)); echo "PASS: $*"; }
+bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
+finish() { echo "tests: pass=$pass fail=$fail"; [ "$fail" -eq 0 ]; exit $?; }
+say() { echo "== $(date +%T) $*"; }
+
+# every binary package of a repository directory, the metapackage left out
+pkgs_of() {
+    local f
+    for f in "$1"/*.deb; do dpkg-deb -f "$f" Package; done | sort -u | grep -vx tlania
+}
+installed_tlania() { dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'tlania*' 2>/dev/null | awk '$1 != "un" {print $2}'; }
+modules() { ls /var/lib/tlania/modules/*.version 2>/dev/null | sed 's|.*/||; s|\.version$||'; }
+
+set_source() { # REPO
+    printf 'deb [trusted=yes] file:%s ./\n' "$1" > /etc/apt/sources.list.d/seam.list
+    # the exit code also counts the other sources (once tlania-release is installed, its
+    # tlania.sources entry); what matters here is that apt sees the packages of REPO
+    apt-get update > "$OUT/apt-update.log" 2>&1 || echo "note: apt-get update exits $? (see apt-update.log: $(grep -E '^(Err|E):' "$OUT/apt-update.log" | grep -v "file:$1" | head -n 2 | xargs))"
+    apt-cache madison tlania-framework | grep -q "file:$1"
+}
+
+phase_fslist() {
+    local name=$1
+    find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /tmp \
+        -o -path /var/tmp -o -path /var/log -o -path /var/cache -o -path /var/lib/apt/lists \
+        -o -path /var/lib/systemd -o -path /var/lib/dpkg -o -path /var/lib/mysql \
+        -o -path /var/lib/php/sessions -o -path /var/lib/php/session-asterisk -o -path /w \
+        -o -path "$OUT" -o -path /repo1 -o -path /repo2 -o -path /etc/apt/sources.list.d/seam.list \) \
+        -prune -o -printf '%y %p\n' 2>/dev/null | sort > "$OUT/fs-$name.txt"
+    find /var/lib/mysql -mindepth 1 -maxdepth 1 -type d -printf 'mysql-db %f\n' 2>/dev/null | sort >> "$OUT/fs-$name.txt"
+    dpkg-query -W -f='${db:Status-Abbrev} ${Package} ${Version}\n' | sort > "$OUT/dpkg-$name.txt"
+    ok "file list $name: $(wc -l < "$OUT/fs-$name.txt") entries, $(grep -c '^ii' "$OUT/dpkg-$name.txt") packages"
+}
+
+phase_install() {
+    local repo=$1 p st
+    pkgs_of "$repo" > "$OUT/pkgs.txt"
+    say "apt source $repo, $(wc -l < "$OUT/pkgs.txt") packages"
+    set_source "$repo" || { bad "apt-get update with $repo (see apt-update.log)"; finish; }
+    say "one apt-get install of the whole set"
+    if apt-get install -y $(cat "$OUT/pkgs.txt") > "$OUT/install.log" 2>&1; then
+        ok "one apt-get install of $(wc -l < "$OUT/pkgs.txt") packages exits 0"
+    else
+        bad "apt-get install exits non-zero (tail of install.log below)"; tail -n 30 "$OUT/install.log"
+    fi
+    [ -f "$SLOG" ] && cp "$SLOG" "$OUT/module-sync.install.log"
+    while read -r p; do
+        st=$(dpkg-query -W -f='${db:Status-Abbrev}' "$p" 2>/dev/null)
+        [ "$st" = "ii " ] || bad "$p status '$st' (want ii)"
+    done < "$OUT/pkgs.txt"
+    [ "$(installed_tlania | grep -cxf "$OUT/pkgs.txt")" = "$(wc -l < "$OUT/pkgs.txt")" ] && ok "every package ii"
+    if grep -q 'trying to overwrite' "$OUT/install.log"; then bad "install.log: trying to overwrite"; grep 'trying to overwrite' "$OUT/install.log"
+    else ok "install.log has no 'trying to overwrite'"; fi
+    grep -E 'Errors were encountered|returned error exit status|^E: ' "$OUT/install.log" && bad "errors in install.log"
+    [ -e /installamp ] && echo "note: /installamp present (install_amp deferred to first boot)"
+}
+
+phase_firstboot() {
+    local s
+    umask 077
+    printf 'TLANIA_MARIADB_PASSWORD=%s\nTLANIA_ADMIN_PASSWORD=%s\n' "$MPW" "$APW" > /etc/tlania-firstboot.answers
+    umask 022
+    mkdir -p /run/systemd/system/tlania-firstboot.service.d
+    printf '[Service]\nStandardInput=null\nStandardOutput=journal\nStandardError=journal\nTTYReset=no\nTTYVHangup=no\n' \
+        > /run/systemd/system/tlania-firstboot.service.d/seam-no-tty.conf
+    systemctl daemon-reload
+    say "tlania-firstboot.service"
+    timeout 900 systemctl start tlania-firstboot.service; s=$?
+    journalctl -u tlania-firstboot.service --no-pager > "$OUT/firstboot.journal" 2>&1
+    [ "$s" = 0 ] && ok "tlania-firstboot.service started and ended (rc 0)" || { bad "tlania-firstboot.service rc $s"; tail -n 30 "$OUT/firstboot.journal"; }
+    [ -e /etc/tlania-firstboot.answers ] && bad "answers file still present" || ok "answers file consumed"
+    for s in /var/lib/tlania-firstboot/pending /var/lib/tlania-firstboot/firewall-pending /installamp; do
+        [ -e "$s" ] && bad "$s still present after first boot"
+    done
+    /usr/libexec/tlania-firstboot/tlania-firstboot --needed && bad "firstboot --needed still says there is work" || ok "nothing pending for first boot"
+    for s in mariadb asterisk apache2 php8.4-fpm; do
+        [ "$(systemctl is-active $s)" = active ] && ok "$s active" || bad "$s not active"
+    done
+    nft list table inet tlania > /dev/null 2>&1 && ok "nft table inet tlania loaded" || bad "no nft table inet tlania"
+}
+
+phase_gui() {
+    local base=https://127.0.0.1 jar=$OUT/cookies.txt id code n=0 badn=0 body
+    rm -f "$jar"
+    curl -sk -c "$jar" -b "$jar" -o /dev/null "$base/index.php"
+    # a good login answers 302 to index.php; -L follows it (GET) and the page must not be the login form
+    code=$(curl -skL -c "$jar" -b "$jar" -o "$OUT/login.html" -w '%{http_code}' \
+        --data-urlencode input_user=admin --data-urlencode "input_pass=$APW" --data-urlencode submit_login=1 "$base/index.php")
+    if [ "$code" = 200 ] && ! grep -q 'name="input_pass"' "$OUT/login.html"; then ok "admin login ($code)"
+    else bad "admin login failed (HTTP $code)"; finish; fi
+    : > "$OUT/gui-menus.txt"
+    body=$(mktemp)
+    for id in $(sqlite3 /var/www/db/menu.db 'select id from menu order by id'); do
+        code=$(curl -sk -c "$jar" -b "$jar" -o "$body" -w '%{http_code}' "$base/index.php?menu=$id")
+        n=$((n + 1))
+        if [ "$code" != 200 ]; then badn=$((badn + 1)); echo "$id $code" >> "$OUT/gui-menus.txt"
+        elif grep -q 'name="input_pass"' "$body"; then badn=$((badn + 1)); echo "$id $code login-form" >> "$OUT/gui-menus.txt"
+        else echo "$id $code" >> "$OUT/gui-menus.txt"; fi
+    done
+    [ "$badn" = 0 ] && ok "all $n menu pages 200 and logged in" || { bad "$badn of $n menu pages not 200/logged in"; grep -v ' 200$' "$OUT/gui-menus.txt"; }
+    code=$(curl -sk -c "$jar" -b "$jar" -o "$body" -w '%{http_code}' "$base/admin/config.php")
+    cp "$body" "$OUT/admin-config.html"
+    if [ "$code" = 200 ] && ! grep -qiE 'type="password"|name="password"' "$body"; then ok "/admin/config.php 200 without a separate login"
+    else bad "/admin/config.php HTTP $code or login form"; fi
+    code=$(curl -sk -o /dev/null -w '%{http_code}' "$base/admin/config.php?display=extensions")
+    echo "note: /admin/config.php without a session answers $code"
+    rm -f "$body"
+}
+
+dumps() { # DIR: menu.db and acl.db dumps
+    sqlite3 /var/www/db/menu.db .dump > "$1/menu.sql"; sqlite3 /var/www/db/acl.db .dump > "$1/acl.sql"
+}
+
+phase_onepass() {
+    local m c t d1 d2 one=module
+    [ -f "$OUT/module-sync.install.log" ] || { bad "no module-sync log from the install phase"; finish; }
+    # lines written during the install run (the log was empty before it)
+    cp "$OUT/module-sync.install.log" "$OUT/onepass.log"
+    for m in $(modules); do
+        c=$(awk -v p="$m" '$2 == p && ($3 == "install" || $3 == "update") && $4 == "ok"' "$OUT/onepass.log" | wc -l)
+        t=$(awk -v p="$m" '$2 == p' "$OUT/onepass.log" | awk '{print $3 "=" $4}' | paste -sd, -)
+        if [ "$c" = 1 ]; then ok "$m applied once ($t)"; else bad "$m applied $c times ($t)"; fi
+    done
+    [ "$(modules | wc -l)" -gt 0 ] || bad "no module records in /var/lib/tlania/modules"
+    tlania-module-sync --check > "$OUT/check.txt" 2>&1; c=$?
+    [ "$c" = 0 ] && ok "tlania-module-sync --check exits 0" || { bad "tlania-module-sync --check exits $c"; cat "$OUT/check.txt"; }
+    one=$(modules | head -1)
+    d1=$(mktemp -d); d2=$(mktemp -d); dumps "$d1"
+    apt-get install -y --reinstall "$one" > "$OUT/reinstall.log" 2>&1 || bad "apt-get install --reinstall $one"
+    dumps "$d2"
+    if diff -r "$d1" "$d2" > "$OUT/reinstall.diff"; then ok "--reinstall $one: menu.db and acl.db identical"
+    else bad "--reinstall $one changed menu.db/acl.db"; head -n 20 "$OUT/reinstall.diff"; fi
+    rm -rf "$d1" "$d2"
+}
+
+phase_clash() {
+    local repo=$1 f set=""
+    for f in "$repo"/*.deb; do [ "$(dpkg-deb -f "$f" Package)" = tlania ] || set="$set $f"; done
+    dpkg -i $set > "$OUT/dpkg-i.log" 2>&1 || echo "note: dpkg -i exit $? (see dpkg-i.log)"
+    if grep -q 'trying to overwrite' "$OUT/dpkg-i.log"; then bad "dpkg -i of the whole set: trying to overwrite"; grep 'trying to overwrite' "$OUT/dpkg-i.log"
+    else ok "dpkg -i of the whole set ($(echo $set | wc -w) files, metapackage left out): no 'trying to overwrite'"; fi
+    grep -E 'returned error exit status|dependency problems' "$OUT/dpkg-i.log" && bad "dpkg -i of the whole set reported errors"
+}
+
+phase_snapshot() {
+    local d=$OUT/snap/$1 f db
+    rm -rf "$d"; mkdir -p "$d/sqlite" "$d/mysql"
+    for f in /var/www/db/*.db; do sqlite3 "$f" .dump > "$d/sqlite/$(basename "$f").sql"; done
+    cp "$d/sqlite/menu.db.sql" "$d/menus.sql"; cp "$d/sqlite/acl.db.sql" "$d/acl.sql"
+    for db in $(mariadb -N -e 'show databases' | grep -vxE 'information_schema|performance_schema|sys|mysql'); do
+        mariadb-dump --skip-dump-date --skip-extended-insert --order-by-primary --routines "$db" > "$d/mysql/$db.sql" 2>&1
+    done
+    mariadb -N -e "select user,host from mysql.user order by 1,2" > "$d/mysql/users.txt"
+    systemctl list-unit-files --state=enabled --no-legend | awk '{print $1}' | sort > "$d/units-enabled.txt"
+    systemctl list-units --state=active --no-legend --plain | awk '{print $1}' | grep -vE '^(session-|user@|run-|systemd-|dev-|sys-)' | sort > "$d/units-active.txt"
+    nft list table inet tlania > "$d/nft.txt" 2>&1
+    ls /var/lib/tlania/modules > "$d/module-state.txt"
+    ok "snapshot $1: $(find "$d" -type f | wc -l) files"
+}
+
+phase_upgrade() {
+    local repo=$1 p v
+    set_source "$repo" || { bad "apt-get update with $repo"; finish; }
+    [ -f "$SLOG" ] && wc -l < "$SLOG" > "$OUT/upgrade.slog-start"
+    apt-get -y upgrade > "$OUT/upgrade.log" 2>&1 && ok "apt-get upgrade exits 0" || { bad "apt-get upgrade failed"; tail -n 30 "$OUT/upgrade.log"; }
+    grep -qE 'kept back' "$OUT/upgrade.log" && bad "packages kept back" && sed -n '/kept back/,/^[0-9]/p' "$OUT/upgrade.log"
+    while read -r p; do
+        v=$(dpkg-query -W -f='${Version}' "$p")
+        case $v in *+seam*) ;; *) bad "$p not upgraded ($v)" ;; esac
+    done < "$OUT/pkgs.txt"
+    ok "upgrade versions checked"
+    [ -f "$SLOG" ] && tail -n +"$(( $(cat "$OUT/upgrade.slog-start") + 1 ))" "$SLOG" > "$OUT/module-sync.upgrade.log"
+    tlania-module-sync --check > "$OUT/check-upgrade.txt" 2>&1 && ok "--check 0 after upgrade" || bad "--check after upgrade: $(cat "$OUT/check-upgrade.txt")"
+}
+
+phase_purge_all() {
+    apt-get purge -y --autoremove $(installed_tlania) > "$OUT/purge-all.log" 2>&1 && ok "apt-get purge --autoremove of the whole set exits 0" \
+        || { bad "purge of the whole set failed"; tail -n 30 "$OUT/purge-all.log"; }
+    grep -E 'returned error exit status|post-removal' "$OUT/purge-all.log" && bad "a maintainer script failed during purge"
+    [ -z "$(installed_tlania)" ] && ok "no tlania package left" || bad "left: $(installed_tlania | xargs)"
+}
+
+phase_purge_order() {
+    local how=$1 mods rest log=$OUT/purge-$1.log
+    mods=$(for m in $(modules); do dpkg-query -W "$m" > /dev/null 2>&1 && echo "$m"; done | grep -vx tlania-framework | xargs)
+    : > "$log"
+    if [ "$how" = modules ]; then
+        say "modules first: $mods"
+        dpkg --purge --force-depends $mods >> "$log" 2>&1 || bad "dpkg --purge of the modules exits non-zero"
+    else
+        say "tlania-framework first"
+        dpkg --purge --force-depends tlania-framework tlania-framework-themes-extra >> "$log" 2>&1 || bad "dpkg --purge tlania-framework exits non-zero"
+        dpkg --purge --force-depends $mods >> "$log" 2>&1 || bad "dpkg --purge of the modules after the framework exits non-zero"
+    fi
+    rest=$(installed_tlania | xargs)
+    apt-get purge -y --autoremove $rest >> "$log" 2>&1 || bad "apt-get purge of the rest ($rest) exits non-zero"
+    if grep -E 'post-removal|returned error exit status|subprocess .* returned' "$log"; then bad "failed maintainer script ($how first)"
+    else ok "purge $how first: no failed postrm"; fi
+    [ -z "$(installed_tlania)" ] && ok "nothing tlania left installed" || bad "left: $(installed_tlania | xargs)"
+    {
+        echo "# remains after purge ($how first)"
+        dpkg -l | awk '$1 == "rc" {print "rc " $2}'
+        mariadb -N -e 'show databases' 2>/dev/null | grep -vxE 'information_schema|performance_schema|sys|mysql' | sed 's/^/mysql-db /'
+        mariadb -N -e "select concat(user,'@',host) from mysql.user where user not in ('root','mysql','mariadb.sys','')" 2>/dev/null | sed 's/^/mysql-user /'
+        for d in /var/www/db /var/www/html /var/lib/tlania /etc/tlania* /var/lib/asterisk /etc/asterisk /var/spool/asterisk /var/log/tlania /var/log/asterisk; do
+            [ -e "$d" ] && echo "path $d ($(find "$d" 2>/dev/null | wc -l) entries)"
+        done
+        nft list table inet tlania > /dev/null 2>&1 && echo "nft table inet tlania still loaded"
+        systemctl list-unit-files --no-legend 2>/dev/null | grep -iE 'tlania|asterisk' | sed 's/^/unit /'
+    } > "$OUT/remains-$how.txt"
+    cat "$OUT/remains-$how.txt"
+}
+
+[ "$(id -u)" = 0 ] || { bad "runs as root"; finish; }
+[ -d /run/systemd/system ] || { bad "systemd is PID 1"; finish; }
+phase=${1:-}; shift || true
+case $phase in
+    fslist) phase_fslist "${1:?NAME}" ;;
+    install) phase_install "${1:?REPO}" ;;
+    firstboot) phase_firstboot ;;
+    gui) phase_gui ;;
+    onepass) phase_onepass ;;
+    clash) phase_clash "${1:?REPO}" ;;
+    snapshot) phase_snapshot "${1:?NAME}" ;;
+    upgrade) phase_upgrade "${1:?REPO}" ;;
+    purge-all) phase_purge_all ;;
+    purge-order) phase_purge_order "${1:?modules|framework}" ;;
+    *) sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2 ;;
+esac
+finish
