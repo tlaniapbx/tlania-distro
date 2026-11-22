@@ -53,7 +53,7 @@ Tipos: `int` (entero ≥ 0 salvo que se diga otra cosa), `str`, `bool`, `sha256`
 | `source` | objeto | sí | sistema de origen (abajo) |
 | `versions` | objeto | sí | versiones de los componentes del origen (abajo) |
 | `mariadb` | objeto | sí | servidor y bases de datos (abajo) |
-| `sqlite` | lista | sí | una entrada por `/var/www/db/*.db` (puede estar vacía) |
+| `sqlite` | lista | sí | una entrada por `/var/www/db/*.db` cuyo ítem no es `regenerar` (puede estar vacía); los `regenerar` presentes van a `skipped` con `not-applicable` |
 | `files` | lista | sí | una entrada por `files/<item_id>.tar` |
 | `astdb` | objeto o `null` | sí | `null` si el origen no tiene astdb |
 | `packages` | lista | sí | paquetes instalados |
@@ -161,7 +161,16 @@ Coherencia que comprueba la importación antes de cualquier paso (cada fallo es 
 4. Cada `item` no nulo existe en el `path-map.tsv` de la versión instalada de Tlania; un ítem con manejador `regenerar` nunca trae archivo.
 5. Los miembros de cada tar cumplen las reglas de `be_safe_extract` (tlania-system `backupengine:1067`).
 
-## 4. Códigos de advertencia
+## 4. Códigos de salida de `tlania-export`
+
+| Código | Significado |
+|---|---|
+| `0` | exportación escrita (o `--dry-run` encontró todas las precondiciones cumplidas) |
+| `1` | una precondición se rechazó; el mensaje la nombra y no queda nada a medias (sistema Debian, origen no EL, falta `/etc/issabel.conf` y `/etc/tlania.conf`, `DIR` no vacío o inválido, MariaDB sin credenciales o sin respuesta, espacio libre menor que el doble de los datos, `sqlite3` ausente o copia que no pasa `integrity_check`, fallo de un volcado, un conteo o un archivo, frase de cifrado o `gpg` ausentes) |
+| `2` | uso incorrecto (opción o ítem desconocido, falta un valor) o no se ejecutó como root |
+| `130`, `143` | interrumpida: queda `DIR.partial` (0700) y nunca un archivo de credenciales |
+
+## 5. Códigos de advertencia
 
 La importación repite cada advertencia en su informe; un código desconocido se muestra tal cual y nunca es fatal.
 
@@ -182,7 +191,7 @@ La importación repite cada advertencia en su informe; un código desconocido se
 | `untested_source` | `null` | familia u sistema fuera de la matriz probada (CentOS 7, Rocky 8, AlmaLinux 10) |
 | `secrets_in_clear` | `null` | exportación sin `--passphrase-file`: contiene hashes de contraseñas y secretos en claro |
 
-## 5. Ejemplo
+## 6. Ejemplo
 
 Sistema ficticio `el10-issabel` reducido a pocas tablas y archivos (las sumas son ilustrativas; las formas y los nombres son los reales). `inventory_check.sh` comprueba que el bloque es JSON válido y que cada `item` existe en el mapa de rutas.
 
@@ -332,9 +341,9 @@ c8672fe70b89a8c97f53ed2014c8d181ded4d957c950913c7e29cb19f15e1d08  sqlite/acl.db
 979bf8cbd44a1a7bb16dae7d8f2ee7ec11731a14bbae30e62508b45f8db04f09  sqlite/menu.db
 ```
 
-## 6. Decisiones de T18.1 que fija este contrato
+## 7. Decisiones de T18.1 que fija este contrato
 
 - **T18.1-D1** El mapa de rutas incluye también las bases de datos (pseudo-ruta `mariadb:<db>`), de modo que la importación decide cada ítem desde un solo archivo; el manejador es `copiar`, `regenerar` o `informar` y no hay un cuarto valor.
-- **T18.1-D2** La exportación toma todos los `/var/www/db/*.db` y todas las bases de datos no del sistema, tengan fila o no; lo que no tiene fila se informa (`unknown_sqlite`, `unknown_database`) y nunca se instala.
+- **T18.1-D2** La exportación toma todos los `/var/www/db/*.db` y todas las bases de datos no del sistema, tengan fila o no, **salvo los ítems `regenerar`**, que nunca traen archivo (regla de coherencia 4) y aparecen en `skipped` con `not-applicable`; lo que no tiene fila se informa (`unknown_sqlite`, `unknown_database`) y nunca se instala. (Aclarado 2026-11-21: la versión anterior decía "todos" sin excepción y contradecía la regla 4; T18.2 siguió la regla 4.)
 - **T18.1-D3** La astdb se exporta por defecto como copia `.backup` de `astdb.sqlite3` (formato `sqlite`) y no como `astdb.txt`: la salida de `database show` rellena claves y valores con espacios (`%-50s: %-25s`) y no se puede invertir sin pérdida; el texto queda solo para un Asterisk sin astdb SQLite. Cambia la casilla de T18.2 "astdb: `asterisk -rx 'database show'` a `astdb.txt` …" y la estructura de T18.1b (`astdb.txt` → `astdb/astdb.sqlite3`).
 - **T18.1-D4** Los informes `report/etc-asterisk.txt` y `report/config-leftovers.txt` se añaden a la lista de la fase; `warnings`, `skipped`, `reports`, `item`, `content_bytes`, `source.family`, `versions.gui_package` y `databases[].character_set/collation` se añaden a los campos de la fase.
