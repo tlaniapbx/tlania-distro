@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repositorio APT de Tlania</title>
+<style>
+body { font-family: sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+pre, code { background: #f2f2f2; }
+pre { padding: .75rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>Repositorio APT de Tlania</h1>
+<p>Tlania 0.1.0 alpha es una prueba de concepto: no apta para producción.
+Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el proyecto Debian.
+Este repositorio contiene solo paquetes de Tlania; el sistema base sigue usando los espejos de Debian.</p>
+
+<h2>Huella de la clave de firma</h2>
+<p>Compruebe la huella antes de confiar en el anillo de claves:</p>
+<p>
+@FINGERPRINTS@
+</p>
+
+<h2>Añadir el repositorio a mano (Debian 13 «trixie», amd64)</h2>
+<pre>
+# 1. Anillo de claves: descargar, comprobar la suma y la huella (debe coincidir con la de arriba)
+wget https://tlaniapbx.github.io/tlania-repo/tlania-archive-keyring.pgp
+wget https://tlaniapbx.github.io/tlania-repo/tlania-archive-keyring.pgp.sha256
+sha256sum -c tlania-archive-keyring.pgp.sha256
+gpg --show-keys tlania-archive-keyring.pgp
+sudo install -D -m 0644 tlania-archive-keyring.pgp /etc/apt/keyrings/tlania-bootstrap.pgp
+
+# 2. Origen deb822 provisional, solo para instalar los dos paquetes de Tlania
+sudo tee /etc/apt/sources.list.d/tlania-bootstrap.sources &lt;&lt;'FIN'
+Types: deb
+URIs: https://tlaniapbx.github.io/tlania-repo/debian
+Suites: tlania-13-testing
+Components: main
+Architectures: amd64
+Signed-By: /etc/apt/keyrings/tlania-bootstrap.pgp
+FIN
+sudo apt-get update
+sudo apt-get install tlania-archive-keyring tlania-release
+
+# 3. Retirar el origen provisional: tlania-release instala el definitivo
+sudo rm /etc/apt/sources.list.d/tlania-bootstrap.sources /etc/apt/keyrings/tlania-bootstrap.pgp
+sudo apt-get update
+</pre>
+<p><code>tlania-release</code> instala <code>/etc/apt/sources.list.d/tlania.sources</code>
+(canal <code>tlania-13-testing</code> habilitado, <code>tlania-13</code> y fuentes deshabilitados) con
+<code>Signed-By: /usr/share/keyrings/tlania-archive-keyring.pgp</code>, el archivo de <code>tlania-archive-keyring</code>.
+Mientras existan los dos orígenes, <code>apt-get update</code> falla por valores distintos de <code>Signed-By</code>: por eso el paso 3.</p>
+
+<h2>Canales</h2>
+<ul>
+<li><code>tlania-13-testing</code>: canal de pruebas, el único con paquetes durante la alpha.</li>
+<li><code>tlania-13</code>: canal estable, vacío hasta la primera versión no alpha.</li>
+</ul>
+
+<p>Documentación: <code>docs/release/repository.md</code> y <code>docs/release/updates.md</code> en el repositorio
+<a href="https://github.com/tlaniapbx/tlania-distro">tlania-distro</a>.</p>
+</body>
+</html>

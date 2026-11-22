@@ -1,0 +1,303 @@
+# Release workflow of the Tlania APT repository (T16.3, D35).
+#
+# Started by hand only (workflow_dispatch). Jobs, in order:
+#   collect  no signing secret. For each repository of repo/components.list: resolve the tag to a
+#            commit, require a successful deb13 run on that exact commit, download its artifact,
+#            then repo/collect.sh checks every checksum. Also fetches the currently published tree.
+#            Credential: TLANIA_ARTIFACTS_TOKEN (fine-grained, read-only: Actions + Contents on the
+#            21 repositories and tlania-repo; not needed once they are public, T20.6). It never
+#            reaches another job.
+#   publish  environment release. The signing subkey is imported from the secret through stdin
+#            into a throwaway GNUPGHOME (SHA-512 gpg.conf), gated by repo/check-key.sh, then
+#            repo/publish.sh signs the new snapshot. The last step always kills the agent and
+#            shreds the home.
+#   verify   clean debian:13 container: only tlania-archive-keyring + tlania-release of this run,
+#            the tree served on 127.0.0.1, apt-get update (sqv) with no W:/E:, install tlania-branding.
+#   deploy   only when dry_run is false: pushes the tree to the host. Its last step alone holds
+#            the write credential (TLANIA_REPO_DEPLOY_KEY, deploy key with write access to
+#            tlaniapbx/tlania-repo). The host follows D36 (docs/release/repository.md).
+#
+# A dry run (the default) stops after verify; the signed tree is the artifact "tlania-repo-tree".
+# Until the repositories are public there is no required reviewer on environment release: every
+# non-dry run is started by the user or with the user's explicit OK.
+name: Release (APT repository)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag name present on the 21 code repositories (repo/components.list)
+        required: true
+        type: string
+      channel:
+        description: testing publishes a new snapshot; stable is refused while the version carries alpha (D21)
+        required: true
+        type: choice
+        options: [testing, stable]
+        default: testing
+      dry_run:
+        description: Build, sign and verify into an artifact only; never touch the host
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tlania-release
+  cancel-in-progress: false
+
+env:
+  # signing subkey of the Tlania key (primary A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A),
+  # docs/release/key-rotation.md; update both here on rotation
+  SIGNING_SUBKEY: F612214267D887A14FCB03FA8FB57350DD0CF4F7
+  PRIMARY_KEY: A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
+  # same digest as docker/deb-build/Dockerfile (debian 13.7 amd64)
+  DEBIAN_IMAGE: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container:
+      image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag }}
+      CHANNEL: ${{ inputs.channel }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Tools
+        run: |
+          apt-get -qq update
+          apt-get -y -qq install --no-install-recommends ca-certificates git gh dpkg-dev
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: tlania-distro
+      - name: Check inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $TAG =~ ^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$ ]] || { echo "::error::invalid tag name"; exit 1; }
+          if [ "$CHANNEL" = stable ] && [[ ${TAG,,} == *alpha* ]]; then
+            echo "::error::channel stable is refused while the version carries alpha (D21)"; exit 1
+          fi
+      - name: Download the deb13 artifacts of the tagged commits
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.TLANIA_ARTIFACTS_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/artifacts"
+          grep -vE '^\s*(#|$)' tlania-distro/repo/components.list | while read -r repo; do
+            sha=$(gh api "repos/tlaniapbx/$repo/commits/$TAG" --jq .sha) || { echo "::error::$repo: tag $TAG not found"; exit 1; }
+            run=$(gh run list -R "tlaniapbx/$repo" --workflow deb13.yml --commit "$sha" --status success \
+                  --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run" ] || { echo "::error::$repo: no successful deb13 run on $sha"; exit 1; }
+            gh run download "$run" -R "tlaniapbx/$repo" -n "debs-$repo-$sha" -D "$RUNNER_TEMP/artifacts/$repo"
+            echo "$repo $TAG $sha run $run"
+          done
+          # the currently published tree: pool for the version check, signed manifests for publish.sh
+          mkdir -p "$RUNNER_TEMP/tree-before"
+          if git ls-remote "https://x-access-token:$GH_TOKEN@github.com/tlaniapbx/tlania-repo.git" HEAD 2>/dev/null | grep -q .; then
+            git clone -q --depth 1 "https://x-access-token:$GH_TOKEN@github.com/tlaniapbx/tlania-repo.git" "$RUNNER_TEMP/tree-before"
+            rm -rf "$RUNNER_TEMP/tree-before/.git"
+          fi
+      - name: Check checksums and versions (repo/collect.sh)
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tlania-distro/repo/collect.sh "$RUNNER_TEMP/collected" "$RUNNER_TEMP/tree-before/debian/pool" "$RUNNER_TEMP"/artifacts/*
+          # trust anchor of this release, even when identical files were already published (and
+          # therefore skipped by collect.sh); checksums were verified by collect.sh above
+          mkdir -p "$RUNNER_TEMP/trust"
+          cp "$RUNNER_TEMP"/artifacts/tlania-release/tlania-archive-keyring_*.deb "$RUNNER_TEMP"/artifacts/tlania-release/tlania-release_*.deb "$RUNNER_TEMP/trust/"
+          ver=$(dpkg-deb -f "$(ls "$RUNNER_TEMP"/trust/tlania-release_*.deb | head -1)" Version)
+          if [ "$CHANNEL" = stable ] && [[ $ver == *alpha* ]]; then
+            echo "::error::channel stable is refused: tlania-release $ver carries alpha (D21)"; exit 1
+          fi
+          (cd "$RUNNER_TEMP/collected" && sha256sum -- * > SHA256SUMS)
+          (cd "$RUNNER_TEMP/trust" && sha256sum -- * > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: collected
+          path: ${{ runner.temp }}/collected/
+          retention-days: 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: trust
+          path: ${{ runner.temp }}/trust/
+          retention-days: 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tree-before
+          path: ${{ runner.temp }}/tree-before/
+          retention-days: 3
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    container:
+      image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.tag }}
+      CHANNEL: ${{ inputs.channel }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Tools (the aptly/gnupg subset of tlania/deb-build:13, same Debian base)
+        run: |
+          apt-get -qq update
+          apt-get -y -qq install --no-install-recommends ca-certificates aptly gnupg dpkg-dev
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: tlania-distro
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: collected
+          path: ${{ runner.temp }}/collected
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: trust
+          path: ${{ runner.temp }}/trust
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        continue-on-error: true
+        with:
+          name: tree-before
+          path: ${{ runner.temp }}/tree
+      - name: Keyring from the tlania-archive-keyring package of this release
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/collected" && sha256sum -c --quiet SHA256SUMS && rm SHA256SUMS)
+          cd "$RUNNER_TEMP/trust" && sha256sum -c --quiet SHA256SUMS
+          deb=$(ls tlania-archive-keyring_*.deb | head -1)
+          dpkg-deb --fsys-tarfile "$deb" | tar -xO ./usr/share/keyrings/tlania-archive-keyring.pgp > "$RUNNER_TEMP/keyring.pgp"
+          got=$(gpg --batch --show-keys --with-colons "$RUNNER_TEMP/keyring.pgp" | awk -F: '/^pub/ {p = 1; next} p && /^fpr/ {print $10; p = 0}')
+          echo "keyring primary: $got"
+          echo "$got" | grep -qx "$PRIMARY_KEY" || { echo "::error::keyring does not hold the pinned primary key"; exit 1; }
+      - name: Import the signing subkey (stdin only) and check it
+        shell: bash
+        env:
+          TLANIA_SIGNING_KEY: ${{ secrets.TLANIA_SIGNING_KEY }}
+          TLANIA_SIGNING_PASSPHRASE: ${{ secrets.TLANIA_SIGNING_PASSPHRASE }}
+        run: |
+          set +x
+          set -euo pipefail
+          home=$(mktemp -d /tmp/tlania-gnupg.XXXXXX)
+          chmod 700 "$home"
+          echo "TLANIA_GNUPGHOME=$home" >> "$GITHUB_ENV"
+          export GNUPGHOME=$home
+          # without these lines GnuPG signs with SHA-256 (docs/release/key-rotation.md)
+          printf 'digest-algo SHA512\npersonal-digest-preferences SHA512\ncert-digest-algo SHA512\n' > "$home/gpg.conf"
+          printf '%s\n' "$TLANIA_SIGNING_KEY" | gpg --batch --quiet --import 2>/dev/null
+          (umask 077; printf '%s' "$TLANIA_SIGNING_PASSPHRASE" > "$home/passphrase")
+          # fails unless: primary is sec# (absent), the subkey is the pinned one, >= 90 days left
+          bash tlania-distro/repo/check-key.sh "$SIGNING_SUBKEY" 90
+      - name: Publish and sign (repo/publish.sh)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GNUPGHOME=$TLANIA_GNUPGHOME TLANIA_PASSPHRASE_FILE=$TLANIA_GNUPGHOME/passphrase
+          export TLANIA_SIGNING_KEY_FPR=$SIGNING_SUBKEY TLANIA_KEYRING=$RUNNER_TEMP/keyring.pgp
+          export TLANIA_APTLY_ROOT=$(mktemp -d /tmp/tlania-aptly.XXXXXX) TLANIA_PUBLISH_ROOT=$RUNNER_TEMP/tree
+          mkdir -p "$TLANIA_PUBLISH_ROOT"
+          if [ "$CHANNEL" = testing ]; then
+            bash tlania-distro/repo/publish.sh testing "$TAG" "$RUNNER_TEMP/collected"
+          else
+            bash tlania-distro/repo/publish.sh promote "$TAG"
+          fi
+          du -sb "$TLANIA_PUBLISH_ROOT" "$TLANIA_PUBLISH_ROOT"/* | sort -n
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tlania-repo-tree
+          path: ${{ runner.temp }}/tree/
+          retention-days: 7
+      - name: Remove the key material
+        if: always()
+        shell: bash
+        run: |
+          if [ -n "${TLANIA_GNUPGHOME:-}" ] && [ -d "$TLANIA_GNUPGHOME" ]; then
+            GNUPGHOME=$TLANIA_GNUPGHOME gpgconf --kill all || true
+            find "$TLANIA_GNUPGHOME" -type f -exec shred -u {} + || true
+            rm -rf "$TLANIA_GNUPGHOME"
+          fi
+          echo "key material removed"
+
+  verify:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: tlania-repo-tree
+          path: ${{ runner.temp }}/www
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: trust
+          path: ${{ runner.temp }}/trust
+      - name: Clean debian:13 trusts the run through the keyring only (apt 3.0 / sqv)
+        shell: bash
+        run: |
+          set -euo pipefail
+          port=8765
+          python3 -m http.server --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" "$port" > "$RUNNER_TEMP/http.log" 2>&1 &
+          sleep 2
+          (cd "$RUNNER_TEMP/trust" && sha256sum -c --quiet SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/debs"
+          cp "$RUNNER_TEMP"/trust/tlania-archive-keyring_*.deb "$RUNNER_TEMP"/trust/tlania-release_*.deb "$RUNNER_TEMP/debs/"
+          docker run --rm -i --network host -e PORT="$port" -v "$RUNNER_TEMP/debs:/debs:ro" "$DEBIAN_IMAGE" bash -s <<'EOF'
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          dpkg -i /debs/tlania-archive-keyring_*.deb /debs/tlania-release_*.deb
+          # same sources file as installed, pointed at the local copy of the tree
+          sed -i "s|^URIs: .*|URIs: http://127.0.0.1:$PORT/debian|" /etc/apt/sources.list.d/tlania.sources
+          apt-get update 2>&1 | tee /tmp/update.log
+          if grep -qE '^(W: |E: |Err:)' /tmp/update.log; then echo "apt-get update printed a warning or error"; exit 1; fi
+          apt-get install -y tlania-branding
+          echo "verify: ok"
+          EOF
+
+  deploy:
+    needs: [publish, verify]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: tlania-repo-tree
+          path: ${{ runner.temp }}/tree
+      - name: Push the tree to tlaniapbx/tlania-repo (the only step with write access)
+        shell: bash
+        env:
+          TLANIA_REPO_DEPLOY_KEY: ${{ secrets.TLANIA_REPO_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          k=$(mktemp -d)
+          trap 'rm -rf "$k"' EXIT
+          (umask 077; printf '%s\n' "$TLANIA_REPO_DEPLOY_KEY" > "$k/key")
+          export GIT_SSH_COMMAND="ssh -i $k/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone -q --depth 1 git@github.com:tlaniapbx/tlania-repo.git "$k/site" || git init -q -b main "$k/site"
+          find "$k/site" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/tree/." "$k/site/"
+          touch "$k/site/.nojekyll"
+          cd "$k/site"
+          git add -A
+          git -c user.name="Tlania release" -c user.email="release@tlania.invalid" commit -q -m "Publish $TAG"
+          git push -q origin HEAD:main

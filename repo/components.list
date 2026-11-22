@@ -1,0 +1,24 @@
+# The 21 code repositories whose packages make up a Tlania release (github.com/tlaniapbx/<name>).
+# Read by .github/workflows/release.yml (one tag name must exist on every one of them) and by
+# iso/sources-list.sh (source package name = repository name lower-cased, "_" -> "-").
+tlania-framework
+tlania-firstboot
+tlania-config_helpers
+tlaniaPBX
+tlania-pbx
+tlania-system
+tlania-security
+tlania-email_admin
+tlania-reports
+tlania-agenda
+tlania-endpointconfig2
+tlania-my_extension
+tlania-extras
+tlania-storage
+tlania-geoip
+tlania-packetbl
+tlania-portknock
+tlania-prosody-auth
+tlania-control-panel
+tlania-asterisk
+tlania-release
