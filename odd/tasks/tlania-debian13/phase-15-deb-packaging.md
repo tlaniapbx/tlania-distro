@@ -111,7 +111,8 @@ Writers launched together, disjoint repos, each with `## Allowed edit surfaces`,
   - Evidence: tlania-firstboot e30119a (GitHub deb13 run 45018169216 green, lifecycle 37/0, gentle-ai approved review-eb8f2493a0b8a569), tlania-config_helpers 0eabc2f (run 45018037230 green, review-352bd6ded71c9458); L38. First-boot contract for T16.1 recorded in L38.
 - [ ] W3 tlania-pbx, tlania-my_extension, tlania-extras, tlania-control-panel
 - [ ] W4 tlania-system, tlania-storage, tlania-reports, tlania-agenda
-- [ ] W5 tlania-security, tlania-portknock (compiled), tlania-packetbl (compiled), tlania-geoip (compiled, bundled libGeoIP)
+- [x] W5 tlania-security, tlania-portknock (compiled), tlania-packetbl (compiled), tlania-geoip (compiled, bundled libGeoIP)
+  - Evidence: GitHub deb13 green — tlania-security f3ea666 (run 45027172500), tlania-portknock a240d2b (45027176697), tlania-packetbl 7c75540 (45027492185), tlania-geoip 9d29dc8 (45027434376); gentle-ai approved (L40); security lifecycle 36/0 in tlania/base:deb13-clean; spec/build/el10 removed afterwards (security e2b4cf1, portknock 16f4763, packetbl 313ff36, geoip 73bd085, each reviewed).
 - [ ] W6 tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2
 - [ ] Per repo: packaging tests rewritten to assert on the built `.deb` (`dpkg-deb -I/-c`, maintainer script behaviour in a container) instead of spec text; Release pins replaced by a changelog-version check; `debian/copyright` in DEP-5 from `NOTICE`/`THIRD_PARTY.md`; RPM spec and `el10.*` CI removed from `debian13`
 - [ ] Each diff checked against its surface; CI `deb13` green per repo
