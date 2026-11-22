@@ -1,0 +1,16 @@
+./
+./etc/
+./etc/tlania/
+./etc/tlania/gate.conf
+./usr/
+./usr/sbin/
+./usr/sbin/tlania-migrate-from-issabel
+./usr/share/
+./usr/share/doc/
+./usr/share/doc/tlania-gate-fixture/
+./usr/share/doc/tlania-gate-fixture/README
+./usr/share/tlania-gate-fixture/
+./usr/share/tlania-gate-fixture/tests/
+./usr/share/tlania-gate-fixture/tests/no_issabel/
+./usr/share/tlania-gate-fixture/tests/no_issabel/keep.txt
+./usr/share/tlania-gate-fixture/tests/no_issabel_test.sh

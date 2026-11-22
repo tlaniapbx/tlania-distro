@@ -1,0 +1,10 @@
+Version: 1.0
+Architecture: all
+Maintainer: Issabel Packagers <dev@tlania.invalid>
+Section: admin
+Priority: optional
+Homepage: https://www.issabel.org/
+Description: fixture of the .deb package gate of the rename
+ Clean package: every old name below is one the gate keeps.
+ Tlania is based on Issabel; credits to the Issabel Foundation
+ (github.com/IssabelFoundation/framework).
