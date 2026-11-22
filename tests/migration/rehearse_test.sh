@@ -1,0 +1,96 @@
+#!/bin/bash
+# shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
+# rehearse_test.sh: offline self-test of the rehearsal drivers (rehearse.sh, load_source.sh,
+# t06_to_export.sh) in --dry-run mode against a fake target, and of the tlania-import stub.
+# No network: ssh, sshpass and scp are stubs that record any call, and none may happen.
+set -u
+LC_ALL=C; export LC_ALL
+H=$(cd "$(dirname "$0")" && pwd)
+W=$(mktemp -d) || exit 2
+trap 'rm -rf "$W"' EXIT
+fail=0
+check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
+
+mkdir -p "$W/bin"
+for t in ssh sshpass scp; do printf '#!/bin/sh\necho "%s $*" >> "%s/net.log"\nexit 99\n' "$t" "$W" > "$W/bin/$t"; done
+chmod +x "$W/bin"/*
+printf 'Synthetic-Pass-7\n' > "$W/pw"; chmod 600 "$W/pw"
+: > "$W/fake-export"; : > "$W/fake-export-test"
+# a clean environment: only what the harness reads
+E=(env -i PATH="$W/bin:$PATH" HOME="$W" TMPDIR="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/pw"
+   SRC=source.invalid SRCUSER=tester TLANIA_EXPORT_BIN="$W/fake-export" TLANIA_EXPORT_TEST="$W/fake-export-test")
+R() { "${E[@]}" "$@" bash "$H/rehearse.sh"; }
+
+echo "# rehearse.sh --dry-run"
+o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" 2>&1); r=$?
+check "dry run of every default stage exits 0 (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | tail -n1 | grep -q '^rehearse: done'" || printf '%s\n' "$o" | tail -5
+for s in check tools unchanged-before snap-src export unchanged-after fetch push snap-pre import-dry import snap-dst compare probe battery assert report; do
+    check "stage $s announced" "printf '%s\n' \"\$o\" | grep -qx '== $s'"
+done
+check "no network call, nothing written to the result directory" "[ ! -e '$W/net.log' ] && [ ! -e '$W/out' ]"
+check "the password never appears in the output" "! printf '%s\n' \"\$o\" | grep -q Synthetic-Pass-7"
+check "tlania-export runs on the source, dry run first, output in the working directory" "printf '%s\n' \"\$o\" | grep -q '^DRY \[source as root\] tlania-export.*--output /var/tmp/tlania-rehearsal/export --dry-run.*--output /var/tmp/tlania-rehearsal/export'"
+check "source_unchanged before and after the export, working directory excluded" "[ \"\$(printf '%s\n' \"\$o\" | grep -c 'source_unchanged.sh snapshot .*--exclude /var/tmp/tlania-rehearsal')\" = 2 ]"
+check "the installed tlania-import runs on the target (dry run and import)" "printf '%s\n' \"\$o\" | grep -q '^DRY \[target as root\] tlania-import --dry-run: /usr/bin/tlania-import --dry-run' && printf '%s\n' \"\$o\" | grep -q '^DRY \[target as root\] tlania-import: /usr/bin/tlania-import '"
+check "the export is validated with tlania_export_test.sh --validate" "printf '%s\n' \"\$o\" | grep -q 'fake-export-test --validate .*/out/export .*path-map.tsv'"
+check "compare.sh and assert_import.sh run locally" "printf '%s\n' \"\$o\" | grep -q 'compare.sh.* --removed .*snap-src.*snap-dst' && printf '%s\n' \"\$o\" | grep -q 'assert_import.sh.*expected.env'"
+check "snapshots: source plain, target with --system" "printf '%s\n' \"\$o\" | grep -q 'snapshot.sh --side source' && printf '%s\n' \"\$o\" | grep -q 'snapshot.sh --side target --system'"
+check "the local copy of the export is deleted after the push" "printf '%s\n' \"\$o\" | grep -q 'delete the local copy of the export'"
+
+o=$("${E[@]}" TLANIA_IMPORT_BIN="$H/stubs/tlania-import" bash "$H/rehearse.sh" --dry-run --out "$W/out" tools rollback 2>&1); r=$?
+check "rollback stage: injected failure at sqlite, --rollback, exact comparison, second import (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'TLANIA_IMPORT_FAIL_AT=sqlite /var/tmp/tlania-rehearsal/tlania-import' && printf '%s\n' \"\$o\" | grep -q 'tlania-import --rollback' && printf '%s\n' \"\$o\" | grep -q 'compare.sh.* --exact .*snap-pre.*snap-rollback'"
+check "TLANIA_IMPORT_BIN is pushed and used instead of the installed tool" "printf '%s\n' \"\$o\" | grep -q 'stage tlania-import: cp .*stubs/tlania-import'"
+o=$("${E[@]}" EXPORT_PASSPHRASE_FILE="$W/pw" EXPORT_SKIP="mail-spool asterisk-monitor" bash "$H/rehearse.sh" --dry-run --out "$W/out" export import 2>&1); r=$?
+check "encrypted export: --passphrase-file on both sides, --skip passed (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q -- '--passphrase-file /var/tmp/tlania-rehearsal/pass/p --skip mail-spool --skip asterisk-monitor' && printf '%s\n' \"\$o\" | grep -q 'tlania-import --passphrase-file /var/tmp/tlania-rehearsal/pass/p /var/tmp/tlania-rehearsal/export/tlania-export-\*.tar.gpg'"
+
+echo "# rehearse.sh refusals"
+o=$(env -i PATH="$W/bin:$PATH" HOME="$W" bash "$H/rehearse.sh" --dry-run 2>&1); r=$?
+check "no VM: exit 2 naming VM" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'set VM'"
+o=$("${E[@]}" VMID=150 bash "$H/rehearse.sh" --dry-run 2>&1); r=$?
+check "VMID outside the lab range: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'outside the lab range 200-249'"
+o=$("${E[@]}" SRC=target.invalid bash "$H/rehearse.sh" --dry-run 2>&1); r=$?
+check "source and target the same host: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'same host'"
+o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run nosuchstage 2>&1); r=$?
+check "unknown stage: exit 2" "[ $r = 2 ]"
+o=$("${E[@]}" SSHPASS_FILE="$W/missing" bash "$H/rehearse.sh" --dry-run 2>&1); r=$?
+check "unreadable password file: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'SSHPASS_FILE is not readable'"
+check "still no network call" "[ ! -e '$W/net.log' ]"
+
+echo "# load_source.sh --dry-run"
+o=$("${E[@]}" bash "$H/load_source.sh" --dry-run --out "$W/load" 2>&1); r=$?
+check "battery stages on the source, probe, expected.env (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'battery stage 01 on the source' && printf '%s\n' \"\$o\" | grep -q 'probe.sh facts of the loaded source' && printf '%s\n' \"\$o\" | grep -q 'expected.env'"
+o=$("${E[@]}" LOAD_STAGES="01 09" bash "$H/load_source.sh" --dry-run --out "$W/load" 2>&1); r=$?
+check "the cleanup stage 09 is refused" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'cleanup'"
+check "no network call" "[ ! -e '$W/net.log' ]"
+
+echo "# t06_to_export.sh --dry-run"
+mkdir -p "$W/t06"; for f in mysqldump-all.sql.gz sqlite-db.tgz etc-asterisk.tgz SHA256SUMS; do : > "$W/t06/$f"; done
+if PATH=$PATH:/usr/sbin:/usr/libexec command -v mariadbd > /dev/null && command -v mariadb-install-db mariadb mariadb-dump sqlite3 > /dev/null 2>&1; then
+    o=$(TLANIA_EXPORT_BIN="$W/fake-x" bash "$H/t06_to_export.sh" --t06 "$W/t06" --output "$W/exp" 2>&1); r=$?
+    check "no tlania-export: refused (rc=$r)" "[ $r = 1 ]"
+    printf '#!/bin/sh\n' > "$W/fake-x"; chmod +x "$W/fake-x"
+    o=$(TLANIA_EXPORT_BIN="$W/fake-x" bash "$H/t06_to_export.sh" --t06 "$W/t06" --output "$W/exp" --dry-run 2>&1); r=$?
+    check "dry run lists the steps and touches nothing (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'without the mysql, sys' && [ ! -e '$W/exp' ]"
+else
+    echo "SKIP: t06_to_export.sh dry run (no local mariadbd/mariadb-install-db)"
+fi
+o=$(bash "$H/t06_to_export.sh" --t06 "$W/t06" --output "$H/../../t06-out" --dry-run 2>&1); r=$?
+check "an output inside the repository is refused" "[ $r = 1 ] && printf '%s\n' \"\$o\" | grep -q 'inside the repository'"
+
+echo "# stubs/tlania-import (interface of T18.3)"
+X=$W/export; mkdir -p "$X"
+printf '{\n  "format": 1,\n  "mariadb": {"databases": [{"item": "mariadb-asterisk"}]},\n  "astdb": {"item": "astdb"}\n}\n' > "$X/manifest.json"
+(cd "$X" && sha256sum manifest.json > SHA256SUMS)
+I="$H/stubs/tlania-import"
+o=$(bash "$I" --dry-run "$X"); r=$?
+check "stub --dry-run: rc 0, ITEM lines, report lines for network and cron" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q '^ITEM	mariadb-asterisk	' && printf '%s\n' \"\$o\" | grep -q '^ITEM	network-identity	report'"
+o=$(TLANIA_IMPORT_FAIL_AT=sqlite bash "$I" "$X"); r=$?
+check "stub with TLANIA_IMPORT_FAIL_AT=sqlite: rc 1, step sqlite failed" "[ $r = 1 ] && printf '%s\n' \"\$o\" | grep -q '^STEP	sqlite	failed'"
+bash "$I" --rollback > /dev/null; r1=$?; bash "$I" --status > /dev/null; r2=$?
+check "stub --rollback and --status: rc 0" "[ $r1 = 0 ] && [ $r2 = 0 ]"
+echo tampered >> "$X/manifest.json"; bash "$I" "$X" > /dev/null 2>&1; r=$?
+check "stub refuses a manifest that does not match SHA256SUMS (rc=$r)" "[ $r = 1 ]"
+bash "$I" > /dev/null 2>&1; r=$?
+check "stub without an export: usage, rc 2" "[ $r = 2 ]"
+[ "$fail" = 0 ] && echo "rehearse_test: all passed" || echo "rehearse_test: FAILED"
+exit $fail
