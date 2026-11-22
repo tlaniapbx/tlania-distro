@@ -1,0 +1,5 @@
+Provides: issabelPBX (= 2.12)
+Replaces: issabel-framework (<< 5.0)
+Replaces: elastix-firstboot
+Breaks: issabel-framework (<< 5.0)
+Conflicts: elastix-agenda

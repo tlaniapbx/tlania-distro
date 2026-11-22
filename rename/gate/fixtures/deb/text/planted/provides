@@ -1,0 +1,6 @@
+Provides: issabelPBX (= 2.12)
+Provides: tlania-issabel-compat
+Replaces: issabel-framework (<< 5.0)
+Replaces: elastix-firstboot
+Breaks: issabel-framework (<< 5.0)
+Conflicts: elastix-agenda

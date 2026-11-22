@@ -1,0 +1,4 @@
+Depends: tlania-framework (>= 5.0)
+Depends: tlania-base
+Depends: debconf
+Depends: issabel-framework

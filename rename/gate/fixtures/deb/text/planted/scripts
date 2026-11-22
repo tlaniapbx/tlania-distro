@@ -1,0 +1,10 @@
+conffiles: /etc/tlania/gate.conf
+postinst: #!/bin/sh
+postinst: # postinst of the gate fixture: only text the gate keeps.
+postinst: set -e
+postinst: # switch the old Issabel RBL off on upgraded systems (rbl.issabel.guru)
+postinst: if [ "$1" = configure ] && [ -x /usr/sbin/tlania-migrate-from-issabel ]; then
+postinst:     /usr/sbin/tlania-migrate-from-issabel --check --from /etc/issabel.conf || true
+postinst: fi
+postinst: rm -rf /var/lib/issabel
+postinst: exit 0

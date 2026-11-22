@@ -1,0 +1,8 @@
+#!/bin/sh
+# postinst of the gate fixture: only text the gate keeps.
+set -e
+# switch the old Issabel RBL off on upgraded systems (rbl.issabel.guru)
+if [ "$1" = configure ] && [ -x /usr/sbin/tlania-migrate-from-issabel ]; then
+    /usr/sbin/tlania-migrate-from-issabel --check || true
+fi
+exit 0
