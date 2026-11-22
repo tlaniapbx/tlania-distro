@@ -1,0 +1,7 @@
+# SPIKE PROTOTYPE (S-ISO / S-KEY, Phase 13). Tools image for the remaster and the key checks.
+# Phase 17 replaces it with tlania/deb-build:13 (T13.2).
+FROM debian:13
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      xorriso aptly gnupg gpgv sq sqv debootstrap ca-certificates curl cpio gzip xz-utils \
+      dpkg-dev fakeroot mtools dosfstools ovmf shellcheck file binutils sbsigntool openssl \
+    && rm -rf /var/lib/apt/lists/*
