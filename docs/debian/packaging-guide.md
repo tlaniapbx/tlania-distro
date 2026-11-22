@@ -764,6 +764,45 @@ Qué borra `purge` (D40, R4: "only what the package created"): las bases de su `
 seguridad, grabaciones, buzones, imágenes subidas) — un directorio así se quita solo con `rmdir`
 si está vacío, y el `postrm` dice dónde quedan los datos.
 
+#### Qué queda después de purgar todo el conjunto (T15.5)
+
+`apt-get purge` de todos los paquetes de Tlania (prueba de costura de T15.5) termina con 0 y no
+deja registros de módulos, peticiones de purga, módulos de Apache ni estado de PHP de
+tlania-framework. Por D40 ("only what the package created") quedan, a propósito, los datos y
+secretos que crearon el primer arranque, `install_amp` o Asterisk y que ningún paquete posee
+como archivo propio:
+
+| Qué queda | Lo creó |
+|---|---|
+| Bases MariaDB `asterisk`, `asteriskcdrdb`, `endpointconfig`, `roundcube`, `roundcubedb`, `meetme` | `install_amp`, primer arranque, roundcube (dbconfig-common), módulos |
+| Usuarios MariaDB `asteriskuser@localhost`, `roundcube@localhost` | primer arranque, roundcube |
+| `/etc/tlania.conf`, `/etc/amportal.conf`, `/etc/tlaniapbx.conf` (contraseñas) | primer arranque, `install_amp` |
+| `/etc/ssl/tlania/*` (certificado y clave del sitio HTTPS) | primer arranque |
+| `/etc/sasldb2` (cuentas SASL del correo) | módulo de correo |
+| `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk` (grabaciones, buzones), `/var/log/asterisk` | `install_amp`, Asterisk |
+| Buzones de Cyrus (`/var/spool/cyrus`, `/var/lib/cyrus`) | cyrus-imapd |
+
+Que los secretos sobrevivan a la purga (T15.5 D2) es intencionado: son datos del administrador,
+no archivos del paquete, y una reinstalación los reutiliza (D40). Para borrarlo todo a mano,
+después del `apt-get purge` y solo si no se quiere conservar nada (destructivo):
+
+```bash
+sudo mariadb -e "DROP DATABASE IF EXISTS asterisk; DROP DATABASE IF EXISTS asteriskcdrdb;
+  DROP DATABASE IF EXISTS endpointconfig; DROP DATABASE IF EXISTS roundcube;
+  DROP DATABASE IF EXISTS roundcubedb; DROP DATABASE IF EXISTS meetme;
+  DROP USER IF EXISTS 'asteriskuser'@'localhost'; DROP USER IF EXISTS 'roundcube'@'localhost';"
+sudo rm -f /etc/tlania.conf /etc/amportal.conf /etc/tlaniapbx.conf /etc/sasldb2
+sudo rm -rf /etc/ssl/tlania /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk \
+  /var/spool/cyrus /var/lib/cyrus
+```
+
+El `postrm purge` de tlania-framework también sirve las peticiones de purga de los módulos que
+apt purga después de él en la misma ejecución (apt quita todo, marca todo `purge` y luego purga en
+su propio orden): el módulo quitado con selección `purge` recibe su petición y se borra con las
+demás (T15.5 D1). Y apaga solo los módulos de Apache que su `postinst` encendió (lista en
+`/var/lib/tlania-framework/apache-modules`), nunca uno que otro paquete instalado activa en su
+`postinst` o del que depende un módulo activo (T15.5 D3).
+
 ### 5.12 Usuario, `tmpfiles.d` y `dpkg-statoverride`
 
 `debian/<paquete>.sysusers` (necesita `dh-sequence-installsysusers` en `Build-Depends`; id
@@ -933,7 +972,7 @@ instaló pero la pasada se cortó antes del registro: la siguiente hace `update`
 | `dpkg --purge` de un módulo ya quitado (sin archivos) | el activador de archivo **no** se dispara; el `dpkg-trigger --no-await` del `postrm purge` sí: una pasada, `purged ok` |
 | `dpkg --purge` de un módulo instalado | una sola pasada hace `removed` y `purged` |
 | tlania-framework se desempaqueta a sí mismo | queda `unpacked`, no `triggers-pending`; su `configure` absorbe el activador y su pasada es la única |
-| Módulo y tlania-framework purgados en la misma ejecución | dpkg sale con 0, no hay pasada, el `postrm` del módulo no falla; la base sqlite del módulo queda en `/var/www/db` (lo que queda lo lista T15.5) |
+| Módulo y tlania-framework purgados en la misma ejecución | dpkg sale con 0, no hay pasada, el `postrm` del módulo no falla; el `postrm purge` del framework borra los datos del módulo con la copia guardada (T15.2 F4), también cuando apt purga el framework antes que el módulo (T15.5 D1); lo que queda después lo lista la sección 5.11 |
 | Reinstalación con la misma versión | ninguna herramienta se ejecuta |
 
 Consecuencias para el escritor: el `postrm purge` del módulo es obligatorio (sin él la base
@@ -1195,23 +1234,56 @@ superficie: no se tocan (sección 11).
   (como T15.1: 0 E / 0 W).
 - Cada override lleva un comentario con el motivo (sección 5.14). Nunca se anula una etiqueta de
   scripts del mantenedor (`maintainer-script-*`, `postrm-*`, `command-with-path-in-maintainer-script`,
-  `systemd-service-file-*`…): se corrige el script. Única excepción medida, con motivo:
-  `apache2-reverse-dependency-calls-wrapper-script a2dissite [postinst:*]` del framework
-  (`apache2_invoke dissite` no actúa en `postinst`).
+  `systemd-service-file-*`, `recursive-privilege-change [postinst:*]`…): se corrige el script.
+  Sin excepciones: la que había (`apache2-reverse-dependency-calls-wrapper-script a2dissite
+  [postinst:*]` del framework) ya no existe, el `postinst` solo llama a `apache2_invoke
+  enmod/enconf` y lintian no la emite (T15.6).
 - `bad-distribution-in-changes-file` no se puede anular: por eso la distribución es `trixie`.
 
-Clases de override esperadas (de la salida real de los pilotos):
+Clases de override confirmadas (T15.6, 2026-11-22): `lintian --pedantic --info --show-overrides`
+(lintian 2.122.0+deb13u1, `tlania/ci-deb13:local`) sobre los 34 `.deb` del conjunto del seam T15.5
+y sobre los `.dsc` de los 20 paquetes fuente nativos construidos desde `HEAD` de `debian13`
+(tlania-asterisk es `3.0 (quilt)` y no se midió como fuente). Cada fila es una etiqueta que lintian
+emitió de verdad; "Overrides hoy" son las líneas de `debian/*.lintian-overrides` de los 21
+repositorios, todas con comentario de motivo (ninguna sin motivo, ninguna de scripts del
+mantenedor).
 
-| Etiqueta | Motivo admitido | Dónde |
-|---|---|---|
-| `dir-or-file-in-var-www [var/www/*]` | raíz web de Tlania por diseño (D28, S-WEB) | framework, todo módulo web |
-| `non-standard-apache2-configuration-name … [etc/apache2/conf-available/*]` | nombre de producto que la capa nombra | quien trae confs de Apache |
-| `web-application-works-only-with-apache * [etc/apache2/conf-available/*]` | Apache es el único servidor admitido (D28) | idem |
-| `apache2-reverse-dependency-calls-wrapper-script a2dissite [postinst:*]` | ver arriba | solo framework |
-| `package-installs-apt-preferences` | pin de Tlania | solo tlania-release |
-| `package-name-doesnt-match-sonames`, `shared-library-lacks-prerequisites`, `library-not-linked-against-libc` | bibliotecas privadas y módulos de Asterisk | solo tlania-asterisk |
-| `shell-script-fails-syntax-check`, `no-manual-page`, `national-encoding` | ayudantes y ejemplos de upstream, con ruta | compilados, con ruta exacta |
-| bibliotecas incluidas (Smarty, PEAR, TCPDF, Chart.js, JS minificado sin fuente, libGeoIP) | código de terceros listado en `THIRD_PARTY.md` | T15.6 las confirma etiqueta a etiqueta |
+| Etiqueta (nivel) | Motivo admitido | Dónde se admite | Overrides hoy |
+|---|---|---|---|
+| `dir-or-file-in-var-www [var/www/*]` (E) | raíz web de Tlania por diseño (D28, S-WEB) | framework, themes-extra, todo módulo web | 13 paquetes |
+| `non-standard-apache2-configuration-name … [etc/apache2/conf-available/<archivo>]` (W) | nombre de producto o de función que la capa y las pruebas nombran | quien trae confs de Apache | framework, email-admin, endpointconfig2, pbx |
+| `web-application-works-only-with-apache * [etc/apache2/conf-available/*]` (W) | Apache es el único servidor admitido (D28) | idem | framework |
+| `package-installs-apt-preferences [etc/apt/preferences.d/tlania]` (E) | pin de Tlania | solo tlania-release | tlania-release |
+| `package-name-doesnt-match-sonames`, `shared-library-lacks-prerequisites`, `library-not-linked-against-libc` (W, W, E) | bibliotecas privadas y módulos de Asterisk | solo tlania-asterisk | tlania-asterisk |
+| `shell-script-fails-syntax-check [<ruta>]` (E) | ayudante de upstream que `bash -n` rechaza y que sí corre | solo compilados, ruta exacta | tlania-asterisk (2) |
+| `no-manual-page [<ruta>]` (W) | programa interno o heredado sin página de manual; uso en `--help`/README | cualquier paquete, ruta exacta y motivo por programa | asterisk, packetbl, endpointconfig2, security, system |
+| `national-encoding [<ruta>]` (W) | archivo de upstream en ISO-8859-1 que se sirve como bytes | cualquier paquete, ruta exacta | asterisk (ejemplo), reports (`es.lang`) |
+| `missing-systemd-timer-for-cron-script [etc/cron.*/<archivo>]` (W) | trabajo cron heredado de la línea RPM, conffile editable; `cron` es dependencia | cualquier paquete, ruta exacta | security (3), tlaniapbx |
+| `script-with-language-extension [<ruta>]` (W) | nombre documentado de un programa heredado (`*_migration*.sh`) | ruta exacta | system |
+| `repeated-path-segment <seg> [<ruta>]` (P) | ruta que el código importa así (paquete Python `tlania`) | ruta exacta | endpointconfig2 |
+| `embedded-javascript-library please use libjs-* [<ruta>]` (W) | biblioteca JS incluida en la versión exacta que cargan las páginas, listada en `THIRD_PARTY.md` y `debian/copyright` | ruta exacta o glob estrecho | tlaniapbx (4) |
+| `embedded-php-library please use <paquete> [<ruta>]` (W): Smarty (`smarty3?`), `php-markdown`, `php-php-gettext`, `phpsysinfo` | biblioteca PHP incluida (Smarty 5 vendido detrás de `TlaniaSmarty`), listada en `THIRD_PARTY.md` | ruta exacta | tlaniapbx (2) |
+| `privacy-breach-generic * [<ruta .min.js>]` (W) | función opcional de una biblioteca incluida que las páginas no llaman; la prueba de endpoints lo vigila | ruta exacta | tlaniapbx (SweetAlert2) |
+| `windows-devel-file-in-package [<ruta>/*.sln]` (W) | falso positivo: audio de Asterisk en lineal firmado | glob de `sounds/` | tlaniapbx |
+| `uses-dpkg-database-directly [<ruta de prueba>]` (W) | falso positivo: la prueba solo excluye `/var/lib/dpkg` de su inventario | ruta exacta | tlaniapbx |
+| `source-contains-prebuilt-javascript-object [<ruta>]` (P, fuente) | JS minificado sin fuente (jQuery, Bootstrap, Chart.js, DataTables, Ember…), listado en `THIRD_PARTY.md` | no se anula: es pedante y queda visible; si un escritor lo anula, va en `debian/source/lintian-overrides` con motivo | ninguno (79 apariciones en 10 fuentes) |
+
+Clases de la investigación (§8 [I]) que lintian **no** emite, medido: PEAR (incluido en tlaniaPBX),
+TCPDF (framework, pbx) y la libGeoIP incluida en tlania-geoip no producen ninguna etiqueta (binario
+ni fuente), así que no llevan override; Chart.js solo aparece como
+`source-contains-prebuilt-javascript-object` (fuente, P). Un override de estas clases sin etiqueta
+real es un override sin uso y lintian lo informa (`unused-override`, I).
+
+Avisos sin override en el conjunto medido (se corrigen o se anulan con su motivo; lista en el
+informe de T15.6): framework (`embedded-javascript-library` bootstrap/jquery, `embedded-php-library`
+smarty/markdown, `duplicate-font-file`, `truetype-font-prohibits-installable-embedding`,
+`national-encoding` de jscalendar, `no-manual-page` ×4, `missing-systemd-timer-for-cron-script`,
+`script-not-executable`, `script-with-language-extension`, y `recursive-privilege-change
+[postinst]`, que es de script del mantenedor y se corrige en el script), framework-themes-extra,
+config-helpers (`no-manual-page` ×2), pbx (`missing-systemd-timer-for-cron-script`,
+`national-encoding`), my-extension (`extended-description-line-too-long`), tlaniapbx
+(`debian-changelog-line-too-long`); en fuente, `debian/copyright` del framework, packetbl y
+tlaniapbx (`dep5-*`, `incomplete-creative-commons-license`, `missing-license-*`).
 
 Una etiqueta fuera de esta tabla se corrige; si el escritor cree que debe anularse, lo informa al
 padre con la salida de lintian.

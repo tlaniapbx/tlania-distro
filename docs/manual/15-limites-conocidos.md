@@ -59,6 +59,35 @@ con QEMU. Lo siguiente solo se confirma en máquinas virtuales del laboratorio (
 | Asterisk tras una actualización | Nunca se reinicia solo: queda la marca «reinicio pendiente» y se reinicia a mano |
 | Desinstalar un módulo | `remove` lo quita de la interfaz y conserva sus datos; solo `purge` los borra |
 
+## Lo que queda después de purgar Tlania
+
+`apt-get purge` de todos los paquetes de Tlania borra los paquetes, sus archivos y los datos de
+sus módulos, pero conserva a propósito los datos y las contraseñas que se crearon durante el primer
+arranque o con el uso de la central: un paquete solo borra lo que él mismo creó, y una
+reinstalación los vuelve a usar.
+
+| Qué queda | Contenido |
+|---|---|
+| Bases de datos MariaDB `asterisk`, `asteriskcdrdb`, `endpointconfig`, `roundcube`, `roundcubedb`, `meetme` | configuración de la PBX, registro de llamadas, teléfonos, correo web, conferencias |
+| Usuarios MariaDB `asteriskuser@localhost` y `roundcube@localhost` | cuentas de acceso a esas bases |
+| `/etc/tlania.conf`, `/etc/amportal.conf`, `/etc/tlaniapbx.conf` | contraseñas de la instalación |
+| `/etc/ssl/tlania/*` | certificado y clave del sitio HTTPS |
+| `/etc/sasldb2` | cuentas de correo (SASL) |
+| `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk`, `/var/log/asterisk` | configuración, grabaciones, buzones de voz y registros de Asterisk |
+| Buzones de Cyrus (`/var/spool/cyrus`, `/var/lib/cyrus`) | correo de los usuarios |
+
+Para borrarlo todo (no se puede deshacer; solo si no se quiere conservar nada):
+
+```bash
+sudo mariadb -e "DROP DATABASE IF EXISTS asterisk; DROP DATABASE IF EXISTS asteriskcdrdb;
+  DROP DATABASE IF EXISTS endpointconfig; DROP DATABASE IF EXISTS roundcube;
+  DROP DATABASE IF EXISTS roundcubedb; DROP DATABASE IF EXISTS meetme;
+  DROP USER IF EXISTS 'asteriskuser'@'localhost'; DROP USER IF EXISTS 'roundcube'@'localhost';"
+sudo rm -f /etc/tlania.conf /etc/amportal.conf /etc/tlaniapbx.conf /etc/sasldb2
+sudo rm -rf /etc/ssl/tlania /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk \
+  /var/spool/cyrus /var/lib/cyrus
+```
+
 ## Fuentes
 
 | Dato | Fuente |
@@ -79,6 +108,7 @@ con QEMU. Lo siguiente solo se confirma en máquinas virtuales del laboratorio (
 | GeoIP con GeoLite2 | `tlania-security/README.md:39-41` |
 | Asterisk sin reinicio automático | `odd/tasks/tlania-debian13.md` D46 |
 | `remove` conserva datos, `purge` los borra | `odd/tasks/tlania-debian13.md` D40 |
+| Lo que queda después de purgar (contraseñas incluidas, a propósito) | `odd/tasks/tlania-debian13.md` D40; prueba de costura T15.5 (`tests/deb/seam.sh`, fases `purge-all` y `purge-order`); `docs/debian/packaging-guide.md` §5.11 |
 
 ## Marcadores pendientes
 
