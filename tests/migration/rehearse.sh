@@ -1,0 +1,316 @@
+#!/bin/bash
+# rehearse.sh: the T18.5 rehearsal as scriptable stages: source -> tlania-export -> transfer ->
+# tlania-import on a fresh Tlania -> before/after comparison -> R1-R18 assertions.
+#
+#   rehearse.sh [--dry-run] [--out DIR] [STAGE...]
+#
+# Target and credentials come from the environment only (as tlaniaPBX/tests/real-server/vm.sh):
+#   VM, VMUSER, SSHPASS_FILE (or SSHPASS), VMPORT, VMSSHOPTS          the Tlania target
+#   SRC, SRCUSER, SRC_SSHPASS_FILE (default SSHPASS_FILE), SRCPORT, SRCSSHOPTS   the source
+#   VMID, SRC_VMID          optional lab guest ids; refused outside the lab range (lab/lib.sh)
+# Optional:
+#   TLANIA_EXPORT_BIN       tlania-export pushed to the source (default: the tlania-framework
+#                           clone next to this repository), as the separate download would be
+#   TLANIA_IMPORT_BIN       a local tlania-import pushed to the target and used instead of the
+#                           installed /usr/bin/tlania-import (e.g. tests/migration/stubs/tlania-import)
+#   EXPORT_PASSPHRASE_FILE  encrypt the export (--passphrase-file on both sides)
+#   EXPORT_SKIP             items passed to tlania-export --skip (space separated)
+#   IMPORT_OPTS             extra tlania-import options (e.g. --keep-admin-password)
+#   EXPECTED, SECRETS       expected.env and secrets.env of load_source.sh (default: DIR/)
+#   IMAP_ACCOUNTS           0600 file "address<TAB>password" for the IMAP login of the snapshots
+#   BATTERY                 tlaniaPBX/tests/real-server/vm.sh (default: the clone next to this one)
+#   TLANIA_INSTALL_DIR      battery working directory on both hosts (default /root/tlania-install)
+#   KEEP_EXPORT=1           keep the local copy of the export (it holds secrets; default: deleted
+#                           after the push; the target keeps its copy for tlania-import --dry-run)
+#
+# Stages (default: all but load and rollback, in this order):
+#   check            local tools, environment, both hosts reachable, source != target
+#   tools            push snapshot.sh, source_unchanged.sh, probe.sh, path-map.tsv (and
+#                    tlania-export to the source, TLANIA_IMPORT_BIN to the target)
+#   snap-src         snapshot.sh on the source -> DIR/snap-src (before the R18 window: its IMAP
+#                    login may update Cyrus state)
+#   unchanged-before source_unchanged.sh snapshot of the source (working directory excluded)
+#   export           tlania-export --output on the source (timed), sha256sum -c
+#   unchanged-after  second snapshot, comparison -> DIR/unchanged.txt (R18)
+#   fetch            export and snapshots to DIR (timed); export validated with
+#                    tlania-framework tests/tlania_export_test.sh --validate
+#   push             export to the target (timed), sha256sum -c there
+#   snap-pre         snapshot.sh --system + probe.sh on the target before the import
+#   import-dry       tlania-import --dry-run -> DIR/import-dry.out
+#   import           tlania-import (timed) -> DIR/import.out
+#   rollback         instead of import: TLANIA_IMPORT_FAIL_AT=sqlite, --rollback, snapshot,
+#                    compare --exact with snap-pre -> DIR/rollback.txt, then a full import
+#   snap-dst         snapshot.sh --system on the target -> DIR/snap-dst
+#   compare          compare.sh snap-src snap-dst -> DIR/compare.txt
+#   probe            probe.sh on the target -> DIR/facts.env
+#   battery          tlaniaPBX battery stages on the target -> DIR/battery.tsv
+#   assert           assert_import.sh EXPECTED DIR -> DIR/assert.txt
+#   report           DIR/summary.txt: timings and sizes per step, verdict lines
+#   load             (explicit) load_source.sh on the source: data + expected.env
+# --dry-run prints every action ("DRY ...") without running anything remote or local; no network.
+# Exit: 0 every stage ran and every verdict passed; 1 a stage failed (named) or a verdict file
+# (unchanged.txt, compare.txt, rollback.txt, assert.txt) holds a FAIL; 2 usage or environment error.
+set -u
+LC_ALL=C; export LC_ALL
+# shellcheck source=lib.sh
+. "$(dirname "$0")/lib.sh"
+umask 077
+
+usage() { sed -n '2,52p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+OUT=""
+while [ $# -gt 0 ]; do
+    case $1 in
+        --dry-run) DRY_RUN=1; shift ;;
+        --out) OUT=${2:-}; shift 2 || usage ;;
+        -h|--help) usage ;;
+        -*) echo "rehearse.sh: unknown option: $1" >&2; usage ;;
+        *) break ;;
+    esac
+done
+ALL="check tools snap-src unchanged-before export unchanged-after fetch push snap-pre import-dry import snap-dst compare probe battery assert report"
+STAGES=${*:-$ALL}
+for s in $STAGES; do
+    case " $ALL rollback load " in *" $s "*) ;; *) echo "rehearse.sh: unknown stage: $s" >&2; exit 2 ;; esac
+done
+
+mig_host_init target
+mig_host_init source
+mig_check_vmids
+[ "$MIG_T_HOST" != "$MIG_S_HOST" ] || mig_die "SRC and VM name the same host: the import must never run on the source"
+if [ -z "$OUT" ]; then
+    if [ "$DRY_RUN" = 1 ]; then OUT=${TMPDIR:-/tmp}/tlania-rehearsal.DRY; else OUT=$(mktemp -d "${TMPDIR:-/tmp}/tlania-rehearsal.XXXXXX"); fi
+fi
+[ "$DRY_RUN" = 1 ] || mkdir -p "$OUT/log" || mig_die "cannot create $OUT"
+EXPORT_BIN=${TLANIA_EXPORT_BIN:-$MIG_WS/tlania-framework/additionals/usr/bin/tlania-export}
+EXPORT_TEST=${TLANIA_EXPORT_TEST:-$MIG_WS/tlania-framework/tests/tlania_export_test.sh}
+IMPORT_BIN=${TLANIA_IMPORT_BIN:-}
+IMPORT=/usr/bin/tlania-import
+[ -z "$IMPORT_BIN" ] || IMPORT=$RWORK/tlania-import
+BATTERY=${BATTERY:-$MIG_WS/tlaniaPBX/tests/real-server/vm.sh}
+TID=${TLANIA_INSTALL_DIR:-/root/tlania-install}
+EXPECTED=${EXPECTED:-$OUT/expected.env}
+SECRETS=${SECRETS:-$OUT/secrets.env}
+PASSF=${EXPORT_PASSPHRASE_FILE:-}
+MAP=$MIG_REPO/docs/migration/path-map.tsv
+EXP=$RWORK/export
+q=mig_q
+
+timed_start() { T0=$(date +%s); }
+timed_end() { # step bytes
+    [ "$DRY_RUN" = 1 ] && return 0
+    printf '%s\t%s\t%s\n' "$1" "$(($(date +%s) - T0))" "${2:--}" >> "$OUT/timings.tsv"
+}
+# remote KV probe results land in local files; in dry-run they are only printed
+capture() { # side description command localfile
+    if [ "$DRY_RUN" = 1 ]; then mig_root "$1" "$2" "$3"; echo "DRY [local] save output to $4"; return 0; fi
+    mig_root "$1" "$2" "$3" > "$4"
+}
+
+st_check() {
+    local t
+    for t in ssh sshpass tar sha256sum awk; do
+        command -v "$t" > /dev/null || { [ "$DRY_RUN" = 1 ] && echo "DRY [local] note: $t not installed here"; } || mig_die "missing local tool: $t"
+    done
+    [ -r "$MAP" ] || mig_die "path map not found: $MAP"
+    [ -z "$PASSF" ] || [ -r "$PASSF" ] || mig_die "EXPORT_PASSPHRASE_FILE not readable"
+    mig_root source "identify the source" "id -u; . /etc/os-release; echo \"\$ID \$VERSION_ID\"; ls /etc/issabel.conf /etc/tlania.conf 2>/dev/null"
+    mig_root target "identify the target" "id -u; . /etc/os-release; echo \"\$ID \$VERSION_ID\"; test -r /etc/tlania.conf"
+}
+
+st_tools() {
+    local d=$OUT/.push-tools
+    mig_local "stage tools" mkdir -p "$d"
+    mig_local "copy harness" cp "$MIG_HERE/snapshot.sh" "$MIG_HERE/source_unchanged.sh" "$MIG_HERE/probe.sh" "$MAP" "$d/"
+    mig_put target "$d" "$RWORK"
+    if [ -n "$IMPORT_BIN" ]; then
+        [ -r "$IMPORT_BIN" ] || mig_die "TLANIA_IMPORT_BIN not readable: $IMPORT_BIN"
+        mig_local "stage tlania-import" cp "$IMPORT_BIN" "$d/tlania-import"
+        mig_put target "$d" "$RWORK"
+    fi
+    [ -r "$EXPORT_BIN" ] || mig_die "tlania-export not found: $EXPORT_BIN (set TLANIA_EXPORT_BIN)"
+    mig_local "stage tlania-export" cp "$EXPORT_BIN" "$d/tlania-export"
+    mig_put source "$d" "$RWORK"
+    mig_root source "make the tools executable" "chmod 0700 $RWORK $RWORK/*.sh $RWORK/tlania-export"
+    mig_root target "make the tools executable" "chmod 0700 $RWORK $RWORK/*.sh; [ ! -f $RWORK/tlania-import ] || chmod 0700 $RWORK/tlania-import"
+    mig_local "clean stage" rm -rf "$d"
+}
+
+st_unchanged_before() {
+    mig_root source "snapshot of every file of the source (before)" "$RWORK/source_unchanged.sh snapshot $RWORK/unchanged-before.tsv --exclude $RWORK"
+}
+
+st_snap_src() {
+    local imap=""
+    if [ -n "${IMAP_ACCOUNTS:-}" ]; then
+        mig_local "stage IMAP accounts" mkdir -p "$OUT/.imap"; mig_local "stage IMAP accounts" cp "$IMAP_ACCOUNTS" "$OUT/.imap/accounts"
+        mig_put source "$OUT/.imap" "$RWORK/imap"; imap="--imap-accounts $RWORK/imap/accounts"
+    fi
+    mig_root source "snapshot of the migrated state (source)" "rm -rf $RWORK/snap-src; $RWORK/snapshot.sh --side source --map $RWORK/path-map.tsv --out $RWORK/snap-src $imap; rm -rf $RWORK/imap"
+}
+
+st_export() {
+    local opts="" i
+    [ -z "$PASSF" ] || { mig_local "stage passphrase" mkdir -p "$OUT/.pass"; mig_local "stage passphrase" cp "$PASSF" "$OUT/.pass/p"
+        mig_put source "$OUT/.pass" "$RWORK/pass"; opts="--passphrase-file $RWORK/pass/p"; }
+    for i in ${EXPORT_SKIP:-}; do opts="$opts --skip $($q "$i")"; done
+    timed_start
+    mig_root source "tlania-export (dry run, then the export)" "set -e; rm -rf $EXP $EXP.partial; $RWORK/tlania-export --output $EXP --dry-run $opts; $RWORK/tlania-export --output $EXP $opts; rm -rf $RWORK/pass"
+    capture source "size of the export" "du -sb $EXP | cut -f1" "$OUT/.export-bytes"
+    timed_end export "$(cat "$OUT/.export-bytes" 2> /dev/null)"
+    [ -n "$PASSF" ] || mig_root source "check the export checksums" "cd $EXP && sha256sum -c --quiet SHA256SUMS"
+}
+
+st_unchanged_after() {
+    mig_root source "snapshot of every file of the source (after)" "$RWORK/source_unchanged.sh snapshot $RWORK/unchanged-after.tsv --exclude $RWORK"
+    capture source "compare before/after (R18)" "$RWORK/source_unchanged.sh compare $RWORK/unchanged-before.tsv $RWORK/unchanged-after.tsv" "$OUT/unchanged.txt" || VERDICT_FAIL=1
+}
+
+st_fetch() {
+    timed_start
+    mig_get source "$EXP" "$OUT/export"
+    timed_end transfer-from-source "$(cat "$OUT/.export-bytes" 2> /dev/null)"
+    mig_get source "$RWORK/snap-src" "$OUT/snap-src"
+    local plain=$OUT/export
+    if [ -n "$PASSF" ]; then
+        plain=$OUT/export-plain
+        mig_local "decrypt a local copy for the checks" sh -c "mkdir -p $($q "$plain") && gpg --batch --quiet --pinentry-mode loopback --passphrase-file $($q "$PASSF") -d $($q "$OUT")/export/*.tar.gpg | tar -C $($q "$plain") -xf -"
+    fi
+    mig_local "keep the manifest (no secrets)" cp "$plain/manifest.json" "$OUT/manifest.json"
+    if [ -r "$EXPORT_TEST" ]; then
+        mig_local "validate the export (manifest-v1)" bash "$EXPORT_TEST" --validate "$plain" "$MAP"
+    else
+        echo "note: $EXPORT_TEST not found: export not validated locally"
+    fi
+    [ "$plain" = "$OUT/export" ] || mig_local "remove the decrypted copy" rm -rf "$plain"
+}
+
+st_push() {
+    timed_start
+    mig_put target "$OUT/export" "$EXP"
+    timed_end transfer-to-target "$(cat "$OUT/.export-bytes" 2> /dev/null)"
+    [ -n "$PASSF" ] || mig_root target "check the export checksums" "cd $EXP && sha256sum -c --quiet SHA256SUMS"
+    [ "${KEEP_EXPORT:-0}" = 1 ] || mig_local "delete the local copy of the export (secrets)" rm -rf "$OUT/export"
+}
+
+secrets_push() { # put expected.env and secrets.env next to probe.sh on the target
+    mig_local "stage probe inputs" mkdir -p "$OUT/.probe"
+    if [ -r "$EXPECTED" ] || [ "$DRY_RUN" = 1 ]; then mig_local "stage expected.env" cp "$EXPECTED" "$OUT/.probe/params.env"; fi
+    if [ -r "$SECRETS" ] || [ "$DRY_RUN" = 1 ]; then mig_local "stage secrets.env" cp "$SECRETS" "$OUT/.probe/secrets.env"; fi
+    mig_put target "$OUT/.probe" "$RWORK/probe-in"
+    mig_local "clean stage" rm -rf "$OUT/.probe"
+}
+probe_target() { # local output file
+    secrets_push
+    capture target "probe.sh facts" "touch $RWORK/probe-in/params.env $RWORK/probe-in/secrets.env; $RWORK/probe.sh --out $RWORK/facts.env --params $RWORK/probe-in/params.env --secrets $RWORK/probe-in/secrets.env > /dev/null; rm -rf $RWORK/probe-in; cat $RWORK/facts.env" "$1"
+}
+
+snap_target() { # name
+    mig_root target "snapshot of the target ($1)" "rm -rf $RWORK/$1; $RWORK/snapshot.sh --side target --system --map $RWORK/path-map.tsv --out $RWORK/$1"
+    mig_get target "$RWORK/$1" "$OUT/$1"
+}
+
+import_src() { # path given to tlania-import
+    if [ -n "$PASSF" ]; then echo "--passphrase-file $RWORK/pass/p $EXP/tlania-export-*.tar.gpg"; else echo "$EXP"; fi
+}
+pass_target() { [ -z "$PASSF" ] || { mig_local "stage passphrase" mkdir -p "$OUT/.pass"; mig_local "stage passphrase" cp "$PASSF" "$OUT/.pass/p"; mig_put target "$OUT/.pass" "$RWORK/pass"; }; }
+
+st_snap_dst() { snap_target snap-dst; }
+st_snap_pre() { snap_target snap-pre; probe_target "$OUT/facts-pre.env"; }
+st_import_dry() {
+    pass_target
+    capture target "tlania-import --dry-run" "$IMPORT --dry-run ${IMPORT_OPTS:+$IMPORT_OPTS }$(import_src)" "$OUT/import-dry.out"
+}
+st_import() {
+    pass_target
+    timed_start
+    capture target "tlania-import" "$IMPORT ${IMPORT_OPTS:+$IMPORT_OPTS }$(import_src); rc=\$?; rm -rf $RWORK/pass; exit \$rc" "$OUT/import.out"
+    local rc=$?
+    timed_end import "$(cat "$OUT/.export-bytes" 2> /dev/null)"
+    return "$rc"
+}
+st_rollback() {
+    pass_target
+    capture target "tlania-import with an injected failure at sqlite" "TLANIA_IMPORT_FAIL_AT=sqlite $IMPORT ${IMPORT_OPTS:+$IMPORT_OPTS }$(import_src); echo \"rc=\$?\"" "$OUT/import-fail.out"
+    if [ "$DRY_RUN" != 1 ] && grep -q '^rc=0$' "$OUT/import-fail.out"; then
+        echo "rollback: the injected failure did not fail the import" >&2; return 1
+    fi
+    capture target "tlania-import --rollback" "$IMPORT --rollback" "$OUT/rollback-run.out" || return 1
+    snap_target snap-rollback
+    mig_local "compare with the state before the import" sh -c "$($q "$MIG_HERE/compare.sh") --exact $($q "$OUT/snap-pre") $($q "$OUT/snap-rollback") > $($q "$OUT/rollback.txt")" || VERDICT_FAIL=1
+    st_import
+}
+
+st_compare() {
+    mig_local "resources removed by the import" sh -c "awk -F'\t' '\$1 == \"REMOVED\" { print \$2 }' $($q "$OUT/import.out") > $($q "$OUT/removed.txt")"
+    mig_local "compare source and target" sh -c "$($q "$MIG_HERE/compare.sh") --removed $($q "$OUT/removed.txt") $($q "$OUT/snap-src") $($q "$OUT/snap-dst") > $($q "$OUT/compare.txt")" || VERDICT_FAIL=1
+}
+
+st_probe() { probe_target "$OUT/facts.env"; }
+
+# bat_run STAGE T05 T11: vm.sh of the battery against the target; the password reaches it in
+# the environment (SSHPASS), never in argv; SSHPASS_FILE is cleared so vm.sh cannot pick another
+bat_run() {
+    VM=$MIG_T_HOST VMUSER=$MIG_T_USER VMPORT=$MIG_T_PORT VMSSHOPTS=$MIG_T_OPTS SSHPASS=$MIG_T_PASS SSHPASS_FILE='' \
+        TLANIA_INSTALL_DIR=$TID T05=$2 T11=$3 "$BATTERY" "$1"
+}
+
+st_battery() {
+    local run name stage t05 t11 rc
+    [ -x "$BATTERY" ] || [ "$DRY_RUN" = 1 ] || mig_die "battery not found: $BATTERY (set BATTERY)"
+    # the imported admin password and extension secrets are the source's: the battery on the target
+    # uses the source's credentials.txt and t45/secrets (copied, the target's kept as *.pre-import)
+    mig_local "stage battery credentials" mkdir -p "$OUT/.bat"
+    capture source "battery extension secrets of the source" "cat $TID/t45/secrets" "$OUT/.bat/secrets" || return 1
+    capture source "battery GUI credentials of the source" "cat $TID/credentials.txt" "$OUT/.bat/credentials.txt" || return 1
+    if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] battery setup on the target (vm.sh setup; password in the environment, never in argv)"
+    else bat_run setup "" "" > "$OUT/log/battery-setup.log" 2>&1 || { echo "battery setup failed (log/battery-setup.log)"; return 1; }; fi
+    mig_put target "$OUT/.bat" "$RWORK/bat"
+    mig_local "clean" rm -rf "$OUT/.bat"
+    mig_root target "install the source battery credentials" "set -e; for f in $TID/credentials.txt $TID/t45/secrets; do [ ! -f \$f ] || [ -f \$f.pre-import ] || cp -p \$f \$f.pre-import; done; install -m600 $RWORK/bat/credentials.txt $TID/credentials.txt; install -m600 $RWORK/bat/secrets $TID/t45/secrets; rm -rf $RWORK/bat"
+    [ "$DRY_RUN" = 1 ] || : > "$OUT/battery.tsv"
+    for run in 02=02 03=03 05:ivr=05:ivr: mail=11::mail portknock=11::xmpp_pk 11=11; do
+        name=${run%%=*}; t=${run#*=}; stage=${t%%:*}; t05=""; t11=""
+        case $t in *:*:*) t11=${t##*:} ;; *:*) t05=${t#*:} ;; esac
+        t05=${t05%:}
+        if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] battery stage $stage${t05:+ T05=$t05}${t11:+ T11=$t11} on the target -> battery.tsv $name"; continue; fi
+        bat_run "$stage" "$t05" "$t11" > "$OUT/log/battery-$name.log" 2>&1
+        rc=$?; printf '%s\t%s\n' "$name" "$rc" >> "$OUT/battery.tsv"
+    done
+    local snd
+    snd=$(mig_get_kv IVR_SOUND "$EXPECTED")
+    if [ "$DRY_RUN" = 1 ]; then echo "DRY [target as root] count IVR playbacks of the imported recording (IVR_SOUND of expected.env) in /var/log/asterisk/full"; return 0; fi
+    if [ -n "$snd" ]; then
+        printf 'ivr_sound_played\t%s\n' "$(mig_root target "IVR playbacks" "grep -cF -- $($q "$snd") /var/log/asterisk/full")" >> "$OUT/battery.tsv"
+    fi
+}
+
+st_assert() {
+    mig_local "R1-R18" sh -c "$($q "$MIG_HERE/assert_import.sh") $($q "$EXPECTED") $($q "$OUT") > $($q "$OUT/assert.txt")" || VERDICT_FAIL=1
+}
+
+st_report() {
+    if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] write $OUT/summary.txt (timings.tsv, verdict lines of compare.txt, assert.txt, unchanged.txt)"; return 0; fi
+    {
+        echo "# T18.5 rehearsal $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "## timings (step, seconds, bytes)"; cat "$OUT/timings.tsv" 2> /dev/null
+        for f in unchanged compare rollback assert; do
+            [ -f "$OUT/$f.txt" ] && { echo "## $f"; grep -E '^(PASS|FAIL|SKIP|compare|assert_import|source_unchanged)' "$OUT/$f.txt"; }
+        done
+    } > "$OUT/summary.txt"
+    cat "$OUT/summary.txt"
+}
+
+st_load() {
+    mig_local "load the source (b)" env DRY_RUN="$DRY_RUN" "$MIG_HERE/load_source.sh" --out "$OUT"
+}
+
+echo "rehearse: stages: $STAGES; results in $OUT$([ "$DRY_RUN" = 1 ] && echo ' (dry run)')"
+rcall=0 VERDICT_FAIL=0
+for s in $STAGES; do
+    echo "== $s"
+    "st_${s//-/_}"; rc=$?
+    if [ "$rc" != 0 ]; then echo "rehearse: stage $s failed (rc=$rc)"; rcall=1; break; fi
+done
+[ "$rcall" = 0 ] && [ "$VERDICT_FAIL" = 1 ] && { echo "rehearse: done, with FAIL verdicts (see compare.txt, assert.txt, unchanged.txt, rollback.txt)"; exit 1; }
+[ "$rcall" = 0 ] && echo "rehearse: done"
+exit $rcall

@@ -1,0 +1,44 @@
+#!/bin/bash
+# Stub of tlania-import (T18.3, not written yet) for dry runs and shakedowns of the rehearsal
+# harness. It implements only the interface fixed in tests/migration/README.md (options, exit
+# codes, report lines, TLANIA_IMPORT_FAIL_AT) and changes nothing: every item is reported as
+# "skipped stub". Never install it on a real system.
+set -u
+LC_ALL=C; export LC_ALL
+STEPS="restore-point mariadb names schema sqlite files mail dialplan firewall services verify"
+usage() {
+    echo "usage: tlania-import [--dry-run] [--passphrase-file FILE] [--keep-admin-password] EXPORT" >&2
+    echo "       tlania-import --status | --rollback" >&2
+    exit 2
+}
+dry=0 export_path="" mode=import
+while [ $# -gt 0 ]; do
+    case $1 in
+        --dry-run) dry=1; shift ;;
+        --passphrase-file) [ -n "${2:-}" ] || usage; [ -r "$2" ] || { echo "tlania-import: passphrase file not readable" >&2; exit 1; }; shift 2 ;;
+        --keep-admin-password) shift ;;
+        --status) mode=status; shift ;;
+        --rollback) mode=rollback; shift ;;
+        -h|--help) usage ;;
+        -*) echo "tlania-import: unknown option: $1" >&2; usage ;;
+        *) [ -z "$export_path" ] || usage; export_path=$1; shift ;;
+    esac
+done
+case $mode in
+    status) for s in $STEPS; do printf 'STEP\t%s\tpending\n' "$s"; done; exit 0 ;;
+    rollback) echo "ROLLBACK	stub	nothing to restore"; exit 0 ;;
+esac
+[ -n "$export_path" ] || usage
+m=$export_path/manifest.json
+[ -r "$m" ] || { echo "tlania-import: $export_path: no manifest.json" >&2; exit 1; }
+grep -q '"format": *1[,}]' "$m" || { echo "tlania-import: unknown manifest format" >&2; exit 1; }
+(cd "$export_path" && sha256sum -c --quiet SHA256SUMS) || { echo "tlania-import: SHA256SUMS does not match" >&2; exit 1; }
+for s in $STEPS; do
+    if [ "${TLANIA_IMPORT_FAIL_AT:-}" = "$s" ]; then printf 'STEP\t%s\tfailed\tinjected by TLANIA_IMPORT_FAIL_AT\n' "$s"; exit 1; fi
+    printf 'STEP\t%s\t%s\n' "$s" "$([ "$dry" = 1 ] && echo would-run || echo skipped-stub)"
+done
+grep -o '"item": *"[^"]*"' "$m" | sed 's/.*"\([^"]*\)"$/\1/' | sort -u | while read -r i; do
+    printf 'ITEM\t%s\tskipped\tstub\n' "$i"
+done
+printf 'ITEM\tnetwork-identity\treport\tstub\nITEM\tcrontabs\treport\tstub\n'
+exit 0
