@@ -137,12 +137,17 @@ Evidence:
 ### T14.8 Differential and regression
 Risk: none (verification) · Route: inline by the parent after the writers return (the seam check of the batch)
 - [ ] Per repo (19 components): full suite green on PHP 8.4 through `.github/ci/deb13.sh`; `php -l` on every changed file; PHPCompatibility with `tlania-distro/tools/phpcs` at testVersion 8.4; `tests/no_issabel_test.sh` (source gate) and `tests/no_external_endpoints_test.sh` (endpoint gate) green after the commit
-- [ ] Differential check of every CLI helper touched (`rchkconfig`, `dhcpconfig`, `dateconfig`, `betachannel`, `hardware_detector`, `dahdiconfig`, `backupengine`, `netconfig`, `fwconfig`, `ssl_certbot`, `anonymoussip`, `email_account`, `spamconfig`, `tlania-email-config`, `tlania-webmail-config`, `generate_self_signed.sh`, `tlania-firstboot`, `storage`, `prosodygroup`): `git archive el10-final` into a `mktemp -d` directory, run old and new with the same arguments and stub programs, new one with `TLANIA_PLATFORM_FILE`/`$GLOBALS` = `tests/fixtures/platform.d/test-el10.conf` → same stdout, stderr, exit code and the same recorded stub calls; every difference is either listed in this file as requested (`tlania-service` path, `tlaniadialer`, firewalld handover, `openssl.cnf`) or fixed and pinned by a test; scratch paths reported to the parent, never deleted by a worker
+  Evidence (2026-11-22, exit-gate run): the 19 suites with the deb13.sh test loop in `debian:13`, PHP 8.4.28, as `ci` (asroot as root): 0 failures after fixing 2 stale tlania-security tests (df5332f); geoip needs `unzip`, portknock `make gcc libpcap-dev` (deps for Phase 15); `php -l` 0 errors on the 82 changed PHP files; PHPCompatibility 0 errors (2 warnings pre-existing at el10-final). Open: the literal "through `.github/ci/deb13.sh`" — 18 repos get the skeleton with their `debian/` in Phase 15.
+- [x] Differential check of every CLI helper touched (`rchkconfig`, `dhcpconfig`, `dateconfig`, `betachannel`, `hardware_detector`, `dahdiconfig`, `backupengine`, `netconfig`, `fwconfig`, `ssl_certbot`, `anonymoussip`, `email_account`, `spamconfig`, `tlania-email-config`, `tlania-webmail-config`, `generate_self_signed.sh`, `tlania-firstboot`, `storage`, `prosodygroup`): `git archive el10-final` into a `mktemp -d` directory, run old and new with the same arguments and stub programs, new one with `TLANIA_PLATFORM_FILE`/`$GLOBALS` = `tests/fixtures/platform.d/test-el10.conf` → same stdout, stderr, exit code and the same recorded stub calls; every difference is either listed in this file as requested (`tlania-service` path, `tlaniadialer`, firewalld handover, `openssl.cnf`) or fixed and pinned by a test; scratch paths reported to the parent, never deleted by a worker
+  Evidence: each unit ran it against `git archive HEAD` with the EL10 fixture (G1, G2, G3, G4, G5, G6, cleanup, verifier correction; L17-L27); only requested differences.
 - [ ] Open sweep inherited from Phase 6 (i18n/CLI/static strings): `grep -rn 'dnf\|yum\|AlmaLinux\|firewalld' --include='*.lang' --include='*.po' --include='*.hlp' --include='*.tpl'` reviewed; user-visible EL wording corrected, catalog keys kept
+  Open (2026-11-22): only `utility.functions.php` (dnf → apt, 35c60830) and `initial_settings.csv:116` done; the full i18n/help sweep remains.
 - [ ] gentle-ai assess per work-unit commit (`--base-ref` = last reviewed boundary, first one `el10-final`, `--committed-only`); T14.1, T14.2 escalated with `--escalate-item 3`, T14.3a, T14.4, T14.6 with `--escalate-item 2`; tier and outcome per commit in the index Log
+  Open (2026-11-22): not run since gentle-shell was stopped (L11); the independent verifier (L25) covered the escalated items 2/3.
 - [x] Independent verifier (one run, after the writers): given this file, the baseline `el10-final`, and the probe forms above; scope = T14.1 + T14.3a + `tlania-apt`/`betachannel` (the contract every repo consumes and the two places where the web user reaches root); returned probes are added as tests by the owning writer
   Evidence (2026-11-21): verifier run (L25) found no path from the web user to root; F1-F3 MAJOR and F4-F10 MINOR fixed in one correction batch with each probe as a RED→GREEN regression test (config_helpers baed271, system 6509574, endpointconfig2 2e4ec5c, framework 27a0162); parent recheck of F1-F3: root race test 'never returns the user's value (400 reads)', betachannel shipped-file fixture passes, `no_issabel` 0 hits. Unverified item (`page.did.php` extract) checked: global scope, but no platform read can follow it in that request; left as backlog hardening.
-- [ ] Verify: the board row of Phase 14 updated; tag `deb13-ported` on the 19 component repos
+- [x] Verify: the board row of Phase 14 updated; tag `deb13-ported` on the 19 component repos
+  Evidence: tag `deb13-ported` (annotated) pushed on the 19 component repos on 2026-11-22 at their debian13 heads (incl. tlaniaPBX 35c60830, tlania-security df5332f).
 Evidence:
 
 ## Parallel execution (D39)
@@ -184,10 +189,13 @@ Evidence:
   Open: the inventory box asks for Debian values from the platform layer; `lib.sh` uses its own os-release map because T14.1 had not landed → switch `lib.sh` to `platform_get` after T14.1 (done in T14.8). Verify waits for Phase 15 packages (T15.5 seam), then reruns on the docker stack and on a lab VM (T19).
 
 ## Exit gate
-- [ ] `grep` of the inventory patterns (§1-§5, §7, §9) over runtime files = only the platform data, migration readers and tests (the three `Verify` greps of T14.2, T14.3, T14.5 and the one of T14.6, run once more over the whole workspace, output saved in Evidence of T14.8)
+- [x] `grep` of the inventory patterns (§1-§5, §7, §9) over runtime files = only the platform data, migration readers and tests (the three `Verify` greps of T14.2, T14.3, T14.5 and the one of T14.6, run once more over the whole workspace, output saved in Evidence of T14.8)
+  Evidence (exit-gate run, 82 hits classified): platform data, migration readers, guarded fallbacks and comments only after fixing the two LEFTOVERs: `install_amp:2158,2198` `/etc/redhat-release` sniff (every Debian run copied amportal.conf into the settings; now only with --force, 35c60830) and `paloSantoChangePassword.class.php:158` chan_sip from `dir.asterisk_modules` first (df5332f).
 - [ ] All suites green on `debian13` (19 repos through `deb13.sh`, PHP 8.4)
+  Open: green with the deb13.sh test loop (see T14.8); green through `deb13.sh` CI per repo comes with Phase 15 packaging.
 - [ ] Docker base runs the framework GUI from copied files (T14.4 Verify repeated on the final commits)
-- [ ] Tag `deb13-ported` pushed; board and Log updated
+  Partly: done in G1 (T14.4 Verify, 03e3d91: Syntax OK, pool as asterisk, login, module page, upload, SSE); repeat on the final commits with the framework `.deb` from T15.2.
+- [x] Tag `deb13-ported` pushed; board and Log updated
 
 ## Rollback
 `debian13` branches only; `tlania`/`el10-final` untouched. Per repo: `git revert` of its work-unit commits (one group = one or more commits in its own repos; the layer commit of tlania-framework is reverted last because the others consume it).
