@@ -1,0 +1,27 @@
+#!/bin/sh
+# 55tlania-pool: apt-setup generator of the Tlania ISO (T17.2), installed into the d-i
+# ramdisk by early.sh. apt-setup runs its generators in name order; this one runs after
+# 50mirror and before 60local, which adds apt-setup/local0 and local1 (the two pools, D43)
+# and verifies them with `apt-get update` in /target. So the pools must be on the target
+# disk first: they travel as opaque tar files (S-ISO stall 2, a signed dists/ tree on the
+# medium makes apt-cdrom fail) and are unpacked here to /var/lib/tlania/pool, where the
+# installed system keeps using them offline (D34).
+#
+# Writes no sources line itself ($1 stays empty): 60local does, with Signed-By the key file
+# named in apt-setup/localN/key.
+set -e
+MEDIA=/cdrom/tlania
+POOL=$ROOT/var/lib/tlania/pool
+
+if [ ! -f "$MEDIA/tlania-pool.tar" ] || [ ! -f "$MEDIA/debian-pool.tar" ]; then
+    logger -t 55tlania-pool "no Tlania pool on the medium; nothing to do"
+    exit 0
+fi
+rm -rf "$POOL.new"
+mkdir -p "$POOL.new/tlania" "$POOL.new/debian"
+tar -xf "$MEDIA/tlania-pool.tar" -C "$POOL.new/tlania"
+tar -xf "$MEDIA/debian-pool.tar" -C "$POOL.new/debian"
+rm -rf "$POOL"
+mv "$POOL.new" "$POOL"
+logger -t 55tlania-pool "pools unpacked to /var/lib/tlania/pool"
+exit 0

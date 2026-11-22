@@ -1,0 +1,39 @@
+# installer-extras.list (T17.1a): what debian-installer adds to the target on its own beyond
+# the base system, the tasksel tasks and the tlania metapackage. Read from the S-ISO install
+# logs (/var/log/installer/syslog of the BIOS and UEFI guests, 2026-11-21): queued by
+# base-installer, the kernel, the boot loader chain, LVM for the default recipe, locales and
+# keyboard of localechooser/console-setup, sudo for the user the answers medium creates.
+# The closure of iso/build-iso.sh resolves these together with the rest; a package that can
+# not be installed together with them goes to installer-alternatives.list.
+#
+# Firmware: the netinst already carries non-free-firmware (/firmware, loaded by d-i when it
+# detects the hardware). Microcode and guest agents ARE listed: the #1110957 handling removes
+# finish-install.d/08hw-detect, which installs them otherwise; iso/late/in-target.sh installs
+# the one that matches the machine from the on-disc pool.
+
+# queued by base-installer
+e2fsprogs
+eject
+pciutils
+udev
+# kernel and boot loader (UEFI chain, Secure Boot)
+linux-image-amd64
+grub-efi-amd64
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+os-prober
+# default partitioning recipe (partman-auto/method lvm)
+lvm2
+# localechooser, console-setup
+locales
+console-setup
+keyboard-configuration
+# user-setup (user in group sudo)
+sudo
+# replaced by in-target.sh for 08hw-detect (#1110957)
+qemu-guest-agent
+open-vm-tools
+hyperv-daemons
+intel-microcode
+amd64-microcode
