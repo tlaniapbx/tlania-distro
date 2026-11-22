@@ -48,7 +48,8 @@ Evidence (2026-11-21, 8 of 10 executed, each in `docs/debian/spikes/<name>.md` w
 Risk: item 5
 - [x] `.github/workflows/deb13.yml` + `.github/ci/deb13.sh` (one copy, synced to every repo as `el10.*` was): `debian:13` container, build-deps from `debian/control`, `dpkg-buildpackage -us -uc -b`, lintian (warnings reported, errors fail), install of the built `.deb` plus siblings, the repo tests as a plain user; per-repo `deps`/`skip`/`asroot` reused
 - [ ] `el10.yml` kept only on tag `el10-final` (removed from `debian13` when the repo's `.deb` job is green — per repo, in Phase 15)
-- [ ] Verify: the skeleton runs green on one pilot repo (tlania-config_helpers: no scriptlets)
+- [x] Verify: the skeleton runs green on one pilot repo (tlania-config_helpers: no scriptlets)
+  Evidence (2026-11-21): GitHub run 44973539124 on `tlaniapbx/tlania-config_helpers` `debian13` @ 5b35ab8 — jobs `deb13` success and `gitleaks` success; log: `tlania-config-helpers 5.0.0.5 install ok installed`, `tests: pass=3 fail=0 skip=0 (Debian 13)`, lintian 2 × `W: no-manual-page`, 0 errors. The first run (44969004497 @ 60d0a05) failed at checkout ("Problem with the SSL CA cert"): fixed by installing `ca-certificates` in the bootstrap step (5b35ab8).
 Evidence (2026-11-21): skeleton written in tlania-config_helpers (deb13.yml mirrors el10.yml incl. sibling clones, artifacts and the gitleaks job; deb13.sh = base set + per-repo deps + `apt-get build-dep .` + `dpkg-buildpackage -us -uc -b` → ci-out (deb+changes+buildinfo, the buildinfo is required by lintian) + `lintian --fail-on error` + install loop over ci-out/*.deb + plain-user tests with skip/asroot). Minimal honest debian/ for the pilot (native 5.0.0, GPL-3.0-or-later, two scripts to usr/bin). Local container run green end-to-end: build ok, lintian 0 errors / 2 no-manual-page warnings (reported), install ok, tests pass=3 fail=0 as ci. GitHub Actions run pending the parent's push of `debian13`.
 
 ## Exit gate
