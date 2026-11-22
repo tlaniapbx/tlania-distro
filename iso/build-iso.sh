@@ -1,279 +1,470 @@
 #!/bin/bash
-# build-iso.sh: builds the offline installer ISO of Tlania 0.1.0 alpha (T9.4).
+# build-iso.sh: builds the offline install ISO of Tlania 0.1.0 alpha on Debian 13 (T17.1, D34).
 #
-#   iso/build-iso.sh --rpms DIR --out DIR --keys DIR [options]
+#   iso/build-iso.sh --repo DIR|URL --out DIR --keys DIR --netinst FILE [options]
 #
-#   --rpms DIR           Tlania-built binary RPMs (iso/fetch-rpms.sh OUTDIR/rpms)
-#   --inputs FILE        inputs.tsv of fetch-rpms.sh (CI run/commit per RPM; copied to the output)
-#   --out DIR            output directory (ISO, SHA256SUMS, SHA256SUMS.asc, packages.tsv, logs)
-#   --keys DIR           Tlania signing subkey: tlania-signing-subkey-secret.asc + passphrase.txt
-#   --boot-iso FILE      AlmaLinux 10.3 x86_64 boot ISO   (default $LAB/iso-proto/src/...)
-#   --checksum FILE      AlmaLinux CHECKSUM (clearsigned) (default next to the boot ISO)
-#   --almalinux-key FILE RPM-GPG-KEY-AlmaLinux-10         (default next to the boot ISO)
-#   --tlania-key FILE    public release key (default ../tlania-release/src/RPM-GPG-KEY-Tlania)
-#   --cache DIR          persistent dnf metadata cache (the packages are downloaded every time)
-#   --brand-artwork DIR  also replace the installer artwork with DIR (off by default, D2/U2)
+#   --repo DIR|URL     Tlania packages: a directory of .deb files (*-dbgsym_* skipped), a
+#                      published tree with dists/tlania-13-testing (T16.2, aptly), or the URL of
+#                      such a tree (http/https, the "/debian" base). Must hold
+#                      tlania-archive-keyring; its key is checked against the pinned fingerprint.
+#   --out DIR          output: tlania-0.1.0-alpha.1-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
+#                      packages.tsv, SOURCES.md, the SPDX SBOM and build.log
+#   --keys DIR         signing subkey: tlania-signing-subkey-secret.asc + passphrase.txt. Read
+#                      on the host only (throwaway GNUPGHOME, shredded on exit); never mounted
+#                      into a container, never on a command line.
+#   --netinst FILE     official debian-13.x.y-amd64-netinst.iso; SHA512SUMS and SHA512SUMS.sign
+#                      are read from the same directory
+#   --cd-keyring FILE  keyring holding the Debian CD signing key (default: taken from the
+#                      debian-keyring package, downloaded through apt and verified by it)
+#   --snapshot STAMP   snapshot.debian.org timestamp (YYYYMMDDTHHMMSSZ) for the Debian closure;
+#                      default: deb.debian.org as of now (its Release dates go to packages.tsv)
+#   --install "PKG..." what the closure must make installable (default "tlania"); a partial
+#                      component set uses a list of the packages that exist, recorded in the
+#                      packages.tsv header
+#   --stage NAME       stop after input | closure | pool | iso (default iso = everything)
+#   --work DIR         work directory, kept between runs as a download cache
+#                      (default <out>/.work)
+#   --tag TAG          release tag written into SOURCES.md (default v0.1.0-alpha.1)
+#   --no-container     run every step here (tests and CI, inside tlania/deb-build:13)
 #
-# On the host it re-runs itself as root in a privileged tlania/isobuild:alma10 container
-# (iso/Containerfile, built when missing; DOCKER="sudo docker" if docker needs sudo), with every
-# path mounted at the same place. In the container:
-#  1. boot ISO: CHECKSUM signature by the pinned AlmaLinux key, then its SHA-256;
-#  2. Tlania RPMs: copied and signed with the Tlania subkey (throwaway GNUPGHOME, shredded);
-#  3. closure: dnf --downloadonly into an empty --installroot of @minimal-environment, tlania,
-#     the installer's own packages (lists/installer-packages.list) and lists/pinned-packages.list;
-#  4. every RPM's signature checked against its vendor key (AlmaLinux, EPEL, Tlania; nothing
-#     else is accepted: no Remi, no unsigned RPM), PHP 8.3 builds excluded;
-#  5. createrepo_c with the AlmaLinux BaseOS comps + comps/comps-tlania.xml;
-#  6. mkksiso: kickstart iso/tlania.ks, media repo at <ISO>/tlania, updates image (.buildstamp
-#     Product=Tlania, profile tlania), volume TLANIA-0-1-ALPHA-X86_64, boot menu titles, implantisomd5;
-#  7. SHA256SUMS + detached SHA256SUMS.asc, packages.tsv (name, origin), boot menus extracted.
-# Secret material never leaves the throwaway GNUPGHOME; nothing is written into the repository.
+# By default the steps that need Debian tools run in tlania/deb-build:13 (DOCKER="sudo docker"
+# when docker needs sudo; IMAGE to override) as the calling uid, with every path mounted at the
+# same place; signing runs on the host. Steps:
+#  input   netinst: SHA512SUMS signature by the pinned Debian CD key first, then the ISO's
+#          sha512 from that signed file; Tlania keyring fingerprint; Tlania packages collected.
+#  closure apt (unprivileged, empty system) resolves required + important + standard + tasksel
+#          ssh-server + iso/packages/installer-extras.list + --install, with recommends as d-i;
+#          each file's sha256 checked against the signed index; packages.tsv (6 columns,
+#          iso/sbom.sh); any origin other than debian, debian-security, tlania kills the build.
+#  pool    two aptly publications (D43): Tlania (suite tlania-13-testing, Origin Tlania, every
+#          Tlania binary) and the frozen Debian closure (suite trixie-tlania-iso, Origin
+#          Tlania-ISO-Debian); Release signed with SHA-512 (InRelease + Release.gpg); shipped
+#          as tar files (S-ISO: a signed dists/ tree on the medium breaks apt-cdrom).
+#  iso     xorriso -boot_image any replay of the netinst: adds /tlania/ (pools, keyring,
+#          preseed initrd, stage 2), LICENSE, NOTICE, SOURCES.md, packages.tsv; replaces only
+#          boot/grub/grub.cfg, isolinux/isolinux.cfg and md5sum.txt; volume
+#          TLANIA-0-1-ALPHA-AMD64; iso/tests/iso_layout_test.sh as the gate; SHA256SUMS +
+#          SHA256SUMS.asc verified with the public key only.
+# Nothing is written into the repository. A failed run leaves no ISO and no SHA256SUMS in --out.
 set -euo pipefail
 self=$(readlink -f "$0")
 here=$(dirname "$self")
 distro=$(dirname "$here")
-lab=${TLANIA_LAB:-/home/desarrollo/tlania-lab}
+# shellcheck source=iso/lib/iso-build.sh
+. "$here/lib/iso-build.sh"
 
-# pinned keys: AlmaLinux OS 10 (CHECKSUM and RPMs), EPEL 10, Tlania primary
-ALMA_FPR=EE6DB7B98F5BF5EDD9DA0DE5DEE5C11CC2A1E572
-TLANIA_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
+ISO_NAME=tlania-0.1.0-alpha.1-amd64.iso
+VOLID=TLANIA-0-1-ALPHA-AMD64
 TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7
-VOLID=TLANIA-0-1-ALPHA-X86_64
-ISO_NAME=tlania-0.1.0-alpha.1-x86_64.iso
-IMAGE=${ISOBUILD_IMAGE:-tlania/isobuild:alma10}
+IMAGE=${IMAGE:-tlania/deb-build:13}
+DOCKER=${DOCKER:-docker}
 
-rpms='' inputs='' out='' keys='' artwork='' cache=''
-boot_iso=$lab/iso-proto/src/AlmaLinux-10.3-x86_64-boot.iso
-checksum='' alma_key='' tlania_key=$(dirname "$distro")/tlania-release/src/RPM-GPG-KEY-Tlania
+repo='' out='' keys='' netinst='' cd_keyring='' snapshot='' install=tlania stage=iso
+work='' tag=v0.1.0-alpha.1 container=1 inner=''
+usage() { sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
     case $1 in
-        --rpms) rpms=$2 ;; --inputs) inputs=$2 ;; --out) out=$2 ;; --keys) keys=$2 ;;
-        --boot-iso) boot_iso=$2 ;; --checksum) checksum=$2 ;; --almalinux-key) alma_key=$2 ;;
-        --tlania-key) tlania_key=$2 ;; --brand-artwork) artwork=$2 ;; --cache) cache=$2 ;;
-        -h|--help) sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
-        *) echo "build-iso: unknown option $1" >&2; exit 2 ;;
+        --repo) repo=$2 ;; --out) out=$2 ;; --keys) keys=$2 ;; --netinst) netinst=$2 ;;
+        --cd-keyring) cd_keyring=$2 ;; --snapshot) snapshot=$2 ;; --install) install=$2 ;;
+        --stage) stage=$2 ;; --work) work=$2 ;; --tag) tag=$2 ;;
+        --no-container) container=0; shift; continue ;;
+        --inner) inner=$2 ;;
+        -h|--help) usage; exit 0 ;;
+        *) echo "build-iso: unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
+    [ $# -ge 2 ] || { echo "build-iso: $1 needs a value" >&2; exit 2; }
     shift 2
 done
-if [ -z "$rpms" ] || [ -z "$out" ] || [ -z "$keys" ]; then
-    echo "build-iso: --rpms, --out and --keys are required" >&2; exit 2
-fi
-checksum=${checksum:-$(dirname "$boot_iso")/CHECKSUM}
-alma_key=${alma_key:-$(dirname "$boot_iso")/RPM-GPG-KEY-AlmaLinux-10}
+case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure, pool or iso" ;; esac
+[ -n "$repo" ] && [ -n "$out" ] && [ -n "$netinst" ] || die "--repo, --out and --netinst are required"
+[ -n "$inner" ] || [ "$stage" = input ] || [ "$stage" = closure ] || [ -n "$keys" ] ||
+    die "--keys is required for --stage $stage"
+[[ -z $snapshot || $snapshot =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "--snapshot must look like 20261121T000000Z"
+[[ $tag =~ ^[A-Za-z0-9._+-]+$ ]] || die "invalid --tag"
+for p in $install; do [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || die "invalid package name in --install: $p"; done
 
-if [ "${TLANIA_IN_CONTAINER:-0}" != 1 ]; then
-    D=${DOCKER:-docker}
-    $D image inspect "$IMAGE" >/dev/null 2>&1 || $D build -t "$IMAGE" -f "$here/Containerfile" "$here"
-    mkdir -p "$out"
-    abs() { readlink -f "$1"; }
-    vols=(-v "$distro:$distro:ro" -v "$(abs "$out"):$(abs "$out")")
-    for p in "$rpms" "$keys" "$(dirname "$boot_iso")" "$(dirname "$checksum")" "$(dirname "$alma_key")" \
-             "$(dirname "$tlania_key")" ${inputs:+"$(dirname "$inputs")"} ${artwork:+"$artwork"}; do
-        vols+=(-v "$(abs "$p"):$(abs "$p"):ro")
+case $repo in http://*|https://*) repo_kind=url ;; *) repo_kind=dir; repo=$(readlink -f "$repo") ;; esac
+out=$(readlink -m "$out")
+netinst=$(readlink -f "$netinst")
+[ -n "$work" ] || work=$out/.work
+work=$(readlink -m "$work")
+[ -z "$cd_keyring" ] || cd_keyring=$(readlink -f "$cd_keyring")
+[ -z "$keys" ] || keys=$(readlink -f "$keys")
+W=$work
+POOL=$W/pool             # aptly publications: $POOL/tlania, $POOL/debian
+PUBRING=$W/tlania-archive-keyring.pgp
+
+stage_ge() { # stage_ge NAME: true when the requested --stage includes step NAME
+    local order="input closure pool iso" s
+    for s in $order; do [ "$s" = "$1" ] && return 0; [ "$s" = "$stage" ] && return 1; done
+}
+
+##############################################################################################
+# container steps (run where the Debian tools are: tlania/deb-build:13 or the CI container)
+
+do_input() {
+    step "input: netinst signature and checksum"
+    local dir sums sig keyring
+    dir=$(dirname "$netinst")
+    sums=$dir/SHA512SUMS sig=$dir/SHA512SUMS.sign
+    keyring=$cd_keyring
+    if [ -z "$keyring" ]; then
+        keyring=$W/debian-cd-key.gpg
+        [ -s "$keyring" ] || fetch_cd_key "$keyring"
+    fi
+    verify_netinst "$keyring" "$DEBIAN_CD_FPR" "$sums" "$sig" "$netinst"
+    sha512sum < "$netinst" | cut -d' ' -f1 > "$W/netinst.sha512"
+
+    step "input: Tlania packages from $repo"
+    rm -rf "$W/tlania-in" && mkdir -p "$W/tlania-in"
+    local f n=0
+    if [ "$repo_kind" = url ]; then
+        mkdir -p "$W/tlania-in/.dl"
+        wget -q -O "$W/tlania-in/.dl/keyring.pgp" "${repo%/debian}/tlania-archive-keyring.pgp" ||
+            die "cannot download ${repo%/debian}/tlania-archive-keyring.pgp"
+        [ "$(primary_fpr "$W/tlania-in/.dl/keyring.pgp")" = "$TLANIA_KEY_FPR" ] ||
+            die "the keyring published next to $repo is not the pinned Tlania key"
+        cp "$W/tlania-in/.dl/keyring.pgp" "$PUBRING"
+        tlania_tree_debs "$repo" "$W/tlania-in"
+    elif [ -d "$repo/dists/$POOL_TLANIA_SUITE" ]; then
+        f=$(find "$repo/pool" -name 'tlania-archive-keyring_*_all.deb' | sort -V | tail -1)
+        [ -n "$f" ] || die "no tlania-archive-keyring in $repo/pool"
+        keyring_from_deb "$f" "$PUBRING"
+        tlania_tree_debs "file:$repo" "$W/tlania-in"
+    else
+        for f in "$repo"/*.deb; do
+            [ -e "$f" ] || continue
+            case $f in *-dbgsym_*) continue ;; esac
+            cp "$f" "$W/tlania-in/"
+            n=$((n + 1))
+        done
+        [ "$n" -gt 0 ] || die "no .deb in $repo"
+        f=$(find "$W/tlania-in" -name 'tlania-archive-keyring_*_all.deb' | sort -V | tail -1)
+        [ -n "$f" ] || die "tlania-archive-keyring is not among the packages in $repo"
+        keyring_from_deb "$f" "$PUBRING"
+    fi
+    rm -rf "$W/tlania-in/.dl"
+    for f in "$W"/tlania-in/*.deb; do
+        n=$(deb_field "$f" Package)
+        case $n in tlania|tlania-*|tlaniapbx|tlaniapbx-*) ;;
+            *) die "$(basename "$f") is not a Tlania package (third origin in --repo)" ;; esac
     done
-    args=(--rpms "$(abs "$rpms")" --out "$(abs "$out")" --keys "$(abs "$keys")" --boot-iso "$(abs "$boot_iso")"
-          --checksum "$(abs "$checksum")" --almalinux-key "$(abs "$alma_key")" --tlania-key "$(abs "$tlania_key")")
-    [ -n "$inputs" ] && args+=(--inputs "$(abs "$inputs")")
-    [ -n "$artwork" ] && args+=(--brand-artwork "$(abs "$artwork")")
-    if [ -n "$cache" ]; then mkdir -p "$cache"; vols+=(-v "$(abs "$cache"):/var/cache/dnf"); fi
-    exec $D run --rm --privileged -e TLANIA_IN_CONTAINER=1 -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" "${vols[@]}" "$IMAGE" "$self" "${args[@]}"
+    note "Tlania packages: $(find "$W/tlania-in" -name '*.deb' | wc -l)"
+}
+
+# fetch_cd_key OUT: Debian CD key from the debian-keyring package (apt verifies the package
+# through the archive signature; the pin is checked on the signature itself later).
+fetch_cd_key() {
+    local r=$W/apt-cdkey
+    apt_root_init "$r"
+    debian_sources > "$r/etc/apt/sources.list.d/debian.sources"
+    APT_CONFIG=$r/apt.conf apt-get -qq update || die "apt-get update (debian-keyring) failed"
+    (cd "$r" && APT_CONFIG=$r/apt.conf apt-get -qq download debian-keyring) ||
+        die "cannot download debian-keyring"
+    dpkg-deb -x "$r"/debian-keyring_*.deb "$r/x"
+    gpg --batch --no-default-keyring --keyring "$r/x/usr/share/keyrings/debian-role-keys.gpg" \
+        --export "$DEBIAN_CD_FPR" > "$1"
+    [ -s "$1" ] || die "Debian CD key $DEBIAN_CD_FPR not in debian-keyring"
+}
+
+# tlania_tree_debs URI DEST: every binary of the signed Tlania suite, fetched and verified by apt.
+tlania_tree_debs() {
+    local r=$W/apt-tlania
+    apt_root_init "$r"
+    printf 'Types: deb\nURIs: %s\nSuites: %s\nComponents: main\nSigned-By: %s\n' \
+        "$1" "$POOL_TLANIA_SUITE" "$PUBRING" > "$r/etc/apt/sources.list.d/tlania.sources"
+    APT_CONFIG=$r/apt.conf apt-get -qq update || die "apt-get update of the Tlania tree failed"
+    # shellcheck disable=SC2046 # one word per package name
+    (cd "$2" && APT_CONFIG=$r/apt.conf apt-get -qq download $(APT_CONFIG=$r/apt.conf \
+        apt-cache dumpavail | sed -n 's/^Package: //p' | sort -u)) ||
+        die "downloading the Tlania suite failed"
+}
+
+debian_uri() {
+    if [ -n "$snapshot" ]; then echo "https://snapshot.debian.org/archive/$1/$snapshot"
+    else echo "http://deb.debian.org/$1"; fi
+}
+
+debian_sources() {
+    local extra=''
+    [ -z "$snapshot" ] || extra=$'\nCheck-Valid-Until: no'
+    printf 'Types: deb\nURIs: %s\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n\n' \
+        "$(debian_uri debian)" "$extra"
+    printf 'Types: deb\nURIs: %s\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n' \
+        "$(debian_uri debian-security)" "$extra"
+}
+
+do_closure() {
+    step "closure: apt sources (Debian $([ -n "$snapshot" ] && echo "snapshot $snapshot" || echo "deb.debian.org, live") + Tlania)"
+    local r=$W/apt-closure tl_uri base f
+    apt_root_init "$r"
+    debian_sources > "$r/etc/apt/sources.list.d/debian.sources"
+    # Tlania side: a local index of exactly the files input collected (a flat --repo
+    # directory is the builder's own input; a signed tree was already verified by apt when
+    # input fetched it). The ISO pool built from them is signed in the pool step.
+    (cd "$W/tlania-in" && dpkg-scanpackages -m . > Packages 2>/dev/null)
+    tl_uri=file:$W/tlania-in
+    printf 'Types: deb\nURIs: %s\nSuites: ./\nTrusted: yes\n' "$tl_uri" \
+        > "$r/etc/apt/sources.list.d/tlania.sources"
+    if ! APT_CONFIG=$r/apt.conf apt-get -q update > "$W/apt-update.log" 2>&1; then
+        tail -n 20 "$W/apt-update.log" >&2
+        die "apt-get update for the closure failed"
+    fi
+    if grep -qE '^(W|E|Err):' "$W/apt-update.log"; then
+        grep -E '^(W|E|Err):' "$W/apt-update.log" >&2
+        die "apt-get update for the closure printed warnings"
+    fi
+
+    step "closure: resolve"
+    base=$(priority_packages "$r")
+    [ -n "$base" ] || die "no required/important/standard packages found in the Debian lists"
+    : > "$W/closure.uris"
+    # shellcheck disable=SC2046,SC2086 # word lists on purpose
+    resolve_set "$r" "$W/closure.uris" $base tasksel tasksel-data task-ssh-server \
+        $(list_names "$here/packages/installer-extras.list") $install
+    while read -r alt; do
+        # shellcheck disable=SC2086
+        resolve_set "$r" "$W/closure.uris" $base "$alt"
+    done < <(list_names "$here/packages/installer-alternatives.list")
+    sort -u -o "$W/closure.uris" "$W/closure.uris"
+    note "closure: $(grep -c "^'" "$W/closure.uris") files"
+
+    step "closure: download and check every file against the signed indexes"
+    mkdir -p "$W/debs"
+    local uri file size hash
+    while read -r uri file size hash; do
+        uri=${uri#\'} uri=${uri%\'}
+        if [ -f "$W/debs/$file" ] && [ "SHA256:$(sha256sum < "$W/debs/$file" | cut -d' ' -f1)" = "$hash" ]; then
+            continue
+        fi
+        case $uri in
+            file:*) f=${uri#file:}; cp "$(printf '%b' "${f//%/\\x}")" "$W/debs/$file.part" ;;
+            *) wget -q -O "$W/debs/$file.part" "$uri" || die "download failed: $uri" ;;
+        esac
+        mv "$W/debs/$file.part" "$W/debs/$file"
+    done < <(grep "^'" "$W/closure.uris")
+    sha256_index "$r"/var/lib/apt/lists/*_Packages "$W/tlania-in/Packages" > "$W/closure.sha256"
+    check_closure "$W/closure.uris" "$W/closure.sha256" "$(debian_uri debian)" \
+        "$(debian_uri debian-security)" "$tl_uri" "$W/debs" > "$W/closure.origins"
+
+    step "closure: packages.tsv"
+    local date_d date_s
+    date_d=$(sed -n 's/^Date: //p' "$r"/var/lib/apt/lists/*_dists_trixie_InRelease | head -1)
+    date_s=$(sed -n 's/^Date: //p' "$r"/var/lib/apt/lists/*_dists_trixie-security_InRelease | head -1)
+    {
+        echo "# packages.tsv: every package on $ISO_NAME (T17.1b), one row per .deb, tab-separated:"
+        echo "# name, version, origin (debian | debian-security | tlania), sha256, source, source version"
+        echo "# netinst: $(basename "$netinst") sha512 $(cat "$W/netinst.sha512")"
+        echo "# debian: ${snapshot:+snapshot.debian.org $snapshot, }trixie Release $date_d; trixie-security Release $date_s"
+        echo "# tlania: $repo"
+        echo "# install set: $install"
+        echo "# pool publications: @POOL_SNAPSHOTS@"
+        while IFS=$'\t' read -r origin file; do
+            [ "$origin" = tlania ] && continue
+            deb_row "$origin" "$W/debs/$file"
+        done < "$W/closure.origins" | LC_ALL=C sort
+        # every Tlania binary is on the disc, pulled in or not
+        for f in "$W"/tlania-in/*.deb; do deb_row tlania "$f"; done | LC_ALL=C sort
+    } > "$W/packages.tsv.new"
+    mv "$W/packages.tsv.new" "$W/packages.tsv"
+    note "packages.tsv: $(grep -vc '^#' "$W/packages.tsv") rows ($(awk -F'\t' '!/^#/ {c[$3]++} END {for (o in c) printf "%s=%d ", o, c[o]}' "$W/packages.tsv"))"
+}
+
+do_pool_publish() {
+    step "pool: aptly publications (unsigned; signed next with SHA-512)"
+    local a=$W/aptly stamp
+    stamp=$(date -u +%Y%m%dT%H%M%SZ)
+    rm -rf "$a" "$POOL"
+    mkdir -p "$a" "$POOL"
+    printf '{"rootDir": "%s", "architectures": ["amd64"], "gpgDisableSign": true, "gpgDisableVerify": true}\n' \
+        "$a" > "$a/aptly.conf"
+    local A=(aptly -config="$a/aptly.conf")
+    "${A[@]}" repo create -distribution="$POOL_TLANIA_SUITE" -component=main tlania-iso >/dev/null
+    "${A[@]}" repo add tlania-iso "$W"/tlania-in/*.deb >/dev/null
+    mkdir -p "$W/debian-in"
+    rm -f "$W"/debian-in/*.deb
+    while IFS=$'\t' read -r origin file; do
+        [ "$origin" = tlania ] || ln -f "$W/debs/$file" "$W/debian-in/$file" 2>/dev/null ||
+            cp "$W/debs/$file" "$W/debian-in/$file"
+    done < "$W/closure.origins"
+    "${A[@]}" repo create -distribution="$POOL_DEBIAN_SUITE" -component=main debian-iso >/dev/null
+    "${A[@]}" repo add debian-iso "$W/debian-in" >/dev/null
+    "${A[@]}" snapshot create "tlania-iso-$stamp" from repo tlania-iso >/dev/null
+    "${A[@]}" snapshot create "debian-iso-$stamp" from repo debian-iso >/dev/null
+    "${A[@]}" publish snapshot -skip-signing -skip-contents -distribution="$POOL_TLANIA_SUITE" \
+        -origin="$POOL_TLANIA_ORIGIN" -label="$POOL_TLANIA_ORIGIN" -architectures=amd64 \
+        -component=main "tlania-iso-$stamp" tlania >/dev/null
+    "${A[@]}" publish snapshot -skip-signing -skip-contents -distribution="$POOL_DEBIAN_SUITE" \
+        -origin="$POOL_DEBIAN_ORIGIN" -label="$POOL_DEBIAN_ORIGIN" -architectures=amd64 \
+        -component=main "debian-iso-$stamp" debian >/dev/null
+    mv "$a/public/tlania" "$POOL/tlania"
+    mv "$a/public/debian" "$POOL/debian"
+    sed -i "s|@POOL_SNAPSHOTS@|aptly tlania-iso-$stamp, debian-iso-$stamp|" "$W/packages.tsv"
+    local nfiles nrows
+    nfiles=$(find "$POOL" -name '*.deb' | wc -l)
+    nrows=$(grep -vc '^#' "$W/packages.tsv")
+    [ "$nfiles" -eq "$nrows" ] || die "pool holds $nfiles .deb files, packages.tsv has $nrows rows"
+    note "pool: $nfiles packages ($(du -sh "$POOL" | cut -f1))"
+}
+
+do_pool_check() {
+    step "pool: signatures verified with the public key only; tar files"
+    local d
+    for d in "$POOL/tlania/dists/$POOL_TLANIA_SUITE" "$POOL/debian/dists/$POOL_DEBIAN_SUITE"; do
+        gpgv --keyring "$PUBRING" "$d/InRelease" 2>/dev/null || die "$d/InRelease does not verify"
+        gpgv --keyring "$PUBRING" "$d/Release.gpg" "$d/Release" 2>/dev/null ||
+            die "$d/Release.gpg does not verify"
+    done
+    mkdir -p "$W/pooltar"
+    tar --owner=0 --group=0 --numeric-owner --sort=name -C "$POOL/tlania" -cf "$W/pooltar/tlania-pool.tar" .
+    tar --owner=0 --group=0 --numeric-owner --sort=name -C "$POOL/debian" -cf "$W/pooltar/debian-pool.tar" .
+}
+
+do_iso() {
+    step "iso: staging the added and replaced files"
+    local st=$W/stage ir=$W/initrd-root f
+    rm -rf "$st"
+    mkdir -p "$st/tlania" "$st/boot/grub" "$st/isolinux"
+    ln "$W/pooltar/tlania-pool.tar" "$W/pooltar/debian-pool.tar" "$st/tlania/"
+    rm -rf "$ir" && mkdir -p "$ir/tlania-di"
+    cp "$here/preseed/preseed.cfg" "$ir/preseed.cfg"
+    cp "$here/preseed/debconf-product.cfg" "$ir/debconf-product.cfg"
+    cp "$here/preseed/early.sh" "$here/preseed/55tlania-pool" "$here/late/late-di.sh" \
+        "$here/late/in-target.sh" "$ir/tlania-di/"
+    chmod 755 "$ir"/tlania-di/*
+    write_cpio_newc "$st/tlania/preseed.gz" "$ir"
+    cp "$here/preseed/stage2.cfg" "$st/tlania/stage2.cfg"
+    cp "$PUBRING" "$st/tlania/tlania-archive-keyring.pgp"
+    cp "$here/preseed/boot/grub.cfg" "$st/boot/grub/grub.cfg"
+    cp "$here/preseed/boot/isolinux.cfg" "$st/isolinux/isolinux.cfg"
+    cp "$distro/LICENSE" "$distro/NOTICE" "$st/"
+    cp "$W/packages.tsv" "$st/packages.tsv"
+    TLANIA_TAG=$tag bash "$here/sources-list.sh" "$st/packages.tsv" > "$st/SOURCES.md"
+    (cd "$W" && TLANIA_ISO_NAME=${ISO_NAME%.iso} bash "$here/sbom.sh" "$st/packages.tsv" \
+        "$W/${ISO_NAME%.iso}.spdx.json" >/dev/null)
+
+    step "iso: md5sum.txt"
+    xorriso -osirrox on -indev "$netinst" -extract /md5sum.txt "$W/md5sum.orig" >/dev/null 2>&1
+    chmod u+w "$W/md5sum.orig"
+    md5sum_update "$W/md5sum.orig" "$st" "$st/md5sum.txt"
+
+    step "iso: xorriso replay of $(basename "$netinst") -> $ISO_NAME"
+    rm -f "$W/$ISO_NAME"
+    local maps=()
+    while IFS= read -r -d '' f; do
+        maps+=(-map "$f" "/${f#"$st"/}")
+    done < <(find "$st" -type f -print0 | sort -z)
+    if ! xorriso -indev "$netinst" -outdev "$W/$ISO_NAME" -volid "$VOLID" \
+            -boot_image any replay "${maps[@]}" \
+            -chown_r 0 /tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv -- \
+            -chgrp_r 0 /tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv -- \
+            > "$W/xorriso.log" 2>&1 || [ ! -s "$W/$ISO_NAME" ]; then
+        tail -n 20 "$W/xorriso.log" >&2
+        die "xorriso failed"
+    fi
+    grep -E 'Writing to|Written to medium' "$W/xorriso.log" | tail -n 2
+
+    step "iso: layout gate (iso/tests/iso_layout_test.sh)"
+    TMPDIR=$W bash "$here/tests/iso_layout_test.sh" "$W/$ISO_NAME" "$netinst" || die "layout gate failed"
+}
+
+if [ -n "$inner" ]; then
+    case $inner in
+        input) do_input ;; closure) do_closure ;; pool-publish) do_pool_publish ;;
+        pool-check) do_pool_check ;; iso) do_iso ;;
+        *) die "unknown inner step $inner" ;;
+    esac
+    exit 0
 fi
 
-# ---------------------------------------------------------------- in the container, as root
-start=$(date +%s)
-step() { echo "== [$(( $(date +%s) - start ))s] $*"; }
-die() { echo "build-iso: $*" >&2; exit 1; }
-work=$(mktemp -d /var/tmp/tlania-iso.XXXXXX)
-gnupg=$(mktemp -d /tmp/tlania-gnupg.XXXXXX)
+##############################################################################################
+# host side: orchestration and signing
+
+mkdir -p "$W" "$out"
+exec > >(tee -a "$out/build.log") 2>&1
+step "build-iso.sh $(date -u +%Y-%m-%dT%H:%M:%SZ) stage=$stage work=$W"
+
+run() { # run STEP: a container step, here or in the build image
+    if [ "$container" = 0 ]; then
+        "$self" --inner "$1" "${fwd[@]}"
+    else
+        local mounts=() p
+        mounts+=(-v "$distro:$distro:ro" -v "$(dirname "$netinst"):$(dirname "$netinst"):ro")
+        for p in "$out" "$W"; do mounts+=(-v "$p:$p"); done
+        [ -z "$cd_keyring" ] || mounts+=(-v "$(dirname "$cd_keyring"):$(dirname "$cd_keyring"):ro")
+        [ "$repo_kind" = url ] || mounts+=(-v "$repo:$repo:ro")
+        # shellcheck disable=SC2086 # DOCKER may be "sudo docker"
+        $DOCKER run --rm -u "$(id -u):$(id -g)" -e HOME="$W" "${mounts[@]}" -w "$W" "$IMAGE" \
+            bash "$self" --inner "$1" "${fwd[@]}"
+    fi
+}
+fwd=(--repo "$repo" --out "$out" --netinst "$netinst" --stage "$stage" --work "$W"
+     --install "$install" --tag "$tag")
+[ -z "$snapshot" ] || fwd+=(--snapshot "$snapshot")
+[ -z "$cd_keyring" ] || fwd+=(--cd-keyring "$cd_keyring")
+
+GNUPGHOME=''
 cleanup() {
-    find "$gnupg" -type f -exec shred -u {} + 2>/dev/null; rm -rf "$gnupg"
-    rm -rf "$work"
-    [ -n "${HOST_UID:-}" ] && chown -R "$HOST_UID:${HOST_GID:-$HOST_UID}" "$out" 2>/dev/null
-    return 0
+    local rc=$?
+    if [ -n "$GNUPGHOME" ] && [ -d "$GNUPGHOME" ]; then
+        gpgconf --homedir "$GNUPGHOME" --kill all 2>/dev/null || true
+        find "$GNUPGHOME" -type f -exec shred -u {} + 2>/dev/null || true
+        rm -rf "$GNUPGHOME"
+    fi
+    if [ "$rc" -ne 0 ]; then
+        rm -f "$out/$ISO_NAME" "$out/SHA256SUMS" "$out/SHA256SUMS.asc"
+        echo "build-iso: FAILED (rc=$rc); no ISO and no SHA256SUMS left in $out" >&2
+    fi
 }
 trap cleanup EXIT
-mkdir -p "$out"
-rm -f "$out/$ISO_NAME" "$out"/SHA256SUMS*
 
-# key_fpr FILE: fingerprints of the primary keys in an armored key file
-key_fpr() { gpg --homedir "$work/fpr" --batch --with-colons --import-options show-only --import "$1" 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}'; }
-mkdir -m 700 "$work/fpr"
+signing_init() {
+    for f in tlania-signing-subkey-secret.asc passphrase.txt; do
+        [ -r "$keys/$f" ] || die "missing $keys/$f"
+    done
+    GNUPGHOME=$(mktemp -d)
+    export GNUPGHOME
+    chmod 700 "$GNUPGHOME"
+    printf 'personal-digest-preferences SHA512\ncert-digest-algo SHA512\ndigest-algo SHA512\n' \
+        > "$GNUPGHOME/gpg.conf"
+    gpg --batch --quiet --import "$keys/tlania-signing-subkey-secret.asc" 2>/dev/null ||
+        die "cannot import the signing subkey"
+    # passphrase check before anything is signed: a wrong one fails here
+    echo probe | gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt" \
+        --local-user "$TLANIA_SUBKEY!" --sign -o /dev/null 2>/dev/null ||
+        die "signing with subkey $TLANIA_SUBKEY failed (wrong or missing passphrase?)"
+}
 
-step "1. boot ISO $(basename "$boot_iso")"
-[ "$(key_fpr "$alma_key")" = "$ALMA_FPR" ] || die "$alma_key is not the pinned AlmaLinux key $ALMA_FPR"
-mkdir -m 700 "$work/alma-gpg"
-gpg --homedir "$work/alma-gpg" --batch -q --import "$alma_key"
-# --decrypt prints only the signed text, so a line appended outside the signature is ignored
-gpg --homedir "$work/alma-gpg" --batch --status-fd 3 --decrypt "$checksum" 3> "$work/checksum.status" > "$work/CHECKSUM.signed" 2>/dev/null \
-    || die "bad signature on $checksum"
-grep -q "^\[GNUPG:\] VALIDSIG .* $ALMA_FPR\$" "$work/checksum.status" || die "$checksum is not signed by $ALMA_FPR"
-want=$(sed -n "s/^SHA256 (\(.*\)) = \([0-9a-f]\{64\}\)\$/\1 \2/p" "$work/CHECKSUM.signed" | awk -v n="$(basename "$boot_iso")" '$1==n{print $2}')
-[ -n "$want" ] || die "$(basename "$boot_iso") not listed in $checksum"
-have=$(sha256sum "$boot_iso" | cut -d' ' -f1)
-[ "$have" = "$want" ] || die "sha256 of $boot_iso is $have, CHECKSUM says $want"
-echo "boot ISO sha256 $have = signed CHECKSUM (key $ALMA_FPR)"
+sign_file() { # sign_file IN: IN.asc (detached, armored) or, with --clear, IN -> OUT clearsigned
+    local g=(gpg --batch --quiet --yes --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt"
+             --digest-algo SHA512 --local-user "$TLANIA_SUBKEY!")
+    if [ "$1" = --clear ]; then "${g[@]}" --clearsign -o "$3" "$2"
+    else "${g[@]}" --armor --detach-sign -o "$2" "$1"; fi
+}
 
-step "2. sign the Tlania RPMs with subkey $TLANIA_SUBKEY"
-[ "$(key_fpr "$tlania_key")" = "$TLANIA_FPR" ] || die "$tlania_key is not the pinned Tlania key $TLANIA_FPR"
-ls "$rpms"/*.rpm >/dev/null 2>&1 || die "no RPMs in $rpms"
-mkdir -p "$work/tlania"
-cp -p "$rpms"/*.rpm "$work/tlania/"
-chmod 700 "$gnupg"
-printf 'digest-algo SHA512\npersonal-digest-preferences SHA512\ncert-digest-algo SHA512\n' > "$gnupg/gpg.conf"
-GNUPGHOME=$gnupg gpg --batch -q --import "$keys/tlania-signing-subkey-secret.asc"
-rpmsign --define "_gpg_name $TLANIA_SUBKEY!" --define "_gpg_path $gnupg" \
-    --define "_gpg_sign_cmd_extra_args --batch --pinentry-mode loopback --passphrase-file $keys/passphrase.txt" \
-    --addsign "$work/tlania"/*.rpm > "$work/rpmsign.log" 2>&1 \
-    || { tail -5 "$work/rpmsign.log"; die "rpmsign failed"; }
-echo "signed $(find "$work/tlania" -name '*.rpm' | wc -l) RPMs"
-
-# rpm databases with exactly one vendor key each, for the signature checks
-for v in almalinux epel tlania; do mkdir -p "$work/db-$v"; done
-rpmkeys --dbpath "$work/db-almalinux" --import "$alma_key"
-rpmkeys --dbpath "$work/db-epel" --import /etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-10
-rpmkeys --dbpath "$work/db-tlania" --import "$tlania_key"
-sig_ok() { rpmkeys --dbpath "$work/db-$1" --checksig "$2" 2>&1 | grep -q ': digests signatures OK$'; }
-for f in "$work/tlania"/*.rpm; do sig_ok tlania "$f" || die "Tlania signature not valid: $(basename "$f")"; done
-createrepo_c -q "$work/tlania"
-
-step "3. dependency closure (empty installroot, AlmaLinux 10 + EPEL 10 + Tlania)"
-media=$work/media/tlania
-mkdir -p "$media/Packages"
-dnf -q -y --repo=baseos makecache >/dev/null
-lst() { grep -vE '^\s*(#|$)' "$1"; }
-mapfile -t pkgs < <(echo @minimal-environment; echo tlania; lst "$here/lists/installer-packages.list"; lst "$here/lists/pinned-packages.list")
-root=$(mktemp -d "$work/root.XXXXXX")
-dnf -y -q --installroot="$root" --releasever=10 --setopt=reposdir=/etc/yum.repos.d \
-    --setopt=cachedir=/var/cache/dnf --repofrompath="tlania-media,file://$work/tlania" \
-    --setopt=tlania-media.gpgcheck=0 --nogpgcheck --setopt=install_weak_deps=True \
-    --setopt='excludepkgs=php*-8.3.*' --disablerepo='*-source' --disablerepo='*-debuginfo' \
-    install --downloadonly --destdir="$media/Packages" "${pkgs[@]}" > "$work/closure.log" 2>&1 \
-    || { tail -20 "$work/closure.log"; die "closure failed"; }
-rm -rf "$root"
-n=$(find "$media/Packages" -name '*.rpm' | wc -l)
-compgen -G "$media/Packages/almalinux-release-10.3-*" >/dev/null || die "closure is not AlmaLinux 10.3: $(cd "$media/Packages" && echo almalinux-release-*)"
-echo "closure: $n RPMs, $(du -sh "$media/Packages" | cut -f1)"
-
-step "4. signature of every RPM against its vendor key"
-printf 'package\torigin\n' > "$out/packages.tsv"
-bad=0
-declare -A count=()
-for f in "$media/Packages"/*.rpm; do
-    b=$(basename "$f")
-    if [ -f "$work/tlania/$b" ]; then
-        o=tlania; [ "$(sha256sum < "$f")" = "$(sha256sum < "$work/tlania/$b")" ] || o=
-        [ -n "$o" ] && sig_ok tlania "$f" || o=
-    elif sig_ok almalinux "$f"; then o=almalinux
-    elif sig_ok epel "$f"; then o=epel
-    else o=; fi
-    if [ -z "$o" ]; then echo "REJECTED (no valid vendor signature): $b"; bad=1; continue; fi
-    count[$o]=$(( ${count[$o]:-0} + 1 ))
-    printf '%s\t%s\n' "${b%.rpm}" "$o" >> "$out/packages.tsv"
+[ "$stage" = input ] || [ "$stage" = closure ] || signing_init
+run input
+stage_ge closure || exit 0
+run closure
+stage_ge pool || exit 0
+run pool-publish
+step "pool: signing Release files on the host (subkey $TLANIA_SUBKEY, SHA-512)"
+for d in "$POOL/tlania/dists/$POOL_TLANIA_SUITE" "$POOL/debian/dists/$POOL_DEBIAN_SUITE"; do
+    sign_file --clear "$d/Release" "$d/InRelease"
+    sign_file "$d/Release" "$d/Release.gpg"
 done
-[ $bad = 0 ] || die "RPMs without a valid vendor signature in the closure"
-# every Tlania RPM must be on the media, even if nothing pulls it in
-for f in "$work/tlania"/*.rpm; do
-    b=$(basename "$f")
-    [ -f "$media/Packages/$b" ] && continue
-    cp -p "$f" "$media/Packages/"
-    count[tlania]=$(( ${count[tlania]:-0} + 1 ))
-    printf '%s\t%s\n' "${b%.rpm}" tlania >> "$out/packages.tsv"
-done
-if find "$media/Packages" -name 'php*-8.3.*' | grep .; then die "PHP 8.3 builds in the closure"; fi
-if find "$media/Packages" \( -name 'remi-*' -o -name '*.remi.*' \) | grep .; then die "Remi RPMs in the closure"; fi
-echo "signatures OK: almalinux=${count[almalinux]:-0} epel=${count[epel]:-0} tlania=${count[tlania]:-0}"
-
-step "5. repository metadata with comps"
-base_comps=$(find /var/cache/dnf -path '*/baseos-*/repodata/*comps*.xml*' | sort | head -1)
-[ -n "$base_comps" ] || die "BaseOS comps not found in the dnf cache"
-case $base_comps in *.gz) zcat "$base_comps" > "$work/base-comps.xml" ;; *.xz) xzcat "$base_comps" > "$work/base-comps.xml" ;; *) cp "$base_comps" "$work/base-comps.xml" ;; esac
-python3 - "$work/base-comps.xml" "$distro/comps/comps-tlania.xml" "$media/comps.xml" <<'PY'
-import sys, xml.etree.ElementTree as ET
-base, extra, dest = sys.argv[1:]
-tree = ET.parse(base); root = tree.getroot()
-ids = {g.findtext("id") for g in root.findall("group")}
-for g in ET.parse(extra).getroot().findall("group"):
-    if g.findtext("id") in ids:
-        sys.exit("group %s already in the base comps" % g.findtext("id"))
-    root.append(g)
-tree.write(dest, encoding="UTF-8", xml_declaration=True)
-PY
-createrepo_c -q -g "$media/comps.xml" "$media"
-rm -f "$media/comps.xml"
-
-step "6. ISO root files, updates image, kickstart, mkksiso"
-extras=$work/extras; mkdir -p "$extras"
-cp "$distro/LICENSE" "$distro/NOTICE" "$extras/"
-cp "$out/packages.tsv" "$extras/packages.tsv"
-{
-    echo "# Sources of the software on this ISO"
-    echo
-    echo "Tlania 0.1.0 alpha (x86_64): prueba de concepto, no apta para producción. Volume $VOLID, built $(date -u +%Y-%m-%d)."
-    echo "Package list with origins: packages.tsv on this ISO."
-    echo
-    echo "| Origin | Packages | Source code |"
-    echo "|---|---|---|"
-    echo "| AlmaLinux OS 10.3 | ${count[almalinux]:-0} | https://vault.almalinux.org/10.3/BaseOS/Source/ , https://vault.almalinux.org/10.3/AppStream/Source/ , https://vault.almalinux.org/10.3/CRB/Source/ , https://git.almalinux.org/rpms/ |"
-    echo "| EPEL 10 | ${count[epel]:-0} | https://dl.fedoraproject.org/pub/epel/10/Everything/source/tree/ (older builds: https://archives.fedoraproject.org/pub/archive/epel/ ), https://src.fedoraproject.org/rpms/ (branch epel10) |"
-    echo "| Tlania | ${count[tlania]:-0} | https://tlaniapbx.github.io/tlania-repo/el10/SRPMS/ , https://github.com/tlaniapbx/ (repositories tlania-*) |"
-    echo
-    echo "Tlania se distribuye con paquetes de AlmaLinux OS 10; Tlania no es AlmaLinux OS ni está"
-    echo "respaldada por la AlmaLinux OS Foundation. The written offer for the source code of the"
-    echo "GPL-licensed binaries on this ISO is in the release notes (T8.6)."
-} > "$extras/SOURCES.md"
-upd=$work/updates; mkdir -p "$upd"
-cp -a "$here/installer/updates/." "$upd/"
-[ -n "$artwork" ] && cp -a "$artwork/." "$upd/"
-lorax_v=$(rpm -q --qf '%{VERSION}-%{RELEASE}' lorax)
-sed -i "s/@UUID@/$(date -u +%Y%m%d%H%M).x86_64/; s/@LORAX@/$lorax_v/" "$upd/.buildstamp"
-(cd "$upd" && find . | LC_ALL=C sort | cpio --quiet -o -H newc | gzip -9) > "$work/updates.img"
-ksvalidator -v RHEL10 "$here/tlania.ks"
-cp "$here/tlania.ks" "$work/tlania.ks"
-# mkefiboot (inside mkksiso) needs loop device nodes; a privileged container only sees those
-# present when it started.
-for i in 0 1 2 3 4 5 6 7; do [ -e /dev/loop$i ] || mknod /dev/loop$i b 7 $i; done
-# Boot menu (both grub.cfg, BIOS and UEFI; mkksiso replaces per line, in this order):
-#   1 Install Tlania 0.1.0 alpha               (text, default)
-#   2 Install Tlania 0.1.0 alpha (graphical)   (was "Test this media", rd.live.check -> inst.graphical)
-#   3 Test this media & install Tlania 0.1.0 alpha (was the FIPS entry: FIPS is of no use for a PBX
-#     whose SIP digest authentication is MD5)
-#   Troubleshooting: basic graphics mode, Rescue a Tlania system
-mkksiso --ks "$work/tlania.ks" -a "$media" -a "$extras/LICENSE" -a "$extras/NOTICE" \
-    -a "$extras/SOURCES.md" -a "$extras/packages.tsv" -u "$work/updates.img" -V "$VOLID" \
-    -c "inst.profile=tlania" \
-    -R "Test this media & install AlmaLinux 10.3" "Install Tlania 0.1.0 alpha (graphical)" \
-    -R "Install AlmaLinux 10.3 in FIPS mode" "Test this media & install Tlania 0.1.0 alpha" \
-    -R "Rescue an AlmaLinux system" "Rescue a Tlania system" \
-    -R "AlmaLinux 10.3" "Tlania 0.1.0 alpha" \
-    -R "rd.live.check quiet" "inst.graphical quiet" \
-    -R "quiet fips=1" "rd.live.check inst.text quiet" \
-    -R "-dvd quiet" "-dvd inst.text quiet" \
-    -R "inst.rescue quiet" "inst.rescue inst.text quiet" \
-    -R 'set default="1"' 'set default="0"' \
-    "$boot_iso" "$work/$ISO_NAME"
-
-step "7. checks and checksums"
-for f in /EFI/BOOT/grub.cfg /boot/grub2/grub.cfg; do
-    n=$(echo "$f" | tr / _ | sed 's/^_//')
-    xorriso -osirrox on -indev "$work/$ISO_NAME" -extract "$f" "$out/menu-$n" 2>/dev/null
-    grep -E "menuentry|linux" "$out/menu-$n" | grep -q AlmaLinux && die "AlmaLinux title left in $f"
-    [ "$(grep -c "inst.ks=hd:LABEL=$VOLID:/tlania.ks" "$out/menu-$n")" -ge 5 ] || die "inst.ks missing in $f"
-    grep -q "menuentry 'Install Tlania 0.1.0 alpha (graphical)'" "$out/menu-$n" || die "graphical entry missing in $f"
-    awk "/^menuentry 'Install Tlania 0.1.0 alpha' /{getline; print}" "$out/menu-$n" | grep -q 'inst.text' || die "default entry is not text mode in $f"
-done
-checkisomd5 --verbose "$work/$ISO_NAME" > "$work/checkisomd5.log" 2>&1 || die "checkisomd5 failed"
-tr '\r' '\n' < "$work/checkisomd5.log" | grep -E 'result is'
-
-mv "$work/$ISO_NAME" "$out/$ISO_NAME"
-[ -n "$inputs" ] && cp "$inputs" "$out/inputs.tsv"
-(cd "$out" && sha256sum "$ISO_NAME" > SHA256SUMS)
-GNUPGHOME=$gnupg gpg --batch -q --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt" \
-    -u "$TLANIA_SUBKEY!" --armor --detach-sign -o "$out/SHA256SUMS.asc" "$out/SHA256SUMS"
-mkdir -m 700 "$work/verify-gpg"
-gpg --homedir "$work/verify-gpg" --batch -q --import "$tlania_key"
-gpg --homedir "$work/verify-gpg" --batch --status-fd 1 --verify "$out/SHA256SUMS.asc" "$out/SHA256SUMS" 2>/dev/null \
-    | grep -q "VALIDSIG $TLANIA_SUBKEY .* $TLANIA_FPR\$" || die "SHA256SUMS.asc does not verify with $tlania_key"
-size=$(stat -c %s "$out/$ISO_NAME")
-echo "ISO $out/$ISO_NAME: $size bytes ($(awk -v s="$size" 'BEGIN{printf "%.2f", s/1073741824}') GiB)$([ "$size" -gt 2147483648 ] && echo ' > 2 GiB: needs the U6 host')"
-cat "$out/SHA256SUMS"
-step "done"
+run pool-check
+stage_ge iso || exit 0
+run iso
+step "outputs: SHA256SUMS + SHA256SUMS.asc"
+(cd "$W" && sha256sum "$ISO_NAME") > "$W/SHA256SUMS"
+sign_file "$W/SHA256SUMS" "$W/SHA256SUMS.asc"
+gpgv --keyring "$PUBRING" "$W/SHA256SUMS.asc" "$W/SHA256SUMS" 2>/dev/null ||
+    die "SHA256SUMS.asc does not verify with the public key"
+cp "$W/packages.tsv" "$W/stage/SOURCES.md" "$W/${ISO_NAME%.iso}.spdx.json" "$out/"
+gpg --batch --quiet --no-default-keyring --keyring "$PUBRING" --armor --export > "$out/tlania-archive-keyring.asc"
+mv "$W/$ISO_NAME" "$out/$ISO_NAME"
+mv "$W/SHA256SUMS" "$W/SHA256SUMS.asc" "$out/"
+(cd "$out" && sha256sum -c SHA256SUMS)
+note "ISO: $out/$ISO_NAME ($(stat -c %s "$out/$ISO_NAME") bytes)"
+note "sha512: $(sha512sum < "$out/$ISO_NAME" | cut -d' ' -f1)"

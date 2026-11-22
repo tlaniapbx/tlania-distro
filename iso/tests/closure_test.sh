@@ -1,0 +1,109 @@
+#!/bin/bash
+# closure_test.sh: the dependency closure checks of iso/build-iso.sh (T17.1b), on fixtures.
+# No network, no root: tiny .deb files built with dpkg-deb, a local repository, apt in an
+# unprivileged state tree (apt_root_init). Needs bash, apt, dpkg-deb, dpkg-scanpackages.
+#   bash iso/tests/closure_test.sh
+# 1. resolve_set: the closure of a package includes its dependency; a Tlania package missing
+#    from the repository makes the build die naming it.
+# 2. check_closure: the good list passes and gets its origins; a package from a third origin,
+#    a .deb whose sha256 differs from the signed index and a file with no index entry each
+#    make the build die naming the package.
+# 3. deb_row writes the 6 columns iso/sbom.sh reads (Source with a version in parentheses).
+set -u
+d=$(cd "$(dirname "$0")/../.." && pwd)
+# shellcheck source=iso/lib/iso-build.sh
+. "$d/iso/lib/iso-build.sh"
+pass=0 failed=0
+ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
+bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+
+mkdeb() { # mkdeb DIR NAME VERSION [DEPENDS] [SOURCE]
+    local t=$W/build/$2
+    mkdir -p "$t/DEBIAN"
+    {
+        echo "Package: $2"; echo "Version: $3"; echo "Architecture: all"
+        echo "Maintainer: Test <test@example.invalid>"
+        [ -z "${4:-}" ] || echo "Depends: $4"
+        [ -z "${5:-}" ] || echo "Source: $5"
+        echo "Description: closure_test fixture"
+    } > "$t/DEBIAN/control"
+    dpkg-deb --root-owner-group -b "$t" "$1/${2}_${3}_all.deb" >/dev/null
+}
+repo=$W/repo
+mkdir -p "$repo"
+mkdeb "$repo" tlania-fixa 1.0 tlania-fixb
+mkdeb "$repo" tlania-fixb 1:2.0-1 '' 'tlania-fixsrc (2.0-1)'
+(cd "$repo" && dpkg-scanpackages -m . > Packages 2>/dev/null)
+
+# --- 1. resolve_set against the local repository (offline)
+r=$W/apt
+apt_root_init "$r"
+printf 'Types: deb\nURIs: file:%s\nSuites: ./\nTrusted: yes\n' "$repo" > "$r/etc/apt/sources.list.d/fix.sources"
+if APT_CONFIG=$r/apt.conf apt-get -qq update >/dev/null 2>&1; then ok "apt update on the fixture repository"; else bad "apt update on the fixture repository"; fi
+: > "$W/uris"
+if (resolve_set "$r" "$W/uris" tlania-fixa) > "$W/r1.log" 2>&1 &&
+   grep -q "tlania-fixa_1.0_all.deb" "$W/uris" && grep -q "tlania-fixb_1%3a2.0-1_all.deb" "$W/uris"; then
+    ok "resolve_set: tlania-fixa pulls tlania-fixb"
+else bad "resolve_set: tlania-fixa pulls tlania-fixb"; cat "$W/r1.log"; fi
+if (resolve_set "$r" "$W/uris2" tlania-fixa tlania-missing) > "$W/r2.log" 2>&1; then
+    bad "resolve_set: a missing Tlania package kills the build"
+elif grep -q 'not available to the closure: tlania-missing' "$W/r2.log"; then
+    ok "resolve_set: a missing Tlania package kills the build naming it"
+else bad "resolve_set: missing package named"; cat "$W/r2.log"; fi
+
+# --- 2. check_closure
+deb=http://deb.example.invalid/debian sec=http://deb.example.invalid/debian-security tl=file:$repo
+dl=$W/dl
+mkdir -p "$dl"
+printf 'one' > "$dl/a_1_amd64.deb"
+printf 'two' > "$dl/b_1_all.deb"
+printf 'three' > "$dl/c_1_all.deb"
+cp "$repo/tlania-fixa_1.0_all.deb" "$dl/"
+h() { sha256sum < "$1" | cut -d' ' -f1; }
+{
+    printf 'a_1_amd64.deb\t%s\n' "$(h "$dl/a_1_amd64.deb")"
+    printf 'b_1_all.deb\t%s\n' "$(h "$dl/b_1_all.deb")"
+    printf 'c_1_all.deb\t%s\n' "$(h "$dl/c_1_all.deb")"
+    sha256_index "$repo/Packages"
+} > "$W/index"
+grep -q "^tlania-fixb_1%3a2.0-1_all.deb	" "$W/index" && ok "sha256_index writes apt's file name (epoch as %3a)" || bad "sha256_index file name"
+good() {
+    echo "'$deb/pool/main/a/a/a_1_amd64.deb' a_1_amd64.deb 3 MD5Sum:x"
+    echo "'$sec/pool/updates/main/b/b/b_1_all.deb' b_1_all.deb 3 SHA256:x"
+    echo "'$tl/./tlania-fixa_1.0_all.deb' tlania-fixa_1.0_all.deb 9 MD5Sum:x"
+}
+good > "$W/good.uris"
+if (check_closure "$W/good.uris" "$W/index" "$deb" "$sec" "$tl" "$dl") > "$W/origins" 2> "$W/c0.log"; then
+    if [ "$(cut -f1 "$W/origins" | tr '\n' ' ')" = "debian debian-security tlania " ]; then ok "check_closure: good list passes with origins debian, debian-security, tlania"
+    else bad "check_closure: origins"; cat "$W/origins"; fi
+else bad "check_closure: good list passes"; cat "$W/c0.log"; fi
+case_fail() { # case_fail NAME EXPECTED-TEXT: the uris in $W/$NAME.uris must die with the text
+    if (check_closure "$W/$1.uris" "$W/index" "$deb" "$sec" "$tl" "$dl") > /dev/null 2> "$W/$1.log"; then
+        bad "check_closure: $1 kills the build"
+    elif grep -q "$2" "$W/$1.log"; then ok "check_closure: $1 kills the build ($(sed 's/^build-iso: ERROR: //' "$W/$1.log"))"
+    else bad "check_closure: $1 message"; cat "$W/$1.log"; fi
+}
+{ good; echo "'http://ppa.example.invalid/ubuntu/pool/c_1_all.deb' c_1_all.deb 5 SHA256:x"; } > "$W/third.uris"
+case_fail third 'package c_1_all.deb comes from a third origin'
+printf 'tampered' > "$dl/b_1_all.deb"
+good > "$W/sha.uris"
+case_fail sha 'package b_1_all.deb: sha256 .* differs from the signed index'
+printf 'two' > "$dl/b_1_all.deb"
+printf 'four' > "$dl/d_1_all.deb"
+{ good; echo "'$deb/pool/main/d/d/d_1_all.deb' d_1_all.deb 4 SHA256:x"; } > "$W/noindex.uris"
+case_fail noindex 'no SHA256 in the signed index for d_1_all.deb'
+
+# --- 3. packages.tsv row
+row=$(deb_row tlania "$repo/tlania-fixb_1:2.0-1_all.deb" 2>/dev/null || deb_row tlania "$repo"/tlania-fixb_*_all.deb)
+IFS=$'\t' read -r -a col <<< "$row"
+if [ "${#col[@]}" = 6 ] && [ "${col[0]}" = tlania-fixb ] && [ "${col[1]}" = 1:2.0-1 ] && [ "${col[2]}" = tlania ] &&
+   [[ ${col[3]} =~ ^[0-9a-f]{64}$ ]] && [ "${col[4]}" = tlania-fixsrc ] && [ "${col[5]}" = 2.0-1 ]; then
+    ok "deb_row: 6 columns, source and source version from 'Source: name (version)'"
+else bad "deb_row: got '$row'"; fi
+printf '%s\n' "$row" > "$W/p.tsv"
+if TLANIA_ISO_NAME=t bash "$d/iso/sbom.sh" "$W/p.tsv" "$W/t.spdx.json" >/dev/null 2>&1; then ok "iso/sbom.sh accepts the row"; else bad "iso/sbom.sh accepts the row"; fi
+
+echo "$pass passed, $failed failed"
+[ "$failed" -eq 0 ]

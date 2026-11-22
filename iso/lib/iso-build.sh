@@ -1,0 +1,249 @@
+#!/bin/bash
+# iso-build.sh: functions shared by iso/build-iso.sh and its tests (T17.1). Sourced, never run.
+#
+# Every function here is pure shell + coreutils + gpgv/gpg + python3, so the tests can drive
+# it in the tlania/deb-build:13 image without network, docker or root.
+
+# Debian CD signing key, "Debian CD signing key <debian-cd@lists.debian.org>", rsa4096
+# 2011-01-05. Confirmed on 2026-11-21 against https://www.debian.org/CD/verify (the key that
+# signs SHA512SUMS of the current releases; the 2009 key 1046 0DAD ... is not used for 13.x).
+# shellcheck disable=SC2034 # constants for the scripts that source this file
+DEBIAN_CD_FPR=DF9B9C49EAA9298432589D76DA87E80D6294BE9B
+# Tlania archive key (primary, certify-only; signing subkey F6122142 67D887A1 4FCB03FA
+# 8FB57350 DD0CF4F7), the S-KEY outcome (D35). Same value as tlania-release's tests.
+TLANIA_KEY_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
+
+# Pool layout (D43): two repositories with different Origins, shipped as opaque tar files
+# (S-ISO stall 2: d-i's apt-cdrom walks the whole medium and fails on signed dists/ trees).
+# shellcheck disable=SC2034
+POOL_TLANIA_SUITE=tlania-13-testing
+# shellcheck disable=SC2034
+POOL_TLANIA_ORIGIN=Tlania
+# shellcheck disable=SC2034
+POOL_DEBIAN_SUITE=trixie-tlania-iso
+# shellcheck disable=SC2034
+POOL_DEBIAN_ORIGIN=Tlania-ISO-Debian
+
+die()  { printf 'build-iso: ERROR: %s\n' "$*" >&2; exit 1; }
+step() { printf '\n[%s] == %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+note() { printf 'build-iso: %s\n' "$*"; }
+
+# primary_fpr KEYRING: fingerprint of the first primary key in a binary or armored keyring.
+primary_fpr() {
+    gpg --batch --no-default-keyring --with-colons --show-keys "$1" 2>/dev/null |
+        awk -F: '$1 == "pub" {p = 1; next} p && $1 == "fpr" {print $10; exit}'
+}
+
+# verify_netinst KEYRING PINNED_FPR SUMS SIG ISO
+# Signature first: SUMS must carry a VALIDSIG whose primary key is PINNED_FPR; only then is the
+# line for basename(ISO) read from SUMS and compared with the ISO's own sha512.
+verify_netinst() {
+    local keyring=$1 pinned=$2 sums=$3 sig=$4 iso=$5 status name want got n
+    for f in "$keyring" "$sums" "$sig" "$iso"; do [ -r "$f" ] || die "input not readable: $f"; done
+    status=$(gpgv --status-fd 1 --keyring "$keyring" "$sig" "$sums" 2>/dev/null) ||
+        die "SHA512SUMS signature does not verify with the Debian CD key ($sig)"
+    # VALIDSIG <sig-key-fpr> <date> <ts> <exp> <ver> <res> <pk-algo> <hash> <class> <primary-fpr>
+    if ! printf '%s\n' "$status" | awk -v p="$pinned" '
+            $1 == "[GNUPG:]" && $2 == "VALIDSIG" && ($NF == p || $3 == p) {ok = 1} END {exit !ok}'; then
+        die "SHA512SUMS is not signed by the pinned Debian CD key $pinned"
+    fi
+    name=$(basename "$iso")
+    n=$(awk -v n="$name" '$2 == n || $2 == "*" n' "$sums" | wc -l)
+    [ "$n" -eq 1 ] || die "$name: expected one line in the signed SHA512SUMS, found $n"
+    want=$(awk -v n="$name" '$2 == n || $2 == "*" n {print $1}' "$sums")
+    [[ $want =~ ^[0-9a-f]{128}$ ]] || die "$name: malformed sha512 in SHA512SUMS"
+    got=$(sha512sum < "$iso" | cut -d' ' -f1)
+    [ "$got" = "$want" ] || die "$name: sha512 mismatch (signed $want, file $got)"
+    note "netinst verified: $name sha512 $got (signed by $pinned)"
+}
+
+# keyring_from_deb DEB OUT: extract /usr/share/keyrings/tlania-archive-keyring.pgp from the
+# tlania-archive-keyring package and check its primary fingerprint against the pin.
+keyring_from_deb() {
+    local deb=$1 out=$2 x fpr
+    x=$(mktemp -d)
+    dpkg-deb -x "$deb" "$x" || { rm -rf "$x"; die "cannot unpack $deb"; }
+    [ -s "$x/usr/share/keyrings/tlania-archive-keyring.pgp" ] ||
+        { rm -rf "$x"; die "$deb has no /usr/share/keyrings/tlania-archive-keyring.pgp"; }
+    cp "$x/usr/share/keyrings/tlania-archive-keyring.pgp" "$out"
+    rm -rf "$x"
+    fpr=$(primary_fpr "$out")
+    [ "$fpr" = "$TLANIA_KEY_FPR" ] ||
+        die "tlania-archive-keyring holds key '$fpr', pinned $TLANIA_KEY_FPR"
+    note "Tlania keyring verified: primary $fpr"
+}
+
+# deb_field DEB FIELD
+deb_field() { dpkg-deb -f "$1" "$2" 2>/dev/null; }
+
+# deb_row ORIGIN DEB: one packages.tsv row (6 columns, see iso/sbom.sh) for a .deb file.
+deb_row() {
+    local origin=$1 deb=$2 name ver src srcver sum
+    name=$(deb_field "$deb" Package) ver=$(deb_field "$deb" Version) src=$(deb_field "$deb" Source)
+    [ -n "$name" ] && [ -n "$ver" ] || die "not a .deb: $deb"
+    srcver=$ver
+    if [ -z "$src" ]; then src=$name
+    elif [[ $src =~ ^([^ ]+)\ \((.+)\)$ ]]; then src=${BASH_REMATCH[1]} srcver=${BASH_REMATCH[2]}
+    fi
+    sum=$(sha256sum < "$deb" | cut -d' ' -f1)
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$ver" "$origin" "$sum" "$src" "$srcver"
+}
+
+# sha256_index PACKAGES...: "name_version_arch.deb<TAB>sha256" for every stanza of the given
+# Packages files (apt's archive file name: the epoch colon written as %3a).
+sha256_index() {
+    awk 'BEGIN {RS = ""; FS = "\n"}
+         {p = v = a = h = ""
+          for (i = 1; i <= NF; i++) {
+              if ($i ~ /^Package: /) p = substr($i, 10)
+              else if ($i ~ /^Version: /) v = substr($i, 10)
+              else if ($i ~ /^Architecture: /) a = substr($i, 15)
+              else if ($i ~ /^SHA256: /) h = substr($i, 9)
+          }
+          gsub(/:/, "%3a", v)
+          if (p != "" && h != "") print p "_" v "_" a ".deb\t" h}' "$@"
+}
+
+# check_closure URIS INDEX DEBIAN_URI SECURITY_URI TLANIA_URI DIR
+# URIS is apt-get --print-uris output ('URI' file size hash); INDEX is sha256_index of the
+# Packages files apt verified (Debian: through the signed InRelease). Every URI must start
+# with one of the three source URIs (else: third origin, the build dies naming the package),
+# every file must be in DIR with the sha256 of the index. Prints "origin<TAB>file" per entry.
+check_closure() {
+    local uris=$1 idx=$2 deb_uri=$3 sec_uri=$4 tl_uri=$5 dir=$6 uri file size hash origin want got
+    while read -r uri file size hash; do
+        uri=${uri#\'} uri=${uri%\'}
+        case $uri in
+            "$sec_uri"/*) origin=debian-security ;;
+            "$deb_uri"/*) origin=debian ;;
+            "$tl_uri"/*)  origin=tlania ;;
+            *) die "package $file comes from a third origin: $uri" ;;
+        esac
+        [ -n "$size" ] && [ -n "$hash" ] || die "malformed --print-uris line for $file"
+        want=$(awk -F'\t' -v f="$file" '$1 == f {print $2; exit}' "$idx")
+        [[ $want =~ ^[0-9a-f]{64}$ ]] || die "no SHA256 in the signed index for $file"
+        [ -f "$dir/$file" ] || die "package $file missing from the downloaded closure"
+        got=$(sha256sum < "$dir/$file" | cut -d' ' -f1)
+        [ "$got" = "$want" ] || die "package $file: sha256 $got differs from the signed index $want"
+        printf '%s\t%s\n' "$origin" "$file"
+    done < <(grep "^'" "$uris")
+}
+
+# write_cpio_newc OUT.gz ROOTDIR: gzip'ed newc cpio of ROOTDIR (files owned by 0:0), for the
+# extra initrd that carries the preseed. python3 because the build image has no cpio.
+write_cpio_newc() {
+    python3 -I - "$1" "$2" <<'PY'
+import gzip, os, stat, sys
+out, root = sys.argv[1], sys.argv[2]
+entries = []
+for d, dirs, files in os.walk(root):
+    dirs.sort()
+    for n in sorted(dirs) + sorted(files):
+        entries.append(os.path.join(d, n))
+ino = 1000
+def hdr(name, mode, size, nlink):
+    global ino
+    ino += 1
+    name_b = name.encode() + b"\0"
+    h = b"070701" + b"".join(b"%08X" % v for v in (
+        ino, mode, 0, 0, nlink, 0, size, 0, 0, 0, 0, len(name_b), 0))
+    h += name_b
+    h += b"\0" * ((4 - len(h) % 4) % 4)
+    return h
+def pad(b):
+    return b + b"\0" * ((4 - len(b) % 4) % 4)
+with gzip.GzipFile(out, "wb", 9, mtime=0) as z:
+    for p in entries:
+        rel = os.path.relpath(p, root)
+        st = os.lstat(p)
+        if stat.S_ISDIR(st.st_mode):
+            z.write(hdr(rel, stat.S_IFDIR | 0o755, 0, 2))
+        else:
+            data = open(p, "rb").read()
+            mode = stat.S_IFREG | (0o755 if st.st_mode & 0o100 else 0o644)
+            z.write(hdr(rel, mode, len(data), 1))
+            z.write(pad(data))
+    z.write(hdr("TRAILER!!!", 0, 0, 1))
+PY
+}
+
+# md5sum_update ORIG_MD5 STAGE OUT: md5sum.txt of the final tree in the netinst's
+# "hash  ./path" format (what d-i's cdrom-checker reads). STAGE holds every file the remaster
+# adds or replaces, at its ISO path; all other files are the netinst's own bytes, so their
+# lines are kept. Debian's exclusions stay as they are (isolinux/, the firmware/ links,
+# .disk/mkisofs, md5sum.txt itself): a staged file under isolinux/ gets no line either.
+md5sum_update() {
+    local orig=$1 stage=$2 out=$3 staged
+    staged=$(mktemp)
+    (cd "$stage" && find . -type f ! -path './isolinux/*' ! -path ./md5sum.txt -printf '%p\0' |
+        LC_ALL=C sort -z | xargs -0 -r md5sum) > "$staged"
+    awk 'NR == FNR {sum[$2] = $1; next}
+         ($2 in sum) {print sum[$2] "  " $2; seen[$2] = 1; next}
+         {print}
+         END {fflush(); c = "LC_ALL=C sort -k2"
+              for (p in sum) if (!(p in seen)) print sum[p] "  " p | c
+              close(c)}' \
+        "$staged" "$orig" > "$out"
+    rm -f "$staged"
+}
+
+# apt_root_init R: an unprivileged apt state tree under R (no chroot, no root): empty dpkg
+# status, own lists, caches and sources. Callers use: APT_CONFIG=R/apt.conf apt-get ...
+apt_root_init() {
+    local r=$1
+    rm -rf "$r"
+    mkdir -p "$r/etc/apt/sources.list.d" "$r/etc/apt/preferences.d" "$r/etc/apt/apt.conf.d" \
+        "$r/etc/apt/trusted.gpg.d" "$r/var/lib/apt/lists/partial" \
+        "$r/var/cache/apt/archives/partial" "$r/var/lib/dpkg" "$r/var/log/apt"
+    : > "$r/var/lib/dpkg/status"
+    cat > "$r/apt.conf" <<CONF
+Dir::State "$r/var/lib/apt";
+Dir::State::status "$r/var/lib/dpkg/status";
+Dir::Cache "$r/var/cache/apt";
+Dir::Etc "$r/etc/apt";
+Dir::Log "$r/var/log/apt";
+APT::Architecture "amd64";
+APT::Architectures { "amd64"; };
+// d-i keeps apt's default (base-installer/install-recommends true): the closure must too.
+APT::Install-Recommends "true";
+Acquire::Languages "none";
+Debug::NoLocking "true";
+CONF
+}
+
+# resolve_set R OUT PKG...: apt-get --print-uris install of PKG... against an empty system;
+# appends the URI lines to OUT. A package apt cannot find makes the build die naming it.
+resolve_set() {
+    local r=$1 out=$2 log missing
+    shift 2
+    log=$(mktemp)
+    if ! APT_CONFIG=$r/apt.conf apt-get -qq -y --print-uris install "$@" > "$log.uris" 2> "$log"; then
+        missing=$(sed -nE "s/^E: (Unable to locate package |Package '?)([^ ']+).*/\2/p; s/^E: Package '([^']+)' has no installation candidate/\1/p" "$log" | sort -u | tr '\n' ' ')
+        sed 's/^/  apt: /' "$log" >&2
+        rm -f "$log" "$log.uris"
+        if [ -n "$missing" ]; then die "package(s) not available to the closure: $missing"; fi
+        die "apt cannot resolve the closure (see apt messages above)"
+    fi
+    cat "$log.uris" >> "$out"
+    rm -f "$log" "$log.uris"
+}
+
+# priority_packages R: names of every amd64/all package with Priority required, important or
+# standard in the Debian lists of R = what debootstrap's default variant plus tasksel's
+# "standard" task install on a d-i system.
+priority_packages() {
+    local f
+    for f in "$1"/var/lib/apt/lists/*debian*_dists_trixie_main_binary-amd64_Packages; do
+        [ -f "$f" ] || continue
+        awk 'BEGIN {RS = ""; FS = "\n"}
+             {p = ""; pr = ""
+              for (i = 1; i <= NF; i++) {
+                  if ($i ~ /^Package: /) p = substr($i, 10)
+                  else if ($i ~ /^Priority: /) pr = substr($i, 11)
+              }
+              if (pr == "required" || pr == "important" || pr == "standard") print p}' "$f"
+    done | LC_ALL=C sort -u
+}
+
+# list_names FILE...: package names of iso/packages/*.list files (comments and blanks out).
+list_names() { sed -e 's/#.*//' -e 's/[[:space:]]//g' "$@" | grep -v '^$'; }
