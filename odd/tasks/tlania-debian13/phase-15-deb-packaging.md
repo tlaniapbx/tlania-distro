@@ -109,7 +109,8 @@ Writers launched together, disjoint repos, each with `## Allowed edit surfaces`,
 - [ ] W1 tlaniaPBX (`install_amp` deferred when Asterisk/MariaDB are not running — marker `/installamp` kept; post-install-amp hooks; `sip2pjsip --upgrade`) — Risk item 1, own verifier
 - [x] W2 tlania-firstboot, tlania-config_helpers, tlania-release pieces that touch first boot
   - Evidence: tlania-firstboot e30119a (GitHub deb13 run 45018169216 green, lifecycle 37/0, gentle-ai approved review-eb8f2493a0b8a569), tlania-config_helpers 0eabc2f (run 45018037230 green, review-352bd6ded71c9458); L38. First-boot contract for T16.1 recorded in L38.
-- [ ] W3 tlania-pbx, tlania-my_extension, tlania-extras, tlania-control-panel
+- [x] W3 tlania-pbx, tlania-my_extension, tlania-extras, tlania-control-panel
+  - Evidence: GitHub deb13 green — tlania-extras eb654b1 (run 45038785871), tlania-my_extension bb10317 (45038788084), tlania-control-panel 847cf8e (45038790628), tlania-pbx 02b629e (45038792377); gentle-ai approved (risk+reliability) per repo; lifecycle in tlania/base:deb13-clean: extras 23/0, my-extension 25/0, pbx 38/0, control-panel 25/0 (page 200 each; control-panel used a stub tlania-reports until W4 lands); spec/build/el10 removed. CI siblings gap: tlaniaPBX, tlania-pbx, tlania-reports not cloned by deb13.yml (noinstall + lifecycle skip in CI).
 - [ ] W4 tlania-system, tlania-storage, tlania-reports, tlania-agenda
 - [x] W5 tlania-security, tlania-portknock (compiled), tlania-packetbl (compiled), tlania-geoip (compiled, bundled libGeoIP)
   - Evidence: GitHub deb13 green — tlania-security f3ea666 (run 45027172500), tlania-portknock a240d2b (45027176697), tlania-packetbl 7c75540 (45027492185), tlania-geoip 9d29dc8 (45027434376); gentle-ai approved (L40); security lifecycle 36/0 in tlania/base:deb13-clean; spec/build/el10 removed afterwards (security e2b4cf1, portknock 16f4763, packetbl 313ff36, geoip 73bd085, each reviewed).
