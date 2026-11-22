@@ -11,6 +11,7 @@ viven en `odd/tasks/tlania-debian13.md`; los documentos de aquí son la evidenci
 |---|---|
 | `research-2026-11-21.md` | Informe de investigación del 2026-11-21: ciclo de vida de Debian 13, paquetes de trixie, Asterisk 24, DAHDI, lecciones de FreePBX 17, ISO, repositorio APT y firma, empaquetado, AppArmor, red y logs, migración desde RPM. Cada afirmación lleva la marca [V] verificada, [I] inferencia o [NC] no confirmada. Termina con la tabla de puntos de decisión que el plan recogió después en sus decisiones. |
 | `el-assumptions-inventory.md` | Inventario de solo lectura de los supuestos EL/RPM en los 22 repositorios (gestor de paquetes, nombres de unidades, rutas, usuarios, SELinux, scriptlets, firewall y logs, DAHDI, detección del sistema operativo, instalador, CI, Docker), con rutas `archivo:línea` y los 15 riesgos principales de la migración. Es la entrada del plan v3 (D22). |
+| `packaging-guide.md` | Guía de empaquetado de la fase 15 (T15.3): reglas R1-R10 con su forma de cumplirlas, tabla R1 de nombres de Debian 13 confirmados con `apt-cache policy`, plantillas copiables de `debian/` (control, rules, install, module.conf, scripts del mantenedor, sysusers, tmpfiles, ucf, lintian-overrides, copyright), el mecanismo de activadores de los módulos con los hechos medidos, el contrato de CI y pruebas (`TLANIA_DEB_DIR`), la política de lintian/piuparts, los errores de los pilotos y el ensayo con tlania-extras. Es el contrato de los escritores de T15.4. |
 | `spikes/ENV-docker.md` | Entornos Docker de Debian 13 (T13.2): imagen de construcción `tlania/deb-build:13` y base de pruebas `tlania/base:deb13`. |
 | `spikes/S-*.md` | Un documento por spike de T13.3, con la estructura fija Estado / Pregunta / Método / Salida observada / Resultado / Decisión / Pendientes. |
 
@@ -60,6 +61,7 @@ Los pendientes concretos están en la sección Pendientes de cada spike. Agrupad
 - **T14 (correo y logs):** las diferencias 2–6 de S-MAIL y las fuentes de log en el journal (S-F2B, D31).
 - **Fase 15 (paquetes):** `index.html` de serie de Debian y `upload_tmp_dir` (S-WEB), segundo
   tarball orig de pjproject y reproducibilidad de Asterisk (S-AST), traspaso de red en el primer
-  arranque (S-NET).
+  arranque (S-NET). Las reglas y plantillas para empaquetar cada componente están en
+  `packaging-guide.md`.
 - **Fase 16 (repositorio):** firma SHA-512 y renovación de la subclave antes del 2028-11-20 (S-KEY).
 - **T19.4 (hardware):** camino de la TDM410 en el host del laboratorio (S-DAHDI).
