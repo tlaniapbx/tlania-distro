@@ -73,9 +73,9 @@ mkdir -p "$POOLS/debs"
 log "step 1: verify the netinst source image"
 cd "$DL"
 grep ' debian-13.8.0-amd64-netinst.iso$' SHA512SUMS | sha512sum -c -
-$DOCKER run --rm -u 0:0 -v "$DL":/dl:ro -v "$WORK":/w:rw "$TOOLS_IMAGE" bash -exc '
+$DOCKER run --rm -u 0:0 -e CD_KEY_FPR="$CD_KEY_FPR" -v "$DL":/dl:ro -v "$WORK":/w:rw "$TOOLS_IMAGE" bash -exc '
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends debian-keyring gpgv >/dev/null
-    gpg --batch --no-default-keyring --keyring /usr/share/keyrings/debian-role-keys.gpg --export DF9B9C49EAA9298432589D76DA87E80D6294BE9B > /w/cd-key.gpg
+    gpg --batch --no-default-keyring --keyring /usr/share/keyrings/debian-role-keys.gpg --export "$CD_KEY_FPR" > /w/cd-key.gpg
     [ -s /w/cd-key.gpg ] || { echo "CD key not found"; exit 1; }
     cd /dl && gpgv --keyring /w/cd-key.gpg SHA512SUMS.sign SHA512SUMS
 '

@@ -13,8 +13,6 @@ set -eu
 
 KEYRING_SRC=/root/tlania-archive-keyring.gpg
 KEYRING=/etc/apt/keyrings/tlania-archive-keyring.gpg
-POOL_T=/opt/tlania-iso/tlania
-POOL_D=/opt/tlania-iso/debian
 
 # 1. Trust anchor: the Tlania public key only (S-KEY; signed-by below).
 mkdir -p /etc/apt/keyrings
@@ -87,7 +85,8 @@ cat > /usr/local/lib/tlania-spike/iso-pool-verify.sh <<'VERIFY'
 # the unpacked pool and, when attached, the install media. Output goes to
 # the serial console; the END marker carries the real exit status (every
 # failed check increments rc).
-exec >/dev/console 2>&1
+exec >/dev/console 2>&1 </dev/null
+export PAGER=cat SYSTEMD_PAGER=cat
 KEYRING=/etc/apt/keyrings/tlania-archive-keyring.gpg
 POOL_T=/opt/tlania-iso/tlania
 POOL_D=/opt/tlania-iso/debian
@@ -120,8 +119,11 @@ echo "--- apt sources (no cdrom entry may be active) ---"
 grep -n cdrom /etc/apt/sources.list || true
 echo "--- apt-get update against the on-disc pool (file:/opt/tlania-iso, Signed-By) ---"
 check apt-get update
-echo "--- apt policy tlania-hello (origin + D43 pin) ---"
-apt policy tlania-hello
+echo "--- apt-cache policy tlania-hello (origin + D43 pin) ---"
+# apt-cache, not apt: apt 3.0's `apt policy` pipes through a pager, which
+# blocked this oneshot on /dev/console ("Press RETURN to continue",
+# observed in the first SB boot, logs/sb-boot.log.fw-retry1).
+apt-cache policy tlania-hello
 echo "--- install one pool package: tlania-hello (reinstall = fresh fetch) ---"
 check env DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall tlania-hello
 check tlania-hello
