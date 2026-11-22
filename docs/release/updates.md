@@ -52,6 +52,41 @@ sudo unattended-upgrade --dry-run -d               # el registro nombra solo el 
 
 El cambio de canal está en `repository.md` («Cambio de canal»).
 
+### Antes de la publicación (decisión T15.5 D4)
+
+Hasta que T20.7 publique el repositorio, ninguna suite existe en
+`https://tlaniapbx.github.io/tlania-repo/debian` (404), así que en un sistema instalado antes de la
+publicación (costura de T15.5, ensayos de la fase 19 en el laboratorio) `apt-get update` sale con 100 por
+la estrofa `tlania-13-testing`.
+
+Decisión: el valor por defecto que distribuye `tlania-release` **no cambia**: `tlania-13-testing`
+habilitada, `tlania-13` y `deb-src` desactivadas. Motivos, con su fuente:
+
+- La primera suite que crea la publicación es `tlania-13-testing` (`repo/publish.sh testing`, T16.2) y la
+  alfa se publica solo ahí (D21; T20.7: «publicar en `tlania-13-testing`», «`tlania-13` existe y está
+  vacía»). Con `tlania-13` habilitada un sistema publicado no recibiría ninguna actualización.
+- T20.7 publica el snapshot de la rc **sin reconstruir**: el `tlania-release` de la versión es el mismo
+  que se valida antes de publicar. Un valor por defecto desactivado «hasta T20.7» quedaría desactivado en
+  la versión publicada y dejaría cada alfa instalada sin canal de actualizaciones.
+- La ISO, el netinstall y el repositorio se publican en el mismo paso de T20.7 (y el netinstall necesita
+  el repositorio publicado): ningún sistema de un usuario existe antes de la publicación.
+- apt no tiene ninguna opción de deb822 para ignorar una suite inexistente (un `Release` ausente es
+  siempre un error), y `tlania-release` no consulta la red al instalarse (D12).
+
+Por eso el ajuste es del entorno previo a la publicación, no del paquete: un sistema de prueba
+instalado antes de T20.7 desactiva la estrofa con una línea (ucf conserva el cambio en las
+actualizaciones de `tlania-release`):
+
+```bash
+sudo sed -i '/^Suites: tlania-13-testing$/,/^Enabled:/ s/^Enabled: yes/Enabled: no/' /etc/apt/sources.list.d/tlania.sources
+```
+
+y la vuelve a habilitar después de la publicación con la línea inversa (`Enabled: no` → `Enabled: yes`)
+o desde el módulo de canal de la interfaz web. Pruebas: `tests/deb_test.sh` de tlania-release fija el
+valor distribuido; la fase `aptupdate` de `tests/deb/seam.sh` comprueba ese valor en el sistema
+instalado y que `apt-get update` sale con 0 (tal cual una vez publicado el repositorio; antes, después de
+esta línea).
+
 ## Cómo llega un arreglo a `tlania-13-testing`
 
 1. Commit en el repositorio del componente; el CI `deb13` construye el paquete y pasa sus pruebas.

@@ -27,7 +27,13 @@
 #   snapshot NAME        comparable state: menus, ACL, every SQLite dump, MariaDB dumps,
 #                        enabled/active units, `nft list table inet tlania` → $SEAM_OUT/snap/NAME
 #   upgrade REPO         replace the apt source with REPO (the rebuilt set) and `apt-get upgrade`
-#   purge-all            `apt-get purge --autoremove` of the whole set (box 5)
+#   aptupdate            T15.5 D4: the installed tlania.sources is the shipped default (only
+#                        tlania-13-testing enabled) and `apt-get update` exits 0 with it: as is
+#                        once the repository is published, else after the one-line
+#                        pre-publication step of docs/release/updates.md
+#   purge-all            `apt-get purge --autoremove` of the whole set (box 5); then T15.5 D1
+#                        (no module record or purge request left) and D3 (no Apache module or
+#                        PHP state of tlania-framework left)
 #   purge-order modules|framework
 #                        box 6: purge the module packages first, or tlania-framework first
 #                        (`dpkg --purge --force-depends`), then everything else; no failed
@@ -222,6 +228,49 @@ phase_purge_all() {
         || { bad "purge of the whole set failed"; tail -n 30 "$OUT/purge-all.log"; }
     grep -E 'returned error exit status|post-removal' "$OUT/purge-all.log" && bad "a maintainer script failed during purge"
     [ -z "$(installed_tlania)" ] && ok "no tlania package left" || bad "left: $(installed_tlania | xargs)"
+    # D1: apt purges in an order of its own; every module purge request is served all the same
+    local left m on="" marks
+    left=$(ls -A /var/lib/tlania/modules 2>/dev/null | xargs)
+    [ -z "$left" ] && ok "D1: no module record, snapshot or purge request left in /var/lib/tlania/modules" \
+        || bad "D1: left in /var/lib/tlania/modules: $left"
+    # D3: what tlania-framework turned on in Apache and PHP goes with its purge (apache2 stays)
+    if command -v a2query > /dev/null; then
+        for m in headers proxy proxy_fcgi rewrite socache_shmcb ssl; do
+            a2query -q -m "$m" 2> /dev/null && on="$on $m"
+        done
+        [ -z "$on" ] && ok "D3: Apache modules of tlania-framework turned off" || bad "D3: still enabled:$on"
+        marks=$(for m in headers proxy proxy_fcgi rewrite socache_shmcb ssl; do ls /var/lib/apache2/module/*/"$m" 2> /dev/null; done | xargs)
+        [ -z "$marks" ] && ok "D3: no apache2 state marker of them" || bad "D3: markers left: $marks"
+    fi
+    marks=$(find /var/lib/php/modules /etc/php \( -name tlania -o -name tlania-timezone -o -name '*-tlania.ini' \
+        -o -name '*-tlania-timezone.ini' \) 2> /dev/null | xargs)
+    [ -z "$marks" ] && ok "D3: no PHP state of tlania/tlania-timezone" || bad "D3: PHP state left: $marks"
+}
+
+# T15.5 D4 (decision in docs/release/updates.md, "Antes de la publicación"). apt errors of the
+# seam's own flat file: source (a transient "Read error ... Is a directory" retried by apt when its
+# lists exist already) are not about tlania.sources: only the other Err/E: lines count.
+apt_errors() { grep -E '^(Err|E):' | grep -v ' file:/'; }
+phase_aptupdate() {
+    local src=/etc/apt/sources.list.d/tlania.sources out rc got
+    [ -f "$src" ] || { bad "$src installed (tlania-release)"; finish; }
+    got=$(awk '/^Types:/ {t = $2} /^Suites:/ {s = $2} /^Enabled:/ {print t "/" s "=" $2}' "$src" | xargs)
+    [ "$got" = "deb/tlania-13-testing=yes deb/tlania-13=no deb-src/tlania-13-testing=no" ] \
+        && ok "shipped default: only tlania-13-testing enabled" || bad "tlania.sources channels: $got"
+    out=$(apt-get update 2>&1); rc=$?
+    echo "$out" > "$OUT/apt-update-installed.log"
+    if [ "$rc" = 0 ] && [ -z "$(apt_errors <<< "$out")" ]; then
+        ok "apt-get update exits 0 with the installed sources (repository published)"
+        return
+    fi
+    echo "note: shipped sources: apt-get update exits $rc ($(apt_errors <<< "$out" | head -n 1)): repository not published yet"
+    # the one line of updates.md for a system installed before the publication
+    sed -i '/^Suites: tlania-13-testing$/,/^Enabled:/ s/^Enabled: yes/Enabled: no/' "$src"
+    out=$(apt-get update 2>&1); rc=$?
+    echo "$out" > "$OUT/apt-update-prepub.log"
+    [ "$rc" = 0 ] && [ -z "$(apt_errors <<< "$out")" ] \
+        && ok "apt-get update exits 0 with the installed sources after the pre-publication step" \
+        || bad "apt-get update rc=$rc after the pre-publication step: $(apt_errors <<< "$out" | head -n 2 | xargs)"
 }
 
 phase_purge_order() {
@@ -267,6 +316,7 @@ case $phase in
     clash) phase_clash "${1:?REPO}" ;;
     snapshot) phase_snapshot "${1:?NAME}" ;;
     upgrade) phase_upgrade "${1:?REPO}" ;;
+    aptupdate) phase_aptupdate ;;
     purge-all) phase_purge_all ;;
     purge-order) phase_purge_order "${1:?modules|framework}" ;;
     *) sed -n '2,/^set /p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2 ;;
