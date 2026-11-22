@@ -1,0 +1,175 @@
+#!/bin/bash
+# inventory_check.sh: consistency check of the T18.1 migration contracts (docs/migration/).
+#
+#   1. docs/migration/path-map.tsv: header, 11 columns, unique item ids, handler/owner/mode syntax;
+#      every row with a layer key matches the platform data: the Debian column equals the value
+#      of the key in debian13.conf (or lies under it) and the el10-tlania column the value in the
+#      EL10 fixture test-el10.conf; no Debian column holds an EL-only layer value.
+#   2. Every item id of the path map is described in docs/migration/state-inventory.md.
+#   3. Coverage (T18.1 Verify): every P7 row of rename/map.tsv, every path of ETC_PATHS of the
+#      bridge tool (tlania-framework tag el10-bridge-final) and every component of the
+#      backupengine plan has a row in the "Cobertura" table of state-inventory.md classified as
+#      migrado, regenerado, informado or no migrado. 0 unclassified.
+#   4. The worked example of docs/migration/manifest-v1.md is valid JSON, has format 1, and
+#      names only items of the path map.
+#
+# Sibling clones are found next to tlania-distro (the Tlania/ workspace) or through the
+# variables below. A missing source is reported as SKIP; STRICT=1 turns every SKIP into a FAIL.
+# Exit 0 when nothing failed. Needs bash, awk, grep, sed; git for the bridge tool; python3 or
+# php for the JSON check.
+set -u
+LC_ALL=C; export LC_ALL
+
+here=$(cd "$(dirname "$0")/../.." && pwd)
+ws=$(dirname "$here")
+MIG=${TLANIA_MIGRATION_DOCS:-$here/docs/migration}
+MAP=${TLANIA_RENAME_MAP:-$here/rename/map.tsv}
+LAYER_DEB=${TLANIA_LAYER_DEBIAN:-$ws/tlania-config_helpers/platform/platform.d/debian13.conf}
+LAYER_EL=${TLANIA_LAYER_EL10:-$ws/tlania-config_helpers/tests/fixtures/platform.d/test-el10.conf}
+BE=${TLANIA_BACKUPENGINE:-$ws/tlania-system/setup/usr/share/tlania/privileged/backupengine}
+FWGIT=${TLANIA_FRAMEWORK_GIT:-$ws/tlania-framework}
+BRIDGE_REF=${TLANIA_BRIDGE_REF:-el10-bridge-final:additionals/usr/bin/tlania-migrate-from-issabel}
+STRICT=${STRICT:-0}
+
+PM=$MIG/path-map.tsv
+INV=$MIG/state-inventory.md
+MAN=$MIG/manifest-v1.md
+HEADER='item_id	src_el7	src_el8	src_el10_issabel	src_el10_tlania	debian_path	layer_key	owner_group	mode	handler	evidence'
+
+fails=0 skips=0
+pass() { echo "PASS: $*"; }
+fail() { echo "FAIL: $*"; fails=$((fails + 1)); }
+skip() { echo "SKIP: $*"; skips=$((skips + 1)); }
+tmp=$(mktemp -d) || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+for f in "$PM" "$INV" "$MAN" "$MAP"; do
+    [ -f "$f" ] || { echo "FAIL: missing $f"; exit 1; }
+done
+
+# --- 1. path map syntax ---------------------------------------------------------------
+if [ "$(head -n1 "$PM")" = "$HEADER" ]; then pass "path-map header"; else fail "path-map header differs from: $HEADER"; fi
+bad=$(awk -F'\t' 'NR > 1 {
+    w = "";
+    if (NF != 11) w = w " columns=" NF;
+    # ids are lower case except sqlite-<file name> (FTP.db -> sqlite-FTP)
+    if ($1 !~ /^[a-z0-9][a-z0-9_-]*$/ && $1 !~ /^sqlite-[A-Za-z0-9_]+$/) w = w " bad-id";
+    if (seen[$1]++) w = w " duplicate-id";
+    if ($10 !~ /^(copiar|regenerar|informar)$/) w = w " handler=" $10;
+    if ($8 != "-" && $8 !~ /^[a-z_][a-z0-9_-]*:[a-z_][a-z0-9_-]*$/) w = w " owner=" $8;
+    if ($9 != "-" && $9 !~ /^0[0-7][0-7][0-7](\/0[0-7][0-7][0-7])?$/) w = w " mode=" $9;
+    if ($11 == "" || $11 == "-") w = w " no-evidence";
+    for (i = 2; i <= 6; i++) if ($i == "") w = w " empty-col" i;
+    if ($10 == "copiar" && $6 == "-") w = w " copy-without-target";
+    if ($10 == "copiar" && $6 !~ /^mariadb:/ && ($8 == "-" || $9 == "-")) w = w " copy-without-owner-or-mode";
+    if (w != "") print "  line " NR " (" $1 "):" w
+}' "$PM")
+if [ -z "$bad" ]; then pass "path-map rows ($(($(wc -l < "$PM") - 1)) rows)"; else fail "path-map rows:"; echo "$bad"; fi
+
+# --- 1b. layer keys --------------------------------------------------------------------
+if [ -f "$LAYER_DEB" ] && [ -f "$LAYER_EL" ]; then
+    bad=$(awk -F'\t' '
+        FNR == 1 { file++ }
+        file <= 2 {
+            line = $0; sub(/[ \t]*#.*/, "", line)
+            if (line !~ /=/) next
+            k = line; sub(/=.*/, "", k); gsub(/^[ \t]+|[ \t]+$/, "", k)
+            v = line; sub(/^[^=]*=/, "", v); gsub(/^[ \t]+|[ \t]+$/, "", v)
+            if (file == 1) deb[k] = v; else el[k] = v
+            next
+        }
+        function under(p, v) { return p == v || index(p, v "/") == 1 }
+        FNR > 1 {
+            id = $1; key = $7
+            if (key != "-") {
+                if (!(key in deb)) { print "  " id ": key " key " not in the Debian layer"; next }
+                if (!(key in el)) { print "  " id ": key " key " not in the EL10 fixture"; next }
+                if (!under($6, deb[key])) print "  " id ": debian_path " $6 " is not " key " = " deb[key]
+                if ($5 != "-" && $5 != "?" && !under($5, el[key])) print "  " id ": src_el10_tlania " $5 " is not " key " = " el[key]
+            }
+            # a Debian column never holds an EL-only path of the layer
+            for (k in el) if ((k ~ /^(dir|file)\./) && (k in deb) && el[k] != deb[k] && el[k] ~ /^\// && $6 != "-" && under($6, el[k]))
+                print "  " id ": debian_path " $6 " is the EL value of " k
+        }' "$LAYER_DEB" "$LAYER_EL" "$PM")
+    if [ -z "$bad" ]; then pass "path-map layer keys match debian13.conf and test-el10.conf"
+    else fail "path-map layer keys:"; echo "$bad"; fi
+else
+    skip "layer files not found ($LAYER_DEB, $LAYER_EL)"
+fi
+
+# --- 2. every item of the path map is in the inventory ---------------------------------
+missing=$(awk -F'\t' 'NR > 1 { print $1 }' "$PM" | while read -r id; do
+    grep -qF "\`$id\`" "$INV" || echo "  $id"; done)
+if [ -z "$missing" ]; then pass "every path-map item is described in state-inventory.md"
+else fail "path-map items missing in state-inventory.md:"; echo "$missing"; fi
+
+# --- 3. coverage -----------------------------------------------------------------------
+# rows of the coverage table: | <source> | `<entry>` | <class> | <item or reason> |
+awk -F' \\| ' '/^\| (P7|ETC_PATHS|backupengine) \| `/ {
+    src = substr($1, 3); e = $2; sub(/^`/, "", e); sub(/`$/, "", e)
+    print src "\t" e "\t" $3 }' "$INV" > "$tmp/covered"
+badclass=$(awk -F'\t' '$3 !~ /^(migrado|regenerado|informado|no migrado)$/ { print "  " $1 " " $2 ": " $3 }' "$tmp/covered")
+[ -z "$badclass" ] || { fail "coverage rows with an unknown class:"; echo "$badclass"; }
+
+check_cover() {   # source label, file with one expected entry per line
+    local src=$1 list=$2 n missing
+    n=$(grep -c . "$list")
+    missing=$(awk -F'\t' -v s="$src" 'FNR == NR { if ($1 == s) have[$2] = 1; next }
+        $0 != "" && !($0 in have) { print "  " $0 }' "$tmp/covered" "$list")
+    if [ -z "$missing" ]; then pass "coverage $src: $n of $n classified"
+    else fail "coverage $src: unclassified entries:"; echo "$missing"; fi
+}
+
+awk -F'\t' '$1 !~ /^#/ && $5 == "P7" { print $2 }' "$MAP" > "$tmp/p7"
+if [ -s "$tmp/p7" ]; then check_cover P7 "$tmp/p7"; else fail "no P7 rows read from $MAP"; fi
+
+if git -C "$FWGIT" show "$BRIDGE_REF" > "$tmp/bridge" 2> /dev/null; then
+    sed -n '/^ETC_PATHS="/,/"$/p' "$tmp/bridge" | sed 's/^ETC_PATHS="//; s/"$//' | tr ' ' '\n' | grep . > "$tmp/etc"
+    if [ -s "$tmp/etc" ]; then check_cover ETC_PATHS "$tmp/etc"; else fail "ETC_PATHS not found in $BRIDGE_REF"; fi
+else
+    skip "bridge tool $BRIDGE_REF not readable in $FWGIT"
+fi
+
+if [ -f "$BE" ]; then
+    awk '/^\$BACKUP_PLAN = array\(/ { on = 1; next } on && /^\);/ { exit }
+        on && match($0, /^        \x27[A-Za-z0-9_]+\x27[ \t]*=>[ \t]*array\(/) {
+            s = substr($0, 10); sub(/\x27.*/, "", s); print s }' "$BE" > "$tmp/be"
+    if [ -s "$tmp/be" ]; then check_cover backupengine "$tmp/be"; else fail "no component read from $BE"; fi
+else
+    skip "backupengine not found ($BE)"
+fi
+
+# --- 4. worked example of the manifest -------------------------------------------------
+awk '/^<!-- example-begin -->/ { on = 1; next } /^<!-- example-end -->/ { on = 0 }
+    on && !/^```/ { print }' "$MAN" > "$tmp/example.json"
+if [ ! -s "$tmp/example.json" ]; then
+    fail "manifest-v1.md: no example between <!-- example-begin --> and <!-- example-end -->"
+elif command -v python3 > /dev/null 2>&1; then
+    awk -F'\t' 'NR > 1 { print $1 }' "$PM" > "$tmp/ids"
+    if out=$(python3 -I -c '
+import json, sys
+m = json.load(open(sys.argv[1]))
+ids = set(open(sys.argv[2]).read().split())
+err = []
+if m.get("format") != 1 or type(m.get("format")) is not int: err.append("format is not the integer 1")
+for k in ("tool_version", "created_utc", "source", "versions", "mariadb", "sqlite", "files", "astdb", "packages", "warnings", "skipped", "reports", "encrypted"):
+    if k not in m: err.append("missing field " + k)
+items = [d["item"] for d in m.get("mariadb", {}).get("databases", [])] + [s["item"] for s in m.get("sqlite", [])] + [f["item"] for f in m.get("files", [])]
+if "astdb" in m and m["astdb"]: items.append(m["astdb"]["item"])
+for i in items:
+    if i not in ids: err.append("item not in path-map: " + i)
+print("\n".join(err)); sys.exit(1 if err else 0)
+' "$tmp/example.json" "$tmp/ids" 2>&1); then pass "manifest-v1.md example: valid JSON, format 1, items in path-map"
+    else fail "manifest-v1.md example:"; echo "$out" | sed 's/^/  /'; fi
+elif command -v php > /dev/null 2>&1; then
+    if php -r 'exit(is_array(json_decode(file_get_contents($argv[1]), true)) ? 0 : 1);' "$tmp/example.json"
+    then pass "manifest-v1.md example: valid JSON (php; item check needs python3)"
+    else fail "manifest-v1.md example: invalid JSON"; fi
+else
+    skip "no python3 or php for the JSON check"
+fi
+
+echo "inventory_check: $fails failed, $skips skipped"
+[ "$fails" -eq 0 ] || exit 1
+[ "$STRICT" = 1 ] && [ "$skips" -gt 0 ] && exit 1
+exit 0
