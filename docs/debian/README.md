@@ -30,7 +30,7 @@ Estados y decisiones tomados de cada documento (2026-11-21).
 | [S-KEY](spikes/S-KEY.md) | Host de desarrollo + contenedor `debian:13` | Hecho | D35 confirmada | La clave RSA-4096 existente (firmas SHA-512) pasa apt 3.0.4/sqv 1.3.0 sin avisos. |
 | [S-APPARMOR](spikes/S-APPARMOR.md) | VM 201 | Hecho | D32 confirmada | AppArmor habilitado de serie no confina ningún proceso de la pila de Tlania y no registra ningún DENIED. |
 | [S-AST](spikes/S-AST.md) | Contenedor desechable + QEMU local (TCG) | Hecho | D27 y D8 confirmadas | Asterisk 24.0.0 compila en trixie sin ajuste nativo de CPU y arranca en x86-64-v1 emulada (`-accel tcg -cpu qemu64`); directorio de módulos `/usr/lib/asterisk/modules`. |
-| S-ISO | VM del laboratorio | En curso (documento `spikes/S-ISO.md` todavía no publicado) | D34 pendiente de confirmar | Remasterización de la netinst con xorriso, pool firmado en el disco y preseed; instalación sin red. |
+| S-ISO | QEMU local (BIOS, UEFI, UEFI + Secure Boot) | Hecho ([`spikes/S-ISO.md`](spikes/S-ISO.md)) | D34 confirmada | Remasterización de la netinst con xorriso, pool firmado en el disco y preseed; instalación sin red. |
 
 ## Relación con las decisiones D27-D35
 
@@ -45,7 +45,7 @@ Varias decisiones del plan nombran el spike que las confirma o las cambia. Esta 
 | D31 | Logs: fail2ban con valores de Debian; rsyslog solo mientras las estadísticas lean `mail.log` | S-F2B (con datos de S-MAIL) | Confirmada |
 | D32 | AppArmor como lo entrega Debian, sin perfiles en enforce de Tlania | S-APPARMOR | Confirmada |
 | D33 | DAHDI opcional y experimental (`tlania-dahdi-dkms`) | S-DAHDI | Confirmada; la validación con hardware de T19.4 queda bloqueada por el host |
-| D34 | ISO por remasterización de la netinst con xorriso + pool firmado + preseed | S-ISO | En curso |
+| D34 | ISO por remasterización de la netinst con xorriso + pool firmado + preseed | S-ISO | Confirmada |
 | D35 | Repositorio APT con aptly; reutilizar la clave RSA-4096 si pasa apt 3.0/sqv | S-KEY | Confirmada |
 
 Además, ENV-docker confirma D26 (solo drop-ins, sin editar conffiles de otros paquetes) y S-AST
