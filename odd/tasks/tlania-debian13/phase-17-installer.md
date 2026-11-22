@@ -1,208 +1,208 @@
-# Phase 17 — Installer: ISO, first boot, netinstall, automated install test
-Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S7, S12, S14 · Route: inline + per-action workers for ISO builds and QEMU runs · Depends on: Phase 15 seam (T15.5), Phase 16 T16.1-T16.2
+# Fase 17 — Instalador: ISO, primer arranque, netinstall, prueba de instalación automatizada
+Índice: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S7, S12, S14 · Ruta: en línea + workers por acción para las construcciones de la ISO y las ejecuciones de QEMU · Depende de: costura de la Fase 15 (T15.5), Fase 16 T16.1-T16.2
 
-Objective: a signed, offline-installable Tlania ISO built from the official Debian 13 netinst (boot chain untouched, Secure Boot kept), a first boot that needs no network, a netinstall script for an existing Debian 13, and an automated test that installs and checks the result on BIOS, UEFI and Secure Boot — and on x86-64-v1/v2 CPUs, the reason for the rebase. Replaces Phase 9 (kickstart ISO); its test harness is reused.
+Objetivo: una ISO de Tlania firmada e instalable sin conexión, construida a partir de la netinst oficial de Debian 13 (cadena de arranque intacta, Secure Boot conservado), un primer arranque que no necesita red, un script de netinstall para un Debian 13 existente y una prueba automatizada que instala y comprueba el resultado en BIOS, UEFI y Secure Boot, y en CPU x86-64-v1/v2, el motivo del cambio de base. Sustituye a la Fase 9 (ISO con kickstart); se reutiliza su arnés de pruebas.
 
-Reused from Phase 9: `iso/test-install.sh` structure and `iso/lib/guest-checks.sh` (ported), the GUI batteries taken from git refs, OVMF fetch, the answers-disk idea (label `TLANIAKS` → `TLANIAANS`), the ShellCheck gate, `docs/installer/` layout.
+Reutilizado de la Fase 9: la estructura de `iso/test-install.sh` y `iso/lib/guest-checks.sh` (portados), las baterías de la GUI tomadas de referencias de git, la descarga de OVMF, la idea del disco de respuestas (etiqueta `TLANIAKS` → `TLANIAANS`), la compuerta de ShellCheck, la organización de `docs/installer/`.
 
-## File by file: ported, replaced, dropped (state at tag `el10-final`; tlania-distro on `main`, tlania-firstboot on `debian13`)
+## Archivo por archivo: portado, sustituido, eliminado (estado en la etiqueta `el10-final`; tlania-distro en `main`, tlania-firstboot en `debian13`)
 
-| File | Fate | What survives / what takes its place |
+| Archivo | Destino | Qué sobrevive / qué ocupa su lugar |
 |---|---|---|
-| `iso/build-iso.sh` (279 lines) | replaced, same skeleton | kept: option parser and `--help` from the header, self re-exec in a container with every path mounted at the same place, `step`/`die`, `mktemp` work dir, throwaway `GNUPGHOME` shredded by the EXIT trap (SHA-512 `gpg.conf`), `key_fpr()` pin check, "signature first, checksum taken only from the signed text" (step 1), "every package from an accepted origin or the build dies" (step 4), `packages.tsv`, `SOURCES.md`, menu extraction and assertions (step 7), `SHA256SUMS` + `.asc` verified with the public key only. Replaced: dnf `--installroot` closure → apt chroot (T17.1b); `rpmsign`/`rpmkeys`/`createrepo_c`/comps merge → aptly; `mkksiso`/updates image/`implantisomd5`/loop nodes/`--privileged` → xorriso replay + `md5sum.txt` |
-| `iso/Containerfile` (`tlania/isobuild:alma10`) | dropped | `tlania/deb-build:13` of T13.2 (aptly, xorriso, gnupg); missing tools are added there by its owner, not here |
-| `iso/fetch-rpms.sh`, `iso/lists/rpm-sources.list` | dropped | Tlania packages come from the signed aptly tree of T16.2 (`--repo`); the component set is the `tlania` metapackage (T16.1) |
-| `iso/tlania.ks` | replaced | `iso/preseed.cfg` (T17.2); `%pre` label probe → `preseed/early_command`; `%post` (dnf exclude, CRB) has no Debian equivalent and is dropped; `selinux`/`firewall`/`services` lines dropped (AppArmor as shipped D32; nftables at first boot; Debian starts and enables services from the packages) |
-| `iso/installer/updates/` (`.buildstamp`, Anaconda profile), `--brand-artwork` | dropped | d-i runs unmodified (D23/D34); branding is the boot menu titles only |
-| `iso/lists/installer-packages.list` | replaced | `iso/lists/installer-extras.list`: what d-i adds on its own beyond `tasksel` + `tlania` (bootloader, storage tools, firmware, guest agents), read from the S-ISO install log |
-| `iso/lists/pinned-packages.list` and its copies | dropped | trixie ships one PHP (8.4) and one MariaDB (11.8): nothing to pin by name |
-| `iso/lists/component-names.conf` | ported | same keys, values from the `debian13` sources: `/etc/tlania-firstboot.answers`, `TLANIA_MARIADB_PASSWORD`, `TLANIA_ADMIN_PASSWORD`, `/var/lib/tlania-firstboot/{pending,firewall-pending}`, `/installamp`, `inet tlania`, `/etc/tlania.conf`, `/etc/tlania-docker.env`; stays the single place the harness reads names from |
-| `iso/tests/lists_test.sh` | ported | pinned-copy checks dropped; keeps "no pre-rename name in the installer scripts"; adds the list checks of T17.1a |
-| `iso/fetch-ovmf.sh` | ported | same idea (code and vars from one build, Microsoft keys enrolled), source = Debian `ovmf` package |
-| `iso/test-install.sh` (305 lines) | ported | T17.5a |
-| `iso/lib/guest-checks.sh` (42 checks) | ported | T17.5b, check by check |
-| `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | reused unchanged | no EL assumption in either |
-| `iso/prototypes/` | dropped from `main` | recoverable at `el10-final` (`docs/el10-archive.md`) |
-| `netinstall/tlania-netinstall.sh`, `netinstall/tests/test-netinstall.sh` | replaced, same skeleton | T17.4 |
-| `docs/installer/README.md`, `results.md` | rewritten | T17.6, T17.5d; `prototypes.md` and `almalinux-question.md` dropped from `main` (EL10 record, at `el10-final`) |
-| tlania-firstboot `tlania-firstboot`, `tlania-firstboot.service`, `amportal-reload.service`, `change-passwords`, `compat-dbscripts/` | kept | contract unchanged; firewalld handover already reduced by T14.6 |
-| tlania-firstboot `tlania-admin-passwords` (1515 lines) | ported in place | T17.3 (lines 566, 590, 628, 1420, 1441 and the MariaDB root functions) |
-| tlania-firstboot `generate_self_signed.sh` | rewritten | T17.3 (paths by T14.5; no edit of the system `openssl.cnf`) |
-| tlania-firstboot `tlania-firstboot.spec`, `build/{2.5,4.0,5.0}` | spec replaced by `debian/` in T15.4 W2; legacy trees untouched | this phase adds only the dependency test |
+| `iso/build-iso.sh` (279 líneas) | sustituido, mismo esqueleto | se conserva: el analizador de opciones y `--help` desde la cabecera, la reejecución de sí mismo en un contenedor con cada ruta montada en el mismo lugar, `step`/`die`, el directorio de trabajo con `mktemp`, el `GNUPGHOME` desechable destruido por la trampa EXIT (`gpg.conf` con SHA-512), la comprobación de huella fijada `key_fpr()`, "primero la firma, la suma de verificación se toma solo del texto firmado" (paso 1), "cada paquete de un origen aceptado o la construcción muere" (paso 4), `packages.tsv`, `SOURCES.md`, la extracción del menú y sus aserciones (paso 7), `SHA256SUMS` + `.asc` verificados solo con la clave pública. Sustituido: clausura de dnf `--installroot` → chroot de apt (T17.1b); `rpmsign`/`rpmkeys`/`createrepo_c`/fusión de comps → aptly; `mkksiso`/imagen de actualizaciones/`implantisomd5`/nodos loop/`--privileged` → replay de xorriso + `md5sum.txt` |
+| `iso/Containerfile` (`tlania/isobuild:alma10`) | eliminado | `tlania/deb-build:13` de T13.2 (aptly, xorriso, gnupg); las herramientas que falten las agrega allí su responsable, no aquí |
+| `iso/fetch-rpms.sh`, `iso/lists/rpm-sources.list` | eliminados | los paquetes de Tlania vienen del árbol firmado de aptly de T16.2 (`--repo`); el conjunto de componentes es el metapaquete `tlania` (T16.1) |
+| `iso/tlania.ks` | sustituido | `iso/preseed.cfg` (T17.2); la sonda de etiqueta de `%pre` → `preseed/early_command`; `%post` (exclusión de dnf, CRB) no tiene equivalente en Debian y se elimina; las líneas `selinux`/`firewall`/`services` se eliminan (AppArmor tal como se distribuye, D32; nftables en el primer arranque; Debian arranca y habilita los servicios desde los paquetes) |
+| `iso/installer/updates/` (`.buildstamp`, perfil de Anaconda), `--brand-artwork` | eliminados | d-i se ejecuta sin modificar (D23/D34); la marca se limita a los títulos del menú de arranque |
+| `iso/lists/installer-packages.list` | sustituido | `iso/lists/installer-extras.list`: lo que d-i agrega por su cuenta además de `tasksel` + `tlania` (cargador de arranque, herramientas de almacenamiento, firmware, agentes de invitado), leído del registro de instalación de S-ISO |
+| `iso/lists/pinned-packages.list` y sus copias | eliminados | trixie distribuye un solo PHP (8.4) y un solo MariaDB (11.8): no hay nada que fijar por nombre |
+| `iso/lists/component-names.conf` | portado | mismas claves, valores de las fuentes de `debian13`: `/etc/tlania-firstboot.answers`, `TLANIA_MARIADB_PASSWORD`, `TLANIA_ADMIN_PASSWORD`, `/var/lib/tlania-firstboot/{pending,firewall-pending}`, `/installamp`, `inet tlania`, `/etc/tlania.conf`, `/etc/tlania-docker.env`; sigue siendo el único lugar del que el arnés lee los nombres |
+| `iso/tests/lists_test.sh` | portado | se eliminan las comprobaciones de copias fijadas; conserva "ningún nombre previo al renombre en los scripts del instalador"; agrega las comprobaciones de listas de T17.1a |
+| `iso/fetch-ovmf.sh` | portado | misma idea (código y variables de una misma compilación, claves de Microsoft inscritas), origen = paquete `ovmf` de Debian |
+| `iso/test-install.sh` (305 líneas) | portado | T17.5a |
+| `iso/lib/guest-checks.sh` (42 comprobaciones) | portado | T17.5b, comprobación por comprobación |
+| `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | reutilizados sin cambios | ninguno de los dos supone EL |
+| `iso/prototypes/` | eliminado de `main` | recuperable en `el10-final` (`docs/el10-archive.md`) |
+| `netinstall/tlania-netinstall.sh`, `netinstall/tests/test-netinstall.sh` | sustituidos, mismo esqueleto | T17.4 |
+| `docs/installer/README.md`, `results.md` | reescritos | T17.6, T17.5d; `prototypes.md` y `almalinux-question.md` se eliminan de `main` (registro de EL10, en `el10-final`) |
+| tlania-firstboot `tlania-firstboot`, `tlania-firstboot.service`, `amportal-reload.service`, `change-passwords`, `compat-dbscripts/` | conservados | contrato sin cambios; el traspaso de firewalld ya lo redujo T14.6 |
+| tlania-firstboot `tlania-admin-passwords` (1515 líneas) | portado en su sitio | T17.3 (líneas 566, 590, 628, 1420, 1441 y las funciones de root de MariaDB) |
+| tlania-firstboot `generate_self_signed.sh` | reescrito | T17.3 (rutas según T14.5; sin editar el `openssl.cnf` del sistema) |
+| tlania-firstboot `tlania-firstboot.spec`, `build/{2.5,4.0,5.0}` | el spec lo sustituye `debian/` en T15.4 W2; los árboles heredados no se tocan | esta fase solo agrega la prueba de dependencias |
 
-## Parallel units (D39), after the entry criteria
+## Unidades paralelas (D39), después de los criterios de entrada
 
-| Unit | Tasks | Writer | Verifier |
+| Unidad | Tareas | Redactor | Verificador |
 |---|---|---|---|
-| U-A ISO build + preseed | T17.1a-c, T17.2 | one writer (the preseed, the lists and the remaster are one behaviour) | escalated assess (item 5); its independent proof is the T17.5 matrix run by another worker |
-| U-B first boot | T17.3 | one writer, repo tlania-firstboot | **independent verifier** (item 2: passwords, answers file, private key) after the repo suite |
-| U-C netinstall | T17.4 | one writer | none (its test is the proof) |
-| U-D harness | T17.5a-b | one writer | none |
+| U-A construcción de la ISO + preseed | T17.1a-c, T17.2 | un redactor (el preseed, las listas y el remasterizado son un solo comportamiento) | evaluación escalada (ítem 5); su prueba independiente es la matriz de T17.5 ejecutada por otro worker |
+| U-B primer arranque | T17.3 | un redactor, repositorio tlania-firstboot | **verificador independiente** (ítem 2: contraseñas, archivo de respuestas, clave privada) después de la suite del repositorio |
+| U-C netinstall | T17.4 | un redactor | ninguno (su prueba es la evidencia) |
+| U-D arnés | T17.5a-b | un redactor | ninguno |
 
-### Allowed edit surfaces
-`iso/build-iso.sh`, `iso/preseed.cfg`, `iso/lists/installer-extras.list`, `iso/lists/debconf-product.cfg`, `iso/tests/**` — U-A (also deletes the files marked dropped under `iso/`)
-`tlania-firstboot/**` except `debian/**` — U-B (`debian/control` is W2's; U-B reports the Depends it needs)
+### Superficies de edición permitidas
+`iso/build-iso.sh`, `iso/preseed.cfg`, `iso/lists/installer-extras.list`, `iso/lists/debconf-product.cfg`, `iso/tests/**` — U-A (también borra los archivos marcados como eliminados bajo `iso/`)
+`tlania-firstboot/**` excepto `debian/**` — U-B (`debian/control` es de W2; U-B informa los Depends que necesita)
 `netinstall/**` — U-C
 `iso/test-install.sh`, `iso/lib/**`, `iso/fetch-ovmf.sh`, `iso/lists/component-names.conf` — U-D
 
-### Invariants every writer is told
-- Names of the first-boot contract are read from `iso/lists/component-names.conf` (owner U-D); no writer re-types a marker path, answers key or table name.
-- The answers medium has one definition (T17.2): label `TLANIAANS`, files `tlania-answers.cfg`, optional `firstboot.answers`, optional `late.sh`; U-A implements the reader, U-D the writer.
-- Secrets only in the run directory (0700/0600) or a throwaway `GNUPGHOME`; never in argv, logs, the ISO or a repository. No lab address in any file.
-- No writer runs a build, a container, QEMU or the lab; the parent owns git, `docs/installer/**`, the ISO builds, the lab and VMIDs; one seam check at the end: `iso/tests/*.sh`, ShellCheck on `iso/` and `netinstall/`, the tlania-firstboot suite.
+### Invariantes que se comunican a cada redactor
+- Los nombres del contrato del primer arranque se leen de `iso/lists/component-names.conf` (responsable U-D); ningún redactor vuelve a escribir a mano una ruta de marcador, una clave de respuestas o un nombre de tabla.
+- El medio de respuestas tiene una sola definición (T17.2): etiqueta `TLANIAANS`, archivos `tlania-answers.cfg`, `firstboot.answers` opcional, `late.sh` opcional; U-A implementa el lector y U-D el escritor.
+- Los secretos solo en el directorio de ejecución (0700/0600) o en un `GNUPGHOME` desechable; nunca en argv, en los registros, en la ISO ni en un repositorio. Ninguna dirección del laboratorio en ningún archivo.
+- Ningún redactor ejecuta una construcción, un contenedor, QEMU ni el laboratorio; el orquestador es dueño de git, de `docs/installer/**`, de las construcciones de la ISO, del laboratorio y de los VMID; una comprobación de costura al final: `iso/tests/*.sh`, ShellCheck sobre `iso/` y `netinstall/`, la suite de tlania-firstboot.
 
-## Entry criteria
-- [ ] T15.5 seam install green
-- [ ] S-ISO spike recorded (T13.3)
-- [ ] `docs/debian/spikes.md` S-ISO answers the six questions this phase builds on: preseed delivery (file on the CD vs appended to both `initrd.gz`), how a volume is found by label inside d-i, the URL form of `apt-setup/local0/repository` that resolves inside `/target`, the bug #1110957 handling, whether d-i denies service starts in `/target`, the volume-label change — any missing answer goes back to T13.3 before U-A starts
-- [ ] S-DB, S-NET, S-KEY recorded (MariaDB root method, NetworkManager handover, key to sign the pool)
-- [ ] T16.1 packages (`tlania-archive-keyring`, `tlania-release`, `tlania`) and a T16.2 aptly tree of `tlania-13-testing` available over local HTTP
+## Criterios de entrada
+- [ ] Instalación de costura de T15.5 en verde
+- [ ] Spike S-ISO registrado (T13.3)
+- [ ] `docs/debian/spikes.md` S-ISO responde las seis preguntas sobre las que se construye esta fase: entrega del preseed (archivo en el CD frente a anexarlo a ambos `initrd.gz`), cómo se encuentra un volumen por su etiqueta dentro de d-i, la forma de URL de `apt-setup/local0/repository` que se resuelve dentro de `/target`, el tratamiento del bug #1110957, si d-i impide el arranque de servicios en `/target`, el cambio de etiqueta del volumen; cualquier respuesta que falte vuelve a T13.3 antes de que empiece U-A
+- [ ] S-DB, S-NET y S-KEY registrados (método de root de MariaDB, traspaso de NetworkManager, clave para firmar el pool)
+- [ ] Paquetes de T16.1 (`tlania-archive-keyring`, `tlania-release`, `tlania`) y un árbol de aptly de T16.2 de `tlania-13-testing` disponibles por HTTP local
 
-## Tasks
+## Tareas
 
-### T17.1 ISO build script
-Risk: item 5 · repo tlania-distro · `iso/build-iso.sh --repo URL|DIR --out DIR --keys DIR [--netinst FILE] [--snapshot STAMP] [--stage input|closure|pool|iso]`, runs in `tlania/deb-build:13` unprivileged
+### T17.1 Script de construcción de la ISO
+Riesgo: ítem 5 · repositorio tlania-distro · `iso/build-iso.sh --repo URL|DIR --out DIR --keys DIR [--netinst FILE] [--snapshot STAMP] [--stage input|closure|pool|iso]`, se ejecuta en `tlania/deb-build:13` sin privilegios
 
-#### T17.1a Inputs and lists
-- [ ] RED observed first, `iso/tests/build_inputs_test.sh` driving `--stage input` on small fixtures: `SHA512SUMS` with a tampered line, `SHA512SUMS.sign` made by another key, ISO name absent from the sums, wrong sha512 → each exits non-zero before any package download; the good fixture passes
-- [ ] Input: official `debian-13.x.y-amd64-netinst.iso` (13.7.0 on 2026-11-21, research §1) with `SHA512SUMS` + `SHA512SUMS.sign`; the Debian CD signing key is pinned by full fingerprint in the script after confirming it against debian.org/CD/verify (source recorded in a comment); the sum is read only after `VALIDSIG` by that fingerprint (pattern of `build-iso.sh` step 1 at `el10-final`)
-- [ ] The Tlania public key is taken from `tlania-archive-keyring` and its fingerprint compared with the pinned one (the S-KEY outcome: the existing key or its replacement)
-- [ ] `iso/lists/installer-extras.list` written from the S-ISO log; firmware decision recorded in its header (assumption to confirm in S-ISO: the netinst already carries `non-free-firmware`; microcode and guest agents listed here only if the #1110957 handling removes d-i's own hardware detection step)
-- [ ] `iso/tests/lists_test.sh` ported: every name in `iso/lists/*.list` exists in trixie (`apt-cache show` in the build image), no pre-rename name in `iso/`, `netinstall/`; the pinned-copy checks removed with the file
-- [ ] Verify: `iso/tests/build_inputs_test.sh` and `iso/tests/lists_test.sh` → all PASS, exit 0
-Evidence:
+#### T17.1a Entradas y listas
+- [ ] RED observado primero, `iso/tests/build_inputs_test.sh` ejecutando `--stage input` sobre fixtures pequeños: `SHA512SUMS` con una línea alterada, `SHA512SUMS.sign` hecho con otra clave, nombre de la ISO ausente de las sumas, sha512 incorrecto → cada caso termina con código distinto de cero antes de descargar ningún paquete; el fixture correcto pasa
+- [ ] Entrada: la `debian-13.x.y-amd64-netinst.iso` oficial (13.7.0 el 2026-11-21, investigación §1) con `SHA512SUMS` + `SHA512SUMS.sign`; la clave de firma de los CD de Debian se fija por su huella completa en el script después de confirmarla en debian.org/CD/verify (origen anotado en un comentario); la suma se lee solo después de `VALIDSIG` con esa huella (patrón del paso 1 de `build-iso.sh` en `el10-final`)
+- [ ] La clave pública de Tlania se toma de `tlania-archive-keyring` y su huella se compara con la fijada (resultado de S-KEY: la clave existente o su sustituta)
+- [ ] `iso/lists/installer-extras.list` escrita a partir del registro de S-ISO; decisión sobre firmware anotada en su cabecera (supuesto por confirmar en S-ISO: la netinst ya incluye `non-free-firmware`; el microcódigo y los agentes de invitado se listan aquí solo si el tratamiento del #1110957 elimina el paso propio de detección de hardware de d-i)
+- [ ] `iso/tests/lists_test.sh` portado: cada nombre de `iso/lists/*.list` existe en trixie (`apt-cache show` en la imagen de construcción), ningún nombre previo al renombre en `iso/` ni en `netinstall/`; las comprobaciones de copias fijadas se eliminan junto con el archivo
+- [ ] Verificar: `iso/tests/build_inputs_test.sh` y `iso/tests/lists_test.sh` → todo PASS, código de salida 0
+Evidencia:
 
-#### T17.1b Dependency closure and on-disc pool
-- [ ] RED observed first, `iso/tests/closure_test.sh` on a fixture repository: a package from a third origin, a `.deb` whose sha256 differs from the signed index, a Tlania package missing from the closure → the build dies naming the package
-- [ ] Clean trixie chroot (`debootstrap` default variant = what d-i's base install leaves; confirm the variant in S-ISO) with sources `trixie` + `trixie-security` at the `--snapshot` timestamp of snapshot.debian.org and the T16.2 tree — assumption: security suite included so the ISO does not ship the superseded PHP build (research §2); `Signed-By` only, `debian-archive-keyring` and the Tlania keyring as the two trust anchors
-- [ ] Closure = `apt-get -y --print-uris install` of `tlania`, the `standard` and `ssh-server` task packages and `iso/lists/installer-extras.list`, with `APT::Install-Recommends` as d-i uses it (confirm in S-ISO); each file fetched and its sha256 compared with the value apt printed (taken from the signed indexes)
-- [ ] `packages.tsv` (name, version, origin, sha256) with origin ∈ {`debian`, `debian-security`, `tlania`}; anything else dies; every binary of the T16.2 suite is on the disc even when nothing pulls it in (rule of step 4 at `el10-final`); header records netinst file, snapshot timestamp, aptly snapshot name
-- [ ] Pool published with aptly under `<ISO>/tlania/`, signed with the Tlania subkey in the throwaway `GNUPGHOME` (SHA-512); Tlania packages and the frozen Debian closure in two distributions with different `Origin` (assumption: `Tlania` and `Tlania installation media`), so the origin pin of `tlania-release` never ranks a frozen Debian package above a Debian security update
-- [ ] Verify: in a `debian:13` container with no network and only the public keyring, `apt-get update` on the extracted pool has no warning and `apt-get -s install tlania` resolves; `packages.tsv` row count = files in the pool
-Evidence:
+#### T17.1b Clausura de dependencias y pool en el disco
+- [ ] RED observado primero, `iso/tests/closure_test.sh` sobre un repositorio fixture: un paquete de un tercer origen, un `.deb` cuyo sha256 difiere del índice firmado, un paquete de Tlania ausente de la clausura → la construcción muere nombrando el paquete
+- [ ] Chroot limpio de trixie (variante por defecto de `debootstrap` = lo que deja la instalación base de d-i; confirmar la variante en S-ISO) con las fuentes `trixie` + `trixie-security` en la marca de tiempo `--snapshot` de snapshot.debian.org y el árbol de T16.2; supuesto: se incluye la suite de seguridad para que la ISO no distribuya la compilación de PHP ya reemplazada (investigación §2); solo `Signed-By`, con `debian-archive-keyring` y el anillo de claves de Tlania como las dos anclas de confianza
+- [ ] Clausura = `apt-get -y --print-uris install` de `tlania`, los paquetes de las tareas `standard` y `ssh-server` e `iso/lists/installer-extras.list`, con `APT::Install-Recommends` como lo usa d-i (confirmar en S-ISO); cada archivo se descarga y su sha256 se compara con el valor que imprimió apt (tomado de los índices firmados)
+- [ ] `packages.tsv` (nombre, versión, origen, sha256) con origen ∈ {`debian`, `debian-security`, `tlania`}; cualquier otro hace morir la construcción; cada binario de la suite de T16.2 está en el disco aunque nada lo requiera (regla del paso 4 en `el10-final`); la cabecera registra el archivo netinst, la marca de tiempo del snapshot y el nombre del snapshot de aptly
+- [ ] Pool publicado con aptly bajo `<ISO>/tlania/`, firmado con la subclave de Tlania en el `GNUPGHOME` desechable (SHA-512); los paquetes de Tlania y la clausura congelada de Debian en dos distribuciones con `Origin` distinto (supuesto: `Tlania` y `Tlania installation media`), de modo que la fijación por origen de `tlania-release` nunca dé más prioridad a un paquete de Debian congelado que a una actualización de seguridad de Debian
+- [ ] Verificar: en un contenedor `debian:13` sin red y solo con el anillo de claves público, `apt-get update` sobre el pool extraído no da ninguna advertencia y `apt-get -s install tlania` se resuelve; número de filas de `packages.tsv` = archivos del pool
+Evidencia:
 
-#### T17.1c Remaster and outputs
-- [ ] RED observed first, `iso/tests/iso_layout_test.sh ISO NETINST` (xorriso extraction, no root): fails on the plain netinst, passes on the product ISO
-- [ ] Remaster with `xorriso -indev <netinst> -outdev <out> -boot_image any replay` (or the netinst's own `/.disk/mkisofs` command line, whichever S-ISO recorded); added: `/tlania/` (pool), `/preseed.cfg` (or the initrd append), `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv`; edited: only the menu files (`boot/grub/grub.cfg`, `isolinux/*.cfg` — names confirmed from the extracted netinst) and `md5sum.txt`
-- [ ] Menu, BIOS and UEFI: "Install Tlania 0.1.0 alpha" (text, default), "Install Tlania 0.1.0 alpha (graphical)", "Rescue"; every install entry carries the preseed argument; kernel arguments otherwise as in the source entry
-- [ ] Volume label `TLANIA-0-1-ALPHA-AMD64`; `/.disk/info` untouched (assumption: apt-cdrom and the embedded GRUB find the disc by it — confirm in S-ISO)
-- [ ] `md5sum.txt` regenerated over the final tree; d-i's "check the integrity of the installation media" passes on it
-- [ ] `iso_layout_test.sh` asserts: sha256 of every file under `EFI/`, of `boot/grub/efi.img` and of every `vmlinuz` equal to the netinst's (shim, GRUB, kernel byte-identical — the Secure Boot claim is proven by T17.5, not assumed); the three titles in both menus; default = text; label; `md5sum -c md5sum.txt` clean; `InRelease` of both pool distributions verifies with the public key; no file named `*secret*`, `passphrase*` or a private key block anywhere
-- [ ] `SOURCES.md` regenerated: counts per origin from `packages.tsv`, Debian sources at snapshot.debian.org for the recorded timestamp, Tlania sources (T16.5), the D23 sentence; no AlmaLinux/EPEL row
-- [ ] Output `tlania-0.1.0-alpha.1-amd64.iso` + `SHA256SUMS` + detached `SHA256SUMS.asc`; `--keys` mounted read-only, key material shredded on exit; failure path: a missing or wrong passphrase leaves no ISO and no `SHA256SUMS` in `--out`
-- [ ] Verify: ISO size recorded; checksums and signature verify with the public key only
-Evidence:
+#### T17.1c Remasterizado y salidas
+- [ ] RED observado primero, `iso/tests/iso_layout_test.sh ISO NETINST` (extracción con xorriso, sin root): falla con la netinst sin modificar y pasa con la ISO del producto
+- [ ] Remasterizado con `xorriso -indev <netinst> -outdev <out> -boot_image any replay` (o la propia línea de comandos de `/.disk/mkisofs` de la netinst, la que haya registrado S-ISO); se agrega: `/tlania/` (pool), `/preseed.cfg` (o el anexo al initrd), `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv`; se edita: solo los archivos de menú (`boot/grub/grub.cfg`, `isolinux/*.cfg`, nombres confirmados en la netinst extraída) y `md5sum.txt`
+- [ ] Menú, BIOS y UEFI: "Install Tlania 0.1.0 alpha" (texto, por defecto), "Install Tlania 0.1.0 alpha (graphical)", "Rescue"; cada entrada de instalación lleva el argumento del preseed; por lo demás, los argumentos del kernel son los de la entrada de origen
+- [ ] Etiqueta del volumen `TLANIA-0-1-ALPHA-AMD64`; `/.disk/info` sin tocar (supuesto: apt-cdrom y el GRUB incrustado encuentran el disco por él; confirmar en S-ISO)
+- [ ] `md5sum.txt` regenerado sobre el árbol final; la opción "check the integrity of the installation media" de d-i pasa con él
+- [ ] `iso_layout_test.sh` comprueba: el sha256 de cada archivo bajo `EFI/`, de `boot/grub/efi.img` y de cada `vmlinuz` igual al de la netinst (shim, GRUB y kernel idénticos byte a byte; la afirmación de Secure Boot la demuestra T17.5, no se supone); los tres títulos en ambos menús; por defecto = texto; la etiqueta; `md5sum -c md5sum.txt` limpio; el `InRelease` de ambas distribuciones del pool se verifica con la clave pública; ningún archivo llamado `*secret*`, `passphrase*` ni ningún bloque de clave privada en ninguna parte
+- [ ] `SOURCES.md` regenerado: recuentos por origen a partir de `packages.tsv`, fuentes de Debian en snapshot.debian.org para la marca de tiempo registrada, fuentes de Tlania (T16.5), la frase de D23; ninguna fila de AlmaLinux/EPEL
+- [ ] Salida `tlania-0.1.0-alpha.1-amd64.iso` + `SHA256SUMS` + `SHA256SUMS.asc` separado; `--keys` montado en solo lectura, el material de claves destruido al salir; camino de fallo: una frase de paso ausente o incorrecta no deja ninguna ISO ni ningún `SHA256SUMS` en `--out`
+- [ ] Verificar: tamaño de la ISO registrado; sumas de verificación y firma se verifican solo con la clave pública
+Evidencia:
 
 ### T17.2 Preseed
-Risk: items 5 and 2 (installer delivery; no default password; a labelled disk wipes the machine unattended) · repo tlania-distro · `iso/preseed.cfg`
-- [ ] RED observed first, `iso/tests/preseed_test.sh`: required keys present, forbidden keys absent, `debconf-set-selections --checkonly` clean — fails on an empty file
-- [ ] Localisation as changeable defaults (value set, question still shown: the `seen false` form, confirm in S-ISO): `debian-installer/locale` es_MX.UTF-8 with en_US.UTF-8 generated, `keyboard-configuration/xkb-keymap` latam, `time/zone` America/Mexico_City, `clock-setup/utc` true
-- [ ] Asked on the attended path, therefore absent from the file (asserted by the test): `netcfg/get_hostname`, `passwd/root-password*`, `passwd/user-password*`, `partman-auto/disk`, `partman/confirm`, `partman/confirm_nooverwrite`, `partman-lvm/confirm`, `partman-lvm/confirm_nooverwrite`, `partman/choose_partition`
-- [ ] Partitioning defaults: `partman-auto/method` lvm, `partman-auto-lvm/guided_size` max, `partman-auto/choose_recipe` atomic
-- [ ] Packages: `tasksel/first` standard, ssh-server; `pkgsel/include` tlania; `pkgsel/upgrade` none; `popularity-contest/participate` false; `apt-setup/use_mirror` false, `apt-setup/local0/repository` = the on-disc pool in the form S-ISO recorded, `apt-setup/local0/key` = the Tlania public key file on the disc; no `passwd/*-password` key with a value anywhere in the file
-- [ ] Package debconf answers the product needs (for example the postfix mailer type), if any, live in `iso/lists/debconf-product.cfg`, included by the preseed and applied by the netinstall; `lists_test.sh` checks both use that one file
-- [ ] `preseed/late_command` only: `in-target systemctl enable tlania-firstboot.service amportal-reload.service`; the offline APT source per the S-ISO choice for bug #1110957 (pool copied to `/var/lib/tlania/pool` with its own `.sources` file, or the cdrom entry kept); when the answers medium is present, `firstboot.answers` → `/target/etc/tlania-firstboot.answers` root 0600, then `late.sh` if present; log `/target/root/tlania-install.log`, no secret in it
-- [ ] Unattended mode: `preseed/early_command` looks for a volume labelled `TLANIAANS` (ISO9660 or FAT) and loads `tlania-answers.cfg` with `debconf-set-selections`; without it nothing changes; documented as a product feature with its risk (any machine booted with that disk installs unattended)
-- [ ] Failure paths (preseed_test + one QEMU run): `TLANIAANS` without `tlania-answers.cfg` → attended install; `firstboot.answers` not 0600 on the target → first boot removes it unused and shows the dialogs (existing rule of `read_answers()`)
-- [ ] Verify: `debconf-set-selections --checkonly preseed.cfg`; attended and unattended installs in QEMU
-Evidence:
+Riesgo: ítems 5 y 2 (entrega del instalador; sin contraseña por defecto; un disco etiquetado borra la máquina sin atención) · repositorio tlania-distro · `iso/preseed.cfg`
+- [ ] RED observado primero, `iso/tests/preseed_test.sh`: claves obligatorias presentes, claves prohibidas ausentes, `debconf-set-selections --checkonly` limpio; falla con un archivo vacío
+- [ ] Localización como valores por defecto modificables (valor establecido y la pregunta se sigue mostrando: la forma `seen false`, confirmar en S-ISO): `debian-installer/locale` es_MX.UTF-8 con en_US.UTF-8 generado, `keyboard-configuration/xkb-keymap` latam, `time/zone` America/Mexico_City, `clock-setup/utc` true
+- [ ] Se preguntan en el camino atendido y, por tanto, no están en el archivo (lo comprueba la prueba): `netcfg/get_hostname`, `passwd/root-password*`, `passwd/user-password*`, `partman-auto/disk`, `partman/confirm`, `partman/confirm_nooverwrite`, `partman-lvm/confirm`, `partman-lvm/confirm_nooverwrite`, `partman/choose_partition`
+- [ ] Valores por defecto de particionado: `partman-auto/method` lvm, `partman-auto-lvm/guided_size` max, `partman-auto/choose_recipe` atomic
+- [ ] Paquetes: `tasksel/first` standard, ssh-server; `pkgsel/include` tlania; `pkgsel/upgrade` none; `popularity-contest/participate` false; `apt-setup/use_mirror` false, `apt-setup/local0/repository` = el pool del disco en la forma que registró S-ISO, `apt-setup/local0/key` = el archivo de clave pública de Tlania en el disco; ninguna clave `passwd/*-password` con valor en ninguna parte del archivo
+- [ ] Las respuestas de debconf de los paquetes que necesita el producto (por ejemplo, el tipo de servidor de correo de postfix), si las hay, viven en `iso/lists/debconf-product.cfg`, que incluye el preseed y aplica el netinstall; `lists_test.sh` comprueba que ambos usan ese único archivo
+- [ ] Solo `preseed/late_command`: `in-target systemctl enable tlania-firstboot.service amportal-reload.service`; la fuente APT sin conexión según la elección de S-ISO para el bug #1110957 (pool copiado a `/var/lib/tlania/pool` con su propio archivo `.sources`, o se conserva la entrada del cdrom); cuando el medio de respuestas está presente, `firstboot.answers` → `/target/etc/tlania-firstboot.answers` root 0600, después `late.sh` si existe; registro en `/target/root/tlania-install.log`, sin ningún secreto
+- [ ] Modo desatendido: `preseed/early_command` busca un volumen con la etiqueta `TLANIAANS` (ISO9660 o FAT) y carga `tlania-answers.cfg` con `debconf-set-selections`; sin él no cambia nada; documentado como función del producto con su riesgo (cualquier máquina arrancada con ese disco se instala sin atención)
+- [ ] Caminos de fallo (preseed_test + una ejecución en QEMU): `TLANIAANS` sin `tlania-answers.cfg` → instalación atendida; `firstboot.answers` que no es 0600 en el destino → el primer arranque lo elimina sin usarlo y muestra los diálogos (regla existente de `read_answers()`)
+- [ ] Verificar: `debconf-set-selections --checkonly preseed.cfg`; instalaciones atendida y desatendida en QEMU
+Evidencia:
 
-### T17.3 First boot on Debian
-Risk: item 2 · repo tlania-firstboot
-- [ ] RED observed first on `debian13` in a `debian:13` container: `tests/depends_test.sh`, `tests/self_signed_test.sh` (new) and the ported cases below fail before the change
-- [ ] Same contract as today (markers, answers file `/etc/tlania-firstboot.answers` 0600, dialogs on tty1 with echo off, refusal of empty/common passwords): MariaDB root (unix socket today on Debian → set per S-DB), admin password, PBX language, SIP driver; deferred `install_amp` + post-install-amp hooks; self-signed certificate per install in `/etc/ssl/tlania/`; nftables table loaded
-- [ ] `tlania-admin-passwords`: `apply_mysql_root_password()` / `set_mysql_root_password()` (L504-562) use the statement S-DB recorded and still write `mysqlrootpwd=` to `/etc/tlania.conf` through `atomic_write_file()`; `set_cyrus_password()` L566/L590 use the sasldb path and group from S-MAIL; `cracklib-check` (L628) still refuses a dictionary password; L1420 and L1441 read the module directory and the certificate through the platform layer (T14.5/T14.7), no `/etc/httpd` or `lib64` literal left
-- [ ] `generate_self_signed.sh`: no `sed` on the system `openssl.cnf` (D26; today L3-6 edit `/etc/pki/tls/openssl.cnf`); extended key usage passed with `-addext`; idempotence = key and certificate exist; key 0640 root:ssl-cert (T14.5); web server reload through the layer; installed outside `/usr/local` (path agreed with W2)
-- [ ] `tests/self_signed_test.sh`: two runs in two scratch roots give different keys; second run in the same root changes nothing; certificate has serverAuth; no file outside the scratch root is modified
-- [ ] `policy-rc.d`/presets: services that must wait for first boot do not start half-configured during the d-i install
-- [ ] d-i path proven: with service starts denied in `/target` (confirm in S-ISO that d-i does this), `apt-get install tlania` finishes with every package `ii`, `/var/lib/tlania-firstboot/pending` and `/installamp` present, and the first boot completes the deferred work with no network; netinstall path proven: same packages on a running system, services up, same markers
-- [ ] Depends on `openssl` (the EL10 finding) and every tool it calls: checked by a test that extracts the commands and maps them to packages in `Depends`
-- [ ] `tests/depends_test.sh`: commands extracted from `tlania-firstboot`, `tlania-admin-passwords`, `generate_self_signed.sh` (`openssl`, `dialog`, `cracklib-check`, `saslpasswd2`, `sqlite3`, `nft`, `mariadb`, `php`, `logger`, `stty`, `tlania-change-language`, `tlania-change-sip`, `amportal`) each resolve with `dpkg -S` to a package that is in `Depends` of the built `.deb` or is Essential; a command with no owner fails the test
-- [ ] Tests: the existing stub harness ported; integration in the docker base
-- [ ] Ported one by one: `tests/firstboot_run_test.sh` (58 checks, `TLANIA_FIRSTBOOT_*` overrides; the no-firewalld path becomes the default case, the firewalld cases stay only if T14.6 kept that code), `tests/firstboot_unit_test.sh` and `tests/no_patreon_dialog_test.sh` (read the built `.deb` instead of the spec), `tests/admin_passwords_test.php` (37 checks), the two gates unchanged; integration in `tlania/base:deb13`: answers file → `/etc/tlania.conf` has `mysqlrootpwd=`, markers gone, web login with the answers password, a second start of the unit is skipped by `ExecCondition`
-- [ ] Verify: repo suite in `debian:13` all PASS; integration run in `tlania/base:deb13` PASS; `gentle-ai review assess … --escalate-item 2`
-Evidence:
+### T17.3 Primer arranque en Debian
+Riesgo: ítem 2 · repositorio tlania-firstboot
+- [ ] RED observado primero en `debian13` en un contenedor `debian:13`: `tests/depends_test.sh`, `tests/self_signed_test.sh` (nueva) y los casos portados de abajo fallan antes del cambio
+- [ ] El mismo contrato que hoy (marcadores, archivo de respuestas `/etc/tlania-firstboot.answers` 0600, diálogos en tty1 sin eco, rechazo de contraseñas vacías o comunes): root de MariaDB (hoy socket unix en Debian → se establece según S-DB), contraseña de admin, idioma de la PBX, controlador SIP; `install_amp` diferido + ganchos post-install-amp; certificado autofirmado por instalación en `/etc/ssl/tlania/`; tabla de nftables cargada
+- [ ] `tlania-admin-passwords`: `apply_mysql_root_password()` / `set_mysql_root_password()` (L504-562) usan la sentencia que registró S-DB y siguen escribiendo `mysqlrootpwd=` en `/etc/tlania.conf` mediante `atomic_write_file()`; `set_cyrus_password()` L566/L590 usan la ruta y el grupo de sasldb de S-MAIL; `cracklib-check` (L628) sigue rechazando una contraseña de diccionario; L1420 y L1441 leen el directorio de módulos y el certificado a través de la capa de plataforma (T14.5/T14.7), sin que quede ningún literal `/etc/httpd` ni `lib64`
+- [ ] `generate_self_signed.sh`: ningún `sed` sobre el `openssl.cnf` del sistema (D26; hoy L3-6 editan `/etc/pki/tls/openssl.cnf`); uso extendido de clave pasado con `-addext`; idempotencia = la clave y el certificado existen; clave 0640 root:ssl-cert (T14.5); recarga del servidor web a través de la capa; instalado fuera de `/usr/local` (ruta acordada con W2)
+- [ ] `tests/self_signed_test.sh`: dos ejecuciones en dos raíces temporales dan claves distintas; una segunda ejecución en la misma raíz no cambia nada; el certificado tiene serverAuth; no se modifica ningún archivo fuera de la raíz temporal
+- [ ] `policy-rc.d`/presets: los servicios que deben esperar al primer arranque no arrancan a medio configurar durante la instalación con d-i
+- [ ] Camino de d-i demostrado: con el arranque de servicios impedido en `/target` (confirmar en S-ISO que d-i lo hace), `apt-get install tlania` termina con todos los paquetes en `ii`, `/var/lib/tlania-firstboot/pending` e `/installamp` presentes, y el primer arranque completa el trabajo diferido sin red; camino de netinstall demostrado: los mismos paquetes en un sistema en marcha, servicios activos, los mismos marcadores
+- [ ] Depende de `openssl` (el hallazgo de EL10) y de cada herramienta que invoca: lo comprueba una prueba que extrae los comandos y los asocia con paquetes de `Depends`
+- [ ] `tests/depends_test.sh`: los comandos extraídos de `tlania-firstboot`, `tlania-admin-passwords`, `generate_self_signed.sh` (`openssl`, `dialog`, `cracklib-check`, `saslpasswd2`, `sqlite3`, `nft`, `mariadb`, `php`, `logger`, `stty`, `tlania-change-language`, `tlania-change-sip`, `amportal`) se resuelven cada uno con `dpkg -S` a un paquete que está en `Depends` del `.deb` construido o es Essential; un comando sin dueño hace fallar la prueba
+- [ ] Pruebas: el arnés de stubs existente portado; integración en la base de docker
+- [ ] Portados uno por uno: `tests/firstboot_run_test.sh` (58 comprobaciones, sobrescrituras `TLANIA_FIRSTBOOT_*`; el camino sin firewalld pasa a ser el caso por defecto, los casos de firewalld se quedan solo si T14.6 conservó ese código), `tests/firstboot_unit_test.sh` y `tests/no_patreon_dialog_test.sh` (leen el `.deb` construido en lugar del spec), `tests/admin_passwords_test.php` (37 comprobaciones), las dos compuertas sin cambios; integración en `tlania/base:deb13`: archivo de respuestas → `/etc/tlania.conf` tiene `mysqlrootpwd=`, los marcadores desaparecen, inicio de sesión web con la contraseña de las respuestas, un segundo arranque de la unidad se omite por `ExecCondition`
+- [ ] Verificar: suite del repositorio en `debian:13` todo PASS; ejecución de integración en `tlania/base:deb13` PASS; `gentle-ai review assess … --escalate-item 2`
+Evidencia:
 
 ### T17.4 Netinstall
-Risk: items 5 and 2 (runs as root on a customer system; pins the trust anchor) · repo tlania-distro
-- [ ] RED observed first: `netinstall/tests/preconditions_test.sh` (stubbed `os-release`, `dpkg`, `id`) fails against the EL10 script
-- [ ] `netinstall/tlania-netinstall.sh` for a clean Debian 13 amd64: root + release checks, installs the keyring from a pinned checksum, adds `tlania.sources`, `apt-get install tlania`, idempotent second run, log file; no firewalld logic
-- [ ] Kept from `el10-final`: `--yes`, `--reboot`, `--repo URL`, `say`/`die`/`confirm`, log `/var/log/tlania-netinstall.log` 0600, the not-clean warning (now `dpkg-query` for apache2, nginx, mariadb-server, asterisk, any `php*-cli`; `/var/lib/mysql` not empty; `/etc/asterisk`; a third-party PHP source in `/etc/apt/sources.list.d`), "already installed → check every step again"
-- [ ] Preconditions: `ID=debian`, `VERSION_ID=13`, `dpkg --print-architecture` = amd64, uid 0; each refusal names what was found; exit 1 without touching the system
-- [ ] Trust: `tlania-archive-keyring_<version>_all.deb` downloaded, its sha256 compared with the constant in the script, installed with `dpkg -i`; mismatch → nothing installed, exit 1. `--key-url`/`--no-repo-gpgcheck` replaced by `--keyring-url URL --keyring-sha256 SUM` (test repositories are signed too); no `trusted=yes`, nothing in `trusted.gpg.d`
-- [ ] Source: `tlania-release` installed from the repository brings `tlania.sources`; with `--repo` a `tlania-netinstall.sources` (deb822, `Signed-By` the keyring) stays and the official entry is disabled; then `DEBIAN_FRONTEND=noninteractive apt-get -y install tlania` after applying `iso/lists/debconf-product.cfg`
-- [ ] Dropped with their checks: EPEL, CRB, the PHP exclude, the pinned package array, `systemctl enable` loop, firewall-cmd ports, SELinux messages
-- [ ] Second run: exit 0, `dpkg-query -W` output and `/etc/apt` tree identical before and after
-- [ ] Test `netinstall/tests/test-netinstall.sh` on the Proxmox LXC/VM snapshot `clean` and in QEMU
-- [ ] QEMU base: stock netinst booted with its kernel and initrd and a test-only preseed served by the host (`url=`), kept as `base.qcow2`; repository = the T16.2 tree over host HTTP; run twice, place the answers file, reboot, then `iso/test-install.sh --stages "noinstall checks"`; lab: the parent-assigned LXC and VM rolled back to `clean` afterwards
-- [ ] Verify: run 1 OK, run 2 unchanged, guest checks 0 FAIL in QEMU and on both lab targets; ShellCheck rc 0
-Evidence:
+Riesgo: ítems 5 y 2 (se ejecuta como root en el sistema de un cliente; fija el ancla de confianza) · repositorio tlania-distro
+- [ ] RED observado primero: `netinstall/tests/preconditions_test.sh` (stubs de `os-release`, `dpkg`, `id`) falla contra el script de EL10
+- [ ] `netinstall/tlania-netinstall.sh` para un Debian 13 amd64 limpio: comprobaciones de root y de versión, instala el anillo de claves a partir de una suma de verificación fijada, agrega `tlania.sources`, `apt-get install tlania`, segunda ejecución idempotente, archivo de registro; sin lógica de firewalld
+- [ ] Se conserva de `el10-final`: `--yes`, `--reboot`, `--repo URL`, `say`/`die`/`confirm`, registro `/var/log/tlania-netinstall.log` 0600, la advertencia de sistema no limpio (ahora `dpkg-query` para apache2, nginx, mariadb-server, asterisk, cualquier `php*-cli`; `/var/lib/mysql` no vacío; `/etc/asterisk`; una fuente PHP de terceros en `/etc/apt/sources.list.d`), "ya instalado → comprobar de nuevo cada paso"
+- [ ] Precondiciones: `ID=debian`, `VERSION_ID=13`, `dpkg --print-architecture` = amd64, uid 0; cada rechazo nombra lo que encontró; código de salida 1 sin tocar el sistema
+- [ ] Confianza: se descarga `tlania-archive-keyring_<version>_all.deb`, se compara su sha256 con la constante del script y se instala con `dpkg -i`; si no coincide → no se instala nada, código de salida 1. `--key-url`/`--no-repo-gpgcheck` se sustituyen por `--keyring-url URL --keyring-sha256 SUM` (los repositorios de prueba también están firmados); nada de `trusted=yes`, nada en `trusted.gpg.d`
+- [ ] Fuente: `tlania-release` instalado desde el repositorio trae `tlania.sources`; con `--repo` se queda un `tlania-netinstall.sources` (deb822, `Signed-By` el anillo de claves) y se desactiva la entrada oficial; después `DEBIAN_FRONTEND=noninteractive apt-get -y install tlania` tras aplicar `iso/lists/debconf-product.cfg`
+- [ ] Se eliminan junto con sus comprobaciones: EPEL, CRB, la exclusión de PHP, el arreglo de paquetes fijados, el bucle de `systemctl enable`, los puertos de firewall-cmd, los mensajes de SELinux
+- [ ] Segunda ejecución: código de salida 0, la salida de `dpkg-query -W` y el árbol de `/etc/apt` idénticos antes y después
+- [ ] Prueba `netinstall/tests/test-netinstall.sh` en el snapshot `clean` del LXC/VM de Proxmox y en QEMU
+- [ ] Base de QEMU: la netinst sin modificar arrancada con su kernel e initrd y un preseed solo de pruebas servido por el anfitrión (`url=`), guardada como `base.qcow2`; repositorio = el árbol de T16.2 por HTTP del anfitrión; se ejecuta dos veces, se coloca el archivo de respuestas, se reinicia y después `iso/test-install.sh --stages "noinstall checks"`; laboratorio: el LXC y la VM asignados por el orquestador se revierten a `clean` al terminar
+- [ ] Verificar: ejecución 1 OK, ejecución 2 sin cambios, comprobaciones del invitado 0 FAIL en QEMU y en ambos destinos del laboratorio; ShellCheck rc 0
+Evidencia:
 
-### T17.5 Automated install test
-Risk: none (test code; it gates items 5 and 2 of T17.1-T17.3) · repo tlania-distro
+### T17.5 Prueba de instalación automatizada
+Riesgo: ninguno (código de pruebas; sirve de compuerta para los ítems 5 y 2 de T17.1-T17.3) · repositorio tlania-distro
 
-#### T17.5a Harness port — `iso/test-install.sh --iso F --firmware bios|uefi|uefi-sb --cpu host|Nehalem|qemu64`
-- [ ] `iso/test-install.sh` ported: QEMU matrix BIOS, UEFI, UEFI Secure Boot (Debian-signed chain, Microsoft keys enrolled) × CPU `host`, `Nehalem` (v2), `qemu64` (v1); guest checks (packages, services, nftables, no AppArmor denials in the journal, no failed units), pages, func A/B, battery from git refs
-- [ ] Answers medium: ISO9660 image labelled `TLANIAANS` made with xorriso (no FAT tools) holding `tlania-answers.cfg` (crypted root password, user `usuario` in group `sudo`, `partman-auto/disk` /dev/vda and the confirm keys, host name, power off at the end, the no-network key S-ISO recorded), `firstboot.answers`, `late.sh` (root SSH key of the run, completion marker with the package count on the serial port)
-- [ ] Install with `-nic none`; first boot with `-nic user,restrict=on,hostfwd=…` (SSH reachable, guest has no route out) until the markers are gone, then a restart with the unrestricted NIC for the batteries
-- [ ] Kept: run directory 0700 with random passwords and a per-run key, `ssh_config` + `ssh`/`scp` shims, `run_suite`/`result`/`summary.txt`, stages `checks pages funca funcb battery noinstall`, one firmware retry when the disk was never written (F8), sources from git refs (`--battery-ref` default `debian13` until T19.1); removed: `sso-workaround` (F1 fixed), `restorecon`, the wheel group
-- [ ] `iso/fetch-ovmf.sh` ported: code + vars with the Microsoft keys from the Debian `ovmf` package of one build (file names confirmed from the package), fetched through apt in the build image
-- [ ] Inventory: `dpkg-query -W` and enabled units saved per run; every installed name=version is in `packages.tsv` or on the netinst
-- [ ] Test-only changes to the guest listed in the summary (the online Tlania source disabled while unpublished, the GUI env file while the batteries run)
-- [ ] Verify: `--help` prints the usage; ShellCheck rc 0; one `uefi`/`host` run reaches `summary.txt` with a result line per suite
-Evidence:
+#### T17.5a Port del arnés — `iso/test-install.sh --iso F --firmware bios|uefi|uefi-sb --cpu host|Nehalem|qemu64`
+- [ ] `iso/test-install.sh` portado: matriz de QEMU BIOS, UEFI, UEFI Secure Boot (cadena firmada por Debian, claves de Microsoft inscritas) × CPU `host`, `Nehalem` (v2), `qemu64` (v1); comprobaciones del invitado (paquetes, servicios, nftables, ninguna denegación de AppArmor en el journal, ninguna unidad fallida), páginas, func A/B, batería desde referencias de git
+- [ ] Medio de respuestas: imagen ISO9660 con la etiqueta `TLANIAANS` hecha con xorriso (sin herramientas de FAT) que contiene `tlania-answers.cfg` (contraseña de root cifrada, usuario `usuario` en el grupo `sudo`, `partman-auto/disk` /dev/vda y las claves de confirmación, nombre del equipo, apagado al final, la clave de sin red que registró S-ISO), `firstboot.answers`, `late.sh` (clave SSH de root de la ejecución, marcador de finalización con el número de paquetes en el puerto serie)
+- [ ] Instalación con `-nic none`; primer arranque con `-nic user,restrict=on,hostfwd=…` (SSH accesible, el invitado no tiene ruta hacia fuera) hasta que desaparecen los marcadores; después un reinicio con la NIC sin restricciones para las baterías
+- [ ] Se conserva: directorio de ejecución 0700 con contraseñas aleatorias y una clave por ejecución, `ssh_config` + los shims de `ssh`/`scp`, `run_suite`/`result`/`summary.txt`, las etapas `checks pages funca funcb battery noinstall`, un reintento de firmware cuando el disco nunca se escribió (F8), fuentes desde referencias de git (`--battery-ref` por defecto `debian13` hasta T19.1); se elimina: `sso-workaround` (F1 corregido), `restorecon`, el grupo wheel
+- [ ] `iso/fetch-ovmf.sh` portado: código + variables con las claves de Microsoft del paquete `ovmf` de Debian de una misma compilación (nombres de archivo confirmados en el paquete), descargado con apt en la imagen de construcción
+- [ ] Inventario: `dpkg-query -W` y las unidades habilitadas se guardan en cada ejecución; cada nombre=versión instalado está en `packages.tsv` o en la netinst
+- [ ] Los cambios en el invitado hechos solo para las pruebas se listan en el resumen (la fuente en línea de Tlania desactivada mientras no esté publicada, el archivo de entorno de la GUI mientras corren las baterías)
+- [ ] Verificar: `--help` imprime el uso; ShellCheck rc 0; una ejecución `uefi`/`host` llega a `summary.txt` con una línea de resultado por suite
+Evidencia:
 
-#### T17.5b Guest checks port — `iso/lib/guest-checks.sh`, from the 42 checks at `el10-final`
-- [ ] Kept as they are: no first-boot marker left, answers file removed, component units enabled, no failed units, `nft list table inet tlania` + SSH rule, PHP 8.4, Asterisk 24, MariaDB 11.8, HTTPS certificate fingerprint, login page 200 and says Tlania, admin login with the answers password, wrong password refused
-- [ ] Renamed services: `apache2`, `php8.4-fpm`, `ssh`, `chrony`, `cron`, plus `asterisk mariadb postfix prosody cyrus-imapd fail2ban NetworkManager`; `rsyslog` only if S-F2B keeps it; `auditd` dropped
-- [ ] Replaced: SELinux enforcing → AppArmor enabled; AVC count → 0 `apparmor="DENIED"` lines in `journalctl -k -b`; "every RPM signed" → the inventory rule of T17.5a; firewalld inactive → package firewalld not installed; no PHP 8.3 / no Remi / dnf exclude → dropped
-- [ ] Added: `/etc/os-release` still `ID=debian` and `/etc/tlania-release` present (D23); `dpkg --audit` empty and no package outside state `ii`; no `/usr/sbin/policy-rc.d` left; `apt-get check` clean; php-fpm pool `tlania` runs as `asterisk` (D28); certificate under `/etc/ssl/tlania/`, key not world-readable; no `invalid opcode` trap in `journalctl -k`
-- [ ] CPU row proven from inside the guest: glibc's `ld.so --help` lists x86-64-v2 as supported on `Nehalem` and not v3, and no level above the baseline on `qemu64`; on `uefi-sb` the `SecureBoot` EFI variable reads enabled (FAIL, not INFO, when the row asked for it)
-- [ ] Verify: ends with `RESUMEN: PASS=n FAIL=0` on a seam-install container and on one ISO guest; n recorded
-Evidence:
+#### T17.5b Port de las comprobaciones del invitado — `iso/lib/guest-checks.sh`, a partir de las 42 comprobaciones en `el10-final`
+- [ ] Se conservan tal cual: ningún marcador del primer arranque restante, archivo de respuestas eliminado, unidades de los componentes habilitadas, ninguna unidad fallida, `nft list table inet tlania` + regla de SSH, PHP 8.4, Asterisk 24, MariaDB 11.8, huella del certificado HTTPS, página de inicio de sesión con 200 y que dice Tlania, inicio de sesión de admin con la contraseña de las respuestas, contraseña incorrecta rechazada
+- [ ] Servicios renombrados: `apache2`, `php8.4-fpm`, `ssh`, `chrony`, `cron`, más `asterisk mariadb postfix prosody cyrus-imapd fail2ban NetworkManager`; `rsyslog` solo si S-F2B lo conserva; `auditd` se elimina
+- [ ] Sustituido: SELinux en enforcing → AppArmor habilitado; recuento de AVC → 0 líneas `apparmor="DENIED"` en `journalctl -k -b`; "cada RPM firmado" → la regla de inventario de T17.5a; firewalld inactivo → paquete firewalld no instalado; sin PHP 8.3 / sin Remi / exclusión de dnf → se eliminan
+- [ ] Agregado: `/etc/os-release` sigue con `ID=debian` y `/etc/tlania-release` presente (D23); `dpkg --audit` vacío y ningún paquete fuera del estado `ii`; no queda `/usr/sbin/policy-rc.d`; `apt-get check` limpio; el pool de php-fpm `tlania` corre como `asterisk` (D28); certificado bajo `/etc/ssl/tlania/`, clave no legible por todos; ninguna trampa `invalid opcode` en `journalctl -k`
+- [ ] Fila de CPU demostrada desde dentro del invitado: `ld.so --help` de glibc indica x86-64-v2 como soportado en `Nehalem` y no v3, y ningún nivel por encima de la base en `qemu64`; en `uefi-sb` la variable EFI `SecureBoot` se lee como habilitada (FAIL, no INFO, cuando la fila lo exigía)
+- [ ] Verificar: termina con `RESUMEN: PASS=n FAIL=0` en un contenedor de instalación de costura y en un invitado de la ISO; n registrado
+Evidencia:
 
-#### T17.5c Matrix runs (per-action workers; at most two QEMU guests at a time, F8 appeared under host load)
-| Row | Firmware | CPU | Stages |
+#### T17.5c Ejecuciones de la matriz (workers por acción; como máximo dos invitados de QEMU a la vez, F8 apareció con el anfitrión cargado)
+| Fila | Firmware | CPU | Etapas |
 |---|---|---|---|
 | 1-3 | bios | host, Nehalem, qemu64 | checks pages funca funcb battery |
 | 4-6 | uefi | host, Nehalem, qemu64 | checks pages funca funcb battery |
 | 7-9 | uefi-sb | host, Nehalem, qemu64 | checks pages funca funcb battery |
-| 10 | lab VM, firmware uefi | lab host CPU (real x86-64-v2) | checks pages funca funcb |
-- [ ] Rows 1-9 run, one `summary.txt` each under the lab directory `iso/test-runs/<stamp>-<firmware>-<cpu>/`
-- [ ] The same install driven on the Proxmox lab (VM 200-249 through the API recipes, ISO uploaded to `storage_isos`): real x86-64-v2 hardware
-- [ ] Lab row details: ISO and the `TLANIAANS` image uploaded to `storage_isos`, VMID assigned by the parent, CPU type `host`, one agent on the lab at a time, VM destroyed and the cleanup reported
-- [ ] Twice green in a row on each row of the matrix (carries the T9.8 rule)
-- [ ] Attended install once by console on one UEFI row: defaults shown are es_MX / latam / America/Mexico_City, the disk and LVM confirmations are asked, root password asked, time to web login recorded
-- [ ] Verify: 20 summaries end `result GREEN`; a red row is fixed in its owning task and both of its runs repeated
-Evidence:
+| 10 | VM del laboratorio, firmware uefi | CPU del anfitrión del laboratorio (x86-64-v2 real) | checks pages funca funcb |
+- [ ] Filas 1-9 ejecutadas, un `summary.txt` cada una bajo el directorio del laboratorio `iso/test-runs/<stamp>-<firmware>-<cpu>/`
+- [ ] La misma instalación dirigida en el laboratorio Proxmox (VM 200-249 mediante las recetas de la API, ISO subida a `storage_isos`): hardware x86-64-v2 real
+- [ ] Detalles de la fila del laboratorio: la ISO y la imagen `TLANIAANS` subidas a `storage_isos`, VMID asignado por el orquestador, tipo de CPU `host`, un solo agente en el laboratorio a la vez, VM destruida y la limpieza informada
+- [ ] Dos veces en verde seguidas en cada fila de la matriz (mantiene la regla de T9.8)
+- [ ] Instalación atendida una vez por consola en una fila UEFI: los valores por defecto mostrados son es_MX / latam / America/Mexico_City, se piden las confirmaciones de disco y LVM, se pide la contraseña de root, se registra el tiempo hasta el inicio de sesión web
+- [ ] Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige en la tarea que le corresponde y se repiten sus dos ejecuciones
+Evidencia:
 
-#### T17.5d Results
-- [ ] `docs/installer/results.md` rewritten with the observed numbers; package diff ISO install vs netinstall explained
-- [ ] Contents: build table (inputs, snapshot, size, sha256), the matrix with install / first boot seconds and suite counts per run, findings numbered from F1 again, the ISO-vs-netinstall package diff from the two inventories with a reason per group
-- [ ] Verify: every number in the file has its run directory or command next to it
-Evidence:
+#### T17.5d Resultados
+- [ ] `docs/installer/results.md` reescrito con los números observados; diferencia de paquetes entre la instalación con la ISO y el netinstall explicada
+- [ ] Contenido: tabla de construcción (entradas, snapshot, tamaño, sha256), la matriz con los segundos de instalación / primer arranque y los recuentos de cada suite por ejecución, hallazgos numerados de nuevo desde F1, la diferencia de paquetes ISO frente a netinstall a partir de los dos inventarios con un motivo por grupo
+- [ ] Verificar: cada número del archivo tiene al lado su directorio de ejecución o su comando
+Evidencia:
 
-### T17.6 Documentation of the installer for developers
-Risk: none · repo tlania-distro
-- [ ] `docs/installer/README.md`: build inputs, how the closure is frozen, how to rebuild for a Debian point release (the closure drifts: one ISO per point release), how to test
-- [ ] File table matching the tree after this phase; the exact `build-iso.sh`, `test-install.sh` and `test-netinstall.sh` command lines; the answers medium format and its risk; the boot menu table; the point-release procedure as numbered steps (new netinst + sums, new `--snapshot`, rebuild, `packages.tsv` diff reviewed, matrix twice green)
-- [ ] `docker/README.md` and the workspace `CLAUDE.md` installer lines no longer mention kickstart, mkksiso or `tlania/isobuild:alma10`
-- [ ] Verify: `grep -rnE 'kickstart|mkksiso|isobuild|TLANIAKS|x86_64\.iso' docs/installer iso netinstall` → no hit; every path in the README exists
-Evidence:
+### T17.6 Documentación del instalador para desarrolladores
+Riesgo: ninguno · repositorio tlania-distro
+- [ ] `docs/installer/README.md`: entradas de la construcción, cómo se congela la clausura, cómo reconstruir para una versión puntual de Debian (la clausura deriva: una ISO por versión puntual), cómo probar
+- [ ] Tabla de archivos que coincide con el árbol después de esta fase; las líneas de comandos exactas de `build-iso.sh`, `test-install.sh` y `test-netinstall.sh`; el formato del medio de respuestas y su riesgo; la tabla del menú de arranque; el procedimiento para una versión puntual en pasos numerados (nueva netinst + sumas, nuevo `--snapshot`, reconstrucción, diferencia de `packages.tsv` revisada, matriz dos veces en verde)
+- [ ] `docker/README.md` y las líneas del instalador del `CLAUDE.md` del espacio de trabajo ya no mencionan kickstart, mkksiso ni `tlania/isobuild:alma10`
+- [ ] Verificar: `grep -rnE 'kickstart|mkksiso|isobuild|TLANIAKS|x86_64\.iso' docs/installer iso netinstall` → ninguna coincidencia; cada ruta del README existe
+Evidencia:
 
-## Exit gate
-- [ ] ISO installs offline on BIOS/UEFI/Secure Boot and on a v1 and a v2 CPU, twice green
-- [ ] Netinstall idempotent
-- [ ] Results documented with evidence paths
+## Condiciones de salida
+- [ ] La ISO se instala sin conexión en BIOS/UEFI/Secure Boot y en una CPU v1 y una v2, dos veces en verde
+- [ ] Netinstall idempotente
+- [ ] Resultados documentados con las rutas de la evidencia
 
-## Rollback
-Nothing published before T20.7.
+## Reversión
+No se publica nada antes de T20.7.
 
-## Notes for the parent
-Resolved by the parent on 2026-11-21 as decisions D40-D47 in the index (they win where a note and the outline disagree); notes not covered there stay open for the task they name.
-- `tlaniaPBX/tests/real-server/vm.sh:34` (branch `debian13`) still installs the SIPp build tools with `dnf`; the `battery` stage of T17.5 cannot pass until a Phase 14/15 unit ports it. No task owns it today.
-- Risk lines added where the outline had none: T17.2 (5, 2) and T17.4 (5, 2); the index escalation list names only T17.1 and T17.3, and its verifier list does not name T17.3, which this file gives a verifier (item 2).
-- T17.1b: if the on-disc pool stays an APT source after the install, a frozen Debian closure published with `Origin: Tlania` would be ranked by the T16.1 origin pin above Debian security updates; the file assumes a second Origin — the pin of T16.1 must match only the first.
-- S-ISO as written in T13.3 does not list the six questions of the entry criteria; two change the design (preseed inside the initrd; whether the attended path can keep language and keyboard as changeable defaults).
-- T14.5 moves the certificate paths but does not mention the `sed` on the system `openssl.cnf` in `generate_self_signed.sh`; T17.3 covers it, and the script path leaves `/usr/local/sbin` together with W2 of T15.4.
-- `tlania/deb-build:13` (T13.2) must contain `debootstrap`, `aptly`, `xorriso`, `gnupg` and `shellcheck` for this phase; the T13.2 list names only part of them.
+## Notas para el orquestador
+Resueltas por el orquestador el 2026-11-21 como las decisiones D40-D47 del índice (prevalecen cuando una nota y el esquema no coinciden); las notas que no cubren siguen abiertas para la tarea que nombran.
+- `tlaniaPBX/tests/real-server/vm.sh:34` (rama `debian13`) todavía instala las herramientas de compilación de SIPp con `dnf`; la etapa `battery` de T17.5 no puede pasar hasta que una unidad de la Fase 14/15 lo porte. Hoy ninguna tarea se encarga de ello.
+- Líneas de riesgo agregadas donde el esquema no tenía ninguna: T17.2 (5, 2) y T17.4 (5, 2); la lista de escalado del índice solo nombra T17.1 y T17.3, y su lista de verificadores no nombra T17.3, al que este archivo asigna un verificador (ítem 2).
+- T17.1b: si el pool del disco se mantiene como fuente APT después de la instalación, una clausura congelada de Debian publicada con `Origin: Tlania` quedaría, por la fijación por origen de T16.1, por encima de las actualizaciones de seguridad de Debian; el archivo supone un segundo Origin, y la fijación de T16.1 debe coincidir solo con el primero.
+- S-ISO, tal como está escrito en T13.3, no enumera las seis preguntas de los criterios de entrada; dos de ellas cambian el diseño (el preseed dentro del initrd; si el camino atendido puede mantener el idioma y el teclado como valores por defecto modificables).
+- T14.5 mueve las rutas del certificado pero no menciona el `sed` sobre el `openssl.cnf` del sistema en `generate_self_signed.sh`; T17.3 lo cubre, y la ruta del script sale de `/usr/local/sbin` junto con W2 de T15.4.
+- `tlania/deb-build:13` (T13.2) debe contener `debootstrap`, `aptly`, `xorriso`, `gnupg` y `shellcheck` para esta fase; la lista de T13.2 solo nombra una parte.

@@ -1,178 +1,179 @@
-# Phase 19 — Validation on real machines: Proxmox lab, hardware, soak
-Index: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S2, S7, S12, S14, S15 · Route: inline + per-action workers for batteries + independent verifier · Depends on: Phases 15-18
+# Fase 19 — Validación en máquinas reales: laboratorio Proxmox, hardware, prueba de resistencia
+Índice: [../tlania-debian13.md](../tlania-debian13.md) · Specs: S2, S7, S12, S14, S15 · Ruta: en línea + workers por acción para las baterías + verificador independiente · Depende de: Fases 15-18
 
-Objective: the release candidate is proven on machines that are not containers: built from zero and installed from the ISO in the Proxmox lab (real x86-64-v2 hardware), with the full battery, the migration, the telephony card and a soak. Replaces Phase 10 (upgrade of the reference VM): the reference VM is now untouchable and serves only as the functional reference through its recorded baseline (`docs/baseline/vm-2026-11/battery-before.md`).
+Objetivo: la versión candidata queda demostrada en máquinas que no son contenedores: construida desde cero e instalada desde la ISO en el laboratorio Proxmox (hardware x86-64-v2 real), con la batería completa, la migración, la tarjeta de telefonía y una prueba de resistencia. Sustituye a la Fase 10 (actualización de la VM de referencia): la VM de referencia ahora es intocable y solo sirve como referencia funcional a través de su línea base registrada (`docs/baseline/vm-2026-11/battery-before.md`).
 
-Reused from the frozen EL10 line (tag `el10-final`), ported, not rewritten: `tlaniaPBX/tests/real-server/vm.sh` and its stage scripts `00_start.sh … 11_services.sh` (T19.2a); `tlania-distro/iso/test-install.sh` stages `checks pages funca funcb battery` with `iso/lib/guest-checks.sh`, `iso/lib/battery-web.sh`, `iso/lib/docker-over-ssh` (ported in T17.5, driven on the lab here); `docker/tests/gui_modules_test.sh` (pages), `gui_functional_a.sh`, `gui_functional_b.sh`; the T3.13 DNS-capture method; the Phase 10 task list (T10.4, T10.5, T10.7, T10.8, T10.9 map to T19.2, T19.7, T19.2, T19.7, T19.8; T10.1-T10.3 in-place upgrade and T10.6 real phone/PSTN are not carried).
+Reutilizado de la línea EL10 congelada (etiqueta `el10-final`), portado, no reescrito: `tlaniaPBX/tests/real-server/vm.sh` y sus scripts de etapa `00_start.sh … 11_services.sh` (T19.2a); las etapas `checks pages funca funcb battery` de `tlania-distro/iso/test-install.sh` con `iso/lib/guest-checks.sh`, `iso/lib/battery-web.sh`, `iso/lib/docker-over-ssh` (portados en T17.5, dirigidos aquí en el laboratorio); `docker/tests/gui_modules_test.sh` (páginas), `gui_functional_a.sh`, `gui_functional_b.sh`; el método de captura de DNS de T3.13; la lista de tareas de la Fase 10 (T10.4, T10.5, T10.7, T10.8, T10.9 corresponden a T19.2, T19.7, T19.2, T19.7, T19.8; T10.1-T10.3, actualización en sitio, y T10.6, teléfono real/RTPC, no se trasladan).
 
-## Lab hard rules (tick at the start of EVERY lab session; a session with an unticked box does not touch the lab)
-Source: `docs/proxmox-lab.md` "Hard rules", `/home/desarrollo/github/proxmox/CLAUDE.md` "Reglas duras", D37, D39. No address is written in this file, in a repo or in an evidence line: use "the lab host", "the reference VM", VMIDs and VM names.
-- [ ] Bootstrap done exactly as `proxmox/docs/integration-claude-code.md` "Session bootstrap": `source ~/tlania-lab/pve.env`, `pve_api_check` green, guest list read and saved as the session's "before" inventory
-- [ ] Every VMID this session will create, start, stop, snapshot, roll back or delete was assigned by the parent (D39: one agent at a time owns the lab) and satisfies `200 <= VMID <= 249`; the check is the function `lab_vmid_ok` (T19.1b), called before every API/`qm`/`pct` call, never a visual check
-- [ ] Negative check observed once per session: `lab_vmid_ok 199`, `lab_vmid_ok 250`, `lab_vmid_ok 100`, `lab_vmid_ok 9000`, `lab_vmid_ok ''` and `lab_vmid_ok 20x` all exit non-zero and print the refused value
-- [ ] VMs 100-199 and CTs 9000-9001 are never named in any command (not even read-only `config` or `status` calls); the "before" and "after" inventories show them with unchanged status
-- [ ] The production PBX, the gateway and the reference VM are never contacted (no ping, SSH, HTTP, SIP, snapshot); no test trunk or SIPp scenario targets them
-- [ ] Secrets only through `pve_auth_header` / `pve_ssh` from `~/tlania-lab/pve.env`; never in argv, a repo, a log or an evidence line; no inline `sshpass -p`; guest passwords in 0600 files or stdin (the `vm.sh` rule: `SSHPASS` from the environment, `sshpass -e`, `sudo -S`)
-- [ ] Destructive operations (stop, rollback, delete, disk wipe) only on resources created for this plan (VMs 200, 201, 202, 211, 220 and those created in this phase); every cleanup reported in the task's Evidence
-- [ ] The TDM410 mapping `tlania-tdm410` is attached to one VM at a time; no DAHDI module is ever loaded on the lab host
-- [ ] No PSTN call: every battery run has `PSTN=0`; a PSTN test exists only after the user gives the number and the OK (index "Needs the user")
-- [ ] After the session: "after" inventory diffed against "before" (only assigned VMIDs changed), run recorded in the task's Evidence and in the index Log
+## Reglas duras del laboratorio (se marcan al inicio de CADA sesión de laboratorio; una sesión con una casilla sin marcar no toca el laboratorio)
+Fuente: `docs/proxmox-lab.md` "Reglas duras", `/home/desarrollo/github/proxmox/CLAUDE.md` "Reglas duras", D37, D39. No se escribe ninguna dirección en este archivo, en un repositorio ni en una línea de evidencia: se usa "el anfitrión del laboratorio", "la VM de referencia", los VMID y los nombres de las VM.
+- [ ] Arranque de sesión hecho exactamente como en `proxmox/docs/integration-claude-code.md` "Session bootstrap": `source ~/tlania-lab/pve.env`, `pve_api_check` en verde, lista de invitados leída y guardada como el inventario "antes" de la sesión
+- [ ] Cada VMID que esta sesión vaya a crear, arrancar, detener, tomar snapshot, revertir o borrar lo asignó el orquestador (D39: un agente a la vez es dueño del laboratorio) y cumple `200 <= VMID <= 249`; la comprobación es la función `lab_vmid_ok` (T19.1b), invocada antes de cada llamada a la API/`qm`/`pct`, nunca una comprobación visual
+- [ ] Comprobación negativa observada una vez por sesión: `lab_vmid_ok 199`, `lab_vmid_ok 250`, `lab_vmid_ok 100`, `lab_vmid_ok 9000`, `lab_vmid_ok ''` y `lab_vmid_ok 20x` terminan todas con código distinto de cero e imprimen el valor rechazado
+- [ ] Las VM 100-199 y los CT 9000-9001 nunca se nombran en ningún comando (ni siquiera en llamadas de solo lectura `config` o `status`); los inventarios "antes" y "después" los muestran con el estado sin cambios
+- [ ] La PBX de producción, la pasarela y la VM de referencia nunca se contactan (ni ping, ni SSH, ni HTTP, ni SIP, ni snapshot); ninguna troncal de prueba ni escenario de SIPp los tiene como destino
+- [ ] Secretos solo mediante `pve_auth_header` / `pve_ssh` de `~/tlania-lab/pve.env`; nunca en argv, en un repositorio, en un registro ni en una línea de evidencia; nada de `sshpass -p` en línea; las contraseñas de los invitados en archivos 0600 o por stdin (la regla de `vm.sh`: `SSHPASS` desde el entorno, `sshpass -e`, `sudo -S`)
+- [ ] Operaciones destructivas (detener, revertir, borrar, borrar disco) solo sobre recursos creados para este plan (VM 200, 201, 202, 211, 220 y las creadas en esta fase); cada limpieza se informa en la Evidencia de la tarea
+- [ ] El mapeo de la TDM410 `tlania-tdm410` está asignado a una sola VM a la vez; nunca se carga ningún módulo DAHDI en el anfitrión del laboratorio
+  Nota (2026-11-21, D33/S-DAHDI): hoy el passthrough PCI de la TDM410 a cualquier VM está bloqueado por el fallo RMRR del BIOS del anfitrión Proxmox; las casillas de hardware DAHDI de esta fase dependen de corregir el anfitrión (parche ignore-RMRR, override DMAR o BIOS) o de usar otra máquina. DAHDI no bloquea la alfa (D33).
+- [ ] Ninguna llamada a la RTPC: cada ejecución de la batería tiene `PSTN=0`; una prueba con la RTPC solo existe después de que el usuario dé el número y su autorización (índice "Needs the user")
+- [ ] Después de la sesión: inventario "después" comparado con el "antes" (solo cambiaron los VMID asignados), ejecución registrada en la Evidencia de la tarea y en el Log del índice
 
-VMID plan (proposal; the parent confirms or reassigns before each task): 200 attended install + TDM410, 201 Debian template (T13.2), 202 unattended install, 203 offline install, 204 restore target, 205 migration target, 206-208 CPU-model rows, 211 LXC (T13.2), 220 builder, 230 SIPp generator.
+Plan de VMID (propuesta; el orquestador lo confirma o reasigna antes de cada tarea): 200 instalación atendida + TDM410, 201 plantilla de Debian (T13.2), 202 instalación desatendida, 203 instalación sin conexión, 204 destino de restauración, 205 destino de migración, 206-208 filas de modelos de CPU, 211 LXC (T13.2), 220 constructor, 230 generador de SIPp.
 
-## Expected numbers (S7 as amended, A6)
-| Suite | Script / stage | Expected | Source |
+## Números esperados (S7 tal como se modificó, A6)
+| Suite | Script / etapa | Esperado | Fuente |
 |---|---|---|---|
-| Guest checks | `iso/lib/guest-checks.sh` (ported) | `RESUMEN: PASS=<n> FAIL=0`, n = the count fixed by T17.5 (42 on the EL10 harness; SELinux/RPM checks replaced) | `docs/installer/results.md` |
-| Pages | `docker/tests/gui_modules_test.sh` | `RESUMEN: PASS=84 FAIL=0` | battery-before.md |
-| Functional A | `docker/tests/gui_functional_a.sh` | `PASS=361 FAIL=0` on a fresh install (reference VM: 354 + 2 SKIP caused by foreign data on that VM) | results.md run `dg-uefi`; battery-before.md |
-| Functional B | `docker/tests/gui_functional_b.sh` | `RESUMEN: PASS=459 FAIL=0` | battery-before.md |
-| 02 register / 03 call-CDR-recording / 04 objects | `02_register.sh`, `03_call_cdr_recording.sh`, `04_objects.sh` | 5/0, 3/0, 2/0 | battery-before.md (finding F10, 03 = 1/2 on EL10 fresh installs, must be closed or recorded) |
-| 05 telephony / 06 transport | `05_telephony.sh`, `06_transport.sh` | `PASS=28 FAIL=0 SKIP=0`, 13/0 | battery-before.md |
-| 11 services | `11_services.sh` (before `09`) | `== T6 RESULT: PASS=186 FAIL=0 SKIP=0` | battery-before.md rerun |
-| 10 confinement | `10_platform.sh` (replaces `10_selinux.sh`; T14.9 named it platform because it also covers SELinux on EL) | 0 AppArmor denials since stage 00, 0 failed units, system directories owned by root | A6, D32 |
-| 09 cleanup | `09_cleanup.sh` | no GUITEST leftover | battery-before.md |
-A different count is accepted only with a written reason per differing check (test added/removed on `debian13`, EL-only check dropped) in `docs/baseline/deb13/battery-lab-rc1.md`; a FAIL is never accepted.
+| Comprobaciones del invitado | `iso/lib/guest-checks.sh` (portado) | `RESUMEN: PASS=<n> FAIL=0`, n = el recuento que fije T17.5 (42 en el arnés de EL10; comprobaciones de SELinux/RPM sustituidas) | `docs/installer/results.md` |
+| Páginas | `docker/tests/gui_modules_test.sh` | `RESUMEN: PASS=84 FAIL=0` | battery-before.md |
+| Funcional A | `docker/tests/gui_functional_a.sh` | `PASS=361 FAIL=0` en una instalación nueva (VM de referencia: 354 + 2 SKIP causados por datos ajenos en esa VM) | results.md ejecución `dg-uefi`; battery-before.md |
+| Funcional B | `docker/tests/gui_functional_b.sh` | `RESUMEN: PASS=459 FAIL=0` | battery-before.md |
+| 02 registro / 03 llamada-CDR-grabación / 04 objetos | `02_register.sh`, `03_call_cdr_recording.sh`, `04_objects.sh` | 5/0, 3/0, 2/0 | battery-before.md (hallazgo F10, 03 = 1/2 en instalaciones nuevas de EL10, debe cerrarse o registrarse) |
+| 05 telefonía / 06 transporte | `05_telephony.sh`, `06_transport.sh` | `PASS=28 FAIL=0 SKIP=0`, 13/0 | battery-before.md |
+| 11 servicios | `11_services.sh` (antes de `09`) | `== T6 RESULT: PASS=186 FAIL=0 SKIP=0` | nueva ejecución de battery-before.md |
+| 10 confinamiento | `10_platform.sh` (sustituye a `10_selinux.sh`; T14.9 lo llamó platform porque también cubre SELinux en EL) | 0 denegaciones de AppArmor desde la etapa 00, 0 unidades fallidas, directorios del sistema propiedad de root | A6, D32 |
+| 09 limpieza | `09_cleanup.sh` | ningún resto de GUITEST | battery-before.md |
+Un recuento distinto se acepta solo con un motivo escrito por cada comprobación que difiera (prueba agregada/eliminada en `debian13`, comprobación exclusiva de EL eliminada) en `docs/baseline/deb13/battery-lab-rc1.md`; un FAIL nunca se acepta.
 
-## Entry criteria
-- [ ] Phase 17 exit gate (ISO twice green in QEMU)
-- [ ] Phase 18 exit gate (migration rehearsal)
-- [ ] All repos: `main` switched (T19.1 precondition below)
-- [ ] T13.2 delivered the builder VM 220 with snapshot `clean` and `lab/bootstrap-builder.sh`; spikes S-DAHDI and S-APPARMOR recorded in `docs/debian/spikes.md`
+## Criterios de entrada
+- [ ] Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU)
+- [ ] Condiciones de salida de la Fase 18 (ensayo de migración)
+- [ ] Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
+- [ ] T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-builder.sh`; spikes S-DAHDI y S-APPARMOR registrados en `docs/debian/spikes.md`
 
-## Parallel units (D39)
-- Unit A, tlania-distro, surface `lab/**`, `docs/release/from-zero-*.md`: T19.1b scripts. Invariants to state in the prompt: reuse `lab/bootstrap-builder.sh` (T13.2), `.github/ci/deb13.sh` as the only build entry, `iso/build-iso.sh` (T17.1) and the aptly layout of T16.2 (suite `tlania-13-testing`, component `main`); never re-implement a build step; never call the lab (the parent runs it).
-- Unit B, tlaniaPBX, surface `tests/real-server/**`: T19.2a battery port. Invariants: stage names, `RESUMEN`/`T6 RESULT` summary lines, GUITEST markers, the 7904 exclusion and the password rules unchanged; paths come from the Phase 14 platform layer.
-- Lab execution (T19.1b run, T19.2-T19.7) is serialised by the parent; batteries against different already-installed VMs may run as per-action workers at the same time. Seam check after A ∥ B: one full T19.2 run. Independent verifier: T19.8 only (whole feature); T19.1 and T19.1b are escalated to gentle-ai (items 3 and 5), not to a second verifier.
+## Unidades paralelas (D39)
+- Unidad A, tlania-distro, superficie `lab/**`, `docs/release/from-zero-*.md`: scripts de T19.1b. Invariantes que se indican en el prompt: reutilizar `lab/bootstrap-builder.sh` (T13.2), `.github/ci/deb13.sh` como única entrada de construcción, `iso/build-iso.sh` (T17.1) y la estructura de aptly de T16.2 (suite `tlania-13-testing`, componente `main`); nunca reimplementar un paso de construcción; nunca llamar al laboratorio (lo ejecuta el orquestador).
+- Unidad B, tlaniaPBX, superficie `tests/real-server/**`: port de la batería de T19.2a. Invariantes: nombres de las etapas, líneas de resumen `RESUMEN`/`T6 RESULT`, marcadores GUITEST, la exclusión de 7904 y las reglas de contraseñas sin cambios; las rutas vienen de la capa de plataforma de la Fase 14.
+- La ejecución en el laboratorio (ejecución de T19.1b, T19.2-T19.7) la serializa el orquestador; las baterías contra distintas VM ya instaladas pueden ejecutarse al mismo tiempo como workers por acción. Comprobación de costura después de A ∥ B: una ejecución completa de T19.2. Verificador independiente: solo T19.8 (toda la funcionalidad); T19.1 y T19.1b se escalan a gentle-ai (ítems 3 y 5), no a un segundo verificador.
 
-## Tasks
+## Tareas
 
-### T19.1 Atomic switch of `main` and release candidate
-Risk: item 3 (default branch and tags other clones, CI and deploy keys consume) · repos: all 22
-- [ ] Preflight, read-only, one table for the 21 code repos (19 components, tlania-asterisk, tlania-release): `debian13` head, CI `deb13.yml` green on that head, `git merge-base --is-ancestor origin/main origin/debian13` (fast-forward possible), working tree clean, no open branch protection surprise; tlania-distro `main` head and CI
-- [ ] Tag `main-before-debian13` on the current `origin/main` of the 21 repos, pushed before anything moves (the rollback point, also when the switch is a fast-forward)
-- [ ] `main` fast-forwarded to `debian13` in the 21 repos in one session (reset only where the ancestor check failed, listed by name); pushes with the one-shot credential helper of `Tlania/CLAUDE.md`
-- [ ] CI green on `main` everywhere; sibling checkouts through the read-only deploy keys still resolve (the jobs that check out `tlania-framework` / `tlania-email_admin` are green); `el10.yml` absent from `main`
-- [ ] Tag `tlania-0.1.0-alpha.1-rc1` (annotated) on the 22 repos; `lab/rc-commits.tsv` (repo, tag, commit) committed in tlania-distro before its own tag
-- [ ] rc packages published to a staging aptly snapshot of `tlania-13-testing` by the T16.3 workflow; ISO rebuilt from the tags by T17.1; both checksums recorded
-- [ ] gentle-ai assess with `--escalate-item 3` on the tlania-distro commit that records the switch
-- [ ] Verify: one command (`git ls-remote --tags` over the 22 remotes + `gh run list --branch main --limit 1`) prints 22 rows with the same tag, the commit of `lab/rc-commits.tsv` and a green conclusion
-Evidence:
+### T19.1 Conmutación atómica de `main` y versión candidata
+Riesgo: ítem 3 (rama por defecto y etiquetas que consumen otros clones, la CI y las claves de despliegue) · repositorios: los 22
+- [ ] Comprobación previa, de solo lectura, una tabla para los 21 repositorios de código (19 componentes, tlania-asterisk, tlania-release): cabeza de `debian13`, CI `deb13.yml` en verde sobre esa cabeza, `git merge-base --is-ancestor origin/main origin/debian13` (avance rápido posible), árbol de trabajo limpio, ninguna sorpresa de protección de ramas abierta; cabeza de `main` de tlania-distro y su CI
+- [ ] Etiqueta `main-before-debian13` sobre el `origin/main` actual de los 21 repositorios, enviada antes de mover nada (el punto de reversión, también cuando la conmutación es un avance rápido)
+- [ ] `main` avanzada en modo fast-forward a `debian13` en los 21 repositorios en una sola sesión (reset solo donde falló la comprobación de ancestro, listados por nombre); envíos con el asistente de credenciales de un solo uso de `Tlania/CLAUDE.md`
+- [ ] CI en verde en `main` en todas partes; los checkouts de repositorios hermanos mediante las claves de despliegue de solo lectura siguen resolviéndose (los jobs que hacen checkout de `tlania-framework` / `tlania-email_admin` están en verde); `el10.yml` ausente de `main`
+- [ ] Etiqueta `tlania-0.1.0-alpha.1-rc1` (anotada) en los 22 repositorios; `lab/rc-commits.tsv` (repositorio, etiqueta, commit) confirmado en tlania-distro antes de su propia etiqueta
+- [ ] Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-testing` por el flujo de trabajo de T16.3; ISO reconstruida a partir de las etiquetas por T17.1; ambas sumas de verificación registradas
+- [ ] Evaluación de gentle-ai con `--escalate-item 3` sobre el commit de tlania-distro que registra la conmutación
+- [ ] Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run list --branch main --limit 1`) imprime 22 filas con la misma etiqueta, el commit de `lab/rc-commits.tsv` y una conclusión en verde
+Evidencia:
 
-### T19.1b Whole creation process from zero in the lab (S15)
-Risk: item 5 · Specs: S15, A5 · repo tlania-distro (`lab/`), Unit A
-Assumption (told to the user 2026-11-21, A5): "desde cero" = clean Debian → packages from git → signed repository → ISO → install → battery, with no artifact from the dev machine.
-- [ ] RED first: `lab/tests/vmid_guard_test.sh` (the six negative values of the hard rules, plus 200, 220, 249 accepted) and `lab/tests/from_zero_test.sh` (`--dry-run` prints the nine stages in order and exits 0; an unknown stage exits 2; ShellCheck clean) fail before the scripts exist
-- [ ] `lab/lib/pve.sh`: `lab_vmid_ok`, wrappers `lab_api METHOD PATH`, `lab_task_wait UPID` (raw UPID, not percent-encoded: gotcha in `docs/proxmox-lab.md`), `lab_guest_addr VMID` (guest agent; the value is used, never printed); every wrapper that takes a VMID calls `lab_vmid_ok` first; no address or secret literal in the file (`grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' lab/` empty, as a test)
-- [ ] `lab/run-from-zero.sh` (dev machine, orchestration only): rolls VM 220 back to snapshot `clean` (recipe §5), starts it, waits for the agent, then runs in the guest only `git clone --branch tlania-0.1.0-alpha.1-rc1 <tlania-distro>` and `lab/from-zero.sh`; copies nothing else in. While the repos are private the only input is a read-only credential passed on stdin and deleted at the end (assumption; unnecessary after T20.6)
-- [ ] `lab/from-zero.sh` stage 1 `preflight`: Debian 13 confirmed from `/etc/os-release`, empty work directory, free disk, clock sane, CPU levels recorded (`/lib64/ld-linux-x86-64.so.2 --help`), start of the DNS capture (`tcpdump -n port 53`, the T3.13 method)
-- [ ] Stage 2 `bootstrap`: `lab/bootstrap-builder.sh` (T13.2) installs the build tools from Debian only; `dpkg-query -W` saved as `build-env.txt`
-- [ ] Stage 3 `clone`: the other 21 repos at the rc tag; `sources.tsv` (repo, commit) equals `lab/rc-commits.tsv`, else stop
-- [ ] Stage 4 `fetch`: upstream tarballs (Asterisk 24.x, sounds, the DAHDI snapshot) and the official Debian netinst, each verified against the checksum or signature pinned in the repo that uses it; a mismatch stops the run
-- [ ] Stage 5 `build`: every repo through `.github/ci/deb13.sh` in dependency order (tlania-asterisk, tlania-release, tlania-framework, then the components), producing `.deb`, `.dsc`, `.buildinfo`, `.changes`; lintian errors stop the run
-- [ ] Stage 6 `repo`: lab-only throwaway signing key generated on the builder (uid says lab only, short expiry, never exported, destroyed by the rollback); aptly snapshot of `tlania-13-testing` with binaries and sources; `apt-get update` in a clean trixie chroot trusting only the lab keyring succeeds
-- [ ] Stage 7 `seam`: `apt-get install tlania` from that repository in a clean chroot resolves and configures (the T15.5 check, repeated on from-zero output)
-- [ ] Stage 8 `iso`: `iso/build-iso.sh` (T17.1) against the stage-6 repository; ISO, `SHA256SUMS`, `packages.tsv`
-- [ ] Stage 9 `report`: `timings.tsv` (stage, seconds), `from-zero.log`, queried DNS names; fails if a name is outside `lab/egress-allow.txt` (Debian mirrors, GitHub, the pinned upstream hosts)
-- [ ] Failure path: any stage error exits non-zero naming the stage and keeps the log; `--from-stage N` exists for debugging and marks the run `partial` (not evidence)
-- [ ] The ISO goes from the builder to the lab ISO storage (recipe §4, or the storage `download-url` call if confirmed to work with the token) with the sha256 verified after transfer, and is the one installed in T19.2 on a new clean VM (VMIDs 200-249); the whole chain is one logged run with timings
-- [ ] Reproducibility check `lab/compare-rc.sh`: package names and versions equal the CI-built rc; sha256 equality per `.deb` where `SOURCE_DATE_EPOCH` builds allow (confirm: reproducible builds are [I] in the research); each difference explained in `docs/release/from-zero-rc1.md` (expected: keyring package, signatures)
-- [ ] gentle-ai assess with `--escalate-item 5`
-- [ ] Verify: the run repeated once more from `clean` gives the same result (twice green): same `sources.tsv`, same package list, `compare-rc.sh` exit 0 both times
-Evidence:
+### T19.1b Proceso completo de creación desde cero en el laboratorio (S15)
+Riesgo: ítem 5 · Specs: S15, A5 · repositorio tlania-distro (`lab/`), Unidad A
+Supuesto (comunicado al usuario el 2026-11-21, A5): "desde cero" = Debian limpio → paquetes desde git → repositorio firmado → ISO → instalación → batería, sin ningún artefacto de la máquina de desarrollo.
+- [ ] RED primero: `lab/tests/vmid_guard_test.sh` (los seis valores negativos de las reglas duras, más 200, 220, 249 aceptados) y `lab/tests/from_zero_test.sh` (`--dry-run` imprime las nueve etapas en orden y sale con 0; una etapa desconocida sale con 2; ShellCheck limpio) fallan antes de que existan los scripts
+- [ ] `lab/lib/pve.sh`: `lab_vmid_ok`, envoltorios `lab_api METHOD PATH`, `lab_task_wait UPID` (UPID en bruto, sin codificar con porcentajes: trampa descrita en `docs/proxmox-lab.md`), `lab_guest_addr VMID` (agente del invitado; el valor se usa, nunca se imprime); cada envoltorio que recibe un VMID llama primero a `lab_vmid_ok`; ningún literal de dirección ni de secreto en el archivo (`grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' lab/` vacío, como prueba)
+- [ ] `lab/run-from-zero.sh` (máquina de desarrollo, solo orquestación): revierte la VM 220 al snapshot `clean` (receta §5), la arranca, espera al agente y después ejecuta en el invitado solo `git clone --branch tlania-0.1.0-alpha.1-rc1 <tlania-distro>` y `lab/from-zero.sh`; no copia nada más. Mientras los repositorios sean privados, la única entrada es una credencial de solo lectura pasada por stdin y borrada al final (supuesto; innecesario después de T20.6)
+- [ ] `lab/from-zero.sh` etapa 1 `preflight`: Debian 13 confirmado a partir de `/etc/os-release`, directorio de trabajo vacío, disco libre, reloj correcto, niveles de CPU registrados (`/lib64/ld-linux-x86-64.so.2 --help`), inicio de la captura de DNS (`tcpdump -n port 53`, el método de T3.13)
+- [ ] Etapa 2 `bootstrap`: `lab/bootstrap-builder.sh` (T13.2) instala las herramientas de construcción solo desde Debian; `dpkg-query -W` guardado como `build-env.txt`
+- [ ] Etapa 3 `clone`: los otros 21 repositorios en la etiqueta de la rc; `sources.tsv` (repositorio, commit) igual a `lab/rc-commits.tsv`, si no, se detiene
+- [ ] Etapa 4 `fetch`: tarballs de upstream (Asterisk 24.x, sonidos, el snapshot de DAHDI) y la netinst oficial de Debian, cada uno verificado contra la suma de verificación o la firma fijada en el repositorio que lo usa; si no coincide, la ejecución se detiene
+- [ ] Etapa 5 `build`: cada repositorio mediante `.github/ci/deb13.sh` en orden de dependencias (tlania-asterisk, tlania-release, tlania-framework y después los componentes), produciendo `.deb`, `.dsc`, `.buildinfo`, `.changes`; los errores de lintian detienen la ejecución
+- [ ] Etapa 6 `repo`: clave de firma desechable solo para el laboratorio generada en el constructor (el uid indica que es solo de laboratorio, caducidad corta, nunca exportada, destruida por la reversión); snapshot de aptly de `tlania-13-testing` con binarios y fuentes; `apt-get update` en un chroot limpio de trixie que confía solo en el anillo de claves del laboratorio termina correctamente
+- [ ] Etapa 7 `seam`: `apt-get install tlania` desde ese repositorio en un chroot limpio se resuelve y se configura (la comprobación de T15.5, repetida sobre la salida desde cero)
+- [ ] Etapa 8 `iso`: `iso/build-iso.sh` (T17.1) contra el repositorio de la etapa 6; ISO, `SHA256SUMS`, `packages.tsv`
+- [ ] Etapa 9 `report`: `timings.tsv` (etapa, segundos), `from-zero.log`, nombres de DNS consultados; falla si un nombre está fuera de `lab/egress-allow.txt` (espejos de Debian, GitHub, los anfitriones de upstream fijados)
+- [ ] Camino de fallo: cualquier error de etapa sale con código distinto de cero nombrando la etapa y conserva el registro; `--from-stage N` existe para depurar y marca la ejecución como `partial` (no es evidencia)
+- [ ] La ISO va del constructor al almacenamiento de ISO del laboratorio (receta §4, o la llamada `download-url` del almacenamiento si se confirma que funciona con el token) con el sha256 verificado después de la transferencia, y es la que se instala en T19.2 en una VM limpia nueva (VMID 200-249); toda la cadena es una sola ejecución registrada con tiempos
+- [ ] Comprobación de reproducibilidad `lab/compare-rc.sh`: nombres y versiones de paquetes iguales a los de la rc construida por CI; igualdad de sha256 por `.deb` donde lo permitan las construcciones con `SOURCE_DATE_EPOCH` (confirmar: las construcciones reproducibles son [I] en la investigación); cada diferencia explicada en `docs/release/from-zero-rc1.md` (esperado: paquete del anillo de claves, firmas)
+- [ ] Evaluación de gentle-ai con `--escalate-item 5`
+- [ ] Verificar: la ejecución repetida una vez más desde `clean` da el mismo resultado (dos veces en verde): mismo `sources.tsv`, misma lista de paquetes, `compare-rc.sh` sale con 0 las dos veces
+Evidencia:
 
-### T19.2a Port of the real-server battery to Debian (split of T19.2; no earlier phase owns it and T17.5 needs it too)
-Risk: item 6 (a wrongly ported check passes silently) · repo tlaniaPBX `tests/real-server/`, Unit B
-- [ ] RED observed: the `el10-final` battery run against a Debian install fails at `setup` (`dnf`) and at stage 00/10 (`/var/log/audit/audit.log`, `getenforce`)
-- [ ] `vm.sh setup`: SIPp from Debian's package if it has TLS and PCAP (confirm on trixie), else the same 3.7.3 tarball build with `apt-get` build dependencies; checksum pinned
-- [ ] `00_start.sh` writes the start mark for the journal instead of the audit-log line count; `10_selinux.sh` → `10_platform.sh` (done in T14.9, f0534e38) (stage name `10` kept in `vm.sh`): counts `apparmor="DENIED"` in `journalctl -k` (and in the audit log when auditd is installed) since the mark, grouped by profile and operation; prints `aa-status` mode summary and `systemctl --failed`; keeps the root-ownership check of system directories unchanged
-- [ ] `11_services.sh`: log list (`/var/log/php-fpm/*`, `/var/log/httpd/ssl_error_log`), `rpm -q roundcubemail`, the mail log and the "SELinux type" assertion of the recordings section (line 422, replaced by "readable by user asterisk") moved to the Debian values from Phase 14; `fax_td17.sh` mail-log path likewise
-- [ ] Negative control: an injected denial line after the mark makes stage 10 print a non-zero count and FAIL; a deliberately failed transient unit makes it FAIL
-- [ ] README.md updated (stage table: stage 10 text, requirements)
-- [ ] Verify: `vm.sh setup 00 01 02 03 04 05 06 11 10 09` against the docker base or a QEMU guest prints every summary line with FAIL=0
-Evidence:
+### T19.2a Port de la batería de servidor real a Debian (división de T19.2; ninguna fase anterior se encarga de ella y T17.5 también la necesita)
+Riesgo: ítem 6 (una comprobación mal portada pasa en silencio) · repositorio tlaniaPBX `tests/real-server/`, Unidad B
+- [ ] RED observado: la batería de `el10-final` ejecutada contra una instalación de Debian falla en `setup` (`dnf`) y en la etapa 00/10 (`/var/log/audit/audit.log`, `getenforce`)
+- [ ] `vm.sh setup`: SIPp del paquete de Debian si tiene TLS y PCAP (confirmar en trixie); si no, la misma compilación del tarball 3.7.3 con las dependencias de compilación de `apt-get`; suma de verificación fijada
+- [ ] `00_start.sh` escribe la marca de inicio para el journal en lugar del recuento de líneas del registro de auditoría; `10_selinux.sh` → `10_platform.sh` (hecho en T14.9, f0534e38) (el nombre de etapa `10` se mantiene en `vm.sh`): cuenta `apparmor="DENIED"` en `journalctl -k` (y en el registro de auditoría cuando auditd está instalado) desde la marca, agrupado por perfil y operación; imprime el resumen de modos de `aa-status` y `systemctl --failed`; mantiene sin cambios la comprobación de propiedad de root de los directorios del sistema
+- [ ] `11_services.sh`: la lista de registros (`/var/log/php-fpm/*`, `/var/log/httpd/ssl_error_log`), `rpm -q roundcubemail`, el registro de correo y la aserción de "tipo SELinux" de la sección de grabaciones (línea 422, sustituida por "legible por el usuario asterisk") pasan a los valores de Debian de la Fase 14; la ruta del registro de correo de `fax_td17.sh`, igual
+- [ ] Control negativo: una línea de denegación inyectada después de la marca hace que la etapa 10 imprima un recuento distinto de cero y dé FAIL; una unidad transitoria fallida a propósito la hace dar FAIL
+- [ ] README.md actualizado (tabla de etapas: texto de la etapa 10, requisitos)
+- [ ] Verificar: `vm.sh setup 00 01 02 03 04 05 06 11 10 09` contra la base de docker o un invitado de QEMU imprime cada línea de resumen con FAIL=0
+Evidencia:
 
-### T19.2 Fresh install on the lab
-Risk: none (no code; lab execution)
-- [ ] ISO (the T19.1b output) uploaded to the Proxmox storage; VM 200 installed attended (console) and VM 202 unattended (answers disk); first boot; web login
-- [ ] VM shape from recipe §1 (q35, 2 vCPU, 4 GB, 20 GB, virtio net, agent on); 200 UEFI, 202 BIOS; snapshot `installed` taken after the first boot and before any test
-- [ ] Guest checks, pages, func A/B: the numbers of the functional baseline (S7 as amended: pages 84, func A 361, func B 459 — or the recorded reasons for each difference), through the Proxmox driver of T17.5 (`checks pages funca funcb`)
-- [ ] Battery `vm.sh` ported to the lab VM (`VM=<lab ip> PSTN=0`), stage order `setup 00 01 02 03 04 05 06 11 10 09`; stage 10 checks AppArmor denials and failed units instead of AVC; summary lines equal the "Expected numbers" table
-- [ ] Same suites on VM 202 (unattended); both result sets written to `docs/baseline/deb13/battery-lab-rc1.md` with the run directory under `~/tlania-lab/d13/runs/`
-- [ ] Deferred verifications inherited from Phase 3 (News offline, module pages, sipsettings, GeoIP map offline, SOAP) run here: module pages test 160/160 (T3.2), News applet renders with the network blocked and no hang (T3.3), sipsettings page test with manual external address entry unchanged (T3.6), GeoIP map loads with no Internet (T3.8), SOAP tests of the battery (T3.11)
-- [ ] Verify: both VMs show every expected summary line with FAIL=0 twice in a row from snapshot `installed`
-Evidence:
+### T19.2 Instalación nueva en el laboratorio
+Riesgo: ninguno (sin código; ejecución en el laboratorio)
+- [ ] ISO (la salida de T19.1b) subida al almacenamiento de Proxmox; VM 200 instalada de forma atendida (consola) y VM 202 de forma desatendida (disco de respuestas); primer arranque; inicio de sesión web
+- [ ] Forma de la VM según la receta §1 (q35, 2 vCPU, 4 GB, 20 GB, red virtio, agente activado); 200 UEFI, 202 BIOS; snapshot `installed` tomado después del primer arranque y antes de cualquier prueba
+- [ ] Comprobaciones del invitado, páginas, func A/B: los números de la línea base funcional (S7 tal como se modificó: páginas 84, func A 361, func B 459, o los motivos registrados para cada diferencia), mediante el controlador de Proxmox de T17.5 (`checks pages funca funcb`)
+- [ ] Batería `vm.sh` portada a la VM del laboratorio (`VM=<lab ip> PSTN=0`), orden de etapas `setup 00 01 02 03 04 05 06 11 10 09`; la etapa 10 comprueba las denegaciones de AppArmor y las unidades fallidas en lugar de AVC; las líneas de resumen son iguales a la tabla de "Números esperados"
+- [ ] Las mismas suites en la VM 202 (desatendida); ambos conjuntos de resultados escritos en `docs/baseline/deb13/battery-lab-rc1.md` con el directorio de ejecución bajo `~/tlania-lab/d13/runs/`
+- [ ] Verificaciones diferidas heredadas de la Fase 3 (Noticias sin conexión, páginas de módulos, sipsettings, mapa GeoIP sin conexión, SOAP) se ejecutan aquí: prueba de páginas de módulos 160/160 (T3.2), el applet de Noticias se muestra con la red bloqueada y sin colgarse (T3.3), prueba de la página sipsettings con la introducción manual de la dirección externa sin cambios (T3.6), el mapa GeoIP carga sin Internet (T3.8), pruebas SOAP de la batería (T3.11)
+- [ ] Verificar: ambas VM muestran cada línea de resumen esperada con FAIL=0 dos veces seguidas desde el snapshot `installed`
+Evidencia:
 
-### T19.3 Offline and network behaviour
-Risk: none
-- [ ] Install and first boot with no network at all (VM 203, `net0` link down from creation); then with network: 0 DNS queries to issabel.*/third parties during the battery (the T3.13 check), only Debian mirrors and the Tlania repo when the admin updates
-- [ ] Offline result: guest checks FAIL=0, first-boot markers gone, `apt-get install` of a package from the on-disc pool works without network (the bug #1110957 handling chosen in S-ISO)
-- [ ] DNS capture includes a control lookup (proves the capture works); queried names saved to `docs/baseline/deb13/egress-lab-rc1.md`
-- [ ] `apt upgrade` from the staging testing suite on the installed VM (a rebuilt package with a higher version) keeps data and services: before/after sha256 of MariaDB dumps, `/var/www/db/*.db` and `/etc/asterisk/*_custom.conf` equal; framework trigger ran once (D25); no conffile prompt; second `apt upgrade` is a no-op; pages + stages `02 03` green afterwards
-- [ ] Verify: the three result files exist and each names its VMID and snapshot
-Evidence:
+### T19.3 Comportamiento sin conexión y en red
+Riesgo: ninguno
+- [ ] Instalación y primer arranque sin ninguna red (VM 203, enlace de `net0` desactivado desde su creación); después, con red: 0 consultas DNS a issabel.*/terceros durante la batería (la comprobación de T3.13), solo los espejos de Debian y el repositorio de Tlania cuando el administrador actualiza
+- [ ] Resultado sin conexión: comprobaciones del invitado FAIL=0, marcadores del primer arranque desaparecidos, `apt-get install` de un paquete del pool del disco funciona sin red (el tratamiento del bug #1110957 elegido en S-ISO)
+- [ ] La captura de DNS incluye una consulta de control (demuestra que la captura funciona); nombres consultados guardados en `docs/baseline/deb13/egress-lab-rc1.md`
+- [ ] `apt upgrade` desde la suite testing de staging en la VM instalada (un paquete reconstruido con una versión mayor) conserva los datos y los servicios: sha256 antes/después de los volcados de MariaDB, `/var/www/db/*.db` y `/etc/asterisk/*_custom.conf` iguales; el trigger del framework se ejecutó una vez (D25); ninguna pregunta de conffile; un segundo `apt upgrade` no hace nada; páginas + etapas `02 03` en verde después
+- [ ] Verificar: existen los tres archivos de resultados y cada uno nombra su VMID y su snapshot
+Evidencia:
 
-### T19.4 Telephony hardware (non-gating for the alpha unless it passes)
-Risk: none for the release (D33 optional) · needs S-DAHDI recorded
-- [ ] VM with the TDM410 passthrough (mapping `tlania-tdm410`): `tlania-dahdi-dkms` + `tlania-asterisk-dahdi` installed, `dahdi_scan`, GUI hardware detection, FXS/FXO port test as far as the lab wiring allows (no PSTN call without the user's OK)
-- [ ] Sequence of `proxmox/docs/digium-passthrough.md` observed in the guest: card visible in `lspci`, `dkms status` built for the running kernel, `modprobe wctdm24xxp`, `dahdi_scan` lists 4 ports, `dahdi_cfg -vv`, `asterisk -rx "dahdi show channels"`; the `tlania-system` helpers `hardware_detector` and `dahdiconfig` produce the same ports in the GUI
-- [ ] Wiring recorded as found (which ports have a module/phone/line); untested ports listed as untested
-- [ ] Kernel update inside the VM: DKMS rebuilds or the documented hold applies (the `linux-image*` exclusion of T16.4 visible in `apt-config dump`)
-- [ ] Secure Boot + DKMS (MOK enrolment) is documented, not tested here unless a Secure Boot VM gets the card; stated in the result
-- [ ] Result decides the wording of the release notes: "DAHDI experimental, tested with TDM410" or "no DAHDI in 0.1.0 alpha"
-- [ ] Verify: the result line and its command outputs are in `docs/debian/spikes.md` (S-DAHDI follow-up) and the mapping is still attached to exactly one VM
-Evidence:
+### T19.4 Hardware de telefonía (no bloquea la alfa salvo que pase)
+Riesgo: ninguno para la publicación (D33 opcional) · necesita S-DAHDI registrado
+- [ ] VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` + `tlania-asterisk-dahdi` instalados, `dahdi_scan`, detección de hardware en la GUI, prueba de puertos FXS/FXO hasta donde lo permita el cableado del laboratorio (ninguna llamada a la RTPC sin la autorización del usuario)
+- [ ] Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarjeta visible en `lspci`, `dkms status` compilado para el kernel en ejecución, `modprobe wctdm24xxp`, `dahdi_scan` lista 4 puertos, `dahdi_cfg -vv`, `asterisk -rx "dahdi show channels"`; las funciones auxiliares de `tlania-system` `hardware_detector` y `dahdiconfig` producen los mismos puertos en la GUI
+- [ ] Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/línea); los puertos no probados se listan como no probados
+- [ ] Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retención documentada (la exclusión `linux-image*` de T16.4 visible en `apt-config dump`)
+- [ ] Secure Boot + DKMS (inscripción de MOK) se documenta, no se prueba aquí salvo que una VM con Secure Boot reciba la tarjeta; se indica en el resultado
+- [ ] El resultado decide la redacción de las notas de la versión: "DAHDI experimental, probado con TDM410" o "sin DAHDI en 0.1.0 alpha"
+- [ ] Verificar: la línea de resultado y las salidas de sus comandos están en `docs/debian/spikes.md` (seguimiento de S-DAHDI) y el mapeo sigue asignado a exactamente una VM
+Evidencia:
 
-### T19.5 Migration on the lab
-Risk: item 1 (the import tool on real hardware; no new code)
-- [ ] The Phase 18 rehearsal repeated against the rc ISO install (source: QEMU EL10 guest and the T0.6 backups); the battery after import
-- [ ] Target = a new VM installed from the T19.1b ISO, snapshot `installed`; `tlania-import --dry-run` report saved, then the import; the T18.5 assertions one by one (counts, old admin password login, internal call, voicemail, mail, firewall, 0 failed units)
-- [ ] Battery after import: pages 84/0 and stages `02 03 05 06 11 10`; GUITEST objects never collide with imported data (the suites refuse to start otherwise)
-- [ ] Verify: the export tarball sha256 is the one produced in T18.5 (the sources are not touched again)
-Evidence:
+### T19.5 Migración en el laboratorio
+Riesgo: ítem 1 (la herramienta de importación sobre hardware real; sin código nuevo)
+- [ ] El ensayo de la Fase 18 repetido contra la instalación de la ISO de la rc (fuente: invitado EL10 de QEMU y los respaldos de T0.6); la batería después de la importación
+- [ ] Destino = una VM nueva instalada desde la ISO de T19.1b, snapshot `installed`; informe de `tlania-import --dry-run` guardado y después la importación; las aserciones de T18.5 una por una (recuentos, inicio de sesión con la contraseña de admin antigua, llamada interna, buzón de voz, correo, firewall, 0 unidades fallidas)
+- [ ] Batería después de la importación: páginas 84/0 y etapas `02 03 05 06 11 10`; los objetos GUITEST nunca chocan con los datos importados (las suites se niegan a arrancar en caso contrario)
+- [ ] Verificar: el sha256 del tarball de exportación es el producido en T18.5 (las fuentes no se vuelven a tocar)
+Evidencia:
 
-### T19.6 Hardware claim
-Risk: none
-- [ ] Table in `docs/installer/results.md`: Proxmox host CPU model and level, QEMU `qemu64`/`Nehalem`/`host` rows, each with install + battery result — the evidence for "runs on x86-64-v1/v2"
-- [ ] Lab rows: VM CPU types `host`, `Nehalem`, `qemu64` (VMs 206-208); per row the level reported inside the guest, install result, guest checks, pages, stages `02 03 05 06`; 0 `invalid opcode` lines in `journalctl -k` and Asterisk running (no illegal instruction)
-- [ ] Verify: the table distinguishes real-hardware rows (lab) from emulated rows (local QEMU, T17.5) and no row is copied from another
-Evidence:
+### T19.6 Afirmación sobre el hardware
+Riesgo: ninguno
+- [ ] Tabla en `docs/installer/results.md`: modelo y nivel de la CPU del anfitrión Proxmox, filas de QEMU `qemu64`/`Nehalem`/`host`, cada una con el resultado de la instalación y de la batería; la evidencia de "funciona en x86-64-v1/v2"
+- [ ] Filas del laboratorio: tipos de CPU de VM `host`, `Nehalem`, `qemu64` (VM 206-208); por fila, el nivel informado dentro del invitado, el resultado de la instalación, las comprobaciones del invitado, las páginas, las etapas `02 03 05 06`; 0 líneas `invalid opcode` en `journalctl -k` y Asterisk en marcha (ninguna instrucción ilegal)
+- [ ] Verificar: la tabla distingue las filas de hardware real (laboratorio) de las filas emuladas (QEMU local, T17.5) y ninguna fila se copia de otra
+Evidencia:
 
-### T19.7 Soak and resilience
-Risk: none
-- [ ] 24 h soak on the lab VM with a SIPp call generator at low rate: no memory growth trend, no failed unit, logs rotate, fail2ban and nftables state stable
-- [ ] Generator on its own lab VM/CT against GUITEST extensions only (assumption: about one short call every 10 s to the echo test); sample every 5 min into `soak.tsv`: RSS of asterisk, php-fpm, mariadbd, apache2; failed units; nft ruleset hash; fail2ban jail counts; AppArmor denial count
-- [ ] Pass rule written before the run (assumption): mean RSS of the last 6 h ≤ mean of hours 2-8 + 10 % per process; SIPp failed calls 0; logrotate ran; 0 denials; no PHP fatal in the php-fpm/apache logs; `tlaniapbx.log` reviewed
-- [ ] Reboot ×3, power-cut simulation (VM reset) during idle: services return, DBs consistent (guest checks FAIL=0 after each; `mariadb-check --all-databases`, `PRAGMA integrity_check` on every `/var/www/db/*.db`)
-- [ ] Backup from the GUI → restore on a second fresh VM → battery; SASL users and mail work after the restore (the email_admin gotcha of T10.5)
-- [ ] Verify: `soak.tsv` has ≥ 280 samples and the pass rule evaluates true by a script, not by eye
-Evidence:
+### T19.7 Prueba de resistencia y resiliencia
+Riesgo: ninguno
+- [ ] Prueba de resistencia de 24 h en la VM del laboratorio con un generador de llamadas SIPp a baja tasa: sin tendencia de crecimiento de memoria, sin unidades fallidas, los registros rotan, el estado de fail2ban y nftables estable
+- [ ] Generador en su propia VM/CT del laboratorio, solo contra extensiones GUITEST (supuesto: aproximadamente una llamada corta cada 10 s a la prueba de eco); muestra cada 5 min en `soak.tsv`: RSS de asterisk, php-fpm, mariadbd, apache2; unidades fallidas; hash del conjunto de reglas de nft; recuentos de las jaulas de fail2ban; recuento de denegaciones de AppArmor
+- [ ] Regla de aprobación escrita antes de la ejecución (supuesto): RSS medio de las últimas 6 h ≤ media de las horas 2-8 + 10 % por proceso; llamadas fallidas de SIPp 0; logrotate se ejecutó; 0 denegaciones; ningún error fatal de PHP en los registros de php-fpm/apache; `tlaniapbx.log` revisado
+- [ ] Reinicio ×3, simulación de corte de energía (reset de la VM) en reposo: los servicios vuelven, bases de datos consistentes (comprobaciones del invitado FAIL=0 después de cada uno; `mariadb-check --all-databases`, `PRAGMA integrity_check` en cada `/var/www/db/*.db`)
+- [ ] Respaldo desde la GUI → restauración en una segunda VM nueva → batería; los usuarios SASL y el correo funcionan después de la restauración (la trampa de email_admin de T10.5)
+- [ ] Verificar: `soak.tsv` tiene ≥ 280 muestras y la regla de aprobación se evalúa como verdadera con un script, no a ojo
+Evidencia:
 
-### T19.8 Independent verification of the release candidate
-Risk: n/a (verification) · Specs: S13
-- [ ] Independent verifier: whole feature document, rc tags as baseline, probe commands; verdict per S#; one correction batch for blockers, then one recheck
-- [ ] Handoff holds: the index until `## Log`, baseline `el10-final..tlania-0.1.0-alpha.1-rc1`, the probe forms of this file's Verify lines, read-only access to the run directories; the verifier does not touch the lab
-- [ ] Returned probes added as regression tests in the owning repo
-- [ ] Any change after rc1 → rc2 with the affected rows re-run (rows chosen by what the change touches; T19.1b always re-run, since its input changed)
-Evidence:
+### T19.8 Verificación independiente de la versión candidata
+Riesgo: n/a (verificación) · Specs: S13
+- [ ] Verificador independiente: todo el documento de la funcionalidad, las etiquetas de la rc como base, los comandos de sondeo; veredicto por S#; un lote de corrección para los bloqueos y después una nueva comprobación
+- [ ] El traspaso contiene: el índice hasta `## Log`, la base `el10-final..tlania-0.1.0-alpha.1-rc1`, las formas de sondeo de las líneas Verificar de este archivo, acceso de solo lectura a los directorios de ejecución; el verificador no toca el laboratorio
+- [ ] Los sondeos devueltos se agregan como pruebas de regresión en el repositorio responsable
+- [ ] Cualquier cambio después de rc1 → rc2 con las filas afectadas ejecutadas de nuevo (filas elegidas según lo que toca el cambio; T19.1b siempre se vuelve a ejecutar, porque su entrada cambió)
+Evidencia:
 
-## Exit gate
-- [ ] Fresh install, battery, migration and soak green on the lab with evidence
-- [ ] From-zero run twice green and its ISO is the one validated
-- [ ] Verifier verdict recorded
-- [ ] Known limits list final (input of the release notes)
-- [ ] Lab left clean: only assigned VMIDs changed; cleanups reported
+## Condiciones de salida
+- [ ] Instalación nueva, batería, migración y prueba de resistencia en verde en el laboratorio, con evidencia
+- [ ] Ejecución desde cero dos veces en verde y su ISO es la validada
+- [ ] Veredicto del verificador registrado
+- [ ] Lista final de límites conocidos (entrada de las notas de la versión)
+- [ ] Laboratorio limpio: solo cambiaron los VMID asignados; limpiezas informadas
 
-## Rollback
-Lab VMs are disposable (snapshots `clean`, `installed`). `main` can return to tag `main-before-debian13` in all repos. The rc tags and the staging snapshot are deleted, never reused for different content (a fix is rc2).
+## Reversión
+Las VM del laboratorio son desechables (snapshots `clean`, `installed`). `main` puede volver a la etiqueta `main-before-debian13` en todos los repositorios. Las etiquetas de la rc y el snapshot de staging se borran, nunca se reutilizan para un contenido distinto (una corrección es rc2).
 
-## Notes for the parent
-Resolved by the parent on 2026-11-21 as decisions D40-D47 in the index (they win where a note and the outline disagree); notes not covered there stay open for the task they name.
-- This file had three addresses (objective, lab rules, `VM=<lab ip>` wording); they are replaced by names. `docs/proxmox-lab.md` and the index still contain addresses.
-- Range mismatch: this plan forbids VMs 100-199, the lab documents say 100-109. The stricter range is kept here.
-- No phase ports the real-server battery (dnf, audit log, EL log paths, SELinux assertion); added as T19.2a, but T17.5 already needs it: schedule it before T17.5.
-- From-zero signing uses a lab key, so the keyring package (T16.1) needs a documented build-time key override; otherwise the from-zero ISO cannot trust its own pool.
-- Func A: the outline says 361 (fresh EL10 install, run `dg-uefi`); the reference VM baseline is 354 + 2 SKIP. Both are stated.
-- Finding F10 (stage 03 = 1/2 on fresh installs) was open at `el10-final`; the expected 3/0 depends on it.
-- VM 200 holds the TDM410 mapping; T19.2 and T19.4 share it, and snapshots with a passthrough device attached must be confirmed (disk-only, VM stopped).
-- Board: Phase 19 becomes 10 tasks; box count changes (see report).
+## Notas para el orquestador
+Resueltas por el orquestador el 2026-11-21 como las decisiones D40-D47 del índice (prevalecen cuando una nota y el esquema no coinciden); las notas que no cubren siguen abiertas para la tarea que nombran.
+- Este archivo tenía tres direcciones (objetivo, reglas del laboratorio, redacción `VM=<lab ip>`); se sustituyeron por nombres. `docs/proxmox-lab.md` y el índice todavía contienen direcciones.
+- Rangos que no coinciden: este plan prohíbe las VM 100-199, los documentos del laboratorio dicen 100-109. Aquí se mantiene el rango más estricto.
+- Ninguna fase porta la batería de servidor real (dnf, registro de auditoría, rutas de registros de EL, aserción de SELinux); se agregó como T19.2a, pero T17.5 ya la necesita: programarla antes de T17.5.
+- La firma desde cero usa una clave del laboratorio, así que el paquete del anillo de claves (T16.1) necesita una forma documentada de sustituir la clave en tiempo de construcción; de lo contrario, la ISO desde cero no puede confiar en su propio pool.
+- Func A: el esquema dice 361 (instalación nueva de EL10, ejecución `dg-uefi`); la línea base de la VM de referencia es 354 + 2 SKIP. Se indican ambos.
+- El hallazgo F10 (etapa 03 = 1/2 en instalaciones nuevas) estaba abierto en `el10-final`; el 3/0 esperado depende de él.
+- La VM 200 tiene el mapeo de la TDM410; T19.2 y T19.4 la comparten, y hay que confirmar los snapshots con un dispositivo de passthrough conectado (solo disco, VM detenida).
+- Tablero: la Fase 19 pasa a tener 10 tareas; cambia el número de casillas (véase el informe).
