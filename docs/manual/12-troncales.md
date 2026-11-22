@@ -1,5 +1,7 @@
 # Troncales: PJSIP con una pasarela FXO Grandstream GXW410x
 
+> **Pendiente de verificación: T19.2** — faltan las comprobaciones de CLI ejecutadas de nuevo contra la troncal de la batería y la confirmación del nombre del menú "Outbound Routes" en Debian 13. Los campos de la interfaz y la tabla de PJSIP no dependen de la plataforma, pero el procedimiento con la pasarela se validó en la línea anterior.
+
 Esta guía conecta líneas telefónicas analógicas a Tlania con una pasarela FXO Grandstream
 GXW410x (GXW4104/4108, firmware 1.4.1.5 probado). Se crean dos troncales PJSIP: una **de entrada**,
 en la que la pasarela se registra con Tlania, y otra **de salida**, con la IP de la pasarela como

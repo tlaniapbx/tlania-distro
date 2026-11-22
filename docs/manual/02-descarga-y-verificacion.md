@@ -1,78 +1,79 @@
 # Descarga y verificación de la ISO
 
-Antes de grabar la ISO, compruebe dos cosas: que el archivo está completo (suma SHA-256) y que la
-lista de sumas la firmó Tlania (firma OpenPGP con la clave de Tlania). Si alguna de las dos falla,
+> **Pendiente de verificación: T17.5 / T19 / T20.7** — faltan el tamaño de la ISO final, la URL de
+> descarga y la suma SHA-256 publicadas, y la prueba de grabación en una memoria USB. Lo demás de
+> esta página (clave, firma, archivo de fuentes) ya está fijado.
+
+Antes de grabar la ISO, compruebe dos cosas: que la lista de sumas la firmó Tlania (firma OpenPGP
+con la clave de Tlania) y que el archivo está completo (suma SHA-256). Si alguna de las dos falla,
 no use la imagen.
 
 ## Ruta rápida
 
-1. Descargue de `<<T11.7: URL de descarga>>` tres archivos: `tlania-0.1.0-alpha.1-x86_64.iso`
-   (unos 1,89 GiB), `SHA256SUMS` y `SHA256SUMS.asc`.
-2. Descargue la clave pública `RPM-GPG-KEY-Tlania` de la raíz del repositorio:
-   `https://tlaniapbx.github.io/tlania-repo/RPM-GPG-KEY-Tlania`.
-3. Verifique la huella de la clave, la firma y la suma (abajo).
+1. Descargue tres archivos de `<pendiente T20.7: URL de descarga>`:
+   `tlania-0.1.0-alpha.1-amd64.iso` (tamaño: `<pendiente T17.5/T19>`), `SHA256SUMS` y
+   `SHA256SUMS.asc`.
+2. Descargue la clave pública `tlania-archive-keyring.pgp` de la raíz del sitio del repositorio
+   (abajo).
+3. Compruebe la huella de la clave, la firma y la suma.
 
-## Huella de la clave de Tlania
+## La clave de Tlania
 
-```
-Tlania Release Signing Key (https://github.com/tlaniapbx/tlania-distro)
-Primaria:          A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A
-Subclave de firma: F612 2142 67D8 87A1 4FCB  03FA 8FB5 7350 DD0C F4F7
-```
+| Elemento | Valor |
+|---|---|
+| UID | `Tlania Release Signing Key (https://github.com/tlaniapbx/tlania-distro)` |
+| Huella de la primaria | `A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A` |
+| Huella de la subclave de firma | `F612 2142 67D8 87A1 4FCB  03FA 8FB5 7350 DD0C F4F7` |
+| Archivos en la raíz del sitio del repositorio | `tlania-archive-keyring.pgp` (binario), `tlania-archive-keyring.asc` (armado), `tlania-archive-keyring.pgp.sha256` |
+| En un sistema instalado | `/usr/share/keyrings/tlania-archive-keyring.pgp` (paquete `tlania-archive-keyring`) |
 
-La misma huella aparece en las notas de la versión, en el README de `tlania-release` y en
-`/etc/yum.repos.d/tlania.repo` de todo sistema instalado. Compárela por un canal distinto del
-sitio de descarga.
+La URL base del sitio fijada en el paquete es `https://tlaniapbx.github.io/tlania-repo`; el sitio
+público queda activo con la publicación (`<pendiente T20.7>`). La misma huella aparece en las notas
+de la versión, en el README de `tlania-release` y en el comentario de cabecera de
+`/etc/apt/sources.list.d/tlania.sources` de todo sistema instalado. Compárela por un canal distinto
+del sitio de descarga.
 
 ## Verificación
 
-En cualquier Linux con GnuPG, en el directorio de la descarga:
+En un Debian 13 (o cualquier Linux con GnuPG), en el directorio de la descarga:
 
 ```sh
-gpg --import RPM-GPG-KEY-Tlania
-gpg --fingerprint A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A   # debe coincidir con la huella de arriba
-gpg --verify SHA256SUMS.asc SHA256SUMS                      # firma correcta de Tlania Release Signing Key
-sha256sum -c SHA256SUMS                                     # tlania-0.1.0-alpha.1-x86_64.iso: La suma coincide
+gpg --show-keys tlania-archive-keyring.pgp                      # huella A6D2 4829 … 9BC9 9E1A
+gpgv --keyring ./tlania-archive-keyring.pgp SHA256SUMS.asc SHA256SUMS   # firma correcta
+sha256sum -c SHA256SUMS                                          # tlania-0.1.0-alpha.1-amd64.iso: OK
 ```
 
-`SHA256SUMS.asc` es una firma separada (no una firma en claro): `gpg --verify` necesita los dos
-archivos.
+- `SHA256SUMS.asc` es una firma separada (SHA-512): `gpgv` necesita los dos archivos.
+- Si la firma o la suma fallan, la orden termina con un código distinto de 0: no use la imagen.
 
-Resultado esperado: `gpg --verify` informa una firma correcta hecha con la subclave
-`8FB57350DD0CF4F7` de la clave primaria `A6D2…9E1A`; `sha256sum -c` responde `La suma coincide`
-(o `OK` con el sistema en inglés). GnuPG puede avisar de que la clave no está certificada por una
-firma de confianza: es normal si no firmó usted la clave; lo que importa es que la huella coincida.
+## Después de instalar: el origen de paquetes
 
-La ISO también lleva una suma MD5 interna: la entrada de menú "Test this media & install Tlania
-0.1.0 alpha" la comprueba antes de instalar (ver [Instalación desde la ISO](03-instalacion-iso.md)).
+Un sistema instalado lee los paquetes de Tlania de `/etc/apt/sources.list.d/tlania.sources`
+(formato deb822, `Signed-By` con el anillo de arriba). Detalles en
+[Actualizaciones](14-actualizaciones.md).
 
-## Grabar la ISO en una memoria USB
+## Grabar la ISO
 
-```sh
-dd if=tlania-0.1.0-alpha.1-x86_64.iso of=/dev/<dispositivo> bs=4M status=progress oflag=sync
-```
-
-`<dispositivo>` es la memoria USB completa (por ejemplo `sdb`, no `sdb1`); `dd` borra todo su
-contenido. En máquinas virtuales, conecte la ISO directamente como unidad óptica.
+`<pendiente T17.5/T19: procedimiento de grabación en USB probado>`. En máquinas virtuales, conecte
+la ISO como unidad óptica.
 
 ## Fuentes
 
 | Dato o comando | Fuente |
 |---|---|
-| Nombre del archivo `tlania-0.1.0-alpha.1-x86_64.iso` | `iso/build-iso.sh:42`; `docs/installer/results.md:15` |
-| Tamaño 2025193472 bytes (1,89 GiB) | `docs/installer/results.md:22` |
-| `SHA256SUMS` y firma separada `SHA256SUMS.asc` | `iso/build-iso.sh:269-275` (`--detach-sign`, verificación con la clave pública) |
-| `gpg --verify SHA256SUMS.asc SHA256SUMS`, `sha256sum -c SHA256SUMS` ejecutados con solo la clave pública: "La suma coincide", firma correcta | `docs/installer/results.md:23-24,144` |
-| Suma MD5 interna (`implantisomd5`, `checkisomd5`: PASS) | `iso/build-iso.sh:28,264-265`; `docs/installer/results.md:22` |
-| URL de la clave en la raíz del repositorio | `docs/release/repository.md:10`, `tlania-release/src/tlania.repo:7` |
-| Huellas y UID de la clave | `docs/release/key-rotation.md:71-75`, `tlania-release/README.md:35-38` |
-| Huella en `tlania.repo` | `tlania-release/src/tlania.repo:1-2` |
-| Subclave `8fb57350dd0cf4f7` en las firmas | `docs/release/repository.md:39` |
-| `dd` | comando estándar de coreutils; **no ejecutado en las fases 9-10** (las instalaciones de prueba usaron la ISO como unidad óptica virtual; pendiente de traza, `<<T10.7>>`) |
+| Nombre `tlania-0.1.0-alpha.1-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (firma separada, SHA-512) | `iso/README.md:26-28`; `iso/build-iso.sh:10`; `odd/tasks/tlania-debian13.md` D34 |
+| Firma y suma comprobadas con solo la clave pública (`gpgv --keyring … SHA256SUMS.asc SHA256SUMS`, `sha256sum -c SHA256SUMS`); archivo alterado rc 1 | `iso/build-iso.sh:459-468` (`PUBRING` = `tlania-archive-keyring.pgp`, línea 95); `odd/tasks/tlania-debian13/phase-17-installer.md` T17.1/T17.2 Evidencia (50a92f3) |
+| UID y huellas de la clave | `docs/release/key-rotation.md:12-16` |
+| Archivos de la clave en la raíz del sitio | `docs/release/repository.md:23-26`; `docs/release/key-rotation.md:18` |
+| URL base del sitio | `docs/release/repository.md:15`; `odd/tasks/tlania-debian13/phase-16-apt-repo-release.md` T16.2 Evidencia |
+| `gpg --show-keys` sobre el anillo binario imprime la huella primaria | `phase-16-apt-repo-release.md` T16.1 (pruebas de `tlania-archive-keyring`) |
+| Anillo en `/usr/share/keyrings/`; `tlania.sources` con la huella en la cabecera | `tlania-release/src/tlania.sources:1-3,16`; `phase-16-apt-repo-release.md` T16.1 |
+| Clave existente aceptada por apt 3.0 / sqv | `docs/debian/spikes/S-KEY.md`; `odd/tasks/tlania-debian13.md` D35 |
 
 ## Marcadores pendientes
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T11.7: URL de descarga>>` | T11.7 (publicación; anfitrión de la ISO según U6) |
-| `<<T10.7>>` (traza de `dd`) | T10.7 (instalación nueva en hardware o VM) |
+| `<pendiente T20.7: URL de descarga>` y sitio del repositorio público | T20.7 (publicación) |
+| `<pendiente T17.5/T19>` (tamaño de la ISO final) | T17.5 / T19 (ISO de la versión) |
+| `<pendiente T17.5/T19: procedimiento de grabación en USB probado>` | T17.5 / T19 (instalación en hardware) |

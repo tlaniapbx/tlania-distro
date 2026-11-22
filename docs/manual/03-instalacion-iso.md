@@ -1,5 +1,7 @@
 # Instalación desde la ISO
 
+> **Pendiente de verificación: T17.5, T19.2** — faltan las entradas del menú de arranque y el orden de las preguntas del instalador de Debian registrados por el arnés de T17.5, los tiempos de instalación, la instalación desatendida con el disco de respuestas probada en el laboratorio (T19.2) y la nota sobre Secure Boot. El texto de abajo describe todavía la línea anterior (AlmaLinux 10); su enlace a la instalación remota ya no existe (página 5 eliminada).
+
 La ISO instala Tlania 0.1.0 alpha completa sin conexión a Internet: el sistema operativo (paquetes
 de AlmaLinux OS 10.3), Asterisk 24, PHP 8.4 de AppStream, MariaDB 11.8 y todos los módulos de
 Tlania. El instalador arranca en **modo texto** por defecto. En una máquina virtual de 2 vCPU y

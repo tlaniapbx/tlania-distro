@@ -1,83 +1,111 @@
 # Actualizaciones
 
-Tlania se actualiza con `dnf`, como cualquier AlmaLinux: un solo comando trae a la vez las
-actualizaciones del sistema operativo (AlmaLinux), de EPEL y de Tlania. Los paquetes y los índices
-del repositorio de Tlania están firmados; `dnf` rechaza cualquier archivo alterado.
+Tlania se actualiza con `apt`, como cualquier Debian 13. El sistema base son paquetes de Debian sin
+modificar, de los espejos de Debian; Tlania solo añade sus propios paquetes desde su repositorio,
+firmado con la clave de Tlania.
 
 ## Ruta rápida
 
 ```sh
-dnf upgrade
+apt update
+apt full-upgrade
 ```
 
 Haga antes un [respaldo](08-respaldo-restauracion.md) si la actualización incluye Asterisk o
-paquetes `tlania-*`, y aplíquela fuera del horario de llamadas.
+paquetes `tlania-*`, y aplíquela fuera del horario de llamadas. Una actualización nunca reinicia
+Asterisk (ver abajo).
+
+## Qué se actualiza solo y qué no
+
+| Qué | Cómo se actualiza |
+|---|---|
+| Actualizaciones de seguridad de Debian (`Debian-Security`) | Solas, cada día, con `unattended-upgrades` |
+| Resto de actualizaciones de Debian | Cuando el administrador ejecuta `apt` |
+| Paquetes de Tlania (origen `Tlania`) | Solo cuando el administrador actualiza: página de actualizaciones de la interfaz web o `apt` |
+| Núcleo con DAHDI instalado (`tlania-dahdi-dkms`) | Nunca de forma automática |
+| Reinicio del equipo | Nunca automático |
+| Reinicio de Asterisk | Nunca automático: queda la marca «reinicio pendiente» |
+
+Los archivos que aplican esta política los instala `tlania-release` como archivos propios
+(`/etc/apt/apt.conf.d/52tlania-unattended-upgrades`, `/etc/needrestart/conf.d/50-tlania.conf`,
+`/etc/apt/preferences.d/tlania`); ningún archivo de configuración de otro paquete se edita.
+Comprobar:
+
+```sh
+apt-config dump | grep 'Origins-Pattern::'     # una sola línea: la de Debian-Security
+apt-config dump | grep -E 'Automatic-Reboot|Package-Blacklist'   # Automatic-Reboot "false"
+```
 
 ## Canales
 
-| Repositorio | Habilitado | Contenido |
+El origen de Tlania está en `/etc/apt/sources.list.d/tlania.sources` (formato deb822), con
+`Signed-By: /usr/share/keyrings/tlania-archive-keyring.pgp` en cada estrofa:
+
+| Suite | Estado | Contenido |
 |---|---|---|
-| `tlania` (stable) | no | Versiones validadas; vacío hasta la primera versión que no sea alpha |
-| `tlania-testing` | sí | Tlania 0.1.0 alpha y sus actualizaciones |
-| `tlania-source` | no | Paquetes fuente (SRPM) |
+| `tlania-13-testing` | habilitada | Tlania 0.1.0 alpha y sus actualizaciones; el único canal con paquetes durante la alfa |
+| `tlania-13` | `Enabled: no` | Vacía hasta la primera versión que no sea alpha |
+| `tlania-13-testing` (`deb-src`) | `Enabled: no` | Paquetes fuente |
 
-Tlania 0.1.0 alpha es una prueba de concepto y se publica solo en `tlania-testing`, que viene
-habilitado. Actualizar:
-
-```sh
-dnf upgrade
-```
-
-No use Tlania 0.1.0 alpha en producción. La regla de promoción de `testing` a `stable` y la ruta de los
-arreglos de seguridad están en `<<T8.5: docs/release/updates.md>>`.
+- Los paquetes del origen `Tlania` tienen prioridad 600 (`/etc/apt/preferences.d/tlania`): ganan a
+  cualquier paquete de Debian con el mismo nombre.
+- Cambiar de canal es cambiar `Enabled:` en la estrofa correspondiente, a mano o desde la interfaz
+  web. Una actualización de `tlania-release` conserva sus cambios en ese archivo.
+- No se promete una ruta de actualización entre compilaciones alpha más allá de `apt full-upgrade`;
+  una compilación alpha puede exigir reinstalar.
 
 ## Firma del repositorio
 
-Todos los repositorios de Tlania usan `gpgcheck=1` y `repo_gpgcheck=1` con la clave
-`/etc/pki/rpm-gpg/RPM-GPG-KEY-Tlania` (huella `A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A`).
-Si `dnf` informa `Bad PGP signature`, no fuerce la instalación: el índice no es el que firmó
-Tlania.
+`apt` comprueba la firma de los índices con el anillo de claves
+`/usr/share/keyrings/tlania-archive-keyring.pgp` (paquete `tlania-archive-keyring`); un índice
+alterado se rechaza. Huella de la clave primaria:
+`A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A`.
 
-Cuando la subclave de firma se renueve (antes de 2028-11-20), una nueva versión de `tlania-release`
-trae la clave actualizada; si `dnf` la pide, impórtela con:
+Cuando la clave se renueve, una versión nueva de `tlania-archive-keyring` trae el certificado
+actualizado con la actualización normal, firmada todavía con la subclave anterior. No hace falta
+importar nada a mano.
+
+## Reiniciar Asterisk a mano
+
+Una actualización nunca reinicia Asterisk, para no cortar llamadas: ni la de `tlania-asterisk` ni la
+de una biblioteca que use (`needrestart` lo excluye). Reinicie en una ventana sin llamadas:
 
 ```sh
-rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-Tlania
+asterisk -rx 'core show channels count'   # 0 llamadas activas
+systemctl restart asterisk
 ```
 
-## PHP
+## Volver a una versión anterior de un paquete de Tlania
 
-| Instalación | PHP | Qué hace `dnf upgrade` |
-|---|---|---|
-| Nueva (ISO o netinstall) | 8.4 de AppStream (`php8.4-*`) | Lo actualiza dentro de 8.4; la exclusión `excludepkgs=php*-8.3.*` de `/etc/dnf/dnf.conf` impide que una extensión instalada por nombre (`dnf install php-bcmath`) cambie todo PHP a 8.3 |
-| Actualizada desde Issabel modernizado | 8.5 de Remi | Sigue con Remi 8.5 |
+Todas las versiones publicadas siguen en el repositorio:
 
-No quite esa exclusión: sin ella, `dnf install php-<extensión>` resuelve al paquete 8.3 y, con
-`--allowerasing`, propone reemplazar todo PHP 8.4 por 8.3.
+```sh
+apt list -a tlania-framework                 # versiones disponibles
+apt install tlania-framework=<versión>       # apt pide confirmar el cambio a una versión menor
+```
 
-## Asterisk
-
-Asterisk viene solo del repositorio `tlania` (paquete `tlania-asterisk`, Asterisk 24 LTS). Las
-versiones 24.x nuevas se publican primero en `testing` `<<T8.5: guía de exclusión/versionlock para Asterisk>>`.
+Más detalle (cómo llega un arreglo a `tlania-13-testing`, núcleo con DAHDI):
+[`../release/updates.md`](../release/updates.md).
 
 ## Fuentes
 
 | Dato o comando | Fuente |
 |---|---|
-| Repositorios, habilitados, URL, `gpgcheck`/`repo_gpgcheck` | `tlania-release/src/tlania.repo:5-27`; `tlania-release/README.md:22-31` |
-| AlmaLinux/EPEL desde sus propios repositorios | `tlania-release/src/tlania.repo:3` |
-| `Bad PGP signature` con un índice alterado | `tlania-distro/docs/release/repository.md:43` |
-| Rotación de subclave e `rpm --import` | `tlania-distro/docs/release/key-rotation.md:121-135` |
-| PHP 8.4, exclusión, riesgo de `--allowerasing` | `tlania-distro/docs/installer/prototypes.md:136-161` |
-| Remi 8.5 en sistemas actualizados | decisión D9 (revisada) |
-| Asterisk solo de `tlania`; 24.x por testing | `odd/tasks/tlania-distro/phase-08-repo-signing-release.md` T8.5; `phase-12-post-release.md` T12.3 |
-| `dnf upgrade` | `prototypes.md:138-141` |
-| `dnf upgrade` | `tlania.repo` de tlania-release (D21: `tlania-testing` habilitado, `tlania` deshabilitado); **no ejecutado todavía** (`<<T8.4>>`: el canal testing se llena con rc1) |
+| Base Debian sin modificar; Tlania solo añade sus paquetes | `odd/tasks/tlania-debian13.md` D23; `docs/release/updates.md:7-9` |
+| Tabla de qué se actualiza solo; reinicios | `docs/release/updates.md:13-22` (T16.4); `odd/tasks/tlania-debian13.md` D46 |
+| Archivos de la política y prueba (`apt-config dump`, needrestart sin reiniciar el stub `asterisk.service`) | `docs/release/updates.md:26-43`; `odd/tasks/tlania-debian13/phase-16-apt-repo-release.md` T16.4 Evidencia (28c886c: 8/0) |
+| `tlania.sources`: estrofas, `Signed-By`, `Enabled:` | `tlania-release/src/tlania.sources:1-16`; `phase-16-apt-repo-release.md` T16.1 |
+| Prioridad 600 | `phase-16-apt-repo-release.md` T16.1 (`src/tlania.pref`) |
+| `apt-get update` con el origen firmado y `tlania.sources`: 0, prioridad 600, índice alterado rechazado | `phase-16-apt-repo-release.md` T16.1 Evidencia (28c886c, ejecución 44982618963) |
+| Cambio de canal conservado al actualizar (ucf) | `phase-16-apt-repo-release.md` T16.1 Evidencia; `docs/release/repository.md:186-192` |
+| Sin ruta prometida entre compilaciones alpha; `apt full-upgrade` | `docs/release/updates.md:66-75` |
+| Huella y anillo de claves | `docs/release/key-rotation.md:14,18`; `odd/tasks/tlania-debian13.md` D35; `docs/debian/spikes/S-KEY.md` |
+| Renovación de la clave por el paquete del anillo | `docs/release/key-rotation.md:99-106` |
+| Reiniciar Asterisk; volver a una versión anterior | `docs/release/updates.md:77-99` |
 
 ## Marcadores pendientes
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T8.5: docs/release/updates.md>>` | T8.5 (política de actualizaciones) |
-| `<<T8.5: guía de exclusión/versionlock para Asterisk>>` | T8.5 |
-| `<<T8.4>>` (traza del canal testing) | T8.4 (rc1 publicado en `testing`) |
+| `apt update` + `apt full-upgrade` ejecutados en la VM instalada contra el repositorio publicado | T19.3 |
+| Comprobación de la política en el sistema de costura (`Origins-Pattern` = 1, Asterisk sin reinicio tras `apt-get upgrade`) | T15.5 |

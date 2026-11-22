@@ -1,5 +1,7 @@
 # Netinstall: instalar sobre un AlmaLinux 10 existente
 
+> **Pendiente de verificación: T17.4, T20.7** — falta la prueba del netinstall portado a Debian 13 (pasos y opciones del script, anillo de claves con suma fijada, `tlania.sources`, archivo de registro, tiempos, segunda ejecución) y una ejecución fuera del laboratorio. El texto de abajo describe todavía la línea anterior (AlmaLinux 10) y no vale para Debian 13.
+
 El netinstall convierte un AlmaLinux OS 10 x86_64 recién instalado (instalación mínima) en una
 central Tlania 0.1.0 alpha, descargando los paquetes de los repositorios en lugar de la ISO. El
 resultado es el mismo que con la ISO: mismos paquetes de Tlania, PHP y MariaDB. Úselo cuando el
