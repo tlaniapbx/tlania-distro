@@ -201,3 +201,31 @@ sudo env PBX_IMAGE=tlania/controlpanel:alma10 docker compose -f compose.yaml -f 
 - Al pasar archivos al contenedor `tl13-base-1`, no usar `docker cp` hacia `/tmp/`: `/tmp` es un
   montaje tmpfs y la copia queda oculta; usar `/root/` (detalle medido en ENV-docker).
 - Medición completa y salidas observadas: `docs/debian/spikes/ENV-docker.md`.
+
+## Pila de pruebas sobre los `.deb` (T15.5, `tlania/pbx:deb13`)
+
+Sustituye las capas RPM (asterisk → framework → tlaniapbx → módulos) por **una sola capa**:
+`deb/Dockerfile` parte de `tlania/base:deb13-clean` e instala con **un único `apt-get install`**
+todos los paquetes del repositorio local `deb/repo` (menos el metapaquete `tlania`), igual que
+la ISO. Durante el build `policy-rc.d` no deja arrancar servicios, así que los postinst difieren
+el trabajo de base de datos al primer arranque (module-sync `deferred`, `/installamp`).
+
+1. `make debs DOCKER="sudo docker" ASTERISK_DEBS=<dir>`: construye cada repositorio hermano
+   desde su `HEAD` confirmado (`git archive`) en `tlania/deb-build:13`; `tlania-asterisk` (una
+   compilación larga) se toma de `ASTERISK_DEBS`. Con `DEBS_FROM=<dir>` copia un conjunto ya
+   construido (por ejemplo el repositorio del seam). Fuentes y logs en `~/.cache/tlania-debs`.
+2. `make deb DOCKER="sudo docker"` → `tlania/pbx:deb13`.
+3. `make up DOCKER="sudo docker" PBX_IMAGE=tlania/pbx:deb13 COMPOSE_FILES="-f compose.yaml -f compose.security.yaml"`:
+   el primer arranque activa el firewall de Tlania (nftables necesita `NET_ADMIN`).
+4. `make smoke DOCKER="sudo docker" PBX_IMAGE=tlania/pbx:deb13`, luego
+   `tests/gui_functional_a.sh <contenedor>` y `tests/gui_functional_b.sh <contenedor>`.
+
+Primer arranque en el contenedor: `tlania-firstboot.service` corre sin tty1 (drop-in
+`deb/firstboot-docker.conf`); su `ExecStartPre` (`tlania-docker-answers`) escribe
+`/etc/tlania-firstboot.answers` desde `/etc/tlania-docker.env`. `tlania-docker-init.service` solo
+comprueba que no quede nada pendiente (contraseñas, firewall, `install_amp`), para que las pruebas
+puedan esperar a `tlania*init*.service`. La configuración de prueba de Asterisk entra solo por los
+`*_custom.conf` (que `install_amp` conserva).
+
+La instalación sobre un LXC de Proxmox (lo que Docker no puede probar sin `NET_ADMIN`) la conduce
+`../tests/deb/lxc-seam.sh`, con las fases de `../tests/deb/seam.sh`.

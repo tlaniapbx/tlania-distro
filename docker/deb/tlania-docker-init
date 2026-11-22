@@ -1,0 +1,13 @@
+#!/bin/sh
+# Docker only: ends when tlania-firstboot has nothing left to do (passwords, firewall,
+# deferred install_amp), so the smoke and GUI tests can wait for tlania*init*.service.
+# Without NET_ADMIN (compose.security.yaml) the firewall step stays pending and this fails.
+set -u
+fb=/usr/libexec/tlania-firstboot/tlania-firstboot
+if $fb --needed; then
+    echo "tlania-docker-init: first boot still pending:" $(ls /var/lib/tlania-firstboot 2>/dev/null) $( [ -e /installamp ] && echo /installamp)
+    exit 1
+fi
+mkdir -p /var/lib/tlania-docker
+[ -x /usr/src/tlaniaPBX/framework/install_amp ] && touch /var/lib/tlania-docker/tlaniapbx-installed
+echo "tlania-docker-init: first boot done"

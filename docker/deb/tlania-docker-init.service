@@ -1,0 +1,14 @@
+[Unit]
+Description=Tlania first boot check (docker, non-interactive)
+Wants=tlania-firstboot.service
+After=tlania-firstboot.service mariadb.service apache2.service php8.4-fpm.service asterisk.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/tlania-docker-init
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
