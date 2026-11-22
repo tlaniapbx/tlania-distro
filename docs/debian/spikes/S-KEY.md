@@ -1,25 +1,27 @@
-# S-KEY — Existing Tlania RSA-4096 key vs apt 3.0/sqv on trixie (D35)
+# S-KEY — Clave RSA-4096 existente de Tlania frente a apt 3.0/sqv en trixie (D35)
 
-## Status
-**Done (2026-11-21).** D35 confirmed: reuse the existing RSA-4096 key. The self-signatures and the
-`InRelease`/`Release.gpg` signatures are SHA-512 (digest algo 10) and pass sqv 1.3.0's default
-policy; `apt update` + install succeed with no weak-algorithm warning. Scratch evidence:
-`~/tlania-lab/d13/key-spike/` (throwaway repos `apt-repo-full`, `apt-repo-sha512only`; the
-`gnupg/` scratch keybox there holds imported secret keys and must be deleted when no longer
-needed — the original keys never left `~/tlania-lab/keys/signing/`).
+## Estado
+**Hecho (2026-11-21).** D35 confirmada: reutilizar la clave RSA-4096 existente. Las autofirmas y las
+firmas de `InRelease`/`Release.gpg` son SHA-512 (digest algo 10) y pasan la política por defecto de
+sqv 1.3.0; `apt update` + instalación funcionan sin ningún aviso de algoritmo débil. Evidencia
+temporal: `~/tlania-lab/d13/key-spike/` (repositorios desechables `apt-repo-full`,
+`apt-repo-sha512only`; el keybox temporal `gnupg/` de ese directorio contiene claves secretas
+importadas y debe borrarse cuando ya no haga falta; las claves originales nunca salieron de
+`~/tlania-lab/keys/signing/`).
 
-## Question
-Does the existing Tlania RSA-4096 signing key verify an `InRelease` with apt 3.0/sqv on trixie —
-SHA-512 signatures, self-signature hash — or must D35 switch to a new key (e.g. ed25519)?
+## Pregunta
+¿Verifica la clave de firma RSA-4096 existente de Tlania un `InRelease` con apt 3.0/sqv en trixie
+(firmas SHA-512, hash de la autofirma), o D35 debe cambiar a una clave nueva (por ejemplo, ed25519)?
 
-## Method
-Public-key packets only were inspected (`gpg --show-keys`, `gpg --list-packets` on the public
-export); no private key material was printed, copied into a container, or placed in a
-world-readable path. Signing happened on the dev host in a scratch `GNUPGHOME`
-(`~/tlania-lab/d13/key-spike/gnupg`, mode 700, passphrase via `--passphrase-file`, never echoed);
-only the exported public keyring entered the container (read-only mount).
+## Método
+Solo se inspeccionaron paquetes de clave pública (`gpg --show-keys`, `gpg --list-packets` sobre la
+exportación pública); no se imprimió material de clave privada, ni se copió a un contenedor, ni se
+colocó en una ruta legible por todos. La firma se hizo en el host de desarrollo en un `GNUPGHOME`
+temporal (`~/tlania-lab/d13/key-spike/gnupg`, modo 700, frase de paso mediante `--passphrase-file`,
+nunca mostrada); solo el anillo de claves público exportado entró en el contenedor (montaje de solo
+lectura).
 
-Key facts (from `~/tlania-lab/keys/signing/RPM-GPG-KEY-Tlania.pub.asc`):
+Datos de la clave (de `~/tlania-lab/keys/signing/RPM-GPG-KEY-Tlania.pub.asc`):
 
 ```
 pub   rsa4096 2026-11-21 [C] [expires: 2031-11-20]
@@ -28,15 +30,15 @@ uid     Tlania Release Signing Key (https://github.com/tlaniapbx/tlania-distro)
 sub   rsa4096 2026-11-21 [S] [expires: 2028-11-20]
       F612214267D887A14FCB03FA8FB57350DD0CF4F7
 ```
-`gpg --list-packets` (public file): uid self-signature (class 0x13), subkey binding (0x18) and
-embedded primary binding (0x19) all use **digest algo 10 = SHA-512**; preferred hash algos
-`10 9 8` (SHA-512/384/256). No SHA-1 anywhere in the certificate.
+`gpg --list-packets` (archivo público): la autofirma del uid (clase 0x13), la vinculación de la
+subclave (0x18) y la vinculación primaria incrustada (0x19) usan todas **digest algo 10 = SHA-512**;
+algoritmos de hash preferidos `10 9 8` (SHA-512/384/256). Ningún SHA-1 en todo el certificado.
 
-Repo built outside every repo (scratch above), one trivial package:
-`tlania-hello_5.0.0.1_all.deb` built from `docker/deb-build/hello/` inside `tlania/deb-build:13`
-(`dpkg-buildpackage -us -uc -b`). Index: `dpkg-scanpackages --arch amd64 pool/` (+ `gzip -9n`);
-`apt-ftparchive release` with `Origin/Suite/Codename=tlania-13-testing`, `Architectures=amd64`,
-`Components=main` (two variants, see below). Signing on the host (gpg 2.4.9):
+Repositorio construido fuera de todos los repositorios (el directorio temporal de arriba), con un
+paquete trivial: `tlania-hello_5.0.0.1_all.deb` construido desde `docker/deb-build/hello/` dentro
+de `tlania/deb-build:13` (`dpkg-buildpackage -us -uc -b`). Índice: `dpkg-scanpackages --arch amd64 pool/`
+(+ `gzip -9n`); `apt-ftparchive release` con `Origin/Suite/Codename=tlania-13-testing`,
+`Architectures=amd64`, `Components=main` (dos variantes, ver abajo). Firma en el host (gpg 2.4.9):
 
 ```bash
 gpg --batch --pinentry-mode loopback --passphrase-file <keys>/passphrase.txt \
@@ -45,12 +47,12 @@ gpg --batch --pinentry-mode loopback --passphrase-file <keys>/passphrase.txt \
     --digest-algo SHA512 --armor --detach-sign -o Release.gpg Release
 gpg --export 755FC7779BC99E1A > tlania-archive-keyring.gpg      # public only, for apt
 ```
-Verification in `sudo docker run --rm -v <scratch>:/spike:ro debian:13`: public key copied to
-`/etc/apt/keyrings/`, deb822 source with `Signed-By:`, `apt-get update` + install; explicit
-`sqv` runs; plus a SHA-512-only `Release` variant and a tamper test.
+Verificación en `sudo docker run --rm -v <scratch>:/spike:ro debian:13`: clave pública copiada a
+`/etc/apt/keyrings/`, fuente deb822 con `Signed-By:`, `apt-get update` + instalación; ejecuciones
+explícitas de `sqv`; además, una variante de `Release` solo con SHA-512 y una prueba de manipulación.
 
-## Observed output
-apt/sqv environment in the stock `debian:13` image (13.7):
+## Salida observada
+Entorno apt/sqv en la imagen `debian:13` de serie (13.7):
 ```
 $ apt --version                    → apt 3.0.4 (amd64)
 $ dpkg -l sqv                      → ii  sqv 1.3.0-3+b2 (installed in the base image)
@@ -58,19 +60,20 @@ $ apt-cache depends apt | grep -E "sqv|gpgv"   → Depends: sqv
 $ command -v gpgv                  → absent;  /usr/lib/apt/methods/sqv  exists (gpgv method too)
 $ apt-config dump | grep -i weak   → Acquire::AllowWeakRepositories "0";
 ```
-So trixie apt verifies repository signatures through Sequoia/sqv; gpgv is not even installed.
+Es decir, el apt de trixie verifica las firmas de los repositorios con Sequoia/sqv; gpgv ni
+siquiera está instalado.
 
-Repository tree served to the container:
+Árbol del repositorio servido al contenedor:
 ```
 dists/tlania-13-testing/InRelease  Release  Release.gpg  main/binary-amd64/Packages{,.gz}
 pool/main/t/tlania-hello/tlania-hello_5.0.0.1_all.deb
 ```
-Signature material: `InRelease` header `-----BEGIN PGP SIGNED MESSAGE----- / Hash: SHA512`;
+Material de firma: cabecera de `InRelease` `-----BEGIN PGP SIGNED MESSAGE----- / Hash: SHA512`;
 `gpg --list-packets Release.gpg` → `:signature packet: algo 1, keyid 8FB57350DD0CF4F7 … digest
-algo 10` (RSA, SHA-512, made by the signing subkey). `gpg --verify` (host): "Good signature"
-for both `InRelease` and detached `Release.gpg`.
+algo 10` (RSA, SHA-512, hecha por la subclave de firma). `gpg --verify` (host): "Good signature"
+tanto para `InRelease` como para el `Release.gpg` separado.
 
-`apt-get update` with `signed-by` (full-hash Release: MD5Sum/SHA1/SHA256/SHA512):
+`apt-get update` con `signed-by` (Release con todos los hashes: MD5Sum/SHA1/SHA256/SHA512):
 ```
 Get:1 file:/spike/apt-repo-full tlania-13-testing InRelease [2010 B]
 Get:3 file:/spike/apt-repo-full tlania-13-testing/main amd64 Packages [466 B]
@@ -79,7 +82,7 @@ $ apt-get install -y --no-install-recommends tlania-hello && tlania-hello
 Setting up tlania-hello (5.0.0.1) ...
 tlania-hello ok on Debian 13.7
 ```
-Explicit sqv 1.3.0 (its CLI requires the mode explicitly):
+sqv 1.3.0 de forma explícita (su CLI exige indicar el modo):
 ```
 $ sqv --keyring /etc/apt/keyrings/tlania-archive-keyring.gpg --cleartext \
       --output /tmp/verified .../InRelease
@@ -87,9 +90,9 @@ A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A        (exit 0; /tmp/verified == Releas
 $ sqv --keyring ... --signature-file .../Release.gpg .../Release
 A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A        (exit 0)
 ```
-SHA-512-only `Release` (MD5Sum/SHA1/SHA256 sections stripped, re-signed): update, install and
-`tlania-hello` all succeed — SHA-512 checksums alone suffice for apt 3.0.4. In apt's own
-diagnostics SHA-256/SHA-1/MD5 lines are tagged `[weak]`, the SHA-512 line is not:
+`Release` solo con SHA-512 (secciones MD5Sum/SHA1/SHA256 eliminadas, vuelto a firmar): update,
+instalación y `tlania-hello` funcionan; las sumas SHA-512 bastan por sí solas para apt 3.0.4. En los
+diagnósticos del propio apt, las líneas SHA-256/SHA-1/MD5 se marcan `[weak]` y la de SHA-512 no:
 ```
 Err:3 file:/tmp/tampered tlania-13-testing/main amd64 Packages
   Hash Sum mismatch
@@ -98,27 +101,30 @@ Err:3 file:/tmp/tampered tlania-13-testing/main amd64 Packages
    - SHA256:48f96679...f2a6 [weak]
    - MD5Sum:d6ebfd0a...ab7ec [weak]
 ```
-(that block is the tamper test: one field of `Packages.gz` edited after signing → update fails,
-exit 100; the signed `Release` checksums are enforced).
+(ese bloque es la prueba de manipulación: se editó un campo de `Packages.gz` después de firmar →
+update falla con exit 100; las sumas del `Release` firmado se hacen cumplir).
 
-## Result
-The existing RSA-4096 key verifies on trixie: self-signatures and `InRelease` signatures are
-SHA-512, sqv 1.3.0 accepts them under its default policy (SHA-1/SHA-224/v3 would be rejected;
-this certificate contains none), apt 3.0.4 (`Depends: sqv`) updates and installs from the signed
-repo with zero weak-algorithm warnings, and a SHA-512-only `Release` is fully usable.
+## Resultado
+La clave RSA-4096 existente verifica en trixie: las autofirmas y las firmas de `InRelease` son
+SHA-512, sqv 1.3.0 las acepta con su política por defecto (rechazaría SHA-1/SHA-224/v3; este
+certificado no contiene ninguno), apt 3.0.4 (`Depends: sqv`) actualiza e instala desde el
+repositorio firmado sin ningún aviso de algoritmo débil, y un `Release` solo con SHA-512 es
+plenamente utilizable.
 
-## Decision
-**D35: confirmed — reuse the existing RSA-4096 key** (`A6D2 4829 7AB2 E6CE E70A 5C5E 755F
-C777 9BC9 9E1A`); no new key is needed, provided T16 keeps signing with SHA-512
-(`--digest-algo SHA512` / aptly `-gpg-options`) as observed here.
+## Decisión
+**D35: confirmada; reutilizar la clave RSA-4096 existente** (`A6D2 4829 7AB2 E6CE E70A 5C5E 755F
+C777 9BC9 9E1A`); no hace falta una clave nueva, siempre que T16 siga firmando con SHA-512
+(`--digest-algo SHA512` / `-gpg-options` de aptly) como se observó aquí.
 
-## Follow-ups
-- Signing subkey expires **2028-11-20** (primary 2031-11-20): extend or rotate it by the T8.2
-  procedure during Phase 16, not in an emergency later.
-- Phase 16 signing workflow: keep `InRelease` (clearsign) + `Release.gpg` (detached armor), both
-  SHA-512; ship the keyring exactly as tested (`gpg --export` binary, `Signed-By` deb822).
-- apt-ftparchive note for scripts: `release` hashes whatever `Release` file already sits in the
-  scanned tree (stale self-entry) and ignores `FileList`; generate into `/tmp` or a fresh tree.
-  Moot for production (aptly), but avoid the trap in throwaway tooling.
-- `sqv` 1.3.0 needs an explicit mode (`--cleartext` / `--signature-file` / `--message`) plus
-  `--output` for inline/cleartext — record in the T16 debugging notes.
+## Pendientes
+- La subclave de firma caduca el **2028-11-20** (la primaria el 2031-11-20): extenderla o rotarla
+  con el procedimiento de T8.2 durante la Fase 16, no más adelante como emergencia.
+- Flujo de firma de la Fase 16: mantener `InRelease` (clearsign) + `Release.gpg` (armor separado),
+  ambos SHA-512; entregar el anillo de claves exactamente como se probó (`gpg --export` binario,
+  `Signed-By` en deb822).
+- Nota sobre apt-ftparchive para scripts: `release` calcula los hashes de cualquier archivo `Release`
+  que ya esté en el árbol escaneado (entrada obsoleta de sí mismo) e ignora `FileList`; generar en
+  `/tmp` o en un árbol nuevo. No afecta a producción (aptly), pero hay que evitar la trampa en las
+  herramientas desechables.
+- `sqv` 1.3.0 necesita un modo explícito (`--cleartext` / `--signature-file` / `--message`) más
+  `--output` para inline/cleartext; registrarlo en las notas de depuración de T16.

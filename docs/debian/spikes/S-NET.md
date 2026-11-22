@@ -1,36 +1,37 @@
-# S-NET: NetworkManager taking over the primary interface of a d-i server install (D29)
+# S-NET: NetworkManager toma el control de la interfaz principal en una instalación de servidor con d-i (D29)
 
-## Status
-**Executed 2026-11-21** on lab VM 201 (Debian 13.8 netinst, d-i default stack, snapshot
-`clean`). All steps below ran as written, plus one extra step the spike discovered was
-required (`systemctl restart NetworkManager`). VM 201 was rolled back to `clean` and
-restarted afterwards; verified: `network-manager` absent, ifupdown stanza restored.
+## Estado
+**Ejecutado el 2026-11-21** en la VM de laboratorio 201 (Debian 13.8 netinst, pila por defecto de
+d-i, snapshot `clean`). Todos los pasos de abajo se ejecutaron tal como están escritos, más un paso
+adicional que el spike descubrió que era necesario (`systemctl restart NetworkManager`). Después, la
+VM 201 se revirtió a `clean` y se reinició; verificado: `network-manager` ausente, stanza de ifupdown
+restaurada.
 
-## Question
-On a d-i server install, what does it take for NetworkManager to manage the primary interface the
-way the Tlania GUI drives it, does connectivity survive a reboot, and what must a first-boot
-handover do?
+## Pregunta
+En una instalación de servidor con d-i, ¿qué hace falta para que NetworkManager gestione la interfaz
+principal tal como la maneja la GUI de Tlania, sobrevive la conectividad a un reinicio y qué debe
+hacer el traspaso en el primer arranque?
 
-## Method
-nmcli calls the product uses (read from the code, branch `debian13`):
+## Método
+Llamadas a nmcli que usa el producto (leídas del código, rama `debian13`):
 - `tlania-system/setup/paloSantoNetwork.class.php:111-124,298`:
   `nmcli -t -e yes -f NAME,UUID,TYPE,DEVICE connection show`,
   `nmcli -g connection.interface-name|ipv4.method connection show uuid <uuid>`,
   `nmcli -t -f IP4.DNS device show <dev>`.
-- `tlania-system/setup/usr/share/tlania/privileged/netconfig:241-315`: the same listing,
+- `tlania-system/setup/usr/share/tlania/privileged/netconfig:241-315`: el mismo listado,
   `nmcli -g <property> connection show uuid <uuid>`,
-  `nmcli connection add type ethernet ifname <dev> con-name <dev>` (or `type vlan`),
+  `nmcli connection add type ethernet ifname <dev> con-name <dev>` (o `type vlan`),
   `nmcli connection modify uuid <uuid> ...`, `nmcli connection up uuid <uuid>`;
-  hostname through `hostnamectl set-hostname`.
-The helper creates a profile when none exists for the device, so the handover only has to make
-the device *managed*; it does not have to pre-create a profile. Handover steps ran through the
-guest agent (`lab/pve-guest.sh 201 --force-owned exec -- bash -c '...'`) so a lost link could
-not lose the session.
+  el nombre de host mediante `hostnamectl set-hostname`.
+El helper crea un perfil cuando no existe ninguno para el dispositivo, así que el traspaso solo tiene
+que dejar el dispositivo *managed*; no necesita crear un perfil de antemano. Los pasos del traspaso se
+ejecutaron a través del agente del invitado (`lab/pve-guest.sh 201 --force-owned exec -- bash -c '...'`)
+para que una pérdida del enlace no pudiera cortar la sesión.
 
-## Observed output
-Guest addresses are masked (`<ip>`, `<ipv6>`, `<gw>`).
+## Salida observada
+Las direcciones del invitado están enmascaradas (`<ip>`, `<ipv6>`, `<gw>`).
 
-1. Default stack of the d-i install (task `ssh-server` only):
+1. Pila por defecto de la instalación con d-i (solo la tarea `ssh-server`):
 
 ```
 $ cat /etc/network/interfaces; ls /etc/network/interfaces.d /etc/netplan 2>&1
@@ -48,8 +49,8 @@ $ dpkg -l ifupdown network-manager | tail -2
 ii  ifupdown  0.8.44+deb13u1   # network-manager: no packages found
 ```
 
-2. `apt-get install -y network-manager` (NM 1.52.1-1; ifupdown keeps the lease, SSH unaffected).
-   The postinst itself notes the handover condition:
+2. `apt-get install -y network-manager` (NM 1.52.1-1; ifupdown conserva la concesión DHCP, SSH no
+   se ve afectado). El propio postinst indica la condición del traspaso:
 
 ```
 The following network interfaces were found in /etc/network/interfaces
@@ -67,24 +68,24 @@ plugins=ifupdown,keyfile
 managed=false
 ```
 
-3. Handover attempt A (the candidate first-boot step): comment the stanza
+3. Intento de traspaso A (el paso candidato del primer arranque): comentar la stanza
    (`sed -i 's/^allow-hotplug ens18/#&/; s/^iface ens18 inet dhcp/#&/' /etc/network/interfaces`),
-   then the netconfig call `nmcli connection add type ethernet ifname ens18 con-name ens18`
-   (added OK) and `nmcli connection up ens18`:
+   luego la llamada de netconfig `nmcli connection add type ethernet ifname ens18 con-name ens18`
+   (añadido correctamente) y `nmcli connection up ens18`:
 
 ```
 Error: Connection activation failed: No suitable device found for this connection
 (device lo not available because profile is not compatible with device ...).
 ```
 
-   `nmcli device set ens18 managed yes` + `connection up`: same error; device still `unmanaged`.
-   `systemctl reload NetworkManager` (SIGHUP) after commenting the stanza: still `unmanaged`.
+   `nmcli device set ens18 managed yes` + `connection up`: el mismo error; el dispositivo sigue
+   `unmanaged`. `systemctl reload NetworkManager` (SIGHUP) después de comentar la stanza: sigue `unmanaged`.
 
-4. Handover attempt B (what works): `ifdown ens18` while the stanza still exists (releases the
-   lease; `/run/ifstate` does not exist in ifupdown 0.8.44 — irrelevant), comment the stanza,
-   (re)create the profile with the netconfig `connection add` call, then
-   `systemctl restart NetworkManager`. NM re-reads `/etc/network/interfaces` only on a full
-   start, marks `ens18` managed and auto-activates the profile (autoconnect default yes):
+4. Intento de traspaso B (lo que funciona): `ifdown ens18` mientras la stanza todavía existe (libera
+   la concesión; `/run/ifstate` no existe en ifupdown 0.8.44, irrelevante), comentar la stanza,
+   (re)crear el perfil con la llamada `connection add` de netconfig y luego
+   `systemctl restart NetworkManager`. NM vuelve a leer `/etc/network/interfaces` solo en un arranque
+   completo, marca `ens18` como managed y activa el perfil automáticamente (autoconnect por defecto yes):
 
 ```
 $ systemctl restart NetworkManager; sleep 6
@@ -99,7 +100,7 @@ nameserver <gw>
 nameserver fe80::1%ens18
 ```
 
-5. Reboot persistence (`systemctl reboot` via the agent):
+5. Persistencia tras reiniciar (`systemctl reboot` a través del agente):
 
 ```
 $ nmcli -t -f DEVICE,STATE,CONNECTION device
@@ -114,7 +115,7 @@ enabled
 enabled                     # networking manages only 'lo' now (harmless)
 ```
 
-6. The GUI read path on the managed device (exact calls of paloSantoNetwork/netconfig):
+6. El camino de lectura de la GUI sobre el dispositivo gestionado (llamadas exactas de paloSantoNetwork/netconfig):
 
 ```
 $ nmcli -t -e yes -f NAME,UUID,TYPE,DEVICE connection show
@@ -127,32 +128,33 @@ $ nmcli -t -f IP4.DNS device show ens18
 IP4.DNS[1]:<gw>
 ```
 
-## Result
-On a d-i server install (ifupdown `allow-hotplug ens18` + dhcp, `networking` enabled,
-`systemd-networkd` disabled, no NM), installing NM is non-disruptive: the primary interface
-shows `unmanaged` and keeps its ifupdown lease. Making NM manage it requires removing the
-stanza from `/etc/network/interfaces` *and* a full `systemctl restart NetworkManager` — on
-NM 1.52.1 neither `nmcli device set <dev> managed yes` nor a config reload (SIGHUP) re-reads
-the ifupdown state, and `nmcli connection up` fails with "No suitable device found". After the
-restart NM auto-activates the profile created by the netconfig helper's
-`nmcli connection add type ethernet ifname ens18 con-name ens18` (no profile needed
-beforehand: handover = managed device, helper creates the profile). The DHCP server returned
-the same address, `/etc/resolv.conf` became NM-owned ("# Generated by NetworkManager"),
-connectivity survived a reboot with auto-activation, `networking` stays enabled and harmless
-(manages only `lo`), and every nmcli call the GUI uses returned correct data. `[ifupdown]
-managed=false` stays as shipped: no need for `managed=true`. A first-boot handover must
-therefore: comment the primary stanza, run the netconfig `connection add` (or let it run on
-first GUI use), and restart NetworkManager.
+## Resultado
+En una instalación de servidor con d-i (ifupdown `allow-hotplug ens18` + dhcp, `networking`
+habilitado, `systemd-networkd` deshabilitado, sin NM), instalar NM no interrumpe nada: la interfaz
+principal aparece `unmanaged` y conserva su concesión de ifupdown. Para que NM la gestione hay que
+quitar la stanza de `/etc/network/interfaces` *y* hacer un `systemctl restart NetworkManager`
+completo: en NM 1.52.1 ni `nmcli device set <dev> managed yes` ni una recarga de configuración
+(SIGHUP) vuelven a leer el estado de ifupdown, y `nmcli connection up` falla con "No suitable device
+found". Tras el reinicio, NM activa automáticamente el perfil creado por la llamada
+`nmcli connection add type ethernet ifname ens18 con-name ens18` del helper netconfig (no hace falta
+un perfil previo: traspaso = dispositivo gestionado, el helper crea el perfil). El servidor DHCP
+devolvió la misma dirección, `/etc/resolv.conf` pasó a ser propiedad de NM ("# Generated by
+NetworkManager"), la conectividad sobrevivió a un reinicio con activación automática, `networking`
+sigue habilitado e inofensivo (solo gestiona `lo`) y todas las llamadas a nmcli que usa la GUI
+devolvieron datos correctos. `[ifupdown] managed=false` se queda como viene: no hace falta
+`managed=true`. Por tanto, un traspaso en el primer arranque debe: comentar la stanza principal,
+ejecutar el `connection add` de netconfig (o dejar que se ejecute la primera vez que se use la GUI)
+y reiniciar NetworkManager.
 
-## Decision
-D29 **confirmed** (2026-11-21): NetworkManager as the network layer, d-i ifupdown entry of the
-primary interface handed over at first boot. Refinement from the observation: the handover step
-must restart the NetworkManager service (reload/`device set managed` are not enough on 1.52.1),
-and `[ifupdown] managed=false` is kept.
+## Decisión
+D29 **confirmada** (2026-11-21): NetworkManager como capa de red, con la entrada de ifupdown de d-i
+de la interfaz principal traspasada en el primer arranque. Ajuste derivado de la observación: el paso
+de traspaso debe reiniciar el servicio NetworkManager (reload/`device set managed` no bastan en
+1.52.1), y se mantiene `[ifupdown] managed=false`.
 
-## Follow-ups
-- Settled here: removing the stanza is enough *with* an NM restart (`managed=true` not wanted);
-  DHCP address continuity across the handover and reboot (same address observed);
-  `/etc/resolv.conf` becomes owned by NetworkManager after the handover.
-- The first-boot implementation (tlania-firstboot) should perform: comment stanza →
+## Pendientes
+- Resuelto aquí: quitar la stanza basta *con* un reinicio de NM (no se quiere `managed=true`);
+  continuidad de la dirección DHCP durante el traspaso y el reinicio (se observó la misma dirección);
+  `/etc/resolv.conf` pasa a ser propiedad de NetworkManager tras el traspaso.
+- La implementación del primer arranque (tlania-firstboot) debe hacer: comentar la stanza →
   `nmcli connection add` (netconfig) → `systemctl restart NetworkManager`.

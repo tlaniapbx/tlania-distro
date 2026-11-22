@@ -1,21 +1,22 @@
-# S-APPARMOR: stock AppArmor state on trixie with the Tlania service set (D32)
+# S-APPARMOR: estado de AppArmor de serie en trixie con el conjunto de servicios de Tlania (D32)
 
-## Status
-**Executed 2026-11-21** on lab VM 201 (Debian 13.8, snapshot `clean`). All commands below ran
-as written (with the service-set install trimmed to its result). VM 201 was rolled back to
-`clean` and restarted afterwards; verified: service packages absent, fresh boot.
+## Estado
+**Ejecutado el 2026-11-21** en la VM de laboratorio 201 (Debian 13.8, snapshot `clean`). Todos los
+comandos de abajo se ejecutaron tal como están escritos (la instalación del conjunto de servicios
+se resume en su resultado). Después, la VM 201 se revirtió a `clean` y se reinició; verificado:
+paquetes de servicios ausentes, arranque limpio.
 
-## Question
-Which AppArmor profiles are loaded and enforced on a fresh trixie server, and after installing
-apache2, php8.4-fpm, mariadb-server, fail2ban, postfix, cyrus-imapd and prosody? Is any process
-that Tlania drives confined?
+## Pregunta
+¿Qué perfiles de AppArmor están cargados y en modo enforce en un servidor trixie recién instalado,
+y después de instalar apache2, php8.4-fpm, mariadb-server, fail2ban, postfix, cyrus-imapd y
+prosody? ¿Está confinado algún proceso que Tlania controla?
 
-## Method
-See the commands under Observed output. Must run on VM 201: AppArmor is not available inside
-the unprivileged container 211 (`aa-status: command not found` there, observed).
+## Método
+Ver los comandos en Salida observada. Debe ejecutarse en la VM 201: AppArmor no está disponible
+dentro del contenedor sin privilegios 211 (allí `aa-status: command not found`, observado).
 
-## Observed output
-Fresh d-i server, before the service set (apparmor 4.1.0-1; `apparmor-profiles` NOT installed):
+## Salida observada
+Servidor d-i recién instalado, antes del conjunto de servicios (apparmor 4.1.0-1; `apparmor-profiles` NO instalado):
 
 ```
 $ aa-status
@@ -35,7 +36,7 @@ $ dpkg -l apparmor apparmor-profiles
 ii  apparmor  4.1.0-1  amd64   # apparmor-profiles: no packages found
 ```
 
-Service set installed clean (exit 0):
+Conjunto de servicios instalado sin errores (exit 0):
 
 ```
 ii  apache2        2.4.71-1~deb13u1
@@ -47,7 +48,7 @@ ii  cyrus-imapd    3.10.2-1+deb13u2
 ii  prosody        13.0.1-1+deb131u
 ```
 
-After the install:
+Después de la instalación:
 
 ```
 $ aa-status | sed -n '1,5p'          # unchanged
@@ -67,28 +68,31 @@ $ journalctl -k -b | grep -i "apparmor.*DENIED"
 (none; grep -ci denied on the kernel journal = 0)
 ```
 
-One service failed for a non-AppArmor reason, recorded as input for S-MAIL:
-`cyrus/master: cannot find executable for service 'pop3'` → exit 78/CONFIG (the default
-`cyrus.conf` references pop3; `cyrus-pop3d` is a separate package on trixie).
+Un servicio falló por un motivo ajeno a AppArmor; se registra como entrada para S-MAIL:
+`cyrus/master: cannot find executable for service 'pop3'` → exit 78/CONFIG (el `cyrus.conf`
+por defecto hace referencia a pop3; `cyrus-pop3d` es un paquete aparte en trixie).
 
-## Result
-A fresh trixie d-i server ships AppArmor enabled (`enabled = Y`, apparmor 4.1.0-1) with 102
-loaded profiles — 3 enforced (`lsb_release`, `nvidia_modprobe`), 23 complain, 76 unconfined
-stacked profiles for desktop/container binaries — and **no process confined**. Installing the
-whole Tlania service set (apache2, php8.4-fpm, mariadb-server, fail2ban, postfix, cyrus-imapd,
-prosody) adds **no profile and changes nothing**: every daemon runs `unconfined`
-(apache2, php-fpm8.4, mariadbd, master/postfix, prosody), `/etc/apparmor.d/disable` is empty,
-and there is not a single AppArmor DENIED line in the kernel journal of the boot. Nothing in
-the stock state confines or blocks the Tlania stack (asterisk is our own build, not packaged by
-Debian, so it has no stock profile either).
+## Resultado
+Un servidor trixie d-i recién instalado trae AppArmor habilitado (`enabled = Y`, apparmor 4.1.0-1)
+con 102 perfiles cargados (3 en enforce: `lsb_release`, `nvidia_modprobe`; 23 en complain; 76
+perfiles apilados unconfined para binarios de escritorio/contenedores) y **ningún proceso
+confinado**. Instalar todo el conjunto de servicios de Tlania (apache2, php8.4-fpm, mariadb-server,
+fail2ban, postfix, cyrus-imapd, prosody) **no añade ningún perfil ni cambia nada**: todos los
+demonios observados corren `unconfined` (apache2, php-fpm8.4, mariadbd, master/postfix; la
+salida de `ps -eZ` no incluyó una línea de prosody, así que su etiqueta no quedó registrada),
+`/etc/apparmor.d/disable` está vacío y no hay ni una sola línea AppArmor DENIED en el journal del
+kernel de ese arranque. Nada del estado de serie confina ni bloquea la pila de Tlania (asterisk es
+una compilación propia, no empaquetada por Debian, así que tampoco tiene perfil de serie).
 
-## Decision
-D32 **confirmed** (2026-11-21): AppArmor stays as Debian ships it; Tlania ships no enforcing
-profile in the alpha (a complain-mode profile for Asterisk remains optional data for later);
-systemd hardening options go where the helpers allow.
+## Decisión
+D32 **confirmada** (2026-11-21): AppArmor se queda como lo entrega Debian; Tlania no entrega ningún
+perfil en modo enforce en la alfa (un perfil en modo complain para Asterisk sigue siendo un dato
+opcional para más adelante); las opciones de endurecimiento de systemd se aplican donde los
+helpers lo permiten.
 
-## Follow-ups
-- Done here: labels recorded for apache2, php-fpm8.4, mariadbd, master (postfix), prosody —
-  all `unconfined` (cyrus master failed on config, not AppArmor; see S-MAIL input above).
-- When the tlania-asterisk package exists, re-run `ps -eZ` + journal DENIED scan on the full
-  stack (T19 validation does this as part of A6: "0 AppArmor denials caused by Tlania").
+## Pendientes
+- Hecho aquí: etiquetas registradas para apache2, php-fpm8.4, mariadbd, master (postfix) (prosody: no registrada, ver Resultado),
+  todas `unconfined` (el master de cyrus falló por configuración, no por AppArmor; ver la entrada
+  para S-MAIL arriba).
+- Cuando exista el paquete tlania-asterisk, repetir `ps -eZ` + la búsqueda de DENIED en el journal
+  sobre la pila completa (la validación de T19 lo hace como parte de A6: "0 AppArmor denials caused by Tlania").

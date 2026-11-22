@@ -1,65 +1,67 @@
-# lab/ — Tlania Proxmox lab and local QEMU scripts
+# lab/ — Laboratorio Proxmox de Tlania y scripts de QEMU local
 
-Developer tooling that drives the Proxmox test lab (`192.168.100.200`, rules in
-`docs/proxmox-lab.md` and `/home/desarrollo/github/proxmox/CLAUDE.md`) and the
-local QEMU guests used as the second environment. Read those rule files before
-using anything here. All scripts are English, `bash -euo pipefail`, and share
-`lib.sh`.
+Herramientas de desarrollo que controlan el laboratorio de pruebas Proxmox (`192.168.100.200`,
+reglas en `docs/proxmox-lab.md` y `/home/desarrollo/github/proxmox/CLAUDE.md`) y los invitados
+QEMU locales que se usan como segundo entorno. Lea esos archivos de reglas antes de usar nada de
+este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` y comparten `lib.sh`.
 
-## Hard rules (from the lab documents, enforced by the scripts)
+## Reglas estrictas (de los documentos del laboratorio, aplicadas por los scripts)
 
-- Test VMIDs `200–249` only; never touch VMs `100–199` or CTs `9000–9001`.
-- Untouchable: the production PBX `172.16.20.1`, the gateway `172.16.20.160`,
-  the retired reference VM.
-- Guests created by these scripts carry the tag `tlania-test`; lifecycle
-  actions on an existing guest need `--force-owned`, so nothing outside this
-  tag is ever modified.
-- Access data (API token, SSH keys, guest addresses) lives in
-  `~/tlania-lab/` outside every repository; secrets never reach argv, logs or
-  a commit.
-- No PSTN calls, ever, without the user's number and OK.
+- Solo VMIDs de prueba `200–249`; no tocar nunca las VMs `100–199` ni los CTs `9000–9001`.
+- Intocables: la PBX de producción `172.16.20.1`, el gateway `172.16.20.160` y la VM de
+  referencia retirada.
+- Los invitados creados por estos scripts llevan la etiqueta `tlania-test`; las acciones de ciclo
+  de vida sobre un invitado existente necesitan `--force-owned`, así que nunca se modifica nada
+  que no lleve esta etiqueta.
+- Los datos de acceso (token de la API, claves SSH, direcciones de los invitados) viven en
+  `~/tlania-lab/`, fuera de todos los repositorios; los secretos nunca llegan a argv, a los logs
+  ni a un commit.
+- Nunca llamadas a la PSTN sin el número y el visto bueno del usuario.
 
 ## Scripts
 
-| Script | Purpose |
+| Script | Propósito |
 |---|---|
-| `lib.sh` | shared API helpers (sourced, never run) |
-| `build-preseed-iso.sh` | unattended Debian 13 netinst ISO (preseed + lab key) |
-| `pve-create-vm.sh` | install a Debian 13 VM from the preseed ISO, snapshot `clean` |
-| `pve-create-ct.sh` | create a Debian 13 LXC from the Proxmox template |
-| `pve-guest.sh` | lifecycle on an existing guest: `status`, `start`, `stop`, `snapshot`, `rollback`, `exec` (VMs), `destroy` |
-| `bootstrap-builder.sh` | turn the clean builder VM (220) into the Debian package builder |
-| `qemu-deb13.sh` | local headless Debian 13 guests proving the x86-64-v1/v2 claim |
+| `lib.sh` | helpers compartidos de la API (se cargan con `source`, nunca se ejecutan) |
+| `build-preseed-iso.sh` | ISO netinst desatendida de Debian 13 (preseed + clave del laboratorio) |
+| `pve-create-vm.sh` | instala una VM Debian 13 desde la ISO preseed, snapshot `clean` |
+| `pve-create-ct.sh` | crea un LXC Debian 13 desde la plantilla de Proxmox |
+| `pve-guest.sh` | ciclo de vida de un invitado existente: `status`, `start`, `stop`, `snapshot`, `rollback`, `exec` (VMs), `destroy` |
+| `bootstrap-builder.sh` | convierte la VM constructora limpia (220) en la máquina de construcción de paquetes Debian |
+| `qemu-deb13.sh` | invitados Debian 13 locales sin interfaz gráfica que prueban la afirmación x86-64-v1/v2 |
 
-## The builder VM (T13.2, `bootstrap-builder.sh`)
+## La VM constructora (T13.2, `bootstrap-builder.sh`)
 
-VM 220 `tl13-builder220` is the machine the whole Tlania build must run on
-from zero (S15): Debian 13 minimal installed with `pve-create-vm.sh`, snapshot
-`clean` = pristine state, no toolchain.
+La VM 220 `tl13-builder220` es la máquina en la que debe poder ejecutarse desde cero toda la
+construcción de Tlania (S15): Debian 13 mínimo instalado con `pve-create-vm.sh`, snapshot
+`clean` = estado original, sin cadena de herramientas.
 
     lab/pve-guest.sh 220 --force-owned rollback clean
     lab/pve-guest.sh 220 --force-owned start
     lab/bootstrap-builder.sh 220 --force-owned
 
-The bootstrap installs the packaging toolchain (`docker/deb-build` package set
-plus the Asterisk `Build-Depends` of `docs/debian/research-2026-11-21.md`)
-with apt from the Debian mirrors only — nothing is copied from the dev
-machine. It is idempotent; rerunning it installs nothing new. After any build
-experiment, restore the pristine state with `rollback clean` + `start`.
+El bootstrap instala la cadena de herramientas de empaquetado (el conjunto de paquetes de
+`docker/deb-build` más los `Build-Depends` de Asterisk de `docs/debian/research-2026-11-21.md`)
+con apt, solo desde los mirrors de Debian: no se copia nada desde la máquina de desarrollo. Es
+idempotente; volver a ejecutarlo no instala nada nuevo. Después de cualquier experimento de
+construcción, restaurar el estado original con `rollback clean` + `start`.
 
-Git access to the private `tlaniapbx` repositories is proven (and later
-used) without persisting a credential: the token arrives on stdin, is used
-once by a transient git credential helper on the guest, and is never written
-to the guest disk or its gitconfig:
+El acceso git a los repositorios privados de `tlaniapbx` se prueba (y después se usa) sin
+guardar ninguna credencial: el token llega por stdin, lo usa una sola vez un helper de
+credenciales de git transitorio en el invitado y nunca se escribe en el disco del invitado ni en
+su gitconfig:
 
     printf '%s\n' "$GITHUB_API_KEY" | lab/bootstrap-builder.sh 220 --force-owned git-check
 
-## Local QEMU guests (T13.2, `qemu-deb13.sh`)
+## Invitados QEMU locales (T13.2, `qemu-deb13.sh`)
 
-The D22 hardware claim (the ISO installs and the system runs on x86-64-v1 and
-x86-64-v2 CPUs) is proven locally with the official Debian 13 genericcloud
-image: `v1` = `-cpu qemu64`, `v2` = `-cpu Nehalem`. Everything is kept under
-`~/tlania-lab/d13/qemu-spike/` (never inside a repository):
+La afirmación de hardware de D22 (la ISO se instala y el sistema funciona en CPUs x86-64-v1 y
+x86-64-v2) se prueba en local con la imagen oficial genericcloud de Debian 13: `v1` =
+`-cpu qemu64`, `v2` = `-cpu Nehalem`. Todo se guarda en `~/tlania-lab/d13/qemu-spike/` (nunca
+dentro de un repositorio). El script usa `-accel tcg` por defecto: con KVM el modelo de CPU solo
+enmascara CPUID y el host sigue ejecutando instrucciones v2 (control medido en
+`docs/debian/spikes/S-AST.md`); `TLANIA_QEMU_ACCEL=kvm` arranca más rápido, pero no prueba el nivel
+de CPU.
 
     lab/qemu-deb13.sh download        # image + SHA512SUMS (checksum over HTTPS; no detached
                                        #   signature exists for genericcloud), seed ISOs
@@ -68,9 +70,9 @@ image: `v1` = `-cpu qemu64`, `v2` = `-cpu Nehalem`. Everything is kept under
     lab/qemu-deb13.sh hello v1 ../docker/deb-build/out/tlania-hello_5.0.0.1_all.deb
     lab/qemu-deb13.sh stop v2
 
-Guests are throwaways (the overlay is deleted on `stop`), use a throwaway
-cloud-init user `spike` with the lab SSH key (no passwords at all), and are
-reachable only through user-mode networking on `127.0.0.1` — never bridged
-into the lab network. Resources stay modest (1 vCPU, 768 MB) because other
-build/install jobs share this host; only qemu processes started by this
-script (own pidfiles) are ever signalled.
+Los invitados son desechables (el overlay se borra con `stop`), usan un usuario de cloud-init
+desechable `spike` con la clave SSH del laboratorio (sin ninguna contraseña) y solo son accesibles
+por red en modo usuario sobre `127.0.0.1`, nunca en puente con la red del laboratorio. Los recursos
+son modestos (1 vCPU, 768 MB) porque otros trabajos de construcción e instalación comparten este
+host; solo se envían señales a los procesos qemu que haya arrancado este script (con sus propios
+pidfiles).
