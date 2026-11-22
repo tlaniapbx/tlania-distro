@@ -1,0 +1,1401 @@
+# Guía de empaquetado Debian de los componentes de Tlania (T15.3)
+
+Contrato de los escritores de T15.4: con esta guía y un bloque de T15.4 (W1-W6 de
+`odd/tasks/tlania-debian13/phase-15-deb-packaging.md`) se empaqueta un componente sin preguntar
+nada al padre. Las decisiones citadas (D24-D48) están en `odd/tasks/tlania-debian13.md`; las
+reglas R1-R10, en el archivo de la fase 15.
+
+Fuentes medidas (2026-11-22): piloto nativo `tlania-framework` (rama `debian13`, `debian/`,
+`docs/packaging.md` y `tests/deb_*` del árbol de trabajo, aún sin commit), piloto quilt
+`tlania-asterisk` (a2254fa, run 44989408061 verde), paquetes nativos pequeños
+`tlania-config_helpers` (5.0.0.10) y `tlania-release` (28c886c), el esqueleto de CI
+`tlania-config_helpers/.github/ci/deb13.sh` + `.github/workflows/deb13.yml` y el registro L13-L30
+del índice. Lo que se midió para esta guía lleva la marca **[medido T15.3]** con el método.
+
+## Índice
+
+1. [Propósito, uso y definición de terminado](#1-propósito-uso-y-definición-de-terminado)
+2. [Reglas R1-R10 y cómo se cumplen](#2-reglas-r1-r10-y-cómo-se-cumplen)
+3. [Nombres, versiones y campos fijos](#3-nombres-versiones-y-campos-fijos)
+4. [Tabla R1: nombres Debian 13 confirmados](#4-tabla-r1-nombres-debian-13-confirmados)
+5. [Plantillas copiables](#5-plantillas-copiables)
+6. [El mecanismo de activadores de los módulos](#6-el-mecanismo-de-activadores-de-los-módulos)
+7. [CI y contrato de las pruebas](#7-ci-y-contrato-de-las-pruebas)
+8. [Política de lintian y piuparts](#8-política-de-lintian-y-piuparts)
+9. [Errores encontrados por los pilotos](#9-errores-encontrados-por-los-pilotos)
+10. [Correspondencia de scriptlets EL → Debian](#10-correspondencia-de-scriptlets-el--debian)
+11. [Pendientes del padre (no son del escritor)](#11-pendientes-del-padre-no-son-del-escritor)
+- [Apéndice A. Ensayo: tlania-extras con esta guía](#apéndice-a-ensayo-tlania-extras-con-esta-guía)
+
+---
+
+## 1. Propósito, uso y definición de terminado
+
+### 1.1 Cómo se usa
+
+El brief de un escritor es: esta guía + su bloque de T15.4 + las superficies permitidas
+(párrafo "Allowed edit surfaces" de T15.4) + los invariantes D39. El bloque manda sobre la guía
+en lo que nombra (versión, `Depends`, `module.conf`, archivos, casos de los scripts); la guía
+manda en la forma (plantillas, reglas, pruebas, CI). Si el bloque marca un nombre con `?`, el
+nombre válido es el de la tabla R1 de la sección 4.
+
+Orden de trabajo de cada repositorio:
+
+1. Leer el `.spec` (es la lista de comprobación: `%install`, `%files`, scriptlets, `Requires`) y
+   las pruebas que leen el spec o el RPM.
+2. RED: reescribir la prueba de empaquetado del bloque para que lea `$TLANIA_DEB_DIR`
+   (sección 7.3) y verla fallar porque `debian/` no existe.
+3. Escribir `debian/` desde las plantillas (sección 5) y, si es un módulo, `module.conf`.
+4. Construir y probar en `debian:13` como lo hace la CI (sección 7.5); lintian sin errores.
+5. Prueba como root del estado instalado y del ciclo de vida (sección 7.4).
+6. `README.md` con los comandos de construcción e instalación de Debian; `debian/copyright` (R10).
+7. Informar al padre. El padre hace los commits, sincroniza el esqueleto, empuja y mira la CI;
+   cuando el job `deb13` está verde, el escritor borra el `.spec` y `el10.*` (sección 7.6).
+
+### 1.2 Definición de terminado de un paquete de componente
+
+Un componente está terminado cuando se cumplen todas estas condiciones:
+
+- [ ] `debian/` con `source/format` = `3.0 (native)`, `changelog` (sección 3), `control`,
+      `rules`, `copyright` DEP-5, un `<paquete>.install` por binario y solo los archivos de
+      mantenedor que el bloque pide.
+- [ ] `dpkg-buildpackage -us -uc -b` en `debian:13` sin red más allá de `apt-get build-dep`.
+- [ ] `lintian --fail-on error` sin errores; cada override con su motivo (sección 8).
+- [ ] Los scripts del mantenedor cumplen R4: ShellCheck limpio (`shellcheck -s sh`), todos los
+      casos de `$1`, nada destructivo fuera de `remove`/`purge`.
+- [ ] La prueba de empaquetado (`dpkg-deb -f/-c/-I/-e`) pasa como usuario normal y falla si
+      `TLANIA_DEB_DIR` no está definido.
+- [ ] La prueba como root (en `.github/ci/asroot`) comprueba dueños, modos, unidades y, si es un
+      módulo, las filas de menú tras la pasada y el ciclo remove → purge → reinstalación.
+- [ ] Las pruebas que siguen en el repositorio y no tocan el empaquetado pasan igual que antes.
+- [ ] `.github/ci/deps`, `skip`, `asroot`, `siblings` y `noinstall` declaran lo necesario
+      (sección 7.1); `deb13.sh` y `deb13.yml` no se tocan.
+- [ ] `README.md` actualizado; job `deb13` verde en el commit de cabeza; después, `*.spec` y
+      `.github/{workflows/el10.yml,ci/el10.sh}` borrados en su propio commit.
+- [ ] Informe al padre: rutas temporales usadas, desviaciones del bloque con su motivo, huecos
+      fuera de la superficie.
+
+---
+
+## 2. Reglas R1-R10 y cómo se cumplen
+
+Cada regla está copiada literalmente del archivo de la fase 15 (líneas 21-30). Debajo, el patrón
+concreto de los pilotos.
+
+**R1** Names in `Depends` marked `?` below are not verified against trixie (inventory §6 says "verify"; research §2 verified only the unmarked ones): confirm each with `apt-cache policy <name>` in `debian:13` and record the result in the guide table before use. Inter-package constraints are re-expressed against the first `.deb` version of the dependency.
+
+*Cómo se cumple:* el nombre se toma de la tabla de la sección 4 (confirmada con
+`apt-cache policy` en `debian:13` el 2026-11-22). Un nombre que no está en la tabla se confirma
+igual (`sudo docker run --rm debian:13 sh -c 'apt-get -qq update; apt-cache policy <nombre>'`) y
+se informa al padre para añadirlo. Las restricciones entre paquetes de Tlania usan la primera
+versión `.deb` de la dependencia: `tlania-framework (>= 5.0.0.30)`,
+`tlania-config-helpers (>= 5.0.0.10)`, `tlaniapbx (>= 2.12.0.27)`, etc. (sección 3.1), nunca
+la forma RPM `5.0.0-7`. Una dependencia que necesita una función concreta añadida después usa la
+versión que la trae (ejemplo: `tlania-system` → `tlania-framework (>= versión con
+/usr/share/tlania/migration)`, L30).
+
+**R2** `debian/changelog` first version = component version with the next number above the RPM `Release` (framework `5.0.0-29` → `5.0.0.30`, tlaniaPBX `2.12.0-26` → `2.12.0.27`, storage `4.0.0-7` → `4.0.0.8`, geoip `1.6.12-8` → `1.6.12.9`, prosody-auth and packetbl `1.0-8` → `1.0.9`); distribution `tlania-13-testing`.
+
+*Cómo se cumple:* versión = `<Version del spec>.<Release del spec + 1>` (sección 3.1). La
+distribución es **`trixie`**, no `tlania-13-testing`: lintian da el error
+`bad-distribution-in-changes-file` sobre el `.changes`, ningún override lo alcanza, y la suite de
+aptly se elige al publicar (fase 16), no por este campo. Así lo hacen los cuatro pilotos
+(`tlania-asterisk`, `tlania-framework`, `tlania-config-helpers`, `tlania-release`); la prueba de
+empaquetado lo comprueba (`dpkg-parsechangelog -S Distribution` = `trixie`).
+
+**R3** No `Provides`/`Replaces`/`Breaks`/`Conflicts` naming `issabel-*`, `elastix-*` or EL kernel-module packages (the spec lines are dropped, not translated).
+
+*Cómo se cumple:* las líneas `Obsoletes:`/`Provides: issabel-*` del spec no pasan a
+`debian/control`. Un componente de la fase 15 no lleva ninguna de esas cuatro relaciones (la única
+excepción es `tlania-asterisk`: `Provides/Conflicts/Replaces: asterisk`, D27). La prueba lo
+afirma sobre `dpkg-deb -f` (patrón de `tlania-framework/tests/deb_package_test.sh`:
+"R3: no relation names issabel, elastix or EL kernel modules").
+
+**R4** Maintainer scripts: `set -e`, POSIX sh, `#DEBHELPER#` kept, every case of `$1` handled (`postinst configure|triggered|abort-*`, `prerm remove|upgrade|deconfigure|failed-upgrade`, `postrm remove|purge|upgrade|abort-*|disappear`); destructive actions only under `remove`/`purge`, never under `upgrade` (the D16 class of hazard); `postrm purge` assumes no dependency is still installed (`command -v` guards).
+
+*Cómo se cumple:* esqueletos de la sección 5.9-5.11: `#!/bin/sh`, `set -e`, un `case "$1"` con
+todos los casos y `*) echo "<script> called with unknown argument '$1'" >&2; exit 1`,
+`#DEBHELPER#` antes del `exit 0`. `postrm` también acepta `failed-upgrade` (lo hacen los dos
+pilotos). En `postinst` se usa la capa de plataforma (`. /usr/share/tlania/platform.sh`); en
+`postrm` no: rutas y unidades literales, y cada herramienta externa con `command -v` o
+`[ -e helper ]`. ShellCheck limpio con `shellcheck -s sh` (la prueba de empaquetado lo ejecuta).
+
+**R5** Modules never call `tlania-menumerge`, `tlania-menuremove`, `tlania-dbprocess` or `installer.php` from their own scripts: they ship the installer directory and the framework trigger does the work (D25).
+
+*Cómo se cumple:* el módulo instala `/usr/share/tlania/module_installer/<paquete binario>/`
+(sin versión) con `menu.xml`, `module.conf` y, si los tiene, `setup/db` e `setup/installer.php`.
+Su único script relacionado es el `postrm purge` que deja la petición de borrado y llama a
+`dpkg-trigger` (sección 6). La prueba de empaquetado comprueba que ningún script del `.deb`
+nombra esas herramientas.
+
+**R6** No write to a file owned by another package (D26); every `sed` on a foreign file in a `%post` becomes a drop-in from Phase 14, or is dropped when it only repaired pre-Tlania installs (each drop listed below and pinned by a test "postinst leaves `<file>` byte-identical").
+
+*Cómo se cumple:* solo drop-ins propios (`/etc/apache2/conf-available/*.conf` + `apache2_invoke
+enconf`, `/etc/php/8.4/mods-available/*.ini` + `php_invoke enmod`, `pool.d`, `jail.d`,
+`sudoers.d`, `conf.d`, `*.service.d/`). Para lo que no admite drop-in, ver la sección 5.13 (ucf)
+y la 9 (archivos que son conffiles de otro paquete: `/etc/vsftpd.conf`, `imapd.conf`,
+`cyrus.conf`, `/etc/default/tftpd-hpa`). Cada `sed` eliminado queda fijado por una prueba
+como root: `cmp` del archivo antes y después de `apt-get install`.
+
+**R7** Owners other than `root:root` cannot be recorded in the archive under `Rules-Requires-Root: no` (assumption from dpkg-deb behaviour; confirm in the pilot T15.1): they are set by a `tmpfiles.d` entry or by `postinst`, and the packaging test asserts owner and mode after install.
+
+*Cómo se cumple (confirmado en T15.1 y T15.2: todo el `dpkg-deb -c` es `root/root`):*
+- rutas que el paquete trae (directorios o archivos del `.deb`): `dpkg-statoverride --update
+  --add` en `postinst configure`, solo si no hay ya un override (el del administrador se
+  respeta); dpkg lo vuelve a aplicar en cada desempaquetado posterior, así que una actualización
+  no lo pierde. `postrm purge` quita solo los overrides con nuestro dueño (sección 5.12);
+- directorios que no trae el paquete y existen en tiempo de ejecución (`/run/...`, spools
+  creados vacíos): `debian/<paquete>.tmpfiles` (`dh_installtmpfiles`);
+- archivos generados (logs iniciales, claves): `install -o <user> -g <group> -m <mode> /dev/null
+  <ruta>` en `postinst` cuando no existen.
+El usuario se crea antes del `chown` (sección 5.12). La prueba como root afirma dueño y modo
+(`stat -c '%U:%G %a'`) y que el override existe (`dpkg-statoverride --list`).
+
+**R8** Units go through `dh_installsystemd` (enable/start/stop/try-restart generated); no hand-written `systemctl enable`; presets are not used. A script never starts a service inside a chroot or image build (`policy-rc.d` respected through `deb-systemd-invoke`).
+
+*Cómo se cumple:* las unidades van a `usr/lib/systemd/system/` (con `<paquete>.install` o como
+`debian/<paquete>.<unidad>.service`) y `dh_installsystemd` genera los fragmentos. Variantes en
+`override_dh_installsystemd` (sección 5.6): `--no-start` (primer arranque),
+`--no-stop-on-upgrade` (D46, Asterisk), `--name=<unidad>`. Una recarga o reinicio de un servicio
+de otro paquete se hace con `deb-systemd-invoke try-reload-or-restart <unidad> || true` (el
+envoltorio pasa a `systemctl` toda acción distinta de start/restart/stop; respeta `policy-rc.d`).
+Los archivos `*.preset` de los specs se borran.
+
+**R9** Nothing under `/usr/local`, `/tftpboot` or `/etc/init.d`; `/usr/libexec/<pkg>` paths stay (inventory §3: they work as is).
+
+*Cómo se cumple:* el destino del archivo cambia en `<paquete>.install` o en
+`execute_after_dh_install`, y los llamadores se actualizan en el código (si están en la
+superficie) o en `debian/rules` (piloto: `sampler.php` → `/usr/share/tlania/`, `motd.sh` →
+`/usr/lib/tlania-framework/`). `/tftpboot` → la clave `dir.tftp_root` de la capa (`/srv/tftp`).
+La prueba afirma `dpkg-deb -c | grep -E '/usr/local/|/tftpboot|/etc/init.d/'` vacío.
+
+**R10** `debian/copyright` in DEP-5 generated from the repo's `LICENSE`, `NOTICE` and `THIRD_PARTY.md` (license ids of the spec `License:` field kept); `README.md` updated to the Debian build and install commands.
+
+*Cómo se cumple:* plantilla de la sección 5.15. Un párrafo `Files: *` con los titulares del
+`NOTICE` y la licencia del campo `License:` del spec (identificador SPDX); un párrafo por
+componente de `THIRD_PARTY.md` con su ruta, titular y licencia leídos del propio archivo;
+`Comment:` con la frase D23 de `NOTICE`. Licencias comunes: texto corto que remite a
+`/usr/share/common-licenses/`; Expat/BSD: texto completo.
+
+---
+
+## 3. Nombres, versiones y campos fijos
+
+### 3.1 Paquetes de la fase 15
+
+Versión = `<Version del spec>.<Release + 1>`; las siguientes suben solo el último número
+(`5.0.0.31`, …). `tlania-module-sync` traduce la versión Debian a la forma `V-R` de
+`tlania-dbprocess` cambiando el último punto por un guion (`5.0.0.30` → `5.0.0-30`, `1.0.9` →
+`1.0-9`), así que esta regla no admite otra forma.
+
+| Repositorio | Fuente = binario principal | Último RPM | Primera versión `.deb` | Arquitectura | Escritor |
+|---|---|---|---|---|---|
+| tlania-asterisk | `tlania-asterisk` (+6 binarios) | 24.0.0-3 | 24.0.0-4 (quilt, D41) | amd64 | hecho (T15.1) |
+| tlania-framework | `tlania-framework`, `tlania-framework-themes-extra` | 5.0.0-29 | 5.0.0.30 | all | piloto (T15.2) |
+| tlania-config_helpers | `tlania-config-helpers` | 5.0.0-4 | ya en 5.0.0.10 | all | W2 |
+| tlaniaPBX | `tlaniapbx` | 2.12.0-26 | 2.12.0.27 | all | W1 |
+| tlania-firstboot | `tlania-firstboot` | 5.0.0-9 | 5.0.0.10 | all | W2 |
+| tlania-pbx | `tlania-pbx` | 5.0.0-19 | 5.0.0.20 | all | W3 |
+| tlania-my_extension | `tlania-my-extension` | 5.0.0-6 | 5.0.0.7 | all | W3 |
+| tlania-extras | `tlania-extras` | 5.0.0-6 | 5.0.0.7 | all | W3 |
+| tlania-control-panel | `tlania-control-panel` | 5.0.0-7 | 5.0.0.8 | all | W3 |
+| tlania-system | `tlania-system` | 5.0.0-28 | 5.0.0.29 | all | W4 |
+| tlania-storage | `tlania-storage` | 4.0.0-7 | 4.0.0.8 | all | W4 |
+| tlania-reports | `tlania-reports` | 5.0.0-13 | 5.0.0.14 | all | W4 |
+| tlania-agenda | `tlania-agenda` | 5.0.0-13 | 5.0.0.14 | all | W4 |
+| tlania-security | `tlania-security` | 5.0.0-20 | 5.0.0.21 | all | W5 |
+| tlania-portknock | `tlania-portknock` | 5.0.0-5 | 5.0.0.6 | amd64 | W5 |
+| tlania-packetbl | `tlania-packetbl` | 1.0-8 | 1.0.9 | amd64 | W5 |
+| tlania-geoip | `tlania-geoip` | 1.6.12-8 | 1.6.12.9 | amd64 | W5 |
+| tlania-email_admin | `tlania-email-admin` | 5.0.0-17 | 5.0.0.18 | all | W6 |
+| tlania-prosody-auth | `tlania-prosody-auth` | 1.0-8 | 1.0.9 | all | W6 |
+| tlania-endpointconfig2 | `tlania-endpointconfig2` | 5.0.0-19 | 5.0.0.20 | all | W6 |
+| tlania-release | `tlania-release` (+3 binarios) | 0.1.0-0.1.alpha1 | 0.1.0~alpha1 | all | T16.1 |
+
+El nombre de la fuente es el del binario principal (sin guion bajo: Debian no lo admite tampoco
+en fuentes). Los "Último RPM" se leyeron de `Version:`/`Release:` de cada spec el 2026-11-22.
+
+### 3.2 Campos fijos de `debian/control`
+
+| Campo | Valor |
+|---|---|
+| `Maintainer` | `Evert Daniel Romero Garrido <taniapbx@gmail.com>` |
+| `Build-Depends` | `debhelper-compat (= 13)` + `dh-sequence-installsysusers` si hay `.sysusers` (en compat 13 `dh_installsysusers` no está en la secuencia por defecto) + lo que la construcción ejecute (`sudo` para `visudo -cf`, compiladores y `-dev` de la tabla R1) |
+| `Standards-Version` | `4.7.2` |
+| `Rules-Requires-Root` | `no` |
+| `Homepage`, `Vcs-Browser` | `https://github.com/tlaniapbx/<repositorio>` |
+| `Vcs-Git` | `https://github.com/tlaniapbx/<repositorio>.git -b debian13` |
+| `Section` | `web` para el framework y los módulos de la interfaz (extras, my-extension, control-panel, reports, agenda); `admin` para ayudantes y módulos del sistema (config-helpers, firstboot, system, storage, security, packetbl, portknock, geoip); `comm` para tlaniapbx, tlania-pbx y endpointconfig2; `mail` para email-admin; `net` para prosody-auth |
+| `Priority` | `optional` |
+| `Architecture` | `all`; `amd64` para los compilados (Tlania solo publica amd64, como tlania-asterisk) |
+| `Depends` | `${misc:Depends}` siempre; `${shlibs:Depends}` en los compilados; `tlania-config-helpers (>= 5.0.0.10)` en todos (D42: capa de plataforma; 5.0.0.10 trae las correcciones del verificador de la fase 14); `tlania-framework (>= 5.0.0.30)` en todo módulo con directorio `module_installer` |
+| `Description` | resumen sin artículo inicial ni el nombre del paquete; cuerpo con sangría de un espacio y ` .` entre párrafos |
+
+### 3.3 La decisión `php8.4-*` frente a `php-*`
+
+Se usan los nombres **versionados** `php8.4-<ext>` (medido en el piloto: los drop-ins viven en
+`/etc/php/8.4/` y el pool en `/etc/php/8.4/fpm/pool.d/`, así que el paquete está atado a 8.4)
+**más** `php-cli` sin versión en todo paquete que lleve scripts PHP ejecutables: lintian da el
+error `php-script-but-no-php-cli-dep` si no aparece ese nombre literal, aunque `php8.4-cli`
+tenga `Provides: php-cli` (medido T15.3 con `apt-cache show php8.4-cli`). Las extensiones del
+núcleo (`pdo`, `posix`, `sockets`, `sysvsem`, `ctype`, `fileinfo`, `iconv`, `tokenizer`) vienen
+en `php8.4-common` y no se nombran; `pcntl` está compilada en `php8.4-cli`/`php8.4-fpm`.
+
+---
+
+## 4. Tabla R1: nombres Debian 13 confirmados
+
+**[medido T15.3]** `apt-cache policy <nombre>` en un contenedor `debian:13` desechable (imagen
+13.7, componentes `main contrib non-free non-free-firmware`, 2026-11-22). "Versión" es el
+candidato de ese día, para orientar; nunca se fija en `Depends`. Entradas = las de la tabla de
+`Requires` del inventario §6 (columna RPM, una fila por nombre) más los nombres marcados `?` en los
+bloques de T15.1-T15.4.
+
+### 4.1 Dependencias de ejecución (inventario §6)
+
+| # | Nombre RPM / pedido | Nombre Debian 13 confirmado | Versión (área) | Nota |
+|---|---|---|---|---|
+| 1 | httpd, mod_ssl | `apache2` | 2.4.71-1~deb13u1 (main) | mod_ssl va dentro de apache2 |
+| 2 | php | `php8.4-cli` | 8.4.28-1~deb13u1 (trixie-security) | sección 3.3 |
+| 3 | php-fpm | `php8.4-fpm` | 8.4.28-1~deb13u1 | `php-fpm` 2:8.4+96 existe; no se usa |
+| 4 | php-cli | `php8.4-cli` + `php-cli` | 2:8.4+96 (main) | `php-cli` por lintian (sección 3.3) |
+| 5 | php-pdo (SQLite) | `php8.4-sqlite3` | 8.4.28-1~deb13u1 | provee `php8.4-pdo-sqlite` |
+| 6 | php-mysqlnd, php-pdo (MySQL) | `php8.4-mysql` | 8.4.28-1~deb13u1 | provee mysqli, mysqlnd, pdo-mysql |
+| 7 | php-xml | `php8.4-xml` | 8.4.28-1~deb13u1 | simplexml, dom |
+| 8 | php-gd | `php8.4-gd` | 8.4.28-1~deb13u1 | |
+| 9 | php-mbstring | `php8.4-mbstring` | 8.4.28-1~deb13u1 | |
+| 10 | php-soap | `php8.4-soap` | 8.4.28-1~deb13u1 | |
+| 11 | php-curl* | `php8.4-curl` | 8.4.28-1~deb13u1 | |
+| 12 | php-process | ninguno | — | `php8.4-process` no existe; posix/sysv* en `php8.4-common`, pcntl en cli/fpm |
+| 13 | php-pear | `php-pear` | 1:1.10.16+submodules+notgz-3 | sin variante versionada |
+| 14 | php-pecl-imap* | **ninguno** | — | `php8.4-imap` no existe; los llamadores ya no usan `imap_*` (T14.4) |
+| 15 | php-pecl-geoip* | **ninguno** | — | ni `php8.4-geoip` ni `php-geoip` |
+| 16 | php-simplepie* | **`libphp-simplepie`** | (main) | `php-simplepie` **no existe** en trixie (el inventario lo daba por igual); `apt-cache search -n simplepie` |
+| 17 | mariadb-server(-any) | `mariadb-server` | 1:11.8.9+ds-0+deb13u1 | |
+| 18 | mariadb-any, `/usr/bin/mysql` | `mariadb-client` | 1:11.8.9+ds-0+deb13u1 | config-helpers usa `default-mysql-client` 1.1.1 (ya publicado); ambos válidos |
+| 19 | mariadb-connector-odbc | `odbc-mariadb` | 3.1.15-5 | |
+| 20 | unixODBC | `unixodbc` | 2.3.12-2+deb13u1 | |
+| 21 | cronie | `cron` | 3.0pl1-197 | |
+| 22 | chrony | `chrony` | 4.6.1-3+deb13u2 | |
+| 23 | at | `at` | 3.2.5-2.2 | |
+| 24 | kea | `kea-dhcp4-server` | 2.6.3-1+deb13u1 | D30 |
+| 25 | NetworkManager | `network-manager` | 1.52.1-1 | D29 |
+| 26 | nftables | `nftables` | 1.1.3-1 | |
+| 27 | fail2ban-server, fail2ban-sendmail | `fail2ban` | 1.1.0-8 | |
+| 28 | cyrus-imapd | `cyrus-imapd` | 3.10.2-1+deb13u2 | trae `cyrus-common` (dueño de `imapd.conf`/`cyrus.conf`) |
+| 29 | cyrus-imapd-utils | `cyrus-admin` | 3.10.2-1+deb13u2 | |
+| 30 | cyrus-sasl, `/usr/sbin/saslpasswd2` | `sasl2-bin` | 2.1.28+dfsg1-9 | |
+| 31 | cyrus-sasl-plain | `libsasl2-modules` | 2.1.28+dfsg1-9 | |
+| 32 | postfix | `postfix` | 3.10.13-0+deb13u1 | |
+| 33 | postfix-lmdb | `postfix-lmdb` | 3.10.13-0+deb13u1 | |
+| 34 | rsyslog | `rsyslog` | 8.2504.0-1+deb13u2 | solo si D31 lo mantiene |
+| 35 | roundcubemail* | `roundcube` | 1.6.21+dfsg-0+deb13u1 (trixie-security) | archivos en `roundcube-core` |
+| 36 | spamassassin* | `spamassassin` | 4.0.1-5 | la unidad del demonio está en `spamd` (L13) |
+| 37 | prosody | `prosody` | 13.0.1-1+deb131u | |
+| 38 | lua-dbi | `lua-dbi-mysql` / `lua-dbi-sqlite3` | 0.7.4-1 / 0.7.4-1 | existen los dos; W6 elige según el código (`acl.db` → sqlite3) |
+| 39 | vsftpd | `vsftpd` | 3.0.5-0.2 | `/etc/vsftpd.conf` es conffile suyo (L20) |
+| 40 | tftp-server | `tftpd-hpa` | 5.2+20240610-3 | `/etc/default/tftpd-hpa` lo reescribe su postinst (L20) |
+| 41 | sox | `sox` | 14.4.2+git20190427-5+b3 | |
+| 42 | mpg123 | `mpg123` | 1.32.10-1+deb13u1 | |
+| 43 | flite* | `flite` | 2.2-7 | |
+| 44 | festival* | `festival` | 1:2.5.0-11 | sin unidad ni `festival_server` (L20, L24) |
+| 45 | picotts* | `libttspico-utils` | 1.0+git20130326-14.1 (**non-free**) | solo `Suggests` (área no `main`) |
+| 46 | ghostscript* | `ghostscript` | 10.05.1~dfsg-1+deb13u3 | |
+| 47 | libtiff-tools* | `libtiff-tools` | 4.7.0-3+deb13u3 | |
+| 48 | certbot* | `certbot` | 4.0.0-2+deb13u1 | |
+| 49 | python3-certbot-apache* | `python3-certbot-apache` | 4.0.0-2 | |
+| 50 | python3-daemon | `python3-daemon` | 3.1.2-2 | |
+| 51 | python3-mysqlclient | `python3-mysqldb` | 1.4.6-2+b5 | |
+| 52 | python3-paramiko | `python3-paramiko` | 3.5.1-3 | |
+| 53 | python3-tempita | `python3-tempita` | 0.6.0-1 | |
+| 54 | perl-libwww-perl | `libwww-perl` | 6.78-1+deb13u1 | |
+| 55 | perl-LWP-Protocol-https | `liblwp-protocol-https-perl` | 6.14-1 | |
+| 56 | perl-URI | `liburi-perl` | 5.30-1 | |
+| 57 | perl-Digest-MD5 | `perl` | 5.40.1-6+deb13u1 | `libdigest-md5-perl` es virtual (lo provee `perl`); no nombrarlo |
+| 58 | perl(…)* | `lib<módulo>-perl` | — | confirmar cada uno con `apt-cache policy` (W3: perl de tlania-pbx) |
+| 59 | sudo | `sudo` | 1.9.16p2-3+deb13u5 | |
+| 60 | dialog | `dialog` | 1.3-20250116-1 | |
+| 61 | sqlite | `sqlite3` | 3.46.1-7+deb13u2 | |
+| 62 | cracklib | `cracklib-runtime` | 2.9.6-5.2+b1 | |
+| 63 | kbd | `kbd` | 2.7.1-2 | |
+| 64 | hdparm | `hdparm` | 9.65+ds-1.1 | |
+| 65 | lshw | `lshw` | 02.19.git.2021.06.19.996aaad9c7-2.1 | |
+| 66 | parted | `parted` | 3.6-5+deb13u1 | |
+| 67 | dosfstools | `dosfstools` | 4.2-1.2 | |
+| 68 | e2fsprogs | `e2fsprogs` | 1.47.2-3+b12 | |
+| 69 | rsync | `rsync` | 3.5.0+ds1-0+deb13u2 | |
+| 70 | nmap | `nmap` | 7.95+dfsg-3 | |
+| 71 | GeoIP* | `geoip-bin` | 1.6.12-11.2~deb13u1 | datos en `geoip-database` 20250401+really20191224-0+deb13u1 (dueño de `/usr/share/GeoIP`, W5 lo comprueba) |
+| 72 | procps-ng | `procps` | 2:4.0.4-9 | |
+| 73 | iproute | `iproute2` | 6.15.0-1 | |
+| 74 | iputils | `iputils-ping` | 3:20240905-3 | |
+| 75 | shadow-utils | `passwd` | 1:4.17.4-2 | `Priority: required`, no `Essential`: nombrarlo si se usa (`chpasswd`, `usermod`) |
+| 76 | util-linux | `util-linux` | 2.41.5-0+deb13u1 | esencial: no nombrar |
+| 77 | coreutils | `coreutils` | 9.7-3 | esencial: no nombrar |
+| 78 | device-mapper | `dmsetup` | 2:1.02.205-2 | |
+| 79 | systemd-udev | `udev` | 257.13-1~deb13u1 | `systemd-udev` no existe |
+| 80 | liberation-sans-fonts | `fonts-liberation` | 1:2.1.5-3 | el framework la quitó (nada la usa) |
+| 81 | policycoreutils(-python-utils) | eliminar | — | |
+| 82 | chkconfig, initscripts-service, rpm, dnf, dnf-plugins-core, epel-release | eliminar | — | `init-system-helpers` 1.69~deb13u1 (lo trae debhelper vía `${misc:Depends}` cuando hace falta) |
+
+### 4.2 Nombres `?` de los bloques que no están en el inventario
+
+| # | Pedido | Nombre Debian 13 | Versión (área) | Nota |
+|---|---|---|---|---|
+| 83 | psmisc? | `psmisc` | 23.7-2 | |
+| 84 | gettext-base? | `gettext-base` | 0.23.1-2 | |
+| 85 | diffutils? | `diffutils` | 1:3.10-4 | esencial: no nombrar |
+| 86 | tar | `tar` | 1.35+dfsg-3.1 | esencial: no nombrar |
+| 87 | hostname? | `hostname` | 3.25 | esencial: no nombrar |
+| 88 | gawk? | `gawk` | 1:5.2.1-2+b1 | |
+| 89 | curl? | `curl` | 8.14.1-2+deb13u7 | |
+| 90 | unzip? | `unzip` | 6.0-29+deb13u1 | |
+| 91 | openssl? | `openssl` | 3.5.9-1~deb13u1 | |
+| 92 | kmod? | `kmod` | 34.2-2 | |
+| 93 | logrotate | `logrotate` | 3.22.0-1 | |
+| 94 | cron? | `cron` | 3.0pl1-197 | |
+| 95 | ssl-cert | `ssl-cert` | 1.1.3 | grupo `ssl-cert` de las claves TLS (L22) |
+| 96 | ucf | `ucf` | 3.0052 | lo añade `dh_ucf` a `${misc:Depends}` |
+| 97 | adduser? | `adduser` | 3.152 | no se usa: usuarios por sysusers |
+| 98 | python3 | `python3` | 3.13.5-1 | |
+| 99 | python3-gdbm (T18.3) | `python3-gdbm` | 3.13.5-1 | |
+| 100 | default-mysql-client | `default-mysql-client` | 1.1.1 | |
+| 101 | tlaniaPBX ODBC de CDR/CEL | `tlania-asterisk-odbc` | paquete propio (T15.1) | L26 |
+
+### 4.3 Dependencias de construcción y de las pruebas
+
+| # | Pedido | Nombre Debian 13 | Versión (área) |
+|---|---|---|---|
+| 102 | libdotconf-dev? | `libdotconf-dev` | 1.4.1-1 |
+| 103 | libnetfilter-queue-dev? | `libnetfilter-queue-dev` | 1.0.5-4+b1 |
+| 104 | libnfnetlink-dev? | `libnfnetlink-dev` | 1.0.2-3 |
+| 105 | libldns-dev? | `libldns-dev` | 1.8.4-2+b1 |
+| 106 | pkgconf? | `pkgconf` | 1.8.1-4 |
+| 107 | libpcap-dev? | `libpcap-dev` | 1.10.5-2 |
+| 108 | libgeoip-dev (W5 pregunta si existe) | `libgeoip-dev` | 1.6.12-11.2~deb13u1 (**existe**: W5 decide si deja el libGeoIP incluido) |
+| 109 | make, gcc (portknock, L29) | `make`, `gcc` | 4.4.1-2, 4:14.2.0-1 (los trae `build-essential`) |
+| 110 | systemd-rpm-macros | `debhelper` (`dh-sequence-installsysusers` es virtual de debhelper) | — |
+| 111 | shellcheck (pruebas) | `shellcheck` | 0.10.0-1 |
+| 112 | lintian, piuparts | `lintian`, `piuparts` | 2.122.0+deb13u1, 1.6.0 |
+| 113 | libspandsp-dev, liburiparser-dev, libsrtp2-dev, libncurses-dev, libspeexdsp-dev, libcurl4-openssl-dev, libxslt1-dev, libedit-dev, libjansson-dev, uuid-dev, libsqlite3-dev, libxml2-dev, libssl-dev, libpri-dev, libtonezone-dev, unixodbc-dev, dahdi-source | los mismos | todos con candidato en trixie/main (usados por T15.1) |
+
+Total: 113 filas, 0 nombres sin confirmar. Nombres sin paquete en trixie (se quitan de
+`Depends`): `php8.4-imap`, `php8.4-geoip`/`php-geoip`, `php8.4-process`, `systemd-udev`,
+`php-simplepie` (sustituido por `libphp-simplepie`). Área distinta de `main`: solo
+`libttspico-utils` (non-free).
+
+---
+
+## 5. Plantillas copiables
+
+Las plantillas usan `tlania-example` / repositorio `tlania-example`; se sustituye por el nombre
+real. Contenido en inglés (D: los artefactos técnicos van en inglés).
+
+### 5.1 `debian/source/format`
+
+```
+3.0 (native)
+```
+
+(`3.0 (quilt)` solo en `tlania-asterisk`, D41.)
+
+### 5.2 `debian/changelog` (primera entrada)
+
+```
+tlania-example (5.0.0.8) trixie; urgency=medium
+
+  * First Debian package (Phase 15, T15.4x). Version 5.0.0.8 continues the
+    RPM numbering (last RPM: 5.0.0-7, decision D24).
+  * Menus, databases and installer through the tlania-framework dpkg
+    trigger (module.conf, D25); data deleted only on purge (D40).
+  * <one line per behaviour that changed against the RPM: moved paths (R9),
+    dropped scriptlet actions (R6), renamed cron/logrotate files>
+
+ -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 12:00:00 +0000
+```
+
+Fecha en formato RFC 5322 (`date -R`). Entradas posteriores con `dch -v 5.0.0.9 -D trixie`.
+
+### 5.3 `debian/control`: módulo nativo, un binario
+
+```
+Source: tlania-example
+Section: web
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tlaniapbx/tlania-example
+Vcs-Browser: https://github.com/tlaniapbx/tlania-example
+Vcs-Git: https://github.com/tlaniapbx/tlania-example.git -b debian13
+
+Package: tlania-example
+Architecture: all
+Depends: ${misc:Depends},
+         php8.4-sqlite3,
+         tlania-config-helpers (>= 5.0.0.10),
+         tlania-framework (>= 5.0.0.30)
+Recommends: postfix
+Description: example module of the Tlania web interface
+ One paragraph on what the module adds to the Tlania web interface: the
+ menu it creates and what an administrator does with it.
+ .
+ A second paragraph for external services, data it keeps, etc.
+```
+
+Notas: `php-cli` solo si el paquete trae scripts PHP ejecutables (lintian lo pide; sección 3.3);
+`Recommends` y `Suggests` siguen al bloque.
+
+### 5.4 `debian/control`: varios binarios (piloto `tlania-framework`)
+
+```
+Source: tlania-example
+Section: web
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               dh-sequence-installsysusers
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tlaniapbx/tlania-example
+
+Package: tlania-example
+Architecture: all
+Depends: ${misc:Depends},
+         php-cli,
+         php8.4-cli,
+         tlania-config-helpers (>= 5.0.0.10),
+         tlania-framework (>= 5.0.0.30)
+Description: example module of the Tlania web interface
+ Long description.
+
+Package: tlania-example-extra
+Architecture: all
+Depends: ${misc:Depends}, tlania-example (= ${binary:Version})
+Description: additional pieces for the Tlania example module
+ Long description.
+```
+
+Con varios binarios cada uno tiene su `debian/<binario>.install`; nada se instala desde
+`debian/tmp` sin `.install` (con un solo binario, dh_install también vale sin él, pero se
+escribe igual).
+
+### 5.5 `debian/control`: componente compilado
+
+```
+Source: tlania-example
+Section: admin
+Priority: optional
+Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               libpcap-dev,
+               pkgconf
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tlaniapbx/tlania-example
+
+Package: tlania-example
+Architecture: amd64
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: example daemon of the Tlania PBX distribution
+ Long description.
+```
+
+`-dbgsym` se genera solo (no se declara).
+
+### 5.6 `debian/rules`
+
+Paquete sin compilación (piloto `tlania-framework` / `tlania-config-helpers`):
+
+```make
+#!/usr/bin/make -f
+# tlania-example: PHP, shell and configuration files; nothing to compile. The repository
+# tests run in CI (.github/ci/deb13.sh), never during the package build.
+
+PKG := debian/tlania-example
+
+%:
+	dh $@
+
+override_dh_auto_build override_dh_auto_test:
+	:
+
+# Renames that a .install line cannot do (compat 13 without dh-exec): cron.d names without
+# dots, logrotate files without the .logrotate suffix, R9 moves out of /usr/local.
+execute_after_dh_install:
+	install -D -m 0644 setup/etc/cron.d/example.cron $(PKG)/etc/cron.d/tlania-example
+	install -D -m 0644 setup/etc/logrotate.d/example.logrotate $(PKG)/etc/logrotate.d/tlania-example
+
+# dh_fixperms makes files under /usr/share non-executable and keeps stray x bits elsewhere:
+# restore the helpers that must run, drop the bit from data files
+execute_after_dh_fixperms:
+	chmod 0755 $(PKG)/usr/share/tlania/privileged/*
+	find $(PKG)/var/www/html/modules -type f -exec chmod 0644 {} +
+```
+
+Componente compilado (piloto `tlania-asterisk`, líneas 8-12 de su `debian/rules`):
+
+```make
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+# Debian amd64 baseline (x86-64-v1, D22): no CPU-specific code
+export DEB_CFLAGS_MAINT_STRIP = -march=native -mtune=native
+
+%:
+	dh $@
+
+# the tests of the old %check, skipped with DEB_BUILD_OPTIONS=nocheck
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	tests/run-tests.sh
+endif
+```
+
+`dh_auto_build`/`dh_auto_install` manejan el `Makefile` o autotools existente y exportan las
+banderas de `dpkg-buildflags`; si el `Makefile` ignora `CFLAGS`/`LDFLAGS`, se pasan en
+`override_dh_auto_build: dh_auto_build -- CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"`. La prueba
+comprueba que el binario no lleva `-march=native` (como `tlania-asterisk/tests/deb_metadata_test.sh`).
+
+Variantes de `dh_installsystemd` (R8):
+
+```make
+# first-boot units: enabled at install, never started by the package
+override_dh_installsystemd:
+	dh_installsystemd --no-start tlania-example.service
+
+# D46: an upgrade never stops or restarts the service (only tlania-asterisk uses it)
+override_dh_installsystemd:
+	dh_installsystemd --name=asterisk --no-stop-on-upgrade
+```
+
+Sin override, `dh_installsystemd` habilita e inicia cada unidad del paquete en la instalación, la
+reinicia en la actualización y la detiene y deshabilita al quitar. Un archivo de unidad cuyo
+nombre no es el del paquete se escribe como `debian/<paquete>.<unidad>.service` (o se instala
+en `usr/lib/systemd/system/` con `.install`) y se nombra en `--name=`.
+
+### 5.7 `<paquete>.install`, `<paquete>.dirs`, `<paquete>.triggers`
+
+`debian/tlania-example.install` (origen relativo a la raíz del repositorio → directorio destino
+sin `/` inicial):
+
+```
+modules/* var/www/html/modules
+menu.xml usr/share/tlania/module_installer/tlania-example
+module.conf usr/share/tlania/module_installer/tlania-example
+setup/db usr/share/tlania/module_installer/tlania-example/setup
+setup/installer.php usr/share/tlania/module_installer/tlania-example/setup
+setup/usr/share/tlania/privileged/* usr/share/tlania/privileged
+setup/etc/apache2/conf-available/tlania-example.conf etc/apache2/conf-available
+setup/usr/lib/systemd/system/tlania-example.service usr/lib/systemd/system
+```
+
+El directorio de instalación es `/usr/share/tlania/module_installer/<paquete binario>/` **sin
+versión** (el spec usaba `<nombre>-<versión>-<release>`). El destino de `module.conf` en el
+repositorio es junto a `menu.xml` (superficie de T15.4).
+
+`debian/tlania-example.dirs` (solo directorios vacíos que el paquete posee; los que se llenan los
+crea `.install`):
+
+```
+var/lib/tlania-example
+var/log/tlania-example
+```
+
+`debian/<paquete>.triggers`: **un módulo no lleva**. Solo `tlania-framework`
+(`interest-noawait /usr/share/tlania/module_installer` y `interest-noawait /var/www/html`) y
+`tlaniapbx` (sección 6.6).
+
+### 5.8 `module.conf` (referencia)
+
+Lo lee `tlania-module-sync` (`tlania-framework`, `debian/tlania-module-sync`). Formato
+`clave=valor`, `#` comenta, líneas vacías permitidas. Una clave desconocida, una línea sin `=`,
+una clave repetida, un `installer` inválido, un id con caracteres fuera de `[A-Za-z0-9_]` o un
+`db` fuera del directorio hacen fallar ese módulo (mensaje y registro intacto); los demás siguen.
+
+```
+# Module manifest of tlania-example, read by tlania-module-sync of tlania-framework (D25).
+# menu_remove   menu ids deleted when the package is removed (data stays until purge)
+# menu_obsolete menu ids deleted every time the module is applied (legacy ids)
+# installer     always | install | none: setup/installer.php as asterisk on every apply,
+#               only on the first install, or never
+# db            folder with db.info inside this directory, or empty
+menu_remove=example
+menu_obsolete=
+installer=none
+db=setup/db
+```
+
+Ids separados por espacios o comas. Valores de cada módulo: los dicta su bloque de T15.4
+(`module.conf: …`).
+
+### 5.9 `postinst` (esqueleto)
+
+```sh
+#!/bin/sh
+# postinst of tlania-example (R4, R6, R7, R8; D26, D40). Nothing here edits a file of
+# another package. Menus, databases and installer.php: tlania-framework trigger (R5).
+set -e
+
+case "$1" in
+    configure)
+        # $2 is empty on a first install and holds the old version on an upgrade
+        # (the RPM "%pre preversion" and "$1 -eq 1/2" checks map to this).
+        # shellcheck source=/dev/null
+        . /usr/share/tlania/platform.sh
+        php_user=$(platform_get user.php)
+
+        # R7: owners the archive cannot record; an administrator's override is kept
+        for path in /var/lib/tlania-example; do
+            if ! dpkg-statoverride --list "$path" >/dev/null 2>&1; then
+                dpkg-statoverride --update --add "$php_user" "$php_user" 0755 "$path"
+            fi
+        done
+
+        # drop-ins of this package (D26); helpers respect what the administrator disabled
+        if [ -e /usr/share/apache2/apache2-maintscript-helper ]; then
+            # shellcheck source=/dev/null
+            . /usr/share/apache2/apache2-maintscript-helper
+            apache2_invoke enconf tlania-example
+        fi
+
+        if [ -z "$2" ]; then
+            : # first install only
+        fi
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0
+```
+
+Un paquete sin interés en activadores no recibe nunca `triggered`; aun así R4 lo nombra: se
+añade `triggered` a la línea de `abort-*` (lo hace `tlania-asterisk`). Si el bloque no pide
+ninguna acción de `postinst`, el paquete **no** lleva `postinst` (debhelper genera el suyo).
+
+### 5.10 `prerm` (esqueleto)
+
+```sh
+#!/bin/sh
+# prerm of tlania-example (R4): remove disables the drop-ins (they stay on disk as conffiles
+# until purge); an upgrade changes nothing (D40).
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        if [ -e /usr/share/apache2/apache2-maintscript-helper ]; then
+            # shellcheck source=/dev/null
+            . /usr/share/apache2/apache2-maintscript-helper
+            apache2_invoke disconf tlania-example || true
+        fi
+        ;;
+    upgrade|failed-upgrade)
+        ;;
+    *)
+        echo "prerm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0
+```
+
+### 5.11 `postrm` (esqueleto de módulo)
+
+```sh
+#!/bin/sh
+# postrm of tlania-example (R4, R5, D40). remove and upgrade keep every database and file
+# (the framework pass takes the menus out on remove). purge asks the framework pass to
+# delete the module databases (db.info) and its record, and deletes what this package
+# created outside db.info. Nothing else is assumed installed here (R4): literal paths only.
+set -e
+
+case "$1" in
+    purge)
+        # data this package's code created that no db.info declares (list it in the header)
+        rm -f /var/www/db/example.db
+        # R7: only the overrides this package added (same owner)
+        for path in /var/lib/tlania-example; do
+            if dpkg-statoverride --list "$path" 2>/dev/null | grep -q '^asterisk '; then
+                dpkg-statoverride --remove "$path"
+            fi
+        done
+        rm -rf /var/lib/tlania-example
+        if [ -e /usr/share/apache2/apache2-maintscript-helper ]; then
+            # shellcheck source=/dev/null
+            . /usr/share/apache2/apache2-maintscript-helper
+            apache2_invoke disconf tlania-example || true
+        fi
+        # T15.2b: purge request for the tlania-framework pass (D40: data only on purge)
+        if [ -d /var/lib/tlania/modules ]; then
+            : > /var/lib/tlania/modules/tlania-example.purge
+            if command -v dpkg-trigger >/dev/null; then
+                dpkg-trigger --no-await /usr/share/tlania/module_installer || true
+            fi
+        fi
+        ;;
+    remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0
+```
+
+Qué borra `purge` (D40, R4: "only what the package created"): las bases de su `db.info`
+(las borra la pasada), los archivos de datos que su código crea fuera de `db.info` (literal en el
+`postrm`), sus overrides, sus archivos generados y sus logs. Nunca: datos de usuario (copias de
+seguridad, grabaciones, buzones, imágenes subidas) — un directorio así se quita solo con `rmdir`
+si está vacío, y el `postrm` dice dónde quedan los datos.
+
+### 5.12 Usuario, `tmpfiles.d` y `dpkg-statoverride`
+
+`debian/<paquete>.sysusers` (necesita `dh-sequence-installsysusers` en `Build-Depends`; id
+dinámico, política 9.2.2; la misma entrada que `tlania-asterisk`):
+
+```
+# User and group of Asterisk; id allocated dynamically by systemd-sysusers.
+u asterisk - "Asterisk PBX" /var/lib/asterisk /bin/bash
+m asterisk www-data
+```
+
+Si el `postinst` hace `chown`/`statoverride` al usuario, lo crea primero (debhelper pone su
+llamada después de `#DEBHELPER#`, es decir, tarde):
+
+```sh
+systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} tlania-example.conf
+```
+
+Solo `tlania-asterisk`, `tlania-framework` y `tlania-email-admin` (usuario `spamfilter`) llevan
+`.sysusers`; el resto usa el usuario `asterisk` que ya trae su dependencia.
+
+`debian/<paquete>.tmpfiles` (`dh_installtmpfiles` lo instala en
+`/usr/lib/tmpfiles.d/<paquete>.conf` y ejecuta `systemd-tmpfiles --create` en `postinst`):
+
+```
+# runtime directory of the example daemon
+d /run/tlania-example 0755 asterisk asterisk -
+d /var/log/tlania-example 0750 asterisk adm -
+```
+
+Regla de elección: ruta incluida en el `.deb` → `dpkg-statoverride` (persiste en cada
+desempaquetado); ruta solo de ejecución → `tmpfiles.d`; archivo generado → `install -o -g -m`.
+En el contenedor de la CI sin systemd, `systemd-tmpfiles` existe solo si algún paquete instalado
+depende de systemd; la prueba que afirma un directorio de `tmpfiles.d` va en `asroot` y, si
+falla solo por eso, en la prueba de ciclo de vida con systemd (sección 7.4).
+
+### 5.13 ucf para un archivo que edita un ayudante
+
+Un conffile de dpkg editado por un ayudante de Tlania (no por el administrador a mano) hace
+fallar la siguiente actualización no interactiva: **"end of file on stdin at conffile prompt"**
+(medido en T16.1, tlania-release). Esos archivos no se instalan como conffile: el paquete trae la
+plantilla en `/usr/share/<paquete>/` y `dh_ucf` la coloca.
+
+`debian/rules`:
+
+```make
+execute_after_dh_install:
+	install -D -m 0644 src/tlania-example.conf \
+		debian/tlania-example/usr/share/tlania-example/tlania-example.conf
+```
+
+`debian/tlania-example.ucf` (plantilla → destino; `dh_ucf` genera `ucf`/`ucfr` en `postinst` y
+el borrado en `postrm purge`, y añade `ucf` a `${misc:Depends}`):
+
+```
+/usr/share/tlania-example/tlania-example.conf /etc/tlania-example/tlania-example.conf
+```
+
+Casos conocidos: `tlania.sources` (tlania-release, hecho); `tlania-ssl.conf` del framework
+(los ayudantes insertan `ServerName`: hoy conffile, pendiente del padre, sección 11); los
+archivos de Cyrus `imapd.conf`/`cyrus.conf` son conffiles de **cyrus-common** (L21): ni se editan
+ni se toman con ucf desde otro paquete; W6 usa el mecanismo de T14.5 (configuración generada
+propia o `dpkg-divert`, decisión que W6 registra con prueba).
+
+### 5.14 `debian/<paquete>.lintian-overrides`
+
+Formato obligatorio: un comentario `#` con el motivo (qué es, por qué es correcto aquí, qué
+decisión lo respalda) inmediatamente antes de cada etiqueta; la etiqueta con su contexto entre
+corchetes, tan estrecho como se pueda.
+
+```
+# Tlania is a web application whose document root is /var/www/html by design (D28, S-WEB):
+# every module lives in /var/www/html/modules, where the framework loads it from.
+dir-or-file-in-var-www [var/www/*]
+# Apache confs named after the product, not the package: the platform layer and the
+# certificate helpers refer to these names (tlania.conf, tlania-htaccess.conf).
+non-standard-apache2-configuration-name tlania*.conf != tlania-framework.conf [etc/apache2/conf-available/*]
+```
+
+Clases admitidas y prohibidas: sección 8.
+
+### 5.15 `debian/copyright` (DEP-5)
+
+```
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: tlania-example
+Upstream-Contact: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Source: https://github.com/tlaniapbx/tlania-example
+Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
+ License of the component (RPM License field kept): GPL-2.0-only.
+ Nothing was relicensed: every file keeps its original license and copyright header.
+ Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
+ endorsed by the Debian project.
+
+Files: *
+Copyright: 2026 Evert Daniel Romero Garrido
+           Issabel Foundation and contributors
+           PaloSanto Solutions S.A.
+License: GPL-2.0-only
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in /usr/share/common-licenses/GPL-2.
+
+Files: modules/example/js/vendor.min.js
+Copyright: <year> <holder, as written in the file header>
+License: Expat
+ <full license text>
+```
+
+Un párrafo `Files:` por fila de `THIRD_PARTY.md`, con la ruta del repositorio (no la instalada).
+Licencias en `/usr/share/common-licenses/` (GPL-2, GPL-3, LGPL-2.1, LGPL-3, Apache-2.0, …):
+remitir allí; el resto (Expat, BSD-*), texto completo.
+
+---
+
+## 6. El mecanismo de activadores de los módulos
+
+### 6.1 Qué trae un módulo
+
+1. `/usr/share/tlania/module_installer/<paquete binario>/` con `menu.xml`, `module.conf` y, si
+   los tiene, `setup/db/` (con `db.info`) y `setup/installer.php`.
+2. `Depends: tlania-framework (>= 5.0.0.30)` (para que el activador exista).
+3. El `postrm purge` de la sección 5.11. Nada más: ningún módulo declara `.triggers`, ni llama a
+   `tlania-menumerge`, `tlania-menuremove`, `tlania-dbprocess` o `installer.php` (R5).
+
+### 6.2 Qué hace tlania-framework
+
+- `debian/tlania-framework.triggers`: `interest-noawait /usr/share/tlania/module_installer` e
+  `interest-noawait /var/www/html`.
+- `postinst configure` y `postinst triggered` (nombre `/usr/share/tlania/module_installer`)
+  ejecutan `/usr/sbin/tlania-module-sync`; el nombre `/var/www/html` recarga el php-fpm de la capa
+  una vez por ejecución de dpkg (sustituye al `%transfiletriggerin` de opcache). Un módulo que
+  instala PHP bajo `/var/www/html` no recarga php-fpm por su cuenta.
+- La pasada: `flock` en `/run/lock/tlania-module-sync.lock` (espera hasta 600 s; sale con 75 si
+  no lo obtiene), registro en `/var/lib/tlania/modules/` (0755 root:root), bitácora
+  `/var/log/tlania/module-sync.log` (una línea por módulo y acción). Orden: el directorio de
+  tlania-framework primero, después los módulos por nombre.
+
+Tabla de decisión por módulo:
+
+| Estado | Acción |
+|---|---|
+| sin registro, ninguna base de `db.info` existe | `tlania-dbprocess install` |
+| sin registro, una base existe | nada: "needs attention" (install la renombraría); `--check` sale con 1 |
+| registro menor que `dpkg-query -W -f='${Version}'` | `tlania-dbprocess update <registro como V-R>` |
+| registro igual | nada (ninguna herramienta se ejecuta) |
+| estado `removed` y el paquete vuelve | `update` + menús de nuevo |
+| registro presente, directorio ausente | `tlania-menuremove` de `menu_remove`, estado `removed`, datos intactos |
+| petición `<pkg>.purge` | además `tlania-dbprocess delete` sobre la copia guardada, borra los `.db` sqlite con `deletable = yes` y el registro |
+
+Después de la base en cada aplicación: `menu_obsolete` (fallo = aviso), `tlania-menumerge
+menu.xml`, `installer.php` como asterisk (`setsid -w runuser -u asterisk -- /usr/bin/php …`;
+`always` en cada aplicación, `install` solo la primera; su fallo es un aviso y el registro se
+escribe igual, como el `%post` EL).
+
+Archivos de estado: `<pkg>.version` (versión Debian aplicada; escrita al final, temporal + `mv`),
+`<pkg>.d/` (copia de `module.conf` y de la carpeta `db`: la retirada corre cuando los archivos
+del paquete ya no están), `<pkg>.removed`, `<pkg>.purge`, `<pkg>.dbinstalled` (la base se
+instaló pero la pasada se cortó antes del registro: la siguiente hace `update`, nunca `install`).
+
+### 6.3 Hechos medidos (T15.2b, contenedor systemd, dpkg 1.22, 2026-11-22)
+
+| Situación | Observado |
+|---|---|
+| Otro paquete instala archivos en `/var/www/html` | `Processing triggers for tlania-framework`: un `postinst triggered` |
+| Módulo desempaquetado (install o upgrade) | una pasada por ejecución de dpkg (`install ok`, `update ok`) |
+| `dpkg -r` del módulo | el activador de archivo se dispara: una pasada, `removed ok` |
+| `dpkg --purge` de un módulo ya quitado (sin archivos) | el activador de archivo **no** se dispara; el `dpkg-trigger --no-await` del `postrm purge` sí: una pasada, `purged ok` |
+| `dpkg --purge` de un módulo instalado | una sola pasada hace `removed` y `purged` |
+| tlania-framework se desempaqueta a sí mismo | queda `unpacked`, no `triggers-pending`; su `configure` absorbe el activador y su pasada es la única |
+| Módulo y tlania-framework purgados en la misma ejecución | dpkg sale con 0, no hay pasada, el `postrm` del módulo no falla; la base sqlite del módulo queda en `/var/www/db` (lo que queda lo lista T15.5) |
+| Reinstalación con la misma versión | ninguna herramienta se ejecuta |
+
+Consecuencias para el escritor: el `postrm purge` del módulo es obligatorio (sin él la base
+queda); comprueba `/var/lib/tlania/modules` antes de escribir la petición (si el framework ya se
+purgó, el directorio no existe y no hay nada que pedir); `dpkg-trigger … || true`.
+
+### 6.4 Política de fallos
+
+- Un módulo que falla queda con su registro anterior, se reintenta en la siguiente pasada y no
+  detiene a los demás; `postinst` de tlania-framework siempre termina con 0.
+- `tlania-module-sync --check` sale con 1 mientras algún módulo esté pendiente (instalación,
+  actualización, retirada, purga o "needs attention"): es la aserción de las pruebas.
+- `tlania-menuremove` falla en un sistema con solo el framework (`paloACL::deleteIdResource`
+  borra de `acl_user_profile`, que crea tlania-system): el módulo no queda `removed` y `--check`
+  da 1. En una prueba de módulo con solo el framework, crear esas tablas como hace
+  `tlania-framework/tests/deb_trigger_lifecycle_test.sh` (o añadir tlania-system como hermano).
+- `tlania-dbprocess install` aplica todos los scripts de actualización que trae el paquete: un
+  módulo no trae scripts de versiones posteriores a la suya.
+
+### 6.5 Remove y purge de un módulo (D40)
+
+`remove`: se quitan los ids de `menu_remove` (y sus permisos); bases, archivos y registro se
+quedan (estado `removed`); una reinstalación hace `update`. `purge`: además se borran las bases
+de `db.info` (vía la pasada) y lo que el `postrm purge` del módulo borra por sí mismo.
+`upgrade`: ningún borrado (la clase de error de D16 no puede repetirse).
+
+### 6.6 tlaniapbx: `install_amp` después de todos los módulos (T15.4a)
+
+Decisión de esta guía, con medida: **autoactivador explícito** de `tlaniapbx`.
+
+`debian/tlaniapbx.triggers`:
+
+```
+interest-noawait tlaniapbx-install-amp
+```
+
+`postinst`: `configure` hace sus tareas propias y solo activa
+(`dpkg-trigger --no-await tlaniapbx-install-amp`); `triggered` ejecuta
+`/usr/libexec/tlaniapbx/run-install-amp` una vez.
+
+**[medido T15.3]** Paquetes de juguete en `debian:13` (dpkg 1.22, apt 3.0): A con
+`interest-noawait zz-late` (y, para comparar, `interest-noawait` sobre un directorio de hooks) y
+`dpkg-trigger --no-await zz-late` en su `configure`; B (`Depends: A`) con un archivo en ese
+directorio; C (`Depends: B`).
+
+| Operación | Orden observado |
+|---|---|
+| `apt-get install ./A ./B ./C` | `configure` de A, B, C; después **una** `Processing triggers for A` (`triggered [zz-late]`), con B ya `installed` y su hook presente |
+| `dpkg -i A` (reinstalación sola) | `configure` de A y su `triggered` al final de la misma ejecución |
+| `dpkg -i B` (actualización sola de B) | `configure` de B y un `triggered` de A por el archivo del hook |
+| `dpkg --purge B C` | un `triggered` de A por el hook desaparecido |
+
+El autoactivador da la garantía del `%posttrans` EL dentro de una ejecución de dpkg: el hook
+`50-pbx-sso` de tlania-pbx está presente y tlania-pbx configurado cuando corre `install_amp`. El
+interés de archivo sobre `/usr/share/tlania/post-install-amp.d` **no** se usa: las dos últimas filas
+muestran que volvería a ejecutar `install_amp` en cada actualización o purga de tlania-pbx, cosa
+que el RPM no hacía. Límites: si apt reparte una transacción grande en varias ejecuciones de dpkg,
+cada una procesa sus activadores al final (W1 lo comprueba en su prueba de ciclo de vida con el
+conjunto real); `dpkg-trigger` fuera de una ejecución de dpkg falla sin `--by-package`
+[no medido]: las pruebas que ejecutan el `postinst` directamente siguen usando
+`TLANIA_SCRIPTLET_TEST=1`.
+
+---
+
+## 7. CI y contrato de las pruebas
+
+### 7.1 Archivos de CI por repositorio
+
+| Archivo | Dueño | Qué es | Cuándo |
+|---|---|---|---|
+| `.github/workflows/deb13.yml` | padre | job `deb13` en `debian:13` (`--privileged`) + `gitleaks`; clona `tlania-framework`, `tlania-email_admin` y `tlania-config_helpers` junto al repositorio (misma rama, si no `main`) | siempre; copia idéntica en todos |
+| `.github/ci/deb13.sh` | padre | construye, lintian, instala, ejecuta las pruebas | siempre; copia idéntica en todos |
+| `.github/ci/deps` | escritor | paquetes que necesitan **las pruebas**, uno por línea con `# motivo` | cuando una prueba usa algo que no trae el paquete (php, sqlite3, shellcheck, mariadb-server…) |
+| `.github/ci/skip` | escritor | `<ruta o dir/>  # motivo`: pruebas que aquí no pueden correr (PBX real, VM de laboratorio, red, systemd como PID 1) | cada prueba saltada con motivo; nunca para ocultar un fallo |
+| `.github/ci/asroot` | escritor | `<ruta>  # motivo`: pruebas que corren como root | estado instalado, ciclo de vida con dpkg, `sudo` real |
+| `.github/ci/siblings` | escritor | repositorios hermanos cuyos paquetes se construyen e instalan antes (orden de construcción), sin lintian | cuando `Depends` nombra un paquete de otro repositorio de Tlania |
+| `.github/ci/noinstall` | escritor | binarios construidos y probados pero no instalados | metapaquetes o binarios cuyas dependencias no están en la CI |
+| `.github/ci/prebuild` | escritor | ejecutable que prepara un árbol aparte (quilt) | solo `tlania-asterisk` |
+
+`siblings` y `noinstall` no figuran en la lista de superficies de T15.4 (solo
+`{deps,skip,asroot}`): el padre los añade a la superficie de cada escritor (sección 11). Un
+hermano solo funciona si `deb13.yml` lo clona: hoy `tlania-framework`, `tlania-email_admin`,
+`tlania-config_helpers`. Para un módulo: `siblings` = `tlania-config_helpers` y después
+`tlania-framework`. Un `Depends` sobre un paquete de un repositorio que el flujo no clona
+(`tlaniapbx`, `tlania-pbx`, `tlania-system`, `tlania-asterisk`…) deja la instalación sin
+resolver: el escritor lo informa como hueco (no edita `deb13.yml`) y, mientras tanto, pone el
+binario en `noinstall` y marca en `skip` las pruebas de estado instalado con el motivo
+"needs <paquete> in CI (parent gap)".
+
+Formato (piloto `tlania-framework/.github/ci/`):
+
+```
+# .github/ci/deps
+shellcheck      # tests/deb_package_test.sh (maintainer scripts)
+php8.4-cli      # php -l and the PHP tests
+php8.4-xml      # simplexml in the menu.xml check
+sqlite3         # tests/deb_installed_test.sh (menu rows)
+```
+
+```
+# .github/ci/asroot
+tests/deb_installed_test.sh   # owners, statoverrides and the module pass of the installed package
+tests/deb_lifecycle_test.sh   # removes, purges and reinstalls the built package with dpkg
+```
+
+```
+# .github/ci/siblings
+tlania-config_helpers  # Depends: tlania-config-helpers (platform layer, D42)
+tlania-framework       # Depends: tlania-framework (module trigger, D25)
+```
+
+### 7.2 Qué hace `deb13.sh` (para escribir pruebas que encajen)
+
+1. `apt-get install` de `build-essential devscripts lintian fakeroot sudo procps bash findutils
+   diffutils file util-linux tar gzip git python3`, después `deps`, después
+   `apt-get build-dep ./`.
+2. Hermanos: `dpkg-buildpackage -us -uc -b` en `../<hermano>` → `ci-out/siblings/`.
+3. `prebuild` si existe; `dpkg-buildpackage -us -uc -b`; copia `.deb`, `.changes`, `.buildinfo`
+   a `ci-out/`.
+4. `lintian --fail-on error --info ci-out/*.changes` (los errores fallan; avisos al registro).
+5. `apt-get install` de hermanos + paquetes propios (menos `noinstall`); falla si alguno no queda
+   instalado.
+6. Pruebas: `find` de `*_test.php`, `*_test.sh`, `check-*.sh`, `check_*.sh`, `test_*.py`,
+   `*_test.lua` en todo el repositorio, ordenadas; como usuario `ci` (`sudo -u ci -H env
+   HOME=/home/ci TLANIA_DEB_DIR=…`), o como root si están en `asroot`; 600 s por prueba.
+   `TLANIA_DEB_DIR` = `ci-out/` (los `.deb` propios; los de hermanos en `ci-out/siblings/`).
+7. Sin systemd como PID 1: `deb-systemd-invoke` no hace nada y no falla.
+8. No ejecuta piuparts (sección 8.2).
+
+### 7.3 Contrato de las pruebas de empaquetado
+
+- Leen el paquete construido, nunca el spec: `dpkg-deb -f <deb> <Campo>`, `dpkg-deb -c`
+  (lista, dueño, modo), `dpkg-deb -I`, `dpkg-deb -e` (scripts del mantenedor, `conffiles`,
+  `triggers`), `dpkg-deb -x` (contenido). La versión sale de
+  `dpkg-parsechangelog -l debian/changelog -S Version`.
+- Fallan, nunca se saltan, si `TLANIA_DEB_DIR` no está definido o no tiene el `.deb`.
+- Corren como usuario normal; lo que necesita root va en otra prueba listada en `asroot`.
+- Las pruebas que fijaban el `Release` del spec pasan a comprobar la versión del changelog
+  (`dpkg --compare-versions "$ver" ge 5.0.0.7`).
+- Solo herramientas que existen en `debian:13` con `deps` (nada exclusivo de la máquina de
+  desarrollo).
+- Nombre: el que da el bloque (`tests/packaging_test.sh`, `tests/r1_packaging_test.sh`, …), o
+  `tests/deb_package_test.sh` en un repositorio nuevo.
+
+Plantilla `tests/packaging_test.sh` (patrón de `tlania-framework/tests/deb_package_test.sh`):
+
+```bash
+#!/bin/bash
+# shellcheck disable=SC2016  # check() evaluates its condition text later, in eval
+# Built .deb of tlania-example (R2-R5, R9): control fields, contents, modes and maintainer
+# scripts read with dpkg-deb from the package itself (no spec parsing).
+# Packages: $TLANIA_DEB_DIR (exported by .github/ci/deb13.sh). Fails, never skips, when unset.
+set -u
+top=$(cd "$(dirname "$0")/.." && pwd)
+pass=0; fail=0
+ok()  { pass=$((pass + 1)); echo "PASS: $*"; }
+bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
+check() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
+finish() { echo "tests: pass=$pass fail=$fail"; [ "$fail" -eq 0 ]; exit $?; }
+
+P=tlania-example
+[ -n "${TLANIA_DEB_DIR:-}" ] || { bad "TLANIA_DEB_DIR names the directory of the built packages"; finish; }
+ver=$(dpkg-parsechangelog -l "$top/debian/changelog" -S Version 2>/dev/null)
+deb=$TLANIA_DEB_DIR/${P}_${ver}_all.deb
+[ -f "$deb" ] || { bad "built package $(basename "$deb") in $TLANIA_DEB_DIR"; finish; }
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+dpkg-deb -c "$deb" | awk '{ print $1, $2, $6 }' | sed 's| \./| /|' > "$T/list"
+dpkg-deb -e "$deb" "$T/ctl"
+has()   { awk '{ print $3 }' "$T/list" | grep -qx "$1"; }
+field() { dpkg-deb -f "$deb" "$1"; }
+inst=/usr/share/tlania/module_installer/$P
+
+# control fields (D24, R2, R3)
+check "version continues the RPM line (5.0.0-7 -> 5.0.0.8 or later)" 'dpkg --compare-versions "$ver" ge 5.0.0.8'
+check "changelog distribution trixie" '[ "$(dpkg-parsechangelog -l "$top/debian/changelog" -S Distribution)" = trixie ]'
+check "source format 3.0 (native)" '[ "$(cat "$top/debian/source/format")" = "3.0 (native)" ]'
+check "Architecture: all" '[ "$(field Architecture)" = all ]'
+dep=$(field Depends)
+for p in tlania-framework tlania-config-helpers php8.4-sqlite3; do
+    check "Depends names $p" 'tr "," "\n" <<< "$dep" | grep -qE "^ *$p( |\$)"'
+done
+check "R3: no Provides/Replaces/Breaks/Conflicts" '[ -z "$(for f in Provides Replaces Breaks Conflicts; do field $f; done)" ]'
+check "R3: no relation names issabel or elastix" '! { field Depends; field Recommends; field Suggests; } | grep -qiE "issabel|elastix"'
+
+# contents (R9, D25)
+check "installer directory without version" 'has "$inst/menu.xml" && has "$inst/module.conf"'
+check "module.conf names the menus removed with the package" 'dpkg-deb --fsys-tarfile "$deb" | tar -xO ".$inst/module.conf" | grep -qx "menu_remove=example"'
+check "R9: nothing under /usr/local, /tftpboot or /etc/init.d" '! awk "{print \$3}" "$T/list" | grep -qE "^/(usr/local|tftpboot|etc/init\.d)(/|$)"'
+check "every file root:root in the archive (R7)" '! awk "\$2 != \"root/root\"" "$T/list" | grep -q .'
+check "no world-writable file" '! awk "\$1 ~ /^-.......w/" "$T/list" | grep -q .'
+
+# maintainer scripts (R4, R5)
+for s in postinst prerm postrm; do
+    [ -f "$T/ctl/$s" ] || continue
+    check "$s: shellcheck -s sh clean" 'shellcheck -s sh "$T/ctl/$s" >/dev/null'
+    check "$s: never runs the menu/DB tools (R5)" '! grep -qE "tlania-(menumerge|menuremove|dbprocess)|installer\.php" "$T/ctl/$s"'
+done
+check "postrm purge files the purge request and activates the trigger" \
+    'grep -q "$P.purge" "$T/ctl/postrm" && grep -q "dpkg-trigger --no-await /usr/share/tlania/module_installer" "$T/ctl/postrm"'
+finish
+```
+
+### 7.4 Prueba como root: estado instalado y ciclo de vida
+
+Como `tests/deb/lifecycle.sh` (tlania-distro) todavía no existe (sección 11), cada repositorio
+lleva su prueba como root, listada en `asroot`, que corre sobre el paquete que `deb13.sh` acaba de
+instalar y lo deja instalado al terminar (las pruebas siguientes lo esperan así):
+
+1. Estado instalado: `dpkg-query -W -f='${db:Status-Status}' <paquete>` = `installed`; dueños y
+   modos (`stat -c '%U:%G %a'`) y `dpkg-statoverride --list`; drop-ins habilitados
+   (`/etc/apache2/conf-enabled/…`); filas del módulo en `/var/www/db/menu.db`
+   (`sqlite3 /var/www/db/menu.db "select count(*) from menu where id='<id>'"`); registro
+   `/var/lib/tlania/modules/<paquete>.version` = versión instalada; `tlania-module-sync --check`
+   sale con 0; cada archivo de otro paquete fijado por R6 es idéntico byte a byte (`cmp` con una
+   copia tomada antes, o con el original del paquete dueño en `/usr/share/…`).
+2. Ciclo (como `tlania-framework/tests/deb_trigger_lifecycle_test.sh`, con el `.deb` real de
+   `$TLANIA_DEB_DIR`): sembrar un dato de usuario → `dpkg -r` (menús fuera, datos intactos,
+   registro `removed`) → `dpkg -i` (acción `update` en la bitácora, nunca `install`; datos intactos)
+   → `dpkg --purge` (bases y datos propios fuera, registro fuera, `dpkg` sale con 0) → `dpkg -i`
+   final para dejarlo instalado. Si el sistema solo tiene el framework, crear antes
+   `acl_user_profile`/`acl_profile_properties` (sección 6.4).
+3. Lo que necesita systemd como PID 1 (arranque de unidades, `tmpfiles` reales, reinicios) va en
+   una prueba aparte listada en `skip` con el motivo "needs systemd as PID 1; run in a
+   tlania/base:deb13 container", y el escritor la ejecuta a mano en `tlania/base:deb13`
+   (patrón `tlania-asterisk/tests/deb_lifecycle_test.sh`) e informa el resultado.
+
+### 7.5 Reproducir la CI en la máquina de desarrollo
+
+Desde el directorio que contiene los repositorios (`~/github/Tlania`), con copia de trabajo
+limpia y fuera del árbol cuando haga falta escribir:
+
+```sh
+S=$(mktemp -d)
+cp -a tlania-config_helpers tlania-framework tlania-example "$S/"
+sudo docker run --rm --privileged -v "$S":/w -w /w/tlania-example debian:13 \
+    bash .github/ci/deb13.sh
+```
+
+Si `deb13.sh` aún no está en el repositorio (lo sincroniza el padre antes de lanzar a los
+escritores), se usa la copia de `tlania-config_helpers/.github/ci/deb13.sh` desde el directorio
+temporal, sin copiarla al repositorio. El directorio temporal se informa al padre para borrarlo.
+
+### 7.6 Retirada del spec y de la CI EL
+
+Cuando el job `deb13` del commit de cabeza está verde (lo confirma el padre), en un commit
+propio: `git rm <repo>.spec .github/workflows/el10.yml .github/ci/el10.sh`. Las pruebas que solo
+leían el spec se reescriben (sección 7.3) o se borran si su contenido ya lo cubre otra prueba
+(listar cuáles en el informe). Los árboles `build/2.5`, `build/4.0`, `build/5.0` no están en la
+superficie: no se tocan (sección 11).
+
+---
+
+## 8. Política de lintian y piuparts
+
+### 8.1 lintian
+
+- **0 errores** (`--fail-on error` en la CI). Avisos: se intenta 0; los que quedan se corrigen o
+  se anulan con motivo. Antes de entregar, `lintian --info --pedantic` sobre el `.changes`
+  (como T15.1: 0 E / 0 W).
+- Cada override lleva un comentario con el motivo (sección 5.14). Nunca se anula una etiqueta de
+  scripts del mantenedor (`maintainer-script-*`, `postrm-*`, `command-with-path-in-maintainer-script`,
+  `systemd-service-file-*`…): se corrige el script. Única excepción medida, con motivo:
+  `apache2-reverse-dependency-calls-wrapper-script a2dissite [postinst:*]` del framework
+  (`apache2_invoke dissite` no actúa en `postinst`).
+- `bad-distribution-in-changes-file` no se puede anular: por eso la distribución es `trixie`.
+
+Clases de override esperadas (de la salida real de los pilotos):
+
+| Etiqueta | Motivo admitido | Dónde |
+|---|---|---|
+| `dir-or-file-in-var-www [var/www/*]` | raíz web de Tlania por diseño (D28, S-WEB) | framework, todo módulo web |
+| `non-standard-apache2-configuration-name … [etc/apache2/conf-available/*]` | nombre de producto que la capa nombra | quien trae confs de Apache |
+| `web-application-works-only-with-apache * [etc/apache2/conf-available/*]` | Apache es el único servidor admitido (D28) | idem |
+| `apache2-reverse-dependency-calls-wrapper-script a2dissite [postinst:*]` | ver arriba | solo framework |
+| `package-installs-apt-preferences` | pin de Tlania | solo tlania-release |
+| `package-name-doesnt-match-sonames`, `shared-library-lacks-prerequisites`, `library-not-linked-against-libc` | bibliotecas privadas y módulos de Asterisk | solo tlania-asterisk |
+| `shell-script-fails-syntax-check`, `no-manual-page`, `national-encoding` | ayudantes y ejemplos de upstream, con ruta | compilados, con ruta exacta |
+| bibliotecas incluidas (Smarty, PEAR, TCPDF, Chart.js, JS minificado sin fuente, libGeoIP) | código de terceros listado en `THIRD_PARTY.md` | T15.6 las confirma etiqueta a etiqueta |
+
+Una etiqueta fuera de esta tabla se corrige; si el escritor cree que debe anularse, lo informa al
+padre con la salida de lintian.
+
+### 8.2 piuparts
+
+No corre en `deb13.sh` (sección 11). El escritor lo ejecuta a mano una vez por paquete, en
+`debian:13`, con los `.deb` propios y los de los hermanos:
+
+```sh
+SUDO_FORCE_REMOVE=yes piuparts --no-upgrade-test -d trixie \
+    --ignore=/etc/mysql/ --ignore=/etc/mysql/debian.cnf \
+    --ignore-regex='^/var/lib/mysql(/.*)?$' \
+    ci-out/siblings/*.deb ci-out/*.deb
+```
+
+Medido en el piloto: `sudo` se niega a desinstalarse cuando root no tiene contraseña y piuparts
+quita las dependencias al final → `SUDO_FORCE_REMOVE=yes`; `mariadb-server` conserva sus bases al
+purgarse → los `--ignore` de `/etc/mysql` y `/var/lib/mysql`. Resultado esperado:
+`PASS: Installation and purging test`. La actualización entre dos `.deb` locales no la hace
+piuparts (`--no-upgrade-test`): la cubre la prueba de ciclo de vida y el seam T15.5.
+
+---
+
+## 9. Errores encontrados por los pilotos
+
+| # | Error | Qué hacer | Fuente |
+|---|---|---|---|
+| 1 | `apache2_invoke dissite/disconf/dismod` no hace nada en `postinst` | en `postinst` `a2dissite -m -q` + override con motivo; deshacer en `prerm remove` con `apache2_invoke en*` | framework `postinst:98-106`, `docs/packaging.md` §8 |
+| 2 | dpkg no dispara el activador de archivo en un purge sin archivos | `postrm purge` con `dpkg-trigger --no-await` | T15.2b, sección 6.3 |
+| 3 | Un conffile editado por un ayudante rompe la actualización ("end of file on stdin at conffile prompt") | ucf (sección 5.13) | tlania-release, T16.1 |
+| 4 | lintian no deja anular `bad-distribution-in-changes-file` | distribución `trixie` | los cuatro pilotos |
+| 5 | `php-script-but-no-php-cli-dep` (error) aunque `php8.4-cli` provea `php-cli` | nombrar `php-cli` | framework `docs/packaging.md` §1 |
+| 6 | `dh_fixperms` quita el bit de ejecución bajo `/usr/share` y deja bits extraños en datos | `execute_after_dh_fixperms` con `chmod` explícito | framework `rules`; extras (apéndice A) |
+| 7 | En compat 13 `dh_installsysusers` no está en la secuencia | `Build-Depends: dh-sequence-installsysusers` | framework, asterisk |
+| 8 | El usuario de sysusers llega tarde para el `chown` del `postinst` | `systemd-sysusers <paquete>.conf` antes de los `chown`/overrides | framework/asterisk `postinst` |
+| 9 | `dpkg-statoverride --list` muestra el modo sin el cero inicial (`755`) | comparar con `0?755` | framework `docs/packaging.md` §8 |
+| 10 | Tras `purge` el pool php-fpm seguía como asterisk | `postrm purge` recarga `php8.4-fpm.service` (nombre literal) | framework `postrm:50-54` |
+| 11 | `tlania-dbprocess` escribe `1_sqlFile.sql` en la carpeta que recibe | la pasada usa una copia; un módulo nunca le pasa su directorio | framework §8 |
+| 12 | `tlania-dbprocess install` renombra un `settings.db` vacío que él mismo abrió | limpieza en el `postinst` del framework; corrección en el código pendiente | framework §8 |
+| 13 | `tlania-menuremove` falla sin las tablas de tlania-system | crear las tablas en la prueba o hermano tlania-system | framework §8, sección 6.4 |
+| 14 | `cron` ignora en `/etc/cron.d` los nombres con punto | `tlania.cron` → `tlania`; `tlania-portknock.cron` → `tlania-portknock` | framework `rules` |
+| 15 | **[medido T15.3]** `run-parts --test` acepta `tlaniaPBX`; `run-parts --lsbsysinit` no (solo minúsculas) | `/etc/cron.hourly` usa `run-parts` sin `--lsbsysinit` (`/etc/crontab`): el nombre mixto vale; los nombres nuevos, en minúsculas | contenedor `debian:13` |
+| 16 | Un archivo de prueba que asume root (`logrotate -d` con `su asterisk`) falla como `ci` | comprobar `id -u` dentro de la prueba o listarla en `asroot` | L26 |
+| 17 | `/run/lock` puede no existir en un chroot; sin systemd `deb-systemd-invoke` no hace nada | crear el directorio antes de usarlo; no esperar servicios en la CI | framework §8 |
+| 18 | `sudo` no se desinstala en piuparts; mariadb deja sus bases | banderas de la sección 8.2 | framework §8 |
+| 19 | `/etc/vsftpd.conf` es conffile de vsftpd; `/etc/default/tftpd-hpa` lo reescribe el `postinst` de tftpd-hpa | no editarlos: preseed/debconf o drop-in de unidad; prueba byte a byte | L20 |
+| 20 | `main.cf`/`master.cf` no son conffiles en trixie (solo `.proto`); `imapd.conf`/`cyrus.conf` sí (cyrus-common) | `postconf` sobre `main.cf`/`master.cf`; Cyrus según T14.5 | L21 |
+| 21 | festival de Debian no trae unidad ni `festival_server` y es dueño de `festival.scm` | unidad propia de Tlania `festival.service` (`festival --server /etc/tlania/festival/tlania.scm` como asterisk) | L20, L24 |
+| 22 | `default-ssl.conf` es conffile de apache2 | sitio propio `sites-available/tlania-ssl.conf` (`file.apache_ssl_vhost`) | L22 |
+| 23 | Asterisk no se reinicia en una actualización | `--no-stop-on-upgrade` + bandera `/run/asterisk/restart-pending` | D46, T15.1 |
+| 24 | La red del espejo es lenta (pila web: 18 min) | reutilizar el contenedor entre iteraciones | framework §8 |
+| 25 | Los `.deb` de hermanos que el flujo no clona no se instalan en la CI | `noinstall` + `skip` con motivo, hueco al padre | sección 7.1 |
+
+---
+
+## 10. Correspondencia de scriptlets EL → Debian
+
+| RPM | Debian |
+|---|---|
+| `%pre` con `preversion.info` / `rpm -q` | `postinst configure "$2"` (`$2` = versión anterior o vacío) |
+| `%post` con `$1 -eq 1` / `$1 -eq 2` | `postinst configure` con `[ -z "$2" ]` / `[ -n "$2" ]`; idempotente |
+| `%preun` con `$1 -eq 0` | `prerm remove` (detener, deshabilitar drop-ins); datos nunca |
+| `%postun` | `postrm remove` (nada destructivo) / `postrm purge` (datos propios) |
+| `%posttrans`, orden entre paquetes | activador de archivo de tlania-framework; autoactivador explícito en tlaniapbx (sección 6.6) |
+| `%triggerin -- <paquete>` | activador de archivo sobre una ruta del otro paquete (`interest-noawait <ruta>`) |
+| `%transfiletriggerin -- /var/www/html` | el `interest-noawait /var/www/html` del framework (nada en los módulos) |
+| `%systemd_post/preun/postun` | `dh_installsystemd` |
+| `systemd-sysusers`, `useradd` | `debian/<paquete>.sysusers` + `dh-sequence-installsysusers` |
+| `systemd-tmpfiles --create` | `debian/<paquete>.tmpfiles` |
+| `%attr(…, asterisk, asterisk)` | `dpkg-statoverride` en `postinst` (R7) |
+| `%config(noreplace)` | conffile automático de todo lo que va bajo `/etc` |
+| `%config` editado por un ayudante | ucf (sección 5.13) |
+| `menumerge`, `dbprocess`, `installer.php` | `module.conf` + la pasada (R5) |
+| `semanage`, `restorecon`, `*.cil` | eliminar (AppArmor tal cual, D32) |
+| `systemctl preset` | eliminar (R8) |
+| `Obsoletes/Provides issabel-*` | eliminar (R3) |
+
+---
+
+## 11. Pendientes del padre (no son del escritor)
+
+El escritor no los resuelve ni los rodea; si le afectan, los nombra en su informe.
+
+1. `tests/deb/lifecycle.sh` de tlania-distro no existe (fase 15 líneas 93 y 100); mientras
+   tanto, la prueba de ciclo de vida es por repositorio (sección 7.4).
+2. `deb13.sh` no ejecuta piuparts ni tiene perfil de lintian (fase 15 línea 101); `deb13.yml`
+   solo clona tres hermanos, así que `siblings` no sirve para `tlaniapbx`, `tlania-pbx`,
+   `tlania-system`, `tlania-reports`, `tlania-agenda`, `tlania-asterisk`.
+3. `siblings` y `noinstall` faltan en la superficie de T15.4 (fase 15 línea 120).
+4. `deb13.yml`/`deb13.sh` aún no están en los repositorios de W1-W6 (solo `el10.*`).
+5. Árboles heredados `build/**/*.spec` fuera de la superficie; la salida de la fase exige
+   "No `.spec` left".
+6. Framework: `Depends: tlania-config-helpers (>= 5.0.0.9)` frente al `>= 5.0.0.10` de esta
+   guía; `tlania-module-sync` y `module.conf` en `debian/` en vez de `additionals/` y junto a
+   `menu.xml`; `tlania-ssl.conf` es conffile y los ayudantes le insertan `ServerName`.
+7. R2 pide la distribución `tlania-13-testing`; los pilotos y esta guía usan `trixie` (lintian).
+8. T15.4c dice que extras, my-extension y control-panel no llevan más script que la petición de
+   purga; esta guía añade el borrado de los datos que el código del módulo crea fuera de
+   `db.info` (`meet.db` de extras), porque el Verify de T15.4c exige "purge → database dropped".
+9. T15.4b da `tlania-config-helpers` 5.0.0.5; el paquete ya va por 5.0.0.10.
+10. El inventario §6 da `php-simplepie`; en trixie el paquete es `libphp-simplepie`.
+
+---
+
+## Apéndice A. Ensayo: tlania-extras con esta guía
+
+Verificación de T15.3 ("a writer brief assembled only from the guide and one T15.4 block is
+enough to package tlania-extras in a dry run"). Brief armado: esta guía + T15.4c (W3) + la
+superficie de T15.4. Repositorio real recorrido en solo lectura (`tlania-extras`, rama
+`debian13`, 7b495bc); el `debian/` del ensayo se escribió y construyó en una copia temporal.
+
+### A.1 Lo que tiene el repositorio
+
+`tlania-extras.spec` (5.0.0-6): copia `modules/meet` a `/var/www/html/modules/` y `menu.xml` a
+`module_installer/<nombre>-<versión>-<release>/`; `%post` `tlania-menumerge`; `%preun`
+(`$1 -eq 0`) `tlania-menuremove extras`; `Requires: tlania-framework >= 5.0.0-7, php-pdo`;
+`Recommends: php-mbstring, postfix`; `Obsoletes/Provides: issabel-extras`. `meet.db` la crea el
+propio módulo (`modules/meet/configs/default.conf.php:23`, `CREATE TABLE IF NOT EXISTS` en
+`index.php:159,256`); no hay `setup/`. `menu.xml` (ids `extras` y `meet`) y
+`modules/meet/themes/default/new.tpl` tienen bit de ejecución. `THIRD_PARTY.md`: jQuery TE 1.4.0
+(JS GPL-2.0-or-later, CSS MIT). CI: solo `el10.yml`/`el10.sh`. Pruebas: `packaging_test.sh`
+(lee el spec), `meet_test.php`, `jquery3_compat_test.php`, y las dos puertas del padre.
+
+### A.2 Decisiones que encontró el escritor y dónde las responde la guía
+
+| # | Decisión | Respuesta | Dónde |
+|---|---|---|---|
+| 1 | Nombre de fuente y binario | `tlania-extras` | §3.1 |
+| 2 | Versión y distribución | `5.0.0.7`, `trixie` | §3.1, R2 |
+| 3 | Formato | `3.0 (native)` | §5.1 |
+| 4 | Sección, arquitectura | `web`, `all` | §3.2 |
+| 5 | `php-pdo` | `php8.4-sqlite3` (PDO SQLite) | §4 fila 5 |
+| 6 | `php-mbstring` (Recommends) | `php8.4-mbstring` | §4 fila 9 |
+| 7 | ¿`php-cli`? | no: el paquete no trae scripts PHP ejecutables (lintian no lo pidió) | §3.3 |
+| 8 | Restricción sobre el framework | `tlania-framework (>= 5.0.0.30)`, no `5.0.0-7` | R1, §3.2 |
+| 9 | ¿`tlania-config-helpers`? | sí, `(>= 5.0.0.10)` | §3.2 |
+| 10 | `Obsoletes/Provides: issabel-extras` | se eliminan; la prueba afirma su ausencia | R3 |
+| 11 | Directorio de instalación | `/usr/share/tlania/module_installer/tlania-extras/` sin versión | §5.7 |
+| 12 | Dónde va `module.conf` en el repositorio | raíz, junto a `menu.xml` | §5.7 |
+| 13 | Valores de `module.conf` | `menu_remove=extras`, `installer=none`, `db=` vacío | bloque T15.4c, §5.8 |
+| 14 | `%post` menumerge / `%preun` menuremove | eliminados: los hace la pasada (R5) | §6 |
+| 15 | ¿`postinst`/`prerm`? | ninguno (debhelper genera lo suyo) | §5.9 |
+| 16 | `postrm` | `purge`: petición + `dpkg-trigger`; resto de casos vacío | §5.11 |
+| 17 | `meet.db` en el purge (no la declara ningún `db.info`) | `rm -f /var/www/db/meet.db` en `postrm purge` | §5.11 ("data this package's code created") |
+| 18 | ¿Dueños especiales? | no: `meet.db` la crea PHP como asterisk en `/var/www/db` (del framework) | R7 |
+| 19 | Bits de ejecución en `menu.xml` y `new.tpl` | `execute_after_dh_fixperms` a 0644 | §5.6, §9 fila 6 |
+| 20 | ¿Recargar php-fpm al instalar? | no: el activador `/var/www/html` del framework lo hace | §6.2 |
+| 21 | lintian | 1 override `dir-or-file-in-var-www` con motivo | §8.1 |
+| 22 | `debian/copyright` | `Files: *` GPL-2.0-only + jquery-te JS GPL-2.0-or-later + CSS Expat | §5.15, R10 |
+| 23 | Prueba de empaquetado | reescribir `tests/packaging_test.sh` sobre `$TLANIA_DEB_DIR`; las comprobaciones de fuentes del módulo (`php -l`, sin PHPMailer, CSRF…) se quedan | §7.3 |
+| 24 | Fijación del `Release 6` | → `dpkg --compare-versions "$ver" ge 5.0.0.7` | §7.3 |
+| 25 | Prueba como root | `tests/deb_lifecycle_test.sh` (asroot): filas `extras`/`meet` presentes, remove → filas fuera y `meet.db` intacta, reinstalación `update`, purge → `meet.db` fuera; tablas de tlania-system creadas antes | §7.4, §6.4 |
+| 26 | `.github/ci/deps` | `shellcheck`, `php8.4-cli`, `php8.4-xml`, `php8.4-sqlite3`, `sqlite3` | §7.1 |
+| 27 | `.github/ci/siblings` | `tlania-config_helpers`, `tlania-framework` (los dos los clona `deb13.yml`) | §7.1 |
+| 28 | `deb13.yml`/`deb13.sh` ausentes | no los crea: los sincroniza el padre; para probar en local, copia de config_helpers en temporal | §7.5, §11 |
+| 29 | Borrar spec y `el10.*` | después del job verde, commit propio | §7.6 |
+| 30 | `build/2.5`, `build/4.0` (specs heredados) | no se tocan | §7.6, §11 |
+| 31 | `README.md` | sección de construcción e instalación Debian (en español) | R10 |
+| 32 | `no_external_endpoints_test.sh` (issabel.video) | puerta del padre; no se toca | T15.4 superficies |
+| 33 | `Recommends: postfix` | se mantiene (el bloque lo pide) | bloque T15.4c |
+
+Ninguna decisión quedó sin respuesta. Durante el ensayo la guía se amplió con: la regla de datos
+creados en tiempo de ejecución fuera de `db.info` (#17), los bits de ejecución (#19), el uso de
+`siblings`/`noinstall` y su hueco de superficie (#27), el caso de la CI sin `deb13.*` (#28),
+los árboles `build/` (#30) y la creación de las tablas de tlania-system en la prueba (#25).
+
+### A.3 Construcción del ensayo
+
+**[medido T15.3]** Copia temporal de `tlania-extras` (`git archive HEAD`) con el `debian/` de las
+plantillas de la sección 5 (control 5.3, rules 5.6, install 5.7, `module.conf` 5.8, postrm 5.11,
+override 5.14, copyright 5.15, changelog 5.2), construida en `debian:13` con
+`dpkg-buildpackage -us -uc -b` y revisada con `lintian --info --pedantic`:
+
+- construcción correcta: `tlania-extras_5.0.0.7_all.deb`, `Depends: php8.4-sqlite3,
+  tlania-config-helpers (>= 5.0.0.10), tlania-framework (>= 5.0.0.30)`, `Recommends:
+  php8.4-mbstring, postfix`, `Section: web`, `Architecture: all`;
+- `lintian --info --pedantic` sobre el `.changes`: código 0, ninguna línea E/W (el override
+  `dir-or-file-in-var-www` cubre `var/www/html/modules/meet`; no hizo falta `php-cli`);
+- `dpkg-deb -c`: todo `root/root`, ningún archivo con bit de ejecución (el
+  `execute_after_dh_fixperms` quitó el de `menu.xml` y `new.tpl`); directorio
+  `/usr/share/tlania/module_installer/tlania-extras/` sin versión;
+- `shellcheck -s sh debian/tlania-extras.postrm`: limpio.
+
+No se instaló ni se recorrió el ciclo de vida (necesita los `.deb` de tlania-framework y
+tlania-config-helpers; es trabajo del escritor W3 con la sección 7.4). El `debian/` del ensayo no
+se copió al repositorio.
