@@ -1,28 +1,28 @@
-# S-DB — MariaDB 11.8 trixie defaults vs the Tlania bootstrap; odbc-mariadb DSN
+# S-DB — Valores por defecto de MariaDB 11.8 en trixie frente al bootstrap de Tlania; DSN de odbc-mariadb
 
-## Status
-**DONE (2026-11-21).** Every hypothesis measured in `tl13-base-1` after ENV-docker steps 1-5. Observed output below; scratch objects dropped afterwards and root restored to socket auth before S-WEB reused the container.
+## Estado
+**HECHO (2026-11-21).** Todas las hipótesis se midieron en `tl13-base-1` después de los pasos 1-5 de ENV-docker. Salida observada abajo; los objetos temporales se eliminaron después y root volvió a la autenticación por socket antes de que S-WEB reutilizara el contenedor.
 
-Executed (in `tl13-base-1`):
+Ejecutado (en `tl13-base-1`):
 ```
 mariadb -e "SELECT VERSION(); SHOW CREATE USER root@localhost; SELECT @@sql_mode, @@character_set_server, @@collation_server, @@innodb_strict_mode, @@default_storage_engine, @@socket"
 dpkg -L odbc-mariadb | grep -E '\.so|odbcinst'; cat /etc/odbcinst.ini; command -v mysql mysqldump mariadb pidof; ls -l /sbin/pidof
 ```
 
-## Question
-What are the trixie defaults (root auth plugin, `sql_mode`, charset/collation, InnoDB strict) and which statements of the framework and tlaniaPBX bootstrap fail or behave differently? Where is the `odbc-mariadb` driver and does a DSN work with `isql`?
+## Pregunta
+¿Cuáles son los valores por defecto de trixie (plugin de autenticación de root, `sql_mode`, charset/collation, InnoDB strict) y qué sentencias del bootstrap del framework y de tlaniaPBX fallan o se comportan distinto? ¿Dónde está el driver `odbc-mariadb` y funciona un DSN con `isql`?
 
-## What the bootstrap does [read]
-- **Root authentication** — `tlania-firstboot/tlania-admin-passwords:544`: `new PDO('mysql:host=localhost', 'root', <old password or NULL>)`, run as OS root; `:198-222` runs scripts with `mariadb -u root` and `MYSQL_PWD`. `tlaniaPBX/framework/install_amp:1665` connects through PEAR DB/mysqli as `--dbuser=root` with an empty password (docker-init: "relies on root over unix_socket").
-- **Root password** — `tlania-admin-passwords:514`: `GRANT USAGE ON *.* TO root@localhost IDENTIFIED BY '<pw>'`; `:490-496` reads `mysql.user.authentication_string` / `Password`.
-- **Application user** — `install_amp:881,894`: `GRANT ... ON asterisk.* / asteriskcdrdb.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '<pw>'` (creates the user implicitly); `tlania-admin-passwords:725-733` the same form.
-- **Schema** — `install_amp:1678-1679` `CREATE DATABASE asterisk` / `asteriskcdrdb` (no charset clause); `:1820-1823` loads `SQL/newinstall.sql`, `cdr_mysql_table.sql`, `cel_table.sql` statement by statement (all tables declare `CHARSET=utf8mb4`; `cdr_mysql_table.sql` has one `0000-00-00 00:00:00` default).
-- **Module schemas** — `tlania-framework/additionals/usr/bin/tlania-dbprocess:361` runs `mysql -uroot [-p<pw>] <db> < file`, `:261` `mysqldump`, `:549` `/sbin/pidof mariadbd mysqld`.
-- **ODBC** — `tlaniaPBX/framework/libtlaniapbx.install.php:1475-1489`: driver = first existing of `/usr/lib64/libmaodbc.so`, `/usr/lib/libmaodbc.so`, `/usr/lib64/mariadb/libmaodbc.so`, else the name `MariaDB`; socket = first existing of `/var/lib/mysql/mysql.sock`, `/run/mysqld/mysqld.sock`.
+## Qué hace el bootstrap [read]
+- **Autenticación de root**: `tlania-firstboot/tlania-admin-passwords:544`: `new PDO('mysql:host=localhost', 'root', <old password or NULL>)`, ejecutado como root del sistema operativo; `:198-222` ejecuta scripts con `mariadb -u root` y `MYSQL_PWD`. `tlaniaPBX/framework/install_amp:1665` se conecta mediante PEAR DB/mysqli como `--dbuser=root` con contraseña vacía (docker-init: "relies on root over unix_socket").
+- **Contraseña de root**: `tlania-admin-passwords:514`: `GRANT USAGE ON *.* TO root@localhost IDENTIFIED BY '<pw>'`; `:490-496` lee `mysql.user.authentication_string` / `Password`.
+- **Usuario de la aplicación**: `install_amp:881,894`: `GRANT ... ON asterisk.* / asteriskcdrdb.* TO 'asteriskuser'@'localhost' IDENTIFIED BY '<pw>'` (crea el usuario de forma implícita); `tlania-admin-passwords:725-733` usa la misma forma.
+- **Esquema**: `install_amp:1678-1679` `CREATE DATABASE asterisk` / `asteriskcdrdb` (sin cláusula de charset); `:1820-1823` carga `SQL/newinstall.sql`, `cdr_mysql_table.sql`, `cel_table.sql` sentencia por sentencia (todas las tablas declaran `CHARSET=utf8mb4`; `cdr_mysql_table.sql` tiene un valor por defecto `0000-00-00 00:00:00`).
+- **Esquemas de módulos**: `tlania-framework/additionals/usr/bin/tlania-dbprocess:361` ejecuta `mysql -uroot [-p<pw>] <db> < file`, `:261` `mysqldump`, `:549` `/sbin/pidof mariadbd mysqld`.
+- **ODBC**: `tlaniaPBX/framework/libtlaniapbx.install.php:1475-1489`: driver = el primero que exista de `/usr/lib64/libmaodbc.so`, `/usr/lib/libmaodbc.so`, `/usr/lib64/mariadb/libmaodbc.so`, si no el nombre `MariaDB`; socket = el primero que exista de `/var/lib/mysql/mysql.sock`, `/run/mysqld/mysqld.sock`.
 
-## Observed output (hypotheses 1-7)
+## Salida observada (hipótesis 1-7)
 
-### Server defaults
+### Valores por defecto del servidor
 ```
 VERSION(): 11.8.9-MariaDB-0+deb13u1 from Debian
 CREATE USER for root@localhost: CREATE USER `root`@`localhost`
@@ -33,7 +33,7 @@ CREATE USER for root@localhost: CREATE USER `root`@`localhost`
 @@socket: /run/mysqld/mysqld.sock
 ```
 
-### H1 — root password statement (breaks socket auth; candidate fix works)
+### H1 — sentencia de contraseña de root (rompe la autenticación por socket; la corrección candidata funciona)
 ```
 $ mariadb -e "GRANT USAGE ON *.* TO root@localhost IDENTIFIED BY 'sp1keRoot';"   # tlania-admin-passwords:514 form
 rc=0
@@ -42,7 +42,7 @@ ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: N
 $ MYSQL_PWD=sp1keRoot mariadb -e "SHOW CREATE USER root@localhost\G"
 CREATE USER `root`@`localhost` IDENTIFIED BY PASSWORD '*A7D2650A...'   # unix_socket GONE
 ```
-The statement succeeds and **drops `unix_socket` from root@localhost**, locking out every socket-authenticated root consumer (debian-start, logrotate, package upgrades, and the bootstrap's own NULL connect). Candidate fix measured:
+La sentencia tiene éxito y **elimina `unix_socket` de root@localhost**, lo que deja fuera a todos los consumidores de root autenticados por socket (debian-start, logrotate, actualizaciones de paquetes y la propia conexión con NULL del bootstrap). Corrección candidata medida:
 ```
 $ MYSQL_PWD=sp1keRoot mariadb -e "ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('sp1keRoot');"
 rc=0
@@ -51,9 +51,9 @@ socket auth works
 $ MYSQL_PWD=sp1keRoot mariadb -e 'SELECT "password auth works";'
 password auth works
 ```
-Confirmed in practice: S-WEB's real `tlania-admin-passwords --cli init` ran the old `GRANT USAGE` form and left root password-only (socket connect denied) — same failure mode.
+Confirmado en la práctica: el `tlania-admin-passwords --cli init` real de S-WEB ejecutó la forma antigua `GRANT USAGE` y dejó a root solo con contraseña (conexión por socket denegada): el mismo modo de fallo.
 
-### H2 — implicit user creation via `GRANT ... IDENTIFIED BY` (works)
+### H2 — creación implícita de usuario con `GRANT ... IDENTIFIED BY` (funciona)
 ```
 $ mariadb -e "GRANT ALL ON spike_h2.* TO 'spikeuser'@'localhost' IDENTIFIED BY 'sp1kePw';"
 rc=0
@@ -62,25 +62,25 @@ CREATE USER `spikeuser`@`localhost` IDENTIFIED BY PASSWORD '*95CEF616...'
 $ MYSQL_PWD=sp1kePw mariadb -u spikeuser -e 'SELECT current_user();'
 spikeuser@localhost
 ```
-`NO_AUTO_CREATE_USER` is active in `sql_mode` but does not apply: it only refuses a `GRANT` that would create a user *without* authentication data, and every product statement carries `IDENTIFIED BY` (a bare `GRANT` to a new user would fail); `install_amp:881,894` and `tlania-admin-passwords:725-733` work unchanged.
+`NO_AUTO_CREATE_USER` está activo en `sql_mode` pero no aplica: solo rechaza un `GRANT` que crearía un usuario *sin* datos de autenticación, y todas las sentencias del producto llevan `IDENTIFIED BY` (un `GRANT` sin más a un usuario nuevo fallaría); `install_amp:881,894` y `tlania-admin-passwords:725-733` funcionan sin cambios.
 
-### H3 — `0000-00-00 00:00:00` default (accepted)
+### H3 — valor por defecto `0000-00-00 00:00:00` (aceptado)
 ```
 $ mariadb -e "CREATE DATABASE spike_h3; CREATE TABLE spike_h3.cdr (calldate DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00', src VARCHAR(80)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
 rc=0
 SHOW CREATE TABLE → `calldate` datetime NOT NULL DEFAULT '0000-00-00 00:00:00'
 ```
-`NO_ZERO_DATE` is not in the default `sql_mode`, so `cdr_mysql_table.sql` loads unchanged.
+`NO_ZERO_DATE` no está en el `sql_mode` por defecto, así que `cdr_mysql_table.sql` carga sin cambios.
 
-### H4 — `CREATE DATABASE` without charset (no mismatch)
+### H4 — `CREATE DATABASE` sin charset (sin discrepancia)
 ```
 CREATE DATABASE spike_h4 → default_character_set_name=utf8mb4, default_collation_name=utf8mb4_uca1400_ai_ci
 CREATE TABLE spike_h4.t (...) DEFAULT CHARSET=utf8mb4 → table_collation=utf8mb4_uca1400_ai_ci
 join-mismatch-check: same_collation=1
 ```
-In 11.8 the default collation of utf8mb4 **is** `uca1400_ai_ci`, so server-default databases and the tables' explicit `CHARSET=utf8mb4` agree; no collation mismatch in joins between `asterisk`/`asteriskcdrdb` tables. (Old imported tables carrying `utf8mb4_general_ci` explicitly are Phase 18's problem, not the bootstrap's.)
+En 11.8 la collation por defecto de utf8mb4 **es** `uca1400_ai_ci`, así que las bases de datos con los valores por defecto del servidor y el `CHARSET=utf8mb4` explícito de las tablas coinciden; no hay discrepancia de collation en los joins entre tablas de `asterisk`/`asteriskcdrdb`. (Las tablas antiguas importadas que lleven `utf8mb4_general_ci` de forma explícita son problema de la Fase 18, no del bootstrap.)
 
-### H5 — strict mode identical to the alma10 line
+### H5 — modo estricto idéntico al de la línea alma10
 ```
 $ docker run --rm --name sdb-alma10-cmp tlania/base:alma10   # fresh throwaway, never an existing container
 VERSION(): 11.8.8-MariaDB            (EL10, mariadb11.8 stream)
@@ -88,17 +88,17 @@ VERSION(): 11.8.8-MariaDB            (EL10, mariadb11.8 stream)
 @@character_set_server: utf8mb4  @@collation_server: utf8mb4_uca1400_ai_ci
 @@default_storage_engine: InnoDB  @@innodb_strict_mode: 1
 ```
-Identical to trixie on every measured variable → no behavioral difference between the lines for the PBX inserts. (A `--read-only` throwaway could not boot — systemd needs a writable rootfs even with tmpfs mounts, it exited 255 immediately — so the comparison ran in a normal ephemeral `--rm` container: fresh, unique name, layer discarded, no existing alma10 container or image touched.)
+Idéntico a trixie en todas las variables medidas → ninguna diferencia de comportamiento entre las líneas para los inserts de la PBX. (Un contenedor desechable con `--read-only` no pudo arrancar: systemd necesita un rootfs escribible incluso con montajes tmpfs y salió de inmediato con 255; así que la comparación se hizo en un contenedor efímero normal con `--rm`: nuevo, nombre único, capa descartada, sin tocar ningún contenedor ni imagen alma10 existente.)
 
-### H6 — client binary names (all present in mariadb-client)
+### H6 — nombres de los binarios cliente (todos presentes en mariadb-client)
 ```
 mysql /usr/bin/mysql            mysqldump /usr/bin/mysqldump
 mariadb /usr/bin/mariadb        mariadb-dump /usr/bin/mariadb-dump
 dpkg -S /usr/bin/mysqldump → mariadb-client
 ```
-No separate compat package needed; `tlania-dbprocess`'s `mysql`/`mysqldump` calls work with the base image's `--no-install-recommends` set.
+No hace falta un paquete de compatibilidad aparte; las llamadas a `mysql`/`mysqldump` de `tlania-dbprocess` funcionan con el conjunto `--no-install-recommends` de la imagen base.
 
-### H7 — `/sbin/pidof` (absolute path fails; plain `pidof` works)
+### H7 — `/sbin/pidof` (la ruta absoluta falla; `pidof` a secas funciona)
 ```
 /sbin → usr/sbin (merged /usr)
 ls: cannot access '/sbin/pidof': No such file or directory
@@ -106,9 +106,9 @@ ls: cannot access '/sbin/pidof': No such file or directory
 $ /sbin/pidof mariadbd → 127 not found
 $ pidof mariadbd → 42 (rc=0)
 ```
-`tlania-dbprocess:549` must use `pidof` (or `/usr/bin/pidof`), not `/sbin/pidof` — platform item.
+`tlania-dbprocess:549` debe usar `pidof` (o `/usr/bin/pidof`), no `/sbin/pidof`: punto de plataforma.
 
-### ODBC — driver path and DSN
+### ODBC — ruta del driver y DSN
 ```
 $ dpkg -L odbc-mariadb | grep '\.so'
 /usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so            # none of the three probed paths
@@ -120,14 +120,14 @@ $ printf '[tl13test]\nDriver = MariaDB Unicode\nServer = localhost\nSocket = /ru
 $ echo 'select version(), current_user();' | isql -v tl13test spike sp1kePw2
 | Connected! | ... | 11.8.9-MariaDB-0+deb13u1 from Debian | spike@localhost |
 ```
-`install_odbc_ini()`'s path probes all miss on trixie and its fallback **name** `MariaDB` does not exist (`MariaDB Unicode` does) → the generated `res_odbc.conf`/`odbc.ini` would fail. Fix: probe `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` and fall back to the driver name `MariaDB Unicode`.
+Ninguna de las rutas que prueba `install_odbc_ini()` existe en trixie y su **nombre** alternativo `MariaDB` no existe (`MariaDB Unicode` sí) → el `res_odbc.conf`/`odbc.ini` generado fallaría. Corrección: probar `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` y usar como alternativa el nombre de driver `MariaDB Unicode`.
 
-## Result
-**Established.** Defaults: root = `mysql_native_password USING 'invalid' OR unix_socket`, `sql_mode` with strict + `NO_AUTO_CREATE_USER` (harmless here: every product `GRANT` that creates a user carries `IDENTIFIED BY`), utf8mb4/`uca1400_ai_ci`, InnoDB strict on, socket `/run/mysqld/mysqld.sock`. Bootstrap behaviour: H2, H3, H4, H6 all pass unchanged; two real defects found — H1 (root statement kills socket auth) and H7 (`/sbin/pidof` path) — plus the ODBC driver name fallback. Strict mode/charset are identical to the already-working alma10 line (H5).
+## Resultado
+**Establecido.** Valores por defecto: root = `mysql_native_password USING 'invalid' OR unix_socket`, `sql_mode` con strict + `NO_AUTO_CREATE_USER` (inofensivo aquí: todo `GRANT` del producto que crea un usuario lleva `IDENTIFIED BY`), utf8mb4/`uca1400_ai_ci`, InnoDB strict activado, socket `/run/mysqld/mysqld.sock`. Comportamiento del bootstrap: H2, H3, H4 y H6 pasan sin cambios; se encontraron dos defectos reales, H1 (la sentencia de root anula la autenticación por socket) y H7 (ruta `/sbin/pidof`), más la alternativa de nombre del driver ODBC. El modo estricto y el charset son idénticos a los de la línea alma10, que ya funciona (H5).
 
-## Decision
-No D-number of this spike's own changes; D22/D23/D30 unaffected. **Two platform items for T14.1** (confirmed failures with fixes): (1) `tlania-admin-passwords:514` must use `ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('<pw>')` instead of `GRANT USAGE ... IDENTIFIED BY` (both auth paths proven working); (2) `tlania-dbprocess:549` must use `pidof` instead of `/sbin/pidof`. Third item: `install_odbc_ini()` must probe `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` and use the driver name `MariaDB Unicode` (a working DSN over `/run/mysqld/mysqld.sock` is proven with `isql`). No `mariadb.conf.d` override is needed (H3/H4 pass with stock defaults).
+## Decisión
+Ninguna decisión D propia cambia por este spike; D22/D23/D30 no se ven afectadas. **Dos puntos de plataforma para T14.1** (fallos confirmados con corrección): (1) `tlania-admin-passwords:514` debe usar `ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('<pw>')` en lugar de `GRANT USAGE ... IDENTIFIED BY` (ambos caminos de autenticación probados); (2) `tlania-dbprocess:549` debe usar `pidof` en lugar de `/sbin/pidof`. Tercer punto: `install_odbc_ini()` debe probar `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` y usar el nombre de driver `MariaDB Unicode` (un DSN funcional sobre `/run/mysqld/mysqld.sock` está probado con `isql`). No hace falta ninguna sustitución en `mariadb.conf.d` (H3/H4 pasan con los valores por defecto de serie).
 
-## Follow-ups for Phases 14-15
-- T14.1: the three fixes above (root statement, pidof path, ODBC driver path/name); also note the socket order in `install_odbc_ini()` is fine (`/var/lib/mysql/mysql.sock` missing on trixie is harmless because `/run/mysqld/mysqld.sock` is the second probe).
-- Phase 15: no `mariadb.conf.d/90-tlania.cnf` required by any measured default; revisit only if the lab battery finds an insert the PBX makes that strict mode rejects (H5 says that would fail identically on alma10, which it does not).
+## Pendientes para las Fases 14-15
+- T14.1: las tres correcciones anteriores (sentencia de root, ruta de pidof, ruta/nombre del driver ODBC); además, el orden de sockets de `install_odbc_ini()` es correcto (que falte `/var/lib/mysql/mysql.sock` en trixie es inofensivo porque `/run/mysqld/mysqld.sock` es la segunda opción probada).
+- Fase 15: ningún valor por defecto medido exige un `mariadb.conf.d/90-tlania.cnf`; revisarlo solo si la batería del laboratorio encuentra un insert de la PBX que el modo estricto rechace (H5 indica que fallaría igual en alma10, y no falla).

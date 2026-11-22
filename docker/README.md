@@ -18,7 +18,7 @@ Las siguientes capas (módulos) se construyen una sobre otra a medida que se por
 
 ## Uso
 
-Si tu usuario no está en el grupo `docker`, agregá `DOCKER="sudo docker"` a cada comando `make`.
+Si el usuario no está en el grupo `docker`, añada `DOCKER="sudo docker"` a cada comando `make`.
 
 ```bash
 make build        # construye base -> pbx -> framework, sipp y tlaniapbx (sin buildx)
@@ -146,9 +146,9 @@ sudo env PBX_IMAGE=tlania/endpointconfig:alma10 docker compose -f compose.yaml -
 ```
 
 - `tlania-endpointconfig-init` corre el `%pre`/`%post` de `tlania-endpointconfig2` en el primer arranque (después de `tlania-emailmodule-init`): agrega el menú, crea la base `endpointconfig` en MariaDB con `GRANT` a `asteriskuser` y habilita y arranca `tftp.socket` (el drop-in del paquete hace que `tftp.service` sirva `/tftpboot`).
-- `/tftpboot` es `0775 root:asterisk`. Para probar TFTP desde otro contenedor, la imagen `sipp` no trae cliente TFTP ni `curl` con TFTP: usar un pedido RRQ de pocas líneas en `python3`, o `curl tftp://127.0.0.1/<archivo>` dentro de `pbx`.
+- `/tftpboot` es `0775 root:asterisk`. Para probar TFTP desde otro contenedor, la imagen `sipp` no trae cliente TFTP ni `curl` con TFTP: usar una petición RRQ de pocas líneas en `python3`, o `curl tftp://127.0.0.1/<archivo>` dentro de `pbx`.
 - El reinicio de teléfonos usa la acción AMI `PJSIPNotify`, que necesita `res_pjsip_notify`. Ese módulo no carga sin `/etc/asterisk/pjsip_notify.conf`, y la imagen `pbx` no instala los ejemplos de Asterisk: para probarlo, crear el archivo vacío (`install -o asterisk -g asterisk -m 0640 /dev/null /etc/asterisk/pjsip_notify.conf`) y `module load res_pjsip_notify.so`.
-- Para registrar una extensión PJSIP desde SIPp hay que angostar el `match` de `[sipp-identify]` en `pjsip_custom.conf` (`PBX_SUBNET`, 172.30.0.0/24 por omisión, identifica cualquier IP de la red Docker como el endpoint `sipp`).
+- Para registrar una extensión PJSIP desde SIPp hay que restringir el `match` de `[sipp-identify]` en `pjsip_custom.conf` (`PBX_SUBNET`, 172.30.0.0/24 por omisión, identifica cualquier IP de la red Docker como el endpoint `sipp`).
 
 ## Capa de módulos pequeños (`tlania/smallmodules:alma10`)
 
@@ -160,7 +160,7 @@ sudo env PBX_IMAGE=tlania/smallmodules:alma10 docker compose -f compose.yaml -f 
 ```
 
 - `tlania-smallmodules-init` corre el `%pre`/`%post` de los cuatro paquetes en el primer arranque, después de `tlania-endpointconfig-init` (que a su vez arranca unos minutos después del contenedor). geoip habilita y arranca `tlania-geoip-update.timer` (primera descarga 10 minutos después; a mano: `systemctl start tlania-geoip-update.service`, necesita Internet); prosody-auth escribe el roster compartido desde `acl.db` y crea el certificado autofirmado, pero **no habilita** `prosody.service` (arrancarlo a mano: `systemctl enable --now prosody`); storage arranca `storage.path`.
-- Sin discos USB/SD en Docker, storage solo permite probar el listado y los rechazos del helper (disco del sistema, nombres inválidos) y del pedido por `storage.path`.
+- Sin discos USB/SD en Docker, storage solo permite probar el listado y los rechazos del helper (disco del sistema, nombres inválidos) y de la petición por `storage.path`.
 - Las invitaciones de Tlania Meet salen por `sendmail`: `postfix` queda habilitado por la capa de correo pero inactivo en el primer arranque (`systemctl start postfix`).
 
 ## Capa del panel de operador (`tlania/controlpanel:alma10`)
@@ -174,7 +174,7 @@ sudo env PBX_IMAGE=tlania/controlpanel:alma10 docker compose -f compose.yaml -f 
 
 - `tlania-controlpanel-init` corre el `%pre`/`%post` del paquete en el primer arranque, después de `tlania-smallmodules-init`: agrega el menú **PBX → Operator Panel** (`control_panel`) y, como usuario `asterisk`, da al grupo `Operator` el módulo y los privilegios `callcontrol` y `editlayout` (solo en la primera instalación: un permiso revocado no vuelve al actualizar). Las áreas `Area4`..`Area9` de `control_panel_design.db` se crean al abrir la página por primera vez.
 - Página: `https://127.0.0.1:18443/index.php?menu=control_panel`. El estado llega por SSE (`action=pbxStatus`), que se corta a los 120 s y el navegador reconecta con `Last-Event-ID`. Todas las acciones POST piden el token CSRF de la página (`control_panel_csrf` o la cabecera `X-CSRF-Token`).
-- Para ver extensiones registradas desde SIPp hay que angostar el `match` de `[sipp-identify]` en `pjsip_custom.conf` (ver la capa del configurador de teléfonos) y registrar con `-au`/`-ap`; para que SIPp conteste las llamadas que origina el panel, usar un escenario fuera de llamada (`-oocsf`). Las acciones AMI que manda el panel se ven en `/var/log/asterisk/full` con `asterisk -rx 'manager set debug on'`.
+- Para ver extensiones registradas desde SIPp hay que restringir el `match` de `[sipp-identify]` en `pjsip_custom.conf` (ver la capa del configurador de teléfonos) y registrar con `-au`/`-ap`; para que SIPp conteste las llamadas que origina el panel, usar un escenario fuera de llamada (`-oocsf`). Las acciones AMI que manda el panel se ven en `/var/log/asterisk/full` con `asterisk -rx 'manager set debug on'`.
 
 ## Advertencias
 
@@ -197,4 +197,7 @@ sudo env PBX_IMAGE=tlania/controlpanel:alma10 docker compose -f compose.yaml -f 
 - Prueba de humo Debian: `docker/deb-build/hello/` se construye con `dpkg-buildpackage`
   (lintian sin errores) en `deb-build:13` y se instala en el contenedor base corriendo;
   `curl -sk https://127.0.0.1:39443/healthz.php` debe responder `ok php=8.4… user=asterisk`.
+- Paquetes de `deb-build:13`, uso detallado y paquete de prueba `hello`: `docker/deb-build/README.md`.
+- Al pasar archivos al contenedor `tl13-base-1`, no usar `docker cp` hacia `/tmp/`: `/tmp` es un
+  montaje tmpfs y la copia queda oculta; usar `/root/` (detalle medido en ENV-docker).
 - Medición completa y salidas observadas: `docs/debian/spikes/ENV-docker.md`.
