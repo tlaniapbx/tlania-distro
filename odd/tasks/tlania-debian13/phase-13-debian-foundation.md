@@ -38,7 +38,7 @@ Output: `docs/debian/spikes.md`, one section per spike
 - [x] S-NET: NetworkManager on a d-i server install managing the primary interface (`nmcli` as the GUI uses it) without fighting ifupdown (D29)
 - [x] S-F2B: fail2ban 1.1 trixie with the `nftables-tlania` action and the Tlania jails; sshd/postfix jails on the journal backend; mail statistics source (D31)
 - [x] S-DAHDI: dahdi-dkms on kernel 6.12 (trixie 3.1.0 package vs upstream snapshot) in the Proxmox VM with the TDM410 passthrough: module loads, `dahdi_scan` sees 4 ports; Secure Boot/MOK noted (D33)
-- [x] S-ISO: xorriso remaster of the official netinst with a signed on-disc pool and preseed: offline install in QEMU BIOS + UEFI + Secure Boot, bug #1110957 handled (D34)
+- [ ] S-ISO: xorriso remaster of the official netinst with a signed on-disc pool and preseed: offline install in QEMU BIOS + UEFI + Secure Boot, bug #1110957 handled (D34)
 - [x] S-KEY: the existing Tlania RSA-4096 key verifies an `InRelease` with apt 3.0/sqv on trixie (SHA-512 signatures, self-signature hash) — reuse or new key (D35)
 - [x] S-APPARMOR: stock trixie state for apache2, php-fpm, mariadb, asterisk; nothing blocks the stack (D32)
 - [ ] Verify: each spike section has the exact commands and the observed output; every decision D27-D35 marked `confirmed` or rewritten with its Log entry
