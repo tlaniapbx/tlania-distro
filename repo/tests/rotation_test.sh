@@ -1,0 +1,86 @@
+#!/bin/bash
+# rotation_test.sh: what the routine key rotation of docs/release/key-rotation.md relies on
+# (T16.3), with throwaway keys only. Runs in tlania/deb-build:13 as the build user:
+#   sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" tlania/deb-build:13 \
+#       bash /src/tlania-distro/repo/tests/rotation_test.sh
+# Cases: a keyring holding A+B accepts InRelease signed by A and by B (the overlap); a keyring
+# holding only A rejects B; a signing subkey past its expiry cannot sign any more.
+# Observed 2026-11-21 (apt 3.0.4 / sqv 1.3.0): apt still accepts an InRelease signed while the
+# subkey was valid, even after the subkey expired (validity is checked at signature time). The
+# failure the rotation lead time prevents is therefore that CI can no longer sign: no new
+# publication, no rollback, no promotion, since every one of them re-signs Release.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+top=$(cd "$here/../.." && pwd)
+# shellcheck source=repo/tests/lib.sh
+. "$here/lib.sh"
+pub=$top/repo/publish.sh
+if [ ! -f "$pub" ]; then
+    bad "repo/publish.sh exists"
+    summary; exit 1
+fi
+
+W=$(mktemp -d)
+echo "scratch: $W"
+read -r APRI ASUB < <(gen_key "$W/a" "$W/pass")
+read -r BPRI BSUB < <(gen_key "$W/b" "$W/pass")
+GNUPGHOME=$W/a gpg --export "$APRI" > "$W/A.pgp"
+GNUPGHOME=$W/b gpg --export "$BPRI" > "$W/B.pgp"
+cat "$W/A.pgp" "$W/B.pgp" > "$W/AB.pgp"
+
+mk_fixture "$W/in" tlania-fx-a 1.0
+subkey_home "$W/a" "$W/pass" "$ASUB" "$W/a-sub"
+GNUPGHOME=$W/a-sub TLANIA_APTLY_ROOT=$W/aptly TLANIA_PUBLISH_ROOT=$W/treeA TLANIA_SIGNING_KEY_FPR=$ASUB \
+    TLANIA_PASSPHRASE_FILE=$W/pass TLANIA_KEYRING=$W/AB.pgp "$pub" testing r1 "$W/in" > "$W/publish.log" 2>&1 \
+    || { bad "publish.sh with key A"; tail -20 "$W/publish.log"; summary; exit 1; }
+ok "publish.sh with key A (keyring A+B on the site)"
+
+# resign <tree> <home> <fpr> [faked-epoch]: sign every suite again with another key
+resign() {
+    local tree=$1 home=$2 fpr=$3 at=${4:-} faked=() d
+    [ -n "$at" ] && faked=(--faked-system-time "${at}!")
+    for d in "$tree"/debian/dists/*/; do
+        rm -f "$d/InRelease" "$d/Release.gpg"
+        GNUPGHOME=$home gpg --batch -q "${faked[@]}" --pinentry-mode loopback --passphrase-file "$W/pass" \
+            --digest-algo SHA512 --local-user "${fpr}!" --clearsign -o "$d/InRelease" "$d/Release" 2>/dev/null || return 1
+        GNUPGHOME=$home gpg --batch -q "${faked[@]}" --pinentry-mode loopback --passphrase-file "$W/pass" \
+            --digest-algo SHA512 --local-user "${fpr}!" --armor --detach-sign -o "$d/Release.gpg" "$d/Release" 2>/dev/null || return 1
+    done
+}
+cp -a "$W/treeA" "$W/treeB"
+resign "$W/treeB" "$W/b" "$BSUB" || bad "sign with key B"
+
+try() { # <description> <expect ok|fail> <tree> <keyring>
+    local d=$1 want=$2 env=$W/apt-$RANDOM
+    apt_env "$env" "file://$3/debian" "$4"
+    if apt_update "$env"; then got=ok; else got=fail; fi
+    if [ "$got" = "$want" ]; then ok "$d"; else bad "$d (apt-get update: $got)"; sed 's/^/    /' "$env/update.log"; fi
+}
+try "keyring A+B accepts InRelease signed by A" ok "$W/treeA" "$W/AB.pgp"
+try "keyring A+B accepts InRelease signed by B" ok "$W/treeB" "$W/AB.pgp"
+try "keyring A rejects InRelease signed by B" fail "$W/treeB" "$W/A.pgp"
+try "keyring B rejects InRelease signed by A" fail "$W/treeA" "$W/B.pgp"
+
+# expired signing subkey: created 10 days ago with a 2-day subkey, the tree signed while it was
+# still valid (day 1); today the subkey is expired
+now=$(date +%s)
+t0=$((now - 10 * 86400))
+read -r CPRI CSUB < <(gen_key "$W/c" "$W/pass" 2d "$t0")
+GNUPGHOME=$W/c gpg --export "$CPRI" > "$W/C.pgp"
+cp -a "$W/treeA" "$W/treeC"
+if resign "$W/treeC" "$W/c" "$CSUB" "$((t0 + 86400))"; then ok "subkey C signs while valid (faked time)"; else bad "subkey C signs while valid"; fi
+if GNUPGHOME=$W/c gpg --batch -q --pinentry-mode loopback --passphrase-file "$W/pass" --local-user "${CSUB}!" \
+       --clearsign -o "$W/now.asc" "$W/treeC/debian/dists/tlania-13-testing/Release" 2>/dev/null; then
+    bad "an expired subkey cannot sign any more"
+else
+    ok "an expired subkey cannot sign any more (gpg: unusable secret key)"
+fi
+try "apt-get update still accepts a tree signed before the subkey expired (sqv: validity at signature time)" ok "$W/treeC" "$W/C.pgp"
+GNUPGHOME=$W/c TLANIA_APTLY_ROOT=$W/aptlyC TLANIA_PUBLISH_ROOT=$W/treeC2 TLANIA_SIGNING_KEY_FPR=$CSUB \
+    TLANIA_PASSPHRASE_FILE=$W/pass TLANIA_KEYRING=$W/C.pgp "$pub" testing r1 "$W/in" > "$W/expired.log" 2>&1
+rc=$?
+if [ $rc -ne 0 ] && [ ! -e "$W/treeC2/debian" ]; then ok "publish.sh with an expired subkey stops before writing anything"
+else bad "publish.sh with an expired subkey stops before writing anything (rc=$rc)"; fi
+
+for h in a b c a-sub; do GNUPGHOME=$W/$h gpgconf --kill all 2>/dev/null; done
+summary

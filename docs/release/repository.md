@@ -1,62 +1,279 @@
-# Tlania dnf repository: layout, signing and size budget
+# Repositorio APT de Tlania: estructura, firma, publicación y tamaño
 
-Decision D10 of the Tlania plan, task T8.3. Published on GitHub Pages of `tlaniapbx/tlania-repo`
-once the repositories are public (T11.6; Pages is not available for private repositories on the
-free plan). Until then the tree is built and tested locally.
+Decisiones D35 (aptly, suites `tlania-13-testing` y `tlania-13`, paquete de anillo de claves y
+`Signed-By` en deb822, clave RSA-4096 existente con firmas SHA-512) y D36 (alojamiento según el tamaño
+medido) del plan `odd/tasks/tlania-debian13.md`; tareas T16.2, T16.3 y T16.5. El texto anterior, del
+repositorio dnf de la línea EL10, sigue legible en la etiqueta `el10-final`.
 
-## Layout
+## Cadenas fijadas
+
+| Elemento | Valor |
+|---|---|
+| Suites | `tlania-13-testing` (pruebas, habilitada en `tlania.sources`), `tlania-13` (estable, publicada vacía y deshabilitada hasta la primera versión no alpha, D21) |
+| `Origin` / `Label` | `Tlania` / `Tlania` |
+| Componente / arquitecturas | `main` / `amd64` y fuentes |
+| URL base | `https://tlaniapbx.github.io/tlania-repo` (árbol APT en `/debian`) |
+| Anillo de claves en el cliente | `/usr/share/keyrings/tlania-archive-keyring.pgp` (paquete `tlania-archive-keyring`) |
+| Clave primaria | `A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A` |
+| Subclave de firma | `F612 2142 67D8 87A1 4FCB 03FA 8FB5 7350 DD0C F4F7` (ver `key-rotation.md`) |
+
+## Estructura del árbol publicado
 
 ```
-/                          index.html (Spanish instructions), RPM-GPG-KEY-Tlania
-/el10/x86_64/              signed RPMs, repodata/ (comps-tlania.xml merged), repodata/repomd.xml.asc
-/el10/SRPMS/               signed SRPMs, repodata/, repodata/repomd.xml.asc
-/el10/testing/x86_64/      testing channel, same structure (empty until T8.4 publishes rc builds)
+/index.html                          instrucciones en español y huella de la clave
+/tlania-archive-keyring.asc          anillo de claves público, armado
+/tlania-archive-keyring.pgp          el mismo, binario (= archivo del paquete tlania-archive-keyring)
+/tlania-archive-keyring.pgp.sha256   suma que comprueba el netinstall (T17.4)
+/release-manifest.txt(.asc)          instantánea actual de cada suite + sha256 de cada archivo publicado, firmado
+/manifests/<instantánea>.txt(.asc)   archivos del pool de cada instantánea publicada, firmado
+/debian/dists/tlania-13-testing/     InRelease, Release, Release.gpg, main/binary-amd64, main/source, Contents
+/debian/dists/tlania-13/             igual; vacía durante la alpha
+/debian/pool/main/<p>/<fuente>/      .deb, .dsc y tarballs (solo se añade, nunca se borra)
 ```
 
-`tlania-release` points `[tlania]`, `[tlania-source]` and `[tlania-testing]` at these three
-directories, all with `gpgcheck=1` and `repo_gpgcheck=1`. Debuginfo/debugsource RPMs are not
-published (17.6 MB for Asterisk alone); a `debug/` directory can be added later.
+Observado con aptly 1.6.1 (2026-11-21): los paquetes `Architecture: all` aparecen dentro de
+`main/binary-amd64/Packages` (no se genera `binary-all`) y `Release` dice `Architectures: amd64`
+(las fuentes no figuran en esa línea; su índice es `main/source/Sources`). `Release` lleva bloques
+`MD5Sum`, `SHA1`, `SHA256` y `SHA512`; apt 3.0 solo da por válidos los SHA-256/SHA-512.
 
-## Build steps (what T8.4 automates)
+## Firma
 
-Inside `almalinux:10` with `rpm-sign createrepo_c gnupg2` (EPEL enabled), the signing subkey
-imported into a throwaway `GNUPGHOME` whose `gpg.conf` sets `digest-algo SHA512` (otherwise GnuPG
-signs with SHA-256), see `key-rotation.md`:
+`InRelease` (firma en claro) y `Release.gpg` (firma separada, armada) de cada suite, con la subclave de
+firma y **SHA-512** (`digest algo 10`), igual que en el ensayo S-KEY. aptly 1.6.1 pasa
+`--digest-algo SHA256` a gpg por su cuenta, así que `repo/publish.sh` publica con aptly sin firma
+(`-skip-signing`) y firma él mismo cada `Release` que cambió:
 
-1. `rpmsign --define "_gpg_name <subkey-fpr>!" --addsign el10/x86_64/*.rpm el10/SRPMS/*.rpm`
-2. `createrepo_c -g comps-tlania.xml el10/x86_64` (`comps/comps-tlania.xml` in tlania-distro:
-   group `tlania`, mandatory `tlania` and `tlania-release`); `createrepo_c el10/SRPMS`,
-   `createrepo_c el10/testing/x86_64`
-3. `gpg --local-user <subkey-fpr>! --detach-sign --armor repodata/repomd.xml` in each directory
+```bash
+gpg --batch --pinentry-mode loopback --passphrase-file "$TLANIA_PASSPHRASE_FILE" \
+    --digest-algo SHA512 --local-user "<subclave>!" --clearsign -o InRelease Release
+gpg ... --digest-algo SHA512 --local-user "<subclave>!" --armor --detach-sign -o Release.gpg Release
+```
 
-## Local trial (2026-11-21)
+El script no tiene ninguna opción para omitir la firma: si no puede firmar, se detiene antes de escribir
+nada (firma de prueba previa, verificada con el anillo público dado). Los paquetes no se firman uno a uno:
+apt confía en el `InRelease` firmado y en las sumas que contiene. Las pruebas firman solo con claves
+desechables generadas dentro de la prueba.
 
-Tree: tlania-release 1.0-1 (3 RPMs + SRPM), tlania-asterisk 24.0.0-1 (6 RPMs + SRPM, no debug),
-the 20 component RPMs from the last green `main` CI runs (2026-11-21 08:53-08:54 UTC).
+## Herramientas (`repo/`)
 
-| Check | Result |
+| Archivo | Función |
 |---|---|
-| `rpm -K` of all 30 RPMs/SRPMs, container with only `RPM-GPG-KEY-Tlania` imported | 30 × `digests signatures OK`; header signature `RSA/SHA512 ... Key ID 8fb57350dd0cf4f7` |
-| `sq packet dump` of the key and of the three `repomd.xml.asc` | every signature `Hash algo: SHA512` |
-| `dnf --repofrompath ... gpgcheck=1 repo_gpgcheck=1 install tlania-release` (tree served by `python3 -m http.server` on 127.0.0.1, container `--network host`) | imports key 0x9BC99E1A (fingerprint shown), installs `tlania-release` + `epel-release`; `/etc/os-release` still owned by `almalinux-release` |
-| then `dnf install tlania-asterisk` (CRB + EPEL enabled) | installs (spandsp, uriparser from EPEL) |
-| tampered `repomd.xml` (one comment added) | `repomd.xml GPG signature verification error: Bad PGP signature`, nothing installed |
-| `dnf install tlania` | **fails**: `issabel-geoip` requires `GeoIP` / `libGeoIP.so.1()(64bit)`, which neither AlmaLinux 10 nor EPEL 10 provide; see the T8.1 evidence |
-| `dnf install` of the 22 other meta requirements (CRB + EPEL, no Remi) | resolves 663 packages, runs the transaction; 24 `issabel*`/`tlania*` packages installed, PHP from AppStream (`php8.4-cli`, `php8.4-fpm` 8.4.27), 0 Remi packages; dnf then hung after the last scriptlet in the non-systemd container (killed after ~15 min; not reproduced on systemd, to recheck in the QEMU install T9.8) |
+| `publish.sh` | crea la instantánea, publica con aptly, firma, escribe manifiestos y archivos raíz |
+| `collect.sh` | comprueba los artefactos de CI de los componentes y los reúne en un directorio plano |
+| `check-key.sh` | barrera previa a la firma en el flujo de publicación |
+| `aptly.conf` | plantilla; `publish.sh` rellena `rootDir` y el destino `FileSystemPublishEndpoints` con las variables de entorno del llamador (nada dentro del árbol de trabajo), `gpgProvider: gpg`, `architectures: ["amd64"]` |
+| `components.list` | los 21 repositorios de código de una versión |
+| `site/index.html.in` | plantilla de `/index.html` |
+| `tests/` | `publish_test.sh`, `collect_test.sh`, `rotation_test.sh`, `workflow_test.sh`, `client_test.sh` |
 
-## Size budget (GitHub Pages: 1 GB per site, 100 MB per file)
+## Llamadas exactas de `publish.sh`
 
-| Part | Size |
+Variables de entorno (todas obligatorias; ninguna puede apuntar dentro del árbol de trabajo):
+`TLANIA_APTLY_ROOT` (base de datos de aptly; puede ser nueva en cada ejecución), `TLANIA_PUBLISH_ROOT`
+(árbol publicado), `TLANIA_SIGNING_KEY_FPR` (huella de la subclave, 40 hexadecimales),
+`TLANIA_PASSPHRASE_FILE`, `TLANIA_KEYRING` (anillo público tal como lo instala
+`tlania-archive-keyring`, binario o armado) y `GNUPGHOME` (con la subclave secreta y el `gpg.conf`
+SHA-512 de `key-rotation.md`).
+
+```bash
+repo/publish.sh testing  <instantánea> <directorio-con-.deb-y-.dsc>   # nueva instantánea en tlania-13-testing
+repo/publish.sh promote  <instantánea>                                # la misma instantánea en tlania-13
+repo/publish.sh rollback <instantánea-anterior>                       # tlania-13-testing vuelve a esa instantánea
+```
+
+`testing` ejecuta, en este orden: `aptly repo create -distribution=tlania-13-testing -component=main
+tlania-13-testing` → `aptly repo add` de los archivos de la instantánea actual (tomados del pool
+publicado) → `aptly repo add tlania-13-testing <directorio>` → `aptly snapshot create <nombre> from repo
+tlania-13-testing` → la primera vez `aptly publish snapshot -distribution=tlania-13-testing -origin=Tlania
+-label=Tlania -architectures=amd64,source -skip-signing <nombre> filesystem:tlania:debian`, después
+`aptly publish switch -skip-signing -skip-cleanup tlania-13-testing filesystem:tlania:debian <nombre>`
+→ firma SHA-512. En la primera ejecución publica además `tlania-13` como suite vacía firmada (instantánea
+`empty`), de modo que la estrofa deshabilitada de `tlania.sources` es válida el día que un administrador la
+habilite. Rechaza (código distinto de cero, árbol sin cambios): un canal desconocido, un nombre de
+instantánea inválido o ya publicado, una clave ausente o una frase de paso incorrecta, un anillo que no
+verifica la subclave, un árbol existente cuyo `release-manifest.txt` no verifica.
+
+### Estado entre ejecuciones
+
+En CI no se conserva ninguna base de datos de aptly. Cada ejecución reconstruye el repositorio local a
+partir de los archivos de la instantánea actual, listados en `manifests/<instantánea>.txt` (firma
+verificada con el anillo público y cada sha256 comprobado), más los artefactos nuevos. Así:
+
+- todas las versiones anteriores siguen en `Packages` y se pueden instalar (`apt install paquete=<versión>`);
+- una versión retirada con `rollback` no vuelve en la ejecución siguiente;
+- el pool solo crece: aptly nunca limpia (`-skip-cleanup`) y nada publicado se borra (un paquete malo se
+  sustituye por una versión mayor);
+- `release-manifest.txt` registra la instantánea de cada suite y el sha256 de cada archivo publicado,
+  firmado (heredado de T8.4).
+
+Con una base de datos persistente (uso local) el resultado es el mismo: el repositorio local se vuelve a
+crear desde el manifiesto en cada ejecución.
+
+### Promoción y reversión
+
+- `promote <nombre>` publica la misma instantánea (sin recompilar) en `tlania-13`. No se usa durante la
+  alpha (D21); el flujo de publicación rechaza el canal `stable` mientras la versión lleve `alpha`.
+  Promover una instantánea anterior es también la reversión de `tlania-13`.
+- `rollback <nombre-anterior>` vuelve a publicar `tlania-13-testing` con una instantánea anterior y firma de
+  nuevo su `Release`: los clientes ven el índice anterior en el siguiente `apt-get update`.
+
+## Flujo de publicación (`.github/workflows/release.yml`, T16.3)
+
+Solo `workflow_dispatch`, con las entradas `tag` (un nombre de etiqueta presente en los 21 repositorios de
+`repo/components.list`), `channel` (`testing`; `stable` se rechaza mientras la versión lleve `alpha`) y
+`dry_run` (por defecto `true`: el árbol firmado queda como artefacto `tlania-repo-tree` y nunca llega al
+alojamiento). Permisos de nivel superior `contents: read`; acciones fijadas por SHA de commit.
+
+| Trabajo | Secretos | Qué hace |
+|---|---|---|
+| `collect` | `TLANIA_ARTIFACTS_TOKEN` | para cada repositorio resuelve la etiqueta a un commit, exige una ejecución `deb13` correcta en ese commit exacto, descarga su artefacto `debs-<repo>-<sha>`, descarga el árbol publicado actual y ejecuta `repo/collect.sh` |
+| `publish` (entorno `release`) | `TLANIA_SIGNING_KEY`, `TLANIA_SIGNING_PASSPHRASE` | `GNUPGHOME` desechable fuera del espacio de trabajo con las tres líneas SHA-512; importa la subclave desde el secreto por la entrada estándar (`set +x`, nunca se escribe ni se muestra); frase de paso en ese directorio con modo 0600; `repo/check-key.sh`; `repo/publish.sh testing <tag>`; el último paso, con `if: always()`, ejecuta `gpgconf --kill all`, destruye los archivos con `shred` y borra el directorio |
+| `verify` | ninguno | contenedor `debian:13` limpio con solo `tlania-archive-keyring` y `tlania-release` de esta ejecución, árbol servido en `127.0.0.1`, `apt-get update` sin líneas `W:`/`E:` y `apt-get install -y tlania-branding` |
+| `deploy` (solo si `dry_run` es `false`, entorno `release`) | `TLANIA_REPO_DEPLOY_KEY` | empuja el árbol a `tlaniapbx/tlania-repo` (rama `main`, origen de GitHub Pages); solo su último paso tiene la credencial de escritura |
+
+`repo/check-key.sh` detiene el trabajo antes de firmar si la clave primaria secreta está presente (debe
+verse `sec#`), si la subclave no es la fijada en el flujo (`SIGNING_SUBKEY`) o si caduca en menos de
+90 días (el plazo de `key-rotation.md`). El paso del anillo comprueba que el paquete
+`tlania-archive-keyring` de la versión contiene la clave primaria fijada (`PRIMARY_KEY`).
+
+Credencial para leer artefactos de repositorios privados hermanos: las claves de despliegue de solo
+lectura existentes solo sirven para clonar; la API de artefactos necesita un token. Se usa un token
+*fine-grained* `TLANIA_ARTIFACTS_TOKEN` con permisos de **solo lectura** `Actions` y `Contents` sobre los
+21 repositorios y `tlania-repo`, guardado como secreto del repositorio y referenciado solo en el trabajo
+`collect`; nunca llega a `publish`. Cuando los repositorios sean públicos (T20.6) deja de hacer falta.
+Lo crea el mantenedor, no un script.
+
+Contrato con el CI de cada componente: el artefacto `debs-<repo>-<sha>` debe contener los `.deb`, el
+paquete fuente (`.dsc` y sus tarballs) y `SHA256SUMS` (formato `sha256sum`) que cubra todos ellos.
+`repo/collect.sh <salida> <pool-publicado> <artefacto>...` rechaza, nombrando el archivo, una suma que no
+coincide, un archivo ausente, un `.deb` no listado, un `.deb` sin su `.dsc`, una versión menor que la ya
+publicada y la misma versión con otros bytes.
+
+Revisor obligatorio en el entorno `release`: el plan de repositorios privados no lo permite (evidencia de
+T8.2); se añade en T20.6. Hasta entonces toda ejecución que no sea de prueba la inicia el usuario o se
+hace con su visto bueno explícito.
+
+## Configuración manual del cliente
+
+Lo normal es instalar `tlania-archive-keyring` y `tlania-release` (el instalador y el netinstall lo
+hacen). A mano, en Debian 13 amd64:
+
+```bash
+base=https://tlaniapbx.github.io/tlania-repo/debian
+# 1. Anillo de claves: comprobar la suma y la huella contra un canal que no dependa de la clave
+#    (README de tlania-release, notas de la versión)
+wget https://tlaniapbx.github.io/tlania-repo/tlania-archive-keyring.pgp{,.sha256}
+sha256sum -c tlania-archive-keyring.pgp.sha256
+gpg --show-keys tlania-archive-keyring.pgp     # A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A
+# 2. Cadena Release: InRelease firmado -> Packages -> .deb
+wget "$base/dists/tlania-13-testing/InRelease" "$base/dists/tlania-13-testing/main/binary-amd64/Packages"
+sqv --keyring tlania-archive-keyring.pgp --cleartext --output Release InRelease
+awk '/^SHA512:/ {f = 1; next} /^[^ ]/ {f = 0} f && $3 == "main/binary-amd64/Packages" {print $1}' Release
+sha512sum Packages                                    # las dos sumas deben coincidir
+# 3. Descargar los dos paquetes (ruta Filename: de Packages) y comprobar su SHA256 con Packages
+wget "$base/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb" \
+     "$base/pool/main/t/tlania-release/tlania-release_<versión>_all.deb"
+sha256sum tlania-*.deb
+# 4. Instalar: tlania-release deja /etc/apt/sources.list.d/tlania.sources con Signed-By
+sudo apt install ./tlania-archive-keyring_<versión>_all.deb ./tlania-release_<versión>_all.deb
+sudo apt update
+```
+
+`/index.html` del sitio da la variante con un origen provisional `tlania-bootstrap.sources`, que se borra
+después de instalar los dos paquetes (dos orígenes con la misma URI y distinto `Signed-By` hacen fallar
+`apt-get update`).
+
+## Cambio de canal
+
+`/etc/apt/sources.list.d/tlania.sources` tiene tres estrofas: `tlania-13-testing` (`Enabled: yes`),
+`tlania-13` (`Enabled: no`) y `deb-src` de `tlania-13-testing` (`Enabled: no`). Cambiar de canal es cambiar
+`Enabled:` en la estrofa cuyo `Suites:` corresponde, a mano o con el módulo de la interfaz web
+(`betachannel`, que llama al ayudante privilegiado de T14.2); el archivo es un conffile de `tlania-release`
+y una actualización del paquete conserva los valores del administrador.
+
+## Verificar una descarga
+
+```bash
+apt-get download tlania-framework                     # o cualquier paquete de Tlania
+apt-cache show tlania-framework | grep -E '^(Version|SHA256):'
+sha256sum tlania-framework_*.deb                      # debe coincidir con SHA256 de Packages
+```
+
+La cadena completa: `InRelease` (firma SHA-512 de la subclave, comprobada por sqv con el anillo de
+`Signed-By`) → sumas `SHA512` de `Packages` dentro de `Release` → `SHA256` de cada `.deb` en `Packages`.
+`release-manifest.txt` (firmado) lista además el sha256 de cada archivo del árbol.
+
+## Presupuesto de tamaño (D36, medido 2026-11-21)
+
+Todavía no existe ningún `.deb` de los componentes (Fase 15), así que el árbol se estimó con partes
+medidas: los tarballs originales de Asterisk que usará `tlania-asterisk` (D41), los paquetes binarios
+equivalentes de la línea EL10 (sin depuración) y el tarball fuente nativo de cada componente
+(`git archive` de la rama `debian13` comprimido con `xz -6`, como `dpkg-source`). El flujo imprime el
+`du -sb` real de cada publicación; el primer ensayo real sustituye esta estimación.
+
+| Parte | Tamaño |
 |---|---|
-| `el10/x86_64` (29 RPMs + repodata) | 92.4 MB |
-| `el10/SRPMS` (2 SRPMs) | 53.8 MB |
-| Whole tree measured | 146.2 MB |
-| Largest files | tlania-asterisk SRPM 53.7 MB, issabelPBX 23.4 MB, tlania-asterisk-moh 14.4 MB, issabel-pbx 12.5 MB |
-| Files over 100 MB | none |
+| Fuentes de `tlania-asterisk`: `asterisk-24.0.0.tar.gz` 26,5 MB, `pjproject-2.17.tar.bz2` 9,0 MB, `asterisk-moh-opsound-wav-2.03` 15,4 MB, sonidos `core-en-gsm` 2,5 MB y `core-es-gsm` 3,0 MB | 56,3 MB |
+| Binarios de `tlania-asterisk` (proxy EL10: principal 5,6, moh 15,1, sonidos en 2,5 y es 3,1, devel 0,5) | 26,9 MB |
+| Fuentes nativas de los 20 paquetes restantes (mayores: tlaniaPBX 22,6, tlania-pbx 12,3, tlania-framework 8,3, tlania-system 6,5, tlania-reports 5,5 MB) | 67,3 MB |
+| Binarios de esos 20 (proxy EL10: árbol `x86_64` 92,4 MB menos Asterisk) | ~65,5 MB |
+| Índices, `Contents`, manifiestos | < 5 MB |
+| **Una versión completa** | **~216 MB** |
+| Cada versión siguiente (pool solo crece; los tarballs originales de Asterisk se reutilizan mientras no cambie la versión de Asterisk; peor caso: todos los componentes cambian) | ~160 MB |
+| Dos versiones retenidas | ~376 MB |
+| Cinco mayores archivos | `asterisk-24.0.0.tar.gz` 26,5 MB; binario tlaniaPBX ~24,6 MB; fuente tlaniaPBX ~22,6 MB; tarball moh 15,4 MB; binario moh ~15,1 MB |
+| Archivos de más de 100 MB | ninguno |
+| Versiones que caben bajo 800 MB | 4 (216 + 3 × 160 = 696 MB); la quinta pasa de 800 MB |
 
-Component SRPMs were not in the CI artifacts; they are about the size of their noarch RPMs
-(~70 MB together), so one complete release is about 215-220 MB. Pages therefore holds about four
-releases (T8.4 keeps previous releases for `dnf downgrade`): prune to the current and previous
-release in `stable` and the last rc in `testing`, or move SRPMs to GitHub Releases (U6) when the
-site passes ~800 MB. No single file is near the 100 MB limit; the Asterisk SRPM is the largest and
-grows only with the upstream tarballs.
+Regla (supuesto heredado de EL10 sobre el «margen»): GitHub Pages mientras dos versiones retenidas queden
+por debajo de 800 MB y ningún archivo llegue a 100 MB. Ambas se cumplen: **GitHub Pages de
+`tlaniapbx/tlania-repo`** (árbol APT en `/debian/`). Pages no está disponible para repositorios privados
+en el plan gratuito: se publica cuando los repositorios sean públicos (T20.6); hasta entonces el árbol se
+construye y se prueba como artefacto. Antes de la quinta versión hay que decidir una poda (o el respaldo
+de D36, SourceForge) porque el pool nunca se borra solo. Más formatos de sonido (ulaw, alaw, g722) o un
+`Asterisk` nuevo cambian la cuenta: volver a medir.
+
+## Disponibilidad de fuentes (T16.5)
+
+- Cada componente publica su paquete fuente (`.dsc` y tarballs) en la misma suite; con la estrofa
+  `deb-src` en `Enabled: yes`, `apt-get source tlania-framework` lo descarga. `publish_test.sh` comprueba
+  que cada binario de `Packages` tiene su fuente en `Sources` con la misma versión (0 huérfanos) y que el
+  tarball descargado coincide con el sha256 de `Sources`; `collect.sh` rechaza un `.deb` sin su `.dsc`.
+- ISO: `iso/sources-list.sh packages.tsv > SOURCES.md` (columnas binario, versión, paquete fuente, versión
+  fuente, origen; las filas de Debian apuntan a sources.debian.org y snapshot.debian.org para esa versión
+  exacta, las de Tlania a la suite y al repositorio en la etiqueta `TLANIA_TAG`).
+- SBOM: `iso/sbom.sh packages.tsv` → `tlania-0.1.0-alpha.1-amd64.spdx.json` (SPDX 2.3 JSON; trixie no
+  empaqueta ningún generador ni validador SPDX, así que el script lo escribe; determinista con
+  `SOURCE_DATE_EPOCH`). Se publica como artefacto de la versión.
+- `packages.tsv` (lo escribe la construcción de la ISO, T17.1): una fila por paquete binario, separada por
+  tabuladores: nombre, versión, origen (`debian`, `debian-security`, `tlania`), sha256 del `.deb`, paquete
+  fuente, versión fuente; las líneas que empiezan por `#` son comentarios.
+
+Texto de la oferta escrita para `LEGAL.md` (se entrega para T20.3; no se edita aquí):
+
+> **Oferta escrita de código fuente.** Durante al menos tres años desde la última distribución de esta
+> versión de Tlania, el publicador de Tlania facilitará a cualquier tercero que lo solicite, por un coste no
+> superior al de realizar físicamente la distribución, una copia completa en formato legible por máquina
+> del código fuente correspondiente de cada programa incluido en la ISO que esté sujeto a la licencia GNU
+> GPL versión 2 (sección 3, apartado b) u otra licencia que lo exija, en un soporte habitual para el
+> intercambio de software. La solicitud se hace a través del gestor de incidencias de
+> https://github.com/tlaniapbx/tlania-distro indicando la versión de la ISO. El código fuente de esos
+> programas también está disponible sin coste, para la versión exacta incluida, en los lugares indicados en
+> `SOURCES.md`.
+
+## Pruebas
+
+```bash
+cd tlania-distro
+img=tlania/deb-build:13
+sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/publish_test.sh
+sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/collect_test.sh
+sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/rotation_test.sh
+DOCKER="sudo docker" bash repo/tests/client_test.sh     # contenedor debian:13 limpio, HTTP en 127.0.0.1
+bash repo/tests/workflow_test.sh
+bash iso/tests/sbom_test.sh
+```
+
+`client_test.sh` cubre el cliente limpio: `apt-get update` correcto con `Signed-By`, instalación, versión
+anterior instalable, y fallo con error de firma (sin instalar nada) cuando cambia un byte de `InRelease`,
+cuando `Release` se sustituye sin volver a firmar y cuando el anillo contiene otra clave.
