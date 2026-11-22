@@ -87,8 +87,8 @@ Rule: tick a box only after its check was observed, write the evidence line unde
 
 | Phase | File | What | Tasks | Boxes | Done | Status | Route |
 |---|---|---|---|---|---|---|---|
-| 13 | [phase-13-debian-foundation.md](tlania-debian13/phase-13-debian-foundation.md) | Freeze the EL10 line, Debian build/test environments (docker, Proxmox, QEMU v1/v2), ten spikes, CI skeleton | 4 | 29 | 27 | in progress: T13.1-T13.4 done; exit gate: reproducible environments open | inline + spike workers |
-| 14 | [phase-14-platform-port.md](tlania-debian13/phase-14-platform-port.md) | Runtime code stops assuming EL: platform layer, apt helpers, web/mail/TLS/log paths | 9 | 80 | 4 | in progress: T14.9 ported (verify waits for Phase 15); T14.1 running | inline + parallel writers |
+| 13 | [phase-13-debian-foundation.md](tlania-debian13/phase-13-debian-foundation.md) | Freeze the EL10 line, Debian build/test environments (docker, Proxmox, QEMU v1/v2), ten spikes, CI skeleton | 4 | 29 | 28 | done (exit gate passed 2026-11-21; the `el10.yml` removal box is executed per repo in Phase 15) | inline + spike workers |
+| 14 | [phase-14-platform-port.md](tlania-debian13/phase-14-platform-port.md) | Runtime code stops assuming EL: platform layer, apt helpers, web/mail/TLS/log paths | 9 | 80 | 15 | in progress: T14.1 + T14.3a done (layer in tlania-config_helpers, D42), T14.9 ported; G2 running | inline + parallel writers |
 | 15 | [phase-15-deb-packaging.md](tlania-debian13/phase-15-deb-packaging.md) | `.deb` for the 22 packages, dpkg trigger instead of scriptlets, seam install | 6 | 124 | 0 | pending | inline pilot + 6 writers + verifier |
 | 16 | [phase-16-apt-repo-release.md](tlania-debian13/phase-16-apt-repo-release.md) | Keyring and release packages, aptly repository, signing workflow, update policy, sources | 5 | 84 | 0 | pending | inline + writer |
 | 17 | [phase-17-installer.md](tlania-debian13/phase-17-installer.md) | ISO from the official netinst + preseed, first boot, netinstall, install test matrix | 6 | 89 | 0 | pending | inline + workers |
@@ -97,7 +97,7 @@ Rule: tick a box only after its check was observed, write the evidence line unde
 | 20 | [phase-20-publication.md](tlania-debian13/phase-20-publication.md) | Manual, legal, audits, go public, release | 8 | 89 | 0 | pending | inline + doc writers |
 | backlog | [phase-12-post-release.md](tlania-distro/phase-12-post-release.md) | After the alpha: operator panel, maintenance, Debian 14 rebase before 2028-08, ifupdown network module, AppArmor profiles, Dovecot | — | — | — | backlog | — |
 
-Totals: 54 tasks, 695 checkboxes, 31 done.
+Totals: 54 tasks, 695 checkboxes, 43 done.
 
 ### Order and parallelism
 ```
@@ -161,11 +161,12 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L12 (2026-11-21) Decision audit for the Phase 13 verify box: D26-D32 and D35 marked confirmed in the table with the spike that measured them; D33 rewritten from S-DAHDI (trixie `dahdi-dkms` 3.1.0 is the base of `tlania-dahdi-dkms`; TDM410 passthrough blocked by the host RMRR bug, T19.4 dependency); D34 waits for S-ISO. Translation of `docs/debian/` to Spanish committed (5c29622) with six factual fixes found on the way.
 - L13 (2026-11-21) T14.1 + T14.3a written (tlania-framework 35524d7): layer API, `debian13.conf`, `tlania-service`, sudoers regex rule; suites green in `tlania/deb-build:13` (platform_layer 193, platform_sh 33, generic_cloexec 146, sudoers 67 incl. `visudo -cf`, theme_pick 15); wrapper differential vs base on 25 inputs: only the two requested changes. Measured values replace the plan table where they differ: `dir.php_sessions=/var/lib/php/session-asterisk` (S-WEB), `group.sasldb=sasl`, `file.sasldb=/etc/sasldb2` (S-MAIL); Debian has no `spamassassin.service` (unit `spamd`); postfix SASL config under `/etc/postfix/sasl/`; Cyrus tools in `/usr/lib/cyrus/bin/`. Decision: `log.mail_source=journal` (D31 keeps rsyslog optional). Conflict found: the T14.1 surfaces put the layer in tlania-framework but D42 places it in tlania-config_helpers; D42 wins (tlaniaPBX and tlania-firstboot do not depend on tlania-framework; D40-D47 win over the outline) → relocation worker (T14.1b) running, plus the leftovers it found (README, sudo-config.sh, `==` bashism in `tlania-helper`, `/sbin/pidof` in `tlania-dbprocess`). CI: read-only deploy key on tlania-config_helpers, secret `TLANIA_CONFIG_HELPERS_DEPLOY_KEY` on the 24 `tlania*` repos, synced `deb13.yml` clones `../tlania-config_helpers` (6c862f0). T14.9 battery port committed (tlaniaPBX f0534e38).
 - L14 (2026-11-21) S-ISO done (01921b6): three offline installs pass, D34 confirmed; Phase 13 spike Verify box and "all ten spikes" exit-gate box ticked. T15.1 (tlania-asterisk package) started ahead of the Phase 14 exit gate: it consumes only S-AST, no Phase 14 code, so it blocks no one (D39).
+- L15 (2026-11-21) Phase 13 exit gate passed: both images rebuilt from the repo with `--no-cache` and smoke-tested. T14.1 + T14.3a done (config_helpers d23ebbf, framework a1c62b0); open in T14.1: `tlaniautils.lib.php:82-83` sniffing (G1) and the framework suite through `deb13.sh` (Phase 15). Phase 14 writers start with G2 (tlania-system); G1, G3-G6 follow as slots free (four workers at a time).
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.
-- Running (2026-11-21): T15.1 (tlania-asterisk `.deb`), T14.1b (move the layer to tlania-config_helpers per D42 + leftovers), Phase 16 unit A (tlania-release `.deb`, T16.1 + T16.4 files).
+- Running (2026-11-21): T15.1 (tlania-asterisk `.deb`), G2 (tlania-system port), Phase 16 unit A (tlania-release `.deb`, T16.1 + T16.4 files).
 - Also running: Phase 16 unit B (tlania-distro: T16.2, T16.3, T16.4 docs, T16.5).
-- Queue: Phase 14 groups G1-G6 once T14.1b is committed and pushed → T14.8 → Phase 15 → 17 → 18 → 19 → 20; translation of the plan files to Spanish when the board is quiet.
-- Phase 13 still open: exit-gate box "environments reproducible" (clean rebuild of both images running).
+- Queue: Phase 14 groups G5, G1, G3, G4, G6 (as slots free) → T14.8 → Phase 15 → 17 → 18 → 19 → 20; translation of the plan files to Spanish when the board is quiet.
+- Phase 13 done.
 - Resume guide and access: `tlania-debian13/START-HERE.md`. Workspace rules: `Tlania/CLAUDE.md`.

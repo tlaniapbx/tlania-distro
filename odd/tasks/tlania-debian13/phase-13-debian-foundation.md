@@ -55,7 +55,8 @@ Risk: item 5
 Evidence (2026-11-21): skeleton written in tlania-config_helpers (deb13.yml mirrors el10.yml incl. sibling clones, artifacts and the gitleaks job; deb13.sh = base set + per-repo deps + `apt-get build-dep .` + `dpkg-buildpackage -us -uc -b` → ci-out (deb+changes+buildinfo, the buildinfo is required by lintian) + `lintian --fail-on error` + install loop over ci-out/*.deb + plain-user tests with skip/asroot). Minimal honest debian/ for the pilot (native 5.0.0, GPL-3.0-or-later, two scripts to usr/bin). Local container run green end-to-end: build ok, lintian 0 errors / 2 no-manual-page warnings (reported), install ok, tests pass=3 fail=0 as ci. GitHub Actions run pending the parent's push of `debian13`.
 
 ## Exit gate
-- [ ] Environments reproducible from the repo (images, lab recipes)
+- [x] Environments reproducible from the repo (images, lab recipes)
+  Evidence (2026-11-21): `docker build --no-cache` of `docker/deb-build` and `docker/base-deb13` from the committed tree → both built; a container of the rebuilt base: `systemctl is-system-running` = `running`, `healthz` = `ok php=8.4.28 user=asterisk`, MariaDB root over the socket answers; rebuilt deb-build: `dpkg-buildpackage` 1.22.22, `aptly` 1.6.1+ds1-3. Lab recipes: `lab/bootstrap-builder.sh` run twice from snapshot `clean` of VM 220 (idempotent, T13.2 evidence), `lab/qemu-deb13.sh` run twice in a row under TCG (supervisor, L11).
 - [x] All ten spikes recorded; no decision left `[NC]`
   Evidence (2026-11-21): see the Verify box above; no `[NC]` left in D26-D36.
 - [x] EL10 line tagged and documented
