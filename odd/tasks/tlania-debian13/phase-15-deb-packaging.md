@@ -146,7 +146,8 @@ Evidence:
 
 ### T15.4 Remaining components in parallel
 Writers launched together, disjoint repos, each with `## Allowed edit surfaces`, the guide of T15.3 and the invariants (reuse the framework trigger; never run menumerge/dbprocess directly from a module postinst; drop-ins only; data removed only on purge):
-- [ ] W1 tlaniaPBX (`install_amp` deferred when Asterisk/MariaDB are not running — marker `/installamp` kept; post-install-amp hooks; `sip2pjsip --upgrade`) — Risk item 1, own verifier
+- [x] W1 tlaniaPBX (`install_amp` deferred when Asterisk/MariaDB are not running — marker `/installamp` kept; post-install-amp hooks; `sip2pjsip --upgrade`) — Risk item 1, own verifier
+  - Evidence: tlaniaPBX pushed (f697f13e..455d9feb, every commit reviewed by gentle-ai; packaging commit re-reviewed after a refuted CRITICAL false positive), tlania-asterisk 24.0.0-5 1cfb991; independent verifier L42 (B1, B2, M1, M2, m1) → correction batch L44 → recheck limited to the findings: all HELD (CI 84/0, planted log links leave victims byte-identical, no asterisk process holds the DB root password, nobody/www-data denied on 12 secret files, Asterisk and Apache work).
   - Pending proof: tlaniaPBX 455d9feb pushed and reviewed (L44), GitHub deb13 green (run 45043222015), lifecycle 153/0; the W1 blocker recheck verifier launched in L45 has no recorded verdict.
 - [x] W2 tlania-firstboot, tlania-config_helpers, tlania-release pieces that touch first boot
   - Evidence: tlania-firstboot e30119a (GitHub deb13 run 45018169216 green, lifecycle 37/0, gentle-ai approved review-eb8f2493a0b8a569), tlania-config_helpers 0eabc2f (run 45018037230 green, review-352bd6ded71c9458); L38. First-boot contract for T16.1 recorded in L38.
