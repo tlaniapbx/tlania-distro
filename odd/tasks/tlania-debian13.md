@@ -87,8 +87,8 @@ Rule: tick a box only after its check was observed, write the evidence line unde
 
 | Phase | File | What | Tasks | Boxes | Done | Status | Route |
 |---|---|---|---|---|---|---|---|
-| 13 | [phase-13-debian-foundation.md](tlania-debian13/phase-13-debian-foundation.md) | Freeze the EL10 line, Debian build/test environments (docker, Proxmox, QEMU v1/v2), ten spikes, CI skeleton | 4 | 29 | 6 | in progress: T13.1 done | inline + spike workers |
-| 14 | [phase-14-platform-port.md](tlania-debian13/phase-14-platform-port.md) | Runtime code stops assuming EL: platform layer, apt helpers, web/mail/TLS/log paths | 9 | 80 | 0 | pending | inline + parallel writers |
+| 13 | [phase-13-debian-foundation.md](tlania-debian13/phase-13-debian-foundation.md) | Freeze the EL10 line, Debian build/test environments (docker, Proxmox, QEMU v1/v2), ten spikes, CI skeleton | 4 | 29 | 24 | in progress: T13.1, T13.2, T13.4 done; S-ISO and exit gate open | inline + spike workers |
+| 14 | [phase-14-platform-port.md](tlania-debian13/phase-14-platform-port.md) | Runtime code stops assuming EL: platform layer, apt helpers, web/mail/TLS/log paths | 9 | 80 | 4 | in progress: T14.9 ported (verify waits for Phase 15); T14.1 running | inline + parallel writers |
 | 15 | [phase-15-deb-packaging.md](tlania-debian13/phase-15-deb-packaging.md) | `.deb` for the 22 packages, dpkg trigger instead of scriptlets, seam install | 6 | 124 | 0 | pending | inline pilot + 6 writers + verifier |
 | 16 | [phase-16-apt-repo-release.md](tlania-debian13/phase-16-apt-repo-release.md) | Keyring and release packages, aptly repository, signing workflow, update policy, sources | 5 | 84 | 0 | pending | inline + writer |
 | 17 | [phase-17-installer.md](tlania-debian13/phase-17-installer.md) | ISO from the official netinst + preseed, first boot, netinstall, install test matrix | 6 | 89 | 0 | pending | inline + workers |
@@ -97,7 +97,7 @@ Rule: tick a box only after its check was observed, write the evidence line unde
 | 20 | [phase-20-publication.md](tlania-debian13/phase-20-publication.md) | Manual, legal, audits, go public, release | 8 | 89 | 0 | pending | inline + doc writers |
 | backlog | [phase-12-post-release.md](tlania-distro/phase-12-post-release.md) | After the alpha: operator panel, maintenance, Debian 14 rebase before 2028-08, ifupdown network module, AppArmor profiles, Dovecot | — | — | — | backlog | — |
 
-Totals: 54 tasks, 695 checkboxes, 6 done.
+Totals: 54 tasks, 695 checkboxes, 28 done.
 
 ### Order and parallelism
 ```
