@@ -1,79 +1,87 @@
 # Límites conocidos de Tlania 0.1.0 alpha
 
 Tlania 0.1.0 alpha es una **prueba de concepto, no apta para producción**. Esta página dice qué
-problemas conocidos tiene esta alfa, qué no incluye, qué no se pudo probar por falta de equipo y
-qué comportamientos se conservan a propósito.
+problemas conocidos tiene esta alfa, qué no incluye, qué no se ha podido probar y qué falta por
+validar en el laboratorio. Se amplía con los resultados de la validación final (fase 19).
 
 ## Problemas conocidos de esta alfa
 
 | Tema | Detalle |
 |---|---|
-| Administrador de la PBX en instalaciones nuevas | En una instalación nueva desde la ISO, el administrador de la PBX (`/admin/config.php`) pide su propio inicio de sesión en lugar de usar la sesión de la interfaz de Tlania, y las páginas que dependen de esa sesión no funcionan. Se está corrigiendo |
-| Repositorio en línea | Los sistemas instalados apuntan al repositorio de Tlania, que se activa con la publicación (`<<T11.7>>`); antes de esa fecha `dnf` no puede descargar sus metadatos y el netinstall solo funciona contra un repositorio de prueba |
-| Aviso en el primer arranque | La consola muestra un `PHP Warning: unlink(...roundcubedb_webmail.sh)`; el primer arranque continúa normalmente |
-| Encabezado del instalador | Dice "Tlania 10.3" (versión de AlmaLinux de la instalación), no la versión de Tlania |
+| Corte durante la instalación de la PBX en el primer arranque | Si `install_amp` se interrumpe a mitad (por ejemplo, un corte de luz), el siguiente intento falla una vez (`Unknown Setting`); el reintento siguiente termina bien. El primer arranque reintenta solo ([Primer arranque](06-primer-arranque.md)) |
+| Sin actualización en sitio | No hay actualización en sitio desde Issabel ni desde la línea anterior de Tlania a Debian 13: los datos pasan con exportación e importación a un Tlania nuevo; el sistema antiguo solo se lee ([Migración](07-actualizacion-desde-issabel.md)) |
+| Entre compilaciones alpha | No se promete otra ruta de actualización que `apt full-upgrade`; una compilación alpha puede exigir reinstalar ([Actualizaciones](14-actualizaciones.md)) |
 
-## Sin DAHDI en esta versión
+## DAHDI: opcional y experimental
 
-Tlania 0.1.0 alpha **no incluye DAHDI** (ni `chan_dahdi`, ni los controladores del kernel, ni
-libpri). Las tarjetas telefónicas analógicas y digitales (FXO/FXS, E1/T1/PRI) no funcionan en esta versión.
+- DAHDI no forma parte del metapaquete `tlania`: es opcional, experimental y no bloquea la versión.
+- El `dahdi-dkms` 3.1.0 de Debian 13 compila sobre el núcleo 6.12 y el controlador `wctdm24xxp`
+  carga, pero **ninguna tarjeta se ha probado todavía** con puertos reales: la tarjeta del
+  laboratorio no se pudo asignar a una máquina virtual (problema del equipo anfitrión).
+- Con Secure Boot activo, los módulos DKMS firmados localmente necesitan registrar una clave MOK.
+- Alternativa probada en la línea anterior: pasarelas SIP ([Troncales](12-troncales.md)).
 
-- Alternativa: pasarelas SIP, como la Grandstream GXW410x de [Troncales](12-troncales.md).
-- Plan: DAHDI llega en una versión posterior, con módulos del kernel firmados para Secure Boot.
-- Sin tarjeta ya se comprobó que DAHDI 3.4.0 (con parches para el kernel 6.12 de EL10) compila,
-  carga y crea spans dinámicos; los controladores de tarjetas no se probaron.
-
-## Sin probar por falta de equipo
+## Sin probar
 
 | Área | Estado |
 |---|---|
-| Migración desde Issabel 5 en Rocky Linux 8 | Sin probar: falta un respaldo real de EL8 ([Actualización](07-actualizacion-desde-issabel.md)) |
-| Proveedor SIP de Internet | Sin probar; sí se probaron llamadas reales por una pasarela FXO y WebRTC con un navegador real |
-| Correo hacia Internet | Sin probar (falta un relay de salida); el correo dentro de la red sí |
-| Teléfonos Digium serie D | Sin probar (no hay teléfono en el laboratorio) |
+| Proveedor SIP por Internet | Sin probar |
+| Correo hacia Internet | Sin probar (falta un relay de salida) |
+| Migración desde Issabel 5 (CentOS 7 / Rocky 8) | Mejor esfuerzo; las diferencias se documentan cuando termine el ensayo |
 | Tarjetas DAHDI | Ver arriba |
+
+## Validación pendiente en el laboratorio
+
+Hasta ahora los paquetes se probaron en contenedores `debian:13` y en instalaciones automáticas
+con QEMU. Lo siguiente solo se confirma en máquinas virtuales del laboratorio (fase 19):
+
+- la batería completa de pruebas del servidor real (extensiones, llamadas, troncal, WebRTC, correo,
+  port knock);
+- AppArmor: dentro de un contenedor no está disponible, así que el recuento de denegaciones solo
+  vale en una máquina física o virtual ([AppArmor](10-apparmor.md));
+- la actualización con `apt` contra el repositorio publicado;
+- los comportamientos conservados de la interfaz (panel de operador, configurador de teléfonos,
+  grabaciones del sistema).
 
 ## Componentes fuera de Tlania 0.1.0 alpha
 
 | Componente | Motivo |
 |---|---|
-| `callcenter` | Archivado por Issabel; sin port a EL10 |
-| `ai_assistant` | No modernizado |
-| `addons`, `ledcontrol` | Retirados |
-| Servicios en la nube de Issabel (registro, repositorio de módulos en línea, noticias de Issabel) | Eliminados: Tlania no contacta servidores de Issabel ([notas de la versión](../release/notes-0.1.0-alpha.md)) |
+| `callcenter`, `ai_assistant`, `addons`, `ledcontrol` | Fuera de alcance de esta versión |
+| Servicios en línea del proyecto original (registro, repositorio de módulos en línea, noticias) | Eliminados: Tlania no contacta servidores externos por su cuenta. Los módulos de la PBX se instalan y actualizan con `apt` |
+| Perfiles de AppArmor propios | Ninguno en esta alfa; AppArmor queda como lo distribuye Debian |
 
 ## Comportamientos conocidos
 
 | Tema | Detalle |
 |---|---|
-| Panel de operador | Funciona, pero su interfaz usa jQuery 1.8.3 y Ember 1.5.1; el rediseño está planificado para una versión posterior |
-| GeoIP | El filtrado por país necesita una clave de MaxMind (GeoLite2); sin ella el temporizador de actualización queda programado sin datos. El mapa es plano (jsVectorMap), ya no un globo |
-| Temas de la interfaz | Reconstruidos sin el tema Neon: el aspecto puede variar respecto de versiones anteriores |
-| Configurador de teléfonos (endpointconfig2) | Solo configura teléfonos con IP detectada por el escaneo de red; sin ninguno, muestra un error claro |
-| Grabaciones del sistema | Borrar una grabación desde la GUI no borra el archivo (comportamiento original) |
-| Módulos de la PBX sin `embedcategory` (bulkdids, hotelwakeup, manager...) | No se muestran dentro de la interfaz de Tlania (diseño de la integración) |
-| Agenda de los teléfonos (phonesrv) | Verifica la contraseña con PBKDF2 en cada consulta (~0,2 s de CPU): frena la fuerza bruta; no hay caché |
-| Base de endpointconfig2 | Queda al desinstalar el módulo |
-| Módulos de la PBX | Se instalan y actualizan con `dnf`, no desde la página de módulos en línea |
+| GeoIP | El filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita); sin ellos las reglas por país se omiten con un aviso y el resto del firewall carga |
+| Asterisk tras una actualización | Nunca se reinicia solo: queda la marca «reinicio pendiente» y se reinicia a mano |
+| Desinstalar un módulo | `remove` lo quita de la interfaz y conserva sus datos; solo `purge` los borra |
 
 ## Fuentes
 
 | Dato | Fuente |
 |---|---|
-| Sin DAHDI en esta versión; plan posterior con firma MOK | decisión D13; `odd/tasks/tlania-distro/phase-12-post-release.md` T12.1 |
-| Prueba de DAHDI sin tarjeta | `tlaniaPBX/docs/modernization/install-el10/12-pruebas-modulos.md:386-406` |
-| Sin probar por falta de equipo | `tlaniaPBX/docs/modernization/MODERNIZATION_STATUS.md:62-67`; `ARCHITECTURE.md:75` |
-| Fuera de alcance | decisión D14; `phase-12-post-release.md` T12.6 |
-| Servicios de Issabel eliminados | decisión D12; `phase-03-external-endpoints.md:103` |
-| Panel de operador | `phase-12-post-release.md` T12.2; `install-el10/12-pruebas-modulos.md:322-323` |
-| GeoIP, endpointconfig2, grabaciones, `embedcategory`, phonesrv | `install-el10/12-pruebas-modulos.md:110-122` |
-| Base de endpointconfig2 | `install-el10/12-pruebas-modulos.md:321` |
-| Problemas conocidos de la alfa (administrador de la PBX, repositorio, aviso PHP, encabezado) | `docs/installer/results.md:81-100,123-124` |
-| Mapa jsVectorMap, temas sin Neon | `docs/baseline/licenses.md:39`; `odd/tasks/tlania-distro/phase-06-rename-execution.md` T6.6, T6.11 |
-| Módulos con dnf | `phase-03-external-endpoints.md` T3.2 |
+| Fallo único tras `install_amp` interrumpido | `odd/tasks/tlania-debian13.md` L48 ("Open (queued)") |
+| Sin actualización en sitio a Debian 13 | `odd/tasks/tlania-debian13.md` A8, D22; `odd/tasks/tlania-debian13/phase-18-migration.md:4` |
+| Sin ruta prometida entre compilaciones alpha | `docs/release/updates.md:70-71` |
+| DAHDI opcional, experimental, no bloqueante | `odd/tasks/tlania-debian13.md` D33; `odd/tasks/tlania-debian13/phase-16-apt-repo-release.md` T16.1 (metapaquete sin DAHDI) |
+| `dahdi-dkms` 3.1.0 compila, `wctdm24xxp` carga, tarjeta sin asignar, MOK con Secure Boot | `docs/debian/spikes/S-DAHDI.md` (Resultado, Decisión) |
+| Proveedor SIP y correo hacia Internet sin probar | `odd/tasks/tlania-debian13/phase-20-publication.md` T20.1 (filas 11 y 15) |
+| Issabel 5 como mejor esfuerzo | `odd/tasks/tlania-debian13/phase-18-migration.md:4,227` |
+| Pruebas en contenedores y QEMU; batería de laboratorio pendiente | `odd/tasks/tlania-debian13.md` L32, L42, L48; `phase-19-validation.md` T19.2 |
+| AppArmor no disponible en contenedores | `docs/debian/spikes/S-APPARMOR.md:15-16`; `tlaniaPBX/tests/real-server/10_platform.sh:39,54` |
+| Verificaciones diferidas de la interfaz | `odd/tasks/tlania-debian13/phase-19-validation.md:103` |
+| Fuera de alcance | `odd/tasks/tlania-debian13.md` D14 |
+| Sin servicios en línea; módulos con `apt` | `odd/tasks/tlania-debian13.md` D12; L30 (`MODULE_REPO` vacío) |
+| AppArmor sin perfiles propios | `odd/tasks/tlania-debian13.md` D32 |
+| GeoIP con GeoLite2 | `tlania-security/README.md:39-41` |
+| Asterisk sin reinicio automático | `odd/tasks/tlania-debian13.md` D46 |
+| `remove` conserva datos, `purge` los borra | `odd/tasks/tlania-debian13.md` D40 |
 
 ## Marcadores pendientes
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T11.7>>` (repositorio en línea activo) | T11.7 |
+| Lista final a partir de las condiciones de salida de la fase 19, frase sobre DAHDI con hardware, comportamientos conservados comprobados de nuevo | T19.2, T19.4, condiciones de salida de la fase 19 |

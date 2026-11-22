@@ -1,5 +1,7 @@
 # Actualización desde Issabel
 
+> **Pendiente de verificación: T18.6** — esta página la sustituye `07-migracion-desde-issabel.md`, que escribe T18.6 a partir del ensayo de migración (T18.5) y de la validación T19.5: `tlania-export` en el sistema antiguo y `tlania-import` en un Tlania nuevo, tiempos y espacio medidos, cómo volver atrás. No hay actualización en sitio a Debian 13. El texto de abajo describe un camino de la línea anterior que ya no existe.
+
 Hay un solo camino de actualización en sitio: desde **Issabel modernizado sobre AlmaLinux 10**
 (los paquetes `issabel-*` de la modernización a AlmaLinux 10, PHP 8.5, Asterisk 24 y MariaDB 11.8).
 Desde **Issabel 5 sobre Rocky Linux 8** no se actualiza: se instala Tlania nuevo y se restaura un

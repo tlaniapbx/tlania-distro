@@ -1,5 +1,7 @@
 # WebRTC: teléfonos en el navegador
 
+> **Pendiente de verificación: T19.2** — faltan los campos de la extensión WebRTC copiados de la etapa 01 de la batería y la prueba WebRTC (`tests/real-server/webrtc`) en Debian 13. El menú de certificados y los requisitos de Let's Encrypt no se han ejercitado; si no se prueban, pasan a [Límites conocidos](15-limites-conocidos.md).
+
 Tlania acepta teléfonos WebRTC (un cliente SIP que corre en el navegador) por WebSocket seguro
 (WSS) en el puerto 8089. El audio va cifrado con DTLS-SRTP y atraviesa NAT con ICE. Se validó con
 Chromium y el cliente JsSIP 3.10.1: registro, llamada a la prueba de eco y audio en ambos sentidos.

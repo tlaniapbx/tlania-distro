@@ -1,5 +1,7 @@
 # Respaldo y restauración
 
+> **Pendiente de verificación: T19.7, T18.4** — falta el respaldo → restauración en una segunda VM con Debian 13: formato del nombre del archivo de respaldo, ruta de la base SASL en Debian, restauración de respaldos de la línea anterior y respaldos programados. El texto de abajo describe todavía la línea anterior.
+
 Tlania respalda la configuración y los datos de la central desde la interfaz web, en
 **System → Backup/Restore**. Un respaldo es un archivo `.tar` que se guarda en el servidor y que
 conviene copiar fuera de él.

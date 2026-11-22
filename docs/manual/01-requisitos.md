@@ -1,5 +1,7 @@
 # Requisitos y hardware
 
+> **Pendiente de verificación: T19.6, T17.5, T19.2, T19.4** — faltan la tabla de CPU (x86-64-v1 o más reciente) de T19.6, las cifras de memoria y disco de las instalaciones de la matriz de T17.5, la tabla de puertos comparada con el conjunto de reglas cargado (`nft list ruleset`, T19.2) y la frase sobre DAHDI de T19.4. El texto de abajo describe todavía la línea anterior (AlmaLinux 10) y no vale para Debian 13.
+
 Tlania 0.1.0 alpha se instala en equipos x86_64 con CPU x86-64-v3 (con AVX2), arranque UEFI
 (con o sin Secure Boot) o BIOS y al menos un disco de 20 GB. La ISO instala sin conexión a
 Internet. Es una prueba de concepto, no apta para producción.
