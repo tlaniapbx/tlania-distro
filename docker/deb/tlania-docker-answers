@@ -1,0 +1,10 @@
+#!/bin/sh
+# Docker only: writes /etc/tlania-firstboot.answers (root, 0600) from /etc/tlania-docker.env
+# while the passwords step is still pending, so tlania-firstboot runs without dialogs.
+set -eu
+[ -e /var/lib/tlania-firstboot/pending ] || exit 0
+[ -e /etc/tlania-firstboot.answers ] && exit 0
+. /etc/tlania-docker.env
+umask 077
+printf 'TLANIA_MARIADB_PASSWORD=%s\nTLANIA_ADMIN_PASSWORD=%s\n' "$TLANIA_MYSQL_PW" "$TLANIA_ADMIN_PW" \
+    > /etc/tlania-firstboot.answers

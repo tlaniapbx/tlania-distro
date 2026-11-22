@@ -6,9 +6,17 @@ COMPOSE_VARS := PBX_IMAGE ASTERISK_VERSION PHP_STREAM MARIADB_PKG SIPP_VERSION P
                 PBX_HTTP_PORT PBX_HTTPS_PORT PBX_SIP_PORT PBX_PJSIP_PORT
 COMPOSE_ENV  := $(foreach v,$(COMPOSE_VARS),$(if $($(v)),$(v)=$($(v))))
 DOCKER_BIN   := $(lastword $(DOCKER))
-COMPOSE      := $(filter-out $(DOCKER_BIN),$(DOCKER)) env $(COMPOSE_ENV) $(DOCKER_BIN) compose
+# COMPOSE_FILES="-f compose.yaml -f compose.security.yaml" for the deb13 image (nftables needs NET_ADMIN)
+COMPOSE_FILES ?=
+COMPOSE      := $(filter-out $(DOCKER_BIN),$(DOCKER)) env $(COMPOSE_ENV) $(DOCKER_BIN) compose $(COMPOSE_FILES)
 
-.PHONY: build framework tlaniapbx pbxmodule systemmodule myextension reportsmodule securitymodule agendamodule emailmodule endpointconfig smallmodules controlpanel up smoke shell cli logs down clean
+.PHONY: debs deb build framework tlaniapbx pbxmodule systemmodule myextension reportsmodule securitymodule agendamodule emailmodule endpointconfig smallmodules controlpanel up smoke shell cli logs down clean
+
+debs:             ## Build the Debian 13 .deb set into deb/repo (deb/build-debs.sh: ASTERISK_DEBS=<dir>, or DEBS_FROM=<dir> for a prebuilt set)
+	DOCKER="$(DOCKER)" ./deb/build-debs.sh
+
+deb:              ## Build tlania/pbx:deb13: ONE apt-get install of deb/repo on tlania/base:deb13-clean (run with PBX_IMAGE=tlania/pbx:deb13 and -f compose.security.yaml: the first boot loads nftables)
+	$(DOCKER) build -t tlania/pbx:deb13 --build-arg BASE_IMAGE=tlania/base:deb13-clean -f deb/Dockerfile .
 
 build:            ## Build the layers in order (no buildx needed); sipp before tlaniapbx, the layer most likely to fail
 	$(COMPOSE) --profile build-only build base

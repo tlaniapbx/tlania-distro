@@ -41,6 +41,8 @@ W=$(mktemp -d /tmp/guitest.XXXXXX); chmod 755 $W
 AJ=$W/admin.jar; UJ=$W/user.jar; J=$AJ
 UPW='Gt.Pass.123'; UPW2='Gt.Chg.456'
 logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
+# Debian 13 image (tlania/pbx:deb13): pool tlania error log, Apache and php-fpm logs
+[ -e /etc/debian_version ] && logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 P=0; F=0; S=0
 ok()   { echo "PASS: $1"; P=$((P+1)); }
@@ -83,8 +85,9 @@ pbxadmin() { curl -sk -b $AJ -c $AJ -e "$base/admin/config.php" -o /dev/null "$b
 DAY=$(date +%Y/%m/%d); MONDIR=/var/spool/asterisk/monitor/$DAY
 
 # ---- report deprecations too while the test runs (restored on exit)
-INI=/etc/php.d/99-guitest.ini; CREATED_INI=0
-if [ ! -f $INI ]; then echo "error_reporting = E_ALL" > $INI; CREATED_INI=1; systemctl reload php-fpm 2>/dev/null; sleep 1; fi
+INI=/etc/php.d/99-guitest.ini; FPM=php-fpm; CREATED_INI=0
+[ -e /etc/debian_version ] && { INI=/etc/php/8.4/fpm/conf.d/99-guitest.ini; FPM=php8.4-fpm; }
+if [ ! -f $INI ]; then echo "error_reporting = E_ALL" > $INI; CREATED_INI=1; systemctl reload $FPM 2>/dev/null; sleep 1; fi
 
 # ---- refuse to touch foreign data
 foreign=""
@@ -145,7 +148,7 @@ cleanup() {
             case $f in tlaniabackup-*) rm -f "/var/www/backup/$f" ;; esac
         done
     fi
-    [ "$CREATED_INI" = 1 ] && { rm -f $INI; systemctl reload php-fpm 2>/dev/null; }
+    [ "$CREATED_INI" = 1 ] && { rm -f $INI; systemctl reload $FPM 2>/dev/null; }
     ui_lang_restore
     rm -rf $W
 }

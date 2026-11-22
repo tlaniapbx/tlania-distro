@@ -37,6 +37,8 @@ export LC_ALL=C
 base=https://127.0.0.1
 W=$(mktemp -d /var/tmp/guiB.XXXXXX); jar=$W/jar; SNAP=$W/snap; mkdir -p $SNAP
 logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
+# Debian 13 image (tlania/pbx:deb13): pool tlania error log, Apache and php-fpm logs
+[ -e /etc/debian_version ] && logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"

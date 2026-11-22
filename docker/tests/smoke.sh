@@ -23,7 +23,9 @@ for _ in $(seq $(( ${SMOKE_BOOT_TIMEOUT:-1800} / 2 ))); do
 done
 [[ ${state:-} == running ]] && pass "systemd running" || bad "systemd state: ${state:-unknown} ($(inpbx systemctl --failed --no-legend | tr '\n' ' '))"
 
-for unit in httpd php-fpm mariadb asterisk; do
+# Debian 13 image (tlania/pbx:deb13) or the EL layers: the web units have other names.
+if inpbx test -e /etc/debian_version 2>/dev/null; then web_units="apache2 php8.4-fpm"; else web_units="httpd php-fpm"; fi
+for unit in $web_units mariadb asterisk; do
   inpbx systemctl is-active --quiet "$unit" && pass "service $unit active" || bad "service $unit not active"
 done
 
@@ -88,22 +90,44 @@ if inpbx test -x /usr/src/tlaniaPBX/framework/install_amp 2>/dev/null; then
   else
     bad "extensions_additional.conf not generated"
   fi
-  # tlaniaPBX's own login (AUTHTYPE=database, user admin in ampusers): without
-  # the tlania-pbx module there is no Tlania single sign-on for /admin.
-  code=$(inpbx curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1/admin/config.php | tr -d '\r')
-  [[ $code == 200 ]] && pass "tlaniaPBX login page /admin/config.php" || bad "tlaniaPBX login page /admin/config.php: HTTP $code"
-  if inpbx sh -s <<'ADMIN'
+  if inpbx test -f /var/www/html/admin/tlania_tlaniapbx_auth.php 2>/dev/null; then
+    # tlania-pbx module installed: Tlania single sign-on. Without a Tlania session /admin
+    # redirects to the Tlania login; after the Tlania admin login it opens with no second login.
+    code=$(inpbx curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1/admin/config.php | tr -d '\r')
+    [[ $code == 302 ]] && pass "tlaniaPBX /admin/config.php without a session redirects to the Tlania login" \
+      || bad "tlaniaPBX /admin/config.php without a session: HTTP $code (want 302)"
+    if inpbx sh -s <<'ADMIN'
 . /etc/tlania-docker.env
 j=$(mktemp); trap 'rm -f $j $j.html' EXIT
-curl -sk -c $j -b $j -o /dev/null --data-urlencode username=admin \
-     --data-urlencode "password=$TLANIA_ADMIN_PW" https://127.0.0.1/admin/config.php
-code=$(curl -sk -b $j -o $j.html -w '%{http_code}' 'https://127.0.0.1/admin/config.php?display=extensions')
-[ "$code" = 200 ] && grep -q 'Logout: admin' $j.html
+curl -sk -c $j -b $j -o /dev/null https://127.0.0.1/
+curl -sk -c $j -b $j -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass=$TLANIA_ADMIN_PW" \
+     --data-urlencode submit_login= https://127.0.0.1/index.php
+code=$(curl -sk -c $j -b $j -o $j.html -w '%{http_code}' 'https://127.0.0.1/admin/config.php?display=extensions')
+[ "$code" = 200 ] && ! grep -qiE 'name="password"|type="password"' $j.html
 ADMIN
-  then
-    pass "tlaniaPBX admin page after login (display=extensions)"
+    then
+      pass "tlaniaPBX admin page with the Tlania session (display=extensions, no second login)"
+    else
+      bad "tlaniaPBX admin page with the Tlania session (display=extensions)"
+    fi
   else
-    bad "tlaniaPBX admin page after login (display=extensions)"
+    # tlaniaPBX's own login (AUTHTYPE=database, user admin in ampusers): without
+    # the tlania-pbx module there is no Tlania single sign-on for /admin.
+    code=$(inpbx curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1/admin/config.php | tr -d '\r')
+    [[ $code == 200 ]] && pass "tlaniaPBX login page /admin/config.php" || bad "tlaniaPBX login page /admin/config.php: HTTP $code"
+    if inpbx sh -s <<'ADMIN'
+  . /etc/tlania-docker.env
+  j=$(mktemp); trap 'rm -f $j $j.html' EXIT
+  curl -sk -c $j -b $j -o /dev/null --data-urlencode username=admin \
+       --data-urlencode "password=$TLANIA_ADMIN_PW" https://127.0.0.1/admin/config.php
+  code=$(curl -sk -b $j -o $j.html -w '%{http_code}' 'https://127.0.0.1/admin/config.php?display=extensions')
+  [ "$code" = 200 ] && grep -q 'Logout: admin' $j.html
+ADMIN
+    then
+      pass "tlaniaPBX admin page after login (display=extensions)"
+    else
+      bad "tlaniaPBX admin page after login (display=extensions)"
+    fi
   fi
 fi
 
