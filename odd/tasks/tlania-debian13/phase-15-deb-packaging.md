@@ -107,7 +107,8 @@ Evidence:
 ### T15.4 Remaining components in parallel
 Writers launched together, disjoint repos, each with `## Allowed edit surfaces`, the guide of T15.3 and the invariants (reuse the framework trigger; never run menumerge/dbprocess directly from a module postinst; drop-ins only; data removed only on purge):
 - [ ] W1 tlaniaPBX (`install_amp` deferred when Asterisk/MariaDB are not running — marker `/installamp` kept; post-install-amp hooks; `sip2pjsip --upgrade`) — Risk item 1, own verifier
-- [ ] W2 tlania-firstboot, tlania-config_helpers, tlania-release pieces that touch first boot
+- [x] W2 tlania-firstboot, tlania-config_helpers, tlania-release pieces that touch first boot
+  - Evidence: tlania-firstboot e30119a (GitHub deb13 run 45018169216 green, lifecycle 37/0, gentle-ai approved review-eb8f2493a0b8a569), tlania-config_helpers 0eabc2f (run 45018037230 green, review-352bd6ded71c9458); L38. First-boot contract for T16.1 recorded in L38.
 - [ ] W3 tlania-pbx, tlania-my_extension, tlania-extras, tlania-control-panel
 - [ ] W4 tlania-system, tlania-storage, tlania-reports, tlania-agenda
 - [ ] W5 tlania-security, tlania-portknock (compiled), tlania-packetbl (compiled), tlania-geoip (compiled, bundled libGeoIP)
