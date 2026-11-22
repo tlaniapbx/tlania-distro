@@ -30,7 +30,7 @@ VMID plan (proposal; the parent confirms or reassigns before each task): 200 att
 | 02 register / 03 call-CDR-recording / 04 objects | `02_register.sh`, `03_call_cdr_recording.sh`, `04_objects.sh` | 5/0, 3/0, 2/0 | battery-before.md (finding F10, 03 = 1/2 on EL10 fresh installs, must be closed or recorded) |
 | 05 telephony / 06 transport | `05_telephony.sh`, `06_transport.sh` | `PASS=28 FAIL=0 SKIP=0`, 13/0 | battery-before.md |
 | 11 services | `11_services.sh` (before `09`) | `== T6 RESULT: PASS=186 FAIL=0 SKIP=0` | battery-before.md rerun |
-| 10 confinement | `10_apparmor.sh` (replaces `10_selinux.sh`) | 0 AppArmor denials since stage 00, 0 failed units, system directories owned by root | A6, D32 |
+| 10 confinement | `10_platform.sh` (replaces `10_selinux.sh`; T14.9 named it platform because it also covers SELinux on EL) | 0 AppArmor denials since stage 00, 0 failed units, system directories owned by root | A6, D32 |
 | 09 cleanup | `09_cleanup.sh` | no GUITEST leftover | battery-before.md |
 A different count is accepted only with a written reason per differing check (test added/removed on `debian13`, EL-only check dropped) in `docs/baseline/deb13/battery-lab-rc1.md`; a FAIL is never accepted.
 
@@ -85,7 +85,7 @@ Evidence:
 Risk: item 6 (a wrongly ported check passes silently) · repo tlaniaPBX `tests/real-server/`, Unit B
 - [ ] RED observed: the `el10-final` battery run against a Debian install fails at `setup` (`dnf`) and at stage 00/10 (`/var/log/audit/audit.log`, `getenforce`)
 - [ ] `vm.sh setup`: SIPp from Debian's package if it has TLS and PCAP (confirm on trixie), else the same 3.7.3 tarball build with `apt-get` build dependencies; checksum pinned
-- [ ] `00_start.sh` writes the start mark for the journal instead of the audit-log line count; `10_selinux.sh` → `10_apparmor.sh` (stage name `10` kept in `vm.sh`): counts `apparmor="DENIED"` in `journalctl -k` (and in the audit log when auditd is installed) since the mark, grouped by profile and operation; prints `aa-status` mode summary and `systemctl --failed`; keeps the root-ownership check of system directories unchanged
+- [ ] `00_start.sh` writes the start mark for the journal instead of the audit-log line count; `10_selinux.sh` → `10_platform.sh` (done in T14.9, f0534e38) (stage name `10` kept in `vm.sh`): counts `apparmor="DENIED"` in `journalctl -k` (and in the audit log when auditd is installed) since the mark, grouped by profile and operation; prints `aa-status` mode summary and `systemctl --failed`; keeps the root-ownership check of system directories unchanged
 - [ ] `11_services.sh`: log list (`/var/log/php-fpm/*`, `/var/log/httpd/ssl_error_log`), `rpm -q roundcubemail`, the mail log and the "SELinux type" assertion of the recordings section (line 422, replaced by "readable by user asterisk") moved to the Debian values from Phase 14; `fax_td17.sh` mail-log path likewise
 - [ ] Negative control: an injected denial line after the mark makes stage 10 print a non-zero count and FAIL; a deliberately failed transient unit makes it FAIL
 - [ ] README.md updated (stage table: stage 10 text, requirements)

@@ -55,7 +55,8 @@ Evidence (2026-11-21): skeleton written in tlania-config_helpers (deb13.yml mirr
 ## Exit gate
 - [ ] Environments reproducible from the repo (images, lab recipes)
 - [ ] All ten spikes recorded; no decision left `[NC]`
-- [ ] EL10 line tagged and documented
+- [x] EL10 line tagged and documented
+  Evidence (2026-11-21): `git ls-remote --tags origin el10-final` answers on all 22 remotes (19 components, tlania-asterisk, tlania-release, tlania-distro); `docs/el10-archive.md` present.
 
 ## Rollback
 Nothing shipped. Delete the `debian13` branches; the `tlania` branches and `el10-final` tags are the previous state.
