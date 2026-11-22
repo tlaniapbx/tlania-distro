@@ -1,58 +1,60 @@
-# Proposal: rebase Tlania on Debian 13 + Asterisk 23 (PENDING USER DECISION)
+> **Propuesta superada** por la decisión D22 (Debian 13 + Asterisk 24 LTS), registrada en `odd/tasks/tlania-debian13.md`; este documento se conserva como historial.
 
-Status: **DECIDED 2026-11-21 (plan log L23, decision D22): Debian 13 + Asterisk 24 LTS** (24, not 23: Asterisk 23 is a standard release, security-fix-only since 2026-10-15, EOL 2027-10-15). The plan is in `odd/tasks/tlania-distro.md` (plan v3, phases 13-19); research in `docs/debian/`. Correction to open question 4 below: E5-26xx v3/v4 CPUs use socket LGA2011-3 and are not drop-in for an E5-2643 v1 board (from memory, not re-verified). The text below is the original proposal, kept as the record.
+# Propuesta: cambiar la base de Tlania a Debian 13 + Asterisk 23 (PENDIENTE DE DECISIÓN DEL USUARIO)
 
-Original status: proposal recorded 2026-11-21 — NOT decided. Registered in the plan log (L22)
-and as stop-point U6 in `odd/tasks/tlania-distro/START-HERE.md`. The user raised it while
-reviewing the Proxmox lab findings ("usar otra distro como base", "el cambio de distro base
-para debian 13 y asteris 23"). Nothing in the plan's established decisions (D9/D17/D20-D21,
-phases 0-11) changes until the user picks.
+Estado: **DECIDIDO el 2026-11-21 (log del plan L23, decisión D22): Debian 13 + Asterisk 24 LTS** (24, no 23: Asterisk 23 es una versión estándar, solo con correcciones de seguridad desde el 2026-10-15, fin de vida el 2027-10-15). El plan está en `odd/tasks/tlania-distro.md` (plan v3, fases 13-19); la investigación, en `docs/debian/`. Corrección a la pregunta abierta 4 de abajo: las CPU E5-26xx v3/v4 usan el socket LGA2011-3 y no sirven como reemplazo directo en una placa de E5-2643 v1 (de memoria, no se volvió a verificar). El texto de abajo es la propuesta original, conservada como registro.
 
-## Motivation (real and verified)
+Estado original: propuesta registrada el 2026-11-21, NO decidida. Registrada en el log del plan (L22)
+y como punto de parada U6 en `odd/tasks/tlania-distro/START-HERE.md`. El usuario la planteó al
+revisar los hallazgos del laboratorio Proxmox ("usar otra distro como base", "el cambio de distro base
+para debian 13 y asteris 23"). Nada de las decisiones ya establecidas del plan (D9/D17/D20-D21,
+fases 0-11) cambia hasta que el usuario elija.
 
-- The Proxmox lab host (192.168.100.200) has a **x86-64-v2 CPU** (Xeon E5-2643 v1).
-  **AlmaLinux 10 requires x86-64-v3** — no Tlania/Alma 10 guest can boot there (measured:
-  glibc aborts at init). **Debian 13 runs fine on v2 hardware** — the PVE host itself is
-  Debian 13, and the `debian-13` LXC template is already downloaded in the lab. A Debian 13
-  base would make the Proxmox lab usable for Tlania without touching hardware.
+## Motivación (real y verificada)
 
-## What the change means
+- El anfitrión del laboratorio Proxmox (192.168.100.200) tiene una **CPU x86-64-v2** (Xeon E5-2643 v1).
+  **AlmaLinux 10 requiere x86-64-v3**: ningún invitado Tlania/Alma 10 puede arrancar ahí (medido:
+  glibc aborta al iniciar). **Debian 13 funciona bien en hardware v2**: el propio anfitrión PVE es
+  Debian 13, y la plantilla LXC `debian-13` ya está descargada en el laboratorio. Una base Debian 13
+  haría utilizable el laboratorio Proxmox para Tlania sin tocar el hardware.
 
-| Area | Current (Alma 10 + Asterisk 24 LTS) | Debian 13 + Asterisk 23 |
+## Qué significa el cambio
+
+| Área | Actual (Alma 10 + Asterisk 24 LTS) | Debian 13 + Asterisk 23 |
 |---|---|---|
-| Packaging | RPM, 19 repos with `*.spec`, CI green (`el10.yml`, `almalinux:10`) | DEB: rewrite packaging for 19 repos (`debhelper`), new CI (`debian:13`) |
-| ISO build | `mkksiso` + kickstart (phase 9 done for EL10) | Debian installer (preseed) + `live-build`/`simple-cdd` — phase 9 work redone |
-| Asterisk | 24 LTS, EOL 2031 (D-plan), built from source RPM | 23 — ⚠️ **verify**: standard (non-LTS) release, likely already at/near EOL in this timeframe; Debian 13's `asterisk` package version + headers must be checked, or build from source |
-| PHP stack | AppStream 8.4 / Remi 8.5 (D9) | Debian PHP packages (verify 8.4/8.5 availability; sury repo likely) |
-| Init/security | systemd + SELinux (enforcing policies in framework) | systemd + **AppArmor** — SELinux policy work is discarded/replaced |
-| Upgrade path from Issabel 5 | RPM → RPM migration (bridge release T7.2 already built) | **Broken**: existing Issabel installs are RPM/CentOS-7; a deb-based Tlania cannot upgrade them in place — fresh-install + data migration only |
-| File paths/product | `/etc/tlania.conf`, `/usr/share/tlania`, `tlania-*` services | Mostly unchanged (paths are distro-neutral); unit locations similar |
+| Empaquetado | RPM, 19 repositorios con `*.spec`, CI en verde (`el10.yml`, `almalinux:10`) | DEB: reescribir el empaquetado de 19 repositorios (`debhelper`), CI nueva (`debian:13`) |
+| Construcción de la ISO | `mkksiso` + kickstart (fase 9 hecha para EL10) | Instalador de Debian (preseed) + `live-build`/`simple-cdd`: el trabajo de la fase 9 se rehace |
+| Asterisk | 24 LTS, fin de vida 2031 (D-plan), compilado desde el RPM fuente | 23 — ⚠️ **verificar**: versión estándar (no LTS), probablemente ya en su fin de vida o cerca en este periodo; hay que comprobar la versión y las cabeceras del paquete `asterisk` de Debian 13, o compilar desde el código fuente |
+| Pila PHP | AppStream 8.4 / Remi 8.5 (D9) | Paquetes PHP de Debian (verificar la disponibilidad de 8.4/8.5; probablemente el repositorio sury) |
+| Init/seguridad | systemd + SELinux (políticas enforcing en el framework) | systemd + **AppArmor**: el trabajo de políticas SELinux se descarta o se sustituye |
+| Camino de actualización desde Issabel 5 | Migración RPM → RPM (versión puente T7.2 ya construida) | **Roto**: las instalaciones existentes de Issabel son RPM/CentOS-7; un Tlania basado en deb no puede actualizarlas en sitio: solo instalación nueva + migración de datos |
+| Rutas de archivos/producto | `/etc/tlania.conf`, `/usr/share/tlania`, servicios `tlania-*` | En su mayoría sin cambios (las rutas son neutras respecto a la distribución); ubicaciones de las unidades similares |
 
-## What survives vs what is discarded
+## Qué sobrevive y qué se descarta
 
-- **Survives**: the Phase 6 rename (code, names, readers), PHP modernization work, the docker
-  test stack (rebase images to `debian:13`), framework/tlaniaPBX source code, test batteries
-  (logic), docs/baseline logic, gitleaks/CI hygiene conventions.
-- **Discarded or redone**: all 19 RPM specs, the EL10 CI workflows, the phase-9 ISO/kickstart
-  work (T9.x), the issabel-bridge release (T7.2) as an upgrade artifact, SELinux policy work
-  (T2.x), the `.105` VM baseline specifics tied to Alma/RPM.
+- **Sobrevive**: el renombre de la Fase 6 (código, nombres, lectores), el trabajo de modernización de PHP, la pila
+  de pruebas en docker (imágenes rebasadas a `debian:13`), el código fuente del framework/tlaniaPBX, las baterías de pruebas
+  (lógica), la lógica de docs/baseline, las convenciones de higiene de gitleaks/CI.
+- **Se descarta o se rehace**: los 19 spec RPM, los flujos de trabajo de CI de EL10, el trabajo de ISO/kickstart de la fase 9
+  (T9.x), la versión issabel-bridge (T7.2) como artefacto de actualización, el trabajo de políticas SELinux
+  (T2.x), los detalles de la línea base de la VM `.105` ligados a Alma/RPM.
 
-## Open questions to answer BEFORE deciding
+## Preguntas abiertas que hay que responder ANTES de decidir
 
-1. **Asterisk 23 support window** — check asterisk.org: if 23 is a standard release already
-   past/at EOL, this point alone favors staying on 24 LTS (or taking 23 knowingly).
-2. Debian 13 availability: `asterisk` package version, PHP 8.4/8.5, MariaDB 11.8 (D-spec).
-3. Strategic: does Tlania need to upgrade existing Issabel 5 (RPM) installs in place, or is
-   fresh-install + data migration acceptable? This decides how much of T7.2/T7.x survives.
-4. Hardware alternative (cheaper than a rebase): drop-in CPU **E5-26xx v3/v4** (same
-   LGA2011 socket) makes the current Alma 10 lab fully usable — compare costs.
-5. Interim option (no rebase): validate the Digium/DAHDI/Asterisk path now on a v2-capable
-   **Ubuntu 24.04** guest in the Proxmox lab (ISO already in `storage_isos`), while Tlania
-   install tests run on the dev machine's QEMU (`-cpu host`, v3-capable — verified).
+1. **Ventana de soporte de Asterisk 23**: comprobar en asterisk.org; si 23 es una versión estándar ya
+   fuera de soporte o en su fin de vida, este punto por sí solo favorece quedarse en 24 LTS (o elegir 23 a sabiendas).
+2. Disponibilidad en Debian 13: versión del paquete `asterisk`, PHP 8.4/8.5, MariaDB 11.8 (D-spec).
+3. Estratégica: ¿necesita Tlania actualizar en sitio las instalaciones existentes de Issabel 5 (RPM), o es
+   aceptable una instalación nueva + migración de datos? Esto decide cuánto de T7.2/T7.x sobrevive.
+4. Alternativa de hardware (más barata que cambiar de base): una CPU de reemplazo directo **E5-26xx v3/v4** (mismo
+   socket LGA2011) haría plenamente utilizable el laboratorio actual con Alma 10; comparar costos.
+5. Opción provisional (sin cambiar de base): validar ahora el camino Digium/DAHDI/Asterisk en un invitado
+   **Ubuntu 24.04** compatible con v2 en el laboratorio Proxmox (ISO ya en `storage_isos`), mientras las
+   pruebas de instalación de Tlania se ejecutan en el QEMU de la máquina de desarrollo (`-cpu host`, compatible con v3, verificado).
 
-## Relation to the lab (already wired)
+## Relación con el laboratorio (ya conectado)
 
-The lab needs **no changes** for either outcome: API/SSH automation, VM 200, ISO/template
-storage and the Digium passthrough (mapping `tlania-tdm410`) are distro-agnostic. If Debian
-13 is chosen, the existing `debian-13-standard` LXC template and the ISO upload recipe make
-the lab immediately usable; if Alma 10 stays, the host needs a v3 CPU for Tlania guests.
+El laboratorio **no necesita cambios** con ninguno de los dos resultados: la automatización por API/SSH, la VM 200, el almacenamiento
+de ISO/plantillas y el passthrough de la Digium (mapeo `tlania-tdm410`) son independientes de la distribución. Si se elige Debian
+13, la plantilla LXC `debian-13-standard` existente y la receta de subida de ISO hacen que el
+laboratorio sea utilizable de inmediato; si se queda Alma 10, el anfitrión necesita una CPU v3 para los invitados Tlania.
