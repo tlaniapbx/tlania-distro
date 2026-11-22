@@ -22,8 +22,10 @@ Reutilizado de la Fase 8: la clave de firma (primaria A6D2 4829 7AB2 E6CE E70A 5
 | — | `src/tlania.pref`, `src/tlania.origins`, los drop-ins de la política de actualizaciones (T16.4), `repo/` (configuración de aptly + scripts + pruebas) y `.github/workflows/release.yml` en tlania-distro (T8.4 nunca se escribió; tlania-distro no tiene hoy ningún flujo), SBOM | nuevo |
 
 ## Criterios de entrada
-- [ ] Resultado de S-KEY registrado (T13.3)
+- [x] Resultado de S-KEY registrado (T13.3)
+  - Evidencia: `docs/debian/spikes/S-KEY.md` (hecho 2026-11-21: clave RSA-4096 existente, firmas SHA-512 aceptadas por sqv 1.3.0 sin avisos); D35 marcada como confirmada; L10.
 - [ ] La imagen `tlania/deb-build:13` existe con aptly, gnupg, sqv, lintian (T13.2) y el esqueleto de CI `deb13.yml`/`deb13.sh` está en verde en el piloto (T13.4)
+  - Prueba pendiente: `docker/deb-build/Dockerfile` instala aptly, gnupg y lintian, y el esqueleto está en verde en el piloto (T13.4, run 45024000175); `sqv` no figura en la lista del Dockerfile: falta comprobar que la imagen lo trae (`command -v sqv`).
 
 ## Unidades de ejecución (D39)
 Dos unidades pueden escribirse en paralelo después de los criterios de entrada; tocan repositorios distintos. El orquestador es dueño de git, del esqueleto de CI compartido y de cada decisión registrada en el índice.
@@ -139,6 +141,7 @@ Riesgo: ítem 5 · Specs: D26, D33 · repositorios tlania-release (archivos, pru
   Evidencia documentación de T16.4 (74b12a7): `docs/release/updates.md` (en español). Los archivos y las pruebas de T16.4 pertenecen a la unidad A (tlania-release).
 - [x] Pruebas: los archivos de configuración se analizan (`apt-config dump`), la exclusión es efectiva en una ejecución de prueba en contenedor
 - [ ] Verificar: `bash tests/update_policy_test.sh` en el contenedor de CI → `0 failed`; en el sistema de costura de T15.5 `apt-config dump | grep -c 'Origins-Pattern::'` imprime `1` y `systemctl show -p ActiveEnterTimestamp asterisk` no cambia después de `apt-get -y upgrade` de un paquete que no es de Tlania
+  - Prueba pendiente: la parte del contenedor de CI corre con la suite de tlania-release (run 45027005565 verde sobre 308cfbb6); la parte del sistema de costura de T15.5 (`Origins-Pattern` = 1, Asterisk sin reinicio) espera a T15.5.
 Evidencia:
   Evidencia archivos de T16.4 (28c886c): `update_policy_test.sh` (root, asroot) y `needrestart_effect.sh` en `tlania/base:deb13` con systemd: con el drop-in quitado `FAIL tlania-stub.service not restarted` (7/1), con él 8/0; `apt-config dump` analiza; fragmento de exclusión del kernel + fixture para `tlania-dahdi-dkms` (distribuirlo es de la Fase 15). Abierto: Verificar en el sistema de costura (T15.5).
 
