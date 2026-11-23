@@ -329,7 +329,8 @@ lab/iso-answers.sh RUN_DIR [--disk /dev/vda] [--hostname NAME] [--no-cfg]
 OVMF_SB_DIR=OVMF_DIR lab/qemu-iso-install.sh --run-dir RUN_DIR --iso tlania-<version>-amd64.iso \
     [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB] [--ssh-port N] [--https-port N] \
     [--install-timeout S] [--firstboot-timeout S] \
-    [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."] [--inventory DIR]
+    [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."] [--inventory DIR] \
+    [--f8-retries N] [--f8-window S]
 ```
 
 One run directory per install. `qemu-iso-install.sh` installs with no NIC at all, boots the
@@ -344,6 +345,18 @@ everything passed. The guest is left running; stop it with
 `ssh -F none -i RUN_DIR/id_ed25519 -p PORT root@127.0.0.1 poweroff`. Defaults: `--firmware uefi`,
 `--cpu host`, `--stages checks`; `--cpu qemu64` is the x86-64-v1 row and `--cpu Nehalem` the v2
 row. Run at most two guests at a time.
+
+F8 (FX-97): the firmware sometimes never starts the installer from the AHCI DVD (OVMF/shim on
+the serial port: `Unexpected return from initial read: Device Error, buffersize 0`,
+`Failed to load image \EFI\BOOT\grubx64.efi: Device Error`, then
+`BdsDxe: No bootable option or device was found`). Each install attempt showing that text, or
+whose `disk.qcow2` is still unwritten after `--f8-window` seconds (default 300), is stopped at
+once, its serial log kept as `RUN_DIR/serial-install-f8-N.log`, and retried up to
+`--f8-retries` times (default 2). After the last one `summary.txt` reads
+`F8: firmware could not read the installer from the DVD`,
+`failure class: harness/firmware (F8), not a product failure` and `result RED`, and the exit
+code is 3 (1 for every other failure): rerun the row, it says nothing about the ISO. A disk
+that was written and then stalls is an install failure, never F8.
 
 The stages by hand against an installed guest:
 

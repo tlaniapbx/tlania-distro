@@ -34,6 +34,15 @@
 # 10. guest-checks.sh, pool section only (TLANIA_GUEST_CHECKS=pool, apt-get stub): PASS when an
 #    apt simulation against the medium's pool sources alone finds nothing to upgrade, FAIL
 #    naming the package when it finds one, FAIL without a pool source.
+# 11. F8 (FX-97) with qemu-img and qemu-system-x86_64 stand-ins first in PATH (never a real
+#    disk or guest; the stand-in QEMU fails every disk boot after the install): the firmware's
+#    serial text ("Unexpected return from initial read: Device Error", "Failed to load image
+#    \EFI\BOOT\grubx64.efi", "BdsDxe: No bootable option") or a disk not written within
+#    --f8-window ends that attempt at once and retries it (--f8-retries, default 2); after the
+#    last one the run fails with exit 3, "F8: firmware could not read the installer from the
+#    DVD" and "result RED" classed as harness/firmware in summary.txt; F8 then a normal boot
+#    installs; a normal boot is never retried; a written disk that stalls is a plain install
+#    timeout (exit 1), never F8.
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -259,6 +268,101 @@ else bad "guest pool check: FAIL case (rc $rc: $out)"; fi
 out=$(gc "$t/sim0"); rc=$?
 if [ "$rc" != 0 ] && grep -q '^FAIL: .*pool' <<< "$out"; then ok "guest pool check: no pool source fails"
 else bad "guest pool check: no pool source (rc $rc: $out)"; fi
+
+# 11. F8 detection and retries (FX-97); stand-ins only, QEMU_ISO_POLL=1 for one-second polls
+fb=$t/f8bin; mkdir "$fb"
+cat > "$fb/qemu-img" <<'EOF'
+#!/bin/sh
+# create -q -f qcow2 FILE SIZE: a small file stands in for the empty qcow2
+[ "$1" = create ] || exit 1
+f="" prev=""
+for a; do f=$prev; prev=$a; done
+printf 'QFI\373' > "$f"
+EOF
+cat > "$fb/qemu-system-x86_64" <<'EOF'
+#!/bin/bash
+# install attempts counted in $FAKE_COUNT, each one's mode from $FAKE_MODES ("f8 normal" ...);
+# any -daemonize boot (after the install) fails: the harness stops there
+serial="" disk=""
+for a; do
+    case $a in -daemonize) echo "qemu stand-in: no disk boot" >&2; exit 1 ;;
+               file:*) serial=${a#file:} ;;
+               file=*disk.qcow2,*) disk=${a#file=}; disk=${disk%%,*} ;; esac
+done
+n=$(($(cat "$FAKE_COUNT" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE_COUNT"
+read -ra modes <<< "$FAKE_MODES"; mode=${modes[n - 1]:-${modes[-1]}}
+bds='BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)'
+case $mode in
+    f8) printf '%s\r\n' "$bds" 'Unexpected return from initial read: Device Error, buffersize 0' \
+            'Failed to load image \EFI\BOOT\grubx64.efi: Device Error' 'start_image() returned Device Error' \
+            'BdsDxe: No bootable option or device was found.' \
+            'BdsDxe: Press any key to enter the Boot Manager Menu.' > "$serial"
+        exec sleep 120 > /dev/null 2>&1 ;;
+    nobootable) printf '%s\r\n' 'BdsDxe: No bootable option or device was found.' > "$serial"
+        exec sleep 120 > /dev/null 2>&1 ;;
+    silent) : > "$serial"; exec sleep 120 > /dev/null 2>&1 ;;
+    stall) printf '%s\r\n' "$bds" 'Loading bootloader...' > "$serial"; head -c 4096 /dev/zero >> "$disk"
+        exec sleep 120 > /dev/null 2>&1 ;;
+    normal) printf '%s\r\n' "$bds" 'Loading bootloader...' > "$serial"
+        sleep 2; head -c 4096 /dev/zero >> "$disk"
+        printf '\rTLANIA-LATE-DONE packages=940\r\n' >> "$serial"; exit 0 ;;
+esac
+EOF
+chmod +x "$fb/qemu-img" "$fb/qemu-system-x86_64"
+f8run() { # NAME MODES [harness options...]: one bios install in $t/f8-NAME with the stand-ins
+    local n=$1 modes=$2; shift 2
+    rm -rf "$t/f8-$n"; mkdir -m 700 "$t/f8-$n"
+    cp "$t/run/admin.pw" "$t/run/id_ed25519" "$t/run/answers.iso" "$t/f8-$n/"
+    # output to a file, not a pipe: a stand-in left running must not hold the test up
+    (cd "$t" && env PATH="$fb:$PATH" QEMU_ISO_POLL=1 FAKE_MODES="$modes" FAKE_COUNT="$t/f8-$n.count" \
+        timeout 45 bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/f8-$n" --iso "$t/iso" --firmware bios \
+        --ssh-port 1 --firstboot-timeout 1 --install-timeout 50 "$@" > "$t/f8-$n.out" 2>&1); rc=$?
+    out=$(cat "$t/f8-$n.out")
+    count=$(cat "$t/f8-$n.count" 2>/dev/null || echo 0)
+}
+f8msg='F8: firmware could not read the installer from the DVD'
+start=$(date +%s)
+f8run all f8
+el=$(($(date +%s) - start))
+if [ "$rc" = 3 ] && [ "$count" = 3 ] && grep -qF "$f8msg" <<< "$out" && [ "$el" -lt 60 ] &&
+    grep -qF "$f8msg (3 attempts" "$t/f8-all/summary.txt" 2>/dev/null &&
+    grep -qx 'failure class: harness/firmware (F8), not a product failure' "$t/f8-all/summary.txt" &&
+    grep -qx 'result RED' "$t/f8-all/summary.txt" && [ "$(grep -c '^.* install-f8 ' "$t/f8-all/timings.txt")" = 3 ] &&
+    grep -q 'initial read: Device Error' "$t/f8-all/serial-install-f8-1.log" &&
+    [ -e "$t/f8-all/serial-install-f8-3.log" ]; then
+    ok "F8 on every attempt: each ended early (${el}s), 2 retries by default, exit 3, summary classes it harness/firmware"
+else bad "F8 on every attempt (rc $rc, attempts $count, ${el}s: $out)"; fi
+f8run one f8 --f8-retries 0
+if [ "$rc" = 3 ] && [ "$count" = 1 ] && grep -qF "$f8msg (1 attempt" "$t/f8-one/summary.txt" 2>/dev/null; then
+    ok "F8: --f8-retries 0 fails after one attempt"
+else bad "F8: --f8-retries 0 (rc $rc, attempts $count: $out)"; fi
+f8run nb nobootable --f8-retries 1
+if [ "$rc" = 3 ] && [ "$count" = 2 ] && grep -qF "$f8msg" <<< "$out"; then ok "F8: the boot-manager fallback (No bootable option) alone is F8"
+else bad "F8: No bootable option (rc $rc, attempts $count: $out)"; fi
+f8run silent silent --f8-retries 1 --f8-window 3
+if [ "$rc" = 3 ] && [ "$count" = 2 ] && grep -q 'disk not written' "$t/f8-silent/timings.txt" 2>/dev/null; then
+    ok "F8: a disk not written within --f8-window is F8 (no serial text needed)"
+else bad "F8: disk not written (rc $rc, attempts $count: $out)"; fi
+f8run retry "f8 normal"
+if [ "$count" = 2 ] && grep -q 'install-end' "$t/f8-retry/timings.txt" 2>/dev/null &&
+    grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && ! grep -qF "$f8msg" <<< "$out" &&
+    [ "$(grep -c ' install-f8 ' "$t/f8-retry/timings.txt")" = 1 ]; then
+    ok "F8 then a normal boot: the retry installs (stopped later at the stand-in disk boot)"
+else bad "F8 then a normal boot (rc $rc, attempts $count: $out)"; fi
+f8run normal normal
+if [ "$count" = 1 ] && grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" &&
+    ! grep -q 'install-f8' "$t/f8-normal/timings.txt" && [ ! -e "$t/f8-normal/serial-install-f8-1.log" ]; then
+    ok "normal boot: installed on the first attempt, no F8"
+else bad "normal boot (rc $rc, attempts $count: $out)"; fi
+f8run stall stall --f8-window 2 --install-timeout 5
+if [ "$rc" = 1 ] && [ "$count" = 1 ] && grep -q 'install did not power off cleanly' <<< "$out" &&
+    ! grep -qF "$f8msg" <<< "$out" && ! grep -q 'install-f8' "$t/f8-stall/timings.txt"; then
+    ok "a written disk that stalls is an install timeout (product), never F8"
+else bad "stall (rc $rc, attempts $count: $out)"; fi
+if bash "$d/lab/qemu-iso-install.sh" --help | grep -q -- '--f8-retries'; then ok "install usage names --f8-retries"
+else bad "install usage names --f8-retries"; fi
+expect_refusal "install: --f8-retries must be a number" "f8-retries" \
+    bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --f8-retries x
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
