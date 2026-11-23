@@ -366,7 +366,13 @@ fz_stage_iso() {
     bash "$FZ_DISTRO/iso/build-iso.sh" --no-container --repo "$FZ_WORK/publish/debian" \
         --out "$FZ_RUN/iso" --keys "$keys" --netinst "$FZ_WORK/netinst/$(cat "$FZ_WORK/netinst/NAME")" \
         --tag "$FZ_TAG" --work "$FZ_WORK/iso-work" --lab-key "$FZ_RUN/lab-keyring.pgp"
-    for f in SHA256SUMS packages.tsv LAB-ONLY.txt; do [ -s "$FZ_RUN/iso/$f" ] || fz_fail "build-iso.sh left no $f"; done
+    # lab outputs carry their own names (build-iso.sh --lab-key), never the release ones
+    for f in lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv LAB-ONLY.txt; do
+        [ -s "$FZ_RUN/iso/$f" ] || fz_fail "build-iso.sh left no $f"
+    done
+    for f in SHA256SUMS packages.tsv SOURCES.md; do
+        [ ! -e "$FZ_RUN/iso/$f" ] || fz_fail "build-iso.sh left the release name $f in a lab build"
+    done
     compgen -G "$FZ_RUN/iso/tlania-*-lab-only-amd64.iso" >/dev/null || fz_fail "build-iso.sh left no lab-only ISO"
     rm -rf "$keys"
     trap - EXIT

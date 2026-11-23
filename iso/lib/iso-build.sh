@@ -12,6 +12,8 @@ DEBIAN_CD_FPR=DF9B9C49EAA9298432589D76DA87E80D6294BE9B
 # Tlania archive key (primary, certify-only; signing subkey F6122142 67D887A1 4FCB03FA
 # 8FB57350 DD0CF4F7), the S-KEY outcome (D35). Same value as tlania-release's tests.
 TLANIA_KEY_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
+# its release signing subkey: the only key build-iso.sh signs with outside the lab mode
+TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7
 
 # Pool layout (D43): two repositories with different Origins, shipped as opaque tar files
 # (S-ISO stall 2: d-i's apt-cdrom walks the whole medium and fails on signed dists/ trees).
@@ -83,8 +85,10 @@ LAB_VOLID=TLANIA-LAB-ONLY-AMD64
 LAB_MAX_DAYS=31
 
 # lab_key_load KEYRING: accepts KEYRING (binary or armored public keyring) only when it is a
-# lab key: exactly one primary key, not the pinned Tlania key; every uid carries "LAB ONLY" and
-# an e-mail address in the reserved .invalid domain; the primary key expires within
+# lab key: exactly one primary key; no primary key or subkey whose fingerprint is a pinned release
+# one (TLANIA_KEY_FPR, TLANIA_SUBKEY: a lab key bound to the release key material is refused);
+# every uid carries "LAB ONLY" and exactly one e-mail address <...>, in the reserved .invalid
+# domain; the primary key expires within
 # LAB_MAX_DAYS days and has not expired; exactly one usable signing subkey. Sets LAB_KEY_FPR
 # and LAB_SUBKEY_FPR; dies otherwise. gpg runs in a scratch home (no trust database touched).
 lab_key_load() {
@@ -96,20 +100,21 @@ lab_key_load() {
     gpgconf --homedir "$h" --kill all 2>/dev/null || true
     rm -rf "$h"
     res=$(printf '%s\n' "$cols" | awk -F: -v now="$(date +%s)" -v max=$((LAB_MAX_DAYS * 86400)) \
-            -v pin="$TLANIA_KEY_FPR" '
+            -v pin="$TLANIA_KEY_FPR" -v pinsub="$TLANIA_SUBKEY" '
         $1 == "pub" {npub++; cur = "pub"; pexp = $7; next}
         $1 == "sub" {cur = "sub"; scap = $12; sexp = $7; sval = $2; next}
         $1 == "fpr" {
+            if ($10 == pin || $10 == pinsub) pinned = $10
             if (cur == "pub" && pf == "") pf = $10
             else if (cur == "sub" && scap ~ /s/ && sval !~ /[rei]/ && (sexp == "" || sexp > now)) {nsig++; sf = $10}
             cur = ""; next
         }
-        $1 == "uid" {nuid++; if ($10 !~ /LAB ONLY/ || $10 !~ /<[^<>@ ]+@[^<>@ ]+\.invalid>$/) baduid = $10}
+        $1 == "uid" {nuid++; if ($10 !~ /LAB ONLY/ || $10 !~ /^[^<>]*<[^<>@ ]+@[^<>@ ]+\.invalid>$/) baduid = $10}
         END {
             if (npub != 1) {print "ERR the lab keyring must hold exactly one key (found " npub + 0 ")"; exit}
-            if (pf == pin) {print "ERR the lab keyring is the pinned Tlania archive key " pin; exit}
+            if (pinned != "") {print "ERR the lab keyring holds the pinned release key " pinned; exit}
             if (nuid == 0) {print "ERR the lab key has no uid"; exit}
-            if (baduid != "") {print "ERR uid \"" baduid "\" is not marked LAB ONLY with an address in .invalid"; exit}
+            if (baduid != "") {print "ERR uid \"" baduid "\" is not marked LAB ONLY with exactly one address, in .invalid"; exit}
             if (pexp == "") {print "ERR the lab key never expires (a lab key expires within " max / 86400 " days)"; exit}
             if (pexp <= now) {print "ERR the lab key has expired"; exit}
             if (pexp - now > max) {print "ERR the lab key expires in more than " max / 86400 " days"; exit}
@@ -129,6 +134,36 @@ lab_keyring_install() {
         gpg --batch --yes --dearmor -o "$2" "$1" || die "cannot dearmor $1"
     else
         cp "$1" "$2"
+    fi
+}
+
+# Names of the lab outputs in --out (never the release names SHA256SUMS, packages.tsv, ...)
+# shellcheck disable=SC2034
+LAB_OUT_PREFIX=lab-only-
+# Release artifacts a lab build refuses to share an --out with, and the reverse.
+RELEASE_OUT_FILES="SHA256SUMS SHA256SUMS.asc packages.tsv SOURCES.md tlania-archive-keyring.asc"
+LAB_OUT_FILES="LAB-ONLY.txt lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv lab-only-SOURCES.md tlania-lab-keyring.asc"
+
+# out_dir_check OUT MODE: MODE lab refuses an OUT holding release artifacts (a release ISO or a
+# RELEASE_OUT_FILES name); MODE release refuses one holding lab artifacts.
+out_dir_check() {
+    local out=$1 f
+    [ -d "$out" ] || return 0
+    if [ "$2" = lab ]; then
+        for f in $RELEASE_OUT_FILES; do
+            [ ! -e "$out/$f" ] || die "--out $out holds the release artifact $f; a lab build needs its own --out"
+        done
+        for f in "$out"/tlania-*-amd64.iso; do
+            [ -e "$f" ] || continue
+            case $f in *-lab-only-amd64.iso) ;; *) die "--out $out holds the release ISO $(basename "$f"); a lab build needs its own --out" ;; esac
+        done
+    else
+        for f in $LAB_OUT_FILES; do
+            [ ! -e "$out/$f" ] || die "--out $out holds the lab artifact $f; a release build needs its own --out"
+        done
+        for f in "$out"/tlania-*-lab-only-amd64.iso; do
+            [ ! -e "$f" ] || die "--out $out holds the lab ISO $(basename "$f"); a release build needs its own --out"
+        done
     fi
 }
 

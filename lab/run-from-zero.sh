@@ -155,12 +155,14 @@ step_results() {
 
 step_upload() {
     local iso sum
-    iso=$(guest_ssh "cd '$GW/run/iso' && ls tlania-*-amd64.iso" | head -1)
-    [[ $iso =~ ^tlania-[A-Za-z0-9.+~-]+-amd64\.iso$ ]] || { _lab_err "no ISO in the guest results"; return 1; }
+    # the from-zero ISO is a LAB ONLY build (iso/build-iso.sh --lab-key): its own names only
+    iso=$(guest_ssh "cd '$GW/run/iso' && ls tlania-*-lab-only-amd64.iso" | head -1)
+    [[ $iso =~ ^tlania-[A-Za-z0-9.+~-]+-lab-only-amd64\.iso$ ]] || { _lab_err "no lab-only ISO in the guest results"; return 1; }
     guest_ssh "cat '$GW/run/iso/$iso'" > "$out/$iso" || return 1
-    sum=$(awk -v n="$iso" '$2 == n || $2 == "*" n {print $1}' "$out/iso/SHA256SUMS")
-    [ "$(sha256sum < "$out/$iso" | cut -d' ' -f1)" = "$sum" ] ||
-        { _lab_err "$iso: sha256 after the copy differs from SHA256SUMS"; return 1; }
+    sum=$(awk -v n="$iso" '$2 == n || $2 == "*" n {print $1}' "$out/iso/lab-only-SHA256SUMS")
+    if [[ ! $sum =~ ^[0-9a-f]{64}$ ]] || [ "$(sha256sum < "$out/$iso" | cut -d' ' -f1)" != "$sum" ]; then
+        _lab_err "$iso: sha256 after the copy differs from lab-only-SHA256SUMS"; return 1
+    fi
     lab_iso_upload "$out/$iso" "$sum" || return 1
     echo "run-from-zero: $iso uploaded, sha256 $sum verified by Proxmox after the transfer"
 }

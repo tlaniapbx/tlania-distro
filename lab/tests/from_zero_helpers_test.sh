@@ -92,6 +92,9 @@ st8=$(sed -n '/^fz_stage_iso()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
 printf '%s\n' "$st8" | grep -q -- '--lab-key "$FZ_RUN/lab-keyring.pgp"' &&
     ok "stage 8 runs build-iso.sh --lab-key with the stage 6 keyring" || bad "stage 8 --lab-key"
 printf '%s\n' "$st8" | grep -q 'LAB-ONLY.txt' && ok "stage 8 checks the LAB-ONLY marker" || bad "stage 8 marker check"
+printf '%s\n' "$st8" | grep -q 'lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv' &&
+    printf '%s\n' "$st8" | grep -q 'for f in SHA256SUMS packages.tsv SOURCES.md' &&
+    ok "stage 8 expects the lab-only output names and refuses the release ones" || bad "stage 8 lab output names"
 # the uid stage 6 gives the lab key is one build-iso.sh accepts (lab_key_load)
 uid=$(sed -nE 's/.*--quick-gen-key "([^"]+)".*/\1/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
 exp=$(sed -nE 's/.*--quick-gen-key "[^"]+" [a-z0-9]+ cert ([0-9]+d).*/\1/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")

@@ -37,9 +37,9 @@ mkdir -p "$G/iso"
 printf 'stage\tseconds\npreflight\t3\n' > "$G/timings.tsv"
 echo complete > "$G/run.status"
 printf 'iso-bytes\n' > "$W/the.iso"
-ISO=tlania-0.1.0-alpha.1-amd64.iso
+ISO=tlania-0.1.0-alpha.1-lab-only-amd64.iso   # from-zero ISOs are LAB ONLY builds (--lab-key)
 SUM=$(sha256sum < "$W/the.iso" | cut -d' ' -f1)
-printf '%s  %s\n' "$SUM" "$ISO" > "$G/iso/SHA256SUMS"
+printf '%s  %s\n' "$SUM" "$ISO" > "$G/iso/lab-only-SHA256SUMS"
 export G ISO W
 
 # fake curl: answers the Proxmox paths run-from-zero.sh uses
@@ -164,6 +164,23 @@ printf '%s\n' "$TOKEN" | FAKE_UPLOAD_CODE=500 rfz --tag tlania-0.1.0-alpha.1-rc1
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step upload' "$W/6.out" && ! grep -q 'uploaded, sha256' "$W/6.out" &&
     ok "upload HTTP 500: exit 1, 'FAILED at step upload', no 'verified' claim" || bad "upload 500 (rc=$rc: $(tail -2 "$W/6.out"))"
+
+# 9. verifier probe (lab names): a release-named ISO, or only a release SHA256SUMS, is never uploaded
+reset
+printf '%s  %s\n' "$SUM" tlania-0.1.0-alpha.1-amd64.iso > "$G/iso/SHA256SUMS"
+printf '%s\n' "$TOKEN" | ISO=tlania-0.1.0-alpha.1-amd64.iso rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o18" \
+    --token-stdin --upload-iso > "$W/18.out" 2>&1
+rc=$?
+[ "$rc" -eq 1 ] && grep -q 'no lab-only ISO' "$W/18.out" && ! grep -q 'storage_isos/upload' "$FAKE_LOG" &&
+    ok "a release-named ISO in the results: exit 1, nothing uploaded" || bad "release-named ISO (rc=$rc: $(tail -2 "$W/18.out"))"
+reset
+mv "$G/iso/lab-only-SHA256SUMS" "$W/lab-sums.keep"
+printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o19" --token-stdin --upload-iso > "$W/19.out" 2>&1
+rc=$?
+mv "$W/lab-sums.keep" "$G/iso/lab-only-SHA256SUMS"
+rm -f "$G/iso/SHA256SUMS"
+[ "$rc" -eq 1 ] && grep -q 'differs from lab-only-SHA256SUMS' "$W/19.out" && ! grep -q 'storage_isos/upload' "$FAKE_LOG" &&
+    ok "no lab-only-SHA256SUMS (only a release SHA256SUMS): exit 1, nothing uploaded" || bad "release sums only (rc=$rc: $(tail -2 "$W/19.out"))"
 
 # 8. verifier probe B3: under bash -x neither the token nor the guest address is shown or logged
 reset
