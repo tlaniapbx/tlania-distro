@@ -132,6 +132,9 @@ classify partman-confirm '¿Desea escribir los cambios en los discos? <Sí> <No>
 classify finish 'Terminó la instalación. La instalación se ha completado.'
 classify forbidden:no_mirror '¿Desea continuar sin una réplica en red?'
 classify forbidden:popcon '¿Desea participar en la encuesta de uso de paquetes?'
+classify forbidden:popcon 'Configurando popularity-contest. ¿Desea participar en la encuesta sobre el uso de los paquetes? <Sí> <No>'
+# a progress gauge naming the package is not the question (round 6 attended run, 296 s)
+classify none 'Seleccionar e instalar programas 14% Configurando popularity-contest (amd64)'
 classify forbidden:tasksel 'Selección de programas'
 classify fb-password "Tlania (Screen 1 of 4) Please enter your new MariaDB root password:"
 classify none 'Instalando el sistema base'
