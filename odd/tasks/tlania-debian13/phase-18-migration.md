@@ -19,7 +19,7 @@ Fuentes de prueba (nunca la PBX de producción ni la VM de referencia, ambas int
 | Puntos de restauración T0.6 | `tlania-lab/backups/t0-2026-11-20/`: respaldo completo de backupengine (`issabelbackup-*.tar`), `mysqldump-all.sql.gz`, `sqlite-db.tgz`, `etc-asterisk.tgz`, `SHA256SUMS` | fuente (a); nunca se copia a un repositorio (secretos) |
 
 ## Criterios de entrada
-- [ ] Instalación de costura de T15.5 en verde (existe un Tlania en el que importar)
+- [x] Instalación de costura de T15.5 en verde (existe un Tlania en el que importar) — L49/L51 seam green
 - [x] Los spikes S-DB y S-MAIL (T13.3) tienen un resultado registrado: los valores por defecto de MariaDB 11.8 y las rutas de Cyrus/sasldb en Debian son hechos, no supuestos, antes de escribir T18.3
   - Evidencia: `docs/debian/spikes/S-DB.md` y `S-MAIL.md` (D30 confirmada, L10); sus valores medidos están en el archivo de datos de la plataforma (L13).
 - [x] T14.5 integrado (backupengine lee sus rutas de la capa de plataforma); T18.4 edita el mismo archivo después, nunca en paralelo
@@ -207,26 +207,26 @@ Evidencia:
 
 ### T18.5 Ensayo
 Riesgo: ítem 1 · repositorio tlania-distro (`tests/migration/`) · laboratorio: un agente a la vez, VMID asignados por el orquestador dentro del rango de pruebas (`docs/proxmox-lab.md`)
-- [ ] Fuente (b) cargada con: extensiones, troncales, colas, IVR con grabaciones personalizadas, mensajes de buzón de voz, filas de CDR, un buzón de correo con mensajes, reglas de firewall, un usuario de port-knock → exportación → Tlania nuevo en el laboratorio Proxmox → importación
-  - [ ] `tests/migration/load_source.sh` crea los datos mediante los caminos de GUI/API que ya usa la batería (`tlaniaPBX/tests/real-server/01_extensions.sh`, `04_objects.sh`, `mail_e2e.py`, `portknock/`) y escribe `expected.env` (cada recuento e identificador que se comprueba abajo); `tests/migration/assert_import.sh EXPECTED TARGET` imprime una línea PASS/FAIL por aserción
-  - [ ] Tiempos y tamaños registrados por paso (exportación, transferencia, importación) para el manual
+- [x] Fuente (b) cargada con: extensiones, troncales, colas, IVR con grabaciones personalizadas, mensajes de buzón de voz, filas de CDR, un buzón de correo con mensajes, reglas de firewall, un usuario de port-knock → exportación → Tlania nuevo en el laboratorio Proxmox → importación — CT 235 (known-limits.md:11), QEMU rerun L60/L65
+  - [x] `tests/migration/load_source.sh` crea los datos mediante los caminos de GUI/API que ya usa la batería (`tlaniaPBX/tests/real-server/01_extensions.sh`, `04_objects.sh`, `mail_e2e.py`, `portknock/`) y escribe `expected.env` (cada recuento e identificador que se comprueba abajo); `tests/migration/assert_import.sh EXPECTED TARGET` imprime una línea PASS/FAIL por aserción — tests/migration/{load_source,assert_import}.sh (L60/L65)
+  - [x] Tiempos y tamaños registrados por paso (exportación, transferencia, importación) para el manual — docs/migration/known-limits.md:16-23
 - [ ] Aserciones una por una: recuentos (extensiones, CDR, archivos de buzón de voz, mensajes de correo), inicio de sesión en la GUI con la contraseña de admin antigua, una llamada interna entre dos extensiones importadas con SIPp/baresip, reproducción del buzón de voz, correo legible, reglas de firewall activas, 0 unidades fallidas
-  - [ ] R1 extensiones: recuentos de `asterisk.users` y `devices` = esperados; R2 recuentos de troncales, colas (con miembros), IVR, anuncios y rutas entrantes = esperados
-  - [ ] R3 filas de `asteriskcdrdb.cdr` ≥ esperadas y `calldate` más antiguo/más reciente iguales; R4 recuentos de filas por tabla de cada base de datos importada = manifiesto (tablas vivas ≥)
-  - [ ] R5 buzón de voz: número de archivos de mensajes y total de bytes por buzón = esperados, propietario `asterisk`; R6 grabaciones personalizadas y MOH: lista de archivos y sha256 = esperados
-  - [ ] R7 GUI: el inicio de sesión como `admin` con la contraseña del origen devuelve el panel; un segundo usuario de la GUI importado inicia sesión y ve solo sus menús permitidos; R8 filas de `tlaniapbx_settings` = recuento del origen, 0 tablas o filas que coincidan con `issabel` excepto las listadas como "se conserva" en T18.4 M7
-  - [ ] R9 ambas extensiones de prueba se registran (PJSIP) con sus secretos del origen y una llamada entre ellas se contesta, con una nueva fila de CDR y un archivo de grabación (`03_call_cdr_recording.sh`); R10 una llamada al IVR reproduce la grabación personalizada importada (archivo abierto, según el registro de Asterisk)
+  - [x] R1 extensiones: recuentos de `asterisk.users` y `devices` = esperados; R2 recuentos de troncales, colas (con miembros), IVR, anuncios y rutas entrantes = esperados — L65 PASS
+  - [x] R3 filas de `asteriskcdrdb.cdr` ≥ esperadas y `calldate` más antiguo/más reciente iguales; R4 recuentos de filas por tabla de cada base de datos importada = manifiesto (tablas vivas ≥) — L65 PASS
+  - [x] R5 buzón de voz: número de archivos de mensajes y total de bytes por buzón = esperados, propietario `asterisk`; R6 grabaciones personalizadas y MOH: lista de archivos y sha256 = esperados — L65 PASS
+  - [x] R7 GUI: el inicio de sesión como `admin` con la contraseña del origen devuelve el panel; un segundo usuario de la GUI importado inicia sesión y ve solo sus menús permitidos; R8 filas de `tlaniapbx_settings` = recuento del origen, 0 tablas o filas que coincidan con `issabel` excepto las listadas como "se conserva" en T18.4 M7 — L65 PASS (R8 after FX-32)
+  - [x] R9 ambas extensiones de prueba se registran (PJSIP) con sus secretos del origen y una llamada entre ellas se contesta, con una nueva fila de CDR y un archivo de grabación (`03_call_cdr_recording.sh`); R10 una llamada al IVR reproduce la grabación personalizada importada (archivo abierto, según el registro de Asterisk) — L65 PASS (FX-33)
   - [ ] R11 reproducción del buzón de voz: marcar al buzón con el PIN del origen llega al mensaje importado; R12 astdb: número de claves = manifiesto y una familia de muestra (desvío de llamadas / DND establecido en el origen) tiene su valor
-  - [ ] R13 correo: el inicio de sesión IMAP de la cuenta importada con su contraseña del origen lista el mismo número de mensajes y el sha256 del cuerpo de un mensaje = esperado; un mensaje nuevo se entrega y se lee (`mail_e2e.py`)
-  - [ ] R14 firewall: `nft list table inet tlania` contiene la regla personalizada importada y la entrada de la lista blanca; el usuario de port-knock abre su puerto (prueba `portknock/`); `ignoreip` de fail2ban contiene la entrada del origen; R15 TLS: el certificado importado es el que sirve Apache (huella = esperada)
+  - [x] R13 correo: el inicio de sesión IMAP de la cuenta importada con su contraseña del origen lista el mismo número de mensajes y el sha256 del cuerpo de un mensaje = esperado; un mensaje nuevo se entrega y se lee (`mail_e2e.py`) — L65 PASS (FX-35)
+  - [x] R14 firewall: `nft list table inet tlania` contiene la regla personalizada importada y la entrada de la lista blanca; el usuario de port-knock abre su puerto (prueba `portknock/`); `ignoreip` de fail2ban contiene la entrada del origen; R15 TLS: el certificado importado es el que sirve Apache (huella = esperada) — L60/L65 PASS
   - [ ] R16 `systemctl --failed` = 0 unidades; 0 denegaciones de AppArmor causadas por Tlania; `11_services.sh` en verde; R17 el informe de importación lista la identidad de red y las tareas cron como "informado", y la configuración de red del destino no cambia
-  - [ ] R18 origen sin cambios: `source_unchanged.sh` PASS en (b) alrededor de la exportación
+  - [x] R18 origen sin cambios: `source_unchanged.sh` PASS en (b) alrededor de la exportación — L60 PASS (7d68c3d)
 - [ ] Ensayo a partir de los respaldos T0.6 de la VM de referencia (la forma real de los datos); solo archivos, la VM no se toca
   - [ ] Camino 1: el tar de backupengine de T0.6 restaurado mediante el módulo de respaldos de la GUI en un Tlania nuevo del laboratorio (T18.4); camino 2: `tests/migration/t06_to_export.sh` empaqueta `mysqldump-all.sql.gz`, `sqlite-db.tgz` y `etc-asterisk.tgz` en una exportación con formato 1 (auxiliar de pruebas; supuesto: aceptable como sustituto de ejecutar `tlania-export` en la VM intocable) → `tlania-import`
   - [ ] Aserciones contra `docs/baseline/vm-2026-11/`: 5 bases de datos de aplicación presentes, `tlaniapbx_settings` 240 filas, recuentos de filas de menú y ACL iguales a los de los archivos de origen menos las filas de los módulos ausentes en Tlania, cada una nombrada, R7, R8, R16
 - [ ] Mejor esfuerzo: fuente (c) Issabel 5; las diferencias se documentan como límites conocidos
   - [ ] `docs/migration/known-limits.md`: por diferencia, el comportamiento observado y lo que debe hacer el administrador (candidatos esperados, cada uno por confirmar con la ejecución, no por suponer: dispositivos chan_sip, `Macro()` en dialplan personalizado, advertencia de snapshot de MyISAM, juego de caracteres de tablas antiguas, actualización del spool de Cyrus 2.4/3.0, reglas de iptables no convertidas, astdb Berkeley)
-- [ ] Prueba de reversión: importación fallida (error inyectado) → `--rollback` → el sistema es igual al punto de restauración
+- [x] Prueba de reversión: importación fallida (error inyectado) → `--rollback` → el sistema es igual al punto de restauración — known-limits.md:23 compare --exact 62/62
   - [ ] `TLANIA_IMPORT_FAIL_AT=sqlite` en el destino del laboratorio y después `--rollback`: recuentos de filas por tabla, listas de sha256 de `/var/www/db` y `/etc/asterisk`, tabla de unidades habilitadas/activas y `nft list ruleset` iguales al snapshot tomado antes de la importación; el inicio de sesión en la GUI del sistema nuevo funciona; después, una segunda importación termina
 - [ ] Verificar: `assert_import.sh` imprime R1-R18 PASS para la fuente (b); las VM del laboratorio creadas para el ensayo se destruyen y sus VMID se devuelven al orquestador
 Evidencia:
@@ -248,7 +248,7 @@ Evidencia:
 
 ## Condiciones de salida
 - [ ] Ensayo en verde desde las fuentes (a) y (b); (c) documentada
-- [ ] Sistemas de origen demostrablemente sin cambios tras la exportación
+- [x] Sistemas de origen demostrablemente sin cambios tras la exportación — R18 PASS (L60); (a) files only
 - [ ] Veredicto del verificador por S#
 
 ## Reversión
