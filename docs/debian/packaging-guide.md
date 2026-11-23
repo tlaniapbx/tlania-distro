@@ -1309,7 +1309,9 @@ No corre en `deb13.sh` (sección 11). El escritor lo ejecuta a mano una vez por 
 `debian:13`, con los `.deb` propios y los de los hermanos:
 
 ```sh
-SUDO_FORCE_REMOVE=yes piuparts --no-upgrade-test -d trixie \
+# versiones anteriores indexadas en /repo/old (dpkg-scanpackages . > Packages)
+SUDO_FORCE_REMOVE=yes piuparts -d trixie \
+    --extra-repo='deb [trusted=yes] file:///repo/old ./' --bindmount=/repo/old \
     --ignore=/etc/mysql/ --ignore=/etc/mysql/debian.cnf \
     --ignore-regex='^/var/lib/mysql(/.*)?$' \
     ci-out/siblings/*.deb ci-out/*.deb
@@ -1317,9 +1319,13 @@ SUDO_FORCE_REMOVE=yes piuparts --no-upgrade-test -d trixie \
 
 Medido en el piloto: `sudo` se niega a desinstalarse cuando root no tiene contraseña y piuparts
 quita las dependencias al final → `SUDO_FORCE_REMOVE=yes`; `mariadb-server` conserva sus bases al
-purgarse → los `--ignore` de `/etc/mysql` y `/var/lib/mysql`. Resultado esperado:
-`PASS: Installation and purging test`. La actualización entre dos `.deb` locales no la hace
-piuparts (`--no-upgrade-test`): la cubre la prueba de ciclo de vida y el seam T15.5.
+purgarse → los `--ignore` de `/etc/mysql` y `/var/lib/mysql`. Con las versiones anteriores
+servidas como `--extra-repo` (montado con `--bindmount`), piuparts también prueba la
+actualización desde ellas. Resultado esperado: `PASS: Installation and purging test`,
+`PASS: Installation, upgrade and purging tests` y `PASS: All tests` (FX-59: tlania-framework
+5.0.0.40 → 5.0.0.42 y tlaniapbx 2.12.0.31 → 2.12.0.33). El chroot no arranca servicios, así que
+los datos de ejecución (bases, `/etc/asterisk`) los cubren la prueba de ciclo de vida y el seam
+T15.5. En un host lento conviene el chroot en tmpfs (`--tmpdir` sobre un tmpfs con `exec`).
 
 ---
 
