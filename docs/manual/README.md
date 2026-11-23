@@ -29,7 +29,7 @@ proyecto Debian.
 | 3 | [Instalación desde la ISO](03-instalacion-iso.md) | Instalador de Debian con los paquetes de Tlania | Pendiente de verificación |
 | 4 | [Netinstall](04-netinstall.md) | Instalar sobre Debian 13 | Pendiente de verificación |
 | 6 | [Primer arranque y primer acceso](06-primer-arranque.md) | Contraseñas, certificado, comprobaciones | Revisada |
-| 7 | [Migración desde Issabel](07-actualizacion-desde-issabel.md) | Exportar e importar los datos | Pendiente (la escribe T18.6) |
+| 7 | [Migración desde Issabel](07-migracion-desde-issabel.md) | `tlania-export` en el sistema antiguo, `tlania-import` en Tlania | Parcial (ensayo T18.5; Issabel 4/5 sin ensayar) |
 | 8 | [Respaldo y restauración](08-respaldo-restauracion.md) | Copias de seguridad | Pendiente de verificación |
 | 9 | [Firewall, fail2ban y portknock](09-firewall-fail2ban-portknock.md) | Seguridad de red | Revisada |
 | 10 | [AppArmor](10-apparmor.md) | Estado de AppArmor y qué informar | Revisada |
