@@ -76,6 +76,37 @@ keyring_from_deb() {
 # deb_field DEB FIELD
 deb_field() { dpkg-deb -f "$1" "$2" 2>/dev/null; }
 
+# product_version DEBVER: the product version of a tlania-release Debian version (FX-61), the
+# spelling of the release tags (TAG_RE in .github/workflows/release.yml): 0.1.0~alpha2 ->
+# 0.1.0-alpha.2, ~betaN -> -beta.N, ~rcN -> -rcN; an epoch is dropped. Anything else dies.
+product_version() {
+    local v=${1#*:}
+    [[ $1 == *:* ]] || v=$1
+    [[ $v =~ ^([0-9]+\.[0-9]+\.[0-9]+)(~(alpha|beta)([0-9]+))?(~rc([0-9]+))?$ ]] ||
+        die "tlania-release version '$1' is not x.y.z[~alphaN|~betaN][~rcN]"
+    v=${BASH_REMATCH[1]}
+    [ -z "${BASH_REMATCH[2]}" ] || v+="-${BASH_REMATCH[3]}.${BASH_REMATCH[4]}"
+    [ -z "${BASH_REMATCH[5]}" ] || v+="-rc${BASH_REMATCH[6]}"
+    echo "$v"
+}
+
+# product_names DIR: PRODUCT_VERSION, ISO_NAME and DEFAULT_TAG from the one tlania-release
+# package among the .deb files of DIR (its file name: dpkg's name_version_arch.deb, or apt's
+# with the epoch as %3a), so no dpkg-deb is needed on the host.
+product_names() {
+    local f files=() v
+    for f in "$1"/tlania-release_*_all.deb; do [ -e "$f" ] && files+=("$f"); done
+    [ "${#files[@]}" -eq 1 ] ||
+        die "expected exactly one tlania-release_*_all.deb in $1, found ${#files[@]}"
+    v=${files[0]##*/tlania-release_}
+    v=${v%_all.deb}
+    v=${v//%3a/:}
+    v=${v//%3A/:}
+    PRODUCT_VERSION=$(product_version "$v") || exit 1
+    # shellcheck disable=SC2034 # used by the scripts that source this file
+    ISO_NAME=tlania-$PRODUCT_VERSION-amd64.iso DEFAULT_TAG=v$PRODUCT_VERSION
+}
+
 # deb_row ORIGIN DEB: one packages.tsv row (6 columns, see iso/sbom.sh) for a .deb file.
 deb_row() {
     local origin=$1 deb=$2 name ver src srcver sum

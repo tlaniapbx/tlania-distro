@@ -16,6 +16,9 @@
 #    comments mention Tlania) and adds a Debian mirror only when no enabled one exists;
 # 6. summary.txt flattens guest text with oneline() from qemu-iso-install.sh: a quote in it
 #    ("This system doesn't support Secure Boot", mokutil on uefi) is kept whole (xargs cut it).
+# 7. a suite log counts as failed on a "FAIL:"/"FAIL -" line or a FAIL=N>0 count, never on
+#    a client's own "FAILURE(not-authorized)" printed by an expected refusal (the
+#    battery's xmpp refusals turned rc=0 with FAIL=0 into "FAIL" in ISO round 3).
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -135,6 +138,24 @@ printf '%s\n' "This system doesn't support Secure Boot" 64 > "$t/firmware.txt"
 got=$(eval "$def"; oneline < "$t/firmware.txt" 2>&1)
 if [ -n "$def" ] && [ "$got" = "This system doesn't support Secure Boot 64" ]; then ok "summary: guest text with a quote kept whole"
 else bad "summary: guest text with a quote kept whole (got: $got)"; fi
+
+# 7. suite failure lines
+def=$(grep -E '^log_failed\(\) ' "$d/lab/qemu-iso-stages.sh")
+[ -n "$def" ] || bad "lab/qemu-iso-stages.sh has no one-line log_failed()"
+while IFS='|' read -r want text; do
+    printf '%b\n' "$text" > "$t/suite.log"
+    if (eval "$def"; log_failed "$t/suite.log"); then got=failed; else got=passed; fi
+    if [ -n "$def" ] && [ "$got" = "$want" ]; then ok "suite log $want: $text"
+    else bad "suite log $text: got $got, want $want"; fi
+done <<'EOF7'
+passed|PASS: a\nFAILURE(not-authorized)\nPASS: b\n== T6 RESULT: PASS=187 FAIL=0 SKIP=1
+passed|RESUMEN: PASS=84 FAIL=0
+failed|PASS: a\nFAIL: webmail (Webmail)
+failed|FAIL - something
+failed|FAIL
+failed|RESUMEN: PASS=83 FAIL=1
+failed|== T6 RESULT: PASS=185 FAIL=1 SKIP=1
+EOF7
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]

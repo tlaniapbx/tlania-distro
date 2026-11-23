@@ -48,6 +48,10 @@ hits=$(cd "$d" && grep -rniE 'issabel' iso netinstall 2>/dev/null |
     grep -vE '^iso/lists/component-names\.conf:|^iso/prototypes/|^iso/tests/lists_test\.sh:')
 if [ -z "$hits" ]; then ok "no component (pre-rename) name in iso/ and netinstall/"
 else bad "component names outside iso/lists/component-names.conf:"; echo "$hits"; fi
+# the mapping itself holds the Debian/Tlania names (FX-86): no Issabel name left in it
+hits=$(grep -niE 'issabel' "$d/iso/lists/component-names.conf" | grep -v '^[0-9]*:#')
+if [ -z "$hits" ]; then ok "iso/lists/component-names.conf holds no Issabel name"
+else bad "Issabel names in iso/lists/component-names.conf:"; echo "$hits"; fi
 
 # --- 3. one debconf answers file for both installers
 if grep -qE '^d-i preseed/include string debconf-product.cfg$' "$d/iso/preseed/preseed.cfg" &&

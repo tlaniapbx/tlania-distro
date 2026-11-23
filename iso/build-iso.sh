@@ -7,8 +7,10 @@
 #                      published tree with dists/tlania-13-testing (T16.2, aptly), or the URL of
 #                      such a tree (http/https, the "/debian" base). Must hold
 #                      tlania-archive-keyring; its key is checked against the pinned fingerprint.
-#   --out DIR          output: tlania-0.1.0-alpha.1-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
-#                      packages.tsv, SOURCES.md, the SPDX SBOM and build.log
+#   --out DIR          output: tlania-<version>-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
+#                      packages.tsv, SOURCES.md, the SPDX SBOM and build.log; <version> is the
+#                      product version of the tlania-release package in --repo (0.1.0~alpha2
+#                      -> 0.1.0-alpha.2, the spelling of the release tags)
 #   --keys DIR         signing subkey: tlania-signing-subkey-secret.asc + passphrase.txt. Read
 #                      on the host only (throwaway GNUPGHOME, shredded on exit); never mounted
 #                      into a container, never on a command line.
@@ -24,7 +26,7 @@
 #   --stage NAME       stop after input | closure | pool | iso (default iso = everything)
 #   --work DIR         work directory, kept between runs as a download cache
 #                      (default <out>/.work)
-#   --tag TAG          release tag written into SOURCES.md (default v0.1.0-alpha.1)
+#   --tag TAG          release tag written into SOURCES.md (default v<version>)
 #   --no-container     run every step here (tests and CI, inside tlania/deb-build:13)
 #
 # By default the steps that need Debian tools run in tlania/deb-build:13 (DOCKER="sudo docker"
@@ -53,14 +55,14 @@ distro=$(dirname "$here")
 # shellcheck source=iso/lib/iso-build.sh
 . "$here/lib/iso-build.sh"
 
-ISO_NAME=tlania-0.1.0-alpha.1-amd64.iso
+ISO_NAME=''                 # tlania-<version>-amd64.iso, set by product_names (FX-61)
 VOLID=TLANIA-0-1-ALPHA-AMD64
 TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7
 IMAGE=${IMAGE:-tlania/deb-build:13}
 DOCKER=${DOCKER:-docker}
 
 repo='' out='' keys='' netinst='' cd_keyring='' snapshot='' install=tlania stage=iso
-work='' tag=v0.1.0-alpha.1 container=1 inner=''
+work='' tag='' container=1 inner=''
 usage() { sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
     case $1 in
@@ -80,7 +82,7 @@ case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure
 [ -n "$inner" ] || [ "$stage" = input ] || [ "$stage" = closure ] || [ -n "$keys" ] ||
     die "--keys is required for --stage $stage"
 [[ -z $snapshot || $snapshot =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "--snapshot must look like 20261121T000000Z"
-[[ $tag =~ ^[A-Za-z0-9._+-]+$ ]] || die "invalid --tag"
+[[ -z $tag || $tag =~ ^[A-Za-z0-9._+-]+$ ]] || die "invalid --tag"
 for p in $install; do [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || die "invalid package name in --install: $p"; done
 
 case $repo in http://*|https://*) repo_kind=url ;; *) repo_kind=dir; repo=$(readlink -f "$repo") ;; esac
@@ -373,7 +375,14 @@ do_iso() {
     TMPDIR=$W bash "$here/tests/iso_layout_test.sh" "$W/$ISO_NAME" "$netinst" || die "layout gate failed"
 }
 
+# names(): ISO_NAME and the default --tag from the collected tlania-release (after input)
+names() {
+    product_names "$W/tlania-in"
+    [ -n "$tag" ] || tag=$DEFAULT_TAG
+}
+
 if [ -n "$inner" ]; then
+    [ "$inner" = input ] || names
     case $inner in
         input) do_input ;; closure) do_closure ;; pool-publish) do_pool_publish ;;
         pool-check) do_pool_check ;; iso) do_iso ;;
@@ -404,7 +413,8 @@ run() { # run STEP: a container step, here or in the build image
     fi
 }
 fwd=(--repo "$repo" --out "$out" --netinst "$netinst" --stage "$stage" --work "$W"
-     --install "$install" --tag "$tag")
+     --install "$install")
+[ -z "$tag" ] || fwd+=(--tag "$tag")
 [ -z "$snapshot" ] || fwd+=(--snapshot "$snapshot")
 [ -z "$cd_keyring" ] || fwd+=(--cd-keyring "$cd_keyring")
 
@@ -417,7 +427,8 @@ cleanup() {
         rm -rf "$GNUPGHOME"
     fi
     if [ "$rc" -ne 0 ]; then
-        rm -f "$out/$ISO_NAME" "$out/SHA256SUMS" "$out/SHA256SUMS.asc"
+        [ -z "$ISO_NAME" ] || rm -f "$out/$ISO_NAME"
+        rm -f "$out/SHA256SUMS" "$out/SHA256SUMS.asc"
         echo "build-iso: FAILED (rc=$rc); no ISO and no SHA256SUMS left in $out" >&2
     fi
 }
@@ -449,6 +460,8 @@ sign_file() { # sign_file IN: IN.asc (detached, armored) or, with --clear, IN ->
 
 [ "$stage" = input ] || [ "$stage" = closure ] || signing_init
 run input
+names
+note "product version $PRODUCT_VERSION (tlania-release): $ISO_NAME, tag $tag"
 stage_ge closure || exit 0
 run closure
 stage_ge pool || exit 0
