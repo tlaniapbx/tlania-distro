@@ -102,6 +102,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-90 | tlania-distro ISO | Las instalaciones desde la ISO conservan krb5 `+deb13u1` de la netinst aunque el pool trae `+deb13u2` (`pkgsel/upgrade none`): la ISO lleva el arreglo de seguridad y no lo instala | auditoría fase 17 (L121) | abierto |
 | FX-91 | tlania-distro lab | La regla de inventario (cada nombre=versión instalado está en `packages.tsv` ∪ netinst) no se comprueba: `dpkg-query.txt` se guarda pero nada lo compara | auditoría fase 17 (L121) | abierto |
 | FX-92 | tlania-distro docs | `docs/installer/results.md` sigue siendo el informe EL10 (T9.4-T9.8); falta T17.5d con los números de las rondas 4-5 y la diferencia ISO (932) frente a netinstall (910) | auditoría fase 17 (L121) | abierto (tras la ronda 5) |
+| FX-93 | tlania-distro docker | La imagen `tlania/pbx:deb13-b3` está desactualizada (tlania-system 5.0.0.34, sin el drop-in de roundcube-gc): la batería falla la restauración separada hasta actualizar los paquetes | T19.2a (L123) | abierto |
 
 ## Corregidos
 

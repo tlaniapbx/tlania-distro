@@ -90,7 +90,7 @@ Riesgo: ítem 6 (una comprobación mal portada pasa en silencio) · repositorio 
 - [x] `11_services.sh`: la lista de registros (`/var/log/php-fpm/*`, `/var/log/httpd/ssl_error_log`), `rpm -q roundcubemail`, el registro de correo y la aserción de "tipo SELinux" de la sección de grabaciones (línea 422, sustituida por "legible por el usuario asterisk") pasan a los valores de Debian de la Fase 14; la ruta del registro de correo de `fax_td17.sh`, igual — L97: lib.sh:17-42 platform layer; 11_services.sh uses WEBLOGS/MAILLOG/pkg_has/TFTP_ROOT
 - [x] Control negativo: una línea de denegación inyectada después de la marca hace que la etapa 10 imprima un recuento distinto de cero y dé FAIL; una unidad transitoria fallida a propósito la hace dar FAIL — L97: real_server_lib_test 17/17 incl. 8 negative controls; mutants caught; live denial + failed unit → FAIL
 - [x] README.md actualizado (tabla de etapas: texto de la etapa 10, requisitos) — L97: README stage table and EL→Debian table current
-- [ ] Verificar: `vm.sh setup 00 01 02 03 04 05 06 11 10 09` contra la base de docker o un invitado de QEMU imprime cada línea de resumen con FAIL=0
+- [x] Verificar: `vm.sh setup 00 01 02 03 04 05 06 11 10 09` contra la base de docker o un invitado de QEMU imprime cada línea de resumen con FAIL=0 — L123: docker stack (packages of the round-4 ISO): 02 5/0/0, 03 3/0/0, 04 2/0/0, 05 28/0/0, 06 13/0/0, 11 187/0/1, 10 2/0/2, 09 clean, all rc 0; QEMU guests rounds 3-4 likewise (battery 895dc70b); stage-09 SIPp leftover fixed (tlaniaPBX b733eb52)
 Evidencia:
 
 ### T19.2 Instalación nueva en el laboratorio
