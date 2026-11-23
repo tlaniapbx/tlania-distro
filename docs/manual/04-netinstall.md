@@ -81,7 +81,7 @@ Tiempos medidos en pruebas:
 
 | Destino | Sistema de partida | Primera ejecución | Segunda ejecución | Reinicio y primer arranque |
 |---|---|---|---|---|
-| Máquina virtual (4 vCPU, 6 GB, UEFI) | Debian 13 recién instalado, 246 paquetes | 322 s, 910 paquetes | 3 s | 27 s |
+| Máquina virtual (4 vCPU, 6 GB, UEFI) | Debian 13 recién instalado desde la netinst 13.8 oficial, 251 paquetes | 300 s, 910 paquetes | 3 s | 22 s |
 | Contenedor con systemd, disco mecánico | Imagen `debian:13`, 89 paquetes | 4549 s, 838 paquetes | 6 s | unos 80 s |
 
 ## Errores frecuentes
