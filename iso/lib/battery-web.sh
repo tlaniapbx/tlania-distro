@@ -1,7 +1,7 @@
 #!/bin/bash
 # battery-web.sh: the web.sh helper the real-server battery (tlaniaPBX/tests/real-server/lib.sh)
 # expects in its working directory, for a system installed from the ISO (on the reference VM it
-# was left by the manual install procedure). iso/test-install.sh installs it as
+# was left by the manual install procedure). lab/qemu-iso-stages.sh installs it as
 # <battery dir>/web.sh on the guest.
 #   web.sh OUT PATH [curl args...]
 # Requests https://127.0.0.1PATH with the web admin session (web login of the framework with the admin

@@ -59,10 +59,10 @@ directories and logs live outside every worktree.
 | `netinstall/tests/preconditions_test.sh` | the netinstall's refusals and its embedded `debconf-product.cfg` copy, with stubs |
 | `netinstall/tests/test-netinstall.sh` | netinstall end to end on a clean Debian 13 (docker, QEMU, SSH or LXC target) |
 
-Other files under `iso/` that this table does not list (`iso/Containerfile`, `iso/fetch-rpms.sh`,
-`iso/test-install.sh`, `iso/tlania.ks`, `iso/installer/`, `iso/prototypes/`,
-`iso/lists/{installer-packages,pinned-packages,rpm-sources}.list`) are not part of this installer
-and are removed from `main` by Phase 17.
+The AlmaLinux 10 installer files (its build container, RPM fetcher, answer file, Anaconda
+branding, prototypes, package lists and old QEMU test script) were removed from `main` in
+Phase 17; they stay at the tag `el10-final` (`docs/el10-archive.md`). `iso/deb13/` is the S-ISO
+spike (T13.3), kept as the quick local QEMU check.
 
 ## Build inputs
 

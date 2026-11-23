@@ -105,7 +105,7 @@ qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu
 log "install: firmware $fw, cpu $cpu, ISO $iso"
 stamp install-start
 # QEMU ends on d-i's power-off; the timeout is the guard for a stalled install. The firmware
-# sometimes never starts the installer (F8 of iso/test-install.sh; seen here as OVMF "Failed
+# sometimes never starts the installer (F8 of the removed kickstart harness; seen here as OVMF "Failed
 # to load image \EFI\BOOT\grubx64.efi: Device Error" with the host loaded): when the disk is
 # still untouched after 300 s, that QEMU (its own pid only) is stopped and the install is
 # retried once, reported in timings.txt.

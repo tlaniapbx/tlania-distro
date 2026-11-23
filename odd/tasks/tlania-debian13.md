@@ -262,6 +262,7 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L113 (2026-11-23) Box 15-143 closed: blind rerun of the guide-only dry run packaged tlania-extras with zero guesses (file list identical to the real package, CI 6/0, lintian clean).
 - L114 (2026-11-23) tlania-sounds-es-mx reviewed by gentle-ai (escalated item 5, c8e75e2..HEAD) and acknowledged; box 15-316 closed.
 - L115 (2026-11-23) ISO round 4 (tlania-0.1.0-alpha.2-amd64.iso, sha256 772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b, email_admin 5.0.0.28): 7/7 runs GREEN — bios/host and uefi/host twice in a row with every stage, uefi-sb once with every stage, Nehalem and qemu64 checks once. roundcube-plugins reaches the pool through the Recommends. FX-23 closed. FX-89 (5.0.0.29) is not in this ISO; round 5 rebuilds and completes the second runs.
+- L116 (2026-11-23) Installer README rewritten for Debian 13 (2ff8804). The EL10/kickstart installer leftovers (22 files: Containerfile, fetch-rpms, tlania.ks, iso/installer, iso/prototypes, RPM lists, iso/test-install.sh, two EL10 docs) removed after a reference check; decision: iso/test-install.sh is removed, not ported — lab/qemu-iso-install.sh + lab/qemu-iso-stages.sh is the matrix harness. Box grep now matches only results.md (rewritten with the round-5 numbers).
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.
