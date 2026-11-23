@@ -33,16 +33,23 @@ etiqueta, commit; debe nombrar cada repositorio de `repo/components.list`) y la 
 
 `from-zero.log`, `timings.tsv` (`stage<TAB>seconds`), `run.status` (`complete`, `partial` o
 `failed <N> <etapa>`), `sources.tsv`, `build-env.txt`, `cpu-levels.txt`, `build/<repo>.log`,
-`iso/` (ISO, `SHA256SUMS`, `packages.tsv`), `dns-names.txt`. Una etapa fallida sale con 1, nombra la
+`iso/` (ISO, `SHA256SUMS`, `packages.tsv`, `LAB-ONLY.txt`), `dns-names.txt`. Una etapa fallida sale con 1, nombra la
 etapa y conserva todo.
 
 ## Límites conocidos
 
-- La etapa 1 (preflight), y otra vez la etapa 8, se detienen con un mensaje explícito mientras `iso/build-iso.sh` fije la subclave de
-  publicación (`TLANIA_SUBKEY`) y el anillo de claves fijado: la clave desechable del laboratorio no puede
-  firmar la ISO hasta que `build-iso.sh` acepte una clave de laboratorio. Mientras tanto, las etapas 2-7
-  solo se pueden ejercitar con `--from-stage 2` (ejecución `partial`, no es evidencia). Por la misma razón el paquete
-  `tlania-archive-keyring` del repositorio desde cero contiene la clave real, no la del laboratorio.
+- La etapa 8 firma la ISO con la clave desechable de la etapa 6 mediante `iso/build-iso.sh --lab-key
+  "$FZ_RUN/lab-keyring.pgp"` (ver `docs/installer/README.md`, "Lab-only ISO"): la subclave de
+  publicación (`TLANIA_SUBKEY`) y la huella del anillo de claves siguen fijadas para cualquier otra
+  construcción. `build-iso.sh` acepta el anillo solo si cada uid dice `LAB ONLY` con una dirección en
+  `.invalid`, caduca en 31 días o menos y tiene una única subclave de firma; lo rechaza bajo
+  `GITHUB_ACTIONS=true`. La ISO resultante es `tlania-<versión>-lab-only-amd64.iso`, volumen
+  `TLANIA-LAB-ONLY-AMD64`, con `/LAB-ONLY.txt` (también en `iso/` de los resultados): no se publica ni
+  sale del laboratorio. La etapa 1 (preflight) y la etapa 8 se detienen con un mensaje explícito si
+  el `build-iso.sh` clonado no tiene `--lab-key` (`fz_iso_key_ok`).
+- El paquete `tlania-archive-keyring` del repositorio desde cero contiene la clave real, no la del
+  laboratorio: va en el pool de la ISO, pero el anillo del disco (`/tlania/tlania-archive-keyring.pgp`,
+  el que usa el instalador para los pools) es el del laboratorio.
 - `run-from-zero.sh` apaga xtrace para todo el script (`bash -x` no muestra el token ni la dirección) y
   sustituye la dirección del invitado por `<guest>` en los errores de ssh.
 - Las pruebas (`lab/tests/*_test.sh`) usan `curl`/`ssh`/`qm` falsos y no contactan ningún anfitrión;

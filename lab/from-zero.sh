@@ -19,7 +19,8 @@
 #   6 repo       lab-only signing key (RAM, 14 days); repo/collect.sh + repo/publish.sh ->
 #                tlania-13-testing; apt-get update in a clean trixie chroot trusting only it
 #   7 seam       apt-get install tlania from that repository in a clean chroot
-#   8 iso        iso/build-iso.sh against the stage 6 tree: ISO, SHA256SUMS, packages.tsv
+#   8 iso        iso/build-iso.sh --lab-key (the stage 6 lab keyring) against the stage 6 tree:
+#                LAB ONLY ISO, SHA256SUMS, packages.tsv, LAB-ONLY.txt
 #   9 report     DNS names queried; any name outside lab/egress-allow.txt fails the run
 #
 #   --dry-run          print the stages that would run, in order, and exit 0; runs nothing

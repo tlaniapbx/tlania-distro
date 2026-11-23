@@ -76,15 +76,42 @@ fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-ok" >/dev/null && ok "
 printf 'debian.pool.ntp.org\n' > "$W/names-bare"
 fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-bare" >/dev/null && bad "*.x does not match x itself" || ok "*.x does not match x itself"
 
-# build-iso.sh key pin (checked in preflight and in stage 8)
+# build-iso.sh lab mode (checked in preflight and in stage 8): the release pin stays, the lab-only
+# key of stage 6 signs through --lab-key
 printf 'IMAGE=x\nTLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7\n' > "$W/pinned.sh"
-printf 'IMAGE=x\nTLANIA_SUBKEY=${TLANIA_SUBKEY:?}\n' > "$W/unpinned.sh"
-fz_iso_key_ok "$W/pinned.sh" 2>"$W/pin.err" && bad "a pinned release subkey is refused" ||
-    { grep -q 'F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$W/pin.err" && ok "a pinned release subkey is refused, naming it" || bad "pin message"; }
-fz_iso_key_ok "$W/unpinned.sh" && ok "no literal pin: the lab key may sign" || bad "no literal pin accepted"
+printf 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7\ncase $1 in\n        --lab-key) lab_key=$2 ;;\nesac\n' > "$W/labmode.sh"
+fz_iso_key_ok "$W/pinned.sh" 2>"$W/pin.err" && bad "a build-iso.sh without --lab-key is refused" ||
+    { grep -q -- '--lab-key' "$W/pin.err" && ok "a build-iso.sh without --lab-key is refused, naming the option" || bad "no --lab-key message"; }
+fz_iso_key_ok "$W/labmode.sh" && ok "pinned subkey + --lab-key mode: the lab key may sign" || bad "--lab-key mode accepted"
+fz_iso_key_ok "$LAB_TOP/iso/build-iso.sh" && ok "the real iso/build-iso.sh has the lab mode" || bad "the real iso/build-iso.sh has the lab mode"
 # preflight runs the key check before any work (first lines of the stage)
 sed -n '/^fz_stage_preflight()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh" | head -5 | grep -q 'fz_iso_key_ok' &&
-    ok "preflight checks the build-iso.sh key pin before any work" || bad "preflight key check"
+    ok "preflight checks the build-iso.sh lab mode before any work" || bad "preflight key check"
+# stage 8 passes the stage 6 public keyring with --lab-key and checks the LAB-ONLY marker
+st8=$(sed -n '/^fz_stage_iso()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
+printf '%s\n' "$st8" | grep -q -- '--lab-key "$FZ_RUN/lab-keyring.pgp"' &&
+    ok "stage 8 runs build-iso.sh --lab-key with the stage 6 keyring" || bad "stage 8 --lab-key"
+printf '%s\n' "$st8" | grep -q 'LAB-ONLY.txt' && ok "stage 8 checks the LAB-ONLY marker" || bad "stage 8 marker check"
+# the uid stage 6 gives the lab key is one build-iso.sh accepts (lab_key_load)
+uid=$(sed -nE 's/.*--quick-gen-key "([^"]+)".*/\1/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
+exp=$(sed -nE 's/.*--quick-gen-key "[^"]+" [a-z0-9]+ cert ([0-9]+d).*/\1/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
+if command -v gpg >/dev/null && [ -n "$uid" ] && [ -n "$exp" ]; then
+    (
+        export GNUPGHOME=$W/gnupg
+        mkdir -m 700 "$GNUPGHOME"
+        gpg --batch --quiet --passphrase '' --quick-gen-key "$uid" ed25519 cert "$exp" 2>/dev/null
+        labfpr=$(gpg --batch --with-colons --list-keys "=$uid" | awk -F: '$1 == "fpr" {print $10; exit}')
+        gpg --batch --quiet --passphrase '' --quick-add-key "$labfpr" ed25519 sign "$exp" 2>/dev/null
+        gpg --batch --export "$labfpr" > "$W/lab-keyring.pgp"
+        gpgconf --homedir "$GNUPGHOME" --kill all 2>/dev/null
+        # shellcheck source=iso/lib/iso-build.sh
+        . "$LAB_TOP/iso/lib/iso-build.sh"
+        lab_key_load "$W/lab-keyring.pgp" && [ "$LAB_KEY_FPR" = "$labfpr" ]
+    ) > "$W/labuid.log" 2>&1 && ok "the stage 6 uid ('$uid', $exp) passes lab_key_load of build-iso.sh" ||
+        { bad "the stage 6 uid passes lab_key_load"; cat "$W/labuid.log"; }
+else
+    bad "stage 6 uid/expiry not found in from-zero-stages.sh (uid '$uid', expiry '$exp') or no gpg"
+fi
 
 # deb13.sh output
 mkdir -p "$W/ci-out"

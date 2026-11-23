@@ -119,14 +119,13 @@ fz_egress_check() {
     return 1
 }
 
-# fz_iso_key_ok BUILD_ISO: 0 when iso/build-iso.sh can sign with a key made during the run, i.e.
-# it does not pin a literal release subkey (TLANIA_SUBKEY=<40 hex>). Checked in preflight so a
-# run that stage 8 would refuse stops before stages 2-7 do hours of work, and again in stage 8.
+# fz_iso_key_ok BUILD_ISO: 0 when iso/build-iso.sh has the lab mode (--lab-key KEYRING), the only
+# way the lab-only key made in stage 6 can sign the ISO: the release subkey stays pinned for every
+# other build. Checked in preflight so a run that stage 8 would refuse stops before stages 2-7 do
+# hours of work, and again in stage 8.
 fz_iso_key_ok() {
-    local pinned
-    pinned=$(sed -nE 's/^TLANIA_SUBKEY=([0-9A-F]{40})$/\1/p' "$1")
-    [ -z "$pinned" ] && return 0
-    fz_fail "iso/build-iso.sh pins the release subkey $pinned; the lab-only key made in stage 6 cannot sign the ISO until build-iso.sh accepts a lab key"
+    grep -qE '^[[:space:]]*--lab-key\) lab_key=' "$1" && return 0
+    fz_fail "$1 has no --lab-key mode; the lab-only key made in stage 6 cannot sign the ISO (the release subkey is pinned)"
 }
 
 # fz_artifacts_ok DIR: the deb13.sh output holds .deb, .dsc, .buildinfo and .changes.
@@ -356,7 +355,8 @@ fz_stage_iso() {
     local keys=/dev/shm/tlania-fz-keys sub
     fz_lab_key
     sub=$(cat "$GNUPGHOME/subkey.fpr")
-    # iso/build-iso.sh signs with the subkey it pins; a lab key can only sign without a pin.
+    # build-iso.sh signs with its pinned release subkey unless --lab-key names the lab keyring
+    # (uid "LAB ONLY ... .invalid", 14 days: lab_key_load of iso/lib/iso-build.sh checks it)
     fz_iso_key_ok "$FZ_DISTRO/iso/build-iso.sh"
     install -d -m 700 "$keys"
     (umask 077 && gpg --batch --armor --pinentry-mode loopback --passphrase-file "$GNUPGHOME/passphrase.txt" \
@@ -365,9 +365,9 @@ fz_stage_iso() {
     trap 'rm -rf "$keys"' EXIT
     bash "$FZ_DISTRO/iso/build-iso.sh" --no-container --repo "$FZ_WORK/publish/debian" \
         --out "$FZ_RUN/iso" --keys "$keys" --netinst "$FZ_WORK/netinst/$(cat "$FZ_WORK/netinst/NAME")" \
-        --tag "$FZ_TAG" --work "$FZ_WORK/iso-work"
-    for f in SHA256SUMS packages.tsv; do [ -s "$FZ_RUN/iso/$f" ] || fz_fail "build-iso.sh left no $f"; done
-    compgen -G "$FZ_RUN/iso/tlania-*-amd64.iso" >/dev/null || fz_fail "build-iso.sh left no ISO"
+        --tag "$FZ_TAG" --work "$FZ_WORK/iso-work" --lab-key "$FZ_RUN/lab-keyring.pgp"
+    for f in SHA256SUMS packages.tsv LAB-ONLY.txt; do [ -s "$FZ_RUN/iso/$f" ] || fz_fail "build-iso.sh left no $f"; done
+    compgen -G "$FZ_RUN/iso/tlania-*-lab-only-amd64.iso" >/dev/null || fz_fail "build-iso.sh left no lab-only ISO"
     rm -rf "$keys"
     trap - EXIT
 }

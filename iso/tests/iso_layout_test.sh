@@ -1,16 +1,27 @@
 #!/bin/bash
-# iso_layout_test.sh ISO NETINST: layout of the Tlania install ISO against the netinst it was
-# remastered from (T17.1c). No root: everything is read with xorriso. Needs xorriso, gpg,
+# iso_layout_test.sh ISO NETINST [--lab-key KEYRING]: layout of the Tlania install ISO against
+# the netinst it was remastered from (T17.1c). No root: everything is read with xorriso. Needs xorriso, gpg,
 # gpgv, md5sum, sha256sum, tar, gzip and about twice the ISO size free under $TMPDIR.
 # Also the gate at the end of iso/build-iso.sh. The plain netinst must FAIL it.
+#
+# Without --lab-key: a release ISO (volume TLANIA-0-1-ALPHA-AMD64, the pinned Tlania keyring, no
+# /LAB-ONLY.txt). With --lab-key KEYRING (build-iso.sh --lab-key, T19.1b): a lab ISO (volume
+# TLANIA-LAB-ONLY-AMD64, /LAB-ONLY.txt naming the key, KEYRING on the disc); a keyring that is
+# not a lab key (lab_key_load) is refused before the ISO is read.
 #
 #   bash iso/tests/iso_layout_test.sh tlania-0.1.0-alpha.1-amd64.iso debian-13.8.0-amd64-netinst.iso
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=iso/lib/iso-build.sh
 . "$here/lib/iso-build.sh"
-[ $# -eq 2 ] || { echo "usage: iso_layout_test.sh ISO NETINST" >&2; exit 2; }
-iso=$1 net=$2
+usage() { echo "usage: iso_layout_test.sh ISO NETINST [--lab-key KEYRING]" >&2; exit 2; }
+[ $# -eq 2 ] || { [ $# -eq 4 ] && [ "$3" = --lab-key ]; } || usage
+iso=$1 net=$2 lab_key=${4:-}
+want_fpr=$TLANIA_KEY_FPR want_label=TLANIA-0-1-ALPHA-AMD64
+if [ -n "$lab_key" ]; then
+    lab_key_load "$lab_key"   # dies (exit 1) on a keyring that is not a lab key
+    want_fpr=$LAB_KEY_FPR want_label=$LAB_VOLID
+fi
 pass=0 failed=0
 ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
 bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
@@ -47,7 +58,20 @@ done
 
 # --- volume label
 label=$(xorriso -indev "$iso" -pvd_info 2>/dev/null | sed -n "s/^Volume Id *: *//p")
-check "volume label TLANIA-0-1-ALPHA-AMD64 (got '$label')" test "$label" = TLANIA-0-1-ALPHA-AMD64
+check "volume label $want_label (got '$label')" test "$label" = "$want_label"
+
+# --- lab marker: only on a lab ISO, naming the lab key
+if [ -n "$lab_key" ]; then
+    check "lab ISO: /LAB-ONLY.txt says LAB ONLY, not for distribution" \
+        grep -q 'LAB ONLY - NOT FOR DISTRIBUTION' "$T/iso/LAB-ONLY.txt"
+    check "lab ISO: /LAB-ONLY.txt names the lab key $LAB_KEY_FPR" grep -q "$LAB_KEY_FPR" "$T/iso/LAB-ONLY.txt"
+    case $(basename "$iso") in
+        *-lab-only-amd64.iso) ok "lab ISO: file name says lab-only" ;;
+        *) bad "lab ISO: file name says lab-only (got $(basename "$iso"))" ;;
+    esac
+else
+    check "release ISO: no /LAB-ONLY.txt" test ! -e "$T/iso/LAB-ONLY.txt"
+fi
 
 # --- menus: three titles, text install first and default, preseed on every install entry
 g=$T/iso/boot/grub/grub.cfg i=$T/iso/isolinux/isolinux.cfg
@@ -92,7 +116,8 @@ done
 
 # --- pools: both distributions signed by the pinned Tlania key, nothing secret on the disc
 kr=$T/iso/tlania/tlania-archive-keyring.pgp
-check "keyring on the disc is the pinned Tlania key" test "$(primary_fpr "$kr" 2>/dev/null)" = "$TLANIA_KEY_FPR"
+check "keyring on the disc is $([ -n "$lab_key" ] && echo "the lab key" || echo "the pinned Tlania key") $want_fpr" \
+    test "$(primary_fpr "$kr" 2>/dev/null)" = "$want_fpr"
 mkdir -p "$T/pool/tlania" "$T/pool/debian"
 tar -xf "$T/iso/tlania/tlania-pool.tar" -C "$T/pool/tlania" 2>/dev/null
 tar -xf "$T/iso/tlania/debian-pool.tar" -C "$T/pool/debian" 2>/dev/null
