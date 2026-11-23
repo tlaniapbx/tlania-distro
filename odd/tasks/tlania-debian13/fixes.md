@@ -113,6 +113,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-101 | tlania-framework | `tlania-import --rollback` (`TlaniaImport.class.php:1996-2050`) reinicia Asterisk sin limpiar `/var/spool/asterisk/outgoing`: un archivo de llamada `tc-maint` puesto en cola con los datos importados agrega filas a `asteriskcdrdb.cel` después del rollback | ensayo de migración (L138) | abierto |
 | FX-102 | tlania-system (seguridad) | B1: `backupengine:4173` `be_mysql_load_untrusted` corre `mysql --sandbox` sin `--local-infile=0`: un volcado de una exportación o de un respaldo de la GUI puede copiar archivos locales (p. ej. `/etc/tlania.conf`) a una tabla visible | verificador T18.6 (L139) | corregido en tlania-system 5.0.0.37 (23d66dc): CI 20/0; RED rows=1 → GREEN rows=0, ERROR 4166 |
 | FX-103 | tlania-framework | M1: `verify` del importador solo falla SQLite por `integrity_check`: un `acl.db` vacío o sin `acl_user` se importa con rc=0 y deja el sistema sin usuarios de la GUI | verificador T18.6 (L139) | en corrección |
+| FX-104 | tlania-distro CI | Las pruebas `tests/deb_lifecycle_test.sh` de los componentes están en `.github/ci/skip` (necesitan systemd como PID 1): ninguna CI las corre; falta un ejecutor reproducible en contenedor systemd | pruebas de ciclo de vida (L142) | abierto |
 
 ## Corregidos
 
