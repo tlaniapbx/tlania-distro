@@ -46,6 +46,12 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-34 | varios | Etapa 11 de la batería tras importar: XMPP `not-authorized`, "restore: asterisk tables identical" falla y dos comprobaciones de aprovisionamiento de teléfonos fallan | ensayo T18.5, R16 | abierto |
 | FX-35 | tlania-distro tests/migration | R13: `compare.sh` marca el archivo de cuota de Cyrus (`user.mig1`, límite L5) y `mail-cyrus-domain` aunque el correo se entrega y se lee | ensayo T18.5 | abierto |
 | FX-36 | entorno de pruebas | `tlania-docker-init` de `tlania/controlpanel:alma10` supera su timeout de 15 min en el host con HDD | ensayo T18.5 | abierto (solo prueba) |
+| FX-37 | tlania-distro release.yml | **Bloqueante.** Si el `git ls-remote` del árbol publicado falla (token, permisos, red) se trata como "primer release": se omiten las comprobaciones de downgrade, se pierden los snapshots anteriores y el deploy reemplaza todo el sitio (`release.yml:104-107,171,301`, `publish.sh:101`) | verificador fase 16, B1 | abierto |
+| FX-38 | tlania-distro release.yml | **Bloqueante.** "Deploy solo con etiquetas" no se cumple: `gh api …/commits/$TAG` acepta ramas y SHA y la regex acepta `main`; no se comprueba la ref de tlania-distro que ejecuta (`release.yml:83,95`) | verificador fase 16, B2 | abierto |
+| FX-39 | tlania-distro release.yml | GNUPGHOME y archivo de passphrase en `/tmp` del contenedor (disco), no en `/dev/shm` (N1); paquetes de firma instalados sin fijar en lugar de la imagen `tlania/deb-build:13` por digest (N2) | verificador fase 16 | abierto |
+| FX-40 | tlania-distro release.yml | El token de artefactos va en la URL de clonado (argv y `.git/config`) (N3); `StrictHostKeyChecking=accept-new` en lugar de la clave fijada de github.com (N4); el `git commit` del deploy falla si el árbol no cambió (N5) | verificador fase 16 | abierto |
+| FX-41 | tlania-distro, tlania-release | Dueño `tlaniapbx/` fijo en `release.yml`, `src/tlania.origins` y las URIs de `tlania.sources`; debe pasar a `tlaniapbx` en ambos repos a la vez (contrato entre repos) (N6) | verificador fase 16 | abierto |
+| FX-42 | pruebas | Convertir las sondas del verificador en pruebas de regresión: Packages alterado sin refirmar → hash mismatch; resolución de tag por `git/ref/tags/`; `ls-remote` que falla cerrado; árbol vacío en un release posterior debe fallar | verificador fase 16 | abierto |
 
 ## Corregidos
 
