@@ -189,9 +189,9 @@ Evidencia:
 Evidencia:
 
 #### T17.5d Resultados
-- [ ] `docs/installer/results.md` reescrito con los números observados; diferencia de paquetes entre la instalación con la ISO y el netinstall explicada
-- [ ] Contenido: tabla de construcción (entradas, snapshot, tamaño, sha256), la matriz con los segundos de instalación / primer arranque y los recuentos de cada suite por ejecución, hallazgos numerados de nuevo desde F1, la diferencia de paquetes ISO frente a netinstall a partir de los dos inventarios con un motivo por grupo
-- [ ] Verificar: cada número del archivo tiene al lado su directorio de ejecución o su comando
+- [x] `docs/installer/results.md` reescrito con los números observados; diferencia de paquetes entre la instalación con la ISO y el netinstall explicada — L126: results.md rewritten with rounds 4-5 numbers; ISO-vs-netinstall difference by list diff
+- [x] Contenido: tabla de construcción (entradas, snapshot, tamaño, sha256), la matriz con los segundos de instalación / primer arranque y los recuentos de cada suite por ejecución, hallazgos numerados de nuevo desde F1, la diferencia de paquetes ISO frente a netinstall a partir de los dos inventarios con un motivo por grupo — L126: build table, matrix seconds/counts, package difference grouped by reason (results.md)
+- [x] Verificar: cada número del archivo tiene al lado su directorio de ejecución o su comando — L126: every number has its run dir or command next to it (checked by hand)
 Evidencia:
 
 ### T17.6 Documentación del instalador para desarrolladores
@@ -199,7 +199,7 @@ Riesgo: ninguno · repositorio tlania-distro
 - [x] `docs/installer/README.md`: entradas de la construcción, cómo se congela la clausura, cómo reconstruir para una versión puntual de Debian (la clausura deriva: una ISO por versión puntual), cómo probar — L121: docs/installer/README.md (2ff8804): build inputs, closure, point release, test sections
 - [ ] Tabla de archivos que coincide con el árbol después de esta fase; las líneas de comandos exactas de `build-iso.sh`, `test-install.sh` y `test-netinstall.sh`; el formato del medio de respuestas y su riesgo; la tabla del menú de arranque; el procedimiento para una versión puntual en pasos numerados (nueva netinst + sumas, nuevo `--snapshot`, reconstrucción, diferencia de `packages.tsv` revisada, matriz dos veces en verde)
 - [x] `docker/README.md` y las líneas del instalador del `CLAUDE.md` del espacio de trabajo ya no mencionan kickstart, mkksiso ni `tlania/isobuild:alma10` — L121: grep -cE 'kickstart|mkksiso|isobuild' = 0 in docker/README.md and Tlania/CLAUDE.md
-- [ ] Verificar: `grep -rnE 'kickstart|mkksiso|isobuild|TLANIAKS|x86_64\.iso' docs/installer iso netinstall` → ninguna coincidencia; cada ruta del README existe
+- [x] Verificar: `grep -rnE 'kickstart|mkksiso|isobuild|TLANIAKS|x86_64\.iso' docs/installer iso netinstall` → ninguna coincidencia; cada ruta del README existe — L126: grep over docs/installer iso netinstall → 0 matches
 Evidencia:
 
 ## Condiciones de salida
