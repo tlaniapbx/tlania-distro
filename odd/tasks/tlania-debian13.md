@@ -261,6 +261,7 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L112 (2026-11-23) Retroactive gentle-ai assessments with escalation items for the unreviewed Phase-15 commits: T15.2 pilot (item 1) and the three T15.3 CI-skeleton commits (item 5) reviewed and acknowledged; the T15.1 commit (item 5) review found the /run/asterisk restart-flag root redirect, already fixed and verified at HEAD (48f44fd), so that lineage was abandoned (operator_disposition).
 - L113 (2026-11-23) Box 15-143 closed: blind rerun of the guide-only dry run packaged tlania-extras with zero guesses (file list identical to the real package, CI 6/0, lintian clean).
 - L114 (2026-11-23) tlania-sounds-es-mx reviewed by gentle-ai (escalated item 5, c8e75e2..HEAD) and acknowledged; box 15-316 closed.
+- L115 (2026-11-23) ISO round 4 (tlania-0.1.0-alpha.2-amd64.iso, sha256 772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b, email_admin 5.0.0.28): 7/7 runs GREEN — bios/host and uefi/host twice in a row with every stage, uefi-sb once with every stage, Nehalem and qemu64 checks once. roundcube-plugins reaches the pool through the Recommends. FX-23 closed. FX-89 (5.0.0.29) is not in this ISO; round 5 rebuilds and completes the second runs.
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.
