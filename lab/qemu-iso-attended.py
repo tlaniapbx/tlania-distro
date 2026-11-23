@@ -108,7 +108,8 @@ ENTER, YES, TYPE_PW, TYPE_NAME = 'enter', 'yes', 'pw', 'name'
 # (rule, regex on the flattened OCR text, action). First match wins; order matters.
 INSTALL_RULES = [
     ('forbidden:no_mirror', r'sin una replica|replica en red|network mirror', YES),
-    ('forbidden:popcon', r'encuesta de uso|popularity', ENTER),
+    # the question, not the progress gauge 'Configurando popularity-contest (amd64)' of pkgsel
+    ('forbidden:popcon', r'encuesta (de|sobre el) uso|participar en la encuesta|package usage survey', ENTER),
     ('forbidden:tasksel', r'seleccion de programas|software selection', ENTER),
     ('forbidden:mailname', r'nombre de sistema de correo|mail name', ENTER),
     ('forbidden:cdrom-scan', r'analizar otro|medio de instalacion adicional|scan extra', ENTER),
