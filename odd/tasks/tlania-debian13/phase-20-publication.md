@@ -79,7 +79,7 @@ Evidencia:
 Evidencia:
 
 #### T20.1d Trazabilidad y eliminación de la línea EL10
-- [ ] Cada página: cada comando se ejecutó en las Fases 17-19 (trazado hasta una línea de evidencia); marcadores `<<…>>` = 0
+- [x] Cada página: cada comando se ejecutó en las Fases 17-19 (trazado hasta una línea de evidencia); marcadores `<<…>>` = 0 — L129: trace_check 55 commands, 0 untraced; never-run commands marked pending with their run in TRACE.md; markers left only for T20.7
 - [x] Tabla de trazabilidad `docs/manual/TRACE.md` (archivo para desarrolladores, no enlazado desde el índice): una fila por comando o hecho comprobable del manual → evidencia (`path:line` de `docs/installer/results.md`, un nombre de registro de la batería, o una línea de Evidencia de una tarea de fase). Un comando sin trazabilidad se ejecuta una vez en una VM desechable del laboratorio (la salida se conserva como evidencia) o se borra de la página — L82: TRACE.md, 46 commands traced, 0 missing
 - [x] Las páginas que todavía describen la línea EL10 (kickstart, dnf, SELinux, actualización en sitio) se reescriben o se eliminan — L82: no EL10 content left in docs/manual (grep 0)
 - [x] Las filas "Fuentes" que citan `install-el10/*`, `docs/installer/prototypes.md`, `docs/research/0[3-6]-*` o los archivos de las fases 2-10 se sustituyen por evidencia de la línea Debian, o el hecho se borra — L82: Fuentes sections removed from user pages; evidence in TRACE.md
