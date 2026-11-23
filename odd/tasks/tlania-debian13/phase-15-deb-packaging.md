@@ -285,13 +285,14 @@ Depends (R1): email-admin — `tlania-framework`, `postfix`, `postfix-lmdb?`, `c
   - Pending proof: per-package lifecycles green (L45; runs 45047324027, 45028253901, 45046727644), but the email-admin lifecycle test does not create a mailbox, deliver a message and read it after an upgrade.
 Evidence:
 
-### T15.7 Voces de Tani (es-MX) como sonidos por defecto
+### T15.7 Voces de Tania (es-MX) como sonidos por defecto
 Origen (pedido del usuario, 2026-11-22, literal): "se genero un set de datos /home/desarrollo/github/APBX en español con asento Latino de mexico de la mascota que se llama tani ve cambiandolas por las que estan y dejalas como default incluye eso en el plan"
+Corrección del usuario (2026-11-22): "la mascota se llma tania" · "es un vtuve virtual" — la mascota es Tania, una VTuber virtual (no "Tani").
 Riesgo: ítem 3 (reemplaza un paquete que otros consumen: `tlania-asterisk-sounds-core-es`) · repos: APBX (fuente de las voces, release v1.0.0), tlania-asterisk, tlaniaPBX/tlania-firstboot (idioma por defecto), tlania-distro (ISO, manual)
-- [ ] Paquetes `.deb` de las voces de Tani desde los tarballs de APBX (`dist/apbx-core-sounds-es-*`, `dist/apbx-extra-sounds-es-*`, sha256 fijados como los componentes de tlania-asterisk, D41): core y extra en es-MX, formatos gsm, ulaw, alaw y g722; `Provides` de `asterisk-sounds-core-es-*`/extra; `Replaces`/`Breaks` del `tlania-asterisk-sounds-core-es` anterior (las voces 1.6.1 de upstream quedan reemplazadas)
-- [ ] Por defecto: el español de Tani es el idioma por defecto de Asterisk y de la PBX en una instalación nueva (asterisk.conf `defaultlanguage`, endpoints PJSIP y el idioma que propone el primer arranque), el inglés sigue disponible
+- [ ] Paquetes `.deb` de las voces de Tania desde los tarballs de APBX (`dist/apbx-core-sounds-es-*`, `dist/apbx-extra-sounds-es-*`, sha256 fijados como los componentes de tlania-asterisk, D41): core y extra en es-MX, formatos gsm, ulaw, alaw y g722; `Provides` de `asterisk-sounds-core-es-*`/extra; `Replaces`/`Breaks` del `tlania-asterisk-sounds-core-es` anterior (las voces 1.6.1 de upstream quedan reemplazadas)
+- [ ] Por defecto: el español de Tania es el idioma por defecto de Asterisk y de la PBX en una instalación nueva (asterisk.conf `defaultlanguage`, endpoints PJSIP y el idioma que propone el primer arranque), el inglés sigue disponible
 - [ ] Atribución y licencia: voz generada con ElevenLabs (voz propia de la cuenta del proyecto); confirmar en T20.3 que el plan permite redistribuir el audio y registrar la atribución en `debian/copyright` y en el manual
-- [ ] Verificar: instalación nueva (QEMU) reproduce prompts en español con la voz de Tani (buzón de voz, IVR, `core show sounds`), actualización desde el paquete anterior sin conflictos de archivos (`file_clash.sh`), lintian 0 errores
+- [ ] Verificar: instalación nueva (QEMU) reproduce prompts en español con la voz de Tania (buzón de voz, IVR, `core show sounds`), actualización desde el paquete anterior sin conflictos de archivos (`file_clash.sh`), lintian 0 errores
 Evidence:
 
 ### T15.5 Seam install (once)
