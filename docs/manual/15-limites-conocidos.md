@@ -11,7 +11,7 @@ validar en el laboratorio.
 | Corte durante la instalación de la PBX en el primer arranque | Si `install_amp` se interrumpe a mitad (por ejemplo, un corte de luz), el siguiente intento falla una vez (`Unknown Setting`); el reintento siguiente termina bien. El primer arranque reintenta solo ([Primer arranque](06-primer-arranque.md)) |
 | Voz de Tania (locuciones en español) | Generada con ElevenLabs; la confirmación de que el plan de la cuenta permite redistribuir el audio está pendiente. Las locuciones `.wav` y `.sln16` del set no se incluyen; los tonos y silencios solo existen en GSM ([Primer arranque](06-primer-arranque.md#idioma)) |
 | Arranque UEFI desde el CD | En el primer arranque UEFI desde el CD, el firmware a veces no lee el cargador del disco («Device Error») y el instalador no aparece. Reiniciar el equipo lo resuelve: el siguiente intento arranca normal ([Instalación desde la ISO](03-instalacion-iso.md#si-algo-falla)) |
-| Instalación sin red | Si se instala con la red desactivada, el nombre del equipo queda sin dominio y Postfix se configura con `myhostname = <equipo>.UNKNOWN`. Corríjalo con `sudo postconf -e myhostname=<nombre.completo>` y `sudo systemctl reload postfix` ([Correo](11-correo.md)) |
+| Instalación sin red | Si se instala con la red desactivada, el instalador no pregunta el dominio y el equipo queda como `<equipo>.localdomain` (en `/etc/hosts`, en `myhostname` de Postfix y en `/etc/mailname`). Sirve para el correo local, pero no para enviar a Internet: antes, fije el nombre completo con `sudo postconf -e myhostname=<nombre.completo>` y `sudo systemctl reload postfix` ([Correo](11-correo.md)) |
 | Sin actualización en sitio | No hay actualización en sitio desde Issabel: los datos pasan con exportación e importación a un Tlania nuevo; el sistema antiguo solo se lee ([Migración](07-migracion-desde-issabel.md)) |
 | Entre compilaciones alpha | No se promete otra ruta de actualización que `apt full-upgrade`; una compilación alpha puede exigir reinstalar ([Actualizaciones](14-actualizaciones.md)) |
 | `apt-get update` antes de publicar el repositorio | Hasta que se publique el repositorio de Tlania con la primera versión (T20.7) no existe ninguna suite en `https://tlaniapbx.github.io/tlania-repo/debian`: `apt-get update` informa que falta el `Release` de `tlania-13-testing` y sale con error. Los paquetes de Debian se actualizan igual. Es lo esperado y se corrige solo al publicar; mientras tanto, la estrofa `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` se puede poner en `Enabled: no` y volver a `Enabled: yes` (o activarla desde **Sistema → Canal Beta**) después de la publicación ([Actualizaciones](14-actualizaciones.md)) |
@@ -82,7 +82,6 @@ reinstalación los vuelve a usar.
 | `/etc/sasldb2` | cuentas de correo (SASL) |
 | `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk`, `/var/log/asterisk` | configuración, grabaciones, buzones de voz y registros de Asterisk |
 | Buzones de Cyrus (`/var/spool/cyrus`, `/var/lib/cyrus`) | correo de los usuarios |
-| `/etc/fail2ban/jail.d/tlania-webmail.conf` | protección del correo web contra fuerza bruta |
 | Directorios vacíos `/root/.spamassassin`, `/srv/tftp`, `/usr/share/tlania`, `/var/www/db`, `/var/www/html` | sin contenido |
 
 Si MariaDB ya estaba detenida o se quitó en la misma desinstalación, la purga no puede borrar las
@@ -103,5 +102,5 @@ sudo mariadb -e "DROP DATABASE IF EXISTS asterisk; DROP DATABASE IF EXISTS aster
   DROP USER IF EXISTS 'asteriskuser'@'localhost'; DROP USER IF EXISTS 'roundcube'@'localhost';"
 sudo rm -f /etc/tlania.conf /etc/amportal.conf /etc/tlaniapbx.conf /etc/sasldb2
 sudo rm -rf /etc/ssl/tlania /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk \
-  /var/spool/cyrus /var/lib/cyrus /etc/fail2ban/jail.d/tlania-webmail.conf
+  /var/spool/cyrus /var/lib/cyrus
 ```

@@ -176,9 +176,10 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   primer arranque reintenta solo.
 - **Arranque UEFI en máquinas virtuales:** con el firmware OVMF, el arranque desde la ISO a veces
   no lee el cargador (`Device Error`); reiniciar la máquina virtual lo resuelve.
-- **Nombre del servidor de correo:** la instalación desde la ISO se hace sin red y Postfix queda
-  con `myhostname = <equipo>.UNKNOWN`. Antes de enviar correo hacia Internet, fije el nombre
-  completo: `postconf -e myhostname=pbx.ejemplo.com` y `systemctl reload postfix`.
+- **Nombre del servidor de correo:** la instalación desde la ISO se hace sin red y el equipo
+  queda como `<equipo>.localdomain` (Postfix `myhostname` y `/etc/mailname` incluidos). Antes de
+  enviar correo hacia Internet, fije el nombre completo: `postconf -e myhostname=pbx.ejemplo.com`
+  y `systemctl reload postfix`.
 - **Sin actualización en sitio:** desde Issabel solo por exportación e importación a un Tlania
   nuevo. Entre compilaciones alpha no se promete otra ruta que `apt full-upgrade`; una compilación
   alpha puede exigir reinstalar.
@@ -249,7 +250,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
 | NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
 | CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | `odd/tasks/tlania-debian13.md` L84 (matriz de la ISO en QEMU local); [`01-requisitos.md`](../manual/01-requisitos.md) |
-| Arranque UEFI con `Device Error`; `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07, FX-08 (abiertos) |
+| Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07 (abierto), FX-08 (corregido: `iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
 | Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
