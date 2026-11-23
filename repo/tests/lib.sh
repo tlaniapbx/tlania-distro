@@ -145,3 +145,71 @@ apt_update() {
     APT_CONFIG=$1/apt.conf apt-get update > "$1/update.log" 2>&1 || return 1
     ! grep -qE '^(W: |E: |Err:)' "$1/update.log"
 }
+
+# tree_checks <tree> <keyring> <primary-fpr> <testing-snapshot> [other-keyring]
+# Checks of a published tree that hold for any release (publish_test.sh on its fixture tree,
+# tree_check.sh on the tree of a release run): Release fields, SHA-512 signatures accepted by
+# gpgv/sqv with the public keyring only (and refused with another key), every binary with its
+# source at the same version, the signed tlania-13 suite, the root files and the manifests.
+tree_checks() {
+    local R=$1 key=$2 pri=$3 snap=$4 other=${5:-} T S13 l f algos orph fp
+    T=$R/debian/dists/tlania-13-testing
+    S13=$R/debian/dists/tlania-13
+    for l in 'Origin: Tlania' 'Label: Tlania' 'Suite: tlania-13-testing' 'Codename: tlania-13-testing' \
+             'Components: main' 'Architectures: amd64' 'SHA512:'; do
+        check "testing Release has '$l'" grep -qx "$l" "$T/Release"
+    done
+    # aptly 1.6.1 lists Architecture: all packages inside binary-amd64/Packages (no binary-all)
+    check "Architecture: all packages are listed in binary-amd64/Packages" grep -qx 'Architecture: all' "$T/main/binary-amd64/Packages"
+    if [ ! -e "$T/main/binary-all" ]; then ok "no separate binary-all index"; else bad "no separate binary-all index"; fi
+    for f in InRelease Release.gpg; do
+        check "$f exists" test -s "$T/$f"
+        # clearsigned input: list the packets of the signature block only
+        algos=$(sed -n '/^-----BEGIN PGP SIGNATURE-----$/,/^-----END PGP SIGNATURE-----$/p' "$T/$f" |
+                gpg --list-packets 2>/dev/null | grep -o 'digest algo [0-9]*' | sort -u)
+        if [ "$algos" = "digest algo 10" ]; then ok "$f signature is SHA-512 (digest algo 10)"
+        else bad "$f signature is SHA-512 (got: ${algos:-none})"; fi
+    done
+    check "InRelease header says Hash: SHA512" grep -qx 'Hash: SHA512' "$T/InRelease"
+    check "gpgv with only the public key accepts InRelease" gpgv --keyring "$key" "$T/InRelease"
+    check "gpgv with only the public key accepts Release.gpg" gpgv --keyring "$key" "$T/Release.gpg" "$T/Release"
+    f=$(mktemp)
+    rm -f "$f"
+    check "sqv accepts InRelease" sqv --keyring "$key" --cleartext --output "$f" "$T/InRelease"
+    # the newline that ends the cleartext is not part of the signed text
+    check "InRelease signs exactly Release" cmp -s <(cat "$f"; echo) "$T/Release"
+    rm -f "$f"
+    check "sqv accepts Release.gpg" sqv --keyring "$key" --signature-file "$T/Release.gpg" "$T/Release"
+    if [ -n "$other" ]; then
+        refuse "sqv with another key rejects InRelease" sqv --keyring "$other" --cleartext --output "$f.other" "$T/InRelease"
+        rm -f "$f.other"
+    fi
+    check "Sources lists at least one .dsc" grep -qE '\.dsc$' "$T/main/source/Sources"
+
+    # every binary has its source at the same version (port of "SRPM for every binary", T16.5)
+    orph=0
+    while IFS=$'\t' read -r src ver; do
+        awk -v p="$src" -v v="$ver" 'BEGIN{RS=""} index($0, "\nVersion: " v "\n") && index($0, "Package: " p "\n") == 1 {f=1} END{exit !f}' \
+            "$T/main/source/Sources" || { orph=$((orph + 1)); echo "  orphan: $src $ver"; }
+    done < <(awk 'BEGIN{RS=""; FS="\n"} {p=""; v=""; s=""; for (i=1;i<=NF;i++) {if ($i ~ /^Package: /) p=substr($i,10); if ($i ~ /^Version: /) v=substr($i,10); if ($i ~ /^Source: /) s=substr($i,9)} if (s == "") s=p; split(s, a, " "); if (a[2] != "") v=substr(a[2],2,length(a[2])-2); print a[1] "\t" v}' "$T/main/binary-amd64/Packages")
+    if [ "$orph" -eq 0 ]; then ok "every binary in Packages has its source in Sources (0 orphans)"; else bad "$orph binaries without source"; fi
+
+    # tlania-13 (stable) exists as a signed suite, so the disabled stanza is valid
+    check "tlania-13 is published" test -s "$S13/InRelease"
+    check "tlania-13 Release has 'Suite: tlania-13'" grep -qx 'Suite: tlania-13' "$S13/Release"
+    check "tlania-13 Release has 'Origin: Tlania'" grep -qx 'Origin: Tlania' "$S13/Release"
+    check "tlania-13 InRelease verifies" gpgv --keyring "$key" "$S13/InRelease"
+
+    # files at the root of the published tree
+    check "index.html exists" test -s "$R/index.html"
+    fp=$(echo "$pri" | sed -E 's/(.{4})/\1 /g; s/ $//')
+    check "index.html shows the primary fingerprint" grep -qF "$fp" "$R/index.html"
+    check "tlania-archive-keyring.pgp = the keyring given" cmp -s "$R/tlania-archive-keyring.pgp" "$key"
+    check "tlania-archive-keyring.pgp.sha256 matches" sh -c "cd '$R' && sha256sum -c tlania-archive-keyring.pgp.sha256"
+    check "tlania-archive-keyring.asc is armored" grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "$R/tlania-archive-keyring.asc"
+    if grep -rlq 'PRIVATE KEY' "$R"; then bad "no private key material in the tree"; else ok "no private key material in the tree"; fi
+    check "release-manifest.txt signature verifies" gpgv --keyring "$key" "$R/release-manifest.txt.asc" "$R/release-manifest.txt"
+    check "release-manifest.txt names snapshot $snap for testing" grep -qx "tlania-13-testing: $snap" "$R/release-manifest.txt"
+    check "release-manifest.txt checksums match the tree" sh -c "cd '$R' && grep -E '^[0-9a-f]{64}  ' release-manifest.txt | sha256sum -c --quiet"
+    check "manifests/$snap.txt signature verifies" gpgv --keyring "$key" "$R/manifests/$snap.txt.asc" "$R/manifests/$snap.txt"
+}

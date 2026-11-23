@@ -106,7 +106,15 @@ if echo "$ann" | awk -F'\t' '$1 == "deploy" && $2 == 0 && $3 ~ /environment: rel
 if echo "$code" | grep -q 'alpha' && echo "$code" | grep -qE 'stable'; then ok "channel stable is refused while the version carries alpha"
 else bad "channel stable is refused while the version carries alpha"; fi
 
-# 9. no lab address
+# 9. job verify installs tlania-release through apt: it Depends on ucf, which a clean debian:13
+#    lacks, so "dpkg -i tlania-release_*.deb" leaves it unconfigured (found by the local dry run)
+verj=$(echo "$ann" | awk -F'\t' '$1 == "verify" {print $3}')
+if echo "$verj" | grep -qE 'dpkg -i [^|;&]*tlania-release'; then bad "job verify does not dpkg -i tlania-release (Depends: ucf)"
+else ok "job verify does not dpkg -i tlania-release (Depends: ucf)"; fi
+if echo "$verj" | grep -qE 'apt-get install [^|;&]*/debs/tlania-release_'; then ok "job verify installs tlania-release with apt-get install ./file"
+else bad "job verify installs tlania-release with apt-get install ./file"; fi
+
+# 10. no lab address
 if grep -qE '172\.16\.|192\.168\.' "$wf"; then bad "no lab address in the workflow"; else ok "no lab address in the workflow"; fi
 
 summary
