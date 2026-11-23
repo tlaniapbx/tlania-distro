@@ -7,13 +7,17 @@
 #                           [--install-timeout S] [--firstboot-timeout S]
 #                           [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."]
 #                           [--inventory DIR] [--f8-retries N] [--f8-window S]
+#                           [--cdrom-bus ahci|scsi]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519,
 # answers.iso, ...). Everything the guest needs lives in DIR: disk.qcow2 (20 GB, virtio =
 # /dev/vda), OVMF variables (uefi), serial.log, qmp.sock (screendump: see below), pid file.
 # Steps, each timed into DIR/timings.txt:
 #   1 install   ISO + answers disc on the AHCI bus, no NIC at all (-nic none); QEMU ends when
-#               d-i powers the guest off; serial.log must hold the TLANIA-LATE-DONE marker
+#               d-i powers the guest off; serial.log must hold the TLANIA-LATE-DONE marker.
+#               --cdrom-bus scsi puts both discs on one virtio-scsi controller instead
+#               (scsi-cd, the ISO first: scsi-id 0 with bootindex 0, the answers disc scsi-id 1);
+#               the default, ahci, is unchanged (FX-97 experiment, see F8 below)
 #   2 firstboot from the disk, CDs gone, user-mode NIC restricted to the host (restrict=on:
 #               the guest has no route out) with SSH and HTTPS forwarded to 127.0.0.1;
 #               waits until every first-boot marker is gone
@@ -61,6 +65,7 @@ usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 run="" iso="" fw=uefi cpu=host memory=4096 sport=22401 hport=22443 itimeout=3600 ftimeout=2400
 stages=checks battery_stages="" inventory="" f8retries=2 f8window=300 poll=${QEMU_ISO_POLL:-10}
+cdbus=ahci
 while [ $# -gt 0 ]; do
     case $1 in
         -h|--help) usage; exit 0 ;;
@@ -78,6 +83,7 @@ while [ $# -gt 0 ]; do
         --inventory) inventory=$2; shift 2 ;;
         --f8-retries) f8retries=$2; shift 2 ;;
         --f8-window) f8window=$2; shift 2 ;;
+        --cdrom-bus) cdbus=$2; shift 2 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -89,6 +95,7 @@ for n in "$f8retries" "$f8window" "$poll"; do
     case $n in ''|*[!0-9]*) die "--f8-retries N, --f8-window S and QEMU_ISO_POLL must be whole numbers" ;; esac
 done
 [ "$poll" -gt 0 ] || die "QEMU_ISO_POLL must be at least 1"
+case $cdbus in ahci|scsi) ;; *) die "--cdrom-bus ahci|scsi" ;; esac
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
 for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
 # the ISO's package lists for the inventory check (FX-91): build-iso.sh writes them next to it
@@ -130,7 +137,18 @@ qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu
              -qmp "unix:$run/qmp.sock,server=on,wait=off"
              -drive "file=$run/disk.qcow2,if=virtio,format=qcow2,cache=unsafe,discard=unmap")
 
-log "install: firmware $fw, cpu $cpu, ISO $iso"
+# the two discs of the install: AHCI (ide-cd on the q35 SATA ports) or one virtio-scsi
+# controller (OVMF's VirtioScsiDxe, SeaBIOS's virtio-scsi boot); the drives are the same
+cdargs=(-drive "if=none,id=cd0,media=cdrom,readonly=on,file=$iso"
+        -drive "if=none,id=cd1,media=cdrom,readonly=on,file=$run/answers.iso")
+if [ "$cdbus" = scsi ]; then
+    cdargs+=(-device virtio-scsi-pci,id=scsi0
+             -device scsi-cd,bus=scsi0.0,scsi-id=0,lun=0,drive=cd0,bootindex=0
+             -device scsi-cd,bus=scsi0.0,scsi-id=1,lun=0,drive=cd1)
+else
+    cdargs+=(-device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
+fi
+log "install: firmware $fw, cpu $cpu, cdrom bus $cdbus, ISO $iso"
 stamp install-start
 # QEMU ends on d-i's power-off; the timeout is the guard for a stalled install. F8 (FX-97): the
 # firmware sometimes never starts the installer (shim on the AHCI DVD: "Unexpected return from
@@ -152,9 +170,7 @@ while :; do
     qemu-img create -q -f qcow2 "$run/disk.qcow2" 20G
     size0=$(stat -c %s "$run/disk.qcow2")
     [ "$fw" = bios ] || cp "$vars" "$run/ovmf-vars.fd"
-    timeout "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc \
-        -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$iso" -device ide-cd,drive=cd0,bus=ide.0 \
-        -drive "if=none,id=cd1,media=cdrom,readonly=on,file=$run/answers.iso" -device ide-cd,drive=cd1,bus=ide.1 \
+    timeout "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc "${cdargs[@]}" \
         -serial "file:$run/serial-install.log" &
     qpid=$!
     f8="" waited=0
@@ -183,7 +199,7 @@ done
 if [ -n "$f8" ]; then
     msg="F8: firmware could not read the installer from the DVD ($attempt attempt$([ "$attempt" = 1 ] || echo s); serial-install-f8-*.log)"
     {
-        echo "local qemu firmware $fw cpu $cpu"
+        echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = ahci ] || echo " cdrom-bus $cdbus")"
         awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
         echo "$msg"
         echo "failure class: harness/firmware (F8), not a product failure"
@@ -269,7 +285,7 @@ if [ -n "$rest" ]; then
     stamp "stages-end rc=$src"
 fi
 {
-    echo "local qemu firmware $fw cpu $cpu"
+    echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = ahci ] || echo " cdrom-bus $cdbus")"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
     echo "late marker: $(cat "$run/late-marker.txt")"
     echo "firmware (guest): $(oneline < "$run/firmware.txt")"

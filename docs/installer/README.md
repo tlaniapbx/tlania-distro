@@ -334,7 +334,7 @@ OVMF_SB_DIR=OVMF_DIR lab/qemu-iso-install.sh --run-dir RUN_DIR --iso tlania-<ver
     [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB] [--ssh-port N] [--https-port N] \
     [--install-timeout S] [--firstboot-timeout S] \
     [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."] [--inventory DIR] \
-    [--f8-retries N] [--f8-window S]
+    [--f8-retries N] [--f8-window S] [--cdrom-bus ahci|scsi]
 ```
 
 One run directory per install. `qemu-iso-install.sh` installs with no NIC at all, boots the
@@ -361,6 +361,12 @@ once, its serial log kept as `RUN_DIR/serial-install-f8-N.log`, and retried up t
 `failure class: harness/firmware (F8), not a product failure` and `result RED`, and the exit
 code is 3 (1 for every other failure): rerun the row, it says nothing about the ISO. A disk
 that was written and then stalls is an install failure, never F8.
+
+`--cdrom-bus scsi` attaches the ISO and the answers disc to one virtio-scsi controller
+(`scsi-cd`, the ISO at SCSI id 0 with `bootindex=0`, the answers disc at id 1) instead of the
+default AHCI ports (`--cdrom-bus ahci`, unchanged); `summary.txt` names a non-default bus. It is
+the FX-97 experiment: OVMF reads the DVD through VirtioScsiDxe there instead of the AHCI driver
+whose command timeout ends in F8.
 
 The stages by hand against an installed guest:
 
