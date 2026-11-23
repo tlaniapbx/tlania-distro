@@ -26,7 +26,7 @@ Visión general (arquitectura, mapa de repositorios, construcción de toda la di
 7. [CI y contrato de las pruebas](#7-ci-y-contrato-de-las-pruebas)
 8. [Política de lintian y piuparts](#8-política-de-lintian-y-piuparts)
 9. [Errores encontrados por los pilotos](#9-errores-encontrados-por-los-pilotos)
-10. [Correspondencia de scriptlets EL → Debian](#10-correspondencia-de-scriptlets-el--debian)
+10. [Scripts del mantenedor: qué va en cada caso](#10-scripts-del-mantenedor-qué-va-en-cada-caso)
 11. [Pendientes del padre (no son del escritor)](#11-pendientes-del-padre-no-son-del-escritor)
 - [Apéndice A. Ensayo: tlania-extras con esta guía](#apéndice-a-ensayo-tlania-extras-con-esta-guía)
 
@@ -44,8 +44,8 @@ nombre válido es el de la tabla R1 de la sección 4.
 
 Orden de trabajo de cada repositorio:
 
-1. Leer el `.spec` (es la lista de comprobación: `%install`, `%files`, scriptlets, `Requires`) y
-   las pruebas que leen el spec o el RPM.
+1. Leer el bloque de T15.4 y las pruebas del repositorio (son la lista de comprobación: archivos
+   instalados, scripts del mantenedor, dependencias).
 2. RED: reescribir la prueba de empaquetado del bloque para que lea `$TLANIA_DEB_DIR`
    (sección 7.3) y verla fallar porque `debian/` no existe.
 3. Escribir `debian/` desde las plantillas (sección 5) y, si es un módulo, `module.conf`.
@@ -53,7 +53,8 @@ Orden de trabajo de cada repositorio:
 5. Prueba como root del estado instalado y del ciclo de vida (sección 7.4).
 6. `README.md` con los comandos de construcción e instalación de Debian; `debian/copyright` (R10).
 7. Informar al padre. El padre hace los commits, sincroniza el esqueleto, empuja y mira la CI;
-   cuando el job `deb13` está verde, el escritor borra el `.spec` y `el10.*` (sección 7.6).
+   cuando el job `deb13` está verde, el escritor borra los archivos de empaquetado anteriores a
+   `debian/` (sección 7.6).
 
 ### 1.2 Definición de terminado de un paquete de componente
 
@@ -74,8 +75,8 @@ Un componente está terminado cuando se cumplen todas estas condiciones:
 - [ ] Las pruebas que siguen en el repositorio y no tocan el empaquetado pasan igual que antes.
 - [ ] `.github/ci/deps`, `skip`, `asroot`, `siblings` y `noinstall` declaran lo necesario
       (sección 7.1); `deb13.sh` y `deb13.yml` no se tocan.
-- [ ] `README.md` actualizado; job `deb13` verde en el commit de cabeza; después, `*.spec` y
-      `.github/{workflows/el10.yml,ci/el10.sh}` borrados en su propio commit.
+- [ ] `README.md` actualizado; job `deb13` verde en el commit de cabeza; después, los archivos
+      de empaquetado y de CI anteriores a `debian/` borrados en su propio commit.
 - [ ] Informe al padre: rutas temporales usadas, desviaciones del bloque con su motivo, huecos
       fuera de la superficie.
 
@@ -178,7 +179,7 @@ La prueba afirma `dpkg-deb -c | grep -E '/usr/local/|/tftpboot|/etc/init.d/'` va
 *Cómo se cumple:* plantilla de la sección 5.15. Un párrafo `Files: *` con los titulares del
 `NOTICE` y la licencia del campo `License:` del spec (identificador SPDX); un párrafo por
 componente de `THIRD_PARTY.md` con su ruta, titular y licencia leídos del propio archivo;
-`Comment:` con la frase D23 de `NOTICE`. Licencias comunes: texto corto que remite a
+`Comment:` con la frase D23 de `NOTICE`. Licencias comunes: texto corto que apunta a
 `/usr/share/common-licenses/`; Expat/BSD: texto completo.
 
 ---
@@ -340,7 +341,7 @@ bloques de T15.1-T15.4.
 | 79 | systemd-udev | `udev` | 257.13-1~deb13u1 | `systemd-udev` no existe |
 | 80 | liberation-sans-fonts | `fonts-liberation` | 1:2.1.5-3 | el framework la quitó (nada la usa) |
 | 81 | policycoreutils(-python-utils) | eliminar | — | |
-| 82 | chkconfig, initscripts-service, rpm, dnf, dnf-plugins-core, epel-release | eliminar | — | `init-system-helpers` 1.69~deb13u1 (lo trae debhelper vía `${misc:Depends}` cuando hace falta) |
+| 82 | chkconfig, initscripts-service y las herramientas de paquetes ajenas a Debian | eliminar | — | `init-system-helpers` 1.69~deb13u1 (lo trae debhelper vía `${misc:Depends}` cuando hace falta) |
 
 ### 4.2 Nombres `?` de los bloques que no están en el inventario
 
@@ -649,8 +650,7 @@ set -e
 
 case "$1" in
     configure)
-        # $2 is empty on a first install and holds the old version on an upgrade
-        # (the RPM "%pre preversion" and "$1 -eq 1/2" checks map to this).
+        # $2 is empty on a first install and holds the old version on an upgrade.
         # shellcheck source=/dev/null
         . /usr/share/tlania/platform.sh
         php_user=$(platform_get user.php)
@@ -923,7 +923,7 @@ License: Expat
 
 Un párrafo `Files:` por fila de `THIRD_PARTY.md`, con la ruta del repositorio (no la instalada).
 Licencias en `/usr/share/common-licenses/` (GPL-2, GPL-3, LGPL-2.1, LGPL-3, Apache-2.0, …):
-remitir allí; el resto (Expat, BSD-*), texto completo.
+apuntar allí; el resto (Expat, BSD-*), texto completo.
 
 ---
 
@@ -965,7 +965,7 @@ Tabla de decisión por módulo:
 Después de la base en cada aplicación: `menu_obsolete` (fallo = aviso), `tlania-menumerge
 menu.xml`, `installer.php` como asterisk (`setsid -w runuser -u asterisk -- /usr/bin/php …`;
 `always` en cada aplicación, `install` solo la primera; su fallo es un aviso y el registro se
-escribe igual, como el `%post` EL).
+escribe igual).
 
 Archivos de estado: `<pkg>.version` (versión Debian aplicada; escrita al final, temporal + `mv`),
 `<pkg>.d/` (copia de `module.conf` y de la carpeta `db`: la retirada corre cuando los archivos
@@ -1035,11 +1035,11 @@ directorio; C (`Depends: B`).
 | `dpkg -i B` (actualización sola de B) | `configure` de B y un `triggered` de A por el archivo del hook |
 | `dpkg --purge B C` | un `triggered` de A por el hook desaparecido |
 
-El autoactivador da la garantía del `%posttrans` EL dentro de una ejecución de dpkg: el hook
-`50-pbx-sso` de tlania-pbx está presente y tlania-pbx configurado cuando corre `install_amp`. El
+El autoactivador garantiza, dentro de una ejecución de dpkg, que el hook
+`50-pbx-sso` de tlania-pbx esté presente y tlania-pbx configurado cuando corra `install_amp`. El
 interés de archivo sobre `/usr/share/tlania/post-install-amp.d` **no** se usa: las dos últimas filas
 muestran que volvería a ejecutar `install_amp` en cada actualización o purga de tlania-pbx, cosa
-que el RPM no hacía. Límites: si apt reparte una transacción grande en varias ejecuciones de dpkg,
+que no debe pasar. Límites: si apt reparte una transacción grande en varias ejecuciones de dpkg,
 cada una procesa sus activadores al final (W1 lo comprueba en su prueba de ciclo de vida con el
 conjunto real); `dpkg-trigger` fuera de una ejecución de dpkg falla sin `--by-package`
 [no medido]: las pruebas que ejecutan el `postinst` directamente siguen usando
@@ -1233,11 +1233,11 @@ Si `deb13.sh` aún no está en el repositorio (lo sincroniza el padre antes de l
 escritores), se usa la copia de `tlania-config_helpers/.github/ci/deb13.sh` desde el directorio
 temporal, sin copiarla al repositorio. El directorio temporal se informa al padre para borrarlo.
 
-### 7.6 Retirada del spec y de la CI EL
+### 7.6 Retirada del empaquetado anterior
 
 Cuando el job `deb13` del commit de cabeza está verde (lo confirma el padre), en un commit
-propio: `git rm <repo>.spec .github/workflows/el10.yml .github/ci/el10.sh`. Las pruebas que solo
-leían el spec se reescriben (sección 7.3) o se borran si su contenido ya lo cubre otra prueba
+propio: `git rm` de los archivos de empaquetado y de CI anteriores a `debian/`. Las pruebas que
+solo los leían se reescriben (sección 7.3) o se borran si su contenido ya lo cubre otra prueba
 (listar cuáles en el informe). Los árboles `build/2.5`, `build/4.0`, `build/5.0` no están en la
 superficie: no se tocan (sección 11).
 
@@ -1276,7 +1276,7 @@ mantenedor).
 | `shell-script-fails-syntax-check [<ruta>]` (E) | ayudante de upstream que `bash -n` rechaza y que sí corre | solo compilados, ruta exacta | tlania-asterisk (2) |
 | `no-manual-page [<ruta>]` (W) | programa interno o heredado sin página de manual; uso en `--help`/README | cualquier paquete, ruta exacta y motivo por programa | asterisk, packetbl, endpointconfig2, security, system |
 | `national-encoding [<ruta>]` (W) | archivo de upstream en ISO-8859-1 que se sirve como bytes | cualquier paquete, ruta exacta | asterisk (ejemplo), reports (`es.lang`) |
-| `missing-systemd-timer-for-cron-script [etc/cron.*/<archivo>]` (W) | trabajo cron heredado de la línea RPM, conffile editable; `cron` es dependencia | cualquier paquete, ruta exacta | security (3), tlaniapbx |
+| `missing-systemd-timer-for-cron-script [etc/cron.*/<archivo>]` (W) | trabajo cron heredado, conffile editable; `cron` es dependencia | cualquier paquete, ruta exacta | security (3), tlaniapbx |
 | `script-with-language-extension [<ruta>]` (W) | nombre documentado de un programa heredado (`*_migration*.sh`) | ruta exacta | system |
 | `repeated-path-segment <seg> [<ruta>]` (P) | ruta que el código importa así (paquete Python `tlania`) | ruta exacta | endpointconfig2 |
 | `embedded-javascript-library please use libjs-* [<ruta>]` (W) | biblioteca JS incluida en la versión exacta que cargan las páginas, listada en `THIRD_PARTY.md` y `debian/copyright` | ruta exacta o glob estrecho | tlaniapbx (4) |
@@ -1364,27 +1364,26 @@ T15.5. En un host lento conviene el chroot en tmpfs (`--tmpdir` sobre un tmpfs c
 
 ---
 
-## 10. Correspondencia de scriptlets EL → Debian
+## 10. Scripts del mantenedor: qué va en cada caso
 
-| RPM | Debian |
+| Necesidad | Dónde va en Debian |
 |---|---|
-| `%pre` con `preversion.info` / `rpm -q` | `postinst configure "$2"` (`$2` = versión anterior o vacío) |
-| `%post` con `$1 -eq 1` / `$1 -eq 2` | `postinst configure` con `[ -z "$2" ]` / `[ -n "$2" ]`; idempotente |
-| `%preun` con `$1 -eq 0` | `prerm remove` (detener, deshabilitar drop-ins); datos nunca |
-| `%postun` | `postrm remove` (nada destructivo) / `postrm purge` (datos propios) |
-| `%posttrans`, orden entre paquetes | activador de archivo de tlania-framework; autoactivador explícito en tlaniapbx (sección 6.6) |
-| `%triggerin -- <paquete>` | activador de archivo sobre una ruta del otro paquete (`interest-noawait <ruta>`) |
-| `%transfiletriggerin -- /var/www/html` | el `interest-noawait /var/www/html` del framework (nada en los módulos) |
-| `%systemd_post/preun/postun` | `dh_installsystemd` |
-| `systemd-sysusers`, `useradd` | `debian/<paquete>.sysusers` + `dh-sequence-installsysusers` |
-| `systemd-tmpfiles --create` | `debian/<paquete>.tmpfiles` |
-| `%attr(…, asterisk, asterisk)` | `dpkg-statoverride` en `postinst` (R7) |
-| `%config(noreplace)` | conffile automático de todo lo que va bajo `/etc` |
-| `%config` editado por un ayudante | ucf (sección 5.13) |
-| `menumerge`, `dbprocess`, `installer.php` | `module.conf` + la pasada (R5) |
-| `semanage`, `restorecon`, `*.cil` | eliminar (AppArmor tal cual, D32) |
-| `systemctl preset` | eliminar (R8) |
-| `Obsoletes/Provides issabel-*` | eliminar (R3) |
+| Distinguir instalación nueva de actualización | `postinst configure "$2"`: `[ -z "$2" ]` (nueva) / `[ -n "$2" ]` (versión anterior); siempre idempotente |
+| Detener o deshabilitar al quitar el paquete | `prerm remove` (detener, deshabilitar drop-ins); los datos nunca |
+| Limpiar al quitar o purgar | `postrm remove` (nada destructivo) / `postrm purge` (solo los datos propios) |
+| Orden entre paquetes, trabajo al final de la ejecución de dpkg | activador de archivo de tlania-framework; autoactivador explícito en tlaniapbx (sección 6.6) |
+| Reaccionar a los archivos de otro paquete | activador de archivo sobre una ruta del otro paquete (`interest-noawait <ruta>`) |
+| Reaccionar a cualquier módulo bajo `/var/www/html` | el `interest-noawait /var/www/html` del framework (nada en los módulos) |
+| Unidades systemd | `dh_installsystemd` |
+| Usuarios y grupos del sistema | `debian/<paquete>.sysusers` + `dh-sequence-installsysusers` |
+| Directorios de ejecución | `debian/<paquete>.tmpfiles` |
+| Dueño o modo distinto de root | `dpkg-statoverride` en `postinst` (R7) |
+| Configuración que el administrador puede editar | conffile automático de todo lo que va bajo `/etc` |
+| Configuración que edita un ayudante | ucf (sección 5.13) |
+| Menús, bases de datos e `installer.php` de un módulo | `module.conf` + la pasada (R5) |
+| Políticas de control de acceso obligatorio | ninguna propia (AppArmor tal cual, D32) |
+| Habilitar servicios a mano | nunca (R8) |
+| Relaciones con paquetes `issabel-*` | ninguna (R3) |
 
 ---
 
@@ -1398,9 +1397,8 @@ El escritor no los resuelve ni los rodea; si le afectan, los nombra en su inform
    solo clona tres hermanos, así que `siblings` no sirve para `tlaniapbx`, `tlania-pbx`,
    `tlania-system`, `tlania-reports`, `tlania-agenda`, `tlania-asterisk`.
 3. `siblings` y `noinstall` faltan en la superficie de T15.4 (fase 15 línea 120).
-4. `deb13.yml`/`deb13.sh` aún no están en los repositorios de W1-W6 (solo `el10.*`).
-5. Árboles heredados `build/**/*.spec` fuera de la superficie; la salida de la fase exige
-   "No `.spec` left".
+4. `deb13.yml`/`deb13.sh` aún no están en los repositorios de W1-W6.
+5. Árboles heredados `build/**` fuera de la superficie.
 6. Framework: `Depends: tlania-config-helpers (>= 5.0.0.9)` frente al `>= 5.0.0.10` de esta
    guía; `tlania-module-sync` y `module.conf` en `debian/` en vez de `additionals/` y junto a
    `menu.xml`; `tlania-ssl.conf` es conffile y los ayudantes le insertan `ServerName`.
@@ -1422,14 +1420,14 @@ superficie de T15.4. Repositorio real recorrido en solo lectura (`tlania-extras`
 
 ### A.1 Lo que tiene el repositorio
 
-`tlania-extras.spec` (5.0.0-6): copia `modules/meet` a `/var/www/html/modules/` y `menu.xml` a
+La receta de empaquetado anterior (5.0.0-6): copia `modules/meet` a `/var/www/html/modules/` y `menu.xml` a
 `module_installer/<nombre>-<versión>-<release>/`; `%post` `tlania-menumerge`; `%preun`
 (`$1 -eq 0`) `tlania-menuremove extras`; `Requires: tlania-framework >= 5.0.0-7, php-pdo`;
 `Recommends: php-mbstring, postfix`; `Obsoletes/Provides: issabel-extras`. `meet.db` la crea el
 propio módulo (`modules/meet/configs/default.conf.php:23`, `CREATE TABLE IF NOT EXISTS` en
 `index.php:159,256`); no hay `setup/`. `menu.xml` (ids `extras` y `meet`) y
 `modules/meet/themes/default/new.tpl` tienen bit de ejecución. `THIRD_PARTY.md`: jQuery TE 1.4.0
-(JS GPL-2.0-or-later, CSS MIT). CI: solo `el10.yml`/`el10.sh`. Pruebas: `packaging_test.sh`
+(JS GPL-2.0-or-later, CSS MIT). CI: sin `deb13.*`. Pruebas: `packaging_test.sh`
 (lee el spec), `meet_test.php`, `jquery3_compat_test.php`, y las dos puertas del padre.
 
 ### A.2 Decisiones que encontró el escritor y dónde las responde la guía
@@ -1464,7 +1462,7 @@ propio módulo (`modules/meet/configs/default.conf.php:23`, `CREATE TABLE IF NOT
 | 26 | `.github/ci/deps` | `shellcheck`, `php8.4-cli`, `php8.4-xml`, `php8.4-sqlite3`, `sqlite3` | §7.1 |
 | 27 | `.github/ci/siblings` | `tlania-config_helpers`, `tlania-framework` (los dos los clona `deb13.yml`) | §7.1 |
 | 28 | `deb13.yml`/`deb13.sh` ausentes | no los crea: los sincroniza el padre; para probar en local, copia de config_helpers en temporal | §7.5, §11 |
-| 29 | Borrar spec y `el10.*` | después del job verde, commit propio | §7.6 |
+| 29 | Borrar el empaquetado anterior | después del job verde, commit propio | §7.6 |
 | 30 | `build/2.5`, `build/4.0` (specs heredados) | no se tocan | §7.6, §11 |
 | 31 | `README.md` | sección de construcción e instalación Debian (en español) | R10 |
 | 32 | `no_external_endpoints_test.sh` (issabel.video) | puerta del padre; no se toca | T15.4 superficies |
