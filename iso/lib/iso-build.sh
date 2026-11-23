@@ -162,8 +162,8 @@ lab_keyring_install() {
 # shellcheck disable=SC2034
 LAB_OUT_PREFIX=lab-only-
 # Release artifacts a lab build refuses to share an --out with, and the reverse.
-RELEASE_OUT_FILES="SHA256SUMS SHA256SUMS.asc packages.tsv SOURCES.md tlania-archive-keyring.asc"
-LAB_OUT_FILES="LAB-ONLY.txt lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv lab-only-SOURCES.md tlania-lab-keyring.asc"
+RELEASE_OUT_FILES="SHA256SUMS SHA256SUMS.asc packages.tsv netinst-packages.tsv SOURCES.md tlania-archive-keyring.asc"
+LAB_OUT_FILES="LAB-ONLY.txt lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv lab-only-netinst-packages.tsv lab-only-SOURCES.md tlania-lab-keyring.asc"
 
 # out_dir_check OUT MODE: MODE lab refuses an OUT holding release artifacts (a release ISO or a
 # RELEASE_OUT_FILES name); MODE release refuses one holding lab artifacts.
@@ -413,3 +413,144 @@ priority_packages() {
 
 # list_names FILE...: package names of iso/packages/*.list files (comments and blanks out).
 list_names() { sed -e 's/#.*//' -e 's/[[:space:]]//g' "$@" | grep -v '^$'; }
+
+# --- the netinst's own packages and the upgrade of the base system (FX-90, FX-91) ------------
+# d-i installs the base system from the netinst (debootstrap, the kernel), not from the pools:
+# those packages keep the netinst's versions unless the install upgrades them. The netinst's
+# binary package list is kept next to packages.tsv (netinst-packages.tsv): an installed
+# name=version is either a row of packages.tsv or of that list (lab/qemu-iso-install.sh checks
+# it with iso/lib/inventory-check.sh). pkgsel/upgrade safe-upgrade (iso/preseed/preseed.cfg)
+# upgrades every base package the pools carry in a newer version; upgrade_check proves at build
+# time that the pools let it.
+
+# packages_rows FILE...: "name<TAB>version<TAB>architecture" for every stanza of the given
+# Packages indexes (gzip'ed when the name ends in .gz), sorted, duplicates once.
+packages_rows() {
+    local f
+    for f in "$@"; do
+        case $f in *.gz) gzip -dc "$f" ;; *) cat "$f" ;; esac
+        echo
+    done | awk 'BEGIN {RS = ""; FS = "\n"}
+        {p = v = a = ""
+         for (i = 1; i <= NF; i++) {
+             if ($i ~ /^Package: /) p = substr($i, 10)
+             else if ($i ~ /^Version: /) v = substr($i, 10)
+             else if ($i ~ /^Architecture: /) a = substr($i, 15)
+         }
+         if (p != "" && v != "") print p "\t" v "\t" a}' | LC_ALL=C sort -u
+}
+
+# netinst_indexes DIR: the binary Packages indexes of a netinst tree extracted to DIR
+# (DIR/dists/<suite>/<component>/binary-<arch>/Packages.gz); the installer's own udebs
+# (debian-installer/) never reach the installed system.
+netinst_indexes() {
+    find "$1/dists" -type d -name debian-installer -prune -o \
+        -type f -path '*/binary-*/Packages.gz' -print | LC_ALL=C sort
+}
+
+# netinst_list ISO SHA512 DIR OUT: extracts /dists of the verified netinst ISO into DIR and
+# writes OUT (netinst-packages.tsv): a header naming the netinst, then one row per binary
+# package of its indexes (name, version, architecture).
+netinst_list() {
+    local iso=$1 sha=$2 dir=$3 out=$4 idx
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    xorriso -osirrox on -indev "$iso" -extract /dists "$dir/dists" >/dev/null 2>&1 ||
+        die "cannot read /dists of $iso"
+    chmod -R u+w "$dir"
+    mapfile -t idx < <(netinst_indexes "$dir")
+    [ "${#idx[@]}" -gt 0 ] || die "no binary Packages index in /dists of $iso"
+    {
+        echo "# netinst-packages.tsv: the binary packages of the netinst this ISO is made from (FX-91),"
+        echo "# one row per package of its Packages indexes, tab-separated: name, version, architecture"
+        echo "# netinst: $(basename "$iso") sha512 $sha"
+        packages_rows "${idx[@]}"
+    } > "$out.new"
+    [ "$(grep -vc '^#' "$out.new")" -gt 0 ] || die "no package in the Packages indexes of $iso"
+    mv "$out.new" "$out"
+}
+
+# upgrades_due NETINST_TSV PACKAGES_TSV: "name<TAB>netinst version<TAB>pool version" for every
+# netinst package that packages.tsv carries in a newer version (the newest pool version), sorted.
+upgrades_due() {
+    local name nv pv best=() n
+    local -A newest=()
+    while IFS=$'\t' read -r name nv pv; do
+        n="$name"$'\t'"$nv"
+        if dpkg --compare-versions "$pv" gt "$nv" &&
+            { [ -z "${newest[$n]:-}" ] || dpkg --compare-versions "$pv" gt "${newest[$n]}"; }; then
+            newest[$n]=$pv
+        fi
+    done < <(awk -F'\t' 'NR == FNR {if ($0 !~ /^#/ && $1 != "") net[$1] = net[$1] "\t" $2; next}
+                         $0 !~ /^#/ && ($1 in net) {
+                             k = split(substr(net[$1], 2), v, "\t")
+                             for (i = 1; i <= k; i++) if (v[i] != $2) print $1 "\t" v[i] "\t" $2}' "$1" "$2")
+    for n in "${!newest[@]}"; do best+=("$n"$'\t'"${newest[$n]}"); done
+    [ "${#best[@]}" = 0 ] || printf '%s\n' "${best[@]}" | LC_ALL=C sort
+}
+
+# upgrade_check R DUE SOURCES INDEX...: simulates the install's upgrade of the base system:
+# every package of the netinst indexes INDEX... installed (dpkg status in the apt tree R, see
+# apt_root_init), SOURCES (sources.list lines: the pools as the installed system sees them)
+# as the only source, then pkgsel's "apt-get --no-install-recommends upgrade --with-new-pkgs".
+# Netinst packages that cannot be installed together (grub-pc and grub-efi-amd64 conflict)
+# are left out one at a time until the status is consistent; each one left out that is due is
+# simulated again in its own run. Dies unless every DUE row (upgrades_due) is upgraded to its
+# pool version.
+upgrade_check() {
+    local r=$1 due=$2 src=$3 name nv pv k missing=() keep
+    shift 3
+    [ -s "$due" ] || { note "base upgrade: no netinst package has a newer version in the pools"; return 0; }
+    apt_root_init "$r"
+    cp "$src" "$r/etc/apt/sources.list"
+    APT_CONFIG=$r/apt.conf apt-get -qq update > "$r/update.log" 2>&1 ||
+        { sed 's/^/  apt: /' "$r/update.log" >&2; die "apt-get update of the pools (upgrade check) failed"; }
+    # the netinst's stanzas as installed packages (Filename, Size and the hashes do no harm)
+    local f
+    for f in "$@"; do case $f in *.gz) gzip -dc "$f" ;; *) cat "$f" ;; esac; echo; done |
+        awk 'BEGIN {RS = ""; FS = "\n"} {print $0; print "Status: install ok installed"; print ""}' > "$r/status.all"
+    : > "$r/inst"
+    upgrade_sim "$r" ""
+    # the left-out packages that are due, each in its own run
+    while read -r k; do
+        [ -n "$k" ] || continue
+        if awk -F'\t' -v n="$k" '$1 == n {f = 1} END {exit !f}' "$due"; then
+            note "base upgrade: $k simulated on its own (conflicts with another netinst package)"
+            upgrade_sim "$r" "$k"
+        fi
+    done < <(cat "$r/left-out.0")
+    while IFS=$'\t' read -r name nv pv; do
+        awk -v n="$name" -v v="$pv" '$1 == n && $2 == v {f = 1} END {exit !f}' "$r/inst" ||
+            missing+=("$name $nv -> $pv")
+    done < "$due"
+    if [ "${#missing[@]}" -gt 0 ]; then
+        sed -n '/kept back/,/^[^ ]/p' "$r/sim.out" | sed 's/^/  apt: /' >&2
+        die "the install's safe-upgrade would leave base package(s) older than the pool: ${missing[*]}"
+    fi
+    note "base upgrade: $(grep -c . "$due") netinst package(s) upgraded to the pool version by safe-upgrade"
+}
+
+# upgrade_sim R KEEP: one simulation for upgrade_check. Drops from the status, one per round,
+# the first package (other than KEEP) apt reports with unmet dependencies; appends
+# "name<TAB>new version" of every Inst line to R/inst; R/left-out.0 lists what the first run
+# (KEEP empty) left out.
+upgrade_sim() {
+    local r=$1 keep=$2 drop=() n round=0 rc
+    while :; do
+        round=$((round + 1))
+        [ "$round" -le 50 ] || die "upgrade check: no consistent netinst status after 50 rounds"
+        awk -v drop=" ${drop[*]} " 'BEGIN {RS = ""; FS = "\n"; ORS = "\n\n"}
+            {p = ""; for (i = 1; i <= NF; i++) if ($i ~ /^Package: /) p = substr($i, 10)
+             if (index(drop, " " p " ") == 0) print}' "$r/status.all" > "$r/var/lib/dpkg/status"
+        rc=0
+        APT_CONFIG=$r/apt.conf apt-get -s --no-install-recommends upgrade --with-new-pkgs > "$r/sim.out" 2>&1 || rc=$?
+        [ "$rc" != 0 ] || break
+        n=$(sed -nE 's/^ ([^ :]+)(:[a-z0-9]+)? : .*/\1/p' "$r/sim.out" | grep -vxF -- "${keep:-/}" | head -n 1)
+        [ -n "$n" ] || { sed 's/^/  apt: /' "$r/sim.out" >&2; die "upgrade check: apt-get -s upgrade failed"; }
+        drop+=("$n")
+    done
+    [ -n "$keep" ] || printf '%s\n' "${drop[@]}" > "$r/left-out.0"
+    [ "${#drop[@]}" = 0 ] || note "base upgrade simulation${keep:+ with $keep}: left out ${drop[*]} (conflicting netinst packages)"
+    awk '$1 == "Inst" {n = $2; sub(/:.*/, "", n); v = ($3 ~ /^\[/) ? $4 : $3; sub(/^\(/, "", v); print n "\t" v}' \
+        "$r/sim.out" >> "$r/inst"
+}

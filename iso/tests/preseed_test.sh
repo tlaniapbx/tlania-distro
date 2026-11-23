@@ -36,7 +36,7 @@ d-i partman-auto-lvm/guided_size string max
 d-i partman-auto/choose_recipe select atomic
 tasksel tasksel/first multiselect standard, ssh-server
 d-i pkgsel/include string tlania
-d-i pkgsel/upgrade select none
+d-i pkgsel/upgrade select safe-upgrade
 popularity-contest popularity-contest/participate boolean false
 d-i apt-setup/use_mirror boolean false
 d-i apt-setup/no_mirror boolean true
@@ -74,6 +74,8 @@ check_preseed() {
         if awk -v k="$k" '$2 == k' <<< "$norm" | grep -q .; then echo "  forbidden key: $k"; rc=1; fi
     done
     if awk '$2 ~ /^passwd\/.*password/' <<< "$norm" | grep -q .; then echo "  a passwd/*password* key is set"; rc=1; fi
+    # FX-90: one pkgsel/upgrade answer (a later "none" would undo safe-upgrade)
+    if [ "$(awk '$2 == "pkgsel/upgrade"' <<< "$norm" | wc -l)" != 1 ]; then echo "  pkgsel/upgrade answered more than once"; rc=1; fi
     [ -n "$norm" ] || { echo "  empty preseed"; rc=1; }
     return $rc
 }
@@ -90,6 +92,12 @@ if check_preseed "$W/forbidden.cfg" >/dev/null; then bad "check_preseed fails wi
 if check_preseed "$W/disk.cfg" >/dev/null; then bad "check_preseed fails with partman-auto/disk"; else ok "check_preseed fails with partman-auto/disk"; fi
 grep -v 'pkgsel/include' "$P" > "$W/noinclude.cfg"
 if check_preseed "$W/noinclude.cfg" >/dev/null; then bad "check_preseed fails without pkgsel/include"; else ok "check_preseed fails without pkgsel/include"; fi
+# FX-90: the base system from the netinst is upgraded to the pool versions (krb5 +deb13u1 stayed
+# installed under "none" in ISO round 5 while the pool carried +deb13u2)
+sed 's#^d-i pkgsel/upgrade select .*#d-i pkgsel/upgrade select none#' "$P" > "$W/noupgrade.cfg"
+if check_preseed "$W/noupgrade.cfg" >/dev/null; then bad "check_preseed fails with pkgsel/upgrade none"; else ok "check_preseed fails with pkgsel/upgrade none"; fi
+{ cat "$P"; echo 'd-i pkgsel/upgrade select none'; } > "$W/twoupgrade.cfg"
+if check_preseed "$W/twoupgrade.cfg" >/dev/null; then bad "check_preseed fails with a second pkgsel/upgrade answer"; else ok "check_preseed fails with a second pkgsel/upgrade answer"; fi
 if out=$(check_preseed "$P"); then ok "$(basename "$P"): required keys present, forbidden keys absent"
 else bad "$(basename "$P"): required/forbidden keys"; echo "$out"; fi
 
@@ -277,6 +285,40 @@ if command -v apt-get >/dev/null 2>&1; then
     [ "$out" = 'http://deb.debian.org/debian trixie|http://deb.debian.org/debian trixie-updates|http://security.debian.org/debian-security trixie-security|' ] &&
         ok "apt reads the three suites from the deb822 file" || bad "apt reads the three suites from the deb822 file (got '$out')"
 fi
+# FX-90: pool_current upgrades against the pools, then fails when an apt simulation still finds
+# a package to upgrade (apt-get stub: the calls go to apt.calls, "-s dist-upgrade" prints SIM)
+mkdir -p "$W/aptstub"
+cat > "$W/aptstub/apt-get" <<'EOF'
+#!/bin/sh
+echo "$*" >> "$TLANIA_DI_ROOT/apt.calls"
+case " $* " in
+    *" -s dist-upgrade "*) cat "$TLANIA_DI_ROOT/sim" 2>/dev/null ;;
+    *" upgrade "*) [ ! -e "$TLANIA_DI_ROOT/upgrade-fails" ] || exit 100 ;;
+esac
+exit 0
+EOF
+chmod 755 "$W/aptstub/apt-get"
+run_pc() { PATH=$W/aptstub:$PATH TLANIA_DI_ROOT=$1 TLANIA_IN_TARGET_STEPS=pool_current sh "$IT" 2>/dev/null; }
+r=$(itroot pc tlania '127.0.1.1\ttlania\n'); : > "$r/sim"
+run_pc "$r"; rc=$?
+[ $rc = 0 ] && grep -q -- '--no-install-recommends .*upgrade --with-new-pkgs' "$r/apt.calls" &&
+    grep -q 'every installed package is at the pool version' "$r/root/tlania-install.log" &&
+    ok "pool_current: upgrade --with-new-pkgs, then nothing older than the pool (FX-90)" ||
+    bad "pool_current: nothing older than the pool (rc=$rc: $(tr '\n' '|' < "$r/apt.calls"))"
+grep -q 'force-confold' "$r/apt.calls" && ! grep -q 'force-confnew' "$r/apt.calls" &&
+    ok "pool_current: the upgrade keeps configuration files changed by the install (confold)" ||
+    bad "pool_current: confold ($(tr '\n' '|' < "$r/apt.calls"))"
+r=$(itroot pcold tlania '127.0.1.1\ttlania\n')
+printf 'Inst libkrb5-3 [1.21.3-5+deb13u1] (1.21.3-5+deb13u2 Tlania-ISO-Debian:trixie-tlania-iso [amd64])\nConf libkrb5-3 (1.21.3-5+deb13u2 Tlania-ISO-Debian:trixie-tlania-iso [amd64])\n' > "$r/sim"
+if run_pc "$r"; then bad "pool_current: a package still older than the pool fails the install"
+elif grep -q 'older than the pool.*libkrb5-3' "$r/root/tlania-install.log"; then
+    ok "pool_current: a package still older than the pool fails the install, named in the log"
+else bad "pool_current: failure names libkrb5-3 ($(tail -1 "$r/root/tlania-install.log"))"; fi
+r=$(itroot pcfail tlania '127.0.1.1\ttlania\n'); : > "$r/sim"; : > "$r/upgrade-fails"
+if run_pc "$r"; then bad "pool_current: a failed upgrade fails the install"; else ok "pool_current: a failed upgrade fails the install"; fi
+grep -qE '^step_pool_current$' "$IT" && ok "in-target.sh runs step_pool_current" || bad "in-target.sh runs step_pool_current"
+
+r=$W/it-src
 echo '# local' > "$S"; run_it "$r" sources
 [ "$(cat "$S")" = '# local' ] && ok "an existing debian.sources is kept" || bad "an existing debian.sources is kept"
 r=$(itroot nokey tlania '127.0.1.1\ttlania\n'); rm -f "$r/usr/share/keyrings/debian-archive-keyring.pgp"

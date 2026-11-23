@@ -1,0 +1,15 @@
+# netinst-packages.tsv: the binary packages of the netinst this ISO is made from (FX-91),
+# one row per package of its Packages indexes, tab-separated: name, version, architecture
+# netinst: debian-13.8.0-amd64-netinst.iso sha512 825d85a068532854f81c2d99a1890d8dfa969beeafd2ace976d86fb22ca5a3b0e4012f8b681682e668db3b883bd5f4e3dcdbdb2685f945a27aef0230558eaadb
+# (excerpt for tests/install/qemu_harness_test.sh)
+adduser	3.152	all
+base-files	13.8+deb13u8	amd64
+installation-report	2.97	all
+krb5-locales	1.21.3-5+deb13u1	all
+libc6	2.41-12+deb13u5	amd64
+libgssapi-krb5-2	1.21.3-5+deb13u1	amd64
+libk5crypto3	1.21.3-5+deb13u1	amd64
+libkrb5-3	1.21.3-5+deb13u1	amd64
+libkrb5support0	1.21.3-5+deb13u1	amd64
+linux-image-6.12.117+deb13-amd64	6.12.117-1	amd64
+linux-image-amd64	6.12.117-1	amd64

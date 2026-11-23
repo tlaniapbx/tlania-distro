@@ -11,6 +11,8 @@
 #                 demands, proved from inside the guest with ld.so --help
 #   FIRMWARE_ROW  bios | uefi | uefi-sb (default: not checked): uefi-sb makes SecureBoot=1 a
 #                 FAIL condition instead of an INFO line
+# TLANIA_GUEST_CHECKS=pool (tests only, tests/install/qemu_harness_test.sh) runs only the pool
+# check, with the APT sources read under the scratch root TLANIA_GUEST_ROOT.
 set -u
 pwfile=$1 cpu_row=${2:-host} fw_row=${3:-}
 P=0; F=0
@@ -18,6 +20,37 @@ ok() { echo "PASS: $1"; P=$((P+1)); }
 ko() { echo "FAIL: $1"; F=$((F+1)); }
 check() { local l=$1; shift; if "$@" >/dev/null 2>&1; then ok "$l"; else ko "$l"; fi; }
 export PAGER=cat SYSTEMD_PAGER=cat LC_ALL=C
+
+# FX-90: nothing installed is older than the medium's pools (the netinst's base packages are
+# upgraded to the pool versions by the install). The equivalent of `apt list --upgradable`
+# against the pool sources alone (the deb file:/var/lib/tlania/pool/... lines the install
+# wrote): own sources, lists and cache in a scratch directory, so the guest's APT state and its
+# online sources (unreachable offline) are not involved; apt-get -s is its stable interface.
+pool_check() {
+    local etc=${TLANIA_GUEST_ROOT:-}/etc/apt t sim up ao
+    t=$(mktemp -d)
+    grep -hE '^deb[[:space:]].*file:/var/lib/tlania/pool/' "$etc/sources.list" "$etc"/sources.list.d/*.list \
+        2>/dev/null > "$t/sources.list"
+    if [ ! -s "$t/sources.list" ]; then
+        ko "pool check: no deb file:/var/lib/tlania/pool/ source (the medium's pools)"; rm -rf "$t"; return
+    fi
+    mkdir -p "$t/parts" "$t/lists/partial" "$t/cache/archives/partial"
+    ao=(-o "Dir::Etc::SourceList=$t/sources.list" -o "Dir::Etc::SourceParts=$t/parts"
+        -o "Dir::State::Lists=$t/lists" -o "Dir::Cache=$t/cache")
+    if ! apt-get "${ao[@]}" -qq update >/dev/null 2>&1; then ko "pool check: apt-get update against the medium's pools"
+    elif ! sim=$(apt-get "${ao[@]}" -s dist-upgrade 2>/dev/null); then ko "pool check: apt-get -s dist-upgrade against the medium's pools"
+    else
+        up=$(awk '$1 == "Inst" {printf "%s ", $2}' <<< "$sim")
+        if [ -z "$up" ]; then ok "nothing installed is older than the medium's pools (apt: nothing to upgrade from them)"
+        else ko "older than the medium's pools (upgradable from them): ${up% }"; fi
+    fi
+    rm -rf "$t"
+}
+if [ "${TLANIA_GUEST_CHECKS:-}" = pool ]; then
+    pool_check
+    echo "RESUMEN: PASS=$P FAIL=$F"
+    [ $F = 0 ]; exit
+fi
 
 echo "INFO: os $(. /etc/os-release; echo "$PRETTY_NAME"), kernel $(uname -r), $(dpkg-query -W | wc -l) packages"
 echo "INFO: tlania-release $(cat /etc/tlania-release 2>/dev/null)"
@@ -39,6 +72,7 @@ if [ -z "$notii" ]; then ok "every package in state ii"; else ko "packages not i
 check "no /usr/sbin/policy-rc.d left" test ! -e /usr/sbin/policy-rc.d
 check "apt-get check clean" apt-get check -qq
 check "firewalld not installed" bash -c '! dpkg-query -W -f="\${db:Status-Abbrev}" firewalld 2>/dev/null | grep -q "^ii"'
+pool_check
 
 # services
 for u in apache2 php8.4-fpm ssh chrony cron asterisk mariadb postfix prosody cyrus-imapd fail2ban \

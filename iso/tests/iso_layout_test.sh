@@ -52,9 +52,17 @@ check "/.disk/info untouched" same .disk/info
 
 # --- added files
 for f in tlania/tlania-pool.tar tlania/debian-pool.tar tlania/tlania-archive-keyring.pgp \
-         tlania/preseed.gz tlania/stage2.cfg LICENSE NOTICE SOURCES.md packages.tsv; do
+         tlania/preseed.gz tlania/stage2.cfg LICENSE NOTICE SOURCES.md packages.tsv netinst-packages.tsv; do
     check "added: /$f" test -s "$T/iso/$f"
 done
+# /netinst-packages.tsv (FX-91) = the binary packages of this netinst's own indexes
+mapfile -t nidx < <(netinst_indexes "$T/net")
+# shellcheck disable=SC2016 # the sh -c body expands its own positional parameters
+check "netinst-packages.tsv = the netinst's binary Packages indexes (${#nidx[@]} indexes)" \
+    sh -c '[ "$1" -gt 0 ] && [ "$(grep -v "^#" "$2")" = "$3" ]' _ "${#nidx[@]}" "$T/iso/netinst-packages.tsv" \
+    "$(packages_rows "${nidx[@]}" 2>/dev/null)"
+check "netinst-packages.tsv names the netinst $(basename "$net")" \
+    grep -q "^# netinst: $(basename "$net") sha512 " "$T/iso/netinst-packages.tsv"
 
 # --- volume label
 label=$(xorriso -indev "$iso" -pvd_info 2>/dev/null | sed -n "s/^Volume Id *: *//p")

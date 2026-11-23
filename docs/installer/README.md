@@ -14,7 +14,7 @@ directories and logs live outside every worktree.
   `xorriso -boot_image any replay`. Shim, GRUB, the kernel, `efi.img` and the netinst's initrds
   stay byte-identical, so Secure Boot keeps working. Added: `/tlania/` (two signed pools as tar
   files, the Tlania keyring, an extra preseed initrd, preseed stage 2), `LICENSE`, `NOTICE`,
-  `SOURCES.md`, `packages.tsv`. Replaced: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg`,
+  `SOURCES.md`, `packages.tsv`, `netinst-packages.tsv`. Replaced: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg`,
   `md5sum.txt`. Volume label `TLANIA-0-1-ALPHA-AMD64`. The install needs no network.
 - **Install** (`iso/preseed/`, `iso/late/`): debian-installer runs unmodified. The default path is
   attended (es_MX / latam / America/Mexico_City preselected; host name, passwords, disk and every
@@ -29,7 +29,8 @@ directories and logs live outside every worktree.
 | Path | What |
 |---|---|
 | `iso/build-iso.sh` | the ISO build: stages `input`, `closure`, `pool`, `iso`; `--help` prints its usage |
-| `iso/lib/iso-build.sh` | functions shared by the build and its tests (pinned fingerprints, netinst verification, closure checks, `packages.tsv` rows, `md5sum.txt`, product version) |
+| `iso/lib/iso-build.sh` | functions shared by the build and its tests (pinned fingerprints, netinst verification, closure checks, `packages.tsv` rows, `md5sum.txt`, product version, `netinst-packages.tsv`, the base-system upgrade check) |
+| `iso/lib/inventory-check.sh` | the inventory rule of an installed system (FX-91, FX-90): every installed name=version in `packages.tsv` or `netinst-packages.tsv`, and at a pool version when the pools carry the package; bash + awk, run on the lab host by `lab/qemu-iso-install.sh` |
 | `iso/packages/installer-extras.list` | packages d-i adds by itself beyond the base system, tasksel and `tlania` (kernel, boot loader chain, LVM, locales, guest agents, microcode); resolved into the closure |
 | `iso/packages/installer-alternatives.list` | packages that conflict with `installer-extras.list` (e.g. `grub-pc`); each resolved on its own with the base system |
 | `iso/lists/component-names.conf` | first boot contract names (answers file and keys, markers, firewall table, product files); the only place the tests read them from |
@@ -40,7 +41,7 @@ directories and logs live outside every worktree.
 | `iso/preseed/debconf-product.cfg` | package debconf answers; included by the preseed and embedded in the netinstall |
 | `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` | UEFI and BIOS boot menus of the ISO |
 | `iso/late/late-di.sh` | `preseed/late_command` in the d-i ramdisk: answers medium handover, then `in-target.sh` |
-| `iso/late/in-target.sh` | the part of `late_command` that runs inside the installed system |
+| `iso/late/in-target.sh` | the part of `late_command` that runs inside the installed system; fails the install when a package is still older than the pools (FX-90) |
 | `iso/sbom.sh` | SPDX 2.3 JSON SBOM from `packages.tsv` |
 | `iso/sources-list.sh` | `SOURCES.md` from `packages.tsv` |
 | `iso/fetch-ovmf.sh` | Debian's OVMF for the QEMU tests (with and without Secure Boot, Microsoft keys enrolled) |
@@ -54,7 +55,7 @@ directories and logs live outside every worktree.
 | `lab/guest-online-sources.sh` | test-only APT source changes on the guest before the online stages |
 | `lab/qemu-iso-attended.py` | attended install driven at the console (QMP screendump + tesseract) |
 | `lab/pve-iso-install.sh` | unattended install on a new Proxmox lab VM (lab row of the matrix) |
-| `tests/install/qemu_harness_test.sh` | the QEMU harness without starting a guest (usage, refusals, screen rules, summary parsing) |
+| `tests/install/qemu_harness_test.sh` | the QEMU harness without starting a guest (usage, refusals, screen rules, summary parsing, the inventory check on ISO round 5 fixtures, the guest pool check with an apt-get stub) |
 | `netinstall/tlania-netinstall.sh` | network install on an existing Debian 13 |
 | `netinstall/tests/preconditions_test.sh` | the netinstall's refusals and its embedded `debconf-product.cfg` copy, with stubs |
 | `netinstall/tests/test-netinstall.sh` | netinstall end to end on a clean Debian 13 (docker, QEMU, SSH or LXC target) |
@@ -95,7 +96,7 @@ every path mounted at the same place; `IMAGE` overrides the image); signing runs
 between runs as a download cache.
 
 Outputs in `--out`: `tlania-<version>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (detached,
-SHA-512, verified with the public key only), `packages.tsv`, `SOURCES.md`,
+SHA-512, verified with the public key only), `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`,
 `tlania-<version>-amd64.spdx.json`, `tlania-archive-keyring.asc`, `build.log`. A failed run leaves
 no ISO and no `SHA256SUMS` in `--out`.
 
@@ -122,7 +123,7 @@ only:
   `/LAB-ONLY.txt` (also in `--out`, with both fingerprints); the layout gate is run with the same
   `--lab-key`.
 - The lab outputs in `--out` never use a release name: `lab-only-SHA256SUMS`,
-  `lab-only-SHA256SUMS.asc`, `lab-only-packages.tsv`, `lab-only-SOURCES.md`,
+  `lab-only-SHA256SUMS.asc`, `lab-only-packages.tsv`, `lab-only-netinst-packages.tsv`, `lab-only-SOURCES.md`,
   `lab-only-build.log`, `tlania-lab-keyring.asc`. A lab build refuses an `--out` that holds a
   release artifact (`SHA256SUMS`, `SHA256SUMS.asc`, `packages.tsv`, `SOURCES.md`,
   `tlania-archive-keyring.asc`, a release ISO); a release build refuses one that holds a lab
@@ -160,6 +161,33 @@ Without it, the pinned subkey and fingerprint are enforced exactly as before
 
 On the installed system the two pools stay as local, signed APT sources under
 `/var/lib/tlania/pool`; the `cdrom` entry is commented out.
+
+### The base system and the pools (FX-90, FX-91)
+
+d-i installs the base system and the kernel from the netinst itself (debootstrap,
+base-installer), not from the pools, so those packages arrive at the netinst's versions. When
+the pools carry a newer version (a security update published after the point release: in ISO
+round 5 krb5 `1.21.3-5+deb13u1` on the netinst, `+deb13u2` in the pool; the kernel 6.12.117 /
+6.12.118) the install must end at the pool's:
+
+- `input` writes `netinst-packages.tsv` from the netinst's binary `Packages` indexes (name,
+  version, architecture; udebs excluded). It ships next to `packages.tsv`, on the ISO and in
+  `--out`.
+- The preseed answers `pkgsel/upgrade select safe-upgrade`: pkgsel runs
+  `apt-get --no-install-recommends upgrade --with-new-pkgs` against the medium's sources before
+  tasksel (no network; a new kernel ABI package is installed next to the netinst's).
+- `pool` simulates that upgrade (`upgrade_check`): every netinst package installed, the signed
+  pools as the only sources. Every netinst package that `packages.tsv` carries in a newer version
+  must be upgraded to it, else the build stops naming it (`name old -> new`). Netinst packages
+  that conflict with each other (`grub-pc`, `grub-efi-*`) are simulated one at a time.
+- `late/in-target.sh` repeats the upgrade (a no-op after pkgsel; it keeps configuration files
+  the install changed) and fails the install when `apt-get -s dist-upgrade` against the pools
+  still finds a package.
+- On the installed system, `iso/lib/guest-checks.sh` runs the same simulation against the pool
+  sources alone (scratch lists and cache) and `lab/qemu-iso-install.sh` checks the inventory with
+  `iso/lib/inventory-check.sh`: every installed name=version is a row of `packages.tsv` or of
+  `netinst-packages.tsv` (the netinst's old kernel ABI package and `installation-report` are
+  the netinst's own), and every package the pools carry is at a pool version.
 
 The closure is a picture of trixie at one moment: a later build without `--snapshot` resolves
 other versions. One ISO is therefore built per Debian point release, from that release's netinst
@@ -233,8 +261,9 @@ bash netinstall/tests/preconditions_test.sh
 | `iso/tests/closure_test.sh` | unprivileged apt closure; a missing package, a third origin and a wrong sha256 stop the build naming the package |
 | `iso/tests/lab_key_test.sh` | `--lab-key`: the stage 6 key shape accepted, non-lab keyrings (uid, one `.invalid` address, expiry, subkey, two keys, a stand-in release subkey or primary bound into a lab key, the same material bound under a new fingerprint) refused; a release keyring that is missing or not the pinned key refuses every lab key; without the option the pinned subkey is required and no environment variable enables the lab mode; an empty value, `GITHUB_ACTIONS` and `CI=true` are refused; lab and release outputs never share names or an `--out` |
 | `tests/release/lab_key_guard_test.sh` | no workflow names the lab mode; `build-iso.sh` sets it only from `--lab-key` and never reassigns the pins |
-| `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
-| `iso/tests/preseed_test.sh` | required and forbidden preseed keys, `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium |
+| `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, `/netinst-packages.tsv` equal to the netinst's indexes, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
+| `iso/tests/preseed_test.sh` | required and forbidden preseed keys (one `pkgsel/upgrade`, `safe-upgrade`), `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium, the `in-target.sh` steps (pool upgrade check with an apt-get stub) |
+| `iso/tests/upgrade_test.sh` | `netinst-packages.tsv` rows from `Packages(.gz)`; `upgrades_due` (krb5, kernel); `upgrade_check` on fixture repositories: passes when the upgrade reaches every pool version, kills the build naming a package the upgrade keeps back |
 | `iso/tests/lists_test.sh` | names of `iso/packages/*.list` exist in trixie (network), no pre-rename component name in the installer scripts, one copy of the debconf answers |
 | `iso/tests/product_version_test.sh` | ISO file name and default tag from the `tlania-release` version |
 | `iso/tests/sbom_test.sh` | `iso/sbom.sh` and `iso/sources-list.sh` output |
@@ -247,13 +276,15 @@ lab/iso-answers.sh RUN_DIR [--disk /dev/vda] [--hostname NAME] [--no-cfg]
 OVMF_SB_DIR=OVMF_DIR lab/qemu-iso-install.sh --run-dir RUN_DIR --iso tlania-<version>-amd64.iso \
     [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB] [--ssh-port N] [--https-port N] \
     [--install-timeout S] [--firstboot-timeout S] \
-    [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."]
+    [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."] [--inventory DIR]
 ```
 
 One run directory per install. `qemu-iso-install.sh` installs with no NIC at all, boots the
 disk with a user-mode NIC restricted to the host (SSH and HTTPS forwarded to `127.0.0.1`), waits
 for the first boot, runs `iso/lib/guest-checks.sh` and saves the inventory (`dpkg-query -W`,
-enabled units). When `--stages` names `pages`, `funca`, `funcb` or `battery`, the guest is booted
+enabled units), then checks it with `iso/lib/inventory-check.sh` against the ISO's
+`packages.tsv` and `netinst-packages.tsv` (`RUN_DIR/inventory.txt`; read from `--inventory DIR`,
+by default the ISO's directory, `lab-only-*` for a lab ISO; without them nothing starts). When `--stages` names `pages`, `funca`, `funcb` or `battery`, the guest is booted
 again with an unrestricted NIC and `lab/qemu-iso-stages.sh` runs them. Result:
 `RUN_DIR/summary.txt`, one line per suite and `result GREEN` or `result RED`; exit 0 only when
 everything passed. The guest is left running; stop it with

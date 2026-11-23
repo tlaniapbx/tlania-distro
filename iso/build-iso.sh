@@ -8,7 +8,8 @@
 #                      such a tree (http/https, the "/debian" base). Must hold
 #                      tlania-archive-keyring; its key is checked against the pinned fingerprint.
 #   --out DIR          output: tlania-<version>-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
-#                      packages.tsv, SOURCES.md, the SPDX SBOM and build.log; <version> is the
+#                      packages.tsv, netinst-packages.tsv, SOURCES.md, the SPDX SBOM and
+#                      build.log; <version> is the
 #                      product version of the tlania-release package in --repo (0.1.0~alpha2
 #                      -> 0.1.0-alpha.2, the spelling of the release tags)
 #   --keys DIR         signing subkey: tlania-signing-subkey-secret.asc + passphrase.txt. Read
@@ -37,6 +38,7 @@
 #                      verification); the ISO is tlania-<version>-lab-only-amd64.iso, volume
 #                      TLANIA-LAB-ONLY-AMD64, with /LAB-ONLY.txt (also left in --out); in --out the
 #                      lab outputs are lab-only-SHA256SUMS{,.asc}, lab-only-packages.tsv,
+#                      lab-only-netinst-packages.tsv,
 #                      lab-only-SOURCES.md, lab-only-build.log, tlania-lab-keyring.asc, and an
 #                      --out holding release artifacts is refused (a release build likewise
 #                      refuses an --out holding lab artifacts). A keyring holding a pinned release
@@ -48,7 +50,8 @@
 # when docker needs sudo; IMAGE to override) as the calling uid, with every path mounted at the
 # same place; signing runs on the host. Steps:
 #  input   netinst: SHA512SUMS signature by the pinned Debian CD key first, then the ISO's
-#          sha512 from that signed file; Tlania keyring fingerprint; Tlania packages collected.
+#          sha512 from that signed file; netinst-packages.tsv from its binary Packages indexes
+#          (FX-91); Tlania keyring fingerprint; Tlania packages collected.
 #  closure apt (unprivileged, empty system) resolves required + important + standard + tasksel
 #          ssh-server + iso/packages/installer-extras.list + --install, with recommends as d-i;
 #          each file's sha256 checked against the signed index; packages.tsv (6 columns,
@@ -57,8 +60,12 @@
 #          Tlania binary) and the frozen Debian closure (suite trixie-tlania-iso, Origin
 #          Tlania-ISO-Debian); Release signed with SHA-512 (InRelease + Release.gpg); shipped
 #          as tar files (S-ISO: a signed dists/ tree on the medium breaks apt-cdrom).
+#          FX-90: an apt simulation of the install's safe-upgrade (pkgsel) of the netinst's
+#          packages against the signed pools must upgrade every base package the pools carry
+#          in a newer version (security updates), else the build dies naming it.
 #  iso     xorriso -boot_image any replay of the netinst: adds /tlania/ (pools, keyring,
-#          preseed initrd, stage 2), LICENSE, NOTICE, SOURCES.md, packages.tsv; replaces only
+#          preseed initrd, stage 2), LICENSE, NOTICE, SOURCES.md, packages.tsv,
+#          netinst-packages.tsv; replaces only
 #          boot/grub/grub.cfg, isolinux/isolinux.cfg and md5sum.txt; volume
 #          TLANIA-0-1-ALPHA-AMD64; iso/tests/iso_layout_test.sh as the gate; SHA256SUMS +
 #          SHA256SUMS.asc verified with the public key only.
@@ -145,6 +152,9 @@ do_input() {
     fi
     verify_netinst "$keyring" "$DEBIAN_CD_FPR" "$sums" "$sig" "$netinst"
     sha512sum < "$netinst" | cut -d' ' -f1 > "$W/netinst.sha512"
+    # FX-91: what d-i can install from the netinst itself (the base system, the kernel)
+    netinst_list "$netinst" "$(cat "$W/netinst.sha512")" "$W/netinst-dists" "$W/netinst-packages.tsv"
+    note "netinst-packages.tsv: $(grep -vc '^#' "$W/netinst-packages.tsv") packages"
 
     step "input: Tlania packages from $repo"
     rm -rf "$W/tlania-in" && mkdir -p "$W/tlania-in"
@@ -359,6 +369,15 @@ do_pool_check() {
         gpgv --keyring "$PUBRING" "$d/Release.gpg" "$d/Release" 2>/dev/null ||
             die "$d/Release.gpg does not verify"
     done
+
+    step "pool: the install's safe-upgrade brings the base system to the pool versions (FX-90)"
+    local idx
+    upgrades_due "$W/netinst-packages.tsv" "$W/packages.tsv" > "$W/upgrades.due"
+    printf 'deb [signed-by=%s] file:%s %s main\n' "$PUBRING" "$POOL/debian" "$POOL_DEBIAN_SUITE" \
+        "$PUBRING" "$POOL/tlania" "$POOL_TLANIA_SUITE" > "$W/upgrade.sources"
+    mapfile -t idx < <(netinst_indexes "$W/netinst-dists")
+    [ "${#idx[@]}" -gt 0 ] || die "no netinst index in $W/netinst-dists (run the input step)"
+    upgrade_check "$W/apt-upgrade" "$W/upgrades.due" "$W/upgrade.sources" "${idx[@]}"
     mkdir -p "$W/pooltar"
     tar --owner=0 --group=0 --numeric-owner --sort=name -C "$POOL/tlania" -cf "$W/pooltar/tlania-pool.tar" .
     tar --owner=0 --group=0 --numeric-owner --sort=name -C "$POOL/debian" -cf "$W/pooltar/debian-pool.tar" .
@@ -383,7 +402,8 @@ do_iso() {
     cp "$here/preseed/boot/isolinux.cfg" "$st/isolinux/isolinux.cfg"
     cp "$distro/LICENSE" "$distro/NOTICE" "$st/"
     cp "$W/packages.tsv" "$st/packages.tsv"
-    local top=(/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv) gate=()
+    cp "$W/netinst-packages.tsv" "$st/netinst-packages.tsv"
+    local top=(/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv /netinst-packages.tsv) gate=()
     if [ -n "$lab_key" ]; then
         lab_marker_text "$LAB_KEY_FPR" "$LAB_SUBKEY_FPR" > "$st/LAB-ONLY.txt"
         top+=(/LAB-ONLY.txt)
@@ -528,6 +548,7 @@ sign_file "$W/SHA256SUMS" "$W/SHA256SUMS.asc"
 gpgv --keyring "$PUBRING" "$W/SHA256SUMS.asc" "$W/SHA256SUMS" 2>/dev/null ||
     die "SHA256SUMS.asc does not verify with the public key"
 cp "$W/packages.tsv" "$out/${OUTP}packages.tsv"
+cp "$W/netinst-packages.tsv" "$out/${OUTP}netinst-packages.tsv"
 cp "$W/stage/SOURCES.md" "$out/${OUTP}SOURCES.md"
 cp "$W/${ISO_NAME%.iso}.spdx.json" "$out/"
 if [ -n "$lab_key" ]; then

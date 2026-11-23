@@ -2,7 +2,7 @@
 # in-target.sh: the part of the Tlania ISO late_command that runs inside the installed system
 # (T17.2), as root through d-i's in-target. Appends to /root/tlania-install.log.
 # TLANIA_IN_TARGET_STEPS (tests only, iso/tests/preseed_test.sh): runs only the named steps
-# (hostname, sources), every file under the scratch root TLANIA_DI_ROOT.
+# (hostname, pool_current, sources), every file under the scratch root TLANIA_DI_ROOT.
 set -eu
 R=${TLANIA_DI_ROOT:-}
 LOG=$R/root/tlania-install.log
@@ -80,6 +80,22 @@ mail_fqdn() {
     log "/etc/mailname: $1"
 }
 
+# FX-90: d-i installs the base system and the kernel from the netinst, whose versions can be
+# older than the pools' (ISO round 5: krb5 +deb13u1 installed, +deb13u2 in the pool).
+# pkgsel/upgrade safe-upgrade upgraded them before tasksel; this repeats it (a no-op then, and
+# it still holds when an answers medium changed pkgsel/upgrade), keeping configuration files
+# the install changed, then an apt simulation against the pools (the only sources now) must
+# find nothing to upgrade: no installed package stays older than the pool.
+step_pool_current() {
+    apt-get -y -q --no-install-recommends -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold upgrade --with-new-pkgs >> "$LOG" 2>&1 ||
+        { log "apt-get upgrade against the pool failed"; return 1; }
+    sim=$(apt-get -s dist-upgrade 2>> "$LOG") || { log "apt-get -s dist-upgrade against the pool failed"; return 1; }
+    old=$(printf '%s\n' "$sim" | awk '$1 == "Inst" {printf "%s ", $2}')
+    if [ -n "$old" ]; then log "FAILED: still older than the pool after the upgrade: $old"; return 1; fi
+    log "every installed package is at the pool version (nothing to upgrade from the pool)"
+}
+
 # Debian mirrors of the installed system (FX-25, plan L58): point releases and security updates
 # once it has network. Written last, after every apt run of this script, so the install never
 # reaches them (D34: it needs no network); the pool of the medium stays in /etc/apt/sources.list
@@ -142,6 +158,7 @@ if [ -n "$extras" ]; then
     # shellcheck disable=SC2086 # one word or none
     apt-get install -y $extras >> "$LOG" 2>&1 || { log "installing $extras failed"; exit 1; }
 fi
+step_pool_current
 
 step_hostname
 
