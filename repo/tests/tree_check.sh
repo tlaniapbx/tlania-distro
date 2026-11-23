@@ -1,0 +1,15 @@
+#!/bin/bash
+# tree_check.sh: the tree-level checks of publish_test.sh (lib.sh: tree_checks) on a published
+# tree made elsewhere, e.g. the "tlania-repo-tree" artifact of a release run (T16.3 Verify).
+#   bash repo/tests/tree_check.sh <tree> <public-keyring> <primary-fpr> <testing-snapshot> [other-keyring]
+# Needs gpg, gpgv and sqv (tlania/deb-build:13).
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=repo/tests/lib.sh
+. "$here/lib.sh"
+if [ $# -lt 4 ] || [ ! -d "$1/debian/dists" ] || [ ! -s "$2" ]; then
+    echo "usage: tree_check.sh <tree> <public-keyring> <primary-fpr> <testing-snapshot> [other-keyring]" >&2
+    exit 2
+fi
+tree_checks "$@"
+summary
