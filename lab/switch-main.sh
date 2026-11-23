@@ -14,13 +14,16 @@
 #           tree, the rollback tag `main-before-debian13` and the rc tag on the remote. Blockers:
 #           no debian13; its commit not fetched; tracked changes; local debian13 holding commits
 #           the remote lacks; main not an ancestor of debian13; local main not an ancestor of
-#           debian13; a rollback/rc tag pointing elsewhere; main already at debian13 without a
-#           rollback tag; main missing (except tlania-sounds-es-mx, which gets a new main, D-L136).
+#           debian13; a remote rollback tag not exactly at main (stale, or main moved after it was
+#           tagged, e.g. debian13 moved mid-run), or a local one differing from it; main already at
+#           debian13 without a rollback tag; main missing (except tlania-sounds-es-mx, which gets
+#           a new main and never a rollback tag, D-L136).
 # --apply   refuses unless --i-understand is given and the confirmation text is typed (stdin, or
 #           --confirm) as "switch main to debian13 in N repositories". Fetches `official` (no
 #           prune), re-runs --check (fresh ls-remote, mandatory), then:
 #             1. every repository: annotated tag main-before-debian13 on official/main, pushed;
-#                all tags are pushed and read back before any branch moves;
+#                all tags are pushed and read back (tag = main, main and debian13 unmoved since
+#                the check) before any branch moves;
 #             2. every repository: `git push official <debian13 sha>:refs/heads/main` (no force,
 #                so the remote refuses a non-fast-forward; creates main in tlania-sounds-es-mx),
 #                then the local main follows (fast-forward only);
@@ -124,7 +127,10 @@ sm_scan() {
     RCT[$r]=$(sm_pick "$refs" "refs/tags/$SM_RC")
     LMAIN[$r]=$(sm_git "$r" rev-parse -q --verify refs/heads/main || true)
     LD13[$r]=$(sm_git "$r" rev-parse -q --verify refs/heads/debian13 || true)
-    local d=${RD13[$r]} m=${RMAIN[$r]} t=${TAG[$r]}
+    local d=${RD13[$r]} m=${RMAIN[$r]} t=${TAG[$r]} lt
+    lt=$(sm_git "$r" rev-parse -q --verify "refs/tags/$SM_ROLLBACK^{commit}" || true)
+    if [ -n "$lt" ] && [ "$lt" != "${t:-$m}" ]; then b+="local $SM_ROLLBACK at $(sm_short "$lt") differs from ${t:+the remote tag}${t:-main}; "; fi
+    if [ -n "$t" ] && [ "$r" = "$SM_NEW_MAIN" ]; then b+="$SM_ROLLBACK on the new-main repository; "; fi
     if [ -n "$(sm_git "$r" status --porcelain --untracked-files=no)" ]; then b+="tracked changes; "; fi
     s=$(sm_git "$r" status --porcelain | grep -c '^??' || true)
     [ "$s" = 0 ] || n+="$s untracked; "
@@ -151,8 +157,10 @@ sm_scan() {
             b+="main commit not fetched (git fetch $SM_REMOTE); "; STATE[$r]=blocked
         elif sm_anc "$r" "$m" "$d"; then
             STATE[$r]=ff
-            if [ -n "$t" ] && [ "$t" != "$m" ] && ! sm_anc "$r" "$t" "$m"; then
-                b+="$SM_ROLLBACK points elsewhere; "
+            # the rollback tag must name the current main exactly: an older tag is stale, and a
+            # main that moved after its tag (debian13 moved mid-run) needs the operator
+            if [ -n "$t" ] && [ "$t" != "$m" ]; then
+                b+="$SM_ROLLBACK at $(sm_short "$t") is not main $(sm_short "$m") (stale tag, or main moved after tagging); "
             fi
         else
             b+="non-fast-forward (main not an ancestor of debian13); "; STATE[$r]=blocked
@@ -265,17 +273,27 @@ sm_apply() {
     n=$(sm_repos | wc -l)
     sm_confirm "switch main to debian13 in $n repositories"
     sm_say "== 1. rollback tags"
+    declare -A PMAIN PD13
+    for r in $(sm_repos); do PMAIN[$r]=${RMAIN[$r]} PD13[$r]=${RD13[$r]}; done
     for r in $(sm_repos); do
-        if [ -z "${RMAIN[$r]}" ]; then sm_say "$r: no main yet, no rollback tag"; continue; fi
+        if [ "$r" = "$SM_NEW_MAIN" ]; then sm_say "$r: new main (D-L136), no rollback tag"; continue; fi
+        if [ "${STATE[$r]}" = switched ]; then sm_say "$r: already switched"; continue; fi
         if [ -n "${TAG[$r]}" ]; then sm_say "$r: $SM_ROLLBACK already on $SM_REMOTE (done)"; continue; fi
         sm_tag "$r" "$SM_ROLLBACK" "${RMAIN[$r]}" "main before the switch to debian13 (T19.1)" ||
             { sm_err "stopped at $r (rollback tag); re-run --apply to resume"; return 1; }
         sm_say "$r: $SM_ROLLBACK pushed at ${RMAIN[$r]}"
     done
+    # read back: every tag on the remote at the commit tagged, main and debian13 unmoved since the
+    # check (the window includes the typed confirmation)
     for r in $(sm_repos); do
-        [ -n "${RMAIN[$r]}" ] || continue
         sm_scan "$r"
-        [ -n "${TAG[$r]}" ] || { sm_err "$r: $SM_ROLLBACK not on $SM_REMOTE after the push; no branch moved"; return 1; }
+        [ "${RMAIN[$r]}" = "${PMAIN[$r]}" ] ||
+            { sm_err "$r: main moved since the check ($(sm_short "${PMAIN[$r]}") -> $(sm_short "${RMAIN[$r]}")); no branch moved"; return 1; }
+        [ "${RD13[$r]}" = "${PD13[$r]}" ] ||
+            { sm_err "$r: debian13 moved since the check ($(sm_short "${PD13[$r]}") -> $(sm_short "${RD13[$r]}")); no branch moved"; return 1; }
+        if [ "$r" != "$SM_NEW_MAIN" ] && [ -n "${RMAIN[$r]}" ] && [ "${STATE[$r]}" != switched ] && [ "${TAG[$r]}" != "${RMAIN[$r]}" ]; then
+            sm_err "$r: $SM_ROLLBACK not on $SM_REMOTE at main after the push; no branch moved"; return 1
+        fi
         [ -z "${BLOCK[$r]}" ] || { sm_err "$r: blocker after the tags: ${BLOCK[$r]}; no branch moved"; return 1; }
     done
     sm_say "== 2. fast-forward main to debian13"
@@ -320,7 +338,7 @@ sm_rc_tag() {
     n=$(sm_repos | wc -l)
     sm_confirm "tag $SM_RC in $n repositories"
     for r in $(sm_repos); do
-        c=$(awk -F '\t' -v r="$r" '$1 == r {print $3}' <<< "$rows")
+        c=$(awk -F '\t' -v r="$r" -v t="$SM_RC" '$1 == r && $2 == t {print $3}' <<< "$rows")
         if [ "${RCT[$r]}" = "$c" ]; then sm_say "$r: $SM_RC already on $SM_REMOTE (done)"; continue; fi
         sm_tag "$r" "$SM_RC" "$c" "Tlania 0.1.0 alpha.1 release candidate 1" ||
             { sm_err "stopped at $r ($SM_RC); re-run --rc-tag to resume"; return 1; }
