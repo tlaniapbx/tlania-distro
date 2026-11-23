@@ -325,6 +325,32 @@ paquetes de Debian del espejo deb.debian.org en vivo y la misma entrada da otra 
    `packages.tsv`, la sección «Archivo de Debian» de `SOURCES.md` y `creationInfo.comment` del SBOM.
    Una ISO sin snapshot no se publica.
 
+## Constantes fijadas del netinstall (FX-52)
+
+`netinstall/tlania-netinstall.sh` lleva tres constantes que se revisan juntas en cada versión:
+
+| Constante | Valor | De dónde sale |
+|---|---|---|
+| `OFFICIAL_REPO` | `https://tlaniapbx.github.io/tlania-repo/debian` | la línea `URIs:` de `src/tlania.sources` de tlania-release (`OWNER: tlaniapbx` de `release.yml`); `netinstall/tests/preconditions_test.sh` comprueba que son iguales |
+| `KEYRING_VERSION` | versión del paquete fuente tlania-release de la versión (`debian/changelog`) | el `.deb` es `pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb` |
+| `KEYRING_SHA256` | sha256 de ese `.deb` | el artefacto `tlania-repo-tree` de la ejecución en seco del flujo de publicación con las etiquetas de la rc |
+
+Cuándo (T20.7): las dos constantes del anillo se actualizan **antes de etiquetar la rc de
+tlania-distro**, una vez etiquetado tlania-release y terminada la ejecución en seco de la rc. La
+publicación promueve ese snapshot sin reconstruir, así que el `.deb` publicado es el mismo byte a byte; un
+cambio de `netinstall/` después de la rc obliga a una rc nueva (regla de mismo commit de T20.7). Nunca se
+escribe una suma que no salga de ese artefacto:
+
+```bash
+sha256sum tlania-repo-tree/debian/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb
+```
+
+Después de publicar, la verificación externa de T20.7 vuelve a calcularla sobre la URL pública
+(`curl -fsSL "$OFFICIAL_REPO/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb" | sha256sum`)
+y el netinstall se ejecuta sin `--keyring-url`. Estado al escribir esto: el script fija `0.1.0~alpha1`
+mientras tlania-release está en `0.1.0~alpha2`; la suma de alpha2 no existe hasta la ejecución en seco
+de la rc, así que este par queda pendiente para T20.7.
+
 ## Pruebas
 
 ```bash
