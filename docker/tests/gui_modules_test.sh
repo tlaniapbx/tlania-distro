@@ -3,7 +3,7 @@
 # logged in as admin, inside the running pbx container, and fail on:
 #   - HTTP status other than 200, or the login form instead of the module,
 #   - PHP/SQL error text in the page body,
-#   - new lines in the PHP-FPM, httpd or tlaniapbx error logs while it loads.
+#   - new lines in the PHP-FPM pool, Apache or tlaniapbx error logs while it loads.
 # Framed entries (Type=framed, Link set) also load their target URL.
 #
 # Usage: DOCKER="sudo docker" docker/tests/gui_modules_test.sh [container]
@@ -13,8 +13,7 @@ D=${DOCKER:-docker}
 C=${1:-tlania-dev-pbx-1}
 OUT=${GUI_OUT:-$(mktemp -d)}
 
-# every image layer has its own tlania-*-init first-boot service that merges
-# its menus after tlania-docker-init: wait for all of them
+# wait for the tlania*init* first-boot services (tlania-docker-init)
 for i in $(seq 1 180); do
     pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "tlania*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
     [ -z "$pending" ] && break
@@ -29,7 +28,7 @@ set -uo pipefail
 . /etc/tlania-docker.env
 base=https://127.0.0.1
 w=$(mktemp -d); jar=$w/jar
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
+logs=(/var/log/tlania-php/error.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
 new_log_lines() { # $1 = counts before

@@ -11,7 +11,7 @@ instalada desde los mismos paquetes `.deb` que la ISO.
 | `tlania/base:deb13` | `debian:13` (fijada por digest) con systemd como PID 1, apache2 (`www-data`), pool php8.4-fpm `tlania` como `asterisk` y MariaDB 11.8, solo con paquetes del archivo de Debian. Trae `policy-rc.d` propio: bloquea los servicios durante el build y los deja arrancar cuando systemd es PID 1. Base de desarrollo y de mediciones. |
 | `tlania/base:deb13-clean` | La misma pila sin ningún archivo de los paquetes de Tlania y con los sitios de Apache de Debian: base de la imagen de pruebas y de las pruebas de ciclo de vida (instalar, actualizar, purgar). |
 | `tlania/pbx:deb13` | Parte de `base:deb13-clean` e instala con **un único `apt-get install`** todos los paquetes del repositorio local `deb/repo` (menos el metapaquete `tlania`), igual que la ISO. |
-| `tlania/sipp:v3.8.0` | Generador de llamadas SIPp, compilado desde el código fuente. |
+| `tlania/sipp:v3.8.0` | Generador de llamadas SIPp sobre `debian:13`, compilado desde la etiqueta `v3.8.0` del proyecto (Debian 13 no trae paquete `sipp`). `make sipp`. |
 
 ```bash
 sudo docker build -t tlania/deb-build:13 deb-build
@@ -33,9 +33,11 @@ Si el usuario no está en el grupo `docker`, añada `DOCKER="sudo docker"` a cad
 2. `make deb DOCKER="sudo docker"` → `tlania/pbx:deb13`. Durante el build `policy-rc.d` no deja
    arrancar servicios, así que los `postinst` difieren el trabajo de base de datos al primer
    arranque.
-3. `make up DOCKER="sudo docker" PBX_IMAGE=tlania/pbx:deb13 COMPOSE_FILES="-f compose.yaml -f compose.security.yaml"`:
-   el primer arranque activa el firewall de Tlania (nftables necesita `NET_ADMIN`).
-4. `make smoke DOCKER="sudo docker" PBX_IMAGE=tlania/pbx:deb13`, luego
+3. `make sipp DOCKER="sudo docker"` → `tlania/sipp:v3.8.0`.
+4. `make up DOCKER="sudo docker"`: levanta `tlania/pbx:deb13` (`PBX_IMAGE` elige otra etiqueta) con
+   `compose.yaml` y `compose.security.yaml` (`COMPOSE_FILES`): el primer arranque activa el
+   firewall de Tlania y nftables necesita `NET_ADMIN`.
+5. `make smoke DOCKER="sudo docker"`, luego
    `tests/gui_functional_a.sh <contenedor>` y `tests/gui_functional_b.sh <contenedor>`.
 
 Otros comandos (siempre con el mismo `PBX_IMAGE` y `COMPOSE_FILES`):

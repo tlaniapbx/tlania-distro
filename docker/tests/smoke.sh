@@ -23,9 +23,7 @@ for _ in $(seq $(( ${SMOKE_BOOT_TIMEOUT:-1800} / 2 ))); do
 done
 [[ ${state:-} == running ]] && pass "systemd running" || bad "systemd state: ${state:-unknown} ($(inpbx systemctl --failed --no-legend | tr '\n' ' '))"
 
-# Debian 13 image (tlania/pbx:deb13) or the EL layers: the web units have other names.
-if inpbx test -e /etc/debian_version 2>/dev/null; then web_units="apache2 php8.4-fpm"; else web_units="httpd php-fpm"; fi
-for unit in $web_units mariadb asterisk; do
+for unit in apache2 php8.4-fpm mariadb asterisk; do
   inpbx systemctl is-active --quiet "$unit" && pass "service $unit active" || bad "service $unit not active"
 done
 
@@ -45,7 +43,7 @@ sip_port=$(inpbx asterisk -rx 'pjsip show transport transport-udp' | tr -d '\r' 
 inpbx asterisk -rx 'dialplan show 602@test' | grep -q 'Gosub' && pass "dialplan loaded (Gosub)" || bad "dialplan not loaded"
 
 php=$(inpbx curl -fsSkL http://127.0.0.1/healthz.php)  # framework redirects http -> https
-[[ $php == "ok php="* ]] && pass "httpd + php-fpm: $php" || bad "httpd/php-fpm: $php"
+[[ $php == "ok php="* ]] && pass "apache2 + php-fpm: $php" || bad "apache2/php-fpm: $php"
 
 inpbx mariadb-admin ping >/dev/null 2>&1 && pass "mariadb ping" || bad "mariadb ping"
 

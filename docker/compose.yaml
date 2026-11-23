@@ -8,52 +8,11 @@ networks:
         # COMPOSE_PROJECT_NAME) run beside this one; keep the IPs inside the subnet.
         - subnet: ${PBX_SUBNET:-172.30.0.0/24}
 
-# Image layers (build-only, never started). Build order: base -> asterisk -> framework -> tlaniapbx.
-# The Makefile builds them in order; no buildx needed.
 services:
-  base:
-    image: tlania/base:alma10
-    build:
-      context: .
-      dockerfile: base/Dockerfile
-      args:
-        PHP_STREAM: ${PHP_STREAM:-remi-8.5}
-        MARIADB_PKG: ${MARIADB_PKG:-mariadb11.8}
-    profiles: ["build-only"]
-
-  asterisk:
-    image: tlania/pbx:alma10-ast${ASTERISK_VERSION:-24.0.0}
-    build:
-      context: .
-      dockerfile: asterisk/Dockerfile
-      args:
-        BASE_IMAGE: tlania/base:alma10
-        ASTERISK_VERSION: ${ASTERISK_VERSION:-24.0.0}
-    profiles: ["build-only"]
-
-  framework:
-    image: tlania/framework:alma10
-    build:
-      context: ../..                  # workspace root Tlania/: needs ../../tlania-framework, tlania-firstboot, tlania-config_helpers
-      dockerfile: tlania-distro/docker/framework/Dockerfile
-      args:
-        BASE_IMAGE: tlania/pbx:alma10-ast${ASTERISK_VERSION:-24.0.0}
-    profiles: ["build-only"]
-
-  tlaniapbx:
-    image: tlania/tlaniapbx:alma10
-    build:
-      context: ../..                  # workspace root Tlania/: needs ../../tlaniaPBX
-      dockerfile: tlania-distro/docker/tlaniapbx/Dockerfile
-      args:
-        BASE_IMAGE: tlania/framework:alma10
-    profiles: ["build-only"]
-
-  # Runtime container. PBX_IMAGE selects the layer to run
-  # (e.g. PBX_IMAGE=tlania/pbx:alma10-ast24.0.0 for Asterisk only,
-  # PBX_IMAGE=tlania/tlaniapbx:alma10 for framework + tlaniaPBX).
+  # Runtime container: tlania/pbx:deb13 ("make deb"); PBX_IMAGE selects another tag.
+  # The first boot loads nftables: add -f compose.security.yaml (NET_ADMIN).
   pbx:
-    image: ${PBX_IMAGE:-tlania/framework:alma10}
+    image: ${PBX_IMAGE:-tlania/pbx:deb13}
     hostname: tlania-dev
     # systemd as PID 1
     cgroup: host
