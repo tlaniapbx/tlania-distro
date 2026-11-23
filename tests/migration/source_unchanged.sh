@@ -39,6 +39,7 @@ ALLOWED=(
     # found around the real export of T18.5 (EL10 source): read-only effects of the export itself
     '^/usr/lib/sysimage/rpm/rpmdb\.sqlite-shm$|SQLite shared-memory index of the rpm database: every reader (rpm -qa for the package list) rewrites it; the database file itself must not change'
     '^/var/tmp$|directory mtime only: tlania-export and the harness create their scratch under TMPDIR and remove it'
+    '^/root/tlania-install/t45/w/uas_[0-9]+\.msg$|SIPp UAS message logs of the real-server battery (load_source.sh): UAS left running by stages 03/05 keep appending'
 )
 
 usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
