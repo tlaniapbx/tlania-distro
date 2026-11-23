@@ -33,6 +33,10 @@ COPY deb/asterisk-pbxnet.conf /etc/systemd/system/asterisk.service.d/zz-docker-p
 # First boot without a tty1: answers file from /etc/tlania-docker.env, I/O to the journal.
 COPY deb/firstboot-docker.conf /etc/systemd/system/tlania-firstboot.service.d/zz-docker.conf
 COPY deb/tlania-docker-answers deb/tlania-docker-init /usr/local/sbin/
+# FX-13: roundcube-gc/-cleandb fail with 217/USER in docker (seccomp filters need
+# CAP_SYS_ADMIN); the drop-in turns those filters off. Docker only, not a product fix.
+COPY deb/roundcube-docker.conf /etc/systemd/system/roundcube-gc.service.d/zz-docker.conf
+COPY deb/roundcube-docker.conf /etc/systemd/system/roundcube-cleandb.service.d/zz-docker.conf
 COPY deb/tlania-docker-init.service /etc/systemd/system/
 
 RUN chown asterisk:asterisk /etc/asterisk/*_custom.conf \

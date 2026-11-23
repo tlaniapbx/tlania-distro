@@ -10,8 +10,9 @@
 #    loaded, firstboot.answers not kept); with it -> answers loaded, firstboot.answers and
 #    late.sh kept 0600; 08hw-detect removed and the apt-setup generator installed every time;
 # 4. late/in-target.sh steps in a scratch root (TLANIA_IN_TARGET_STEPS): /etc/hosts resolves the
-#    host name (FX-26), the Debian trixie/trixie-updates/trixie-security deb822 sources are
-#    written after every apt run of the install (FX-25).
+#    host name (FX-26) with a domain (<host>.localdomain when it has none) that postfix and
+#    /etc/mailname follow (FX-08), the Debian trixie/trixie-updates/trixie-security deb822
+#    sources are written after every apt run of the install (FX-25).
 # Needs bash, debconf-set-selections (debconf), sh. No root, no network.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -219,6 +220,36 @@ r=$(itroot netcfg pbx '127.0.0.1\tlocalhost\n127.0.1.1\tpbx.lan\tpbx\n')
 cp "$r/etc/hosts" "$W/hosts.netcfg"; run_it "$r" hostname
 cmp -s "$r/etc/hosts" "$W/hosts.netcfg" && [ "$(cat "$r/etc/hostname")" = pbx ] &&
     ok "a name netcfg already wrote to /etc/hosts: nothing changes" || bad "a name netcfg already wrote to /etc/hosts: nothing changes"
+# FX-08: without network the host name has no domain and the postfix postinst wrote
+# myhostname = <host>.UNKNOWN; the host gets <host>.localdomain and postfix follows it
+mkcf() { # mkcf ROOT MYHOSTNAME
+    mkdir -p "$1/etc/postfix"
+    printf 'smtpd_banner = $myhostname ESMTP\nmyhostname = %s\nalias_maps = hash:/etc/aliases\nmyorigin = $myhostname\nmydestination = $myhostname, %s, localhost.localdomain, , localhost\n' "$2" "$2" > "$1/etc/postfix/main.cf"
+}
+r=$(itroot offline debian '127.0.0.1\tlocalhost\n127.0.1.1\tdebian\n'); mkcf "$r" debian.UNKNOWN
+run_it "$r" hostname; rc=$?
+[ $rc = 0 ] && grep -qP '^127\.0\.1\.1\ttlania\.localdomain\ttlania$' "$r/etc/hosts" && [ "$(grep -c '^127\.0\.1\.1' "$r/etc/hosts")" = 1 ] &&
+    ok "no domain: 127.0.1.1 tlania.localdomain tlania, so hostname --fqdn has a domain (FX-08)" ||
+    bad "no domain: 127.0.1.1 tlania.localdomain tlania (rc=$rc: $(grep 127.0.1.1 "$r/etc/hosts"))"
+cf=$r/etc/postfix/main.cf
+grep -qx 'myhostname = tlania.localdomain' "$cf" && grep -qx 'mydestination = $myhostname, tlania.localdomain, localhost.localdomain, , localhost' "$cf" &&
+    ! grep -q UNKNOWN "$cf" && grep -qx 'alias_maps = hash:/etc/aliases' "$cf" && grep -qx 'myorigin = $myhostname' "$cf" &&
+    ok "postfix myhostname and mydestination: tlania.localdomain, no .UNKNOWN, other lines kept (FX-08)" ||
+    bad "postfix myhostname tlania.localdomain ($(grep -E '^my(hostname|destination)' "$cf" | tr '\n' '|'))"
+[ "$(cat "$r/etc/mailname" 2>/dev/null)" = tlania.localdomain ] &&
+    ok "/etc/mailname is tlania.localdomain, as myhostname (FX-08)" || bad "/etc/mailname is tlania.localdomain (got '$(cat "$r/etc/mailname" 2>/dev/null)')"
+r=$(itroot bare pbx '127.0.0.1\tlocalhost\n127.0.1.1\tpbx\n'); mkcf "$r" pbx; echo pbx > "$r/etc/mailname"
+run_it "$r" hostname
+grep -qP '^127\.0\.1\.1\tpbx\.localdomain\tpbx$' "$r/etc/hosts" && grep -qx 'myhostname = pbx.localdomain' "$r/etc/postfix/main.cf" &&
+    [ "$(cat "$r/etc/mailname")" = pbx.localdomain ] &&
+    ok "a bare myhostname and /etc/mailname without a domain get pbx.localdomain" || bad "a bare myhostname gets pbx.localdomain ($(grep -E '^myhostname' "$r/etc/postfix/main.cf"))"
+r=$(itroot realdom pbx '127.0.0.1\tlocalhost\n127.0.1.1\tpbx.example.org\tpbx\n'); mkcf "$r" pbx.example.org
+echo pbx.example.org > "$r/etc/mailname"; cp -r "$r/etc" "$W/etc.realdom"; run_it "$r" hostname
+diff -r "$W/etc.realdom" "$r/etc" >/dev/null &&
+    ok "a real domain: /etc/hosts, main.cf and /etc/mailname unchanged" || bad "a real domain: unchanged ($(diff -r "$W/etc.realdom" "$r/etc" | tr '\n' '|'))"
+r=$(itroot nopostfix tlania '127.0.0.1\tlocalhost\n127.0.1.1\ttlania\n'); run_it "$r" hostname; rc=$?
+[ $rc = 0 ] && [ ! -e "$r/etc/postfix" ] && [ ! -e "$r/etc/mailname" ] && grep -qP '^127\.0\.1\.1\ttlania\.localdomain\ttlania$' "$r/etc/hosts" &&
+    ok "without postfix only /etc/hosts changes" || bad "without postfix only /etc/hosts changes (rc=$rc)"
 
 r=$(itroot src tlania '127.0.1.1\ttlania\n')
 run_it "$r" sources; rc=$?

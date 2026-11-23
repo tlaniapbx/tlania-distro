@@ -32,6 +32,52 @@ step_hostname() {
         fi
         log "/etc/hosts: 127.0.1.1 resolves $h"
     fi
+    # FX-08: without network d-i asks no domain, so `hostname --fqdn` (the first name of the
+    # line) has none and the postfix postinst wrote myhostname = <host>.UNKNOWN. The host gets
+    # <host>.localdomain; a domain netcfg or the administrator gave is kept.
+    case $h in
+        *.*) ;;
+        *)  awk -v h="$h" 'BEGIN { OFS = "\t" }
+                 $1 == "127.0.1.1" && $2 !~ /\./ { for (i = 2; i <= NF; i++) if ($i == h) f = 1
+                     if (f) { s = $1 OFS h ".localdomain"; for (i = 2; i <= NF; i++) s = s OFS $i; print s; next } }
+                 { print }' "$R/etc/hosts" > "$R/etc/hosts.tlania" &&
+                if cmp -s "$R/etc/hosts" "$R/etc/hosts.tlania"; then rm -f "$R/etc/hosts.tlania"
+                else cat "$R/etc/hosts.tlania" > "$R/etc/hosts"; rm -f "$R/etc/hosts.tlania"; log "/etc/hosts: 127.0.1.1 $h.localdomain $h"; fi ;;
+    esac
+    fqdn=$(awk -v h="$h" '$1 !~ /^#/ { for (i = 2; i <= NF; i++) if ($i == h) { print $2; exit } }' "$R/etc/hosts")
+    case $fqdn in
+        *.*) mail_fqdn "$fqdn" ;;
+        *) log "no domain for $h in /etc/hosts: postfix not changed" ;;
+    esac
+}
+
+# mail_fqdn FQDN: postfix myhostname (and mydestination, which repeats it) and /etc/mailname
+# get FQDN when they have no domain or the postinst's ".UNKNOWN" one; a real domain is kept.
+# Without postfix nothing changes.
+mail_fqdn() {
+    cf=$R/etc/postfix/main.cf
+    [ -f "$cf" ] || return 0
+    old=$(sed -n 's/^myhostname[[:space:]]*=[[:space:]]*//p' "$cf" | tail -1)
+    fix=
+    case $old in
+        '') printf 'myhostname = %s\n' "$1" >> "$cf"; log "postfix: myhostname = $1" ;;
+        *[!A-Za-z0-9.-]*) log "postfix myhostname '$old' not changed" ;;
+        *.UNKNOWN) fix=1 ;;
+        *.*) ;;
+        *) fix=1 ;;
+    esac
+    if [ -n "$fix" ]; then
+        re=$(printf '%s' "$old" | sed 's/\./\\./g')
+        sed -i -E "/^(myhostname|mydestination)[[:space:]]*=/ s/(^|[=,[:space:]])$re([,[:space:]]|\$)/\\1$1\\2/g" "$cf"
+        log "postfix: myhostname $old -> $1"
+    fi
+    m=$(cat "$R/etc/mailname" 2>/dev/null || true)
+    case $m in
+        *.UNKNOWN|'') ;;
+        *.*) return 0 ;;
+    esac
+    echo "$1" > "$R/etc/mailname"
+    log "/etc/mailname: $1"
 }
 
 # Debian mirrors of the installed system (FX-25, plan L58): point releases and security updates
