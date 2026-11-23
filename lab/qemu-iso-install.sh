@@ -34,11 +34,16 @@
 # uefi-sb: Secure Boot with Debian's OVMF and the Microsoft keys enrolled, from the directory
 # OVMF_SB_DIR that iso/fetch-ovmf.sh fills; the guest checks then demand SecureBoot enabled and
 # summary.txt carries the guest's "mokutil --sb-state".
-# Needs qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (OVMF_DIR, default /usr/share/edk2/x64),
-# ssh, socat. Exit 0 only when the install, the first boot and every stage passed.
+# uefi: Debian's OVMF without Secure Boot (OVMF_CODE_4M.fd, OVMF_VARS_4M.fd) from the directory
+# OVMF_DIR, by default OVMF_SB_DIR: iso/fetch-ovmf.sh fills one directory for both. Another
+# firmware is chosen file by file with OVMF_CODE and OVMF_VARS (Arch's edk2-ovmf, for example:
+# /usr/share/edk2/x64/OVMF_CODE.4m.fd and OVMF_VARS.4m.fd; its 202608 build hangs at the
+# TianoCore logo with --cpu qemu64, FX-28).
+# Needs qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (above), ssh, socat. Exit 0 only when
+# the install, the first boot and every stage passed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-usage() { sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 run="" iso="" fw=uefi cpu=host memory=4096 sport=22401 hport=22443 itimeout=3600 ftimeout=2400
 stages=checks battery_stages=""
@@ -65,13 +70,16 @@ die() { echo "qemu-iso-install: $*" >&2; exit 1; }
 [ -r "$iso" ] || die "--iso FILE is required"
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
 for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
-ovmf=${OVMF_DIR:-/usr/share/edk2/x64}
+ovmf=${OVMF_DIR:-${OVMF_SB_DIR:-}}
 fwargs=() machine=q35,accel=kvm
 case $fw in
     bios) ;;
     uefi)
-        vars=$ovmf/OVMF_VARS.4m.fd
-        fwargs=(-drive "if=pflash,format=raw,unit=0,readonly=on,file=$ovmf/OVMF_CODE.4m.fd"
+        code=${OVMF_CODE:-$ovmf/OVMF_CODE_4M.fd} vars=${OVMF_VARS:-$ovmf/OVMF_VARS_4M.fd}
+        if [ ! -r "$code" ] || [ ! -r "$vars" ]; then
+            die "uefi needs Debian's OVMF (OVMF_CODE_4M.fd, OVMF_VARS_4M.fd) in OVMF_DIR or OVMF_SB_DIR filled by iso/fetch-ovmf.sh, or OVMF_CODE and OVMF_VARS"
+        fi
+        fwargs=(-drive "if=pflash,format=raw,unit=0,readonly=on,file=$code"
                 -drive "if=pflash,format=raw,unit=1,file=$run/ovmf-vars.fd") ;;
     uefi-sb)
         sb=${OVMF_SB_DIR:-}

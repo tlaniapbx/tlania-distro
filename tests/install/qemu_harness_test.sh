@@ -3,8 +3,11 @@
 #   bash tests/install/qemu_harness_test.sh
 # 1. lab/qemu-iso-install.sh, lab/qemu-iso-stages.sh, lab/qemu-iso-attended.py and
 #    iso/fetch-ovmf.sh print their usage with --help (exit 0);
-# 2. qemu-iso-install.sh refuses an unknown stage, an unknown firmware and uefi-sb without the
-#    OVMF_SB_DIR of iso/fetch-ovmf.sh, each before any disk or QEMU process is made;
+# 2. qemu-iso-install.sh refuses an unknown stage, an unknown firmware, uefi-sb without the
+#    OVMF_SB_DIR of iso/fetch-ovmf.sh and uefi without Debian's OVMF (OVMF_DIR or OVMF_SB_DIR,
+#    never Arch's /usr/share/edk2/x64 by default: FX-28), each before any disk or QEMU process
+#    is made; uefi takes Debian's file names from OVMF_SB_DIR or OVMF_DIR, and OVMF_CODE plus
+#    OVMF_VARS select other files (a qemu-img stand-in that fails shows the firmware was accepted);
 # 3. qemu-iso-stages.sh refuses an unknown stage and a missing --ssh-port;
 # 4. the attended driver recognises the installer screens by their Spanish text: the required
 #    questions, and the preseeded ones that must never be asked (no_mirror first of all);
@@ -45,6 +48,30 @@ expect_refusal "install: uefi-sb without OVMF_SB_DIR" "OVMF_SB_DIR" \
 mkdir "$t/sb"; : > "$t/sb/OVMF_CODE_4M.secboot.fd"
 expect_refusal "install: uefi-sb with an incomplete OVMF_SB_DIR" "OVMF_SB_DIR" \
     env OVMF_SB_DIR="$t/sb" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi-sb
+
+# uefi: Debian's OVMF by default, OVMF_CODE/OVMF_VARS override (FX-28)
+expect_refusal "install: uefi without Debian's OVMF" "OVMF_DIR or OVMF_SB_DIR" \
+    env -u OVMF_DIR -u OVMF_SB_DIR -u OVMF_CODE -u OVMF_VARS \
+    bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi
+mkdir "$t/arch"; : > "$t/arch/OVMF_CODE.4m.fd"; : > "$t/arch/OVMF_VARS.4m.fd"
+expect_refusal "install: uefi refuses a directory with Arch's file names only" "OVMF_DIR or OVMF_SB_DIR" \
+    env -u OVMF_SB_DIR -u OVMF_CODE -u OVMF_VARS OVMF_DIR="$t/arch" \
+    bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi
+mkdir "$t/bin" "$t/deb"; : > "$t/deb/OVMF_CODE_4M.fd"; : > "$t/deb/OVMF_VARS_4M.fd"
+printf '#!/bin/sh\necho "qemu-img stand-in $*"\nexit 1\n' > "$t/bin/qemu-img"; chmod +x "$t/bin/qemu-img"
+expect_accepted() { # LABEL env-assignments...: firmware accepted, stopped at the qemu-img stand-in
+    local l=$1 out rc; shift
+    out=$(env -u OVMF_DIR -u OVMF_SB_DIR -u OVMF_CODE -u OVMF_VARS PATH="$t/bin:$PATH" "$@" \
+        bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi 2>&1); rc=$?
+    if [ "$rc" != 0 ] && grep -q 'qemu-img stand-in create' <<< "$out" && ! grep -q OVMF <<< "$out"; then ok "$l"
+    else bad "$l (rc $rc: $out)"; fi
+}
+expect_accepted "install: uefi takes Debian's OVMF from OVMF_SB_DIR (iso/fetch-ovmf.sh)" OVMF_SB_DIR="$t/deb"
+expect_accepted "install: uefi takes Debian's OVMF from OVMF_DIR" OVMF_DIR="$t/deb"
+expect_accepted "install: OVMF_CODE and OVMF_VARS override the files" \
+    OVMF_CODE="$t/arch/OVMF_CODE.4m.fd" OVMF_VARS="$t/arch/OVMF_VARS.4m.fd"
+if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE and OVMF_VARS'; then ok "install usage names the OVMF override"
+else bad "install usage names the OVMF override"; fi
 
 # 3. stages refusals
 mkdir -p "$t/run/media"; : > "$t/run/root.pw"; : > "$t/run/media/firstboot.answers"
