@@ -110,6 +110,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-98 | tlania-pbx | `setup/asterisk/moh/fpm-calm-river.wav`, `fpm-sunshine.wav`, `fpm-world-mix.wav` son pistas de FreePlay Music con licencia "solo para uso con Asterisk" (retiradas de Asterisk en 2009): Tlania no puede redistribuirlas | licencias T20.5d (L133) | abierto |
 | FX-99 | tlania-security | `modules/sec_geoip_map/sounds/*.mp3` (fast_rocket, mehackit_7, ricochet) sin origen ni licencia registrados | licencias T20.5d (L133) | abierto |
 | FX-100 | tlaniaPBX | `framework/tests/agpl_source_offer_test.php:51` espera la redacción antigua de `debian/copyright` ("RPM License field kept") y falla 1 caso | licencias T20.5d (L133) | abierto |
+| FX-101 | tlania-framework | `tlania-import --rollback` (`TlaniaImport.class.php:1996-2050`) reinicia Asterisk sin limpiar `/var/spool/asterisk/outgoing`: un archivo de llamada `tc-maint` puesto en cola con los datos importados agrega filas a `asteriskcdrdb.cel` después del rollback | ensayo de migración (L138) | abierto |
 
 ## Corregidos
 
