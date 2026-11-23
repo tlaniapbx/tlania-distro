@@ -20,7 +20,10 @@ RUN echo force-unsafe-io > /etc/dpkg/dpkg.cfg.d/02-tlania-build \
  && pkgs=$(for f in /opt/tlania-repo/*.deb; do dpkg-deb -f "$f" Package; done | sort -u | grep -vx tlania) \
  && apt-get install -y $pkgs \
  && rm -f /etc/dpkg/dpkg.cfg.d/02-tlania-build \
- && rm -rf /var/lib/apt/lists/*
+ && rm -f /etc/apt/sources.list.d/tlania-local.list \
+ && rm -rf /opt/tlania-repo /var/lib/apt/lists/*
+# The local repository is a build-time source only: the image keeps no apt source for it (a
+# later `apt-get update` would fail on it) and not its files.
 
 # Test-only Asterisk config (unauthenticated sipp endpoint, [test] dialplan): only the
 # *_custom.conf files, which install_amp keeps when it rewrites /etc/asterisk/*.conf.
