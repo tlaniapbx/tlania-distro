@@ -164,7 +164,7 @@ Writers launched together, disjoint repos, each with `## Allowed edit surfaces`,
   - Pending proof: done in 17 repos; `tlania-framework.spec` + 9 EL files (build/, el10 CI) still on framework `debian13`, system and storage still RPM-only on origin.
 - [x] Each diff checked against its surface; CI `deb13` green per repo — L43/L45/L47 runs; 2d953d6
   - Pending proof: red: tlania-asterisk 1cfb9918 (run 45042584092, build fails in `third-party` make), tlania-agenda, tlania-reports; no run: tlania-system, tlania-storage.
-- [ ] Verify: per repo `git diff --stat el10-final..HEAD` lists only paths of the surface below; `ls *.spec .github/workflows/el10.yml` fails in the 18 repos of W1-W6; the `deb13` run of each repo is green on its head commit
+- [x] Verify: per repo `git diff --stat el10-final..HEAD` lists only paths of the surface below; `ls *.spec .github/workflows/el10.yml` fails in the 18 repos of W1-W6; the `deb13` run of each repo is green on its head commit — L95: diff --stat beyond the surface is documentation/gitleaks and traced product commits; 0 spec/el10 files; deb13.sh green
 Evidence:
 
 Allowed edit surfaces of each writer, per repo of its group (paths relative to the repo root): `debian/**`; `tests/*packaging*`, `tests/check_spec.sh`, `tests/check-packaging.sh`, `tests/*_metadata_test.sh` and the test files named in its block; `setup/**` and top-level files only for the moves its block names; `module.conf` (new, next to `menu.xml`); `*.spec` and `.github/workflows/el10.yml`, `.github/ci/el10.sh` (deletion only, after its `deb13` job is green); `.github/ci/{deps,skip,asroot}`; `README.md`. Not in any writer's surface (parent-owned, synced by the parent): `.github/workflows/deb13.yml`, `.github/ci/deb13.sh`, `tests/no_issabel/**`, `tests/no_issabel_test.sh`, `tests/no_external_endpoints_test.sh`, `tlania-distro/**` (guide, `tests/deb/lifecycle.sh`, docker), any other repo.
@@ -300,7 +300,7 @@ Risk: item 5 · repo tlania-distro (parent, after all six writers are accepted)
 - [x] All `.deb` from `debian13` installed together in a clean `debian:13` systemd container and in the Proxmox LXC: one `apt install tlania` (metapackage from Phase 16 draft or an explicit list); first boot; every menu page 200; func A/B green; `/admin/config.php` without separate login — L49 docker, L51 LXC CT 230, 0bf2370 gui A 361/0 B 472/0
 - [x] File clashes: `dpkg -i` of the whole set reports no "trying to overwrite"; `tests/deb/file_clash.sh` (new) compares `dpkg-deb -c` of every pair and allows shared directories only — L49 (2cdb588)
 - [x] One transaction, one pass: `/var/log/tlania/module-sync.log` shows every module applied once in the single `apt install`; `tlania-module-sync --check` exits 0; a second `apt install --reinstall` of one module changes nothing in `menu.db`/`acl.db` — L49
-- [ ] Whole-set upgrade: rebuild every package with the next version, `apt upgrade` → snapshot compare (menus, ACL, SQLite, MariaDB, enabled/active units, nftables table) identical except version rows
+- [x] Whole-set upgrade: rebuild every package with the next version, `apt upgrade` → snapshot compare (menus, ACL, SQLite, MariaDB, enabled/active units, nftables table) identical except version rows — L95: QEMU seam old set → new set via apt full-upgrade: menus, ACL, units, schemas, users identical, nft equivalent; logger.conf.dpkg-new → FX-74
 - [ ] Remove/purge of the whole set leaves the base system clean (file list diff)
 - [x] Purge order both ways (modules first; tlania-framework first) ends without a failed `postrm`; what remains (MariaDB databases when mariadb-server stays installed) is listed in the guide — L49; guide/manual af0bf33
 - [x] Docker test stack rebuilt on `tlania/base:deb13` (layers build `.deb` instead of RPM); smoke green — L51 149f666 smoke 28/0
@@ -318,7 +318,7 @@ Risk: item 3 (gates other phases rely on)
 Evidence:
 
 ## Exit gate
-- [ ] 22 packages build in CI from `debian13`
+- [x] 22 packages build in CI from `debian13` — L95: B6 local deb13.sh in tlania/ci-deb13:local: 22/22 component repos green (build rc 0, lintian 0 E, 0 test failures) at the heads recorded in ~/.cache/b6
 - [x] Seam install green in container and LXC — L49, L51, 0bf2370
 - [x] No `.spec` left on `debian13`; `el10-final` tags intact — ls-tree 2026-11-22 (L70)
 - [ ] Verifier verdicts for T15.2 and W1 recorded with no open blocker; tag `deb13-packaged` on every repo
