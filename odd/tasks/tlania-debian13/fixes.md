@@ -71,6 +71,8 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-59 | verificación | Repetir piuparts para las casillas 119/127 de T15.2 | barrido B5 | corregido: piuparts PASS (instalación/purga y actualización) para tlania-framework y tlaniapbx; guía §8.2 actualizada |
 | FX-60 | tlania-asterisk | `debian/tlania-asterisk.docs` instala `CHANGES.md`, que en el tarball es un symlink a `ChangeLogs/ChangeLog-24.0.0.md` no incluido: el paquete trae un symlink roto en `/usr/share/doc/tlania-asterisk/` | piuparts FX-59 | corregido en tlania-asterisk 24.0.0-9 |
 | FX-61 | tlania-distro iso | `iso/build-iso.sh` fija `ISO_NAME=tlania-0.1.0-alpha.1-amd64.iso` y la etiqueta por defecto `v0.1.0-alpha.1`; deben salir de la versión del producto (0.1.0-alpha.2, tlania-release) | worker FX-53/54/60 | abierto (después de la matriz) |
+| FX-62 | firewall (tlania-security / módulo de firewall) | En una instalación nueva quedan bloqueados TCP 587, 8088-8089 y 5281: esas reglas solo existen en los scripts de actualización (`version_sql/5_*`, `7_*`) y `tlania-module-sync` ejecuta solo `install/` en una instalación nueva; hay que llevarlas al `1_schema.sql` | manual T20.1 | abierto (prioridad) |
+| FX-63 | tlania-config_helpers | `tlania-change-sip` todavía ofrece `chan_sip`, que Asterisk 24 no tiene | manual T20.1 | abierto |
 
 ## Corregidos
 

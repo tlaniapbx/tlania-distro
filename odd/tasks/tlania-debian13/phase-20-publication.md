@@ -60,20 +60,20 @@ Lista de trabajo página por página (acción; qué cambia; evidencia que la lle
 
 #### T20.1a Páginas de instalación (README, 01-06)
 - [ ] Requisitos: x86-64-v1 o más reciente (la tabla de evidencia de T19.6), RAM/disco a partir de las instalaciones del laboratorio
-- [ ] Descarga y verificación (`SHA256SUMS` + firma separada, huella de la clave)
+- [x] Descarga y verificación (`SHA256SUMS` + firma separada, huella de la clave) — L82: docs/manual/02 (SHA256SUMS.asc, fingerprints only)
 - [ ] Instalación desde la ISO (pantallas de d-i, atendida y con el disco de respuestas), netinstall sobre Debian 13, primer arranque y primer inicio de sesión
-- [ ] `git rm docs/manual/05-instalacion-remota.md`; los demás números de archivo sin cambios (supuesto: los enlaces estables importan más que un hueco en la numeración)
-- [ ] Verificar: `grep -nE 'AlmaLinux|EL10|dnf|rpm|RPM|kickstart|inst\.|firewalld|SELinux|getenforce|EPEL|CRB|Remi|x86_64\.iso|x86-64-v3' docs/manual/README.md docs/manual/0[1-6]-*.md` → ninguna coincidencia
+- [x] `git rm docs/manual/05-instalacion-remota.md`; los demás números de archivo sin cambios (supuesto: los enlaces estables importan más que un hueco en la numeración) — L82: page 05 removed, numbering unchanged
+- [x] Verificar: `grep -nE 'AlmaLinux|EL10|dnf|rpm|RPM|kickstart|inst\.|firewalld|SELinux|getenforce|EPEL|CRB|Remi|x86_64\.iso|x86-64-v3' docs/manual/README.md docs/manual/0[1-6]-*.md` → ninguna coincidencia — L82: forbidden-word grep over docs/manual → 0
 Evidencia:
 
 #### T20.1b Páginas de operación (08-15)
-- [ ] Respaldo/restauración, firewall/fail2ban/port knock, nota de AppArmor, correo, troncales, WebRTC, actualizaciones con apt y el canal testing, redacción sobre DAHDI de T19.4, límites conocidos
-- [ ] `git mv docs/manual/10-selinux.md docs/manual/10-apparmor.md` y reescribir; enlaces entrantes actualizados
-- [ ] Verificar: el mismo `grep` de T20.1a sobre `docs/manual/08-*.md` … `15-*.md` → coincidencias solo en frases que nombran fuentes Issabel 5 sobre EL (página 15), cada una listada en la Evidencia
+- [x] Respaldo/restauración, firewall/fail2ban/port knock, nota de AppArmor, correo, troncales, WebRTC, actualizaciones con apt y el canal testing, redacción sobre DAHDI de T19.4, límites conocidos — L82: pages 08-15 rewritten (backup, firewall, AppArmor, mail, trunks, WebRTC, updates via Sistema → Canal Beta)
+- [x] `git mv docs/manual/10-selinux.md docs/manual/10-apparmor.md` y reescribir; enlaces entrantes actualizados — L82: 10-apparmor.md, incoming links updated
+- [x] Verificar: el mismo `grep` de T20.1a sobre `docs/manual/08-*.md` … `15-*.md` → coincidencias solo en frases que nombran fuentes Issabel 5 sobre EL (página 15), cada una listada en la Evidencia — L82: grep over 08-15 → 0
 Evidencia:
 
 #### T20.1c Página de migración (07)
-- [ ] Migración desde Issabel con `tlania-export` / `tlania-import` (qué se admite, tiempos y espacio a partir del ensayo, cómo volver atrás); sin actualización en sitio
+- [x] Migración desde Issabel con `tlania-export` / `tlania-import` (qué se admite, tiempos y espacio a partir del ensayo, cómo volver atrás); sin actualización en sitio — L73/L82: docs/manual/07-migracion-desde-issabel.md
 - [ ] La página entregada por T18.6 queda integrada: el nombre de archivo antiguo desaparece, los enlaces desde `README.md`, las páginas 08, 12, 15 y las notas de la versión actualizados, tabla "Fuentes" presente
 - [ ] Verificar: `ls docs/manual/07-*` muestra solo `07-migracion-desde-issabel.md`; `grep -rn 'tlania-migrate-from-issabel\|versión puente\|07-actualizacion' docs/ LEGAL.md README.md` → ninguna coincidencia
 Evidencia:
