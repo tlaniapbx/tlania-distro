@@ -105,6 +105,49 @@ Espera a que systemd termine el primer arranque (hasta 30 minutos; `SMOKE_BOOT_T
 
 Si falla una prueba de llamadas, la salida de SIPp queda en el directorio temporal que indica el mensaje.
 
+## Ciclo de vida de los paquetes (`lifecycle/`)
+
+El `tests/deb_lifecycle_test.sh` de cada componente instala, actualiza, quita y purga su `.deb`
+con systemd como PID 1, así que todas las CI lo saltan (`.github/ci/skip`).
+`lifecycle/run-lifecycle.sh` lo corre en un contenedor desechable:
+
+```bash
+make lifecycle DOCKER="sudo docker" REPO=../../tlania-pbx          # construye el .deb desde HEAD
+make lifecycle DOCKER="sudo docker" REPO=../../tlania-security DEB_DIR=<dir con los .deb>
+lifecycle/run-lifecycle.sh <repo> [--deb-dir DIR] [--upgrade-from <.deb anterior>]
+```
+
+(Las rutas relativas de `make` se toman desde `docker/`.)
+
+1. El árbol de la prueba es el `HEAD` confirmado del repositorio (`git archive`), nunca su árbol
+   de trabajo. Sin `--deb-dir` construye sus `.deb` desde ese árbol en `tlania/deb-build:13`
+   (`apt-get build-dep` + `dpkg-buildpackage -b`, sin pruebas).
+2. Levanta un contenedor con nombre único `tlania-lc-<repo>-…` desde `tlania/base:deb13-clean` con
+   los ajustes de `compose.yaml` (`--cgroupns=host`, tmpfs en `/run`, `/run/lock` y `/tmp`,
+   `/sys/fs/cgroup` rw, `SIGRTMIN+3`) e instala `dpkg-dev` (`dpkg-parsechangelog`).
+3. Prepara lo que la prueba necesita, con `deb/repo` (`make debs`) como fuente de los demás
+   paquetes de Tlania:
+   - modo `siblings` (la prueba lee `$TLANIA_DEB_DIR/siblings/<paquete>_*.deb`): copia de
+     `deb/repo` los hermanos que la prueba nombra; la prueba los instala;
+   - modo `preinstall` (las demás): instala antes los paquetes en prueba con sus dependencias
+     desde `deb/repo`, como la CI deb13.
+
+   Usa una copia de `deb/repo` cuyo índice `Packages` omite los paquetes en prueba (apt nunca toma
+   la versión vieja del repositorio) y siempre `--no-install-recommends`: los Recommends de
+   `tlaniapbx` traen módulos viejos de `deb/repo` que tapan el paquete en prueba.
+4. Corre la prueba como root con `TLANIA_DEB_DIR`, imprime una línea `RESUMEN: <repo> pass=N
+   fail=M rc=R …` y borra el contenedor siempre (también si falla la construcción o el arranque).
+   Sale con el código de la prueba; 2 por un error de uso, 3 si falla la construcción, el
+   contenedor o la preparación.
+
+`--upgrade-from` instala primero esa versión anterior (dependencias desde `deb/repo`) y el paquete
+en prueba la actualiza. Ajustes por repositorio en `lifecycle/<repo>.conf` (variables de shell):
+`DOCKER_ARGS` (p. ej. `--cap-add NET_ADMIN` para nftables en `tlania-security`), `MODE`,
+`SIBLINGS`, `EXTRA_DEBS` (paquetes de `deb/repo` junto al paquete en prueba) e `INSTALL`
+(paquetes de `deb/repo` instalados antes). Cada corrida deja sus `.deb`, la copia del repositorio y
+los logs en `~/.cache/tlania-lifecycle/<repo>-…` (`LIFECYCLE_WORK`). `tests/lifecycle_runner_test.sh`
+prueba el manejo de argumentos y la limpieza con un `docker` simulado.
+
 ## Notas de prueba
 
 - Para registrar una extensión PJSIP desde SIPp hay que restringir el `match` de `[sipp-identify]` en `pjsip_custom.conf` (`PBX_SUBNET`, 172.30.0.0/24 por omisión, identifica cualquier IP de la red Docker como el endpoint `sipp`) y registrar con `-au`/`-ap`; para que SIPp conteste las llamadas que origina el panel, usar un escenario fuera de llamada (`-oocsf`).
