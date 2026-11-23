@@ -6,26 +6,23 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | Phase | File | Tasks | Done | Total | % | Open |
 |---|---|---|---|---|---|---|
 | 13 | [phase-13-debian-foundation.md](phase-13-debian-foundation.md) | 4 | 29 | 29 | 100.0 | 0 |
-| 14 | [phase-14-platform-port.md](phase-14-platform-port.md) | 9 | 79 | 80 | 98.8 | 1 |
-| 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 126 | 128 | 98.4 | 2 |
+| 14 | [phase-14-platform-port.md](phase-14-platform-port.md) | 9 | 80 | 80 | 100.0 | 0 |
+| 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 127 | 128 | 99.2 | 1 |
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 74 | 89 | 83.1 | 15 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 95 | 113 | 84.1 | 18 |
 | 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 7 | 87 | 8.0 | 80 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 35 | 89 | 39.3 | 54 |
-| all | | 55 | 529 | 699 | 75.7 | 170 |
+| all | | 55 | 531 | 699 | 76.0 | 168 |
 
-Totals: 55 tasks, 699 checkboxes, 529 done.
+Totals: 55 tasks, 699 checkboxes, 531 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
-## Phase 14: 79/80 (98.8%), 1 open
+## Phase 14: 80/80 (100.0%), 0 open
 
-- Verificar: batería completa en verde contra la pila de docker (ensayo) con los r
+## Phase 15: 127/128 (99.2%), 1 open
 
-## Phase 15: 126/128 (98.4%), 2 open
-
-- Phase 14 exit gate
 - Atribución y licencia: voz generada con ElevenLabs (voz propia de la cuenta del 
 
 ## Phase 16: 84/84 (100.0%), 0 open

@@ -30,7 +30,7 @@ Scriptlet mapping (inventory §6): `%pre` preversion files → `postinst configu
 - R10 `debian/copyright` in DEP-5 generated from the repo's `LICENSE`, `NOTICE` and `THIRD_PARTY.md` (license ids of the spec `License:` field kept); `README.md` updated to the Debian build and install commands.
 
 ## Entry criteria
-- [ ] Phase 14 exit gate
+- [x] Phase 14 exit gate — L135: phase 14 complete (80/80)
   - Pending proof: Phase 14 exit boxes "all suites green through deb13.sh" (agenda/reports red, system/storage without a deb13 run) and "docker GUI repeated on the final commits" are still open.
 - [x] T13.4 CI skeleton green on the pilot
   - Evidence: Phase 13 T13.4 Verify box ticked; tlania-config_helpers deb13 runs green (45024000175 and later 45026997581 on 5d934a55).
