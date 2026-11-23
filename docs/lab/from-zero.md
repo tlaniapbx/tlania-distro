@@ -42,7 +42,7 @@ etapa y conserva todo.
   "$FZ_RUN/lab-keyring.pgp"` (ver `docs/installer/README.md`, "Lab-only ISO"): la subclave de
   publicación (`TLANIA_SUBKEY`) y la huella del anillo de claves siguen fijadas para cualquier otra
   construcción. `build-iso.sh` acepta el anillo solo si ninguna de sus claves o subclaves es una de
-  publicación fijada, cada uid dice `LAB ONLY` con una sola dirección, en `.invalid`, caduca en 31
+  publicación fijada (por huella ni por keygrip, contra `iso/lib/tlania-archive-keyring.pgp`), cada uid dice `LAB ONLY` con una sola dirección, en `.invalid`, caduca en 31
   días o menos y tiene una única subclave de firma; lo rechaza si `GITHUB_ACTIONS` está definida o
   `CI=true`. La ISO resultante es `tlania-<versión>-lab-only-amd64.iso`, volumen
   `TLANIA-LAB-ONLY-AMD64`, con `/LAB-ONLY.txt`; en `iso/` de los resultados las salidas llevan nombres

@@ -108,8 +108,10 @@ only:
 
 - KEYRING (the public keyring of the lab key) must hold one key in which no primary key or
   subkey is a pinned release one (`A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`, subkey
-  `F612214267D887A14FCB03FA8FB57350DD0CF4F7`, both pinned in `iso/lib/iso-build.sh`: a lab key
-  bound to the release key material is refused), whose every uid says `LAB ONLY` with exactly one
+  `F612214267D887A14FCB03FA8FB57350DD0CF4F7`, both pinned in `iso/lib/iso-build.sh`) and no key
+  has the keygrip of a key in `iso/lib/tlania-archive-keyring.pgp` (the public keyring of
+  `tlania-archive-keyring` 0.1.0~alpha1, checked against both pins; missing or different, every lab
+  key is refused): release key material bound into a lab key is refused under any fingerprint, whose every uid says `LAB ONLY` with exactly one
   address `<...>`, in `.invalid` (stage 6 uses `Tlania LAB ONLY from-zero key, never for release
   <lab-only@tlania.invalid>`), that expires within 31 days and has exactly one signing subkey;
   otherwise the build stops before anything is signed or read.
@@ -229,7 +231,7 @@ bash netinstall/tests/preconditions_test.sh
 |---|---|
 | `iso/tests/build_inputs_test.sh` | signature of `SHA512SUMS` before the sum; tampering, another key, a missing name and a wrong sha512 fail before any package is downloaded |
 | `iso/tests/closure_test.sh` | unprivileged apt closure; a missing package, a third origin and a wrong sha256 stop the build naming the package |
-| `iso/tests/lab_key_test.sh` | `--lab-key`: the stage 6 key shape accepted, non-lab keyrings (uid, one `.invalid` address, expiry, subkey, two keys, a stand-in release subkey or primary bound into a lab key) refused; without the option the pinned subkey is required and no environment variable enables the lab mode; an empty value, `GITHUB_ACTIONS` and `CI=true` are refused; lab and release outputs never share names or an `--out` |
+| `iso/tests/lab_key_test.sh` | `--lab-key`: the stage 6 key shape accepted, non-lab keyrings (uid, one `.invalid` address, expiry, subkey, two keys, a stand-in release subkey or primary bound into a lab key, the same material bound under a new fingerprint) refused; a release keyring that is missing or not the pinned key refuses every lab key; without the option the pinned subkey is required and no environment variable enables the lab mode; an empty value, `GITHUB_ACTIONS` and `CI=true` are refused; lab and release outputs never share names or an `--out` |
 | `tests/release/lab_key_guard_test.sh` | no workflow names the lab mode; `build-iso.sh` sets it only from `--lab-key` and never reassigns the pins |
 | `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
 | `iso/tests/preseed_test.sh` | required and forbidden preseed keys, `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium |

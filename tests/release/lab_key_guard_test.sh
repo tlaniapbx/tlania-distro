@@ -35,8 +35,9 @@ grep -qF 'if [ -n "${GITHUB_ACTIONS:-}" ] || [ "${ci,,}" = true ]; then' "$b" &&
 l=$d/iso/lib/iso-build.sh
 grep -qx 'TLANIA_KEY_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A' "$l" &&
     grep -qx 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$l" &&
-    ok "release pins in iso-build.sh" || bad "release pins in iso-build.sh"
-! grep -nE '(^|[[:space:];])(TLANIA_SUBKEY|TLANIA_KEY_FPR)=' "$b" && ok "build-iso.sh never reassigns a pin" ||
+    grep -qxF 'TLANIA_RELEASE_KEYRING=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tlania-archive-keyring.pgp' "$l" &&
+    ok "release pins and the release keyring path in iso-build.sh" || bad "release pins in iso-build.sh"
+! grep -nE '(^|[[:space:];])(TLANIA_SUBKEY|TLANIA_KEY_FPR|TLANIA_RELEASE_KEYRING)=' "$b" && ok "build-iso.sh never reassigns a pin or the release keyring" ||
     bad "build-iso.sh reassigns a pin"
 
 echo "$pass passed, $failed failed"

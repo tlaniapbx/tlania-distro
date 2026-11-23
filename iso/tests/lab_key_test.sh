@@ -62,17 +62,20 @@ si_grip=$(printf '%s\n' "$cols" | awk -F: '$1 == "pub" {p = 1; next} p && $1 == 
 si_ts=$(printf '%s\n' "$cols" | awk -F: '$1 == "pub" {print $6; exit}')
 sub_grip=$(printf '%s\n' "$cols" | awk -F: '$1 == "sub" {p = 1; next} p && $1 == "grp" {print $10; exit}')
 sub_ts=$(printf '%s\n' "$cols" | awk -F: '$1 == "sub" {print $6; exit}')
-bind() { # bind NAME UID GRIP TS: LAB ONLY primary made before TS, GRIP bound as signing subkey at TS
-    "${g[@]}" --faked-system-time "$(($4 - 60))!" --quick-gen-key "$2" ed25519 cert 14d 2>/dev/null
-    local f
+bind() { # bind NAME UID GRIP [TS]: LAB ONLY primary, GRIP bound as signing subkey at TS (no TS: now)
+    local f ft=()
+    [ -z "${4:-}" ] || ft=(--faked-system-time "$4!")
+    "${g[@]}" --faked-system-time "$((${4:-$(date +%s)} - 60))!" --quick-gen-key "$2" ed25519 cert 14d 2>/dev/null
     f=$(fpr_of "=$2")
     # --quick-add-key does not take a keygrip for ed25519: the --expert addkey menu does
     # (13 = existing key; C locale so "Q" ends the capability menu)
     printf 'addkey\n13\n%s\nQ\n14d\nsave\n' "$3" | LC_ALL=C LANGUAGE=C "${g[@]}" --expert \
-        --faked-system-time "$4!" --command-fd 0 --edit-key "$f" >/dev/null 2>&1
+        "${ft[@]}" --command-fd 0 --edit-key "$f" >/dev/null 2>&1
     gpg --batch --export "$f" > "$W/$1.pgp"
 }
 bind sharesub 'Evil LAB ONLY shared subkey <evil@x.invalid>' "$sub_grip" "$sub_ts"
+# the same release subkey material bound now (no faked time): new fingerprint, same keygrip
+bind newts 'Evil LAB ONLY new timestamp <evil3@x.invalid>' "$sub_grip"
 bind pinprim 'Evil LAB ONLY pinned primary <evil2@x.invalid>' "$si_grip" "$si_ts"
 gpg --batch --armor --export "$LAB" > "$W/lab.asc"
 
@@ -81,7 +84,11 @@ gpg --batch --armor --export "$LAB" > "$W/lab.asc"
 . "$d/iso/lib/iso-build.sh"
 load() { (lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1; }
 # with the stand-in fingerprints as the pins (the real ones cannot be reproduced in a test)
-load_si() { (TLANIA_KEY_FPR=$SI TLANIA_SUBKEY=$SISUB; lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1; }
+# and the stand-in public keyring as the release keyring the keygrips come from
+load_si() {
+    (TLANIA_KEY_FPR=$SI TLANIA_SUBKEY=$SISUB TLANIA_RELEASE_KEYRING=$W/standin.pgp
+     lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1
+}
 gpg --batch --with-colons --show-keys "$W/sharesub.pgp" 2>/dev/null | grep -q "^fpr:*:$SISUB:" &&
     ok "fixture: the shared-subkey key carries the stand-in release subkey $SISUB" ||
     bad "fixture: the shared-subkey key carries the stand-in release subkey"
@@ -95,6 +102,29 @@ for k in sharesub pinprim; do
 done
 o=$(load_si "$W/lab.pgp")
 check "with the stand-in pins the plain lab key is still accepted" test "$o" = "$LAB $LABSUB"
+nt=$(gpg --batch --with-colons --with-keygrip --show-keys "$W/newts.pgp" 2>/dev/null)
+printf '%s\n' "$nt" | grep -q "^grp:*:$sub_grip:" && ! printf '%s\n' "$nt" | grep -q "^fpr:*:$SISUB:" &&
+    ok "fixture: newts carries the stand-in subkey material under a new fingerprint" ||
+    bad "fixture: newts carries the stand-in subkey material under a new fingerprint"
+o=$(load_si "$W/newts.pgp")
+printf '%s\n' "$o" | grep -q "holds release key material (keygrip $sub_grip)" &&
+    ok "newts: release key material under a new fingerprint refused by keygrip" ||
+    bad "newts: refused by keygrip (got: $o)"
+# fail closed: a release keyring that is not the pinned key refuses every lab key
+o=$( (TLANIA_KEY_FPR=$SI TLANIA_SUBKEY=$SISUB TLANIA_RELEASE_KEYRING=$W/release.pgp; lab_key_load "$W/lab.pgp") 2>&1)
+printf '%s\n' "$o" | grep -q 'does not hold the pinned' && ok "a release keyring that is not the pinned key: every lab key refused" ||
+    bad "release keyring mismatch fails closed (got: $o)"
+o=$( (TLANIA_RELEASE_KEYRING=$W/nonexistent.pgp; lab_key_load "$W/lab.pgp") 2>&1)
+printf '%s\n' "$o" | grep -q 'release keyring missing' && ok "a missing release keyring: every lab key refused" ||
+    bad "missing release keyring fails closed (got: $o)"
+# the shipped release keyring is the pinned public key (primary + subkey)
+rk=$(gpg --batch --with-colons --show-keys "$d/iso/lib/tlania-archive-keyring.pgp" 2>/dev/null)
+printf '%s\n' "$rk" | grep -q '^fpr:*:A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A:' &&
+    printf '%s\n' "$rk" | grep -q '^fpr:*:F612214267D887A14FCB03FA8FB57350DD0CF4F7:' &&
+    ! grep -q 'PRIVATE\|SECRET' "$d/iso/lib/tlania-archive-keyring.pgp" &&
+    [ "$(gpg --batch --with-colons --show-keys "$d/iso/lib/tlania-archive-keyring.pgp" 2>/dev/null | grep -c '^sec')" = 0 ] &&
+    ok "iso/lib/tlania-archive-keyring.pgp is the pinned public key, no secret part" ||
+    bad "iso/lib/tlania-archive-keyring.pgp is the pinned public key"
 out=$(load "$W/lab.pgp")
 check "lab key (stage 6 uid, 14 days, signing subkey) accepted, fingerprints returned (got: $out)" \
     test "$out" = "$LAB $LABSUB"
