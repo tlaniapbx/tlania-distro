@@ -1,9 +1,10 @@
 # Netinstall: instalar sobre un Debian 13 existente
 
-> **Pendiente de verificación: T17.4, T20.7** — probado en un contenedor systemd de Debian 13
-> limpio contra un repositorio de prueba firmado (ver «Resultado probado»). Faltan la prueba en
-> QEMU y en el laboratorio (LXC y VM), una ejecución contra el repositorio publicado y la URL
-> pública del script, que existen a partir de la publicación (T20.7).
+> **Pendiente de verificación: T17.4, T20.7** — probado contra un repositorio de prueba firmado
+> en un contenedor systemd de Debian 13 y en una máquina virtual QEMU instalada con la netinst de
+> Debian 13 (ver «Tiempos medidos»). Faltan la prueba en el laboratorio Proxmox (LXC y VM; el
+> anfitrión del laboratorio no estaba disponible), una ejecución contra el repositorio publicado
+> y la URL pública del script, que existen a partir de la publicación (T20.7).
 
 El netinstall convierte un Debian 13 (trixie) amd64 recién instalado en una central Tlania
 0.1.0 alpha, descargando los paquetes de Tlania de su repositorio APT y los de Debian de los
@@ -88,8 +89,22 @@ ningún paquete ni ningún archivo de `/etc/apt`. El registro queda en
 |---|---|
 | Sistema | Debian 13 amd64 limpio, con systemd |
 | Red | Salida HTTP/HTTPS a los espejos de Debian configurados en el sistema y al repositorio de Tlania. Tlania no replica Debian |
-| Duración | Depende del disco y de la red: 4549 s (unos 76 minutos) en el equipo de pruebas (disco duro mecánico, 838 paquetes); una segunda ejecución, unos 6 s; el primer arranque con archivo de respuestas, unos 80 s |
-| Resultado probado | Debian 13 limpio (89 paquetes) → 838 paquetes, `tlania` 0.1.0~alpha1; segunda ejecución sin cambios en `dpkg-query -W` ni en `/etc/apt`; primer arranque completo (sin marcadores pendientes, tabla `inet tlania` cargada); acceso de `admin`, las 84 páginas del menú responden 200 y `/admin/config.php` sin segundo inicio de sesión; los tres casos de fallo (sin red, suma equivocada, anillo de otra clave) terminan con código 1 sin instalar Tlania |
+| Duración | Depende del disco y de la red: de unos 5 minutos (máquina virtual) a más de una hora (disco duro mecánico lento); ver «Tiempos medidos» |
+| Resultado probado | Contenedor: Debian 13 limpio (89 paquetes) → 838 paquetes, `tlania` 0.1.0~alpha1; segunda ejecución sin cambios en `dpkg-query -W` ni en `/etc/apt`; primer arranque completo (sin marcadores pendientes, tabla `inet tlania` cargada); acceso de `admin`, las 84 páginas del menú responden 200 y `/admin/config.php` sin segundo inicio de sesión; los tres casos de fallo (sin red, suma equivocada, anillo de otra clave) terminan con código 1 sin instalar Tlania. QEMU: Debian 13 instalado con la netinst 13.8.0 (246 paquetes) → 910 paquetes; mismas comprobaciones, más las comprobaciones del sistema instalado (`iso/lib/guest-checks.sh`: servicios, versiones, AppArmor, firewall, HTTPS, acceso web) con 43 PASS y 0 FAIL |
+
+### Tiempos medidos
+
+`netinstall/tests/test-netinstall.sh --target …` deja los tiempos en `out/timings.txt`.
+
+| Destino | Sistema de partida | Ejecución 1 | Ejecución 2 | Reinicio + primer arranque |
+|---|---|---|---|---|
+| Contenedor systemd (`--target docker`), disco duro mecánico | imagen `debian:13`, 89 paquetes | 4549 s, 838 paquetes | 6 s | unos 80 s |
+| QEMU/KVM (`--target qemu`), 4 vCPU, 6 GB, UEFI | netinst 13.8.0 desatendida, 246 paquetes | 322 s, 910 paquetes | 3 s | 27 s |
+| LXC del laboratorio Proxmox (`--target lxc`) | pendiente | pendiente | pendiente | pendiente |
+| VM del laboratorio Proxmox (`--target ssh`) | pendiente | pendiente | pendiente | pendiente |
+
+La primera ejecución descarga los paquetes de Debian de `deb.debian.org`; su duración depende
+sobre todo de la red y de la velocidad de escritura del disco.
 
 ## Errores frecuentes
 
