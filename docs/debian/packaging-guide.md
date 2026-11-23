@@ -59,7 +59,8 @@ Un componente está terminado cuando se cumplen todas estas condiciones:
 - [ ] `debian/` con `source/format` = `3.0 (native)`, `changelog` (sección 3), `control`,
       `rules`, `copyright` DEP-5, un `<paquete>.install` por binario y solo los archivos de
       mantenedor que el bloque pide.
-- [ ] `dpkg-buildpackage -us -uc -b` en `debian:13` sin red más allá de `apt-get build-dep`.
+- [ ] `dpkg-buildpackage -us -uc` (fuente + binarios, como el CI) en `debian:13` sin red más
+      allá de `apt-get build-dep`.
 - [ ] `lintian --fail-on error` sin errores; cada override con su motivo (sección 8).
 - [ ] Los scripts del mantenedor cumplen R4: ShellCheck limpio (`shellcheck -s sh`), todos los
       casos de `$1`, nada destructivo fuera de `remove`/`purge`.
@@ -190,7 +191,7 @@ Versión = `<Version del spec>.<Release + 1>`; las siguientes suben solo el últ
 
 | Repositorio | Fuente = binario principal | Último RPM | Primera versión `.deb` | Arquitectura | Escritor |
 |---|---|---|---|---|---|
-| tlania-asterisk | `tlania-asterisk` (+6 binarios) | 24.0.0-3 | 24.0.0-4 (quilt, D41) | amd64 | hecho (T15.1) |
+| tlania-asterisk | `tlania-asterisk` (+7 binarios desde 24.0.0-6: `-sounds-extra-es`, voz de Tania, T15.7) | 24.0.0-3 | 24.0.0-4 (quilt, D41) | amd64 | hecho (T15.1) |
 | tlania-framework | `tlania-framework`, `tlania-framework-themes-extra` | 5.0.0-29 | 5.0.0.30 | all | piloto (T15.2) |
 | tlania-config_helpers | `tlania-config-helpers` | 5.0.0-4 | ya en 5.0.0.10 | all | W2 |
 | tlaniaPBX | `tlaniapbx` | 2.12.0-26 | 2.12.0.27 | all | W1 |
@@ -397,7 +398,12 @@ real. Contenido en inglés (D: los artefactos técnicos van en inglés).
 3.0 (native)
 ```
 
-(`3.0 (quilt)` solo en `tlania-asterisk`, D41.)
+(`3.0 (quilt)` solo en `tlania-asterisk`, D41. Sus tarballs `orig` de componentes incluyen desde
+24.0.0-6 la voz de Tania en español, un tarball por set y formato (`sounds-es-mx-<F>`,
+`sounds-es-mx-extra-<F>`, `<F>` = gsm, ulaw, alaw, g722; de 2,6 a 18,4 MB, 92 MB en total; hoy el release solo publica los `gsm`): salen del
+release v1.0.0 del repositorio privado `tlaniapbx/asterisk-sounds-es-mx`, así que
+`sources/get-orig.sh` necesita `TLANIA_SOUNDS_TOKEN` (token de lectura) o los tarballs en el caché
+o en `TLANIA_SOUNDS_DIR`; la suma SHA-256 los comprueba siempre.)
 
 ### 5.2 `debian/changelog` (primera entrada)
 
@@ -1090,8 +1096,12 @@ tlania-framework       # Depends: tlania-framework (module trigger, D25)
    diffutils file util-linux tar gzip git python3`, después `deps`, después
    `apt-get build-dep ./`.
 2. Hermanos: `dpkg-buildpackage -us -uc -b` en `../<hermano>` → `ci-out/siblings/`.
-3. `prebuild` si existe; `dpkg-buildpackage -us -uc -b`; copia `.deb`, `.changes`, `.buildinfo`
-   a `ci-out/`.
+3. `prebuild` si existe; construcción completa (fuente + binarios) con
+   `dpkg-buildpackage -us -uc -sa -I -Ici-out`; copia a `ci-out/` todo lo que nombra el
+   `.changes` (`.deb`, `.dsc` y sus tarballs, `.buildinfo`) y el `.changes`, y escribe
+   `ci-out/SHA256SUMS` sobre los `.deb`, el `.dsc` y los tarballs. El artefacto
+   `debs-<repo>-<sha>` lleva exactamente esos archivos: es la entrada de `repo/collect.sh` del
+   release.
 4. `lintian --fail-on error --info ci-out/*.changes` (los errores fallan; avisos al registro).
 5. `apt-get install` de hermanos + paquetes propios (menos `noinstall`); falla si alguno no queda
    instalado.
