@@ -30,14 +30,19 @@
 #   --no-container     run every step here (tests and CI, inside tlania/deb-build:13)
 #   --lab-key KEYRING  LAB ONLY (T19.1b stage 8): sign with the throwaway key of a from-zero lab
 #                      run instead of the pinned release subkey. KEYRING is its public keyring;
-#                      every uid must say "LAB ONLY" with an address in .invalid, the key must
+#                      every uid must say "LAB ONLY" with exactly one address, in .invalid; the key must
 #                      expire within 31 days and have one signing subkey (--keys holds that
 #                      subkey's secret). The disc carries KEYRING instead of the pinned Tlania
 #                      keyring (the tlania-archive-keyring package in --repo is not used for
 #                      verification); the ISO is tlania-<version>-lab-only-amd64.iso, volume
-#                      TLANIA-LAB-ONLY-AMD64, with /LAB-ONLY.txt (also left in --out). Only this
-#                      option switches it on (no environment variable), and it is refused under
-#                      GitHub Actions: no workflow can build a lab ISO, no lab ISO is a release.
+#                      TLANIA-LAB-ONLY-AMD64, with /LAB-ONLY.txt (also left in --out); in --out the
+#                      lab outputs are lab-only-SHA256SUMS{,.asc}, lab-only-packages.tsv,
+#                      lab-only-SOURCES.md, lab-only-build.log, tlania-lab-keyring.asc, and an
+#                      --out holding release artifacts is refused (a release build likewise
+#                      refuses an --out holding lab artifacts). A keyring holding a pinned release
+#                      key or subkey is refused. Only this option switches it on (no environment
+#                      variable; an empty value is refused), and it is refused when GITHUB_ACTIONS
+#                      is set or CI=true: no workflow can build a lab ISO, no lab ISO is a release.
 #
 # By default the steps that need Debian tools run in tlania/deb-build:13 (DOCKER="sudo docker"
 # when docker needs sudo; IMAGE to override) as the calling uid, with every path mounted at the
@@ -67,7 +72,9 @@ distro=$(dirname "$here")
 
 ISO_NAME=''                 # tlania-<version>-amd64.iso, set by product_names (FX-61)
 VOLID=TLANIA-0-1-ALPHA-AMD64
-TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7
+# TLANIA_SUBKEY (the pinned release signing subkey) and TLANIA_KEY_FPR come from iso/lib/iso-build.sh
+SIGN_SUBKEY=$TLANIA_SUBKEY  # the subkey this build signs with: the pin, or the lab key's (--lab-key)
+OUTP=''                     # prefix of SHA256SUMS{,.asc}, packages.tsv, SOURCES.md, build.log in --out
 IMAGE=${IMAGE:-tlania/deb-build:13}
 DOCKER=${DOCKER:-docker}
 
@@ -81,7 +88,7 @@ while [ $# -gt 0 ]; do
         --stage) stage=$2 ;; --work) work=$2 ;; --tag) tag=$2 ;;
         --no-container) container=0; shift; continue ;;
         --inner) inner=$2 ;;
-        --lab-key) lab_key=$2 ;;
+        --lab-key) lab_key=$2; [ -n "$lab_key" ] || die "--lab-key needs a keyring path (an empty value is refused, not ignored)" ;;
         -h|--help) usage; exit 0 ;;
         *) echo "build-iso: unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
@@ -104,11 +111,15 @@ work=$(readlink -m "$work")
 [ -z "$cd_keyring" ] || cd_keyring=$(readlink -f "$cd_keyring")
 [ -z "$keys" ] || keys=$(readlink -f "$keys")
 if [ -n "$lab_key" ]; then
-    [ "${GITHUB_ACTIONS:-}" != true ] || die "--lab-key is refused under GitHub Actions: lab ISOs are built on a lab builder, never by a workflow"
+    ci=${CI:-}
+    if [ -n "${GITHUB_ACTIONS:-}" ] || [ "${ci,,}" = true ]; then
+        die "--lab-key is refused under GitHub Actions or CI (GITHUB_ACTIONS set or CI=true): lab ISOs are built on a lab builder, never by a workflow"
+    fi
     lab_key=$(readlink -f "$lab_key")
     lab_key_load "$lab_key"
-    TLANIA_SUBKEY=$LAB_SUBKEY_FPR
+    SIGN_SUBKEY=$LAB_SUBKEY_FPR
     VOLID=$LAB_VOLID
+    OUTP=$LAB_OUT_PREFIX
 fi
 W=$work
 POOL=$W/pool             # aptly publications: $POOL/tlania, $POOL/debian
@@ -427,8 +438,9 @@ fi
 ##############################################################################################
 # host side: orchestration and signing
 
+out_dir_check "$out" "$([ -n "$lab_key" ] && echo lab || echo release)"
 mkdir -p "$W" "$out"
-exec > >(tee -a "$out/build.log") 2>&1
+exec > >(tee -a "$out/${OUTP}build.log") 2>&1
 step "build-iso.sh $(date -u +%Y-%m-%dT%H:%M:%SZ) stage=$stage work=$W"
 [ -z "$lab_key" ] || note "LAB ONLY build, not for distribution: signing subkey $LAB_SUBKEY_FPR of lab key $LAB_KEY_FPR ($lab_key), volume $VOLID"
 
@@ -464,8 +476,8 @@ cleanup() {
     fi
     if [ "$rc" -ne 0 ]; then
         [ -z "$ISO_NAME" ] || rm -f "$out/$ISO_NAME"
-        rm -f "$out/SHA256SUMS" "$out/SHA256SUMS.asc"
-        echo "build-iso: FAILED (rc=$rc); no ISO and no SHA256SUMS left in $out" >&2
+        rm -f "$out/${OUTP}SHA256SUMS" "$out/${OUTP}SHA256SUMS.asc"
+        echo "build-iso: FAILED (rc=$rc); no ISO and no ${OUTP}SHA256SUMS left in $out" >&2
     fi
 }
 trap cleanup EXIT
@@ -483,13 +495,13 @@ signing_init() {
         die "cannot import the signing subkey"
     # passphrase check before anything is signed: a wrong one fails here
     echo probe | gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt" \
-        --local-user "$TLANIA_SUBKEY!" --sign -o /dev/null 2>/dev/null ||
-        die "signing with subkey $TLANIA_SUBKEY failed (wrong or missing passphrase?)"
+        --local-user "$SIGN_SUBKEY!" --sign -o /dev/null 2>/dev/null ||
+        die "signing with subkey $SIGN_SUBKEY failed (wrong or missing passphrase?)"
 }
 
 sign_file() { # sign_file IN: IN.asc (detached, armored) or, with --clear, IN -> OUT clearsigned
     local g=(gpg --batch --quiet --yes --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt"
-             --digest-algo SHA512 --local-user "$TLANIA_SUBKEY!")
+             --digest-algo SHA512 --local-user "$SIGN_SUBKEY!")
     if [ "$1" = --clear ]; then "${g[@]}" --clearsign -o "$3" "$2"
     else "${g[@]}" --armor --detach-sign -o "$2" "$1"; fi
 }
@@ -502,7 +514,7 @@ stage_ge closure || exit 0
 run closure
 stage_ge pool || exit 0
 run pool-publish
-step "pool: signing Release files on the host (subkey $TLANIA_SUBKEY, SHA-512)"
+step "pool: signing Release files on the host (subkey $SIGN_SUBKEY, SHA-512)"
 for d in "$POOL/tlania/dists/$POOL_TLANIA_SUITE" "$POOL/debian/dists/$POOL_DEBIAN_SUITE"; do
     sign_file --clear "$d/Release" "$d/InRelease"
     sign_file "$d/Release" "$d/Release.gpg"
@@ -510,12 +522,14 @@ done
 run pool-check
 stage_ge iso || exit 0
 run iso
-step "outputs: SHA256SUMS + SHA256SUMS.asc"
+step "outputs: ${OUTP}SHA256SUMS + ${OUTP}SHA256SUMS.asc"
 (cd "$W" && sha256sum "$ISO_NAME") > "$W/SHA256SUMS"
 sign_file "$W/SHA256SUMS" "$W/SHA256SUMS.asc"
 gpgv --keyring "$PUBRING" "$W/SHA256SUMS.asc" "$W/SHA256SUMS" 2>/dev/null ||
     die "SHA256SUMS.asc does not verify with the public key"
-cp "$W/packages.tsv" "$W/stage/SOURCES.md" "$W/${ISO_NAME%.iso}.spdx.json" "$out/"
+cp "$W/packages.tsv" "$out/${OUTP}packages.tsv"
+cp "$W/stage/SOURCES.md" "$out/${OUTP}SOURCES.md"
+cp "$W/${ISO_NAME%.iso}.spdx.json" "$out/"
 if [ -n "$lab_key" ]; then
     cp "$W/stage/LAB-ONLY.txt" "$out/"
     gpg --batch --quiet --no-default-keyring --keyring "$PUBRING" --armor --export > "$out/tlania-lab-keyring.asc"
@@ -523,7 +537,8 @@ else
     gpg --batch --quiet --no-default-keyring --keyring "$PUBRING" --armor --export > "$out/tlania-archive-keyring.asc"
 fi
 mv "$W/$ISO_NAME" "$out/$ISO_NAME"
-mv "$W/SHA256SUMS" "$W/SHA256SUMS.asc" "$out/"
-(cd "$out" && sha256sum -c SHA256SUMS)
+mv "$W/SHA256SUMS" "$out/${OUTP}SHA256SUMS"
+mv "$W/SHA256SUMS.asc" "$out/${OUTP}SHA256SUMS.asc"
+(cd "$out" && sha256sum -c "${OUTP}SHA256SUMS")
 note "ISO: $out/$ISO_NAME ($(stat -c %s "$out/$ISO_NAME") bytes)"
 note "sha512: $(sha512sum < "$out/$ISO_NAME" | cut -d' ' -f1)"

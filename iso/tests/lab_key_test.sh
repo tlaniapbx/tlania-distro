@@ -25,7 +25,7 @@ W=$(mktemp -d)
 trap 'gpgconf --homedir "$W/gnupg" --kill all 2>/dev/null; rm -rf "$W"' EXIT
 export GNUPGHOME=$W/gnupg
 mkdir -m 700 "$GNUPGHOME"
-unset GITHUB_ACTIONS
+unset GITHUB_ACTIONS CI
 PW=lab-test-passphrase
 g=(gpg --batch --quiet --pinentry-mode loopback --passphrase "$PW")
 fpr_of() { gpg --batch --with-colons --list-keys "$1" 2>/dev/null | awk -F: '$1 == "fpr" {print $10; exit}'; }
@@ -51,12 +51,50 @@ mkkey twouid 'Tlania LAB ONLY two uids <two@tlania.invalid>' 14d
     'Tlania archive key <archive2@tlania.example>' 2>/dev/null
 gpg --batch --export "$(fpr_of '=Tlania LAB ONLY two uids <two@tlania.invalid>')" > "$W/twouid.pgp"
 cat "$W/lab.pgp" "$W/long.pgp" > "$W/twokeys.pgp"
+mkkey mixed 'LAB ONLY <archive@tlania.example> <x@y.invalid>' 14d
+# Stand-in release key (its fingerprints play the pins below): a LAB ONLY key that binds the
+# release key material as its subkey, at the release key's creation time, carries the very same
+# subkey fingerprint (gpg --expert --edit-key addkey 13 KEYGRIP + --faked-system-time).
+mkkey standin 'Stand-in release <archive@tlania.example>' 14d
+SI=$(fpr_of '=Stand-in release <archive@tlania.example>') SISUB=$(sub_of '=Stand-in release <archive@tlania.example>')
+cols=$(gpg --batch --with-colons --with-keygrip --list-keys "$SI")
+si_grip=$(printf '%s\n' "$cols" | awk -F: '$1 == "pub" {p = 1; next} p && $1 == "grp" {print $10; exit}')
+si_ts=$(printf '%s\n' "$cols" | awk -F: '$1 == "pub" {print $6; exit}')
+sub_grip=$(printf '%s\n' "$cols" | awk -F: '$1 == "sub" {p = 1; next} p && $1 == "grp" {print $10; exit}')
+sub_ts=$(printf '%s\n' "$cols" | awk -F: '$1 == "sub" {print $6; exit}')
+bind() { # bind NAME UID GRIP TS: LAB ONLY primary made before TS, GRIP bound as signing subkey at TS
+    "${g[@]}" --faked-system-time "$(($4 - 60))!" --quick-gen-key "$2" ed25519 cert 14d 2>/dev/null
+    local f
+    f=$(fpr_of "=$2")
+    # --quick-add-key does not take a keygrip for ed25519: the --expert addkey menu does
+    # (13 = existing key; C locale so "Q" ends the capability menu)
+    printf 'addkey\n13\n%s\nQ\n14d\nsave\n' "$3" | LC_ALL=C LANGUAGE=C "${g[@]}" --expert \
+        --faked-system-time "$4!" --command-fd 0 --edit-key "$f" >/dev/null 2>&1
+    gpg --batch --export "$f" > "$W/$1.pgp"
+}
+bind sharesub 'Evil LAB ONLY shared subkey <evil@x.invalid>' "$sub_grip" "$sub_ts"
+bind pinprim 'Evil LAB ONLY pinned primary <evil2@x.invalid>' "$si_grip" "$si_ts"
 gpg --batch --armor --export "$LAB" > "$W/lab.asc"
 
 # --- 1. lab_key_load
 # shellcheck source=iso/lib/iso-build.sh
 . "$d/iso/lib/iso-build.sh"
 load() { (lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1; }
+# with the stand-in fingerprints as the pins (the real ones cannot be reproduced in a test)
+load_si() { (TLANIA_KEY_FPR=$SI TLANIA_SUBKEY=$SISUB; lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1; }
+gpg --batch --with-colons --show-keys "$W/sharesub.pgp" 2>/dev/null | grep -q "^fpr:*:$SISUB:" &&
+    ok "fixture: the shared-subkey key carries the stand-in release subkey $SISUB" ||
+    bad "fixture: the shared-subkey key carries the stand-in release subkey"
+gpg --batch --with-colons --show-keys "$W/pinprim.pgp" 2>/dev/null | grep -q "^fpr:*:$SI:" &&
+    ok "fixture: the pinned-primary key carries the stand-in release primary $SI as a subkey" ||
+    bad "fixture: the pinned-primary key carries the stand-in release primary as a subkey"
+for k in sharesub pinprim; do
+    o=$(load_si "$W/$k.pgp")
+    if printf '%s\n' "$o" | grep -q 'holds the pinned release key'; then ok "$k: refused ($(printf '%s' "$o" | sed 's/^build-iso: ERROR: //' | head -1))"
+    else bad "$k: refused as holding a pinned release key (got: $o)"; fi
+done
+o=$(load_si "$W/lab.pgp")
+check "with the stand-in pins the plain lab key is still accepted" test "$o" = "$LAB $LABSUB"
 out=$(load "$W/lab.pgp")
 check "lab key (stage 6 uid, 14 days, signing subkey) accepted, fingerprints returned (got: $out)" \
     test "$out" = "$LAB $LABSUB"
@@ -75,6 +113,7 @@ refused never 'expir'
 refused long 'expir'
 refused nosub 'signing subkey'
 refused twokeys 'exactly one'
+refused mixed 'exactly one address'
 o=$(load "$W/missing.pgp") && bad "missing keyring refused" || ok "missing keyring refused"
 
 # --- 2. names and marker
@@ -88,8 +127,10 @@ check "marker: LAB ONLY, not for distribution, both fingerprints" sh -c '
     printf "%s\n" "$1" | grep -q "$2" && printf "%s\n" "$1" | grep -q "$3"' _ "$m" "$LAB" "$LABSUB"
 
 # --- 3. build-iso.sh: pins without --lab-key, lab subkey with it
-check "the release subkey pin is unchanged in build-iso.sh" \
-    grep -qx 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$d/iso/build-iso.sh"
+check "the release subkey pin is unchanged (iso-build.sh, shared with the layout gate)" \
+    grep -qx 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$d/iso/lib/iso-build.sh"
+check "build-iso.sh never reassigns a pin" \
+    sh -c '! grep -nE "(^|[[:space:];])(TLANIA_SUBKEY|TLANIA_KEY_FPR)=" "$1"' _ "$d/iso/build-iso.sh"
 check "the archive key pin is unchanged in iso-build.sh" \
     grep -qx 'TLANIA_KEY_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A' "$d/iso/lib/iso-build.sh"
 mkdir -m 700 "$W/keys"
@@ -129,15 +170,39 @@ b lab --lab-key "$W/lab.pgp" && bad "lab mode: the throwaway Debian CD key is st
           ok "lab mode: the Debian CD key pin is still enforced" ||
           { bad "lab mode: the Debian CD key pin is still enforced"; tail -3 "$W/lab.log"; }; }
 grep -q 'LAB ONLY' "$W/lab.log" && ok "lab mode announced in build.log" || bad "lab mode announced in build.log"
-check "lab mode: no ISO, no SHA256SUMS left" test ! -e "$W/out-lab/SHA256SUMS"
+check "lab mode: no ISO, no SHA256SUMS left" test ! -e "$W/out-lab/SHA256SUMS" -a ! -e "$W/out-lab/lab-only-SHA256SUMS"
 b labrel --lab-key "$W/release.pgp" && bad "--lab-key with a release-looking keyring refused" ||
     { grep -q 'LAB ONLY' "$W/labrel.log" && ! grep -q 'netinst' "$W/labrel.log" &&
         ok "--lab-key with a release-looking keyring refused before any input is read" ||
         { bad "--lab-key with a release-looking keyring refused early"; tail -3 "$W/labrel.log"; }; }
-GITHUB_ACTIONS=true b gha --lab-key "$W/lab.pgp" && bad "--lab-key refused in GitHub Actions" ||
-    { grep -q 'GitHub Actions' "$W/gha.log" && ok "--lab-key refused in GitHub Actions" ||
-        { bad "--lab-key refused in GitHub Actions (message)"; tail -3 "$W/gha.log"; }; }
+for e in GITHUB_ACTIONS=true GITHUB_ACTIONS=1 CI=true CI=TRUE; do
+    env "$e" bash "$d/iso/build-iso.sh" --no-container --stage iso --repo "$W/repo" --out "$W/out-ci" \
+        --keys "$W/keys" --netinst "$W/net/$iso" --cd-keyring "$W/cd.gpg" --lab-key "$W/lab.pgp" > "$W/ci.log" 2>&1 &&
+        bad "--lab-key refused with $e" ||
+        { grep -q 'refused under GitHub Actions or CI' "$W/ci.log" && ok "--lab-key refused with $e" ||
+            { bad "--lab-key refused with $e (message)"; tail -3 "$W/ci.log"; }; }
+done
 b nolabarg --lab-key && bad "--lab-key without a value refused" || ok "--lab-key without a value refused"
+b emptylab --lab-key '' && bad "--lab-key '' refused" ||
+    { grep -q 'an empty value is refused' "$W/emptylab.log" && ! grep -q 'F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$W/emptylab.log" &&
+        ok "--lab-key '' refused (no silent fall-back to the release mode)" ||
+        { bad "--lab-key '' refused"; tail -3 "$W/emptylab.log"; }; }
+# lab outputs never share a name or a directory with release ones
+check "lab mode: build log is lab-only-build.log, no build.log" \
+    test -s "$W/out-lab/lab-only-build.log" -a ! -e "$W/out-lab/build.log"
+for f in SHA256SUMS packages.tsv tlania-0.1.0-alpha.1-amd64.iso; do
+    rm -rf "$W/out-mixed"; mkdir -p "$W/out-mixed"; : > "$W/out-mixed/$f"
+    b mixedout --out "$W/out-mixed" --lab-key "$W/lab.pgp"
+    grep -q "holds the release" "$W/mixedout.log" && ! grep -q 'signing' "$W/mixedout.log" &&
+        ok "lab mode: an --out holding the release $f is refused before signing" ||
+        { bad "lab mode: an --out holding the release $f is refused"; tail -2 "$W/mixedout.log"; }
+done
+for f in LAB-ONLY.txt lab-only-SHA256SUMS tlania-0.1.0-alpha.1-lab-only-amd64.iso; do
+    rm -rf "$W/out-mixed"; mkdir -p "$W/out-mixed"; : > "$W/out-mixed/$f"
+    b mixedrel --out "$W/out-mixed"
+    grep -q "holds the lab" "$W/mixedrel.log" && ok "release mode: an --out holding the lab $f is refused" ||
+        { bad "release mode: an --out holding the lab $f is refused"; tail -2 "$W/mixedrel.log"; }
+done
 
 # the layout gate takes the same keyring and refuses a non-lab one before reading the ISO
 bash "$d/iso/tests/iso_layout_test.sh" "$W/none.iso" "$W/net/$iso" --lab-key "$W/release.pgp" > "$W/layout.log" 2>&1 &&

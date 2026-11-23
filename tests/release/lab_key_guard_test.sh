@@ -4,7 +4,8 @@
 # reached from a GitHub workflow. Static checks only, no network:
 # 1. no file under .github/workflows/ names the lab mode (--lab-key, lab_key, LAB_KEY, lab key);
 # 2. build-iso.sh switches the lab mode on only from its own --lab-key argument (no environment
-#    variable is read for it) and refuses it under GitHub Actions (GITHUB_ACTIONS=true).
+#    variable is read for it, an empty value is refused) and refuses it when GITHUB_ACTIONS is
+#    set or CI=true; the release pins live in iso/lib/iso-build.sh and are never reassigned.
 # The functional side (the refusal itself, the pins without the flag) is iso/tests/lab_key_test.sh.
 #   bash tests/release/lab_key_guard_test.sh
 set -u
@@ -23,13 +24,20 @@ grep -q 'release.yml' <(ls "$wf") && ! grep -qiE 'lab[-_ ]?key' "$wf/release.yml
 
 b=$d/iso/build-iso.sh
 # every assignment of lab_key: the empty default, the --lab-key arm, the canonical path
-assigns=$(grep -nE '(^|[[:space:];])lab_key=' "$b" | grep -vE "lab_key=''|--lab-key\) lab_key=\\\$2|lab_key=\\\$\(readlink -f \"\\\$lab_key\"\)")
+assigns=$(grep -nE '(^|[[:space:];])lab_key=' "$b" | grep -vE "lab_key=''|--lab-key\) lab_key=\\\$2;|lab_key=\\\$\(readlink -f \"\\\$lab_key\"\)")
 [ -z "$assigns" ] && ok "lab_key is set only from the --lab-key argument" || bad "other assignments of lab_key: $assigns"
-grep -qE "^[[:space:]]*--lab-key\) lab_key=\\\$2 ;;" "$b" && ok "--lab-key is an option of build-iso.sh" ||
-    bad "--lab-key option arm in build-iso.sh"
+grep -qE '^[[:space:]]*--lab-key\) lab_key=\$2; \[ -n "\$lab_key" \] \|\| die ' "$b" &&
+    ok "--lab-key is an option of build-iso.sh and refuses an empty value" || bad "--lab-key option arm in build-iso.sh"
 grep -qE "lab_key=''" "$b" && ok "lab_key starts empty (an exported lab_key is ignored)" || bad "lab_key default"
-grep -qE 'GITHUB_ACTIONS:-\}" != true \] \|\| die "--lab-key' "$b" &&
-    ok "build-iso.sh refuses --lab-key under GitHub Actions" || bad "GitHub Actions refusal of --lab-key"
+grep -qF 'if [ -n "${GITHUB_ACTIONS:-}" ] || [ "${ci,,}" = true ]; then' "$b" &&
+    ok "build-iso.sh refuses --lab-key when GITHUB_ACTIONS is set or CI=true" || bad "GitHub Actions / CI refusal of --lab-key"
+# the pins live in iso/lib/iso-build.sh and build-iso.sh never reassigns them
+l=$d/iso/lib/iso-build.sh
+grep -qx 'TLANIA_KEY_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A' "$l" &&
+    grep -qx 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$l" &&
+    ok "release pins in iso-build.sh" || bad "release pins in iso-build.sh"
+! grep -nE '(^|[[:space:];])(TLANIA_SUBKEY|TLANIA_KEY_FPR)=' "$b" && ok "build-iso.sh never reassigns a pin" ||
+    bad "build-iso.sh reassigns a pin"
 
 echo "$pass passed, $failed failed"
 [ "$failed" -eq 0 ]
