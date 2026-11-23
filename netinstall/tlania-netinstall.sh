@@ -1,70 +1,96 @@
 #!/bin/bash
-# tlania-netinstall.sh: turns an installed AlmaLinux OS 10 x86_64 system into Tlania 0.1.0 alpha over the
-# network (T9.7), with the same result as the ISO (iso/tlania.ks).
+# tlania-netinstall.sh: turns a clean, running Debian 13 (trixie) amd64 system into Tlania over the
+# network (T17.4), with the same package set as the ISO (iso/preseed/preseed.cfg: tlania).
 #
-#   tlania-netinstall.sh [--yes] [--reboot] [--repo URL] [--key-url URL] [--no-repo-gpgcheck]
+#   tlania-netinstall.sh [--yes] [--reboot] [--repo URL] [--keyring-url URL --keyring-sha256 SUM]
 #
-#   --yes               no questions (automation); a system that does not look clean is still
-#                       refused unless --yes is given
-#   --reboot            reboot at the end, so the first boot (passwords, firewall) starts
-#   --repo URL          Tlania package repository (default: the official one); with another URL
-#                       the official repository definition of tlania-release is disabled and a
-#                       file tlania-netinstall.repo pointing to URL stays
-#   --key-url URL       where the release key is downloaded (default: the root of the official
-#                       site); it is imported only if its fingerprint is the pinned one
-#   --no-repo-gpgcheck  do not require a signed repomd.xml (test mirrors); packages are still
-#                       checked against the Tlania key
+#   --yes                   no questions (automation); a system that does not look clean is
+#                           still refused unless --yes is given
+#   --reboot                reboot at the end, so the first boot (passwords, firewall) starts
+#   --repo URL              Tlania APT repository (the directory holding dists/ and pool/;
+#                           default: the official one). With another URL the file
+#                           /etc/apt/sources.list.d/tlania-netinstall.sources pointing to URL
+#                           stays and the entries of the official tlania.sources are disabled
+#   --keyring-url URL       where the tlania-archive-keyring .deb is downloaded (default: the
+#                           official repository pool); needs --keyring-sha256
+#   --keyring-sha256 SUM    sha256 of that .deb (64 hex digits; default: the pinned value of
+#                           this script). Test repositories are signed too: give their keyring
+#                           package and its sum; there is no way to skip the signature check
 #
-# What it does: checks the system (AlmaLinux 10, x86_64, root; SELinux is reported, never
-# changed); imports the Tlania release key only when its fingerprint is the pinned one;
-# enables EPEL 10 and CRB; installs tlania-release, the group tlania and AppStream PHP 8.4
-# (php8.4-* by name, D9; Remi is never configured), pins PHP 8.4 (dnf excludepkgs); enables the
-# services and firewall ports of the ISO install. Safe to run again: every step checks first.
+# What it does: checks the system (Debian 13, amd64, root) before writing anything; downloads
+# tlania-archive-keyring, compares its sha256 with the pinned value and installs it with
+# dpkg -i (nothing is installed on a mismatch); adds the Tlania source (deb822, Signed-By that
+# keyring); installs tlania-release, which brings /etc/apt/sources.list.d/tlania.sources;
+# applies the product debconf answers (copy of iso/preseed/debconf-product.cfg) and runs
+# `apt-get install tlania`. Debian starts and enables the services from the packages; the
+# first boot loads the Tlania firewall. Safe to run again: every step checks first, and a
+# second run changes no package and no file under /etc/apt.
 # The web passwords are not set here: the first boot asks for them on the console after the
-# reboot (or reads its answers file).
+# reboot (or reads /etc/tlania-firstboot.answers, docs/manual/06-primer-arranque.md).
+# Log: /var/log/tlania-netinstall.log (mode 0600).
 set -euo pipefail
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
-TLANIA_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
-OFFICIAL_REPO=https://tlaniapbx.github.io/tlania-repo/el10/x86_64/
-KEY_URL=https://tlaniapbx.github.io/tlania-repo/RPM-GPG-KEY-Tlania
-REPO_FILE=/etc/yum.repos.d/tlania-netinstall.repo
+# Pinned trust anchor: the tlania-archive-keyring package of this release and its sha256.
+# Updated together with each release (docs/release/repository.md); the primary key inside is
+# A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A.
+KEYRING_VERSION=0.1.0~alpha1
+KEYRING_SHA256=50846e4679184a8069d2fe8eb0294a988ab564d65848d51f15868fe255b961e6
+OFFICIAL_REPO=https://tlaniapbx.github.io/tlania-repo/debian
+SUITE=tlania-13-testing
+KEYRING=/usr/share/keyrings/tlania-archive-keyring.pgp
+OFFICIAL_SOURCES=/etc/apt/sources.list.d/tlania.sources
+NET_SOURCES=/etc/apt/sources.list.d/tlania-netinstall.sources
 LOG=/var/log/tlania-netinstall.log
-# BEGIN pinned-packages (copy of iso/lists/pinned-packages.list)
-PINNED_PACKAGES=(
-php8.4
-php8.4-cli
-php8.4-common
-php8.4-fpm
-php8.4-gd
-php8.4-mbstring
-php8.4-mysqlnd
-php8.4-pdo
-php8.4-process
-php8.4-soap
-php8.4-xml
-php8.4-opcache
-php-pear
-mariadb11.8-server
-mariadb11.8
+# BEGIN debconf-product (copy of iso/preseed/debconf-product.cfg; netinstall/tests/preconditions_test.sh compares them)
+DEBCONF_PRODUCT=$(cat <<'EOF'
+postfix postfix/main_mailer_type select Internet Site
+EOF
 )
-# END pinned-packages
-SERVICES=(sshd chronyd httpd php-fpm mariadb asterisk postfix prosody cyrus-imapd fail2ban)
+# END debconf-product
 
-yes=0 reboot=0 repo=$OFFICIAL_REPO repo_gpgcheck=1
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+yes=0 reboot=0 repo=$OFFICIAL_REPO keyring_url='' keyring_sha=''
 while [ $# -gt 0 ]; do
     case $1 in
         --yes) yes=1 ;;
         --reboot) reboot=1 ;;
         --repo) repo=${2:?--repo needs a URL}; shift ;;
-        --key-url) KEY_URL=${2:?--key-url needs a URL}; shift ;;
-        --no-repo-gpgcheck) repo_gpgcheck=0 ;;
-        -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+        --keyring-url) keyring_url=${2:?--keyring-url needs a URL}; shift ;;
+        --keyring-sha256) keyring_sha=${2:?--keyring-sha256 needs a sum}; shift ;;
+        -h|--help) usage; exit 0 ;;
         *) echo "tlania-netinstall: unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
     shift
 done
+repo=${repo%/}
+if [ -n "$keyring_url" ] || [ -n "$keyring_sha" ]; then
+    if [ -z "$keyring_url" ] || [ -z "$keyring_sha" ]; then
+        echo "tlania-netinstall: --keyring-url and --keyring-sha256 go together" >&2; exit 2
+    fi
+else
+    keyring_url=$OFFICIAL_REPO/pool/main/t/tlania-release/tlania-archive-keyring_${KEYRING_VERSION}_all.deb
+    keyring_sha=$KEYRING_SHA256
+fi
+keyring_sha=${keyring_sha,,}
+[[ $keyring_sha =~ ^[0-9a-f]{64}$ ]] || { echo "tlania-netinstall: --keyring-sha256 must be 64 hex digits" >&2; exit 2; }
 
+# ------------------------------------------------------------------ preconditions (nothing written yet)
+refuse() { echo "tlania-netinstall: ERROR: $*" >&2; exit 1; }
+uid=$(id -u)
+[ "$uid" = 0 ] || refuse "run as root (found uid $uid)"
+[ -r /etc/os-release ] || refuse "cannot read /etc/os-release: Debian 13 required"
+# shellcheck source=/dev/null
+os_id=$(. /etc/os-release; echo "${ID:-}")
+# shellcheck source=/dev/null
+os_ver=$(. /etc/os-release; echo "${VERSION_ID:-}")
+{ [ "$os_id" = debian ] && [ "$os_ver" = 13 ]; } || refuse "Debian 13 required (found ${os_id:-?} ${os_ver:-?})"
+arch=$(dpkg --print-architecture)
+[ "$arch" = amd64 ] || refuse "amd64 required (found $arch)"
+
+# ------------------------------------------------------------------ log, messages
+umask 022
+(umask 077; : >> "$LOG"); chmod 600 "$LOG"
 say() { echo "tlania-netinstall: $*" | tee -a "$LOG"; }
 die() { say "ERROR: $*"; exit 1; }
 confirm() { # QUESTION: yes with --yes, else ask on the terminal
@@ -72,28 +98,25 @@ confirm() { # QUESTION: yes with --yes, else ask on the terminal
     [ -t 0 ] || die "$1 -- run with --yes to continue without a terminal"
     local a; read -r -p "$1 [yes/NO] " a; [ "$a" = yes ]
 }
-
-# ------------------------------------------------------------------ preconditions
-[ "$(id -u)" = 0 ] || { echo "tlania-netinstall: run as root" >&2; exit 1; }
-touch "$LOG"; chmod 600 "$LOG"
+installed() { [ "$(dpkg-query -W -f='${db:Status-Abbrev}' "$1" 2>/dev/null)" = "ii " ]; }
 say "start $(date -Is), repository $repo"
-[ -r /etc/os-release ] || die "no /etc/os-release"
-os_id=$(. /etc/os-release; echo "${ID:-}"); os_ver=$(. /etc/os-release; echo "${VERSION_ID:-}")
-{ [ "$os_id" = almalinux ] && [ "${os_ver%%.*}" = 10 ]; } || die "AlmaLinux OS 10 required (found ${os_id:-?} ${os_ver:-?})"
-[ "$(uname -m)" = x86_64 ] || die "x86_64 required (found $(uname -m))"
-say "system: AlmaLinux $os_ver x86_64, SELinux $(getenforce 2>/dev/null || echo unknown) (kept as it is)"
-[ "$(getenforce 2>/dev/null)" = Enforcing ] || say "WARNING: SELinux is not enforcing; Tlania is tested enforcing"
+say "system: Debian $os_ver amd64"
 
-already=0; rpm -q tlania >/dev/null 2>&1 && already=1
-if [ $already = 0 ]; then
-    # a clean system: no web server, database, PBX or third-party PHP repository of its own
+if installed tlania; then
+    say "Tlania is already installed: checking every step again"
+else
+    # a clean system: no web server, database, PBX or third-party PHP source of its own
     dirty=()
-    for p in httpd mariadb-server mysql-server asterisk php-cli php-common nginx; do
-        rpm -q "$p" >/dev/null 2>&1 && dirty+=("package $p")
-    done
+    for p in apache2 nginx mariadb-server asterisk; do installed "$p" && dirty+=("package $p"); done
+    while read -r p; do [ -n "$p" ] && dirty+=("package $p"); done \
+        < <(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'php*-cli' 2>/dev/null | awk '$1 == "ii" {print $2}')
     [ -n "$(ls -A /var/lib/mysql 2>/dev/null)" ] && dirty+=("/var/lib/mysql not empty")
     [ -d /etc/asterisk ] && dirty+=("/etc/asterisk exists")
-    ls /etc/yum.repos.d/remi*.repo >/dev/null 2>&1 && dirty+=("Remi repositories configured (Tlania installs AppStream PHP 8.4)")
+    for f in /etc/apt/sources.list.d/*; do
+        [ -f "$f" ] || continue
+        case ${f##*/} in *php*|*sury*) dirty+=("third-party PHP source $f"); continue ;; esac
+        grep -qiE 'packages\.sury\.org|ondrej/php' "$f" && dirty+=("third-party PHP source $f")
+    done
     if [ ${#dirty[@]} -gt 0 ]; then
         say "WARNING: this system is not clean: ${dirty[*]}"
         say "Tlania replaces the web server, database and PBX configuration."
@@ -101,81 +124,94 @@ if [ $already = 0 ]; then
     else
         confirm "Install Tlania on this system?" || die "stopped by the user"
     fi
-else
-    say "Tlania is already installed: checking every step again"
 fi
 
-# ------------------------------------------------------------------ release key and repository
-keyfile=/etc/pki/rpm-gpg/RPM-GPG-KEY-Tlania
-if ! rpm -q gpg-pubkey --qf '%{PACKAGER}\n' 2>/dev/null | grep -q 'Tlania' || [ ! -f "$keyfile" ]; then
-    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-    curl -fsSL -o "$tmp/key" "$KEY_URL" || die "cannot download $KEY_URL"
-    fpr=$(gpg --batch --with-colons --import-options show-only --import "$tmp/key" 2>/dev/null | awk -F: '$1=="fpr"{print $10; exit}')
-    [ "$fpr" = "$TLANIA_FPR" ] || die "release key fingerprint is ${fpr:-none}, expected $TLANIA_FPR: not imported"
-    install -D -m 0644 "$tmp/key" "$keyfile"
-    rpm --import "$keyfile"
-    say "release key $TLANIA_FPR imported"
-else
-    say "release key already present"
-fi
+apt_get() { # apt-get with its output in the log; waits for a running apt/unattended-upgrades
+    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@" >> "$LOG" 2>&1
+}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
-if [ "$repo" != "$OFFICIAL_REPO" ] || ! rpm -q tlania-release >/dev/null 2>&1; then
-    cat > "$REPO_FILE.new" <<EOF
+# ------------------------------------------------------------------ trust anchor: tlania-archive-keyring
+say "downloading $keyring_url"
+chown _apt "$tmp" 2>/dev/null || true
+deb=$tmp/tlania-archive-keyring.deb
+/usr/lib/apt/apt-helper download-file "$keyring_url" "$deb" >> "$LOG" 2>&1 \
+    || die "cannot download $keyring_url (network or repository unreachable; see $LOG): nothing installed"
+got=$(sha256sum "$deb" | cut -d' ' -f1)
+[ "$got" = "$keyring_sha" ] || die "keyring package sha256 is $got, expected $keyring_sha: not installed, nothing changed"
+[ "$(dpkg-deb -f "$deb" Package 2>/dev/null)" = tlania-archive-keyring ] \
+    || die "$keyring_url is not the tlania-archive-keyring package: not installed"
+kver=$(dpkg-deb -f "$deb" Version)
+cur=$(dpkg-query -W -f='${Version}' tlania-archive-keyring 2>/dev/null || true)
+if installed tlania-archive-keyring && dpkg --compare-versions "$cur" ge "$kver" \
+        && [ -s "$KEYRING" ] && [ -z "$(dpkg --verify tlania-archive-keyring 2>/dev/null)" ]; then
+    say "tlania-archive-keyring $cur already installed and intact"
+else
+    dpkg -i "$deb" >> "$LOG" 2>&1 || die "dpkg -i tlania-archive-keyring failed (see $LOG)"
+    say "tlania-archive-keyring $kver installed (sha256 $got)"
+fi
+[ -s "$KEYRING" ] || die "$KEYRING missing after installing tlania-archive-keyring"
+
+# ------------------------------------------------------------------ sources
+write_if_changed() { # FILE: content on stdin; replaces FILE only when it differs
+    cat > "$1.new"
+    if cmp -s "$1.new" "$1"; then rm -f "$1.new"; return 1; fi
+    chmod 644 "$1.new"; mv "$1.new" "$1"
+}
+disable_official() { # every enabled stanza of tlania.sources off (the --repo source replaces them)
+    [ -f "$OFFICIAL_SOURCES" ] && grep -q '^Enabled: yes$' "$OFFICIAL_SOURCES" || return 0
+    sed -i 's/^Enabled: yes$/Enabled: no/' "$OFFICIAL_SOURCES"
+    say "using $repo instead of the official repository: entries of $OFFICIAL_SOURCES disabled"
+}
+# Before tlania-release is installed, the netinstall source is how apt finds it; with the
+# official repository it is removed again once tlania.sources exists (same URI twice).
+if [ "$repo" != "$OFFICIAL_REPO" ] || ! installed tlania-release; then
+    if write_if_changed "$NET_SOURCES" <<EOF; then say "source $NET_SOURCES written ($repo $SUITE)"; fi
 # Written by tlania-netinstall.sh: Tlania packages from $repo
-[tlania-netinstall]
-name=Tlania (netinstall source)
-baseurl=$repo
-enabled=1
-gpgcheck=1
-repo_gpgcheck=$repo_gpgcheck
-gpgkey=file://$keyfile
+Types: deb
+URIs: $repo
+Suites: $SUITE
+Components: main
+Signed-By: $KEYRING
 EOF
-    mv "$REPO_FILE.new" "$REPO_FILE"
 fi
+[ "$repo" = "$OFFICIAL_REPO" ] || disable_official
+apt_update() { # apt-get update; any error (unreachable, unsigned, wrong key) stops the script
+    local out=$tmp/update.out
+    say "apt-get update"
+    DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 update > "$out" 2>&1 && ! grep -q '^E: ' "$out"
+    local rc=$?
+    cat "$out" >> "$LOG"
+    [ $rc = 0 ] && return 0
+    die "apt-get update failed ($( { grep '^E: ' "$out"; grep -A1 '^Err:' "$out"; } | head -n 1 | cut -c1-300)): repository unreachable or its signature does not verify with $KEYRING; nothing else installed"
+}
+apt_update
 
-# ------------------------------------------------------------------ EPEL, CRB, PHP pin
-rpm -q epel-release >/dev/null 2>&1 || { say "installing epel-release"; dnf -y install epel-release >> "$LOG" 2>&1; }
-if ! dnf repolist --enabled 2>/dev/null | grep -q '^crb\b'; then
-    say "enabling CRB"
-    dnf config-manager --set-enabled crb >> "$LOG" 2>&1 \
-        || sed -i '/^\[crb\]/,/^\[/ s/^enabled=0/enabled=1/' /etc/yum.repos.d/almalinux-crb.repo
-fi
-if ! grep -q '^excludepkgs=php\*-8\.3\.\*$' /etc/dnf/dnf.conf; then
-    say "pinning AppStream PHP 8.4 (excludepkgs=php*-8.3.* in /etc/dnf/dnf.conf)"
-    sed -i '/^\[main\]/a excludepkgs=php*-8.3.*' /etc/dnf/dnf.conf
-fi
-
-# ------------------------------------------------------------------ packages
-if ! rpm -q tlania-release >/dev/null 2>&1; then
+if ! installed tlania-release; then
     say "installing tlania-release"
-    dnf -y install tlania-release >> "$LOG" 2>&1 || die "dnf install tlania-release failed (see $LOG)"
+    apt_get -y install tlania-release || die "apt-get install tlania-release failed (see $LOG)"
 fi
 if [ "$repo" = "$OFFICIAL_REPO" ]; then
-    rm -f "$REPO_FILE"
-elif dnf repolist --enabled 2>/dev/null | grep -q '^tlania '; then
-    say "using $repo instead of the official repository: repository 'tlania' disabled"
-    dnf config-manager --save --setopt=tlania.enabled=0 >> "$LOG" 2>&1
-fi
-say "installing the tlania group and PHP 8.4 (this takes a while)"
-if ! dnf -y install @tlania "${PINNED_PACKAGES[@]}" >> "$LOG" 2>&1; then
-    grep -q "No match for group\|Module or Group 'tlania' is not available" "$LOG" || die "dnf install failed (see $LOG)"
-    say "the repository has no group data: installing the tlania meta package"
-    dnf -y install tlania "${PINNED_PACKAGES[@]}" >> "$LOG" 2>&1 || die "dnf install failed (see $LOG)"
-fi
-rpm -q tlania >/dev/null || die "package tlania not installed"
-php -v | head -1 | grep -q '^PHP 8\.4\.' || die "PHP is not 8.4: $(php -v | head -1)"
-
-# ------------------------------------------------------------------ services and firewall (as the ISO)
-for s in "${SERVICES[@]}"; do
-    systemctl -q is-enabled "$s" 2>/dev/null || systemctl -q enable "$s" >> "$LOG" 2>&1 || say "WARNING: cannot enable $s"
-done
-if systemctl -q is-active firewalld; then
-    for s in ssh http https sip sips; do firewall-cmd -q --permanent --add-service="$s"; done
-    for p in 4569/udp 10000-20000/udp; do firewall-cmd -q --permanent --add-port="$p"; done
-    firewall-cmd -q --reload
-    say "firewalld: ssh, http, https, sip, sips, 4569/udp, 10000-20000/udp open until the first boot loads the Tlania firewall"
+    if [ -e "$NET_SOURCES" ]; then
+        rm -f "$NET_SOURCES"; say "official repository: $OFFICIAL_SOURCES from tlania-release is the source"
+        apt_update
+    fi
+else
+    disable_official
 fi
 
-say "done: $(rpm -q tlania), $(php -v | head -1 | cut -d' ' -f1-2), $(rpm -qa | wc -l) RPMs"
+# ------------------------------------------------------------------ product answers, packages
+printf '%s\n' "$DEBCONF_PRODUCT" | debconf-set-selections || die "debconf-set-selections failed"
+if installed tlania; then
+    say "package tlania already installed: apt-get install checks it again"
+else
+    say "installing tlania (this takes a while; progress in $LOG)"
+fi
+apt_get -y install tlania || die "apt-get install tlania failed (see $LOG)"
+installed tlania || die "package tlania not installed"
+
+say "done: tlania $(dpkg-query -W -f='${Version}' tlania), $(dpkg-query -W -f='${db:Status-Abbrev}\n' | grep -c '^ii') packages installed"
 say "next: reboot; the first boot asks for the MariaDB and web admin passwords on the console"
 if [ $reboot = 1 ]; then say "rebooting"; systemctl reboot; fi

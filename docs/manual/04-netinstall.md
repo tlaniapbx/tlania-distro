@@ -1,27 +1,32 @@
-# Netinstall: instalar sobre un AlmaLinux 10 existente
+# Netinstall: instalar sobre un Debian 13 existente
 
-> **Pendiente de verificación: T17.4, T20.7** — falta la prueba del netinstall portado a Debian 13 (pasos y opciones del script, anillo de claves con suma fijada, `tlania.sources`, archivo de registro, tiempos, segunda ejecución) y una ejecución fuera del laboratorio. El texto de abajo describe todavía la línea anterior (AlmaLinux 10) y no vale para Debian 13.
+> **Pendiente de verificación: T17.4, T20.7** — probado en un contenedor systemd de Debian 13
+> limpio contra un repositorio de prueba firmado (ver «Resultado probado»). Faltan la prueba en
+> QEMU y en el laboratorio (LXC y VM), una ejecución contra el repositorio publicado y la URL
+> pública del script, que existen a partir de la publicación (T20.7).
 
-El netinstall convierte un AlmaLinux OS 10 x86_64 recién instalado (instalación mínima) en una
-central Tlania 0.1.0 alpha, descargando los paquetes de los repositorios en lugar de la ISO. El
-resultado es el mismo que con la ISO: mismos paquetes de Tlania, PHP y MariaDB. Úselo cuando el
-proveedor de la máquina (nube, VPS) solo ofrece imágenes de AlmaLinux.
+El netinstall convierte un Debian 13 (trixie) amd64 recién instalado en una central Tlania
+0.1.0 alpha, descargando los paquetes de Tlania de su repositorio APT y los de Debian de los
+espejos de Debian. El conjunto de paquetes es el mismo que instala la ISO (el metapaquete
+`tlania`). Úselo cuando el proveedor de la máquina (nube, VPS) solo ofrece imágenes de Debian.
 
-> Use un sistema limpio: el script avisa si encuentra un servidor web, una base de datos, una PBX
-> o repositorios de Remi, y pide confirmación. Conserva el estado de SELinux del sistema (Tlania se
-> prueba en `enforcing`).
+> Use un sistema limpio: el script avisa si encuentra `apache2`, `nginx`, `mariadb-server`,
+> `asterisk` o algún `php*-cli` instalados, un `/var/lib/mysql` no vacío, `/etc/asterisk` o un
+> origen de PHP de terceros en `/etc/apt/sources.list.d` (por ejemplo `packages.sury.org`), y pide
+> confirmación.
 
-> En esta alfa el netinstall descarga los paquetes de Tlania del repositorio en línea, que se
-> activa con la publicación (`<<T11.7>>`). Antes de esa fecha solo funciona contra un repositorio
-> de prueba (`--repo`).
+> En esta alfa el repositorio de Tlania se activa con la publicación (`<<T20.7>>`). Antes de esa
+> fecha el script solo funciona contra un repositorio de prueba (`--repo` con `--keyring-url` y
+> `--keyring-sha256`).
 
 ## Ruta rápida
 
-Como `root`:
+Como `root`, en Debian 13 amd64:
 
 ```sh
-curl -O https://tlaniapbx.github.io/tlania-repo/tlania-netinstall.sh
-bash tlania-netinstall.sh            # pregunta antes de cambiar nada
+apt-get install -y wget        # si el sistema no lo trae
+wget <<T20.7: URL pública de tlania-netinstall.sh>>
+bash tlania-netinstall.sh      # pregunta antes de cambiar nada
 ```
 
 Revise el script antes de ejecutarlo. Para automatizar, sin preguntas y con reinicio al final:
@@ -31,24 +36,40 @@ bash tlania-netinstall.sh --yes --reboot
 ```
 
 Al terminar, reinicie (si no usó `--reboot`) y siga el [primer arranque](06-primer-arranque.md).
+Para un primer arranque sin consola, coloque antes del reinicio el archivo de respuestas
+`/etc/tlania-firstboot.answers` descrito en esa página.
 
 ## Qué hace
 
-1. Comprueba las condiciones: AlmaLinux OS 10 x86_64, ejecutado como `root`, sistema limpio. En
-   otro sistema se detiene; SELinux se informa y no se cambia.
-2. Descarga la clave de Tlania y la importa **solo si su huella es**
-   `A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A`; si no coincide, se detiene.
-3. Instala `epel-release`, habilita CRB y fija PHP 8.4 (`excludepkgs=php*-8.3.*` en
-   `/etc/dnf/dnf.conf`).
-4. Instala `tlania-release` (repositorios y clave de Tlania) y luego el grupo `@tlania` con los
-   paquetes `php8.4-*` de AppStream. Nunca configura Remi.
-5. Habilita los mismos servicios que la ISO y, si firewalld está activo, abre SSH, HTTP/HTTPS,
-   SIP/SIPS, 4569/udp y 10000-20000/udp hasta que el primer arranque cargue el firewall de Tlania.
-6. Deja pendiente el primer arranque (contraseñas y firewall), que empieza al reiniciar.
+1. Comprueba, antes de escribir nada, que el sistema es Debian 13 (`ID=debian`,
+   `VERSION_ID=13` en `/etc/os-release`), que la arquitectura es `amd64`
+   (`dpkg --print-architecture`) y que se ejecuta como `root`. Si algo no se cumple, dice qué
+   encontró y termina con código 1 sin tocar el sistema.
+2. Comprueba si el sistema está limpio (ver arriba) y pide confirmación, salvo con `--yes`.
+3. Descarga el paquete `tlania-archive-keyring` (anillo de claves de Tlania) y compara su sha256
+   con el valor fijado dentro del script. Si no coincide, no instala nada y termina con código 1.
+   Si coincide, lo instala con `dpkg -i`. La clave primaria que contiene es
+   `A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A`.
+4. Agrega el origen de Tlania en formato deb822 con `Signed-By:
+   /usr/share/keyrings/tlania-archive-keyring.pgp` (nunca `trusted=yes` ni `trusted.gpg.d`),
+   ejecuta `apt-get update` e instala `tlania-release`, que deja
+   `/etc/apt/sources.list.d/tlania.sources`. Con el repositorio oficial, el origen provisional
+   se borra; con `--repo`, se queda `/etc/apt/sources.list.d/tlania-netinstall.sources` y las
+   entradas de `tlania.sources` se desactivan (`Enabled: no`).
+5. Aplica las respuestas de paquetes del producto (las mismas de la ISO,
+   `iso/preseed/debconf-product.cfg`: Postfix como «Internet Site») y ejecuta
+   `apt-get install tlania`. Debian habilita y arranca los servicios desde los paquetes; el
+   firewall de Tlania lo carga el primer arranque.
+6. Deja pendiente el primer arranque (contraseñas de MariaDB y de `admin`, firewall, instalación
+   diferida de TlaniaPBX), que empieza al reiniciar.
+
+Si `apt-get update` falla (repositorio inalcanzable, `InRelease` sin firma válida para el anillo
+de claves), el script se detiene con código 1 y muestra la primera línea de error de apt.
 
 Se puede volver a ejecutar: cada paso comprueba antes si ya está hecho. Una segunda ejecución
-termina en segundos y no cambia la lista de paquetes. El registro queda en
-`/var/log/tlania-netinstall.log`.
+termina con código 0, dice «Tlania is already installed: checking every step again» y no cambia
+ningún paquete ni ningún archivo de `/etc/apt`. El registro queda en
+`/var/log/tlania-netinstall.log` (modo `0600`).
 
 ## Opciones
 
@@ -56,38 +77,44 @@ termina en segundos y no cambia la lista de paquetes. El registro queda en
 |---|---|
 | `--yes` | No pregunta (automatización); también continúa en un sistema que no parece limpio |
 | `--reboot` | Reinicia al terminar para que empiece el primer arranque |
-| `--repo URL` | Usa otro repositorio de paquetes de Tlania (espejo o prueba) en lugar del oficial |
-| `--key-url URL` | Descarga la clave de otra URL; solo se importa si la huella es la fijada |
-| `--no-repo-gpgcheck` | No exige `repomd.xml` firmado (espejos de prueba); los paquetes se siguen verificando con la clave de Tlania |
+| `--repo URL` | Usa otro repositorio APT de Tlania (el directorio que contiene `dists/` y `pool/`; espejo o prueba) en lugar de `https://tlaniapbx.github.io/tlania-repo/debian` |
+| `--keyring-url URL` | Descarga el paquete `tlania-archive-keyring` de otra URL; exige `--keyring-sha256` |
+| `--keyring-sha256 SUMA` | sha256 (64 hexadecimales) de ese paquete. Los repositorios de prueba también están firmados: se indica su paquete de anillo de claves y su suma; no existe una opción para omitir la firma |
 | `--help` | Muestra la ayuda |
 
 ## Requisitos y tiempos
 
 | Elemento | Detalle |
 |---|---|
-| Sistema | AlmaLinux OS 10 x86_64, instalación mínima (probado en 10.3) |
-| Red | Salida HTTPS a los espejos de AlmaLinux y EPEL y al repositorio de Tlania (`https://tlaniapbx.github.io/tlania-repo/`). Tlania no replica AlmaLinux ni EPEL |
-| Duración | Unos 5 a 13 minutos según la red (796 s y 315 s en las pruebas); una segunda ejecución, unos 10 s |
-| Resultado probado | 997 paquetes, PHP 8.4.27, MariaDB 11.8; tras reiniciar, primer arranque completo y comprobaciones del sistema correctas |
+| Sistema | Debian 13 amd64 limpio, con systemd |
+| Red | Salida HTTP/HTTPS a los espejos de Debian configurados en el sistema y al repositorio de Tlania. Tlania no replica Debian |
+| Duración | Depende del disco y de la red: 4549 s (unos 76 minutos) en el equipo de pruebas (disco duro mecánico, 838 paquetes); una segunda ejecución, unos 6 s; el primer arranque con archivo de respuestas, unos 80 s |
+| Resultado probado | Debian 13 limpio (89 paquetes) → 838 paquetes, `tlania` 0.1.0~alpha1; segunda ejecución sin cambios en `dpkg-query -W` ni en `/etc/apt`; primer arranque completo (sin marcadores pendientes, tabla `inet tlania` cargada); acceso de `admin`, las 84 páginas del menú responden 200 y `/admin/config.php` sin segundo inicio de sesión; los tres casos de fallo (sin red, suma equivocada, anillo de otra clave) terminan con código 1 sin instalar Tlania |
+
+## Errores frecuentes
+
+| Mensaje | Causa |
+|---|---|
+| `run as root (found uid N)` | El script no se ejecutó como `root` |
+| `Debian 13 required (found …)` / `amd64 required (found …)` | Sistema o arquitectura no admitidos; no se cambió nada |
+| `cannot download … nothing installed` | Sin red hacia el repositorio de Tlania, o URL equivocada |
+| `keyring package sha256 is …, expected …` | El paquete del anillo de claves no es el esperado; no se instaló |
+| `apt-get update failed (E: … is not signed.)` | El repositorio no está firmado con la clave del anillo instalado (o no se alcanza) |
+| `… -- run with --yes to continue without a terminal` | Sin terminal y sin `--yes` |
 
 ## Fuentes
 
 | Dato o comando | Fuente |
 |---|---|
-| `curl -O …/tlania-netinstall.sh`, `bash tlania-netinstall.sh`, `--yes --reboot` | `docs/installer/README.md:134-138` |
-| Condiciones, sistema limpio, SELinux sin cambios | `netinstall/tlania-netinstall.sh:76-106` |
-| Huella fijada | `netinstall/tlania-netinstall.sh:28,108-120`; `docs/release/key-rotation.md:73` |
-| EPEL, CRB, exclusión de PHP 8.3 | `netinstall/tlania-netinstall.sh:136-146` |
-| `tlania-release`, `@tlania`, `php8.4-*`, sin Remi | `netinstall/tlania-netinstall.sh:18-22,148-166` |
-| Servicios y puertos de firewalld | `netinstall/tlania-netinstall.sh:52,168-177` |
-| Opciones y registro | `netinstall/tlania-netinstall.sh:5-17,32,54-66` |
-| Tiempos, idempotencia, 997 paquetes, PHP 8.4.27, MariaDB 11.8, primer arranque | `docs/installer/results.md:128-135,152` |
-| Mismo resultado que la ISO (paquetes de Tlania, PHP y MariaDB idénticos) | `docs/installer/results.md:133-135`; `docs/baseline/iso-vs-vm.md:15` |
-| AlmaLinux/EPEL no replicados | `tlania-release/src/tlania.repo:3`; decisión D10 |
-| Repositorio de Tlania aún no publicado | `docs/installer/results.md:98-100` |
+| Opciones, pasos, registro, valores fijados | `netinstall/tlania-netinstall.sh` (cabecera y constantes `KEYRING_VERSION`, `KEYRING_SHA256`, `OFFICIAL_REPO`) |
+| Condiciones y rechazos sin tocar el sistema | `netinstall/tests/preconditions_test.sh` |
+| Ejecuciones 1 y 2, casos de fallo, primer arranque, GUI, tiempos | `netinstall/tests/test-netinstall.sh`; `odd/tasks/tlania-debian13/phase-17-installer.md` T17.4 Evidencia |
+| Anillo de claves, huella, suites, URL base | `docs/release/repository.md` («Cadenas fijadas») |
+| Respuestas de paquetes del producto | `iso/preseed/debconf-product.cfg` |
+| Archivo de respuestas del primer arranque | [06-primer-arranque.md](06-primer-arranque.md) |
 
 ## Marcadores pendientes
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T11.7>>` (repositorio en línea activo y script publicado en su URL) | T11.7 |
+| `<<T20.7>>` (repositorio publicado y URL pública del script; `KEYRING_SHA256` igual al paquete publicado) | T20.7 |
