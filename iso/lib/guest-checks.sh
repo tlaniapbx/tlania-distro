@@ -85,14 +85,14 @@ check "login page says Tlania" grep -qi tlania "$w/login.html"
 curl -sk -c "$j" -b "$j" -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@$pwfile" \
     --data-urlencode submit_login= https://127.0.0.1/index.php
 curl -sk -b "$j" -o "$w/home.html" https://127.0.0.1/index.php
-check "web login as admin (answers file password)" grep -q Logout "$w/home.html"
+check "web login as admin (answers file password)" grep -q "logout=yes" "$w/home.html"
 printf 'wrong-%s' "$RANDOM" > "$w/bad"
 j2=$w/jar2
 curl -sk -c "$j2" -b "$j2" -o /dev/null https://127.0.0.1/
 curl -sk -c "$j2" -b "$j2" -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@$w/bad" \
     --data-urlencode submit_login= https://127.0.0.1/index.php
 curl -sk -b "$j2" -o "$w/home2.html" https://127.0.0.1/index.php
-check "wrong admin password refused" bash -c "! grep -q Logout '$w/home2.html'"
+check "wrong admin password refused" bash -c "! grep -q logout=yes '$w/home2.html'"
 rm -rf "$w"
 
 # CPU row, proved from inside the guest (glibc's own view of the x86-64 levels)

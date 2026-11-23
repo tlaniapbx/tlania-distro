@@ -20,9 +20,9 @@
 #               (dpkg-query -W, enabled units) saved in DIR
 #   4 reboot    only when --stages names pages, funca, funcb or battery: the guest is powered
 #               off and booted again with an unrestricted user-mode NIC (the battery installs
-#               build tools with apt-get); the online Tlania source, unpublished until T20,
-#               is disabled first and a Debian mirror source added, which the offline install
-#               does not configure (test-only changes, listed in summary.txt)
+#               build tools with apt-get); lab/guest-online-sources.sh first disables the
+#               online Tlania source, unpublished until T20, and adds a Debian mirror only
+#               when the guest has none enabled (test-only changes, listed in summary.txt)
 #   5 stages    lab/qemu-iso-stages.sh (GUI batteries and the real-server battery)
 # summary.txt: timings, one line per suite, "result GREEN" or "result RED". --stages defaults
 # to "checks" (always run).
@@ -170,18 +170,15 @@ for st in $stages; do [ "$st" = checks ] || rest="$rest $st"; done
 if [ -n "$rest" ]; then
     # 4 reboot with a route out; 5 stages
     pid=$(cat "$run/qemu.pid")
-    # shellcheck disable=SC2016  # expands on the guest
-    "${sshc[@]}" 'grep -rl "tlania" /etc/apt/sources.list.d/ 2>/dev/null | grep -v "\.disabled$" | while read -r f; do
-        grep -q "file:/var/lib/tlania/pool" "$f" || { mv "$f" "$f.disabled"; echo "$f"; }; done' > "$run/apt-disabled.txt" || true
+    # online Tlania source off (unpublished until T20); a Debian mirror only when the guest has
+    # no enabled one (the ISO install writes Debian's sources, FX-25; the battery's setup stage
+    # installs its build tools from them): lab/guest-online-sources.sh
+    "${sshc[@]}" bash -s < "$here/guest-online-sources.sh" > "$run/apt-online.txt"
+    sed -n 's/^disabled //p' "$run/apt-online.txt" > "$run/apt-disabled.txt"
     [ ! -s "$run/apt-disabled.txt" ] ||
         echo "test-only guest change: online Tlania apt source disabled (unpublished): $(xargs < "$run/apt-disabled.txt")" >> "$run/stages.txt"
-    # the ISO install configures no Debian mirror (offline install, D34/D43); the battery's
-    # setup stage installs its build tools from one
-    "${sshc[@]}" 'printf "%s\n" "Types: deb" "URIs: http://deb.debian.org/debian" "Suites: trixie trixie-updates" \
-        "Components: main" "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp" "" "Types: deb" \
-        "URIs: http://deb.debian.org/debian-security" "Suites: trixie-security" "Components: main" \
-        "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp" > /etc/apt/sources.list.d/t175-debian.sources'
-    echo "test-only guest change: Debian mirror source /etc/apt/sources.list.d/t175-debian.sources (battery build tools)" >> "$run/stages.txt"
+    ! grep -q '^added ' "$run/apt-online.txt" ||
+        echo "test-only guest change: Debian mirror source $(sed -n 's/^added //p' "$run/apt-online.txt") (battery build tools)" >> "$run/stages.txt"
     "${sshc[@]}" 'systemctl poweroff' 2>/dev/null || true
     for _ in $(seq 1 60); do kill -0 "$pid" 2>/dev/null || break; sleep 2; done
     ! kill -0 "$pid" 2>/dev/null || die "the guest did not power off for the reboot"
