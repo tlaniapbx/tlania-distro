@@ -9,13 +9,13 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 14 | [phase-14-platform-port.md](phase-14-platform-port.md) | 9 | 80 | 80 | 100.0 | 0 |
 | 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 127 | 128 | 99.2 | 1 |
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
-| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 79 | 89 | 88.8 | 10 |
-| 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 102 | 113 | 90.3 | 11 |
+| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 82 | 89 | 92.1 | 7 |
+| 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
 | 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 9 | 87 | 10.3 | 78 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 36 | 89 | 40.4 | 53 |
-| all | | 55 | 546 | 699 | 78.1 | 153 |
+| all | | 55 | 560 | 699 | 80.1 | 139 |
 
-Totals: 55 tasks, 699 checkboxes, 546 done.
+Totals: 55 tasks, 699 checkboxes, 560 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -27,32 +27,17 @@ Totals: 55 tasks, 699 checkboxes, 546 done.
 
 ## Phase 16: 84/84 (100.0%), 0 open
 
-## Phase 17: 79/89 (88.8%), 10 open
+## Phase 17: 82/89 (92.1%), 7 open
 
 - Prueba `netinstall/tests/test-netinstall.sh` en el snapshot `clean` del LXC/VM d
 - Base de QEMU: la netinst sin modificar arrancada con su kernel e initrd y un pre
 - Verificar: ejecución 1 OK, ejecución 2 sin cambios, comprobaciones del invitado 
-- Inventario: `dpkg-query -W` y las unidades habilitadas se guardan en cada ejecuc
-- Sustituido: SELinux en enforcing → AppArmor habilitado; recuento de AVC → 0 líne
-- Verificar: termina con `RESUMEN: PASS=n FAIL=0` en un contenedor de instalación 
 - La misma instalación dirigida en el laboratorio Proxmox (VM 200-249 mediante las
 - Detalles de la fila del laboratorio: la ISO y la imagen `TLANIAANS` subidas a `s
 - Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige 
 - Tabla de archivos que coincide con el árbol después de esta fase; las líneas de 
 
-## Phase 18: 102/113 (90.3%), 11 open
-
-- Pruebas: pruebas unitarias por paso sobre una raíz falsa; de extremo a extremo e
-- Archivo real: el `issabelbackup-*.tar` de T0.6 restaurado en un Tlania del labor
-- Revisión de gentle-ai escalada (ítem 1)
-- Ensayo a partir de los respaldos T0.6 de la VM de referencia (la forma real de l
-- Camino 1: el tar de backupengine de T0.6 restaurado mediante el módulo de respal
-- Mejor esfuerzo: fuente (c) Issabel 5; las diferencias se documentan como límites
-- `docs/migration/known-limits.md`: por diferencia, el comportamiento observado y 
-- `TLANIA_IMPORT_FAIL_AT=sqlite` en el destino del laboratorio y después `--rollba
-- Verificar: veredicto del verificador registrado por S#; cada comando impreso en 
-- Ensayo en verde desde las fuentes (a) y (b); (c) documentada
-- Veredicto del verificador por S#
+## Phase 18: 113/113 (100.0%), 0 open
 
 ## Phase 19: 9/87 (10.3%), 78 open
 
