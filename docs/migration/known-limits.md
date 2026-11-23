@@ -35,7 +35,7 @@ ejecución; lo no ejecutado se marca como tal.
 | L7 | tlaniaPBX `install_amp` | `tlaniapbx_settings.description` cambia (los textos de la versión nueva) y `install_amp` añade la clave que falte (fuente (a): 240 → 241 filas). | Esperado; `compare.sh` no lo excluye todavía. |
 | L8 | cortafuegos | El estado del cortafuegos del origen se conserva: con el cortafuegos del origen inactivo, las reglas importadas no se cargan en el destino. En el ensayo, la regla personalizada además quedó detrás del REJECT final (error del script del operador), así que R14 no se demostró. | Activar el cortafuegos en el origen o en el destino después de migrar y revisar el orden de las reglas. |
 | L9 | fuente (c) | Sin ejecutar (ver arriba): dispositivos chan_sip, `Macro()` en dialplan personalizado, MyISAM, juego de caracteres antiguo, spool de Cyrus 2.4, iptables y astdb Berkeley quedan como candidatos sin confirmar. | — |
-| L11 | tlania-prosody-auth tras la importación | Fuente (b): XMPP `not-authorized` en la etapa 11: Prosody (usuario `prosody`) no puede leer `acl.db`, que el framework y la importación dejan `asterisk:asterisk` 0640 desde T18.6 F6 (también en una instalación nueva). El fallo de port-knock de R14 no es de autorización (el toque se acepta y se registra): falta la regla nft porque el cortafuegos importado está inactivo (L8). | Corregido (T18.5 D4): el helper `prosodygroup` da a `acl.db` el grupo `prosody` (sin cambiar el modo) en el postinst de tlania-prosody-auth, cada vez que la GUI lo ejecuta y en el paso `services` de `tlania-import`, que además reconstruye el roster con los usuarios importados. Pendiente: una restauración de respaldo de la GUI (tlania-system) que reemplace `acl.db` deja el grupo `asterisk` hasta la siguiente ejecución de `prosodygroup`. |
+| L11 | tlania-prosody-auth tras la importación | Fuente (b): XMPP `not-authorized` en la etapa 11: Prosody (usuario `prosody`) no puede leer `acl.db`, que el framework y la importación dejan `asterisk:asterisk` 0640 desde T18.6 F6 (también en una instalación nueva). El fallo de port-knock de R14 no es de autorización (el toque se acepta y se registra): falta la regla nft porque el cortafuegos importado está inactivo (L8). | Corregido (T18.5 D4): el helper `prosodygroup` da a `acl.db` el grupo `prosody` (sin cambiar el modo) en el postinst de tlania-prosody-auth, cada vez que la GUI lo ejecuta y en el paso `services` de `tlania-import`, que además reconstruye el roster con los usuarios importados. La restauración de respaldo de la GUI (tlania-system 5.0.0.32) ejecuta `prosodygroup` después de reemplazar `acl.db` y lo deja en 0640 (antes 0644). |
 | L10 | repositorio Tlania sin publicar | En el destino, `apt-get update` falla con el `tlania.sources` de fábrica hasta aplicar el paso previo a la publicación de `docs/release/updates.md`. | Solo afecta a los sistemas de prueba anteriores a T20.7. |
 
 ## Origen sin cambios (R18)
@@ -47,3 +47,34 @@ alrededor de la exportación real, dos efectos de solo lectura de la propia expo
 memoria compartida `rpmdb.sqlite-shm` que reescribe `rpm -qa`, y el mtime de `/var/tmp`). Cada uno se
 agregó a la lista con su motivo; con ella el control negativo y la comparación antes/después de la
 exportación dan PASS. Ningún archivo de datos del origen cambió.
+
+## Repetición del ensayo en QEMU local (2026-11-23, laboratorio Proxmox caído)
+
+Destino: ISO `tlania-0.1.0-alpha.1` instalada sin atención en QEMU/KVM (BIOS, 2 vCPU, 6 GB, disco en
+HDD), comprobaciones del invitado 43/0, después tlania-framework 5.0.0.37, tlaniapbx 2.12.0.30,
+tlania-system 5.0.0.32, tlania-email-admin 5.0.0.21 y tlania-prosody-auth 1.0.10 instalados encima;
+dos copias (capas qcow2) del mismo disco, una por fuente. Fuente (b): contenedor nuevo de
+`tlania/controlpanel:alma10` cargado con `load_source.sh` (etapas 00 01 04 03 05) y un `LOAD_EXTRA` que
+además activa el cortafuegos del origen (regla delante del REJECT) y añade un `ignoreip` con
+`fb_client`. Fuente (a): `t06_to_export.sh` sobre los respaldos T0.6.
+
+| Paso | Fuente (b) | Fuente (a) |
+|---|---|---|
+| `tlania-export` | 27 s, 70 926 975 bytes | 104 s (`t06_to_export.sh`), 3 204 590 bytes |
+| Transferencias | 1 s + 1 s | 0 s |
+| `tlania-import` | 59 s, los 11 pasos `done` | 50 s, los 11 pasos `done` |
+
+Resultado (b): R1-R7, R10, R12, R14, R15, R17 PASS (R14 por primera vez: regla nft, lista blanca,
+`ignoreip` y port-knock con el cortafuegos activo); R11 SKIP (sin escenario automático). Abiertos:
+R8 `tlania-name-migration --scan` termina con 2 en el destino (b) (0 en (a)); R9 la llamada
+7901→7902 la contesta 7903 porque el desvío de 7902 que crea la etapa 05 en el origen viaja con la
+astdb, y su grabación queda en 0 bytes; R13 el correo nuevo se entrega y lee, pero `compare.sh`
+marca el archivo de cuota de Cyrus (L5) y el dominio; R16 0 unidades fallidas y 0 denegaciones, la
+etapa 11 falla en XMPP `not-authorized`, la restauración de la batería (tablas distintas) y el
+aprovisionamiento de teléfonos; R18 fallaba solo por los registros de los UAS de SIPp de la batería
+que siguen escribiendo en `/root/tlania-install/t45/w` (agregados a la lista permitida; con ella,
+PASS sobre las mismas instantáneas). Fuente (a): 5 bases de aplicación presentes,
+`tlaniapbx_settings` 241 filas (L7), `menu.db` y `acl.db` con los mismos recuentos por tabla que el
+origen (84 menús, 76 recursos, 0 `REMOVED`), fila de admin idéntica a la del origen (la contraseña del
+destino deja de valer), R8 `--scan` 0, R16 0 unidades fallidas y 0 denegaciones; la contraseña de
+admin del origen no se conoce, así que el inicio de sesión de R7 no se probó.
