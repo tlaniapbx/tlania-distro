@@ -181,7 +181,7 @@ b() { # b NAME [args...]: build-iso.sh --stage iso on the fixtures, log in $W/NA
         --keys "$W/keys" --netinst "$W/net/$iso" --cd-keyring "$W/cd.gpg" "$@" > "$W/$n.log" 2>&1
 }
 # a release build needs --snapshot (FX-95, iso/tests/snapshot_test.sh); lab builds run without it
-SNAP=(--snapshot 20261122T000000Z)
+SNAP=(--snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$d/iso/lib/iso-build.sh")")  # the rc pin
 b pinned "${SNAP[@]}" && bad "without --lab-key: a throwaway key cannot sign" ||
     { grep -q 'signing with subkey F612214267D887A14FCB03FA8FB57350DD0CF4F7 failed' "$W/pinned.log" &&
         ok "without --lab-key: the pinned release subkey is required (a throwaway key cannot sign)" ||
