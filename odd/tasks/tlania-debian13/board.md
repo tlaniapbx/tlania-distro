@@ -9,13 +9,13 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 14 | [phase-14-platform-port.md](phase-14-platform-port.md) | 9 | 80 | 80 | 100.0 | 0 |
 | 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 127 | 128 | 99.2 | 1 |
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
-| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 75 | 89 | 84.3 | 14 |
+| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 79 | 89 | 88.8 | 10 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 102 | 113 | 90.3 | 11 |
 | 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 9 | 87 | 10.3 | 78 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 36 | 89 | 40.4 | 53 |
-| all | | 55 | 542 | 699 | 77.5 | 157 |
+| all | | 55 | 546 | 699 | 78.1 | 153 |
 
-Totals: 55 tasks, 699 checkboxes, 542 done.
+Totals: 55 tasks, 699 checkboxes, 546 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -27,11 +27,8 @@ Totals: 55 tasks, 699 checkboxes, 542 done.
 
 ## Phase 16: 84/84 (100.0%), 0 open
 
-## Phase 17: 75/89 (84.3%), 14 open
+## Phase 17: 79/89 (88.8%), 10 open
 
-- `md5sum.txt` regenerado sobre el árbol final; la opción "check the integrity of 
-- Caminos de fallo (preseed_test + una ejecución en QEMU): `TLANIAANS` sin `tlania
-- Verificar: `debconf-set-selections --checkonly preseed.cfg`; instalaciones atend
 - Prueba `netinstall/tests/test-netinstall.sh` en el snapshot `clean` del LXC/VM d
 - Base de QEMU: la netinst sin modificar arrancada con su kernel e initrd y un pre
 - Verificar: ejecución 1 OK, ejecución 2 sin cambios, comprobaciones del invitado 
@@ -40,7 +37,6 @@ Totals: 55 tasks, 699 checkboxes, 542 done.
 - Verificar: termina con `RESUMEN: PASS=n FAIL=0` en un contenedor de instalación 
 - La misma instalación dirigida en el laboratorio Proxmox (VM 200-249 mediante las
 - Detalles de la fila del laboratorio: la ISO y la imagen `TLANIAANS` subidas a `s
-- Instalación atendida una vez por consola en una fila UEFI: los valores por defec
 - Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige 
 - Tabla de archivos que coincide con el árbol después de esta fase; las líneas de 
 
