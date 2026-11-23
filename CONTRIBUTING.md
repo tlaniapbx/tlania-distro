@@ -32,13 +32,25 @@ escribe la corrección.
 
 - Las pruebas de cada repositorio están en `tests/` (`*_test.php`, `*_test.sh`, `check*.sh`,
   `test_*.py`, `*_test.lua`).
-- La CI corre `.github/ci/el10.sh` en un contenedor `almalinux:10`: arma el RPM y corre todas
-  las pruebas como usuario sin privilegios. Puede correrlo igual en su equipo, dentro de un
-  contenedor `almalinux:10` montado sobre el repositorio.
+- La CI corre `.github/ci/deb13.sh` en un contenedor `debian:13`: construye el paquete con
+  `dpkg-buildpackage`, lo revisa con lintian, lo instala y corre todas las pruebas como usuario
+  sin privilegios. Puede correrla igual en su equipo, desde el directorio que contiene el
+  repositorio y sus repositorios hermanos:
+  `docker run --rm --privileged -v "$PWD:/w" -w /w/<repositorio> debian:13 bash .github/ci/deb13.sh`.
 - Las pruebas no deben depender de herramientas que solo existan en su equipo ni de acceso a la
   red, salvo las que lo declaran en `.github/ci/skip`.
-- El código PHP debe funcionar con PHP 8.3, 8.4 y 8.5.
+- El código PHP debe funcionar con PHP 8.4, la versión de Debian 13.
 - Los cambios del entorno Docker de `tlania-distro` se verifican con `make -C docker smoke`.
+
+Cómo está hecha Tlania, cómo se construye toda la distribución (paquetes, repositorio, ISO) y qué
+prueba corre dónde: [docs/desarrollo.md](docs/desarrollo.md). Para tocar `debian/`:
+[guía de empaquetado](docs/debian/packaging-guide.md).
+
+## Versión con soporte
+
+Mientras Tlania sea alfa solo existe el canal de pruebas `tlania-13-testing`: los cambios se
+hacen sobre `main` y llegan en la siguiente versión de ese canal. No hay ramas de mantenimiento de
+versiones anteriores.
 
 ## Idioma
 

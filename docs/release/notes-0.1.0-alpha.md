@@ -39,6 +39,11 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 | MariaDB | 11.8 de Debian |
 | Versión del producto | `0.1.0-alpha.2`; en los paquetes, con la tilde de Debian: `tlania-release` `0.1.0~alpha2` |
 | Componentes de Tlania | Cada paquete `tlania-*` lleva su propia numeración; "Tlania 0.1.0-alpha.2" es la versión del producto |
+| Paquetes de la ISO | `<<T20.7: recuento de packages.tsv de la ISO publicada: total, origen debian + debian-security, origen tlania>>` |
+
+Las versiones de esta tabla se confirman con la ISO publicada (`asterisk -V`, `php -v`,
+`mariadb --version` y `uname -r` en un sistema instalado desde ella, y la columna de origen de
+`packages.tsv`).
 
 La etapa `alpha` se escribe con tilde en los paquetes (`0.1.0~alpha2`) para que la versión estable
 `0.1.0` siempre se instale como actualización.
@@ -124,6 +129,15 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
   ([Firewall, fail2ban y portknock](../manual/09-firewall-fail2ban-portknock.md)).
 - **AppArmor:** queda como lo distribuye Debian; Tlania no añade perfiles propios en esta alfa
   ([AppArmor](../manual/10-apparmor.md)).
+- **Servidor web:** Apache corre como `www-data` y la interfaz web corre en un pool propio de
+  php-fpm (`tlania`, PHP 8.4) como usuario `asterisk`, por el socket `/run/php/tlania-fpm.sock`.
+- **Red:** la administra NetworkManager (en lugar de `ifupdown`); las pantallas de red de la
+  interfaz web trabajan sobre él.
+- **Hardware:** cualquier procesador x86-64 de 64 bits (amd64); Asterisk se compila sin
+  instrucciones de un modelo de CPU concreto, así que no se exige AVX ni un nivel x86-64-v2 o
+  superior. Probado en máquinas virtuales con CPU genérica `qemu64` (x86-64-v1), `Nehalem`
+  (x86-64-v2) y la CPU del anfitrión, con BIOS, UEFI y UEFI con Secure Boot
+  ([Requisitos](../manual/01-requisitos.md)).
 - **Sin chan_sip:** Asterisk 24 solo tiene PJSIP; las troncales y extensiones `chan_sip` se
   recrean como PJSIP ([equivalencias](../manual/12-troncales.md#equivalencias-chan_sip--pjsip)).
 - **Asterisk tras una actualización:** nunca se reinicia solo; queda la marca «reinicio pendiente»
@@ -157,20 +171,41 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 ## Límites conocidos
 
 - **Prueba de concepto:** no apta para producción; solo en el canal `tlania-13-testing`.
+- **Corte durante el primer arranque:** si la instalación de la PBX (`install_amp`) se interrumpe
+  a mitad, el siguiente intento falla una vez (`Unknown Setting`) y el reintento termina bien; el
+  primer arranque reintenta solo.
+- **Arranque UEFI en máquinas virtuales:** con el firmware OVMF, el arranque desde la ISO a veces
+  no lee el cargador (`Device Error`); reiniciar la máquina virtual lo resuelve.
+- **Nombre del servidor de correo:** la instalación desde la ISO se hace sin red y Postfix queda
+  con `myhostname = <equipo>.UNKNOWN`. Antes de enviar correo hacia Internet, fije el nombre
+  completo: `postconf -e myhostname=pbx.ejemplo.com` y `systemctl reload postfix`.
 - **Sin actualización en sitio:** desde Issabel solo por exportación e importación a un Tlania
   nuevo. Entre compilaciones alpha no se promete otra ruta que `apt full-upgrade`; una compilación
   alpha puede exigir reinstalar.
 - **Migración desde Issabel 4 y 5:** de mejor esfuerzo; la exportación se probó en contenedores y
   la importación desde esos sistemas no se ha ensayado.
 - **Voz de Tania:** la confirmación de que el plan de la cuenta de ElevenLabs permite redistribuir
-  el audio está pendiente.
+  el audio está pendiente. Las locuciones `.wav` y `.sln16` no se incluyen; los tonos y silencios
+  solo existen en GSM.
+- **Migración, zona horaria y firewall:** ponga en el Tlania nuevo la misma zona horaria que en el
+  sistema antiguo antes de importar (el historial de llamadas guarda la hora local sin zona). El
+  estado del firewall viaja con los datos: si estaba inactivo en el sistema antiguo, las reglas
+  importadas no se cargan hasta activarlo.
 - **DAHDI:** opcional y experimental, fuera del metapaquete `tlania`; ninguna tarjeta telefónica
   (FXO/FXS, E1/T1) se ha probado todavía con puertos reales. Use pasarelas SIP.
-- **Sin probar:** proveedor SIP por Internet y correo hacia Internet.
+- **Sin probar:** proveedor SIP por Internet, correo hacia Internet, certificado de Let's Encrypt
+  desde la interfaz web y la instalación desde una memoria USB en un equipo físico (las pruebas de
+  instalación se hicieron en máquinas virtuales).
+- **Validación pendiente en el laboratorio:** la batería completa del servidor real, el recuento
+  de denegaciones de AppArmor, la tabla de procesadores en equipos del laboratorio y la
+  actualización con `apt` contra el repositorio publicado.
 - **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
 - **GeoIP:** el filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita).
 - **Repositorio en línea:** se activa con la publicación (`<<T20.7: repositorio publicado>>`);
-  hasta entonces los sistemas instalados no pueden actualizar en línea.
+  hasta entonces `apt-get update` informa que falta el `Release` de `tlania-13-testing` y los
+  sistemas instalados no reciben paquetes de Tlania en línea (los de Debian se actualizan igual).
+- **Purgar Tlania:** `apt-get purge` conserva a propósito las bases de datos, las contraseñas, el
+  certificado y los datos de Asterisk y del correo; la lista y cómo borrarlos está en el manual.
 
 Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md).
 
@@ -209,7 +244,13 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Asterisk 24.0.0, pjproject 2.17 | `tlania-asterisk/sources/tlania-asterisk.sha256`; `tlania-asterisk/debian/changelog` |
 | PHP 8.4 (`php8.4-fpm`) | [`docs/manual/README.md`](../manual/README.md) ("Convenciones") |
 | MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
-| Núcleo 6.12, DAHDI, límites, comportamientos de Asterisk tras una actualización | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
+| Núcleo 6.12, DAHDI, límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación pendiente | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
+| Debian 13.8 (netinst), núcleo 6.12.118, PHP 8.4.28, MariaDB 11.8.9, origen de cada paquete (construcción local del 2026-11-23, se sustituye por la ISO publicada) | `packages.tsv` de la última ISO construida (cabecera y filas `linux-image-amd64`, `php8.4-cli`, `mariadb-server`) |
+| Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
+| NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
+| CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | `odd/tasks/tlania-debian13.md` L84 (matriz de la ISO en QEMU local); [`01-requisitos.md`](../manual/01-requisitos.md) |
+| Arranque UEFI con `Device Error`; `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07, FX-08 (abiertos) |
+| Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
 | Firewall nftables, fail2ban, portknock | [`09-firewall-fail2ban-portknock.md`](../manual/09-firewall-fail2ban-portknock.md) |
@@ -226,3 +267,4 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Marcador | Lo completa |
 |---|---|
 | `<<T20.7: fecha de publicación>>`, `<<T20.7: nombre de la ISO>>`, `<<T20.7: suma SHA-256 de la ISO>>`, `<<T20.7: URL de descarga>>`, `<<T20.7: repositorio publicado>>` | T20.7 (la suma es la de la ISO que se publique; la de la última construcción del laboratorio no se fija aquí) |
+| `<<T20.7: recuento de packages.tsv …>>` y la confirmación de la tabla de versiones | T20.7, con el `packages.tsv` de la ISO publicada y un sistema instalado desde ella |
