@@ -22,6 +22,18 @@ Congelada el 2026-11-21 por la decisión D22 (base Debian 13 + Asterisk 24 LTS).
 
 `git checkout el10-final` en el repositorio y después `.github/ci/el10.sh` dentro de un contenedor `almalinux:10` (véase `docs/installer/README.md` en esa etiqueta para la ISO). Las salidas de construcción del laboratorio se borraron; solo quedan las etiquetas y la copia de la ISO.
 
+## Trampas de la línea EL10 (retiradas de `Tlania/CLAUDE.md`)
+
+Reglas de trabajo que valían solo para la línea AlmaLinux 10 / RPM. Describen lo que hay en la etiqueta `el10-final`; no aplican a la línea Debian 13.
+
+- Empaquetado RPM: cada componente tenía un `*.spec` en la raíz (`tlania-<x>.spec`, `tlaniaPBX.spec`); `build/2.5`, `build/4.0`, `build/6.0` eran árboles de spec heredados que no se editaban. Los paquetes `tlania-*`/`tlaniaPBX` llevaban `Obsoletes`/`Provides` de los antiguos `issabel-*`/`issabelPBX` (D5, sustituida por D22); la licencia y el historial `%changelog` se conservaban.
+- CI: `.github/workflows/el10.yml` + `.github/ci/el10.sh` (iguales en todos los repositorios de componentes; se editaba una copia y se sincronizaban todas): construía el RPM en `almalinux:10` y ejecutaba las pruebas como usuario sin privilegios, con PHP 8.4 de AppStream y 8.5 de Remi. Archivos por repositorio: `.github/ci/deps`, `.github/ci/skip`, `.github/ci/asroot`.
+- Ramas: el renombre de la Fase 6 se hizo en la rama `tlania` de todos los repositorios a la vez; `main` conservaba los nombres de Issabel (`issabelpbx.log`, `IssabelSmarty`) hasta el cambio conjunto de T7.12.
+- EL10: la base de cyrus-sasl está en `/etc/sasl2/sasldb2`; MariaDB corre como `mariadbd`; dnf no resuelve los requisitos de archivo `/bin/*` ni `/sbin/*` (usrmerge): se requieren paquetes.
+- SELinux: política CIL propia (`tlania-framework/additionals/usr/share/tlania/selinux/tlania.cil`, notas en `tlaniaPBX/docs/modernization/install-el10/selinux.md`, página `docs/manual/10-selinux.md` del manual EL10).
+- Pila Docker EL10 (`docker/` en `el10-final`): capas `tlania/base:alma10` → `tlania/pbx:alma10-ast24.0.0` → `tlania/framework` → `tlania/tlaniapbx` → capas de módulos (`pbxmodule`, `systemmodule`, `myextension`, `reportsmodule`, `securitymodule`, `agendamodule`, `emailmodule`, `endpointconfig`, `smallmodules`, `controlpanel`, todas `:alma10`); contexto de construcción de `framework` y `tlaniapbx` = raíz del espacio de trabajo (`context: ../..`, `Dockerfile.dockerignore` por Dockerfile); dentro de cada build un repositorio tenía su nombre corto sin `tlania-` (`/src/pbx`) y su spec en `/src/<x>/tlania-<x>.spec`; unidades de primer arranque `tlania-docker-init` y `tlania-<capa>-init`.
+- ISO: kickstart `iso/tlania.ks` con los RPM descargados por `iso/fetch-rpms.sh` (`iso/Containerfile`, `iso/test-install.sh`); la guía está en `docs/installer/README.md` de esa etiqueta.
+
 ## Reutilizado por el plan v3
 
 El renombre, todo el código PHP/JS, la lógica de las pruebas y las compuertas, la limpieza de artes gráficas y licencias, la clave de firma (si pasa apt 3.0/sqv), el arnés de pruebas de instalación con QEMU, el contrato del primer arranque, la lógica de respaldo de `tlania-migrate-from-issabel --prepare` (base de `tlania-export`).
