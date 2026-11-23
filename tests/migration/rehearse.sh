@@ -143,7 +143,7 @@ st_snap_src() {
     local imap=""
     if [ -n "${IMAP_ACCOUNTS:-}" ]; then
         mig_local "stage IMAP accounts" mkdir -p "$OUT/.imap"; mig_local "stage IMAP accounts" cp "$IMAP_ACCOUNTS" "$OUT/.imap/accounts"
-        mig_put source "$OUT/.imap" "$RWORK/imap"; imap="--imap-accounts $RWORK/imap/accounts"
+        mig_put source "$OUT/.imap" "$RWORK/imap"; mig_local "clean stage" rm -rf "$OUT/.imap"; imap="--imap-accounts $RWORK/imap/accounts"
     fi
     mig_root source "snapshot of the migrated state (source)" "rm -rf $RWORK/snap-src; $RWORK/snapshot.sh --side source --map $RWORK/path-map.tsv --out $RWORK/snap-src $imap; rm -rf $RWORK/imap"
 }
@@ -205,7 +205,13 @@ probe_target() { # local output file
 }
 
 snap_target() { # name
-    mig_root target "snapshot of the target ($1)" "rm -rf $RWORK/$1; $RWORK/snapshot.sh --side target --system --map $RWORK/path-map.tsv --out $RWORK/$1"
+    local imap=""
+    # the same IMAP logins as the source snapshot, so mail-spool compares the message counts
+    if [ -n "${IMAP_ACCOUNTS:-}" ]; then
+        mig_local "stage IMAP accounts" mkdir -p "$OUT/.imap"; mig_local "stage IMAP accounts" cp "$IMAP_ACCOUNTS" "$OUT/.imap/accounts"
+        mig_put target "$OUT/.imap" "$RWORK/imap"; mig_local "clean stage" rm -rf "$OUT/.imap"; imap="--imap-accounts $RWORK/imap/accounts"
+    fi
+    mig_root target "snapshot of the target ($1)" "rm -rf $RWORK/$1; $RWORK/snapshot.sh --side target --system --map $RWORK/path-map.tsv --out $RWORK/$1 $imap; rm -rf $RWORK/imap"
     mig_get target "$RWORK/$1" "$OUT/$1"
 }
 

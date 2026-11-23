@@ -3,7 +3,8 @@
 #
 #   source_unchanged.sh snapshot OUT.tsv [--exclude DIR]... [--root R]
 #       sha256, mode, owner and mtime of every file, directory and link of the local root
-#       filesystems of the host (ext2/3/4, xfs, btrfs; each walked with -xdev), or of R only.
+#       filesystems of the host (ext2/3/4, xfs, btrfs, and overlay: the root of a container
+#       source; each walked with -xdev), or of R only.
 #       Paths under an --exclude directory (the output directory of the export, the working
 #       directory of the harness) are left out.
 #   source_unchanged.sh compare BEFORE.tsv AFTER.tsv
@@ -25,6 +26,19 @@ ALLOWED=(
     '^/run/|runtime state (tmpfs; listed only when /run is a disk directory)'
     '^/var/spool/postfix/|mail queue of Postfix'
     '^/var/www/db/samples\.db$|time series of the dashboard sampler (written every minute by cron)'
+    # found by the negative control on the live EL10 source of T18.5 (two snapshots, no export);
+    # a pattern cannot contain "|" (it separates the pattern from its reason)
+    '^/var/www/db$|directory mtime: the sampler creates and removes the samples.db journal every minute'
+    '^/var/lib/asterisk$|directory mtime: the astdb journal is created and removed on every write'
+    '^/var/lib/asterisk/astdb\.sqlite3[-a-z]*$|astdb: Asterisk writes registrations and runtime keys'
+    '^/var/spool/asterisk/outgoing(/.*)?$|call files that the time-condition cron job of tlaniaPBX writes every minute'
+    '^/var/spool/asterisk/tmp(/.*)?$|staging directory of those call files'
+    '^/var/spool/mail(/.*)?$|local mail delivered to root by cron jobs'
+    '^/var/lib/rsyslog(/.*)?$|rsyslog journal cursor (imjournal.state)'
+    '^/var/lib/imap/socket(/.*)?$|Cyrus runtime sockets (idle.PID come and go with each IMAP session)'
+    # found around the real export of T18.5 (EL10 source): read-only effects of the export itself
+    '^/usr/lib/sysimage/rpm/rpmdb\.sqlite-shm$|SQLite shared-memory index of the rpm database: every reader (rpm -qa for the package list) rewrites it; the database file itself must not change'
+    '^/var/tmp$|directory mtime only: tlania-export and the harness create their scratch under TMPDIR and remove it'
 )
 
 usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
@@ -45,7 +59,7 @@ snapshot() {
         tops=("$root")
     else
         while read -r _ fs type _; do
-            case $type in ext2|ext3|ext4|xfs|btrfs) tops+=("$fs") ;; esac
+            case $type in ext2|ext3|ext4|xfs|btrfs|overlay) tops+=("$fs") ;; esac
         done < /proc/mounts
     fi
     local -a prune=()
@@ -86,7 +100,9 @@ compare() {
               if (o[7] != $7) w = w " content"
               print "- " $1 ":" w
           } }
-        END { for (p in b) if (!(p in a) && p !~ allow) print "- " p ": removed" }' "$before" "$after" | sort)
+        END { for (p in b) if (!(p in a) && p !~ allow) print "- " p ": removed" }' "$before" "$after" | sort; exit "${PIPESTATUS[0]}")
+    # fail closed: an awk error (a bad pattern) must never read as "no difference"
+    [ $? -eq 0 ] || { echo "source_unchanged: FAIL (compare error)"; return 1; }
     if [ -z "$res" ]; then
         echo "source_unchanged: PASS ($(wc -l < "$before") entries; allowed: $(printf '%s\n' "${ALLOWED[@]}" | cut -d'|' -f1 | paste -sd' ' -))"
         return 0
