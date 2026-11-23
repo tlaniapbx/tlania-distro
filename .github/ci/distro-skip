@@ -1,0 +1,6 @@
+# Suites that .github/ci/distro-tests.sh does not run: "<repo-relative path>  # reason".
+# Each one needs something the CI container does not have (network, QEMU/KVM, Docker, a built
+# ISO, a lab VM). Run them by hand where that exists (see the header of each file).
+iso/tests/iso_layout_test.sh  # needs a built ISO and netinst image as arguments (the output of an ISO build)
+netinstall/tests/test-netinstall.sh  # needs a target host or VM reached over the network
+rename/gate/no_issabel_test.sh  # a gate run on a code repository (REPO_DIR), not a self-test: on tlania-distro it lists the credits and migration docs

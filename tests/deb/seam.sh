@@ -235,7 +235,7 @@ phase_purge_all() {
     [ -z "$(installed_tlania)" ] && ok "no tlania package left" || bad "left: $(installed_tlania | xargs)"
     # D1: apt purges in an order of its own; every module purge request is served all the same
     local left m on="" marks
-    left=$(ls -A /var/lib/tlania/modules 2>/dev/null | xargs)
+    left=$(find /var/lib/tlania/modules -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)
     [ -z "$left" ] && ok "D1: no module record, snapshot or purge request left in /var/lib/tlania/modules" \
         || bad "D1: left in /var/lib/tlania/modules: $left"
     # D3: what tlania-framework turned on in Apache and PHP goes with its purge (apache2 stays)
@@ -248,7 +248,7 @@ phase_purge_all() {
         [ -z "$marks" ] && ok "D3: no apache2 state marker of them" || bad "D3: markers left: $marks"
     fi
     marks=$(find /var/lib/php/modules /etc/php \( -name tlania -o -name tlania-timezone -o -name '*-tlania.ini' \
-        -o -name '*-tlania-timezone.ini' \) 2> /dev/null | xargs)
+        -o -name '*-tlania-timezone.ini' \) -printf '%p ' 2> /dev/null)
     [ -z "$marks" ] && ok "D3: no PHP state of tlania/tlania-timezone" || bad "D3: PHP state left: $marks"
 }
 
