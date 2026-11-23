@@ -1,146 +1,283 @@
-# Tlania installer: ISO, kickstart, netinstall, install test
+# Tlania installer: ISO, preseed, netinstall, install test
 
-Plan: `odd/tasks/tlania-distro/phase-09-installer.md` (T9.4-T9.8). Prototype evidence:
-[prototypes.md](prototypes.md). Results of the runs: [results.md](results.md).
+Developer guide to the Debian 13 installer of Tlania 0.1.0 alpha. Plan:
+`odd/tasks/tlania-debian13/phase-17-installer.md` (T17.1-T17.6). Results of the runs:
+[results.md](results.md). The ISO internals (layout, stages, preseed) are also described in
+Spanish in [../../iso/README.md](../../iso/README.md).
 
-Large files never go into a repository: inputs, ISOs, VM disks and logs live under
-`/home/desarrollo/tlania-lab/iso/`.
+Large files never go into a repository: the netinst, the ISO, the work cache, VM disks, run
+directories and logs live outside every worktree.
+
+## Overview
+
+- **ISO** (`iso/build-iso.sh`): the official `debian-13.x.y-amd64-netinst.iso` replayed with
+  `xorriso -boot_image any replay`. Shim, GRUB, the kernel, `efi.img` and the netinst's initrds
+  stay byte-identical, so Secure Boot keeps working. Added: `/tlania/` (two signed pools as tar
+  files, the Tlania keyring, an extra preseed initrd, preseed stage 2), `LICENSE`, `NOTICE`,
+  `SOURCES.md`, `packages.tsv`. Replaced: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg`,
+  `md5sum.txt`. Volume label `TLANIA-0-1-ALPHA-AMD64`. The install needs no network.
+- **Install** (`iso/preseed/`, `iso/late/`): debian-installer runs unmodified. The default path is
+  attended (es_MX / latam / America/Mexico_City preselected; host name, passwords, disk and every
+  partitioning confirmation asked). An answers medium (`TLANIAANS`) makes it unattended.
+- **Netinstall** (`netinstall/tlania-netinstall.sh`): turns a clean, running Debian 13 amd64
+  into Tlania over the network with the same package set (`apt-get install tlania`).
+- **Install test**: `lab/qemu-iso-install.sh` (local QEMU/KVM) and `lab/pve-iso-install.sh`
+  (Proxmox lab) install the ISO with an answers medium and run the guest checks and batteries.
 
 ## Files
 
 | Path | What |
 |---|---|
-| `iso/Containerfile` | build image `tlania/isobuild:alma10` (AlmaLinux 10 + EPEL/CRB, lorax, xorriso, isomd5sum, createrepo_c, pykickstart, rpm-sign, ShellCheck, dosfstools/mtools) |
-| `iso/fetch-rpms.sh OUTDIR` | Tlania RPM inputs: newest green CI artifact `rpms-<repo>-<sha>` of each repository in `iso/lists/rpm-sources.list` (+ `tlania-asterisk` 24.0.0-2 from the lab build), `OUTDIR/inputs.tsv` with run and commit |
-| `iso/build-iso.sh` | the ISO build (T9.4), see below |
-| `iso/tlania.ks` | product kickstart (T9.5) |
-| `iso/installer/updates/` | Anaconda updates image: `.buildstamp` (`Product=Tlania`, `Version=10.3`), profile `tlania` |
-| `iso/lists/pinned-packages.list` | AppStream PHP 8.4 package names (single source; copies in `tlania.ks` and the netinstall, checked by `iso/tests/lists_test.sh`) |
-| `iso/lists/installer-packages.list` | packages Anaconda adds by itself (bootloader, storage tools, firmware, guest agents) |
-| `iso/lists/component-names.conf` | the only place with pre-rename component names (answers file, firewall table, units); Phase 6 edits only this file |
-| `iso/test-install.sh` | automated install test in QEMU/KVM (T9.8) |
-| `iso/lib/guest-checks.sh` | checks run as root on the installed guest |
-| `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | adapters so the existing batteries run against a guest (see T9.8) |
-| `iso/fetch-ovmf.sh` | Secure Boot firmware for QEMU (AlmaLinux edk2-ovmf, Microsoft keys enrolled) |
-| `netinstall/tlania-netinstall.sh` | network install on an existing AlmaLinux 10 (T9.7) |
-| `netinstall/tests/test-netinstall.sh` | netinstall test on a clean AlmaLinux 10.3 QEMU guest |
+| `iso/build-iso.sh` | the ISO build: stages `input`, `closure`, `pool`, `iso`; `--help` prints its usage |
+| `iso/lib/iso-build.sh` | functions shared by the build and its tests (pinned fingerprints, netinst verification, closure checks, `packages.tsv` rows, `md5sum.txt`, product version) |
+| `iso/packages/installer-extras.list` | packages d-i adds by itself beyond the base system, tasksel and `tlania` (kernel, boot loader chain, LVM, locales, guest agents, microcode); resolved into the closure |
+| `iso/packages/installer-alternatives.list` | packages that conflict with `installer-extras.list` (e.g. `grub-pc`); each resolved on its own with the base system |
+| `iso/lists/component-names.conf` | first boot contract names (answers file and keys, markers, firewall table, product files); the only place the tests read them from |
+| `iso/preseed/preseed.cfg` | the preseed, packed as `/preseed.cfg` into the extra initrd `/tlania/preseed.gz` |
+| `iso/preseed/stage2.cfg` | preseed stage 2, loaded from `/cdrom/tlania/stage2.cfg` once the medium is mounted; runs `early.sh cdrom` |
+| `iso/preseed/early.sh` | `preseed/early_command`: answers medium lookup, apt-setup generator install, workaround for Debian bug #1110957 |
+| `iso/preseed/55tlania-pool` | apt-setup generator: copies the two pools from the medium to `/var/lib/tlania/pool` on the target |
+| `iso/preseed/debconf-product.cfg` | package debconf answers; included by the preseed and embedded in the netinstall |
+| `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` | UEFI and BIOS boot menus of the ISO |
+| `iso/late/late-di.sh` | `preseed/late_command` in the d-i ramdisk: answers medium handover, then `in-target.sh` |
+| `iso/late/in-target.sh` | the part of `late_command` that runs inside the installed system |
+| `iso/sbom.sh` | SPDX 2.3 JSON SBOM from `packages.tsv` |
+| `iso/sources-list.sh` | `SOURCES.md` from `packages.tsv` |
+| `iso/fetch-ovmf.sh` | Debian's OVMF for the QEMU tests (with and without Secure Boot, Microsoft keys enrolled) |
+| `iso/lib/guest-checks.sh` | checks run as root on an installed guest after the first boot; ends with `RESUMEN: PASS=n FAIL=m` |
+| `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | adapters so the GUI batteries and the real-server battery run against a guest |
+| `iso/tests/*.sh` | build tests, see [Test](#test) |
+| `iso/deb13/` | record of the S-ISO spike (T13.3); not used to build |
+| `lab/iso-answers.sh` | run directory and `TLANIAANS` answers medium for one test install |
+| `lab/qemu-iso-install.sh` | unattended install in local QEMU/KVM, first boot, checks, optional stages |
+| `lab/qemu-iso-stages.sh` | GUI batteries and the real-server battery against an installed guest |
+| `lab/guest-online-sources.sh` | test-only APT source changes on the guest before the online stages |
+| `lab/qemu-iso-attended.py` | attended install driven at the console (QMP screendump + tesseract) |
+| `lab/pve-iso-install.sh` | unattended install on a new Proxmox lab VM (lab row of the matrix) |
+| `tests/install/qemu_harness_test.sh` | the QEMU harness without starting a guest (usage, refusals, screen rules, summary parsing) |
+| `netinstall/tlania-netinstall.sh` | network install on an existing Debian 13 |
+| `netinstall/tests/preconditions_test.sh` | the netinstall's refusals and its embedded `debconf-product.cfg` copy, with stubs |
+| `netinstall/tests/test-netinstall.sh` | netinstall end to end on a clean Debian 13 (docker, QEMU, SSH or LXC target) |
 
-## Build the ISO (T9.4)
+Other files under `iso/` that this table does not list (`iso/Containerfile`, `iso/fetch-rpms.sh`,
+`iso/test-install.sh`, `iso/tlania.ks`, `iso/installer/`, `iso/prototypes/`,
+`iso/lists/{installer-packages,pinned-packages,rpm-sources}.list`) are not part of this installer
+and are removed from `main` by Phase 17.
 
-```sh
-cd tlania-distro
-GH_TOKEN="$GITHUB_API_KEY" iso/fetch-rpms.sh /home/desarrollo/tlania-lab/iso/inputs
-DOCKER="sudo docker" iso/build-iso.sh --rpms /home/desarrollo/tlania-lab/iso/inputs/rpms \
-    --inputs /home/desarrollo/tlania-lab/iso/inputs/inputs.tsv \
-    --out /home/desarrollo/tlania-lab/iso/out --keys /home/desarrollo/tlania-lab/keys/signing
-```
+## Build inputs
 
-Steps (all in the privileged build container, as root):
-
-1. **Boot ISO.** AlmaLinux 10.3 x86_64 *boot* ISO (953 MB; the minimal ISO alone is ~2 GB and
-   would push the result well over the 2 GiB U6 limit). `CHECKSUM` is clearsigned: the script
-   requires a `VALIDSIG` by the pinned key `EE6DB7B98F5BF5EDD9DA0DE5DEE5C11CC2A1E572` and takes the
-   SHA-256 only from the signed text (`gpg --decrypt`), then compares it with the ISO.
-2. **Tlania RPMs signed** with the subkey `F612214267D887A14FCB03FA8FB57350DD0CF4F7`
-   (`rpmsign --define "_gpg_name <fpr>!"`, SHA-512, loopback passphrase file) in a throwaway
-   `GNUPGHOME` under `mktemp` inside the container, shredded on exit. The keys directory is
-   mounted read-only; nothing secret reaches the ISO or a repository.
-3. **Closure**: `dnf install --downloadonly` into an empty `--installroot` of
-   `@minimal-environment`, `tlania`, `installer-packages.list` and `pinned-packages.list`, with
-   `excludepkgs=php*-8.3.*`; the result must contain `almalinux-release-10.3`.
-4. **Signatures**: every RPM is checked with `rpmkeys --checksig` against one vendor key at a
-   time (separate rpm databases: AlmaLinux, EPEL 10, Tlania) and must print
-   `digests signatures OK` (an unsigned RPM prints `digests OK` and exits 0, so the exit code alone
-   is not enough). Anything else is rejected; no PHP 8.3 build and no Remi RPM may appear. The
-   origin of each package goes to `packages.tsv`.
-5. `createrepo_c -g` with the AlmaLinux BaseOS comps plus `comps/comps-tlania.xml` (group `tlania`).
-6. **mkksiso**: kickstart, media repository at `<ISO>/tlania`, `LICENSE`, `NOTICE`, `SOURCES.md`,
-   `packages.tsv` at the ISO root, updates image, volume `TLANIA-0-1-ALPHA-X86_64`, `inst.profile=tlania`,
-   boot menu rewritten with `-R` (mkksiso replaces per line, in order); `implantisomd5`.
-7. Boot menus extracted and checked (no AlmaLinux title, `inst.ks` on every entry, default entry
-   text mode), `checkisomd5`, `SHA256SUMS` + detached `SHA256SUMS.asc` verified with the public key.
-
-`--brand-artwork DIR` (off by default, D2, until AlmaLinux answers U2) merges `DIR` into the
-updates image, e.g. `usr/share/anaconda/pixmaps/{sidebar-logo,sidebar-bg,topbar-bg}.png`.
-
-Boot menu (BIOS and UEFI):
-
-| # | Entry | Kernel arguments added |
+| Input | Option | How it is trusted |
 |---|---|---|
-| 1 (default) | Install Tlania 0.1.0 alpha | `inst.text` |
-| 2 | Install Tlania 0.1.0 alpha (graphical) | `inst.graphical` |
-| 3 | Test this media & install Tlania 0.1.0 alpha | `rd.live.check inst.text` (was the FIPS entry: FIPS mode is of no use on a PBX whose SIP digest authentication is MD5) |
-| Troubleshooting | Install Tlania 0.1.0 alpha in basic graphics mode; Rescue a Tlania system | `nomodeset`; `inst.rescue inst.text` |
+| Debian netinst | `--netinst debian-13.x.y-amd64-netinst.iso` with `SHA512SUMS` and `SHA512SUMS.sign` in the same directory | the signature of `SHA512SUMS` is checked first against the pinned Debian CD key `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` (from `--cd-keyring`, or the `debian-keyring` package fetched through apt); the ISO's sha512 is then read only from that signed file |
+| Tlania packages | `--repo DIR\|URL`: a directory of `.deb` files (`*-dbgsym_*` skipped), a published aptly tree with `dists/tlania-13-testing`, or its URL | must contain `tlania-archive-keyring`, whose primary key must be `A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`; a tree is fetched and verified by apt; any package not named `tlania*`/`tlaniapbx*` kills the build |
+| Debian archive | `--snapshot YYYYMMDDTHHMMSSZ` (snapshot.debian.org), or nothing (deb.debian.org now) | apt verifies the signed `InRelease`; every downloaded file is checked against the sha256 of the signed index |
+| Signing key | `--keys DIR` with `tlania-signing-subkey-secret.asc` and `passphrase.txt` | read on the host only, into a throwaway `GNUPGHOME` (SHA-512 preferences) shredded on exit; never mounted into a container, never on a command line; subkey `F612214267D887A14FCB03FA8FB57350DD0CF4F7` |
+| Product set | `--install "PKG..."` (default `tlania`) | package names validated; recorded in the `packages.tsv` header |
 
-Every entry also gets `inst.profile=tlania`, `inst.ks=hd:LABEL=TLANIA-0-1-ALPHA-X86_64:/tlania.ks` and
-`inst.updates=...`.
+The product version comes from the `tlania-release` package in `--repo`: `0.1.0~alpha2` gives
+`tlania-0.1.0-alpha.2-amd64.iso` and the default `--tag v0.1.0-alpha.2`.
 
-## Kickstart (T9.5)
-
-`iso/tlania.ks` is a partial kickstart: the installer asks for the disk, network and host name and
-the root password (or an administrator user); language `es_MX.UTF-8` (+ `en_US`), keyboard
-`latam` (+ `us`) and time zone `America/Mexico_City` are preset and can be changed in the hub.
-SELinux enforcing; firewalld enabled with SSH, HTTP/HTTPS, SIP/SIPS, IAX2 4569/udp and RTP
-10000-20000/udp until the first boot loads the Tlania firewall; services of the baseline enabled;
-source `file:///run/install/repo/tlania` (T9.1). `%post` (log `/root/tlania-install.log`, no
-secrets): `excludepkgs=php*-8.3.*` in `/etc/dnf/dnf.conf [main]` and CRB enabled
-(install-steps-map rows 3 and 15); the media repository is not persisted by Anaconda, the first boot
-marker comes from its package.
-
-**Unattended installs**: a disk or USB stick with the file system label `TLANIAKS` holding
-`tlania-extra.ks` is included by the kickstart (`%pre` copies it to `/tmp/tlania-extra.ks`;
-`/run/tlania-ks` keeps the stick mounted for its `%post --nochroot`). Without it the include is
-empty. The automated test uses this; it needs physical access, like any boot medium.
-
-Validate: `docker run --rm -v "$PWD:/d:ro" tlania/isobuild:alma10 ksvalidator -v RHEL10 /d/iso/tlania.ks`.
-
-## Automated install test (T9.8)
+## Build the ISO
 
 ```sh
-DOCKER="sudo docker" iso/test-install.sh --iso /home/desarrollo/tlania-lab/iso/out/tlania-0.1.0-alpha.1-x86_64.iso \
-    --firmware uefi|bios|uefi-sb
+DOCKER="sudo docker" iso/build-iso.sh \
+    --repo DIR|URL --out DIR --keys DIR \
+    --netinst /path/to/debian-13.x.y-amd64-netinst.iso \
+    [--cd-keyring FILE] [--snapshot 20261121T000000Z] [--install "tlania"] \
+    [--stage input|closure|pool|iso] [--work DIR] [--tag TAG] [--no-container]
 ```
 
-- Install with no network; the `TLANIAKS` disk carries the fragment (whole first disk, LVM, random
-  root password, user `usuario` in `wheel`, a per-run root SSH key, `poweroff`) and the first boot
-  answers file with random passwords. Secrets only in the run directory (0700/0600).
-- Boot with QEMU user networking (SSH on `127.0.0.1:<port>`); the first boot reads the answers,
-  sets the passwords and replaces firewalld with the product firewall.
-- Suites: `checks` (`iso/lib/guest-checks.sh`), `pages`, `funca`, `funcb` (the docker batteries
-  `docker/tests/gui_modules_test.sh`, `gui_functional_{a,b}.sh`, with `DOCKER=docker-over-ssh`,
-  which turns `docker exec [-i] C cmd` into `ssh root@guest cmd`), `battery`
-  (`tlaniaPBX/tests/real-server/vm.sh setup 00 01 02 03 04 05 06 11 09 10`, `PSTN=0`, with `ssh`/`scp`
-  shims in `PATH` that add `-F <run>/ssh_config`, so `VM=tlania-guest` resolves to the guest; the
-  battery's `web.sh`, `credentials.txt`, `test.env` and `ipbxweb/formpost.py` are provisioned in
-  its working directory, as the manual install procedure left them on the reference VM).
-- Test sources come from git refs, not the working tree: the real-server battery and the
-  port knocking sample client from `main` of tlaniaPBX / tlania-security (`--battery-ref`,
-  `TLANIAPBX_REPO`, `TLANIA_SECURITY_REPO`), the GUI batteries from `HEAD` of this repository
-  (`GUI_REF`, `TLANIA_DISTRO_REPO`), so the Phase 6 rename work never runs against pre-rename
-  packages. A `[test]` dialplan context (as in the docker stack) is added as fixture.
-- `--stages` also accepts `noinstall` (re-use the disk of the run directory) and `sso-workaround`
-  (diagnostic only, finding F1 of results.md).
-- Test-only changes to the guest: `skip_if_unavailable=1` for the `tlania` repository (the Pages
-  repository is not published yet, Phase 8), the GUI batteries' environment file while they run.
-- Inventory: RPM names and enabled units compared with `docs/baseline/vm-2026-11`
-  ([../baseline/iso-vs-vm.md](../baseline/iso-vs-vm.md)).
+The steps that need Debian tools run in `tlania/deb-build:13` (no privileges, the caller's uid,
+every path mounted at the same place; `IMAGE` overrides the image); signing runs on the host.
+`--no-container` runs everything where it is called (tests and CI inside that image).
+`--stage input` and `--stage closure` need no `--keys`. `--work` (default `<out>/.work`) is kept
+between runs as a download cache.
 
-Secure Boot (`--firmware uefi-sb`): `iso/fetch-ovmf.sh` takes `OVMF_CODE.secboot.fd` +
-`OVMF_VARS.secboot.fd` from AlmaLinux 10's `edk2-ovmf` ("SB enabled, MS certs enrolled"); the host's
-Arch `edk2-ovmf` ships the secboot code but no VARS file with enrolled keys.
+Outputs in `--out`: `tlania-<version>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (detached,
+SHA-512, verified with the public key only), `packages.tsv`, `SOURCES.md`,
+`tlania-<version>-amd64.spdx.json`, `tlania-archive-keyring.asc`, `build.log`. A failed run leaves
+no ISO and no `SHA256SUMS` in `--out`.
 
-## Netinstall (T9.7)
+## How the closure is frozen
+
+1. **Sources.** An unprivileged apt root with `trixie` and `trixie-security` (`main`,
+   `non-free-firmware`) from snapshot.debian.org at `--snapshot` (or deb.debian.org), plus a local
+   index of exactly the Tlania `.deb` files collected by `input`. Any warning from
+   `apt-get update` stops the build.
+2. **Resolve.** Every package of priority required, important and standard, plus `tasksel`,
+   `tasksel-data`, `task-ssh-server` and `iso/packages/installer-extras.list`, with recommends as
+   d-i installs them. `--install` is resolved on its own on top of that set (as pkgsel installs
+   it on the installed base); each line of `installer-alternatives.list` is resolved with the base
+   set alone.
+3. **Download and check.** Every file is downloaded and compared with the sha256 of the signed
+   index; any origin other than `debian`, `debian-security` or `tlania` kills the build.
+4. **Record.** `packages.tsv`: one row per `.deb` on the disc, tab-separated: name, version,
+   origin, sha256, source package, source version. Its header records the netinst file and
+   sha512, the snapshot stamp and the `Date:` of both `Release` files, `--repo`, the install set
+   and the aptly snapshot names. Every Tlania binary is on the disc, pulled in or not.
+5. **Publish.** Two aptly publications: `Origin: Tlania`, suite `tlania-13-testing` (every Tlania
+   binary) and `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso` (the Debian closure).
+   `InRelease` and `Release.gpg` are signed on the host (SHA-512) and verified with the public
+   key; the pool must hold exactly as many `.deb` files as `packages.tsv` has rows. They are
+   shipped as `/tlania/tlania-pool.tar` and `/tlania/debian-pool.tar` (a signed `dists/` tree on
+   the medium breaks `apt-cdrom`).
+
+On the installed system the two pools stay as local, signed APT sources under
+`/var/lib/tlania/pool`; the `cdrom` entry is commented out.
+
+The closure is a picture of trixie at one moment: a later build without `--snapshot` resolves
+other versions. One ISO is therefore built per Debian point release, from that release's netinst
+and a snapshot taken after it.
+
+## Rebuild for a Debian point release
+
+1. Download the new `debian-13.x.y-amd64-netinst.iso` with its `SHA512SUMS` and
+   `SHA512SUMS.sign` from `https://cdimage.debian.org/debian-cd/13.x.y/amd64/iso-cd/` into one
+   directory outside the worktree. Nothing is checked by hand: `input` verifies the signature and
+   the sha512.
+2. Pick a new `--snapshot` stamp (`YYYYMMDDTHHMMSSZ`) on snapshot.debian.org later than the point
+   release, so `trixie` and `trixie-security` include it.
+3. Rebuild into a new `--out` with the new `--netinst` and `--snapshot` (the same `--repo`, or the
+   Tlania tree of the release being built). `--stage closure` first is a cheap way to see the
+   resolved set before signing anything.
+4. Review the `packages.tsv` difference against the previous build, e.g.
+   `diff <(grep -v '^#' OLD/packages.tsv | cut -f1-3) <(grep -v '^#' NEW/packages.tsv | cut -f1-3)`:
+   every added, removed or changed package needs a reason (point release update, security update,
+   new kernel ABI, Tlania change). A change nobody can explain stops the release.
+5. Run the install matrix (below) and require two GREEN runs in a row on every row before the
+   ISO is published; record the numbers in [results.md](results.md).
+
+## Boot menu
+
+Both menus (`iso/preseed/boot/grub.cfg` for UEFI, `iso/preseed/boot/isolinux.cfg` for BIOS) keep
+the netinst's kernel arguments. Timeout 10 s; the first entry is the default.
+
+| # | Entry | Kernel / initrd | Arguments added to the netinst's |
+|---|---|---|---|
+| 1 (default) | Install Tlania 0.1.0 alpha | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 2 | Install Tlania 0.1.0 alpha (graphical) | `/install.amd/vmlinuz`, initrds `/install.amd/gtk/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 3 | Rescue | `/install.amd/vmlinuz`, initrd `/install.amd/initrd.gz` | `rescue/enable=true` (no Tlania preseed) |
+
+GRUB finds the medium by `/.disk/id` (the netinst's `EFI/debian/grub.cfg`), not by the volume
+label.
+
+## Answers medium (unattended install)
+
+A volume labelled `TLANIAANS` (ISO 9660 or FAT) attached at boot. `early.sh` looks for it right
+after `/preseed.cfg` is read and again once the installation medium is mounted (stage 2), so a
+device that appears late is still found.
+
+| File on the volume | Effect |
+|---|---|
+| `tlania-answers.cfg` (required) | loaded with `debconf-set-selections`; holds what the attended path asks: host name, root and user passwords (crypted), disk, partitioning confirmations, power-off at the end |
+| `firstboot.answers` (optional) | installed as `/etc/tlania-firstboot.answers` (root, 0600); keys `TLANIA_MARIADB_PASSWORD`, `TLANIA_ADMIN_PASSWORD` |
+| `late.sh` (optional) | run inside the installed system at the end of `late_command` |
+
+Without the volume, without `tlania-answers.cfg` on it, or when the file does not load, nothing
+changes and the install stays attended. An answers disc in an optical drive is detached from
+the kernel after it is read (apt-setup's `apt-cdrom add` would walk it). `lab/iso-answers.sh`
+writes a test medium.
+
+**Risk:** any machine booted from the Tlania ISO with a `TLANIAANS` volume attached is erased and
+installed without a question. Keep such media to throwaway test guests or an isolated target.
+
+## Test
+
+### Build and harness tests (no guest)
 
 ```sh
-curl -O https://tlaniapbx.github.io/tlania-repo/tlania-netinstall.sh   # once published
-bash tlania-netinstall.sh            # asks before changing anything
+sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<test>.sh
+bash tests/install/qemu_harness_test.sh
+bash netinstall/tests/preconditions_test.sh
+```
+
+| Test | Checks |
+|---|---|
+| `iso/tests/build_inputs_test.sh` | signature of `SHA512SUMS` before the sum; tampering, another key, a missing name and a wrong sha512 fail before any package is downloaded |
+| `iso/tests/closure_test.sh` | unprivileged apt closure; a missing package, a third origin and a wrong sha256 stop the build naming the package |
+| `iso/tests/iso_layout_test.sh ISO NETINST` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, nothing secret on the disc (also the build's last gate) |
+| `iso/tests/preseed_test.sh` | required and forbidden preseed keys, `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium |
+| `iso/tests/lists_test.sh` | names of `iso/packages/*.list` exist in trixie (network), no pre-rename component name in the installer scripts, one copy of the debconf answers |
+| `iso/tests/product_version_test.sh` | ISO file name and default tag from the `tlania-release` version |
+| `iso/tests/sbom_test.sh` | `iso/sbom.sh` and `iso/sources-list.sh` output |
+
+### Install matrix (QEMU/KVM)
+
+```sh
+iso/fetch-ovmf.sh OVMF_DIR                     # once: Debian's OVMF, with and without Secure Boot
+lab/iso-answers.sh RUN_DIR [--disk /dev/vda] [--hostname NAME] [--no-cfg]
+OVMF_SB_DIR=OVMF_DIR lab/qemu-iso-install.sh --run-dir RUN_DIR --iso tlania-<version>-amd64.iso \
+    [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB] [--ssh-port N] [--https-port N] \
+    [--install-timeout S] [--firstboot-timeout S] \
+    [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."]
+```
+
+One run directory per install. `qemu-iso-install.sh` installs with no NIC at all, boots the
+disk with a user-mode NIC restricted to the host (SSH and HTTPS forwarded to `127.0.0.1`), waits
+for the first boot, runs `iso/lib/guest-checks.sh` and saves the inventory (`dpkg-query -W`,
+enabled units). When `--stages` names `pages`, `funca`, `funcb` or `battery`, the guest is booted
+again with an unrestricted NIC and `lab/qemu-iso-stages.sh` runs them. Result:
+`RUN_DIR/summary.txt`, one line per suite and `result GREEN` or `result RED`; exit 0 only when
+everything passed. The guest is left running; stop it with
+`ssh -F none -i RUN_DIR/id_ed25519 -p PORT root@127.0.0.1 poweroff`. Defaults: `--firmware uefi`,
+`--cpu host`, `--stages checks`; `--cpu qemu64` is the x86-64-v1 row and `--cpu Nehalem` the v2
+row. Run at most two guests at a time.
+
+The stages by hand against an installed guest:
+
+```sh
+lab/qemu-iso-stages.sh --run-dir RUN_DIR --ssh-port N [--stages "pages funca funcb battery"] \
+    [--gui-ref REF] [--battery-ref REF] [--battery "setup 00 ..."]
+```
+
+Test sources come from git refs, never from the working trees: the GUI batteries from this
+repository at `--gui-ref` (default `HEAD`), the real-server battery from tlaniaPBX at
+`--battery-ref` (default `debian13`). Test-only changes to the guest are listed in
+`RUN_DIR/stages.txt`.
+
+Matrix rows: firmware `bios`, `uefi`, `uefi-sb` × CPU `host`, `Nehalem`, `qemu64`, each with
+`--stages "checks pages funca funcb battery"`, plus one Proxmox lab row:
+
+```sh
+lab/pve-iso-install.sh VMID --run-dir RUN_DIR --iso VOLID --answers VOLID \
+    [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB] \
+    [--install-timeout S] [--firstboot-timeout S]
+```
+
+Attended install, once per release on a UEFI row (defaults shown, disk and LVM confirmations and
+root password asked, time to the web login measured):
+
+```sh
+lab/qemu-iso-attended.py --run-dir DIR --iso FILE [--firmware uefi|bios] [--ssh-port N] \
+    [--https-port N] [--tessdata DIR] [--max-minutes N]
+```
+
+## Netinstall
+
+```sh
+bash tlania-netinstall.sh                     # asks before changing anything
 bash tlania-netinstall.sh --yes --reboot
+bash tlania-netinstall.sh [--yes] [--reboot] [--repo URL] [--keyring-url URL --keyring-sha256 SUM]
 ```
 
-On AlmaLinux OS 10 x86_64 as root: refuses other systems, warns on a system that is not clean
-(web server, database, PBX or Remi already there), keeps SELinux as it is, imports the release key
-only if its fingerprint is `A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`, installs `epel-release`,
-enables CRB, pins PHP 8.4, installs `tlania-release`, then `@tlania` + the `php8.4-*` list,
-enables the same services and firewall ports as the kickstart. Remi is never configured. A second
-run changes nothing. The first boot runs after the reboot (passwords on the console).
-`--repo URL --key-url URL --no-repo-gpgcheck` point it at a mirror or test repository.
+As root on a clean Debian 13 amd64. It checks the system before writing anything, downloads
+`tlania-archive-keyring` and installs it only when its sha256 matches the pinned value, adds the
+Tlania source (deb822, `Signed-By` that keyring), installs `tlania-release`, applies the copy of
+`iso/preseed/debconf-product.cfg` and runs `apt-get install tlania`. There is no way to skip the
+signature check: a test repository is passed with its own keyring package and sum. A second run
+changes no package and no file under `/etc/apt`. The first boot runs after the reboot. Log:
+`/var/log/tlania-netinstall.log` (0600).
+
+End-to-end test (no `--help`; the usage is the script's header):
+
+```sh
+netinstall/tests/test-netinstall.sh --debs DIR [--target docker|qemu|ssh|lxc] \
+    [--dir WORK] [--prefix NAME] [--keep] [--netinst ISO] [--cd-keyring F] \
+    [--host ADDR] [--vmid N] [--serve-ip IP] [--port PORT]
+```
+
+It builds a test APT tree from `--debs`, signed with a throwaway key (the keyring package is
+rebuilt with it, so the real trust path is exercised), runs the netinstall twice on a clean
+target (the second run must change nothing), completes the first boot and checks the web GUI;
+the `docker` target also runs three failure cases (repository unreachable, wrong keyring sha256,
+keyring that did not sign the repository).
