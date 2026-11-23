@@ -104,6 +104,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-92 | tlania-distro docs | `docs/installer/results.md` sigue siendo el informe EL10 (T9.4-T9.8); falta T17.5d con los números de las rondas 4-5 y la diferencia ISO (932) frente a netinstall (910) | auditoría fase 17 (L121) | corregido: results.md reescrito con las rondas 4-5 (L126); la ronda 6 se agrega al terminar |
 | FX-93 | tlania-distro docker | La imagen `tlania/pbx:deb13-b3` está desactualizada (tlania-system 5.0.0.34, sin el drop-in de roundcube-gc): la batería falla la restauración separada hasta actualizar los paquetes | T19.2a (L123) | corregido: imagen reconstruida desde HEAD (22/22 al día), smoke falla con una imagen vieja |
 | FX-94 | tlania-distro ISO | Seguimiento del verificador de FX-90: la compuerta del build no detiene un pool con una versión MÁS VIEJA que la netinst; `inventory-check.sh` ignora la arquitectura y acepta un `packages.tsv` solo con líneas en blanco; README:128 omite `netinst-packages.tsv` | verificador FX-90 (L124) | corregido (compuerta del build y arquitectura en el inventario) |
+| FX-95 | tlania-distro ISO | Las ISO de las rondas 4 y 5 se construyeron sin `--snapshot`: los paquetes de Debian salen del espejo en vivo y la ISO no es reproducible; la construcción de la versión debe fijar un snapshot y documentarlo | results.md (L126) | abierto |
 
 ## Corregidos
 
