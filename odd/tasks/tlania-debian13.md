@@ -255,6 +255,7 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L106 (2026-11-23) FX-21 closed in local QEMU: the shipped needrestart override keeps Asterisk running through an unattended security upgrade of a mapped library (PID 6914 unchanged, NRestarts 0, deleted mapping), needrestart -b reports it, and removing the drop-in restarts it (counter-proof). The docs claimed a web 'pending restart' indicator that does not exist; corrected to needrestart -b.
 - L107 (2026-11-23) Phase 15 exit: whole-set purge clean (15-304), tag deb13-packaged (annotated) pushed on the official heads of all 23 repos (15-324).
 - L108 (2026-11-23) FX-10: netinstall QEMU target now builds its base from the signature-verified Debian 13.8 netinst kernel/initrd with the preseed fetched by url= (spec-exact); from-scratch run pass=16 fail=0 in 738 s. FX-86: component-names.conf still has the Issabel first-boot names (sent to the ISO round-3 worker).
+- L109 (2026-11-23) Box 14-253 closed on an image built from the HEAD packages: GUI login, module pages, backup create and upload, CSV import and control-panel SSE all pass; make smoke 27/0.
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.

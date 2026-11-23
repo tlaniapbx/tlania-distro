@@ -250,7 +250,7 @@ Evidencia:
 - [x] Todas las suites en verde en `debian13` (19 repositorios mediante `deb13.sh`, PHP 8.4) — L29 + L47/2d953d6 GitHub runs (agenda, reports, system, storage); current heads re-proved locally in the L70 batch 6
   - Prueba pendiente: mismas excepciones que la primera casilla de T14.8: agenda y reports en rojo (`no_issabel_test.sh`), system y storage sin run de deb13.
   Abierto: en verde con el bucle de pruebas de deb13.sh (ver T14.8); el verde mediante el CI de `deb13.sh` por repositorio llega con el empaquetado de la Fase 15.
-- [ ] La base de docker ejecuta la GUI del framework desde archivos copiados (Verificar de T14.4 repetido sobre los commits finales)
+- [x] La base de docker ejecuta la GUI del framework desde archivos copiados (Verificar de T14.4 repetido sobre los commits finales) — L109: HEAD .deb image (framework 5.0.0.44, system 5.0.0.36, tlaniapbx 2.12.0.33, asterisk 24.0.0-11): login 302→200, 4 module pages 200 with 0 PHP fatals, backup create + upload OK (/var/www/backup asterisk 750), extensions_batch CSV 2 rows, control-panel SSE 200 with the page hash, make smoke 27/0
   - Prueba pendiente: repetir inicio de sesión, página de módulo, subida y SSE sobre la punta final (framework cd72aea); el ciclo de vida de cd72aea (63/0, L45) no cubre esas comprobaciones de la GUI.
   Parcial: hecho en G1 (Verificar de T14.4, 03e3d91: Syntax OK, pool como asterisk, inicio de sesión, página de módulo, subida, SSE); repetir sobre los commits finales con el `.deb` del framework de T15.2.
 - [x] Etiqueta `deb13-ported` subida; tablero y Log actualizados
