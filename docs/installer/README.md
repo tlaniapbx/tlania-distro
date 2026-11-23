@@ -55,6 +55,9 @@ directories and logs live outside every worktree.
 | `lab/guest-online-sources.sh` | test-only APT source changes on the guest before the online stages |
 | `lab/qemu-iso-attended.py` | attended install driven at the console (QMP screendump + tesseract) |
 | `lab/pve-iso-install.sh` | unattended install on a new Proxmox lab VM (lab row of the matrix) |
+| `lab/preseed/trixie-minimal.cfg` | test-only preseed of a plain Debian 13 lab install (whole first disk erased); `netinstall/tests/test-netinstall.sh` serves it over HTTP to the QEMU target with a throwaway root hash and its own `late_command`; `lab/build-preseed-iso.sh` embeds it in a lab netinst |
+| `lab/preseed/lab-late.sh` | lab conveniences run `in-target` at the end of that install (host name from the SMBIOS serial, key-only SSH, serial console); nothing Tlania-specific |
+| `lab/preseed/grub.cfg` | UEFI boot menu of the lab netinst built by `lab/build-preseed-iso.sh` |
 | `tests/install/qemu_harness_test.sh` | the QEMU harness without starting a guest (usage, refusals, screen rules, summary parsing, the inventory check on ISO round 5 fixtures, the guest pool check with an apt-get stub) |
 | `netinstall/tlania-netinstall.sh` | network install on an existing Debian 13 |
 | `netinstall/tests/preconditions_test.sh` | the netinstall's refusals and its embedded `debconf-product.cfg` copy, with stubs |
