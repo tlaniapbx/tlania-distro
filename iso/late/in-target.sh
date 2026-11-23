@@ -1,10 +1,74 @@
 #!/bin/sh
 # in-target.sh: the part of the Tlania ISO late_command that runs inside the installed system
 # (T17.2), as root through d-i's in-target. Appends to /root/tlania-install.log.
+# TLANIA_IN_TARGET_STEPS (tests only, iso/tests/preseed_test.sh): runs only the named steps
+# (hostname, sources), every file under the scratch root TLANIA_DI_ROOT.
 set -eu
-LOG=/root/tlania-install.log
+R=${TLANIA_DI_ROOT:-}
+LOG=$R/root/tlania-install.log
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) in-target: $*" >> "$LOG"; }
 export DEBIAN_FRONTEND=noninteractive PAGER=cat
+
+# netcfg writes the host name only when the network step ran; an install without it (the
+# answers medium may disable netcfg, the attended path may accept debootstrap's default) keeps
+# "debian". Whatever the name, /etc/hosts must resolve it: sudo and postfix look it up, and
+# without a NIC d-i leaves "127.0.1.1 debian" there (FX-26: "unable to resolve host tlania").
+step_hostname() {
+    if [ "$(cat "$R/etc/hostname" 2>/dev/null || true)" = debian ]; then
+        echo tlania > "$R/etc/hostname"
+        # the d-i line keeps its domain: "debian.example debian" -> "tlania.example tlania"
+        sed -i '/^127\.0\.1\.1[[:space:]]/ s/\([[:space:]]\)debian\([.[:space:]]\|$\)/\1tlania\2/g' "$R/etc/hosts"
+        log "host name set to tlania"
+    fi
+    h=$(cat "$R/etc/hostname")
+    case $h in
+        ''|*[!A-Za-z0-9.-]*) log "invalid host name in /etc/hostname: /etc/hosts not changed"; return 1 ;;
+    esac
+    if ! awk -v h="$h" '$1 !~ /^#/ { for (i = 2; i <= NF; i++) if ($i == h) f = 1 } END { exit !f }' "$R/etc/hosts"; then
+        if grep -q '^127\.0\.1\.1[[:space:]]' "$R/etc/hosts"; then
+            sed -i "s/^127\.0\.1\.1[[:space:]].*/127.0.1.1\t$h/" "$R/etc/hosts"
+        else
+            printf '127.0.1.1\t%s\n' "$h" >> "$R/etc/hosts"
+        fi
+        log "/etc/hosts: 127.0.1.1 resolves $h"
+    fi
+}
+
+# Debian mirrors of the installed system (FX-25, plan L58): point releases and security updates
+# once it has network. Written last, after every apt run of this script, so the install never
+# reaches them (D34: it needs no network); the pool of the medium stays in /etc/apt/sources.list
+# next to them. An existing file (a re-run, the answers late.sh) is kept.
+DEBIAN_SOURCES=/etc/apt/sources.list.d/debian.sources
+step_sources() {
+    k=/usr/share/keyrings/debian-archive-keyring.pgp
+    [ -f "$R$k" ] || { log "missing $k (debian-archive-keyring): no Debian sources"; return 1; }
+    if [ -e "$R$DEBIAN_SOURCES" ]; then log "$DEBIAN_SOURCES exists; kept"; return 0; fi
+    mkdir -p "$R${DEBIAN_SOURCES%/*}"
+    cat > "$R$DEBIAN_SOURCES" <<EOF
+# Debian 13 (trixie) sources of this Tlania system, written by the ISO install. The pool of
+# the install medium (/etc/apt/sources.list) only served the offline install; these bring the
+# Debian point releases (trixie, trixie-updates) and the security updates (trixie-security)
+# once the system has network. Tlania packages come from tlania.sources (tlania-release).
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: main non-free-firmware
+Signed-By: $k
+
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: trixie-security
+Components: main non-free-firmware
+Signed-By: $k
+EOF
+    chmod 644 "$R$DEBIAN_SOURCES"
+    log "Debian sources added: $DEBIAN_SOURCES (trixie, trixie-updates, trixie-security)"
+}
+
+if [ -n "${TLANIA_IN_TARGET_STEPS:-}" ]; then
+    for s in $TLANIA_IN_TARGET_STEPS; do "step_$s"; done
+    exit 0
+fi
 
 # S-ISO stall 3: while late_command runs, the netinst's `deb cdrom:` line is still active and
 # in-target does not mount the medium, so any apt-get update would fail. d-i comments it
@@ -33,13 +97,7 @@ if [ -n "$extras" ]; then
     apt-get install -y $extras >> "$LOG" 2>&1 || { log "installing $extras failed"; exit 1; }
 fi
 
-# netcfg writes the host name only when the network step ran; an install without it (the
-# answers medium may disable netcfg) keeps debootstrap's "debian".
-if [ "$(cat /etc/hostname 2>/dev/null || true)" = debian ]; then
-    echo tlania > /etc/hostname
-    grep -q '^127\.0\.1\.1' /etc/hosts || printf '127.0.1.1\ttlania\n' >> /etc/hosts
-    log "host name set to tlania"
-fi
+step_hostname
 
 # First-boot units (tlania-firstboot). A build with a partial component set (no
 # tlania-firstboot yet) is logged, not fatal: the tlania metapackage, when present, pulls it.
@@ -64,3 +122,5 @@ if [ -n "$rc" ]; then
     dpkg --purge $rc >> "$LOG" 2>&1 || { log "purging the removed packages failed: $rc"; exit 1; }
     log "purged packages replaced during the install: $(echo "$rc" | tr '\n' ' ')"
 fi
+
+step_sources
