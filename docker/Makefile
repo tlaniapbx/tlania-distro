@@ -10,7 +10,7 @@ DOCKER_BIN   := $(lastword $(DOCKER))
 COMPOSE_FILES ?= -f compose.yaml -f compose.security.yaml
 COMPOSE      := $(filter-out $(DOCKER_BIN),$(DOCKER)) env $(COMPOSE_ENV) $(DOCKER_BIN) compose $(COMPOSE_FILES)
 
-.PHONY: debs deb check-image sipp build up smoke shell cli logs down clean
+.PHONY: debs deb check-image sipp build up smoke shell cli logs down clean lifecycle
 
 debs:             ## Build the Debian 13 .deb set into deb/repo (deb/build-debs.sh: ASTERISK_DEBS=<dir> SOUNDS_DEBS=<dir>, or DEBS_FROM=<dir> for a prebuilt set)
 	DOCKER="$(DOCKER)" ./deb/build-debs.sh
@@ -33,6 +33,11 @@ up:               ## Start the pbx container (PBX_IMAGE, tlania/pbx:deb13 by def
 # smoke.sh runs "$DOCKER compose": hand it the compose variables too (sudo drops them).
 smoke:            ## Run the smoke test against the running stack
 	DOCKER="$(filter-out $(DOCKER_BIN),$(DOCKER)) env $(COMPOSE_ENV) $(DOCKER_BIN)" ./tests/smoke.sh
+
+# Relative REPO, DEB_DIR and UPGRADE_FROM paths are relative to this directory (make -C docker).
+lifecycle:        ## tests/deb_lifecycle_test.sh of REPO=<repo path> in a systemd container (DEB_DIR=<dir>, UPGRADE_FROM=<old .deb>)
+	@test -n "$(REPO)" || { echo "usage: make lifecycle REPO=<repo path> [DEB_DIR=<dir>] [UPGRADE_FROM=<old .deb>]" >&2; exit 2; }
+	DOCKER="$(DOCKER)" ./lifecycle/run-lifecycle.sh "$(REPO)" $(if $(DEB_DIR),--deb-dir "$(DEB_DIR)") $(if $(UPGRADE_FROM),--upgrade-from "$(UPGRADE_FROM)")
 
 shell:            ## Shell inside the pbx container
 	$(COMPOSE) exec pbx bash
