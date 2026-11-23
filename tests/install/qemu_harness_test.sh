@@ -313,6 +313,9 @@ case $mode in
     silent) : > "$serial"; exec sleep 120 > /dev/null 2>&1 ;;
     stall) printf '%s\r\n' "$bds" 'Loading bootloader...' > "$serial"; head -c 4096 /dev/zero >> "$disk"
         exec sleep 120 > /dev/null 2>&1 ;;
+    f8written) printf '%s\r\n' "$bds" 'Unexpected return from initial read: Device Error, buffersize 0' \
+            'Loading bootloader...' > "$serial"; head -c 4096 /dev/zero >> "$disk"; sleep 2
+        printf '\rTLANIA-LATE-DONE packages=940\r\n' >> "$serial"; exit 0 ;;
     normal) printf '%s\r\n' "$bds" 'Loading bootloader...' > "$serial"
         sleep 2; head -c 4096 /dev/zero >> "$disk"
         printf '\rTLANIA-LATE-DONE packages=940\r\n' >> "$serial"; exit 0 ;;
@@ -364,6 +367,11 @@ if [ "$count" = 1 ] && grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out
     ! grep -q 'install-f8' "$t/f8-normal/timings.txt" && [ ! -e "$t/f8-normal/serial-install-f8-1.log" ]; then
     ok "normal boot: installed on the first attempt, no F8"
 else bad "normal boot (rc $rc, attempts $count: $out)"; fi
+f8run written f8written
+if [ "$count" = 1 ] && grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" &&
+    ! grep -q 'install-f8' "$t/f8-written/timings.txt"; then
+    ok "F8 text on serial but the disk is written: the install goes on, no retry (verifier B2)"
+else bad "F8 text with a written disk (rc $rc, attempts $count: $out)"; fi
 f8run stall stall --f8-window 2 --install-timeout 5
 if [ "$rc" = 1 ] && [ "$count" = 1 ] && grep -q 'install did not power off cleanly' <<< "$out" &&
     ! grep -qF "$f8msg" <<< "$out" && ! grep -q 'install-f8' "$t/f8-stall/timings.txt"; then

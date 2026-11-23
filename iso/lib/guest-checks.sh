@@ -132,6 +132,8 @@ failed_row() {
 case ${TLANIA_GUEST_CHECKS:-} in
 pool)      pool_check ;;
 container) policy_row; svc_row ssh; svc_row chrony; failed_row; kernel_rows ;;
+'')        ;;
+*)         echo "guest-checks: unknown TLANIA_GUEST_CHECKS='${TLANIA_GUEST_CHECKS}' (pool, container)" >&2; exit 2 ;;
 esac
 if [ -n "${TLANIA_GUEST_CHECKS:-}" ]; then
     echo "RESUMEN: PASS=$P FAIL=$F"
