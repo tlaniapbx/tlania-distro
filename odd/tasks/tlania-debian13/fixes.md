@@ -60,7 +60,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-48 | tlania-distro tests/migration | `compare.sh` falla `mariadb-asterisk` por dos cambios intencionales sin documentar: `ampusers.password_sha1` (la importación aplica el secreto AMI del destino) y `module_xml.time` | migración FX-34 | corregido en distro 74e6461 (L13, L14) |
 | FX-49 | tlania-system | La restauración de respaldo por GUI (`postrestore_em_mailbox` en backupengine) probablemente tiene el mismo problema de buzón vacío de Cyrus que tapa al restaurado (FX-35) | migración FX-35 | no es defecto (la restauración reemplaza la partición); prueba de regresión tlania-system ddc18ea |
 | FX-50 | verificación | Confirmar R16 (restauración) y la importación con paquetes reconstruidos (la prueba usó una copia en caliente de `TlaniaImport.class.php`) | migración | abierto (tras reconstruir la ISO) |
-| FX-51 | todos los repos | `Maintainer:` de los 22 `debian/control` es `taniapbx@gmail.com` pero las entradas nuevas del changelog usan la identidad oficial `taniapbx@gmail.com`: lintian lo marca como NMU. Decisión: el Maintainer pasa a la identidad oficial del proyecto (Evert Daniel Romero Garrido <taniapbx@gmail.com>) | worker FX-45/46 | abierto |
+| FX-51 | todos los repos | `Maintainer:` de los 22 `debian/control` es `taniapbx@gmail.com` pero las entradas nuevas del changelog usan la identidad oficial `taniapbx@gmail.com`: lintian lo marca como NMU. Decisión: el Maintainer pasa a la identidad oficial del proyecto (Evert Daniel Romero Garrido <taniapbx@gmail.com>) | worker FX-45/46 | corregido en 21 repos (control, copyright y entrada de changelog firmada con la identidad oficial); tlania-release lo hace con FX-41 |
 
 ## Corregidos
 
