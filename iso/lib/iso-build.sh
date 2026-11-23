@@ -82,25 +82,45 @@ keyring_from_deb() {
 # the ISO LAB ONLY (volume id, file name, /LAB-ONLY.txt). The pins above never change.
 # shellcheck disable=SC2034
 LAB_VOLID=TLANIA-LAB-ONLY-AMD64
+# The public Tlania archive keyring (the /usr/share/keyrings/tlania-archive-keyring.pgp of
+# tlania-archive-keyring 0.1.0~alpha1, sha256 66f45e46...a7250a4): primary TLANIA_KEY_FPR,
+# subkey TLANIA_SUBKEY. lab_key_load reads the release keygrips from it (fail closed when its
+# fingerprints are not the pins), so release key material rebound under a new fingerprint is
+# refused too.
+TLANIA_RELEASE_KEYRING=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tlania-archive-keyring.pgp
 LAB_MAX_DAYS=31
 
 # lab_key_load KEYRING: accepts KEYRING (binary or armored public keyring) only when it is a
 # lab key: exactly one primary key; no primary key or subkey whose fingerprint is a pinned release
-# one (TLANIA_KEY_FPR, TLANIA_SUBKEY: a lab key bound to the release key material is refused);
+# one (TLANIA_KEY_FPR, TLANIA_SUBKEY) or whose keygrip (the key material, whatever the creation
+# time) is one of the keys of TLANIA_RELEASE_KEYRING: a lab key bound to release key material is
+# refused;
 # every uid carries "LAB ONLY" and exactly one e-mail address <...>, in the reserved .invalid
 # domain; the primary key expires within
 # LAB_MAX_DAYS days and has not expired; exactly one usable signing subkey. Sets LAB_KEY_FPR
 # and LAB_SUBKEY_FPR; dies otherwise. gpg runs in a scratch home (no trust database touched).
 lab_key_load() {
-    local kr=$1 h cols res
+    local kr=$1 h cols rel res grips
     if [ ! -r "$kr" ] || [ ! -s "$kr" ]; then die "lab keyring not readable: $kr"; fi
+    [ -s "$TLANIA_RELEASE_KEYRING" ] || die "release keyring missing: $TLANIA_RELEASE_KEYRING"
     h=$(mktemp -d)
-    cols=$(gpg --homedir "$h" --batch --no-default-keyring --with-colons --fixed-list-mode \
-        --show-keys "$kr" 2>/dev/null)
+    cols=$(gpg --homedir "$h" --batch --no-default-keyring --with-colons --with-keygrip \
+        --fixed-list-mode --show-keys "$kr" 2>/dev/null)
+    rel=$(gpg --homedir "$h" --batch --no-default-keyring --with-colons --with-keygrip \
+        --fixed-list-mode --show-keys "$TLANIA_RELEASE_KEYRING" 2>/dev/null)
     gpgconf --homedir "$h" --kill all 2>/dev/null || true
     rm -rf "$h"
+    # the release keyring must be the pinned key (primary + subkey), else nothing is trusted
+    if ! printf '%s\n' "$rel" | awk -F: -v p="$TLANIA_KEY_FPR" '$1 == "pub" {c = 1; next} c && $1 == "fpr" {ok = $10 == p; exit} END {exit !ok}' ||
+        ! printf '%s\n' "$rel" | grep -q "^fpr:*:$TLANIA_SUBKEY:"; then
+        die "release keyring $TLANIA_RELEASE_KEYRING does not hold the pinned $TLANIA_KEY_FPR / $TLANIA_SUBKEY"
+    fi
+    grips=$(printf '%s\n' "$rel" | awk -F: '$1 == "grp" {printf "%s ", $10}')
+    [ -n "$grips" ] || die "no keygrip in the release keyring $TLANIA_RELEASE_KEYRING"
     res=$(printf '%s\n' "$cols" | awk -F: -v now="$(date +%s)" -v max=$((LAB_MAX_DAYS * 86400)) \
-            -v pin="$TLANIA_KEY_FPR" -v pinsub="$TLANIA_SUBKEY" '
+            -v pin="$TLANIA_KEY_FPR" -v pinsub="$TLANIA_SUBKEY" -v grips="$grips" '
+        BEGIN {n = split(grips, g, " "); for (i = 1; i <= n; i++) relgrip[g[i]] = 1}
+        $1 == "grp" {if ($10 in relgrip) pgrip = $10; next}
         $1 == "pub" {npub++; cur = "pub"; pexp = $7; next}
         $1 == "sub" {cur = "sub"; scap = $12; sexp = $7; sval = $2; next}
         $1 == "fpr" {
@@ -113,6 +133,7 @@ lab_key_load() {
         END {
             if (npub != 1) {print "ERR the lab keyring must hold exactly one key (found " npub + 0 ")"; exit}
             if (pinned != "") {print "ERR the lab keyring holds the pinned release key " pinned; exit}
+            if (pgrip != "") {print "ERR the lab keyring holds release key material (keygrip " pgrip ")"; exit}
             if (nuid == 0) {print "ERR the lab key has no uid"; exit}
             if (baduid != "") {print "ERR uid \"" baduid "\" is not marked LAB ONLY with exactly one address, in .invalid"; exit}
             if (pexp == "") {print "ERR the lab key never expires (a lab key expires within " max / 86400 " days)"; exit}
