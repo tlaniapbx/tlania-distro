@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015,SC2016,SC2086  # ok/bad return 0; hook bodies are literal; $REPOS splits
+# shellcheck disable=SC2015,SC2016,SC2086,SC1090,SC1091,SC2031  # ok/bad return 0; literal hook bodies; $REPOS splits; sourced libs in subshells
 # switch_main_test.sh: lab/switch-main.sh (T19.1) against throwaway local bare repositories used
 # as the `official` remote; no network, no real repository is touched.
 #   bash tests/release/switch_main_test.sh
@@ -28,21 +28,26 @@ commit() {
 
 # setup NAME: workspace $W/NAME/ws/<repo> with remote official = $W/NAME/remotes/<repo>.git;
 # main is 1 commit behind debian13 (no main in tlania-sounds-es-mx); the remote refuses
-# non-fast-forwards and logs every received ref to $W/NAME/hooks.log
+# non-fast-forwards and logs every received ref to $W/NAME/hooks.log. Environment knobs:
+# ORDER (repository order), NODENY=1 (no receive.denyNonFastForwards), PRE=1 (main has a parent
+# commit 0.9), EXTRA=1 (debian13 = main + 2 commits); $W/NAME/hook-<repo> is sourced by the
+# post-receive hook with $ref set (used to move refs under the script's feet)
 setup() {
     local base=$W/$1 r b
     mkdir -p "$base/ws" "$base/remotes"
-    printf '%s\n' "# test list" $REPOS > "$base/components.list"
+    printf '%s\n' "# test list" ${ORDER:-$REPOS} > "$base/components.list"
     for r in $REPOS; do
         b=$base/remotes/$r.git
         git init -q --bare "$b"
-        git -C "$b" config receive.denyNonFastForwards true
-        printf '#!/bin/sh\nwhile read o n ref; do echo "%s $ref" >> "%s"; done\n' "$r" "$base/hooks.log" > "$b/hooks/post-receive"
+        [ "${NODENY:-0}" = 1 ] || git -C "$b" config receive.denyNonFastForwards true
+        printf '#!/bin/sh\nwhile read o n ref; do echo "%s $ref" >> "%s"; [ -r "%s" ] && . "%s"; done; exit 0\n' \
+            "$r" "$base/hooks.log" "$base/hook-$r" "$base/hook-$r" > "$b/hooks/post-receive"
         printf '#!/bin/sh\nwhile read o n ref; do [ "$ref" = refs/heads/main ] && [ -e "%s/fail-%s" ] && { echo "injected failure" >&2; exit 1; }; done; exit 0\n' \
             "$base" "$r" > "$b/hooks/pre-receive"
         chmod +x "$b/hooks/post-receive" "$b/hooks/pre-receive"
         git init -q "$base/ws/$r"
         mkdir -p "$base/ws/$r/debian"
+        [ "${PRE:-0}" = 1 ] && commit "$base/ws/$r" 0.9
         commit "$base/ws/$r" 1.0
         git -C "$base/ws/$r" remote add official "$b"
         if [ "$r" != tlania-sounds-es-mx ]; then
@@ -50,6 +55,7 @@ setup() {
             git -C "$base/ws/$r" push -q official main
         fi
         commit "$base/ws/$r" 1.1
+        [ "${EXTRA:-0}" = 1 ] && commit "$base/ws/$r" 1.2
         git -C "$base/ws/$r" push -q official debian13
         git -C "$base/ws/$r" fetch -q official
     done
@@ -161,11 +167,97 @@ out=$(sw e --apply --i-understand --confirm 'switch main to debian13 in 3 reposi
 [ ! -e "$W/e/rc.tsv" ] && ok "mid-run failure: no rc commits file" || bad "rc.tsv written after failure"
 rm "$W/e/fail-tlania-bb"
 out=$(sw e --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q 'tlania-aa: main-before-debian13 already on official (done)' <<< "$out" &&
+[ "$rc" = 0 ] && grep -q 'tlania-aa: already switched' <<< "$out" &&
     ok "resume: done repositories are skipped, the run completes" || bad "resume rc=$rc: $out"
 all=1; for r in $REPOS; do [ "$(rmain e "$r")" = "$(rd13 e "$r")" ] || all=0; done
 [ "$all" = 1 ] && [ "$(grep -c refs/tags/main-before-debian13 "$W/e/hooks.log")" = 2 ] &&
     ok "resume: all switched, each rollback tag pushed once" || bad "resume state: $(cat "$W/e/hooks.log")"
+
+# --- probe 1: main moves on the remote right after its rollback tag is pushed
+EXTRA=1 setup p1
+echo '[ "$ref" = refs/tags/main-before-debian13 ] && git update-ref refs/heads/main "$(git rev-parse debian13~1)"' > "$W/p1/hook-tlania-aa"
+out=$(sw p1 --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q refs/heads/main "$W/p1/hooks.log" && grep -q 'tlania-aa: main moved' <<< "$out" &&
+    ok "main moved after its rollback tag: --apply stops before any main push" || bad "probe 1 rc=$rc: $out"
+
+# --- probe 2: a stale remote rollback tag (older ancestor of main)
+PRE=1 setup p2
+git -C "$W/p2/ws/tlania-aa" tag -a main-before-debian13 -m stale official/main~1
+git -C "$W/p2/ws/tlania-aa" push -q official refs/tags/main-before-debian13
+git -C "$W/p2/ws/tlania-aa" tag -d main-before-debian13 > /dev/null
+out=$(sw p2 --check 2>&1); rc=$?
+[ "$rc" = 1 ] && grep -q '^tlania-aa .*BLOCKER: main-before-debian13' <<< "$out" && ok "stale remote rollback tag: --check blocks" || bad "probe 2 rc=$rc: $out"
+# a local rollback tag pointing elsewhere is a blocker too
+setup p2b
+git -C "$W/p2b/ws/tlania-bb" tag main-before-debian13 official/debian13
+out=$(sw p2b --check 2>&1); rc=$?
+[ "$rc" = 1 ] && grep -q '^tlania-bb .*local main-before-debian13' <<< "$out" && ok "local rollback tag elsewhere: --check blocks" || bad "probe 2b rc=$rc: $out"
+
+# --- probe 3: the new-main repository first, failure at bb, resume: never a rollback tag on it
+ORDER="tlania-sounds-es-mx tlania-aa tlania-bb" setup p3
+touch "$W/p3/fail-tlania-bb"
+sw p3 --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' > /dev/null 2>&1
+rm "$W/p3/fail-tlania-bb"
+out=$(sw p3 --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
+[ "$rc" = 0 ] && [ -z "$(rtag p3 tlania-sounds-es-mx main-before-debian13)" ] && ok "resume: no rollback tag on the new-main repository" || bad "probe 3 rc=$rc: $out"
+
+# --- probe 4: debian13 moves after aa's main push; the resume never pushes aa's main twice
+setup p4
+git -C "$W/p4/ws/tlania-aa" checkout -q -b next official/debian13
+commit "$W/p4/ws/tlania-aa" 1.5
+git -C "$W/p4/ws/tlania-aa" push -q official next
+git -C "$W/p4/ws/tlania-aa" checkout -q debian13
+echo '[ "$ref" = refs/heads/main ] && git update-ref refs/heads/debian13 refs/heads/next' > "$W/p4/hook-tlania-aa"
+: > "$W/p4/hooks.log"
+out=$(sw p4 --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc1=$?
+rm "$W/p4/hook-tlania-aa"
+git -C "$W/p4/ws/tlania-aa" fetch -q official
+out=$(sw p4 --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
+n_aa=$(grep -c '^tlania-aa refs/heads/main' "$W/p4/hooks.log")
+[ "$rc1" = 1 ] && [ "$rc" = 1 ] && [ "$n_aa" = 1 ] && grep -q '^tlania-aa .*BLOCKER' <<< "$out" &&
+    ok "debian13 moved mid-run: explicit blocker, aa main pushed once" || bad "probe 4 rc1=$rc1 rc=$rc pushes=$n_aa: $out"
+
+# --- probe 5: a remote without receive.denyNonFastForwards still gets no non-ff update
+NODENY=1 setup p5
+git -C "$W/p5/ws/tlania-bb" checkout -q -b side main
+commit "$W/p5/ws/tlania-bb" 7.7
+git -C "$W/p5/ws/tlania-bb" push -q official side:main
+git -C "$W/p5/ws/tlania-bb" checkout -q debian13
+nonff=$(rmain p5 tlania-bb)
+out=$( (. "$S"; SM_WS=$W/p5/ws; sm_push_main tlania-bb "$(rd13 p5 tlania-bb)") 2>&1); rc=$?
+[ "$rc" != 0 ] && [ "$(rmain p5 tlania-bb)" = "$nonff" ] && ok "no denyNonFastForwards: non-ff push still refused" || bad "probe 5 rc=$rc: $out"
+
+# --- probe 6: confirmation variants
+setup p6
+before=$(snap p6)
+cf='switch main to debian13 in 3 repositories'
+for v in 'switch main to debian13 in 4 repositories' 'switch main to debian13 in 2 repositories' \
+    "$cf " 'Switch main to debian13 in 3 repositories'; do
+    out=$(sw p6 --apply --i-understand --confirm "$v" 2>&1); rc=$?
+    [ "$rc" = 2 ] || bad "confirm variant '$v' rc=$rc"
+done
+printf '%s\r\n' "$cf" > "$W/crlf"
+out=$(sw p6 --apply --i-understand < "$W/crlf" 2>&1); rc=$?
+[ "$rc" = 2 ] && [ "$before" = "$(snap p6)" ] && ok "confirmation variants (count +-1, trailing space, case, CRLF) refused, nothing changed" || bad "probe 6 crlf rc=$rc"
+
+# --- probe 7: the token never reaches argv or output
+setup p7
+mkdir -p "$W/bin"
+for t in git cat; do
+    real=$(command -v $t)
+    printf '#!/bin/sh\necho "%s $*" >> "%s"\nexec "%s" "$@"\n' "$t" "$W/argv.log" "$real" > "$W/bin/$t"
+    chmod +x "$W/bin/$t"
+done
+echo 'SEKRIT-TOKEN-0123' > "$W/tok"; chmod 600 "$W/tok"
+out=$(PATH=$W/bin:$PATH sw p7 --check --token-file "$W/tok" 2>&1); rc=$?
+fill=$( (PATH=$W/bin:$PATH; . "$S"; SM_WS=$W/p7/ws; TLANIA_SWITCH_TOKEN_FILE=$W/tok; export TLANIA_SWITCH_TOKEN_FILE
+    printf 'protocol=https\nhost=github.com\n\n' | sm_net tlania-aa credential fill) 2>/dev/null)
+[ "$rc" = 0 ] && ! grep -q SEKRIT <<< "$out" && ! grep -q SEKRIT "$W/argv.log" && grep -q "^cat $W/tok" "$W/argv.log" &&
+    grep -qx 'password=SEKRIT-TOKEN-0123' <<< "$fill" && ok "token only through the helper: absent from argv and output" || bad "probe 7 rc=$rc"
+
+# --- probe 8: lab/lib/from-zero-stages.sh fz_read_rc reads the generated rc commits file
+n=$( (. "$d/lab/lib/from-zero-stages.sh" && fz_read_rc "$W/a/rc.tsv") 2>&1 | grep -c $'\t'"$RC"$'\t')
+[ "$n" = 3 ] && ok "fz_read_rc reads the generated rc commits file (3 rows)" || bad "probe 8 rows=$n"
 
 # --- usage
 out=$("$S" --bogus 2>&1); rc=$?
