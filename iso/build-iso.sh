@@ -324,7 +324,7 @@ do_closure() {
         echo "# name, version, origin (debian | debian-security | tlania), sha256, source, source version"
         echo "# netinst: $(basename "$netinst") sha512 $(cat "$W/netinst.sha512")"
         echo "# debian: $(debian_archive "$snapshot" "$pin_flag"), trixie Release $date_d; trixie-security Release $date_s"
-        echo "# tlania: $repo"
+        echo "# tlania: local pool $(basename "$repo") (build-host path not recorded)"
         echo "# install set: $install"
         echo "# pool publications: @POOL_SNAPSHOTS@"
         while IFS=$'\t' read -r origin file; do
