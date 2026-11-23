@@ -39,7 +39,7 @@ Un recuento distinto se acepta solo con un motivo escrito por cada comprobación
 - [ ] Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU)
 - [ ] Condiciones de salida de la Fase 18 (ensayo de migración)
 - [ ] Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
-- [ ] T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-builder.sh`; spikes S-DAHDI y S-APPARMOR registrados en `docs/debian/spikes.md`
+- [x] T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-builder.sh`; spikes S-DAHDI y S-APPARMOR registrados en `docs/debian/spikes.md` — L136: T13.2 all done, lab/bootstrap-builder.sh present, S-DAHDI and S-APPARMOR done; the spikes live in docs/debian/spikes/<name>.md (no spikes.md index; the index is docs/debian/README.md)
 
 ## Unidades paralelas (D39)
 - Unidad A, tlania-distro, superficie `lab/**`, `docs/release/from-zero-*.md`: scripts de T19.1b. Invariantes que se indican en el prompt: reutilizar `lab/bootstrap-builder.sh` (T13.2), `.github/ci/deb13.sh` como única entrada de construcción, `iso/build-iso.sh` (T17.1) y la estructura de aptly de T16.2 (suite `tlania-13-testing`, componente `main`); nunca reimplementar un paso de construcción; nunca llamar al laboratorio (lo ejecuta el orquestador).
