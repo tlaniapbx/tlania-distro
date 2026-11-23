@@ -116,7 +116,7 @@ Evidencia:
 Riesgo: ítem 1 (también ítem 2: el archivo es una entrada no confiable procesada como root) · repositorios tlania-framework (herramienta), tlania-system (funciones auxiliares reutilizadas)
 - [x] Primera casilla, antes de escribir código: decidir y registrar cómo reutiliza la herramienta las funciones de backupengine listadas arriba (un subcomando de backupengine que recibe un directorio preparado, o una biblioteca PHP compartida que requieren ambos); la alternativa descartada es una segunda implementación de la extracción, la carga de bases de datos y la restauración del correo
   - Evidencia: L35 / ff745bf: backupengine reutilizado como biblioteca mediante `TLANIA_HELPER_NO_MAIN`.
-- [ ] RED observado: `tests/tlania_import_test.sh` (raíz falsa, un caso por paso y por rechazo de abajo) falla antes de que exista la herramienta
+- [x] RED observado: `tests/tlania_import_test.sh` (raíz falsa, un caso por paso y por rechazo de abajo) falla antes de que exista la herramienta — L94: ff745bf^ fail → HEAD green (tlania_import_test rc 0 under the 3600 s per-test limit)
   - Prueba pendiente: la prueba existe y pasa (96/0, L41; GitHub run 45048094495); no hay registro de su RED.
 - [x] Solo sobre un Tlania nuevo (se niega si el sistema ya tiene extensiones o usuarios: en v1 no hay modo de fusión); rechaza versiones de manifiesto desconocidas y sumas de verificación que no coinciden; `--dry-run` con un informe completo; prepara los datos bajo `/var/tmp`, nunca `/tmp` (tmpfs en trixie)
   - Evidencia: ff745bf; `tests/tlania_import_test.sh` 88/0 → 96/0 (L35, L41), segunda ejecución rechazada; recheck L45.
