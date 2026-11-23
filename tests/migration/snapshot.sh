@@ -61,6 +61,7 @@ case $side in source|target) ;; *) usage ;; esac
 [ -r "$map" ] || die "path map not readable: $map"
 [ ! -e "$out" ] || die "$out exists"
 mkdir -p -- "$out" || die "cannot create $out"
+out=$(cd -- "$out" && pwd) || die "cannot resolve $out"   # file items are listed from inside each tree
 R=${R%/}
 
 # ---------------------------------------------------------------- family / column ---------

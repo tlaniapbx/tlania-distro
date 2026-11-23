@@ -86,7 +86,9 @@ Reglas de `compare.sh` (detalle en la cabecera del script):
   contenido de cada mensaje porque Cyrus 3 cambia la estructura de directorios.
 - Límites conocidos (`docs/migration/known-limits.md`): una diferencia esperada se imprime como
   `known L<n>` y no es FAIL, solo donde el límite aplica: L5 (archivo de cuota de Cyrus cuando las
-  familias de origen y destino difieren) y L7 (`tlaniapbx_settings.description`).
+  familias de origen y destino difieren) y L7 (`tlaniapbx_settings.description`). `assert_import.sh`
+  acepta en R4 y R8 la clave de L7 que añade `install_amp` (240 → 241) solo cuando el informe de
+  importación lo dice (`tlaniapbx_settings: 241 rows (imported 240)`) y la diferencia es una fila.
 - `--exact`: las dos instantáneas de la prueba de reversión deben ser idénticas.
 
 `source_unchanged.sh` compara sha256, modo, propietario y mtime de cada archivo de los sistemas de

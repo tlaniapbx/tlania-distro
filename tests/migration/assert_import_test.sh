@@ -102,6 +102,20 @@ plant "AppArmor denial" R16 "set_fact apparmor_denied 2"
 plant "network identity not reported" R17 "sed -i '/network-identity/d' '$W/t/import.out'"
 plant "network configuration changed" R17 "set_fact network_sha bbbb"
 plant "source changed by the export" R18 "printf -- '- /etc/x: added\nsource_unchanged: FAIL (1 difference(s))\n' > '$W/t/unchanged.txt'"
+# known L7 (docs/migration/known-limits.md): install_amp adds a missing key to tlaniapbx_settings
+# (source (a): 240 -> 241); accepted in R4 and R8 only with the import report line saying so
+l7() { # rows report-line
+    mkbase; set_fact settings_rows "$1"
+    sed -i "s/tlaniapbx_settings\t#rows\t240/tlaniapbx_settings\t#rows\t$1/" "$W/t/snap-dst/mariadb.tsv"
+    [ -z "$2" ] || printf '%s\n' "$2" >> "$W/t/import.out"
+    o=$(A); r=$?; f=$(printf '%s\n' "$o" | grep '^FAIL' | cut -d: -f1 | paste -sd' ')
+}
+l7 241 '  asterisk.tlaniapbx_settings: 241 rows (imported 240), no second settings table'
+check "known L7: 241 rows with the import report line -> R4, R8 PASS (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q '^PASS R4: .*known L7' && printf '%s\n' \"\$o\" | grep -q '^PASS R8: .*known L7'" || printf '%s\n' "$o" | grep -E '^(FAIL|PASS) R(4|8):'
+l7 241 ''
+check "241 rows without the import report line -> FAIL R4 R8 (rc=$r; got: ${f:-none})" "[ $r = 1 ] && [ '$f' = 'FAIL R4 FAIL R8' ]"
+l7 242 '  asterisk.tlaniapbx_settings: 242 rows (imported 240), no second settings table'
+check "two added keys are not L7 -> FAIL R4 R8 (rc=$r; got: ${f:-none})" "[ $r = 1 ] && [ '$f' = 'FAIL R4 FAIL R8' ]"
 mkbase; printf 'vm_pin\t0\n' >> "$W/t/battery.tsv"; o=$(A); r=$?
 check "R11 PASS when the voicemail PIN scenario ran (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q '^PASS R11:'"
 mkbase; rm "$W/t/facts.env"; o=$(A); r=$?
