@@ -10,7 +10,7 @@ ejecución; lo no ejecutado se marca como tal.
 |---|---|---|
 | (a) respaldos T0.6 de la VM de referencia | camino 2: `tests/migration/t06_to_export.sh` → `tlania-import` (la VM no se tocó) | CT 236, Tlania instalado desde el conjunto `.deb` |
 | (b) Tlania EL10 (`el10-final`) | contenedor desechable de la imagen `tlania/controlpanel:alma10` en la máquina de desarrollo (el anfitrión del laboratorio es x86-64-v2 y no arranca EL10), cargado con la batería (`load_source.sh`) y un `LOAD_EXTRA` del operador | CT 235 |
-| (c) Issabel 5 (Rocky 8) | no ejecutada: no hay en el laboratorio ni en la máquina de desarrollo un sistema Issabel 5 instalable en el tiempo del ensayo (sin imagen, sin ISO descargada); el camino 5.5/10.x de juego de caracteres y modo estricto sigue sin demostrar | — |
+| (c) Issabel 5 (Rocky 8) | ensayo completo no ejecutado: no hay en el laboratorio ni en la máquina de desarrollo un sistema Issabel 5 instalable (sin imagen, sin ISO descargada). Mejor esfuerzo en contenedores (2026-11-23): `tlania-export` en `centos:7` y `rockylinux:8`, y volcados de MariaDB 5.5/10.3 cargados en MariaDB 11.8; ver "Fuente (c): mejor esfuerzo" | — |
 
 ## Medidas (para el manual)
 
@@ -34,7 +34,7 @@ ejecución; lo no ejecutado se marca como tal.
 | L6 | contrato `path-map.tsv` frente a `tlania-import` | `/srv/tftp`: los archivos quedaban `asterisk:asterisk`, el mapa decía `root:asterisk`. | Corregido (T18.5 D6): el mapa dice `asterisk:asterisk` para el contenido (endpointconfig2 copia los archivos de teléfonos como asterisk y el configurador escribe como asterisk); el directorio sigue `root:asterisk` 0775 (tmpfiles.d). |
 | L7 | tlaniaPBX `install_amp` | `tlaniapbx_settings.description` cambia (los textos de la versión nueva) y `install_amp` añade la clave que falte (fuente (a): 240 → 241 filas). | Esperado; `compare.sh` informa el cambio de `description` como `known L7` (otras columnas siguen siendo FAIL). |
 | L8 | cortafuegos | El estado del cortafuegos del origen se conserva: con el cortafuegos del origen inactivo, las reglas importadas no se cargan en el destino. En el ensayo, la regla personalizada además quedó detrás del REJECT final (error del script del operador), así que R14 no se demostró. | Activar el cortafuegos en el origen o en el destino después de migrar y revisar el orden de las reglas. |
-| L9 | fuente (c) | Sin ejecutar (ver arriba): dispositivos chan_sip, `Macro()` en dialplan personalizado, MyISAM, juego de caracteres antiguo, spool de Cyrus 2.4, iptables y astdb Berkeley quedan como candidatos sin confirmar. | — |
+| L9 | fuente (c) | Sin ensayo completo (ver arriba). Lo observado en contenedores y lo que sigue pendiente, candidato por candidato, está en "Fuente (c): mejor esfuerzo" (C1-C9). | Ver C1-C9. |
 | L11 | tlania-prosody-auth tras la importación | Fuente (b): XMPP `not-authorized` en la etapa 11: Prosody (usuario `prosody`) no puede leer `acl.db`, que el framework y la importación dejan `asterisk:asterisk` 0640 desde T18.6 F6 (también en una instalación nueva). El fallo de port-knock de R14 no es de autorización (el toque se acepta y se registra): falta la regla nft porque el cortafuegos importado está inactivo (L8). | Corregido (T18.5 D4): el helper `prosodygroup` da a `acl.db` el grupo `prosody` (sin cambiar el modo) en el postinst de tlania-prosody-auth, cada vez que la GUI lo ejecuta y en el paso `services` de `tlania-import`, que además reconstruye el roster con los usuarios importados. La restauración de respaldo de la GUI (tlania-system 5.0.0.32) ejecuta `prosodygroup` después de reemplazar `acl.db` y lo deja en 0640 (antes 0644). |
 | L10 | repositorio Tlania sin publicar | En el destino, `apt-get update` falla con el `tlania.sources` de fábrica hasta aplicar el paso previo a la publicación de `docs/release/updates.md`. | Solo afecta a los sistemas de prueba anteriores a T20.7. |
 | L12 | zona horaria | `tlania-export` y `tlania-import` no migran la zona horaria, y `asteriskcdrdb.cdr.calldate` guarda la hora local sin zona. Fuente (b) en UTC y destino en `America/Mexico_City`: las filas importadas quedaban 6 h "en el futuro" y la comprobación de llamada de la batería (etapa 03, R9) leía una fila del origen (la llamada desviada a 7903 de la etapa 05, con su grabación anterior a la prueba), no la llamada nueva, que sí contestó 7902 y grabó 63 KB (FX-33). | Configurar en el destino la misma zona horaria que el origen antes de importar. En el ensayo, `rehearse.sh` compara las zonas en la etapa `check` (falla si difieren; `ALLOW_TZ_MISMATCH=1` solo avisa) y `load_source.sh` acepta `SOURCE_TZ`. |
@@ -101,3 +101,39 @@ Resultado (b) en la repetición: R1-R10, R12-R15, R17 PASS; R11 SKIP; R16 FAIL s
 (la restauración, importada antes de la corrección de `need_reload`, y `control_panel: live data
 shows trunk2`, que espera una troncal que el origen (b) no tiene); R18 no se repitió (no hubo
 exportación nueva).
+
+## Fuente (c): mejor esfuerzo (2026-11-23, solo contenedores)
+
+Sin un Issabel 4/5 real no hubo ensayo de extremo a extremo. Lo que sí se ejecutó, en contenedores
+de la máquina de desarrollo:
+
+- `tests/tlania_export_test.sh` de tlania-framework (`debian13` 082c89c, 5.0.0.44) como usuario normal
+  en `centos:7` (bash 4.2.46, sqlite 3.7.17, PHP 5.4.16, gpg 2.0.22), `rockylinux:8` (bash 4.4.20,
+  sqlite 3.26.0, PHP 7.2.24, gpg 2.2.20) y `almalinux:10` (bash 5.2.26, sqlite 3.46.1, PHP 8.3, gpg
+  2.4.5): 88 PASS / 0 FAIL en los tres (la sección de MariaDB en vivo se salta: sin `mariadbd`). La
+  imagen `rockylinux:8` mínima no trae `find` ni `xargs` y la herramienta falla sin ellos; un Rocky 8
+  instalado los trae siempre (`findutils`), así que no es un límite del producto.
+- MariaDB 5.5.68 (`centos:7`, Issabel 4) y 10.3.39 (`rockylinux:8`, Issabel 5) con los esquemas de
+  Issabel tal como se distribuyen (`cdr` de issabelPBX `framework/SQL/cdr_mysql_table.sql`, `meetme`
+  de pbx `setup/db/install/meetme/1_schema.sql`) más una base `utf8` y filas sintéticas con fechas
+  cero; volcados con las mismas opciones que `tlania-export` (`mysqldump --default-character-set=utf8mb4
+  --single-transaction --skip-lock-tables --routines --triggers --events --databases`) y cargados en
+  MariaDB 11.8.9 de Debian 13 con `mariadb --sandbox` (el cliente de `be_mysql_load_untrusted`), la
+  base creada antes con el juego de caracteres del origen como hace el paso `mariadb`.
+
+| # | Candidato | Observado | Qué hacer | Estado |
+|---|---|---|---|---|
+| C1 | Fechas cero y modo estricto (5.5/10.x → 11.8) | Los volcados de 5.5 y de 10.3 cargan sin error; las filas con `0000-00-00 00:00:00` (`cdr.calldate`, `booking.startTime`) se conservan; con el `sql_mode` de 11.8 (`STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION`, sin `NO_ZERO_DATE`) un `INSERT` que usa el valor por defecto cero y un `UPDATE` de una fila con fecha cero terminan con 0; `CHECK TABLE` OK. | Nada. | observado (contenedor); falta con datos de un Issabel real |
+| C2 | Juego de caracteres y collation de tablas antiguas | `latin1` sigue `latin1_swedish_ci` y `utf8` pasa a `utf8mb3` (sin conversión, política v1). Volcado de 5.5: las tablas solo declaran `DEFAULT CHARSET` (sin `COLLATE`), así que 11.8 les da su collation por defecto: `utf8mb4_general_ci` del origen → `utf8mb4_uca1400_ai_ci`, `utf8_general_ci` → `utf8mb3_uca1400_ai_ci`. Volcado de 10.3: escribe `COLLATE=` y conserva `utf8mb4_general_ci`/`utf8mb3_general_ci`. | Nada para los recuentos (iguales). Si un módulo propio compara columnas de tablas con collations distintas y MariaDB responde "Illegal mix of collations", igualar la collation de esas tablas con `ALTER TABLE … CONVERT TO`. | observado (contenedor) |
+| C3 | Tablas MyISAM | `meetme` (MyISAM `latin1` en el esquema distribuido) se vuelca de 5.5 y 10.3 y se carga en 11.8 como MyISAM con `CHECK TABLE` OK. `tlania-export` marca cada base con tablas no transaccionales con `inconsistent_snapshot` (prueba de exportación, sección en vivo, y fuentes (a)/(b)); `tlania-import` lo repite en el informe y compara esas tablas sin exigir igualdad. | Exportar con poca actividad (de noche) si importan las reservas de conferencias; no se detiene ningún servicio. | observado (contenedor y (a)/(b)) |
+| C4 | Herramientas de EL7/EL8 en el origen | `tlania-export` corre con bash 4.2, sqlite 3.7 y gpg 2.0 (ver arriba); la familia `el7`/`el8` se detecta, `source.names` = `issabel` y las rutas `?` del mapa de rutas salen como `skipped absent` (prueba de exportación, casos "source families"). | Ninguna. Confirmar las rutas `?` (`prosody-*`, `fail2ban-ignoreip`, `packetbl-defaults`) con un Issabel real. | observado en raíz falsa; rutas `?` pendientes |
+| C5 | Dispositivos y troncales `chan_sip` | No observado: (a) y (b) no tienen `tech=sip`. El código (`TlaniaImport.class.php`, paso `dialplan`, `be_legacy_sip_counts`) escribe en el informe "chan_sip: N devices and M trunks use tech=sip and get no endpoint on Asterisk 24 (convert them: sip2pjsip)"; el paquete tlaniaPBX ejecuta `sip2pjsip` al instalarse. | Convertir a PJSIP (`sip2pjsip` o la GUI) y volver a aplicar la configuración. | pendiente: requiere un Issabel 4/5 con extensiones `chan_sip` (QEMU/laboratorio) |
+| C6 | `Macro()` y nombres antiguos en el dialplan propio | En la exportación: `report/custom-dialplan.txt` nombra la línea `Macro(...)` y sale la advertencia `legacy_dialplan` (prueba de exportación en los cuatro contenedores). En la importación el código lo informa ("custom dialplan, port by hand", `be_legacy_dialplan_findings`) y nunca edita `*_custom.conf`; no observado con un dialplan real. | Reescribir `Macro()` como `Gosub()` en `extensions_custom.conf` y recargar. | exportación observada; importación pendiente (fuente real) |
+| C7 | Spool de Cyrus 2.4/3.0 | El nombre de buzón de las cabeceras antiguas (rutas `user/…` y `domain/…`, con y sin hash) se deduce de la ruta (`import_cyrus_shadow_test.php`). No observado: `reconstruct -P` de Cyrus 3.10 sobre un spool real de Cyrus 2.4 (EL7) o 3.0 (EL8). | Tras importar, comprobar por IMAP el número de mensajes de cada buzón; si falta alguno, `reconstruct -rf user/<cuenta>@<dominio>` como `cyrus`. | pendiente: requiere un spool real (QEMU/laboratorio) |
+| C8 | sasldb de EL7/EL8 (Berkeley DB) | El paso `mail` detecta GNU dbm o Berkeley DB por la cabecera y recrea las cuentas con `saslpasswd2`; solo el caso GNU dbm (EL10) tiene prueba (`tlania_import_test.sh`) y ensayo (fuente (b)). | Si el informe dice "reading the exported sasldb failed", volver a poner la contraseña de cada buzón desde la GUI de correo. | pendiente: sasldb Berkeley real |
+| C9 | Reglas de iptables/firewalld de un Issabel de serie y astdb Berkeley (Asterisk 1.8) | En la exportación: `report/firewall.txt` se escribe y la astdb Berkeley se exporta en bruto con `astdb_berkeley` (prueba de exportación, cuatro contenedores). En la importación el código solo informa ("iptables/firewalld state of the source: reported only", "not imported: format … (convert by hand)"). | Recrear las reglas en el firewall de Tlania; volver a crear desvíos, DND y listas negras a mano. | exportación observada; importación pendiente (fuente real) |
+
+Pendiente para cerrar (c) (necesita QEMU o el laboratorio, no contenedores): instalar un Issabel 5
+de la ISO pública sobre Rocky 8, cargarlo con `load_source.sh`, exportar, importar en un Tlania nuevo
+y repetir R1-R18; con eso se confirman o se corrigen C4-C9 y la fila C8 (fechas cero) de la política
+de juego de caracteres de `state-inventory.md`.
