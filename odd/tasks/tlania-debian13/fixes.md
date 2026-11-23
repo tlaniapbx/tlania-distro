@@ -18,7 +18,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-06 | tlania-security | `mod_csrf_test.php`: 10 comprobaciones de letsencrypt fallan dentro del contenedor de CI; en el árbol pasan 180/0 | worker de GUI, causa no confirmada | abierto |
 | FX-07 | tlania-distro ISO | OVMF a veces no lee `\EFI\BOOT\grubx64.efi` del CD ("Device Error") y no arranca el instalador; un reintento lo resuelve (F8) | QEMU local, primer intento UEFI | abierto |
 | FX-08 | tlania-distro ISO | Con la red desactivada en d-i, `hostname --fqdn` no tiene dominio y postfix queda con `myhostname = <host>.UNKNOWN` | worker del preseed, punto abierto 3 | abierto |
-| FX-09 | tlania-distro ISO | Faltan filas de la matriz T17.5: ruta atendida, Secure Boot, CPU qemu64/Nehalem, etapas pages/funca/funcb/battery, dos verdes seguidos | phase-17 T17.5 | en curso (matriz ISO) |
+| FX-09 | tlania-distro ISO | Faltan filas de la matriz T17.5: dos verdes seguidos con todas las etapas (bloqueado por FX-22/23/24), qemu64 en UEFI (FX-28). Ya probados: Secure Boot (SecureBoot enabled), Nehalem 44/0, ruta atendida | phase-17 T17.5 | abierto (tras FX-22..24) |
 | FX-10 | tlania-distro netinstall | La base QEMU sale del ISO de laboratorio con preseed, no del kernel/initrd del netinst con `url=` como pide la spec | worker de netinstall | abierto |
 | FX-11 | docs (varios repos) | URLs `github.com/tlaniapbx/...` en la documentación deben pasar a `github.com/tlaniapbx/...` (LEGAL.md, docs/release/*, docs/manual/02, docs/debian/*) | `grep -rl github.com/tlaniapbx` | abierto |
 | FX-12 | docs | Modo del archivo sasldb documentado distinto del que deja el paquete | cola del orquestador | abierto |
@@ -31,6 +31,13 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-19 | tlania-distro `docker/deb/Dockerfile` | La imagen conserva la fuente de construcción `file:/opt/tlania-repo`; en el sistema de costura `apt-get update` da `Err: … Is a directory` | dry run fase 16, defecto 3 | abierto |
 | FX-20 | tlania-asterisk (T15.7) | El tarball de los sonidos extra es-MX pesa 162 MB: supera el límite de 100 MB por archivo de GitHub y suma ~260 MB por release al repo apt en GitHub Pages (D36) | dry run fase 16, defecto 4 | en curso (worker T15.7 avisado) |
 | FX-21 | validación | En docker `/proc/<pid>/maps` no es legible: needrestart no detecta bibliotecas reemplazadas; la prueba "Asterisk no se reinicia" a nivel de bibliotecas necesita VM/LXC | dry run fase 16, defecto 5 | bloqueado (FX-16 o QEMU) |
+| FX-22 | tlania-framework | `tlania-module-sync.service` corre en el primer arranque antes de que exista `asteriskuser` (`After=mariadb.service` solamente): los GRANT de meetme y endpointconfig fallan (`ERROR 1133`) de forma no determinista; rompe la conferencia 1044 y endpointconfig2 | matriz ISO, invitado dev-uefi-host | abierto |
+| FX-23 | tlania-distro ISO | El pool de la ISO tiene versiones viejas (tlania-system 5.0.0.30, tlania-email-admin 5.0.0.18, sin los arreglos de prosody-auth/framework): reconstruir la ISO con los paquetes corregidos antes de repetir la matriz | matriz ISO | abierto (tras T15.7) |
+| FX-24 | tlania-control-panel | Etapa 11 de la batería: `control_panel: live data shows trunk2` falla en el invitado de la ISO | matriz ISO | abierto |
+| FX-25 | tlania-distro ISO | Tras instalar desde la ISO no queda ninguna fuente de Debian (solo el pool de la ISO y el repo Tlania aún no publicado): sin actualizaciones de seguridad | matriz ISO, defecto 6 | abierto (decisión: agregar fuentes Debian + security) |
+| FX-26 | tlania-distro ISO | Instalación atendida: `usuario` no queda en el grupo `sudo` y `sudo` dice "unable to resolve host tlania" | matriz ISO, atendida | abierto |
+| FX-27 | tlania-distro docker/tests | `gui_functional_a.sh`: `md5sum $REPOS` con `$REPOS` vacío lee el resto del script por stdin y la suite termina en silencio con rc 0 | matriz ISO, H1 | abierto |
+| FX-28 | entorno de pruebas | Con CPU qemu64, el OVMF 202608 de Arch se cuelga en el logo de TianoCore; la fila qemu64 queda sin probar en UEFI | matriz ISO | abierto (solo prueba) |
 
 ## Corregidos
 
