@@ -47,7 +47,13 @@
 #    default (and ahci) attaches the ISO and the answers disc as ide-cd on ide.0/ide.1 with no
 #    virtio-scsi controller; scsi attaches both on one virtio-scsi-pci controller as scsi-cd
 #    (ISO scsi-id 0 with bootindex 0, answers disc scsi-id 1) and no ide-cd; summary.txt names a
-#    non-default bus; an unknown bus is refused before any disk or QEMU process.
+#    non-default bus; an unknown bus is refused before any disk or QEMU process; ahci keeps
+#    "-boot order=dc", scsi orders the boot with bootindex alone (no -boot: QEMU says not to
+#    combine them).
+# 13. --f8-window below 60 s (0, 59) is refused before any disk or QEMU process (the stand-in
+#    runs above lower that floor with QEMU_ISO_F8_MIN=1); SIGTERM to the harness during an
+#    install attempt stops the stand-in QEMU (no recorded pid left alive), exits 143, keeps
+#    disk.qcow2 and stamps install-interrupted in timings.txt.
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -297,6 +303,8 @@ for a; do
                file:*) serial=${a#file:} ;;
                file=*disk.qcow2,*) disk=${a#file=}; disk=${disk%%,*} ;; esac
 done
+# the install attempts' pids (exec keeps them), for the interrupt test
+[ -z "${FAKE_PIDS:-}" ] || echo "$$" >> "$FAKE_PIDS"
 # the install call's arguments, one per line (the -daemonize disk boot ended above)
 [ -z "${FAKE_ARGS:-}" ] || printf '%s\n' "$@" > "$FAKE_ARGS"
 n=$(($(cat "$FAKE_COUNT" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE_COUNT"
@@ -327,7 +335,7 @@ f8run() { # NAME MODES [harness options...]: one bios install in $t/f8-NAME with
     rm -rf "$t/f8-$n"; mkdir -m 700 "$t/f8-$n"
     cp "$t/run/admin.pw" "$t/run/id_ed25519" "$t/run/answers.iso" "$t/f8-$n/"
     # output to a file, not a pipe: a stand-in left running must not hold the test up
-    (cd "$t" && env PATH="$fb:$PATH" QEMU_ISO_POLL=1 FAKE_MODES="$modes" FAKE_COUNT="$t/f8-$n.count" \
+    (cd "$t" && env PATH="$fb:$PATH" QEMU_ISO_POLL=1 QEMU_ISO_F8_MIN=1 FAKE_MODES="$modes" FAKE_COUNT="$t/f8-$n.count" \
         timeout 45 bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/f8-$n" --iso "$t/iso" --firmware bios \
         --ssh-port 1 --firstboot-timeout 1 --install-timeout 50 "$@" > "$t/f8-$n.out" 2>&1); rc=$?
     out=$(cat "$t/f8-$n.out")
@@ -391,24 +399,27 @@ busrun() { # NAME [harness options...]: one normal install, its QEMU arguments i
     unset FAKE_ARGS
     args=$(cat "$t/bus-$n.args" 2>/dev/null)
 }
-ahci_want=$(printf '%s\n' -device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
+ahci_want=$(printf '%s\n' -nic none -boot order=dc -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso")
+ahci_want2=$(printf '%s\n' -device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
 for v in default ahci; do
     if [ "$v" = default ]; then busrun "$v"; else busrun "$v" --cdrom-bus ahci; fi
-    if [ "$count" = 1 ] && grep -qF -- "$ahci_want" <<< "$args" && ! grep -q 'scsi' <<< "$args" &&
+    if [ "$count" = 1 ] && grep -qF -- "$ahci_want" <<< "$args" && grep -qF -- "$ahci_want2" <<< "$args" &&
+        ! grep -q 'scsi' <<< "$args" &&
         grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
         grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-$v/answers.iso" <<< "$args" &&
         grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && ! grep -q 'cdrom-bus' "$t/f8-bus-$v/summary.txt" 2>/dev/null; then
-        ok "--cdrom-bus $v: ISO and answers disc as ide-cd on ide.0/ide.1, no virtio-scsi"
+        ok "--cdrom-bus $v: -boot order=dc, ISO and answers disc as ide-cd on ide.0/ide.1, no virtio-scsi"
     else bad "--cdrom-bus $v (rc $rc, attempts $count: $args $out)"; fi
 done
 busrun scsi --cdrom-bus scsi
 scsi_want=$(printf '%s\n' -device virtio-scsi-pci,id=scsi0 -device scsi-cd,bus=scsi0.0,scsi-id=0,lun=0,drive=cd0,bootindex=0 \
     -device scsi-cd,bus=scsi0.0,scsi-id=1,lun=0,drive=cd1)
 if [ "$count" = 1 ] && grep -qF -- "$scsi_want" <<< "$args" && ! grep -q 'ide-cd' <<< "$args" &&
+    ! grep -qx -- '-boot' <<< "$args" && ! grep -q 'order=' <<< "$args" &&
     grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
     grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-scsi/answers.iso" <<< "$args" &&
     grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && grep -q 'cdrom bus scsi' <<< "$out"; then
-    ok "--cdrom-bus scsi: ISO (scsi-id 0, bootindex 0) and answers disc (scsi-id 1) on one virtio-scsi controller"
+    ok "--cdrom-bus scsi: ISO (scsi-id 0, bootindex 0) and answers disc (scsi-id 1) on one virtio-scsi controller, no -boot order"
 else bad "--cdrom-bus scsi (rc $rc, attempts $count: $args $out)"; fi
 f8run scsif8 f8 --cdrom-bus scsi --f8-retries 0
 if [ "$rc" = 3 ] && grep -qx 'local qemu firmware bios cpu host cdrom-bus scsi' "$t/f8-scsif8/summary.txt" 2>/dev/null; then
@@ -418,6 +429,35 @@ expect_refusal "install: unknown --cdrom-bus" "cdrom-bus ahci|scsi" \
     bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --cdrom-bus sata
 if bash "$d/lab/qemu-iso-install.sh" --help | grep -q -- '--cdrom-bus ahci|scsi'; then ok "install usage names --cdrom-bus"
 else bad "install usage names --cdrom-bus"; fi
+
+# 13. --f8-window floor; SIGTERM during an install attempt
+for w in 0 59; do
+    expect_refusal "install: --f8-window $w refused (at least 60)" "f8-window S must be at least 60" \
+        env -u QEMU_ISO_F8_MIN bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --f8-window "$w"
+done
+rm -rf "$t/f8-term"; mkdir -m 700 "$t/f8-term"; : > "$t/term.pids"
+cp "$t/run/admin.pw" "$t/run/id_ed25519" "$t/run/answers.iso" "$t/f8-term/"
+(cd "$t" && exec env PATH="$fb:$PATH" QEMU_ISO_POLL=1 FAKE_MODES=silent FAKE_COUNT="$t/f8-term.count" \
+    FAKE_PIDS="$t/term.pids" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/f8-term" --iso "$t/iso" \
+    --firmware bios --ssh-port 1 --firstboot-timeout 1 --install-timeout 50 > "$t/f8-term.out" 2>&1) &
+hp=$!
+for _ in $(seq 1 40); do [ -s "$t/term.pids" ] && break; sleep 0.25; done
+sleep 0.5
+kill -TERM "$hp" 2>/dev/null
+for _ in $(seq 1 40); do kill -0 "$hp" 2>/dev/null || break; sleep 0.25; done
+if kill -0 "$hp" 2>/dev/null; then kill -KILL "$hp" 2>/dev/null; fi
+rc=0; wait "$hp" || rc=$?
+sleep 0.5
+alive=""
+while read -r p; do
+    [ -n "$p" ] || continue
+    if kill -0 "$p" 2>/dev/null; then alive="$alive $p"; kill -KILL "$p" 2>/dev/null; fi
+done < "$t/term.pids"
+if [ "$rc" = 143 ] && [ -s "$t/term.pids" ] && [ -z "$alive" ] && [ -e "$t/f8-term/disk.qcow2" ] &&
+    grep -q 'install-interrupted SIGTERM attempt 1' "$t/f8-term/timings.txt" 2>/dev/null &&
+    grep -q 'interrupted by SIGTERM' "$t/f8-term.out"; then
+    ok "SIGTERM during an install attempt: the stand-in QEMU is stopped, exit 143, disk.qcow2 kept"
+else bad "SIGTERM during install (rc $rc, pids $(tr '\n' ' ' < "$t/term.pids"), alive:$alive: $(cat "$t/f8-term.out"))"; fi
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]

@@ -34,7 +34,7 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Hecho | Evidencia | Estado |
 |---|---|---|
 | x86-64 sin nivel mínimo (v1 o más reciente) | `docs/installer/results.md` ronda 5: filas `*-qemu64-*` «CPU row v1: no level above the baseline» (6 corridas) y `*-nehalem-*` «x86-64-v2 supported, v3 not» (6 corridas), todas GREEN; L127; D27 | trazado (CPU emuladas); hardware real: pendiente: fila de laboratorio (T19.6) |
-| 2 vCPU, 4 GB, 20 GB | `lab/qemu-iso-install.sh:55` (`memory=4096`), `:116` (`-smp 2`), `:129` (disco 20G); 27 corridas GREEN en las rondas 4-5 | trazado |
+| 2 vCPU, 4 GB, 20 GB | `lab/qemu-iso-install.sh:69` (`memory=4096`), `:142` (`-smp 2`), `:193` (disco 20G); 27 corridas GREEN en las rondas 4-5 | trazado |
 | Tabla de puertos | `nft list table inet tlania` en el contenedor (E1): cada puerto de la tabla está aceptado | ejecutado (T20.1); ISO: pendiente: ronda 6 |
 | DAHDI opcional y experimental | D33; `docs/debian/spikes/S-DAHDI.md` | trazado; con tarjeta: pendiente: laboratorio (T19.4) |
 
@@ -66,9 +66,9 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Paquetes: estándar, SSH, `tlania`; sin espejo | `iso/preseed/preseed.cfg:65-66`; results.md («ISO only, 39 packages») | trazado |
 | `safe-upgrade` con los paquetes del disco | `iso/preseed/preseed.cfg:72`; `iso/late/in-target.sh:85-86`; FX-90 (9d017ff), L124 | código; pendiente: ronda 6 de la ISO (results.md F2) |
 | Debian de una fecha fija (snapshot), línea `# debian:` de `packages.tsv` | `iso/build-iso.sh:310`; `iso/lib/iso-build.sh:39` (`TLANIA_DEBIAN_SNAPSHOT`); `docs/release/repository.md` «ISO de la versión: snapshot de Debian fijado (FX-95)» (f7df503) | código; pendiente: ISO de la versión (T20.7) |
-| 7-8 min de instalación, unos 2 min de primer arranque, 2 vCPU / 4 GB / 20 GB sin red | results.md rondas 4-5: install 410-480 s, first boot 114-131 s; `lab/qemu-iso-install.sh:55,116,129` (`-nic none` en la instalación) | trazado |
+| 7-8 min de instalación, unos 2 min de primer arranque, 2 vCPU / 4 GB / 20 GB sin red | results.md rondas 4-5: install 410-480 s, first boot 114-131 s; `lab/qemu-iso-install.sh:69,142,193,196` (`-nic none` en la instalación) | trazado |
 | `debian.sources`; pool en `/var/lib/tlania/pool`; cdrom comentado; `/root/tlania-install.log` | `iso/late/in-target.sh:39-76`; `iso/late/late-di.sh:15-33`; `iso/lib/guest-checks.sh:26-33` (fuentes del pool, 43/0) | trazado |
-| Medio `TLANIAANS`: `tlania-answers.cfg`, `firstboot.answers`, `late.sh` | `iso/preseed/early.sh`; `iso/tests/preseed_test.sh`; `lab/qemu-iso-install.sh:12` (answers.iso en cada corrida de las rondas 4-5) | trazado |
+| Medio `TLANIAANS`: `tlania-answers.cfg`, `firstboot.answers`, `late.sh` | `iso/preseed/early.sh`; `iso/tests/preseed_test.sh`; `lab/qemu-iso-install.sh:150` (answers.iso en cada corrida de las rondas 4-5) | trazado |
 | Bloque `text`: ejemplo de `tlania-answers.cfg` (`d-i netcfg/enable boolean false` … `d-i finish-install/reboot_in_progress note`) | subconjunto de `lab/iso-answers.sh` (claves de prueba y de apagado omitidas), usado en las rondas 4-5 | trazado (como parte del archivo del arnés); el subconjunto exacto: código |
 | `xorriso -as mkisofs -V TLANIAANS -J -r -o respuestas.iso respuestas/` | `lab/iso-answers.sh` (misma orden con `-quiet` y rutas del contenedor), rondas 4-5 | trazado |
 | `openssl passwd -6` | `lab/iso-answers.sh` | trazado |

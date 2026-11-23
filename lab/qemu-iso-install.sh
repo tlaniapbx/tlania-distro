@@ -38,9 +38,12 @@
 # F8 (FX-97): an install attempt whose firmware never starts the installer (OVMF/shim serial
 # text "Unexpected return from initial read: Device Error", "Failed to load image
 # \EFI\BOOT\grubx64.efi: Device Error" or "BdsDxe: No bootable option", or disk.qcow2 not
-# written within --f8-window S, default 300) is stopped at once and retried up to
-# --f8-retries N times (default 2); after the last one summary.txt says "F8: firmware could not
-# read the installer from the DVD", class harness/firmware, "result RED", and the exit is 3.
+# written within --f8-window S, default 300, at least 60: d-i writes the disk well before) is
+# stopped at once and retried up to --f8-retries N times (default 2); after the last one
+# summary.txt says "F8: firmware could not read the installer from the DVD", class
+# harness/firmware, "result RED", and the exit is 3. SIGINT, SIGTERM or SIGHUP during the install
+# stops that attempt's QEMU (its timeout process group), keeps disk.qcow2 and the serial log,
+# stamps "install-interrupted" in timings.txt and exits 128+signal.
 # summary.txt: timings, one line per suite, "result GREEN" or "result RED". --stages defaults
 # to "checks" (always run).
 # The guest is left running (pid in DIR/qemu.pid) for more checks; stop it with
@@ -91,10 +94,13 @@ die() { echo "qemu-iso-install: $*" >&2; exit 1; }
 { [ -d "$run" ] && [ -r "$run/admin.pw" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/answers.iso" ]; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
 [ -r "$iso" ] || die "--iso FILE is required"
-for n in "$f8retries" "$f8window" "$poll"; do
-    case $n in ''|*[!0-9]*) die "--f8-retries N, --f8-window S and QEMU_ISO_POLL must be whole numbers" ;; esac
+# QEMU_ISO_F8_MIN lowers the --f8-window floor for the harness's own tests (stand-in QEMU)
+f8min=${QEMU_ISO_F8_MIN:-60}
+for n in "$f8retries" "$f8window" "$poll" "$f8min"; do
+    case $n in ''|*[!0-9]*) die "--f8-retries N, --f8-window S, QEMU_ISO_POLL and QEMU_ISO_F8_MIN must be whole numbers" ;; esac
 done
 [ "$poll" -gt 0 ] || die "QEMU_ISO_POLL must be at least 1"
+[ "$f8window" -ge "$f8min" ] || die "--f8-window S must be at least $f8min seconds (a smaller window stops installs that are still loading)"
 case $cdbus in ahci|scsi) ;; *) die "--cdrom-bus ahci|scsi" ;; esac
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
 for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
@@ -138,14 +144,18 @@ qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu
              -drive "file=$run/disk.qcow2,if=virtio,format=qcow2,cache=unsafe,discard=unmap")
 
 # the two discs of the install: AHCI (ide-cd on the q35 SATA ports) or one virtio-scsi
-# controller (OVMF's VirtioScsiDxe, SeaBIOS's virtio-scsi boot); the drives are the same
+# controller (OVMF's VirtioScsiDxe, SeaBIOS's virtio-scsi boot); the drives are the same.
+# The boot order: -boot order=dc on AHCI; bootindex alone on scsi (QEMU: do not combine them)
 cdargs=(-drive "if=none,id=cd0,media=cdrom,readonly=on,file=$iso"
         -drive "if=none,id=cd1,media=cdrom,readonly=on,file=$run/answers.iso")
+bootargs=()
+# shellcheck disable=SC2054  # commas belong to the QEMU option value
 if [ "$cdbus" = scsi ]; then
     cdargs+=(-device virtio-scsi-pci,id=scsi0
              -device scsi-cd,bus=scsi0.0,scsi-id=0,lun=0,drive=cd0,bootindex=0
              -device scsi-cd,bus=scsi0.0,scsi-id=1,lun=0,drive=cd1)
 else
+    bootargs=(-boot order=dc)
     cdargs+=(-device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
 fi
 log "install: firmware $fw, cpu $cpu, cdrom bus $cdbus, ISO $iso"
@@ -163,14 +173,27 @@ f8_serial() { # SERIALLOG: the firmware's F8 text
         -e 'Failed to load image \EFI\BOOT\grubx64.efi: Device Error' \
         -e 'BdsDxe: No bootable option or device was found' "$1" 2>/dev/null
 }
-attempt=0 f8=""
+attempt=0 f8="" qpid=""
+interrupted() { # SIGNAL CODE: stop the running attempt (timeout's own process group), keep evidence
+    trap - INT TERM HUP
+    if [ -n "$qpid" ]; then
+        kill -TERM -- "-$qpid" 2>/dev/null || kill -TERM "$qpid" 2>/dev/null || true
+        wait "$qpid" 2>/dev/null || true
+    fi
+    stamp "install-interrupted $1 attempt $attempt"
+    echo "qemu-iso-install: interrupted by $1 during install attempt $attempt; QEMU stopped, $run/disk.qcow2 and serial-install.log kept" >&2
+    exit "$2"
+}
+trap 'interrupted SIGINT 130' INT
+trap 'interrupted SIGTERM 143' TERM
+trap 'interrupted SIGHUP 129' HUP
 while :; do
     attempt=$((attempt + 1))
     rm -f "$run/disk.qcow2"
     qemu-img create -q -f qcow2 "$run/disk.qcow2" 20G
     size0=$(stat -c %s "$run/disk.qcow2")
     [ "$fw" = bios ] || cp "$vars" "$run/ovmf-vars.fd"
-    timeout -k 30 "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc "${cdargs[@]}" \
+    timeout -k 30 "$itimeout" "${qemu_common[@]}" -nic none "${bootargs[@]}" "${cdargs[@]}" \
         -serial "file:$run/serial-install.log" &
     qpid=$!
     f8="" waited=0
@@ -189,13 +212,15 @@ while :; do
             break
         fi
     done
-    rc=0; wait "$qpid" || rc=$?
+    rc=0; wait "$qpid" || rc=$?; qpid=""
     [ -n "$f8" ] || break
     mv "$run/serial-install.log" "$run/serial-install-f8-$attempt.log" 2>/dev/null || true
     stamp "install-f8 attempt $attempt: $f8"
     [ "$attempt" -le "$f8retries" ] || break
     log "install: F8 on attempt $attempt ($f8), retrying ($attempt of $f8retries retries)"
 done
+qpid=""
+trap - INT TERM HUP
 if [ -n "$f8" ]; then
     msg="F8: firmware could not read the installer from the DVD ($attempt attempt$([ "$attempt" = 1 ] || echo s); serial-install-f8-*.log)"
     {
