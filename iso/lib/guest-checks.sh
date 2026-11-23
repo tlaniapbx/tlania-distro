@@ -11,8 +11,18 @@
 #                 demands, proved from inside the guest with ld.so --help
 #   FIRMWARE_ROW  bios | uefi | uefi-sb (default: not checked): uefi-sb makes SecureBoot=1 a
 #                 FAIL condition instead of an INFO line
-# TLANIA_GUEST_CHECKS=pool (tests only, tests/install/qemu_harness_test.sh) runs only the pool
-# check, with the APT sources read under the scratch root TLANIA_GUEST_ROOT.
+# TLANIA_CHECKS_CONTAINER=1: the system is the seam install container of T17.5b (systemd
+# container from tlania/base:deb13-clean, `apt-get install tlania`, first boot run by hand). The
+# rows a container cannot show become INFO lines with the reason: the host kernel's AppArmor and
+# kernel log, the image's own policy-rc.d, ssh when openssh-server is absent (the installer's
+# tasksel task brings it), chrony when its CAP_SYS_TIME condition is unmet, and failed units
+# that exited 217/USER (sandboxing without CAP_SYS_ADMIN); every other check is unchanged. It is honoured
+# only where `systemd-detect-virt --container` names a container: elsewhere it is a FAIL, so a
+# real guest is never checked this way.
+# TLANIA_GUEST_CHECKS=pool|container (tests only, tests/install/qemu_harness_test.sh and
+# tests/install/guest_checks_container_test.sh) runs only the pool check or only the
+# container-sensitive rows (policy-rc.d, ssh, chrony, failed units, AppArmor, kernel log), with
+# the files they read under the scratch root TLANIA_GUEST_ROOT.
 set -u
 pwfile=$1 cpu_row=${2:-host} fw_row=${3:-}
 P=0; F=0
@@ -46,8 +56,84 @@ pool_check() {
     fi
     rm -rf "$t"
 }
-if [ "${TLANIA_GUEST_CHECKS:-}" = pool ]; then
-    pool_check
+
+# container mode (see the header): ctr is the container type, empty on a real guest
+R=${TLANIA_GUEST_ROOT:-}
+ctr=
+if [ "${TLANIA_CHECKS_CONTAINER:-}" = 1 ]; then
+    if ctr=$(systemd-detect-virt --container 2>/dev/null) && [ -n "$ctr" ] && [ "$ctr" != none ]; then
+        echo "INFO: container mode (TLANIA_CHECKS_CONTAINER=1, systemd-detect-virt: $ctr)"
+    else
+        ctr=; ko "TLANIA_CHECKS_CONTAINER=1 outside a container (systemd-detect-virt --container: none)"
+    fi
+fi
+na() { echo "INFO: not checked in a container ($ctr): $1"; }
+
+# no leftover policy-rc.d of d-i (a container image brings its own and d-i never ran there)
+policy_row() {
+    if [ -n "$ctr" ]; then
+        na "no /usr/sbin/policy-rc.d left (d-i never ran; the image's own policy-rc.d is $(test -e "$R/usr/sbin/policy-rc.d" && echo present || echo absent))"
+    else
+        check "no /usr/sbin/policy-rc.d left" test ! -e "$R/usr/sbin/policy-rc.d"
+    fi
+}
+
+# AppArmor instead of SELinux, and the kernel log: the host's kernel in a container
+kernel_rows() {
+    local aa den inv
+    aa=$(cat "$R/sys/module/apparmor/parameters/enabled" 2>/dev/null)
+    if [ -n "$ctr" ]; then
+        na "AppArmor enabled (the host kernel's AppArmor: enabled=${aa:-n/a})"
+        na "AppArmor DENIED and 'invalid opcode' in the kernel log (the host kernel's log, not in the container's journal)"
+        return
+    fi
+    check "AppArmor enabled" test "$aa" = Y
+    den=$(journalctl -k -b --no-pager 2>/dev/null | grep -c 'apparmor="DENIED"')
+    if [ "${den:-0}" = 0 ]; then ok "AppArmor: 0 DENIED in this boot"; else
+        ko "AppArmor: $den DENIED in this boot"
+        journalctl -k -b --no-pager | grep 'apparmor="DENIED"' | grep -oE 'profile="[^"]+"|comm="[^"]+"' | sort | uniq -c | sort -rn | head -8 | sed 's/^/INFO: /'
+    fi
+    inv=$(journalctl -k --no-pager 2>/dev/null | grep -c 'invalid opcode')
+    check "no 'invalid opcode' trap in the kernel log" test "${inv:-0}" = 0
+}
+
+# a service of the product: two have container-inherent reasons not to run
+svc_row() {
+    local u=$1
+    if [ -n "$ctr" ]; then
+        case $u in
+        ssh) if ! dpkg-query -W -f='${db:Status-Abbrev}' openssh-server 2>/dev/null | grep -q '^ii'; then
+                 na "service ssh active (openssh-server comes from the installer's tasksel ssh-server task, not from the tlania metapackage, and is not installed)"; return
+             fi ;;
+        chrony) if [ "$(systemctl show -p ConditionResult --value chrony 2>/dev/null)" = no ]; then
+                 na "service chrony active (its start condition ConditionCapability=CAP_SYS_TIME is unmet: the container has no CAP_SYS_TIME)"; return
+             fi ;;
+        esac
+    fi
+    check "service $u active" systemctl is-active --quiet "$u"
+}
+
+# no failed unit; in a container a unit that failed at step USER (exit 217) is one whose
+# sandboxing (Protect*/Private*) needs CAP_SYS_ADMIN, which the container does not grant
+failed_row() {
+    local failed keep='' u
+    failed=$(systemctl --failed --no-legend --plain | awk '{print $1}' | xargs)
+    if [ -n "$ctr" ]; then
+        for u in $failed; do
+            if [ "$(systemctl show -p ExecMainStatus --value "$u" 2>/dev/null)" = 217 ]; then
+                na "failed unit $u (exit 217/USER: its sandboxing needs CAP_SYS_ADMIN, which the container does not grant)"
+            else keep="$keep $u"; fi
+        done
+        failed=${keep# }
+    fi
+    if [ -z "$failed" ]; then ok "no failed units"; else ko "failed units: $failed"; fi
+}
+
+case ${TLANIA_GUEST_CHECKS:-} in
+pool)      pool_check ;;
+container) policy_row; svc_row ssh; svc_row chrony; failed_row; kernel_rows ;;
+esac
+if [ -n "${TLANIA_GUEST_CHECKS:-}" ]; then
     echo "RESUMEN: PASS=$P FAIL=$F"
     [ $F = 0 ]; exit
 fi
@@ -69,7 +155,7 @@ check "answers file removed by the first boot" test ! -e /etc/tlania-firstboot.a
 check "dpkg --audit empty" bash -c '[ -z "$(dpkg --audit 2>&1)" ]'
 notii=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | grep -v '^ii ' | awk '{print $2}' | xargs)
 if [ -z "$notii" ]; then ok "every package in state ii"; else ko "packages not ii: $notii"; fi
-check "no /usr/sbin/policy-rc.d left" test ! -e /usr/sbin/policy-rc.d
+policy_row
 check "apt-get check clean" apt-get check -qq
 check "firewalld not installed" bash -c '! dpkg-query -W -f="\${db:Status-Abbrev}" firewalld 2>/dev/null | grep -q "^ii"'
 pool_check
@@ -77,11 +163,10 @@ pool_check
 # services
 for u in apache2 php8.4-fpm ssh chrony cron asterisk mariadb postfix prosody cyrus-imapd fail2ban \
          NetworkManager; do
-    check "service $u active" systemctl is-active --quiet "$u"
+    svc_row "$u"
 done
 for u in tlania-firstboot amportal-reload; do check "unit $u enabled" systemctl is-enabled --quiet "$u"; done
-failed=$(systemctl --failed --no-legend --plain | awk '{print $1}' | xargs)
-if [ -z "$failed" ]; then ok "no failed units"; else ko "failed units: $failed"; fi
+failed_row
 
 # firewall: the product nftables table (first boot)
 check "nft table inet tlania loaded" nft list table inet tlania
@@ -93,15 +178,7 @@ check "Asterisk 24" bash -c 'asterisk -rx "core show version" | grep -q "^Asteri
 check "MariaDB 11.8" bash -c 'mariadb --version | grep -q "11\.8\."'
 check "php-fpm pool tlania runs as asterisk (D28)" bash -c 'ps -o user= -C php-fpm8.4 | grep -qx asterisk'
 
-# AppArmor instead of SELinux
-check "AppArmor enabled" bash -c '[ "$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null)" = Y ]'
-den=$(journalctl -k -b --no-pager 2>/dev/null | grep -c 'apparmor="DENIED"')
-if [ "${den:-0}" = 0 ]; then ok "AppArmor: 0 DENIED in this boot"; else
-    ko "AppArmor: $den DENIED in this boot"
-    journalctl -k -b --no-pager | grep 'apparmor="DENIED"' | grep -oE 'profile="[^"]+"|comm="[^"]+"' | sort | uniq -c | sort -rn | head -8 | sed 's/^/INFO: /'
-fi
-inv=$(journalctl -k --no-pager 2>/dev/null | grep -c 'invalid opcode')
-check "no 'invalid opcode' trap in the kernel log" test "${inv:-0}" = 0
+kernel_rows
 
 # certificate under /etc/ssl/tlania, key not world readable
 crtfile=$(find /etc/ssl/tlania -maxdepth 1 \( -name '*.crt' -o -name '*.pem' \) 2>/dev/null | head -1)
