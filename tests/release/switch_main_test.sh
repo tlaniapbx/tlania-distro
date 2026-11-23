@@ -74,7 +74,9 @@ out=$(sw a --check 2>&1); rc=$?
 grep -q '^tlania-sounds-es-mx .* create ' <<< "$out" && ok "--check: tlania-sounds-es-mx without main is 'create'" || bad "sounds state: $out"
 before=$(snap a)
 out=$(sw a --plan 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q "push official $(rd13 a tlania-aa):refs/heads/main" <<< "$out" &&
+[ "$rc" = 0 ] && grep -q "push --force-with-lease=refs/heads/main:$(rmain a tlania-aa) official $(rd13 a tlania-aa):refs/heads/main" <<< "$out" &&
+    grep -q "push --force-with-lease=refs/heads/main: official $(rd13 a tlania-sounds-es-mx):refs/heads/main" <<< "$out" &&
+    [ "$(grep -c -- '--force' <<< "$out")" = "$(grep -c -- 'push --force-with-lease=refs/heads/main:' <<< "$out")" ] &&
     grep -q 'tag -a main-before-debian13' <<< "$out" && ok "--plan prints the tag and push commands" || bad "--plan: $out"
 [ "$(grep -n 'tag -a' <<< "$out" | head -1 | cut -d: -f1)" -lt "$(grep -n 'refs/heads/main' <<< "$out" | head -1 | cut -d: -f1)" ] &&
     ok "--plan: tags come before the first branch move" || bad "--plan order"
@@ -138,7 +140,7 @@ nonff=$(rmain b tlania-bb)
 out=$(sw b --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
 [ "$rc" = 1 ] && [ ! -s "$W/b/hooks.log" ] && ok "non-ff: --apply refuses before pushing anything" || bad "non-ff apply rc=$rc"
 # shellcheck source=lab/switch-main.sh
-out=$( (SM_WS=$W/b/ws; . "$S"; SM_WS=$W/b/ws; sm_push_main tlania-bb "$(rd13 b tlania-bb)") 2>&1); rc=$?
+out=$( (SM_WS=$W/b/ws; . "$S"; SM_WS=$W/b/ws; sm_push_main tlania-bb "$(rd13 b tlania-bb)" "$nonff") 2>&1); rc=$?
 [ "$rc" != 0 ] && [ "$(rmain b tlania-bb)" = "$nonff" ] && ok "non-ff push of main refused, remote main unchanged" || bad "non-ff push rc=$rc: $out"
 
 # --- dirty tree blocks
@@ -224,7 +226,7 @@ commit "$W/p5/ws/tlania-bb" 7.7
 git -C "$W/p5/ws/tlania-bb" push -q official side:main
 git -C "$W/p5/ws/tlania-bb" checkout -q debian13
 nonff=$(rmain p5 tlania-bb)
-out=$( (. "$S"; SM_WS=$W/p5/ws; sm_push_main tlania-bb "$(rd13 p5 tlania-bb)") 2>&1); rc=$?
+out=$( (. "$S"; SM_WS=$W/p5/ws; sm_push_main tlania-bb "$(rd13 p5 tlania-bb)" "$nonff") 2>&1); rc=$?
 [ "$rc" != 0 ] && [ "$(rmain p5 tlania-bb)" = "$nonff" ] && ok "no denyNonFastForwards: non-ff push still refused" || bad "probe 5 rc=$rc: $out"
 
 # --- probe 6: confirmation variants
@@ -258,6 +260,27 @@ fill=$( (PATH=$W/bin:$PATH; . "$S"; SM_WS=$W/p7/ws; TLANIA_SWITCH_TOKEN_FILE=$W/
 # --- probe 8: lab/lib/from-zero-stages.sh fz_read_rc reads the generated rc commits file
 n=$( (. "$d/lab/lib/from-zero-stages.sh" && fz_read_rc "$W/a/rc.tsv") 2>&1 | grep -c $'\t'"$RC"$'\t')
 [ "$n" = 3 ] && ok "fz_read_rc reads the generated rc commits file (3 rows)" || bad "probe 8 rows=$n"
+
+# --- compare-and-swap: aa's main push moves bb's main forward before bb's own push
+EXTRA=1 setup cas1
+bbg=$W/cas1/remotes/tlania-bb.git
+bbmain=$(rmain cas1 tlania-bb)
+echo "[ \"\$ref\" = refs/heads/main ] && GIT_DIR=$bbg git update-ref refs/heads/main \"\$(GIT_DIR=$bbg git rev-parse debian13~1)\"" > "$W/cas1/hook-tlania-aa"
+out=$(sw cas1 --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ "$(rmain cas1 tlania-bb)" = "$(GIT_DIR=$bbg git rev-parse debian13~1)" ] && ! grep -q '^tlania-bb refs/heads/main' "$W/cas1/hooks.log" &&
+    [ "$(rtag cas1 tlania-bb main-before-debian13)" = "$bbmain" ] && ok "bb main moved after the read-back: lease refuses, bb main untouched" || bad "cas1 rc=$rc: $out"
+# --- aa's main push moves, or deletes, bb's rollback tag: refused before bb's push
+for how in move delete; do
+    setup "cas-$how"
+    bbg=$W/cas-$how/remotes/tlania-bb.git
+    if [ "$how" = move ]; then act="GIT_DIR=$bbg git update-ref refs/tags/main-before-debian13 \"\$(GIT_DIR=$bbg git rev-parse debian13)\""
+    else act="GIT_DIR=$bbg git update-ref -d refs/tags/main-before-debian13"; fi
+    echo "[ \"\$ref\" = refs/heads/main ] && $act" > "$W/cas-$how/hook-tlania-aa"
+    bbmain=$(rmain "cas-$how" tlania-bb)
+    out=$(sw "cas-$how" --apply --i-understand --confirm 'switch main to debian13 in 3 repositories' 2>&1); rc=$?
+    [ "$rc" = 1 ] && [ "$(rmain "cas-$how" tlania-bb)" = "$bbmain" ] && ! grep -q '^tlania-bb refs/heads/main' "$W/cas-$how/hooks.log" &&
+        grep -q 'tlania-bb: main-before-debian13' <<< "$out" && ok "bb rollback tag ${how}d after the read-back: refused before bb's push" || bad "cas-$how rc=$rc: $out"
+done
 
 # --- usage
 out=$("$S" --bogus 2>&1); rc=$?

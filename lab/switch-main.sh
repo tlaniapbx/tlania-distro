@@ -24,9 +24,15 @@
 #             1. every repository: annotated tag main-before-debian13 on official/main, pushed;
 #                all tags are pushed and read back (tag = main, main and debian13 unmoved since
 #                the check) before any branch moves;
-#             2. every repository: `git push official <debian13 sha>:refs/heads/main` (no force,
-#                so the remote refuses a non-fast-forward; creates main in tlania-sounds-es-mx),
-#                then the local main follows (fast-forward only);
+#             2. every repository: re-read its rollback tag on the remote (must still be at the
+#                checked main), then a compare-and-swap push
+#                  git push --force-with-lease=refs/heads/main:<checked main> official \
+#                      <debian13 sha>:refs/heads/main
+#                (tlania-sounds-es-mx: `--force-with-lease=refs/heads/main:`, main must not
+#                exist). This is the only use of a lease and of any force: the push applies only
+#                when the remote main is still the checked commit, and the script verifies before
+#                pushing that this commit is an ancestor of debian13, so the update is always a
+#                fast-forward; then the local main follows (fast-forward only);
 #             3. writes the rc commits file (--out, default lab/rc-commits.tsv).
 #           Any error stops before the next repository. A re-run resumes: the state is read from
 #           the remote (a pushed tag or a main already at debian13 counts as done).
@@ -211,11 +217,13 @@ sm_plan() {
         fi
     done
     sm_say "#   then: git ls-remote $SM_REMOTE refs/tags/$SM_ROLLBACK in every repository"
-    sm_say "# 2. fast-forward pushes (no force: the remote refuses a non-fast-forward), local main follows"
+    sm_say "# 2. per repository: re-read its rollback tag (must be at the checked main), compare-and-swap"
+    sm_say "#    fast-forward push (the lease is the checked main; it is an ancestor of debian13), local main follows"
     for r in $(sm_repos); do
         d=${RD13[$r]} g="git -C $SM_WS/$r"
         if [ "${STATE[$r]}" = switched ]; then sm_say "#   $r: main already at debian13 (done)"; continue; fi
-        sm_say "$g push $SM_REMOTE ${d:-<debian13>}:refs/heads/main"
+        sm_say "$g ls-remote $SM_REMOTE refs/tags/$SM_ROLLBACK^{}   # must be ${RMAIN[$r]:-absent}"
+        sm_say "$g push --force-with-lease=refs/heads/main:${RMAIN[$r]} $SM_REMOTE ${d:-<debian13>}:refs/heads/main"
         if [ -z "${LMAIN[$r]}" ]; then sm_say "$g branch main ${d:-<debian13>}"
         else sm_say "$g update-ref refs/heads/main ${d:-<debian13>} ${LMAIN[$r]}   # merge --ff-only when main is checked out"; fi
     done
@@ -237,8 +245,23 @@ sm_confirm() {
 
 sm_version() { sm_git "$1" show "$2:debian/changelog" 2> /dev/null | sed -n '1s/^[^ ]* (\([^)]*\)).*/\1/p'; }
 
-# sm_push_main REPO SHA: fast-forward-only update of the remote main (never forced)
-sm_push_main() { sm_net "$1" push --no-verify "$SM_REMOTE" "$2:refs/heads/main"; }
+# sm_push_main REPO SHA EXPECTED: compare-and-swap update of the remote main from EXPECTED (empty:
+# main must not exist) to SHA; refuses unless EXPECTED is an ancestor of SHA, so the lease (the
+# only force-like push of this script) never rewrites history
+sm_push_main() {
+    local r=$1 sha=$2 old=${3:-}
+    if [ -n "$old" ] && ! sm_anc "$r" "$old" "$sha"; then
+        sm_err "$r: $old is not an ancestor of $sha; refusing a non-fast-forward"; return 1
+    fi
+    sm_net "$r" push --no-verify "--force-with-lease=refs/heads/main:$old" "$SM_REMOTE" "$sha:refs/heads/main"
+}
+
+# sm_remote_tag REPO: commit of the rollback tag on the remote now (empty when absent)
+sm_remote_tag() {
+    local refs
+    refs=$(sm_net "$1" ls-remote "$SM_REMOTE" "refs/tags/$SM_ROLLBACK" "refs/tags/$SM_ROLLBACK^{}") || return 1
+    sm_pick "$refs" "refs/tags/$SM_ROLLBACK"
+}
 
 # sm_follow REPO SHA: the local main follows SHA, fast-forward only
 sm_follow() {
@@ -300,7 +323,11 @@ sm_apply() {
     for r in $(sm_repos); do
         d=${RD13[$r]}
         if [ "${STATE[$r]}" != switched ]; then
-            sm_push_main "$r" "$d" || { sm_err "stopped at $r (push main refused); re-run --apply to resume"; return 1; }
+            local want=${PMAIN[$r]} now
+            [ "$r" != "$SM_NEW_MAIN" ] || want=''
+            now=$(sm_remote_tag "$r") || { sm_err "stopped at $r (cannot read $SM_ROLLBACK)"; return 1; }
+            [ "$now" = "$want" ] || { sm_err "$r: $SM_ROLLBACK on $SM_REMOTE is now $(sm_short "$now"), expected $(sm_short "$want"); stopped before its push"; return 1; }
+            sm_push_main "$r" "$d" "${PMAIN[$r]}" || { sm_err "stopped at $r (push main refused); re-run --apply to resume"; return 1; }
         fi
         sm_follow "$r" "$d" || { sm_err "stopped at $r (local main); re-run --apply to resume"; return 1; }
         sm_say "$r: main = $d"
