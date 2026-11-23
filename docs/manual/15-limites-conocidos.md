@@ -11,7 +11,6 @@ validar en el laboratorio.
 | Corte durante la instalación de la PBX en el primer arranque | Si `install_amp` se interrumpe a mitad (por ejemplo, un corte de luz), el siguiente intento falla una vez (`Unknown Setting`); el reintento siguiente termina bien. El primer arranque reintenta solo ([Primer arranque](06-primer-arranque.md)) |
 | Voz de Tania (locuciones en español) | Generada con ElevenLabs; la confirmación de que el plan de la cuenta permite redistribuir el audio está pendiente. Las locuciones `.wav` y `.sln16` del set no se incluyen; los tonos y silencios solo existen en GSM ([Primer arranque](06-primer-arranque.md#idioma)) |
 | Sin actualización en sitio | No hay actualización en sitio desde Issabel: los datos pasan con exportación e importación a un Tlania nuevo; el sistema antiguo solo se lee ([Migración](07-migracion-desde-issabel.md)) |
-| Puertos 587 y 8089 cerrados en una instalación nueva | Las reglas por defecto del firewall no abren el envío autenticado de correo (TCP 587) ni WebRTC (TCP 8089); agréguelos si los usa ([Firewall](09-firewall-fail2ban-portknock.md#puertos-definidos-por-defecto)) |
 | Entre compilaciones alpha | No se promete otra ruta de actualización que `apt full-upgrade`; una compilación alpha puede exigir reinstalar ([Actualizaciones](14-actualizaciones.md)) |
 
 ## DAHDI: opcional y experimental

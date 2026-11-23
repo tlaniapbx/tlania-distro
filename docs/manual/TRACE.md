@@ -28,7 +28,7 @@ final.
 |---|---|---|
 | x86-64 sin nivel mínimo (v1 o más reciente); Asterisk sin instrucciones nativas | `odd/tasks/tlania-debian13.md` D27, L75 (binarios compilados arrancan en `qemu64` con TCG) | trazado (emulado); tabla de hardware real: laboratorio (T19.6) |
 | 2 vCPU, 4 GB, 20 GB | receta de VM de `phase-19-validation.md` T19.2; `lab/qemu-iso-install.sh` (disco de 20 GB, `-smp 2`) | trazado como forma de prueba; cifras medidas: laboratorio (T17.5/T19.2) |
-| Tabla de puertos | `tlania-security/setup/db/install/iptables/1_schema.sql:38-56`; 8088-8089 y 5281: `version_sql/5_*`; 587: `version_sql/7_*`; 587 en Postfix: `tlania-email_admin/setup/usr/lib/tlania-email/tlania-email-config:210` | código; comparación con `nft list ruleset`: laboratorio (T19.2) |
+| Tabla de puertos | `tlania-security/setup/db/install/iptables/1_schema.sql:38-56`; 8088-8089 y 5281: `version_sql/5_*`; 587: `version_sql/7_*` (una instalación nueva también los ejecuta: `tlania-framework/additionals/usr/bin/tlania-dbprocess:277-281`; `tlania-security/tests/fw_install_ports_test.php`; FX-62); 587 en Postfix: `tlania-email_admin/setup/usr/lib/tlania-email/tlania-email-config:210` | código; comparación con `nft list ruleset`: laboratorio (T19.2) |
 | DAHDI opcional y experimental | D33; `docs/debian/spikes/S-DAHDI.md` | trazado; resultado con tarjeta: laboratorio (T19.4) |
 
 ## 02-descarga-y-verificacion.md
@@ -79,7 +79,7 @@ final.
 
 | Comando o hecho | Evidencia | Estado |
 |---|---|---|
-| Diálogos: MariaDB, `admin`, idioma, controlador SIP | `tlania-firstboot/tlania-admin-passwords` (`--init`: `action_initPasswords`, `action_changeLanguage`, `action_changeSip`); `tlania-config_helpers/tlania-change-sip:52-55` | código |
+| Diálogos: MariaDB, `admin`, idioma, controlador SIP | `tlania-firstboot/tlania-admin-passwords` (`--init`: `action_initPasswords`, `action_changeLanguage`, `action_changeSip`); `tlania-config_helpers/tlania-change-sip:52-57` (solo PJSIP, sin pregunta: FX-63) | código |
 | `tlania-admin-passwords --cli init` | `tlania-firstboot/README.md` («Sin consola»); `tests/admin_passwords_test.php` | trazado |
 | Marcadores, reintentos, certificado, tabla temporal | `tlania-firstboot/README.md`; T17.3 Evidencia (L48) | trazado |
 | `asterisk -rx 'core show settings' \| grep 'Default language'` | `tlania-asterisk` 24.0.0-6 (`defaultlanguage = es`); T15.7 | trazado |
@@ -113,8 +113,7 @@ La página lleva su propia tabla «Fuentes» (T20.1c). Comandos en línea: `tlan
 
 | Comando o hecho | Evidencia | Estado |
 |---|---|---|
-| Puertos por defecto de una instalación nueva | `1_schema.sql:38-56` y reglas `INPUT` del mismo archivo; `tlania-module-sync` (instalación nueva = solo `install/`) | código |
-| 587 y 8088-8089 no abiertos en una instalación nueva | `version_sql/5_*`, `7_*` solo se aplican al actualizar (`tlania-module-sync:8-10`) | código; ver «Hallazgos» |
+| Puertos por defecto de una instalación nueva | `1_schema.sql:38-56` y reglas `INPUT` del mismo archivo, más todos los `version_sql/*` (`tlania-dbprocess install`, `tlania-dbprocess:277-281`); 587, 8088-8089 y 5281 una sola vez: `tests/fw_install_ports_test.php`; `nft list ruleset` en un contenedor `tlania/base:deb13-clean` (FX-62) | trazado |
 | `systemctl is-active tlania-firewall` | `tlania-security/tests/deb_lifecycle_test.sh:86-89` (L39) | trazado |
 | `fail2ban-client -t` | ídem | trazado |
 | `fail2ban-client set sshd banip 192.0.2.10` | `docs/debian/spikes/S-F2B.md:40-62` | trazado |
@@ -168,7 +167,7 @@ La página lleva su propia tabla «Fuentes» (T20.1c). Comandos en línea: `tlan
 | Dispositivo «PJSIP WebRTC Device» con valores propuestos | `tlaniaPBX/tests/real-server/01_*.sh` (`mkext 7906 webrtcpjsip_generic`); `core/functions.inc.php:9332` | código; ejecución: laboratorio |
 | `wss://<servidor>:8089/ws`, `transport=ws`, `*43` | `tlaniaPBX/tests/real-server/06_transport.sh:25-29` | laboratorio |
 | `asterisk -rx "pjsip show contacts"` | ídem | laboratorio |
-| 8089 no abierto por defecto | ver página 09 | código |
+| 8089 abierto por defecto | ver página 09 | trazado |
 | Let's Encrypt | `tlania-security/menu.xml:75` | sin probar (página 15) |
 | «abra `https://<servidor>:8089/` una vez» | práctica habitual con certificados autofirmados | sin traza |
 
@@ -208,10 +207,6 @@ La página lleva su propia tabla «Fuentes» (T20.1c). Comandos en línea: `tlan
 - `netinstall/tlania-netinstall.sh` fija `OFFICIAL_REPO` en una URL distinta de la de
   `tlania-release/src/tlania.sources` (`https://tlaniapbx.github.io/tlania-repo/debian`); la página
   04 no cita la URL por defecto del script. Corregir el script antes de T20.7.
-- Firewall: una instalación nueva no recibe las reglas de 587, 8088-8089 y 5281 (solo están en los
-  scripts de actualización `version_sql/5_*` y `7_*`), aunque Postfix escucha en 587 y WebRTC usa
-  8089. La página 09 indica cómo agregarlas; el arreglo de fondo es añadirlas a `1_schema.sql`.
-- `tlania-change-sip` sigue ofreciendo `chan_sip`, que Asterisk 24 no tiene.
 
 ## Comprobación de comandos
 

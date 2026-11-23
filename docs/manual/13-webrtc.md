@@ -9,7 +9,7 @@ en el puerto 8089. El audio va cifrado con DTLS-SRTP y atraviesa NAT con ICE.
    una extensión con el dispositivo **Dispositivo WebRTC PJSIP** (*PJSIP WebRTC Device*). Los
    valores propuestos del formulario sirven; escriba el número, el nombre y una contraseña, y
    aplique los cambios.
-2. Abra en el firewall TCP 8089 para las redes de los usuarios (abajo).
+2. El firewall abre TCP 8089 por defecto; si quiere, limite la regla a las redes de los usuarios (abajo).
 3. Instale un certificado que el navegador acepte (abajo).
 4. En el cliente WebRTC use:
    - servidor WebSocket: `wss://<servidor>:8089/ws`;
@@ -20,7 +20,7 @@ en el puerto 8089. El audio va cifrado con DTLS-SRTP y atraviesa NAT con ICE.
 
 | Requisito | Detalle |
 |---|---|
-| Puertos | TCP 8089 (WebSocket seguro) y UDP 10000-20000 (RTP). Las reglas por defecto de una instalación nueva no abren el 8089: agréguelo en el [firewall](09-firewall-fail2ban-portknock.md#puertos-definidos-por-defecto) |
+| Puertos | TCP 8089 (WebSocket seguro) y UDP 10000-20000 (RTP), abiertos por las reglas por defecto del [firewall](09-firewall-fail2ban-portknock.md#puertos-definidos-por-defecto) |
 | Certificado | El navegador debe confiar en el certificado de `wss://`. El certificado autofirmado que crea el primer arranque no sirve sin una excepción manual en cada navegador |
 | Contexto seguro | El cliente debe servirse por HTTPS (o desde `localhost`): fuera de un contexto seguro el navegador no da acceso al micrófono |
 
