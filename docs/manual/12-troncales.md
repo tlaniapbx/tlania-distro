@@ -1,11 +1,13 @@
 # Troncales: PJSIP con una pasarela FXO Grandstream GXW410x
 
-> **Pendiente de verificación: T19.2** — faltan las comprobaciones de CLI ejecutadas de nuevo contra la troncal de la batería y la confirmación del nombre del menú "Outbound Routes" en Debian 13. Los campos de la interfaz y la tabla de PJSIP no dependen de la plataforma, pero el procedimiento con la pasarela se validó en la línea anterior.
-
 Esta guía conecta líneas telefónicas analógicas a Tlania con una pasarela FXO Grandstream
 GXW410x (GXW4104/4108, firmware 1.4.1.5 probado). Se crean dos troncales PJSIP: una **de entrada**,
 en la que la pasarela se registra con Tlania, y otra **de salida**, con la IP de la pasarela como
 servidor. Asterisk 24 solo tiene PJSIP (`chan_sip` no existe).
+
+Las troncales y rutas se configuran en **PBX → Configuración PBX** (*PBX → PBX Configuration*).
+Los nombres de los campos se citan como en la interfaz en inglés; en español aparecen traducidos
+(por ejemplo *Trunks* = «Líneas troncales», *Apply Config* = «Aplicar Cambios»).
 
 Valores de ejemplo (reemplácelos por los suyos):
 
@@ -19,7 +21,7 @@ Valores de ejemplo (reemplácelos por los suyos):
 ## Ruta rápida
 
 1. Tlania: troncal de entrada `trunk2` (registro de la pasarela) y troncal de salida (abajo);
-   **Apply Config**.
+   **Aplicar Cambios** (*Apply Config*).
 2. Pasarela: cuenta 2 apuntando a Tlania, contraseña de `trunk2`; **reiniciar la pasarela**.
 3. Pasarela: entrantes de la línea a la cuenta 2.
 4. Tlania: ruta entrante para `<DID>` y ruta saliente por la troncal de salida.
@@ -27,7 +29,8 @@ Valores de ejemplo (reemplácelos por los suyos):
 
 ## 1. Troncal de entrada (la pasarela se registra)
 
-**Connectivity → Trunks → Add PJSIP Trunk**:
+**Conexiones → Líneas troncales → Añadir línea troncal PJSIP** (*Connectivity → Trunks → Add
+PJSIP Trunk*):
 
 | Campo | Valor |
 |---|---|
@@ -59,7 +62,7 @@ una segunda troncal PJSIP, por ejemplo `gw-salida`:
 | SIP Server | `<IP-de-la-pasarela>` |
 | Context, DTMF, codecs | como la troncal de entrada |
 
-Úsela en **Connectivity → Outbound Routes** `<<T10.x: confirmar nombre del menú>>`.
+Úsela en **Conexiones → Rutas Salientes** (*Connectivity → Outbound Routes*).
 
 ## 3. Pasarela GXW410x
 
@@ -84,9 +87,10 @@ Cuidados:
 
 ## 4. Rutas
 
-- **Connectivity → Inbound Routes:** DID `<DID>`, destino el que corresponda (para la prueba:
-  **Feature Code Admin → Echo Test <\*43>**).
-- **Outbound Routes:** el patrón de marcado de su país, troncal `gw-salida`.
+- **Conexiones → Rutas entrantes** (*Inbound Routes*): DID `<DID>`, destino el que corresponda
+  (para la prueba, el código de función de la prueba de eco, `*43`).
+- **Conexiones → Rutas Salientes** (*Outbound Routes*): el patrón de marcado de su país, troncal
+  `gw-salida`.
 
 ## 5. Verificar
 
@@ -138,25 +142,3 @@ Para pasar una troncal `chan_sip` de Issabel 5:
 | `qualify=yes` | Qualify Frequency `60` |
 | `fromuser` / `fromdomain` | From User / From Domain |
 | `insecure=port,invite` + `host=` | Match (Permit) = IP de la pasarela |
-
-## Fuentes
-
-| Dato o comando | Fuente |
-|---|---|
-| Modelo y firmware; tabla de la troncal; Apply Config; verificación endpoint/aor | `tlaniaPBX/docs/modernization/install-el10/11-troncal-gxw410x.md:1-39` |
-| Campos P402/P403/P3121; envío parcial; reinicio obligatorio | `install-el10/11-troncal-gxw410x.md:56-84` |
-| Un puerto por cuenta | `install-el10/11-troncal-gxw410x.md:88-90` |
-| Reinicio y `pjsip show contacts` (~28 s) | `install-el10/11-troncal-gxw410x.md:114-124` |
-| Contexto de eco, `dialplan reload`, `originate`, `channelstats` | `install-el10/11-troncal-gxw410x.md:129-162` |
-| P3306/P3607 y ruta entrante | `install-el10/11-troncal-gxw410x.md:164-183` |
-| Match (Permit), 401, `pjsip show identify` | `install-el10/11-troncal-gxw410x.md:185-206` |
-| Troncal de salida `none`/`none` con servidor | `install-el10/12-pruebas-modulos.md:420-423` |
-| `chan_sip` no disponible | `tlaniaPBX/docs/modernization/ASTERISK24_COMPATIBILITY.md:25-27` |
-| Equivalencias | `install-el10/11-troncal-gxw410x.md:10-32,199-200` |
-| Contexto `tlania-test-echo` | renombrado del contexto de prueba del laboratorio (`map.tsv:37`) |
-
-## Marcadores pendientes
-
-| Marcador | Lo completa |
-|---|---|
-| `<<T10.x: confirmar nombre del menú>>` (Outbound Routes) | T10.7 (recorrido de la GUI en la instalación nueva) |

@@ -8,8 +8,8 @@ hay contraseñas predeterminadas: hasta completar este paso nadie puede entrar a
 
 1. Encienda el equipo recién instalado. En la consola aparecen los diálogos: escriba la
    **contraseña de `root` de MariaDB** y la del **usuario web `admin`**.
-2. Elija el idioma de la PBX (viene propuesto el español; Enter lo acepta) y el controlador SIP
-   (`chan_pjsip`).
+2. Elija el idioma de la PBX (viene propuesto el español; `Enter` lo acepta) y el controlador SIP:
+   elija `chan_pjsip` (Asterisk 24 no incluye `chan_sip`).
 3. Espere a que termine: Tlania instala los módulos de la PBX (el `install_amp` diferido), aplica
    las contraseñas, crea el certificado, carga el firewall y reinicia Asterisk. Todo ocurre sin
    conexión a Internet.
@@ -103,7 +103,8 @@ formatos GSM, G.711 (u-law y a-law) y G.722 (paquetes `tlania-asterisk-sounds-co
   idioma propio habla en español. El idioma de una extensión concreta se fija en su página de la
   PBX (campo *Language Code*, por ejemplo `en`).
 - Para cambiar después el idioma de toda la PBX: `tlania-change-language en` (o `es`) como root.
-- El idioma de la interfaz web se cambia en **System → Preferences → Language**.
+- El idioma de la interfaz web sigue al de la PBX elegido en el primer arranque; se cambia en
+  **Sistema → Preferencias → Idioma** (*System → Preferences → Language*).
 
 Comprobación:
 
@@ -137,33 +138,3 @@ ls /var/lib/tlania-firstboot/              # sin pending ni firewall-pending
 | La instalación de módulos de la PBX falló tres veces | Ya no se reintenta al arrancar; el motivo está en el journal y en `/var/log/install_tlaniaPBX.log`. Corrija la causa y borre el contador `/var/lib/tlania-firstboot/installamp-attempts` |
 | Tras un corte durante la instalación de la PBX, el siguiente intento falla una vez | Problema conocido de esta alfa: el reintento siguiente termina bien. Ver [Límites conocidos](15-limites-conocidos.md) |
 | No se reinicia Asterisk o no recarga Apache | El aviso queda en el journal y en `/var/log/install_tlaniaPBX.log` con el nombre de la unidad |
-
-## Fuentes
-
-| Dato o comando | Fuente |
-|---|---|
-| Contrato del primer arranque en Debian: diálogos en `tty1` sin eco, rechazo de contraseñas vacías o comunes, MariaDB, `admin`, idioma de la PBX, controlador SIP, `install_amp` diferido, certificado en `/etc/ssl/tlania/`, tabla nftables | `odd/tasks/tlania-debian13/phase-17-installer.md` T17.3 (casillas marcadas, Evidencia L48) |
-| Primer arranque sin red tras d-i: marcadores borrados, HTTPS 200 con el certificado propio (SAN), login de `admin`, Asterisk reiniciado, tabla `inet tlania`; reanudación tras corte de luz con el archivo de respuestas | `odd/tasks/tlania-debian13.md` L48; `phase-17-installer.md` T17.3 Evidencia |
-| Marcadores, reintentos, contador de 3 fallos, tabla temporal del firewall, archivo de respuestas conservado hasta el final | `tlania-firstboot/README.md:111-131` (commit b8c0049) |
-| `root` de MariaDB con `unix_socket OR mysql_native_password` | `tlania-firstboot/README.md:86-87`; `docs/debian/spikes/S-DB.md` (H1) |
-| Certificado: ruta, modo, grupo, SAN, `tlania-ssl`, recarga de Apache | `tlania-firstboot/README.md:55-60,82-85`; `tlania-config_helpers/platform/platform.d/debian13.conf:51,70-71,115` |
-| Reinicio de Asterisk y `/var/log/install_tlaniaPBX.log` | `tlania-firstboot/README.md:61-65` |
-| Caracteres permitidos; `--cli init` con variables de entorno | `tlania-firstboot/README.md:140,169-170` |
-| `tlania-admin-passwords` en `/usr/bin` | `tlania-firstboot/debian/tlania-firstboot.install:3` |
-| Hash PBKDF2 | `tlania-firstboot/README.md:106-108` |
-| Aviso de consola `Tlania 0.1.0 alpha` e `Interfaz web: https://…/` | `tlania-release/src/tlania.issue:1-2` |
-| Menú Language | `tlania-framework/framework/menu.xml:37,42` |
-| Voz de Tania: paquetes, formatos, `defaultlanguage = es`, Provides de Debian | `tlania-asterisk/debian/control`, `debian/rules` (24.0.0-6); `phase-15-deb-packaging.md` T15.7 |
-| El diálogo propone español en el primer arranque | `tlania-firstboot/tlania-admin-passwords` (`tlania_change_language_command`); `tlania-config_helpers/tlania-change-language` (`proposed_language`, `TLANIA_DEFAULT_LANGUAGE`) |
-| Extensión sin idioma propio: `pjsip.conf` sin `language=` | `tlaniaPBX/core/functions.inc.php:652-687` |
-| Nombres de unidades (`apache2`, `php8.4-fpm`, `mariadb`, `cyrus-imapd`, `postfix`, `fail2ban`, `prosody`, `asterisk`) | `tlania-config_helpers/platform/platform.d/debian13.conf:11-36` |
-| `tlania-firewall` y `nft list table inet tlania` | `tlania-security/tests/deb_lifecycle_test.sh:88-89` (lifecycle 36/0, `odd/tasks/tlania-debian13.md` L39) |
-| AppArmor habilitado (`Y`) | `docs/debian/spikes/S-APPARMOR.md:33-34` |
-| Fallo único tras `install_amp` interrumpido | `odd/tasks/tlania-debian13.md` L48 ("Open (queued)") |
-
-## Marcadores pendientes
-
-| Marcador | Lo completa |
-|---|---|
-| Bloque "Comprobaciones" ejecutado completo en un invitado instalado desde la ISO (hoy los nombres vienen de la capa de plataforma y las pruebas por componente) | T17.5b (comprobaciones del invitado) |
-| Tiempos del primer arranque en Debian 13 | T17.5 (matriz de instalación) |
