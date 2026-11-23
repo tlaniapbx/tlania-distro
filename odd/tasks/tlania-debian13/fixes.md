@@ -62,6 +62,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-50 | verificación | Confirmar R16 (restauración) y la importación con paquetes reconstruidos (la prueba usó una copia en caliente de `TlaniaImport.class.php`) | migración | abierto (tras reconstruir la ISO) |
 | FX-51 | todos los repos | `Maintainer:` de los 22 `debian/control` es `taniapbx@gmail.com` pero las entradas nuevas del changelog usan la identidad oficial `taniapbx@gmail.com`: lintian lo marca como NMU. Decisión: el Maintainer pasa a la identidad oficial del proyecto (Evert Daniel Romero Garrido <taniapbx@gmail.com>) | worker FX-45/46 | corregido en 21 repos (control, copyright y entrada de changelog firmada con la identidad oficial); tlania-release lo hace con FX-41 |
 | FX-52 | tlania-distro netinstall | `netinstall/tlania-netinstall.sh:37-39` fija `KEYRING_VERSION=0.1.0~alpha1`, su sha256 y `OFFICIAL_REPO=https://tlaniapbx.github.io/...`: al publicar el primer release en tlaniapbx hay que actualizar versión, suma y URL juntas; además el token `TLANIA_ARTIFACTS_TOKEN` debe incluir tlania-sounds-es-mx | worker de release | abierto (al publicar, fase 20) |
+| FX-53 | tlania-distro release.yml | Defensa en profundidad: el deploy acepta cualquier `refs/tags/*` sin aplicar `TAG_RE`, y no comprueba que el sitio clonado siga en el commit que vio collect (un push manual entre collect y deploy se sobrescribiría sin aviso) | verificador fase 16 (recheck) | abierto (no bloqueante) |
 
 ## Corregidos
 

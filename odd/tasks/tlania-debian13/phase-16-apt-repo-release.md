@@ -163,7 +163,7 @@ Evidencia:
 - [x] Suite testing firmada instalable en un contenedor trixie limpio — L61: same clean-install run
 - [x] Ejecución de prueba del flujo de release en verde (publicando en un destino local) — L57: local dry run (act-release.py) success
 - [x] Archivos de la política de actualizaciones probados — L57: update_policy_test PASS + seam checks 6/0
-- [ ] Informe del verificador independiente sobre T16.1 + T16.3 sin ningún bloqueo abierto; evaluación de gentle-ai registrada por commit de unidad de trabajo (T16.1 escalada con el ítem 5, T16.3 con el ítem 2)
+- [x] Informe del verificador independiente sobre T16.1 + T16.3 sin ningún bloqueo abierto; evaluación de gentle-ai registrada por commit de unidad de trabajo (T16.1 escalada con el ítem 5, T16.3 con el ítem 2) — L72: T16.1 PASS (L62); T16.3 blockers FX-37/FX-38 fixed (ba3a790) and rechecked CLOSED by an independent verifier with mutation tests (workflow_test 122/0, publish_test 89/0, every mutation caught)
 
 ## Reversión
 Sin publicar hasta T20.6: borrar el snapshot. Después de la publicación, un paquete defectuoso se reemplaza por una versión superior, nunca se elimina en su sitio. Una publicación defectuosa se deshace con `publish.sh rollback <previous snapshot>` (el `InRelease` anterior se vuelve a firmar, los clientes ven el índice más antiguo); un `tlania.sources` o una fijación equivocados se corrigen con un `tlania-release` superior; una subclave filtrada sigue la sección de compromiso de `key-rotation.md`. En `debian13` de tlania-release los archivos de EL siguen en la etiqueta `el10-final`.
