@@ -80,6 +80,25 @@ hit() {
     if [ -z "$probs" ]; then ok "$label"; else ko "$label — $probs"; fi
 }
 has() { grep -qE -- "$1" $W/p.html; }
+# restore_wait MODULE-URL SECONDS: the GUI restore runs detached (FX-64), so its result comes from
+# the JSON endpoint the page polls (backup.tpl: GET action=restore_status&rawmode=yes with the
+# session cookie). Polls until a final state and prints "ok", or "<state>: <answer>" for
+# failed/none, or the timeout with the last answer. A non-JSON answer or state "unknown" (web
+# server restarting during the restore) is retried until the deadline, as the page does.
+restore_wait() {
+    local url="$1&action=restore_status&rawmode=yes" end=$((SECONDS + $2)) st
+    : > $W/rs.json
+    while [ $SECONDS -lt $end ]; do
+        curl -sk -b "$J" -c "$J" -o $W/rs.json --max-time 20 "$url"
+        st=$(grep -oE '"state":"[a-z]+"' $W/rs.json | head -1 | cut -d'"' -f4)
+        case $st in
+            ok) echo ok; return 0 ;;
+            failed|none) echo "$st: $(head -c 300 $W/rs.json | tr '\n' ' ')"; return 1 ;;
+        esac
+        sleep 2
+    done
+    echo "no final state after $2 s (last answer, $(stat -c %s $W/rs.json) bytes: $(head -c 200 $W/rs.json | tr '\n' ' '))"; return 1
+}
 login() { rm -f "$3"; curl -sk -c "$3" -b "$3" -o /dev/null "$base/"
     printf '%s' "$2" | curl -sk -c "$3" -b "$3" -o /dev/null --data-urlencode "input_user=$1" --data-urlencode "input_pass@-" --data-urlencode submit_login= "$base/index.php"
     # no "curl | grep -q" under pipefail: grep exiting early makes curl fail (SIGPIPE)
@@ -558,7 +577,8 @@ if [ -z "$(find /var/lib/asterisk/sounds/custom -mindepth 1 -not -path '*/custom
     hit "backup_restore: backup GUITEST sounds" "200" "$BR" --data "process=Process&option_url=backup&as_sounds=on"; check "backup_restore: sounds backup complete" has 'Backup Complete!'
     SB=$(comm -13 <(echo "$before") <(ls /var/www/backup | sort) | head -1)
     rm -f /var/lib/asterisk/sounds/custom/7901/guitest_rec2.wav
-    hit "backup_restore: restore sounds" "200" "$BR" --data "process=Process&option_url=restore&backup_file=$SB&as_sounds=on"; check "backup_restore: restore complete" has 'Restore Complete!'
+    hit "backup_restore: restore sounds" "200" "$BR" --data "process=Process&option_url=restore&backup_file=$SB&as_sounds=on"; check "backup_restore: restore started (page polls restore_status)" has 'id="restore_status"'
+    rr=$(restore_wait "$BR" 600); if [ "$rr" = ok ]; then ok "backup_restore: restore complete (restore_status state ok)"; else ko "backup_restore: restore complete (restore_status state ok) — $rr"; fi
     check "backup_restore: GUITEST sound restored" cmp -s $W/guitest_rec.wav /var/lib/asterisk/sounds/custom/7901/guitest_rec2.wav
     hit "backup_restore: delete sounds backup" "200" "$BR" --data "delete_backup=Delete&chk[$SB]=on"
 else skip "backup_restore: restore (custom sounds hold foreign files)"; fi
