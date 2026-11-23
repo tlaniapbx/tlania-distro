@@ -54,7 +54,7 @@ SPDX, en `debian/copyright` (instalado como `/usr/share/doc/<paquete>/copyright`
 | Parte | Licencia |
 |---|---|
 | Módulos de Issabel/Elastix (framework, pbx, system, security, email_admin, reports, storage...) | GPL-2.0-only (cabeceras de Elastix) y GPL-3.0-or-later (cabeceras de Issabel 4/5), según cada archivo |
-| tlaniaPBX (linaje FreePBX 2.x) | GPL-2.0-or-later y GPL-3.0-or-later; módulos `callforward`, `sipsettings` y `userman` AGPL-3.0-or-later; `iaxsettings` y `managersettings` AGPL-3.0-only (ver abajo) |
+| tlaniaPBX (linaje FreePBX 2.x) | GPL-2.0-or-later y GPL-3.0-or-later; módulos `callforward`, `sipsettings` y `userman` AGPL-3.0-or-later; `iaxsettings` y `managersettings` AGPL-3.0-only (ver abajo); la música en espera de `tgzassets/moh/` (la de opsound.org que publica Asterisk) CC-BY-SA-3.0 |
 | agenda, endpointconfig2, my_extension, extras, panel de operador | GPL-2.0-only |
 | geoip | GPL-2.0-or-later; el conversor `geoip-csv-to-dat.cpp`, ISC. La biblioteca GeoIP ya no se incluye: se usa la de Debian |
 | packetbl | GPL-2.0-or-later |
