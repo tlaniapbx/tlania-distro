@@ -134,7 +134,7 @@ Evidencia:
 
 ### T14.5 Rutas de TLS, correo, SASL, TFTP, FTP
 Riesgo: ítem 2 (ubicación y modo de la clave privada) e ítem 1 (estructura del archivo de copia de seguridad, sasldb) · Repositorios: tlania-firstboot + tlania-security + tlania-prosody-auth (G3), tlania-email_admin (G4), tlania-system (G2), tlania-endpointconfig2 + tlania-pbx + tlania-packetbl (G6), tlaniaPBX (G5)
-- [ ] RED observado por helper: un caso con root falso y el mapa de Debian falla antes del cambio (`firstboot_run_test.sh`, `helpers_privileged_test.php`, `e1_config_test.sh`, `backupengine_fixes_test.php`, `email_restore_test.php`)
+- [x] RED observado por helper: un caso con root falso y el mapa de Debian falla antes del cambio (`firstboot_run_test.sh`, `helpers_privileged_test.php`, `e1_config_test.sh`, `backupengine_fixes_test.php`, `email_restore_test.php`) — L77: RED on parents 78a4400/cf893aa/b175609/bdab3df: 5/6/13/3 failures → 0 on the commits
   - Prueba pendiente: los casos existen y pasan (firstboot 781183e, security d3dbd23, email_admin 5dacd57, system ddbe8a1; L29), sin registro de RED antes del cambio.
 - [x] TLS: `tlania-firstboot/generate_self_signed.sh:3-17,28` escribe `file.tls_key` (0640 root:ssl-cert) y `file.tls_cert` bajo `dir.tls` (0755 root:root), crea el directorio, ya no edita el `openssl.cnf` del sistema con `sed` (:6) — la extensión va en la línea de comandos o en un archivo de configuración privado; casos: primera ejecución, repetición (se conserva el par existente), grupo `ssl-cert` ausente (falla con un mensaje, ninguna clave legible por todos)
   - Evidencia: tlania-firstboot 781183e: clave `0640 root:ssl-cert` escrita de forma atómica bajo umask 077, EKU con `-addext` (sin editar `openssl.cnf`), `tests/self_signed_test.sh` (incluye el caso sin grupo `ssl-cert`); L22.
@@ -174,7 +174,7 @@ Evidencia:
 
 ### T14.7 Rutas del lado de Asterisk y helpers de DAHDI
 Riesgo: ninguno (valores por defecto para instalaciones nuevas; los ajustes guardados de sistemas existentes no se reescriben) · Repositorios: tlania-firstboot + tlania-security (G3), tlania-system (G2), tlaniaPBX (G5)
-- [ ] RED observado: el caso de `tlania-firstboot/tests/admin_passwords_test.php` "x86_64 writes `dir.asterisk_modules`, not lib64" falla primero
+- [x] RED observado: el caso de `tlania-firstboot/tests/admin_passwords_test.php` "x86_64 writes `dir.asterisk_modules`, not lib64" falla primero — L77: 9 FAIL on 78a4400 → 87/0 on 781183e (x86_64 writes dir.asterisk_modules)
   - Prueba pendiente: el caso está en `admin_passwords_test.php` (firstboot 781183e) y pasa; no hay registro de su RED.
 - [x] `tlania-firstboot/tlania-admin-passwords:1419-1430`: `$LIBDIR` desde la capa en lugar del switch sobre `php_uname('m')` (hoy fuerza `/usr/lib64` en x86_64 y lo escribe en `tlaniapbx_settings.ASTMODDIR` y en ambos archivos `asterisk.conf`, lo que haría que Asterisk apuntara a un directorio que no existe en Debian)
   - Evidencia: tlania-firstboot 781183e: directorio de módulos desde `dir.asterisk_modules` (L22).
