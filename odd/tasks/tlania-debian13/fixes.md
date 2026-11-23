@@ -29,7 +29,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-17 | laboratorio | Al reparar el host: destruir las VMs 200, 201, 220, 240-244, 246 y los CT 210, 211 (apagadas, sin uso) | qm list / pct list | bloqueado (FX-16) |
 | FX-18 | CI esqueleto (todas las forks) | `deb13.sh` construye solo binarios (`-b`) y `deb13.yml` sube solo `*.deb`: sin `.dsc`, tarballs ni `SHA256SUMS`, el `collect.sh` del release real se detiene en "SHA256SUMS: missing" | dry run fase 16, defecto 2 | abierto |
 | FX-19 | tlania-distro `docker/deb/Dockerfile` | La imagen conserva la fuente de construcción `file:/opt/tlania-repo`; en el sistema de costura `apt-get update` da `Err: … Is a directory` | dry run fase 16, defecto 3 | abierto |
-| FX-20 | tlania-asterisk (T15.7) | El tarball de los sonidos extra es-MX pesa 162 MB: supera el límite de 100 MB por archivo de GitHub y suma ~260 MB por release al repo apt en GitHub Pages (D36) | dry run fase 16, defecto 4 | en curso (worker T15.7 avisado) |
+| ~~FX-20~~ | tlania-asterisk (T15.7) | El tarball de los sonidos extra es-MX pesa 162 MB: supera el límite de 100 MB por archivo de GitHub y suma ~260 MB por release al repo apt en GitHub Pages (D36) | dry run fase 16, defecto 4 | corregido en aa2f1d6 (tarballs por formato, máx. 18,4 MB) |
 | FX-21 | validación | En docker `/proc/<pid>/maps` no es legible: needrestart no detecta bibliotecas reemplazadas; la prueba "Asterisk no se reinicia" a nivel de bibliotecas necesita VM/LXC | dry run fase 16, defecto 5 | bloqueado (FX-16 o QEMU) |
 | FX-22 | tlania-framework | `tlania-module-sync.service` corre en el primer arranque antes de que exista `asteriskuser` (`After=mariadb.service` solamente): los GRANT de meetme y endpointconfig fallan (`ERROR 1133`) de forma no determinista; rompe la conferencia 1044 y endpointconfig2 | matriz ISO, invitado dev-uefi-host | abierto |
 | FX-23 | tlania-distro ISO | El pool de la ISO tiene versiones viejas (tlania-system 5.0.0.30, tlania-email-admin 5.0.0.18, sin los arreglos de prosody-auth/framework): reconstruir la ISO con los paquetes corregidos antes de repetir la matriz | matriz ISO | abierto (tras T15.7) |
@@ -38,6 +38,9 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-26 | tlania-distro ISO | Instalación atendida: `usuario` no queda en el grupo `sudo` y `sudo` dice "unable to resolve host tlania" | matriz ISO, atendida | abierto |
 | FX-27 | tlania-distro docker/tests | `gui_functional_a.sh`: `md5sum $REPOS` con `$REPOS` vacío lee el resto del script por stdin y la suite termina en silencio con rc 0 | matriz ISO, H1 | abierto |
 | FX-28 | entorno de pruebas | Con CPU qemu64, el OVMF 202608 de Arch se cuelga en el logo de TianoCore; la fila qemu64 queda sin probar en UEFI | matriz ISO | abierto (solo prueba) |
+| FX-29 | tlania-asterisk / alojamiento | Las fuentes de las voces de Tania apuntan al release privado `tlaniapbx/asterisk-sounds-es-mx` v1.0.0, que solo tiene los tarballs gsm por formato (faltan ulaw, alaw y g722); además los .deb de sonidos (~82 MB) se vuelven a subir con cada revisión de tlania-asterisk. Decisión: paquete fuente propio `tlania-sounds-es-mx` en tlaniapbx con los 8 tarballs como assets de su release | worker T15.7, pendientes 1-3 | abierto |
+| FX-30 | tlaniaPBX | DAHDI (`dahdiconfig`) sigue con `language en` por defecto | worker T15.7, pendiente 4 | abierto |
+| FX-31 | tlania-firstboot | `--cli init` desatendido no pasa por el diálogo de idioma: Asterisk queda en español pero la interfaz web en inglés | worker T15.7, pendiente 5 | abierto |
 
 ## Corregidos
 
