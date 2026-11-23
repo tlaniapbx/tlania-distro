@@ -1,28 +1,153 @@
-# Regenerates the board rows and totals of tlania-debian13.md from the phase files.
-import re,sys
-idx='tlania-debian13.md'
-ph=[('13','phase-13-debian-foundation','Freeze the EL10 line, Debian build/test environments (docker, Proxmox, QEMU v1/v2), ten spikes, CI skeleton','inline + spike workers'),
-('14','phase-14-platform-port','Runtime code stops assuming EL: platform layer, apt helpers, web/mail/TLS/log paths','inline + parallel writers'),
-('15','phase-15-deb-packaging','`.deb` for the 22 packages, dpkg trigger instead of scriptlets, seam install','inline pilot + 6 writers + verifier'),
-('16','phase-16-apt-repo-release','Keyring and release packages, aptly repository, signing workflow, update policy, sources','inline + writer'),
-('17','phase-17-installer','ISO from the official netinst + preseed, first boot, netinstall, install test matrix','inline + workers'),
-('18','phase-18-migration','`tlania-export` on the RPM system, `tlania-import` on Tlania, rehearsal','inline + verifier'),
-('19','phase-19-validation','Switch `main`, rc, whole process from zero in the lab, battery, hardware, soak, verifier','inline + workers + verifier'),
-('20','phase-20-publication','Manual, legal, audits, go public, release','inline + doc writers')]
-s=open(idx).read()
-status={}
-for m in re.finditer(r'^\| (\d\d) \| \[phase-.*?\| ([^|]*) \| ([^|]*) \|$',s,re.M): status[m.group(1)]=m.group(2).strip()
-rows=[];tt=tb=td=0
-for n,f,what,route in ph:
-    t=open(f'tlania-debian13/{f}.md').read().split('\n')
-    x=sum(1 for l in t if re.match(r'\s*(> )?- \[x\]',l)); b=sum(1 for l in t if re.match(r'\s*(> )?- \[( |x)\]',l)); k=sum(1 for l in t if l.startswith('### T'))
-    tt+=k;tb+=b;td+=x
-    st=status.get(n) or ('in progress: T13.1 done' if n=='13' else 'pending')
-    rows.append(f'| {n} | [{f}.md](tlania-debian13/{f}.md) | {what} | {k} | {b} | {x} | {st} | {route} |')
-board='\n'.join(rows); tot=f'Totals: {tt} tasks, {tb} checkboxes, {td} done.'
-if '@@BOARD@@' in s: s=s.replace('@@BOARD@@',board).replace('@@TOTALS@@',tot)
-else:
-    a=s.index('| 13 | [phase-13'); b=s.index('| backlog |'); s=s[:a]+board+'\n'+s[b:]
-    s=re.sub(r'^Totals: .*$',tot,s,flags=re.M)
-if '@@DROWS@@' in s: s=s.replace('@@DROWS@@',open(sys.argv[1]).read())
-open(idx,'w').write(s); print(tot)
+#!/usr/bin/env python3
+"""Plan board for odd/tasks/tlania-debian13.
+
+Counts the checkboxes of every phase file and writes a Markdown board
+(odd/tasks/tlania-debian13/board.md by default; also printed to stdout).
+Counting matches the closure check of phase 20 exactly:
+  done  = grep -cE '^\\s*- \\[x\\]'      <phase file>
+  total = grep -cE '^\\s*- \\[( |x)\\]'  <phase file>
+
+Usage:
+  tools/plan-board.py [--plan-dir DIR] [--out FILE] [--update-index [DROWS_FILE]]
+
+--plan-dir      directory holding tlania-debian13.md and tlania-debian13/
+                (default: odd/tasks next to this tool)
+--out           board file to write (default: <plan-dir>/tlania-debian13/board.md)
+--update-index  also rewrite the board rows and the Totals line of the index
+                tlania-debian13.md (previous behaviour of this tool)
+Python 3 stdlib only; output is deterministic (no dates, sorted input).
+"""
+import argparse
+import os
+import re
+import sys
+
+PHASES = [
+    ('13', 'phase-13-debian-foundation', 'Freeze the EL10 line, Debian build/test environments (docker, Proxmox, QEMU v1/v2), ten spikes, CI skeleton', 'inline + spike workers'),
+    ('14', 'phase-14-platform-port', 'Runtime code stops assuming EL: platform layer, apt helpers, web/mail/TLS/log paths', 'inline + parallel writers'),
+    ('15', 'phase-15-deb-packaging', '`.deb` for the 22 packages, dpkg trigger instead of scriptlets, seam install', 'inline pilot + 6 writers + verifier'),
+    ('16', 'phase-16-apt-repo-release', 'Keyring and release packages, aptly repository, signing workflow, update policy, sources', 'inline + writer'),
+    ('17', 'phase-17-installer', 'ISO from the official netinst + preseed, first boot, netinstall, install test matrix', 'inline + workers'),
+    ('18', 'phase-18-migration', '`tlania-export` on the RPM system, `tlania-import` on Tlania, rehearsal', 'inline + verifier'),
+    ('19', 'phase-19-validation', 'Switch `main`, rc, whole process from zero in the lab, battery, hardware, soak, verifier', 'inline + workers + verifier'),
+    ('20', 'phase-20-publication', 'Manual, legal, audits, go public, release', 'inline + doc writers'),
+]
+
+# Same patterns as the grep -E closure check (\s = [[:space:]]).
+DONE_RE = re.compile(r'^[ \t\n\r\f\v]*- \[x\]')
+BOX_RE = re.compile(r'^[ \t\n\r\f\v]*- \[( |x)\]')
+OPEN_RE = re.compile(r'^[ \t\n\r\f\v]*- \[ \]\s*(.*)$')
+
+
+def count_file(path):
+    """Return (done, total, tasks, open_texts) for one phase file."""
+    with open(path, encoding='utf-8') as fh:
+        lines = fh.read().split('\n')
+    done = total = tasks = 0
+    open_texts = []
+    for line in lines:
+        if line.startswith('### T'):
+            tasks += 1
+        if BOX_RE.match(line):
+            total += 1
+            if DONE_RE.match(line):
+                done += 1
+            else:
+                open_texts.append(OPEN_RE.match(line).group(1).strip()[:80])
+    return done, total, tasks, open_texts
+
+
+def phase_files(plan_dir):
+    """Known phases first, then any other phase-*.md found (sorted)."""
+    sub = os.path.join(plan_dir, 'tlania-debian13')
+    known = {f for _, f, _, _ in PHASES}
+    out = [(n, f, what, route) for n, f, what, route in PHASES
+           if os.path.exists(os.path.join(sub, f + '.md'))]
+    for name in sorted(os.listdir(sub)):
+        m = re.match(r'^phase-(\d+)-.*\.md$', name)
+        if m and name[:-3] not in known:
+            out.append((m.group(1), name[:-3], '', ''))
+    return out
+
+
+def pct(done, total):
+    return '0.0' if total == 0 else f'{100.0 * done / total:.1f}'
+
+
+def build_board(plan_dir):
+    sub = os.path.join(plan_dir, 'tlania-debian13')
+    results = []
+    for n, f, what, route in phase_files(plan_dir):
+        done, total, tasks, open_texts = count_file(os.path.join(sub, f + '.md'))
+        results.append((n, f, what, route, done, total, tasks, open_texts))
+    td = sum(r[4] for r in results)
+    tb = sum(r[5] for r in results)
+    tt = sum(r[6] for r in results)
+    lines = ['# tlania-debian13 board', '',
+             'Generated by `python3 tools/plan-board.py`; do not edit by hand.',
+             "Done = `grep -cE '^\\s*- \\[x\\]'`, total = `grep -cE '^\\s*- \\[( |x)\\]'` per phase file.",
+             '',
+             '| Phase | File | Tasks | Done | Total | % | Open |',
+             '|---|---|---|---|---|---|---|']
+    for n, f, _, _, done, total, tasks, open_texts in results:
+        lines.append(f'| {n} | [{f}.md]({f}.md) | {tasks} | {done} | {total} | {pct(done, total)} | {len(open_texts)} |')
+    lines.append(f'| all | | {tt} | {td} | {tb} | {pct(td, tb)} | {tb - td} |')
+    lines.append('')
+    lines.append(f'Totals: {tt} tasks, {tb} checkboxes, {td} done.')
+    for n, f, _, _, done, total, _, open_texts in results:
+        lines += ['', f'## Phase {n}: {done}/{total} ({pct(done, total)}%), {len(open_texts)} open']
+        if open_texts:
+            lines.append('')
+            lines += [f'- {t}' for t in open_texts]
+    return '\n'.join(lines) + '\n', results, (tt, tb, td)
+
+
+def update_index(plan_dir, results, totals, drows):
+    """Rewrite the board rows and Totals line of tlania-debian13.md."""
+    idx = os.path.join(plan_dir, 'tlania-debian13.md')
+    with open(idx, encoding='utf-8') as fh:
+        s = fh.read()
+    status = {}
+    for m in re.finditer(r'^\| (\d\d) \| \[phase-.*?\| ([^|]*) \| ([^|]*) \|$', s, re.M):
+        status[m.group(1)] = m.group(2).strip()
+    rows = []
+    for n, f, what, route, done, total, tasks, _ in results:
+        st = status.get(n) or 'pending'
+        rows.append(f'| {n} | [{f}.md](tlania-debian13/{f}.md) | {what} | {tasks} | {total} | {done} | {st} | {route} |')
+    board = '\n'.join(rows)
+    tt, tb, td = totals
+    tot = f'Totals: {tt} tasks, {tb} checkboxes, {td} done.'
+    if '@@BOARD@@' in s:
+        s = s.replace('@@BOARD@@', board).replace('@@TOTALS@@', tot)
+    else:
+        a = s.index('| 13 | [phase-13')
+        b = s.index('| backlog |')
+        s = s[:a] + board + '\n' + s[b:]
+        s = re.sub(r'^Totals: .*$', tot, s, flags=re.M)
+    if drows and '@@DROWS@@' in s:
+        with open(drows, encoding='utf-8') as fh:
+            s = s.replace('@@DROWS@@', fh.read())
+    with open(idx, 'w', encoding='utf-8') as fh:
+        fh.write(s)
+
+
+def main(argv):
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap = argparse.ArgumentParser(description='Regenerate the tlania-debian13 plan board.')
+    ap.add_argument('--plan-dir', default=os.path.join(here, '..', 'odd', 'tasks'))
+    ap.add_argument('--out')
+    ap.add_argument('--update-index', nargs='?', const='', default=None, metavar='DROWS_FILE')
+    args = ap.parse_args(argv)
+    plan_dir = os.path.normpath(args.plan_dir)
+    out = args.out or os.path.join(plan_dir, 'tlania-debian13', 'board.md')
+    text, results, totals = build_board(plan_dir)
+    with open(out, 'w', encoding='utf-8') as fh:
+        fh.write(text)
+    if args.update_index is not None:
+        update_index(plan_dir, results, totals, args.update_index)
+    sys.stdout.write(text)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
