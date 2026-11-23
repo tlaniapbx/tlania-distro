@@ -1,0 +1,21 @@
+# DNS names the from-zero builder may query (lab/from-zero.sh stage 9, T19.1b, S15).
+# One name per line; "*.example.org" matches any name below example.org (not example.org itself).
+# The apt SRV prefixes _http._tcp. / _https._tcp. are stripped before matching.
+# A queried name outside this list fails the run: add a name only with the reason next to it.
+
+# Debian: mirrors, security, CD images (netinst), snapshot archive, time (systemd-timesyncd)
+deb.debian.org
+security.debian.org
+cdimage.debian.org
+snapshot.debian.org
+*.debian.pool.ntp.org
+# GitHub: the Tlania repositories (git clone), release assets of tlania-sounds-es-mx (api),
+# pjproject (raw), redirect targets of release downloads
+github.com
+api.github.com
+codeload.github.com
+raw.githubusercontent.com
+objects.githubusercontent.com
+release-assets.githubusercontent.com
+# Asterisk upstream tarballs (tlania-asterisk/sources/tlania-asterisk.sha256)
+downloads.asterisk.org
