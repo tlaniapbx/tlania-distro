@@ -11,14 +11,26 @@
 #   --keep           leave the installed target running at the end
 #   --target T       docker (default): a throwaway systemd container from debian:13, plus the
 #                      three failure cases;
-#                    qemu: a local KVM guest, overlay of a Debian 13 base installed from the
-#                      unattended lab netinst ISO (lab/build-preseed-iso.sh), see --qemu-iso;
+#                    qemu: a local KVM guest, overlay of a Debian 13 base installed by the
+#                      official netinst's own kernel and initrd with a test-only preseed served
+#                      by this machine (url=), see --netinst;
 #                    ssh: an existing clean Debian 13 reachable as root@--host (a lab VM made by
 #                      lab/pve-create-vm.sh, reverted to its snapshot "clean");
 #                    lxc: a privileged Debian 13 CT created in the Proxmox lab with
 #                      tests/deb/lxc-seam.sh create --vmid (destroyed at the end unless --keep)
-#   --qemu-iso ISO   qemu: the unattended netinst ISO; the base WORK/qemu/base.qcow2 is installed
-#                    from it once (-no-reboot: QEMU exits when the installer reboots) and reused
+#   --netinst ISO    qemu: the unmodified official Debian 13 netinst, next to its SHA512SUMS and
+#                    SHA512SUMS.sign; without it they are downloaded into WORK/qemu/dl from
+#                    NETINST_URL (default https://cdimage.debian.org/debian-cd/13.8.0/amd64/iso-cd;
+#                    an ISO already in WORK/qemu/dl is reused). The signature must verify with the
+#                    pinned Debian CD key and the ISO with the signed sha512 (iso/lib/iso-build.sh
+#                    verify_netinst). The base WORK/qemu/base.qcow2 is installed once: QEMU boots
+#                    install.amd/vmlinuz + initrd.gz of the ISO with -kernel/-initrd and
+#                    "auto=true priority=critical url=http://10.0.2.2:PORT/preseed.cfg" (its md5
+#                    pinned by preseed/url/checksum), the ISO attached as the installer's CD and
+#                    -no-reboot (QEMU exits at the installer's reboot); WORK/qemu/base.method
+#                    records how a base was made, and only a base made this way is reused
+#   --cd-keyring F   qemu: keyring with the Debian CD signing key (default WORK/qemu/debian-cd-key.gpg,
+#                    exported once from the debian-keyring package, which apt verifies)
 #   --host ADDR      ssh: the guest address
 #   --vmid N         lxc: the CT id (200-249, the lab rule)
 #   --serve-ip IP    ssh/lxc: the address of this machine on the lab network; the test tree is
@@ -52,7 +64,7 @@ set -uo pipefail
 here=$(dirname "$(readlink -f "$0")")
 distro=$(dirname "$(dirname "$here")")
 debs='' work=$HOME/.cache/tlania-netinstall-test prefix=tlania-netinst keep=0
-target=docker qiso='' host='' vmid='' serve_ip='' port=18174
+target=docker netinst='' cdkeys='' host='' vmid='' serve_ip='' port=18174
 while [ $# -gt 0 ]; do
     case $1 in
         --debs) debs=$(readlink -f "$2"); shift ;;
@@ -60,7 +72,8 @@ while [ $# -gt 0 ]; do
         --prefix) prefix=$2; shift ;;
         --keep) keep=1 ;;
         --target) target=$2; shift ;;
-        --qemu-iso) qiso=$(readlink -f "$2"); shift ;;
+        --netinst) netinst=$(readlink -f "$2"); shift ;;
+        --cd-keyring) cdkeys=$(readlink -f "$2"); shift ;;
         --host) host=$2; shift ;;
         --vmid) vmid=$2; shift ;;
         --serve-ip) serve_ip=$2; shift ;;
@@ -72,7 +85,7 @@ done
 [ -d "$debs" ] && ls "$debs"/tlania_*.deb > /dev/null 2>&1 || { echo "test-netinstall: --debs DIR with tlania_*.deb required" >&2; exit 2; }
 case $target in
     docker) ;;
-    qemu) [ -f "$work/qemu/base.qcow2" ] || [ -f "$qiso" ] || { echo "test-netinstall: qemu needs --qemu-iso ISO (or WORK/qemu/base.qcow2)" >&2; exit 2; } ;;
+    qemu) [ -z "$netinst" ] || [ -f "$netinst" ] || { echo "test-netinstall: --netinst $netinst not found" >&2; exit 2; } ;;
     ssh) [ -n "$host" ] && [ -n "$serve_ip" ] || { echo "test-netinstall: ssh needs --host and --serve-ip" >&2; exit 2; } ;;
     lxc) case $vmid in 2[0-4][0-9]) ;; *) echo "test-netinstall: lxc needs --vmid inside 200-249" >&2; exit 2 ;; esac
          [ -n "$serve_ip" ] || { echo "test-netinstall: lxc needs --serve-ip" >&2; exit 2; } ;;
@@ -180,19 +193,95 @@ reboot_target() { # waits for a new boot id; NAME
     done
 }
 
+BASE_METHOD='netinst-kernel-initrd-url-preseed'
+isolib=$distro/iso/lib/iso-build.sh
+qemu_base() { # the unmodified netinst booted by its own kernel and initrd, preseed over HTTP (url=)
+    local dl iso sums keys www pk md5 hpid tb rc
+    tb=$(date +%s)
+    if [ -n "$netinst" ]; then
+        iso=$netinst dl=$(dirname "$netinst")
+    else
+        dl=$QDIR/dl; mkdir -p "$dl"
+        local u=${NETINST_URL:-https://cdimage.debian.org/debian-cd/13.8.0/amd64/iso-cd}
+        for f in SHA512SUMS SHA512SUMS.sign; do
+            curl -fsSL -o "$dl/$f" "$u/$f" || { bad "download $u/$f"; return 1; }
+        done
+        iso=$dl/$(awk '$2 ~ /^debian-[0-9.]+-amd64-netinst\.iso$/ {print $2}' "$dl/SHA512SUMS")
+        [ "$iso" != "$dl/" ] || { bad "no netinst entry in $u/SHA512SUMS"; return 1; }
+        [ -f "$iso" ] || { log "download ${iso##*/}"; curl -fsSL -o "$iso.part" "$u/${iso##*/}" && mv "$iso.part" "$iso"; } \
+            || { bad "download $u/${iso##*/}"; return 1; }
+    fi
+    sums=$dl/SHA512SUMS
+    keys=${cdkeys:-$QDIR/debian-cd-key.gpg}
+    if [ ! -s "$keys" ]; then
+        log "Debian CD key from the debian-keyring package (apt-verified) into $keys"
+        $D run --rm -u 0 -e FPR="$(bash -c '. "$1"; echo "$DEBIAN_CD_FPR"' _ "$isolib")" -v "$(dirname "$keys"):/k" "$TOOLS" bash -euc '
+            cd /tmp && apt-get -qq update && apt-get -qq download debian-keyring
+            dpkg-deb -x debian-keyring_*.deb /tmp/x
+            gpg -q --batch --no-default-keyring --keyring /tmp/x/usr/share/keyrings/debian-role-keys.gpg --export "$FPR" > /k/'"${keys##*/}"'
+            chown '"$(id -u):$(id -g)"' /k/'"${keys##*/}" > "$QDIR/cd-key.log" 2>&1 && [ -s "$keys" ] \
+            || { bad "Debian CD key (see cd-key.log)"; return 1; }
+    fi
+    # verify_netinst: VALIDSIG by the pinned Debian CD key first, then the ISO's signed sha512
+    bash -c '. "$1"; verify_netinst "$2" "$DEBIAN_CD_FPR" "$3" "$3.sign" "$4"' _ "$isolib" "$keys" "$sums" "$iso" > "$QDIR/verify.log" 2>&1 \
+        && ok "$(tail -n 1 "$QDIR/verify.log" | sed 's/^build-iso: //')" || { bad "netinst verification: $(tail -n 1 "$QDIR/verify.log")"; return 1; }
+    rm -rf "${QDIR:?}/boot"; mkdir -p "$QDIR/boot"
+    if command -v bsdtar > /dev/null; then bsdtar -xf "$iso" -C "$QDIR/boot" install.amd/vmlinuz install.amd/initrd.gz
+    else xorriso -osirrox on -indev "$iso" -extract /install.amd "$QDIR/boot/install.amd" 2> /dev/null; fi
+    [ -s "$QDIR/boot/install.amd/vmlinuz" ] && [ -s "$QDIR/boot/install.amd/initrd.gz" ] \
+        || { bad "extract install.amd/vmlinuz, initrd.gz from ${iso##*/} (bsdtar or xorriso)"; return 1; }
+    # test-only preseed: the lab one (lab/preseed) with a throwaway root password, the late
+    # command fetching root's SSH key and lab-late.sh from this server instead of the initrd
+    www=$QDIR/preseed-www; rm -rf "$www"; mkdir -p "$www"
+    pk=$(ssh-keygen -y -f "$SSH_KEY") || { bad "public half of SSH_KEY"; return 1; }
+    printf '%s\n' "$pk" > "$www/authorized_keys"
+    cp "$distro/lab/preseed/lab-late.sh" "$www/lab-late.sh"
+    local hash
+    hash=$(openssl passwd -6 "$(head -c 24 /dev/urandom | base64)") || { bad "openssl passwd -6"; return 1; }
+    local src=http://10.0.2.2:$port
+    awk -v h="$hash" -v src="$src" '
+        /^d-i preseed\/late_command/ {skip = 1}
+        skip { if ($0 !~ /\\$/) skip = 0; next }
+        { gsub(/@ROOT_PASSWORD_HASH@/, h); print }
+        END {
+            print "d-i preseed/late_command string \\"
+            print "    mkdir -p -m 700 /target/root/.ssh; \\"
+            print "    wget -q -O /target/root/.ssh/authorized_keys " src "/authorized_keys; \\"
+            print "    chmod 600 /target/root/.ssh/authorized_keys; \\"
+            print "    wget -q -O /target/root/lab-late.sh " src "/lab-late.sh; \\"
+            print "    in-target sh /root/lab-late.sh; \\"
+            print "    rm -f /target/root/lab-late.sh"
+        }' "$distro/lab/preseed/trixie-minimal.cfg" > "$www/preseed.cfg"
+    grep -q '@ROOT_PASSWORD_HASH@' "$www/preseed.cfg" && { bad "placeholder left in preseed.cfg"; return 1; }
+    md5=$(md5sum < "$www/preseed.cfg" | cut -d' ' -f1)
+    setsid python3 -m http.server --bind 127.0.0.1 "$port" -d "$www" > "$QDIR/preseed-httpd.log" 2>&1 < /dev/null &
+    hpid=$!; httpd_pid=$hpid
+    sleep 1; curl -fsS -o /dev/null "http://127.0.0.1:$port/preseed.cfg" || { bad "preseed HTTP server on 127.0.0.1:$port"; return 1; }
+    log "QEMU base: unattended Debian 13 install, ${iso##*/} kernel+initrd, url=$src/preseed.cfg (once; QEMU exits at the installer's reboot)"
+    cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$QDIR/vars.fd"
+    rm -f "$QDIR/base.part.qcow2"; qemu-img create -q -f qcow2 "$QDIR/base.part.qcow2" 24G
+    # hostname/domain on the command line: with url= netcfg asks them before the preseed is read
+    qemu_run "$QDIR/base.part.qcow2" -no-reboot -serial "file:$QDIR/base-console.log" \
+        -kernel "$QDIR/boot/install.amd/vmlinuz" -initrd "$QDIR/boot/install.amd/initrd.gz" \
+        -append "auto=true priority=critical url=$src/preseed.cfg preseed/url/checksum=$md5 hostname=tlania-lab domain= console=ttyS0,115200n8 --- quiet" \
+        -drive "file=$iso,if=none,id=cd,media=cdrom,readonly=on" -device scsi-cd,drive=cd,bootindex=2 \
+        -netdev user,id=n0 > "$QDIR/base-qemu.log" 2>&1; rc=$?
+    kill "$hpid" 2> /dev/null; httpd_pid=''
+    [ $rc = 0 ] || { bad "QEMU base install exit $rc (see base-qemu.log)"; return 1; }
+    grep -q 'GET /lab-late.sh' "$QDIR/preseed-httpd.log" || { bad "the installer never ran the late command (see base-console.log)"; return 1; }
+    mv "$QDIR/base.part.qcow2" "$QDIR/base.qcow2"; cp "$QDIR/vars.fd" "$QDIR/base-vars.fd"
+    rm -f "$work/known_hosts" # a new base has new host keys
+    printf '%s %s %s\n' "$BASE_METHOD" "${iso##*/}" "$(sha512sum < "$iso" | cut -d' ' -f1)" > "$QDIR/base.method"
+    ok "QEMU base installed in $(( $(date +%s) - tb ))s ($(grep -c 'GET /' "$QDIR/preseed-httpd.log") files served: $(grep -o 'GET /[^ ]*' "$QDIR/preseed-httpd.log" | cut -c5- | sort -u | xargs))"
+    timing "base-install $(( $(date +%s) - tb ))s"
+}
 if [ "$target" = qemu ]; then
     mkdir -p "$QDIR"
-    if [ ! -f "$QDIR/base.qcow2" ]; then
-        log "QEMU base: unattended Debian 13 install from ${qiso##*/} (once; QEMU exits at the installer's reboot)"
-        tb=$(date +%s)
-        cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$QDIR/vars.fd"
-        qemu-img create -q -f qcow2 "$QDIR/base.part.qcow2" 24G
-        qemu_run "$QDIR/base.part.qcow2" -no-reboot -serial "file:$QDIR/base-console.log" \
-            -drive "file=$qiso,if=none,id=cd,media=cdrom,readonly=on" -device scsi-cd,drive=cd,bootindex=2 \
-            -netdev user,id=n0 > "$QDIR/base-qemu.log" 2>&1 || { bad "QEMU base install (see base-qemu.log)"; finish; }
-        mv "$QDIR/base.part.qcow2" "$QDIR/base.qcow2"; cp "$QDIR/vars.fd" "$QDIR/base-vars.fd"
-        timing "base-install $(( $(date +%s) - tb ))s"
-    fi
+    # a base made another way (the former lab preseed ISO) is not reused
+    read -r m _ 2> /dev/null < "$QDIR/base.method" || m=''
+    [ -f "$QDIR/base.qcow2" ] && [ "$m" != "$BASE_METHOD" ] && { log "QEMU base without base.method $BASE_METHOD: rebuilt"; rm -f "$QDIR/base.qcow2"; }
+    if [ -f "$QDIR/base.qcow2" ]; then log "QEMU base reused: $(cat "$QDIR/base.method")"
+    else qemu_base || finish; fi
 fi
 
 # ------------------------------------------------------------------ images
