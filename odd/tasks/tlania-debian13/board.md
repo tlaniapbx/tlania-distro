@@ -10,12 +10,12 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 127 | 128 | 99.2 | 1 |
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 75 | 89 | 84.3 | 14 |
-| 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 95 | 113 | 84.1 | 18 |
+| 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 102 | 113 | 90.3 | 11 |
 | 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 9 | 87 | 10.3 | 78 |
-| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 35 | 89 | 39.3 | 54 |
-| all | | 55 | 534 | 699 | 76.4 | 165 |
+| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 36 | 89 | 40.4 | 53 |
+| all | | 55 | 542 | 699 | 77.5 | 157 |
 
-Totals: 55 tasks, 699 checkboxes, 534 done.
+Totals: 55 tasks, 699 checkboxes, 542 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -44,23 +44,16 @@ Totals: 55 tasks, 699 checkboxes, 534 done.
 - Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige 
 - Tabla de archivos que coincide con el árbol después de esta fase; las líneas de 
 
-## Phase 18: 95/113 (84.1%), 18 open
+## Phase 18: 102/113 (90.3%), 11 open
 
-- Verificar: `tests/tlania_export_test.sh` todo PASS en el contenedor de CI `debia
 - Pruebas: pruebas unitarias por paso sobre una raíz falsa; de extremo a extremo e
-- Verificar: `tests/tlania_import_test.sh` todo PASS en el contenedor de CI `debia
 - Archivo real: el `issabelbackup-*.tar` de T0.6 restaurado en un Tlania del labor
 - Revisión de gentle-ai escalada (ítem 1)
-- Aserciones una por una: recuentos (extensiones, CDR, archivos de buzón de voz, m
-- R11 reproducción del buzón de voz: marcar al buzón con el PIN del origen llega a
-- R16 `systemctl --failed` = 0 unidades; 0 denegaciones de AppArmor causadas por T
 - Ensayo a partir de los respaldos T0.6 de la VM de referencia (la forma real de l
 - Camino 1: el tar de backupengine de T0.6 restaurado mediante el módulo de respal
-- Aserciones contra `docs/baseline/vm-2026-11/`: 5 bases de datos de aplicación pr
 - Mejor esfuerzo: fuente (c) Issabel 5; las diferencias se documentan como límites
 - `docs/migration/known-limits.md`: por diferencia, el comportamiento observado y 
 - `TLANIA_IMPORT_FAIL_AT=sqlite` en el destino del laboratorio y después `--rollba
-- Verificar: `assert_import.sh` imprime R1-R18 PASS para la fuente (b); las VM del
 - Verificar: veredicto del verificador registrado por S#; cada comando impreso en 
 - Ensayo en verde desde las fuentes (a) y (b); (c) documentada
 - Veredicto del verificador por S#
@@ -146,7 +139,7 @@ Totals: 55 tasks, 699 checkboxes, 534 done.
 - Lista final de límites conocidos (entrada de las notas de la versión)
 - Laboratorio limpio: solo cambiaron los VMID asignados; limpiezas informadas
 
-## Phase 20: 35/89 (39.3%), 54 open
+## Phase 20: 36/89 (40.4%), 53 open
 
 - Condiciones de salida de la Fase 19
 - Respuestas pendientes del usuario: U7 (hacerlo público) en T20.6; comunicación a
@@ -155,7 +148,6 @@ Totals: 55 tasks, 699 checkboxes, 534 done.
 - Instalación desde la ISO (pantallas de d-i, atendida y con el disco de respuesta
 - Verificar: `ls docs/manual/07-*` muestra solo `07-migracion-desde-issabel.md`; `
 - Verificar: `grep -rn '<<' docs/manual` → ninguna coincidencia; cada comando en b
-- `CONTRIBUTING.md` y `SECURITY.md` de tlania-distro: línea Debian (construcción, 
 - Sección por sección: resumen en inglés y "Qué es Tlania" (base Debian 13); fila 
 - AGPL §13: el enlace del pie "Código fuente / Source code" de las páginas de admi
 - Tabla de versiones leída de los artefactos publicados, no escrita a mano: `packa
