@@ -43,6 +43,7 @@ bundled Asterisk components) have their own `Files:` paragraphs. Coherence check
 is in the SPDX expression, every license of the expression appears in a `Files:` paragraph, `NOTICE` states the same
 expression, every path of `THIRD_PARTY.md` is covered by a `Files:` paragraph, and every short name is an SPDX
 identifier with its license text.
+Run it with `tools/legal/coherence.py <workspace-root>` (0 discrepancies expected; its test is `tools/legal/coherence_test.sh`).
 
 ## Removed before publication (T6.11, 2026-11-21)
 Non-free or unlicensed third-party code removed or replaced: Neon admin theme (Envato license, no redistribution with source), IRANSans (commercial font) → Vazirmatn (OFL-1.1), GSAP 1.9.3 (revocable no-charge license) → CSS transitions, amCharts 4 (linkware with a no-sale clause) → jsVectorMap 1.7.0 (MIT), jqueryTooltip.js (no license) → jQuery UI Tooltip (MIT). License texts added next to every vendored MIT/Apache component that lacked one.
