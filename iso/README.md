@@ -23,9 +23,12 @@ Se reemplazan solo `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`.
 volumen `TLANIA-0-1-ALPHA-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
 recorre todo el medio y falla con árboles `dists/` firmados (S-ISO, atasco 2).
 
-Salida en `--out`: `tlania-0.1.0-alpha.1-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (firma
-separada, SHA-512), `packages.tsv`, `SOURCES.md`, `tlania-0.1.0-alpha.1-amd64.spdx.json`,
+Salida en `--out`: `tlania-<versión>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (firma
+separada, SHA-512), `packages.tsv`, `SOURCES.md`, `tlania-<versión>-amd64.spdx.json`,
 `tlania-archive-keyring.asc` y `build.log`. Si algo falla no queda ISO ni `SHA256SUMS`.
+`<versión>` es la versión del producto que lleva el paquete `tlania-release` de `--repo`, escrita
+como las etiquetas de publicación (`0.1.0~alpha2` → `tlania-0.1.0-alpha.2-amd64.iso`; la
+etiqueta por defecto de `--tag` es `v0.1.0-alpha.2`); FX-61, `iso/tests/product_version_test.sh`.
 
 ## Uso
 
@@ -34,7 +37,7 @@ DOCKER="sudo docker" iso/build-iso.sh \
     --repo DIR|URL --out DIR --keys DIR \
     --netinst debian-13.x.y-amd64-netinst.iso \
     [--cd-keyring FILE] [--snapshot 20261121T000000Z] [--install "tlania"] \
-    [--stage input|closure|pool|iso] [--work DIR] [--tag v0.1.0-alpha.1] [--no-container]
+    [--stage input|closure|pool|iso] [--work DIR] [--tag v0.1.0-alpha.2] [--no-container]
 ```
 
 - `--repo`: directorio de `.deb` de Tlania (se omiten los `*-dbgsym_*`), árbol publicado por

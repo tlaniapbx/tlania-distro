@@ -112,10 +112,12 @@ gssh -n "grep -q '^\[test\]' /etc/asterisk/extensions_custom.conf 2>/dev/null ||
 note "test-only guest change: /etc/tlania-docker.env (removed at the end), /root/tlania-install, [test] context in extensions_custom.conf"
 
 failed=0
+# a "FAIL:"/"FAIL -" line or a FAIL=N>0 count; not a client's "FAILURE(not-authorized)" line
+log_failed() { grep -aqE '^FAIL([^A-Za-z]|$)|FAIL=[1-9]' "$1"; }
 result() { # SUITE RC LOGFILE SECONDS: one line from the RESUMEN/RESULT lines of LOGFILE
     local r
     r=$(grep -aE 'RESUMEN|RESULT|== stages' "$3" | awk '!s[$0]++' | tail -3 | tr '\n' ' ' || true)
-    if [ "$2" = 0 ] && ! grep -aqE '^FAIL|FAIL=[1-9]' "$3"; then note "$1: PASS (${r% }) [$4s]"
+    if [ "$2" = 0 ] && ! log_failed "$3"; then note "$1: PASS (${r% }) [$4s]"
     else note "$1: FAIL rc=$2 (${r% }) [$4s]"; failed=1; fi
 }
 run_suite() { # NAME LOG cmd...
