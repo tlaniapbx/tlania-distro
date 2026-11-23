@@ -162,7 +162,7 @@ Verificación paso a paso: manual, [Descarga y verificación](../manual/02-desca
 6. Iniciar sesión de nuevo en la web y revisar la lista de archivos propios con nombres viejos.
 
 Detalles y recuperación ante interrupciones: manual,
-[Actualización desde Issabel](../manual/07-actualizacion-desde-issabel.md).
+[Actualización desde Issabel](../manual/07-migracion-desde-issabel.md).
 
 Desde Issabel 5 en Rocky Linux 8: respaldo en Issabel 5, instalación nueva de Tlania y
 restauración (no probado en el laboratorio).
