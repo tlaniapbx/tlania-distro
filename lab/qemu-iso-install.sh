@@ -2,9 +2,10 @@
 # Install the Tlania ISO unattended in a local QEMU/KVM guest and check the result (T17.5,
 # local equivalent of lab/pve-iso-install.sh for when the Proxmox lab is not available).
 #
-#   lab/qemu-iso-install.sh --run-dir DIR --iso FILE [--firmware bios|uefi] [--cpu TYPE]
+#   lab/qemu-iso-install.sh --run-dir DIR --iso FILE [--firmware bios|uefi|uefi-sb] [--cpu TYPE]
 #                           [--memory MB] [--ssh-port N] [--https-port N]
 #                           [--install-timeout S] [--firstboot-timeout S]
+#                           [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519,
 # answers.iso, ...). Everything the guest needs lives in DIR: disk.qcow2 (20 GB, virtio =
@@ -16,21 +17,31 @@
 #               the guest has no route out) with SSH and HTTPS forwarded to 127.0.0.1;
 #               waits until every first-boot marker is gone
 #   3 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
-#               (dpkg-query -W, enabled units) saved in DIR; summary.txt
+#               (dpkg-query -W, enabled units) saved in DIR
+#   4 reboot    only when --stages names pages, funca, funcb or battery: the guest is powered
+#               off and booted again with an unrestricted user-mode NIC (the battery installs
+#               build tools with apt-get); the online Tlania source, unpublished until T20,
+#               is disabled first and a Debian mirror source added, which the offline install
+#               does not configure (test-only changes, listed in summary.txt)
+#   5 stages    lab/qemu-iso-stages.sh (GUI batteries and the real-server battery)
+# summary.txt: timings, one line per suite, "result GREEN" or "result RED". --stages defaults
+# to "checks" (always run).
 # The guest is left running (pid in DIR/qemu.pid) for more checks; stop it with
 #   ssh -F none -i DIR/id_ed25519 -p PORT root@127.0.0.1 poweroff
 # Never stop it while steps 1-2 run. A stalled install (a question on screen) is seen with
 #   echo '{"execute":"qmp_capabilities"}{"execute":"screendump","arguments":{"filename":"F.ppm"}}' \
 #       | socat - UNIX-CONNECT:DIR/qmp.sock
-# Secure Boot (uefi-sb) is not offered: it needs OVMF variables with the Microsoft keys,
-# which iso/fetch-ovmf.sh provides for iso/test-install.sh.
+# uefi-sb: Secure Boot with Debian's OVMF and the Microsoft keys enrolled, from the directory
+# OVMF_SB_DIR that iso/fetch-ovmf.sh fills; the guest checks then demand SecureBoot enabled and
+# summary.txt carries the guest's "mokutil --sb-state".
 # Needs qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (OVMF_DIR, default /usr/share/edk2/x64),
-# ssh. Exit 0 only when the install, the first boot and every guest check passed.
+# ssh, socat. Exit 0 only when the install, the first boot and every stage passed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 run="" iso="" fw=uefi cpu=host memory=4096 sport=22401 hport=22443 itimeout=3600 ftimeout=2400
+stages=checks battery_stages=""
 while [ $# -gt 0 ]; do
     case $1 in
         -h|--help) usage; exit 0 ;;
@@ -43,6 +54,8 @@ while [ $# -gt 0 ]; do
         --https-port) hport=$2; shift 2 ;;
         --install-timeout) itimeout=$2; shift 2 ;;
         --firstboot-timeout) ftimeout=$2; shift 2 ;;
+        --stages) stages=$2; shift 2 ;;
+        --battery) battery_stages=$2; shift 2 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -51,19 +64,31 @@ die() { echo "qemu-iso-install: $*" >&2; exit 1; }
     die "--run-dir DIR from lab/iso-answers.sh is required"
 [ -r "$iso" ] || die "--iso FILE is required"
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
+for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
 ovmf=${OVMF_DIR:-/usr/share/edk2/x64}
-fwargs=()
+fwargs=() machine=q35,accel=kvm
 case $fw in
     bios) ;;
     uefi)
+        vars=$ovmf/OVMF_VARS.4m.fd
         fwargs=(-drive "if=pflash,format=raw,unit=0,readonly=on,file=$ovmf/OVMF_CODE.4m.fd"
                 -drive "if=pflash,format=raw,unit=1,file=$run/ovmf-vars.fd") ;;
-    *) die "--firmware bios|uefi" ;;
+    uefi-sb)
+        sb=${OVMF_SB_DIR:-}
+        if [ ! -r "$sb/OVMF_CODE_4M.secboot.fd" ] || [ ! -r "$sb/OVMF_VARS_4M.ms.fd" ]; then
+            die "uefi-sb needs OVMF_SB_DIR filled by iso/fetch-ovmf.sh"
+        fi
+        vars=$sb/OVMF_VARS_4M.ms.fd machine=q35,accel=kvm,smm=on
+        # shellcheck disable=SC2054  # commas belong to the QEMU option value
+        fwargs=(-global driver=cfi.pflash01,property=secure,value=on
+                -drive "if=pflash,format=raw,unit=0,readonly=on,file=$sb/OVMF_CODE_4M.secboot.fd"
+                -drive "if=pflash,format=raw,unit=1,file=$run/ovmf-vars.fd") ;;
+    *) die "--firmware bios|uefi|uefi-sb" ;;
 esac
 T=$run/timings.txt
 stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
-qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "q35,accel=kvm" -cpu "$cpu"
+qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu "$cpu"
              -smp 2 -m "$memory" "${fwargs[@]}" -display none -vga std
              -qmp "unix:$run/qmp.sock,server=on,wait=off"
              -drive "file=$run/disk.qcow2,if=virtio,format=qcow2,cache=unsafe,discard=unmap")
@@ -78,7 +103,7 @@ stamp install-start
 for attempt in 1 2; do
     rm -f "$run/disk.qcow2"
     qemu-img create -q -f qcow2 "$run/disk.qcow2" 20G
-    [ "$fw" = bios ] || cp "$ovmf/OVMF_VARS.4m.fd" "$run/ovmf-vars.fd"
+    [ "$fw" = bios ] || cp "$vars" "$run/ovmf-vars.fd"
     timeout "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc \
         -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$iso" -device ide-cd,drive=cd0,bus=ide.0 \
         -drive "if=none,id=cd1,media=cdrom,readonly=on,file=$run/answers.iso" -device ide-cd,drive=cd1,bus=ide.1 \
@@ -102,17 +127,20 @@ grep -a 'TLANIA-LATE-DONE' "$run/serial-install.log" | tr -d '\r' > "$run/late-m
     die "no TLANIA-LATE-DONE marker on the serial port: late.sh did not run"
 log "install powered off: $(cat "$run/late-marker.txt")"
 
-stamp firstboot-start
-"${qemu_common[@]}" -boot order=c -daemonize -pidfile "$run/qemu.pid" \
-    -nic "user,model=virtio-net-pci,restrict=on,hostfwd=tcp:127.0.0.1:$sport-:22,hostfwd=tcp:127.0.0.1:$hport-:443" \
-    -serial "file:$run/serial-firstboot.log"
 sshc=(ssh -F none -i "$run/id_ed25519" -p "$sport" -o UserKnownHostsFile="$run/known_hosts"
       -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes root@127.0.0.1)
-waited=0
-until "${sshc[@]}" true 2>/dev/null; do
-    [ "$waited" -lt "$ftimeout" ] || { stamp ssh-timeout; die "no SSH after ${ftimeout}s"; }
-    sleep 10; waited=$((waited + 10))
-done
+boot() { # RESTRICT(on|off) SERIALLOG: boot the installed disk in the background, wait for SSH
+    "${qemu_common[@]}" -boot order=c -daemonize -pidfile "$run/qemu.pid" \
+        -nic "user,model=virtio-net-pci,restrict=$1,hostfwd=tcp:127.0.0.1:$sport-:22,hostfwd=tcp:127.0.0.1:$hport-:443" \
+        -serial "file:$2"
+    waited=0
+    until "${sshc[@]}" true 2>/dev/null; do
+        [ "$waited" -lt "$ftimeout" ] || { stamp ssh-timeout; die "no SSH after ${ftimeout}s"; }
+        sleep 10; waited=$((waited + 10))
+    done
+}
+stamp firstboot-start
+boot on "$run/serial-firstboot.log"
 stamp ssh-up
 markers='test -e /var/lib/tlania-firstboot/pending || test -e /var/lib/tlania-firstboot/firewall-pending || test -e /installamp'
 while "${sshc[@]}" "$markers" 2>/dev/null; do
@@ -132,14 +160,51 @@ crc=$?
 set -e
 "${sshc[@]}" 'rm -f /root/t175-admin.pw; dpkg-query -W' > "$run/dpkg-query.txt"
 "${sshc[@]}" 'systemctl list-unit-files --state=enabled --no-legend --plain' > "$run/units-enabled.txt"
+"${sshc[@]}" 'mokutil --sb-state 2>&1 | head -1; cat /sys/firmware/efi/fw_platform_size 2>/dev/null || echo bios-boot' \
+    > "$run/firmware.txt" 2>&1 || true
 stamp "checks-end rc=$crc"
+
+src=0 rest=""
+for st in $stages; do [ "$st" = checks ] || rest="$rest $st"; done
+: > "$run/stages.txt"
+if [ -n "$rest" ]; then
+    # 4 reboot with a route out; 5 stages
+    pid=$(cat "$run/qemu.pid")
+    # shellcheck disable=SC2016  # expands on the guest
+    "${sshc[@]}" 'grep -rl "tlania" /etc/apt/sources.list.d/ 2>/dev/null | grep -v "\.disabled$" | while read -r f; do
+        grep -q "file:/var/lib/tlania/pool" "$f" || { mv "$f" "$f.disabled"; echo "$f"; }; done' > "$run/apt-disabled.txt" || true
+    [ ! -s "$run/apt-disabled.txt" ] ||
+        echo "test-only guest change: online Tlania apt source disabled (unpublished): $(xargs < "$run/apt-disabled.txt")" >> "$run/stages.txt"
+    # the ISO install configures no Debian mirror (offline install, D34/D43); the battery's
+    # setup stage installs its build tools from one
+    "${sshc[@]}" 'printf "%s\n" "Types: deb" "URIs: http://deb.debian.org/debian" "Suites: trixie trixie-updates" \
+        "Components: main" "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp" "" "Types: deb" \
+        "URIs: http://deb.debian.org/debian-security" "Suites: trixie-security" "Components: main" \
+        "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp" > /etc/apt/sources.list.d/t175-debian.sources'
+    echo "test-only guest change: Debian mirror source /etc/apt/sources.list.d/t175-debian.sources (battery build tools)" >> "$run/stages.txt"
+    "${sshc[@]}" 'systemctl poweroff' 2>/dev/null || true
+    for _ in $(seq 1 60); do kill -0 "$pid" 2>/dev/null || break; sleep 2; done
+    ! kill -0 "$pid" 2>/dev/null || die "the guest did not power off for the reboot"
+    stamp reboot-start
+    boot off "$run/serial-stages.log"
+    stamp reboot-ssh-up
+    set +e
+    "$here/qemu-iso-stages.sh" --run-dir "$run" --ssh-port "$sport" --stages "${rest# }" \
+        ${battery_stages:+--battery "$battery_stages"} > "$run/stages-run.log" 2>&1
+    src=$?
+    set -e
+    stamp "stages-end rc=$src"
+fi
 {
     echo "local qemu firmware $fw cpu $cpu"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
-    grep -E '^RESUMEN' "$run/checks.txt"
+    echo "late marker: $(cat "$run/late-marker.txt")"
+    echo "firmware (guest): $(xargs < "$run/firmware.txt")"
+    echo "checks: $(grep -E '^RESUMEN' "$run/checks.txt")"
     grep -E '^FAIL' "$run/checks.txt" || true
+    cat "$run/stages.txt"
     echo "packages $(wc -l < "$run/dpkg-query.txt")"
-    if [ "$crc" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
+    if [ "$crc" = 0 ] && [ "$src" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
 cat "$run/summary.txt"
-[ "$crc" = 0 ]
+[ "$crc" = 0 ] && [ "$src" = 0 ]

@@ -31,7 +31,9 @@ este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` 
 | `qemu-deb13.sh` | invitados Debian 13 locales sin interfaz gráfica que prueban la afirmación x86-64-v1/v2 |
 | `iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba de la ISO (T17.5) |
 | `pve-iso-install.sh` | instalación desatendida de la ISO en una VM nueva del laboratorio Proxmox, primer arranque y `iso/lib/guest-checks.sh` |
-| `qemu-iso-install.sh` | lo mismo en QEMU/KVM local (BIOS o UEFI, sin red durante la instalación, red restringida al anfitrión en el primer arranque) cuando el laboratorio no está disponible |
+| `qemu-iso-install.sh` | lo mismo en QEMU/KVM local (BIOS, UEFI o UEFI con Secure Boot y las claves de Microsoft de `iso/fetch-ovmf.sh` en `OVMF_SB_DIR`; sin red durante la instalación, red restringida al anfitrión en el primer arranque) cuando el laboratorio no está disponible; `--stages "checks pages funca funcb battery"` reinicia el invitado con salida a la red y ejecuta las baterías |
+| `qemu-iso-stages.sh` | baterías GUI (`docker/tests/gui_*.sh` por `docker-over-ssh`) y batería real-server de tlaniaPBX contra un invitado instalado desde la ISO; fuentes tomadas de referencias de git; lista en `stages.txt` los cambios hechos en el invitado solo para las pruebas |
+| `qemu-iso-attended.py` | instalación atendida por consola en QEMU local: lee la pantalla (QMP screendump + tesseract spa) y responde con las teclas; comprueba que se piden las preguntas obligatorias y ninguna de las preconfiguradas (`apt-setup/no_mirror` entre ellas) y mide el tiempo hasta el inicio de sesión web |
 
 ## La VM constructora (T13.2, `bootstrap-builder.sh`)
 

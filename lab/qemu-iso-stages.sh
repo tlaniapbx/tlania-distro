@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Run the GUI batteries and the real-server battery against a guest installed from the Tlania
+# ISO (T17.5a stages pages funca funcb battery). Called by lab/qemu-iso-install.sh after its
+# checks; usable by hand against any guest whose run directory came from lab/iso-answers.sh.
+#
+#   lab/qemu-iso-stages.sh --run-dir DIR --ssh-port N [--stages "pages funca funcb battery"]
+#                          [--gui-ref REF] [--battery-ref REF] [--battery "setup 00 ..."]
+#
+# DIR holds id_ed25519 (root key of the run), root.pw (also the password of user "usuario"),
+# admin.pw, mariadb.pw and media/firstboot.answers. Written there: ssh_config + bin/ssh,
+# bin/scp, bin/docker-over-ssh (shims), battery-src/ (sources from git refs, never from the
+# working trees), one log and one output directory per suite, and one line per suite appended
+# to DIR/stages.txt ("NAME: PASS|FAIL ... [seconds]").
+#   pages    docker/tests/gui_modules_test.sh  \  tlania-distro at --gui-ref (default HEAD),
+#   funca    docker/tests/gui_functional_a.sh   > run through docker-over-ssh ("docker exec"
+#   funcb    docker/tests/gui_functional_b.sh  /  becomes ssh root@guest)
+#   battery  tlaniaPBX tests/real-server/vm.sh at --battery-ref (default debian13), as user
+#            "usuario" with sudo; stages --battery (default: all of vm.sh). Its setup stage
+#            installs build tools with apt-get on the guest: the guest needs a route out.
+# Test-only guest changes (listed in stages.txt): /etc/tlania-docker.env (the GUI batteries'
+# environment file, removed at the end), /root/tlania-install (web.sh, credentials.txt,
+# test.env and formpost.py the real-server battery expects), a [test] context in extensions_custom.conf.
+# Exit 0 only when every requested suite passed.
+# shellcheck disable=SC2317  # gui and battery are called through run_suite
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+distro=$(dirname "$here")
+ws=$(dirname "$distro")
+usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; }
+[ $# -ge 1 ] || { usage >&2; exit 2; }
+dir="" port="" stages="pages funca funcb battery" gui_ref=HEAD battery_ref=debian13
+battery_stages="setup 00 01 02 03 04 05 06 11 10 09"
+while [ $# -gt 0 ]; do
+    case $1 in
+        -h|--help) usage; exit 0 ;;
+        --run-dir) dir=$2; shift 2 ;;
+        --ssh-port) port=$2; shift 2 ;;
+        --stages) stages=$2; shift 2 ;;
+        --gui-ref) gui_ref=$2; shift 2 ;;
+        --battery-ref) battery_ref=$2; shift 2 ;;
+        --battery) battery_stages=$2; shift 2 ;;
+        *) echo "unknown option: $1" >&2; exit 2 ;;
+    esac
+done
+die() { echo "qemu-iso-stages: $*" >&2; exit 1; }
+for st in $stages; do case $st in pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
+[ -n "$port" ] || die "--ssh-port N is required"
+{ [ -d "$dir" ] && [ -r "$dir/id_ed25519" ] && [ -r "$dir/root.pw" ] && [ -r "$dir/media/firstboot.answers" ]; } ||
+    die "--run-dir DIR from lab/iso-answers.sh is required"
+dir=$(cd "$dir" && pwd)
+umask 077
+out=$dir/stages.txt
+note() { echo "$*" | tee -a "$out"; }
+log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
+
+cat > "$dir/ssh_config" <<EOF
+Host tlania-guest tlania-root
+    HostName 127.0.0.1
+    Port $port
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile $dir/known_hosts
+    LogLevel ERROR
+    ConnectTimeout 10
+Host tlania-guest
+    User usuario
+    PubkeyAuthentication no
+Host tlania-root
+    User root
+    IdentityFile $dir/id_ed25519
+    IdentitiesOnly yes
+    PasswordAuthentication no
+    BatchMode yes
+EOF
+mkdir -p "$dir/bin"
+for t in ssh scp; do
+    printf '#!/bin/bash\nexec /usr/bin/%s -F %q "$@"\n' "$t" "$dir/ssh_config" > "$dir/bin/$t"
+    chmod 700 "$dir/bin/$t"
+done
+install -m 700 "$distro/iso/lib/docker-over-ssh" "$dir/bin/docker-over-ssh"
+gssh() { /usr/bin/ssh -F "$dir/ssh_config" tlania-root "$@"; }
+gssh -n true || die "no SSH as root on 127.0.0.1:$port"
+
+# sources from git refs
+bsrc=$dir/battery-src
+rm -rf "$bsrc" "$dir/tlania-security"; mkdir -p "$bsrc" "$dir/tlania-security"
+git -C "${TLANIA_DISTRO_REPO:-$distro}" archive "$gui_ref" docker/tests/gui_modules_test.sh docker/tests/gui_functional_a.sh \
+    docker/tests/gui_functional_b.sh | tar -x -C "$bsrc"
+note "GUI battery source: tlania-distro $gui_ref $(git -C "${TLANIA_DISTRO_REPO:-$distro}" rev-parse --short "$gui_ref")"
+pbx=${TLANIAPBX_REPO:-$ws/tlaniaPBX}
+git -C "$pbx" archive "$battery_ref" tests/real-server tests/web tests/sipp | tar -x -C "$bsrc"
+note "battery source: tlaniaPBX $battery_ref $(git -C "$pbx" rev-parse --short "$battery_ref")"
+# vm.sh builds its port knocking client from ../../../tlania-security (from its own directory)
+git -C "${TLANIA_SECURITY_REPO:-$ws/tlania-security}" archive "$battery_ref" setup/usr/src/portknock-client-sample \
+    | tar -x -C "$dir/tlania-security" 2>/dev/null ||
+    note "WARNING: no tlania-security $battery_ref port knocking sample client: the battery cannot knock"
+
+# test-only provisioning of the guest
+adminpw=$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' "$dir/media/firstboot.answers")
+dbpw=$(sed -n 's/^TLANIA_MARIADB_PASSWORD=//p' "$dir/media/firstboot.answers")
+gssh 'set -e; umask 077; install -d -m 700 /root/tlania-install /root/tlania-install/ipbxweb
+      cat > /root/tlania-install/credentials.txt' < "$dir/media/firstboot.answers"
+# the same two keys for the GUI batteries and for stage 11 of the real-server battery (test.env)
+printf 'TLANIA_MYSQL_PW=%s\nTLANIA_ADMIN_PW=%s\n' "$dbpw" "$adminpw" |
+    gssh 'umask 077; tee /etc/tlania-docker.env > /root/tlania-install/test.env'
+gssh 'install -m 700 /dev/stdin /root/tlania-install/web.sh' < "$distro/iso/lib/battery-web.sh"
+gssh 'install -m 600 /dev/stdin /root/tlania-install/ipbxweb/formpost.py' < "$bsrc/tests/web/formpost.py"
+# the [test] context of the docker test stack: the GUI file editor needs a non-empty
+# extensions_custom.conf and the conference check calls Local/600@test
+gssh -n "grep -q '^\[test\]' /etc/asterisk/extensions_custom.conf 2>/dev/null || {
+    printf '%s\n' '[test]' 'exten => 600,1,Answer()' ' same => n,Wait(30)' ' same => n,Hangup()' >> /etc/asterisk/extensions_custom.conf
+    asterisk -rx 'dialplan reload' >/dev/null; }"
+note "test-only guest change: /etc/tlania-docker.env (removed at the end), /root/tlania-install, [test] context in extensions_custom.conf"
+
+failed=0
+result() { # SUITE RC LOGFILE SECONDS: one line from the RESUMEN/RESULT lines of LOGFILE
+    local r
+    r=$(grep -aE 'RESUMEN|RESULT|== stages' "$3" | awk '!s[$0]++' | tail -3 | tr '\n' ' ' || true)
+    if [ "$2" = 0 ] && ! grep -aqE '^FAIL|FAIL=[1-9]' "$3"; then note "$1: PASS (${r% }) [$4s]"
+    else note "$1: FAIL rc=$2 (${r% }) [$4s]"; failed=1; fi
+}
+run_suite() { # NAME LOG cmd...
+    local n=$1 lf=$2 ts rc; shift 2; ts=$(date +%s); log "$n"
+    set +e; "$@" > "$lf" 2>&1; rc=$?; set -e
+    result "$n" "$rc" "$lf" "$(( $(date +%s) - ts ))"
+}
+gui() { # SCRIPT OUTDIR
+    local rc; mkdir -p "$2"
+    GUI_OUT=$2 DOCKER=$dir/bin/docker-over-ssh "$bsrc/docker/tests/$1" guest; rc=$?
+    [ -f "$2/report.txt" ] && cat "$2/report.txt"
+    return "$rc"
+}
+battery() {
+    # shellcheck disable=SC2086  # the stage list is a word list
+    SSHPASS_FILE=$dir/root.pw VM=tlania-guest VMUSER=usuario PSTN=0 PATH="$dir/bin:$PATH" \
+        "$bsrc/tests/real-server/vm.sh" $battery_stages
+}
+for st in $stages; do
+    case $st in
+        pages) run_suite pages "$dir/pages.log" gui gui_modules_test.sh "$dir/pages" ;;
+        funca) run_suite func-a "$dir/funca.log" gui gui_functional_a.sh "$dir/funca" ;;
+        funcb) run_suite func-b "$dir/funcb.log" gui gui_functional_b.sh "$dir/funcb" ;;
+        battery) run_suite "battery ($battery_stages)" "$dir/battery.log" battery ;;
+    esac
+done
+gssh -n 'rm -f /etc/tlania-docker.env' || true
+exit "$failed"

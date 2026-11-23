@@ -1,18 +1,31 @@
 #!/bin/bash
-# fetch-ovmf.sh: Secure Boot firmware for the QEMU tests (test-install.sh --firmware uefi-sb).
-#   iso/fetch-ovmf.sh OUTDIR      (default /home/desarrollo/tlania-lab/iso/ovmf-almalinux)
-# Downloads AlmaLinux 10's edk2-ovmf (signature checked by dnf/rpm -K) in the ISO build image
-# and keeps OVMF_CODE.secboot.fd + OVMF_VARS.secboot.fd ("SB+SMM, SB enabled, MS certs
-# enrolled"): the Microsoft UEFI CA that signs shim is enrolled, as on real hardware. The code and
-# vars files must come from the same build, so both are taken from this one package.
+# fetch-ovmf.sh: Secure Boot firmware for the QEMU install tests (T17.5a; used by
+# lab/qemu-iso-install.sh --firmware uefi-sb).
+#
+#   iso/fetch-ovmf.sh OUTDIR
+#
+# Downloads Debian 13's "ovmf" package with apt in the build image tlania/deb-build:13 (DOCKER,
+# default "sudo -n docker"; apt checks the package against the signed Release file) and keeps,
+# from that one package, so code and variables come from the same build:
+#   OVMF_CODE_4M.secboot.fd  code with Secure Boot and SMM (OVMF_CODE_4M.ms.fd is a symlink to it)
+#   OVMF_VARS_4M.ms.fd       variables with the Microsoft keys enrolled and Secure Boot on: the
+#                            Microsoft UEFI CA that signs Debian's shim is trusted, as on real
+#                            hardware
+# plus SOURCE.txt (package file name and its sha256). QEMU needs -machine q35,smm=on and
+# -global driver=cfi.pflash01,property=secure,value=on with this code.
 set -euo pipefail
-out=$(readlink -f "${1:-/home/desarrollo/tlania-lab/iso/ovmf-almalinux}")
+case ${1:-} in -h|--help|'') sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; [ -n "${1:-}" ]; exit $? ;; esac
+out=$(readlink -f "$1")
 mkdir -p "$out"
-${DOCKER:-docker} run --rm -v "$out:/o" "${ISOBUILD_IMAGE:-tlania/isobuild:alma10}" bash -c '
-    set -e; cd /tmp; dnf -q download edk2-ovmf >/dev/null
-    rpm -K edk2-ovmf-*.rpm | grep -q "digests signatures OK"
-    rpm2cpio edk2-ovmf-*.rpm | cpio -idm --quiet
-    cp usr/share/edk2/ovmf/OVMF_CODE.secboot.fd usr/share/edk2/ovmf/OVMF_VARS.secboot.fd /o/
-    ls edk2-ovmf-*.rpm > /o/SOURCE.txt
-    chown -R '"$(id -u):$(id -g)"' /o'
+DOCKER=${DOCKER:-sudo -n docker}
+w=$(mktemp -d); chmod 777 "$w"
+trap 'rm -rf "$w"' EXIT
+# shellcheck disable=SC2086  # DOCKER may be "sudo -n docker"
+$DOCKER run --rm -u 0 -v "$w:/o" "${DEB_BUILD_IMAGE:-tlania/deb-build:13}" bash -c '
+    set -e; apt-get -qq update >/dev/null; cd /o; apt-get -qq download ovmf >/dev/null
+    dpkg-deb -x ovmf_*.deb x
+    cp x/usr/share/OVMF/OVMF_CODE_4M.secboot.fd x/usr/share/OVMF/OVMF_VARS_4M.ms.fd .
+    rm -rf x; chown -R '"$(id -u):$(id -g)"' /o'
+cp "$w/OVMF_CODE_4M.secboot.fd" "$w/OVMF_VARS_4M.ms.fd" "$out/"
+(cd "$w" && sha256sum ovmf_*.deb) > "$out/SOURCE.txt"
 cat "$out/SOURCE.txt"
