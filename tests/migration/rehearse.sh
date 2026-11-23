@@ -24,7 +24,8 @@
 #                           after the push; the target keeps its copy for tlania-import --dry-run)
 #
 # Stages (default: all but load and rollback, in this order):
-#   check            local tools, environment, both hosts reachable, source != target
+#   check            local tools, environment, both hosts reachable, source != target, same
+#                    timezone on both (CDR calldate is local time; ALLOW_TZ_MISMATCH=1 warns only)
 #   tools            push snapshot.sh, source_unchanged.sh, probe.sh, path-map.tsv (and
 #                    tlania-export to the source, TLANIA_IMPORT_BIN to the target)
 #   snap-src         snapshot.sh on the source -> DIR/snap-src (before the R18 window: its IMAP
@@ -56,7 +57,7 @@ LC_ALL=C; export LC_ALL
 . "$(dirname "$0")/lib.sh"
 umask 077
 
-usage() { sed -n '2,52p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,53p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 OUT=""
 while [ $# -gt 0 ]; do
     case $1 in
@@ -115,6 +116,13 @@ st_check() {
     [ -z "$PASSF" ] || [ -r "$PASSF" ] || mig_die "EXPORT_PASSPHRASE_FILE not readable"
     mig_root source "identify the source" "id -u; . /etc/os-release; echo \"\$ID \$VERSION_ID\"; ls /etc/issabel.conf /etc/tlania.conf 2>/dev/null"
     mig_root target "identify the target" "id -u; . /etc/os-release; echo \"\$ID \$VERSION_ID\"; test -r /etc/tlania.conf"
+    local stz ttz msg
+    stz=$(mig_root source "timezone of the source" "$MIG_TZ_CMD")
+    ttz=$(mig_root target "timezone of the target" "$MIG_TZ_CMD")
+    [ "$DRY_RUN" = 1 ] && { printf '%s\n%s\n' "$stz" "$ttz"; return 0; }
+    if ! msg=$(mig_tz_check "$stz" "$ttz"); then
+        [ "${ALLOW_TZ_MISMATCH:-0}" = 1 ] && echo "WARNING: $msg" || mig_die "$msg"
+    fi
 }
 
 st_tools() {

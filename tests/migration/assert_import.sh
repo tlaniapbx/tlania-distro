@@ -133,7 +133,13 @@ fi
 mk=""
 [ -r "$T/manifest.json" ] && command -v python3 > /dev/null &&
     mk=$(python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1]))["astdb"]; print(a["keys"] if a else "")' "$T/manifest.json" 2> /dev/null)
+# /registrar/ contacts that expired between the export and the import are dropped by Asterisk
+# (compare.sh treats the family as volatile): the count may differ by exactly those keys
+reg() { if [ -r "$1" ]; then awk -F'\t' '$1 ~ /^\/registrar\// { n++ } END { print n + 0 }' "$1"; else echo 0; fi; }
+mkr=""; [ -z "$mk" ] || mkr=$((mk - $(reg "$T/snap-src/astdb.tsv") + $(reg "$T/snap-dst/astdb.tsv")))
 if t=$(cmpv R12 astdb) && [ -n "$mk" ] && [ "$(fa astdb_keys)" = "$mk" ]; then res R12 PASS "$(fa astdb_keys) keys = manifest; $t"
+elif t=$(cmpv R12 astdb) && [ -n "$mk" ] && [ "$mk" != "$mkr" ] && [ "$(fa astdb_keys)" = "$mkr" ]; then
+    res R12 PASS "$(fa astdb_keys) keys = manifest $mk without the expired /registrar/ contacts; $t"
 else res R12 FAIL "astdb keys $(fa astdb_keys) (manifest ${mk:-?}); $t"; fi
 # R13: IMAP login with the source password, same messages and bodies; a new message delivered
 if t=$(cmpv R13 mail-spool mail-sasldb) && batok mail; then res R13 PASS "$t; new message delivered and read"

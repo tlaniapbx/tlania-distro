@@ -16,7 +16,8 @@
 #
 # Environment: SRC, SRCUSER, SRC_SSHPASS_FILE (or SSHPASS_FILE) as rehearse.sh; BATTERY (vm.sh;
 # default the tlaniaPBX clone next to this repository); LOAD_STAGES (default "setup 00 01 04 03 05");
-# T05 (default "vm cf dnd ivr"); LOAD_EXTRA (optional local script).
+# T05 (default "vm cf dnd ivr"); LOAD_EXTRA (optional local script); SOURCE_TZ (optional IANA
+# timezone set on the source before loading, normally the target's: CDR rows keep local time).
 # Parameters copied into expected.env (non-secret; the probe uses them): FW_RULE_PORT,
 # FW_WHITELIST_IP, F2B_IGNOREIP, GUI_USER2, GUI_USER2_ALLOWED_MENU, GUI_USER2_FORBIDDEN_MENU,
 # IVR_SOUND (file name of the IVR recording, for R10).
@@ -32,7 +33,7 @@ while [ $# -gt 0 ]; do
     case $1 in
         --out) OUT=${2:-}; shift 2 || exit 2 ;;
         --dry-run) DRY_RUN=1; shift ;;
-        *) sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+        *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
     esac
 done
 [ -n "$OUT" ] || mig_die "--out DIR is required"
@@ -42,6 +43,12 @@ BATTERY=${BATTERY:-$MIG_WS/tlaniaPBX/tests/real-server/vm.sh}
 [ -x "$BATTERY" ] || [ "$DRY_RUN" = 1 ] || mig_die "battery not found: $BATTERY (set BATTERY)"
 [ "$DRY_RUN" = 1 ] || mkdir -p "$OUT/log" || mig_die "cannot create $OUT"
 
+if [ -n "${SOURCE_TZ:-}" ]; then
+    printf '%s' "$SOURCE_TZ" | grep -Eqx '[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*' || mig_die "invalid SOURCE_TZ: $SOURCE_TZ"
+    # Asterisk reads the zone at start: restart it so the CDR rows of the load use the new zone
+    mig_root source "set the source timezone (SOURCE_TZ)" "timedatectl set-timezone $SOURCE_TZ && systemctl try-restart asterisk" ||
+        mig_die "cannot set the source timezone to $SOURCE_TZ"
+fi
 for s in ${LOAD_STAGES:-setup 00 01 04 03 05}; do
     case $s in 09) mig_die "stage 09 (cleanup) would delete the loaded data" ;; esac
     if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] battery stage $s on the source${T05:+ (T05=$T05)}"; continue; fi

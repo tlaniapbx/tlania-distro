@@ -107,3 +107,17 @@ mig_local() {
 
 # value of KEY in a KEY=VALUE file, without sourcing it
 mig_get_kv() { sed -n "s/^$1=//p" "$2" 2> /dev/null | tail -n1; }
+
+# shell command printing the host's timezone (IANA name), for mig_root
+MIG_TZ_CMD='timedatectl show -p Timezone --value 2>/dev/null || readlink -f /etc/localtime | sed "s#.*/zoneinfo/##"'
+
+# mig_tz_check SOURCE_TZ TARGET_TZ: CDR rows keep the source's local time in calldate (text, no
+# zone) and nothing migrates the timezone, so with different zones the imported rows sort around
+# the target's new calls and the battery call check (03, R9) reads a source row (T18.5 FX-33).
+# Prints the reason and returns 1 when the zones differ or one is unknown.
+mig_tz_check() {
+    if [ -z "$1" ] || [ -z "$2" ]; then echo "timezone unknown (source '${1:-?}', target '${2:-?}')"; return 1; fi
+    [ "$1" = "$2" ] && return 0
+    echo "source timezone $1 differs from the target's $2: imported CDR rows keep the source's local time and the battery call check (R9) would read one; load the source with SOURCE_TZ=$2 (load_source.sh) or set ALLOW_TZ_MISMATCH=1"
+    return 1
+}

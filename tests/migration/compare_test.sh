@@ -212,6 +212,35 @@ resnap ed_registrar
 o=$(cmp --removed "$W/removed.txt" "$W/s1" "$P")
 check "volatile astdb family (registrar) ignored" "printf '%s\n' \"\$o\" | grep -q '^PASS astdb'"
 
+echo "# compare.sh: known limits (docs/migration/known-limits.md), only where they apply"
+# kq SRC_DIGEST DST_DIGEST FILE: a mail-cyrus-domain file in copies KS (source) and P (target)
+kq() {
+    KS=$W/ks; rm -rf "$KS" "$P"; cp -a "$W/s1" "$KS"; cp -a "$W/d1" "$P"
+    for d in "$KS" "$P"; do grep -v '^mail-cyrus-domain	' "$d/counts.tsv" > "$d/c"; printf 'mail-cyrus-domain\t#present\tyes\n' >> "$d/c"; mv "$d/c" "$d/counts.tsv"; done
+    printf 'mail-cyrus-domain\t%s\tf\t600\t%s\t47\t%s\n' "$3" "$ME" "$1" >> "$KS/files.tsv"
+    printf 'mail-cyrus-domain\t%s\tf\t600\t%s\t44\t%s\n' "$3" "$ME" "$2" >> "$P/files.tsv"
+}
+kq aaa bbb e/example.test/quota/a/user.alice
+o=$(cmp "$KS" "$P")
+check "L5: quota file rewritten by another Cyrus version: PASS mail-cyrus-domain naming L5" "printf '%s\n' \"\$o\" | grep -q '^PASS mail-cyrus-domain: .*(known limits: L5)\$' && printf '%s\n' \"\$o\" | grep -q '^  known L5: content differs: e/example.test/quota/a/user.alice'"
+sed -i 's/^family\t.*/family\tdebian/' "$KS/meta.tsv"
+o=$(cmp "$KS" "$P")
+check "L5 does not apply between two systems of the same family: FAIL mail-cyrus-domain" "printf '%s\n' \"\$o\" | grep -q '^FAIL mail-cyrus-domain' && ! printf '%s\n' \"\$o\" | grep -q 'known L5'"
+kq aaa bbb e/example.test/sieve/a/alice/defaultbc
+o=$(cmp "$KS" "$P")
+check "L5 covers only quota files: another changed file of the item is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mail-cyrus-domain' && ! printf '%s\n' \"\$o\" | grep -q 'known L5'"
+kq aaa aaa e/example.test/quota/a/user.alice
+o=$(cmp "$KS" "$P")
+check "an equal quota file: PASS without a known limit" "printf '%s\n' \"\$o\" | grep -q '^PASS mail-cyrus-domain: [0-9]* entries, [0-9]* bytes\$'"
+P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
+printf 'asterisk\tissabelpbx_settings\tdescription\t3:555\n' >> "$KS/mariadb.tsv"
+printf 'asterisk\ttlaniapbx_settings\tdescription\t3:556\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "L7: settings descriptions of the installed TlaniaPBX: PASS mariadb-asterisk naming L7" "printf '%s\n' \"\$o\" | grep -q '^PASS mariadb-asterisk: .*(known limits: L7)\$' && printf '%s\n' \"\$o\" | grep -q '^  known L7: table tlaniapbx_settings: column description changed'"
+printf 'asterisk\tdevices\tdescription\t2:1\n' >> "$KS/mariadb.tsv"; printf 'asterisk\tdevices\tdescription\t2:2\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "L7 covers only tlaniapbx_settings.description: devices.description changed is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s) (known limits: L7)\$'"
+
 echo "# compare.sh --exact (rollback)"
 # the system part of --system reads systemctl, nft, ip and hostname: stubs keep it hermetic
 mkdir -p "$W/sysbin"

@@ -39,6 +39,8 @@ Variables (como `tlaniaPBX/tests/real-server/vm.sh`):
 | `EXPORT_PASSPHRASE_FILE`, `EXPORT_SKIP`, `IMPORT_OPTS` | cifrado, `--skip` de la exportación, opciones de la importación |
 | `EXPECTED`, `SECRETS`, `IMAP_ACCOUNTS` | `expected.env`, `secrets.env` (0600) y cuentas IMAP (0600, `dirección<TAB>contraseña`) |
 | `BATTERY`, `TLANIA_INSTALL_DIR` | `vm.sh` de la batería y su directorio de trabajo |
+| `ALLOW_TZ_MISMATCH=1` | la etapa `check` solo avisa (en lugar de fallar) si la zona horaria del origen y la del destino difieren (límite L12) |
+| `SOURCE_TZ` | (`load_source.sh`) zona horaria IANA que se pone en el origen antes de cargarlo, normalmente la del destino |
 
 ```
 VM=… VMUSER=… SSHPASS_FILE=… SRC=… SRCUSER=… tests/migration/rehearse.sh --out DIR load
@@ -76,6 +78,9 @@ Reglas de `compare.sh` (detalle en la cabecera del script):
   asistente, comparados por líneas); propietario del mapa de rutas; modo del mapa (árbol
   `0DDD/0FFF`: modo de origen enmascarado; archivo único: exacto); el spool de correo se compara por
   contenido de cada mensaje porque Cyrus 3 cambia la estructura de directorios.
+- Límites conocidos (`docs/migration/known-limits.md`): una diferencia esperada se imprime como
+  `known L<n>` y no es FAIL, solo donde el límite aplica: L5 (archivo de cuota de Cyrus cuando las
+  familias de origen y destino difieren) y L7 (`tlaniapbx_settings.description`).
 - `--exact`: las dos instantáneas de la prueba de reversión deben ser idénticas.
 
 `source_unchanged.sh` compara sha256, modo, propietario y mtime de cada archivo de los sistemas de

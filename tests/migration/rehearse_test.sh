@@ -61,7 +61,19 @@ o=$("${E[@]}" bash "$H/load_source.sh" --dry-run --out "$W/load" 2>&1); r=$?
 check "battery stages on the source, probe, expected.env (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'battery stage 01 on the source' && printf '%s\n' \"\$o\" | grep -q 'probe.sh facts of the loaded source' && printf '%s\n' \"\$o\" | grep -q 'expected.env'"
 o=$("${E[@]}" LOAD_STAGES="01 09" bash "$H/load_source.sh" --dry-run --out "$W/load" 2>&1); r=$?
 check "the cleanup stage 09 is refused" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'cleanup'"
+o=$("${E[@]}" SOURCE_TZ=America/Mexico_City bash "$H/load_source.sh" --dry-run --out "$W/load" 2>&1); r=$?
+check "SOURCE_TZ: the source timezone is set and Asterisk restarted before the first stage (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | head -1 | grep -q 'timedatectl set-timezone America/Mexico_City && systemctl try-restart asterisk'"
+o=$("${E[@]}" SOURCE_TZ='UTC; reboot' bash "$H/load_source.sh" --dry-run --out "$W/load" 2>&1); r=$?
+check "SOURCE_TZ that is not a zone name: refused, exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'invalid SOURCE_TZ'"
 check "no network call" "[ ! -e '$W/net.log' ]"
+
+echo "# timezone check (T18.5 FX-33: imported CDR rows keep the source's local time)"
+o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" check 2>&1); r=$?
+check "check stage reads the timezone of both hosts (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'source as root\] timezone of the source: timedatectl show -p Timezone' && printf '%s\n' \"\$o\" | grep -q 'target as root\] timezone of the target'"
+(. "$H/lib.sh"; mig_tz_check UTC UTC > /dev/null); r1=$?
+o=$(. "$H/lib.sh"; mig_tz_check UTC America/Mexico_City); r2=$?
+(. "$H/lib.sh"; mig_tz_check '' UTC > /dev/null); r3=$?
+check "mig_tz_check: equal zones pass, different or unknown zones fail naming SOURCE_TZ" "[ $r1 = 0 ] && [ $r2 = 1 ] && [ $r3 = 1 ] && printf '%s\n' \"\$o\" | grep -q 'SOURCE_TZ=America/Mexico_City'"
 
 echo "# t06_to_export.sh --dry-run"
 mkdir -p "$W/t06"; for f in mysqldump-all.sql.gz sqlite-db.tgz etc-asterisk.tgz SHA256SUMS; do : > "$W/t06/$f"; done
