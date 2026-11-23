@@ -398,12 +398,13 @@ real. Contenido en inglés (D: los artefactos técnicos van en inglés).
 3.0 (native)
 ```
 
-(`3.0 (quilt)` solo en `tlania-asterisk`, D41. Sus tarballs `orig` de componentes incluyen desde
-24.0.0-6 la voz de Tania en español, un tarball por set y formato (`sounds-es-mx-<F>`,
-`sounds-es-mx-extra-<F>`, `<F>` = gsm, ulaw, alaw, g722; de 2,6 a 18,4 MB, 92 MB en total; hoy el release solo publica los `gsm`): salen del
-release v1.0.0 del repositorio privado `tlaniapbx/asterisk-sounds-es-mx`, así que
-`sources/get-orig.sh` necesita `TLANIA_SOUNDS_TOKEN` (token de lectura) o los tarballs en el caché
-o en `TLANIA_SOUNDS_DIR`; la suma SHA-256 los comprueba siempre.)
+(`3.0 (quilt)` solo en `tlania-asterisk` (D41) y en `tlania-sounds-es-mx`. Desde tlania-asterisk
+24.0.0-7 la voz de Tania en español vive en su propio paquete fuente, `tlania-sounds-es-mx`
+(versión `24.0.0+1.0.0-N`, FX-29): sus tarballs `orig` son uno por set y formato (`core-<F>`,
+`extra-<F>`, `<F>` = gsm, ulaw, alaw, g722; de 2,6 a 18,4 MB, 92 MB en total) y salen del
+release v1.0.0 del repositorio privado `tlaniapbx/tlania-sounds-es-mx`, así que
+`sources/get-orig.sh` necesita `TLANIA_SOUNDS_TOKEN` (token de lectura) o los tarballs en
+`TLANIA_SOUNDS_DIR`; la suma SHA-256 los comprueba siempre.)
 
 ### 5.2 `debian/changelog` (primera entrada)
 
