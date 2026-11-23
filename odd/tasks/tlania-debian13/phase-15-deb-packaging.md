@@ -141,6 +141,7 @@ Risk: item 3 (the guide is the contract six writers build on) · repo tlania-dis
 - [x] Verifier input: this file whole, `el10-final..HEAD` of tlania-framework, probe forms `tests/module_sync_test.sh`, `tests/deb/lifecycle.sh … install|upgrade|remove|purge|reinstall`, `piuparts`; verdict per box of T15.2a-c; returned probes added as regression tests by the writer — L77: verdict table per T15.2 box (PASS except 119/127 piuparts UNVERIFIED → FX-59; 105/125 obsolete)
   - Pending proof: L34 records findings F1-F11 and what held, not a verdict per box of T15.2a-c.
 - [ ] Verify: a writer brief assembled only from the guide and one T15.4 block is enough to package tlania-extras in a dry run (no question back to the parent)
+  - Pending proof (L110): dry run 2026-11-23 (guide without Appendix A + T15.4c block, tree eb654b1^): deb13.sh 6/0, lintian 0 E/0 W, dpkg-deb -c identical to eb654b1; 6 guesses needed (G1 meet.db purge precedence, G2 unnamed spec Recommends, G3 framework minimum 5.0.0.30 vs .31, G4 brand gate on debian/changelog, G5 ACL table SQL, G6 module-sync.log format) → guide fix (FX-87) and rerun.
   - Pending proof: the tlania-extras dry run was done (L33, lintian --pedantic clean) but returned seven open points answered by the parent, so "no question back to the parent" was not met.
 Evidence:
 
@@ -314,6 +315,7 @@ Risk: item 3 (gates other phases rely on)
 - [x] Source gate, endpoint gate green; package gate ported to `.deb` (`no_issabel_deb.sh`: names, paths, maintainer scripts, control fields) — 43aeb91 (L51); repo gates in local CI (L52)
 - [x] `no_issabel_deb.sh` is the port of `tlania-distro/rename/gate/no_issabel_rpm.sh` (fixture mode kept and tested): reads `dpkg-deb -c`, `dpkg-deb -f` and the extracted `DEBIAN/*` of every built package; RED proven on a fixture `.deb` with a planted old name — 43aeb91 rename/gate/no_issabel_deb_test.sh
 - [ ] gentle-ai assess per work unit; T15.1, T15.2, W1 escalated
+  - Pending proof (L110): per-unit table: every unit except T15.3 has acknowledged reviews at native tier high; T15.1 a2254fa and the T15.2 pilot b45f63c were never inside a review diff; T15.3 and tlania-sounds-es-mx have none; no artifact shows --escalate-item. Retroactive assessments with the escalation items are running.
 - [x] Verify: gate outputs for the 21 source packages attached; `grep -rl '\.spec' tests/` in every repo returns only tests that still have a reason (listed) — L77: no *.spec left; remaining greps are generic gate scanners and a Python spec_from_loader call; dead keep.txt rules and rpmbuild probes → FX-56
 Evidence:
 
