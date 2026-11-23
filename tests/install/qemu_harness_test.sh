@@ -7,7 +7,10 @@
 #    OVMF_SB_DIR of iso/fetch-ovmf.sh, each before any disk or QEMU process is made;
 # 3. qemu-iso-stages.sh refuses an unknown stage and a missing --ssh-port;
 # 4. the attended driver recognises the installer screens by their Spanish text: the required
-#    questions, and the preseeded ones that must never be asked (no_mirror first of all).
+#    questions, and the preseeded ones that must never be asked (no_mirror first of all);
+# 5. lab/guest-online-sources.sh (run on the guest before the stages) disables only the
+#    sources whose URIs point at Tlania (never the medium's pool, never Debian's sources whose
+#    comments mention Tlania) and adds a Debian mirror only when no enabled one exists.
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -74,6 +77,28 @@ classify forbidden:popcon '¿Desea participar en la encuesta de uso de paquetes?
 classify forbidden:tasksel 'Selección de programas'
 classify fb-password "Tlania (Screen 1 of 4) Please enter your new MariaDB root password:"
 classify none 'Instalando el sistema base'
+
+# 5. online sources before the stages (fixture = what the ISO install writes)
+src=$t/src; mkdir "$src"
+printf '%s\n' '# Debian sources of this Tlania system; Tlania packages come from tlania.sources.' 'Types: deb' \
+    'URIs: http://deb.debian.org/debian' 'Suites: trixie trixie-updates' 'Components: main' > "$src/debian.sources"
+printf '%s\n' '# Tlania package repository' 'Types: deb' 'URIs: https://tlaniapbx.github.io/debian' \
+    'Suites: tlania-13-testing' 'Components: main' > "$src/tlania.sources"
+printf '%s\n' 'Types: deb' 'URIs: file:/var/lib/tlania/pool/tlania' 'Suites: tlania-13-testing' > "$src/tlania-pool.sources"
+out=$(bash "$d/lab/guest-online-sources.sh" "$src" 2>&1); rc=$?
+if [ "$rc" = 0 ] && [ -e "$src/tlania.sources.disabled" ] && [ ! -e "$src/tlania.sources" ]; then ok "sources: online Tlania source disabled"
+else bad "sources: online Tlania source disabled (rc $rc: $out)"; fi
+if [ -e "$src/debian.sources" ] && [ -e "$src/tlania-pool.sources" ]; then ok "sources: Debian and the medium's pool kept"
+else bad "sources: Debian and the medium's pool kept ($(cd "$src" && echo *))"; fi
+if [ ! -e "$src/t175-debian.sources" ] && ! grep -q 'added' <<< "$out"; then ok "sources: no duplicate Debian mirror"
+else bad "sources: no duplicate Debian mirror ($out)"; fi
+if grep -qx "disabled $src/tlania.sources" <<< "$out" && [ "$(wc -l <<< "$out")" = 1 ]; then ok "sources: report names only the disabled file"
+else bad "sources: report names only the disabled file ($out)"; fi
+mv "$src/debian.sources" "$src/debian.sources.disabled"
+out=$(bash "$d/lab/guest-online-sources.sh" "$src" 2>&1); rc=$?
+if [ "$rc" = 0 ] && grep -q '^URIs: http://deb.debian.org/debian-security' "$src/t175-debian.sources" 2>/dev/null &&
+    grep -qx "added $src/t175-debian.sources" <<< "$out"; then ok "sources: Debian mirror added when none is enabled"
+else bad "sources: Debian mirror added when none is enabled (rc $rc: $out)"; fi
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
