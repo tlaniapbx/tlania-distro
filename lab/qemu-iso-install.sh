@@ -94,6 +94,7 @@ case $fw in
     *) die "--firmware bios|uefi|uefi-sb" ;;
 esac
 T=$run/timings.txt
+oneline() { tr -s '\n' ' ' | sed 's/ $//'; } # guest text on one line, quotes kept (not xargs)
 stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
 qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu "$cpu"
@@ -184,7 +185,7 @@ if [ -n "$rest" ]; then
     "${sshc[@]}" bash -s < "$here/guest-online-sources.sh" > "$run/apt-online.txt"
     sed -n 's/^disabled //p' "$run/apt-online.txt" > "$run/apt-disabled.txt"
     [ ! -s "$run/apt-disabled.txt" ] ||
-        echo "test-only guest change: online Tlania apt source disabled (unpublished): $(xargs < "$run/apt-disabled.txt")" >> "$run/stages.txt"
+        echo "test-only guest change: online Tlania apt source disabled (unpublished): $(oneline < "$run/apt-disabled.txt")" >> "$run/stages.txt"
     ! grep -q '^added ' "$run/apt-online.txt" ||
         echo "test-only guest change: Debian mirror source $(sed -n 's/^added //p' "$run/apt-online.txt") (battery build tools)" >> "$run/stages.txt"
     "${sshc[@]}" 'systemctl poweroff' 2>/dev/null || true
@@ -204,7 +205,7 @@ fi
     echo "local qemu firmware $fw cpu $cpu"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
     echo "late marker: $(cat "$run/late-marker.txt")"
-    echo "firmware (guest): $(xargs < "$run/firmware.txt")"
+    echo "firmware (guest): $(oneline < "$run/firmware.txt")"
     echo "checks: $(grep -E '^RESUMEN' "$run/checks.txt")"
     grep -E '^FAIL' "$run/checks.txt" || true
     cat "$run/stages.txt"

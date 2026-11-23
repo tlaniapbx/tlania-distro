@@ -13,7 +13,9 @@
 #    questions, and the preseeded ones that must never be asked (no_mirror first of all);
 # 5. lab/guest-online-sources.sh (run on the guest before the stages) disables only the
 #    sources whose URIs point at Tlania (never the medium's pool, never Debian's sources whose
-#    comments mention Tlania) and adds a Debian mirror only when no enabled one exists.
+#    comments mention Tlania) and adds a Debian mirror only when no enabled one exists;
+# 6. summary.txt flattens guest text with oneline() from qemu-iso-install.sh: a quote in it
+#    ("This system doesn't support Secure Boot", mokutil on uefi) is kept whole (xargs cut it).
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -126,6 +128,13 @@ out=$(bash "$d/lab/guest-online-sources.sh" "$src" 2>&1); rc=$?
 if [ "$rc" = 0 ] && grep -q '^URIs: http://deb.debian.org/debian-security' "$src/t175-debian.sources" 2>/dev/null &&
     grep -qx "added $src/t175-debian.sources" <<< "$out"; then ok "sources: Debian mirror added when none is enabled"
 else bad "sources: Debian mirror added when none is enabled (rc $rc: $out)"; fi
+
+# 6. guest text in summary.txt
+def=$(grep -E '^oneline\(\) ' "$d/lab/qemu-iso-install.sh")
+printf '%s\n' "This system doesn't support Secure Boot" 64 > "$t/firmware.txt"
+got=$(eval "$def"; oneline < "$t/firmware.txt" 2>&1)
+if [ -n "$def" ] && [ "$got" = "This system doesn't support Secure Boot 64" ]; then ok "summary: guest text with a quote kept whole"
+else bad "summary: guest text with a quote kept whole (got: $got)"; fi
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
