@@ -254,6 +254,7 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L105 (2026-11-23) FX-85 verified: tlania-asterisk 24.0.0-11 blocks attacks F and H (reproduced on -10), survives 6000 race runs (the inode re-check fired and caught every swap), refuses hard links/FIFOs/devices, keeps the intended owners and modes in every install path. Pushed.
 - L106 (2026-11-23) FX-21 closed in local QEMU: the shipped needrestart override keeps Asterisk running through an unattended security upgrade of a mapped library (PID 6914 unchanged, NRestarts 0, deleted mapping), needrestart -b reports it, and removing the drop-in restarts it (counter-proof). The docs claimed a web 'pending restart' indicator that does not exist; corrected to needrestart -b.
 - L107 (2026-11-23) Phase 15 exit: whole-set purge clean (15-304), tag deb13-packaged (annotated) pushed on the official heads of all 23 repos (15-324).
+- L108 (2026-11-23) FX-10: netinstall QEMU target now builds its base from the signature-verified Debian 13.8 netinst kernel/initrd with the preseed fetched by url= (spec-exact); from-scratch run pass=16 fail=0 in 738 s. FX-86: component-names.conf still has the Issabel first-boot names (sent to the ISO round-3 worker).
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.
