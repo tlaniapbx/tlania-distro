@@ -179,7 +179,9 @@ $DOCKER exec -e TMPDIR=/var/tmp/vt -e LC_TREE="/w/src/$name" -e LC_MODE="$MODE" 
     -e LC_INSTALL="$INSTALL" -e LC_UNDER="$under" -e LC_UPGRADE="${upfrom:+/w/up/${upfrom##*/}}" \
     "$ctr" bash /lc/inner.sh 2>&1 | tee "$W/log/lifecycle.log"
 rc=${PIPESTATUS[0]}
-counts=$(grep -o 'tests: pass=[0-9]* fail=[0-9]*' "$W/log/lifecycle.log" | tail -1)
+# the last "<label>: pass=N fail=M" line of the test ("tests:" in most repositories,
+# "deb_lifecycle_test:" in tlania-asterisk)
+counts=$(grep -oE '^[A-Za-z0-9_.-]+: pass=[0-9]+ fail=[0-9]+' "$W/log/lifecycle.log" | tail -1)
 pass=$(printf '%s' "$counts" | sed -n 's/.*pass=\([0-9]*\).*/\1/p')
 fail=$(printf '%s' "$counts" | sed -n 's/.*fail=\([0-9]*\).*/\1/p')
 [ -n "$counts" ] || [ "$rc" != 0 ] || rc=3
