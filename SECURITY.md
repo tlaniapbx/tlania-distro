@@ -18,13 +18,14 @@ corregida.
 
 | Versión | Soporte de seguridad |
 |---|---|
-| Tlania 1.0.x | Sí |
-| Anteriores a 1.0 (versiones de prueba) | No |
+| Tlania 0.1.0-alpha.x sobre Debian 13 (canal de pruebas `tlania-13-testing`) | Sí: la versión alfa más reciente |
+| Versiones alfa anteriores de la misma serie | No: actualice a la más reciente |
 | Issabel y Elastix | No: Tlania no da soporte a los proyectos de los que deriva |
 
 ## Qué no es una vulnerabilidad de Tlania
 
-- Fallas de paquetes de AlmaLinux OS o EPEL: repórtelas a esos proyectos.
+- Fallas de paquetes de Debian 13 que Tlania no modifica: repórtelas a Debian
+  (<https://www.debian.org/security/>).
 - Fallas de Asterisk que no dependan de cómo lo empaqueta o configura Tlania: repórtelas a
   Asterisk.
 - Configuraciones inseguras hechas a mano por el administrador del servidor.
