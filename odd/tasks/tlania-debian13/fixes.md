@@ -10,8 +10,8 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 
 | ID | Repo / área | Defecto | Evidencia | Estado |
 |---|---|---|---|---|
-| FX-01 | tlania-system | Restaurar un respaldo desde la GUI reemplaza `/var/www/db/acl.db` y le devuelve el grupo `asterisk`: XMPP deja de autenticar hasta que corre `prosodygroup` | worker de migración D4, known-limits L11 | en curso (ensayo T18.5) |
-| FX-02 | tlania-email_admin | Encola la creación de la base del webmail en el spool de tlania-firstboot sin depender de tlania-firstboot; funciona solo por el orden de instalación | worker del preseed, punto abierto 4 | en curso (ensayo T18.5) |
+| FX-01 | tlania-system | Restaurar un respaldo desde la GUI reemplaza `/var/www/db/acl.db` y le devuelve el grupo `asterisk`: XMPP deja de autenticar hasta que corre `prosodygroup` | worker de migración D4, known-limits L11 | corregido en db21db0 |
+| FX-02 | tlania-email_admin | Encola la creación de la base del webmail en el spool de tlania-firstboot sin depender de tlania-firstboot; funciona solo por el orden de instalación | worker del preseed, punto abierto 4 | corregido en 04bfa37 |
 | FX-03 | tlania-framework | `debian/man/tlania-import.8` menciona "Issabel" y hace fallar `no_issabel_test.sh` (falta excepción en keep.txt o redactarlo) | CI local de tlania-framework, 1 hit | abierto |
 | FX-04 | tlania-framework | `tlania_export_test.sh` y `tlania_import_test.sh` superan el timeout de 600 s por prueba en el host con HDD; la prueba de importación además exige un usuario con entrada en passwd | CI local 45/3; import > 30 min | abierto |
 | FX-05 | tlania-email_admin | `deb_lifecycle_test.sh: purge exits 0` falló una vez en CI (40/1); aislado pasa 41/0. Posible prueba inestable | worker de GUI | abierto |
@@ -41,6 +41,11 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-29 | tlania-asterisk / alojamiento | Las fuentes de las voces de Tania apuntan al release privado `tlaniapbx/asterisk-sounds-es-mx` v1.0.0, que solo tiene los tarballs gsm por formato (faltan ulaw, alaw y g722); además los .deb de sonidos (~82 MB) se vuelven a subir con cada revisión de tlania-asterisk. Decisión: paquete fuente propio `tlania-sounds-es-mx` en tlaniapbx con los 8 tarballs como assets de su release | worker T15.7, pendientes 1-3 | abierto |
 | FX-30 | tlaniaPBX | DAHDI (`dahdiconfig`) sigue con `language en` por defecto | worker T15.7, pendiente 4 | abierto |
 | FX-31 | tlania-firstboot | `--cli init` desatendido no pasa por el diálogo de idioma: Asterisk queda en español pero la interfaz web en inglés | worker T15.7, pendiente 5 | abierto |
+| FX-32 | tlania-framework / tlaniaPBX | R8: `tlania-name-migration --scan` sale con código 2 en el destino de la fuente (b); con la fuente (a) sale 0 | ensayo T18.5 en QEMU | abierto |
+| FX-33 | tlania-distro tests/migration | R9: el desvío de llamada que la etapa 05 deja en el origen viaja con astdb y la batería espera que conteste 7902 (contesta 7903); además la grabación de la llamada queda en 0 bytes | ensayo T18.5 | abierto |
+| FX-34 | varios | Etapa 11 de la batería tras importar: XMPP `not-authorized`, "restore: asterisk tables identical" falla y dos comprobaciones de aprovisionamiento de teléfonos fallan | ensayo T18.5, R16 | abierto |
+| FX-35 | tlania-distro tests/migration | R13: `compare.sh` marca el archivo de cuota de Cyrus (`user.mig1`, límite L5) y `mail-cyrus-domain` aunque el correo se entrega y se lee | ensayo T18.5 | abierto |
+| FX-36 | entorno de pruebas | `tlania-docker-init` de `tlania/controlpanel:alma10` supera su timeout de 15 min en el host con HDD | ensayo T18.5 | abierto (solo prueba) |
 
 ## Corregidos
 
