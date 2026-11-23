@@ -43,6 +43,11 @@
 #    DVD" and "result RED" classed as harness/firmware in summary.txt; F8 then a normal boot
 #    installs; a normal boot is never retried; a written disk that stalls is a plain install
 #    timeout (exit 1), never F8.
+# 12. --cdrom-bus (FX-97 experiment), with the same stand-ins recording QEMU's arguments: the
+#    default (and ahci) attaches the ISO and the answers disc as ide-cd on ide.0/ide.1 with no
+#    virtio-scsi controller; scsi attaches both on one virtio-scsi-pci controller as scsi-cd
+#    (ISO scsi-id 0 with bootindex 0, answers disc scsi-id 1) and no ide-cd; summary.txt names a
+#    non-default bus; an unknown bus is refused before any disk or QEMU process.
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -292,6 +297,8 @@ for a; do
                file:*) serial=${a#file:} ;;
                file=*disk.qcow2,*) disk=${a#file=}; disk=${disk%%,*} ;; esac
 done
+# the install call's arguments, one per line (the -daemonize disk boot ended above)
+[ -z "${FAKE_ARGS:-}" ] || printf '%s\n' "$@" > "$FAKE_ARGS"
 n=$(($(cat "$FAKE_COUNT" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE_COUNT"
 read -ra modes <<< "$FAKE_MODES"; mode=${modes[n - 1]:-${modes[-1]}}
 bds='BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)'
@@ -366,6 +373,43 @@ if bash "$d/lab/qemu-iso-install.sh" --help | grep -q -- '--f8-retries'; then ok
 else bad "install usage names --f8-retries"; fi
 expect_refusal "install: --f8-retries must be a number" "f8-retries" \
     bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --f8-retries x
+
+
+# 12. --cdrom-bus: QEMU's install arguments (FAKE_ARGS, one per line)
+busrun() { # NAME [harness options...]: one normal install, its QEMU arguments in $t/bus-NAME.args
+    local n=$1; shift
+    FAKE_ARGS="$t/bus-$n.args"; export FAKE_ARGS
+    f8run "bus-$n" normal "$@"
+    unset FAKE_ARGS
+    args=$(cat "$t/bus-$n.args" 2>/dev/null)
+}
+ahci_want=$(printf '%s\n' -device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
+for v in default ahci; do
+    if [ "$v" = default ]; then busrun "$v"; else busrun "$v" --cdrom-bus ahci; fi
+    if [ "$count" = 1 ] && grep -qF -- "$ahci_want" <<< "$args" && ! grep -q 'scsi' <<< "$args" &&
+        grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
+        grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-$v/answers.iso" <<< "$args" &&
+        grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && ! grep -q 'cdrom-bus' "$t/f8-bus-$v/summary.txt" 2>/dev/null; then
+        ok "--cdrom-bus $v: ISO and answers disc as ide-cd on ide.0/ide.1, no virtio-scsi"
+    else bad "--cdrom-bus $v (rc $rc, attempts $count: $args $out)"; fi
+done
+busrun scsi --cdrom-bus scsi
+scsi_want=$(printf '%s\n' -device virtio-scsi-pci,id=scsi0 -device scsi-cd,bus=scsi0.0,scsi-id=0,lun=0,drive=cd0,bootindex=0 \
+    -device scsi-cd,bus=scsi0.0,scsi-id=1,lun=0,drive=cd1)
+if [ "$count" = 1 ] && grep -qF -- "$scsi_want" <<< "$args" && ! grep -q 'ide-cd' <<< "$args" &&
+    grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
+    grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-scsi/answers.iso" <<< "$args" &&
+    grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && grep -q 'cdrom bus scsi' <<< "$out"; then
+    ok "--cdrom-bus scsi: ISO (scsi-id 0, bootindex 0) and answers disc (scsi-id 1) on one virtio-scsi controller"
+else bad "--cdrom-bus scsi (rc $rc, attempts $count: $args $out)"; fi
+f8run scsif8 f8 --cdrom-bus scsi --f8-retries 0
+if [ "$rc" = 3 ] && grep -qx 'local qemu firmware bios cpu host cdrom-bus scsi' "$t/f8-scsif8/summary.txt" 2>/dev/null; then
+    ok "--cdrom-bus scsi: F8 detection unchanged, summary.txt names the bus"
+else bad "--cdrom-bus scsi F8 summary (rc $rc: $out)"; fi
+expect_refusal "install: unknown --cdrom-bus" "cdrom-bus ahci|scsi" \
+    bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --cdrom-bus sata
+if bash "$d/lab/qemu-iso-install.sh" --help | grep -q -- '--cdrom-bus ahci|scsi'; then ok "install usage names --cdrom-bus"
+else bad "install usage names --cdrom-bus"; fi
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
