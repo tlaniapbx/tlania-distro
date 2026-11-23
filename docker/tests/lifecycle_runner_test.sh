@@ -26,7 +26,7 @@ case $1 in
     : > "$out/tlania-fake_1.1_all.deb"; : > "$out/tlania-fake-dbgsym_1.1_amd64.deb"; exit 0 ;;
   exec)
     printf '%s\n' "$@" | grep '^LC_' >> "$STUB_LOG"
-    [ -n "${STUB_NOCOUNT:-}" ] || { echo "PASS: something"; echo "tests: pass=3 fail=${STUB_FAIL:-0}"; }; exit "${STUB_EXEC_RC:-0}" ;;
+    [ -n "${STUB_NOCOUNT:-}" ] || { echo "PASS: something"; echo "${STUB_COUNTLABEL:-tests}: pass=3 fail=${STUB_FAIL:-0}"; }; exit "${STUB_EXEC_RC:-0}" ;;
   rm) exit 0 ;;
 esac
 EOF
@@ -94,6 +94,10 @@ check "conf: EXTRA_DEBS copied next to the package under test" '[ -f "$(work)/de
 check "conf: INSTALL passed to the container" 'grep -q "^LC_INSTALL=tlania-system$" "$T/calls"'
 check "--upgrade-from: the older build is handed to the container" '[ -f "$(work)/up/old.deb" ] && grep -q "^LC_UPGRADE=/w/up/old.deb$" "$T/calls"'
 check "--upgrade-from: RESUMEN names it" 'grep -q "^RESUMEN: tlania-fake pass=3 fail=0 rc=0 mode=siblings upgrade-from=old.deb" "$T/out"'
+
+# tlania-asterisk ends with "deb_lifecycle_test: pass=N fail=M" instead of "tests: ..."
+STUB_COUNTLABEL=deb_lifecycle_test run "$T/tlania-fake" --deb-dir "$T/debs"
+check "counts line with another label: RESUMEN with the counts, exit 0" '[ "$(rc)" = 0 ] && grep -q "^RESUMEN: tlania-fake pass=3 fail=0 rc=0 " "$T/out"'
 
 # --- failures before the test: still cleaned up ---
 STUB_BUILD_RC=1 run "$T/tlania-fake"
