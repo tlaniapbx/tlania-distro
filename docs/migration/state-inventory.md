@@ -164,7 +164,7 @@ El certificado que sirve Apache en el origen se lee de `SSLCertificateFile` del 
 
 | Ítem | EL | Debian (clave) | Propietario/modo EL → Debian | Manejador | Evidencia |
 |---|---|---|---|---|---|
-| `tftp-root` | `/tftpboot` | `/srv/tftp` (`dir.tftp_root`) | `root:root` (restoreown de backupengine) → `root:asterisk 0775/0664` | copiar | `backupengine:351-368` (todavía ruta fija `/tftpboot`); L20 |
+| `tftp-root` | `/tftpboot` | `/srv/tftp` (`dir.tftp_root`) | `root:root` (restoreown de backupengine) → contenido `asterisk:asterisk` 0664 (el directorio `root:asterisk` 0775; T18.5 D6) | copiar | `backupengine:351-368` (todavía ruta fija `/tftpboot`); L20 |
 | `mariadb-endpointconfig` | base de datos | igual | — | copiar | sección 2 |
 | `sqlite-network` (reservas DHCP por MAC) | `network.db` | igual | sección 3 | copiar; la configuración de Kea se regenera | sección 3 |
 | `network-identity` | `/etc/sysconfig/network-scripts` (el7/el8), `/etc/NetworkManager/system-connections` (el10) | — | — | informar (`report/network.txt`); nunca se aplica (D29) | fase T18.3 |
