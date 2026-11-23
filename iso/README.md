@@ -118,6 +118,6 @@ sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<p
 
 Prueba local en QEMU: `iso/deb13/qemu-install-test.sh` con `SPIKE=<scratch>`,
 `ANSWERS=<answers.iso>` e `INSTALL_MARKER`/`END_MARKER`/`OK_MARKER` (ver su cabecera). La matriz
-automatizada es `iso/test-install.sh` (T17.5).
+automatizada es `lab/qemu-iso-install.sh` (T17.5, ver `docs/installer/README.md`).
 
 `iso/deb13/` es el registro del spike S-ISO (T13.3) y no se usa para construir.
