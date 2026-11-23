@@ -253,6 +253,7 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L104 (2026-11-23) FX-74 recheck: the logger.conf/restart-flag root takeover is CLOSED in tlania-asterisk 24.0.0-10 (48f44fd), verified with planted symlinks to /etc/shadow in every dpkg path. A same-class, pre-existing issue found: the postinst dpkg-statoverride --update loop follows symlinks in asterisk-writable directories (FX-85, priority). 24.0.0-10 is pushed as a strict improvement; FX-85 follows immediately with its own verifier.
 - L105 (2026-11-23) FX-85 verified: tlania-asterisk 24.0.0-11 blocks attacks F and H (reproduced on -10), survives 6000 race runs (the inode re-check fired and caught every swap), refuses hard links/FIFOs/devices, keeps the intended owners and modes in every install path. Pushed.
 - L106 (2026-11-23) FX-21 closed in local QEMU: the shipped needrestart override keeps Asterisk running through an unattended security upgrade of a mapped library (PID 6914 unchanged, NRestarts 0, deleted mapping), needrestart -b reports it, and removing the drop-in restarts it (counter-proof). The docs claimed a web 'pending restart' indicator that does not exist; corrected to needrestart -b.
+- L107 (2026-11-23) Phase 15 exit: whole-set purge clean (15-304), tag deb13-packaged (annotated) pushed on the official heads of all 23 repos (15-324).
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.

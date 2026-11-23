@@ -301,7 +301,7 @@ Risk: item 5 · repo tlania-distro (parent, after all six writers are accepted)
 - [x] File clashes: `dpkg -i` of the whole set reports no "trying to overwrite"; `tests/deb/file_clash.sh` (new) compares `dpkg-deb -c` of every pair and allows shared directories only — L49 (2cdb588)
 - [x] One transaction, one pass: `/var/log/tlania/module-sync.log` shows every module applied once in the single `apt install`; `tlania-module-sync --check` exits 0; a second `apt install --reinstall` of one module changes nothing in `menu.db`/`acl.db` — L49
 - [x] Whole-set upgrade: rebuild every package with the next version, `apt upgrade` → snapshot compare (menus, ACL, SQLite, MariaDB, enabled/active units, nftables table) identical except version rows — L95: QEMU seam old set → new set via apt full-upgrade: menus, ACL, units, schemas, users identical, nft equivalent; logger.conf.dpkg-new → FX-74
-- [ ] Remove/purge of the whole set leaves the base system clean (file list diff)
+- [x] Remove/purge of the whole set leaves the base system clean (file list diff) — L107: seam rerun on a fresh disk (FX-74..76 worker): purge-all 4/0, D1 passes, only documented leftovers (guide §5.11, manual 15) and the two Debian base paths explained
 - [x] Purge order both ways (modules first; tlania-framework first) ends without a failed `postrm`; what remains (MariaDB databases when mariadb-server stays installed) is listed in the guide — L49; guide/manual af0bf33
 - [x] Docker test stack rebuilt on `tlania/base:deb13` (layers build `.deb` instead of RPM); smoke green — L51 149f666 smoke 28/0
 - [x] Verify: `make -C docker smoke DOCKER="sudo docker"` green; `tests/gui_functional_a.sh` and `gui_functional_b.sh` green; the LXC run uses a VMID assigned by the parent inside 200-249 — 0bf2370 smoke 27/0, gui A 361/0, gui B 472/0; CT 230 (L51)
@@ -321,7 +321,7 @@ Evidence:
 - [x] 22 packages build in CI from `debian13` — L95: B6 local deb13.sh in tlania/ci-deb13:local: 22/22 component repos green (build rc 0, lintian 0 E, 0 test failures) at the heads recorded in ~/.cache/b6
 - [x] Seam install green in container and LXC — L49, L51, 0bf2370
 - [x] No `.spec` left on `debian13`; `el10-final` tags intact — ls-tree 2026-11-22 (L70)
-- [ ] Verifier verdicts for T15.2 and W1 recorded with no open blocker; tag `deb13-packaged` on every repo
+- [x] Verifier verdicts for T15.2 and W1 recorded with no open blocker; tag `deb13-packaged` on every repo — L107: verdicts held (L45, L47, L77 table); annotated tag deb13-packaged pushed on the official heads of all 23 repos
 
 ## Rollback
 `debian13` branches only. Per repo the RPM spec and `el10.*` CI are deleted in their own commit after the `deb13` job is green, so reverting that commit restores the EL build; `el10-final` stays the recoverable EL10 state. No lab or published artifact is changed by this phase.
