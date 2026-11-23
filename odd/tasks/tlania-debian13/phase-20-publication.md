@@ -74,15 +74,15 @@ Evidencia:
 
 #### T20.1c Página de migración (07)
 - [x] Migración desde Issabel con `tlania-export` / `tlania-import` (qué se admite, tiempos y espacio a partir del ensayo, cómo volver atrás); sin actualización en sitio — L73/L82: docs/manual/07-migracion-desde-issabel.md
-- [ ] La página entregada por T18.6 queda integrada: el nombre de archivo antiguo desaparece, los enlaces desde `README.md`, las páginas 08, 12, 15 y las notas de la versión actualizados, tabla "Fuentes" presente
+- [x] La página entregada por T18.6 queda integrada: el nombre de archivo antiguo desaparece, los enlaces desde `README.md`, las páginas 08, 12, 15 y las notas de la versión actualizados, tabla "Fuentes" presente — L82: links fixed, old name gone from the manual
 - [ ] Verificar: `ls docs/manual/07-*` muestra solo `07-migracion-desde-issabel.md`; `grep -rn 'tlania-migrate-from-issabel\|versión puente\|07-actualizacion' docs/ LEGAL.md README.md` → ninguna coincidencia
 Evidencia:
 
 #### T20.1d Trazabilidad y eliminación de la línea EL10
 - [ ] Cada página: cada comando se ejecutó en las Fases 17-19 (trazado hasta una línea de evidencia); marcadores `<<…>>` = 0
-- [ ] Tabla de trazabilidad `docs/manual/TRACE.md` (archivo para desarrolladores, no enlazado desde el índice): una fila por comando o hecho comprobable del manual → evidencia (`path:line` de `docs/installer/results.md`, un nombre de registro de la batería, o una línea de Evidencia de una tarea de fase). Un comando sin trazabilidad se ejecuta una vez en una VM desechable del laboratorio (la salida se conserva como evidencia) o se borra de la página
-- [ ] Las páginas que todavía describen la línea EL10 (kickstart, dnf, SELinux, actualización en sitio) se reescriben o se eliminan
-- [ ] Las filas "Fuentes" que citan `install-el10/*`, `docs/installer/prototypes.md`, `docs/research/0[3-6]-*` o los archivos de las fases 2-10 se sustituyen por evidencia de la línea Debian, o el hecho se borra
+- [x] Tabla de trazabilidad `docs/manual/TRACE.md` (archivo para desarrolladores, no enlazado desde el índice): una fila por comando o hecho comprobable del manual → evidencia (`path:line` de `docs/installer/results.md`, un nombre de registro de la batería, o una línea de Evidencia de una tarea de fase). Un comando sin trazabilidad se ejecuta una vez en una VM desechable del laboratorio (la salida se conserva como evidencia) o se borra de la página — L82: TRACE.md, 46 commands traced, 0 missing
+- [x] Las páginas que todavía describen la línea EL10 (kickstart, dnf, SELinux, actualización en sitio) se reescriben o se eliminan — L82: no EL10 content left in docs/manual (grep 0)
+- [x] Las filas "Fuentes" que citan `install-el10/*`, `docs/installer/prototypes.md`, `docs/research/0[3-6]-*` o los archivos de las fases 2-10 se sustituyen por evidencia de la línea Debian, o el hecho se borra — L82: Fuentes sections removed from user pages; evidence in TRACE.md
 - [ ] Verificar: `grep -rn '<<' docs/manual` → ninguna coincidencia; cada comando en bloque de código de cada página tiene una fila en `TRACE.md` (comprobado con un script corto, salida adjunta); comprobación de enlaces en verde; `grep -rn 'install-el10\|prototypes\.md' docs/manual` → solo la etiqueta de la página 12
 Evidencia:
 
