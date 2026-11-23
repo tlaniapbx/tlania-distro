@@ -17,7 +17,8 @@
 #
 # Output (tab separated, sorted with LC_ALL=C; no secret value, only digests and counts):
 #   meta.tsv     key, value (side, family, created_utc)
-#   mariadb.tsv  db, table, column, value: "#rows" -> COUNT(*); a column -> "COUNT(col):SUM(CRC32(col))"
+#   mariadb.tsv  db, table, column, value: "#rows" -> COUNT(*); a column -> "COUNT(col):SUM(CRC32(col))";
+#                asterisk.admin: sums without the row need_reload, whose value is "@need_reload"
 #   sqlite.tsv   file, table, column, value: "#rows" -> count; "#integrity" (table "#"); a column ->
 #                sha256 of its quote() values in sorted order
 #   keys.tsv     file, table, key: ids of the tables tlania-menumerge merges (menu.id, acl_resource.name)
@@ -108,13 +109,19 @@ if [ "$nomariadb" = 0 ]; then
 JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
 WHERE t.table_type = 'BASE TABLE' AND c.table_schema NOT IN ('information_schema','performance_schema','mysql','sys')
 ORDER BY c.table_schema, c.table_name, c.ordinal_position;\n" | dbq > "$out/.columns" || die "cannot read the MariaDB catalog"
-    # one SELECT per table: COUNT(*) then COUNT(col):SUM(CRC32(col)) per column (order independent)
+    # one SELECT per table: COUNT(*) then COUNT(col):SUM(CRC32(col)) per column (order independent).
+    # asterisk.admin: the row need_reload is left out of the column sums and recorded on its own as
+    # the pseudo-column "@need_reload" (its value), because tlania-import clears it on purpose after
+    # retrieve_conf (FX-34) and compare.sh must still see every other admin row unchanged.
     awk -F'\t' '
         function q(s) { gsub(/`/, "``", s); return "`" s "`" }
-        function flush() { if (t != "") { print db "\t" t "\t" cols; print "SELECT COUNT(*)" sel " FROM " q(db) "." q(t) ";" > sqlf } }
-        { if ($1 != db || $2 != t) { flush(); db = $1; t = $2; cols = ""; sel = "" }
+        function v(c) { return (adm ? "IF(`variable` <> \"need_reload\", " q(c) ", NULL)" : q(c)) }
+        function flush() { if (t != "") {
+            if (adm) { cols = cols "\037@need_reload"; sel = sel ", IFNULL((SELECT MAX(`value`) FROM " q(db) "." q(t) " WHERE `variable` = \"need_reload\"), \"-\")" }
+            print db "\t" t "\t" cols; print "SELECT COUNT(*)" sel " FROM " q(db) "." q(t) ";" > sqlf } }
+        { if ($1 != db || $2 != t) { flush(); db = $1; t = $2; cols = ""; sel = ""; adm = (db == "asterisk" && t == "admin") }
           cols = cols (cols == "" ? "" : "\037") $3
-          sel = sel ", CONCAT(COUNT(" q($3) "), \":\", IFNULL(SUM(CRC32(" q($3) ")), 0))" }
+          sel = sel ", CONCAT(COUNT(" v($3) "), \":\", IFNULL(SUM(CRC32(" v($3) ")), 0))" }
         END { flush() }' sqlf="$out/.digest.sql" "$out/.columns" > "$out/.tables"
     if [ -s "$out/.tables" ]; then
         dbq < "$out/.digest.sql" > "$out/.digest" || die "MariaDB digest query failed"

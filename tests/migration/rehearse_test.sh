@@ -40,6 +40,17 @@ check "the local copy of the export is deleted after the push" "printf '%s\n' \"
 o=$("${E[@]}" TLANIA_IMPORT_BIN="$H/stubs/tlania-import" bash "$H/rehearse.sh" --dry-run --out "$W/out" tools rollback 2>&1); r=$?
 check "rollback stage: injected failure at sqlite, --rollback, exact comparison, second import (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'TLANIA_IMPORT_FAIL_AT=sqlite /var/tmp/tlania-rehearsal/tlania-import' && printf '%s\n' \"\$o\" | grep -q 'tlania-import --rollback' && printf '%s\n' \"\$o\" | grep -q 'compare.sh.* --exact .*snap-pre.*snap-rollback'"
 check "TLANIA_IMPORT_BIN is pushed and used instead of the installed tool" "printf '%s\n' \"\$o\" | grep -q 'stage tlania-import: cp .*stubs/tlania-import'"
+printf 'GUI_ADMIN_PASSWORD=Synthetic-Gui-9\n' > "$W/rbs"; chmod 600 "$W/rbs"
+o=$("${E[@]}" ROLLBACK_SECRETS="$W/rbs" bash "$H/rehearse.sh" --dry-run --out "$W/out" rollback 2>&1); r=$?
+check "rollback stage: the fresh target's GUI login is probed after --rollback, before the second import (rc=$r)" "[ $r = 0 ] && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'tlania-import --rollback:\|probe.sh GUI login after the rollback\|^DRY \[target as root\] tlania-import: ' | paste -sd,)\" = 'tlania-import --rollback:,probe.sh GUI login after the rollback,DRY [target as root] tlania-import: ' ] && printf '%s\n' \"\$o\" | grep -q 'gui-login-after-rollback' && ! printf '%s\n' \"\$o\" | grep -q Synthetic-Gui-9"
+o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" snap-pre 2>&1); r=$?
+check "snap-pre: the probe (GUI login writes acl.db) runs before the snapshot (rc=$r)" "[ $r = 0 ] && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'probe.sh facts\|snapshot of the target (snap-pre)' | paste -sd,)\" = 'probe.sh facts,snapshot of the target (snap-pre)' ]"
+o=$("${E[@]}" ROLLBACK_SECRETS="$W/missing" bash "$H/rehearse.sh" --dry-run --out "$W/out" rollback 2>&1); r=$?
+check "unreadable ROLLBACK_SECRETS: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'ROLLBACK_SECRETS not readable'"
+o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" battery 2>&1); r=$?
+check "battery stage: R11 vm_pin.sh with the source PIN of 7902 runs before the battery stages (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'voicemail PIN of mailbox 7902 (source)' && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'vm_pin.sh 7902 /var/tmp/tlania-rehearsal/vm_pin/vmpin\|battery stage 02' | paste -sd,)\" = 'vm_pin.sh 7902 /var/tmp/tlania-rehearsal/vm_pin/vmpin,battery stage 02' ]"
+o=$("${E[@]}" VM_BOX='79;x' bash "$H/rehearse.sh" --dry-run --out "$W/out" battery 2>&1); r=$?
+check "non-numeric VM_BOX: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'VM_BOX must be a mailbox number'"
 o=$("${E[@]}" EXPORT_PASSPHRASE_FILE="$W/pw" EXPORT_SKIP="mail-spool asterisk-monitor" bash "$H/rehearse.sh" --dry-run --out "$W/out" export import 2>&1); r=$?
 check "encrypted export: --passphrase-file on both sides, --skip passed (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q -- '--passphrase-file /var/tmp/tlania-rehearsal/pass/p --skip mail-spool --skip asterisk-monitor' && printf '%s\n' \"\$o\" | grep -q 'tlania-import --passphrase-file /var/tmp/tlania-rehearsal/pass/p /var/tmp/tlania-rehearsal/export/tlania-export-\*.tar.gpg'"
 
@@ -69,7 +80,7 @@ check "no network call" "[ ! -e '$W/net.log' ]"
 
 echo "# timezone check (T18.5 FX-33: imported CDR rows keep the source's local time)"
 o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" check 2>&1); r=$?
-check "check stage reads the timezone of both hosts (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'source as root\] timezone of the source: timedatectl show -p Timezone' && printf '%s\n' \"\$o\" | grep -q 'target as root\] timezone of the target'"
+check "check stage reads the timezone of both hosts (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'source as root\] timezone of the source: tz=\$(readlink -f /etc/localtime' && ! printf '%s\n' \"\$o\" | grep -q 'timezone of the .*timedatectl' && printf '%s\n' \"\$o\" | grep -q 'target as root\] timezone of the target'"
 (. "$H/lib.sh"; mig_tz_check UTC UTC > /dev/null); r1=$?
 o=$(. "$H/lib.sh"; mig_tz_check UTC America/Mexico_City); r2=$?
 (. "$H/lib.sh"; mig_tz_check '' UTC > /dev/null); r3=$?

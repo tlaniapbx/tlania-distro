@@ -108,8 +108,12 @@ mig_local() {
 # value of KEY in a KEY=VALUE file, without sourcing it
 mig_get_kv() { sed -n "s/^$1=//p" "$2" 2> /dev/null | tail -n1; }
 
-# shell command printing the host's timezone (IANA name), for mig_root
-MIG_TZ_CMD='timedatectl show -p Timezone --value 2>/dev/null || readlink -f /etc/localtime | sed "s#.*/zoneinfo/##"'
+# shell command printing the host's timezone (IANA name), for mig_root. It reads /etc/localtime
+# (or /etc/timezone) and never calls timedatectl: that starts systemd-timedated over D-Bus, whose
+# PrivateTmp directories (/tmp and /var/tmp/systemd-private-*-systemd-timedated.service-*) vanish
+# when it exits idle about 30 s later, inside the export window of R18 (source_unchanged.sh FAIL
+# seen in the 2026-11-23 rehearsal).
+MIG_TZ_CMD='tz=$(readlink -f /etc/localtime 2>/dev/null | sed -n "s#.*/zoneinfo/##p"); [ -n "$tz" ] || tz=$(head -n1 /etc/timezone 2>/dev/null); echo "$tz"'
 
 # mig_tz_check SOURCE_TZ TARGET_TZ: CDR rows keep the source's local time in calldate (text, no
 # zone) and nothing migrates the timezone, so with different zones the imported rows sort around

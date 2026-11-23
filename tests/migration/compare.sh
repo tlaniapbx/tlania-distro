@@ -35,6 +35,9 @@
 #   L13 mariadb asterisk.ampusers: column password_sha1 (tlania-import sets admin to the AMI/ARI
 #       secret of the target, /etc/tlania.conf amiadminpwd, as a GUI restore does)
 #   L14 mariadb asterisk.module_xml: column time (when the module list was cached)
+#   FX34 mariadb asterisk.admin: the row need_reload (snapshot.sh "@need_reload"): the import's
+#       dialplan step applies the configuration and clears it (fixes.md FX-34); other admin rows
+#       stay compared through the column sums, which leave that row out
 # Output: detail lines ("  - " difference, "  note: " information) followed by one line
 # "PASS|FAIL|SKIP <item>: ..." per item, and a closing "compare: ..." line.
 # Exit: 0 no FAIL; 1 at least one FAIL; 2 usage error.
@@ -161,6 +164,7 @@ function cmp_mariadb(id, db,   i, j, t, tt, c, live, n, rows) {
                 if (tt == "tlaniapbx_settings" && c == "description") known("L7", "table " tt ": column " c " changed (texts of the installed TlaniaPBX)")
                 else if (db == "asterisk" && tt == "ampusers" && c == "password_sha1") known("L13", "table " tt ": column " c " changed (the import applies the AMI secret of the target to admin)")
                 else if (db == "asterisk" && tt == "module_xml" && c == "time") known("L14", "table " tt ": column " c " changed (time of the module cache)")
+                else if (db == "asterisk" && tt == "admin" && c == "@need_reload") known("FX34", "table " tt ": need_reload " s_m[db, t, c] " -> " d_m[db, tt, c] " (tlania-import runs retrieve_conf and clears it)")
                 else diff("table " tt ": column " c " changed (" s_m[db, t, c] " -> " d_m[db, tt, c] ")")
             }
         }
