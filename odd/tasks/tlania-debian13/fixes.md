@@ -107,6 +107,9 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-95 | tlania-distro ISO | Las ISO de las rondas 4 y 5 se construyeron sin `--snapshot`: los paquetes de Debian salen del espejo en vivo y la ISO no es reproducible; la construcción de la versión debe fijar un snapshot y documentarlo | results.md (L126) | abierto |
 | FX-96 | tlania-email_admin | `tlania-webmail-config` activa el plugin `zipdownload` pero php8.4-zip no está instalado ni en el pool: Roundcube escribe "php-zip extension is required" en cada petición del webmail | ronda 5 (L127) | corregido en tlania-email_admin 5.0.0.30 (zipdownload solo con ZipArchive; Recommends php8.4-zip; trigger) |
 | FX-97 | tlania-distro lab | F8: shim no lee `grubx64.efi` del DVD AHCI ("Device Error"); tras el único reintento el arnés espera los 3600 s completos aunque el disco no se tocó | ronda 5 (L127) | corregido en el arnés (detección temprana y reintentos; falta verlo en una ronda real) |
+| FX-98 | tlania-pbx | `setup/asterisk/moh/fpm-calm-river.wav`, `fpm-sunshine.wav`, `fpm-world-mix.wav` son pistas de FreePlay Music con licencia "solo para uso con Asterisk" (retiradas de Asterisk en 2009): Tlania no puede redistribuirlas | licencias T20.5d (L133) | abierto |
+| FX-99 | tlania-security | `modules/sec_geoip_map/sounds/*.mp3` (fast_rocket, mehackit_7, ricochet) sin origen ni licencia registrados | licencias T20.5d (L133) | abierto |
+| FX-100 | tlaniaPBX | `framework/tests/agpl_source_offer_test.php:51` espera la redacción antigua de `debian/copyright` ("RPM License field kept") y falla 1 caso | licencias T20.5d (L133) | abierto |
 
 ## Corregidos
 
