@@ -205,7 +205,7 @@ Evidencia:
 ## Condiciones de salida
 - [x] La ISO se instala sin conexión en BIOS/UEFI/Secure Boot y en una CPU v1 y una v2, dos veces en verde — L127: round 5: bios/uefi/uefi-sb × host/Nehalem(v2)/qemu64(v1) each GREEN twice in a row, -nic none during install
 - [x] Netinstall idempotente — L121: fx10 qemu-2.log run 2 identical (as box 147)
-- [ ] Resultados documentados con las rutas de la evidencia
+- [x] Resultados documentados con las rutas de la evidencia — L137: docs/installer/results.md (24416e0) rounds 4-5 with every number next to its run dir or command; round 6 appended when it finishes
 
 ## Reversión
 No se publica nada antes de T20.7.

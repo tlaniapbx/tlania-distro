@@ -36,7 +36,7 @@ Plan de VMID (propuesta; el orquestador lo confirma o reasigna antes de cada tar
 Un recuento distinto se acepta solo con un motivo escrito por cada comprobación que difiera (prueba agregada/eliminada en `debian13`, comprobación exclusiva de EL eliminada) en `docs/baseline/deb13/battery-lab-rc1.md`; un FAIL nunca se acepta.
 
 ## Criterios de entrada
-- [ ] Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU)
+- [x] Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU) — L137: phase 17 exit conditions all ticked (round 5 two greens per row, netinstall idempotent, results.md)
 - [ ] Condiciones de salida de la Fase 18 (ensayo de migración)
 - [ ] Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
 - [x] T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-builder.sh`; spikes S-DAHDI y S-APPARMOR registrados en `docs/debian/spikes.md` — L136: T13.2 all done, lab/bootstrap-builder.sh present, S-DAHDI and S-APPARMOR done; the spikes live in docs/debian/spikes/<name>.md (no spikes.md index; the index is docs/debian/README.md)

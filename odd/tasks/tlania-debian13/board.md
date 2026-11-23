@@ -9,13 +9,13 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 14 | [phase-14-platform-port.md](phase-14-platform-port.md) | 9 | 80 | 80 | 100.0 | 0 |
 | 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 127 | 128 | 99.2 | 1 |
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
-| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 74 | 89 | 83.1 | 15 |
+| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 75 | 89 | 84.3 | 14 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 95 | 113 | 84.1 | 18 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 7 | 87 | 8.0 | 80 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 9 | 87 | 10.3 | 78 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 35 | 89 | 39.3 | 54 |
-| all | | 55 | 531 | 699 | 76.0 | 168 |
+| all | | 55 | 534 | 699 | 76.4 | 165 |
 
-Totals: 55 tasks, 699 checkboxes, 531 done.
+Totals: 55 tasks, 699 checkboxes, 534 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -27,7 +27,7 @@ Totals: 55 tasks, 699 checkboxes, 531 done.
 
 ## Phase 16: 84/84 (100.0%), 0 open
 
-## Phase 17: 74/89 (83.1%), 15 open
+## Phase 17: 75/89 (84.3%), 14 open
 
 - `md5sum.txt` regenerado sobre el árbol final; la opción "check the integrity of 
 - Caminos de fallo (preseed_test + una ejecución en QEMU): `TLANIAANS` sin `tlania
@@ -43,7 +43,6 @@ Totals: 55 tasks, 699 checkboxes, 531 done.
 - Instalación atendida una vez por consola en una fila UEFI: los valores por defec
 - Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige 
 - Tabla de archivos que coincide con el árbol después de esta fase; las líneas de 
-- Resultados documentados con las rutas de la evidencia
 
 ## Phase 18: 95/113 (84.1%), 18 open
 
@@ -66,7 +65,7 @@ Totals: 55 tasks, 699 checkboxes, 531 done.
 - Ensayo en verde desde las fuentes (a) y (b); (c) documentada
 - Veredicto del verificador por S#
 
-## Phase 19: 7/87 (8.0%), 80 open
+## Phase 19: 9/87 (10.3%), 78 open
 
 - Arranque de sesión hecho exactamente como en `proxmox/docs/integration-claude-co
 - Cada VMID que esta sesión vaya a crear, arrancar, detener, tomar snapshot, rever
@@ -78,10 +77,8 @@ Totals: 55 tasks, 699 checkboxes, 531 done.
 - El mapeo de la TDM410 `tlania-tdm410` está asignado a una sola VM a la vez; nunc
 - Ninguna llamada a la RTPC: cada ejecución de la batería tiene `PSTN=0`; una prue
 - Después de la sesión: inventario "después" comparado con el "antes" (solo cambia
-- Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU)
 - Condiciones de salida de la Fase 18 (ensayo de migración)
 - Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
-- T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-bu
 - Comprobación previa, de solo lectura, una tabla para los 21 repositorios de códi
 - Etiqueta `main-before-debian13` sobre el `origin/main` actual de los 21 reposito
 - `main` avanzada en modo fast-forward a `debian13` en los 21 repositorios en una 
