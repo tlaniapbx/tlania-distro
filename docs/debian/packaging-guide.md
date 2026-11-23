@@ -12,6 +12,9 @@ Fuentes medidas (2026-11-22): piloto nativo `tlania-framework` (rama `debian13`,
 `tlania-config_helpers/.github/ci/deb13.sh` + `.github/workflows/deb13.yml` y el registro L13-L30
 del índice. Lo que se midió para esta guía lleva la marca **[medido T15.3]** con el método.
 
+Visión general (arquitectura, mapa de repositorios, construcción de toda la distribución):
+[guía para desarrolladores](../desarrollo.md).
+
 ## Índice
 
 1. [Propósito, uso y definición de terminado](#1-propósito-uso-y-definición-de-terminado)
