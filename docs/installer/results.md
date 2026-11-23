@@ -9,39 +9,46 @@ names its run directory and the file line it comes from:
 |---|---|---|
 | round 4 | `~/.cache/isom5/` | ISO build (`iso-out/build.log`, `iso-out/SHA256SUMS`, `iso-out/packages.tsv`, `heads.txt`) and the runs `runs/<firmware>-<cpu>-<n>/` (`summary.txt`, `timings.txt`, `checks.txt`, `dpkg-query.txt`) |
 | round 5 | `~/.cache/isom6/` | same layout, rebuilt from tlania-distro `4331e58` |
+| round 6 | `~/.cache/isom7/` | same layout, rebuilt from tlania-distro `d22b41a`; adds `iso-out/netinst-packages.tsv` and, per run, `versions.txt`, `inventory.txt`, `secureboot.txt`, `cpu-ldso.txt` (and `runs/uefi-host-2/fx89.txt`) |
 | netinstall | `~/.cache/fx10/` | `logs/qemu-2.log` (harness output), `out-run2/` (`summary.txt`, `timings.txt`, `dpkg-1.txt`, `dpkg-2.txt`) |
 
 Harnesses: ISO runs `lab/qemu-iso-install.sh --run-dir R --iso I --firmware bios|uefi|uefi-sb
---cpu host|Nehalem|qemu64 --stages "..."` (round 5 through `isom6/matrix.sh` and `isom6/launch.sh`);
+--cpu host|Nehalem|qemu64 --stages "..."` (round 5 through `isom6/matrix.sh` and `isom6/launch.sh`,
+round 6 through `isom7/matrix.sh`);
 netinstall `netinstall/tests/test-netinstall.sh` in QEMU.
 
 ## ISO builds
 
-Command (`isom6/iso.sh`; round 4 the same with `isom5` paths): `iso/build-iso.sh --repo pool-in
+Command (`isom6/iso.sh`; rounds 4 and 6 the same with `isom5` and `isom7` paths): `iso/build-iso.sh --repo pool-in
 --out iso-out --keys <signing dir> --netinst debian-13.8.0-amd64-netinst.iso --work iso-work
 --install tlania`. No `--snapshot` was passed: the Debian closure was resolved against the live
 `deb.debian.org` at build time (build.log: "closure: apt sources (Debian deb.debian.org, live +
 Tlania)").
 
-| Item | Round 4 (`isom5`) | Round 5 (`isom6`) | Source |
-|---|---|---|---|
-| tlania-distro | `3f2b67c` | `4331e58` | `heads.txt` |
-| Other inputs | 22 Tlania repositories, all `debian13 dirty=0` (tlania-asterisk 24.0.0-11, tlania-framework 5.0.0.44, tlaniaPBX 2.12.0.33, tlania-release 0.1.0~alpha2, tlania-email_admin 5.0.0.28) | same commits except tlania-email_admin 5.0.0.29 (`8dded80`) | `heads.txt` |
-| Base image | `debian-13.8.0-amd64-netinst.iso`, sha512 `825d85a0…230558eaadb`, signed by `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` | same | `iso-out/build.log` "netinst verified" |
-| Debian snapshot | none (live mirror, closure resolved 12:12:04 UTC) | none (live mirror, closure resolved 13:44:07 UTC) | `iso-out/build.log` "closure: resolve" stamp |
-| Tlania packages in | 32 | 32 | `iso-out/build.log` "Tlania packages: 32" |
-| Closure | 967 files | 967 files | `iso-out/build.log` "closure: 967 files" |
-| `packages.tsv` rows | 969 (debian 907, debian-security 30, tlania 32) | 969 (debian 907, debian-security 30, tlania 32) | `iso-out/build.log` "packages.tsv: 969 rows"; `grep -v '^#' iso-out/packages.tsv \| cut -f3 \| sort \| uniq -c` |
-| Pool size | 636M | 636M | `iso-out/build.log` "pool: 969 packages (636M)" |
-| Layout gate | 44 passed, 0 failed | 44 passed, 0 failed | `iso-out/build.log` (`iso/tests/iso_layout_test.sh`) |
-| Build time | 538 s (12:11:46 to the outputs stage at 12:20:44) | 593 s (13:43:43 to 13:53:36) | `iso-out/build.log` stage stamps |
-| Output | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `iso-out/build.log` "build-iso: ISO" |
-| Size | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | `iso-out/build.log` "build-iso: ISO … bytes" |
-| sha256 | `772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b` | `6d91ecc8884295392da28da86aefe8e8bc75de8cd900d46be9207e394027008c` | `iso-out/SHA256SUMS` |
-| Pool signing subkey | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | same | `iso-out/build.log` "pool: signing Release files" |
+| Item | Round 4 (`isom5`) | Round 5 (`isom6`) | Round 6 (`isom7`) | Source |
+|---|---|---|---|---|
+| tlania-distro | `3f2b67c` | `4331e58` | `d22b41a` (`heads.txt` records `main dirty=5`) | `heads.txt` |
+| Other inputs | 22 Tlania repositories, all `debian13 dirty=0` (tlania-asterisk 24.0.0-11, tlania-framework 5.0.0.44, tlaniaPBX 2.12.0.33, tlania-release 0.1.0~alpha2, tlania-email_admin 5.0.0.28) | same commits except tlania-email_admin 5.0.0.29 (`8dded80`) | same 22 versions, all `debian13 dirty=0`, every commit id new (e.g. tlaniaPBX 2.12.0.33 `b733eb52`, tlania-email_admin 5.0.0.29 `a278a7d`) | `heads.txt`; `diff isom6/heads.txt isom7/heads.txt` |
+| Base image | `debian-13.8.0-amd64-netinst.iso`, sha512 `825d85a0…230558eaadb`, signed by `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` | same | same | `iso-out/build.log` "netinst verified" |
+| Debian snapshot | none (live mirror, closure resolved 12:12:04 UTC) | none (live mirror, closure resolved 13:44:07 UTC) | none (live mirror, closure resolved 15:49:53 UTC) | `iso-out/build.log` "closure: resolve" stamp |
+| Tlania packages in | 32 | 32 | 32 | `iso-out/build.log` "Tlania packages: 32" |
+| Closure | 967 files | 967 files | 967 files | `iso-out/build.log` "closure: 967 files" |
+| `packages.tsv` rows | 969 (debian 907, debian-security 30, tlania 32) | 969 (debian 907, debian-security 30, tlania 32) | 969 (debian 907, debian-security 30, tlania 32) | `iso-out/build.log` "packages.tsv: 969 rows"; `grep -v '^#' iso-out/packages.tsv \| cut -f3 \| sort \| uniq -c` |
+| Pool size | 636M | 636M | 636M | `iso-out/build.log` "pool: 969 packages (636M)" |
+| Layout gate | 44 passed, 0 failed | 44 passed, 0 failed | 48 passed, 0 failed | `iso-out/build.log` (`iso/tests/iso_layout_test.sh`) |
+| Build time | 538 s (12:11:46 to the outputs stage at 12:20:44) | 593 s (13:43:43 to 13:53:36) | 506 s (15:49:30 to the outputs stage at 15:57:56) | `iso-out/build.log` stage stamps |
+| Output | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `iso-out/build.log` "build-iso: ISO" |
+| Size | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | `iso-out/build.log` "build-iso: ISO … bytes" |
+| sha256 | `772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b` | `6d91ecc8884295392da28da86aefe8e8bc75de8cd900d46be9207e394027008c` | `b5548886d60c1a96bce52b81648a109778f8fa5dcd14ed48a79ba9579eac6a46` | `iso-out/SHA256SUMS` |
+| Pool signing subkey | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | same | same |
+| netinst inventory | — | — | 495 packages | `iso-out/build.log` "netinst-packages.tsv: 495 packages" |
+| Base upgrade gate (FX-90) | — | — | "7 netinst package(s) upgraded to the pool version by safe-upgrade"; simulation left out `grub-efi-amd64 grub-efi grub-efi-ia32` (conflicting netinst packages) | `iso-out/build.log` "pool: the install's safe-upgrade" stage | `iso-out/build.log` "pool: signing Release files" |
 
 The two ISOs differ in tlania-distro (`3f2b67c` → `4331e58`) and tlania-email-admin
 (5.0.0.28 → 5.0.0.29); same size, different sha256 (`heads.txt`, `iso-out/SHA256SUMS`).
+Round 6 is built from tlania-distro `d22b41a`, which contains the FX-90 fix `9d017ff`
+(`git merge-base --is-ancestor 9d017ff d22b41a`), with the same package versions as round 5 and
+the same size; its layout gate has 48 checks instead of 44 (`isom7/iso-out/build.log`).
 
 ## Matrix
 
@@ -99,6 +106,39 @@ Two GREEN runs in a row on 7 of the 9 rows; `uefi/host` has one round 5 run
 (`isom6/runs/uefi-host-1`; round 4 has two, `isom5/runs/uefi-host-1` and `-2`), and
 `uefi-sb/qemu64` has two GREEN runs (`-1`, `-3`) with the F1 failure (`-2`) between them.
 
+### Round 6 (`isom7`, ISO sha256 `b5548886…`)
+
+| Run dir | Install s | First boot s | Stages s | Packages | checks | inventory | pages | func-a | func-b | battery (T6) | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `isom7/runs/bios-host-1` | 460 | 114 | 968 | 933 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom7/runs/bios-host-2` | 470 | 114 | 1057 | 933 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom7/runs/bios-nehalem-1` | 490 | 114 | — | 933 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/bios-nehalem-2` | 500 | 131 | — | 933 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/bios-qemu64-1` | 490 | 121 | — | 933 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/bios-qemu64-2` | 490 | 130 | — | 933 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefi-host-1` | 470 | 114 | 974 | 941 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom7/runs/uefi-host-2` | 480 | 115 | 972 | 941 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom7/runs/uefi-nehalem-1` | 490 | 115 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefi-nehalem-2` | 500 | 131 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefi-qemu64-1` | 510 | 130 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefi-qemu64-2` | 500 | 130 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefisb-host-1` | 470 | 114 | 1055 | 941 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom7/runs/uefisb-host-2` | 781 (F5) | 114 | 968 | 941 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom7/runs/uefisb-nehalem-1` | 510 | 115 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefisb-nehalem-2` | 500 | 131 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefisb-qemu64-1` | 510 | 130 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom7/runs/uefisb-qemu64-2` | 510 | 130 | — | 941 | 45/0 | 2/0 | — | — | — | — | GREEN |
+
+Round 6: 18 GREEN of 18 (`grep -l 'result GREEN' isom7/runs/*/summary.txt | wc -l` = 18), every
+one of the 9 rows twice in a row, no relaunch. New in round 6: the inventory column is the
+`inventory (packages.tsv + netinst-packages.tsv): RESUMEN` line of `summary.txt`
+(`runs/<run>/inventory.txt`: every installed name=version is in one of the two lists, FX-91; every
+installed package the pools carry is at a pool version, FX-90); and checks count one more than
+round 5 (44 on `host`, 45 on the CPU rows) for the new guest check `PASS: nothing installed is
+older than the medium's pools` (`diff` of `isom6/runs/bios-host-1/checks.txt` and
+`isom7/runs/bios-host-1/checks.txt`; present in all 18 `isom7/runs/*/checks.txt`).
+`uefisb-host-2` needed the firmware retry once (F5); its install time includes the 300 s wait.
+
 Rows proven from inside the guest (`runs/<run>/checks.txt`, counted with
 `grep -h 'CPU row\|firmware row uefi-sb' isom6/runs/*/checks.txt | sort | uniq -c`):
 - `PASS: CPU row v2: x86-64-v2 supported, v3 not`: 6 runs (every `*-nehalem-*` in round 5);
@@ -106,16 +146,26 @@ Rows proven from inside the guest (`runs/<run>/checks.txt`, counted with
 - `PASS: firmware row uefi-sb: SecureBoot enabled`: 6 runs (every GREEN `uefisb-*` in round 5);
   the summary line `firmware (guest): SecureBoot enabled` agrees in the same runs and in
   `isom5/runs/uefisb-host-1`. The CPU row check is why `nehalem` and `qemu64` runs count 44 checks and `host` runs 43.
+- Round 6 has the same three counts, 6 runs each (`grep -h 'CPU row\|firmware row uefi-sb'
+  isom7/runs/*/checks.txt | sort | uniq -c`); all 6 `uefisb-*` summaries read `firmware (guest):
+  SecureBoot enabled` and `runs/uefisb-*/secureboot.txt` shows the `SecureBoot` efivar's last byte
+  1; the 6 plain `uefi-*` summaries read `This system doesn't support Secure Boot`.
 
-Timing ranges across both rounds (tables above): install 410-480 s, first boot 114-131 s,
+Timing ranges across rounds 4 and 5 (tables above): install 410-480 s, first boot 114-131 s,
 full stages (pages, func-a, func-b, battery) 957-1054 s. The CPU rows (Nehalem, qemu64)
-install 10-50 s slower than `host` on the same firmware and round (tables above).
+install 10-50 s slower than `host` on the same firmware and round (tables above). Round 6
+(`isom7/runs/*/timings.txt`): install 460-510 s (481 s for `uefisb-host-2` counted from its
+retry at 18:10:23 UTC to install-end 18:18:24 UTC), first boot 114-131 s, full stages
+968-1057 s; each install is 20-60 s longer than the same row's round 5 runs, and now includes the
+safe-upgrade from the pools (F2).
 
 The online Tlania apt source is disabled in the guest while it is unpublished, and
 `/etc/tlania-docker.env`, `/root/tlania-install` and a `[test]` context in
 `extensions_custom.conf` exist only while the batteries run (`test-only guest change` lines of
 every full-stage `summary.txt`). Battery sources: tlaniaPBX `debian13 895dc70b`; GUI battery from
 tlania-distro `3f2b67c` (round 4) and `4331e58` (round 5) (`summary.txt` "battery source" lines).
+Round 6: tlaniaPBX `debian13 b733eb52`, GUI battery from tlania-distro `d22b41a`
+(`isom7/runs/*/summary.txt` "battery source" lines).
 
 ## Netinstall (QEMU)
 
@@ -142,6 +192,16 @@ booted UEFI and has 910 (`packages` lines above; `out-run2/summary.txt` "firmwar
 BIOS vs UEFI on the ISO: BIOS adds `grub-pc grub-pc-bin` (2); UEFI adds `efibootmgr
 grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed grub-efi-amd64-unsigned mokutil
 shim-helpers-amd64-signed shim-signed shim-signed-common shim-unsigned` (10): 932 − 2 + 10 = 940.
+
+Round 6 has 933 (BIOS) and 941 (UEFI), one more than round 5 on both
+(`isom7/runs/*/summary.txt` `packages` lines). The name lists differ by exactly one package,
+`linux-image-6.12.118+deb13-amd64`, present only in round 6
+(`comm -3` of the sorted names of `isom6/runs/bios-host-1/dpkg-query.txt` and
+`isom7/runs/bios-host-1/dpkg-query.txt`, same for `uefi-host-1`). The safe-upgrade moves the
+`linux-image-amd64` metapackage from 6.12.117-1 to 6.12.118-1, which installs the new kernel
+image package beside the netinst's `linux-image-6.12.117+deb13-amd64`; the old image stays
+installed (`isom7/runs/bios-host-1/versions.txt`: both `ii`). The four krb5 packages change version,
+not name, so they do not change the count. The netinstall comparison below is round 5's.
 
 Like-for-like (UEFI), with
 
@@ -189,7 +249,7 @@ Device Error` / `BdsDxe: No bootable option or device was found.`,
 harness's firmware retry exists for (T17.5c notes it appeared with the host loaded); not reproduced on the other
 17 round 5 runs.
 
-**F2 — the ISO's security updates were not installed (FX-90).** Every round 5 guest kept
+**F2 — the ISO's security updates were not installed (FX-90); resolved in round 6.** Every round 5 guest kept
 `libkrb5-3 1.21.3-5+deb13u1` and kernel `linux-image-amd64 6.12.117-1` from the netinst, while the
 pool carries `1.21.3-5+deb13u2` and `6.12.118-1` from debian-security (`isom6/runs/bios-host-1/dpkg-query.txt`
 and `isom6/runs/uefi-host-1/dpkg-query.txt` against `isom6/iso-out/packages.tsv`). Five
@@ -198,8 +258,16 @@ packages differ: `libgssapi-krb5-2 libk5crypto3 libkrb5-3 libkrb5support0` (+deb
 (`join` of the guest's name/version with `packages.tsv`, version mismatch only). Cause: the
 round 5 preseed has `pkgsel/upgrade select none`. Fixed in tlania-distro `9d017ff` (installs run
 a safe-upgrade from the disc pools; the build stops when a base package would stay older); that
-fix is not in either ISO above, so **round 6 is pending** and the matrix above is the evidence for
-`4331e58`, not for the current `main`.
+fix is not in the round 4 or round 5 ISO. **Round 6 (`d22b41a`, which contains `9d017ff`) proves
+it in real installs:** the build ran the base upgrade gate ("7 netinst package(s) upgraded to the
+pool version by safe-upgrade", `isom7/iso-out/build.log`); all 18 guests run kernel
+`6.12.118+deb13-amd64` (`uname -r` line of `isom7/runs/*/versions.txt`, 18 of 18) and have
+`libkrb5-3 1.21.3-5+deb13u2` (same files, 18 of 18; `libgssapi-krb5-2 libk5crypto3
+libkrb5support0` at +deb13u2 too); the install log line "every installed package is at the pool
+version (nothing to upgrade from the pool)" is in all 18 `versions.txt`; the guest check
+`PASS: nothing installed is older than the medium's pools` is in all 18 `checks.txt`; and the
+inventory (FX-91) is `RESUMEN: PASS=2 FAIL=0` in all 18 `inventory.txt`. The `uefisb-*` rows boot
+the pool kernel with SecureBoot enabled (`summary.txt`, `secureboot.txt`).
 
 **F3 — run not started without the OVMF directory (`isom5/runs/uefi-qemu64-0-ovmfdir`).** The
 harness refused: "uefi needs Debian's OVMF (OVMF_CODE_4M.fd, OVMF_VARS_4M.fd) in OVMF_DIR or
@@ -207,12 +275,25 @@ OVMF_SB_DIR filled by iso/fetch-ovmf.sh" (`isom5/runs/uefi-qemu64-0-ovmfdir.log`
 rc=1`). Launch error, no guest booted; the row ran as `isom5/runs/uefi-qemu64-1`.
 
 **F4 — BIOS guests report a missing `mokutil`.** The `firmware (guest)` line of every BIOS
-`summary.txt` reads `bash: línea 1: mokutil: orden no encontrada bios-boot` (6 round 5 and 3
+`summary.txt` reads `bash: línea 1: mokutil: orden no encontrada bios-boot` (6 round 6, 6 round 5 and 3
 round 4 BIOS runs): `mokutil` is only pulled in with shim on UEFI (package list above). The row
 still passes (`bios-boot`); the message is harness noise, not a guest defect.
 
+**F5 — firmware did not start the installer once (`isom7/runs/uefisb-host-2`).** Same symptom as
+F1: "install: disk untouched after 300 s (firmware did not start the installer), retrying once"
+(`isom7/runs/uefisb-host-2.log`; `timings.txt` install-start 18:05:23, install-retry 18:10:23
+"firmware never started the installer", install-end 18:18:24 UTC). Unlike F1 the retry
+installed, and the run went GREEN without a relaunch. Not seen on the other 17 round 6 runs.
+
+**F6 — webmail `php-zip` errors on attachment upload (`isom7/runs/uefi-host-2/fx89.txt`, FX-96).**
+The FX-89 probe uploaded an attachment through webmail successfully ("upload http 200", the bytes
+landed in `/var/lib/tlania-webmail/temp`), but `/var/log/tlania-webmail/errors.log` gained 3 lines
+"PHP Error: php-zip extension is required for the zipdownload plugin" (same file, "3 -> 6 NEW
+LINES"). This is FX-96, fixed in tlania-email-admin 5.0.0.30, after this ISO (round 6 ships
+5.0.0.29, `isom7/heads.txt`).
+
 ## Not yet measured
 
-- Round 6 (an ISO with `9d017ff`): build and the 9-row matrix twice (F2).
+- An ISO with tlania-email-admin 5.0.0.30 (FX-96, F6).
 - Lab row (real x86-64-v2 hardware) and the attended console install on the current ISO: not
-  run in rounds 4 and 5.
+  run in rounds 4 to 6.
