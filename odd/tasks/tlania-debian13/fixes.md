@@ -64,6 +64,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-52 | tlania-distro netinstall | `netinstall/tlania-netinstall.sh:37-39` fija `KEYRING_VERSION=0.1.0~alpha1`, su sha256 y `OFFICIAL_REPO=https://tlaniapbx.github.io/...`: al publicar el primer release en tlaniapbx hay que actualizar versión, suma y URL juntas; además el token `TLANIA_ARTIFACTS_TOKEN` debe incluir tlania-sounds-es-mx | worker de release | abierto (al publicar, fase 20) |
 | FX-53 | tlania-distro release.yml | Defensa en profundidad: el deploy acepta cualquier `refs/tags/*` sin aplicar `TAG_RE`, y no comprueba que el sitio clonado siga en el commit que vio collect (un push manual entre collect y deploy se sobrescribiría sin aviso) | verificador fase 16 (recheck) | abierto (no bloqueante) |
 | FX-54 | tlania-distro docs/release | `notes-0.1.0-alpha.md` (≈158-165) todavía describe el camino puente retirado (`tlania-migrate-from-issabel`); reescribir con la migración export/import antes de publicar | worker B4 | abierto |
+| FX-55 | pruebas de ciclo de vida (varios repos) | El helper `check()` de las pruebas `deb_lifecycle_test.sh` siempre devuelve 0 (termina con un echo), así que `check … && paso` nunca condiciona nada | worker B2 | abierto |
 
 ## Corregidos
 
