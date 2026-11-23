@@ -107,7 +107,7 @@ asterisk -rx "pjsip show channelstats"                        # durante una llam
 `Playback` cuelga al terminar el mensaje; para probar la troncal use un contexto de eco en
 `/etc/asterisk/extensions_custom.conf` (archivo del administrador, Tlania no lo reemplaza):
 
-```
+```ini
 ; Two-way audio check through a trunk (echo test, 60 s max, recorded)
 [tlania-test-echo]
 exten => s,1,Answer()

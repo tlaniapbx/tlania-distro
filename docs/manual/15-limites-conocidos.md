@@ -63,7 +63,7 @@ en máquinas virtuales locales. Lo siguiente se confirma en las máquinas virtua
 | Tema | Detalle |
 |---|---|
 | GeoIP | El filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita); sin ellos las reglas por país se omiten con un aviso y el resto del firewall carga |
-| Asterisk tras una actualización | Nunca se reinicia solo: queda la marca «reinicio pendiente» y se reinicia a mano |
+| Asterisk tras una actualización | Nunca se reinicia solo: `needrestart -b` lo informa (`NEEDRESTART-SVC: asterisk.service`) y se reinicia a mano ([Actualizaciones](14-actualizaciones.md#reiniciar-asterisk-a-mano)) |
 | Desinstalar un módulo | `remove` lo quita de la interfaz y conserva sus datos; solo `purge` los borra |
 
 ## Lo que queda después de purgar Tlania

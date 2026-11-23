@@ -24,7 +24,7 @@ Asterisk (ver abajo).
 | Paquetes de Tlania (origen `Tlania`) | Solo cuando el administrador actualiza: **Sistema → Actualizaciones → Paquetes** (*System → Updates → Packages*) o `apt` |
 | Núcleo con DAHDI instalado (`tlania-dahdi-dkms`) | Nunca de forma automática |
 | Reinicio del equipo | Nunca automático |
-| Reinicio de Asterisk | Nunca automático: queda la marca «reinicio pendiente» |
+| Reinicio de Asterisk | Nunca automático: `needrestart -b` lo informa como servicio pendiente de reinicio |
 
 Los archivos que aplican esta política los instala `tlania-release` como archivos propios
 (`/etc/apt/apt.conf.d/52tlania-unattended-upgrades`, `/etc/needrestart/conf.d/50-tlania.conf`,
@@ -69,10 +69,17 @@ importar nada a mano.
 ## Reiniciar Asterisk a mano
 
 Una actualización nunca reinicia Asterisk, para no cortar llamadas: ni la de `tlania-asterisk` ni la
-de una biblioteca que use (`needrestart` lo excluye). Reinicie en una ventana sin llamadas:
+de una biblioteca que use (`needrestart` lo excluye). Para saber si Asterisk usa una biblioteca ya
+reemplazada (en esta versión no hay un aviso en la interfaz web):
 
 ```sh
-asterisk -rx 'core show channels count'   # 0 llamadas activas
+needrestart -b                            # NEEDRESTART-SVC: asterisk.service si hace falta reiniciar
+```
+
+Reinicie en una ventana sin llamadas:
+
+```sh
+asterisk -rx 'core show channels count'   # 0 active calls
 systemctl restart asterisk
 ```
 

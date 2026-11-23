@@ -31,6 +31,8 @@ administrador. La tabla cubre IPv4 e IPv6.
 | OpenFire | TCP 9090 |
 | Correo | TCP 25, 110, 143, 587 (envío autenticado; [Correo](11-correo.md)), 993, 995 |
 | TFTP | UDP 69 (aprovisionamiento de teléfonos) |
+| DHCP | UDP 67-68 |
+| FOP2 | TCP 4445 |
 | DNS | Respuestas UDP desde el puerto 53 |
 
 **Recomendación:** limite SSH, la web y SIP a las redes que los necesitan (oficinas, proveedor

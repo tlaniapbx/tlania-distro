@@ -37,7 +37,7 @@ hay contraseñas predeterminadas: hasta completar este paso nadie puede entrar a
 Para instalaciones automatizadas, cree antes del primer arranque el archivo
 `/etc/tlania-firstboot.answers` (dueño `root`, modo `0600`) con dos líneas:
 
-```
+```text
 TLANIA_MARIADB_PASSWORD=<contraseña-mariadb>
 TLANIA_ADMIN_PASSWORD=<contraseña-admin>
 ```
