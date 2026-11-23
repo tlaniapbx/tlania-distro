@@ -125,8 +125,8 @@ only:
 - The lab outputs in `--out` never use a release name: `lab-only-SHA256SUMS`,
   `lab-only-SHA256SUMS.asc`, `lab-only-packages.tsv`, `lab-only-netinst-packages.tsv`, `lab-only-SOURCES.md`,
   `lab-only-build.log`, `tlania-lab-keyring.asc`. A lab build refuses an `--out` that holds a
-  release artifact (`SHA256SUMS`, `SHA256SUMS.asc`, `packages.tsv`, `SOURCES.md`,
-  `tlania-archive-keyring.asc`, a release ISO); a release build refuses one that holds a lab
+  release artifact (`SHA256SUMS`, `SHA256SUMS.asc`, `packages.tsv`, `netinst-packages.tsv`,
+  `SOURCES.md`, `tlania-archive-keyring.asc`, a release ISO); a release build refuses one that holds a lab
   artifact.
 - The Debian CD key pin, the closure checks and the layout gate are unchanged.
 
@@ -179,7 +179,10 @@ round 5 krb5 `1.21.3-5+deb13u1` on the netinst, `+deb13u2` in the pool; the kern
 - `pool` simulates that upgrade (`upgrade_check`): every netinst package installed, the signed
   pools as the only sources. Every netinst package that `packages.tsv` carries in a newer version
   must be upgraded to it, else the build stops naming it (`name old -> new`). Netinst packages
-  that conflict with each other (`grub-pc`, `grub-efi-*`) are simulated one at a time.
+  that conflict with each other (`grub-pc`, `grub-efi-*`) are simulated one at a time. A
+  netinst package that `packages.tsv` carries only in older versions also stops the build,
+  naming it (`name netinst-version (pool versions)`): safe-upgrade never downgrades, so the
+  installed system would keep the netinst's version and fail the inventory rule below.
 - `late/in-target.sh` repeats the upgrade (a no-op after pkgsel; it keeps configuration files
   the install changed) and fails the install when `apt-get -s dist-upgrade` against the pools
   still finds a package.
@@ -187,7 +190,9 @@ round 5 krb5 `1.21.3-5+deb13u1` on the netinst, `+deb13u2` in the pool; the kern
   sources alone (scratch lists and cache) and `lab/qemu-iso-install.sh` checks the inventory with
   `iso/lib/inventory-check.sh`: every installed name=version is a row of `packages.tsv` or of
   `netinst-packages.tsv` (the netinst's old kernel ABI package and `installation-report` are
-  the netinst's own), and every package the pools carry is at a pool version.
+  the netinst's own), and every package the pools carry is at a pool version. The pools and the
+  netinst are amd64 only: a foreign-architecture row (`libc6:i386`) never matches, and a list
+  with only comments and blank lines is an error, never a pass.
 
 The closure is a picture of trixie at one moment: a later build without `--snapshot` resolves
 other versions. One ISO is therefore built per Debian point release, from that release's netinst
@@ -263,7 +268,7 @@ bash netinstall/tests/preconditions_test.sh
 | `tests/release/lab_key_guard_test.sh` | no workflow names the lab mode; `build-iso.sh` sets it only from `--lab-key` and never reassigns the pins |
 | `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, `/netinst-packages.tsv` equal to the netinst's indexes, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
 | `iso/tests/preseed_test.sh` | required and forbidden preseed keys (one `pkgsel/upgrade`, `safe-upgrade`), `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium, the `in-target.sh` steps (pool upgrade check with an apt-get stub) |
-| `iso/tests/upgrade_test.sh` | `netinst-packages.tsv` rows from `Packages(.gz)`; `upgrades_due` (krb5, kernel); `upgrade_check` on fixture repositories: passes when the upgrade reaches every pool version, kills the build naming a package the upgrade keeps back |
+| `iso/tests/upgrade_test.sh` | `netinst-packages.tsv` rows from `Packages(.gz)`; `upgrades_due` (krb5, kernel); `upgrade_check` on fixture repositories: passes when the upgrade reaches every pool version, kills the build naming a package the upgrade keeps back (missing dependency, `Breaks`, a version absent from the pool index) and a pool that carries a netinst package only in an older version |
 | `iso/tests/lists_test.sh` | names of `iso/packages/*.list` exist in trixie (network), no pre-rename component name in the installer scripts, one copy of the debconf answers |
 | `iso/tests/product_version_test.sh` | ISO file name and default tag from the `tlania-release` version |
 | `iso/tests/sbom_test.sh` | `iso/sbom.sh` and `iso/sources-list.sh` output |
