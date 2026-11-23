@@ -9,7 +9,7 @@ describe los scripts.
 
 | Archivo | Dónde corre | Qué hace |
 |---|---|---|
-| `lab/lib/pve.sh` | máquina de desarrollo | Funciones del API de Proxmox con guarda: `lab_vmid_ok` (solo 200-249, imprime el valor rechazado), `lab_api METHOD PATH`, `lab_task_wait UPID` (UPID en bruto), `lab_guest_addr VMID` (deja la dirección en `LAB_GUEST_ADDR`, nunca la imprime), `lab_vm_rollback`, `lab_vm_start`, `lab_guest_agent_wait`, `lab_require_tag`, `lab_iso_upload`. Cada VMID nombrado (argumento, ruta `/qemu/<id>`, `vmid=`/`newid=`, campo id del UPID) pasa por `lab_vmid_ok` antes de leer `pve.env` y antes de cualquier llamada. El token solo viaja por un descriptor de archivo (`-H @<(pve_auth_header)`). |
+| `lab/lib/pve.sh` | máquina de desarrollo | Funciones del API de Proxmox con guarda: `lab_vmid_ok` (solo 200-249, imprime el valor rechazado), `lab_api METHOD PATH`, `lab_task_wait UPID` (UPID en bruto), `lab_guest_addr VMID` (deja la dirección en `LAB_GUEST_ADDR`, nunca la imprime), `lab_vm_rollback`, `lab_vm_start`, `lab_guest_agent_wait`, `lab_require_tag`, `lab_iso_upload`. `lab_api` solo hace las llamadas de su lista permitida (config, status/current, status/start, snapshot/<nombre>/rollback, agent/ping, agent/network-get-interfaces, tasks/<UPID>/status y la subida de la ISO con sus cuatro campos exactos); cualquier otra ruta, método, cadena de consulta o argumento de curl (`-d`, `-K`, `-H`, otra URL) se rechaza antes de leer `pve.env`, y el VMID o el UPID de la ruta pasa por `lab_vmid_ok`. El token solo viaja por un descriptor de archivo (`-H @<(pve_auth_header)`). |
 | `lab/run-from-zero.sh` | máquina de desarrollo | Solo orquesta: guarda → reversión de la VM 220 a `clean` y arranque → agente → por SSH, `git clone --branch <tag>` de tlania-distro y `lab/from-zero.sh` → resultados (`run.tar`) → con `--upload-iso`, la ISO al almacenamiento de ISO con el sha256 comprobado por Proxmox después de la transferencia. `run-timings.tsv` con los pasos. |
 | `lab/from-zero.sh` | constructor (root) | Las nueve etapas: `preflight bootstrap clone fetch build repo seam iso report`. `--dry-run` las lista; `--from-stage N` es solo para depurar y deja la ejecución `partial` (no es evidencia). |
 | `lab/lib/from-zero-stages.sh` | constructor | Cuerpo de las etapas; cada paso de construcción es un script existente: TOOLCHAIN de `lab/bootstrap-builder.sh`, `sources/get-orig.sh`, `verify_netinst` de `iso/lib/iso-build.sh`, `.github/ci/deb13.sh`, `repo/collect.sh`, `repo/publish.sh`, `iso/build-iso.sh`. |
@@ -38,9 +38,12 @@ etapa y conserva todo.
 
 ## Límites conocidos
 
-- La etapa 8 se detiene con un mensaje explícito mientras `iso/build-iso.sh` fije la subclave de
+- La etapa 1 (preflight), y otra vez la etapa 8, se detienen con un mensaje explícito mientras `iso/build-iso.sh` fije la subclave de
   publicación (`TLANIA_SUBKEY`) y el anillo de claves fijado: la clave desechable del laboratorio no puede
-  firmar la ISO hasta que `build-iso.sh` acepte una clave de laboratorio. Por la misma razón el paquete
+  firmar la ISO hasta que `build-iso.sh` acepte una clave de laboratorio. Mientras tanto, las etapas 2-7
+  solo se pueden ejercitar con `--from-stage 2` (ejecución `partial`, no es evidencia). Por la misma razón el paquete
   `tlania-archive-keyring` del repositorio desde cero contiene la clave real, no la del laboratorio.
+- `run-from-zero.sh` apaga xtrace para todo el script (`bash -x` no muestra el token ni la dirección) y
+  sustituye la dirección del invitado por `<guest>` en los errores de ssh.
 - Las pruebas (`lab/tests/*_test.sh`) usan `curl`/`ssh`/`qm` falsos y no contactan ningún anfitrión;
   `compare_rc_test.sh` necesita `dpkg-deb` y las pruebas del API necesitan `jq`.

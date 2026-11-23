@@ -17,7 +17,8 @@
 # FZ_RUN (results, kept), FZ_TAG (the rc tag), FZ_GIT_BASE (https://github.com/<org>).
 # Optional environment: GHTOK (read-only GitHub token for private repositories, from
 # run-from-zero.sh's stdin; used through a git credential helper and TLANIA_SOUNDS_TOKEN,
-# never in argv or on disk), FZ_MIN_DISK_GB (default 80), FZ_NETINST_BASE (default the current
+# never in argv or a log; tlania-sounds-es-mx's get-orig.sh keeps it briefly in a 0600 mktemp
+# header file it deletes), FZ_MIN_DISK_GB (default 80), FZ_NETINST_BASE (default the current
 # Debian amd64 netinst directory on cdimage.debian.org), FZ_EGRESS_ALLOW.
 
 FZ_SUITE=tlania-13-testing
@@ -118,6 +119,16 @@ fz_egress_check() {
     return 1
 }
 
+# fz_iso_key_ok BUILD_ISO: 0 when iso/build-iso.sh can sign with a key made during the run, i.e.
+# it does not pin a literal release subkey (TLANIA_SUBKEY=<40 hex>). Checked in preflight so a
+# run that stage 8 would refuse stops before stages 2-7 do hours of work, and again in stage 8.
+fz_iso_key_ok() {
+    local pinned
+    pinned=$(sed -nE 's/^TLANIA_SUBKEY=([0-9A-F]{40})$/\1/p' "$1")
+    [ -z "$pinned" ] && return 0
+    fz_fail "iso/build-iso.sh pins the release subkey $pinned; the lab-only key made in stage 6 cannot sign the ISO until build-iso.sh accepts a lab key"
+}
+
 # fz_artifacts_ok DIR: the deb13.sh output holds .deb, .dsc, .buildinfo and .changes.
 fz_artifacts_ok() {
     local ext
@@ -166,6 +177,7 @@ fz_chroot_umount() { # DIR: every mount below DIR, deepest first
 fz_stage_preflight() {
     [ "$(id -u)" = 0 ] || fz_fail "from-zero runs as root on the disposable builder"
     fz_check_os_release /etc/os-release
+    fz_iso_key_ok "$FZ_DISTRO/iso/build-iso.sh"
     # the work tree holds only the tlania-distro clone and this run's log
     local extra
     extra=$(find "$FZ_WORK" -mindepth 1 -maxdepth 1 ! -name src ! -name run | head -5)
@@ -341,13 +353,11 @@ fz_stage_seam() {
 }
 
 fz_stage_iso() {
-    local keys=/dev/shm/tlania-fz-keys sub pinned
+    local keys=/dev/shm/tlania-fz-keys sub
     fz_lab_key
     sub=$(cat "$GNUPGHOME/subkey.fpr")
-    # iso/build-iso.sh signs with the subkey it pins; a lab key can only sign when they agree.
-    pinned=$(sed -nE 's/^TLANIA_SUBKEY=([0-9A-F]{40})$/\1/p' "$FZ_DISTRO/iso/build-iso.sh")
-    [ -z "$pinned" ] || [ "$pinned" = "$sub" ] ||
-        fz_fail "iso/build-iso.sh pins the release subkey $pinned; the lab-only key $sub cannot sign the ISO until build-iso.sh accepts a lab key"
+    # iso/build-iso.sh signs with the subkey it pins; a lab key can only sign without a pin.
+    fz_iso_key_ok "$FZ_DISTRO/iso/build-iso.sh"
     install -d -m 700 "$keys"
     (umask 077 && gpg --batch --armor --pinentry-mode loopback --passphrase-file "$GNUPGHOME/passphrase.txt" \
         --export-secret-subkeys "$sub!" > "$keys/tlania-signing-subkey-secret.asc")

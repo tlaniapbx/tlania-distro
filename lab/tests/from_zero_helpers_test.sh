@@ -76,6 +76,16 @@ fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-ok" >/dev/null && ok "
 printf 'debian.pool.ntp.org\n' > "$W/names-bare"
 fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-bare" >/dev/null && bad "*.x does not match x itself" || ok "*.x does not match x itself"
 
+# build-iso.sh key pin (checked in preflight and in stage 8)
+printf 'IMAGE=x\nTLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7\n' > "$W/pinned.sh"
+printf 'IMAGE=x\nTLANIA_SUBKEY=${TLANIA_SUBKEY:?}\n' > "$W/unpinned.sh"
+fz_iso_key_ok "$W/pinned.sh" 2>"$W/pin.err" && bad "a pinned release subkey is refused" ||
+    { grep -q 'F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$W/pin.err" && ok "a pinned release subkey is refused, naming it" || bad "pin message"; }
+fz_iso_key_ok "$W/unpinned.sh" && ok "no literal pin: the lab key may sign" || bad "no literal pin accepted"
+# preflight runs the key check before any work (first lines of the stage)
+sed -n '/^fz_stage_preflight()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh" | head -5 | grep -q 'fz_iso_key_ok' &&
+    ok "preflight checks the build-iso.sh key pin before any work" || bad "preflight key check"
+
 # deb13.sh output
 mkdir -p "$W/ci-out"
 touch "$W/ci-out/a_1_all.deb" "$W/ci-out/a_1.dsc" "$W/ci-out/a_1_amd64.buildinfo"

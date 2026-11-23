@@ -20,9 +20,12 @@
 #   --vmid N         builder VM (default 220; refused outside 200-249)
 #   --out DIR        results on this machine (default ~/tlania-lab/from-zero/<UTC stamp>-TAG)
 #   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
-#                    repositories. It travels only over the SSH stdin channel, lives in the
-#                    environment of the guest processes and is unset at the end; never argv,
-#                    never a file, never a log (unneeded once the repositories are public, T20.6)
+#                    repositories. It travels only over the SSH stdin channel and lives in the
+#                    environment of the guest processes until it is unset at the end; never in
+#                    argv or a log. On the guest, tlania-sounds-es-mx's sources/get-orig.sh writes
+#                    it briefly into a 0600 mktemp header file that it deletes (unneeded once the
+#                    repositories are public, T20.6). xtrace is switched off for the whole script,
+#                    so `bash -x` shows neither the token nor the guest address.
 #   --from-stage N   passed to from-zero.sh (debugging; the run is "partial", not evidence)
 #   --dry-run        print the plan and exit 0: no environment file, no network call
 #
@@ -32,6 +35,7 @@
 # (from-zero.log, timings.tsv, run.status, sources.tsv, ...). Exit 0 when every step passed,
 # 1 when a step failed (named on stderr), 2 usage.
 # shellcheck disable=SC2317  # the step_* functions are called through "step_$s"
+set +x
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lab/lib/pve.sh
@@ -90,10 +94,14 @@ if [ "$token_stdin" = 1 ]; then
 fi
 
 guests_env=${TLANIA_LAB_GUESTS_ENV:-$HOME/tlania-lab/d13/lab-guests.env}
+# guest_ssh ARGS...: ssh to the builder; its error text has the address replaced by "<guest>",
+# so the address never reaches the terminal or run-from-zero.log.
 guest_ssh() {
+    local -
+    set +x
     ssh -i "$LAB_SSH_KEY" -o UserKnownHostsFile="$LAB_KNOWN_HOSTS" -o StrictHostKeyChecking=accept-new \
         -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=60 -o LogLevel=ERROR \
-        "root@$LAB_GUEST_ADDR" "$@"
+        "root@$LAB_GUEST_ADDR" "$@" 2> >(sed "s/${LAB_GUEST_ADDR//./\\.}/<guest>/g" >&2)
 }
 
 step_guard() {
@@ -153,7 +161,7 @@ step_upload() {
     sum=$(awk -v n="$iso" '$2 == n || $2 == "*" n {print $1}' "$out/iso/SHA256SUMS")
     [ "$(sha256sum < "$out/$iso" | cut -d' ' -f1)" = "$sum" ] ||
         { _lab_err "$iso: sha256 after the copy differs from SHA256SUMS"; return 1; }
-    lab_iso_upload "$out/$iso" "$sum"
+    lab_iso_upload "$out/$iso" "$sum" || return 1
     echo "run-from-zero: $iso uploaded, sha256 $sum verified by Proxmox after the transfer"
 }
 
