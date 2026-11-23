@@ -5,14 +5,19 @@ para que podamos corregirla antes de que se conozca.
 
 ## Cómo reportar
 
-1. Entre al repositorio afectado en GitHub (o a `tlania-distro` si no sabe cuál es).
-2. Abra **Security → Report a vulnerability** (reporte privado de vulnerabilidades de GitHub,
-   disponible cuando el repositorio es público).
-3. Describa el problema, la versión de Tlania, los pasos para reproducirlo y su impacto.
+1. Entre al repositorio afectado en GitHub, `https://github.com/tlaniapbx/<repositorio>` (o a
+   <https://github.com/tlaniapbx/tlania-distro> si no sabe cuál es).
+2. Abra **Security → Advisories → Report a vulnerability** (reporte privado de vulnerabilidades
+   de GitHub, disponible en los repositorios públicos de `tlaniapbx`).
+3. Describa el problema, la versión de Tlania (`cat /etc/tlania-release` y
+   `dpkg -l 'tlania*'`), los pasos para reproducirlo y su impacto.
 
 El reporte queda visible solo para usted y para los mantenedores. Le responderemos en el mismo
 aviso de seguridad, coordinaremos la corrección y publicaremos el aviso cuando haya una versión
 corregida.
+
+Si no puede usar GitHub, escriba al contacto del proyecto, <taniapbx@gmail.com>, con el asunto
+"Seguridad Tlania" y la misma información; no la publique en ningún otro lugar.
 
 ## Versiones con soporte
 
