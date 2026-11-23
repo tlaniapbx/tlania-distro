@@ -22,6 +22,9 @@
 #   TLANIA_INSTALL_DIR      battery working directory on both hosts (default /root/tlania-install)
 #   ROLLBACK_SECRETS        (rollback) 0600 file GUI_ADMIN_PASSWORD=<the fresh target's own>: the
 #                           GUI login after --rollback joins rollback.txt (SKIP when unset)
+#   ROLLBACK_TCMAINT=1      (rollback) queue a tc-maint call file (schedtc.php) after the injected
+#                           failure; the outgoing spool and the rollback-outgoing-* quarantine
+#                           are listed in DIR/rollback-spool.out (FX-101)
 #   VM_BOX                  mailbox of R11 (default 7902, the battery's second extension): its
 #                           source PIN is read from the source's voicemail.conf (vm_pin.sh)
 #   KEEP_EXPORT=1           keep the local copy of the export (it holds secrets; default: deleted
@@ -277,7 +280,15 @@ st_rollback() {
     if [ "$DRY_RUN" != 1 ] && grep -q '^rc=0$' "$OUT/import-fail.out"; then
         echo "rollback: the injected failure did not fail the import" >&2; return 1
     fi
+    # FX-101: a tc-maint call file queued from the imported state must not survive the rollback;
+    # ROLLBACK_TCMAINT=1 queues one (schedtc.php, as the timeconditions dialplan does) before it
+    if [ "${ROLLBACK_TCMAINT:-0}" = 1 ]; then
+        capture target "queue a tc-maint call file from the imported state" "runuser -u asterisk -- /var/lib/asterisk/bin/schedtc.php 60 /var/spool/asterisk/outgoing 0; echo \"schedtc rc=\$?\"; ls -l /var/spool/asterisk/outgoing" "$OUT/rollback-spool.out" || return 1
+    fi
     capture target "tlania-import --rollback" "$IMPORT --rollback" "$OUT/rollback-run.out" || return 1
+    local spool="echo '== /var/spool/asterisk/outgoing'; ls -l /var/spool/asterisk/outgoing; for d in /var/lib/tlania/import/report/rollback-outgoing-*; do [ -d \"\$d\" ] || continue; echo \"== \$d\"; stat -c '%a %U:%G %n' \"\$d\"; ls -l \"\$d\"; done"
+    if [ "$DRY_RUN" = 1 ]; then mig_root target "outgoing spool and quarantine after the rollback" "$spool"
+    else mig_root target "outgoing spool and quarantine after the rollback" "$spool" >> "$OUT/rollback-spool.out" 2>&1; fi
     snap_target snap-rollback
     mig_local "compare with the state before the import" sh -c "$($q "$MIG_HERE/compare.sh") --exact $($q "$OUT/snap-pre") $($q "$OUT/snap-rollback") > $($q "$OUT/rollback.txt")" || VERDICT_FAIL=1
     rollback_login || VERDICT_FAIL=1

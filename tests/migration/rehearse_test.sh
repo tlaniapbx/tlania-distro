@@ -43,6 +43,10 @@ check "TLANIA_IMPORT_BIN is pushed and used instead of the installed tool" "prin
 printf 'GUI_ADMIN_PASSWORD=Synthetic-Gui-9\n' > "$W/rbs"; chmod 600 "$W/rbs"
 o=$("${E[@]}" ROLLBACK_SECRETS="$W/rbs" bash "$H/rehearse.sh" --dry-run --out "$W/out" rollback 2>&1); r=$?
 check "rollback stage: the fresh target's GUI login is probed after --rollback, before the second import (rc=$r)" "[ $r = 0 ] && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'tlania-import --rollback:\|probe.sh GUI login after the rollback\|^DRY \[target as root\] tlania-import: ' | paste -sd,)\" = 'tlania-import --rollback:,probe.sh GUI login after the rollback,DRY [target as root] tlania-import: ' ] && printf '%s\n' \"\$o\" | grep -q 'gui-login-after-rollback' && ! printf '%s\n' \"\$o\" | grep -q Synthetic-Gui-9"
+o=$("${E[@]}" ROLLBACK_TCMAINT=1 bash "$H/rehearse.sh" --dry-run --out "$W/out" rollback 2>&1); r=$?
+check "ROLLBACK_TCMAINT=1: a tc-maint call file is queued after the injected failure, the spool and quarantine are listed after --rollback (rc=$r)" "[ $r = 0 ] && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'TLANIA_IMPORT_FAIL_AT=sqlite\|schedtc.php 60 /var/spool/asterisk/outgoing\|tlania-import --rollback:\|rollback-outgoing-' | paste -sd,)\" = 'TLANIA_IMPORT_FAIL_AT=sqlite,schedtc.php 60 /var/spool/asterisk/outgoing,tlania-import --rollback:,rollback-outgoing-' ]"
+o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" rollback 2>&1); r=$?
+check "rollback without ROLLBACK_TCMAINT queues no call file but still lists the spool (rc=$r)" "[ $r = 0 ] && ! printf '%s\n' \"\$o\" | grep -q schedtc.php && printf '%s\n' \"\$o\" | grep -q rollback-outgoing-"
 o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" snap-pre 2>&1); r=$?
 check "snap-pre: the probe (GUI login writes acl.db) runs before the snapshot (rc=$r)" "[ $r = 0 ] && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'probe.sh facts\|snapshot of the target (snap-pre)' | paste -sd,)\" = 'probe.sh facts,snapshot of the target (snap-pre)' ]"
 o=$("${E[@]}" ROLLBACK_SECRETS="$W/missing" bash "$H/rehearse.sh" --dry-run --out "$W/out" rollback 2>&1); r=$?

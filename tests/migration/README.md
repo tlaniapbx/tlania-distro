@@ -44,6 +44,7 @@ Variables (como `tlaniaPBX/tests/real-server/vm.sh`):
 | `BATTERY`, `TLANIA_INSTALL_DIR` | `vm.sh` de la batería y su directorio de trabajo |
 | `VM_BOX` | buzón de R11 (por defecto 7902, la segunda extensión de la batería); su PIN se lee del `voicemail.conf` del origen y solo viaja en un archivo 0600 |
 | `ROLLBACK_SECRETS` | (etapa `rollback`) archivo 0600 `GUI_ADMIN_PASSWORD=` con la contraseña propia del Tlania nuevo: después de `--rollback` el inicio de sesión en la GUI se comprueba y su veredicto va a `rollback.txt` (SKIP sin la variable) |
+| `ROLLBACK_TCMAINT=1` | (etapa `rollback`) después del fallo inyectado pone en cola un archivo de llamada `tc-maint` (`schedtc.php`, como el plan de marcado de timeconditions) con el estado importado; la cola `/var/spool/asterisk/outgoing` y la cuarentena `rollback-outgoing-*` se listan en `rollback-spool.out` (FX-101) |
 | `GUI_PASS_FILE`, `SOURCE_GUI_PASS_FILE` | (`gui_restore.sh`) contraseña de admin del Tlania nuevo y la del respaldo (R7) |
 | `ALLOW_TZ_MISMATCH=1` | la etapa `check` solo avisa (en lugar de fallar) si la zona horaria del origen y la del destino difieren (límite L12) |
 | `SOURCE_TZ` | (`load_source.sh`) zona horaria IANA que se pone en el origen antes de cargarlo, normalmente la del destino |
