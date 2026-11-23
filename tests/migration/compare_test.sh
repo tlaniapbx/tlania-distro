@@ -240,6 +240,24 @@ check "L7: settings descriptions of the installed TlaniaPBX: PASS mariadb-asteri
 printf 'asterisk\tdevices\tdescription\t2:1\n' >> "$KS/mariadb.tsv"; printf 'asterisk\tdevices\tdescription\t2:2\n' >> "$P/mariadb.tsv"
 o=$(cmp "$KS" "$P")
 check "L7 covers only tlaniapbx_settings.description: devices.description changed is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s) (known limits: L7)\$'"
+# L13 ampusers.password_sha1 (the import applies the AMI secret of the target to admin) and
+# L14 module_xml.time (time of the module cache): expected in the asterisk database only
+P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
+printf 'asterisk\tampusers\t#rows\t1\nasterisk\tampusers\tpassword_sha1\t1:11\nasterisk\tmodule_xml\t#rows\t2\nasterisk\tmodule_xml\ttime\t2:21\n' >> "$KS/mariadb.tsv"
+printf 'asterisk\tampusers\t#rows\t1\nasterisk\tampusers\tpassword_sha1\t1:12\nasterisk\tmodule_xml\t#rows\t2\nasterisk\tmodule_xml\ttime\t2:22\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "L13 and L14: admin AMI secret and module cache time: PASS mariadb-asterisk naming L13 L14" "printf '%s\n' \"\$o\" | grep -q '^PASS mariadb-asterisk: .*(known limits: L13 L14)\$' && printf '%s\n' \"\$o\" | grep -q '^  known L13: table ampusers: column password_sha1 changed' && printf '%s\n' \"\$o\" | grep -q '^  known L14: table module_xml: column time changed'"
+printf 'asterisk\tampusers\tusername\t1:31\n' >> "$KS/mariadb.tsv"; printf 'asterisk\tampusers\tusername\t1:32\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "L13 covers only ampusers.password_sha1: ampusers.username changed is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s) (known limits: L13 L14)\$' && printf '%s\n' \"\$o\" | grep -q '^  - table ampusers: column username changed'"
+P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
+printf 'asterisk\tmodule_xml\t#rows\t2\nasterisk\tmodule_xml\tdata\t2:41\n' >> "$KS/mariadb.tsv"; printf 'asterisk\tmodule_xml\t#rows\t2\nasterisk\tmodule_xml\tdata\t2:42\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "L14 covers only module_xml.time: module_xml.data changed is a FAIL without a known limit" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s)\$'"
+P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
+printf 'asteriskcdrdb\tampusers\t#rows\t1\nasteriskcdrdb\tampusers\tpassword_sha1\t1:11\n' >> "$KS/mariadb.tsv"; printf 'asteriskcdrdb\tampusers\t#rows\t1\nasteriskcdrdb\tampusers\tpassword_sha1\t1:12\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "L13 applies to the asterisk database only: another database's ampusers.password_sha1 is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asteriskcdrdb: 1 difference(s)\$'"
 
 echo "# compare.sh --exact (rollback)"
 # the system part of --system reads systemctl, nft, ip and hostname: stubs keep it hermetic
