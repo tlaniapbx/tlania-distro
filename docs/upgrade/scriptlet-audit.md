@@ -13,7 +13,7 @@ disabled, the PHP-FPM pool switched back to `apache`. This is the RED that the b
 
 ## 1. Transaction order (observed, rpm 4.19.1.1 / dnf 4 on AlmaLinux 10)
 
-Probe: `tests/upgrade/scriptlet_order_probe.sh` (echo-only packages `probe-oldfw`,
+Probe (retired with the EL bridge plan, FX-56; recover it from commit 047cb3c): `scriptlet_order_probe.sh` (echo-only packages `probe-oldfw`,
 `probe-oldmod` Requires oldfw, `probe-newfw`/`probe-newmod` with `Obsoletes` + `Provides`, plus
 triggers and file triggers). Observed order of one `dnf install probe-newfw probe-newmod`:
 
@@ -140,7 +140,7 @@ No `%preun`/`%postun`: S. Its erase removes `/usr/src/issabelPBX` and the web fi
 
 ## 3. RED reproduction (observed 2026-11-21)
 
-`tests/upgrade/obsoletion_red.sh RPM_DIR OUT_DIR` in `tlania-sysd:el10` (AlmaLinux 10 +
+`obsoletion_red.sh RPM_DIR OUT_DIR` (retired with the EL bridge plan, FX-56; commit 047cb3c) in `tlania-sysd:el10` (AlmaLinux 10 +
 systemd, privileged), EPEL + CRB + Remi `php:remi-8.5`, the 20 component RPMs with the VM's exact
 NEVRAs (issabelPBX 2.12.0-22 and system 5.0.0-25 rebuilt from the frozen PBX workspace HEAD,
 the rest from `tlania-lab/rpms-issabel-final`) + tlania-asterisk 24.0.0-2, installed as the VM
@@ -202,11 +202,6 @@ To keep in mind for the rename and the bridge itself:
   `--prepare` must check the spool, `--finish` must remove any `*_delete.sql` left there.
 
 ## Reproduce
-```
-tests/upgrade/scriptlet_order_probe.sh OUT          # ~75 s, PASS = order of §1
-tests/upgrade/obsoletion_red.sh RPM_DIR OUT         # ~35 min first run (commits tlania-red:installed), exit 1 = RED
-REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT # ~2 min from the committed image
-CONTROL=1 REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT   # negative control, exit 0
-BRIDGE_RPMS=dir REUSE=1 tests/upgrade/obsoletion_red.sh RPM_DIR OUT   # T7.2: must exit 0
-```
-Needs `sudo docker`, network for the repositories; scratch outside every repo.
+The probes (`tests/upgrade/scriptlet_order_probe.sh`, `obsoletion_red.sh`, `obsoletion_red_inside.sh`,
+`make_stub_specs.py`) belonged to the retired EL bridge plan and were removed (FX-56); they are in
+commit 047cb3c of tlania-distro.
