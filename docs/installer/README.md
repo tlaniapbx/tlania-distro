@@ -354,17 +354,19 @@ F8 (FX-97): the firmware sometimes never starts the installer from the AHCI DVD 
 the serial port: `Unexpected return from initial read: Device Error, buffersize 0`,
 `Failed to load image \EFI\BOOT\grubx64.efi: Device Error`, then
 `BdsDxe: No bootable option or device was found`). Each install attempt showing that text, or
-whose `disk.qcow2` is still unwritten after `--f8-window` seconds (default 300), is stopped at
-once, its serial log kept as `RUN_DIR/serial-install-f8-N.log`, and retried up to
+whose `disk.qcow2` is still unwritten after `--f8-window` seconds (default 300; values below 60
+are refused), is stopped at once, its serial log kept as `RUN_DIR/serial-install-f8-N.log`, and retried up to
 `--f8-retries` times (default 2). After the last one `summary.txt` reads
 `F8: firmware could not read the installer from the DVD`,
 `failure class: harness/firmware (F8), not a product failure` and `result RED`, and the exit
 code is 3 (1 for every other failure): rerun the row, it says nothing about the ISO. A disk
-that was written and then stalls is an install failure, never F8.
+that was written and then stalls is an install failure, never F8. Ctrl-C (SIGINT), SIGTERM or
+SIGHUP during the install stops that attempt's QEMU, keeps `disk.qcow2` and the serial log,
+stamps `install-interrupted` in `timings.txt` and exits 128+signal.
 
 `--cdrom-bus scsi` attaches the ISO and the answers disc to one virtio-scsi controller
-(`scsi-cd`, the ISO at SCSI id 0 with `bootindex=0`, the answers disc at id 1) instead of the
-default AHCI ports (`--cdrom-bus ahci`, unchanged); `summary.txt` names a non-default bus. It is
+(`scsi-cd`, the ISO at SCSI id 0 with `bootindex=0` and no `-boot order`, the answers disc at
+id 1) instead of the default AHCI ports (`--cdrom-bus ahci`, unchanged, `-boot order=dc`); `summary.txt` names a non-default bus. It is
 the FX-97 experiment: OVMF reads the DVD through VirtioScsiDxe there instead of the AHCI driver
 whose command timeout ends in F8.
 
