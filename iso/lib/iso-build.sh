@@ -119,7 +119,10 @@ check_closure() {
             "$tl_uri"/*)  origin=tlania ;;
             *) die "package $file comes from a third origin: $uri" ;;
         esac
-        [ -n "$size" ] && [ -n "$hash" ] || die "malformed --print-uris line for $file"
+        # apt prints no hash at all for an index without MD5Sum fields (trixie-security, seen
+        # 2026-11-22); the hash that counts is the SHA256 of the signed index, checked below
+        [[ $size =~ ^[0-9]+$ ]] || die "malformed --print-uris line for $file"
+        : "${hash:=}"
         want=$(awk -F'\t' -v f="$file" '$1 == f {print $2; exit}' "$idx")
         [[ $want =~ ^[0-9a-f]{64}$ ]] || die "no SHA256 in the signed index for $file"
         [ -f "$dir/$file" ] || die "package $file missing from the downloaded closure"
