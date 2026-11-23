@@ -5,12 +5,10 @@
 #    checked with apt-cache in an unprivileged apt tree (needs network to deb.debian.org;
 #    TLANIA_TEST_OFFLINE=1 skips this part and says so);
 # 2. no component (pre-rename) name in the installer scripts: iso/ and netinstall/, except
-#    iso/lists/component-names.conf (the mapping itself) and iso/prototypes/ (EL10 record,
-#    dropped from main by Phase 17);
+#    iso/lists/component-names.conf (the mapping itself);
 # 3. the package debconf answers have one file, iso/preseed/debconf-product.cfg: the preseed
 #    includes it and the netinstall applies it (that half waits for the Debian netinstall,
 #    T17.4, and is reported as such while the script is still the EL10 one).
-# The pinned-package copy checks of the EL10 version are gone with pinned-packages.list.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 # shellcheck source=iso/lib/iso-build.sh
@@ -45,7 +43,7 @@ fi
 
 # --- 2. no pre-rename component name in the installer scripts
 hits=$(cd "$d" && grep -rniE 'issabel' iso netinstall 2>/dev/null |
-    grep -vE '^iso/lists/component-names\.conf:|^iso/prototypes/|^iso/tests/lists_test\.sh:')
+    grep -vE '^iso/lists/component-names\.conf:|^iso/tests/lists_test\.sh:')
 if [ -z "$hits" ]; then ok "no component (pre-rename) name in iso/ and netinstall/"
 else bad "component names outside iso/lists/component-names.conf:"; echo "$hits"; fi
 # the mapping itself holds the Debian/Tlania names (FX-86): no Issabel name left in it

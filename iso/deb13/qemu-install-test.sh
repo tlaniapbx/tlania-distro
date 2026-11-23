@@ -2,7 +2,7 @@
 # S-ISO spike (T13.3), extended for the production ISO of T17.1/T17.2: install/boot test of a
 # remastered ISO in LOCAL QEMU (throwaway guests under $SPIKE/vm, max 1.5G RAM, no network at
 # all, nothing touches the Proxmox lab). The automated install matrix of Phase 17 is
-# iso/test-install.sh (T17.5); this driver stays the quick local check.
+# lab/qemu-iso-install.sh (T17.5); this driver stays the quick local check.
 #
 #   iso/deb13/qemu-install-test.sh VARIANT MODE [ISO]
 #

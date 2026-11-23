@@ -1,7 +1,7 @@
 #!/bin/bash
 # shellcheck disable=SC2016  # the bash -c bodies below expand on the guest, in the child shell
 # guest-checks.sh: checks of an installed Tlania system (Debian 13), run as root on the guest
-# after the first boot (bash -s over SSH, from iso/test-install.sh or by hand: T17.5b). Prints
+# after the first boot (bash -s over SSH, from lab/qemu-iso-install.sh or by hand: T17.5b). Prints
 # PASS/FAIL/INFO lines and ends with "RESUMEN: PASS=n FAIL=m".
 #
 #   guest-checks.sh PWFILE [CPU_ROW] [FIRMWARE_ROW]

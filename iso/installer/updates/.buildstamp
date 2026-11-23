@@ -1,9 +1,0 @@
-[Main]
-Product=Tlania
-Version=10.3
-BugURL=https://github.com/tlaniapbx/tlania-distro/issues
-IsFinal=True
-UUID=@UUID@
-Variant=BaseOS
-[Compose]
-Lorax=@LORAX@
