@@ -1,12 +1,12 @@
 # Migración desde Issabel
 
-Los datos de un Issabel (o de la línea anterior de Tlania, instalada con paquetes RPM) pasan a un
+Los datos de un Issabel (o de un Tlania anterior) pasan a un
 Tlania nuevo sobre Debian 13 en dos pasos: `tlania-export` en el sistema antiguo y `tlania-import`
-en el Tlania nuevo. **No hay actualización en sitio** de RPM a Debian: el sistema antiguo solo se
+en el Tlania nuevo. **No hay actualización en sitio**: el sistema antiguo solo se
 lee, nunca se modifica, y volver atrás consiste en seguir usándolo.
 
-> **Ensayado en laboratorio, no en producción.** El procedimiento se ensayó con una línea RPM de
-> Tlania sobre AlmaLinux 10 y con los respaldos de un Issabel modernizado sobre AlmaLinux 10. Issabel 4
+> **Ensayado en laboratorio, no en producción.** El procedimiento se ensayó con un sistema Tlania de
+> desarrollo y con los respaldos de un Issabel 5 de laboratorio con PHP 8. Issabel 4
 > e Issabel 5 son de mejor esfuerzo: la exportación se probó en contenedores, la importación no se ha
 > ensayado. Haga primero una prueba completa en un equipo aparte.
 
@@ -29,8 +29,8 @@ lee, nunca se modifica, y volver atrás consiste en seguir usándolo.
 
 | Origen | Estado |
 |---|---|
-| Línea RPM de Tlania sobre AlmaLinux 10 | Ensayado de extremo a extremo (exportación, importación, comprobaciones) |
-| Issabel modernizado sobre AlmaLinux 10 | Ensayado a partir de sus respaldos (bases de datos, SQLite y `/etc/asterisk`); `tlania-export` no se ejecutó en ese sistema |
+| Tlania de desarrollo (anterior a Debian 13) | Ensayado de extremo a extremo (exportación, importación, comprobaciones) |
+| Issabel 5 de laboratorio con PHP 8 | Ensayado a partir de sus respaldos (bases de datos, SQLite y `/etc/asterisk`); `tlania-export` no se ejecutó en ese sistema |
 | Issabel 5 sobre Rocky Linux 8 | Mejor esfuerzo: `tlania-export` probado en contenedores; importación no ensayada |
 | Issabel 4 sobre CentOS 7 | Mejor esfuerzo: igual que Issabel 5 |
 | Elastix u otros sistemas | No admitido: `tlania-export` se niega si no encuentra `/etc/issabel.conf` ni `/etc/tlania.conf` |
@@ -49,7 +49,7 @@ lee, nunca se modifica, y volver atrás consiste en seguir usándolo.
 | Archivos de aprovisionamiento de teléfonos (`/tftpboot`) | Se copian a `/srv/tftp` |
 | `/etc/tlania.conf`, `/etc/issabel.conf`, `manager.conf`, contraseñas de MariaDB, de AMI/ARI y de Cyrus, secreto de la API | **No se copian**: Tlania conserva los suyos |
 | Módulos fuera de alcance (call center, Asternic, SugarCRM, vtiger, A2Billing), DAHDI, identidad de red, tareas cron propias, firewall de serie (firewalld o iptables), módulos de la interfaz sin paquete | **Solo se informan** en `report/` de la exportación y en el informe de la importación |
-| Usuarios del sistema operativo, SELinux, lista de paquetes, configuración de PHP, Apache y MariaDB, sesiones, registros | **No se migran** |
+| Usuarios del sistema operativo, políticas de seguridad del sistema, lista de paquetes, configuración de PHP, Apache y MariaDB, sesiones, registros | **No se migran** |
 
 La lista completa, con las rutas de origen y destino de cada elemento, está en el
 [inventario del estado](../migration/state-inventory.md) y en el
@@ -72,7 +72,7 @@ La lista completa, con las rutas de origen y destino de cada elemento, está en 
   `/var/lib/tlania/import/restore-point`.
 - **Una ventana sin llamadas en Tlania.** Asterisk se detiene durante la importación.
 - **`tlania-export` en el sistema antiguo.** Es un único script de bash sin dependencias de Tlania.
-  Cópielo desde el Tlania nuevo (`/usr/bin/tlania-export`) `<<T18.2: instalado por el paquete tlania-framework>>`:
+  Cópielo desde el Tlania nuevo (`/usr/bin/tlania-export`, paquete `tlania-framework`):
   `scp <usuario>@<servidor>:/usr/bin/tlania-export /root/` y `chmod 0700 /root/tlania-export`.
   Se ejecuta como `root`.
 
@@ -236,10 +236,10 @@ not-installed` y `WARNING <código> <elemento> <texto>`. El registro está en
 
 ## Tiempos y espacio medidos
 
-Medidos en el ensayo de la fase 18 (equipos virtuales, datos de prueba pequeños); los tiempos
+Medidos en el ensayo de migración (equipos virtuales, datos de prueba pequeños); los tiempos
 crecen con el tamaño de los buzones, las grabaciones y los CDR.
 
-| Paso | Línea RPM de Tlania (QEMU, disco HDD) | La misma, contenedor en Proxmox (SSD) | Respaldos de Issabel modernizado (QEMU) |
+| Paso | Tlania de desarrollo (máquina virtual, disco mecánico) | El mismo, contenedor (SSD) | Respaldos de Issabel 5 de laboratorio (máquina virtual) |
 |---|---|---|---|
 | Instalación de Tlania + primer arranque | — | ~11 min | — |
 | `tlania-export` | 27 s, 70 926 975 bytes (71 MB) | 31 s, 71 MB | 104 s con el auxiliar del ensayo, 3,2 MB |
@@ -296,7 +296,7 @@ Detalle y registro del ensayo: [límites conocidos de la migración](../migratio
 | Reversión idéntica (62 de 62) | `docs/migration/known-limits.md` ("Medidas"); `phase-18-migration.md` T18.5 |
 | Sesiones que no pasan | `docs/migration/state-inventory.md` §14 |
 | `chan_sip` deshabilitado en Asterisk 24 | [Troncales](12-troncales.md#equivalencias-chan_sip--pjsip) |
-| `nft list table inet tlania` | [Primer arranque](06-primer-arranque.md) (fuentes) |
+| `nft list table inet tlania` | [Primer arranque](06-primer-arranque.md#comprobaciones) |
 
 Órdenes del ensayo: `tlania-export --output DIR --dry-run`, `tlania-export --output DIR`,
 `sha256sum -c` en los dos lados, `tlania-import --dry-run`, `tlania-import` y
@@ -308,6 +308,5 @@ vienen de `--help` y de las pruebas de las herramientas.
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T18.2: instalado por el paquete tlania-framework>>` (`/usr/bin/tlania-export` en Tlania; la descarga firmada aparte espera a T16.3) | T18.2 (empaquetado de `tlania-export`) |
 | Ensayo con un Issabel 5 real (fuente (c)) | T18.5 / T19.5 |
 | Cada orden de esta página ejecutada tal como está escrita | T18.6 (verificación) |

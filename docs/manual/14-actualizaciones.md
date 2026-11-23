@@ -21,7 +21,7 @@ Asterisk (ver abajo).
 |---|---|
 | Actualizaciones de seguridad de Debian (`Debian-Security`) | Solas, cada día, con `unattended-upgrades` |
 | Resto de actualizaciones de Debian | Cuando el administrador ejecuta `apt` |
-| Paquetes de Tlania (origen `Tlania`) | Solo cuando el administrador actualiza: página de actualizaciones de la interfaz web o `apt` |
+| Paquetes de Tlania (origen `Tlania`) | Solo cuando el administrador actualiza: **Sistema → Actualizaciones → Paquetes** (*System → Updates → Packages*) o `apt` |
 | Núcleo con DAHDI instalado (`tlania-dahdi-dkms`) | Nunca de forma automática |
 | Reinicio del equipo | Nunca automático |
 | Reinicio de Asterisk | Nunca automático: queda la marca «reinicio pendiente» |
@@ -49,8 +49,9 @@ El origen de Tlania está en `/etc/apt/sources.list.d/tlania.sources` (formato d
 
 - Los paquetes del origen `Tlania` tienen prioridad 600 (`/etc/apt/preferences.d/tlania`): ganan a
   cualquier paquete de Debian con el mismo nombre.
-- Cambiar de canal es cambiar `Enabled:` en la estrofa correspondiente, a mano o desde la interfaz
-  web. Una actualización de `tlania-release` conserva sus cambios en ese archivo.
+- Cambiar de canal es cambiar `Enabled:` en la estrofa correspondiente, a mano o desde
+  **Sistema → Canal Beta** (*System → Beta Channel*), que activa o desactiva la suite
+  `tlania-13-testing`. Una actualización de `tlania-release` conserva sus cambios en ese archivo.
 - No se promete una ruta de actualización entre compilaciones alpha más allá de `apt full-upgrade`;
   una compilación alpha puede exigir reinstalar.
 
@@ -85,27 +86,4 @@ apt install tlania-framework=<versión>       # apt pide confirmar el cambio a u
 ```
 
 Más detalle (cómo llega un arreglo a `tlania-13-testing`, núcleo con DAHDI):
-[`../release/updates.md`](../release/updates.md).
-
-## Fuentes
-
-| Dato o comando | Fuente |
-|---|---|
-| Base Debian sin modificar; Tlania solo añade sus paquetes | `odd/tasks/tlania-debian13.md` D23; `docs/release/updates.md:7-9` |
-| Tabla de qué se actualiza solo; reinicios | `docs/release/updates.md:13-22` (T16.4); `odd/tasks/tlania-debian13.md` D46 |
-| Archivos de la política y prueba (`apt-config dump`, needrestart sin reiniciar el stub `asterisk.service`) | `docs/release/updates.md:26-43`; `odd/tasks/tlania-debian13/phase-16-apt-repo-release.md` T16.4 Evidencia (28c886c: 8/0) |
-| `tlania.sources`: estrofas, `Signed-By`, `Enabled:` | `tlania-release/src/tlania.sources:1-16`; `phase-16-apt-repo-release.md` T16.1 |
-| Prioridad 600 | `phase-16-apt-repo-release.md` T16.1 (`src/tlania.pref`) |
-| `apt-get update` con el origen firmado y `tlania.sources`: 0, prioridad 600, índice alterado rechazado | `phase-16-apt-repo-release.md` T16.1 Evidencia (28c886c, ejecución 44982618963) |
-| Cambio de canal conservado al actualizar (ucf) | `phase-16-apt-repo-release.md` T16.1 Evidencia; `docs/release/repository.md:186-192` |
-| Sin ruta prometida entre compilaciones alpha; `apt full-upgrade` | `docs/release/updates.md:66-75` |
-| Huella y anillo de claves | `docs/release/key-rotation.md:14,18`; `odd/tasks/tlania-debian13.md` D35; `docs/debian/spikes/S-KEY.md` |
-| Renovación de la clave por el paquete del anillo | `docs/release/key-rotation.md:99-106` |
-| Reiniciar Asterisk; volver a una versión anterior | `docs/release/updates.md:77-99` |
-
-## Marcadores pendientes
-
-| Marcador | Lo completa |
-|---|---|
-| `apt update` + `apt full-upgrade` ejecutados en la VM instalada contra el repositorio publicado | T19.3 |
-| Comprobación de la política en el sistema de costura (`Origins-Pattern` = 1, Asterisk sin reinicio tras `apt-get upgrade`) | T15.5 |
+[política de actualizaciones](../release/updates.md).

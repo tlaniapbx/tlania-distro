@@ -8,7 +8,8 @@ Tlania protege la central con tres piezas que trabajan juntas: su **firewall** (
 ## Firewall
 
 El primer arranque lo activa ([Primer arranque](06-primer-arranque.md)). Se administra en
-**Security → Firewall → Firewall Rules** y **Define Ports**. `tlania-firewall.service` vuelve a
+**Seguridad → Cortafuegos → Reglas del Cortafuegos** y **Definir Puertos** (*Security → Firewall →
+Firewall Rules* y *Define Ports*). `tlania-firewall.service` vuelve a
 cargar las reglas desde la base `/var/www/db/iptables.db` en cada arranque.
 
 Orden de evaluación de la entrada: lista blanca, bloqueos de fail2ban (cortan también las
@@ -26,8 +27,15 @@ administrador. La tabla cubre IPv4 e IPv6.
 | IAX | UDP 4569 (y 5036, IAX1) |
 | MGCP | UDP 2727 |
 | XMPP | TCP 5222 |
+| OpenFire | TCP 9090 |
 | Correo | TCP 25, 110, 143, 993, 995 |
-| DNS / TFTP | UDP 53 / UDP 69 |
+| TFTP | UDP 69 (aprovisionamiento de teléfonos) |
+| DNS | Respuestas UDP desde el puerto 53 |
+
+**WebRTC y envío de correo autenticado:** en una instalación nueva, las reglas por defecto no abren
+TCP 8088-8089 ([WebRTC](13-webrtc.md)) ni TCP 587 ([Correo](11-correo.md)). Si los usa, defina el
+puerto en **Definir Puertos** y agregue una regla de entrada que lo acepte en **Reglas del
+Cortafuegos**, limitada a las redes que lo necesitan.
 
 **Recomendación:** limite SSH, la web y SIP a las redes que los necesitan (oficinas, proveedor
 SIP) en lugar de "cualquier origen".
@@ -46,7 +54,7 @@ quitar el paquete (`remove`) borra la tabla `inet tlania`.
 
 ## fail2ban
 
-Menú **Security → Fail2Ban** (**Admin**, **Banned IPs**). fail2ban viene de Debian con sus valores
+Menú **Seguridad → Fail2Ban** (**Administrador** e **IPs Bloqueadas**; *Admin* y *Banned IPs*). fail2ban viene de Debian con sus valores
 por defecto (la jaula `sshd` lee el journal de systemd). Tlania agrega sus jaulas en
 `/etc/fail2ban/jail.d/tlania.conf`, todas con la acción `nftables-tlania`, que pone las direcciones
 en los conjuntos `f2b_v4` y `f2b_v6` de la tabla `inet tlania`.
@@ -57,8 +65,8 @@ en los conjuntos `f2b_v4` y `f2b_v6` de la tabla `inet tlania`.
 
 - La interfaz web cambia las jaulas solo a través de un ayudante que valida los valores; el
   archivo lo gestiona `ucf`, así que una actualización conserva sus cambios.
-- **Lista blanca:** los teléfonos y equipos de confianza van en **Security → Firewall → White
-  List**; la lista blanca se evalúa antes de los bloqueos de fail2ban. Un teléfono mal configurado
+- **Lista blanca:** los teléfonos y equipos de confianza van en **Seguridad → Cortafuegos → Lista
+  Blanca** (*White List*); la lista blanca se evalúa antes de los bloqueos de fail2ban. Un teléfono mal configurado
   puede fallar registros y terminar baneado.
 - Comprobar la configuración:
 
@@ -79,7 +87,8 @@ socket path`: el servidor tarda unos segundos en quedar listo; vuelva a intentar
 
 ## Portknock
 
-Menú **Security → Firewall → Port Knocking Interfaces** y **Port Knocking Users**. Un usuario
+Menú **Seguridad → Cortafuegos → Interfaces Golpeo de Puertos** y **Usuarios Golpeo de Puertos**
+(*Port Knocking Interfaces* y *Port Knocking Users*). Un usuario
 autorizado envía su secuencia de golpes y el firewall le abre los puertos configurados durante un
 tiempo. El servicio es `tlania-portknock`.
 
@@ -89,33 +98,7 @@ tiempo. El servicio es `tlania-portknock`.
 
 ## GeoIP
 
-**Security → Firewall → GeoIP KEY** y **GeoIP Map**: el filtrado por país carga los países como
+**Seguridad → Cortafuegos → GeoIP KEY** y **Mapa GeoIP** (*GeoIP Map*): el filtrado por país carga los países como
 conjuntos nftables desde el CSV GeoLite2-Country (`/usr/share/GeoIP/GeoLite2-Country-CSV`), que
 necesita una clave gratuita de MaxMind. Sin esos datos las reglas por país se omiten con un aviso y
 el resto del firewall carga.
-
-## Fuentes
-
-| Dato o comando | Fuente |
-|---|---|
-| Tabla `inet tlania`, carga atómica, orden de entrada, IPv4 e IPv6 | `tlania-security/README.md:27-33` |
-| Restauración en cada arranque desde `iptables.db` | `tlania-security/setup/usr/lib/systemd/system/tlania-firewall.service:1-3,19` |
-| Único firewall cargado en Debian | `tlania-firstboot/README.md:119-123` |
-| Puertos por defecto | `tlania-security/setup/db/install/iptables/1_schema.sql:38-56` |
-| Regla nueva antes del rechazo general | `tlania-security/README.md:131` |
-| `systemctl is-active tlania-firewall`, `nft list table inet tlania`, `fail2ban-client -t` (ejecutados en `tlania/base:deb13` con systemd, lifecycle 36/0) | `tlania-security/tests/deb_lifecycle_test.sh:86-89`; `odd/tasks/tlania-debian13.md` L39 |
-| Recarga sin hueco al actualizar; `remove` borra la tabla; `jail.d/tlania.conf` con ucf | `tlania-security/README.md:85-91`; `tlania-security/tests/deb_lifecycle_test.sh:95-116` |
-| Jaulas, intentos, tiempo de baneo, `ignoreip` | `tlania-security/setup/etc/fail2ban/jail.d/tlania.conf:8-120` |
-| `roundcube-auth` | `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config:172-191` |
-| Acción `nftables-tlania`, conjuntos `f2b_v4`/`f2b_v6` | `tlania-security/setup/etc/fail2ban/action.d/nftables-tlania.conf:1-2` |
-| `sshd` sobre el journal en Debian; `banip`, `status`, `unbanip`; aviso del socket tras reiniciar | `docs/debian/spikes/S-F2B.md:40-62,96-98` |
-| Menús Security | `tlania-security/menu.xml:10-55` |
-| Nombre de interfaz `ens18` en una instalación de Debian 13 | `docs/debian/spikes/S-NET.md:40-41` |
-| `/etc/cron.d/tlania-portknock` | `tlania-security/README.md:92-93` |
-| GeoIP con conjuntos nft desde el CSV GeoLite2 | `tlania-security/README.md:39-41` |
-
-## Marcadores pendientes
-
-| Marcador | Lo completa |
-|---|---|
-| Bloques de comprobación ejecutados de nuevo en un sistema instalado desde la ISO, con las etapas de port knock de la batería | T19.2 |
