@@ -246,7 +246,7 @@ download() {
     rm -rf "$W/rt" && mkdir -p "$W/rt" && : > "$W/stub.log"
     (cd "$W/ws" && env -u GIT_CONFIG_COUNT PATH="$W/stub:$PATH" HOME="$W/home" GIT_CONFIG_NOSYSTEM=1 \
         STUB_LOG="$W/stub.log" STUB_OWNER=tlaniapbx STUB_TAG=v0.1.0-alpha.1 STUB_LS="$2" STUB_ANNOTATED="${3:-no}" \
-        SHA_C=$SHA_C SHA_T=$SHA_T REAL_GIT="$REAL_GIT" RUNNER_TEMP="$W/rt" OWNER="$OWNER" TAG="$1" GH_TOKEN=$TOKEN \
+        SHA_C=$SHA_C SHA_T=$SHA_T REAL_GIT="$REAL_GIT" RUNNER_TEMP="$W/rt" GITHUB_OUTPUT="$W/rt/output" OWNER="$OWNER" TAG="$1" GH_TOKEN=$TOKEN \
         bash --noprofile --norc -eo pipefail "$s") > "$W/download.out" 2>&1
 }
 mkdir -p "$W/home"
@@ -269,6 +269,14 @@ if [ -z "$(ls -A "$W/rt/tree-before" 2>/dev/null)" ] && ! grep -q '^git clone' "
 else bad "download: after a failed ls-remote nothing is cloned"; fi
 check "download: empty published repository (ls-remote exit 0, no output) -> exit 0, decided by the next step" download v0.1.0-alpha.1 empty
 if [ -z "$(ls -A "$W/rt/tree-before" 2>/dev/null)" ]; then ok "download: empty repository leaves tree-before empty"; else bad "download: empty repository leaves tree-before empty"; fi
+# FX-53: the published-site HEAD that collect saw goes to deploy as a job output
+check "download: empty repository -> step output site_head is empty (FX-53)" grep -qx 'site_head=' "$W/rt/output"
+if download v0.1.0-alpha.1 full && grep -qx "site_head=$SHA_C" "$W/rt/output"; then ok "download: step output site_head is the HEAD sha of git ls-remote (FX-53)"
+else bad "download: step output site_head is the HEAD sha of git ls-remote (FX-53)"; cat "$W/rt/output" 2>/dev/null; fi
+# shellcheck disable=SC2016 # literal workflow expressions
+check "job collect exports site_head from the download step (FX-53)" grep -qE '^      site_head: \$\{\{ steps\.download\.outputs\.site_head \}\}' "$wf"
+# shellcheck disable=SC2016
+check "job deploy receives needs.collect.outputs.site_head (FX-53)" grep -qE 'SITE_HEAD: \$\{\{ needs\.collect\.outputs\.site_head \}\}' "$wf"
 
 # FX-37: an empty published tree only with first_release: true
 # shellcheck disable=SC2016 # awk program
@@ -340,12 +348,17 @@ exec "$REAL_GIT" "${a[@]}"
 EOF
 chmod +x "$W/stub/gitd"
 mkdir -p "$W/dstub" && ln -sf "$W/stub/gitd" "$W/dstub/git"
-# deploy <first_release> <ref>: pushes $W/drt/tree to the bare repository $W/site.git
+# site_head: the commit main of the bare site repository is at (empty while it has none)
+site_head() { "$REAL_GIT" --git-dir="$W/site.git" rev-parse -q --verify refs/heads/main 2>/dev/null || true; }
+# deploy <first_release> <ref> [site HEAD seen by collect, default: the current one]: pushes
+# $W/drt/tree to the bare repository $W/site.git
 deploy() {
+    local seen
+    if [ $# -ge 3 ]; then seen=$3; else seen=$(site_head); fi
     : > "$W/stub.log"
     env PATH="$W/dstub:$PATH" HOME="$W/home" GIT_CONFIG_NOSYSTEM=1 STUB_LOG="$W/stub.log" STUB_OWNER=tlaniapbx \
         STUB_REMOTE="$W/site.git" REAL_GIT="$REAL_GIT" RUNNER_TEMP="$W/drt" OWNER="$OWNER" TAG=v0.1.0-alpha.1 \
-        FIRST_RELEASE="$1" RUN_REF="$2" TLANIA_REPO_DEPLOY_KEY=not-a-key \
+        TAG_RE="$TAG_RE" SITE_HEAD="$seen" FIRST_RELEASE="$1" RUN_REF="$2" TLANIA_REPO_DEPLOY_KEY=not-a-key \
         bash --noprofile --norc -eo pipefail "$s" > "$W/deploy.out" 2>&1
 }
 commits() { "$REAL_GIT" --git-dir="$W/site.git" rev-list --count main 2>/dev/null || echo 0; }
@@ -354,6 +367,10 @@ mkdir -p "$W/drt/tree/debian" && echo one > "$W/drt/tree/debian/a"
 refuse "deploy: empty site repository without first_release refused (FX-37)" deploy false refs/heads/main
 if [ "$(commits)" = 0 ]; then ok "deploy: the refused run pushed nothing"; else bad "deploy: the refused run pushed nothing"; fi
 refuse "deploy: run from another branch of tlania-distro refused (FX-38)" deploy true refs/heads/feature
+refuse "deploy: run from a non-release tag of tlania-distro refused (TAG_RE, FX-53)" deploy true refs/tags/el10-final
+refuse "deploy: run from a tag that only starts like a release tag refused (TAG_RE, FX-53)" deploy true 'refs/tags/v0.1.0;x'
+refuse "deploy: empty site seen by collect but a commit pushed since refused (FX-53)" deploy true refs/heads/main "$SHA_C"
+if [ "$(commits)" = 0 ]; then ok "deploy: the refused runs pushed nothing"; else bad "deploy: the refused runs pushed nothing"; fi
 if deploy true refs/heads/main && [ "$(commits)" = 1 ]; then ok "deploy: first release into the empty site repository -> one commit"
 else bad "deploy: first release into the empty site repository -> one commit"; cat "$W/deploy.out"; fi
 refuse "deploy: first_release: true on a site repository with commits refused" deploy true refs/heads/main
@@ -363,6 +380,15 @@ check "deploy: the unchanged tree is logged as nothing to commit" grep -qi 'noth
 echo two > "$W/drt/tree/debian/b"
 if deploy false refs/tags/v0.1.0-alpha.1 && [ "$(commits)" = 2 ]; then ok "deploy: changed tree -> one more commit"
 else bad "deploy: changed tree -> one more commit"; cat "$W/deploy.out"; fi
+# FX-53: someone pushed to the site between collect and deploy
+before=$(site_head)
+echo three > "$W/drt/tree/debian/c"
+refuse "deploy: site HEAD differs from the one collect saw -> refused (FX-53)" deploy false refs/heads/main "$SHA_C"
+if [ "$(site_head)" = "$before" ]; then ok "deploy: the refused run (site moved) pushed nothing"; else bad "deploy: the refused run (site moved) pushed nothing"; fi
+check "deploy: the refusal names the moved site HEAD" grep -q "$SHA_C" "$W/deploy.out"
+refuse "deploy: collect saw an empty site but it has commits now -> refused (FX-53)" deploy false refs/heads/main ''
+if deploy false refs/tags/v0.1.0-alpha.1 && [ "$(commits)" = 3 ]; then ok "deploy: site HEAD equal to the one collect saw -> pushed"
+else bad "deploy: site HEAD equal to the one collect saw -> pushed"; cat "$W/deploy.out"; fi
 check "deploy: .nojekyll is published" sh -c "'$REAL_GIT' --git-dir='$W/site.git' ls-tree --name-only main | grep -qx .nojekyll"
 
 summary

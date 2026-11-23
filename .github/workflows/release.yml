@@ -7,7 +7,8 @@
 #            commit), require a successful deb13 run on that exact commit, download its artifact,
 #            then repo/collect.sh checks every checksum. Also fetches the currently published tree,
 #            failing closed (FX-37): an error of git ls-remote stops the run, and an empty published
-#            tree is accepted only with first_release: true.
+#            tree is accepted only with first_release: true. The HEAD commit of the published tree it
+#            saw is the job output site_head (empty for an empty tlania-repo), checked by deploy.
 #            Credential: TLANIA_ARTIFACTS_TOKEN (fine-grained, read-only: Actions + Contents on the
 #            22 repositories of repo/components.list, tlania-sounds-es-mx included, and tlania-repo;
 #            not needed once they are public, T20.6). gh reads it from GH_TOKEN and git from a
@@ -21,7 +22,10 @@
 #            tools at the exact versions of that image (FX-39).
 #   verify   clean debian:13 container: only tlania-archive-keyring + tlania-release of this run,
 #            the tree served on 127.0.0.1, apt-get update (sqv) with no W:/E:, install tlania-branding.
-#   deploy   only when dry_run is false: pushes the tree to the host. Its last step alone holds
+#   deploy   only when dry_run is false: pushes the tree to the host. It applies the same ref
+#            check as collect (main or a TAG_RE tag of tlania-distro) and refuses to push when the
+#            host's HEAD is no longer the site_head collect saw: a push made in between is never
+#            overwritten (FX-53); start a new run then. Its last step alone holds
 #            the write credential (TLANIA_REPO_DEPLOY_KEY, deploy key with write access to
 #            tlaniapbx/tlania-repo) and trusts only GitHub's published host keys. The host follows
 #            D36 (docs/release/repository.md).
@@ -85,6 +89,9 @@ jobs:
     container:
       image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
     timeout-minutes: 60
+    outputs:
+      # HEAD of tlaniapbx/tlania-repo when collect read it (FX-53); empty for an empty repository
+      site_head: ${{ steps.download.outputs.site_head }}
     env:
       TAG: ${{ inputs.tag }}
       CHANNEL: ${{ inputs.channel }}
@@ -114,6 +121,7 @@ jobs:
             echo "::error::channel stable is refused while the version carries alpha (D21)"; exit 1
           fi
       - name: Download the deb13 artifacts of the tagged commits
+        id: download
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.TLANIA_ARTIFACTS_TOKEN }}
@@ -149,12 +157,17 @@ jobs:
           # repository exits 0 with no output, and the next step decides with first_release
           refs=$(git ls-remote "$url") || { echo "::error::git ls-remote $url failed: refusing to treat it as a first release"; exit 1; }
           if [ -n "$refs" ]; then
+            # the commit deploy must still find there (FX-53)
+            head=$(echo "$refs" | awk -F'\t' '$2 == "HEAD" {print $1; exit}')
+            [[ $head =~ ^[0-9a-f]{40}$ ]] || { echo "::error::git ls-remote $url gave no HEAD commit"; exit 1; }
             git clone -q --depth 1 "$url" "$RUNNER_TEMP/tree-before"
             rm -rf "$RUNNER_TEMP/tree-before/.git"
-            echo "published tree: $(echo "$refs" | head -1)"
+            echo "published tree: $head HEAD"
           else
+            head=
             echo "published tree: $OWNER/tlania-repo is empty"
           fi
+          echo "site_head=$head" >> "$GITHUB_OUTPUT"
       - name: Check the published tree against first_release
         shell: bash
         env:
@@ -351,7 +364,7 @@ jobs:
           EOF
 
   deploy:
-    needs: [publish, verify]
+    needs: [collect, publish, verify]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     environment: release
@@ -371,10 +384,13 @@ jobs:
           TLANIA_REPO_DEPLOY_KEY: ${{ secrets.TLANIA_REPO_DEPLOY_KEY }}
           FIRST_RELEASE: ${{ inputs.first_release }}
           RUN_REF: ${{ github.ref }}
+          SITE_HEAD: ${{ needs.collect.outputs.site_head }}
         run: |
           set -euo pipefail
+          # same check as collect (FX-38, FX-53)
           case $RUN_REF in
-            refs/heads/main | refs/tags/*) ;;
+            refs/heads/main) ;;
+            refs/tags/*) [[ ${RUN_REF#refs/tags/} =~ $TAG_RE ]] || { echo "::error::$RUN_REF is not a release tag of tlania-distro"; exit 1; } ;;
             *) echo "::error::deploy runs only from main or a release tag of tlania-distro (got $RUN_REF)"; exit 1 ;;
           esac
           k=$(mktemp -d)
@@ -391,7 +407,14 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $k/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$k/known_hosts -o GlobalKnownHostsFile=/dev/null"
           # fail closed (FX-37): no clone, no deploy; an empty repository only on the first release
           git clone -q --depth 1 "git@github.com:$OWNER/tlania-repo.git" "$k/site"
-          if git -C "$k/site" rev-parse -q --verify HEAD > /dev/null; then
+          # the tree was built on top of the site collect saw: a push made since then is never
+          # overwritten (FX-53)
+          now=$(git -C "$k/site" rev-parse -q --verify HEAD || true)
+          if [ "$now" != "$SITE_HEAD" ]; then
+            echo "::error::$OWNER/tlania-repo moved since collect (collect saw '${SITE_HEAD:-empty}', now '${now:-empty}'): refusing to overwrite it; start a new release run"
+            exit 1
+          fi
+          if [ -n "$now" ]; then
             [ "$FIRST_RELEASE" != true ] || { echo "::error::first_release is true but $OWNER/tlania-repo already has commits"; exit 1; }
           else
             [ "$FIRST_RELEASE" = true ] || { echo "::error::$OWNER/tlania-repo is empty and first_release is false"; exit 1; }
