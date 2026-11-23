@@ -53,6 +53,10 @@ cmpv() {
     echo "compare.sh:${bad}"; return 1
 }
 batok() { [ "$(bat "$1")" = 0 ]; }
+# known L7 (docs/migration/known-limits.md): install_amp adds the one tlaniapbx_settings key the
+# source lacked; accepted only as the import report states it ("N rows (imported N-1)")
+l7=$(sed -n 's/.*tlaniapbx_settings: \([0-9][0-9]*\) rows (imported \([0-9][0-9]*\)).*/\1 \2/p' "$T/import.out" 2> /dev/null | tail -n1)
+l7ok() { [ -n "$l7" ] && [ "$l7" = "$1 $2" ] && [ "$1" = $(($2 + 1)) ]; }
 
 # R1, R2: object counts
 eq R1 users devices
@@ -69,9 +73,11 @@ fi
 
 # R4: rows per table of every imported database = manifest (live tables >=)
 if [ -r "$T/manifest.json" ] && [ -r "$T/snap-dst/mariadb.tsv" ] && command -v python3 > /dev/null; then
-    out=$(python3 -I - "$T/manifest.json" "$T/snap-dst/mariadb.tsv" "$MAP" << 'EOF'
+    out=$(python3 -I - "$T/manifest.json" "$T/snap-dst/mariadb.tsv" "$MAP" "${l7:-}" << 'EOF'
 import json, sys
 m = json.load(open(sys.argv[1]))
+l7 = tuple(int(x) for x in sys.argv[4].split()) if len(sys.argv[4].split()) == 2 else None
+known = []
 rows = {}
 for l in open(sys.argv[2]):
     p = l.rstrip('\n').split('\t')
@@ -89,8 +95,10 @@ for d in m['mariadb']['databases']:
         got = rows.get((d['name'], name))
         n += 1
         if got is None: bad.append('%s.%s missing' % (d['name'], name))
+        elif name == 'tlaniapbx_settings' and l7 == (got, t['rows']) and got == t['rows'] + 1:
+            known.append('known L7: %s.%s %d = manifest %d + the key install_amp adds' % (d['name'], name, got, t['rows']))
         elif (got < t['rows']) if t.get('live') else (got != t['rows']): bad.append('%s.%s %d (manifest %d)' % (d['name'], name, got, t['rows']))
-print(('FAIL ' + '; '.join(bad[:10])) if bad else ('PASS %d tables equal to the manifest' % n))
+print(('FAIL ' + '; '.join(bad[:10])) if bad else ('PASS %d tables equal to the manifest' % n) + ''.join('; ' + k for k in known))
 EOF
 )
     res R4 "${out%% *}" "${out#* }"
@@ -113,6 +121,8 @@ fi
 # R8: tlaniapbx_settings rows = source; 0 unclassified issabel matches (T18.4 --scan)
 if [ "$(fa settings_table)" = tlaniapbx_settings ] && [ -n "$(ex settings_rows)" ] && [ "$(fa settings_rows)" = "$(ex settings_rows)" ] && [ "$(fa name_scan_rc)" = 0 ]; then
     res R8 PASS "tlaniapbx_settings $(fa settings_rows) rows; name scan clean"
+elif [ "$(fa settings_table)" = tlaniapbx_settings ] && [ -n "$(ex settings_rows)" ] && l7ok "$(fa settings_rows)" "$(ex settings_rows)" && [ "$(fa name_scan_rc)" = 0 ]; then
+    res R8 PASS "tlaniapbx_settings $(fa settings_rows) rows = source $(ex settings_rows) + the key install_amp adds (known L7, import report); name scan clean"
 else
     res R8 FAIL "settings table $(fa settings_table) rows $(fa settings_rows) (expected $(ex settings_rows)); tlania-name-migration --scan rc $(fa name_scan_rc)"
 fi

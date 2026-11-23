@@ -137,6 +137,9 @@ check "regenerar file (samples.db) is in sqlite.tsv but its item is not compared
 check "absent copiar item recorded (geoip-key)" "grep -qx 'geoip-key	#present	no' '$W/s1/counts.tsv'"
 check "astdb values are digests, never the value" "! grep -q 'sip:a' '$W/s1/astdb.tsv' && [ \"\$(wc -l < '$W/s1/astdb.tsv')\" = 3 ]"
 check "no secret content in the snapshot (synthetic password, key)" "! grep -rqE 'user:synthetic|KEY-synthetic|mysqlrootpwd' '$W/s1'"
+# a relative --out (as typed by hand on a target) must give the same files.tsv as an absolute one
+(cd "$W" && bash "$H/snapshot.sh" --side source --map "$W/map.tsv" --root "$S" --out s1rel --no-mariadb > /dev/null 2> "$W/s1rel.err"); rc=$?
+check "relative --out: rc 0, no error, files.tsv = the absolute run's (rc=$rc)" "[ $rc = 0 ] && [ ! -s '$W/s1rel.err' ] && diff -q '$W/s1/files.tsv' '$W/s1rel/files.tsv' > /dev/null"
 snap target "$T" "$W/d1"; rc=$?
 check "target snapshot runs, Debian column" "[ $rc = 0 ] && grep -qx 'family	debian' '$W/d1/meta.tsv' && grep -q '^tftp-root	SEP000000000001.cnf.xml	f' '$W/d1/files.tsv'"
 
