@@ -1,0 +1,161 @@
+#!/bin/bash
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in greps
+# snapshot_test.sh: the Debian snapshot rule of iso/build-iso.sh (FX-95). No network, no root, no
+# docker, no OpenPGP key. Needs bash, coreutils (GNU date), awk, python3 (JSON check only).
+#   bash iso/tests/snapshot_test.sh
+# 1. Helpers of iso/lib/iso-build.sh: snapshot_check (format, a real UTC time, not in the
+#    future), debian_archive, debian_uri/debian_sources (snapshot.debian.org URL form,
+#    Check-Valid-Until: no only with a snapshot, Debian archive keyring as the only trust),
+#    sources_archive_note (SOURCES.md) and sbom_archive_note (SPDX creationInfo.comment); the
+#    pinned TLANIA_DEBIAN_SNAPSHOT passes snapshot_check.
+# 2. build-iso.sh: a release build (no --lab-key) without --snapshot is refused for every
+#    --stage before anything is written, naming --snapshot and the pin; --no-snapshot-dev lets
+#    it through and build.log says the build is not reproducible; --snapshot is recorded in
+#    build.log; --snapshot with --no-snapshot-dev, a future stamp and an impossible date are
+#    refused. The lab mode without --snapshot is covered by iso/tests/lab_key_test.sh.
+set -u
+d=$(cd "$(dirname "$0")/../.." && pwd)
+pass=0 failed=0
+ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
+bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+unset GITHUB_ACTIONS CI
+# shellcheck source=iso/lib/iso-build.sh
+. "$d/iso/lib/iso-build.sh"
+STAMP=20261122T000000Z
+EPOCH=$(date -u -d '2026-11-22 00:00:00' +%s)
+
+# --- 1. helpers --------------------------------------------------------------------------------
+(snapshot_check "$STAMP" "$EPOCH") 2>/dev/null && ok "snapshot_check: $STAMP accepted at that very time" ||
+    bad "snapshot_check: $STAMP accepted at that very time"
+o=$( (snapshot_check "$STAMP" "$((EPOCH - 1))") 2>&1) && bad "snapshot_check: a stamp one second in the future is refused" ||
+    { printf '%s' "$o" | grep -q 'in the future' && ok "snapshot_check: a stamp one second in the future is refused" ||
+        bad "snapshot_check: future stamp message ($o)"; }
+for s in 20261131T000000Z 20261122T240000Z 20261122T006000Z; do
+    o=$( (snapshot_check "$s" "$((EPOCH * 2))") 2>&1) && bad "snapshot_check: $s (no such UTC time) refused" ||
+        { printf '%s' "$o" | grep -q 'not a valid UTC time' && ok "snapshot_check: $s (no such UTC time) refused" ||
+            bad "snapshot_check: $s message ($o)"; }
+done
+for s in 2026-11-22 20261122T000000 20261122t000000z '' '20261122T000000Z;x'; do
+    o=$( (snapshot_check "$s" "$EPOCH") 2>&1) && bad "snapshot_check: '$s' refused" ||
+        { printf '%s' "$o" | grep -q 'must look like 20261121T000000Z' && ok "snapshot_check: malformed '$s' refused" ||
+            bad "snapshot_check: '$s' message ($o)"; }
+done
+(snapshot_check "$TLANIA_DEBIAN_SNAPSHOT") 2>/dev/null &&
+    ok "the pinned TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT is a valid past stamp" ||
+    bad "the pinned TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT is a valid past stamp"
+
+[ "$(debian_archive "$STAMP")" = "snapshot.debian.org $STAMP" ] && ok "debian_archive names the snapshot" ||
+    bad "debian_archive names the snapshot ($(debian_archive "$STAMP"))"
+debian_archive '' | grep -q 'deb.debian.org live mirror, no snapshot (development build, not reproducible)' &&
+    ok "debian_archive without a stamp says live mirror, not reproducible" || bad "debian_archive without a stamp"
+
+debian_sources "$STAMP" > "$W/snap.sources"
+want=$(printf '%s\n' "https://snapshot.debian.org/archive/debian/$STAMP" "https://snapshot.debian.org/archive/debian-security/$STAMP")
+[ "$(sed -n 's/^URIs: //p' "$W/snap.sources")" = "$want" ] &&
+    ok "debian_sources STAMP: URIs are snapshot.debian.org/archive/{debian,debian-security}/STAMP" ||
+    { bad "debian_sources STAMP: snapshot URI form"; cat "$W/snap.sources"; }
+[ "$(sed -n 's/^Suites: //p' "$W/snap.sources" | tr '\n' ' ')" = "trixie trixie-security " ] &&
+    ok "debian_sources STAMP: suites trixie and trixie-security" || bad "debian_sources STAMP: suites"
+[ "$(grep -c '^Check-Valid-Until: no$' "$W/snap.sources")" -eq 2 ] &&
+    ok "debian_sources STAMP: Check-Valid-Until: no on both (an old snapshot's trixie-security Valid-Until has passed)" ||
+    bad "debian_sources STAMP: Check-Valid-Until: no on both"
+[ "$(grep -c '^Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp$' "$W/snap.sources")" -eq 2 ] &&
+    ! grep -qiE 'trusted|allow-insecure|allow-weak' "$W/snap.sources" &&
+    ok "debian_sources STAMP: signatures still checked against the Debian archive keyring only" ||
+    bad "debian_sources STAMP: Signed-By the Debian archive keyring, nothing trusted"
+debian_sources '' > "$W/live.sources"
+[ "$(sed -n 's/^URIs: //p' "$W/live.sources" | tr '\n' ' ')" = "http://deb.debian.org/debian http://deb.debian.org/debian-security " ] &&
+    ! grep -q 'Check-Valid-Until' "$W/live.sources" &&
+    ok "debian_sources without a stamp: deb.debian.org, Valid-Until enforced" || bad "debian_sources without a stamp"
+[ "$(debian_uri debian-security "$STAMP")" = "https://snapshot.debian.org/archive/debian-security/$STAMP" ] &&
+    ok "debian_uri: the prefix check_closure compares every downloaded URI with" || bad "debian_uri with a stamp"
+
+printf '# Código fuente\n\nTexto.\n\n## Paquetes\n\n| a |\n' > "$W/SOURCES.md"
+cp "$W/SOURCES.md" "$W/SOURCES-live.md"
+sources_archive_note "$W/SOURCES.md" "$STAMP"
+awk '/^## Archivo de Debian$/ {a = NR} /^## Paquetes$/ {p = NR} END {exit !(a && p && a < p)}' "$W/SOURCES.md" &&
+    grep -qF "snapshot.debian.org en la marca de tiempo \`$STAMP\`" "$W/SOURCES.md" &&
+    grep -qF "https://snapshot.debian.org/archive/debian/$STAMP/" "$W/SOURCES.md" &&
+    grep -qF "https://snapshot.debian.org/archive/debian-security/$STAMP/" "$W/SOURCES.md" &&
+    ok "SOURCES.md: 'Archivo de Debian' before the package table names the snapshot and both archive URLs" ||
+    { bad "SOURCES.md snapshot section"; cat "$W/SOURCES.md"; }
+sources_archive_note "$W/SOURCES-live.md" ''
+grep -q 'deb.debian.org en vivo, sin snapshot: construcción de desarrollo, no reproducible' "$W/SOURCES-live.md" &&
+    ok "SOURCES.md without a snapshot says live mirror, not reproducible" || bad "SOURCES.md live section"
+printf '# no table\n' > "$W/SOURCES-bad.md"
+(sources_archive_note "$W/SOURCES-bad.md" "$STAMP") 2>/dev/null && bad "SOURCES.md without '## Paquetes' is an error" ||
+    ok "SOURCES.md without '## Paquetes' is an error, never a silent skip"
+
+h() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
+{
+    printf '# fixture\n'
+    printf 'adduser\t3.152\tdebian\t%s\tadduser\t3.152\n' "$(h a)"
+} > "$W/packages.tsv"
+for m in snap live; do
+    (cd "$W" && SOURCE_DATE_EPOCH=1795300000 TLANIA_ISO_NAME=t-$m bash "$d/iso/sbom.sh" packages.tsv) >/dev/null 2>&1
+    s=''; [ "$m" = live ] || s=$STAMP
+    sbom_archive_note "$W/t-$m.spdx.json" "$s"
+done
+if python3 -I - "$W/t-snap.spdx.json" "$STAMP" <<'EOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+c = d["creationInfo"]["comment"]
+s = sys.argv[2]
+assert c.startswith("Debian packages: snapshot.debian.org " + s), c
+assert "https://snapshot.debian.org/archive/debian/" + s + "/" in c, c
+assert "https://snapshot.debian.org/archive/debian-security/" + s + "/" in c, c
+assert d["creationInfo"]["created"] == "2026-11-21T22:26:40Z"
+EOF
+then ok "SBOM: valid JSON, creationInfo.comment names the snapshot and both archive URLs"
+else bad "SBOM creationInfo.comment with the snapshot"; fi
+python3 -I -c 'import json,sys; c = json.load(open(sys.argv[1]))["creationInfo"]["comment"]; assert "no snapshot (development build, not reproducible)" in c, c' \
+    "$W/t-live.spdx.json" 2>/dev/null && ok "SBOM without a snapshot says not reproducible" || bad "SBOM live comment"
+
+# --- 2. build-iso.sh ---------------------------------------------------------------------------
+mkdir -p "$W/repo" "$W/net"
+: > "$W/net/debian-13.8.0-amd64-netinst.iso"
+bi() { # bi NAME [args...]: build-iso.sh on the empty fixtures (it dies at the netinst at the latest)
+    local n=$1; shift
+    bash "$d/iso/build-iso.sh" --no-container --repo "$W/repo" --out "$W/out-$n" \
+        --netinst "$W/net/debian-13.8.0-amd64-netinst.iso" --cd-keyring "$W/none.gpg" "$@" > "$W/$n.log" 2>&1
+}
+for st in input closure pool iso; do
+    keys=(); [ "$st" = input ] || [ "$st" = closure ] || keys=(--keys "$W/keys")
+    bi "nosnap-$st" --stage "$st" "${keys[@]}" && bad "release build without --snapshot (--stage $st) refused" ||
+        { grep -q 'a release build needs --snapshot STAMP' "$W/nosnap-$st.log" &&
+            grep -qF "TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT" "$W/nosnap-$st.log" && [ ! -e "$W/out-nosnap-$st" ] &&
+            ok "release build without --snapshot (--stage $st) refused before --out is written, naming the pin" ||
+            { bad "release build without --snapshot (--stage $st) refused"; tail -2 "$W/nosnap-$st.log"; }; }
+done
+bi both --stage input --snapshot "$STAMP" --no-snapshot-dev && bad "--snapshot with --no-snapshot-dev refused" ||
+    { grep -q 'contradict' "$W/both.log" && [ ! -e "$W/out-both" ] && ok "--snapshot with --no-snapshot-dev refused" ||
+        { bad "--snapshot with --no-snapshot-dev refused"; tail -2 "$W/both.log"; }; }
+bi future --stage input --snapshot "$(date -u -d '+2 days' +%Y%m%dT%H%M%SZ)" && bad "a future --snapshot refused" ||
+    { grep -q 'in the future' "$W/future.log" && [ ! -e "$W/out-future" ] && ok "a future --snapshot refused" ||
+        { bad "a future --snapshot refused"; tail -2 "$W/future.log"; }; }
+bi baddate --stage input --snapshot 20261131T000000Z && bad "an impossible --snapshot date refused" ||
+    { grep -q 'not a valid UTC time' "$W/baddate.log" && ok "an impossible --snapshot date refused" ||
+        { bad "an impossible --snapshot date refused"; tail -2 "$W/baddate.log"; }; }
+bi dev --stage input --no-snapshot-dev
+grep -q 'a release build needs --snapshot' "$W/dev.log" && bad "--no-snapshot-dev lets a release build through" ||
+    { grep -qx 'build-iso: Debian archive: deb.debian.org live mirror, no snapshot (development build, not reproducible)' "$W/out-dev/build.log" &&
+        ok "--no-snapshot-dev: build proceeds, build.log records the live mirror as not reproducible" ||
+        { bad "--no-snapshot-dev recorded in build.log"; tail -3 "$W/dev.log"; }; }
+bi snap --stage input --snapshot "$STAMP"
+grep -qx "build-iso: Debian archive: snapshot.debian.org $STAMP" "$W/out-snap/build.log" &&
+    ok "--snapshot: build.log records snapshot.debian.org $STAMP" || { bad "--snapshot recorded in build.log"; tail -3 "$W/snap.log"; }
+grep -q 'input not readable' "$W/snap.log" && ok "--snapshot: the build goes on to the netinst check" ||
+    { bad "--snapshot: the build goes on"; tail -2 "$W/snap.log"; }
+# the closure header, SOURCES.md and the SBOM use the same helpers (static, the steps need apt)
+grep -qF 'echo "# debian: $(debian_archive "$snapshot"),' "$d/iso/build-iso.sh" &&
+    grep -qF 'sources_archive_note "$st/SOURCES.md" "$snapshot"' "$d/iso/build-iso.sh" &&
+    grep -qF 'sbom_archive_note "$W/${ISO_NAME%.iso}.spdx.json" "$snapshot"' "$d/iso/build-iso.sh" &&
+    ok "packages.tsv header, SOURCES.md and the SBOM record the archive through these helpers" ||
+    bad "packages.tsv header, SOURCES.md and the SBOM record the archive"
+grep -q '^\(debian_uri\|debian_sources\)()' "$d/iso/build-iso.sh" && bad "one debian_sources (iso/lib/iso-build.sh), no copy in build-iso.sh" ||
+    ok "one debian_sources (iso/lib/iso-build.sh), no copy in build-iso.sh"
+
+echo "$pass passed, $failed failed"
+[ "$failed" -eq 0 ]

@@ -299,6 +299,32 @@ Texto de la oferta escrita para `LEGAL.md` (se entrega para T20.3; no se edita a
 > programas también está disponible sin coste, para la versión exacta incluida, en los lugares indicados en
 > `SOURCES.md`.
 
+## ISO de la versión: snapshot de Debian fijado (FX-95)
+
+La ISO de una versión se construye siempre con `--snapshot`: sin él, `iso/build-iso.sh` toma los
+paquetes de Debian del espejo deb.debian.org en vivo y la misma entrada da otra ISO al día siguiente
+(rondas 4 y 5 de `docs/installer/results.md`). Regla:
+
+1. Antes de etiquetar la rc se elige la marca de tiempo (`YYYYMMDDTHHMMSSZ`, UTC) y se confirma en
+   `iso/lib/iso-build.sh` como `TLANIA_DEBIAN_SNAPSHOT`, con las dos líneas `Date:` que resuelve en el
+   comentario. Cómo elegirla: posterior a la versión puntual de la netinst y a la última actualización
+   de seguridad que deba llevar la ISO, nunca en el futuro;
+   `curl -fsS https://snapshot.debian.org/archive/debian/STAMP/dists/trixie/InRelease | grep -E '^(Version|Date):'`
+   debe mostrar la versión puntual de la netinst (`Version: 13.8` para `debian-13.8.0`), y lo mismo con
+   `archive/debian-security/STAMP/dists/trixie-security/InRelease` para la fecha de seguridad. Detalle
+   en `docs/installer/README.md`, «Debian snapshot rule (FX-95)».
+2. La etiqueta de la rc congela esa línea. `lab/from-zero.sh` (etapa 8) la lee con `fz_rc_snapshot` y
+   construye la ISO de laboratorio con el mismo `--snapshot`.
+3. La construcción de la versión pasa el valor fijado:
+   `iso/build-iso.sh ... --snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' iso/lib/iso-build.sh)"`.
+   Sin `--lab-key` y sin `--snapshot` el script se niega antes de escribir nada; `--no-snapshot-dev`
+   (solo desarrollo) lo permite y deja escrito «no snapshot (development build, not reproducible)».
+   Ningún flujo de `.github/` puede pasar `--no-snapshot-dev` (`tests/release/snapshot_guard_test.sh`).
+4. Antes de publicar se comprueba que la marca de tiempo figura en los cuatro registros de la salida:
+   `build.log` (`build-iso: Debian archive: snapshot.debian.org STAMP`), la línea `# debian:` de
+   `packages.tsv`, la sección «Archivo de Debian» de `SOURCES.md` y `creationInfo.comment` del SBOM.
+   Una ISO sin snapshot no se publica.
+
 ## Pruebas
 
 ```bash
@@ -311,6 +337,8 @@ DOCKER="sudo docker" bash repo/tests/client_test.sh     # contenedor debian:13 l
 sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/workflow_test.sh
 bash repo/tests/act_release_test.sh                      # necesita python3 con PyYAML
 bash iso/tests/sbom_test.sh
+bash iso/tests/snapshot_test.sh                          # FX-95, sin red
+bash tests/release/snapshot_guard_test.sh
 ```
 
 `client_test.sh` cubre el cliente limpio: `apt-get update` correcto con `Signed-By`, instalación, versión

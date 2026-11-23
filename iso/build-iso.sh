@@ -19,8 +19,14 @@
 #                      are read from the same directory
 #   --cd-keyring FILE  keyring holding the Debian CD signing key (default: taken from the
 #                      debian-keyring package, downloaded through apt and verified by it)
-#   --snapshot STAMP   snapshot.debian.org timestamp (YYYYMMDDTHHMMSSZ) for the Debian closure;
-#                      default: deb.debian.org as of now (its Release dates go to packages.tsv)
+#   --snapshot STAMP   snapshot.debian.org timestamp (YYYYMMDDTHHMMSSZ, UTC, not in the future)
+#                      for the Debian closure (FX-95). Required for a release build (no
+#                      --lab-key): the release passes TLANIA_DEBIAN_SNAPSHOT of iso/lib/iso-build.sh,
+#                      the stamp its rc tag froze. Recorded in build.log, the packages.tsv header,
+#                      SOURCES.md ("Archivo de Debian") and the SBOM (creationInfo.comment).
+#   --no-snapshot-dev  DEVELOPMENT ONLY: a release-mode build from the live deb.debian.org; the
+#                      ISO is not reproducible and every record says so. Refused with --snapshot.
+#                      A lab build (--lab-key) may omit --snapshot without it.
 #   --install "PKG..." what the closure must make installable (default "tlania"); a partial
 #                      component set uses a list of the packages that exist, recorded in the
 #                      packages.tsv header
@@ -86,7 +92,7 @@ IMAGE=${IMAGE:-tlania/deb-build:13}
 DOCKER=${DOCKER:-docker}
 
 repo='' out='' keys='' netinst='' cd_keyring='' snapshot='' install=tlania stage=iso
-work='' tag='' container=1 inner='' lab_key=''
+work='' tag='' container=1 inner='' lab_key='' no_snapshot_dev=0
 usage() { sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
     case $1 in
@@ -94,6 +100,7 @@ while [ $# -gt 0 ]; do
         --cd-keyring) cd_keyring=$2 ;; --snapshot) snapshot=$2 ;; --install) install=$2 ;;
         --stage) stage=$2 ;; --work) work=$2 ;; --tag) tag=$2 ;;
         --no-container) container=0; shift; continue ;;
+        --no-snapshot-dev) no_snapshot_dev=1; shift; continue ;;
         --inner) inner=$2 ;;
         --lab-key) lab_key=$2; [ -n "$lab_key" ] || die "--lab-key needs a keyring path (an empty value is refused, not ignored)" ;;
         -h|--help) usage; exit 0 ;;
@@ -106,7 +113,12 @@ case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure
 [ -n "$repo" ] && [ -n "$out" ] && [ -n "$netinst" ] || die "--repo, --out and --netinst are required"
 [ -n "$inner" ] || [ "$stage" = input ] || [ "$stage" = closure ] || [ -n "$keys" ] ||
     die "--keys is required for --stage $stage"
-[[ -z $snapshot || $snapshot =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "--snapshot must look like 20261121T000000Z"
+[ -z "$snapshot" ] || snapshot_check "$snapshot"
+[ -z "$snapshot" ] || [ "$no_snapshot_dev" = 0 ] || die "--snapshot and --no-snapshot-dev contradict each other"
+# FX-95: a release build freezes the Debian closure at a snapshot; the live mirror only on request
+if [ -z "$inner" ] && [ -z "$lab_key" ] && [ -z "$snapshot" ] && [ "$no_snapshot_dev" = 0 ]; then
+    die "a release build needs --snapshot STAMP (FX-95: the live mirror is not reproducible; the rc's stamp is TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT in iso/lib/iso-build.sh); --no-snapshot-dev builds from the live mirror for development only"
+fi
 [[ -z $tag || $tag =~ ^[A-Za-z0-9._+-]+$ ]] || die "invalid --tag"
 for p in $install; do [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || die "invalid package name in --install: $p"; done
 
@@ -206,7 +218,7 @@ do_input() {
 fetch_cd_key() {
     local r=$W/apt-cdkey
     apt_root_init "$r"
-    debian_sources > "$r/etc/apt/sources.list.d/debian.sources"
+    debian_sources "$snapshot" > "$r/etc/apt/sources.list.d/debian.sources"
     APT_CONFIG=$r/apt.conf apt-get -qq update || die "apt-get update (debian-keyring) failed"
     (cd "$r" && APT_CONFIG=$r/apt.conf apt-get -qq download debian-keyring) ||
         die "cannot download debian-keyring"
@@ -229,25 +241,11 @@ tlania_tree_debs() {
         die "downloading the Tlania suite failed"
 }
 
-debian_uri() {
-    if [ -n "$snapshot" ]; then echo "https://snapshot.debian.org/archive/$1/$snapshot"
-    else echo "http://deb.debian.org/$1"; fi
-}
-
-debian_sources() {
-    local extra=''
-    [ -z "$snapshot" ] || extra=$'\nCheck-Valid-Until: no'
-    printf 'Types: deb\nURIs: %s\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n\n' \
-        "$(debian_uri debian)" "$extra"
-    printf 'Types: deb\nURIs: %s\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n' \
-        "$(debian_uri debian-security)" "$extra"
-}
-
 do_closure() {
-    step "closure: apt sources (Debian $([ -n "$snapshot" ] && echo "snapshot $snapshot" || echo "deb.debian.org, live") + Tlania)"
+    step "closure: apt sources (Debian $(debian_archive "$snapshot") + Tlania)"
     local r=$W/apt-closure tl_uri base f
     apt_root_init "$r"
-    debian_sources > "$r/etc/apt/sources.list.d/debian.sources"
+    debian_sources "$snapshot" > "$r/etc/apt/sources.list.d/debian.sources"
     # Tlania side: a local index of exactly the files input collected (a flat --repo
     # directory is the builder's own input; a signed tree was already verified by apt when
     # input fetched it). The ISO pool built from them is signed in the pool step.
@@ -298,8 +296,8 @@ do_closure() {
         mv "$W/debs/$file.part" "$W/debs/$file"
     done < <(grep "^'" "$W/closure.uris")
     sha256_index "$r"/var/lib/apt/lists/*_Packages "$W/tlania-in/Packages" > "$W/closure.sha256"
-    check_closure "$W/closure.uris" "$W/closure.sha256" "$(debian_uri debian)" \
-        "$(debian_uri debian-security)" "$tl_uri" "$W/debs" > "$W/closure.origins"
+    check_closure "$W/closure.uris" "$W/closure.sha256" "$(debian_uri debian "$snapshot")" \
+        "$(debian_uri debian-security "$snapshot")" "$tl_uri" "$W/debs" > "$W/closure.origins"
 
     step "closure: packages.tsv"
     local date_d date_s
@@ -309,7 +307,7 @@ do_closure() {
         echo "# packages.tsv: every package on $ISO_NAME (T17.1b), one row per .deb, tab-separated:"
         echo "# name, version, origin (debian | debian-security | tlania), sha256, source, source version"
         echo "# netinst: $(basename "$netinst") sha512 $(cat "$W/netinst.sha512")"
-        echo "# debian: ${snapshot:+snapshot.debian.org $snapshot, }trixie Release $date_d; trixie-security Release $date_s"
+        echo "# debian: $(debian_archive "$snapshot"), trixie Release $date_d; trixie-security Release $date_s"
         echo "# tlania: $repo"
         echo "# install set: $install"
         echo "# pool publications: @POOL_SNAPSHOTS@"
@@ -410,8 +408,10 @@ do_iso() {
         gate=(--lab-key "$lab_key")
     fi
     TLANIA_TAG=$tag bash "$here/sources-list.sh" "$st/packages.tsv" > "$st/SOURCES.md"
+    sources_archive_note "$st/SOURCES.md" "$snapshot"
     (cd "$W" && TLANIA_ISO_NAME=${ISO_NAME%.iso} bash "$here/sbom.sh" "$st/packages.tsv" \
         "$W/${ISO_NAME%.iso}.spdx.json" >/dev/null)
+    sbom_archive_note "$W/${ISO_NAME%.iso}.spdx.json" "$snapshot"
 
     step "iso: md5sum.txt"
     xorriso -osirrox on -indev "$netinst" -extract /md5sum.txt "$W/md5sum.orig" >/dev/null 2>&1
@@ -462,6 +462,7 @@ out_dir_check "$out" "$([ -n "$lab_key" ] && echo lab || echo release)"
 mkdir -p "$W" "$out"
 exec > >(tee -a "$out/${OUTP}build.log") 2>&1
 step "build-iso.sh $(date -u +%Y-%m-%dT%H:%M:%SZ) stage=$stage work=$W"
+note "Debian archive: $(debian_archive "$snapshot")"
 [ -z "$lab_key" ] || note "LAB ONLY build, not for distribution: signing subkey $LAB_SUBKEY_FPR of lab key $LAB_KEY_FPR ($lab_key), volume $VOLID"
 
 run() { # run STEP: a container step, here or in the build image

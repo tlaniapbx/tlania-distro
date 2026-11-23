@@ -70,7 +70,7 @@ mkdir -p "$W/repo"
 for c in good tampered otherkey absent wrongsum; do
     rm -rf "$W/out-$c"
     bash "$d/iso/build-iso.sh" --no-container --stage input --repo "$W/repo" --out "$W/out-$c" \
-        --netinst "$W/$c/$iso" --cd-keyring "$W/both.gpg" > "$W/script-$c.log" 2>&1
+        --netinst "$W/$c/$iso" --cd-keyring "$W/both.gpg" --snapshot 20261122T000000Z > "$W/script-$c.log" 2>&1
     rc=$?
     if [ $rc -ne 0 ] && [ ! -e "$W/out-$c/.work/debs" ] && [ ! -e "$W/out-$c/.work/closure.uris" ] &&
        [ ! -e "$W/out-$c/.work/tlania-in" ]; then
@@ -86,7 +86,8 @@ grep -q 'does not verify' "$W/script-tampered.log" && ok "the script checks the 
 # --- optional: the real inputs
 if [ -n "${TLANIA_NETINST:-}" ] && [ -n "${TLANIA_CD_KEYRING:-}" ] && [ -n "${TLANIA_REPO:-}" ]; then
     if bash "$d/iso/build-iso.sh" --no-container --stage input --repo "$TLANIA_REPO" --out "$W/out-real" \
-        --netinst "$TLANIA_NETINST" --cd-keyring "$TLANIA_CD_KEYRING" > "$W/real.log" 2>&1; then
+        --netinst "$TLANIA_NETINST" --cd-keyring "$TLANIA_CD_KEYRING" --snapshot 20261122T000000Z \
+        > "$W/real.log" 2>&1; then
         ok "real netinst + Tlania packages: --stage input passes ($(grep -o 'netinst verified: [^ ]*' "$W/real.log"))"
     else bad "real netinst + Tlania packages: --stage input passes"; tail -5 "$W/real.log"; fi
 else
