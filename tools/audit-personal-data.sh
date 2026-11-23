@@ -21,7 +21,9 @@
 # between tips and history without printing the value. A summary follows:
 #   SUMMARY <label> <CATEGORY> findings=N distinct=M allowed=K
 # Values are never printed in clear: a terms placeholder replaces them, otherwise a mask keeps
-# the first and last characters only.  Read-only; always exits 0 (report tool).
+# the first and last characters only.  Read-only. Exit status: 0 when the scan ran (findings are
+# reported, not an error); 2 on bad usage or when a --terms/--allow file cannot be read, so a
+# mistyped terms path never yields a silently clean report.
 #
 # Generic categories: IP-PRIVATE (RFC 1918), MAC, PHONE (7-15 digits, optional +, reviewed by
 # hand), EMAIL (minus project identity, example.*, GitHub noreply, upstream domains), HOME
@@ -38,13 +40,18 @@ while [ $# -gt 0 ]; do
     --terms) terms=${2:-}; shift 2 ;;
     --allow) allow=${2:-}; shift 2 ;;
     --label) label=${2:-}; shift 2 ;;
-    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
-    *) echo "audit-personal-data: unknown argument: $1" >&2; exit 0 ;;
+    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+    *) echo "audit-personal-data: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 if [ -z "$mode" ] || [ -z "$target" ] || { [ "$mode" = rev ] && [ -z "$ref" ]; }; then
-  sed -n '2,30p' "$0" >&2; exit 0
+  sed -n '2,32p' "$0" >&2; exit 2
 fi
+for f in "$terms" "$allow"; do
+  if [ -n "$f" ] && [ ! -r "$f" ]; then
+    echo "audit-personal-data: cannot read $f" >&2; exit 2
+  fi
+done
 
 export APD_MODE=$mode APD_TARGET=$target APD_REF=$ref APD_LABEL=$label APD_ALLOW=$allow APD_TERMS=$terms
 perl -e '
@@ -65,11 +72,11 @@ my @pat = (
 my %label_of = (IP_PRIVATE=>"IP-PRIVATE");
 
 my @terms; # [cat, re, placeholder]
-if (my $f=$ENV{APD_TERMS}) { if (open my $fh,"<",$f) { while(<$fh>){ chomp; next if /^\s*(#|$)/;
-  my ($c,$r,$p)=split /\t/; next unless defined $r; push @terms,[$c,qr/$r/,$p]; } } }
+if (my $f=$ENV{APD_TERMS}) { open my $fh,"<",$f or die "audit-personal-data: cannot read terms file $f: $!\n"; while(<$fh>){ chomp; next if /^\s*(#|$)/;
+  my ($c,$r,$p)=split /\t/; next unless defined $r; push @terms,[$c,qr/$r/,$p]; } }
 my @allow;
-if (my $f=$ENV{APD_ALLOW}) { if (open my $fh,"<",$f) { while(<$fh>){ chomp; next if /^\s*(#|$)/;
-  my ($c,$r)=split /\t/; next unless defined $r; push @allow,[$c,qr/$r/]; } } }
+if (my $f=$ENV{APD_ALLOW}) { open my $fh,"<",$f or die "audit-personal-data: cannot read allow file $f: $!\n"; while(<$fh>){ chomp; next if /^\s*(#|$)/;
+  my ($c,$r)=split /\t/; next unless defined $r; push @allow,[$c,qr/$r/]; } }
 
 # built-in allowed values
 my $email_ok = qr/^(?:taniapbx\@gmail\.com|[^@]+\@(?:[\w-]+\.)*example\.(?:com|org|net)|[^@]+\@users\.noreply\.github\.com|noreply\@github\.com|[^@]+\@(?:[\w-]+\.)*(?:issabel\.(?:com|org)|palosanto\.com|elastix\.(?:com|org)|freepbx\.org|sangoma\.com|digium\.com|asterisk\.org|debian\.org|php\.net|gnu\.org|fsf\.org|apache\.org|mozilla\.org|kernel\.org|w3\.org|localhost|localdomain|invalid|test|example))$/i;
@@ -166,5 +173,5 @@ my %all=map {$_=>1} (keys %n, keys %allowed_n);
 for my $c (sort keys %all) { printf "SUMMARY %s %s findings=%d distinct=%d allowed=%d\n",$label,$c,$n{$c}//0,
   scalar(keys %{$distinct{$c}//{}}),$allowed_n{$c}//0; }
 printf "SUMMARY %s TOTAL findings=%d\n",$label,eval{my $s=0;$s+=$_ for values %n;$s};
-'
+' || exit 2
 exit 0
