@@ -2,10 +2,9 @@
 # Guarded Proxmox lab helpers for T19.1b (from-zero run). Source it, never run it.
 #
 # Hard lab rules (odd/tasks/tlania-debian13/phase-19-validation.md, docs/proxmox-lab.md):
-#   - only VMIDs 200-249 are ever named: every helper that receives a VMID (an argument, a
-#     /qemu/<id> or /lxc/<id> path segment, a vmid=/newid= parameter or the id field of a task
-#     UPID) calls lab_vmid_ok FIRST and refuses before the environment file is read and before
-#     any network call;
+#   - only VMIDs 200-249 are ever named: every helper that receives a VMID calls lab_vmid_ok
+#     FIRST, and lab_api only makes the calls of its allowlist (below), checking the VMID or
+#     task UPID in the path, before the environment file is read and before any network call;
 #   - secrets only through the pve_auth_header function of the lab environment file
 #     (TLANIA_PVE_ENV, default ~/tlania-lab/pve.env, sourced at run time, never printed): the
 #     API token reaches curl through a file descriptor (-H @<(...)), never through argv; xtrace
@@ -17,7 +16,8 @@
 # Functions (all return non-zero on refusal or failure; none calls exit):
 #   lab_vmid_ok VMID                 0 for 200..249 written as a plain decimal; else prints the
 #                                    refused value on stderr and returns 1
-#   lab_api METHOD PATH [curl args]  JSON body on stdout; fails unless HTTP 2xx
+#   lab_api METHOD PATH [upload args]  JSON body on stdout; fails unless HTTP 2xx; refuses
+#                                    any call outside the allowlist below
 #   lab_task_wait UPID [timeout]     polls /nodes/<node>/tasks/<UPID>/status with the RAW UPID
 #                                    (percent-encoding it never matches: docs/proxmox-lab.md)
 #   lab_vm_status VMID               power state of a QEMU guest
@@ -60,41 +60,72 @@ _lab_upid_ok() {
     [ -z "$id" ] || [[ ! $id =~ ^[0-9]+$ ]] || lab_vmid_ok "$id"
 }
 
-# _lab_guard_path PATH: every VMID or UPID named in the path is checked.
-_lab_guard_path() {
-    local p=$1 prev='' seg q kv
-    case $p in
-        /*) ;;
-        *) _lab_err "API path must start with /: '$p'"; return 1 ;;
-    esac
-    if [[ $p =~ [[:space:]%] ]] || [[ $p == *..* ]]; then
-        _lab_err "refused API path (space, percent-encoding or ..): '$p'"
+# lab_api accepts ONLY the calls the T19.1b helpers make (allowlist, checked before the
+# environment file is read):
+#   GET  /nodes/<node>/qemu/<vmid>/config | status/current | agent/network-get-interfaces
+#   GET  /nodes/<node>/tasks/<raw UPID>/status
+#   POST /nodes/<node>/qemu/<vmid>/status/start | agent/ping
+#   POST /nodes/<node>/qemu/<vmid>/snapshot/<name>/rollback
+#   POST /nodes/<node>/storage/<storage>/upload   with exactly --form-string content=iso,
+#        --form-string checksum-algorithm=sha256, --form-string checksum=<sha256> and
+#        -F filename=@<absolute .iso path>
+# No query string, no other method, no other curl argument (no -d, -K, -H, extra URL...).
+# <vmid> goes through lab_vmid_ok, the UPID through _lab_upid_ok; <name> and <storage> hold no
+# digits, so no number reaches the host unchecked. <node> must equal PVE_NODE (checked after load).
+_LAB_RE_NODE='[A-Za-z][A-Za-z0-9.-]{0,62}'
+_LAB_RE_NAME='[A-Za-z][A-Za-z_-]{0,39}'
+
+# _lab_route_ok METHOD PATH ARGS...: sets _LAB_ROUTE_NODE; non-zero (with a message) otherwise.
+_lab_route_ok() {
+    local m=$1 p=$2 n=$_LAB_RE_NODE nm=$_LAB_RE_NAME upload=0
+    shift 2
+    _LAB_ROUTE_NODE=''
+    if [ "$m" = GET ] && [[ $p =~ ^/nodes/($n)/qemu/([^/]+)/(config|status/current|agent/network-get-interfaces)$ ]]; then
+        _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
+        lab_vmid_ok "${BASH_REMATCH[2]}" || return 1
+    elif [ "$m" = GET ] && [[ $p =~ ^/nodes/($n)/tasks/([^/]+)/status$ ]]; then
+        _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
+        _lab_upid_ok "${BASH_REMATCH[2]}" || return 1
+    elif [ "$m" = POST ] && [[ $p =~ ^/nodes/($n)/qemu/([^/]+)/(status/start|agent/ping)$ ]]; then
+        _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
+        lab_vmid_ok "${BASH_REMATCH[2]}" || return 1
+    elif [ "$m" = POST ] && [[ $p =~ ^/nodes/($n)/qemu/([^/]+)/snapshot/($nm)/rollback$ ]]; then
+        _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
+        lab_vmid_ok "${BASH_REMATCH[2]}" || return 1
+    elif [ "$m" = POST ] && [[ $p =~ ^/nodes/($n)/storage/($nm)/upload$ ]]; then
+        _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
+        upload=1
+    else
+        _lab_err "refused API call (not on the T19.1b allowlist): $m $p"
         return 1
     fi
-    local -a segs kvs
-    IFS=/ read -r -a segs <<<"${p%%\?*}"
-    for seg in "${segs[@]}"; do
-        case $prev in qemu | lxc) lab_vmid_ok "$seg" || return 1 ;; esac
-        case $seg in UPID:*) _lab_upid_ok "$seg" || return 1 ;; esac
-        prev=$seg
-    done
-    if [[ $p == *\?* ]]; then
-        q=${p#*\?}
-        IFS='&' read -r -a kvs <<<"$q"
-        for kv in "${kvs[@]}"; do
-            case $kv in vmid=* | newid=* | target-vmid=*) lab_vmid_ok "${kv#*=}" || return 1 ;; esac
-        done
+    if [ "$upload" = 0 ]; then
+        [ $# -eq 0 ] || { _lab_err "refused extra curl arguments on $m $p"; return 1; }
+        return 0
     fi
-    return 0
+    _lab_upload_args_ok "$@" || { _lab_err "refused upload arguments on $m $p"; return 1; }
 }
 
-# _lab_guard_args CURL-ARGS...: vmid=/newid= form fields are VMIDs too.
-_lab_guard_args() {
-    local a
-    for a in "$@"; do
-        case $a in vmid=* | newid=* | target-vmid=*) lab_vmid_ok "${a#*=}" || return 1 ;; esac
+# _lab_upload_args_ok ARGS...: exactly the four fields of an ISO upload, each once.
+_lab_upload_args_ok() {
+    local seen=' '
+    [ $# -eq 8 ] || return 1
+    while [ $# -gt 0 ]; do
+        case "$1 $2" in
+            "--form-string content=iso") seen="$seen content" ;;
+            "--form-string checksum-algorithm=sha256") seen="$seen algo" ;;
+            "--form-string checksum="*)
+                [[ $2 =~ ^checksum=[0-9a-f]{64}$ ]] || return 1
+                seen="$seen sum" ;;
+            "-F filename=@"*)
+                [[ $2 =~ ^filename=@/[A-Za-z0-9._/+-]+\.iso$ ]] && [[ $2 != *..* ]] || return 1
+                seen="$seen file" ;;
+            *) return 1 ;;
+        esac
+        shift 2
     done
-    return 0
+    # four pairs and four distinct required fields: each appears exactly once
+    [[ $seen == *" content"* && $seen == *" algo"* && $seen == *" sum"* && $seen == *" file"* ]]
 }
 
 _lab_env_load() {
@@ -120,14 +151,14 @@ lab_api() {
     [ $# -ge 2 ] || { _lab_err "usage: lab_api METHOD PATH [curl args]"; return 2; }
     local method=$1 path=$2 body code rc
     shift 2
-    case $method in GET | POST | PUT | DELETE) ;; *) _lab_err "unknown method '$method'"; return 2 ;; esac
-    _lab_guard_path "$path" || return 1
-    _lab_guard_args "$@" || return 1
+    case $method in GET | POST) ;; *) _lab_err "refused method '$method'"; return 1 ;; esac
+    _lab_route_ok "$method" "$path" "$@" || return 1
     _lab_env_load || return 1
+    [ "$_LAB_ROUTE_NODE" = "$PVE_NODE" ] || { _lab_err "refused node in $path (not PVE_NODE)"; return 1; }
     # -k: the lab host uses the self-signed Proxmox certificate. -s without -S: curl's error
     # text names the host, so only its exit code is reported.
     body=$(curl -s -k -X "$method" -H @<(pve_auth_header) -w '\n%{http_code}' \
-        "https://$PVE_API_HOST:$PVE_API_PORT/api2/json$path" "$@")
+        "https://$PVE_API_HOST:$PVE_API_PORT/api2/json$path" "$@" 2>/dev/null)
     rc=$?
     [ "$rc" -eq 0 ] || { _lab_err "API call failed (curl exit $rc): $method $path"; return 1; }
     code=${body##*$'\n'}
@@ -223,9 +254,10 @@ lab_guest_addr() {
 
 lab_iso_upload() {
     local file=${1-} sum=${2-} storage=${3:-${LAB_ISO_STORAGE:-storage_isos}} out
+    file=$(readlink -f -- "$file") || file=''
     [ -r "$file" ] || { _lab_err "ISO not readable: $file"; return 1; }
     [[ $sum =~ ^[0-9a-f]{64}$ ]] || { _lab_err "not a sha256: '$sum'"; return 1; }
-    [[ $storage =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]] || { _lab_err "bad storage name '$storage'"; return 1; }
+    [[ $storage =~ ^[A-Za-z][A-Za-z_-]*$ ]] || { _lab_err "bad storage name '$storage'"; return 1; }
     [[ $(basename "$file") =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*\.iso$ ]] || { _lab_err "bad ISO file name"; return 1; }
     _lab_env_load || return 1
     out=$(lab_api POST "/nodes/$PVE_NODE/storage/$storage/upload" \

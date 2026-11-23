@@ -64,7 +64,9 @@ case "$m $u" in
     "POST /nodes/pve/qemu/220/agent/ping") printf '{"data":{}}' ;;
     "GET /nodes/pve/qemu/220/agent/network-get-interfaces")
         printf '{"data":{"result":[{"name":"eth0","ip-addresses":[{"ip-address-type":"ipv4","ip-address":"%s"}]}]}}' "$FAKE_ADDR" ;;
-    "POST /nodes/pve/storage/storage_isos/upload") printf '{"data":"UPID:pve:00000001:00000002:00000004:imgcopy::claude@pve!claude-code:"}' ;;
+    "POST /nodes/pve/storage/storage_isos/upload")
+        if [ -n "${FAKE_UPLOAD_CODE:-}" ]; then printf '{"data":null}\n%s' "$FAKE_UPLOAD_CODE"; exit 0; fi
+        printf '{"data":"UPID:pve:00000001:00000002:00000004:imgcopy::claude@pve!claude-code:"}' ;;
     *) printf '{"data":null}\n404' ; exit 0 ;;
 esac
 case " $* " in *"%{http_code}"*) printf '\n200' ;; esac
@@ -155,6 +157,42 @@ FAKE_TAGS=other rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o4" > "$W/4.out" 2>
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step guard' "$W/4.out" && ! grep -q rollback "$FAKE_LOG" &&
     ok "missing owner tag: exit 1 at guard, no rollback" || bad "owner tag (rc=$rc)"
+
+# 7. verifier probe B1: a failing upload (HTTP 500) fails the run at step upload
+reset
+printf '%s\n' "$TOKEN" | FAKE_UPLOAD_CODE=500 rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o6" --token-stdin --upload-iso > "$W/6.out" 2>&1
+rc=$?
+[ "$rc" -eq 1 ] && grep -q 'FAILED at step upload' "$W/6.out" && ! grep -q 'uploaded, sha256' "$W/6.out" &&
+    ok "upload HTTP 500: exit 1, 'FAILED at step upload', no 'verified' claim" || bad "upload 500 (rc=$rc: $(tail -2 "$W/6.out"))"
+
+# 8. verifier probe B3: under bash -x neither the token nor the guest address is shown or logged
+reset
+printf '%s\n' "$TOKEN" | bash -x "$LAB_TOP/lab/run-from-zero.sh" --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o7" \
+    --token-stdin --upload-iso > "$W/7.out" 2>&1
+rc=$?
+[ "$rc" -eq 0 ] && ok "bash -x run exits 0" || bad "bash -x run (rc=$rc)"
+n=$(cat "$W/7.out" "$W/o7/run-from-zero.log" | grep -c "$TOKEN")
+[ "$n" -eq 0 ] && ok "bash -x: token in neither output nor log" || bad "bash -x: token shown $n times"
+n=$(grep -c "$doc4" "$W/o7/run-from-zero.log")
+[ "$n" -eq 0 ] && ok "bash -x: guest address absent from the log" || bad "bash -x: address in the log $n times"
+grep -q "$doc4" "$W/7.out" && bad "bash -x: guest address in the output" || ok "bash -x: guest address absent from the output"
+
+# 9. ssh error text has the guest address replaced
+reset
+cat > "$W/ssh-err" <<'EOT'
+#!/bin/bash
+printf 'ssh %s\n' "$*" >> "$FAKE_LOG"
+echo "ssh: connect to host $FAKE_ADDR port 22: Connection refused" >&2
+exit 255
+EOT
+chmod +x "$W/ssh-err"
+cp "$bin/ssh" "$W/ssh-ok"
+cp "$W/ssh-err" "$bin/ssh"
+rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o8" > "$W/8.out" 2>&1 < /dev/null
+rc=$?
+cp "$W/ssh-ok" "$bin/ssh"
+[ "$rc" -eq 1 ] && grep -q 'connect to host <guest>' "$W/o8/run-from-zero.log" && ! grep -q "$doc4" "$W/8.out" "$W/o8/run-from-zero.log" &&
+    ok "ssh error: address replaced by <guest> in output and log" || bad "ssh error redaction (rc=$rc: $(grep -h 'connect to' "$W/8.out" | head -1))"
 
 # 6. --token-stdin without a token is a usage error
 reset
