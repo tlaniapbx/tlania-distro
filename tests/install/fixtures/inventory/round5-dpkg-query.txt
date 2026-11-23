@@ -1,0 +1,14 @@
+# ISO round 5 (isom6 runs/bios-host-1, 2026-11-23): an excerpt of `dpkg-query -W` on the guest:
+# the 7 lines outside packages.tsv (kernel 6.12.117, krb5 +deb13u1, installation-report) and 5 others
+adduser	3.152
+base-files	13.8+deb13u8
+installation-report	2.97
+libc6:amd64	2.41-12+deb13u5
+libgssapi-krb5-2:amd64	1.21.3-5+deb13u1
+libk5crypto3:amd64	1.21.3-5+deb13u1
+libkrb5-3:amd64	1.21.3-5+deb13u1
+libkrb5support0:amd64	1.21.3-5+deb13u1
+linux-image-6.12.117+deb13-amd64	6.12.117-1
+linux-image-amd64	6.12.117-1
+tlania	0.1.0~alpha2
+tlania-release	0.1.0~alpha2

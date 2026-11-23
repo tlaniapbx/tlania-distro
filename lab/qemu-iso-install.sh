@@ -6,6 +6,7 @@
 #                           [--memory MB] [--ssh-port N] [--https-port N]
 #                           [--install-timeout S] [--firstboot-timeout S]
 #                           [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."]
+#                           [--inventory DIR]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519,
 # answers.iso, ...). Everything the guest needs lives in DIR: disk.qcow2 (20 GB, virtio =
@@ -17,7 +18,13 @@
 #               the guest has no route out) with SSH and HTTPS forwarded to 127.0.0.1;
 #               waits until every first-boot marker is gone
 #   3 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
-#               (dpkg-query -W, enabled units) saved in DIR
+#               (dpkg-query -W, enabled units) saved in DIR; iso/lib/inventory-check.sh on
+#               dpkg-query.txt against the ISO's packages.tsv and netinst-packages.tsv
+#               (inventory.txt: every installed name=version is in one of them, FX-91, and at a
+#               pool version when the pools carry the package, FX-90). The two lists are read
+#               from --inventory DIR, by default the ISO's directory (build-iso.sh --out; a
+#               *-lab-only-amd64.iso reads lab-only-packages.tsv and
+#               lab-only-netinst-packages.tsv); without them nothing is started
 #   4 reboot    only when --stages names pages, funca, funcb or battery: the guest is powered
 #               off and booted again with an unrestricted user-mode NIC (the battery installs
 #               build tools with apt-get); lab/guest-online-sources.sh first disables the
@@ -40,13 +47,13 @@
 # /usr/share/edk2/x64/OVMF_CODE.4m.fd and OVMF_VARS.4m.fd; its 202608 build hangs at the
 # TianoCore logo with --cpu qemu64, FX-28).
 # Needs qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (above), ssh, socat. Exit 0 only when
-# the install, the first boot and every stage passed.
+# the install, the first boot, the checks, the inventory and every stage passed.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-usage() { sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 run="" iso="" fw=uefi cpu=host memory=4096 sport=22401 hport=22443 itimeout=3600 ftimeout=2400
-stages=checks battery_stages=""
+stages=checks battery_stages="" inventory=""
 while [ $# -gt 0 ]; do
     case $1 in
         -h|--help) usage; exit 0 ;;
@@ -61,6 +68,7 @@ while [ $# -gt 0 ]; do
         --firstboot-timeout) ftimeout=$2; shift 2 ;;
         --stages) stages=$2; shift 2 ;;
         --battery) battery_stages=$2; shift 2 ;;
+        --inventory) inventory=$2; shift 2 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -70,6 +78,13 @@ die() { echo "qemu-iso-install: $*" >&2; exit 1; }
 [ -r "$iso" ] || die "--iso FILE is required"
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
 for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
+# the ISO's package lists for the inventory check (FX-91): build-iso.sh writes them next to it
+[ -n "$inventory" ] || inventory=$(dirname "$iso")
+pfx=''
+case $iso in *-lab-only-amd64.iso) pfx=lab-only- ;; esac
+inv_pkgs=$inventory/${pfx}packages.tsv inv_net=$inventory/${pfx}netinst-packages.tsv
+{ [ -s "$inv_pkgs" ] && [ -s "$inv_net" ]; } ||
+    die "the inventory check needs ${pfx}packages.tsv and ${pfx}netinst-packages.tsv of the ISO in $inventory (build-iso.sh --out; --inventory DIR)"
 ovmf=${OVMF_DIR:-${OVMF_SB_DIR:-}}
 fwargs=() machine=q35,accel=kvm
 case $fw in
@@ -169,9 +184,13 @@ crc=$?
 set -e
 "${sshc[@]}" 'rm -f /root/t175-admin.pw; dpkg-query -W' > "$run/dpkg-query.txt"
 "${sshc[@]}" 'systemctl list-unit-files --state=enabled --no-legend --plain' > "$run/units-enabled.txt"
+set +e
+bash "$here/../iso/lib/inventory-check.sh" "$run/dpkg-query.txt" "$inv_pkgs" "$inv_net" > "$run/inventory.txt" 2>&1
+irc=$?
+set -e
 "${sshc[@]}" 'mokutil --sb-state 2>&1 | head -1; cat /sys/firmware/efi/fw_platform_size 2>/dev/null || echo bios-boot' \
     > "$run/firmware.txt" 2>&1 || true
-stamp "checks-end rc=$crc"
+stamp "checks-end rc=$crc inventory rc=$irc"
 
 src=0 rest=""
 for st in $stages; do [ "$st" = checks ] || rest="$rest $st"; done
@@ -208,9 +227,11 @@ fi
     echo "firmware (guest): $(oneline < "$run/firmware.txt")"
     echo "checks: $(grep -E '^RESUMEN' "$run/checks.txt")"
     grep -E '^FAIL' "$run/checks.txt" || true
+    echo "inventory ($(basename "$inv_pkgs") + $(basename "$inv_net")): $(grep -E '^RESUMEN' "$run/inventory.txt" || echo "error rc=$irc")"
+    grep -E '^FAIL|^inventory-check' "$run/inventory.txt" || true
     cat "$run/stages.txt"
     echo "packages $(wc -l < "$run/dpkg-query.txt")"
-    if [ "$crc" = 0 ] && [ "$src" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
+    if [ "$crc" = 0 ] && [ "$irc" = 0 ] && [ "$src" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
 cat "$run/summary.txt"
-[ "$crc" = 0 ] && [ "$src" = 0 ]
+[ "$crc" = 0 ] && [ "$irc" = 0 ] && [ "$src" = 0 ]

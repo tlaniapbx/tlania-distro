@@ -6,7 +6,8 @@
 #
 #   1. the offline APT source: the two pools unpacked by 55tlania-pool and their apt-setup
 #      entries are present (fails otherwise);
-#   2. in-target.sh: cdrom entries commented, hardware extras from the pool, host name (and
+#   2. in-target.sh: cdrom entries commented, hardware extras from the pool, every installed
+#      package at the pool version when the pool has a newer one (FX-90), host name (and
 #      /etc/hosts resolving it), the first-boot units enabled, the configuration of packages
 #      replaced during the install (state rc) purged, then the Debian deb822 sources (never
 #      used during the install);

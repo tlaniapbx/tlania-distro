@@ -19,6 +19,19 @@
 # 7. a suite log counts as failed on a "FAIL:"/"FAIL -" line or a FAIL=N>0 count, never on
 #    a client's own "FAILURE(not-authorized)" printed by an expected refusal (the
 #    battery's xmpp refusals turned rc=0 with FAIL=0 into "FAIL" in ISO round 3).
+# 8. iso/lib/inventory-check.sh on the guest inventory (fixtures from ISO round 5 under
+#    tests/install/fixtures/inventory): every installed name=version is in packages.tsv or in
+#    netinst-packages.tsv (FX-91: the 7 round 5 lines outside packages.tsv, kernel 6.12.117,
+#    krb5 +deb13u1 and installation-report, are the netinst's own), and every installed
+#    package the pools carry is at a pool version (FX-90: round 5 fails on krb5 and
+#    linux-image-amd64; the inventory after the fix passes); a version in neither list fails
+#    naming it; a missing or empty input is an error (exit 2), never a pass;
+# 9. qemu-iso-install.sh refuses, before any disk or QEMU process, an ISO without
+#    packages.tsv and netinst-packages.tsv next to it (or in --inventory DIR) and runs the
+#    inventory check on the saved dpkg-query.txt;
+# 10. guest-checks.sh, pool section only (TLANIA_GUEST_CHECKS=pool, apt-get stub): PASS when an
+#    apt simulation against the medium's pool sources alone finds nothing to upgrade, FAIL
+#    naming the package when it finds one, FAIL without a pool source.
 # Needs bash, python3. No root, no network, no KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -38,6 +51,8 @@ else bad "install usage names uefi-sb"; fi
 
 # 2. install refusals (fake run directory: the checks come before qemu-img and QEMU)
 mkdir -m 700 "$t/run"; : > "$t/run/admin.pw"; : > "$t/run/id_ed25519"; : > "$t/run/answers.iso"; : > "$t/iso"
+# the ISO's inventory lists next to it (build-iso.sh --out)
+echo '# packages.tsv' > "$t/packages.tsv"; echo '# netinst-packages.tsv' > "$t/netinst-packages.tsv"
 expect_refusal() { # LABEL PATTERN cmd...
     local l=$1 pat=$2 out rc; shift 2
     out=$("$@" 2>&1); rc=$?
@@ -156,6 +171,84 @@ failed|FAIL
 failed|RESUMEN: PASS=83 FAIL=1
 failed|== T6 RESULT: PASS=185 FAIL=1 SKIP=1
 EOF7
+
+# 8. inventory rule (FX-91) and pool versions (FX-90)
+fx=$d/tests/install/fixtures/inventory
+inv() { bash "$d/iso/lib/inventory-check.sh" "$@" 2>&1; }
+out=$(inv "$fx/round5-dpkg-query.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
+if [ "$rc" = 1 ] && grep -q '^PASS: every installed name=version is in packages.tsv or netinst-packages.tsv (12 packages' <<< "$out"; then
+    ok "inventory round 5: the 7 lines outside packages.tsv are the netinst's own (FX-91)"
+else bad "inventory round 5: rule FX-91 (rc $rc: $out)"; fi
+want='libgssapi-krb5-2=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libk5crypto3=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libkrb5-3=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libkrb5support0=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) linux-image-amd64=6.12.117-1 (pool 6.12.118-1)'
+if grep -qxF "FAIL: installed packages not at a pool version (FX-90): $want" <<< "$out" && grep -qx 'RESUMEN: PASS=1 FAIL=1' <<< "$out"; then
+    ok "inventory round 5: krb5 +deb13u1 and linux-image-amd64 6.12.117 fail, not at the pool version (FX-90)"
+else bad "inventory round 5: rule FX-90 (got: $out)"; fi
+sed -e 's/1\.21\.3-5+deb13u1/1.21.3-5+deb13u2/' -e 's/^\(linux-image-amd64\t\)6\.12\.117-1/\16.12.118-1/' \
+    "$fx/round5-dpkg-query.txt" > "$t/fixed.txt"
+printf 'linux-image-6.12.118+deb13-amd64\t6.12.118-1\n' >> "$t/fixed.txt"
+out=$(inv "$t/fixed.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
+if [ "$rc" = 0 ] && grep -qx 'RESUMEN: PASS=2 FAIL=0' <<< "$out"; then
+    ok "inventory after the fix (krb5 +deb13u2, kernel 6.12.118 next to the netinst's 6.12.117) passes"
+else bad "inventory after the fix (rc $rc: $out)"; fi
+grep -v '^installation-report' "$fx/netinst-packages.tsv" > "$t/net-noir.tsv"
+printf 'tlania-extra\t9.9\n' >> "$t/fixed.txt"
+out=$(inv "$t/fixed.txt" "$fx/packages.tsv" "$t/net-noir.tsv"); rc=$?
+if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv (FX-91): installation-report=2.97 tlania-extra=9.9' <<< "$out"; then
+    ok "inventory: a name=version in neither list fails naming it"
+else bad "inventory: outlier named (rc $rc: $out)"; fi
+for args in "$t/fixed.txt $fx/packages.tsv $t/none.tsv" "$t/empty $fx/packages.tsv $fx/netinst-packages.tsv" \
+            "$t/fixed.txt $t/run/admin.pw $fx/netinst-packages.tsv"; do
+    : > "$t/empty"
+    # shellcheck disable=SC2086 # three paths without spaces
+    out=$(inv $args); rc=$?
+    if [ "$rc" = 2 ] && ! grep -q '^RESUMEN' <<< "$out"; then ok "inventory: missing or empty input is an error ($(basename "${args%% *}") ...)"
+    else bad "inventory: missing or empty input (rc $rc: $out)"; fi
+done
+
+# 9. harness: inventory lists required before the install, check run on dpkg-query.txt (the
+#    failing qemu-img stand-in first in PATH: never a real disk or QEMU, even when RED)
+mkdir "$t/bare"; : > "$t/bare/x.iso"
+expect_refusal "install: an ISO without packages.tsv/netinst-packages.tsv next to it" "netinst-packages.tsv" \
+    env PATH="$t/bin:$PATH" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/bare/x.iso" --firmware bios
+expect_refusal "install: --inventory DIR without the lists" "netinst-packages.tsv" \
+    env PATH="$t/bin:$PATH" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware bios --inventory "$t/bare"
+out=$(env PATH="$t/bin:$PATH" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/bare/x.iso" \
+    --firmware bios --inventory "$t" 2>&1); rc=$?
+if [ "$rc" != 0 ] && grep -q 'qemu-img stand-in create' <<< "$out"; then ok "install: --inventory DIR with the lists is accepted"
+else bad "install: --inventory DIR accepted (rc $rc: $out)"; fi
+# shellcheck disable=SC2016 # the harness's own text, $run unexpanded
+if grep -qE 'inventory-check\.sh"? "\$run/dpkg-query\.txt"' "$d/lab/qemu-iso-install.sh"; then ok "install: inventory-check.sh runs on dpkg-query.txt"
+else bad "install: inventory-check.sh runs on dpkg-query.txt"; fi
+
+# 10. guest-checks.sh pool section (FX-90)
+gr=$t/guest; mkdir -p "$gr/etc/apt/sources.list.d" "$t/gbin"
+printf '%s\n' '#deb cdrom:[Debian GNU/Linux 13.8.0]/ trixie main' \
+    'deb file:/var/lib/tlania/pool/tlania tlania-13-testing main' \
+    'deb file:/var/lib/tlania/pool/debian trixie-tlania-iso main' > "$gr/etc/apt/sources.list"
+cat > "$t/gbin/apt-get" <<'EOF'
+#!/bin/sh
+# records the sources it was given; "-s dist-upgrade" prints $GUEST_SIM
+for a; do case $a in Dir::Etc::SourceList=*) cp "${a#*=}" "$TLANIA_GUEST_ROOT/used.list" ;; esac; done
+case " $* " in *" -s dist-upgrade "*) cat "$GUEST_SIM" ;; esac
+exit 0
+EOF
+chmod 755 "$t/gbin/apt-get"
+gc() { env PATH="$t/gbin:$PATH" TLANIA_GUEST_CHECKS=pool TLANIA_GUEST_ROOT="$gr" GUEST_SIM="$1" \
+    bash "$d/iso/lib/guest-checks.sh" /dev/null 2>&1; }
+: > "$t/sim0"
+out=$(gc "$t/sim0"); rc=$?
+if [ "$rc" = 0 ] && grep -q '^PASS: nothing installed is older than the medium' <<< "$out" &&
+    [ "$(cat "$gr/used.list" 2>/dev/null)" = "$(grep '^deb file:' "$gr/etc/apt/sources.list")" ]; then
+    ok "guest pool check: the pool sources alone, nothing to upgrade -> PASS"
+else bad "guest pool check: PASS case (rc $rc: $out)"; fi
+printf 'Inst libkrb5-3 [1.21.3-5+deb13u1] (1.21.3-5+deb13u2 Tlania-ISO-Debian:trixie-tlania-iso [amd64])\n' > "$t/sim1"
+out=$(gc "$t/sim1"); rc=$?
+if [ "$rc" != 0 ] && grep -q '^FAIL: .*older than the medium.*libkrb5-3' <<< "$out"; then ok "guest pool check: an upgradable package fails, named"
+else bad "guest pool check: FAIL case (rc $rc: $out)"; fi
+: > "$gr/etc/apt/sources.list"
+out=$(gc "$t/sim0"); rc=$?
+if [ "$rc" != 0 ] && grep -q '^FAIL: .*pool' <<< "$out"; then ok "guest pool check: no pool source fails"
+else bad "guest pool check: no pool source (rc $rc: $out)"; fi
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
