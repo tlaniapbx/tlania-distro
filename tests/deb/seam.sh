@@ -26,7 +26,8 @@
 #                        "trying to overwrite" (tests/deb/file_clash.sh is the static half)
 #   snapshot NAME        comparable state: menus, ACL, every SQLite dump, MariaDB dumps,
 #                        enabled/active units, `nft list table inet tlania` → $SEAM_OUT/snap/NAME
-#   upgrade REPO         replace the apt source with REPO (the rebuilt set) and `apt-get upgrade`
+#   upgrade REPO         replace the apt source with REPO (the rebuilt set) and `apt-get upgrade`;
+#                        no *.dpkg-new or *.dpkg-dist is left under /etc (FX-74)
 #   aptupdate            T15.5 D4: the installed tlania.sources is the shipped default (only
 #                        tlania-13-testing enabled) and `apt-get update` exits 0 with it: as is
 #                        once the repository is published, else after the one-line
@@ -219,6 +220,10 @@ phase_upgrade() {
         case $v in *+seam*) ;; *) bad "$p not upgraded ($v)" ;; esac
     done < "$OUT/pkgs.txt"
     ok "upgrade versions checked"
+    # FX-74: a conffile replaced by a symlink (tlaniaPBX logger.conf) made dpkg leave *.dpkg-new
+    local left
+    left=$(find /etc -xdev \( -name '*.dpkg-new' -o -name '*.dpkg-dist' \) -printf '%p ' 2>/dev/null)
+    [ -z "$left" ] && ok "no *.dpkg-new / *.dpkg-dist under /etc after the upgrade" || bad "left by the upgrade: $left"
     [ -f "$SLOG" ] && tail -n +"$(( $(cat "$OUT/upgrade.slog-start") + 1 ))" "$SLOG" > "$OUT/module-sync.upgrade.log"
     tlania-module-sync --check > "$OUT/check-upgrade.txt" 2>&1 && ok "--check 0 after upgrade" || bad "--check after upgrade: $(cat "$OUT/check-upgrade.txt")"
 }
