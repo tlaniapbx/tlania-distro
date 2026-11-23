@@ -26,10 +26,14 @@ Medición completa y salidas observadas: [ENV-docker](../docs/debian/spikes/ENV-
 
 Si el usuario no está en el grupo `docker`, añada `DOCKER="sudo docker"` a cada comando `make`.
 
-1. `make debs DOCKER="sudo docker" ASTERISK_DEBS=<dir>`: construye cada repositorio hermano
-   desde su `HEAD` confirmado (`git archive`) en `tlania/deb-build:13`; `tlania-asterisk` (una
-   compilación larga) se toma de `ASTERISK_DEBS`. Con `DEBS_FROM=<dir>` copia un conjunto ya
-   construido. Fuentes y logs en `~/.cache/tlania-debs`.
+1. `make debs DOCKER="sudo docker" ASTERISK_DEBS=<dir> SOUNDS_DEBS=<dir>`: construye cada
+   repositorio hermano desde su `HEAD` confirmado (`git archive`) en `tlania/deb-build:13`;
+   `tlania-asterisk` (una compilación larga) se toma de `ASTERISK_DEBS` y `tlania-sounds-es-mx`
+   (sus tarballs orig vienen de un release privado, `sources/get-orig.sh`) de `SOUNDS_DEBS`. Con
+   `DEBS_FROM=<dir>` copia un conjunto ya construido. Fuentes y logs en `~/.cache/tlania-debs`.
+   `deb/repo` no se versiona: la imagen queda vieja si no se repiten `make debs` y `make deb`
+   tras cambiar un repositorio hermano. `make check-image` (también parte de `make smoke`) lo
+   detecta sin levantar la pila (`IMAGE` elige otra etiqueta).
 2. `make deb DOCKER="sudo docker"` → `tlania/pbx:deb13`. Durante el build `policy-rc.d` no deja
    arrancar servicios, así que los `postinst` difieren el trabajo de base de datos al primer
    arranque.
@@ -96,6 +100,7 @@ Espera a que systemd termine el primer arranque (hasta 30 minutos; `SMOKE_BOOT_T
 - PHP servido por Apache y ping a MariaDB;
 - `tlania-docker-init` completado, bases SQLite `acl`, `menu` y `settings`, página de login y login de `admin`;
 - `install_amp` completado, bases `asterisk` y `asteriskcdrdb`, usuario `admin` en `ampusers`, `retrieve_conf` sin errores, ningún `Macro(` en `extensions_additional.conf` y las páginas de administración de tlaniaPBX;
+- la imagen está al día (`tests/image_current_check.sh`): cada repositorio hermano con `debian/` tiene instalado al menos un paquete de su fuente, con versión no menor que la primera entrada de su `debian/changelog` en `HEAD`, y están los drop-ins de docker de `roundcube-gc` y `roundcube-cleandb`;
 - 20 llamadas SIPp a la extensión 600 y 5 llamadas con audio (RTP) en eco a la 601.
 
 Si falla una prueba de llamadas, la salida de SIPp queda en el directorio temporal que indica el mensaje.

@@ -47,6 +47,10 @@ php=$(inpbx curl -fsSkL http://127.0.0.1/healthz.php)  # framework redirects htt
 
 inpbx mariadb-admin ping >/dev/null 2>&1 && pass "mariadb ping" || bad "mariadb ping"
 
+# FX-93: the image carries the sibling repositories' committed HEAD packages and the docker
+# drop-ins (a stale tlania/pbx:deb13 fails here: rebuild with "make debs deb").
+IN_IMAGE="$COMPOSE exec -T pbx" bash "$(dirname "$0")/image_current_check.sh" || fail=1
+
 # Framework layer checks (only when the running image has tlania-framework).
 if inpbx test -x /usr/bin/tlania-dbprocess 2>/dev/null; then
   inpbx systemctl is-active --quiet tlania-docker-init && pass "tlania-docker-init done" || bad "tlania-docker-init failed"

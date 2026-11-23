@@ -4,6 +4,8 @@
 #                                            from its committed HEAD (git archive), built in
 #                                            tlania/deb-build:13; tlania-asterisk (a long compile)
 #                                            is taken from ASTERISK_DEBS (a directory of its .debs)
+#                                            and tlania-sounds-es-mx (its orig tarballs come from a
+#                                            private release: sources/get-orig.sh) from SOUNDS_DEBS
 #   DEBS_FROM=<dir> docker/deb/build-debs.sh copy a prebuilt set (e.g. a seam repository)
 # DOCKER (default docker) as in the Makefile; WORK (default ~/.cache/tlania-debs) holds the
 # sources and logs (many files: not on /tmp).
@@ -18,11 +20,17 @@ if [ -n "${DEBS_FROM:-}" ]; then
     cp "$DEBS_FROM"/*.deb "$repo/"
 else
     : "${ASTERISK_DEBS:?set ASTERISK_DEBS to a directory with the tlania-asterisk .debs, or DEBS_FROM}"
-    cp "$ASTERISK_DEBS"/tlania-asterisk*.deb "$repo/"
+    : "${SOUNDS_DEBS:?set SOUNDS_DEBS to a directory with the tlania-sounds-es-mx .debs (tlania-asterisk-sounds-*-es), or DEBS_FROM}"
+    # Asterisk's own sounds-core-es is replaced by the tlania-sounds-es-mx one: not copied.
+    for f in "$ASTERISK_DEBS"/tlania-asterisk*.deb; do
+        case ${f##*/} in tlania-asterisk-sounds-*-es_*|*-dbgsym_*) continue ;; esac
+        cp "$f" "$repo/"
+    done
+    cp "$SOUNDS_DEBS"/tlania-asterisk-sounds-*-es_*.deb "$repo/"
     rm -rf "$WORK"; mkdir -p "$WORK/src" "$WORK/out" "$WORK/log"
     for d in "$ws"/tlania-* "$ws"/tlaniaPBX; do
         r=${d##*/}
-        [ "$r" = tlania-asterisk ] || [ "$r" = tlania-distro ] && continue
+        case $r in tlania-asterisk|tlania-sounds-es-mx|tlania-distro) continue ;; esac
         git -C "$d" cat-file -e HEAD:debian/control 2>/dev/null || continue
         mkdir -p "$WORK/src/$r"; git -C "$d" archive HEAD | tar -x -C "$WORK/src/$r"
         git -C "$d" rev-parse --short HEAD | sed "s|^|$r |" >> "$WORK/heads.txt"

@@ -10,13 +10,17 @@ DOCKER_BIN   := $(lastword $(DOCKER))
 COMPOSE_FILES ?= -f compose.yaml -f compose.security.yaml
 COMPOSE      := $(filter-out $(DOCKER_BIN),$(DOCKER)) env $(COMPOSE_ENV) $(DOCKER_BIN) compose $(COMPOSE_FILES)
 
-.PHONY: debs deb sipp build up smoke shell cli logs down clean
+.PHONY: debs deb check-image sipp build up smoke shell cli logs down clean
 
-debs:             ## Build the Debian 13 .deb set into deb/repo (deb/build-debs.sh: ASTERISK_DEBS=<dir>, or DEBS_FROM=<dir> for a prebuilt set)
+debs:             ## Build the Debian 13 .deb set into deb/repo (deb/build-debs.sh: ASTERISK_DEBS=<dir> SOUNDS_DEBS=<dir>, or DEBS_FROM=<dir> for a prebuilt set)
 	DOCKER="$(DOCKER)" ./deb/build-debs.sh
 
 deb:              ## Build tlania/pbx:deb13: ONE apt-get install of deb/repo on tlania/base:deb13-clean
 	$(DOCKER) build -t tlania/pbx:deb13 --build-arg BASE_IMAGE=tlania/base:deb13-clean -f deb/Dockerfile .
+
+# Also part of smoke; this runs it against a built image without starting the stack.
+check-image:      ## The image (IMAGE, tlania/pbx:deb13) has the sibling HEAD package versions and the docker drop-ins
+	IN_IMAGE="$(DOCKER) run --rm -i --entrypoint= $(or $(IMAGE),tlania/pbx:deb13)" ./tests/image_current_check.sh
 
 sipp:             ## Build the SIPp test image (tlania/sipp)
 	$(COMPOSE) --profile test build sipp
