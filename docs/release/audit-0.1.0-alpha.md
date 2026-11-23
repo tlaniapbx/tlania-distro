@@ -23,7 +23,7 @@ una máscara que conserva los dos primeros y los dos últimos caracteres.
    - `gitleaks dir --config <.gitleaks.toml> --redact --report-format json <punta>` sobre
      `git archive HEAD` (HEAD = rama por defecto: `debian13` en 22 repositorios, `main` en
      tlania-distro).
-4. `tools/audit-personal-data.sh` (nuevo, solo lectura, siempre sale con 0):
+4. `tools/audit-personal-data.sh` (nuevo, solo lectura; sale con 0 cuando el análisis corrió y con 2 ante un uso incorrecto o un archivo de términos o de excepciones que no se puede leer):
    - `--rev <espejo> <commit>` sobre la punta de cada referencia (una pasada por commit distinto);
    - `--history <espejo>` sobre las líneas añadidas de `git log --all -p`;
    - patrones genéricos dentro del script (RFC 1918, MAC, teléfonos de 7-15 dígitos, correos, rutas
@@ -279,4 +279,4 @@ commit (tabla de identidades) afecta a todas las referencias de 22 repositorios.
    salida 0 en tlania-distro y tlania-endpointconfig2.
 3. Registros y artefactos de Actions: borrarlos o revisarlos antes del cambio de visibilidad.
 4. Copiar el archivo de términos y el de permitidos al directorio del laboratorio (fuera de todo repositorio) para
-   que el verificador repita el análisis con `tools/audit-personal-data.sh`.
+   que el verificador repita el análisis con `tools/audit-personal-data.sh` (hecho: `~/tlania-lab/audit/`, modo 0600). Sin el archivo de términos el análisis no ve las categorías del laboratorio ni de personas; si la ruta indicada no se puede leer, el script sale con 2.
