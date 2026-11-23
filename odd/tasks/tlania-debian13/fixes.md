@@ -73,6 +73,9 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-61 | tlania-distro iso | `iso/build-iso.sh` fija `ISO_NAME=tlania-0.1.0-alpha.1-amd64.iso` y la etiqueta por defecto `v0.1.0-alpha.1`; deben salir de la versión del producto (0.1.0-alpha.2, tlania-release) | worker FX-53/54/60 | abierto (después de la matriz) |
 | FX-62 | firewall (tlania-security / módulo de firewall) | En una instalación nueva quedan bloqueados TCP 587, 8088-8089 y 5281: esas reglas solo existen en los scripts de actualización (`version_sql/5_*`, `7_*`) y `tlania-module-sync` ejecuta solo `install/` en una instalación nueva; hay que llevarlas al `1_schema.sql` | manual T20.1 | abierto (prioridad) |
 | FX-63 | tlania-config_helpers | `tlania-change-sip` todavía ofrece `chan_sip`, que Asterisk 24 no tiene | manual T20.1 | abierto |
+| FX-64 | tlania-system (respaldos) | La restauración desde la GUI corre dentro de una sola petición web limitada por `Timeout 300` de Apache: en un equipo cargado responde HTTP 504 aunque la restauración termina | B3, etapa 11 | abierto |
+| FX-65 | tlania-distro docker | `docker/deb/build-debs.sh` ejecuta `tlania/deb-build:13` como usuario `build`; necesita `-u 0` para apt y `/b` | B3 | abierto |
+| FX-66 | tlania-release | `tlania.sources` apunta a la suite `tlania-13-testing`, que aún no existe publicada: `apt-get update` falla en cualquier sistema instalado hasta publicar (T20.7); documentarlo en el manual o desactivar la suite hasta entonces | B3 | abierto |
 
 ## Corregidos
 
