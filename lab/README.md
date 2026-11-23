@@ -29,6 +29,9 @@ este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` 
 | `pve-guest.sh` | ciclo de vida de un invitado existente: `status`, `start`, `stop`, `snapshot`, `rollback`, `exec` (VMs), `destroy` |
 | `bootstrap-builder.sh` | convierte la VM constructora limpia (220) en la máquina de construcción de paquetes Debian |
 | `qemu-deb13.sh` | invitados Debian 13 locales sin interfaz gráfica que prueban la afirmación x86-64-v1/v2 |
+| `iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba de la ISO (T17.5) |
+| `pve-iso-install.sh` | instalación desatendida de la ISO en una VM nueva del laboratorio Proxmox, primer arranque y `iso/lib/guest-checks.sh` |
+| `qemu-iso-install.sh` | lo mismo en QEMU/KVM local (BIOS o UEFI, sin red durante la instalación, red restringida al anfitrión en el primer arranque) cuando el laboratorio no está disponible |
 
 ## La VM constructora (T13.2, `bootstrap-builder.sh`)
 

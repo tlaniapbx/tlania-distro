@@ -53,3 +53,14 @@ for u in tlania-firstboot.service amportal-reload.service; do
     fi
 done
 log "packages from the pool: $(dpkg-query -W -f='${Package}\n' 'tlania*' 2>/dev/null | tr '\n' ' ')"
+
+# Packages the product replaced during this install leave their configuration behind in
+# state "rc" (seen 2026-11-22: exim4-* of tasksel "standard" replaced by postfix,
+# systemd-timesyncd by chrony). The system is new, so that configuration holds no data:
+# purged, so every package of the installed system is in state "ii" (T17.5b).
+rc=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1 == "rc" {print $2}')
+if [ -n "$rc" ]; then
+    # shellcheck disable=SC2086 # package names, one word each
+    dpkg --purge $rc >> "$LOG" 2>&1 || { log "purging the removed packages failed: $rc"; exit 1; }
+    log "purged packages replaced during the install: $(echo "$rc" | tr '\n' ' ')"
+fi

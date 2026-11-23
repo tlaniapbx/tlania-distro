@@ -45,6 +45,8 @@ LOG=/var/log/tlania-netinstall.log
 # BEGIN debconf-product (copy of iso/preseed/debconf-product.cfg; netinstall/tests/preconditions_test.sh compares them)
 DEBCONF_PRODUCT=$(cat <<'EOF'
 postfix postfix/main_mailer_type select Internet Site
+roundcube-core roundcube/dbconfig-install boolean false
+cyrus-common cyrus-common/removespools boolean false
 EOF
 )
 # END debconf-product
