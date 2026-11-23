@@ -303,6 +303,8 @@ st_battery() {
     [ -x "$BATTERY" ] || [ "$DRY_RUN" = 1 ] || mig_die "battery not found: $BATTERY (set BATTERY)"
     # the imported admin password and extension secrets are the source's: the battery on the target
     # uses the source's credentials.txt and t45/secrets (copied, the target's kept as *.pre-import)
+    # and stage 11 reads TLANIA_ADMIN_PW from test.env: set to the source's admin password (the
+    # rest of test.env, the target's MariaDB password, is kept; original in test.env.pre-import)
     mig_local "stage battery credentials" mkdir -p "$OUT/.bat"
     capture source "battery extension secrets of the source" "cat $TID/t45/secrets" "$OUT/.bat/secrets" || return 1
     capture source "battery GUI credentials of the source" "cat $TID/credentials.txt" "$OUT/.bat/credentials.txt" || return 1
@@ -313,7 +315,7 @@ st_battery() {
     else bat_run setup "" "" > "$OUT/log/battery-setup.log" 2>&1 || { echo "battery setup failed (log/battery-setup.log)"; return 1; }; fi
     mig_put target "$OUT/.bat" "$RWORK/bat"
     mig_local "clean" rm -rf "$OUT/.bat"
-    mig_root target "install the source battery credentials" "set -e; for f in $TID/credentials.txt $TID/t45/secrets; do [ ! -f \$f ] || [ -f \$f.pre-import ] || cp -p \$f \$f.pre-import; done; install -m600 $RWORK/bat/credentials.txt $TID/credentials.txt; install -m600 $RWORK/bat/secrets $TID/t45/secrets; mkdir -p -m700 $RWORK/vm_pin; install -m600 $RWORK/bat/vmpin $RWORK/bat/vm_pin.sh $RWORK/vm_pin/; rm -rf $RWORK/bat"
+    mig_root target "install the source battery credentials" "set -e; for f in $TID/credentials.txt $TID/t45/secrets; do [ ! -f \$f ] || [ -f \$f.pre-import ] || cp -p \$f \$f.pre-import; done; install -m600 $RWORK/bat/credentials.txt $TID/credentials.txt; install -m600 $RWORK/bat/secrets $TID/t45/secrets; if [ -f $TID/test.env ]; then [ -f $TID/test.env.pre-import ] || cp -p $TID/test.env $TID/test.env.pre-import; A=\$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' $TID/credentials.txt) awk '/^TLANIA_ADMIN_PW=/ { print \"TLANIA_ADMIN_PW=\" ENVIRON[\"A\"]; next } { print }' $TID/test.env.pre-import > $TID/test.env; fi; mkdir -p -m700 $RWORK/vm_pin; install -m600 $RWORK/bat/vmpin $RWORK/bat/vm_pin.sh $RWORK/vm_pin/; rm -rf $RWORK/bat"
     [ "$DRY_RUN" = 1 ] || : > "$OUT/battery.tsv"
     # R11 first, while the mailbox holds only the imported messages (stage 05 leaves new ones)
     if [ "$DRY_RUN" = 1 ]; then

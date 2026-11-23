@@ -49,6 +49,7 @@ o=$("${E[@]}" ROLLBACK_SECRETS="$W/missing" bash "$H/rehearse.sh" --dry-run --ou
 check "unreadable ROLLBACK_SECRETS: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'ROLLBACK_SECRETS not readable'"
 o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" battery 2>&1); r=$?
 check "battery stage: R11 vm_pin.sh with the source PIN of 7902 runs before the battery stages (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'voicemail PIN of mailbox 7902 (source)' && [ \"\$(printf '%s\n' \"\$o\" | grep -o 'vm_pin.sh 7902 /var/tmp/tlania-rehearsal/vm_pin/vmpin\|battery stage 02' | paste -sd,)\" = 'vm_pin.sh 7902 /var/tmp/tlania-rehearsal/vm_pin/vmpin,battery stage 02' ]"
+check "battery stage: stage 11's test.env gets the source's admin password, the target's kept as test.env.pre-import" "printf '%s\n' \"\$o\" | grep -q 'cp -p /root/tlania-install/test.env /root/tlania-install/test.env.pre-import' && printf '%s\n' \"\$o\" | grep -q 'TLANIA_ADMIN_PASSWORD=//p. /root/tlania-install/credentials.txt) awk ./^TLANIA_ADMIN_PW=/'"
 o=$("${E[@]}" VM_BOX='79;x' bash "$H/rehearse.sh" --dry-run --out "$W/out" battery 2>&1); r=$?
 check "non-numeric VM_BOX: exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'VM_BOX must be a mailbox number'"
 o=$("${E[@]}" EXPORT_PASSPHRASE_FILE="$W/pw" EXPORT_SKIP="mail-spool asterisk-monitor" bash "$H/rehearse.sh" --dry-run --out "$W/out" export import 2>&1); r=$?
