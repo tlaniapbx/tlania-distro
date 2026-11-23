@@ -1,0 +1,49 @@
+# Lista de defectos y correcciones (fixes)
+
+Pedido del usuario (2026-11-22, literal): "ve anotando los defectos para corregirlos has una lista de  fixes"
+
+Registro vivo de los defectos encontrados durante las fases 15-20. Cada defecto se anota en cuanto
+aparece, con su evidencia, y se mueve a "Corregidos" con su commit cuando queda verificado.
+Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende de algo externo).
+
+## Abiertos
+
+| ID | Repo / área | Defecto | Evidencia | Estado |
+|---|---|---|---|---|
+| FX-01 | tlania-system | Restaurar un respaldo desde la GUI reemplaza `/var/www/db/acl.db` y le devuelve el grupo `asterisk`: XMPP deja de autenticar hasta que corre `prosodygroup` | worker de migración D4, known-limits L11 | en curso (ensayo T18.5) |
+| FX-02 | tlania-email_admin | Encola la creación de la base del webmail en el spool de tlania-firstboot sin depender de tlania-firstboot; funciona solo por el orden de instalación | worker del preseed, punto abierto 4 | en curso (ensayo T18.5) |
+| FX-03 | tlania-framework | `debian/man/tlania-import.8` menciona "Issabel" y hace fallar `no_issabel_test.sh` (falta excepción en keep.txt o redactarlo) | CI local de tlania-framework, 1 hit | abierto |
+| FX-04 | tlania-framework | `tlania_export_test.sh` y `tlania_import_test.sh` superan el timeout de 600 s por prueba en el host con HDD; la prueba de importación además exige un usuario con entrada en passwd | CI local 45/3; import > 30 min | abierto |
+| FX-05 | tlania-email_admin | `deb_lifecycle_test.sh: purge exits 0` falló una vez en CI (40/1); aislado pasa 41/0. Posible prueba inestable | worker de GUI | abierto |
+| FX-06 | tlania-security | `mod_csrf_test.php`: 10 comprobaciones de letsencrypt fallan dentro del contenedor de CI; en el árbol pasan 180/0 | worker de GUI, causa no confirmada | abierto |
+| FX-07 | tlania-distro ISO | OVMF a veces no lee `\EFI\BOOT\grubx64.efi` del CD ("Device Error") y no arranca el instalador; un reintento lo resuelve (F8) | QEMU local, primer intento UEFI | abierto |
+| FX-08 | tlania-distro ISO | Con la red desactivada en d-i, `hostname --fqdn` no tiene dominio y postfix queda con `myhostname = <host>.UNKNOWN` | worker del preseed, punto abierto 3 | abierto |
+| FX-09 | tlania-distro ISO | Faltan filas de la matriz T17.5: ruta atendida, Secure Boot, CPU qemu64/Nehalem, etapas pages/funca/funcb/battery, dos verdes seguidos | phase-17 T17.5 | en curso (matriz ISO) |
+| FX-10 | tlania-distro netinstall | La base QEMU sale del ISO de laboratorio con preseed, no del kernel/initrd del netinst con `url=` como pide la spec | worker de netinstall | abierto |
+| FX-11 | docs (varios repos) | URLs `github.com/tlaniapbx/...` en la documentación deben pasar a `github.com/tlaniapbx/...` (LEGAL.md, docs/release/*, docs/manual/02, docs/debian/*) | `grep -rl github.com/tlaniapbx` | abierto |
+| FX-12 | docs | Modo del archivo sasldb documentado distinto del que deja el paquete | cola del orquestador | abierto |
+| FX-13 | tlania-email_admin (docker) | `roundcube-gc.service` falla con 217/USER en docker (falta CAP_SYS_ADMIN); solo afecta al entorno de pruebas | worker de GUI | abierto (solo docker) |
+| FX-14 | publicación | Confirmar que el plan de ElevenLabs permite redistribuir el audio de las voces de Tania antes de publicar (T20.3) | T15.7 | abierto |
+| FX-15 | tlaniapbx (GitHub) | Repos sin crear todavía: tlania-prosody-auth, tlania-portknock, tlania-packetbl; después, claves de despliegue, secretos y sincronización del workflow | official-retry.log | en curso (reintento) |
+| FX-16 | laboratorio | Disco del host Proxmox con errores de E/S, raíz en solo lectura: bloquea el ensayo T18.5 en laboratorio, la fila de laboratorio de T17.4/T17.5 y la fase 19 | dmesg ~450 errores | bloqueado (usuario) |
+| FX-17 | laboratorio | Al reparar el host: destruir las VMs 200, 201, 220, 240-244, 246 y los CT 210, 211 (apagadas, sin uso) | qm list / pct list | bloqueado (FX-16) |
+
+## Corregidos
+
+| ID | Repo | Defecto | Commit | Verificación |
+|---|---|---|---|---|
+| B1 | tlania-system | `/var/www/backup` propiedad de root | f7b0e0b | packaging_test 178/4 → 182/0 |
+| B2 | tlania-system | Falta `tracepath` | f7b0e0b | packaging_test |
+| B3 | tlania-system | `meet.db` vacío de root (lo creaba la prueba); `dahdiconfig` abría `hardware_detector.db` en escritura como root | f7b0e0b, distro 0bf2370 | dahdiconfig_readonly_test 7/7 |
+| B4 | tlania-security | fail2ban fallaba en el primer arranque (no existía el log de Asterisk) | 6715db4 | packaging_test 205/2 → 207/0 |
+| B5 | tlania-email_admin | cyrus-imapd fallaba por nntp durante la instalación | 7c10d0f | e1_packaging_test; CT 231 |
+| M-D1 | tlaniaPBX, tlania-framework | `install_amp` moría con ajustes importados (`__()` indefinida, valor vacío) | 293dfd2b, e6f69f8 | test PHP 4 FAIL → pass; statements 84/0 |
+| M-D2 | tlania-framework | Importación de Roundcube fallaba por tablas de sesión/caché | e6f69f8 | tlania_import_test (verde pendiente) |
+| M-D3 | tlania-email_admin | Cyrus sin STARTTLS ni IMAPS | 9403dd8 | login 143-starttls y 993-ssl OK |
+| M-D4 | tlania-prosody-auth, tlania-framework | XMPP no autenticaba: Prosody no podía leer `acl.db` 0640 | a60294f, e6f69f8 | `not-authorized` → `SUCCESS` |
+| M-D6 | tlania-framework | Dueño de los archivos de TFTP en el mapa de rutas | e6f69f8 | mapas idénticos |
+| I-D1/D4 | tlania-distro | roundcube intentaba crear su base sin MariaDB durante d-i | 6242bf4 | instalación BIOS/UEFI 43/0 |
+| I-D2 | tlania-distro | Faltaba `postfix/mailname` en el preseed | 6242bf4 | `/etc/mailname` = hostname |
+| I-D3 | tlania-distro | Faltaba `cyrus-common/removespools` | 6242bf4 | preseed_test 27/0 |
+| I-D5 | tlania-distro | Pregunta "continuar sin réplica en red" | 6242bf4 | `Value: true` en el registro del instalador |
+| I-D6 | tlania-distro | Restos `rc` de exim4 y systemd-timesyncd tras la instalación | 6242bf4 | 928/936 paquetes `ii` |
