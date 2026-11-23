@@ -259,6 +259,15 @@ printf 'asteriskcdrdb\tampusers\t#rows\t1\nasteriskcdrdb\tampusers\tpassword_sha
 o=$(cmp "$KS" "$P")
 check "L13 applies to the asterisk database only: another database's ampusers.password_sha1 is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asteriskcdrdb: 1 difference(s)\$'"
 
+# FX-34: the import clears need_reload (snapshot.sh "@need_reload"); other admin rows still compared
+P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
+printf 'asterisk\tadmin\t#rows\t3\nasterisk\tadmin\tvalue\t2:51\nasterisk\tadmin\t@need_reload\ttrue\n' >> "$KS/mariadb.tsv"
+printf 'asterisk\tadmin\t#rows\t3\nasterisk\tadmin\tvalue\t2:51\nasterisk\tadmin\t@need_reload\tfalse\n' >> "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "FX34: need_reload true -> false is expected: PASS mariadb-asterisk naming FX34" "printf '%s\n' \"\$o\" | grep -q '^PASS mariadb-asterisk: .*(known limits: FX34)\$' && printf '%s\n' \"\$o\" | grep -q '^  known FX34: table admin: need_reload true -> false'"
+sed -i 's/^asterisk\tadmin\tvalue\t2:51$/asterisk\tadmin\tvalue\t2:52/' "$P/mariadb.tsv"
+o=$(cmp "$KS" "$P")
+check "FX34 covers only the need_reload row: another admin value changed is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s) (known limits: FX34)\$' && printf '%s\n' \"\$o\" | grep -q '^  - table admin: column value changed'"
 echo "# compare.sh --exact (rollback)"
 # the system part of --system reads systemctl, nft, ip and hostname: stubs keep it hermetic
 mkdir -p "$W/sysbin"

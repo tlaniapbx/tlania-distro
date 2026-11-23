@@ -20,6 +20,9 @@ las contraseñas llegan solo por el entorno. Los datos de prueba de los autotest
 | `probe.sh` | origen y destino, como root | hechos para R1-R18 (recuentos, inicio de sesión en la GUI, nft, TLS, unidades) |
 | `assert_import.sh` | máquina de control | R1-R18 a partir de `expected.env` y del directorio de resultados |
 | `t06_to_export.sh` | máquina de control, usuario normal | camino 2 de la fuente (a): respaldos T0.6 → exportación de formato 1 |
+| `gui_restore.sh` | máquina de control | camino 1 de la fuente (a): el tar de backupengine de T0.6 se sube y se restaura con el módulo de respaldos de la GUI en un Tlania nuevo (`gui_restore_target.sh`) y se comprueba contra `docs/baseline/vm-2026-11/` |
+| `gui_restore_target.sh` | destino, como root | subida (`uploadbk`), restauración (`process=Process`, sondeo de `restore_status`) y aserciones: upload, restore, A1 5 bases, A2 `tlaniapbx_settings` 240 (241 = L7), A3 sin `issabelpbx_*`, A4/A5 filas de `menu.db`/`acl.db` iguales a las del respaldo (cada id ausente nombrado), R7, R8, R16 |
+| `vm_pin.sh` | destino, como root | R11: `*97` con el PIN del origen reproduce un mensaje importado |
 | `stubs/tlania-import` | destino | sustituto de T18.3 con la interfaz de abajo; no cambia nada |
 | `lib.sh` | — | funciones comunes (SSH, sudo, modo de ensayo en seco) |
 | `inventory_check.sh` | máquina de control | coherencia de los contratos de T18.1 (sin cambios) |
@@ -39,6 +42,9 @@ Variables (como `tlaniaPBX/tests/real-server/vm.sh`):
 | `EXPORT_PASSPHRASE_FILE`, `EXPORT_SKIP`, `IMPORT_OPTS` | cifrado, `--skip` de la exportación, opciones de la importación |
 | `EXPECTED`, `SECRETS`, `IMAP_ACCOUNTS` | `expected.env`, `secrets.env` (0600) y cuentas IMAP (0600, `dirección<TAB>contraseña`) |
 | `BATTERY`, `TLANIA_INSTALL_DIR` | `vm.sh` de la batería y su directorio de trabajo |
+| `VM_BOX` | buzón de R11 (por defecto 7902, la segunda extensión de la batería); su PIN se lee del `voicemail.conf` del origen y solo viaja en un archivo 0600 |
+| `ROLLBACK_SECRETS` | (etapa `rollback`) archivo 0600 `GUI_ADMIN_PASSWORD=` con la contraseña propia del Tlania nuevo: después de `--rollback` el inicio de sesión en la GUI se comprueba y su veredicto va a `rollback.txt` (SKIP sin la variable) |
+| `GUI_PASS_FILE`, `SOURCE_GUI_PASS_FILE` | (`gui_restore.sh`) contraseña de admin del Tlania nuevo y la del respaldo (R7) |
 | `ALLOW_TZ_MISMATCH=1` | la etapa `check` solo avisa (en lugar de fallar) si la zona horaria del origen y la del destino difieren (límite L12) |
 | `SOURCE_TZ` | (`load_source.sh`) zona horaria IANA que se pone en el origen antes de cargarlo, normalmente la del destino |
 
@@ -126,8 +132,15 @@ T18.4 ya fijó su interfaz: `compare.sh` lee `statements.tsv` (renombres y colum
   firewall y la entrada de lista blanca, el usuario de port-knock, el segundo usuario de la GUI y la
   grabación personalizada del IVR los crea un script `LOAD_EXTRA` del operador (no versionado), y
   `secrets.env` (`GUI_ADMIN_PASSWORD`, `GUI_USER2_PASSWORD`) lo escribe el operador.
-- R11 (reproducción del buzón con el PIN del origen) no tiene todavía un escenario automático: el
-  arnés la informa como SKIP hasta que `battery.tsv` traiga `vm_pin`.
+- R11 (reproducción del buzón con el PIN del origen): la etapa `battery` ejecuta `vm_pin.sh` antes
+  de las etapas de la batería, mientras el buzón solo tiene los mensajes importados: un canal Local
+  a `*97` envía por DTMF el buzón, el PIN del origen y `1`, y el registro de Asterisk debe mostrar la
+  reproducción de un mensaje que ya existía antes de la llamada (`battery.tsv` `vm_pin`). El PIN de
+  prueba pasa por el argumento de `asterisk -rx` y queda en el registro de Asterisk del destino de
+  prueba; nunca en la salida del arnés.
+- La zona horaria se lee de `/etc/localtime` (o `/etc/timezone`), nunca con `timedatectl`: este
+  arranca `systemd-timedated`, cuyos directorios `PrivateTmp` desaparecen dentro de la ventana de
+  R18 cuando el servicio termina por inactividad.
 - Los detectores de `probe.sh` para R7 (formulario de inicio de sesión y enlaces `menu=`) y R14
   (formato de `nft list ruleset`) están escritos sin haberse ejecutado contra un Tlania real.
 - `t06_to_export.sh` usa los datos reales de T0.6: el resultado contiene secretos y debe quedar
@@ -140,6 +153,8 @@ tests/migration/compare_test.sh          # snapshot.sh + compare.sh: datos igual
 tests/migration/source_unchanged_test.sh # control negativo y cambios plantados
 tests/migration/assert_import_test.sh    # R1-R18 con entradas sintéticas
 tests/migration/rehearse_test.sh         # --dry-run contra un destino falso, stub de tlania-import
+tests/migration/vm_pin_test.sh           # R11 con un CLI de Asterisk falso
+tests/migration/gui_restore_target_test.sh # camino 1 con una GUI y un MariaDB falsos; gui_restore.sh --dry-run
 ```
 
 Necesitan bash, coreutils, findutils, awk (gawk o mawk), sqlite3 y python3; `compare_test.sh`

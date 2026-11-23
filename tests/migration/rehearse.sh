@@ -20,6 +20,10 @@
 #   IMAP_ACCOUNTS           0600 file "address<TAB>password" for the IMAP login of the snapshots
 #   BATTERY                 tlaniaPBX/tests/real-server/vm.sh (default: the clone next to this one)
 #   TLANIA_INSTALL_DIR      battery working directory on both hosts (default /root/tlania-install)
+#   ROLLBACK_SECRETS        (rollback) 0600 file GUI_ADMIN_PASSWORD=<the fresh target's own>: the
+#                           GUI login after --rollback joins rollback.txt (SKIP when unset)
+#   VM_BOX                  mailbox of R11 (default 7902, the battery's second extension): its
+#                           source PIN is read from the source's voicemail.conf (vm_pin.sh)
 #   KEEP_EXPORT=1           keep the local copy of the export (it holds secrets; default: deleted
 #                           after the push; the target keeps its copy for tlania-import --dry-run)
 #
@@ -40,11 +44,13 @@
 #   import-dry       tlania-import --dry-run -> DIR/import-dry.out
 #   import           tlania-import (timed) -> DIR/import.out
 #   rollback         instead of import: TLANIA_IMPORT_FAIL_AT=sqlite, --rollback, snapshot,
-#                    compare --exact with snap-pre -> DIR/rollback.txt, then a full import
+#                    compare --exact with snap-pre and the fresh target's GUI login
+#                    (ROLLBACK_SECRETS) -> DIR/rollback.txt, then a full import
 #   snap-dst         snapshot.sh --system on the target -> DIR/snap-dst
 #   compare          compare.sh snap-src snap-dst -> DIR/compare.txt
 #   probe            probe.sh on the target -> DIR/facts.env
-#   battery          tlaniaPBX battery stages on the target -> DIR/battery.tsv
+#   battery          R11 (vm_pin.sh: *97 with the source PIN plays an imported message), then
+#                    the tlaniaPBX battery stages on the target -> DIR/battery.tsv
 #   assert           assert_import.sh EXPECTED DIR -> DIR/assert.txt
 #   report           DIR/summary.txt: timings and sizes per step, verdict lines
 #   load             (explicit) load_source.sh on the source: data + expected.env
@@ -57,7 +63,7 @@ LC_ALL=C; export LC_ALL
 . "$(dirname "$0")/lib.sh"
 umask 077
 
-usage() { sed -n '2,53p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,59p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 OUT=""
 while [ $# -gt 0 ]; do
     case $1 in
@@ -89,6 +95,8 @@ IMPORT=/usr/bin/tlania-import
 [ -z "$IMPORT_BIN" ] || IMPORT=$RWORK/tlania-import
 BATTERY=${BATTERY:-$MIG_WS/tlaniaPBX/tests/real-server/vm.sh}
 TID=${TLANIA_INSTALL_DIR:-/root/tlania-install}
+VM_BOX=${VM_BOX:-7902}
+case $VM_BOX in ''|*[!0-9]*) mig_die "VM_BOX must be a mailbox number" ;; esac
 EXPECTED=${EXPECTED:-$OUT/expected.env}
 SECRETS=${SECRETS:-$OUT/secrets.env}
 PASSF=${EXPORT_PASSPHRASE_FILE:-}
@@ -229,7 +237,9 @@ import_src() { # path given to tlania-import
 pass_target() { [ -z "$PASSF" ] || { mig_local "stage passphrase" mkdir -p "$OUT/.pass"; mig_local "stage passphrase" cp "$PASSF" "$OUT/.pass/p"; mig_put target "$OUT/.pass" "$RWORK/pass"; }; }
 
 st_snap_dst() { snap_target snap-dst; }
-st_snap_pre() { snap_target snap-pre; probe_target "$OUT/facts-pre.env"; }
+# probe first: its GUI login writes acl.db (acl_user_shortcut history), which would otherwise differ
+# between snap-pre and snap-rollback (compare --exact) whenever the target accepts the password
+st_snap_pre() { probe_target "$OUT/facts-pre.env"; snap_target snap-pre; }
 st_import_dry() {
     pass_target
     capture target "tlania-import --dry-run" "$IMPORT --dry-run ${IMPORT_OPTS:+$IMPORT_OPTS }$(import_src)" "$OUT/import-dry.out"
@@ -242,6 +252,25 @@ st_import() {
     timed_end import "$(cat "$OUT/.export-bytes" 2> /dev/null)"
     return "$rc"
 }
+# after --rollback the target is the fresh system again: its own admin password (ROLLBACK_SECRETS,
+# GUI_ADMIN_PASSWORD of the fresh target, 0600) must open the GUI; the verdict joins rollback.txt
+rollback_login() {
+    local f=$OUT/facts-rollback.env v
+    if [ -z "${ROLLBACK_SECRETS:-}" ]; then
+        [ "$DRY_RUN" = 1 ] || echo "SKIP gui-login-after-rollback: ROLLBACK_SECRETS not set" >> "$OUT/rollback.txt"
+        return 0
+    fi
+    [ -r "$ROLLBACK_SECRETS" ] || mig_die "ROLLBACK_SECRETS not readable"
+    mig_local "stage the fresh target's GUI password" mkdir -p "$OUT/.rbs"
+    mig_local "stage the fresh target's GUI password" cp "$ROLLBACK_SECRETS" "$OUT/.rbs/secrets.env"
+    mig_put target "$OUT/.rbs" "$RWORK/rbs"
+    mig_local "clean stage" rm -rf "$OUT/.rbs"
+    capture target "probe.sh GUI login after the rollback" "$RWORK/probe.sh --out $RWORK/facts-rollback.env --secrets $RWORK/rbs/secrets.env > /dev/null; rm -rf $RWORK/rbs; cat $RWORK/facts-rollback.env" "$f"
+    [ "$DRY_RUN" = 1 ] && { echo "DRY [local] rollback.txt: PASS|FAIL gui-login-after-rollback (gui_admin_login of $f)"; return 0; }
+    v=$(mig_get_kv gui_admin_login "$f")
+    if [ "$v" = ok ]; then echo "PASS gui-login-after-rollback: admin logs in with the fresh target's password" >> "$OUT/rollback.txt"; return 0; fi
+    echo "FAIL gui-login-after-rollback: gui_admin_login=${v:-unknown}" >> "$OUT/rollback.txt"; return 1
+}
 st_rollback() {
     pass_target
     capture target "tlania-import with an injected failure at sqlite" "TLANIA_IMPORT_FAIL_AT=sqlite $IMPORT ${IMPORT_OPTS:+$IMPORT_OPTS }$(import_src); echo \"rc=\$?\"" "$OUT/import-fail.out"
@@ -251,6 +280,7 @@ st_rollback() {
     capture target "tlania-import --rollback" "$IMPORT --rollback" "$OUT/rollback-run.out" || return 1
     snap_target snap-rollback
     mig_local "compare with the state before the import" sh -c "$($q "$MIG_HERE/compare.sh") --exact $($q "$OUT/snap-pre") $($q "$OUT/snap-rollback") > $($q "$OUT/rollback.txt")" || VERDICT_FAIL=1
+    rollback_login || VERDICT_FAIL=1
     st_import
 }
 
@@ -276,12 +306,23 @@ st_battery() {
     mig_local "stage battery credentials" mkdir -p "$OUT/.bat"
     capture source "battery extension secrets of the source" "cat $TID/t45/secrets" "$OUT/.bat/secrets" || return 1
     capture source "battery GUI credentials of the source" "cat $TID/credentials.txt" "$OUT/.bat/credentials.txt" || return 1
+    # R11: the source's voicemail PIN of VM_BOX (voicemail.conf), only ever in a 0600 file
+    capture source "voicemail PIN of mailbox $VM_BOX (source)" "sed -n 's/^$VM_BOX *=> *\\([0-9]*\\),.*/\\1/p' /etc/asterisk/voicemail.conf | head -n1" "$OUT/.bat/vmpin" || return 1
+    mig_local "stage vm_pin.sh" cp "$MIG_HERE/vm_pin.sh" "$OUT/.bat/vm_pin.sh"
     if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] battery setup on the target (vm.sh setup; password in the environment, never in argv)"
     else bat_run setup "" "" > "$OUT/log/battery-setup.log" 2>&1 || { echo "battery setup failed (log/battery-setup.log)"; return 1; }; fi
     mig_put target "$OUT/.bat" "$RWORK/bat"
     mig_local "clean" rm -rf "$OUT/.bat"
-    mig_root target "install the source battery credentials" "set -e; for f in $TID/credentials.txt $TID/t45/secrets; do [ ! -f \$f ] || [ -f \$f.pre-import ] || cp -p \$f \$f.pre-import; done; install -m600 $RWORK/bat/credentials.txt $TID/credentials.txt; install -m600 $RWORK/bat/secrets $TID/t45/secrets; rm -rf $RWORK/bat"
+    mig_root target "install the source battery credentials" "set -e; for f in $TID/credentials.txt $TID/t45/secrets; do [ ! -f \$f ] || [ -f \$f.pre-import ] || cp -p \$f \$f.pre-import; done; install -m600 $RWORK/bat/credentials.txt $TID/credentials.txt; install -m600 $RWORK/bat/secrets $TID/t45/secrets; mkdir -p -m700 $RWORK/vm_pin; install -m600 $RWORK/bat/vmpin $RWORK/bat/vm_pin.sh $RWORK/vm_pin/; rm -rf $RWORK/bat"
     [ "$DRY_RUN" = 1 ] || : > "$OUT/battery.tsv"
+    # R11 first, while the mailbox holds only the imported messages (stage 05 leaves new ones)
+    if [ "$DRY_RUN" = 1 ]; then
+        mig_root target "R11 voicemail with the source PIN" "bash $RWORK/vm_pin/vm_pin.sh $VM_BOX $RWORK/vm_pin/vmpin"
+        echo "DRY [local] battery.tsv vm_pin <rc>; detail -> log/vm_pin.log"
+    else
+        mig_root target "R11 voicemail with the source PIN" "bash $RWORK/vm_pin/vm_pin.sh $VM_BOX $RWORK/vm_pin/vmpin; rc=\$?; rm -rf $RWORK/vm_pin; exit \$rc" > "$OUT/log/vm_pin.log" 2>&1
+        printf 'vm_pin\t%s\n' "$?" >> "$OUT/battery.tsv"
+    fi
     for run in 02=02 03=03 05:ivr=05:ivr: mail=11::mail portknock=11::xmpp_pk 11=11; do
         name=${run%%=*}; t=${run#*=}; stage=${t%%:*}; t05=""; t11=""
         case $t in *:*:*) t11=${t##*:} ;; *:*) t05=${t#*:} ;; esac
