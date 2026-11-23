@@ -82,6 +82,17 @@ reinstalación los vuelve a usar.
 | `/etc/sasldb2` | cuentas de correo (SASL) |
 | `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk`, `/var/log/asterisk` | configuración, grabaciones, buzones de voz y registros de Asterisk |
 | Buzones de Cyrus (`/var/spool/cyrus`, `/var/lib/cyrus`) | correo de los usuarios |
+| `/etc/fail2ban/jail.d/tlania-webmail.conf` | protección del correo web contra fuerza bruta |
+| Directorios vacíos `/root/.spamassassin`, `/srv/tftp`, `/usr/share/tlania`, `/var/www/db`, `/var/www/html` | sin contenido |
+
+Si MariaDB ya estaba detenida o se quitó en la misma desinstalación, la purga no puede borrar las
+bases de los módulos: lo avisa ("database … NOT deleted") y esas bases quedan con las demás de la
+tabla.
+
+La purga con `--autoremove` quita además dos rutas del sistema base, por paquetes de Debian que
+se van con Tlania: `/etc/apparmor.d/disable` (se recupera con
+`sudo apt-get install --reinstall apparmor`) y `/usr/lib/firmware/regulatory.db`, que solo se usa
+con Wi-Fi (`sudo apt-get install wireless-regdb`).
 
 Para borrarlo todo (no se puede deshacer; solo si no se quiere conservar nada):
 
@@ -92,5 +103,5 @@ sudo mariadb -e "DROP DATABASE IF EXISTS asterisk; DROP DATABASE IF EXISTS aster
   DROP USER IF EXISTS 'asteriskuser'@'localhost'; DROP USER IF EXISTS 'roundcube'@'localhost';"
 sudo rm -f /etc/tlania.conf /etc/amportal.conf /etc/tlaniapbx.conf /etc/sasldb2
 sudo rm -rf /etc/ssl/tlania /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk \
-  /var/spool/cyrus /var/lib/cyrus
+  /var/spool/cyrus /var/lib/cyrus /etc/fail2ban/jail.d/tlania-webmail.conf
 ```
