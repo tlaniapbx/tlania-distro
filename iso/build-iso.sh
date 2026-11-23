@@ -28,6 +28,16 @@
 #                      (default <out>/.work)
 #   --tag TAG          release tag written into SOURCES.md (default v<version>)
 #   --no-container     run every step here (tests and CI, inside tlania/deb-build:13)
+#   --lab-key KEYRING  LAB ONLY (T19.1b stage 8): sign with the throwaway key of a from-zero lab
+#                      run instead of the pinned release subkey. KEYRING is its public keyring;
+#                      every uid must say "LAB ONLY" with an address in .invalid, the key must
+#                      expire within 31 days and have one signing subkey (--keys holds that
+#                      subkey's secret). The disc carries KEYRING instead of the pinned Tlania
+#                      keyring (the tlania-archive-keyring package in --repo is not used for
+#                      verification); the ISO is tlania-<version>-lab-only-amd64.iso, volume
+#                      TLANIA-LAB-ONLY-AMD64, with /LAB-ONLY.txt (also left in --out). Only this
+#                      option switches it on (no environment variable), and it is refused under
+#                      GitHub Actions: no workflow can build a lab ISO, no lab ISO is a release.
 #
 # By default the steps that need Debian tools run in tlania/deb-build:13 (DOCKER="sudo docker"
 # when docker needs sudo; IMAGE to override) as the calling uid, with every path mounted at the
@@ -62,7 +72,7 @@ IMAGE=${IMAGE:-tlania/deb-build:13}
 DOCKER=${DOCKER:-docker}
 
 repo='' out='' keys='' netinst='' cd_keyring='' snapshot='' install=tlania stage=iso
-work='' tag='' container=1 inner=''
+work='' tag='' container=1 inner='' lab_key=''
 usage() { sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
     case $1 in
@@ -71,6 +81,7 @@ while [ $# -gt 0 ]; do
         --stage) stage=$2 ;; --work) work=$2 ;; --tag) tag=$2 ;;
         --no-container) container=0; shift; continue ;;
         --inner) inner=$2 ;;
+        --lab-key) lab_key=$2 ;;
         -h|--help) usage; exit 0 ;;
         *) echo "build-iso: unknown option $1 (see --help)" >&2; exit 2 ;;
     esac
@@ -92,6 +103,13 @@ netinst=$(readlink -f "$netinst")
 work=$(readlink -m "$work")
 [ -z "$cd_keyring" ] || cd_keyring=$(readlink -f "$cd_keyring")
 [ -z "$keys" ] || keys=$(readlink -f "$keys")
+if [ -n "$lab_key" ]; then
+    [ "${GITHUB_ACTIONS:-}" != true ] || die "--lab-key is refused under GitHub Actions: lab ISOs are built on a lab builder, never by a workflow"
+    lab_key=$(readlink -f "$lab_key")
+    lab_key_load "$lab_key"
+    TLANIA_SUBKEY=$LAB_SUBKEY_FPR
+    VOLID=$LAB_VOLID
+fi
 W=$work
 POOL=$W/pool             # aptly publications: $POOL/tlania, $POOL/debian
 PUBRING=$W/tlania-archive-keyring.pgp
@@ -120,7 +138,15 @@ do_input() {
     step "input: Tlania packages from $repo"
     rm -rf "$W/tlania-in" && mkdir -p "$W/tlania-in"
     local f n=0
-    if [ "$repo_kind" = url ]; then
+    if [ -n "$lab_key" ]; then
+        # lab mode: the stage 6 tree is signed by the lab key; the keyring package in it is the
+        # product's (pinned key) and is shipped, but not used to verify anything here
+        lab_keyring_install "$lab_key" "$PUBRING"
+        note "LAB ONLY: keyring $lab_key (key $LAB_KEY_FPR) replaces the pinned Tlania keyring"
+    fi
+    if [ "$repo_kind" = url ] && [ -n "$lab_key" ]; then
+        tlania_tree_debs "$repo" "$W/tlania-in"
+    elif [ "$repo_kind" = url ]; then
         mkdir -p "$W/tlania-in/.dl"
         wget -q -O "$W/tlania-in/.dl/keyring.pgp" "${repo%/debian}/tlania-archive-keyring.pgp" ||
             die "cannot download ${repo%/debian}/tlania-archive-keyring.pgp"
@@ -131,7 +157,7 @@ do_input() {
     elif [ -d "$repo/dists/$POOL_TLANIA_SUITE" ]; then
         f=$(find "$repo/pool" -name 'tlania-archive-keyring_*_all.deb' | sort -V | tail -1)
         [ -n "$f" ] || die "no tlania-archive-keyring in $repo/pool"
-        keyring_from_deb "$f" "$PUBRING"
+        [ -n "$lab_key" ] || keyring_from_deb "$f" "$PUBRING"
         tlania_tree_debs "file:$repo" "$W/tlania-in"
     else
         for f in "$repo"/*.deb; do
@@ -143,7 +169,7 @@ do_input() {
         [ "$n" -gt 0 ] || die "no .deb in $repo"
         f=$(find "$W/tlania-in" -name 'tlania-archive-keyring_*_all.deb' | sort -V | tail -1)
         [ -n "$f" ] || die "tlania-archive-keyring is not among the packages in $repo"
-        keyring_from_deb "$f" "$PUBRING"
+        [ -n "$lab_key" ] || keyring_from_deb "$f" "$PUBRING"
     fi
     rm -rf "$W/tlania-in/.dl"
     for f in "$W"/tlania-in/*.deb; do
@@ -346,6 +372,12 @@ do_iso() {
     cp "$here/preseed/boot/isolinux.cfg" "$st/isolinux/isolinux.cfg"
     cp "$distro/LICENSE" "$distro/NOTICE" "$st/"
     cp "$W/packages.tsv" "$st/packages.tsv"
+    local top=(/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv) gate=()
+    if [ -n "$lab_key" ]; then
+        lab_marker_text "$LAB_KEY_FPR" "$LAB_SUBKEY_FPR" > "$st/LAB-ONLY.txt"
+        top+=(/LAB-ONLY.txt)
+        gate=(--lab-key "$lab_key")
+    fi
     TLANIA_TAG=$tag bash "$here/sources-list.sh" "$st/packages.tsv" > "$st/SOURCES.md"
     (cd "$W" && TLANIA_ISO_NAME=${ISO_NAME%.iso} bash "$here/sbom.sh" "$st/packages.tsv" \
         "$W/${ISO_NAME%.iso}.spdx.json" >/dev/null)
@@ -363,8 +395,7 @@ do_iso() {
     done < <(find "$st" -type f -print0 | sort -z)
     if ! xorriso -indev "$netinst" -outdev "$W/$ISO_NAME" -volid "$VOLID" \
             -boot_image any replay "${maps[@]}" \
-            -chown_r 0 /tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv -- \
-            -chgrp_r 0 /tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv -- \
+            -chown_r 0 "${top[@]}" -- -chgrp_r 0 "${top[@]}" -- \
             > "$W/xorriso.log" 2>&1 || [ ! -s "$W/$ISO_NAME" ]; then
         tail -n 20 "$W/xorriso.log" >&2
         die "xorriso failed"
@@ -372,12 +403,14 @@ do_iso() {
     grep -E 'Writing to|Written to medium' "$W/xorriso.log" | tail -n 2
 
     step "iso: layout gate (iso/tests/iso_layout_test.sh)"
-    TMPDIR=$W bash "$here/tests/iso_layout_test.sh" "$W/$ISO_NAME" "$netinst" || die "layout gate failed"
+    TMPDIR=$W bash "$here/tests/iso_layout_test.sh" "$W/$ISO_NAME" "$netinst" "${gate[@]}" ||
+        die "layout gate failed"
 }
 
 # names(): ISO_NAME and the default --tag from the collected tlania-release (after input)
 names() {
     product_names "$W/tlania-in"
+    [ -z "$lab_key" ] || ISO_NAME=$(lab_iso_name "$ISO_NAME")
     [ -n "$tag" ] || tag=$DEFAULT_TAG
 }
 
@@ -397,6 +430,7 @@ fi
 mkdir -p "$W" "$out"
 exec > >(tee -a "$out/build.log") 2>&1
 step "build-iso.sh $(date -u +%Y-%m-%dT%H:%M:%SZ) stage=$stage work=$W"
+[ -z "$lab_key" ] || note "LAB ONLY build, not for distribution: signing subkey $LAB_SUBKEY_FPR of lab key $LAB_KEY_FPR ($lab_key), volume $VOLID"
 
 run() { # run STEP: a container step, here or in the build image
     if [ "$container" = 0 ]; then
@@ -406,6 +440,7 @@ run() { # run STEP: a container step, here or in the build image
         mounts+=(-v "$distro:$distro:ro" -v "$(dirname "$netinst"):$(dirname "$netinst"):ro")
         for p in "$out" "$W"; do mounts+=(-v "$p:$p"); done
         [ -z "$cd_keyring" ] || mounts+=(-v "$(dirname "$cd_keyring"):$(dirname "$cd_keyring"):ro")
+        [ -z "$lab_key" ] || mounts+=(-v "$(dirname "$lab_key"):$(dirname "$lab_key"):ro")
         [ "$repo_kind" = url ] || mounts+=(-v "$repo:$repo:ro")
         # shellcheck disable=SC2086 # DOCKER may be "sudo docker"
         $DOCKER run --rm -u "$(id -u):$(id -g)" -e HOME="$W" "${mounts[@]}" -w "$W" "$IMAGE" \
@@ -417,6 +452,7 @@ fwd=(--repo "$repo" --out "$out" --netinst "$netinst" --stage "$stage" --work "$
 [ -z "$tag" ] || fwd+=(--tag "$tag")
 [ -z "$snapshot" ] || fwd+=(--snapshot "$snapshot")
 [ -z "$cd_keyring" ] || fwd+=(--cd-keyring "$cd_keyring")
+[ -z "$lab_key" ] || fwd+=(--lab-key "$lab_key")
 
 GNUPGHOME=''
 cleanup() {
@@ -480,7 +516,12 @@ sign_file "$W/SHA256SUMS" "$W/SHA256SUMS.asc"
 gpgv --keyring "$PUBRING" "$W/SHA256SUMS.asc" "$W/SHA256SUMS" 2>/dev/null ||
     die "SHA256SUMS.asc does not verify with the public key"
 cp "$W/packages.tsv" "$W/stage/SOURCES.md" "$W/${ISO_NAME%.iso}.spdx.json" "$out/"
-gpg --batch --quiet --no-default-keyring --keyring "$PUBRING" --armor --export > "$out/tlania-archive-keyring.asc"
+if [ -n "$lab_key" ]; then
+    cp "$W/stage/LAB-ONLY.txt" "$out/"
+    gpg --batch --quiet --no-default-keyring --keyring "$PUBRING" --armor --export > "$out/tlania-lab-keyring.asc"
+else
+    gpg --batch --quiet --no-default-keyring --keyring "$PUBRING" --armor --export > "$out/tlania-archive-keyring.asc"
+fi
 mv "$W/$ISO_NAME" "$out/$ISO_NAME"
 mv "$W/SHA256SUMS" "$W/SHA256SUMS.asc" "$out/"
 (cd "$out" && sha256sum -c SHA256SUMS)

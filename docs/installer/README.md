@@ -84,7 +84,8 @@ DOCKER="sudo docker" iso/build-iso.sh \
     --repo DIR|URL --out DIR --keys DIR \
     --netinst /path/to/debian-13.x.y-amd64-netinst.iso \
     [--cd-keyring FILE] [--snapshot 20261121T000000Z] [--install "tlania"] \
-    [--stage input|closure|pool|iso] [--work DIR] [--tag TAG] [--no-container]
+    [--stage input|closure|pool|iso] [--work DIR] [--tag TAG] [--no-container] \
+    [--lab-key KEYRING]
 ```
 
 The steps that need Debian tools run in `tlania/deb-build:13` (no privileges, the caller's uid,
@@ -97,6 +98,31 @@ Outputs in `--out`: `tlania-<version>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc`
 SHA-512, verified with the public key only), `packages.tsv`, `SOURCES.md`,
 `tlania-<version>-amd64.spdx.json`, `tlania-archive-keyring.asc`, `build.log`. A failed run leaves
 no ISO and no `SHA256SUMS` in `--out`.
+
+### Lab-only ISO (`--lab-key`)
+
+`--lab-key KEYRING` exists only for the from-zero lab run (T19.1b stage 8, see
+[../lab/from-zero.md](../lab/from-zero.md)): the repository of that run is signed by a throwaway
+key made on the builder, which the pinned release subkey cannot replace. With it, for that build
+only:
+
+- KEYRING (the public keyring of the lab key) must hold one key, not the pinned
+  `A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`, whose every uid says `LAB ONLY` with an address in
+  `.invalid` (stage 6 uses `Tlania LAB ONLY from-zero key, never for release
+  <lab-only@tlania.invalid>`), that expires within 31 days and has exactly one signing subkey;
+  otherwise the build stops before anything is signed or read.
+- The pools and `SHA256SUMS` are signed with that subkey (its secret comes from `--keys` as
+  usual), and the disc carries KEYRING as `/tlania/tlania-archive-keyring.pgp`; the
+  `tlania-archive-keyring` package in `--repo` is shipped but not used for verification.
+- The ISO is marked: file `tlania-<version>-lab-only-amd64.iso`, volume `TLANIA-LAB-ONLY-AMD64`,
+  `/LAB-ONLY.txt` (also in `--out`, with both fingerprints), `tlania-lab-keyring.asc` instead of
+  `tlania-archive-keyring.asc`; the layout gate is run with the same `--lab-key`.
+- The Debian CD key pin, the closure checks and the layout gate are unchanged.
+
+Only the option switches it on (no environment variable), and it is refused when
+`GITHUB_ACTIONS=true`: no workflow can build a lab ISO (`tests/release/lab_key_guard_test.sh`).
+Without it, the pinned subkey and fingerprint are enforced exactly as before
+(`iso/tests/lab_key_test.sh`). A lab ISO is never a release artifact.
 
 ## How the closure is frozen
 
@@ -195,7 +221,9 @@ bash netinstall/tests/preconditions_test.sh
 |---|---|
 | `iso/tests/build_inputs_test.sh` | signature of `SHA512SUMS` before the sum; tampering, another key, a missing name and a wrong sha512 fail before any package is downloaded |
 | `iso/tests/closure_test.sh` | unprivileged apt closure; a missing package, a third origin and a wrong sha256 stop the build naming the package |
-| `iso/tests/iso_layout_test.sh ISO NETINST` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, nothing secret on the disc (also the build's last gate) |
+| `iso/tests/lab_key_test.sh` | `--lab-key`: the stage 6 key shape accepted, non-lab keyrings (uid, `.invalid`, expiry, subkey, two keys) refused; without the option the pinned subkey is required and no environment variable enables the lab mode; under `GITHUB_ACTIONS=true` it is refused |
+| `tests/release/lab_key_guard_test.sh` | no workflow names the lab mode; `build-iso.sh` sets it only from `--lab-key` |
+| `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
 | `iso/tests/preseed_test.sh` | required and forbidden preseed keys, `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium |
 | `iso/tests/lists_test.sh` | names of `iso/packages/*.list` exist in trixie (network), no pre-rename component name in the installer scripts, one copy of the debconf answers |
 | `iso/tests/product_version_test.sh` | ISO file name and default tag from the `tlania-release` version |

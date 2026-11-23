@@ -73,6 +73,82 @@ keyring_from_deb() {
     note "Tlania keyring verified: primary $fpr"
 }
 
+# --- lab mode (build-iso.sh --lab-key KEYRING, T19.1b stage 8) --------------------------------
+# A from-zero lab run signs its repository with a throwaway key made on the builder (stage 6 of
+# lab/from-zero.sh). Only for that build, build-iso.sh signs with that key's subkey instead of
+# the pinned TLANIA_SUBKEY, ships that keyring on the disc instead of the pinned one, and marks
+# the ISO LAB ONLY (volume id, file name, /LAB-ONLY.txt). The pins above never change.
+# shellcheck disable=SC2034
+LAB_VOLID=TLANIA-LAB-ONLY-AMD64
+LAB_MAX_DAYS=31
+
+# lab_key_load KEYRING: accepts KEYRING (binary or armored public keyring) only when it is a
+# lab key: exactly one primary key, not the pinned Tlania key; every uid carries "LAB ONLY" and
+# an e-mail address in the reserved .invalid domain; the primary key expires within
+# LAB_MAX_DAYS days and has not expired; exactly one usable signing subkey. Sets LAB_KEY_FPR
+# and LAB_SUBKEY_FPR; dies otherwise. gpg runs in a scratch home (no trust database touched).
+lab_key_load() {
+    local kr=$1 h cols res
+    if [ ! -r "$kr" ] || [ ! -s "$kr" ]; then die "lab keyring not readable: $kr"; fi
+    h=$(mktemp -d)
+    cols=$(gpg --homedir "$h" --batch --no-default-keyring --with-colons --fixed-list-mode \
+        --show-keys "$kr" 2>/dev/null)
+    gpgconf --homedir "$h" --kill all 2>/dev/null || true
+    rm -rf "$h"
+    res=$(printf '%s\n' "$cols" | awk -F: -v now="$(date +%s)" -v max=$((LAB_MAX_DAYS * 86400)) \
+            -v pin="$TLANIA_KEY_FPR" '
+        $1 == "pub" {npub++; cur = "pub"; pexp = $7; next}
+        $1 == "sub" {cur = "sub"; scap = $12; sexp = $7; sval = $2; next}
+        $1 == "fpr" {
+            if (cur == "pub" && pf == "") pf = $10
+            else if (cur == "sub" && scap ~ /s/ && sval !~ /[rei]/ && (sexp == "" || sexp > now)) {nsig++; sf = $10}
+            cur = ""; next
+        }
+        $1 == "uid" {nuid++; if ($10 !~ /LAB ONLY/ || $10 !~ /<[^<>@ ]+@[^<>@ ]+\.invalid>$/) baduid = $10}
+        END {
+            if (npub != 1) {print "ERR the lab keyring must hold exactly one key (found " npub + 0 ")"; exit}
+            if (pf == pin) {print "ERR the lab keyring is the pinned Tlania archive key " pin; exit}
+            if (nuid == 0) {print "ERR the lab key has no uid"; exit}
+            if (baduid != "") {print "ERR uid \"" baduid "\" is not marked LAB ONLY with an address in .invalid"; exit}
+            if (pexp == "") {print "ERR the lab key never expires (a lab key expires within " max / 86400 " days)"; exit}
+            if (pexp <= now) {print "ERR the lab key has expired"; exit}
+            if (pexp - now > max) {print "ERR the lab key expires in more than " max / 86400 " days"; exit}
+            if (nsig != 1) {print "ERR the lab key needs exactly one usable signing subkey (found " nsig + 0 ")"; exit}
+            print "OK " pf " " sf
+        }')
+    case $res in
+        OK\ *) read -r _ LAB_KEY_FPR LAB_SUBKEY_FPR <<< "$res" ;;
+        ERR\ *) die "--lab-key $kr: ${res#ERR }" ;;
+        *) die "--lab-key $kr: not an OpenPGP keyring" ;;
+    esac
+}
+
+# lab_keyring_install KEYRING OUT: the lab keyring as a binary keyring (gpgv needs one).
+lab_keyring_install() {
+    if head -c 64 "$1" | grep -q -- '-----BEGIN PGP'; then
+        gpg --batch --yes --dearmor -o "$2" "$1" || die "cannot dearmor $1"
+    else
+        cp "$1" "$2"
+    fi
+}
+
+# lab_iso_name NAME: tlania-<v>-amd64.iso -> tlania-<v>-lab-only-amd64.iso
+lab_iso_name() { echo "${1%-amd64.iso}-lab-only-amd64.iso"; }
+
+# lab_marker_text KEY_FPR SUBKEY_FPR: /LAB-ONLY.txt of a lab ISO (also left next to it).
+lab_marker_text() {
+    cat <<EOF
+TLANIA LAB ONLY - NOT FOR DISTRIBUTION
+
+This ISO was built by iso/build-iso.sh --lab-key for a from-zero lab run (T19.1b). Its package
+pools and SHA256SUMS are signed with a throwaway lab-only key, not with the Tlania archive key,
+and the keyring on the disc is that lab key:
+  lab key:         $1
+  signing subkey:  $2
+Install it only on lab VMs. Never publish it, upload it outside the lab or hand it to users.
+EOF
+}
+
 # deb_field DEB FIELD
 deb_field() { dpkg-deb -f "$1" "$2" 2>/dev/null; }
 
