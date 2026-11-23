@@ -6,7 +6,7 @@ services:
     image: tlania/base:deb13
     build: .
     hostname: tl13-base
-    # systemd as PID 1, same recipe as the alma10 stack
+    # systemd as PID 1, same recipe as the pbx service of ../compose.yaml
     cgroup: host
     tmpfs: [/run, /run/lock, /tmp]
     volumes:

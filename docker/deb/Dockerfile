@@ -1,5 +1,4 @@
-# Tlania on Debian 13 from its .deb set (T15.5 box 7): replaces the RPM layers
-# (asterisk -> framework -> tlaniapbx -> modules) with ONE apt-get install of every
+# Tlania on Debian 13 from its .deb set (T15.5 box 7): ONE apt-get install of every
 # package of a local apt repository, as the ISO installs them.
 # Build context: docker/ (make deb). The repository comes from `make debs` (docker/deb/repo:
 # the .deb files + Packages index), built from each repository's committed HEAD.

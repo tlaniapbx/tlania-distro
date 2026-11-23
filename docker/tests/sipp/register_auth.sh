@@ -2,7 +2,7 @@
 # Registro PJSIP con auth + fallo de autenticación 401 — escenario determinístico
 # para el lab docker (misión §11.4: "Registro PJSIP" y "fallos de autenticación").
 #
-# Requiere: stack `up` (PBX_IMAGE=tlania/tlaniapbx:alma10) y el servicio
+# Requiere: stack `up` (PBX_IMAGE=tlania/pbx:deb13) y el servicio
 # sipptest con IP fija SIPPTEST_IP (compose.yaml, 172.30.0.50 por omisión). El rig
 # agrega en el pbx un trio pjsip 700 (endpoint/auth/aor) + identify /32 hacia esa IP durante
 # el test y lo remueve al terminar (cleanup garantizado por trap).

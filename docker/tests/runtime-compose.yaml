@@ -12,7 +12,7 @@ networks:
 
 services:
   pbx:
-    image: ${PBX_IMAGE:-tlania/tlaniapbx:alma10}
+    image: ${PBX_IMAGE:-tlania/pbx:deb13}
     hostname: tlania-runtime
     cgroup: host
     tmpfs: [/run, /run/lock]

@@ -1,6 +1,6 @@
 # Tlania Debian 13 test base: debian:13 + systemd as PID 1 + the web/DB runtime
 # (apache2 as www-data, php8.4-fpm pool "tlania" as asterisk, MariaDB 11.8).
-# Counterpart of ../base (AlmaLinux 10); every deb13 layer builds FROM this one.
+# Every deb13 layer builds FROM this one.
 # Only packages from Debian's own archive (D23), only drop-ins (D26).
 #
 # Two targets share the "runtime" stage:

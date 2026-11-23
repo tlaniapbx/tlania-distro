@@ -1,8 +1,0 @@
-# Build context is the Tlania/ workspace root. Send only what this build COPYs.
-*
-!tlania-config_helpers
-!tlania-firstboot
-!tlania-framework
-!tlania-distro/docker/framework
-**/.git
-**/.github
