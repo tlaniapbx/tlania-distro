@@ -40,7 +40,24 @@ escribe la corrección.
 - Las pruebas no deben depender de herramientas que solo existan en su equipo ni de acceso a la
   red, salvo las que lo declaran en `.github/ci/skip`.
 - El código PHP debe funcionar con PHP 8.4, la versión de Debian 13.
-- Los cambios del entorno Docker de `tlania-distro` se verifican con `make -C docker smoke`.
+
+### Pruebas de `tlania-distro`
+
+`tlania-distro` no construye ningún paquete ni tiene `.github/ci/deb13.sh`: contiene los scripts
+que construyen el repositorio APT y la ISO, el laboratorio y la documentación. Sus pruebas son los
+`*_test.sh` de `tests/`, `iso/tests/`, `lab/tests/`, `netinstall/tests/` y `repo/tests/`, y
+necesitan herramientas de Debian (`dpkg-deb`, `apt`). Córralas en la imagen de construcción, desde
+la raíz del repositorio:
+
+```sh
+docker build -t tlania/deb-build:13 docker/deb-build
+docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/closure_test.sh
+```
+
+Algunas piden argumentos, red o Docker (por ejemplo `iso/tests/iso_layout_test.sh ISO NETINST`);
+el README de cada directorio lo indica. Los cambios del entorno Docker de pruebas se verifican
+levantando la pila (`make -C docker debs`, `make -C docker deb`, `make -C docker up`) y corriendo
+`make -C docker smoke` ([docker/README.md](docker/README.md)).
 
 Cómo está hecha Tlania, cómo se construye toda la distribución (paquetes, repositorio, ISO) y qué
 prueba corre dónde: [docs/desarrollo.md](docs/desarrollo.md). Para tocar `debian/`:
@@ -48,7 +65,9 @@ prueba corre dónde: [docs/desarrollo.md](docs/desarrollo.md). Para tocar `debia
 
 ## Versión con soporte
 
-Mientras Tlania sea alfa solo existe el canal de pruebas `tlania-13-testing`: los cambios se
+La versión admitida es Tlania 0.1.0 alpha sobre Debian 13, publicada en la suite de pruebas
+`tlania-13-testing` (la suite estable `tlania-13` aún no está habilitada). Mientras Tlania sea
+alfa solo existe ese canal: los cambios se
 hacen sobre `main` y llegan en la siguiente versión de ese canal. No hay ramas de mantenimiento de
 versiones anteriores.
 
