@@ -6,7 +6,7 @@
 # conference, asterisk CLI, file editor, festival, recordings, PBX frame) and
 # my_extension, logged in as admin and as a GUITEST user, inside a running
 # Tlania container. Every step must answer the expected HTTP code, show no
-# PHP/SQL error in the page and add no PHP/error lines to the PHP-FPM, httpd
+# PHP/SQL error in the page and add no PHP/error lines to the PHP-FPM, Apache
 # and tlaniapbx logs.
 #
 # Test records carry the GUITEST marker (users guitest1, group GUITEST_grp,
@@ -40,18 +40,31 @@ base=$1
 W=$(mktemp -d /tmp/guitest.XXXXXX); chmod 755 $W
 AJ=$W/admin.jar; UJ=$W/user.jar; J=$AJ
 UPW='Gt.Pass.123'; UPW2='Gt.Chg.456'
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
-# Debian 13 image (tlania/pbx:deb13): pool tlania error log, Apache and php-fpm logs
-[ -e /etc/debian_version ] && logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
+# Debian 13 error logs (FX-77): the tlania PHP-FPM pool, the php-fpm master,
+# Apache and tlaniaPBX. The pool and tlaniaPBX logs only appear on their first
+# write, so they are created (owner of their directory, as logrotate does) only
+# after checking that the product configuration names that path; any other
+# missing log, or a missing log directory, stops the run: a wrong path must
+# never pass silently with nothing inspected.
+logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
+grep -qsE '^php_admin_value\[error_log\] *= */var/log/tlania-php/error\.log$' /etc/php/8.4/fpm/pool.d/tlania.conf \
+    || { echo "FATAL: the tlania PHP-FPM pool does not log to /var/log/tlania-php/error.log"; exit 2; }
+grep -qs '^/var/log/asterisk/tlaniapbx\.log ' /etc/logrotate.d/tlaniapbx \
+    || { echo "FATAL: /etc/logrotate.d/tlaniapbx does not name /var/log/asterisk/tlaniapbx.log"; exit 2; }
+for f in /var/log/tlania-php/error.log /var/log/asterisk/tlaniapbx.log; do
+    [ -d "${f%/*}" ] || { echo "FATAL: log directory ${f%/*} missing"; exit 2; }
+    [ -f "$f" ] || install -m 0640 -o "$(stat -c %U "${f%/*}")" -g "$(stat -c %G "${f%/*}")" /dev/null "$f"
+done
+for f in "${logs[@]}"; do [ -f "$f" ] || { echo "FATAL: log file $f missing: the log checks would inspect nothing"; exit 2; }; done
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 P=0; F=0; S=0
 ok()   { echo "PASS: $1"; P=$((P+1)); }
 ko()   { echo "FAIL: $1"; F=$((F+1)); }
 skip() { echo "SKIP: $1"; S=$((S+1)); }
 check() { local label=$1; shift; if "$@"; then ok "$label"; else ko "$label"; fi; }
-count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
+count_logs() { for f in "${logs[@]}"; do if [ -f "$f" ]; then wc -l < "$f"; else echo 0; fi; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"
-    for f in "${logs[@]}"; do n=${before[$i]:-0}; i=$((i+1)); [ -f "$f" ] || continue
+    for f in "${logs[@]}"; do n=${before[$i]:-0}; i=$((i+1)); [ -f "$f" ] || { echo "$f: log file missing"; continue; }
         tail -n "+$((n+1))" "$f" | grep -E "$logpat" | sed "s|^|$(basename "$f"): |"; done; }
 bodyerr() { grep -oE "(Fatal error|Parse error|Warning|Notice|Deprecated)</b>:[^<]{0,160}|Uncaught [A-Za-z]+[^<]{0,120}|SQLSTATE\[[^<]{0,120}" "${1:-$W/p.html}" | head -2; }
 # hit LABEL "CODES" curl-args... : page in $W/p.html, status in $CODE, jar $J
@@ -207,6 +220,8 @@ check "userlist (user): not-allowed message" has "not allowed"
 hit "userlist (user): edit other user denied" "200" "$U&action=edit&id_user=1"
 hit "userlist (user): edit own user" "200" "$U&action=edit&id_user=$UID1"
 UT="$base/index.php?menu=_tlaniautils&rawmode=yes"
+# dialogRPM/versionRPM are tlania-framework action identifiers (names kept from
+# the EL era): the test must use them exactly as the framework spells them
 for a in dialogRPM versionRPM dialogPasswordTlania showAboutUs; do hit "_tlaniautils: $a" "200" "$UT&action=$a"; done
 hit "_tlaniautils: versionRPM" "200" "$UT&action=versionRPM"; check "_tlaniautils: versionRPM distro parsed" grep -qE '"Distro":\[\["[^"]+","[0-9]+(\.[0-9]+)*"' $W/p.html
 hit "_tlaniautils: search_module" "200" "$UT&action=search_module&term=voice"; check "_tlaniautils: search finds voicemail" has 'voicemail'
@@ -495,7 +510,8 @@ hit "hardware_detector: ports" "200" "$base/index.php?menu=hardware_detector"
 BC="$base/index.php?menu=betachannel"
 hit "betachannel: form" "200" "$BC"
 cur=0; [[ "$(grep -oE 'name="beta_channel_status"[^>]*' $W/p.html)" == *checked* ]] && cur=1
-REPOS=$(ls /etc/yum.repos.d/*.repo /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null)
+# APT sources (deb822 .sources, legacy sources.list and .list files)
+REPOS=$(ls /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null)
 # the suite may arrive on stdin (bash -s over ssh): with no file name md5sum would read the
 # rest of the script and the suite would end silently with rc 0 (FX-27); no file is a failure
 check "betachannel: repository files found" test -n "$REPOS"

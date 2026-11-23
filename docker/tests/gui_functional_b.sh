@@ -6,7 +6,7 @@
 # makes (list/filter/paginate/export, create/edit/delete with persistence
 # checked in SQLite/MariaDB, apply actions, AJAX/SSE endpoints) and each request
 # fails on: unexpected HTTP status, the login form, PHP/SQL error text in the
-# body, or new error lines in the PHP-FPM, httpd and tlaniapbx logs.
+# body, or new error lines in the PHP-FPM, Apache and tlaniapbx logs.
 #
 # Test data is marked GUITEST (CDRs, trunk 9901, devices 1001-1003, rates,
 # contacts, events, domain guitest.invalid, MAC 00:00:5E:00:53:01, TEST-NET
@@ -36,18 +36,31 @@ set -uo pipefail
 export LC_ALL=C
 base=https://127.0.0.1
 W=$(mktemp -d /var/tmp/guiB.XXXXXX); jar=$W/jar; SNAP=$W/snap; mkdir -p $SNAP
-logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
-# Debian 13 image (tlania/pbx:deb13): pool tlania error log, Apache and php-fpm logs
 CYRBIN=; CYRQUOTA=cyr_quota; SIEVEDIR=/var/lib/imap/sieve; TFTP=/tftpboot
 if [ -e /etc/debian_version ]; then
     CYRBIN=/usr/lib/cyrus/bin/; CYRQUOTA=/usr/lib/cyrus/bin/quota; TFTP=/srv/tftp
     SIEVEDIR=$(sed -n 's/^sievedir:[[:space:]]*//p' /etc/imapd.conf | head -1); SIEVEDIR=${SIEVEDIR:-/var/spool/sieve}
 fi
-[ -e /etc/debian_version ] && logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
+# Debian 13 error logs (FX-77): the tlania PHP-FPM pool, the php-fpm master,
+# Apache and tlaniaPBX. The pool and tlaniaPBX logs only appear on their first
+# write, so they are created (owner of their directory, as logrotate does) only
+# after checking that the product configuration names that path; any other
+# missing log, or a missing log directory, stops the run: a wrong path must
+# never pass silently with nothing inspected.
+logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
+grep -qsE '^php_admin_value\[error_log\] *= */var/log/tlania-php/error\.log$' /etc/php/8.4/fpm/pool.d/tlania.conf \
+    || { echo "FATAL: the tlania PHP-FPM pool does not log to /var/log/tlania-php/error.log"; exit 2; }
+grep -qs '^/var/log/asterisk/tlaniapbx\.log ' /etc/logrotate.d/tlaniapbx \
+    || { echo "FATAL: /etc/logrotate.d/tlaniapbx does not name /var/log/asterisk/tlaniapbx.log"; exit 2; }
+for f in /var/log/tlania-php/error.log /var/log/asterisk/tlaniapbx.log; do
+    [ -d "${f%/*}" ] || { echo "FATAL: log directory ${f%/*} missing"; exit 2; }
+    [ -f "$f" ] || install -m 0640 -o "$(stat -c %U "${f%/*}")" -g "$(stat -c %G "${f%/*}")" /dev/null "$f"
+done
+for f in "${logs[@]}"; do [ -f "$f" ] || { echo "FATAL: log file $f missing: the log checks would inspect nothing"; exit 2; }; done
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
-count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
+count_logs() { for f in "${logs[@]}"; do if [ -f "$f" ]; then wc -l < "$f"; else echo 0; fi; done | paste -sd' '; }
 new_log_lines() { local i=0 f n; read -ra before <<< "$1"
-    for f in "${logs[@]}"; do n=${before[$i]:-0}; i=$((i+1)); [ -f "$f" ] || continue
+    for f in "${logs[@]}"; do n=${before[$i]:-0}; i=$((i+1)); [ -f "$f" ] || { echo "$f: log file missing"; continue; }
         tail -n "+$((n+1))" "$f" | grep -E "$logpat" | sed "s|^|$(basename "$f"): |"; done; }
 login() { rm -f $jar; curl -sk -c $jar -b $jar -o /dev/null $base/
   printf '%s' "$TLANIA_ADMIN_PW" | curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin --data-urlencode "input_pass@-" --data-urlencode submit_login= $base/index.php
