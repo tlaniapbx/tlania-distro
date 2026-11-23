@@ -115,6 +115,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-103 | tlania-framework | M1: `verify` del importador solo falla SQLite por `integrity_check`: un `acl.db` vacío o sin `acl_user` se importa con rc=0 y deja el sistema sin usuarios de la GUI | verificador T18.6 (L139) | corregido en 5.0.0.45 (re-verificación CLOSED) y 5.0.0.46 (tabla de acl.db vaciada) |
 | FX-104 | tlania-distro CI | Las pruebas `tests/deb_lifecycle_test.sh` de los componentes están en `.github/ci/skip` (necesitan systemd como PID 1): ninguna CI las corre; falta un ejecutor reproducible en contenedor systemd | pruebas de ciclo de vida (L142) | corregido: docker/lifecycle/run-lifecycle.sh (pbx 38/0, security 36/0, agenda 26/0, storage 27/0); sigue sin CI automática |
 | FX-105 | tlania-endpointconfig2 | El purge no borraba la base MariaDB `endpointconfig` (no había `setup/db/delete/`): una reinstalación quedaba bloqueada por tlania-module-sync | barrido de ciclo de vida (L152) | corregido en 5.0.0.22 (2bc56b6): ciclo de vida 35/4 → 39/0 |
+| FX-106 | tlania-framework | `tlania-import --rollback` falla en "restoring the nftables ruleset" cuando el sistema tiene reglas de iptables-nft (p. ej. las de DNS 127.0.0.11 de una red de docker): el restore point las guarda pero `nft -f` no las puede recargar | ensayo de rollback (L154) | abierto |
 
 ## Corregidos
 
