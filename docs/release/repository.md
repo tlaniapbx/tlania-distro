@@ -319,7 +319,10 @@ paquetes de Debian del espejo deb.debian.org en vivo y la misma entrada da otra 
    `iso/build-iso.sh ... --snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' iso/lib/iso-build.sh)"`.
    Sin `--lab-key` y sin `--snapshot` el script se niega antes de escribir nada; `--no-snapshot-dev`
    (solo desarrollo) lo permite y deja escrito «no snapshot (development build, not reproducible)».
-   Ningún flujo de `.github/` puede pasar `--no-snapshot-dev` (`tests/release/snapshot_guard_test.sh`).
+   Una versión con `--snapshot` distinto del fijado también se rechaza; `--snapshot-dev-override` (solo
+   desarrollo) la permite y deja escrito «differs from the rc pin PIN: development build, not a release
+   build». Ningún flujo de `.github/` puede pasar `--no-snapshot-dev` ni `--snapshot-dev-override`
+   (`tests/release/snapshot_guard_test.sh`).
 4. Antes de publicar se comprueba que la marca de tiempo figura en los cuatro registros de la salida:
    `build.log` (`build-iso: Debian archive: snapshot.debian.org STAMP`), la línea `# debian:` de
    `packages.tsv`, la sección «Archivo de Debian» de `SOURCES.md` y `creationInfo.comment` del SBOM.

@@ -24,6 +24,10 @@
 #                      --lab-key): the release passes TLANIA_DEBIAN_SNAPSHOT of iso/lib/iso-build.sh,
 #                      the stamp its rc tag froze. Recorded in build.log, the packages.tsv header,
 #                      SOURCES.md ("Archivo de Debian") and the SBOM (creationInfo.comment).
+#   --snapshot-dev-override
+#                      DEVELOPMENT ONLY: a release-mode --snapshot other than TLANIA_DEBIAN_SNAPSHOT
+#                      (refused without it); build.log, packages.tsv, SOURCES.md and the SBOM say
+#                      "differs from the rc pin ...: development build, not a release build".
 #   --no-snapshot-dev  DEVELOPMENT ONLY: a release-mode build from the live deb.debian.org; the
 #                      ISO is not reproducible and every record says so. Refused with --snapshot.
 #                      A lab build (--lab-key) may omit --snapshot without it.
@@ -93,6 +97,7 @@ DOCKER=${DOCKER:-docker}
 
 repo='' out='' keys='' netinst='' cd_keyring='' snapshot='' install=tlania stage=iso
 work='' tag='' container=1 inner='' lab_key='' no_snapshot_dev=0
+snapshot_override=0
 usage() { sed -n '2,/^set -euo/p' "$self" | sed '$d; s/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
     case $1 in
@@ -101,6 +106,7 @@ while [ $# -gt 0 ]; do
         --stage) stage=$2 ;; --work) work=$2 ;; --tag) tag=$2 ;;
         --no-container) container=0; shift; continue ;;
         --no-snapshot-dev) no_snapshot_dev=1; shift; continue ;;
+        --snapshot-dev-override) snapshot_override=1; shift; continue ;;
         --inner) inner=$2 ;;
         --lab-key) lab_key=$2; [ -n "$lab_key" ] || die "--lab-key needs a keyring path (an empty value is refused, not ignored)" ;;
         -h|--help) usage; exit 0 ;;
@@ -115,10 +121,20 @@ case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure
     die "--keys is required for --stage $stage"
 [ -z "$snapshot" ] || snapshot_check "$snapshot"
 [ -z "$snapshot" ] || [ "$no_snapshot_dev" = 0 ] || die "--snapshot and --no-snapshot-dev contradict each other"
+if [ "$snapshot_override" = 1 ] && { [ -z "$snapshot" ] || [ "$snapshot" = "$TLANIA_DEBIAN_SNAPSHOT" ]; }; then
+    die "--snapshot-dev-override needs a --snapshot other than the rc pin TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT"
+fi
 # FX-95: a release build freezes the Debian closure at a snapshot; the live mirror only on request
 if [ -z "$inner" ] && [ -z "$lab_key" ] && [ -z "$snapshot" ] && [ "$no_snapshot_dev" = 0 ]; then
     die "a release build needs --snapshot STAMP (FX-95: the live mirror is not reproducible; the rc's stamp is TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT in iso/lib/iso-build.sh); --no-snapshot-dev builds from the live mirror for development only"
 fi
+# ... and at the rc's snapshot only; another stamp is a development build, said so in every record
+if [ -z "$inner" ] && [ -z "$lab_key" ] && [ -n "$snapshot" ] && [ "$snapshot" != "$TLANIA_DEBIAN_SNAPSHOT" ] &&
+        [ "$snapshot_override" = 0 ]; then
+    die "--snapshot $snapshot differs from the rc pin TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT (iso/lib/iso-build.sh): a release build uses the pin; --snapshot-dev-override builds another stamp for development only"
+fi
+pin_flag=''  # the pin, passed to the record helpers only by an override build
+[ "$snapshot_override" = 0 ] || pin_flag=$TLANIA_DEBIAN_SNAPSHOT
 [[ -z $tag || $tag =~ ^[A-Za-z0-9._+-]+$ ]] || die "invalid --tag"
 for p in $install; do [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || die "invalid package name in --install: $p"; done
 
@@ -242,7 +258,7 @@ tlania_tree_debs() {
 }
 
 do_closure() {
-    step "closure: apt sources (Debian $(debian_archive "$snapshot") + Tlania)"
+    step "closure: apt sources (Debian $(debian_archive "$snapshot" "$pin_flag") + Tlania)"
     local r=$W/apt-closure tl_uri base f
     apt_root_init "$r"
     debian_sources "$snapshot" > "$r/etc/apt/sources.list.d/debian.sources"
@@ -307,7 +323,7 @@ do_closure() {
         echo "# packages.tsv: every package on $ISO_NAME (T17.1b), one row per .deb, tab-separated:"
         echo "# name, version, origin (debian | debian-security | tlania), sha256, source, source version"
         echo "# netinst: $(basename "$netinst") sha512 $(cat "$W/netinst.sha512")"
-        echo "# debian: $(debian_archive "$snapshot"), trixie Release $date_d; trixie-security Release $date_s"
+        echo "# debian: $(debian_archive "$snapshot" "$pin_flag"), trixie Release $date_d; trixie-security Release $date_s"
         echo "# tlania: $repo"
         echo "# install set: $install"
         echo "# pool publications: @POOL_SNAPSHOTS@"
@@ -408,10 +424,10 @@ do_iso() {
         gate=(--lab-key "$lab_key")
     fi
     TLANIA_TAG=$tag bash "$here/sources-list.sh" "$st/packages.tsv" > "$st/SOURCES.md"
-    sources_archive_note "$st/SOURCES.md" "$snapshot"
+    sources_archive_note "$st/SOURCES.md" "$snapshot" "$pin_flag"
     (cd "$W" && TLANIA_ISO_NAME=${ISO_NAME%.iso} bash "$here/sbom.sh" "$st/packages.tsv" \
         "$W/${ISO_NAME%.iso}.spdx.json" >/dev/null)
-    sbom_archive_note "$W/${ISO_NAME%.iso}.spdx.json" "$snapshot"
+    sbom_archive_note "$W/${ISO_NAME%.iso}.spdx.json" "$snapshot" "$pin_flag"
 
     step "iso: md5sum.txt"
     xorriso -osirrox on -indev "$netinst" -extract /md5sum.txt "$W/md5sum.orig" >/dev/null 2>&1
@@ -462,7 +478,7 @@ out_dir_check "$out" "$([ -n "$lab_key" ] && echo lab || echo release)"
 mkdir -p "$W" "$out"
 exec > >(tee -a "$out/${OUTP}build.log") 2>&1
 step "build-iso.sh $(date -u +%Y-%m-%dT%H:%M:%SZ) stage=$stage work=$W"
-note "Debian archive: $(debian_archive "$snapshot")"
+note "Debian archive: $(debian_archive "$snapshot" "$pin_flag")"
 [ -z "$lab_key" ] || note "LAB ONLY build, not for distribution: signing subkey $LAB_SUBKEY_FPR of lab key $LAB_KEY_FPR ($lab_key), volume $VOLID"
 
 run() { # run STEP: a container step, here or in the build image
@@ -484,6 +500,7 @@ fwd=(--repo "$repo" --out "$out" --netinst "$netinst" --stage "$stage" --work "$
      --install "$install")
 [ -z "$tag" ] || fwd+=(--tag "$tag")
 [ -z "$snapshot" ] || fwd+=(--snapshot "$snapshot")
+[ "$snapshot_override" = 0 ] || fwd+=(--snapshot-dev-override)
 [ -z "$cd_keyring" ] || fwd+=(--cd-keyring "$cd_keyring")
 [ -z "$lab_key" ] || fwd+=(--lab-key "$lab_key")
 

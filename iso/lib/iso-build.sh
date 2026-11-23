@@ -104,11 +104,14 @@ snapshot_check() {
         die "--snapshot $s is in the future: snapshot.debian.org would serve whatever is newest until then, the closure would still move"
 }
 
-# debian_archive STAMP: where the Debian packages come from, one line (build.log, packages.tsv,
-# SOURCES.md, SBOM). An empty STAMP is the live mirror.
+# debian_archive STAMP [PIN]: where the Debian packages come from, one line (build.log,
+# packages.tsv, SOURCES.md, SBOM). An empty STAMP is the live mirror; a PIN (given only by a
+# --snapshot-dev-override build) flags a STAMP other than the rc pin as not a release build.
 debian_archive() {
-    if [ -n "$1" ]; then echo "snapshot.debian.org $1"
-    else echo "deb.debian.org live mirror, no snapshot (development build, not reproducible)"; fi
+    if [ -z "$1" ]; then echo "deb.debian.org live mirror, no snapshot (development build, not reproducible)"
+    elif [ -n "${2:-}" ] && [ "$2" != "$1" ]; then
+        echo "snapshot.debian.org $1, differs from the rc pin $2: development build, not a release build"
+    else echo "snapshot.debian.org $1"; fi
 }
 
 # debian_uri ARCHIVE STAMP: base URI of ARCHIVE (debian | debian-security) at STAMP, or live.
@@ -118,24 +121,28 @@ debian_uri() {
 }
 
 # debian_sources STAMP: deb822 sources of trixie + trixie-security (main, non-free-firmware),
-# trusted through the Debian archive keyring only. With a snapshot, Check-Valid-Until: no (a
-# snapshot older than a week carries an expired trixie-security Valid-Until); the signature is
+# trusted through the Debian archive keyring only. With a snapshot, Check-Valid-Until: no on
+# trixie-security alone: its Release expires 7 days after its Date, so an older snapshot is
+# expired; trixie's Release has no Valid-Until (round 4/5 lists, 2026-11-23). The signature is
 # still checked.
 debian_sources() {
     local extra=''
     [ -z "$1" ] || extra=$'\nCheck-Valid-Until: no'
-    printf 'Types: deb\nURIs: %s\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n\n' \
-        "$(debian_uri debian "$1")" "$extra"
+    printf 'Types: deb\nURIs: %s\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n\n' \
+        "$(debian_uri debian "$1")"
     printf 'Types: deb\nURIs: %s\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n' \
         "$(debian_uri debian-security "$1")" "$extra"
 }
 
-# sources_archive_note SOURCES_MD STAMP: inserts the "Archivo de Debian" section (SOURCES.md is
+# sources_archive_note SOURCES_MD STAMP [PIN]: inserts the "Archivo de Debian" section (SOURCES.md is
 # Spanish) before "## Paquetes": the snapshot the Debian rows were taken from, or the live mirror.
 sources_archive_note() {
     local f=$1 text
     if [ -n "$2" ]; then
         text="Los paquetes de Debian de esta ISO salen de snapshot.debian.org en la marca de tiempo \`$2\`: <https://snapshot.debian.org/archive/debian/$2/> (suite \`trixie\`) y <https://snapshot.debian.org/archive/debian-security/$2/> (suite \`trixie-security\`)."
+        if [ -n "${3:-}" ] && [ "$3" != "$2" ]; then
+            text="$text Esa marca difiere de la marca fijada de la rc \`$3\`: construcción de desarrollo, no es una versión publicable."
+        fi
     else
         text="Los paquetes de Debian de esta ISO salen del espejo deb.debian.org en vivo, sin snapshot: construcción de desarrollo, no reproducible."
     fi
@@ -144,12 +151,12 @@ sources_archive_note() {
         "$f" > "$f.new" && mv "$f.new" "$f"
 }
 
-# sbom_archive_note SPDX_JSON STAMP: creationInfo.comment naming the Debian archive (iso/sbom.sh
+# sbom_archive_note SPDX_JSON STAMP [PIN]: creationInfo.comment naming the Debian archive (iso/sbom.sh
 # writes one "created" line; the comment goes right after it). STAMP is checked by snapshot_check,
 # so the value needs no JSON escaping.
 sbom_archive_note() {
     local f=$1 c
-    c="Debian packages: $(debian_archive "$2")"
+    c="Debian packages: $(debian_archive "$2" "${3:-}")"
     [ -z "$2" ] || c="$c, https://snapshot.debian.org/archive/debian/$2/ (trixie) and https://snapshot.debian.org/archive/debian-security/$2/ (trixie-security)"
     [ "$(grep -c '^    "created": ' "$f")" -eq 1 ] || die "$f: expected one creationInfo.created line"
     awk -v c="$c" '{print} /^    "created": / {printf "    \"comment\": \"%s\",\n", c}' "$f" > "$f.new" &&
