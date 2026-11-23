@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# Install the Tlania ISO unattended on a new lab VM and check the result (T17.5c, lab row).
+#
+#   lab/pve-iso-install.sh VMID --run-dir DIR --iso VOLID --answers VOLID
+#                          [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB]
+#                          [--install-timeout S] [--firstboot-timeout S]
+#
+# DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519, ...);
+# the ISO and the answers medium (ISO 9660 labelled TLANIAANS) are already on the lab ISO
+# storage. Steps, each timed into DIR/timings.txt:
+#   1 install   new VM (virtio disk = /dev/vda, NIC with the link down: no network at
+#               all), boots the ISO; d-i powers the guest off at the end
+#   2 firstboot both CDs removed, boot from the disk with the link still down; the guest
+#               agent (virtio-serial, no network) reports when every first-boot marker is gone
+#   3 network   link up, IPv4 from the agent
+#   4 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
+#               (dpkg-query -W, enabled units) saved in DIR; summary.txt
+# The VM is left running for more suites; lab/pve-guest.sh VMID --force-owned destroy
+# removes it. Never stop the guest while steps 1-2 run.
+set -euo pipefail
+# shellcheck source-path=SCRIPTDIR source=lib.sh
+. "$(dirname "$0")/lib.sh"
+here=$(cd "$(dirname "$0")" && pwd)
+
+usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
+[ $# -ge 1 ] || { usage >&2; exit 2; }
+case $1 in -h|--help) usage; exit 0 ;; esac
+vmid=$1; shift
+run="" iso="" answers="" fw=uefi cpu=host memory=4096 itimeout=3600 ftimeout=2400
+while [ $# -gt 0 ]; do
+    case $1 in
+        --run-dir) run=$2; shift 2 ;;
+        --iso) iso=$2; shift 2 ;;
+        --answers) answers=$2; shift 2 ;;
+        --firmware) fw=$2; shift 2 ;;
+        --cpu) cpu=$2; shift 2 ;;
+        --memory) memory=$2; shift 2 ;;
+        --install-timeout) itimeout=$2; shift 2 ;;
+        --firstboot-timeout) ftimeout=$2; shift 2 ;;
+        *) lab_die "unknown option: $1" ;;
+    esac
+done
+{ [ -d "$run" ] && [ -r "$run/admin.pw" ] && [ -r "$run/id_ed25519" ]; } || lab_die "--run-dir DIR from lab/iso-answers.sh is required"
+{ [ -n "$iso" ] && [ -n "$answers" ]; } || lab_die "--iso and --answers are required"
+case $fw in
+    bios) fwargs=(--data-urlencode "bios=seabios") ;;
+    uefi) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=${PVE_TEST_STORAGE_DISK:-storage_ssd}:1,format=qcow2,efitype=4m,pre-enrolled-keys=0") ;;
+    uefi-sb) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=${PVE_TEST_STORAGE_DISK:-storage_ssd}:1,format=qcow2,efitype=4m,pre-enrolled-keys=1") ;;
+    *) lab_die "--firmware bios|uefi|uefi-sb" ;;
+esac
+
+lab_init
+lab_require_vmid "$vmid"
+lab_require_absent "$vmid"
+storage=${PVE_TEST_STORAGE_DISK:-storage_ssd}
+base=/nodes/$LAB_NODE/qemu/$vmid
+T=$run/timings.txt
+stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }
+# agent_sh CMD: run "sh -c CMD" through the guest agent; prints stdout, returns its exit code
+agent_sh() {
+    local pid result
+    pid=$(lab_api_data POST "$base/agent/exec" --data-urlencode "command=sh" \
+        --data-urlencode "command=-c" --data-urlencode "command=$1" | jq -r '.pid') || return 1
+    while :; do
+        result=$(lab_api_data GET "$base/agent/exec-status?pid=$pid") || return 1
+        [ "$(jq -r '.exited' <<<"$result")" = 1 ] && break
+        sleep 1
+    done
+    jq -r '."out-data" // empty' <<<"$result"
+    return "$(jq -r '.exitcode // 1' <<<"$result")"
+}
+
+lab_log "VM $vmid: firmware $fw, cpu $cpu, ISO $iso, answers $answers"
+created=$(lab_api_data POST "/nodes/$LAB_NODE/qemu" \
+    --data-urlencode "vmid=$vmid" --data-urlencode "name=t175-$fw-${cpu,,}" \
+    --data-urlencode "machine=q35" --data-urlencode "cpu=$cpu" \
+    --data-urlencode "cores=2" --data-urlencode "memory=$memory" "${fwargs[@]}" \
+    --data-urlencode "virtio0=$storage:20,format=qcow2,discard=on" \
+    --data-urlencode "net0=virtio,bridge=${PVE_TEST_BRIDGE:-vmbr0},firewall=0,link_down=1" \
+    --data-urlencode "ide2=$iso,media=cdrom" --data-urlencode "ide0=$answers,media=cdrom" \
+    --data-urlencode "boot=order=virtio0;ide2" --data-urlencode "serial0=socket" \
+    --data-urlencode "ostype=l26" --data-urlencode "agent=1" \
+    --data-urlencode "tags=$LAB_OWNER_TAG" | jq -r '. // empty')
+[[ $created != UPID:* ]] || lab_wait_task "$created"
+
+stamp install-start
+lab_task POST "$base/status/start"
+waited=0
+while [ "$(lab_guest_status "$vmid" qemu)" != stopped ]; do
+    [ "$waited" -lt "$itimeout" ] || { stamp install-timeout; lab_die "install did not power off in ${itimeout}s"; }
+    sleep 20; waited=$((waited + 20))
+done
+stamp install-end
+lab_log "install powered off after ~${waited}s"
+
+lab_api_data PUT "$base/config" --data-urlencode "ide2=none,media=cdrom" \
+    --data-urlencode "ide0=none,media=cdrom" --data-urlencode "boot=order=virtio0" >/dev/null
+stamp firstboot-start
+lab_task POST "$base/status/start"
+waited=0
+until lab_api GET "$base/agent/info" | jq -e '.data.result.version' >/dev/null 2>&1; do
+    [ "$waited" -lt "$ftimeout" ] || { stamp agent-timeout; lab_die "no guest agent after ${ftimeout}s"; }
+    sleep 10; waited=$((waited + 10))
+done
+stamp agent-up
+markers='test -e /var/lib/tlania-firstboot/pending || test -e /var/lib/tlania-firstboot/firewall-pending || test -e /installamp'
+until ! agent_sh "$markers" >/dev/null 2>&1; do
+    [ "$waited" -lt "$ftimeout" ] || { stamp firstboot-timeout; lab_die "first-boot markers still present after ${ftimeout}s"; }
+    sleep 15; waited=$((waited + 15))
+done
+stamp firstboot-end
+agent_sh 'systemctl show -p ActiveState,Result,ExecMainStatus tlania-firstboot.service; journalctl -b -u tlania-firstboot --no-pager | tail -40' \
+    > "$run/firstboot-journal.txt" 2>&1 || true
+lab_log "first boot complete (offline)"
+
+lab_api_data PUT "$base/config" \
+    --data-urlencode "net0=$(lab_api_data GET "$base/config" | jq -r '.net0' | sed 's/,link_down=1//')" >/dev/null
+ip=$(lab_wait_ipv4 "$vmid" qemu 300)
+stamp "network-up $ip"
+printf '%s\n' "$ip" > "$run/ipv4"
+
+sshc=(ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new
+      -o ConnectTimeout=10 -o BatchMode=yes "root@$ip")
+waited=0
+until "${sshc[@]}" true 2>/dev/null; do
+    [ "$waited" -lt 300 ] || lab_die "no SSH to $ip"
+    sleep 10; waited=$((waited + 10))
+done
+"${sshc[@]}" 'umask 077; cat > /root/t175-admin.pw' < "$run/admin.pw"
+case $cpu in qemu64|kvm64) row=v1 ;; Nehalem*) row=v2 ;; *) row=host ;; esac
+set +e
+"${sshc[@]}" bash -s /root/t175-admin.pw "$row" "$fw" < "$here/../iso/lib/guest-checks.sh" > "$run/checks.txt" 2>&1
+crc=$?
+set -e
+"${sshc[@]}" 'rm -f /root/t175-admin.pw; dpkg-query -W' > "$run/dpkg-query.txt"
+"${sshc[@]}" 'systemctl list-unit-files --state=enabled --no-legend --plain' > "$run/units-enabled.txt"
+stamp "checks-end rc=$crc"
+{
+    echo "vmid $vmid firmware $fw cpu $cpu"
+    awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
+    grep -E '^RESUMEN' "$run/checks.txt"
+    grep -E '^FAIL' "$run/checks.txt"
+    echo "packages $(wc -l < "$run/dpkg-query.txt")"
+    if [ "$crc" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
+} > "$run/summary.txt"
+cat "$run/summary.txt"

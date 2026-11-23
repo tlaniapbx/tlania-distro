@@ -1,47 +1,81 @@
 #!/bin/bash
-# guest-checks.sh: checks of an installed Tlania system, run as root on the guest by
-# iso/test-install.sh (bash -s over SSH, after the first boot). Prints PASS/FAIL/INFO lines and
-# ends with "RESUMEN: PASS=n FAIL=m". The component names come in the environment from
-# iso/lists/component-names.conf; the admin password is read from the 0600 file $1.
+# shellcheck disable=SC2016  # the bash -c bodies below expand on the guest, in the child shell
+# guest-checks.sh: checks of an installed Tlania system (Debian 13), run as root on the guest
+# after the first boot (bash -s over SSH, from iso/test-install.sh or by hand: T17.5b). Prints
+# PASS/FAIL/INFO lines and ends with "RESUMEN: PASS=n FAIL=m".
+#
+#   guest-checks.sh PWFILE [CPU_ROW] [FIRMWARE_ROW]
+#
+#   PWFILE        0600 file with the admin password of the answers medium (web login check)
+#   CPU_ROW       host | Nehalem | qemu64 | v1 | v2 (default host): the x86-64 level the row
+#                 demands, proved from inside the guest with ld.so --help
+#   FIRMWARE_ROW  bios | uefi | uefi-sb (default: not checked): uefi-sb makes SecureBoot=1 a
+#                 FAIL condition instead of an INFO line
 set -u
-pwfile=$1
+pwfile=$1 cpu_row=${2:-host} fw_row=${3:-}
 P=0; F=0
 ok() { echo "PASS: $1"; P=$((P+1)); }
 ko() { echo "FAIL: $1"; F=$((F+1)); }
 check() { local l=$1; shift; if "$@" >/dev/null 2>&1; then ok "$l"; else ko "$l"; fi; }
+export PAGER=cat SYSTEMD_PAGER=cat LC_ALL=C
 
-echo "INFO: os $(. /etc/os-release; echo "$PRETTY_NAME"), kernel $(uname -r), $(rpm -qa | wc -l) RPMs"
+echo "INFO: os $(. /etc/os-release; echo "$PRETTY_NAME"), kernel $(uname -r), $(dpkg-query -W | wc -l) packages"
 echo "INFO: tlania-release $(cat /etc/tlania-release 2>/dev/null)"
-check "SELinux enforcing" test "$(getenforce)" = Enforcing
-for m in $FIRSTBOOT_MARKERS; do check "first boot done: no $m" test ! -e "$m"; done
-check "answers file removed by the first boot" test ! -e "$FIRSTBOOT_ANSWERS"
 
-# services: the running set of the reference VM (baseline units.txt) that a fresh install has
-for u in asterisk httpd php-fpm mariadb postfix prosody cyrus-imapd fail2ban sshd chronyd crond \
-         NetworkManager rsyslog auditd; do
+# D23: still Debian underneath, with the Tlania release file
+check "os-release ID=debian" bash -c '. /etc/os-release; [ "$ID" = debian ] && [ "$VERSION_ID" = 13 ]'
+check "/etc/tlania-release present" test -s /etc/tlania-release
+
+# first boot finished: every marker gone, answers file removed
+for m in /var/lib/tlania-firstboot/pending /var/lib/tlania-firstboot/firewall-pending /installamp; do
+    check "first boot done: no $m" test ! -e "$m"
+done
+check "answers file removed by the first boot" test ! -e /etc/tlania-firstboot.answers
+
+# packages: dpkg healthy, everything in ii, no leftover policy-rc.d of d-i
+check "dpkg --audit empty" bash -c '[ -z "$(dpkg --audit 2>&1)" ]'
+notii=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | grep -v '^ii ' | awk '{print $2}' | xargs)
+if [ -z "$notii" ]; then ok "every package in state ii"; else ko "packages not ii: $notii"; fi
+check "no /usr/sbin/policy-rc.d left" test ! -e /usr/sbin/policy-rc.d
+check "apt-get check clean" apt-get check -qq
+check "firewalld not installed" bash -c '! dpkg-query -W -f="\${db:Status-Abbrev}" firewalld 2>/dev/null | grep -q "^ii"'
+
+# services
+for u in apache2 php8.4-fpm ssh chrony cron asterisk mariadb postfix prosody cyrus-imapd fail2ban \
+         NetworkManager; do
     check "service $u active" systemctl is-active --quiet "$u"
 done
-for u in $COMPONENT_UNITS; do check "unit $u enabled" systemctl is-enabled --quiet "$u"; done
+for u in tlania-firstboot amportal-reload; do check "unit $u enabled" systemctl is-enabled --quiet "$u"; done
 failed=$(systemctl --failed --no-legend --plain | awk '{print $1}' | xargs)
 if [ -z "$failed" ]; then ok "no failed units"; else ko "failed units: $failed"; fi
 
-# firewall: the product nftables table replaced firewalld (first boot, T2.6)
-# shellcheck disable=SC2086  # "family name": two words
-check "nft table $FIREWALL_TABLE loaded" nft list table $FIREWALL_TABLE
-check "firewalld inactive" bash -c '! systemctl is-active --quiet firewalld'
-check "firewall: ssh allowed" bash -c "nft list table $FIREWALL_TABLE | grep -q 'tcp dport 22 accept'"
+# firewall: the product nftables table (first boot)
+check "nft table inet tlania loaded" nft list table inet tlania
+check "firewall: ssh allowed" bash -c "nft list table inet tlania | grep -qE 'tcp dport (22|ssh) .*accept|tcp dport \\{[^}]*(22|ssh)[^}]*\\} .*accept'"
 
-# PHP: AppStream 8.4, no 8.3, no Remi, the dnf exclude of the kickstart
+# versions
 check "PHP 8.4" bash -c 'php -v | head -1 | grep -q "^PHP 8\.4\."'
-check "no PHP 8.3 RPM" bash -c '! rpm -qa "php*" | grep -q -- "-8\.3\."'
-check "no Remi RPM" bash -c '! rpm -qa --qf "%{RELEASE}\n" | grep -q remi'
-check "dnf excludepkgs=php*-8.3.*" grep -qx 'excludepkgs=php\*-8\.3\.\*' /etc/dnf/dnf.conf
 check "Asterisk 24" bash -c 'asterisk -rx "core show version" | grep -q "^Asterisk 24\."'
 check "MariaDB 11.8" bash -c 'mariadb --version | grep -q "11\.8\."'
-unsigned=$(rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE} %{SIGPGP:pgpsig}%{RSAHEADER:pgpsig}\n' | grep -v '^gpg-pubkey-' | awk '$2=="(none)(none)"{print $1}' | xargs)
-if [ -z "$unsigned" ]; then ok "every RPM signed"; else ko "unsigned RPMs: $unsigned"; fi
+check "php-fpm pool tlania runs as asterisk (D28)" bash -c 'ps -o user= -C php-fpm8.4 | grep -qx asterisk'
 
-# web: HTTPS with a certificate generated on this machine, Tlania login page, admin login
+# AppArmor instead of SELinux
+check "AppArmor enabled" bash -c '[ "$(cat /sys/module/apparmor/parameters/enabled 2>/dev/null)" = Y ]'
+den=$(journalctl -k -b --no-pager 2>/dev/null | grep -c 'apparmor="DENIED"')
+if [ "${den:-0}" = 0 ]; then ok "AppArmor: 0 DENIED in this boot"; else
+    ko "AppArmor: $den DENIED in this boot"
+    journalctl -k -b --no-pager | grep 'apparmor="DENIED"' | grep -oE 'profile="[^"]+"|comm="[^"]+"' | sort | uniq -c | sort -rn | head -8 | sed 's/^/INFO: /'
+fi
+inv=$(journalctl -k --no-pager 2>/dev/null | grep -c 'invalid opcode')
+check "no 'invalid opcode' trap in the kernel log" test "${inv:-0}" = 0
+
+# certificate under /etc/ssl/tlania, key not world readable
+crtfile=$(find /etc/ssl/tlania -maxdepth 1 \( -name '*.crt' -o -name '*.pem' \) 2>/dev/null | head -1)
+keyfile=$(find /etc/ssl/tlania -maxdepth 1 -name '*.key' 2>/dev/null | head -1)
+check "certificate under /etc/ssl/tlania" test -n "$crtfile"
+check "certificate key not world readable" bash -c "[ -n '$keyfile' ] && [ \$(( \$(stat -c %a '$keyfile') % 10 )) = 0 ]"
+
+# web: HTTPS, Tlania login page, admin login with the answers password, wrong password refused
 crt=$(openssl s_client -connect 127.0.0.1:443 </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256 2>/dev/null)
 if [ -n "$crt" ]; then ok "HTTPS certificate: $crt"; else ko "no HTTPS certificate"; fi
 w=$(mktemp -d); j=$w/jar
@@ -61,10 +95,24 @@ curl -sk -b "$j2" -o "$w/home2.html" https://127.0.0.1/index.php
 check "wrong admin password refused" bash -c "! grep -q Logout '$w/home2.html'"
 rm -rf "$w"
 
-avc=$(ausearch -m AVC,USER_AVC -i < /dev/null 2>/dev/null | grep -c 'type=AVC' || true)
-if [ "${avc:-0}" = 0 ]; then ok "SELinux: 0 AVC denials since install"; else
-    ko "SELinux: $avc AVC denials since install"
-    ausearch -m AVC -i < /dev/null 2>/dev/null | grep -oE 'comm=[^ ]+|tcontext=[^ ]+' | sort | uniq -c | sort -rn | head -10 | sed 's/^/INFO: avc /'
-fi
+# CPU row, proved from inside the guest (glibc's own view of the x86-64 levels)
+lv=$(/lib64/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -E 'x86-64-v[234] \(supported')
+echo "INFO: ld.so levels: $(echo "$lv" | awk '{print $1}' | xargs)"
+case $cpu_row in
+Nehalem|v2) check "CPU row v2: x86-64-v2 supported, v3 not" bash -c "echo '$lv' | grep -q 'x86-64-v2 ' && ! echo '$lv' | grep -q 'x86-64-v3 '" ;;
+qemu64|v1)  check "CPU row v1: no level above the baseline" test -z "$lv" ;;
+*) : ;;
+esac
+
+# firmware row
+if [ -d /sys/firmware/efi ]; then mode=UEFI; else mode=BIOS; fi
+sb=$(for v in /sys/firmware/efi/efivars/SecureBoot-*; do [ -e "$v" ] && od -An -tu1 "$v" | awk '{print $NF}'; done)
+echo "INFO: boot mode $mode, SecureBoot=${sb:-n/a}"
+case $fw_row in
+bios)    check "firmware row bios: BIOS boot" test "$mode" = BIOS ;;
+uefi)    check "firmware row uefi: UEFI boot" test "$mode" = UEFI ;;
+uefi-sb) check "firmware row uefi-sb: SecureBoot enabled" test "${sb:-0}" = 1 ;;
+esac
+
 echo "RESUMEN: PASS=$P FAIL=$F"
 [ $F = 0 ]

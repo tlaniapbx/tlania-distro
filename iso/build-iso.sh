@@ -221,7 +221,12 @@ do_closure() {
     : > "$W/closure.uris"
     # shellcheck disable=SC2046,SC2086 # word lists on purpose
     resolve_set "$r" "$W/closure.uris" $base tasksel tasksel-data task-ssh-server \
-        $(list_names "$here/packages/installer-extras.list") $install
+        $(list_names "$here/packages/installer-extras.list")
+    # The product is resolved on its own: in one apt run with the base set it cannot replace a
+    # base package it conflicts with (chrony Conflicts time-daemon = systemd-timesyncd of the
+    # standard set), while pkgsel installs it on top of the installed base, where apt does.
+    # shellcheck disable=SC2086
+    resolve_set "$r" "$W/closure.uris" $install
     while read -r alt; do
         # shellcheck disable=SC2086
         resolve_set "$r" "$W/closure.uris" $base "$alt"
