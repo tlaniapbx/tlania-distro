@@ -17,7 +17,7 @@ sus propios paquetes desde su repositorio (`docs/release/repository.md`).
 | Paquetes de Tlania (origen `Tlania`) | solo cuando el administrador actualiza: página de actualizaciones de la interfaz web (T14.2) o `apt` |
 | Núcleo (`linux-image*`, `linux-headers*`) con `tlania-dahdi-dkms` instalado | nunca de forma automática; a mano, después de comprobar que DAHDI compila para el núcleo nuevo |
 | Reinicio del equipo | nunca automático |
-| Reinicio de Asterisk | nunca automático: queda marcado «reinicio pendiente» |
+| Reinicio de Asterisk | nunca automático: `needrestart -b` lo informa como servicio pendiente de reinicio |
 
 Ninguna actualización de Debian se retiene, salvo el núcleo cuando DAHDI está instalado.
 
@@ -112,8 +112,9 @@ Tlania 0.1.0 alpha es una prueba de concepto: no apta para producción.
 ## Reiniciar Asterisk a mano
 
 Una actualización nunca reinicia Asterisk (las llamadas en curso no se cortan): ni la del propio
-`tlania-asterisk` ni la de una biblioteca que use (needrestart lo excluye). Queda la marca «reinicio
-pendiente», visible en la interfaz web y en `tlania-apt`. Reiniciar en una ventana sin llamadas:
+`tlania-asterisk` ni la de una biblioteca que use (needrestart lo excluye). Para saber si Asterisk usa una
+biblioteca ya reemplazada, `sudo needrestart -b` lo lista como `NEEDRESTART-SVC: asterisk.service`
+(en esta versión no hay un aviso en la interfaz web). Reiniciar en una ventana sin llamadas:
 
 ```bash
 sudo asterisk -rx 'core show channels count'   # 0 llamadas activas
