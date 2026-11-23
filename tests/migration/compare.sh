@@ -32,6 +32,9 @@
 #       families differ (another Cyrus version writes another quota format)
 #   L7  mariadb tlaniapbx_settings (issabelpbx_settings on the source): column description
 #       (install_amp writes the texts of the installed version)
+#   L13 mariadb asterisk.ampusers: column password_sha1 (tlania-import sets admin to the AMI/ARI
+#       secret of the target, /etc/tlania.conf amiadminpwd, as a GUI restore does)
+#   L14 mariadb asterisk.module_xml: column time (when the module list was cached)
 # Output: detail lines ("  - " difference, "  note: " information) followed by one line
 # "PASS|FAIL|SKIP <item>: ..." per item, and a closing "compare: ..." line.
 # Exit: 0 no FAIL; 1 at least one FAIL; 2 usage error.
@@ -156,6 +159,8 @@ function cmp_mariadb(id, db,   i, j, t, tt, c, live, n, rows) {
             if (!((db, tt, c) in d_m)) diff("table " tt ": column " c " missing")
             else if (d_m[db, tt, c] != s_m[db, t, c]) {
                 if (tt == "tlaniapbx_settings" && c == "description") known("L7", "table " tt ": column " c " changed (texts of the installed TlaniaPBX)")
+                else if (db == "asterisk" && tt == "ampusers" && c == "password_sha1") known("L13", "table " tt ": column " c " changed (the import applies the AMI secret of the target to admin)")
+                else if (db == "asterisk" && tt == "module_xml" && c == "time") known("L14", "table " tt ": column " c " changed (time of the module cache)")
                 else diff("table " tt ": column " c " changed (" s_m[db, t, c] " -> " d_m[db, tt, c] ")")
             }
         }
