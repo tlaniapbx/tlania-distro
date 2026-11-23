@@ -220,7 +220,7 @@ en fuentes). Los "Último RPM" se leyeron de `Version:`/`Release:` de cada spec 
 
 | Campo | Valor |
 |---|---|
-| `Maintainer` | `Evert Daniel Romero Garrido <taniapbx@gmail.com>` |
+| `Maintainer` | `Evert Daniel Romero Garrido <taniapbx@gmail.com>` (identidad oficial del proyecto; la misma en el remate de cada entrada nueva de `debian/changelog` y en `Upstream-Contact` de `debian/copyright`: con `DEBFULLNAME`/`DEBEMAIL` distintos, lintian marca la subida como NMU. Las entradas antiguas con `taniapbx@gmail.com` se conservan) |
 | `Build-Depends` | `debhelper-compat (= 13)` + `dh-sequence-installsysusers` si hay `.sysusers` (en compat 13 `dh_installsysusers` no está en la secuencia por defecto) + lo que la construcción ejecute (`sudo` para `visudo -cf`, compiladores y `-dev` de la tabla R1) |
 | `Standards-Version` | `4.7.2` |
 | `Rules-Requires-Root` | `no` |
