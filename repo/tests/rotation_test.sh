@@ -30,7 +30,7 @@ cat "$W/A.pgp" "$W/B.pgp" > "$W/AB.pgp"
 
 mk_fixture "$W/in" tlania-fx-a 1.0
 subkey_home "$W/a" "$W/pass" "$ASUB" "$W/a-sub"
-GNUPGHOME=$W/a-sub TLANIA_APTLY_ROOT=$W/aptly TLANIA_PUBLISH_ROOT=$W/treeA TLANIA_SIGNING_KEY_FPR=$ASUB \
+GNUPGHOME=$W/a-sub TLANIA_FIRST_RELEASE=true TLANIA_APTLY_ROOT=$W/aptly TLANIA_PUBLISH_ROOT=$W/treeA TLANIA_SIGNING_KEY_FPR=$ASUB \
     TLANIA_PASSPHRASE_FILE=$W/pass TLANIA_KEYRING=$W/AB.pgp "$pub" testing r1 "$W/in" > "$W/publish.log" 2>&1 \
     || { bad "publish.sh with key A"; tail -20 "$W/publish.log"; summary; exit 1; }
 ok "publish.sh with key A (keyring A+B on the site)"
@@ -76,7 +76,7 @@ else
     ok "an expired subkey cannot sign any more (gpg: unusable secret key)"
 fi
 try "apt-get update still accepts a tree signed before the subkey expired (sqv: validity at signature time)" ok "$W/treeC" "$W/C.pgp"
-GNUPGHOME=$W/c TLANIA_APTLY_ROOT=$W/aptlyC TLANIA_PUBLISH_ROOT=$W/treeC2 TLANIA_SIGNING_KEY_FPR=$CSUB \
+GNUPGHOME=$W/c TLANIA_FIRST_RELEASE=true TLANIA_APTLY_ROOT=$W/aptlyC TLANIA_PUBLISH_ROOT=$W/treeC2 TLANIA_SIGNING_KEY_FPR=$CSUB \
     TLANIA_PASSPHRASE_FILE=$W/pass TLANIA_KEYRING=$W/C.pgp "$pub" testing r1 "$W/in" > "$W/expired.log" 2>&1
 rc=$?
 if [ $rc -ne 0 ] && [ ! -e "$W/treeC2/debian" ]; then ok "publish.sh with an expired subkey stops before writing anything"

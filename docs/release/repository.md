@@ -62,7 +62,7 @@ desechables generadas dentro de la prueba.
 | `collect.sh` | comprueba los artefactos de CI de los componentes y los reúne en un directorio plano |
 | `check-key.sh` | barrera previa a la firma en el flujo de publicación |
 | `aptly.conf` | plantilla; `publish.sh` rellena `rootDir` y el destino `FileSystemPublishEndpoints` con las variables de entorno del llamador (nada dentro del árbol de trabajo), `gpgProvider: gpg`, `architectures: ["amd64"]` |
-| `components.list` | los 21 repositorios de código de una versión |
+| `components.list` | los 22 repositorios de código de una versión (con `tlania-sounds-es-mx`) |
 | `site/index.html.in` | plantilla de `/index.html` |
 | `tests/` | `publish_test.sh`, `collect_test.sh`, `rotation_test.sh`, `workflow_test.sh`, `client_test.sh` |
 
@@ -73,7 +73,8 @@ Variables de entorno (todas obligatorias; ninguna puede apuntar dentro del árbo
 (árbol publicado), `TLANIA_SIGNING_KEY_FPR` (huella de la subclave, 40 hexadecimales),
 `TLANIA_PASSPHRASE_FILE`, `TLANIA_KEYRING` (anillo público tal como lo instala
 `tlania-archive-keyring`, binario o armado) y `GNUPGHOME` (con la subclave secreta y el `gpg.conf`
-SHA-512 de `key-rotation.md`).
+SHA-512 de `key-rotation.md`). Opcional: `TLANIA_FIRST_RELEASE` (`true` solo en la primera publicación,
+el único caso en que `TLANIA_PUBLISH_ROOT` puede estar vacío; por defecto `false`).
 
 ```bash
 repo/publish.sh testing  <instantánea> <directorio-con-.deb-y-.dsc>   # nueva instantánea en tlania-13-testing
@@ -91,7 +92,9 @@ tlania-13-testing` → la primera vez `aptly publish snapshot -distribution=tlan
 `empty`), de modo que la estrofa deshabilitada de `tlania.sources` es válida el día que un administrador la
 habilite. Rechaza (código distinto de cero, árbol sin cambios): un canal desconocido, un nombre de
 instantánea inválido o ya publicado, una clave ausente o una frase de paso incorrecta, un anillo que no
-verifica la subclave, un árbol existente cuyo `release-manifest.txt` no verifica.
+verifica la subclave, un árbol existente cuyo `release-manifest.txt` no verifica, un árbol vacío (o solo con
+`.nojekyll`) sin `TLANIA_FIRST_RELEASE=true` y `TLANIA_FIRST_RELEASE=true` sobre un árbol ya publicado
+(FX-37: una descarga fallida del árbol publicado nunca se toma por la primera versión).
 
 ### Estado entre ejecuciones
 
@@ -119,17 +122,33 @@ crear desde el manifiesto en cada ejecución.
 
 ## Flujo de publicación (`.github/workflows/release.yml`, T16.3)
 
-Solo `workflow_dispatch`, con las entradas `tag` (un nombre de etiqueta presente en los 21 repositorios de
-`repo/components.list`), `channel` (`testing`; `stable` se rechaza mientras la versión lleve `alpha`) y
+Solo `workflow_dispatch`, con las entradas `tag` (una etiqueta de versión presente en los 22 repositorios
+de `repo/components.list`), `channel` (`testing`; `stable` se rechaza mientras la versión lleve `alpha`),
 `dry_run` (por defecto `true`: el árbol firmado queda como artefacto `tlania-repo-tree` y nunca llega al
-alojamiento). Permisos de nivel superior `contents: read`; acciones fijadas por SHA de commit.
+alojamiento) y `first_release` (por defecto `false`; ver abajo). Permisos de nivel superior
+`contents: read`; acciones fijadas por SHA de commit. El dueño de los repositorios es la variable `OWNER`
+del flujo (`tlaniapbx`).
+
+Etiquetas y ref (FX-38): el flujo solo corre desde `main` o desde una etiqueta de versión de tlania-distro
+(`github.ref`; cualquier otra rama o ref de PR se rechaza en `collect` y otra vez en `deploy`). `tag` debe
+cumplir `TAG_RE` (`v<x.y.z>[-alpha.N|-beta.N][-rcN]` o `tlania-<lo mismo>`, por ejemplo `v0.1.0-alpha.1` o
+`tlania-0.1.0-alpha.1-rc1`): nunca un nombre de rama ni un SHA. Cada repositorio resuelve la etiqueta solo
+con `gh api repos/<dueño>/<repo>/git/ref/tags/<tag>` (exige `ref` = `refs/tags/<tag>`; una etiqueta anotada
+se pela con `git/tags/<sha>` hasta su commit), nunca con `commits/<tag>`, que acepta ramas y SHA.
+
+Árbol publicado y primera versión (FX-37): `collect` lee `tlaniapbx/tlania-repo` con `git ls-remote`; un
+error (token, permisos, red) detiene el flujo, nunca se toma por «primera versión». Un repositorio vacío
+(`ls-remote` sale con 0 sin salida) solo se acepta con `first_release: true`, y `first_release: true` se
+rechaza si ya hay un árbol publicado. Lo mismo comprueban `repo/publish.sh` (`TLANIA_FIRST_RELEASE`) y
+`deploy` (el clon del sitio debe estar vacío exactamente cuando `first_release` es `true`). Así una
+publicación posterior nunca sustituye el sitio entero ni pierde las instantáneas anteriores.
 
 | Trabajo | Secretos | Qué hace |
 |---|---|---|
-| `collect` | `TLANIA_ARTIFACTS_TOKEN` | para cada repositorio resuelve la etiqueta a un commit, exige una ejecución `deb13` correcta en ese commit exacto, descarga su artefacto `debs-<repo>-<sha>`, descarga el árbol publicado actual y ejecuta `repo/collect.sh` |
-| `publish` (entorno `release`) | `TLANIA_SIGNING_KEY`, `TLANIA_SIGNING_PASSPHRASE` | `GNUPGHOME` desechable fuera del espacio de trabajo con las tres líneas SHA-512; importa la subclave desde el secreto por la entrada estándar (`set +x`, nunca se escribe ni se muestra); frase de paso en ese directorio con modo 0600; `repo/check-key.sh`; `repo/publish.sh testing <tag>`; el último paso, con `if: always()`, ejecuta `gpgconf --kill all`, destruye los archivos con `shred` y borra el directorio |
+| `collect` | `TLANIA_ARTIFACTS_TOKEN` | comprueba la ref y las entradas; para cada repositorio resuelve la etiqueta a un commit (`git/ref/tags`), exige una ejecución `deb13` correcta en ese commit exacto, descarga su artefacto `debs-<repo>-<sha>`, descarga el árbol publicado actual (fallando cerrado), lo contrasta con `first_release` y ejecuta `repo/collect.sh` |
+| `publish` (entorno `release`) | `TLANIA_SIGNING_KEY`, `TLANIA_SIGNING_PASSPHRASE` | herramientas de firma en versiones fijas; `GNUPGHOME` desechable en `/dev/shm` (memoria) con las tres líneas SHA-512; importa la subclave desde el secreto por la entrada estándar (`set +x`, nunca se escribe ni se muestra); frase de paso en ese directorio con modo 0600; `repo/check-key.sh`; `repo/publish.sh testing <tag>`; el último paso, con `if: always()`, ejecuta `gpgconf --kill all`, destruye los archivos con `shred` y borra el directorio |
 | `verify` | ninguno | contenedor `debian:13` limpio con solo `tlania-archive-keyring` y `tlania-release` de esta ejecución, árbol servido en `127.0.0.1`, `apt-get update` sin líneas `W:`/`E:` y `apt-get install -y tlania-branding` |
-| `deploy` (solo si `dry_run` es `false`, entorno `release`) | `TLANIA_REPO_DEPLOY_KEY` | empuja el árbol a `tlaniapbx/tlania-repo` (rama `main`, origen de GitHub Pages); solo su último paso tiene la credencial de escritura |
+| `deploy` (solo si `dry_run` es `false`, entorno `release`) | `TLANIA_REPO_DEPLOY_KEY` | empuja el árbol a `tlaniapbx/tlania-repo` (rama `main`, origen de GitHub Pages); solo su último paso tiene la credencial de escritura; confía solo en las claves de host publicadas por GitHub; si el árbol no cambió no hace commit y sale con 0 («nothing to commit» en el registro) |
 
 `repo/check-key.sh` detiene el trabajo antes de firmar si la clave primaria secreta está presente (debe
 verse `sec#`), si la subclave no es la fijada en el flujo (`SIGNING_SUBKEY`) o si caduca en menos de
@@ -139,9 +158,28 @@ verse `sec#`), si la subclave no es la fijada en el flujo (`SIGNING_SUBKEY`) o s
 Credencial para leer artefactos de repositorios privados hermanos: las claves de despliegue de solo
 lectura existentes solo sirven para clonar; la API de artefactos necesita un token. Se usa un token
 *fine-grained* `TLANIA_ARTIFACTS_TOKEN` con permisos de **solo lectura** `Actions` y `Contents` sobre los
-21 repositorios y `tlania-repo`, guardado como secreto del repositorio y referenciado solo en el trabajo
-`collect`; nunca llega a `publish`. Cuando los repositorios sean públicos (T20.6) deja de hacer falta.
-Lo crea el mantenedor, no un script.
+22 repositorios de `repo/components.list` (incluido `tlania-sounds-es-mx`, añadido en L63: un token creado
+antes no lo alcanza y el flujo falla en ese repositorio con «tag not found») y `tlania-repo`, guardado como
+secreto del repositorio y referenciado solo en el trabajo `collect`; nunca llega a `publish`. `gh` lo lee de
+`GH_TOKEN`; `git` lo recibe de un *credential helper* definido en el entorno (`GIT_CONFIG_*`), nunca en una
+URL, en la línea de órdenes ni en `.git/config` (FX-40). Cuando los repositorios sean públicos (T20.6) deja
+de hacer falta. Lo crea el mantenedor, no un script.
+
+Material de la clave (FX-39): `GNUPGHOME` y el archivo de la frase de paso viven en `/dev/shm` (tmpfs, en
+memoria) del contenedor del trabajo. Si `/dev/shm` no existe o no es un tmpfs escribible, el paso escribe
+un `::warning::` y usa `/tmp` (disco del contenedor desechable); el último paso los destruye igual.
+`tlania/deb-build:13` es una imagen local (`docker/deb-build`) sin copia en ningún registro, así que el
+trabajo no puede usarla: corre en la misma imagen `debian:13` fijada por digest e instala `aptly`,
+`gnupg`, `gpg`, `gpg-agent`, `gpgv` y `dpkg-dev` en las versiones exactas de esa imagen
+(`aptly=1.6.1+ds1-3`, `gnupg=2.4.7-21+deb13u1`, `gpg*=2.4.7-21+deb13u1+b5`, `dpkg-dev=1.22.22`). Si una
+versión puntual de Debian retira una de ellas, el paso falla: se actualizan a la vez el flujo y la imagen.
+Cuando exista una copia de la imagen en un registro, el trabajo pasa a usarla fijada por digest.
+
+Claves de host (FX-40): `deploy` escribe un `known_hosts` con las tres claves de `github.com` publicadas
+por GitHub (SHA256 `+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU` ed25519,
+`p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM` ecdsa, `uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s` rsa) y
+usa `StrictHostKeyChecking=yes`. Si GitHub rota una clave, se actualizan el flujo y
+`repo/tests/workflow_test.sh`.
 
 Contrato con el CI de cada componente: el artefacto `debs-<repo>-<sha>` debe contener los `.deb`, el
 paquete fuente (`.dsc` y sus tarballs) y `SHA256SUMS` (formato `sha256sum`) que cubra todos ellos.
@@ -270,10 +308,15 @@ sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distr
 sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/collect_test.sh
 sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/rotation_test.sh
 DOCKER="sudo docker" bash repo/tests/client_test.sh     # contenedor debian:13 limpio, HTTP en 127.0.0.1
-bash repo/tests/workflow_test.sh
+sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" $img bash /src/tlania-distro/repo/tests/workflow_test.sh
+bash repo/tests/act_release_test.sh                      # necesita python3 con PyYAML
 bash iso/tests/sbom_test.sh
 ```
 
 `client_test.sh` cubre el cliente limpio: `apt-get update` correcto con `Signed-By`, instalación, versión
 anterior instalable, y fallo con error de firma (sin instalar nada) cuando cambia un byte de `InRelease`,
-cuando `Release` se sustituye sin volver a firmar y cuando el anillo contiene otra clave.
+cuando `Release` se sustituye sin volver a firmar y cuando el anillo contiene otra clave; y fallo con `E:`
+de suma (*hash mismatch*) cuando `Packages` cambia sin volver a firmar (FX-42). `workflow_test.sh` ejecuta
+los scripts del flujo contra `gh`/`git` simulados: resolución por `git/ref/tags`, `ls-remote` que falla
+cerrado, `first_release`, ref de ejecución, el token fuera de URL y argumentos, y un `deploy` sobre un
+repositorio desnudo local (vacío, primera versión, árbol sin cambios → sale con 0 sin commit).

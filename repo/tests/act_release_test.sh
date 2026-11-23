@@ -35,8 +35,12 @@ ndep=$(awk '/^  [A-Za-z0-9_-]+:[ ]*$/ {job = $1} job == "deploy:" && /^\s+run: /
 if [ "$nrun" = $((nwf - 1 - ndep)) ]; then ok "every other run: step of the jobs that run is run ($nrun of $nwf, $ndep in deploy)"
 else bad "every other run: step of the jobs that run is run ($nrun, workflow has $nwf, $ndep in deploy)"; fi
 
+check "--plan with --first-release true and a tag ref exits 0 (inputs.first_release, github.ref)" \
+    plan --first-release true --ref refs/tags/v0.1.0-alpha.1
+
 # refusals
 refuse "--dry-run false is refused (the deploy job never runs here)" plan --dry-run false
+refuse "--first-release takes only true or false" plan --first-release yes
 refuse "a work directory inside the worktree is refused" \
     python3 "$act" --plan --tag v0 --artifacts "$W/none" --work "$top/repo/act-work" --log "$W/log"
 sed 's|uses: actions/checkout@[0-9a-f]*|uses: someone/action@0123456789abcdef0123456789abcdef01234567|' "$wf" > "$W/unknown.yml"
