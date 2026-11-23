@@ -68,7 +68,8 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-56 | varios | Reglas muertas en los `keep.txt` (archivos `.spec`/`check_spec.sh` que ya no existen) y sondas de rpmbuild del plan puente en `tlania-distro/tests/upgrade/` (obsoletion_red*, make_stub_specs.py, scriptlet_order_probe.sh): retirarlas | barrido B5 | corregido en 20 repos + distro c4c99e4 |
 | FX-57 | tlania-framework | Código vendorizado muerto que falla PHPCompatibility: `pbxapi/lib/web/pingback.php` (xmlrpc_* eliminado) y el driver PEAR `DB/sqlite3.php` (extensión sqlite eliminada); nada los usa | barrido B5 | corregido en tlania-framework 59ec39d |
 | FX-58 | docker | `roundcube-cleandb.service` falla en la imagen `tlania/pbx:deb13` (misma clase que FX-13) y la imagen está vieja (framework 5.0.0.35): reconstruir desde HEAD para la casilla 14-253 | barrido B5 | abierto |
-| FX-59 | verificación | Repetir piuparts para las casillas 119/127 de T15.2 | barrido B5 | abierto |
+| FX-59 | verificación | Repetir piuparts para las casillas 119/127 de T15.2 | barrido B5 | corregido: piuparts PASS (instalación/purga y actualización) para tlania-framework y tlaniapbx; guía §8.2 actualizada |
+| FX-60 | tlania-asterisk | `debian/tlania-asterisk.docs` instala `CHANGES.md`, que en el tarball es un symlink a `ChangeLogs/ChangeLog-24.0.0.md` no incluido: el paquete trae un symlink roto en `/usr/share/doc/tlania-asterisk/` | piuparts FX-59 | abierto |
 
 ## Corregidos
 
