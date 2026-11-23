@@ -27,6 +27,10 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-15 | tlaniapbx (GitHub) | Repos sin crear todavía: tlania-prosody-auth, tlania-portknock, tlania-packetbl; después, claves de despliegue, secretos y sincronización del workflow | official-retry.log | en curso (reintento) |
 | FX-16 | laboratorio | Disco del host Proxmox con errores de E/S, raíz en solo lectura: bloquea el ensayo T18.5 en laboratorio, la fila de laboratorio de T17.4/T17.5 y la fase 19 | dmesg ~450 errores | bloqueado (usuario) |
 | FX-17 | laboratorio | Al reparar el host: destruir las VMs 200, 201, 220, 240-244, 246 y los CT 210, 211 (apagadas, sin uso) | qm list / pct list | bloqueado (FX-16) |
+| FX-18 | CI esqueleto (todas las forks) | `deb13.sh` construye solo binarios (`-b`) y `deb13.yml` sube solo `*.deb`: sin `.dsc`, tarballs ni `SHA256SUMS`, el `collect.sh` del release real se detiene en "SHA256SUMS: missing" | dry run fase 16, defecto 2 | abierto |
+| FX-19 | tlania-distro `docker/deb/Dockerfile` | La imagen conserva la fuente de construcción `file:/opt/tlania-repo`; en el sistema de costura `apt-get update` da `Err: … Is a directory` | dry run fase 16, defecto 3 | abierto |
+| FX-20 | tlania-asterisk (T15.7) | El tarball de los sonidos extra es-MX pesa 162 MB: supera el límite de 100 MB por archivo de GitHub y suma ~260 MB por release al repo apt en GitHub Pages (D36) | dry run fase 16, defecto 4 | en curso (worker T15.7 avisado) |
+| FX-21 | validación | En docker `/proc/<pid>/maps` no es legible: needrestart no detecta bibliotecas reemplazadas; la prueba "Asterisk no se reinicia" a nivel de bibliotecas necesita VM/LXC | dry run fase 16, defecto 5 | bloqueado (FX-16 o QEMU) |
 
 ## Corregidos
 
@@ -47,3 +51,4 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | I-D3 | tlania-distro | Faltaba `cyrus-common/removespools` | 6242bf4 | preseed_test 27/0 |
 | I-D5 | tlania-distro | Pregunta "continuar sin réplica en red" | 6242bf4 | `Value: true` en el registro del instalador |
 | I-D6 | tlania-distro | Restos `rc` de exim4 y systemd-timesyncd tras la instalación | 6242bf4 | 928/936 paquetes `ii` |
+| R-1 | tlania-distro | `release.yml` verify instalaba tlania-release con `dpkg -i` (faltaba `ucf`) | 291c5b3 | workflow_test 35/2 → 37/0; dry run success |

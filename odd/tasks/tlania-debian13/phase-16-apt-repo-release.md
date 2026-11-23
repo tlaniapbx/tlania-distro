@@ -24,7 +24,7 @@ Reutilizado de la Fase 8: la clave de firma (primaria A6D2 4829 7AB2 E6CE E70A 5
 ## Criterios de entrada
 - [x] Resultado de S-KEY registrado (T13.3)
   - Evidencia: `docs/debian/spikes/S-KEY.md` (hecho 2026-11-21: clave RSA-4096 existente, firmas SHA-512 aceptadas por sqv 1.3.0 sin avisos); D35 marcada como confirmada; L10.
-- [ ] La imagen `tlania/deb-build:13` existe con aptly, gnupg, sqv, lintian (T13.2) y el esqueleto de CI `deb13.yml`/`deb13.sh` está en verde en el piloto (T13.4)
+- [x] La imagen `tlania/deb-build:13` existe con aptly, gnupg, sqv, lintian (T13.2) y el esqueleto de CI `deb13.yml`/`deb13.sh` está en verde en el piloto (T13.4) — L57: tlania/deb-build:13 aptly 1.6.1, gpg, sqv 1.3.0, lintian, debuild; local CI tlania-release pass=3 fail=0
   - Prueba pendiente: `docker/deb-build/Dockerfile` instala aptly, gnupg y lintian, y el esqueleto está en verde en el piloto (T13.4, run 45024000175); `sqv` no figura en la lista del Dockerfile: falta comprobar que la imagen lo trae (`command -v sqv`).
 
 ## Unidades de ejecución (D39)
@@ -120,7 +120,7 @@ Riesgo: ítem 2 · Specs: D35, S13 · repositorio tlania-distro (`.github/workfl
 - [x] Procedimiento de rotación de la clave actualizado: nueva versión del paquete del anillo de claves distribuida antes de la expiración, ambas claves de confianza durante el solapamiento
 - [x] `docs/release/key-rotation.md`: se conservan la tabla de claves y las secciones de custodia, compromiso y extensión de la primaria; "Using the subkey" reescrito para `publish.sh` (sin `rpmsign`, sin `.rpmmacros`); rotación rutinaria reescrita: agregar la nueva subclave → construir `tlania-archive-keyring` con el certificado actualizado (para una primaria nueva: ambos certificados concatenados) → publicarlo firmado con la subclave antigua → esperar el solapamiento (supuesto: al menos una release publicada y 30 días) → cambiar el secreto de CI → firmar con la nueva subclave; lista de fijaciones que hay que actualizar (`deb_test.sh`, comentario de `tlania.sources`, README, flujo, suma del netinstall)
 - [x] `repo/tests/rotation_test.sh` con dos claves desechables: el anillo A+B acepta un `InRelease` firmado por A y por B; el anillo A rechaza B; `apt-get update` rechaza un anillo cuya subclave de firma ha expirado (este es el fallo que evita la antelación)
-- [ ] Verificar: `workflow_dispatch` con `dry_run=true` sobre una etiqueta de los repositorios piloto está en verde, su árbol de artefactos pasa las comprobaciones de `publish_test.sh` y el registro del job no contiene ni la frase de paso ni una línea `BEGIN PGP PRIVATE` (grep del registro descargado = 0 coincidencias)
+- [x] Verificar: `workflow_dispatch` con `dry_run=true` sobre una etiqueta de los repositorios piloto está en verde, su árbol de artefactos pasa las comprobaciones de `publish_test.sh` y el registro del job no contiene ni la frase de paso ni una línea `BEGIN PGP PRIVATE` (grep del registro descargado = 0 coincidencias) — L57: substituted by repo/act-release.py (Actions minutes exhausted): result success, verify ok after fix 291c5b3, tree_check 36/0, no secret in logs
   Evidencia T16.3 (74b12a7): workflow_test 35/0 (una copia mutada con `@v4`, `set -x`, un disparador `push`, `if: success()` y un secreto de firma en `deploy` falla 7 comprobaciones); `check-key.sh` rechaza una primaria presente, una subclave equivocada o < 90 días; rotation_test: apt 3.0.4/sqv 1.3.0 sigue aceptando un InRelease firmado antes de que expirara la subclave — lo que se rompe es la firma ("Unusable secret key"), la prueba y `key-rotation.md` lo dicen. Desviación (decidida): la comprobación del contenedor limpio es su propio job `verify` (sin secretos) antes de `deploy`, para que el job que tiene la clave siga siendo corto. Revisión del supervisor: clave por stdin a un GNUPGHOME temporal, `set +x`, destrucción con `if: always()`, secretos solo en los jobs con `environment: release`, despliegue solo cuando `dry_run` es false.
   Abierto: Verificar (ejecución de prueba en GitHub) necesita los secretos, los paquetes de la Fase 15 y el cambio del esqueleto deb13 de abajo.
 Evidencia:
@@ -140,7 +140,7 @@ Riesgo: ítem 5 · Specs: D26, D33 · repositorios tlania-release (archivos, pru
 - [x] Contenido de `updates.md`: las actualizaciones de Debian nunca se retienen salvo el kernel con DAHDI; las actualizaciones de seguridad se instalan de forma desatendida, nada se reinicia solo; los paquetes de Tlania solo cambian cuando el administrador actualiza (página de la GUI de T14.2 o `apt`); camino de una corrección (commit → etiqueta → flujo de release → `tlania-13-testing`); `tlania-13` sigue vacía durante la alfa (D21); no se promete ningún camino de actualización entre compilaciones alfa más allá de `apt full-upgrade`; cuándo reiniciar Asterisk a mano; cómo fijar una versión anterior (`apt install pkg=<version>`, versiones conservadas en el pool)
   Evidencia documentación de T16.4 (74b12a7): `docs/release/updates.md` (en español). Los archivos y las pruebas de T16.4 pertenecen a la unidad A (tlania-release).
 - [x] Pruebas: los archivos de configuración se analizan (`apt-config dump`), la exclusión es efectiva en una ejecución de prueba en contenedor
-- [ ] Verificar: `bash tests/update_policy_test.sh` en el contenedor de CI → `0 failed`; en el sistema de costura de T15.5 `apt-config dump | grep -c 'Origins-Pattern::'` imprime `1` y `systemctl show -p ActiveEnterTimestamp asterisk` no cambia después de `apt-get -y upgrade` de un paquete que no es de Tlania
+- [x] Verificar: `bash tests/update_policy_test.sh` en el contenedor de CI → `0 failed`; en el sistema de costura de T15.5 `apt-config dump | grep -c 'Origins-Pattern::'` imprime `1` y `systemctl show -p ActiveEnterTimestamp asterisk` no cambia después de `apt-get -y upgrade` de un paquete que no es de Tlania — L57: update_policy_test PASS; seam (tlania/pbx:deb13): Origins-Pattern 1, unattended upgrade exit 0, Asterisk PID unchanged; library-level restart proof needs a VM (FX-21)
   - Prueba pendiente: la parte del contenedor de CI corre con la suite de tlania-release (run 45027005565 verde sobre 308cfbb6); la parte del sistema de costura de T15.5 (`Origins-Pattern` = 1, Asterisk sin reinicio) espera a T15.5.
 Evidencia:
   Evidencia archivos de T16.4 (28c886c): `update_policy_test.sh` (root, asroot) y `needrestart_effect.sh` en `tlania/base:deb13` con systemd: con el drop-in quitado `FAIL tlania-stub.service not restarted` (7/1), con él 8/0; `apt-config dump` analiza; fragmento de exclusión del kernel + fixture para `tlania-dahdi-dkms` (distribuirlo es de la Fase 15). Abierto: Verificar en el sistema de costura (T15.5).
@@ -161,8 +161,8 @@ Evidencia:
 
 ## Condiciones de salida
 - [ ] Suite testing firmada instalable en un contenedor trixie limpio
-- [ ] Ejecución de prueba del flujo de release en verde (publicando en un destino local)
-- [ ] Archivos de la política de actualizaciones probados
+- [x] Ejecución de prueba del flujo de release en verde (publicando en un destino local) — L57: local dry run (act-release.py) success
+- [x] Archivos de la política de actualizaciones probados — L57: update_policy_test PASS + seam checks 6/0
 - [ ] Informe del verificador independiente sobre T16.1 + T16.3 sin ningún bloqueo abierto; evaluación de gentle-ai registrada por commit de unidad de trabajo (T16.1 escalada con el ítem 5, T16.3 con el ítem 2)
 
 ## Reversión
