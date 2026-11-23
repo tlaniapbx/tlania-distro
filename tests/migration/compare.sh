@@ -26,6 +26,12 @@
 #            single file "0NNN": exactly it); extra target files (package defaults) are allowed;
 #            every count of the item (users, mailboxes, messages, IMAP login, voicemail per box,
 #            line sets, ignoreip entries) is equal.
+# Known limits (docs/migration/known-limits.md) are expected differences, never a FAIL, and only
+# where the limit applies; each is printed as "  known L<n>: ..." and named in the verdict line:
+#   L5  mail-cyrus-domain: content of a quota file (quota/...) when the source and target
+#       families differ (another Cyrus version writes another quota format)
+#   L7  mariadb tlaniapbx_settings (issabelpbx_settings on the source): column description
+#       (install_amp writes the texts of the installed version)
 # Output: detail lines ("  - " difference, "  note: " information) followed by one line
 # "PASS|FAIL|SKIP <item>: ..." per item, and a closing "compare: ..." line.
 # Exit: 0 no FAIL; 1 at least one FAIL; 2 usage error.
@@ -96,8 +102,10 @@ function band(a, b,   r, p) { r = 0; p = 1; while (a > 0 && b > 0) { if (a % 2 =
 function o4(n,   s) { s = ""; do { s = (n % 8) s; n = int(n / 8) } while (n > 0); while (length(s) < 4) s = "0" s; return s }
 function diff(t) { nd++; if (nd <= 20) print "  - " t; else if (nd == 21) print "  - (more differences not shown)" }
 function note(t) { print "  note: " t }
-function verdict(id, ok_text) {
-    if (nd > 0) { print "FAIL " id ": " nd " difference(s)"; nf++ } else { print "PASS " id ": " ok_text; np++ }
+function known(lim, t) { print "  known " lim ": " t; if (!index(" " klist " ", " " lim " ")) klist = klist (klist == "" ? "" : " ") lim }
+function verdict(id, ok_text,   k) {
+    k = (klist == "" ? "" : " (known limits: " klist ")"); klist = ""
+    if (nd > 0) { print "FAIL " id ": " nd " difference(s)" k; nf++ } else { print "PASS " id ": " ok_text k; np++ }
 }
 function skip(id, why) { print "SKIP " id ": " why; ns++ }
 function inlist(x, list,   a, n, i) { n = split(list, a, ","); for (i = 1; i <= n; i++) if (a[i] == x) return 1; return 0 }
@@ -111,6 +119,7 @@ part == "st" { if ($0 ~ /^#/ || $1 == "id" || NF < 10) next
     next }
 part == "rm" { if ($0 != "") rem[$0] = 1; next }
 part == "smeta" { smeta[$1] = $2; next }
+part == "dmeta" { dmeta[$1] = $2; next }
 part == "sm" { if (!(($1, $2) in s_tab)) { s_tab[$1, $2] = 1; s_ntab[$1]++; s_tabn[$1, s_ntab[$1]] = $2 }
     if ($3 != "#rows") { s_ncol[$1, $2]++; s_col[$1, $2, s_ncol[$1, $2]] = $3 }
     s_m[$1, $2, $3] = $4; s_db[$1] = 1; next }
@@ -145,7 +154,10 @@ function cmp_mariadb(id, db,   i, j, t, tt, c, live, n, rows) {
             c = s_col[db, t, j]
             if (inlist(c, substr(touches["mariadb", db, tt], 2))) continue
             if (!((db, tt, c) in d_m)) diff("table " tt ": column " c " missing")
-            else if (d_m[db, tt, c] != s_m[db, t, c]) diff("table " tt ": column " c " changed (" s_m[db, t, c] " -> " d_m[db, tt, c] ")")
+            else if (d_m[db, tt, c] != s_m[db, t, c]) {
+                if (tt == "tlaniapbx_settings" && c == "description") known("L7", "table " tt ": column " c " changed (texts of the installed TlaniaPBX)")
+                else diff("table " tt ": column " c " changed (" s_m[db, t, c] " -> " d_m[db, tt, c] ")")
+            }
         }
         if (tt != t) note("table " t " renamed to " tt)
     }
@@ -206,7 +218,12 @@ function cmp_files(id,   i, r, dr, m, dm, sm, exp_m, own, bytes, nocontent, keep
         if (d_ft[id, dr] != s_ft[id, r]) { diff("type of " dr ": " s_ft[id, r] " -> " d_ft[id, dr]); continue }
         if (s_ft[id, r] == "f") {
             bytes += s_fs[id, r]
-            if (!nocontent && d_fh[id, dr] != s_fh[id, r]) { if (keep) note("kept the target copy of " dr); else diff("content differs: " dr) }
+            if (!nocontent && d_fh[id, dr] != s_fh[id, r]) {
+                if (keep) note("kept the target copy of " dr)
+                else if (id == "mail-cyrus-domain" && dr ~ /(^|\/)quota\// && smeta["family"] != dmeta["family"])
+                    known("L5", "content differs: " dr " (quota format of the Cyrus version of " dmeta["family"] ")")
+                else diff("content differs: " dr)
+            }
         }
         if (own != "-" && d_fo[id, dr] != own) diff("owner of " dr ": " d_fo[id, dr] " (expected " own ")")
         if (m != "-") {
@@ -248,7 +265,7 @@ no_sm=0
 [ -s "$S/mariadb.tsv" ] || no_sm=1
 # regular expressions go through the environment: awk -v would process their backslashes
 VOL=$ASTDB_VOLATILE awk -F'\t' -v no_sm="$no_sm" -v keyrenames="$KEY_RENAMES" "$prog" \
-    part=map "$map" part=st "$stm" part=rm "${removed:-/dev/null}" part=smeta "$S/meta.tsv" \
+    part=map "$map" part=st "$stm" part=rm "${removed:-/dev/null}" part=smeta "$S/meta.tsv" part=dmeta "$D/meta.tsv" \
     part=sm "$S/mariadb.tsv" part=dm "$D/mariadb.tsv" part=ss "$S/sqlite.tsv" part=ds "$D/sqlite.tsv" \
     part=sk "$S/keys.tsv" part=dk "$D/keys.tsv" part=sa "$S/astdb.tsv" part=da "$D/astdb.tsv" \
     part=sf "$S/files.tsv" part=df "$D/files.tsv" part=sc "$S/counts.tsv" part=dc "$D/counts.tsv"

@@ -114,9 +114,11 @@ fi
 nm=$R/usr/share/tlania/migration/tlania-name-migration
 if [ -x "$nm" ] && [ -n "$DBPW" ]; then
     printf '%s\n' "$DBPW" > "$tmp/dbpw"
-    "$nm" --scan --mariadb asterisk --password-file "$tmp/dbpw" \
-        --sqlite "$R/var/www/db/settings.db" --sqlite "$R/var/www/db/menu.db" --sqlite "$R/var/www/db/acl.db" \
-        --sqlite "$R/var/www/db/meet.db" > "$tmp/scan" 2>&1
+    # only the files that exist: meet.db appears on first use of the meet module, and a missing
+    # --sqlite file is a setup error (exit 2) of the tool, not a scan result (FX-32)
+    sq=()
+    for f in settings.db menu.db acl.db meet.db; do [ -f "$R/var/www/db/$f" ] && sq+=(--sqlite "$R/var/www/db/$f"); done
+    "$nm" --scan --mariadb asterisk --password-file "$tmp/dbpw" "${sq[@]}" > "$tmp/scan" 2>&1
     fact name_scan_rc "$?"
 else
     fact name_scan_rc
