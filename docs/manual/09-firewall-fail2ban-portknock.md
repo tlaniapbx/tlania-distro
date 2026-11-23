@@ -26,16 +26,12 @@ administrador. La tabla cubre IPv4 e IPv6.
 | RTP | UDP 10000-20000 |
 | IAX | UDP 4569 (y 5036, IAX1) |
 | MGCP | UDP 2727 |
-| XMPP | TCP 5222 |
+| XMPP | TCP 5222; TCP 5281 (BOSH y WebSocket) |
+| WebRTC | TCP 8088-8089 (HTTP y WebSocket de Asterisk; [WebRTC](13-webrtc.md)) |
 | OpenFire | TCP 9090 |
-| Correo | TCP 25, 110, 143, 993, 995 |
+| Correo | TCP 25, 110, 143, 587 (envío autenticado; [Correo](11-correo.md)), 993, 995 |
 | TFTP | UDP 69 (aprovisionamiento de teléfonos) |
 | DNS | Respuestas UDP desde el puerto 53 |
-
-**WebRTC y envío de correo autenticado:** en una instalación nueva, las reglas por defecto no abren
-TCP 8088-8089 ([WebRTC](13-webrtc.md)) ni TCP 587 ([Correo](11-correo.md)). Si los usa, defina el
-puerto en **Definir Puertos** y agregue una regla de entrada que lo acepte en **Reglas del
-Cortafuegos**, limitada a las redes que lo necesitan.
 
 **Recomendación:** limite SSH, la web y SIP a las redes que los necesitan (oficinas, proveedor
 SIP) en lugar de "cualquier origen".

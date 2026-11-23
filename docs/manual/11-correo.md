@@ -22,8 +22,7 @@ mensajes de voz y los faxes por correo.
 | Webmail | 443, ruta `/mail/` | Roundcube de Debian |
 
 El [firewall](09-firewall-fail2ban-portknock.md#puertos-definidos-por-defecto) abre por defecto
-todos menos el 587: si los usuarios envían correo desde fuera del servidor (programa de correo o
-teléfono), agregue una regla para TCP 587.
+todos estos puertos, el 587 incluido.
 
 ## Cómo está montado en Debian
 

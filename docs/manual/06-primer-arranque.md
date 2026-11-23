@@ -8,8 +8,8 @@ hay contraseñas predeterminadas: hasta completar este paso nadie puede entrar a
 
 1. Encienda el equipo recién instalado. En la consola aparecen los diálogos: escriba la
    **contraseña de `root` de MariaDB** y la del **usuario web `admin`**.
-2. Elija el idioma de la PBX (viene propuesto el español; `Enter` lo acepta) y el controlador SIP:
-   elija `chan_pjsip` (Asterisk 24 no incluye `chan_sip`).
+2. Elija el idioma de la PBX (viene propuesto el español; `Enter` lo acepta). El canal SIP es
+   siempre PJSIP, así que no hay que elegir controlador.
 3. Espere a que termine: Tlania instala los módulos de la PBX (el `install_amp` diferido), aplica
    las contraseñas, crea el certificado, carga el firewall y reinicia Asterisk. Todo ocurre sin
    conexión a Internet.
