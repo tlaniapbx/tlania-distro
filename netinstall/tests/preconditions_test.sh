@@ -96,6 +96,26 @@ want=$(grep -vE '^\s*(#|$)' "$src")
 [ -n "$want" ] && [ "$emb" = "$want" ] && ok "embedded debconf answers = iso/preseed/debconf-product.cfg" \
     || bad "embedded debconf answers differ from iso/preseed/debconf-product.cfg"
 
+# the official repository is the one tlania-release ships (FX-52): OFFICIAL_REPO = every URIs line
+# of src/tlania.sources at the committed HEAD of the sibling repository (TLANIA_RELEASE_DIR,
+# default ../tlania-release), under the tlaniapbx organisation, no personal account
+official=$(sed -n 's/^OFFICIAL_REPO=//p' "$script")
+case $official in
+    https://tlaniapbx.github.io/*) ok "OFFICIAL_REPO is under tlaniapbx.github.io: $official" ;;
+    *) bad "OFFICIAL_REPO is not under https://tlaniapbx.github.io/: '$official'" ;;
+esac
+grep -qi 'tlaniapbx' <<< "$official" && bad "OFFICIAL_REPO names a personal account: $official" \
+    || ok "OFFICIAL_REPO names no personal account"
+rel=${TLANIA_RELEASE_DIR:-$(dirname "$distro")/tlania-release}
+if uris=$(git -C "$rel" show HEAD:src/tlania.sources 2>/dev/null | sed -n 's/^URIs:[[:space:]]*//p' | sort -u) \
+    && [ -n "$uris" ]; then
+    [ "$(wc -l <<< "$uris")" = 1 ] && [ "$uris" = "$official" ] \
+        && ok "OFFICIAL_REPO = URIs of tlania-release HEAD:src/tlania.sources ($uris)" \
+        || bad "OFFICIAL_REPO '$official' differs from tlania-release HEAD:src/tlania.sources URIs: $(tr '\n' ' ' <<< "$uris")"
+else
+    echo "SKIP: no tlania-release git checkout at $rel (set TLANIA_RELEASE_DIR): OFFICIAL_REPO not compared with tlania.sources"
+fi
+
 # EL10 logic that has no place on Debian, and no weakened trust
 for w in firewall-cmd firewalld epel crb getenforce selinux 'dnf ' 'rpm ' 'trusted=yes' 'trusted.gpg.d' 'excludepkgs'; do
     grep -qiF -- "$w" "$script" && bad "script still mentions '$w'"
