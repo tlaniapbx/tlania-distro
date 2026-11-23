@@ -495,10 +495,13 @@ hit "hardware_detector: ports" "200" "$base/index.php?menu=hardware_detector"
 BC="$base/index.php?menu=betachannel"
 hit "betachannel: form" "200" "$BC"
 cur=0; [[ "$(grep -oE 'name="beta_channel_status"[^>]*' $W/p.html)" == *checked* ]] && cur=1
-REPOS=$(ls /etc/yum.repos.d/*.repo /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null)
-md5sum $REPOS > $W/repos.md5
+REPOS=$(ls /etc/yum.repos.d/*.repo /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null)
+# the suite may arrive on stdin (bash -s over ssh): with no file name md5sum would read the
+# rest of the script and the suite would end silently with rc 0 (FX-27); no file is a failure
+check "betachannel: repository files found" test -n "$REPOS"
+: > $W/repos.md5; [ -n "$REPOS" ] && md5sum $REPOS < /dev/null > $W/repos.md5
 hit "betachannel: save current state ($cur)" "200" "$BC&rawmode=yes" --data "action=update_beta_channel_status&new_beta_channel_status=$cur"; check "betachannel: result true" has '"result":true'
-check "betachannel: repository files unchanged" md5sum -c --quiet $W/repos.md5
+check "betachannel: repository files unchanged" bash -c "[ -s $W/repos.md5 ] && md5sum -c --quiet $W/repos.md5 < /dev/null"
 TC="$base/index.php?menu=time_config"
 hit "time_config: form" "200" "$TC"
 TZ0=$(timedatectl show -p Timezone --value); NTP0=$(timedatectl show -p NTP --value)

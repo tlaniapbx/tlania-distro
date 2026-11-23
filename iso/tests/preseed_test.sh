@@ -8,7 +8,10 @@
 # 3. early.sh in a scratch root with stubbed blkid/mount/debconf-set-selections: no TLANIAANS
 #    volume -> nothing loaded; TLANIAANS without tlania-answers.cfg -> attended (nothing
 #    loaded, firstboot.answers not kept); with it -> answers loaded, firstboot.answers and
-#    late.sh kept 0600; 08hw-detect removed and the apt-setup generator installed every time.
+#    late.sh kept 0600; 08hw-detect removed and the apt-setup generator installed every time;
+# 4. late/in-target.sh steps in a scratch root (TLANIA_IN_TARGET_STEPS): /etc/hosts resolves the
+#    host name (FX-26), the Debian trixie/trixie-updates/trixie-security deb822 sources are
+#    written after every apt run of the install (FX-25).
 # Needs bash, debconf-set-selections (debconf), sh. No root, no network.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -40,6 +43,7 @@ d-i apt-setup/local0/repository string file:/var/lib/tlania/pool/tlania tlania-1
 d-i apt-setup/local0/key string file:///cdrom/tlania/tlania-archive-keyring.pgp
 d-i apt-setup/local1/repository string file:/var/lib/tlania/pool/debian trixie-tlania-iso main
 d-i apt-setup/local1/key string file:///cdrom/tlania/tlania-archive-keyring.pgp
+d-i passwd/user-default-groups string audio cdrom dip floppy video plugdev users netdev sudo
 d-i preseed/include string debconf-product.cfg
 postfix postfix/mailname string ==default==
 d-i preseed/early_command string sh /tlania-di/early.sh boot
@@ -180,6 +184,80 @@ for f in firstboot.answers late.sh; do
 done
 run_early "$r" cdrom
 [ "$(grep -c 'netcfg/enable' "$r/loaded.txt")" = 1 ] && ok "second stage does not load the answers again" || bad "second stage does not load the answers again"
+
+# --- 4. late/in-target.sh steps in a scratch root
+IT=$d/iso/late/in-target.sh
+itroot() { # itroot NAME HOSTNAME HOSTS-CONTENT
+    local r=$W/it-$1
+    mkdir -p "$r/etc/apt/sources.list.d" "$r/root" "$r/usr/share/keyrings"
+    echo "$2" > "$r/etc/hostname"; printf '%b' "$3" > "$r/etc/hosts"
+    : > "$r/usr/share/keyrings/debian-archive-keyring.pgp"
+    echo "$r"
+}
+run_it() { TLANIA_DI_ROOT=$1 TLANIA_IN_TARGET_STEPS=$2 sh "$IT"; }
+resolves() { awk -v h="$2" '$1 == "127.0.1.1" { for (i = 2; i <= NF; i++) if ($i == h) f = 1 } END { exit !f }' "$1/etc/hosts"; }
+
+r=$(itroot nonic debian '127.0.0.1\tlocalhost\n127.0.1.1\tdebian\n\n::1     localhost ip6-localhost\n')
+run_it "$r" hostname; rc=$?
+[ $rc = 0 ] && [ "$(cat "$r/etc/hostname")" = tlania ] && resolves "$r" tlania && ! grep -qw debian "$r/etc/hosts" &&
+    ok "no NIC, default name: host name tlania and 127.0.1.1 resolves it (FX-26)" ||
+    bad "no NIC, default name: host name tlania and 127.0.1.1 resolves it (rc=$rc: $(tr '\n' '|' < "$r/etc/hosts"))"
+grep -q '^127.0.0.1.localhost$' "$r/etc/hosts" && grep -q '^::1 ' "$r/etc/hosts" &&
+    ok "the other /etc/hosts lines are kept" || bad "the other /etc/hosts lines are kept"
+r=$(itroot domain debian '127.0.0.1\tlocalhost\n127.0.1.1\tdebian.example.org\tdebian\n')
+run_it "$r" hostname
+grep -qP '^127\.0\.1\.1\ttlania\.example\.org\ttlania$' "$r/etc/hosts" &&
+    ok "a domain given to d-i is kept: tlania.example.org tlania" || bad "a domain given to d-i is kept ($(grep 127.0.1.1 "$r/etc/hosts"))"
+r=$(itroot typed tlania '127.0.0.1\tlocalhost\n127.0.1.1\tdebian\n')
+run_it "$r" hostname
+resolves "$r" tlania && [ "$(grep -c '^127\.0\.1\.1' "$r/etc/hosts")" = 1 ] &&
+    ok "a typed name not in /etc/hosts replaces the 127.0.1.1 line" || bad "a typed name not in /etc/hosts replaces the 127.0.1.1 line"
+r=$(itroot noline pbx '127.0.0.1\tlocalhost\n')
+run_it "$r" hostname
+resolves "$r" pbx && ok "without a 127.0.1.1 line one is added" || bad "without a 127.0.1.1 line one is added"
+r=$(itroot netcfg pbx '127.0.0.1\tlocalhost\n127.0.1.1\tpbx.lan\tpbx\n')
+cp "$r/etc/hosts" "$W/hosts.netcfg"; run_it "$r" hostname
+cmp -s "$r/etc/hosts" "$W/hosts.netcfg" && [ "$(cat "$r/etc/hostname")" = pbx ] &&
+    ok "a name netcfg already wrote to /etc/hosts: nothing changes" || bad "a name netcfg already wrote to /etc/hosts: nothing changes"
+
+r=$(itroot src tlania '127.0.1.1\ttlania\n')
+run_it "$r" sources; rc=$?
+S=$r/etc/apt/sources.list.d/debian.sources
+norm=$(grep -v '^#' "$S" 2>/dev/null)
+want='Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie trixie-updates
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
+
+Types: deb
+URIs: http://security.debian.org/debian-security
+Suites: trixie-security
+Components: main non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp'
+[ $rc = 0 ] && [ "$norm" = "$want" ] && [ "$(stat -c %a "$S")" = 644 ] &&
+    ok "Debian deb822 sources: trixie, trixie-updates, trixie-security, Signed-By the Debian archive keyring (FX-25)" ||
+    bad "Debian deb822 sources (rc=$rc): $(tr '\n' '|' <<< "$norm")"
+if command -v apt-get >/dev/null 2>&1; then
+    mkdir -p "$r/var/lib/apt/lists/partial" "$r/var/cache/apt/archives/partial" "$r/etc/apt/apt.conf.d" "$r/etc/apt/preferences.d"
+    : > "$r/etc/apt/sources.list"
+    out=$(apt-get -o Dir="$r" -o Dir::State::status=/dev/null -o Debug::NoLocking=1 indextargets --no-release-info 2>&1 |
+        sed -n 's/^Description: \(http[^ ]*\) \([a-z-]*\)\/main .* Packages$/\1 \2/p' | sort -u | tr '\n' '|')
+    [ "$out" = 'http://deb.debian.org/debian trixie|http://deb.debian.org/debian trixie-updates|http://security.debian.org/debian-security trixie-security|' ] &&
+        ok "apt reads the three suites from the deb822 file" || bad "apt reads the three suites from the deb822 file (got '$out')"
+fi
+echo '# local' > "$S"; run_it "$r" sources
+[ "$(cat "$S")" = '# local' ] && ok "an existing debian.sources is kept" || bad "an existing debian.sources is kept"
+r=$(itroot nokey tlania '127.0.1.1\ttlania\n'); rm -f "$r/usr/share/keyrings/debian-archive-keyring.pgp"
+if run_it "$r" sources 2>/dev/null; then bad "without the Debian archive keyring the step fails"; else ok "without the Debian archive keyring the step fails"; fi
+# offline install (D34): nothing in in-target.sh reaches the Debian mirrors: the sources are
+# written by the last command, after every apt run; late-di.sh runs no apt after in-target.sh
+last_apt=$(grep -nE '^[^#]*\bapt-get\b' "$IT" | tail -1 | cut -d: -f1)
+last_call=$(grep -n '^step_sources$' "$IT" | tail -1 | cut -d: -f1)
+[ -n "$last_call" ] && [ "$last_call" -gt "$last_apt" ] && [ "$(grep -vE '^[[:space:]]*(#|$)' "$IT" | tail -1)" = step_sources ] &&
+    ok "Debian sources written last, after every apt run of the install (offline)" ||
+    bad "Debian sources written last (step_sources at ${last_call:-none}, last apt-get at $last_apt)"
+! grep -qE '^[[:space:]]*(in-target[[:space:]]+)?apt(-get)?[[:space:]]' "$d/iso/late/late-di.sh" && ok "late-di.sh runs no apt itself" || bad "late-di.sh runs no apt itself"
 
 echo "$pass passed, $failed failed"
 [ "$failed" -eq 0 ]
