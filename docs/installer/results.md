@@ -1,152 +1,218 @@
-# Installer results (T9.4-T9.8), 2026-11-21
+# Installer results (T17.5), 2026-11-23
 
-Procedures: [README.md](README.md). Product name D20: **Tlania 0.1.0 alpha** (prueba de concepto,
-no apta para producción). Lab files: `/home/desarrollo/tlania-lab/iso/` (`out-N/` ISOs,
-`test-runs/<run>/` logs and inventories, `attended/` screenshots of the attended install).
+Procedures: [README.md](README.md). Product: Tlania 0.1.0 alpha 2 on Debian 13.
 
-## ISO builds (T9.4)
+Evidence lives on the build host, under `~/.cache/`, not in this repository. Every number below
+names its run directory and the file line it comes from:
 
-| Build | Inputs | Result |
+| Short name | Directory on the build host | What it holds |
 |---|---|---|
-| out-1 | CI artifacts of the morning (`inputs-1`), tlania-asterisk 24.0.0-2 | built; the install stopped on `missing packages: kdump-utils`; MariaDB 10.11 picked by the solver |
-| out-3 | same, `kdump-utils`/`makedumpfile` in the installer list, `mariadb11.8-server` pinned | used by runs r3 and the attended install |
-| out-4 | newest green artifacts at 14:3x UTC (`inputs-2`: framework 25b4a85, firstboot 7d85b56, tlaniaPBX 54d9cd7, pbx 9f6c634, release 9eeac47…) | `Tlania-1.0-x86_64.iso`, runs f1, f2, d2 |
-| out-5 | `inputs-2`, D20 naming | `tlania-0.1.0-alpha.1-x86_64.iso`, volume `TLANIA-0-1-ALPHA-X86_64`, runs f3, d3 (their battery used the renamed tlaniaPBX tests by mistake, see F9) |
-| out-6 (final) | newest artifacts at ~17:00 UTC (`inputs-3`: tlania-release 0.1.0-0.1.alpha1 e17104e, firstboot 1898a79, pbx 79ffd71, tlaniaPBX 477a0a6, framework c1987d7…) | `tlania-0.1.0-alpha.1-x86_64.iso`, sha256 `0faeea11…015d47`, runs g1, dg |
+| round 4 | `~/.cache/isom5/` | ISO build (`iso-out/build.log`, `iso-out/SHA256SUMS`, `iso-out/packages.tsv`, `heads.txt`) and the runs `runs/<firmware>-<cpu>-<n>/` (`summary.txt`, `timings.txt`, `checks.txt`, `dpkg-query.txt`) |
+| round 5 | `~/.cache/isom6/` | same layout, rebuilt from tlania-distro `4331e58` |
+| netinstall | `~/.cache/fx10/` | `logs/qemu-2.log` (harness output), `out-run2/` (`summary.txt`, `timings.txt`, `dpkg-1.txt`, `dpkg-2.txt`) |
 
-out-6 build (`build-iso.sh`, 3m35s-4m with fast mirrors, 13m with a slow one):
-- boot ISO sha256 `d842df0d…54f4d` = signed CHECKSUM, `VALIDSIG` by `EE6DB7B98F5BF5EDD9DA0DE5DEE5C11CC2A1E572`;
-- 27 Tlania RPMs signed with subkey `F612214267D887A14FCB03FA8FB57350DD0CF4F7`; closure 1024 RPMs
-  (1019 MB); signatures: AlmaLinux 938, EPEL 60, Tlania 27, rejected 0; no PHP 8.3, no Remi;
-- `ksvalidator -v RHEL10 iso/tlania.ks`: clean (rc 0, pykickstart 3.52.13);
-- size 2025193472 bytes (1.89 GiB, under the 2 GiB U6 limit); `checkisomd5`: PASS (every build);
-- `SHA256SUMS.asc` verified in the container and on the host (`gpg --verify`: good signature,
-  primary `A6D2 4829 … 9BC9 9E1A`, subkey `F612 2142 … DD0C F4F7`);
-- boot menus (BIOS and UEFI): "Install Tlania 0.1.0 alpha" (default, `inst.text`), "Install
-  Tlania 0.1.0 alpha (graphical)", "Test this media & install Tlania 0.1.0 alpha",
-  Troubleshooting → basic graphics, "Rescue a Tlania system".
-- Package origins: `out-N/packages.tsv` (also on the ISO); `SOURCES.md` on the ISO.
-- Finding: `gcc`, `gcc-c++`, `kernel-headers` and `perl-ExtUtils-*` are still in the closure
-  (perl development chain, noted in T9.1); not traced further.
+Harnesses: ISO runs `lab/qemu-iso-install.sh --run-dir R --iso I --firmware bios|uefi|uefi-sb
+--cpu host|Nehalem|qemu64 --stages "..."` (round 5 through `isom6/matrix.sh` and `isom6/launch.sh`);
+netinstall `netinstall/tests/test-netinstall.sh` in QEMU.
 
-Boots: BIOS (SeaBIOS) and UEFI (OVMF) install in every run below; **Secure Boot** with AlmaLinux's
-`OVMF_CODE.secboot.fd` + `OVMF_VARS.secboot.fd` ("SB enabled, MS certs enrolled", edk2-ovmf
-20260221-7.el10.alma.1): installer and installed system boot, `mokutil --sb-state` on the guest =
-`SecureBoot enabled` (runs r3-uefi-sb, f3-uefi-sb). shim/grub/kernel are the unmodified AlmaLinux
-binaries.
+## ISO builds
 
-## Attended install (T9.5, T9.6), out-3, UEFI, no network
+Command (`isom6/iso.sh`; round 4 the same with `isom5` paths): `iso/build-iso.sh --repo pool-in
+--out iso-out --keys <signing dir> --netinst debian-13.8.0-amd64-netinst.iso --work iso-work
+--install tlania`. No `--snapshot` was passed: the Debian closure was resolved against the live
+`deb.debian.org` at build time (build.log: "closure: apt sources (Debian deb.debian.org, live +
+Tlania)").
 
-Driven by keystrokes on the VGA console like a person (screenshots `attended/01..24.png`):
-GRUB menu → Enter (default text entry) → hub (language es_MX, time zone America/Mexico_City,
-source `file:///run/install/repo/tlania`, software "Instalación mínima", kdump on preset) → 5
-(destination: whole disk, LVM) → 8 (root password; a password containing "Root" is refused as weak)
-→ `b`. Timings: power on → begin 218 s (including typing), install 1235 s, first boot dialogs after
-~150 s, first boot steps ~8 min (install_amp + passwords), **web login as admin 1955 s (32.6 min)
-after power on**.
+| Item | Round 4 (`isom5`) | Round 5 (`isom6`) | Source |
+|---|---|---|---|
+| tlania-distro | `3f2b67c` | `4331e58` | `heads.txt` |
+| Other inputs | 22 Tlania repositories, all `debian13 dirty=0` (tlania-asterisk 24.0.0-11, tlania-framework 5.0.0.44, tlaniaPBX 2.12.0.33, tlania-release 0.1.0~alpha2, tlania-email_admin 5.0.0.28) | same commits except tlania-email_admin 5.0.0.29 (`8dded80`) | `heads.txt` |
+| Base image | `debian-13.8.0-amd64-netinst.iso`, sha512 `825d85a0…230558eaadb`, signed by `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` | same | `iso-out/build.log` "netinst verified" |
+| Debian snapshot | none (live mirror, closure resolved 12:12:04 UTC) | none (live mirror, closure resolved 13:44:07 UTC) | `iso-out/build.log` "closure: resolve" stamp |
+| Tlania packages in | 32 | 32 | `iso-out/build.log` "Tlania packages: 32" |
+| Closure | 967 files | 967 files | `iso-out/build.log` "closure: 967 files" |
+| `packages.tsv` rows | 969 (debian 907, debian-security 30, tlania 32) | 969 (debian 907, debian-security 30, tlania 32) | `iso-out/build.log` "packages.tsv: 969 rows"; `grep -v '^#' iso-out/packages.tsv \| cut -f3 \| sort \| uniq -c` |
+| Pool size | 636M | 636M | `iso-out/build.log` "pool: 969 packages (636M)" |
+| Layout gate | 44 passed, 0 failed | 44 passed, 0 failed | `iso-out/build.log` (`iso/tests/iso_layout_test.sh`) |
+| Build time | 538 s (12:11:46 to the outputs stage at 12:20:44) | 593 s (13:43:43 to 13:53:36) | `iso-out/build.log` stage stamps |
+| Output | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `iso-out/build.log` "build-iso: ISO" |
+| Size | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | `iso-out/build.log` "build-iso: ISO … bytes" |
+| sha256 | `772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b` | `6d91ecc8884295392da28da86aefe8e8bc75de8cd900d46be9207e394027008c` | `iso-out/SHA256SUMS` |
+| Pool signing subkey | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | same | `iso-out/build.log` "pool: signing Release files" |
 
-T9.6 checklist:
-- before the first boot finished, `admin` with empty, `admin`, `palosanto`, `eLaStIx.2oo7`,
-  `password`, `tlania`: all refused (no default password);
-- first boot asks MariaDB root password (twice), web admin password (twice), PBX language and SIP
-  driver (chan_pjsip default), then the console shows `Tlania 1.0 (basada en Issabel) -
-  localhost.localdomain` / `Interfaz web: https://10.0.2.15/` (issue from the tlania-release
-  artifact used, still 1.0 before D20);
-- HTTPS certificate generated on each machine: the automated installs r3 (3) and netinstall show 4 different SHA-256 fingerprints (not baked into the ISO);
-- web login with the password typed in the first boot: OK; login page says Tlania.
+The two ISOs differ in tlania-distro (`3f2b67c` → `4331e58`) and tlania-email-admin
+(5.0.0.28 → 5.0.0.29); same size, different sha256 (`heads.txt`, `iso-out/SHA256SUMS`).
 
-## Automated install test (T9.8)
+## Matrix
 
-Default stages: install offline → first boot from the answers file → `checks` → `pages` → `funca`
-→ `funcb` → `battery` (vm.sh `setup 00 01 02 03 04 05 06 11 09 10`, PSTN=0) → inventory.
+Columns: install = `install-start` → `install-end` (offline, `-nic none`); first boot =
+`install-end` → `firstboot-end`; stages = `reboot-ssh-up` → `stages-end`. All seconds come from
+`runs/<run>/timings.txt` (also printed as "seconds since previous step" in `summary.txt`).
+Counts are the `RESUMEN`/`RESULT` lines of `runs/<run>/summary.txt`. Packages is the
+`packages N` line of `summary.txt` (`dpkg-query -W` in the guest; the late marker
+`TLANIA-LATE-DONE packages=N` agrees in every run). `—` means the stage was not requested
+(CPU rows run `checks` only).
 
-| Run | ISO | Firmware | install | first boot | checks | pages | func A | func B | battery | result |
+### Round 4 (`isom5`, ISO sha256 `772d4035…`)
+
+| Run dir | Install s | First boot s | Stages s | Packages | checks | pages | func-a | func-b | battery (T6) | Result |
 |---|---|---|---|---|---|---|---|---|---|---|
-| r3-bios | out-3 | BIOS | 1267 s | 433 s | 42/0 | 84/0 | 351/2 (F1, fixture) | 459/0 | cascade F1 (stopped) | RED: F1 |
-| r3-uefi | out-3 | UEFI | 1276 s | 335 s | 42/0 | 84/0 | 351/2 (F1, fixture) | 459/0 | cascade F1 (stopped) | RED: F1 |
-| r3-uefi-sb | out-3 | UEFI + Secure Boot | 1462 s | 288 s | 42/0 | 84/0 | 351/2 (F1, fixture) | 459/0 | cascade F1 (stopped) | RED: F1 |
-| f1-bios | out-4 | BIOS | 1132 s | 486 s | 42/0 | 84/0 | 357/4 (F1 + wrong fixture context) | 459/0 | 01 aborted, 02 1/4, 03 0/3, 05 0/28, 06 6/7, 11 173/13 (F1 cascade) | RED: F1 |
-| f2-bios | out-4 | BIOS | 1203 s | 450 s | 42/0 | 84/0 | 360/1 (F1) | 459/0 | stopped (F1 cascade) | RED: F1 |
-| f3-bios, f3-uefi-sb | out-5 | BIOS, UEFI + SB (1 firmware retry, F8) | 1361 s, 2126 s | 465 s, 433 s | 42/0 | 84/0 | 360/1 (F1) | 459/0 | invalid (F9) | RED: F1 |
-| **g1-bios** (final ISO) | out-6 | BIOS | 1288 s | 308 s | 42/0 | 84/0 | 360/1 (F1) | 459/0 | 01: 7901/7902 left by func A, 7903+ not created (F1); 02 1/4, 03 0/3 → stopped | **RED: F1** |
-| **g1-uefi-sb** (final ISO) | out-6 | UEFI + Secure Boot (`SecureBoot enabled`) | 1484 s | 368 s | 42/0 | 84/0 | 360/1 (F1) | 459/0 | same as g1-bios → stopped | **RED: F1** |
-| d2-uefi (diagnostic) | out-4 | UEFI | 1308 s | 429 s | 42/0 | 84/0 | 358/3 (wrong fixture context) | 459/0 | 02 5/5, 03 missing scenario (F7), 05 28/0, 06 13/0, 11 185/1 (trunk2), 10: 0 AVC | after F1: env only |
-| **dg-uefi** (diagnostic, final ISO) | out-6 | UEFI | 1370 s | 358 s | 42/0 | 84/0 | **361/0** | **459/0** | 02 5/5, 03 1/2 (7902 UAS not online, call to voicemail), 04 2/0, 05 28/0, 06 13/0, 11 178/8 (portknock client not provided: harness, fixed; trunk2), 10: 0 AVC | battery re-run on the same disk with the knock client (`--stages 'noinstall checks battery'`): 02 5/5, 03 1/2 (same 7902 failure), 04 2/0, 05 28/0, 06 13/0, **11 185/1** (only `control_panel: live data shows trunk2`, lab trunk), 10: 0 new AVC; guest checks of the reboot: 41/1 (3 AVC `comm=php` → `unconfined_service_t` left by the first session's GUI suites or the workaround, outside the battery's AVC window) |
+| `isom5/runs/bios-host-1` | 430 | 114 | 963 | 932 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom5/runs/bios-host-2` | 430 | 114 | 1050 | 932 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom5/runs/bios-nehalem-1` | 450 | 130 | — | 932 | 44/0 | — | — | — | — | GREEN |
+| `isom5/runs/uefi-host-1` | 431 | 114 | 1054 | 940 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom5/runs/uefi-host-2` | 430 | 114 | 959 | 940 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom5/runs/uefi-qemu64-1` | 450 | 114 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom5/runs/uefisb-host-1` | 430 | 114 | 965 | 940 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom5/runs/uefi-qemu64-0-ovmfdir` | — | — | — | — | — | — | — | — | — | not started (F3) |
 
-Diagnostic runs (d*) add the stage `sso-workaround` (re-runs the PBX module installer after the
-first boot, see F1) and show what the batteries give once F1 is out of the way.
+Notation: checks and pages PASS/FAIL; func-a PASS/FAIL/SKIP; func-b PASS/FAIL; battery
+`T6 RESULT` PASS/FAIL/SKIP (plus `RESUMEN PASS=4 FAIL=0 SKIP=0` and every stage exit 0 in the same
+summary line). Round 4: 7 GREEN of 7 runs that reached `summary.txt`
+(`grep -l 'result GREEN' isom5/runs/*/summary.txt | wc -l` = 7).
+
+### Round 5 (`isom6`, ISO sha256 `6d91ecc8…`)
+
+| Run dir | Install s | First boot s | Stages s | Packages | checks | pages | func-a | func-b | battery (T6) | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `isom6/runs/bios-host-1` | 410 | 114 | 1046 | 932 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom6/runs/bios-host-2` | 430 | 115 | 1052 | 932 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom6/runs/bios-nehalem-1` | 440 | 115 | — | 932 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/bios-nehalem-2` | 440 | 115 | — | 932 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/bios-qemu64-1` | 450 | 120 | — | 932 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/bios-qemu64-2` | 460 | 130 | — | 932 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefi-host-1` | 440 | 114 | 970 | 940 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom6/runs/uefi-nehalem-1` | 470 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefi-nehalem-2` | 460 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefi-qemu64-1` | 461 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefi-qemu64-2` | 469 | 131 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefisb-host-1` | 442 | 114 | 1052 | 940 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom6/runs/uefisb-host-2` | 440 | 114 | 957 | 940 | 43/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom6/runs/uefisb-nehalem-1` | 470 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefisb-nehalem-2` | 461 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefisb-qemu64-1` | 470 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+| `isom6/runs/uefisb-qemu64-2` | — | — | — | — | — | — | — | — | — | failed (F1) |
+| `isom6/runs/uefisb-qemu64-3` | 480 | 130 | — | 940 | 44/0 | — | — | — | — | GREEN |
+
+Round 5: 17 GREEN, 1 failed (`grep -l 'result GREEN' isom6/runs/*/summary.txt | wc -l` = 17).
+Two GREEN runs in a row on 7 of the 9 rows; `uefi/host` has one round 5 run
+(`isom6/runs/uefi-host-1`; round 4 has two, `isom5/runs/uefi-host-1` and `-2`), and
+`uefi-sb/qemu64` has two GREEN runs (`-1`, `-3`) with the F1 failure (`-2`) between them.
+
+Rows proven from inside the guest (`runs/<run>/checks.txt`, counted with
+`grep -h 'CPU row\|firmware row uefi-sb' isom6/runs/*/checks.txt | sort | uniq -c`):
+- `PASS: CPU row v2: x86-64-v2 supported, v3 not`: 6 runs (every `*-nehalem-*` in round 5);
+- `PASS: CPU row v1: no level above the baseline`: 6 runs (every GREEN `*-qemu64-*` in round 5);
+- `PASS: firmware row uefi-sb: SecureBoot enabled`: 6 runs (every GREEN `uefisb-*` in round 5);
+  the summary line `firmware (guest): SecureBoot enabled` agrees in the same runs and in
+  `isom5/runs/uefisb-host-1`. The CPU row check is why `nehalem` and `qemu64` runs count 44 checks and `host` runs 43.
+
+Timing ranges across both rounds (tables above): install 410-480 s, first boot 114-131 s,
+full stages (pages, func-a, func-b, battery) 957-1054 s. The CPU rows (Nehalem, qemu64)
+install 10-50 s slower than `host` on the same firmware and round (tables above).
+
+The online Tlania apt source is disabled in the guest while it is unpublished, and
+`/etc/tlania-docker.env`, `/root/tlania-install` and a `[test]` context in
+`extensions_custom.conf` exist only while the batteries run (`test-only guest change` lines of
+every full-stage `summary.txt`). Battery sources: tlaniaPBX `debian13 895dc70b`; GUI battery from
+tlania-distro `3f2b67c` (round 4) and `4331e58` (round 5) (`summary.txt` "battery source" lines).
+
+## Netinstall (QEMU)
+
+`fx10/out-run2/summary.txt` and `fx10/logs/qemu-2.log` (`test-netinstall.sh`, UEFI, `== [738s]
+tests: pass=16 fail=0`):
+
+| Step | Seconds | Result | Source |
+|---|---|---|---|
+| Debian 13 base install from `debian-13.8.0-amd64-netinst.iso` (preseed over HTTP) | 314 | installed | `out-run2/timings.txt` "qemu base-install 314s" |
+| `tlania-netinstall.sh` run 1 | 300 | exit 0, "tlania 0.1.0~alpha1, 910 packages installed" | `out-run2/timings.txt` "qemu run-1 300s 910 packages" |
+| run 2 (idempotence) | 3 | exit 0, `dpkg-query -W` identical (910 packages), `/etc/apt` identical | `out-run2/timings.txt` "qemu run-2 3s"; `wc -l out-run2/dpkg-1.txt out-run2/dpkg-2.txt` = 910 each |
+| reboot + first boot from the answers file | 22 | success, markers gone, `nft` table loaded | `out-run2/timings.txt` "qemu reboot+firstboot 22s" |
+| GUI | — | admin login 200, 84 menu pages 200, `/admin/config.php` 200 (3 checks) | `out-run2/summary.txt` "gui PASS" lines |
+| guest checks | — | `RESUMEN: PASS=43 FAIL=0` | `out-run2/summary.txt` |
+
+The netinstall test repository was a signed test tree of 31 Tlania packages at 0.1.0~alpha1
+(`out-run2/summary.txt` "signed test tree: 31 packages"), older than the ISO's 32 packages at
+0.1.0~alpha2.
+
+## ISO vs netinstall packages
+
+The ISO's 932 is a BIOS guest; a UEFI guest from the same ISO has 940; the netinstall guest
+booted UEFI and has 910 (`packages` lines above; `out-run2/summary.txt` "firmware row uefi").
+BIOS vs UEFI on the ISO: BIOS adds `grub-pc grub-pc-bin` (2); UEFI adds `efibootmgr
+grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed grub-efi-amd64-unsigned mokutil
+shim-helpers-amd64-signed shim-signed shim-signed-common shim-unsigned` (10): 932 − 2 + 10 = 940.
+
+Like-for-like (UEFI), with
+
+```
+n(){ cut -f1 "$1" | sed 's/:amd64$//' | LC_ALL=C sort; }
+LC_ALL=C comm -23 <(n isom6/runs/uefi-nehalem-1/dpkg-query.txt) <(n fx10/out-run2/dpkg-1.txt)  # ISO only: 39
+LC_ALL=C comm -13 <(n isom6/runs/uefi-nehalem-1/dpkg-query.txt) <(n fx10/out-run2/dpkg-1.txt)  # netinstall only: 9
+```
+
+940 − 39 = 910 − 9 = 901 packages in common. (`uefi-nehalem-1` and `uefisb-host-1` have the
+same name list: `diff` of the two is empty.) The BIOS guest against the netinstall gives 41 ISO-only
+and 19 netinstall-only (the 39 + `grub-pc grub-pc-bin`; the 9 + the 10 UEFI packages above), 891
+in common.
+
+ISO only, 39 packages, by reason:
+
+| Reason | Packages | Count |
+|---|---|---|
+| ISO preseed selects `tasksel/first standard, ssh-server`; the netinstall base preseed selects `ssh-server` only (`git show 4331e58:iso/preseed/preseed.cfg`, line 65; `fx10/run/qemu/preseed-www/preseed.cfg`, line 37). The standard task and what it pulls in | `apt-listchanges bind9-dnsutils bind9-host bind9-libs bsdextrautils bzip2 debian-faq doc-debian groff-base inetutils-telnet iputils-tracepath libfile-fcntllock-perl libfstrm0 libgnutls-dane0t64 libjemalloc2 libmaxminddb0 libnss-systemd libpam-wtmpdb libpipeline1 libprotobuf-c1 libuchardet0 liburcu8t64 libuv1t64 man-db python3-debconf python3-debian python3-debianbts python3-reportbug reportbug traceroute util-linux-extra wtmpdb` | 32 |
+| ISO partitions with LVM (`partman-auto/method string lvm`, preseed line 32); the netinstall base uses `regular` (base preseed line 28) | `dmeventd libdevmapper-event1.02.1 liblvm2cmd2.03 lvm2` | 4 |
+| Newer Tlania packages on the ISO add Recommends: `tlania-asterisk` 24.0.0-11 recommends `tlania-asterisk-sounds-core-es`, which recommends `tlania-asterisk-sounds-extra-es`; `tlania-email-admin` 5.0.0.29 recommends `roundcube-plugins`. The netinstall tree's `tlania-asterisk` 24.0.0-5 and `tlania-email-admin` 5.0.0.18 do not (`dpkg-deb -f <deb> Recommends` on `isom6/pool-in` and on the test tree) | `roundcube-plugins tlania-asterisk-sounds-core-es tlania-asterisk-sounds-extra-es` | 3 |
+
+Netinstall only, 9 packages, by reason:
+
+| Reason | Packages | Count |
+|---|---|---|
+| The netinstall base was installed in English (`debian-installer/locale string en_US.UTF-8`, base preseed line 5); the ISO installs es_MX (preseed line 20). tasksel's language task and its dictionaries | `iamerican ibritish ienglish-common ispell task-english` | 5 |
+| The online base install ran stock d-i hardware detection, which added CPU microcode. The ISO removes that step for Debian bug #1110957 and installs only the hypervisor agent in a VM (`iso/late/in-target.sh`, the `systemd-detect-virt` case: `qemu-guest-agent` under KVM, `intel-microcode` only on bare metal); `intel-microcode` is in the ISO pool (`packages.tsv`) but not selected in QEMU | `intel-microcode iucode-tool` | 2 |
+| The netinstall base ran `pkgsel/upgrade select full-upgrade` online (base preseed line 39) and got kernel 6.12.118; the round 5 ISO installs with `pkgsel/upgrade select none` (preseed line 67) and keeps the netinst's 6.12.117 (see F2) | `linux-image-6.12.118+deb13-amd64` | 1 |
+| Installed in the English base only; not traced further | `util-linux-locales` | 1 |
+
+Both guests have `qemu-guest-agent 1:10.0.13+ds-0+deb13u1` (`grep qemu-guest-agent` on both
+inventories).
 
 ## Findings
 
-- **F1 (blocker for T9.8 green, owner tlania-pbx / tlania-firstboot):** on a fresh install the
-  web single sign-on file `admin/issabel_issabelpbx_auth.php` is never installed. `issabel-pbx`
-  `%post` runs `setup/installer.php` while `/var/www/html/admin` does not exist yet (install_amp
-  is deferred to the first boot), logs `NOTICE: /var/www/html/admin not present (issabelPBX not
-  installed yet), SSO file not installed` (Anaconda `packaging.log`) and nothing runs it again after
-  the first boot's install_amp. Effect: `/admin/config.php` shows tlaniaPBX's own login (func A
-  `pbxadmin: no separate login` FAIL) and every battery step that drives the PBX GUI through the
-  framework session fails (extensions not created → registration, calls, objects, telephony
-  cascade). The reference VM had the file because its modules were installed after install_amp.
-  Fix suggestion: run the PBX module installer (or just its SSO step) at the end of the first boot
-  after install_amp, or from a `%posttrans`/trigger on tlaniaPBX. With that step re-run (d runs):
-  func A only fails on fixtures, battery register 5/5, telephony 28/28, transport 13/13.
-- **F2 (owner tlania-firstboot):** the first boot prints `PHP Warning: unlink(/var/spool/issabel-
-  mysqldbscripts/roundcubedb_webmail.sh): No such file or directory in /usr/bin/issabel-admin-
-  passwords on line 237` on the console (screenshot `attended/19.png`).
-- **F3 (owner tlania-firstboot, minor):** keys typed while no dialog is open are echoed on tty1
-  (part of a password showed in the corner while the MariaDB step was running).
-- **F4 (Phase 8):** the installed `tlania.repo` points at the unpublished Pages repository (404), so
-  any online `dnf` fails until Phase 8 publishes it; the test fragment adds
-  `skip_if_unavailable=1` to the `tlania` repository (test only).
-- **F5 (CI/packaging):** component NVRs did not change between the two artifact sets
-  (e.g. `issabel-firstboot-5.0.0-7` from ea11056 and from 7d85b56): a repository update would not
-  offer the newer build. Release bumps are needed before Phase 8 publishes.
-- **F6 (Phase 6):** first boot dialogs and texts still say Issabel / IssabelPBX (expected before
-  the rename).
-- **F7 (test harness):** `vm.sh` stage 03 needs `xml/uac_call.xml`, which lives in
-  `tlaniaPBX/tests/sipp/` and is not pushed by `vm.sh` (the reference VM had it from older runs);
-  `test-install.sh` copies it after `setup`. Stage 11 `control_panel: live data shows trunk2` and
-  the PSTN parts need the lab trunk of the reference VM; not present on a fresh install.
-- **F9 (test harness, fixed):** the tlaniaPBX working tree moved to the Phase 6 branch `tlania`
-  during the day; its battery expects `/root/tlania-install` and tlania names, so the f3/d3
-  batteries aborted at stage 01. `test-install.sh` now extracts the battery from tlaniaPBX `main`
-  (`--battery-ref`), matching the pre-rename packages on the ISO.
-- **F8 (environment):** 3 of 9 UEFI installs never started the installer (OVMF `failed to load
-  Boot0002 "UEFI QEMU DVD-ROM QM00005": Not Found`, disk untouched, qemu ended after ~20 min) while
-  several VMs and builds ran on the host; the same ISO installed in the other UEFI runs.
-  `test-install.sh` retries once and reports it. Not reproduced on demand; open.
-- **F10 (open, test or product):** battery stage 03 `CALL 7901->7902`: the SIPp UAS of 7902 never
-  becomes `Avail` (`NOT online 7902`, 7903/7907 online), so the call is answered by voicemail
-  (CDR `ANSWERED`, no `dstchannel`, CEL without `BRIDGE_ENTER`); 2 of 2 attempts on the final ISO
-  with F1 bypassed. Passes on the reference VM; not investigated further (stage 05 telephony with
-  the same extensions passes 28/28).
-- Text installer header reads "anaconda … for Tlania 10.3" (`.buildstamp` `Version=10.3` is
-  required for `$releasever`, T9.2).
+**F1 — firmware did not start the installer (`isom6/runs/uefisb-qemu64-2`).** The first attempt
+left the disk untouched for 300 s ("install: disk untouched after 300 s (firmware did not start
+the installer), retrying once", `isom6/runs/uefisb-qemu64-2.log`; serial: `start_image() returned
+Device Error` / `BdsDxe: No bootable option or device was found.`,
+`serial-install-f8-retry.log`). The retry ended at 16:07:30 UTC without the marker
+("no TLANIA-LATE-DONE marker on the serial port", same log; `timings.txt` install-start
+15:49:30, install-retry 15:54:30, install-end 16:07:30). The row was relaunched as
+`uefisb-qemu64-3` at 16:07:59 UTC (`isom6/runs/uefisb-qemu64-3/timings.txt`) and went GREEN. Same symptom the
+harness's firmware retry exists for (T17.5c notes it appeared with the host loaded); not reproduced on the other
+17 round 5 runs.
 
-## Netinstall (T9.7)
+**F2 — the ISO's security updates were not installed (FX-90).** Every round 5 guest kept
+`libkrb5-3 1.21.3-5+deb13u1` and kernel `linux-image-amd64 6.12.117-1` from the netinst, while the
+pool carries `1.21.3-5+deb13u2` and `6.12.118-1` from debian-security (`isom6/runs/bios-host-1/dpkg-query.txt`
+and `isom6/runs/uefi-host-1/dpkg-query.txt` against `isom6/iso-out/packages.tsv`). Five
+packages differ: `libgssapi-krb5-2 libk5crypto3 libkrb5-3 libkrb5support0` (+deb13u1 vs
++deb13u2) and `linux-image-amd64` (6.12.117-1 vs 6.12.118-1)
+(`join` of the guest's name/version with `packages.tsv`, version mismatch only). Cause: the
+round 5 preseed has `pkgsel/upgrade select none`. Fixed in tlania-distro `9d017ff` (installs run
+a safe-upgrade from the disc pools; the build stops when a base package would stay older); that
+fix is not in either ISO above, so **round 6 is pending** and the matrix above is the evidence for
+`4331e58`, not for the current `main`.
 
-Clean AlmaLinux 10.3 minimal (stock boot ISO, plain kickstart via an `OEMDRV` disk, mirrors):
-base install 646 s, 448 RPMs. `tlania-netinstall.sh --yes` against a test repository with the 27
-signed Tlania RPMs of the ISO (AlmaLinux and EPEL from the public mirrors): run 1 OK in 796 s
-(315 s on a quieter host) → 997 RPMs, PHP 8.4.27, MariaDB 11.8; run 2 OK in 10 s, "already
-installed", package list unchanged (idempotent). After reboot: first boot from the answers file
-done 347 s after power on, guest checks 42/42 PASS. Package differences with the ISO install:
-[../baseline/iso-vs-vm.md](../baseline/iso-vs-vm.md) (only boot/storage/hardware packages the
-installer adds by itself; the Tlania, PHP and MariaDB sets are identical).
+**F3 — run not started without the OVMF directory (`isom5/runs/uefi-qemu64-0-ovmfdir`).** The
+harness refused: "uefi needs Debian's OVMF (OVMF_CODE_4M.fd, OVMF_VARS_4M.fd) in OVMF_DIR or
+OVMF_SB_DIR filled by iso/fetch-ovmf.sh" (`isom5/runs/uefi-qemu64-0-ovmfdir.log`, `BGRUN-EXIT
+rc=1`). Launch error, no guest booted; the row ran as `isom5/runs/uefi-qemu64-1`.
 
-## Verification summary
+**F4 — BIOS guests report a missing `mokutil`.** The `firmware (guest)` line of every BIOS
+`summary.txt` reads `bash: línea 1: mokutil: orden no encontrada bios-boot` (6 round 5 and 3
+round 4 BIOS runs): `mokutil` is only pulled in with shim on UEFI (package list above). The row
+still passes (`bios-boot`); the message is harness noise, not a guest defect.
 
-| Command | Observed |
-|---|---|
-| `ksvalidator -v RHEL10 iso/tlania.ks` (pykickstart 3.52.13, every build) | rc 0, no message |
-| `iso/build-iso.sh` (out-6) | 10m10s; closure 1024 RPMs; signatures AlmaLinux 938 / EPEL 60 / Tlania 27, 0 rejected; 2025193472 bytes (1.89 GiB) |
-| `checkisomd5 --verbose` (in the build) | "The media check is complete, the result is: PASS." |
-| `sha256sum -c SHA256SUMS`, `gpg --verify SHA256SUMS.asc` (host, public key only) | "La suma coincide"; good signature, primary A6D2…9E1A, subkey F612…F4F7 (checked on out-4; out-6 verified in the build step) |
-| BIOS boot + install (SeaBIOS) | r3, f1, f2, f3, g1: installed (951 RPMs) |
-| UEFI boot + install (OVMF) | r3, d2, d3, dg + attended: installed (995 RPMs) |
-| Secure Boot (AlmaLinux OVMF secboot, MS keys) | r3, f3, g1: installed and booted, guest `mokutil --sb-state` = SecureBoot enabled; 3 of the UEFI attempts never started the installer (F8) |
-| `iso/tests/lists_test.sh` | 3/3 PASS (pinned list = ks = netinstall; no component name outside the list file) |
-| ShellCheck (EPEL, in the build image) on every script of iso/ and netinstall/ | rc 0 |
-| T9.8 default stages, final ISO (g1-bios, g1-uefi-sb) | RED both, identical: checks 42/0, pages 84/0, func A 360/1 (`pbxadmin: no separate login`, F1), func B 459/0, battery cascade from F1 |
-| T9.8 with F1 bypassed (dg-uefi) | see the table above |
-| netinstall on clean AlmaLinux 10.3 | run 1 OK (796 s), run 2 idempotent (10 s); guest checks 42/0 |
+## Not yet measured
+
+- Round 6 (an ISO with `9d017ff`): build and the 9-row matrix twice (F2).
+- Lab row (real x86-64-v2 hardware) and the attended console install on the current ISO: not
+  run in rounds 4 and 5.
