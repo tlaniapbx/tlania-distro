@@ -24,8 +24,8 @@ trap 'rm -rf "$w"' EXIT
 $DOCKER run --rm -u 0 -v "$w:/o" "${DEB_BUILD_IMAGE:-tlania/deb-build:13}" bash -c '
     set -e; apt-get -qq update >/dev/null; cd /o; apt-get -qq download ovmf >/dev/null
     dpkg-deb -x ovmf_*.deb x
-    cp x/usr/share/OVMF/OVMF_CODE_4M.secboot.fd x/usr/share/OVMF/OVMF_VARS_4M.ms.fd .
+    cp x/usr/share/OVMF/OVMF_CODE_4M.secboot.fd x/usr/share/OVMF/OVMF_VARS_4M.ms.fd x/usr/share/OVMF/OVMF_CODE_4M.fd x/usr/share/OVMF/OVMF_VARS_4M.fd .
     rm -rf x; chown -R '"$(id -u):$(id -g)"' /o'
-cp "$w/OVMF_CODE_4M.secboot.fd" "$w/OVMF_VARS_4M.ms.fd" "$out/"
+cp "$w/OVMF_CODE_4M.secboot.fd" "$w/OVMF_VARS_4M.ms.fd" "$w/OVMF_CODE_4M.fd" "$w/OVMF_VARS_4M.fd" "$out/"
 (cd "$w" && sha256sum ovmf_*.deb) > "$out/SOURCE.txt"
 cat "$out/SOURCE.txt"
