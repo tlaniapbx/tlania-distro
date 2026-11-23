@@ -1,0 +1,86 @@
+#!/bin/bash
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
+# Helpers of lab/lib/from-zero-stages.sh (T19.1b): Debian 13 check, the TOOLCHAIN list read
+# from lab/bootstrap-builder.sh, lab/rc-commits.tsv parsing, the sources.tsv gate, the build
+# order, DNS names from tcpdump text and the egress allow list, the deb13.sh output check.
+# Pure shell; contacts no host.
+set -u
+# shellcheck source=lab/tests/lib.sh
+. "$(dirname "$0")/lib.sh"
+# shellcheck source=lab/lib/from-zero-stages.sh
+. "$LAB_TOP/lab/lib/from-zero-stages.sh"
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+
+# os-release
+printf 'PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nVERSION_ID="13"\nID=debian\n' > "$W/os13"
+printf 'VERSION_ID="12"\nID=debian\n' > "$W/os12"
+printf 'VERSION_ID="13"\nID=ubuntu\n' > "$W/osu"
+fz_check_os_release "$W/os13" 2>/dev/null && ok "Debian 13 accepted" || bad "Debian 13 accepted"
+fz_check_os_release "$W/os12" 2>/dev/null && bad "Debian 12 refused" || ok "Debian 12 refused"
+fz_check_os_release "$W/osu" 2>/dev/null && bad "other distribution refused" || ok "other distribution refused"
+
+# TOOLCHAIN of the real bootstrap-builder.sh (single source of the package list)
+list=$(fz_toolchain_list "$LAB_TOP/lab/bootstrap-builder.sh")
+n=$(printf '%s\n' "$list" | grep -c .)
+printf '%s\n' "$list" | grep -qx build-essential && printf '%s\n' "$list" | grep -qx libtonezone-dev &&
+    [ "$n" -ge 30 ] && ok "TOOLCHAIN read from lab/bootstrap-builder.sh ($n packages, first and last present)" ||
+    bad "TOOLCHAIN list ($n): $(printf '%s' "$list" | tr '\n' ' ' | head -c 200)"
+printf 'TOOLCHAIN=(\n    git $(evil)\n)\n' > "$W/evil.sh"
+fz_toolchain_list "$W/evil.sh" >/dev/null 2>&1 && bad "unexpected TOOLCHAIN word refused" || ok "unexpected TOOLCHAIN word refused"
+
+# rc-commits.tsv
+c1=$(printf 'a%.0s' {1..40}) c2=$(printf 'b%.0s' {1..40}) c3=$(printf 'c%.0s' {1..40})
+T=tlania-0.1.0-alpha.1-rc1
+printf 'repo\ttag\tcommit\ntlania-distro\t%s\t%s\ntlania-framework\t%s\t%s\ntlania-asterisk\t%s\t%s\n' \
+    "$T" "$c1" "$T" "$c2" "$T" "$c3" > "$W/rc.tsv"
+[ "$(fz_read_rc "$W/rc.tsv" | wc -l)" -eq 3 ] && ok "rc-commits.tsv: header skipped, 3 rows" || bad "rc rows"
+printf 'tlania-x\t%s\tnot-a-sha\n' "$T" > "$W/rcbad.tsv"
+fz_read_rc "$W/rcbad.tsv" >/dev/null 2>&1 && bad "malformed rc row refused" || ok "malformed rc row refused"
+
+printf 'tlania-asterisk\t%s\ntlania-distro\t%s\ntlania-framework\t%s\n' "$c3" "$c1" "$c2" > "$W/src-ok.tsv"
+printf 'tlania-asterisk\t%s\ntlania-distro\t%s\ntlania-framework\t%s\n' "$c3" "$c1" "$c1" > "$W/src-bad.tsv"
+head -2 "$W/src-ok.tsv" > "$W/src-short.tsv"
+fz_compare_sources "$W/rc.tsv" "$W/src-ok.tsv" 2>/dev/null && ok "sources.tsv equal to rc-commits.tsv passes" || bad "equal sources"
+fz_compare_sources "$W/rc.tsv" "$W/src-bad.tsv" 2>/dev/null && bad "a different commit stops the run" || ok "a different commit stops the run"
+fz_compare_sources "$W/rc.tsv" "$W/src-short.tsv" 2>/dev/null && bad "a missing repository stops the run" || ok "a missing repository stops the run"
+
+# build order: asterisk, release, framework, then repo/components.list order; distro never
+for r in tlania-pbx tlania-release tlania-system tlania-extra-new; do printf '%s\t%s\t%s\n' "$r" "$T" "$c1" >> "$W/rc.tsv"; done
+printf '# comment\ntlania-framework\ntlania-system\ntlania-pbx\ntlania-asterisk\ntlania-release\n' > "$W/comps"
+got=$(fz_build_order "$W/rc.tsv" "$W/comps" | tr '\n' ' ')
+[ "$got" = "tlania-asterisk tlania-release tlania-framework tlania-system tlania-pbx tlania-extra-new " ] &&
+    ok "build order: asterisk, release, framework, components.list, then the rest" || bad "build order: $got"
+
+# DNS names from tcpdump -n -r text (addresses replaced by words: no address literal here)
+cat > "$W/dns.txt" <<'EOF'
+10:00:00.1 eth0 Out IP HOST.40000 > RESOLVER.53: 1234+ A? deb.debian.org. (32)
+10:00:00.2 eth0 Out IP HOST.40000 > RESOLVER.53: 1235+ AAAA? deb.debian.org. (32)
+10:00:00.3 eth0 In  IP RESOLVER.53 > HOST.40000: 1234 2/0/0 CNAME debian.map.fastlydns.net., A ADDR (80)
+10:00:00.4 eth0 Out IP HOST.40001 > RESOLVER.53: 77+ SRV? _http._tcp.deb.debian.org. (40)
+10:00:00.5 eth0 Out IP HOST.40002 > RESOLVER.53: 78+ A? GitHub.com. (28)
+10:00:00.6 eth0 Out IP HOST.40003 > RESOLVER.53: 79+ A? 2.debian.pool.ntp.org. (39)
+10:00:00.7 eth0 Out IP HOST.40004 > RESOLVER.53: 80+ A? evil.example.com. (34)
+EOF
+fz_dns_names < "$W/dns.txt" > "$W/names"
+[ "$(tr '\n' ' ' < "$W/names")" = "2.debian.pool.ntp.org _http._tcp.deb.debian.org deb.debian.org evil.example.com github.com " ] &&
+    ok "DNS query names: unique, lower-case, no final dot, answers ignored" || bad "names: $(tr '\n' ' ' < "$W/names")"
+outside=$(fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names")
+rc=$?
+[ "$rc" -ne 0 ] && [ "$outside" = evil.example.com ] && ok "egress check names only the name outside the allow list" ||
+    bad "egress check: rc=$rc outside='$outside'"
+grep -v evil "$W/names" > "$W/names-ok"
+fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-ok" >/dev/null && ok "allowed names pass (SRV prefix, *.debian.pool.ntp.org)" ||
+    bad "allowed names pass"
+printf 'debian.pool.ntp.org\n' > "$W/names-bare"
+fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-bare" >/dev/null && bad "*.x does not match x itself" || ok "*.x does not match x itself"
+
+# deb13.sh output
+mkdir -p "$W/ci-out"
+touch "$W/ci-out/a_1_all.deb" "$W/ci-out/a_1.dsc" "$W/ci-out/a_1_amd64.buildinfo"
+fz_artifacts_ok "$W/ci-out" 2>/dev/null && bad "missing .changes refused" || ok "missing .changes refused"
+touch "$W/ci-out/a_1_amd64.changes"
+fz_artifacts_ok "$W/ci-out" && ok "deb, dsc, buildinfo, changes accepted" || bad "complete output accepted"
+
+summary

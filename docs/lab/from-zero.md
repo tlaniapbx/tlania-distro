@@ -1,0 +1,46 @@
+# Creación desde cero en el laboratorio (T19.1b, S15)
+
+"Desde cero" (A5) = Debian 13 limpio → paquetes desde git → repositorio firmado → ISO → instalación →
+batería, sin ningún artefacto de la máquina de desarrollo. Las reglas duras del laboratorio están en
+`docs/proxmox-lab.md` y en `odd/tasks/tlania-debian13/phase-19-validation.md`; este documento solo
+describe los scripts.
+
+## Piezas
+
+| Archivo | Dónde corre | Qué hace |
+|---|---|---|
+| `lab/lib/pve.sh` | máquina de desarrollo | Funciones del API de Proxmox con guarda: `lab_vmid_ok` (solo 200-249, imprime el valor rechazado), `lab_api METHOD PATH`, `lab_task_wait UPID` (UPID en bruto), `lab_guest_addr VMID` (deja la dirección en `LAB_GUEST_ADDR`, nunca la imprime), `lab_vm_rollback`, `lab_vm_start`, `lab_guest_agent_wait`, `lab_require_tag`, `lab_iso_upload`. Cada VMID nombrado (argumento, ruta `/qemu/<id>`, `vmid=`/`newid=`, campo id del UPID) pasa por `lab_vmid_ok` antes de leer `pve.env` y antes de cualquier llamada. El token solo viaja por un descriptor de archivo (`-H @<(pve_auth_header)`). |
+| `lab/run-from-zero.sh` | máquina de desarrollo | Solo orquesta: guarda → reversión de la VM 220 a `clean` y arranque → agente → por SSH, `git clone --branch <tag>` de tlania-distro y `lab/from-zero.sh` → resultados (`run.tar`) → con `--upload-iso`, la ISO al almacenamiento de ISO con el sha256 comprobado por Proxmox después de la transferencia. `run-timings.tsv` con los pasos. |
+| `lab/from-zero.sh` | constructor (root) | Las nueve etapas: `preflight bootstrap clone fetch build repo seam iso report`. `--dry-run` las lista; `--from-stage N` es solo para depurar y deja la ejecución `partial` (no es evidencia). |
+| `lab/lib/from-zero-stages.sh` | constructor | Cuerpo de las etapas; cada paso de construcción es un script existente: TOOLCHAIN de `lab/bootstrap-builder.sh`, `sources/get-orig.sh`, `verify_netinst` de `iso/lib/iso-build.sh`, `.github/ci/deb13.sh`, `repo/collect.sh`, `repo/publish.sh`, `iso/build-iso.sh`. |
+| `lab/egress-allow.txt` | constructor | Nombres DNS permitidos; la etapa 9 falla con cualquier otro. |
+| `lab/compare-rc.sh` | cualquier Debian | Compara los `.deb` de la ejecución desde cero con los de la rc de CI: nombres y versiones iguales; cada diferencia de sha256 debe estar explicada en `docs/release/from-zero-rc1.md` (línea `- \`paquete\``). |
+
+## Uso
+
+```bash
+lab/run-from-zero.sh --tag tlania-0.1.0-alpha.1-rc1 --dry-run            # plan, sin red
+printf '%s\n' "$GITHUB_API_KEY" |
+  lab/run-from-zero.sh --tag tlania-0.1.0-alpha.1-rc1 --token-stdin --upload-iso
+lab/compare-rc.sh <dir-desde-cero> <dir-rc> docs/release/from-zero-rc1.md
+```
+
+Entradas que debe existir antes de la ejecución real: `lab/rc-commits.tsv` (T19.1: repositorio,
+etiqueta, commit; debe nombrar cada repositorio de `repo/components.list`) y la VM 220 con la etiqueta
+`tlania-test` y el snapshot `clean`, alcanzable con la clave de `lab-guests.env`.
+
+## Resultados (en `/srv/tlania-from-zero/run` del constructor, copiados a `~/tlania-lab/from-zero/<sello>-<tag>/`)
+
+`from-zero.log`, `timings.tsv` (`stage<TAB>seconds`), `run.status` (`complete`, `partial` o
+`failed <N> <etapa>`), `sources.tsv`, `build-env.txt`, `cpu-levels.txt`, `build/<repo>.log`,
+`iso/` (ISO, `SHA256SUMS`, `packages.tsv`), `dns-names.txt`. Una etapa fallida sale con 1, nombra la
+etapa y conserva todo.
+
+## Límites conocidos
+
+- La etapa 8 se detiene con un mensaje explícito mientras `iso/build-iso.sh` fije la subclave de
+  publicación (`TLANIA_SUBKEY`) y el anillo de claves fijado: la clave desechable del laboratorio no puede
+  firmar la ISO hasta que `build-iso.sh` acepte una clave de laboratorio. Por la misma razón el paquete
+  `tlania-archive-keyring` del repositorio desde cero contiene la clave real, no la del laboratorio.
+- Las pruebas (`lab/tests/*_test.sh`) usan `curl`/`ssh`/`qm` falsos y no contactan ningún anfitrión;
+  `compare_rc_test.sh` necesita `dpkg-deb` y las pruebas del API necesitan `jq`.
