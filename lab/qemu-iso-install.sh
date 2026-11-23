@@ -170,13 +170,13 @@ while :; do
     qemu-img create -q -f qcow2 "$run/disk.qcow2" 20G
     size0=$(stat -c %s "$run/disk.qcow2")
     [ "$fw" = bios ] || cp "$vars" "$run/ovmf-vars.fd"
-    timeout "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc "${cdargs[@]}" \
+    timeout -k 30 "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc "${cdargs[@]}" \
         -serial "file:$run/serial-install.log" &
     qpid=$!
     f8="" waited=0
     while kill -0 "$qpid" 2>/dev/null; do
         sleep "$poll"; waited=$((waited + poll))
-        if f8_serial "$run/serial-install.log"; then
+        if f8_serial "$run/serial-install.log" && [ "$(stat -c %s "$run/disk.qcow2")" = "$size0" ]; then
             f8="firmware could not load grubx64.efi from the DVD (serial)"
         elif [ "$waited" -ge "$f8window" ] && [ "$(stat -c %s "$run/disk.qcow2")" = "$size0" ]; then
             f8="disk not written after ${waited}s"
@@ -191,7 +191,7 @@ while :; do
     done
     rc=0; wait "$qpid" || rc=$?
     [ -n "$f8" ] || break
-    mv "$run/serial-install.log" "$run/serial-install-f8-$attempt.log"
+    mv "$run/serial-install.log" "$run/serial-install-f8-$attempt.log" 2>/dev/null || true
     stamp "install-f8 attempt $attempt: $f8"
     [ "$attempt" -le "$f8retries" ] || break
     log "install: F8 on attempt $attempt ($f8), retrying ($attempt of $f8retries retries)"
