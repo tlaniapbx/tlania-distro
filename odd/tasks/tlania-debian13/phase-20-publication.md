@@ -93,7 +93,7 @@ Riesgo: ninguno · repositorios: los 22 (rama `main` después de T19.1), espacio
 - [x] Datos personales conocidos eliminados aquí: la dirección de correo personal del README de tlania-firstboot (el contacto pasa por el gestor de incidencias del repositorio / `SECURITY.md`) — L89: solo taniapbx@gmail.com
 - [x] README general: arquitectura, mapa de repositorios, cómo construir toda la distribución desde cero (el script del laboratorio de T19.1b) — L89: docs/desarrollo.md (arquitectura, mapa de paquetes, construcción en 6 pasos)
 - [ ] `CONTRIBUTING.md` y `SECURITY.md` de tlania-distro: línea Debian (construcción, pruebas, versión admitida = la suite testing), una vía privada de informe de vulnerabilidades que funcione en un repositorio público
-- [ ] `Tlania/CLAUDE.md` final para la línea Debian (las trampas de EL10 se mueven a `docs/el10-archive.md`)
+- [x] `Tlania/CLAUDE.md` final para la línea Debian (las trampas de EL10 se mueven a `docs/el10-archive.md`) — L119: rewritten for the Debian 13 line (172 paths checked, 0 missing); every security rule kept, EL10 gotchas moved to docs/el10-archive.md
 - [x] Verificar: comprobador de enlaces sin enlaces rotos; compuerta de código fuente en verde — L89: links.py 381/0; compuerta 20/20 en 0
 - [x] Verificar: `grep -lE 'AlmaLinux|EL10|dnf|\.spec|este fork' */README.md` en el espacio de trabajo → solo archivos cuya coincidencia es una frase de créditos o de historial, listados en la Evidencia; herramienta de comprobación de enlaces registrada (hoy no hay ninguna instalada en la máquina de desarrollo: lychee en un contenedor o un script pequeño, se elige aquí) — L89: grep vacío; verificador de enlaces propio (links.py)
 Evidencia:
