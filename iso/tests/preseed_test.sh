@@ -4,6 +4,7 @@
 # 1. check_preseed on the real file passes; on an empty file, a copy with a forbidden key and a
 #    copy without a required key it fails (the checker itself is tested);
 # 2. debconf-set-selections --checkonly accepts the preseed, stage2.cfg and debconf-product.cfg;
+#    debconf-product.cfg answers the package questions of REQUIRED_PRODUCT;
 # 3. early.sh in a scratch root with stubbed blkid/mount/debconf-set-selections: no TLANIAANS
 #    volume -> nothing loaded; TLANIAANS without tlania-answers.cfg -> attended (nothing
 #    loaded, firstboot.answers not kept); with it -> answers loaded, firstboot.answers and
@@ -34,13 +35,21 @@ d-i pkgsel/include string tlania
 d-i pkgsel/upgrade select none
 popularity-contest popularity-contest/participate boolean false
 d-i apt-setup/use_mirror boolean false
+d-i apt-setup/no_mirror boolean true
 d-i apt-setup/local0/repository string file:/var/lib/tlania/pool/tlania tlania-13-testing main
 d-i apt-setup/local0/key string file:///cdrom/tlania/tlania-archive-keyring.pgp
 d-i apt-setup/local1/repository string file:/var/lib/tlania/pool/debian trixie-tlania-iso main
 d-i apt-setup/local1/key string file:///cdrom/tlania/tlania-archive-keyring.pgp
 d-i preseed/include string debconf-product.cfg
+postfix postfix/mailname string ==default==
 d-i preseed/early_command string sh /tlania-di/early.sh boot
 d-i preseed/late_command string sh /tlania-di/late-di.sh'
+# package answers the offline install needs in /target, where services cannot start (T17.5
+# D1, D3): debconf-product.cfg, shared with the netinstall
+REQUIRED_PRODUCT='
+postfix postfix/main_mailer_type select Internet Site
+roundcube-core roundcube/dbconfig-install boolean false
+cyrus-common cyrus-common/removespools boolean false'
 # asked on the attended path, so never answered here
 FORBIDDEN='netcfg/get_hostname passwd/root-password passwd/root-password-again
 passwd/root-password-crypted passwd/user-password passwd/user-password-again
@@ -85,6 +94,12 @@ for f in "$P" "$d/iso/preseed/stage2.cfg" "$d/iso/preseed/debconf-product.cfg"; 
     else bad "debconf-set-selections --checkonly $(basename "$f")"; echo "$out"; fi
 done
 if DEBCONF_SYSTEMRC=/etc/debconf.conf debconf-set-selections --checkonly <<< 'd-i foo' >/dev/null 2>&1; then bad "--checkonly rejects a malformed line"; else ok "--checkonly rejects a malformed line"; fi
+# the package answers, each present once in debconf-product.cfg
+dp=$(sed -e 's/#.*//' -e 's/[[:space:]]\{1,\}/ /g' -e 's/^ //' -e 's/ $//' "$d/iso/preseed/debconf-product.cfg" | grep -v '^$')
+while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    if [ "$(grep -cxF "$line" <<< "$dp")" = 1 ]; then ok "debconf-product.cfg: $line"; else bad "debconf-product.cfg: $line"; fi
+done <<< "$REQUIRED_PRODUCT"
 # the preseed includes the one debconf-product.cfg (the netinstall applies the same file)
 if grep -qE '^d-i preseed/include string debconf-product.cfg$' "$P"; then ok "preseed includes debconf-product.cfg"; else bad "preseed includes debconf-product.cfg"; fi
 
