@@ -104,6 +104,7 @@ o=$(env -i PATH="$W/nbin:$PATH" HOME="$W" VM=target.invalid VMUSER=tester SSHPAS
 check "gui_restore.sh --dry-run: runs gui_restore_target.sh as root with both password files, no network (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'gui_restore_target.sh --tar /var/tmp/tlania-rehearsal/gr/issabelbackup-20261120235100-t0.tar --gui-pass /var/tmp/tlania-rehearsal/gr/gp --source-gui-pass /var/tmp/tlania-rehearsal/gr/sgp; rm -rf' && [ ! -e '$W/net.log' ] && ! printf '%s\n' \"\$o\" | grep -q Synthetic-"
 o=$(env -i PATH="$W/nbin:$PATH" HOME="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/ssh.pw" bash "$H/gui_restore.sh" --tar "$W/issabelbackup-20261120235100-t0.tar" --out "$W/gr" 2>&1); r=$?
 check "gui_restore.sh without GUI_PASS_FILE: rc 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q GUI_PASS_FILE"
+# shellcheck disable=SC2034  # o is read by the check expression below (eval)
 o=$(env -i PATH="$W/nbin:$PATH" HOME="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/ssh.pw" GUI_PASS_FILE="$W/gp" bash "$H/gui_restore.sh" --tar "$H/README.md" --out "$W/gr" 2>&1); r=$?
 check "gui_restore.sh refuses a tar inside the repository: rc 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'outside the repository'"
 

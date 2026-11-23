@@ -1,0 +1,43 @@
+# Offline CI of tlania-distro: every test suite that needs no network, no QEMU/KVM, no Docker and
+# no built ISO, plus ShellCheck (.github/ci/distro-tests.sh; skipped suites and their reasons in
+# .github/ci/distro-skip). No secret, no write permission: it only reads the checkout.
+# tests/release/distro_ci_guard_test.sh keeps it that way.
+name: distro
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: distro-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    container:
+      # same digest as release.yml and docker/deb-build/Dockerfile (debian 13.7 amd64)
+      image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+    timeout-minutes: 60
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      TLANIA_TEST_OFFLINE: '1'
+    steps:
+      - name: Tools
+        run: |
+          apt-get -qq update
+          apt-get -y -qq install --no-install-recommends ca-certificates git
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Packages
+        shell: bash
+        run: bash .github/ci/distro-tests.sh --install-only
+      - name: Tests and ShellCheck
+        shell: bash
+        run: bash .github/ci/distro-tests.sh

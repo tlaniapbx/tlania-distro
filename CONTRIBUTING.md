@@ -54,6 +54,10 @@ docker build -t tlania/deb-build:13 docker/deb-build
 docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/closure_test.sh
 ```
 
+La CI propia (`.github/workflows/distro.yml`) corre todas las que no necesitan red, QEMU, Docker ni
+una ISO, más ShellCheck; localmente: `docker run --rm -v "$PWD:/w:ro" -w /w debian:13 bash
+.github/ci/distro-tests.sh --install` (las que omite, con su motivo, están en `.github/ci/distro-skip`).
+
 Algunas piden argumentos, red o Docker (por ejemplo `iso/tests/iso_layout_test.sh ISO NETINST`);
 el README de cada directorio lo indica. Los cambios del entorno Docker de pruebas se verifican
 levantando la pila (`make -C docker debs`, `make -C docker deb`, `make -C docker up`) y corriendo
