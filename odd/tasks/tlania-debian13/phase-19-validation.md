@@ -37,7 +37,7 @@ Un recuento distinto se acepta solo con un motivo escrito por cada comprobación
 
 ## Criterios de entrada
 - [x] Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU) — L137: phase 17 exit conditions all ticked (round 5 two greens per row, netinstall idempotent, results.md)
-- [ ] Condiciones de salida de la Fase 18 (ensayo de migración)
+- [x] Condiciones de salida de la Fase 18 (ensayo de migración) — L158: phase 18 113/113 (rehearsal green from (a) and (b), (c) documented, verifier verdict per S#)
 - [ ] Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
 - [x] T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-builder.sh`; spikes S-DAHDI y S-APPARMOR registrados en `docs/debian/spikes.md` — L136: T13.2 all done, lab/bootstrap-builder.sh present, S-DAHDI and S-APPARMOR done; the spikes live in docs/debian/spikes/<name>.md (no spikes.md index; the index is docs/debian/README.md)
 
