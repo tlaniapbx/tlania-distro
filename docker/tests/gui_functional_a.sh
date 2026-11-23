@@ -208,7 +208,7 @@ hit "userlist (user): edit other user denied" "200" "$U&action=edit&id_user=1"
 hit "userlist (user): edit own user" "200" "$U&action=edit&id_user=$UID1"
 UT="$base/index.php?menu=_tlaniautils&rawmode=yes"
 for a in dialogRPM versionRPM dialogPasswordTlania showAboutUs; do hit "_tlaniautils: $a" "200" "$UT&action=$a"; done
-hit "_tlaniautils: versionRPM" "200" "$UT&action=versionRPM"; check "_tlaniautils: versionRPM distro parsed" grep -qE '"Distro":\[\["[^"]+","[0-9]+"' $W/p.html
+hit "_tlaniautils: versionRPM" "200" "$UT&action=versionRPM"; check "_tlaniautils: versionRPM distro parsed" grep -qE '"Distro":\[\["[^"]+","[0-9]+(\.[0-9]+)*"' $W/p.html
 hit "_tlaniautils: search_module" "200" "$UT&action=search_module&term=voice"; check "_tlaniautils: search finds voicemail" has 'voicemail'
 hit "_tlaniautils: wrong old password" "200" "$UT" --data "action=changePasswordTlania&oldPassword=nope&newPassword=$UPW&newRePassword=$UPW"
 check "_tlaniautils: wrong old password refused" has '"statusResponse":"false"'
@@ -455,12 +455,15 @@ hit "network_parameters: parameters validation (not applied)" "200" "$NP" --data
 hit "dhcp_server: status" "200" "$base/index.php?menu=dhcp_server"
 hit "dhcp_server: invalid range refused (not applied)" "200" "$base/index.php?menu=dhcp_server" --data "in_actualizar_conf_red=Update&in_ip_ini_1=999&in_ip_ini_2=0&in_ip_ini_3=2&in_ip_ini_4=10&in_ip_fin_1=192&in_ip_fin_2=0&in_ip_fin_3=2&in_ip_fin_4=20&in_lease_time=7200"
 check "dhcp_server: Kea config unchanged" cmp -s /etc/kea/kea-dhcp4.conf $W/kea-dhcp4.conf.bak
-if [ "$(systemctl is-active kea-dhcp4 2>/dev/null)" != active ]; then
+if [ "$(systemctl is-active kea-dhcp4 2>/dev/null)" != active ] && [ "$(systemctl is-active kea-dhcp4-server 2>/dev/null)" != active ]; then
     exp=$(( $(date +%s) + 3600 ))
+    # Debian: /var/lib/kea appears at kea-dhcp4's first start; created for the test, removed after
+    KEADIR_NEW=0; [ -d /var/lib/kea ] || { mkdir -p /var/lib/kea; KEADIR_NEW=1; }
     printf 'address,hwaddr,client_id,valid_lifetime,expire,subnet_id,fqdn_fwd,fqdn_rev,hostname,state,user_context,pool_id\n192.0.2.77,02:00:00:00:00:77,,3600,%s,1,0,0,guitest-lease,0,,0\n' $exp > /var/lib/kea/kea-leases4.csv
     hit "dhcp_clientlist: lease listed" "200" "$base/index.php?menu=dhcp_clientlist"; check "dhcp_clientlist: GUITEST lease shown" has '192\.0\.2\.77'
     hit "dhcp_clientlist: lease details" "200" "$base/index.php?menu=dhcp_clientlist&action=see_dhcpclient&id=1"; check "dhcp_clientlist: details" has '02:00:00:00:00:77'
-    cp -p $W/kea-leases4.csv.bak /var/lib/kea/kea-leases4.csv
+    if [ -f $W/kea-leases4.csv.bak ]; then cp -p $W/kea-leases4.csv.bak /var/lib/kea/kea-leases4.csv; else rm -f /var/lib/kea/kea-leases4.csv; fi
+    [ $KEADIR_NEW = 1 ] && rmdir /var/lib/kea
     DM="$base/index.php?menu=dhcp_by_mac"
     hit "dhcp_by_mac: list" "200" "$DM"
     hit "dhcp_by_mac: new form" "200" "$DM" --data new_dhcpconft=1
@@ -492,7 +495,8 @@ hit "hardware_detector: ports" "200" "$base/index.php?menu=hardware_detector"
 BC="$base/index.php?menu=betachannel"
 hit "betachannel: form" "200" "$BC"
 cur=0; [[ "$(grep -oE 'name="beta_channel_status"[^>]*' $W/p.html)" == *checked* ]] && cur=1
-md5sum /etc/yum.repos.d/*.repo > $W/repos.md5
+REPOS=$(ls /etc/yum.repos.d/*.repo /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null)
+md5sum $REPOS > $W/repos.md5
 hit "betachannel: save current state ($cur)" "200" "$BC&rawmode=yes" --data "action=update_beta_channel_status&new_beta_channel_status=$cur"; check "betachannel: result true" has '"result":true'
 check "betachannel: repository files unchanged" md5sum -c --quiet $W/repos.md5
 TC="$base/index.php?menu=time_config"
@@ -541,11 +545,11 @@ if [ -z "$(find /var/lib/asterisk/sounds/custom -mindepth 1 -not -path '*/custom
 else skip "backup_restore: restore (custom sounds hold foreign files)"; fi
 hit "backup_restore: delete config backup" "200" "$BR" --data "delete_backup=Delete&chk[$BK]=on"; check "backup_restore: backup deleted" test ! -e /var/www/backup/$BK
 AUTO=$(sqlite3 /var/www/db/FTP.db "SELECT status FROM automatic_backup WHERE id=1")
-if [ -z "$AUTO" -o "$AUTO" = DISABLED ] && [ ! -f /etc/cron.d/automatic_backup.cron ]; then
+if [ -z "$AUTO" -o "$AUTO" = DISABLED ] && [ ! -f /etc/cron.d/automatic_backup.cron ] && [ ! -f /etc/cron.d/tlania-automatic-backup ]; then
     hit "backup_restore: automatic backup weekly" "200" "$BR" --data "automatic=Save&time=WEEKLY"
-    check "backup_restore: weekly stored and shown" bash -c "[ \"\$(sqlite3 /var/www/db/FTP.db 'SELECT status FROM automatic_backup WHERE id=1')\" = WEEKLY ] && grep -q '<option value=\"WEEKLY\" selected' $W/p.html && grep -q backupengine /etc/cron.d/automatic_backup.cron"
+    check "backup_restore: weekly stored and shown" bash -c "[ \"\$(sqlite3 /var/www/db/FTP.db 'SELECT status FROM automatic_backup WHERE id=1')\" = WEEKLY ] && grep -q '<option value=\"WEEKLY\" selected' $W/p.html && grep -qs backupengine /etc/cron.d/tlania-automatic-backup /etc/cron.d/automatic_backup.cron"
     hit "backup_restore: automatic backup disabled" "200" "$BR" --data "automatic=Save&time=DISABLED"
-    check "backup_restore: disabled stored, cron removed" bash -c "[ \"\$(sqlite3 /var/www/db/FTP.db 'SELECT status FROM automatic_backup WHERE id=1')\" = DISABLED ] && [ ! -f /etc/cron.d/automatic_backup.cron ]"
+    check "backup_restore: disabled stored, cron removed" bash -c "[ \"\$(sqlite3 /var/www/db/FTP.db 'SELECT status FROM automatic_backup WHERE id=1')\" = DISABLED ] && [ ! -f /etc/cron.d/automatic_backup.cron ] && [ ! -f /etc/cron.d/tlania-automatic-backup ]"
     hit "backup_restore: automatic delete disabled" "200" "$BR" --data "automatic_del=Save&deltime=DISABLED"
 else skip "backup_restore: automatic backup (configured by someone else)"; fi
 if [ -z "$(sqlite3 /var/www/db/FTP.db 'SELECT id FROM serverFTP')" ]; then

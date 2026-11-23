@@ -38,6 +38,11 @@ base=https://127.0.0.1
 W=$(mktemp -d /var/tmp/guiB.XXXXXX); jar=$W/jar; SNAP=$W/snap; mkdir -p $SNAP
 logs=(/var/log/php-fpm/www-error.log /var/log/php-fpm/error.log /var/log/httpd/ssl_error_log /var/log/httpd/error_log /var/log/asterisk/tlaniapbx.log)
 # Debian 13 image (tlania/pbx:deb13): pool tlania error log, Apache and php-fpm logs
+CYRBIN=; CYRQUOTA=cyr_quota; SIEVEDIR=/var/lib/imap/sieve; TFTP=/tftpboot
+if [ -e /etc/debian_version ]; then
+    CYRBIN=/usr/lib/cyrus/bin/; CYRQUOTA=/usr/lib/cyrus/bin/quota; TFTP=/srv/tftp
+    SIEVEDIR=$(sed -n 's/^sievedir:[[:space:]]*//p' /etc/imapd.conf | head -1); SIEVEDIR=${SIEVEDIR:-/var/spool/sieve}
+fi
 [ -e /etc/debian_version ] && logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
@@ -84,7 +89,7 @@ for f in /etc/postfix/master.cf /etc/postfix/network_table /etc/mail/spamassassi
 sqlite3 /var/www/db/control_panel_design.db .dump | grep -E '^INSERT INTO "?(area|item_box)"? ' > $SNAP/cp.sql
 sqlite3 /var/www/db/email.db .dump | grep -E '^INSERT INTO "?email_relay"? ' > $SNAP/email_relay.sql
 sqlite3 /var/www/db/settings.db "select key||'|'||value from settings where key in ('default_rate','default_rate_offset','activatedTlaniaPBX')" > $SNAP/settings.txt
-sqlite3 /var/www/db/meet.db .dump 2>/dev/null | grep -E '^INSERT INTO "?emailconfig"? ' > $SNAP/meet.sql
+[ -s /var/www/db/meet.db ] && sqlite3 -readonly /var/www/db/meet.db .dump 2>/dev/null | grep -E '^INSERT INTO "?emailconfig"? ' > $SNAP/meet.sql
 for s in cyrus-imapd postfix fail2ban spamassassin; do echo "$s $(systemctl is-active $s) $(systemctl is-enabled $s 2>/dev/null)"; done > $SNAP/services.txt
 FW_WAS_ACTIVE=0; [ "$(sqlite3 /var/www/db/iptables.db 'select first_time from tmp_execute')" = 0 ] && FW_WAS_ACTIVE=1
 nft list chain inet tlania tlania_input >/dev/null 2>&1 && nft list chain inet tlania tlania_input | grep -q reject && FW_WAS_ACTIVE=1
@@ -530,15 +535,16 @@ req acc_save_badpw 200 "$(U email_accounts)" -d save=Save -d email_csrf=$ET -d i
 expect acc_badpw_nopersist test -z "$(sqlite3 $EDB "select username from accountuser where username like 'guitest%'")"
 req acc_save 200\|302 "$(U email_accounts)" -d save=Save -d email_csrf=$ET -d id_domain=$did -d domain_name=$DOM -d option_create_account=by_account -d address=guitest -d password1=Gu1Test.pw -d password2=Gu1Test.pw -d quota=10240; txt 3
 sqlite3 $EDB "select * from accountuser"; expect acc_save_persist test -n "$(sqlite3 $EDB "select username from accountuser where username='guitest@$DOM'")"
-expect acc_cyrus_mbox sh -c "su -s /bin/sh cyrus -c 'ctl_mboxlist -d' | grep -q '$DOM!user.guitest'"
+expect acc_cyrus_mbox sh -c "su -s /bin/sh cyrus -c '${CYRBIN}ctl_mboxlist -d' | grep -q '$DOM!user.guitest'"
 req acc_list2 200 "$(U email_accounts "domain=$did")"; expect acc_list_has has "guitest@$DOM"; links email_accounts | grep -v address | head -5
 U1="guitest@$DOM"; UE=guitest%40$DOM
 req acc_view 200 "$(U email_accounts "action=view&username=$UE")"; ET=$(etok); fields 20 | grep -vE 'neo'
 req acc_edit 200 "$(U email_accounts)" -d edit=Edit -d username=$U1 -d email_csrf=$ET; fields 20 | grep -vE 'neo|hidden" id'
 req acc_apply 200\|302 "$(U email_accounts)" -d apply_changes=Apply -d email_csrf=$ET -d username=$U1 -d password1=Gu1Test.pw2 -d password2=Gu1Test.pw2 -d quota=20480 -d old_quota=10240 -d id_domain=$did; txt 3
 expect acc_apply_persist test "$(sqlite3 $EDB "select password||quota from accountuser where username='$U1'")" = 20480
-expect acc_cyrus_quota sh -c "su -s /bin/sh cyrus -c cyr_quota | grep 'user/$U1' | grep -q 20480"
-expect acc_imap_login sh -c "printf 'a LOGIN $U1 Gu1Test.pw2\r\nb LOGOUT\r\n' | timeout 5 openssl s_client -quiet -connect 127.0.0.1:993 2>/dev/null | grep -q 'a OK' || printf 'a LOGIN $U1 Gu1Test.pw2\r\nb LOGOUT\r\n' | timeout 5 nc 127.0.0.1 143 | grep -q 'a OK'"
+expect acc_cyrus_quota sh -c "su -s /bin/sh cyrus -c $CYRQUOTA | grep 'user/$U1' | grep -q 20480"
+# curl's IMAP client (openssl and nc are not installed on Debian; Debian's cyrus.conf has no imaps)
+expect acc_imap_login sh -c "curl -sk --max-time 5 --user '$U1:Gu1Test.pw2' imaps://127.0.0.1/ >/dev/null || curl -s --max-time 5 --user '$U1:Gu1Test.pw2' imap://127.0.0.1/ >/dev/null"
 req acc_quota_form 200 "$(U email_accounts "action=viewFormEditQuota&username=$UE&domain=$did")"; ET=$(etok)
 req acc_quota 200\|302 "$(U email_accounts)" -d edit_quota=Save -d email_csrf=$ET -d username=$U1 -d quota=30720 -d old_quota=20480 -d domain=$did; txt 3
 expect acc_quota_persist test "$(sqlite3 $EDB "select quota from accountuser where username='$U1'")" = 30720
@@ -589,8 +595,8 @@ req vac_bad 200 "$(U vacations)" -d activate=1 -d email_csrf=$VT --data-urlencod
 req vac_on 200 "$(U vacations)" -d activate=1 -d email_csrf=$VT --data-urlencode "email=$U1" --data-urlencode 'subject=GUITEST away' --data-urlencode 'body=GUITEST body' --data-urlencode "ini_date=$D1" --data-urlencode "end_date=$D2"; txt 3 | head -2
 sqlite3 $EDB "select * from messages_vacations"
 expect vac_on_persist test -n "$(sqlite3 $EDB "select id from messages_vacations where account='$U1' and vacation='yes'")"
-MBID=$(su -s /bin/sh cyrus -c 'ctl_mboxlist -d' | grep -o '"guitest.invalid!user.guitest".*' | grep -oE '"uniqueid": "[^"]+' | cut -d'"' -f4)
-expect vac_sieve sh -c "ls /var/lib/imap/sieve/uuid/*/*/$MBID/vacations.sieve* >/dev/null 2>&1"
+MBID=$(su -s /bin/sh cyrus -c "${CYRBIN}ctl_mboxlist -d" | grep -o '"guitest.invalid!user.guitest".*' | grep -oE '"uniqueid": "[^"]+' | cut -d'"' -f4)
+expect vac_sieve sh -c "ls $SIEVEDIR/uuid/*/*/$MBID/vacations.sieve* >/dev/null 2>&1"
 req vac_show 200 "$(U vacations)" --data-urlencode "email=$U1"; expect vac_show_btn has 'name="disactivate"'
 req vac_off 200 "$(U vacations)" -d disactivate=1 -d email_csrf=$VT --data-urlencode "email=$U1" --data-urlencode 'subject=GUITEST away' --data-urlencode 'body=GUITEST body' --data-urlencode "ini_date=$D1" --data-urlencode "end_date=$D2"; txt 3 | head -2
 expect vac_off_persist test -z "$(sqlite3 $EDB "select id from messages_vacations where account='$U1' and vacation='yes'")"
@@ -605,7 +611,7 @@ req el_new 200 "$(U email_list "action=new_emaillist")"
 req acc_view 200 "$(U email_accounts "action=view&username=guitest%40$DOM")"; ET=$(etok)
 req acc_delete 200\|302 "$(U email_accounts)" -d delete=Delete -d email_csrf=$ET -d username=$U1 -d domain=$did -d id_domain=$did; txt 3 | head -2
 expect acc_delete_persist test -z "$(sqlite3 $EDB "select username from accountuser where username='$U1'")"
-expect acc_delete_mbox sh -c "! su -s /bin/sh cyrus -c 'ctl_mboxlist -d' | grep '\"$DOM!user.guitest\":' | grep -qv '\"mbtype\": \"[a-z]*d'"
+expect acc_delete_mbox sh -c "! su -s /bin/sh cyrus -c '${CYRBIN}ctl_mboxlist -d' | grep '\"$DOM!user.guitest\":' | grep -qv '\"mbtype\": \"[a-z]*d'"
 req dom_view 200 "$(U email_domains "action=view&id=$did")"; ET=$(etok)
 req dom_delete 200\|302 "$(U email_domains)" -d delete=Delete -d email_csrf=$ET -d id=$did; txt 3 | head -2
 expect dom_delete_persist test -z "$(sqlite3 $EDB "select id from domain where domain_name='$DOM'")"
@@ -663,12 +669,12 @@ for i in $(seq 1 30); do curl -sk -b $jar -c $jar -o $W/out --max-time 10 "$(U e
 head -c 200 $W/out; echo
 P -d action=loadStatus >/dev/null; expect ep_config_done jsonok "not d['configInProgress']"
 req ep_log 200 "$base/index.php" -H "X-CSRF-Token: $ECT" -d menu=endpoint_configurator -d rawmode=yes -d action=getConfigLog; head -c 300 $W/out; echo
-ls /tftpboot | grep -i 00005e005301 | head
-expect ep_config_tftp_file sh -c "ls /tftpboot | grep -qi 00005e005301"
+ls $TFTP | grep -i 00005e005301 | head
+expect ep_config_tftp_file sh -c "ls $TFTP | grep -qi 00005e005301"
 # forget
 CODE=$(P -d action=forgetSelected -d "selection[]=$id"); echo "forget $CODE $(head -c 100 $W/out)"
 expect ep_forget_persist test -z "$(EPQ "select id from endpoint where mac_address='$MAC'")"
-expect ep_forget_tftp sh -c "! ls /tftpboot | grep -qi 00005e005301"
+expect ep_forget_tftp sh -c "! ls $TFTP | grep -qi 00005e005301"
 
 section "extras meet, storage, operator panel"
 jsonok() { python3 -c "import json,sys; d=json.load(open('$W/out')); sys.exit(0 if $1 else 1)"; }
