@@ -74,7 +74,7 @@ spike (T13.3), kept as the quick local QEMU check.
 |---|---|---|
 | Debian netinst | `--netinst debian-13.x.y-amd64-netinst.iso` with `SHA512SUMS` and `SHA512SUMS.sign` in the same directory | the signature of `SHA512SUMS` is checked first against the pinned Debian CD key `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` (from `--cd-keyring`, or the `debian-keyring` package fetched through apt); the ISO's sha512 is then read only from that signed file |
 | Tlania packages | `--repo DIR\|URL`: a directory of `.deb` files (`*-dbgsym_*` skipped), a published aptly tree with `dists/tlania-13-testing`, or its URL | must contain `tlania-archive-keyring`, whose primary key must be `A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`; a tree is fetched and verified by apt; any package not named `tlania*`/`tlaniapbx*` kills the build |
-| Debian archive | `--snapshot YYYYMMDDTHHMMSSZ` (snapshot.debian.org), or nothing (deb.debian.org now) | apt verifies the signed `InRelease`; every downloaded file is checked against the sha256 of the signed index |
+| Debian archive | `--snapshot YYYYMMDDTHHMMSSZ` (snapshot.debian.org; required for a release build, see [Debian snapshot rule](#debian-snapshot-rule-fx-95)); `--no-snapshot-dev` or a lab build: deb.debian.org now | apt verifies the signed `InRelease` against `debian-archive-keyring` (`Check-Valid-Until: no` with a snapshot only); every downloaded file is checked against the sha256 of the signed index |
 | Signing key | `--keys DIR` with `tlania-signing-subkey-secret.asc` and `passphrase.txt` | read on the host only, into a throwaway `GNUPGHOME` (SHA-512 preferences) shredded on exit; never mounted into a container, never on a command line; subkey `F612214267D887A14FCB03FA8FB57350DD0CF4F7` |
 | Product set | `--install "PKG..."` (default `tlania`) | package names validated; recorded in the `packages.tsv` header |
 
@@ -87,7 +87,8 @@ The product version comes from the `tlania-release` package in `--repo`: `0.1.0~
 DOCKER="sudo docker" iso/build-iso.sh \
     --repo DIR|URL --out DIR --keys DIR \
     --netinst /path/to/debian-13.x.y-amd64-netinst.iso \
-    [--cd-keyring FILE] [--snapshot 20261121T000000Z] [--install "tlania"] \
+    --snapshot 20261123T160000Z | --no-snapshot-dev \
+    [--cd-keyring FILE] [--install "tlania"] \
     [--stage input|closure|pool|iso] [--work DIR] [--tag TAG] [--no-container] \
     [--lab-key KEYRING]
 ```
@@ -102,6 +103,45 @@ Outputs in `--out`: `tlania-<version>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc`
 SHA-512, verified with the public key only), `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`,
 `tlania-<version>-amd64.spdx.json`, `tlania-archive-keyring.asc`, `build.log`. A failed run leaves
 no ISO and no `SHA256SUMS` in `--out`.
+
+### Debian snapshot rule (FX-95)
+
+A release build (no `--lab-key`) is refused without `--snapshot`, for every `--stage`, before
+anything is written: the live mirror changes every day, so an ISO built from it cannot be built
+again (rounds 4 and 5 in [results.md](results.md) were). The release passes the stamp pinned in
+`iso/lib/iso-build.sh`:
+
+```sh
+iso/build-iso.sh ... --snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' iso/lib/iso-build.sh)"
+```
+
+`TLANIA_DEBIAN_SNAPSHOT` is changed by a commit before the rc is tagged, so the rc tag freezes it;
+`lab/from-zero.sh` stage 8 reads the same line (`fz_rc_snapshot`) and builds the lab ISO with it.
+`--no-snapshot-dev` builds a release-mode ISO from deb.debian.org for development only; it cannot
+be combined with `--snapshot`, and no workflow may pass it (`tests/release/snapshot_guard_test.sh`).
+A lab build (`--lab-key`) may still omit `--snapshot`.
+
+Picking the stamp:
+
+1. Take a time after the point release of the `--netinst` (and after any security update the ISO
+   must carry), in UTC, `YYYYMMDDTHHMMSSZ`. A stamp in the future, or one that is not a real time
+   (`20261131T000000Z`), is refused: until that time has passed snapshot.debian.org would still
+   serve newer snapshots.
+2. Check what it resolves to (snapshot.debian.org serves the newest snapshot at or before the
+   stamp):
+   `curl -fsS https://snapshot.debian.org/archive/debian/STAMP/dists/trixie/InRelease | grep -E '^(Version|Date):'`
+   must show the netinst's point release (`Version: 13.8` for `debian-13.8.0`), and
+   `.../archive/debian-security/STAMP/dists/trixie-security/InRelease` the security date wanted.
+   A stamp older than the netinst fails the build at the FX-90 upgrade gate.
+3. Record both `Date:` lines in the comment above `TLANIA_DEBIAN_SNAPSHOT`, commit, tag the rc.
+
+The stamp is recorded in `build.log` (`build-iso: Debian archive: snapshot.debian.org STAMP`), the
+`# debian:` header line of `packages.tsv`, the "Archivo de Debian" section of `SOURCES.md` and the
+`creationInfo.comment` of the SPDX SBOM; a `--no-snapshot-dev` build says "no snapshot
+(development build, not reproducible)" in the same four places. Snapshots older than a week carry
+an expired `Valid-Until` in `trixie-security`: the snapshot sources set `Check-Valid-Until: no`,
+the signature is still verified against `debian-archive-keyring`. The `--work` cache is reused only
+for files whose sha256 matches the signed index of the snapshot.
 
 ### Lab-only ISO (`--lab-key`)
 
@@ -141,7 +181,8 @@ Without it, the pinned subkey and fingerprint are enforced exactly as before
 ## How the closure is frozen
 
 1. **Sources.** An unprivileged apt root with `trixie` and `trixie-security` (`main`,
-   `non-free-firmware`) from snapshot.debian.org at `--snapshot` (or deb.debian.org), plus a local
+   `non-free-firmware`) from snapshot.debian.org at `--snapshot` (deb.debian.org only for
+   `--no-snapshot-dev` or a lab build without `--snapshot`), plus a local
    index of exactly the Tlania `.deb` files collected by `input`. Any warning from
    `apt-get update` stops the build.
 2. **Resolve.** Every package of priority required, important and standard, plus `tasksel`,
@@ -197,9 +238,9 @@ round 5 krb5 `1.21.3-5+deb13u1` on the netinst, `+deb13u2` in the pool; the kern
   netinst are amd64 only: a foreign-architecture row (`libc6:i386`) never matches, and a list
   with only comments and blank lines is an error, never a pass.
 
-The closure is a picture of trixie at one moment: a later build without `--snapshot` resolves
-other versions. One ISO is therefore built per Debian point release, from that release's netinst
-and a snapshot taken after it.
+The closure is a picture of trixie at one moment: the same `--snapshot` resolves the same files on
+any later day, a build without it resolves other versions (hence the snapshot rule above). One ISO
+is built per Debian point release, from that release's netinst and a snapshot taken after it.
 
 ## Rebuild for a Debian point release
 
@@ -208,7 +249,9 @@ and a snapshot taken after it.
    directory outside the worktree. Nothing is checked by hand: `input` verifies the signature and
    the sha512.
 2. Pick a new `--snapshot` stamp (`YYYYMMDDTHHMMSSZ`) on snapshot.debian.org later than the point
-   release, so `trixie` and `trixie-security` include it.
+   release, so `trixie` and `trixie-security` include it (steps in
+   [Debian snapshot rule](#debian-snapshot-rule-fx-95)), and commit it as `TLANIA_DEBIAN_SNAPSHOT` in
+   `iso/lib/iso-build.sh` before the rc tag.
 3. Rebuild into a new `--out` with the new `--netinst` and `--snapshot` (the same `--repo`, or the
    Tlania tree of the release being built). `--stage closure` first is a cheap way to see the
    resolved set before signing anything.
@@ -268,6 +311,8 @@ bash netinstall/tests/preconditions_test.sh
 | `iso/tests/build_inputs_test.sh` | signature of `SHA512SUMS` before the sum; tampering, another key, a missing name and a wrong sha512 fail before any package is downloaded |
 | `iso/tests/closure_test.sh` | unprivileged apt closure; a missing package, a third origin and a wrong sha256 stop the build naming the package |
 | `iso/tests/lab_key_test.sh` | `--lab-key`: the stage 6 key shape accepted, non-lab keyrings (uid, one `.invalid` address, expiry, subkey, two keys, a stand-in release subkey or primary bound into a lab key, the same material bound under a new fingerprint) refused; a release keyring that is missing or not the pinned key refuses every lab key; without the option the pinned subkey is required and no environment variable enables the lab mode; an empty value, `GITHUB_ACTIONS` and `CI=true` are refused; lab and release outputs never share names or an `--out` |
+| `iso/tests/snapshot_test.sh` | FX-95: a release build without `--snapshot` is refused for every `--stage` before `--out` is written; `--no-snapshot-dev` passes and is recorded as not reproducible; `--snapshot` with `--no-snapshot-dev`, a future stamp and an impossible date are refused; snapshot URL form, `Check-Valid-Until: no` only with a snapshot, Debian archive keyring only; the stamp in `build.log`, `SOURCES.md` and the SBOM; the pinned `TLANIA_DEBIAN_SNAPSHOT` is a valid past stamp |
+| `tests/release/snapshot_guard_test.sh` | no workflow passes `--no-snapshot-dev` or runs `build-iso.sh` without `--snapshot`; the refusal and the single pin exist; from-zero stage 8 passes the pin |
 | `tests/release/lab_key_guard_test.sh` | no workflow names the lab mode; `build-iso.sh` sets it only from `--lab-key` and never reassigns the pins |
 | `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, `/netinst-packages.tsv` equal to the netinst's indexes, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
 | `iso/tests/preseed_test.sh` | required and forbidden preseed keys (one `pkgsel/upgrade`, `safe-upgrade`), `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium, the `in-target.sh` steps (pool upgrade check with an apt-get stub) |

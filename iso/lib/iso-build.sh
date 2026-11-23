@@ -26,6 +26,18 @@ POOL_DEBIAN_SUITE=trixie-tlania-iso
 # shellcheck disable=SC2034
 POOL_DEBIAN_ORIGIN=Tlania-ISO-Debian
 
+# Debian archive of the closure (FX-95). A release build reads trixie and trixie-security from
+# snapshot.debian.org at one timestamp (build-iso.sh --snapshot), so the same inputs resolve the
+# same files on any later day; the live deb.debian.org is for development builds only
+# (--no-snapshot-dev) and for lab builds. TLANIA_DEBIAN_SNAPSHOT is the snapshot of the release
+# being prepared: the rc tag freezes it, the release build passes it as --snapshot and from-zero
+# stage 8 builds with it. 20261123T160000Z (checked 2026-11-23): trixie Version 13.8, Release
+# Date Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Date Mon, 23 Nov 2026 14:12:46 UTC (kernel
+# 6.12.118, krb5 +deb13u2). It must be later than the point release of the --netinst (the FX-90
+# gate refuses an older pool) and later than every security update the ISO must carry.
+# shellcheck disable=SC2034
+TLANIA_DEBIAN_SNAPSHOT=20261123T160000Z
+
 die()  { printf 'build-iso: ERROR: %s\n' "$*" >&2; exit 1; }
 step() { printf '\n[%s] == %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 note() { printf 'build-iso: %s\n' "$*"; }
@@ -73,6 +85,75 @@ keyring_from_deb() {
     [ "$fpr" = "$TLANIA_KEY_FPR" ] ||
         die "tlania-archive-keyring holds key '$fpr', pinned $TLANIA_KEY_FPR"
     note "Tlania keyring verified: primary $fpr"
+}
+
+# --- Debian archive: snapshot.debian.org or the live mirror (FX-95) ---------------------------
+
+# snapshot_check STAMP [NOW]: dies unless STAMP is a snapshot.debian.org timestamp
+# (YYYYMMDDTHHMMSSZ) of a real UTC time not later than NOW (epoch seconds, default now). A later
+# stamp is refused: snapshot.debian.org serves the newest snapshot before it, and until that time
+# has passed newer snapshots still appear, so the closure would still move.
+snapshot_check() {
+    local s=$1 now=${2:-$(date -u +%s)} t
+    [[ $s =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "--snapshot must look like 20261121T000000Z (got '$s')"
+    if ! t=$(date -u -d "${s:0:4}-${s:4:2}-${s:6:2} ${s:9:2}:${s:11:2}:${s:13:2}" +%s 2>/dev/null) ||
+            [ "$(date -u -d "@$t" +%Y%m%dT%H%M%SZ)" != "$s" ]; then
+        die "--snapshot $s is not a valid UTC time"
+    fi
+    [ "$t" -le "$now" ] ||
+        die "--snapshot $s is in the future: snapshot.debian.org would serve whatever is newest until then, the closure would still move"
+}
+
+# debian_archive STAMP: where the Debian packages come from, one line (build.log, packages.tsv,
+# SOURCES.md, SBOM). An empty STAMP is the live mirror.
+debian_archive() {
+    if [ -n "$1" ]; then echo "snapshot.debian.org $1"
+    else echo "deb.debian.org live mirror, no snapshot (development build, not reproducible)"; fi
+}
+
+# debian_uri ARCHIVE STAMP: base URI of ARCHIVE (debian | debian-security) at STAMP, or live.
+debian_uri() {
+    if [ -n "$2" ]; then echo "https://snapshot.debian.org/archive/$1/$2"
+    else echo "http://deb.debian.org/$1"; fi
+}
+
+# debian_sources STAMP: deb822 sources of trixie + trixie-security (main, non-free-firmware),
+# trusted through the Debian archive keyring only. With a snapshot, Check-Valid-Until: no (a
+# snapshot older than a week carries an expired trixie-security Valid-Until); the signature is
+# still checked.
+debian_sources() {
+    local extra=''
+    [ -z "$1" ] || extra=$'\nCheck-Valid-Until: no'
+    printf 'Types: deb\nURIs: %s\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n\n' \
+        "$(debian_uri debian "$1")" "$extra"
+    printf 'Types: deb\nURIs: %s\nSuites: trixie-security\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp%s\n' \
+        "$(debian_uri debian-security "$1")" "$extra"
+}
+
+# sources_archive_note SOURCES_MD STAMP: inserts the "Archivo de Debian" section (SOURCES.md is
+# Spanish) before "## Paquetes": the snapshot the Debian rows were taken from, or the live mirror.
+sources_archive_note() {
+    local f=$1 text
+    if [ -n "$2" ]; then
+        text="Los paquetes de Debian de esta ISO salen de snapshot.debian.org en la marca de tiempo \`$2\`: <https://snapshot.debian.org/archive/debian/$2/> (suite \`trixie\`) y <https://snapshot.debian.org/archive/debian-security/$2/> (suite \`trixie-security\`)."
+    else
+        text="Los paquetes de Debian de esta ISO salen del espejo deb.debian.org en vivo, sin snapshot: construcción de desarrollo, no reproducible."
+    fi
+    [ "$(grep -c '^## Paquetes$' "$f")" -eq 1 ] || die "$f: expected one '## Paquetes' heading"
+    awk -v t="$text" '$0 == "## Paquetes" {print "## Archivo de Debian"; print ""; print t; print ""} {print}' \
+        "$f" > "$f.new" && mv "$f.new" "$f"
+}
+
+# sbom_archive_note SPDX_JSON STAMP: creationInfo.comment naming the Debian archive (iso/sbom.sh
+# writes one "created" line; the comment goes right after it). STAMP is checked by snapshot_check,
+# so the value needs no JSON escaping.
+sbom_archive_note() {
+    local f=$1 c
+    c="Debian packages: $(debian_archive "$2")"
+    [ -z "$2" ] || c="$c, https://snapshot.debian.org/archive/debian/$2/ (trixie) and https://snapshot.debian.org/archive/debian-security/$2/ (trixie-security)"
+    [ "$(grep -c '^    "created": ' "$f")" -eq 1 ] || die "$f: expected one creationInfo.created line"
+    awk -v c="$c" '{print} /^    "created": / {printf "    \"comment\": \"%s\",\n", c}' "$f" > "$f.new" &&
+        mv "$f.new" "$f"
 }
 
 # --- lab mode (build-iso.sh --lab-key KEYRING, T19.1b stage 8) --------------------------------

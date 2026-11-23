@@ -180,14 +180,16 @@ b() { # b NAME [args...]: build-iso.sh --stage iso on the fixtures, log in $W/NA
     bash "$d/iso/build-iso.sh" --no-container --stage iso --repo "$W/repo" --out "$W/out-$n" \
         --keys "$W/keys" --netinst "$W/net/$iso" --cd-keyring "$W/cd.gpg" "$@" > "$W/$n.log" 2>&1
 }
-b pinned && bad "without --lab-key: a throwaway key cannot sign" ||
+# a release build needs --snapshot (FX-95, iso/tests/snapshot_test.sh); lab builds run without it
+SNAP=(--snapshot 20261122T000000Z)
+b pinned "${SNAP[@]}" && bad "without --lab-key: a throwaway key cannot sign" ||
     { grep -q 'signing with subkey F612214267D887A14FCB03FA8FB57350DD0CF4F7 failed' "$W/pinned.log" &&
         ok "without --lab-key: the pinned release subkey is required (a throwaway key cannot sign)" ||
         { bad "without --lab-key: pinned subkey message"; tail -3 "$W/pinned.log"; }; }
 grep -qE 'LAB ONLY|lab mode' "$W/pinned.log" && bad "without --lab-key: no lab mode in the log" || ok "without --lab-key: no lab mode in the log"
 for v in lab_key LAB_KEY TLANIA_LAB_KEY; do
     env "$v=$W/lab.pgp" bash "$d/iso/build-iso.sh" --no-container --stage iso --repo "$W/repo" \
-        --out "$W/out-env" --keys "$W/keys" --netinst "$W/net/$iso" --cd-keyring "$W/cd.gpg" \
+        --out "$W/out-env" --keys "$W/keys" --netinst "$W/net/$iso" --cd-keyring "$W/cd.gpg" "${SNAP[@]}" \
         > "$W/env.log" 2>&1 && bad "environment $v does not enable the lab mode" ||
         { grep -q 'signing with subkey F612214267D887A14FCB03FA8FB57350DD0CF4F7 failed' "$W/env.log" &&
             ok "environment $v does not enable the lab mode (pin still enforced)" ||
@@ -229,7 +231,7 @@ for f in SHA256SUMS packages.tsv tlania-0.1.0-alpha.1-amd64.iso; do
 done
 for f in LAB-ONLY.txt lab-only-SHA256SUMS tlania-0.1.0-alpha.1-lab-only-amd64.iso; do
     rm -rf "$W/out-mixed"; mkdir -p "$W/out-mixed"; : > "$W/out-mixed/$f"
-    b mixedrel --out "$W/out-mixed"
+    b mixedrel --out "$W/out-mixed" "${SNAP[@]}"
     grep -q "holds the lab" "$W/mixedrel.log" && ok "release mode: an --out holding the lab $f is refused" ||
         { bad "release mode: an --out holding the lab $f is refused"; tail -2 "$W/mixedrel.log"; }
 done

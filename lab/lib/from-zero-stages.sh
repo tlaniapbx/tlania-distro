@@ -10,7 +10,7 @@
 #              the netinst through verify_netinst of iso/lib/iso-build.sh (pinned Debian CD key)
 #   build      .github/ci/deb13.sh of every repository (the only build entry)
 #   repo       repo/collect.sh + repo/publish.sh (T16.2/T16.3: suite tlania-13-testing, main)
-#   iso        iso/build-iso.sh (T17.1)
+#   iso        iso/build-iso.sh (T17.1) --lab-key, --snapshot of the rc (TLANIA_DEBIAN_SNAPSHOT, FX-95)
 # The fz_* helpers below the stages are pure shell + coreutils so lab/tests can drive them.
 #
 # Variables set by from-zero.sh: FZ_DISTRO (the tlania-distro clone), FZ_WORK, FZ_SRC (clones),
@@ -128,6 +128,20 @@ fz_iso_key_ok() {
     fz_fail "$1 has no --lab-key mode; the lab-only key made in stage 6 cannot sign the ISO (the release subkey is pinned)"
 }
 
+# fz_rc_snapshot ISO_BUILD_LIB: the rc's Debian snapshot, TLANIA_DEBIAN_SNAPSHOT of
+# iso/lib/iso-build.sh (FX-95; the rc tag freezes it): exactly one YYYYMMDDTHHMMSSZ line, printed.
+# Checked in preflight and passed by stage 8 as build-iso.sh --snapshot, so the lab ISO resolves
+# the same Debian closure as the release build of that rc.
+fz_rc_snapshot() {
+    local v
+    v=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$1")
+    if [ "$(printf '%s' "$v" | grep -c .)" -ne 1 ] || ! [[ $v =~ ^[0-9]{8}T[0-9]{6}Z$ ]]; then
+        fz_fail "$1 has no single TLANIA_DEBIAN_SNAPSHOT=YYYYMMDDTHHMMSSZ line (the rc's Debian snapshot, FX-95)"
+        return 1
+    fi
+    printf '%s\n' "$v"
+}
+
 # fz_artifacts_ok DIR: the deb13.sh output holds .deb, .dsc, .buildinfo and .changes.
 fz_artifacts_ok() {
     local ext
@@ -177,6 +191,7 @@ fz_stage_preflight() {
     [ "$(id -u)" = 0 ] || fz_fail "from-zero runs as root on the disposable builder"
     fz_check_os_release /etc/os-release
     fz_iso_key_ok "$FZ_DISTRO/iso/build-iso.sh"
+    fz_rc_snapshot "$FZ_DISTRO/iso/lib/iso-build.sh" >/dev/null
     # the work tree holds only the tlania-distro clone and this run's log
     local extra
     extra=$(find "$FZ_WORK" -mindepth 1 -maxdepth 1 ! -name src ! -name run | head -5)
@@ -352,12 +367,14 @@ fz_stage_seam() {
 }
 
 fz_stage_iso() {
-    local keys=/dev/shm/tlania-fz-keys sub
+    local keys=/dev/shm/tlania-fz-keys sub snap
     fz_lab_key
     sub=$(cat "$GNUPGHOME/subkey.fpr")
     # build-iso.sh signs with its pinned release subkey unless --lab-key names the lab keyring
     # (uid "LAB ONLY ... .invalid", 14 days: lab_key_load of iso/lib/iso-build.sh checks it)
     fz_iso_key_ok "$FZ_DISTRO/iso/build-iso.sh"
+    # the Debian closure of the rc's snapshot, as the release build (FX-95)
+    snap=$(fz_rc_snapshot "$FZ_DISTRO/iso/lib/iso-build.sh")
     install -d -m 700 "$keys"
     (umask 077 && gpg --batch --armor --pinentry-mode loopback --passphrase-file "$GNUPGHOME/passphrase.txt" \
         --export-secret-subkeys "$sub!" > "$keys/tlania-signing-subkey-secret.asc")
@@ -365,7 +382,7 @@ fz_stage_iso() {
     trap 'rm -rf "$keys"' EXIT
     bash "$FZ_DISTRO/iso/build-iso.sh" --no-container --repo "$FZ_WORK/publish/debian" \
         --out "$FZ_RUN/iso" --keys "$keys" --netinst "$FZ_WORK/netinst/$(cat "$FZ_WORK/netinst/NAME")" \
-        --tag "$FZ_TAG" --work "$FZ_WORK/iso-work" --lab-key "$FZ_RUN/lab-keyring.pgp"
+        --tag "$FZ_TAG" --work "$FZ_WORK/iso-work" --lab-key "$FZ_RUN/lab-keyring.pgp" --snapshot "$snap"
     # lab outputs carry their own names (build-iso.sh --lab-key), never the release ones
     for f in lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv LAB-ONLY.txt; do
         [ -s "$FZ_RUN/iso/$f" ] || fz_fail "build-iso.sh left no $f"

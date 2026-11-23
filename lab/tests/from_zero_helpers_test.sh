@@ -92,6 +92,23 @@ st8=$(sed -n '/^fz_stage_iso()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
 printf '%s\n' "$st8" | grep -q -- '--lab-key "$FZ_RUN/lab-keyring.pgp"' &&
     ok "stage 8 runs build-iso.sh --lab-key with the stage 6 keyring" || bad "stage 8 --lab-key"
 printf '%s\n' "$st8" | grep -q 'LAB-ONLY.txt' && ok "stage 8 checks the LAB-ONLY marker" || bad "stage 8 marker check"
+# FX-95: the rc's Debian snapshot (TLANIA_DEBIAN_SNAPSHOT of iso/lib/iso-build.sh at the rc tag)
+printf '# x\nTLANIA_DEBIAN_SNAPSHOT=20261122T000000Z\n' > "$W/snap-ok.sh"
+printf '# x\n' > "$W/snap-none.sh"
+printf 'TLANIA_DEBIAN_SNAPSHOT=20261122\n' > "$W/snap-bad.sh"
+printf 'TLANIA_DEBIAN_SNAPSHOT=20261122T000000Z\nTLANIA_DEBIAN_SNAPSHOT=20261123T000000Z\n' > "$W/snap-two.sh"
+[ "$(fz_rc_snapshot "$W/snap-ok.sh")" = 20261122T000000Z ] && ok "fz_rc_snapshot reads the pinned stamp" || bad "fz_rc_snapshot reads the pinned stamp"
+for c in none bad two; do
+    fz_rc_snapshot "$W/snap-$c.sh" >/dev/null 2>"$W/snap.err" && bad "fz_rc_snapshot refuses a $c pin" ||
+        { grep -q 'TLANIA_DEBIAN_SNAPSHOT' "$W/snap.err" && ok "fz_rc_snapshot refuses a $c pin, naming it" || bad "fz_rc_snapshot $c message"; }
+done
+s=$(fz_rc_snapshot "$LAB_TOP/iso/lib/iso-build.sh") && ok "the real iso/lib/iso-build.sh pins the rc snapshot ($s)" ||
+    bad "the real iso/lib/iso-build.sh pins the rc snapshot"
+sed -n '/^fz_stage_preflight()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh" | head -6 | grep -q 'fz_rc_snapshot "$FZ_DISTRO/iso/lib/iso-build.sh"' &&
+    ok "preflight checks the rc snapshot pin before any work" || bad "preflight snapshot check"
+printf '%s\n' "$st8" | grep -q 'snap=$(fz_rc_snapshot "$FZ_DISTRO/iso/lib/iso-build.sh")' &&
+    printf '%s\n' "$st8" | grep -q -- '--snapshot "$snap"' &&
+    ok "stage 8 builds with the rc's snapshot (--snapshot from the pin)" || bad "stage 8 --snapshot"
 printf '%s\n' "$st8" | grep -q 'lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv' &&
     printf '%s\n' "$st8" | grep -q 'for f in SHA256SUMS packages.tsv SOURCES.md' &&
     ok "stage 8 expects the lab-only output names and refuses the release ones" || bad "stage 8 lab output names"
