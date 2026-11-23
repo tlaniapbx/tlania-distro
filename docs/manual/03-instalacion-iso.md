@@ -1,7 +1,7 @@
 # Instalación desde la ISO
 
 La ISO instala Tlania 0.1.0-alpha.2 completa **sin conexión a Internet**: el sistema base de
-Debian 13, Asterisk 24, PHP 8.4, MariaDB y todos los módulos de Tlania viajan en el propio disco.
+Debian 13, Asterisk 24, PHP 8.4, MariaDB 11.8 y todos los módulos de Tlania viajan en el propio disco.
 El instalador es el de Debian (debian-installer), con los valores de Tlania ya propuestos.
 
 > **Atención:** la instalación borra el disco que elija. Tlania 0.1.0-alpha.2 es una prueba de
@@ -47,10 +47,18 @@ El instalador propone los valores de Tlania; cada uno se puede cambiar.
 | Cargador de arranque | Si el instalador pregunta dónde instalar GRUB, elija el disco donde instaló Tlania |
 
 Los paquetes no se eligen: el instalador instala el sistema estándar de Debian, el servidor SSH y
-el metapaquete `tlania` desde el propio disco. No se pregunta por un espejo de red.
+el metapaquete `tlania` desde el propio disco. No se pregunta por un espejo de red. Antes de
+instalarlos aplica las actualizaciones de seguridad de Debian que trae el disco (`safe-upgrade`),
+así que el sistema queda al nivel de los paquetes de la ISO aunque no tenga red.
 
-En una máquina virtual de prueba (2 vCPU, sin red) la instalación tardó unos 36 minutos; el tiempo
-depende sobre todo de la velocidad del disco.
+Los paquetes de Debian del disco corresponden a una fecha fija del archivo de Debian
+(snapshot.debian.org); la fecha figura en la línea `# debian:` de `packages.tsv`, en la raíz de la
+ISO. Las actualizaciones posteriores llegan con `apt` cuando el equipo tiene red
+([Actualizaciones](14-actualizaciones.md)).
+
+En las máquinas virtuales de prueba (2 vCPU, 4 GB, disco de 20 GB, sin red) la instalación tardó
+entre 7 y 8 minutos y el primer arranque unos 2 minutos más; el tiempo depende sobre todo de la
+velocidad del disco.
 
 ## Qué deja instalado
 
@@ -90,7 +98,7 @@ atendida.
 Ejemplo de `tlania-answers.cfg` para un equipo sin red con el disco `/dev/vda` (cambie el disco,
 el nombre y las contraseñas):
 
-```
+```text
 d-i netcfg/enable boolean false
 d-i netcfg/get_hostname string tlania
 d-i netcfg/get_domain string localdomain

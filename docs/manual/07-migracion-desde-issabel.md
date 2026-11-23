@@ -73,21 +73,23 @@ La lista completa, con las rutas de origen y destino de cada elemento, está en 
 - **Una ventana sin llamadas en Tlania.** Asterisk se detiene durante la importación.
 - **`tlania-export` en el sistema antiguo.** Es un único script de bash sin dependencias de Tlania.
   Cópielo desde el Tlania nuevo (`/usr/bin/tlania-export`, paquete `tlania-framework`):
-  `scp <usuario>@<servidor>:/usr/bin/tlania-export /root/` y `chmod 0700 /root/tlania-export`.
-  Se ejecuta como `root`.
+  `scp <usuario>@<servidor>:/usr/bin/tlania-export /usr/local/sbin/` y
+  `chmod 0700 /usr/local/sbin/tlania-export` (un directorio que está en el `PATH` de `root`; no lo
+  copie a `/root/tlania-export`, que es el directorio de salida de los ejemplos). Se ejecuta como
+  `root`.
 
 ## 1. Exportar en el sistema antiguo
 
 Primero, una prueba que no escribe nada: lista cada elemento con su ruta de origen, su tamaño y las
 advertencias que tendría, y comprueba todas las condiciones.
 
-```
+```sh
 tlania-export --output /root/tlania-export --dry-run
 ```
 
 Después, la exportación:
 
-```
+```sh
 tlania-export --output /root/tlania-export
 ```
 
@@ -116,7 +118,7 @@ Opciones de `tlania-export` (texto de `tlania-export --help`):
 Cree el archivo de la frase de paso sin escribirla en la línea de comandos: ejecute
 `(umask 077; cat > /root/frase-export)`, escriba la frase, pulse Enter y después Ctrl+D. Luego:
 
-```
+```sh
 tlania-export --output /root/tlania-export --passphrase-file /root/frase-export
 ```
 
@@ -127,7 +129,7 @@ a la vista: `tlania-import` comprueba las sumas después de descifrar.
 
 En el sistema antiguo:
 
-```
+```sh
 (cd /root/tlania-export && sha256sum -c SHA256SUMS)
 ```
 
@@ -135,7 +137,7 @@ Cada línea debe terminar en `OK` (o `La suma coincide` con el sistema en españ
 directorio a Tlania; el acceso SSH como `root` suele estar cerrado en Debian, así que cópielo a un
 usuario normal:
 
-```
+```sh
 scp -rp /root/tlania-export <usuario>@<servidor>:
 ```
 
@@ -149,19 +151,19 @@ Como `root`. Primero la prueba, que no cambia nada: comprueba la exportación y 
 imprime por elemento lo que haría (cargar, renombrar, copiar a una ruta con su propietario,
 regenerar, solo informar, omitir), las advertencias de la exportación y las sentencias de renombre.
 
-```
+```sh
 tlania-import --dry-run /home/<usuario>/tlania-export
 ```
 
 Lea las líneas `WARNING` y `ITEM`. Después, la importación:
 
-```
+```sh
 tlania-import /home/<usuario>/tlania-export
 ```
 
 Con una exportación cifrada:
 
-```
+```sh
 tlania-import --passphrase-file /root/frase-export /home/<usuario>/tlania-export/tlania-export-<UTC>.tar.gpg
 ```
 
