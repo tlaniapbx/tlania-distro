@@ -792,7 +792,6 @@ como archivo propio:
 | `/etc/sasldb2` (cuentas SASL del correo) | módulo de correo |
 | `/etc/asterisk`, `/var/lib/asterisk`, `/var/spool/asterisk` (grabaciones, buzones), `/var/log/asterisk` | `install_amp`, Asterisk |
 | Buzones de Cyrus (`/var/spool/cyrus`, `/var/lib/cyrus`) | cyrus-imapd |
-| `/etc/fail2ban/jail.d/tlania-webmail.conf` (jail `roundcube-auth`) | `tlania-webmail-config` de tlania-email-admin (su `postrm purge` no lo borra todavía) |
 | `/root/.spamassassin` (vacío) | spamassassin, al ejecutarse como root |
 | Directorios vacíos `/srv/tftp`, `/usr/share/tlania`, `/var/www/db`, `/var/www/html` | tftpd-hpa (`/srv/tftp`); los otros quedan vacíos cuando dpkg ya no pudo borrarlos (aún tenían archivos de otro paquete al purgar su dueño) |
 
@@ -815,7 +814,7 @@ sudo mariadb -e "DROP DATABASE IF EXISTS asterisk; DROP DATABASE IF EXISTS aster
   DROP USER IF EXISTS 'asteriskuser'@'localhost'; DROP USER IF EXISTS 'roundcube'@'localhost';"
 sudo rm -f /etc/tlania.conf /etc/amportal.conf /etc/tlaniapbx.conf /etc/sasldb2
 sudo rm -rf /etc/ssl/tlania /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk \
-  /var/spool/cyrus /var/lib/cyrus /etc/fail2ban/jail.d/tlania-webmail.conf
+  /var/spool/cyrus /var/lib/cyrus
 ```
 
 El `postrm purge` de tlania-framework también sirve las peticiones de purga de los módulos que
