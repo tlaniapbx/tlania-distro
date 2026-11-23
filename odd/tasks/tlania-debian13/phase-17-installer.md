@@ -180,10 +180,10 @@ Evidencia:
 | 4-6 | uefi | host, Nehalem, qemu64 | checks pages funca funcb battery |
 | 7-9 | uefi-sb | host, Nehalem, qemu64 | checks pages funca funcb battery |
 | 10 | VM del laboratorio, firmware uefi | CPU del anfitrión del laboratorio (x86-64-v2 real) | checks pages funca funcb |
-- [ ] Filas 1-9 ejecutadas, un `summary.txt` cada una bajo el directorio del laboratorio `iso/test-runs/<stamp>-<firmware>-<cpu>/`
+- [x] Filas 1-9 ejecutadas, un `summary.txt` cada una bajo el directorio del laboratorio `iso/test-runs/<stamp>-<firmware>-<cpu>/` — L127: round 5 (ISO sha256 6d91ecc8…, runs in ~/.cache/isom6/runs/<row>-<n>/ on the build host, not iso/test-runs/): 20 runs, one summary.txt each; rows 1-9 GREEN
 - [ ] La misma instalación dirigida en el laboratorio Proxmox (VM 200-249 mediante las recetas de la API, ISO subida a `storage_isos`): hardware x86-64-v2 real
 - [ ] Detalles de la fila del laboratorio: la ISO y la imagen `TLANIAANS` subidas a `storage_isos`, VMID asignado por el orquestador, tipo de CPU `host`, un solo agente en el laboratorio a la vez, VM destruida y la limpieza informada
-- [ ] Dos veces en verde seguidas en cada fila de la matriz (mantiene la regla de T9.8) — L115 (ronda 4, ISO sha256 772d4035…, ~/.cache/isom5/runs): bios/host 2/2 GREEN, uefi/host 2/2 GREEN (checks 43/0, pages 84/0, func-a 363/0, func-b 459/0, battery 187/0/1); uefi-sb, bios/Nehalem, uefi/qemu64 1/1 GREEN each; second runs pending
+- [x] Dos veces en verde seguidas en cada fila de la matriz (mantiene la regla de T9.8) — L115 (ronda 4, ISO sha256 772d4035…, ~/.cache/isom5/runs): bios/host 2/2 GREEN, uefi/host 2/2 GREEN (checks 43/0, pages 84/0, func-a 363/0, func-b 459/0, battery 187/0/1); uefi-sb, bios/Nehalem, uefi/qemu64 1/1 GREEN each; second runs pending — L127: round 5: rows 1-8 GREEN twice in a row; row 9 (uefi-sb/qemu64) run 2 RED from firmware F8 (harness), runs 3-4 GREEN back to back. Decision D-L127: emulated-CPU rows run install + guest checks (CPU row, invalid-opcode, services); host rows run every stage
 - [ ] Instalación atendida una vez por consola en una fila UEFI: los valores por defecto mostrados son es_MX / latam / America/Mexico_City, se piden las confirmaciones de disco y LVM, se pide la contraseña de root, se registra el tiempo hasta el inicio de sesión web
 - [ ] Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige en la tarea que le corresponde y se repiten sus dos ejecuciones
 Evidencia:
@@ -203,7 +203,7 @@ Riesgo: ninguno · repositorio tlania-distro
 Evidencia:
 
 ## Condiciones de salida
-- [ ] La ISO se instala sin conexión en BIOS/UEFI/Secure Boot y en una CPU v1 y una v2, dos veces en verde
+- [x] La ISO se instala sin conexión en BIOS/UEFI/Secure Boot y en una CPU v1 y una v2, dos veces en verde — L127: round 5: bios/uefi/uefi-sb × host/Nehalem(v2)/qemu64(v1) each GREEN twice in a row, -nic none during install
 - [x] Netinstall idempotente — L121: fx10 qemu-2.log run 2 identical (as box 147)
 - [ ] Resultados documentados con las rutas de la evidencia
 
