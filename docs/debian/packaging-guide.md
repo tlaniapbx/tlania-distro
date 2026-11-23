@@ -1058,6 +1058,7 @@ conjunto real); `dpkg-trigger` fuera de una ejecución de dpkg falla sin `--by-p
 | `.github/ci/siblings` | escritor | repositorios hermanos cuyos paquetes se construyen e instalan antes (orden de construcción), sin lintian | cuando `Depends` nombra un paquete de otro repositorio de Tlania |
 | `.github/ci/noinstall` | escritor | binarios construidos y probados pero no instalados | metapaquetes o binarios cuyas dependencias no están en la CI |
 | `.github/ci/prebuild` | escritor | ejecutable que prepara un árbol aparte (quilt) | solo `tlania-asterisk` |
+| `.github/ci/timeouts` | escritor | `<ruta> <segundos>  # motivo`: límite de tiempo propio de una prueba (sin línea: 600 s); la prueba que lo supera se mata y cuenta como fallo | pruebas lentas en un host con HDD (`tlania-framework`: exportación, importación, ciclo de vida con disparadores) |
 
 `siblings` y `noinstall` no figuran en la lista de superficies de T15.4 (solo
 `{deps,skip,asroot}`): el padre los añade a la superficie de cada escritor (sección 11). Un
@@ -1108,7 +1109,10 @@ tlania-framework       # Depends: tlania-framework (module trigger, D25)
    instalado.
 6. Pruebas: `find` de `*_test.php`, `*_test.sh`, `check-*.sh`, `check_*.sh`, `test_*.py`,
    `*_test.lua` en todo el repositorio, ordenadas; como usuario `ci` (`sudo -u ci -H env
-   HOME=/home/ci TLANIA_DEB_DIR=…`), o como root si están en `asroot`; 600 s por prueba.
+   HOME=/home/ci TLANIA_DEB_DIR=…`), o como root si están en `asroot`; 600 s por prueba, o lo
+   que diga `.github/ci/timeouts` para esa prueba (FX-04). Una prueba matada por el límite sale
+   como `FAIL <prueba> (killed after the N s limit, .github/ci/timeouts)`; un valor que no es un
+   entero positivo detiene la CI antes de las pruebas.
    `TLANIA_DEB_DIR` = `ci-out/` (los `.deb` propios; los de hermanos en `ci-out/siblings/`).
 7. Sin systemd como PID 1: `deb-systemd-invoke` no hace nada y no falla.
 8. No ejecuta piuparts (sección 8.2).
