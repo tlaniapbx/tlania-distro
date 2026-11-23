@@ -13,6 +13,10 @@
 #   TLANIA_PASSPHRASE_FILE  passphrase of that subkey (mode 0600, inside GNUPGHOME in CI)
 #   TLANIA_KEYRING          public keyring as shipped by tlania-archive-keyring (binary or armored)
 #   GNUPGHOME               holds the secret signing subkey; gpg.conf with the SHA-512 lines
+# Optional:
+#   TLANIA_FIRST_RELEASE    true only for the very first publication: the one case in which
+#                           TLANIA_PUBLISH_ROOT may be empty (testing only). Default false: an
+#                           empty tree is refused, and true is refused on a published tree.
 #
 # State between runs: the aptly database is not needed. Each run rebuilds the local repository
 # from the files of the current snapshot (listed in the signed manifests/<snapshot>.txt of the
@@ -61,6 +65,7 @@ FPR=$(echo "$TLANIA_SIGNING_KEY_FPR" | tr -d ' ' | tr '[:lower:]' '[:upper:]')
 [[ $FPR =~ ^[0-9A-F]{40}$ ]] || die "TLANIA_SIGNING_KEY_FPR is not a 40-hex fingerprint"
 [ -r "$TLANIA_PASSPHRASE_FILE" ] || die "passphrase file not readable"
 [ -s "$TLANIA_KEYRING" ] || die "public keyring not found: $TLANIA_KEYRING"
+FIRST=${TLANIA_FIRST_RELEASE:-false}
 abs() { realpath -m -- "$1"; }
 ROOT=$(abs "$TLANIA_PUBLISH_ROOT")
 ADB=$(abs "$TLANIA_APTLY_ROOT")
@@ -96,12 +101,18 @@ verify "$tmp/probe.sig" "$tmp/probe" || die "the public keyring does not verify 
 gpg --list-packets "$tmp/probe.sig" 2>/dev/null | grep -q 'digest algo 10' || die "signature is not SHA-512"
 
 # --- published state: trusted only through the signed release manifest ------------------------
+# An empty tree (nothing but .nojekyll) is a first release only when the caller says so: a fetch
+# of the published tree that failed must never look like a first release (FX-37).
 MAN=$ROOT/release-manifest.txt
 cur_testing="" cur_stable=""
-if [ -e "$ROOT/debian/dists" ] || [ -e "$MAN" ]; then
+case $FIRST in true | false) ;; *) die "TLANIA_FIRST_RELEASE must be true or false (got '$FIRST')" ;; esac
+if [ -n "$(find "$ROOT" -mindepth 1 -maxdepth 1 ! -name .nojekyll -print -quit 2>/dev/null)" ]; then
+    [ "$FIRST" = false ] || die "TLANIA_FIRST_RELEASE=true but $ROOT already holds a published tree"
     verify "$MAN.asc" "$MAN" || die "release-manifest.txt missing or its signature does not verify; refusing to build on this tree"
     cur_testing=$(sed -n "s/^$TESTING: //p" "$MAN")
     cur_stable=$(sed -n "s/^$STABLE: //p" "$MAN")
+elif [ "$cmd" != testing ] || [ "$FIRST" != true ]; then
+    die "the published tree $ROOT is empty: a later release never starts from an empty tree; set TLANIA_FIRST_RELEASE=true only for the first release (testing)"
 fi
 
 manifest_files() { # <snapshot>: pool files of a published snapshot (signature and checksums verified)

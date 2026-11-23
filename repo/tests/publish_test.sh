@@ -50,9 +50,26 @@ refuse "a --skip-signing argument is refused" "$pub" --skip-signing testing s0 "
 refuse "missing signing key refused" env TLANIA_SIGNING_KEY_FPR=0123456789ABCDEF0123456789ABCDEF01234567 "$pub" testing s0 "$W/in1"
 if [ ! -e "$W/tree/debian" ]; then ok "refusals published nothing"; else bad "refusals published nothing"; fi
 
+# --- an empty tree is a first release only when the caller says so (FX-37) ---------------------
+refuse "empty tree without TLANIA_FIRST_RELEASE refused (a failed fetch must not look like a first release)" \
+    "$pub" testing s1 "$W/in1"
+refuse "empty tree with TLANIA_FIRST_RELEASE=false refused" env TLANIA_FIRST_RELEASE=false "$pub" testing s1 "$W/in1"
+refuse "TLANIA_FIRST_RELEASE=yes (not true/false) refused" env TLANIA_FIRST_RELEASE=yes "$pub" testing s1 "$W/in1"
+mkdir -p "$W/tree" && touch "$W/tree/.nojekyll"
+refuse "a tree holding only .nojekyll is empty: refused without TLANIA_FIRST_RELEASE" "$pub" testing s1 "$W/in1"
+if [ ! -e "$W/tree/debian" ] && [ ! -e "$W/tree/release-manifest.txt" ]; then ok "the empty-tree refusals published nothing"
+else bad "the empty-tree refusals published nothing"; fi
+mkdir -p "$W/junk" && echo x > "$W/junk/index.html"
+refuse "a non-empty tree without release-manifest.txt refused, even as first release" \
+    env TLANIA_PUBLISH_ROOT="$W/junk" TLANIA_FIRST_RELEASE=true "$pub" testing s1 "$W/in1"
+
 # --- first publication -----------------------------------------------------------------------
-if "$pub" testing s1 "$W/in1" > "$W/s1.log" 2>&1; then ok "publish.sh testing s1 exits 0"
-else bad "publish.sh testing s1 exits 0"; tail -20 "$W/s1.log"; fi
+if TLANIA_FIRST_RELEASE=true "$pub" testing s1 "$W/in1" > "$W/s1.log" 2>&1; then ok "publish.sh testing s1 (TLANIA_FIRST_RELEASE=true) exits 0"
+else bad "publish.sh testing s1 (TLANIA_FIRST_RELEASE=true) exits 0"; tail -20 "$W/s1.log"; fi
+refuse "TLANIA_FIRST_RELEASE=true on a published tree refused" env TLANIA_FIRST_RELEASE=true "$pub" testing s1b "$W/in2"
+# a later release whose fetch of the published tree came back empty (the FX-37 failure mode)
+refuse "a later release into an empty tree is refused" env TLANIA_PUBLISH_ROOT="$W/tree-lost" "$pub" testing s1c "$W/in2"
+if [ ! -e "$W/tree-lost/debian" ]; then ok "the refused later release wrote no tree"; else bad "the refused later release wrote no tree"; fi
 
 # tree-level checks shared with tree_check.sh (lib.sh: tree_checks)
 tree_checks "$W/tree" "$W/keyring.pgp" "$PRI" s1 "$W/other-keyring.pgp"

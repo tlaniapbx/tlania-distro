@@ -117,4 +117,252 @@ else bad "job verify installs tlania-release with apt-get install ./file"; fi
 # 10. no lab address
 if grep -qE '172\.16\.|192\.168\.' "$wf"; then bad "no lab address in the workflow"; else ok "no lab address in the workflow"; fi
 
+# --- behaviour of the release steps (FX-37, FX-38, FX-40, FX-42) -------------------------------
+# The run: scripts of the workflow are extracted and executed against stub gh/git commands, so
+# what is checked is the script GitHub runs, not a copy of it.
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+
+# step_script <step name>: the run: | block of that step, indentation removed
+step_script() {
+    awk -v n="$1" '
+        r { if ($0 ~ /^[ ]*$/) {print ""; next}
+            match($0, /^ */); if (ind < 0) ind = RLENGTH
+            if (RLENGTH < ind) exit
+            print substr($0, ind + 1); next }
+        f && /^ *- (name|uses):/ {exit}
+        f && /^ +run: \|/ {r = 1; ind = -1; next}
+        /^ *- name: / { s = $0; sub(/^ *- name: /, "", s); if (s == n) f = 1 }' "$wf"
+}
+# wf_env <name>: value of a workflow-level env entry (single-quoted values unquoted)
+wf_env() {
+    awk -v n="$1" '/^env:/ {e = 1; next} e && /^[^ #]/ {e = 0}
+        e && $1 == n ":" {v = $0; sub(/^[^:]*: */, "", v); gsub(/^'\''|'\''$/, "", v); print v; exit}' "$wf"
+}
+
+OWNER=$(wf_env OWNER)
+TAG_RE=$(wf_env TAG_RE)
+if [ "$OWNER" = tlaniapbx ]; then ok "workflow env OWNER is tlaniapbx (FX-41)"; else bad "workflow env OWNER is tlaniapbx (got '$OWNER')"; fi
+if grep -q tlaniapbx "$wf"; then bad "no tlaniapbx/ left in the workflow (FX-41)"; else ok "no tlaniapbx/ left in the workflow (FX-41)"; fi
+if grep -qE '\b21 (code )?repositories' "$wf"; then bad "no '21 repositories' in the workflow (FX-43)"; else ok "no '21 repositories' in the workflow (FX-43)"; fi
+check "the workflow names the 22 repositories (FX-43)" grep -qE '22 (code )?repositories' "$wf"
+check "the artifacts token scope names tlania-sounds-es-mx (FX-43)" grep -q 'tlania-sounds-es-mx' "$wf"
+n=$(grep -vcE '^\s*(#|$)' "$top/repo/components.list")
+if [ "$n" = 22 ]; then ok "repo/components.list lists 22 repositories"; else bad "repo/components.list lists 22 repositories (got $n)"; fi
+
+# FX-38: tag name pattern
+if [ -n "$TAG_RE" ]; then ok "workflow env TAG_RE is set"; else bad "workflow env TAG_RE is set"; fi
+for t in v0.1.0-alpha.1 tlania-0.1.0-alpha.1-rc1 v1.2.3 v0.2.0-beta.2-rc3; do
+    if [ -n "$TAG_RE" ] && [[ $t =~ $TAG_RE ]]; then ok "TAG_RE accepts release tag $t"; else bad "TAG_RE accepts release tag $t"; fi
+done
+for t in main debian13 HEAD el10-final pre-rename 0123456789abcdef0123456789abcdef01234567 0123abc \
+         'v0.1.0;x' 'v0.1.0 ' refs/tags/v0.1.0 v0.1 '../v0.1.0'; do
+    if [ -n "$TAG_RE" ] && ! [[ $t =~ $TAG_RE ]]; then ok "TAG_RE refuses '$t'"; else bad "TAG_RE refuses '$t'"; fi
+done
+
+# FX-38: the inputs step refuses a bad tag and any ref of tlania-distro but main or a release tag
+s=$W/inputs.sh
+step_script 'Check inputs and the ref this workflow runs from' > "$s"
+if [ -s "$s" ]; then ok "step 'Check inputs and the ref this workflow runs from' exists"
+else bad "step 'Check inputs and the ref this workflow runs from' exists"; fi
+inputs() { # <tag> <channel> <ref>
+    env TAG="$1" CHANNEL="$2" RUN_REF="$3" TAG_RE="$TAG_RE" bash --noprofile --norc -eo pipefail "$s"
+}
+check "inputs: v0.1.0-alpha.1 from refs/heads/main accepted" inputs v0.1.0-alpha.1 testing refs/heads/main
+check "inputs: run from a release tag of tlania-distro accepted" inputs v0.1.0-alpha.1 testing refs/tags/v0.1.0-alpha.1
+refuse "inputs: run from another branch of tlania-distro refused" inputs v0.1.0-alpha.1 testing refs/heads/feature
+refuse "inputs: run from a pull request ref refused" inputs v0.1.0-alpha.1 testing refs/pull/1/merge
+refuse "inputs: run from a non-release tag of tlania-distro refused" inputs v0.1.0-alpha.1 testing refs/tags/el10-final
+refuse "inputs: tag 'main' (a branch) refused" inputs main testing refs/heads/main
+refuse "inputs: a commit SHA as tag refused" inputs 0123456789abcdef0123456789abcdef01234567 testing refs/heads/main
+refuse "inputs: stable with an alpha tag refused (D21)" inputs v0.1.0-alpha.1 stable refs/heads/main
+
+# FX-38 / FX-37 / FX-40: the network step against stub gh and git
+s=$W/download.sh
+step_script 'Download the deb13 artifacts of the tagged commits' > "$s"
+if [ -s "$s" ]; then ok "step 'Download the deb13 artifacts of the tagged commits' exists"
+else bad "step 'Download the deb13 artifacts of the tagged commits' exists"; fi
+# shellcheck disable=SC2016
+if grep -q 'commits/\$TAG' "$s"; then bad "the tag is not resolved through commits/\$TAG (accepts branches and SHAs)"
+else ok "the tag is not resolved through commits/\$TAG (accepts branches and SHAs)"; fi
+# shellcheck disable=SC2016
+check "the tag is resolved through git/ref/tags/\$TAG" grep -q 'git/ref/tags/\$TAG' "$s"
+# shellcheck disable=SC2016
+if grep -qE 'x-access-token:|\$GH_TOKEN@|\$\{GH_TOKEN\}@' "$s"; then bad "the artifacts token never appears in a URL (FX-40)"
+else ok "the artifacts token never appears in a URL (FX-40)"; fi
+if grep -qE 'ls-remote[^|]*2>/dev/null' "$s"; then bad "git ls-remote errors are not hidden (FX-37)"; else ok "git ls-remote errors are not hidden (FX-37)"; fi
+REAL_GIT=$(command -v git)
+SHA_C=1111111111111111111111111111111111111111
+SHA_T=2222222222222222222222222222222222222222
+mkdir -p "$W/stub"
+cat > "$W/stub/gh" <<'EOF'
+#!/bin/bash
+# stub of gh: the GitHub API answers of one repository set; prints what --jq would select
+echo "gh $*" >> "$STUB_LOG"
+case "$1 $2" in
+    "api repos/$STUB_OWNER/"*)
+        p=${2#repos/$STUB_OWNER/*/}
+        case $p in
+            "git/ref/tags/$STUB_TAG")
+                if [ "${STUB_ANNOTATED:-no}" = yes ]; then printf 'refs/tags/%s\ttag\t%s\n' "$STUB_TAG" "$SHA_T"
+                else printf 'refs/tags/%s\tcommit\t%s\n' "$STUB_TAG" "$SHA_C"; fi ;;
+            "git/tags/$SHA_T") printf 'commit\t%s\n' "$SHA_C" ;;
+            "commits/"*) printf '%s\n' "$SHA_C" ;;   # what the old resolution accepted for any ref
+            *) echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;
+        esac ;;
+    "run list") echo 4242 ;;
+    "run download")
+        while [ $# -gt 0 ]; do [ "$1" = -D ] && d=$2; shift; done
+        mkdir -p "$d" && touch "$d/x_1.0_all.deb" ;;
+    *) echo "gh stub: unexpected: $*" >&2; exit 1 ;;
+esac
+EOF
+cat > "$W/stub/git" <<'EOF'
+#!/bin/bash
+# stub of git: ls-remote/clone of the published tree; records argv and checks that the token
+# reaches git only through the credential helper of the environment
+echo "git $*" >> "$STUB_LOG"
+case $1 in
+    ls-remote)
+        printf 'protocol=https\nhost=github.com\npath=%s/tlania-repo.git\n\n' "$STUB_OWNER" |
+            "$REAL_GIT" credential fill 2>/dev/null | grep -qx "password=$GH_TOKEN" && echo "credential-helper-ok" >> "$STUB_LOG"
+        case $STUB_LS in
+            fail) echo "fatal: Authentication failed for 'https://github.com/$STUB_OWNER/tlania-repo.git/'" >&2; exit 128 ;;
+            empty) exit 0 ;;
+            full) printf '%s\tHEAD\n%s\trefs/heads/main\n' "$SHA_C" "$SHA_C" ;;
+        esac ;;
+    clone)
+        for d; do :; done
+        mkdir -p "$d/.git" "$d/debian/dists" && echo "tlania-13-testing: v0.0.9" > "$d/release-manifest.txt" ;;
+    *) exec "$REAL_GIT" "$@" ;;
+esac
+EOF
+chmod +x "$W/stub/gh" "$W/stub/git"
+mkdir -p "$W/ws/tlania-distro/repo"
+printf '# test\ntlania-fx-one\ntlania-fx-two\n' > "$W/ws/tlania-distro/repo/components.list"
+TOKEN=ghp_stubtoken0123456789
+# download <tag> <ls-remote: fail|empty|full> [annotated: yes|no]; leaves $W/rt (RUNNER_TEMP)
+download() {
+    rm -rf "$W/rt" && mkdir -p "$W/rt" && : > "$W/stub.log"
+    (cd "$W/ws" && env -u GIT_CONFIG_COUNT PATH="$W/stub:$PATH" HOME="$W/home" GIT_CONFIG_NOSYSTEM=1 \
+        STUB_LOG="$W/stub.log" STUB_OWNER=tlaniapbx STUB_TAG=v0.1.0-alpha.1 STUB_LS="$2" STUB_ANNOTATED="${3:-no}" \
+        SHA_C=$SHA_C SHA_T=$SHA_T REAL_GIT="$REAL_GIT" RUNNER_TEMP="$W/rt" OWNER="$OWNER" TAG="$1" GH_TOKEN=$TOKEN \
+        bash --noprofile --norc -eo pipefail "$s") > "$W/download.out" 2>&1
+}
+mkdir -p "$W/home"
+if download v0.1.0-alpha.1 full; then ok "download: tag + published tree reachable -> exit 0"
+else bad "download: tag + published tree reachable -> exit 0"; cat "$W/download.out"; fi
+check "download: the tag is looked up as refs/tags only (git/ref/tags/<tag>)" grep -q "^gh api repos/tlaniapbx/tlania-fx-one/git/ref/tags/v0.1.0-alpha.1 " "$W/stub.log"
+check "download: the deb13 run is looked up for the tag's commit" grep -q -- "--commit $SHA_C" "$W/stub.log"
+check "download: the published tree is copied to tree-before" test -f "$W/rt/tree-before/release-manifest.txt"
+if [ ! -e "$W/rt/tree-before/.git" ]; then ok "download: tree-before has no .git"; else bad "download: tree-before has no .git"; fi
+if grep -q "$TOKEN" "$W/stub.log"; then bad "download: the token is in no gh/git command line (FX-40)"
+else ok "download: the token is in no gh/git command line (FX-40)"; fi
+check "download: git authenticates through the credential helper (FX-40)" grep -qx credential-helper-ok "$W/stub.log"
+check "download: git ls-remote/clone use https://github.com/tlaniapbx/tlania-repo.git" grep -q '^git ls-remote https://github.com/tlaniapbx/tlania-repo.git' "$W/stub.log"
+if download v0.1.0-alpha.1 full yes && grep -q -- "--commit $SHA_C" "$W/stub.log"; then ok "download: an annotated tag is peeled to its commit"
+else bad "download: an annotated tag is peeled to its commit"; cat "$W/download.out"; fi
+refuse "download: a name that is no tag (a branch, a SHA) is refused" download main full
+if ! download v0.1.0-alpha.1 fail; then ok "download: git ls-remote failure fails the job (FX-37)"
+else bad "download: git ls-remote failure fails the job (FX-37)"; fi
+if [ -z "$(ls -A "$W/rt/tree-before" 2>/dev/null)" ] && ! grep -q '^git clone' "$W/stub.log"; then ok "download: after a failed ls-remote nothing is cloned"
+else bad "download: after a failed ls-remote nothing is cloned"; fi
+check "download: empty published repository (ls-remote exit 0, no output) -> exit 0, decided by the next step" download v0.1.0-alpha.1 empty
+if [ -z "$(ls -A "$W/rt/tree-before" 2>/dev/null)" ]; then ok "download: empty repository leaves tree-before empty"; else bad "download: empty repository leaves tree-before empty"; fi
+
+# FX-37: an empty published tree only with first_release: true
+# shellcheck disable=SC2016 # awk program
+check "input first_release declared" awk '/^    inputs:/ {p = 1; next} p && $1 == "first_release:" {f = 1} END {exit !f}' "$wf"
+if awk '/^      first_release:/ {p = 1; next} p && /^      [a-z_]+:/ {p = 0} p && /default: false/ {f = 1} END {exit !f}' "$wf"; then
+    ok "first_release defaults to false"; else bad "first_release defaults to false"; fi
+s=$W/first.sh
+step_script 'Check the published tree against first_release' > "$s"
+if [ -s "$s" ]; then ok "step 'Check the published tree against first_release' exists"
+else bad "step 'Check the published tree against first_release' exists"; fi
+first() { # <first_release> <tree-before state: empty|nojekyll|tree|junk>
+    rm -rf "$W/rt" && mkdir -p "$W/rt/tree-before"
+    case $2 in
+        nojekyll) touch "$W/rt/tree-before/.nojekyll" ;;
+        tree) touch "$W/rt/tree-before/.nojekyll"; echo "tlania-13-testing: v0.0.9" > "$W/rt/tree-before/release-manifest.txt" ;;
+        junk) touch "$W/rt/tree-before/index.html" ;;
+    esac
+    env RUNNER_TEMP="$W/rt" FIRST_RELEASE="$1" bash --noprofile --norc -eo pipefail "$s"
+}
+refuse "empty published tree without first_release refused (FX-37)" first false empty
+refuse "published tree with only .nojekyll without first_release refused" first false nojekyll
+check "empty published tree with first_release: true accepted" first true empty
+refuse "first_release: true on an existing published tree refused" first true tree
+check "existing published tree without first_release accepted" first false tree
+refuse "a published tree without release-manifest.txt refused" first false junk
+
+# FX-39: signing home on /dev/shm, pinned tools
+pubj=$(echo "$ann" | awk -F'\t' '$1 == "publish" {print $3}')
+if echo "$pubj" | grep -q 'mktemp -d /tmp/tlania-gnupg'; then bad "GNUPGHOME is not created in /tmp (FX-39)"; else ok "GNUPGHOME is not created in /tmp (FX-39)"; fi
+check "GNUPGHOME (and the passphrase file in it) is created on /dev/shm (FX-39)" grep -q '/dev/shm' <<< "$pubj"
+for p in aptly=1.6.1+ds1-3 gnupg=2.4.7-21+deb13u1 gpg=2.4.7-21+deb13u1+b5 gpg-agent=2.4.7-21+deb13u1+b5 gpgv=2.4.7-21+deb13u1+b5 dpkg-dev=1.22.22; do
+    check "job publish installs $p (versions of tlania/deb-build:13, FX-39)" grep -qF -- " $p" <<< "$pubj"
+done
+
+# FX-40: deploy pins github.com's host keys and tolerates an unchanged tree
+depj=$(echo "$ann" | awk -F'\t' '$1 == "deploy" {print $3}')
+if echo "$depj" | grep -q 'accept-new'; then bad "deploy does not use StrictHostKeyChecking=accept-new (FX-40)"; else ok "deploy does not use StrictHostKeyChecking=accept-new (FX-40)"; fi
+check "deploy uses StrictHostKeyChecking=yes" grep -q 'StrictHostKeyChecking=yes' <<< "$depj"
+check "deploy uses its own UserKnownHostsFile" grep -q 'UserKnownHostsFile=' <<< "$depj"
+# GitHub's published SHA256 fingerprints (docs.github.com "GitHub's SSH key fingerprints",
+# api.github.com/meta ssh_key_fingerprints, checked 2026-11-22)
+declare -A GHFP=([ssh-ed25519]=+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
+                 [ecdsa-sha2-nistp256]=p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM
+                 [ssh-rsa]=uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s)
+kh=$(echo "$depj" | grep -E '^\s*github\.com (ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) ' | sed 's/^ *//')
+for t in ssh-ed25519 ecdsa-sha2-nistp256 ssh-rsa; do
+    blob=$(echo "$kh" | awk -v t="$t" '$2 == t {print $3}')
+    hex=$(printf '%s' "$blob" | base64 -d 2>/dev/null | sha256sum | cut -d' ' -f1)
+    esc=""
+    for ((i = 0; i < ${#hex}; i += 2)); do esc+="\\x${hex:i:2}"; done
+    # shellcheck disable=SC2059 # the format is the \x escapes built here
+    fp=$(printf "$esc" | base64 | tr -d '=')
+    if [ -n "$blob" ] && [ "$fp" = "${GHFP[$t]}" ]; then ok "deploy known_hosts: github.com $t = SHA256:${GHFP[$t]}"
+    else bad "deploy known_hosts: github.com $t = SHA256:${GHFP[$t]} (got '${fp:-none}')"; fi
+done
+nk=$(echo "$kh" | grep -c .)
+if [ "$nk" = 3 ]; then ok "deploy known_hosts holds exactly GitHub's three host keys"; else bad "deploy known_hosts holds exactly GitHub's three host keys (got $nk)"; fi
+
+s=$W/deploy.sh
+step_script "Push the tree to $OWNER/tlania-repo (the only step with write access)" > "$s"
+if [ -s "$s" ]; then ok "deploy push step exists"; else bad "deploy push step exists"; fi
+cat > "$W/stub/gitd" <<'EOF'
+#!/bin/bash
+# stub of git for the deploy step: the site repository is a local bare repository
+a=()
+for x in "$@"; do [ "$x" = "git@github.com:$STUB_OWNER/tlania-repo.git" ] && x=file://$STUB_REMOTE; a+=("$x"); done
+echo "git ${a[*]}" >> "$STUB_LOG"
+exec "$REAL_GIT" "${a[@]}"
+EOF
+chmod +x "$W/stub/gitd"
+mkdir -p "$W/dstub" && ln -sf "$W/stub/gitd" "$W/dstub/git"
+# deploy <first_release> <ref>: pushes $W/drt/tree to the bare repository $W/site.git
+deploy() {
+    : > "$W/stub.log"
+    env PATH="$W/dstub:$PATH" HOME="$W/home" GIT_CONFIG_NOSYSTEM=1 STUB_LOG="$W/stub.log" STUB_OWNER=tlaniapbx \
+        STUB_REMOTE="$W/site.git" REAL_GIT="$REAL_GIT" RUNNER_TEMP="$W/drt" OWNER="$OWNER" TAG=v0.1.0-alpha.1 \
+        FIRST_RELEASE="$1" RUN_REF="$2" TLANIA_REPO_DEPLOY_KEY=not-a-key \
+        bash --noprofile --norc -eo pipefail "$s" > "$W/deploy.out" 2>&1
+}
+commits() { "$REAL_GIT" --git-dir="$W/site.git" rev-list --count main 2>/dev/null || echo 0; }
+"$REAL_GIT" init -q --bare -b main "$W/site.git"
+mkdir -p "$W/drt/tree/debian" && echo one > "$W/drt/tree/debian/a"
+refuse "deploy: empty site repository without first_release refused (FX-37)" deploy false refs/heads/main
+if [ "$(commits)" = 0 ]; then ok "deploy: the refused run pushed nothing"; else bad "deploy: the refused run pushed nothing"; fi
+refuse "deploy: run from another branch of tlania-distro refused (FX-38)" deploy true refs/heads/feature
+if deploy true refs/heads/main && [ "$(commits)" = 1 ]; then ok "deploy: first release into the empty site repository -> one commit"
+else bad "deploy: first release into the empty site repository -> one commit"; cat "$W/deploy.out"; fi
+refuse "deploy: first_release: true on a site repository with commits refused" deploy true refs/heads/main
+if deploy false refs/heads/main && [ "$(commits)" = 1 ]; then ok "deploy: unchanged tree -> exit 0, no new commit (FX-40)"
+else bad "deploy: unchanged tree -> exit 0, no new commit (FX-40)"; cat "$W/deploy.out"; fi
+check "deploy: the unchanged tree is logged as nothing to commit" grep -qi 'nothing to commit' "$W/deploy.out"
+echo two > "$W/drt/tree/debian/b"
+if deploy false refs/tags/v0.1.0-alpha.1 && [ "$(commits)" = 2 ]; then ok "deploy: changed tree -> one more commit"
+else bad "deploy: changed tree -> one more commit"; cat "$W/deploy.out"; fi
+check "deploy: .nojekyll is published" sh -c "'$REAL_GIT' --git-dir='$W/site.git' ls-tree --name-only main | grep -qx .nojekyll"
+
 summary

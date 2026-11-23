@@ -5,7 +5,7 @@
 # Runs on the host (needs docker and python3):
 #   DOCKER="sudo docker" bash repo/tests/client_test.sh
 # 1. publish_test.sh in tlania/deb-build:13 builds and signs a fixture tree with a throwaway key
-#    and exports it; 2. the tree and three tampered copies are served by python3 http.server bound
+#    and exports it; 2. the tree and four tampered copies are served by python3 http.server bound
 #    to 127.0.0.1; 3. a throwaway debian:13 container (--network host, removed at the end) adds
 #    the throwaway public key through deb822 Signed-By and runs apt-get update / install.
 set -u
@@ -38,6 +38,23 @@ cp -a "$W/export/tree" "$W/www/release-unsigned"
 d=$W/www/release-unsigned/debian/dists/tlania-13-testing
 rm "$d/InRelease"
 sed -i 's/^Label: Tlania$/Label: Tlania-changed/' "$d/Release"
+# Packages changed (same size, every compressed copy rebuilt from it) while InRelease stays the
+# signed original: the signature is good, the index hash is not (FX-42)
+cp -a "$W/export/tree" "$W/www/packages-tampered"
+d=$W/www/packages-tampered/debian/dists/tlania-13-testing/main/binary-amd64
+sed -i 's/^Description: Tlania repository test fixture$/Description: Tlania repository test fixturX/' "$d/Packages"
+for z in "$d"/Packages.*; do
+    case $z in
+        *.gz) gzip -9n < "$d/Packages" > "$z" ;;
+        *.bz2) bzip2 -9 < "$d/Packages" > "$z" ;;
+        *.xz) xz -9 < "$d/Packages" > "$z" ;;
+        *) rm -f "$z" ;;
+    esac
+done
+if grep -q 'fixturX' "$d/Packages" && cmp -s "$W/export/tree/debian/dists/tlania-13-testing/InRelease" \
+       "$W/www/packages-tampered/debian/dists/tlania-13-testing/InRelease"; then
+    ok "packages-tampered copy: Packages changed, InRelease unchanged"
+else bad "packages-tampered copy: Packages changed, InRelease unchanged"; fi
 cp "$W/export/keyring.pgp" "$W/export/other-keyring.pgp" "$W/www/"
 
 port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
@@ -92,6 +109,12 @@ upd; r=$?; grep -qiE 'signature|NO_PUBKEY|BADSIG' /tmp/u.log; s=$?
 [ $r -ne 0 ] && [ $s -eq 0 ]; say $? "Release replaced without re-signing: update fails with a signature error"
 apt-get install -y tlania-fx-a > /tmp/u.log 2>&1; [ $? -ne 0 ]; say $? "Release replaced without re-signing: nothing installs"
 
+src packages-tampered test.pgp
+upd; r=$?; grep -qiE 'Hash Sum mismatch|unexpected size|Hashes of expected file' /tmp/u.log; s=$?
+grep -qE '^E: ' /tmp/u.log; e=$?
+[ $r -ne 0 ] && [ $s -eq 0 ] && [ $e -eq 0 ]; say $? "Packages changed without re-signing: update fails with E: hash mismatch"
+apt-get install -y tlania-fx-a > /tmp/u.log 2>&1; [ $? -ne 0 ]; say $? "Packages changed without re-signing: nothing installs"
+
 src good other.pgp
 upd; r=$?; grep -qiE 'signature|NO_PUBKEY|not signed' /tmp/u.log; s=$?
 [ $r -ne 0 ] && [ $s -eq 0 ]; say $? "a keyring holding a different key: update fails"
@@ -104,5 +127,5 @@ while IFS= read -r line; do
         *) echo "$line" ;;
     esac
 done < "$W/client.log"
-[ $((pass + failed)) -ge 11 ] || bad "client container ran every case (see $W/client.log)"
+[ $((pass + failed)) -ge 14 ] || bad "client container ran every case (see $W/client.log)"
 summary

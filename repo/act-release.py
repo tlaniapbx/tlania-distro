@@ -22,10 +22,11 @@ from GitHub, all deliberate and printed in the log:
     with sudo), never on a command line. Nothing is masked in the log, so a grep of the log for
     a secret is a real check.
   - timeout-minutes and concurrency are not enforced.
+  - github.ref is --ref (default refs/heads/main); inputs.first_release is --first-release.
 
 Usage:
   act-release.py --tag T --artifacts DIR --work DIR --log FILE [--channel testing]
-                 [--tree-before DIR] [--secret NAME=FILE]... [--env NAME=VALUE]...
+                 [--first-release false] [--ref refs/heads/main] [--tree-before DIR] [--secret NAME=FILE]... [--env NAME=VALUE]...
                  [--docker "sudo -n docker"] [--docker-arg ARG]... [--workflow FILE]
 Exit status: 0 when every job that ran succeeded, 1 otherwise, 2 on a usage error or a
 workflow construct this driver does not know (so a change of the workflow is noticed).
@@ -57,6 +58,8 @@ def parse_args(argv):
     p.add_argument("--tag", required=True)
     p.add_argument("--channel", default="testing")
     p.add_argument("--dry-run", default="true")
+    p.add_argument("--first-release", default="false", choices=["true", "false"])
+    p.add_argument("--ref", default="refs/heads/main")
     p.add_argument("--artifacts", required=True)
     p.add_argument("--tree-before")
     p.add_argument("--work", required=True)
@@ -88,7 +91,8 @@ class Runner:
         self.inputs = {}
         for k, spec in on["workflow_dispatch"]["inputs"].items():
             self.inputs[k] = spec.get("default")
-        self.inputs.update({"tag": a.tag, "channel": a.channel, "dry_run": True})
+        self.inputs.update({"tag": a.tag, "channel": a.channel, "dry_run": True,
+                            "first_release": a.first_release == "true"})
         self.secrets = {}
         for s in a.secret:
             name, path = s.split("=", 1)
@@ -124,6 +128,8 @@ class Runner:
             v = ctx["RUNNER_TEMP"]
         elif expr == "github.event.repository.name":
             v = "tlania-distro"
+        elif expr == "github.ref":
+            v = self.a.ref
         else:
             raise Unsupported("expression: " + expr)
         if neg:
