@@ -25,7 +25,9 @@
 #    krb5 +deb13u1 and installation-report, are the netinst's own), and every installed
 #    package the pools carry is at a pool version (FX-90: round 5 fails on krb5 and
 #    linux-image-amd64; the inventory after the fix passes); a version in neither list fails
-#    naming it; a missing or empty input is an error (exit 2), never a pass;
+#    naming it; an installed foreign-architecture row (":i386") at a pool or netinst version
+#    fails, the pools and the netinst carry amd64 and all only (FX-94); a missing or empty
+#    input, or one with only comments and blank lines, is an error (exit 2), never a pass;
 # 9. qemu-iso-install.sh refuses, before any disk or QEMU process, an ISO without
 #    packages.tsv and netinst-packages.tsv next to it (or in --inventory DIR) and runs the
 #    inventory check on the saved dpkg-query.txt;
@@ -196,8 +198,16 @@ out=$(inv "$t/fixed.txt" "$fx/packages.tsv" "$t/net-noir.tsv"); rc=$?
 if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv (FX-91): installation-report=2.97 tlania-extra=9.9' <<< "$out"; then
     ok "inventory: a name=version in neither list fails naming it"
 else bad "inventory: outlier named (rc $rc: $out)"; fi
+grep -v '^tlania-extra' "$t/fixed.txt" > "$t/i386.txt"
+printf 'libc6:i386\t2.41-12+deb13u5\nlibkrb5-3:i386\t1.21.3-5+deb13u2\n' >> "$t/i386.txt"
+out=$(inv "$t/i386.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
+if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv (FX-91): libc6:i386=2.41-12+deb13u5 libkrb5-3:i386=1.21.3-5+deb13u2' <<< "$out"; then
+    ok "inventory: an :i386 row at the amd64 pool/netinst version fails naming it (no i386 build on the medium)"
+else bad "inventory: :i386 row (rc $rc: $out)"; fi
+printf '# only comments\n\n   \n\t\n' > "$t/blank.tsv"
 for args in "$t/fixed.txt $fx/packages.tsv $t/none.tsv" "$t/empty $fx/packages.tsv $fx/netinst-packages.tsv" \
-            "$t/fixed.txt $t/run/admin.pw $fx/netinst-packages.tsv"; do
+            "$t/fixed.txt $t/run/admin.pw $fx/netinst-packages.tsv" "$t/fixed.txt $t/blank.tsv $fx/netinst-packages.tsv" \
+            "$t/fixed.txt $fx/packages.tsv $t/blank.tsv" "$t/blank.tsv $fx/packages.tsv $fx/netinst-packages.tsv"; do
     : > "$t/empty"
     # shellcheck disable=SC2086 # three paths without spaces
     out=$(inv $args); rc=$?

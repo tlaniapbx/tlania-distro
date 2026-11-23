@@ -472,19 +472,34 @@ netinst_list() {
 
 # upgrades_due NETINST_TSV PACKAGES_TSV: "name<TAB>netinst version<TAB>pool version" for every
 # netinst package that packages.tsv carries in a newer version (the newest pool version), sorted.
+# Dies naming every netinst package that packages.tsv carries only in older versions (FX-94):
+# safe-upgrade never downgrades, the install keeps the netinst's version and inventory rule 2
+# (iso/lib/inventory-check.sh: a package the pools carry is at a pool version) fails.
 upgrades_due() {
-    local name nv pv best=() n
-    local -A newest=()
+    local name nv pv best=() older=() n
+    local -A newest=() covered=() pools=()
     while IFS=$'\t' read -r name nv pv; do
         n="$name"$'\t'"$nv"
-        if dpkg --compare-versions "$pv" gt "$nv" &&
-            { [ -z "${newest[$n]:-}" ] || dpkg --compare-versions "$pv" gt "${newest[$n]}"; }; then
-            newest[$n]=$pv
+        pools[$n]="${pools[$n]:+${pools[$n]} }$pv"
+        [ -n "${covered[$n]:-}" ] || covered[$n]=0
+        if [ "$pv" = "$nv" ]; then covered[$n]=1; continue; fi
+        if dpkg --compare-versions "$pv" gt "$nv"; then
+            covered[$n]=1
+            if [ -z "${newest[$n]:-}" ] || dpkg --compare-versions "$pv" gt "${newest[$n]}"; then
+                newest[$n]=$pv
+            fi
         fi
     done < <(awk -F'\t' 'NR == FNR {if ($0 !~ /^#/ && $1 != "") net[$1] = net[$1] "\t" $2; next}
                          $0 !~ /^#/ && ($1 in net) {
                              k = split(substr(net[$1], 2), v, "\t")
-                             for (i = 1; i <= k; i++) if (v[i] != $2) print $1 "\t" v[i] "\t" $2}' "$1" "$2")
+                             for (i = 1; i <= k; i++) print $1 "\t" v[i] "\t" $2}' "$1" "$2")
+    for n in "${!covered[@]}"; do
+        [ "${covered[$n]}" = 1 ] || older+=("${n%%$'\t'*} ${n#*$'\t'} (pool ${pools[$n]})")
+    done
+    if [ "${#older[@]}" -gt 0 ]; then
+        mapfile -t older < <(printf '%s\n' "${older[@]}" | LC_ALL=C sort)
+        die "the pools carry netinst package(s) only in an older version (the install would keep the netinst's, inventory rule 2 fails): $(printf '%s; ' "${older[@]}" | sed 's/; $//')"
+    fi
     for n in "${!newest[@]}"; do best+=("$n"$'\t'"${newest[$n]}"); done
     [ "${#best[@]}" = 0 ] || printf '%s\n' "${best[@]}" | LC_ALL=C sort
 }
