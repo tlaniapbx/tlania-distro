@@ -22,7 +22,7 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 | Tema | Resumen |
 |---|---|
 | Base | Debian 13 "trixie" amd64 sin modificar; paquetes de Tlania en su propio repositorio APT firmado |
-| Telefonía | Asterisk 24.0.0 LTS empaquetado por Tlania (`tlania-asterisk`), solo PJSIP |
+| Telefonía | Asterisk 24.0.0 LTS (pjproject 2.17 incluido) empaquetado por Tlania (`tlania-asterisk`), solo PJSIP |
 | Voz | Mensajes en español de México con la voz de Tania (`tlania-sounds-es-mx`), español por defecto |
 | Instalación | ISO sin red y netinstall sobre Debian 13 |
 | Nombres | Todo lo que se llamaba `issabel` se llama `tlania` (paquetes, rutas, comandos, servicios, tablas) |
@@ -31,19 +31,47 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 
 ## Versiones
 
-| Componente | Versión |
-|---|---|
-| Sistema operativo | Debian 13 "trixie" amd64 (núcleo 6.12) |
-| Asterisk | 24.0.0 LTS (pjproject 2.17 incluido), paquete `tlania-asterisk` |
-| PHP | 8.4 de Debian (`php8.4-*`, `php8.4-fpm`) |
-| MariaDB | 11.8 de Debian |
-| Versión del producto | `0.1.0-alpha.2`; en los paquetes, con la tilde de Debian: `tlania-release` `0.1.0~alpha2` |
-| Componentes de Tlania | Cada paquete `tlania-*` lleva su propia numeración; "Tlania 0.1.0-alpha.2" es la versión del producto |
-| Paquetes de la ISO | `<<T20.7: recuento de packages.tsv de la ISO publicada: total, origen debian + debian-security, origen tlania>>` |
+La tabla siguiente se genera, no se escribe a mano: sale de `packages.tsv`, en la raíz de la ISO,
+con
 
-Las versiones de esta tabla se confirman con la ISO publicada (`asterisk -V`, `php -v`,
-`mariadb --version` y `uname -r` en un sistema instalado desde ella, y la columna de origen de
-`packages.tsv`).
+```
+python3 tools/release/version-table.py packages.tsv
+```
+
+Esta versión de la tabla viene de la ISO candidata construida el 2026-11-23; T20.7 la vuelve a
+generar con el `packages.tsv` de la ISO publicada y, con `--run <directorio de la ejecución>`, con
+las salidas de `asterisk -V`, `php -v`, `mariadb --version` y `uname -r` de un sistema instalado
+desde ella.
+
+<!-- generado por tools/release/version-table.py: no editar a mano -->
+Paquetes de la ISO `tlania-0.1.0-alpha.2-amd64.iso` según `packages.tsv`:
+
+| Origen | Paquetes |
+|---|---|
+| `debian` | 908 |
+| `debian-security` | 31 |
+| `tlania` | 32 |
+| Total | 971 |
+
+| Componente | Paquete | Versión | Origen |
+|---|---|---|---|
+| Metapaquete de Tlania | `tlania` | `0.1.0~alpha2` | `tlania` |
+| Versión del producto | `tlania-release` | `0.1.0~alpha2` | `tlania` |
+| Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |
+| PHP | `php8.4` | `8.4.28-1~deb13u1` | `debian-security` |
+| PHP-FPM | `php8.4-fpm` | `8.4.28-1~deb13u1` | `debian-security` |
+| MariaDB | `mariadb-server` | `1:11.8.9+ds-0+deb13u1` | `debian` |
+| Núcleo | `linux-image-amd64` | `6.12.118-1` | `debian-security` |
+| Roundcube | `roundcube` | `1.6.21+dfsg-0+deb13u1` | `debian-security` |
+| Debian (base-files) | `base-files` | `13.8+deb13u8` | `debian` |
+| Imagen base de Debian | netinst | `debian-13.8.0-amd64-netinst.iso` | — |
+| Snapshot de Debian | — | snapshot.debian.org 20261123T160000Z, trixie Release Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Release Mon, 23 Nov 2026 14:12:46 UTC | — |
+
+No capturado en un sistema instalado: `asterisk -V`, `php -v`, `mariadb --version`, `uname -r`; las versiones de esos componentes son las de los paquetes de `packages.tsv`.
+<!-- fin de la tabla generada -->
+
+Cada paquete `tlania-*` lleva su propia numeración; "Tlania 0.1.0-alpha.2" es la versión del
+producto (paquete `tlania-release`).
 
 La etapa `alpha` se escribe con tilde en los paquetes (`0.1.0~alpha2`) para que la versión estable
 `0.1.0` siempre se instale como actualización.
@@ -246,7 +274,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | PHP 8.4 (`php8.4-fpm`) | [`docs/manual/README.md`](../manual/README.md) ("Convenciones") |
 | MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
 | Núcleo 6.12, DAHDI, límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación pendiente | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
-| Debian 13.8 (netinst), núcleo 6.12.118, PHP 8.4.28, MariaDB 11.8.9, origen de cada paquete (construcción local del 2026-11-23, se sustituye por la ISO publicada) | `packages.tsv` de la última ISO construida (cabecera y filas `linux-image-amd64`, `php8.4-cli`, `mariadb-server`) |
+| Tabla de versiones: recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian | `python3 tools/release/version-table.py packages.tsv` sobre el `packages.tsv` de la ISO candidata del 2026-11-23 (cabecera y columnas nombre, versión, origen); `tests/release/version_table_test.sh` |
 | Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
 | NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
 | CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | `odd/tasks/tlania-debian13.md` L84 (matriz de la ISO en QEMU local); [`01-requisitos.md`](../manual/01-requisitos.md) |
@@ -268,4 +296,4 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Marcador | Lo completa |
 |---|---|
 | `<<T20.7: fecha de publicación>>`, `<<T20.7: nombre de la ISO>>`, `<<T20.7: suma SHA-256 de la ISO>>`, `<<T20.7: URL de descarga>>`, `<<T20.7: repositorio publicado>>` | T20.7 (la suma es la de la ISO que se publique; la de la última construcción del laboratorio no se fija aquí) |
-| `<<T20.7: recuento de packages.tsv …>>` y la confirmación de la tabla de versiones | T20.7, con el `packages.tsv` de la ISO publicada y un sistema instalado desde ella |
+| Tabla de versiones generada (hoy de la ISO candidata) | T20.7 la vuelve a generar con `tools/release/version-table.py` sobre el `packages.tsv` de la ISO publicada y `--run` de un sistema instalado desde ella |
