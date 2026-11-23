@@ -6,7 +6,7 @@
 #                           [--memory MB] [--ssh-port N] [--https-port N]
 #                           [--install-timeout S] [--firstboot-timeout S]
 #                           [--stages "checks pages funca funcb battery"] [--battery "setup 00 ..."]
-#                           [--inventory DIR]
+#                           [--inventory DIR] [--f8-retries N] [--f8-window S]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519,
 # answers.iso, ...). Everything the guest needs lives in DIR: disk.qcow2 (20 GB, virtio =
@@ -31,6 +31,12 @@
 #               online Tlania source, unpublished until T20, and adds a Debian mirror only
 #               when the guest has none enabled (test-only changes, listed in summary.txt)
 #   5 stages    lab/qemu-iso-stages.sh (GUI batteries and the real-server battery)
+# F8 (FX-97): an install attempt whose firmware never starts the installer (OVMF/shim serial
+# text "Unexpected return from initial read: Device Error", "Failed to load image
+# \EFI\BOOT\grubx64.efi: Device Error" or "BdsDxe: No bootable option", or disk.qcow2 not
+# written within --f8-window S, default 300) is stopped at once and retried up to
+# --f8-retries N times (default 2); after the last one summary.txt says "F8: firmware could not
+# read the installer from the DVD", class harness/firmware, "result RED", and the exit is 3.
 # summary.txt: timings, one line per suite, "result GREEN" or "result RED". --stages defaults
 # to "checks" (always run).
 # The guest is left running (pid in DIR/qemu.pid) for more checks; stop it with
@@ -47,13 +53,14 @@
 # /usr/share/edk2/x64/OVMF_CODE.4m.fd and OVMF_VARS.4m.fd; its 202608 build hangs at the
 # TianoCore logo with --cpu qemu64, FX-28).
 # Needs qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (above), ssh, socat. Exit 0 only when
-# the install, the first boot, the checks, the inventory and every stage passed.
+# the install, the first boot, the checks, the inventory and every stage passed; 3 on F8 (a
+# harness/firmware failure, not the product's); 1 on any other failure.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 run="" iso="" fw=uefi cpu=host memory=4096 sport=22401 hport=22443 itimeout=3600 ftimeout=2400
-stages=checks battery_stages="" inventory=""
+stages=checks battery_stages="" inventory="" f8retries=2 f8window=300 poll=${QEMU_ISO_POLL:-10}
 while [ $# -gt 0 ]; do
     case $1 in
         -h|--help) usage; exit 0 ;;
@@ -69,6 +76,8 @@ while [ $# -gt 0 ]; do
         --stages) stages=$2; shift 2 ;;
         --battery) battery_stages=$2; shift 2 ;;
         --inventory) inventory=$2; shift 2 ;;
+        --f8-retries) f8retries=$2; shift 2 ;;
+        --f8-window) f8window=$2; shift 2 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
@@ -76,6 +85,10 @@ die() { echo "qemu-iso-install: $*" >&2; exit 1; }
 { [ -d "$run" ] && [ -r "$run/admin.pw" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/answers.iso" ]; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
 [ -r "$iso" ] || die "--iso FILE is required"
+for n in "$f8retries" "$f8window" "$poll"; do
+    case $n in ''|*[!0-9]*) die "--f8-retries N, --f8-window S and QEMU_ISO_POLL must be whole numbers" ;; esac
+done
+[ "$poll" -gt 0 ] || die "QEMU_ISO_POLL must be at least 1"
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
 for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
 # the ISO's package lists for the inventory check (FX-91): build-iso.sh writes them next to it
@@ -119,32 +132,67 @@ qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu
 
 log "install: firmware $fw, cpu $cpu, ISO $iso"
 stamp install-start
-# QEMU ends on d-i's power-off; the timeout is the guard for a stalled install. The firmware
-# sometimes never starts the installer (F8 of the removed kickstart harness; seen here as OVMF "Failed
-# to load image \EFI\BOOT\grubx64.efi: Device Error" with the host loaded): when the disk is
-# still untouched after 300 s, that QEMU (its own pid only) is stopped and the install is
-# retried once, reported in timings.txt.
-for attempt in 1 2; do
+# QEMU ends on d-i's power-off; the timeout is the guard for a stalled install. F8 (FX-97): the
+# firmware sometimes never starts the installer (shim on the AHCI DVD: "Unexpected return from
+# initial read: Device Error, buffersize 0", "Failed to load image \EFI\BOOT\grubx64.efi:
+# Device Error", then the boot-manager fallback "BdsDxe: No bootable option"; seen with the
+# host loaded). Every attempt is watched every QEMU_ISO_POLL s (default 10): that serial text,
+# or a disk.qcow2 still at its created size after --f8-window s, ends that QEMU (its own pid
+# only) at once; its serial log is kept as serial-install-f8-N.log and the install is retried
+# up to --f8-retries times. A written disk is never F8: a stall then is the install timeout.
+f8_serial() { # SERIALLOG: the firmware's F8 text
+    grep -aqF -e 'Unexpected return from initial read: Device Error' \
+        -e 'Failed to load image \EFI\BOOT\grubx64.efi: Device Error' \
+        -e 'BdsDxe: No bootable option or device was found' "$1" 2>/dev/null
+}
+attempt=0 f8=""
+while :; do
+    attempt=$((attempt + 1))
     rm -f "$run/disk.qcow2"
     qemu-img create -q -f qcow2 "$run/disk.qcow2" 20G
+    size0=$(stat -c %s "$run/disk.qcow2")
     [ "$fw" = bios ] || cp "$vars" "$run/ovmf-vars.fd"
     timeout "$itimeout" "${qemu_common[@]}" -nic none -boot order=dc \
         -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$iso" -device ide-cd,drive=cd0,bus=ide.0 \
         -drive "if=none,id=cd1,media=cdrom,readonly=on,file=$run/answers.iso" -device ide-cd,drive=cd1,bus=ide.1 \
         -serial "file:$run/serial-install.log" &
     qpid=$!
-    retry=0 waited=0
+    f8="" waited=0
     while kill -0 "$qpid" 2>/dev/null; do
-        sleep 10; waited=$((waited + 10))
-        if [ "$attempt" = 1 ] && [ "$waited" = 300 ] && [ "$(stat -c %s "$run/disk.qcow2")" -lt 10485760 ]; then
-            stamp "install-retry firmware never started the installer"
-            log "install: disk untouched after 300 s (firmware did not start the installer), retrying once"
-            kill "$qpid"; retry=1
+        sleep "$poll"; waited=$((waited + poll))
+        if f8_serial "$run/serial-install.log"; then
+            f8="firmware could not load grubx64.efi from the DVD (serial)"
+        elif [ "$waited" -ge "$f8window" ] && [ "$(stat -c %s "$run/disk.qcow2")" = "$size0" ]; then
+            f8="disk not written after ${waited}s"
+        fi
+        if [ -n "$f8" ]; then
+            # best effort: the screen of the failed attempt
+            printf '%s' '{"execute":"qmp_capabilities"}{"execute":"screendump","arguments":{"filename":"'"$run/f8-screen-$attempt.ppm"'"}}' |
+                timeout 5 socat - "UNIX-CONNECT:$run/qmp.sock" > /dev/null 2>&1 || true
+            kill "$qpid" 2>/dev/null || true
+            break
         fi
     done
     rc=0; wait "$qpid" || rc=$?
-    [ "$retry" = 1 ] || break
+    [ -n "$f8" ] || break
+    mv "$run/serial-install.log" "$run/serial-install-f8-$attempt.log"
+    stamp "install-f8 attempt $attempt: $f8"
+    [ "$attempt" -le "$f8retries" ] || break
+    log "install: F8 on attempt $attempt ($f8), retrying ($attempt of $f8retries retries)"
 done
+if [ -n "$f8" ]; then
+    msg="F8: firmware could not read the installer from the DVD ($attempt attempt$([ "$attempt" = 1 ] || echo s); serial-install-f8-*.log)"
+    {
+        echo "local qemu firmware $fw cpu $cpu"
+        awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
+        echo "$msg"
+        echo "failure class: harness/firmware (F8), not a product failure"
+        echo "result RED"
+    } > "$run/summary.txt"
+    cat "$run/summary.txt"
+    echo "qemu-iso-install: $msg" >&2
+    exit 3
+fi
 [ "$rc" = 0 ] || { stamp "install-failed rc=$rc"; die "install did not power off cleanly (rc $rc; 124 = timeout ${itimeout}s)"; }
 stamp install-end
 grep -a 'TLANIA-LATE-DONE' "$run/serial-install.log" | tr -d '\r' > "$run/late-marker.txt" ||
