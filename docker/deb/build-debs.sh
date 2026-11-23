@@ -27,8 +27,11 @@ else
         mkdir -p "$WORK/src/$r"; git -C "$d" archive HEAD | tar -x -C "$WORK/src/$r"
         git -C "$d" rev-parse --short HEAD | sed "s|^|$r |" >> "$WORK/heads.txt"
     done
+    # The image runs as user build by default: apt (build-dep) and /b need root (-u 0). The
+    # outputs are handed back to the invoking user at the end (HOST_UID/HOST_GID).
     # shellcheck disable=SC2016  # expanded inside the build container
-    $DOCKER run --rm -v "$WORK:/w" --tmpfs /var/tmp/vt -e TMPDIR=/var/tmp/vt tlania/deb-build:13 bash -c '
+    $DOCKER run --rm -u 0 -v "$WORK:/w" --tmpfs /var/tmp/vt -e TMPDIR=/var/tmp/vt \
+        -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" tlania/deb-build:13 bash -c '
         set -u; export DEBIAN_FRONTEND=noninteractive; apt-get -qq update; fail=0
         for r in $(ls /w/src); do
             rm -rf /b; mkdir -p /b; cp -a /w/src/$r /b/$r; cd /b/$r
@@ -36,7 +39,7 @@ else
             then cp /b/*.deb /w/out/; echo "OK $r"; else fail=1; echo "BUILD FAIL $r (log $r.log)"; fi
             cd /
         done
-        chmod -R a+rX /w/out /w/log; exit $fail'
+        chown -R "$HOST_UID:$HOST_GID" /w/out /w/log; chmod -R a+rX /w/out /w/log; exit $fail'
     cp "$WORK"/out/*.deb "$repo/"
 fi
 $DOCKER run --rm -v "$repo:/r:ro" -w /r tlania/deb-build:13 dpkg-scanpackages . > "$repo/Packages"
