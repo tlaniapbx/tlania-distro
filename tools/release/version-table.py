@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Print the release-notes version table from an ISO's packages.tsv.
+
+Usage: version-table.py PACKAGES_TSV [--run RUN_DIR]
+
+PACKAGES_TSV is the packages.tsv at the root of a Tlania ISO: '#' header lines
+(ISO name, netinst, Debian snapshot) and tab-separated rows: name, version,
+origin (debian | debian-security | tlania), sha256, source, source version.
+
+RUN_DIR (optional) is an ISO install run directory with the guest's captured
+outputs: asterisk-V.txt (`asterisk -V`), php-v.txt (`php -v`),
+mariadb-version.txt (`mariadb --version`), uname-r.txt (`uname -r`; a
+versions.txt line `uname -r: X` is also read). Missing outputs are reported as
+not captured; the table then rests on the package versions alone.
+
+The output is Markdown in Spanish (the language of the release notes). It never
+prints the local pool path of the header, only the ISO's own facts.
+"""
+import argparse
+import os
+import re
+import sys
+
+ORIGINS = ("debian", "debian-security", "tlania")
+
+# (label, package) rows of the component table, in order.
+COMPONENTS = (
+    ("Metapaquete de Tlania", "tlania"),
+    ("Versión del producto", "tlania-release"),
+    ("Asterisk", "tlania-asterisk"),
+    ("PHP", "php8.4"),
+    ("PHP-FPM", "php8.4-fpm"),
+    ("MariaDB", "mariadb-server"),
+    ("Núcleo", "linux-image-amd64"),
+    ("Roundcube", "roundcube"),
+    ("Debian (base-files)", "base-files"),
+)
+
+# (label, file in the run dir holding that command's output)
+GUEST = (
+    ("`asterisk -V`", "asterisk-V.txt"),
+    ("`php -v`", "php-v.txt"),
+    ("`mariadb --version`", "mariadb-version.txt"),
+    ("`uname -r`", "uname-r.txt"),
+)
+
+
+def die(msg):
+    print("version-table: " + msg, file=sys.stderr)
+    sys.exit(2)
+
+
+def read_tsv(path):
+    headers, rows = [], {}
+    counts = {o: 0 for o in ORIGINS}
+    try:
+        f = open(path, encoding="utf-8")
+    except OSError as e:
+        die("cannot read %s: %s" % (path, e.strerror))
+    with f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line:
+                continue
+            if line.startswith("#"):
+                headers.append(line[1:].strip())
+                continue
+            cols = line.split("\t")
+            if len(cols) < 6:
+                die("%s:%d: expected 6 tab-separated columns, got %d" % (path, n, len(cols)))
+            name, version, origin = cols[0], cols[1], cols[2]
+            if origin not in counts:
+                die("%s:%d: unknown origin %r" % (path, n, origin))
+            counts[origin] += 1
+            rows[name] = (version, origin)
+    if not rows:
+        die("%s: no package rows" % path)
+    return headers, rows, counts
+
+
+def header_value(headers, key):
+    for h in headers:
+        if h.startswith(key + ":"):
+            return h[len(key) + 1:].strip()
+    return None
+
+
+def iso_name(headers):
+    for h in headers:
+        m = re.search(r"every package on (\S+\.iso)", h)
+        if m:
+            return m.group(1)
+    return None
+
+
+def first_line(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("Warning: Permanently added"):
+                    return line
+    except OSError:
+        return None
+    return None
+
+
+def guest_outputs(run):
+    out = []
+    for label, fname in GUEST:
+        value = first_line(os.path.join(run, fname))
+        if value is None and fname == "uname-r.txt":
+            try:
+                with open(os.path.join(run, "versions.txt"), encoding="utf-8",
+                          errors="replace") as f:
+                    for line in f:
+                        if line.startswith("uname -r:"):
+                            value = line.split(":", 1)[1].strip()
+                            break
+            except OSError:
+                pass
+        out.append((label, value))
+    return out
+
+
+def md(text):
+    return text.replace("|", "\\|")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("packages_tsv")
+    ap.add_argument("--run", help="ISO install run dir with captured guest outputs")
+    args = ap.parse_args()
+
+    headers, rows, counts = read_tsv(args.packages_tsv)
+    total = sum(counts.values())
+    lines = []
+    iso = iso_name(headers)
+    lines.append("Paquetes de la ISO%s según `packages.tsv`:" % (" `%s`" % iso if iso else ""))
+    lines.append("")
+    lines.append("| Origen | Paquetes |")
+    lines.append("|---|---|")
+    for o in ORIGINS:
+        lines.append("| `%s` | %d |" % (o, counts[o]))
+    lines.append("| Total | %d |" % total)
+    lines.append("")
+
+    lines.append("| Componente | Paquete | Versión | Origen |")
+    lines.append("|---|---|---|---|")
+    for label, pkg in COMPONENTS:
+        if pkg in rows:
+            version, origin = rows[pkg]
+            lines.append("| %s | `%s` | `%s` | `%s` |" % (label, pkg, md(version), origin))
+        else:
+            lines.append("| %s | `%s` | no está en la ISO | — |" % (label, pkg))
+    netinst = header_value(headers, "netinst")
+    if netinst:
+        lines.append("| Imagen base de Debian | netinst | `%s` | — |" % md(netinst.split()[0]))
+    snapshot = header_value(headers, "debian")
+    if snapshot:
+        lines.append("| Snapshot de Debian | — | %s | — |" % md(snapshot))
+    lines.append("")
+
+    guest = guest_outputs(args.run) if args.run else [(label, None) for label, _ in GUEST]
+    captured = [(label, value) for label, value in guest if value]
+    missing = [label for label, value in guest if not value]
+    if captured:
+        lines.append("Salidas del sistema instalado (ejecución `%s`):" %
+                     os.path.basename(os.path.normpath(args.run)))
+        lines.append("")
+        lines.append("| Comando | Salida |")
+        lines.append("|---|---|")
+        for label, value in captured:
+            lines.append("| %s | `%s` |" % (label, md(value)))
+        lines.append("")
+    if missing:
+        lines.append("No capturado en un sistema instalado: %s; las versiones de esos "
+                     "componentes son las de los paquetes de `packages.tsv`." % ", ".join(missing))
+    print("\n".join(lines).rstrip("\n"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,13 @@
+# packages.tsv: every package on tlania-9.9.9-alpha.1-amd64.iso (T17.1b), one row per .deb, tab-separated:
+# name, version, origin (debian | debian-security | tlania), sha256, source, source version
+# netinst: debian-13.9.0-amd64-netinst.iso sha512 00
+# debian: snapshot.debian.org 20990101T000000Z, trixie Release Thu, 01 Jan 2099 00:00:00 UTC
+# tlania: /srv/fixture/pool-in
+base-files	13.9+deb13u1	debian	aa	base-files	13.9+deb13u1
+mariadb-server	1:11.8.99+ds-0+deb13u1	debian	bb	mariadb	1:11.8.99+ds-0+deb13u1
+php8.4	8.4.99-1~deb13u1	debian-security	cc	php8.4	8.4.99-1~deb13u1
+php8.4-fpm	8.4.99-1~deb13u1	debian-security	dd	php8.4	8.4.99-1~deb13u1
+linux-image-amd64	6.12.999-1	debian-security	ee	linux-signed-amd64	6.12.999+1
+tlania	9.9.9~alpha1	tlania	ff	tlania-release	9.9.9~alpha1
+tlania-release	9.9.9~alpha1	tlania	11	tlania-release	9.9.9~alpha1
+tlania-asterisk	24.9.9-1	tlania	22	tlania-asterisk	24.9.9-1

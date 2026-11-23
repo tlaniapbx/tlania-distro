@@ -1,0 +1,2 @@
+PHP 8.4.99 (cli) (built: Jan  1 2099) (NTS)
+Copyright (c) The PHP Group

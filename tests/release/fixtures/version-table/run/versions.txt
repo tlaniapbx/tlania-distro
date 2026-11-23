@@ -1,0 +1,3 @@
+Warning: Permanently added '[127.0.0.1]:2222' (ED25519) to the list of known hosts.
+uname -r: 6.12.999+deb13-amd64
+linux-image-amd64 6.12.999-1 ii
