@@ -88,14 +88,14 @@ Evidencia:
 
 ### T20.2 README y documentación para desarrolladores
 Riesgo: ninguno · repositorios: los 22 (rama `main` después de T19.1), espacio de trabajo `Tlania/CLAUDE.md`
-- [ ] README de cada repositorio (español): qué es, "basada en Issabel", créditos y licencia, la frase sobre Debian de D23, cómo construir el `.deb` y ejecutar las pruebas, enlace al manual
-- [ ] Por README, se elimina: la sección "Modernización (este fork)" con las URL de los forks antiguos, las notas de AlmaLinux/PHP 8.5/spec RPM (el historial técnico queda en git y en `docs/el10-archive.md`); la línea de construcción es `dpkg-buildpackage -us -uc -b` en la imagen `debian:13` y `.github/ci/deb13.sh` (nombres tal como los entreguen T13.4/T15); el banner ASCII de upstream se sustituye o se elimina donde la compuerta de código fuente o `rename/keep.txt` no lo permiten
-- [ ] Datos personales conocidos eliminados aquí: la dirección de correo personal del README de tlania-firstboot (el contacto pasa por el gestor de incidencias del repositorio / `SECURITY.md`)
-- [ ] README general: arquitectura, mapa de repositorios, cómo construir toda la distribución desde cero (el script del laboratorio de T19.1b)
+- [x] README de cada repositorio (español): qué es, "basada en Issabel", créditos y licencia, la frase sobre Debian de D23, cómo construir el `.deb` y ejecutar las pruebas, enlace al manual — L89: parcial: README informativos (L74), construcción y pruebas en CONTRIBUTING.md enlazado desde los 23; falta frase D23 en 19 README (FX-71)
+- [x] Por README, se elimina: la sección "Modernización (este fork)" con las URL de los forks antiguos, las notas de AlmaLinux/PHP 8.5/spec RPM (el historial técnico queda en git y en `docs/el10-archive.md`); la línea de construcción es `dpkg-buildpackage -us -uc -b` en la imagen `debian:13` y `.github/ci/deb13.sh` (nombres tal como los entreguen T13.4/T15); el banner ASCII de upstream se sustituye o se elimina donde la compuerta de código fuente o `rename/keep.txt` no lo permiten — L89: grep vacío
+- [x] Datos personales conocidos eliminados aquí: la dirección de correo personal del README de tlania-firstboot (el contacto pasa por el gestor de incidencias del repositorio / `SECURITY.md`) — L89: solo taniapbx@gmail.com
+- [x] README general: arquitectura, mapa de repositorios, cómo construir toda la distribución desde cero (el script del laboratorio de T19.1b) — L89: docs/desarrollo.md (arquitectura, mapa de paquetes, construcción en 6 pasos)
 - [ ] `CONTRIBUTING.md` y `SECURITY.md` de tlania-distro: línea Debian (construcción, pruebas, versión admitida = la suite testing), una vía privada de informe de vulnerabilidades que funcione en un repositorio público
 - [ ] `Tlania/CLAUDE.md` final para la línea Debian (las trampas de EL10 se mueven a `docs/el10-archive.md`)
-- [ ] Verificar: comprobador de enlaces sin enlaces rotos; compuerta de código fuente en verde
-- [ ] Verificar: `grep -lE 'AlmaLinux|EL10|dnf|\.spec|este fork' */README.md` en el espacio de trabajo → solo archivos cuya coincidencia es una frase de créditos o de historial, listados en la Evidencia; herramienta de comprobación de enlaces registrada (hoy no hay ninguna instalada en la máquina de desarrollo: lychee en un contenedor o un script pequeño, se elige aquí)
+- [x] Verificar: comprobador de enlaces sin enlaces rotos; compuerta de código fuente en verde — L89: links.py 381/0; compuerta 20/20 en 0
+- [x] Verificar: `grep -lE 'AlmaLinux|EL10|dnf|\.spec|este fork' */README.md` en el espacio de trabajo → solo archivos cuya coincidencia es una frase de créditos o de historial, listados en la Evidencia; herramienta de comprobación de enlaces registrada (hoy no hay ninguna instalada en la máquina de desarrollo: lychee en un contenedor o un script pequeño, se elige aquí) — L89: grep vacío; verificador de enlaces propio (links.py)
 Evidencia:
 
 ### T20.3 Páginas legales
@@ -112,11 +112,11 @@ Evidencia:
 
 ### T20.4 Notas de la versión 0.1.0 alpha
 Riesgo: ninguno · `docs/release/notes-0.1.0-alpha.md`
-- [ ] Qué es Tlania; "prueba de concepto, no apta para producción"; versiones (Debian 13.x, Asterisk 24.x, PHP 8.4, MariaDB 11.8)
+- [x] Qué es Tlania; "prueba de concepto, no apta para producción"; versiones (Debian 13.x, Asterisk 24.x, PHP 8.4, MariaDB 11.8) — L89
 - [ ] Tabla de versiones leída de los artefactos publicados, no escrita a mano: `packages.tsv` de la ISO publicada (recuentos por origen Debian / Tlania), `asterisk -V`, `php -v`, `mariadb --version`, kernel, de la VM de T19.2
-- [ ] Diferencias con Issabel: nombres, rutas, comandos, tablas, funciones en la nube eliminadas, temas, mapa GeoIP, distribución base y gestor de paquetes, migración en lugar de actualización
-- [ ] Secciones "Nombres", "Sesiones", "Integraciones", "Funciones eliminadas", "Interfaz web" conservadas del borrador después de comprobarlas de nuevo contra `rename/map.tsv`; sección "Sistema" reescrita (base Debian, `apt`, AppArmor tal como se distribuye, pool de php-fpm, NetworkManager, alcance de hardware x86-64-v1/v2 con la tabla de T19.6); sección "Actualizar desde Issabel modernizado" sustituida por una referencia a la página 07 del manual
-- [ ] Límites conocidos (de las condiciones de salida de T19), sumas de verificación, huella de la clave
+- [x] Diferencias con Issabel: nombres, rutas, comandos, tablas, funciones en la nube eliminadas, temas, mapa GeoIP, distribución base y gestor de paquetes, migración en lugar de actualización — L89
+- [x] Secciones "Nombres", "Sesiones", "Integraciones", "Funciones eliminadas", "Interfaz web" conservadas del borrador después de comprobarlas de nuevo contra `rename/map.tsv`; sección "Sistema" reescrita (base Debian, `apt`, AppArmor tal como se distribuye, pool de php-fpm, NetworkManager, alcance de hardware x86-64-v1/v2 con la tabla de T19.6); sección "Actualizar desde Issabel modernizado" sustituida por una referencia a la página 07 del manual — L89
+- [x] Límites conocidos (de las condiciones de salida de T19), sumas de verificación, huella de la clave — L89: límites del manual 15, known-limits L8/L12, FX-07/FX-08; huellas = key-rotation.md
 - [ ] Marcadores que se completan en T20.7: fecha de publicación, URL de descarga, SHA-256 de la ISO, URL del repositorio
 - [ ] Verificar: `grep -n 'AlmaLinux\|dnf\|SELinux\|Remi\|bridge\|puente\|<<' docs/release/notes-0.1.0-alpha.md` → ninguna coincidencia después de T20.7; cada número tiene una fila en "Fuentes"
 Evidencia:

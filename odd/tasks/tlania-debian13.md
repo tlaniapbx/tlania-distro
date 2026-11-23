@@ -236,6 +236,7 @@ Everything else is decided, logged and applied under the autonomy rule.
 - L86 (2026-11-23) FX-64 (GUI restore detached via systemd-run, status polling; tlania-system 73c1939 — Risk item 2: independent verifier before push), FX-65 (build-debs.sh as root, outputs returned), FX-66 (no package change: testing is the only alpha suite by D21; known limit documented) done.
 - L87 (2026-11-23) Independent verifier on FX-64 (tlania-system 73c1939): no blockers (validation identical to the old path, argv-only systemd-run, root-only log, page ACL, atomic unit name, exit code propagated; mutations caught). Pushed. Hardening follow-ups FX-70.
 - L88 (2026-11-23) FX-70 hardening (tlania-system 25928a0, 5.0.0.36) verified independently: no blockers; flock mutation caught; the inode comparison is untestable defence in depth (only root writes /run).
+- L89 (2026-11-23) T20.2/T20.4: CONTRIBUTING.md for the Debian workflow in all repos (linked from a 'Para desarrolladores' line), tlania-distro docs/desarrollo.md (architecture, package map, build steps), release notes verified claim by claim (versions from the ISO packages.tsv, known limits, fingerprints); links 381/0. Remaining EL-era text and the D23 sentence → FX-71.
 
 ## Resume point
 - Orchestrator: Claude Code with four parallel subagents (L11); the parent owns git, reviews every diff and keeps four workers busy, choosing an order in which they never block each other.
