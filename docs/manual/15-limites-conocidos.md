@@ -9,7 +9,7 @@ validar en el laboratorio.
 | Tema | Detalle |
 |---|---|
 | Corte durante la instalación de la PBX en el primer arranque | Si `install_amp` se interrumpe a mitad (por ejemplo, un corte de luz), el siguiente intento falla una vez (`Unknown Setting`); el reintento siguiente termina bien. El primer arranque reintenta solo ([Primer arranque](06-primer-arranque.md)) |
-| Voz de Tania (locuciones en español) | Generada con ElevenLabs; la confirmación de que el plan de la cuenta permite redistribuir el audio está pendiente. Las locuciones `.wav` y `.sln16` del set no se incluyen; los tonos y silencios solo existen en GSM ([Primer arranque](06-primer-arranque.md#idioma)) |
+| Voz de Tania (locuciones en español) | Generada con ElevenLabs con un plan de pago que permite redistribuir el audio (atribución en el paquete `tlania-sounds-es-mx`). Las locuciones `.wav` y `.sln16` del set no se incluyen; los tonos y silencios solo existen en GSM ([Primer arranque](06-primer-arranque.md#idioma)) |
 | Arranque UEFI desde el CD | En el primer arranque UEFI desde el CD, el firmware a veces no lee el cargador del disco («Device Error») y el instalador no aparece. Reiniciar el equipo lo resuelve: el siguiente intento arranca normal ([Instalación desde la ISO](03-instalacion-iso.md#si-algo-falla)) |
 | Instalación sin red | Si se instala con la red desactivada, el instalador no pregunta el dominio y el equipo queda como `<equipo>.localdomain` (en `/etc/hosts`, en `myhostname` de Postfix y en `/etc/mailname`). Sirve para el correo local, pero no para enviar a Internet: antes, fije el nombre completo con `sudo postconf -e myhostname=<nombre.completo>` y `sudo systemctl reload postfix` ([Correo](11-correo.md)) |
 | Sin actualización en sitio | No hay actualización en sitio desde Issabel: los datos pasan con exportación e importación a un Tlania nuevo; el sistema antiguo solo se lee ([Migración](07-migracion-desde-issabel.md)) |
@@ -75,7 +75,8 @@ reinstalación los vuelve a usar.
 
 | Qué queda | Contenido |
 |---|---|
-| Bases de datos MariaDB `asterisk`, `asteriskcdrdb`, `endpointconfig`, `roundcube`, `roundcubedb`, `meetme` | configuración de la PBX, registro de llamadas, teléfonos, correo web, conferencias |
+| Bases de datos MariaDB `asterisk`, `asteriskcdrdb`, `roundcube`, `roundcubedb`, `meetme` | configuración de la PBX, registro de llamadas, teléfonos, correo web, conferencias |
+| (La base `endpointconfig` se borra al purgar `tlania-endpointconfig2`.) | |
 | Usuarios MariaDB `asteriskuser@localhost` y `roundcube@localhost` | cuentas de acceso a esas bases |
 | `/etc/tlania.conf`, `/etc/amportal.conf`, `/etc/tlaniapbx.conf` | contraseñas de la instalación |
 | `/etc/ssl/tlania/*` | certificado y clave del sitio HTTPS |
