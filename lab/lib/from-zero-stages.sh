@@ -288,11 +288,16 @@ fz_stage_fetch() {
     printf '%s\n' "$iso_name" > "$FZ_WORK/netinst/NAME"
 }
 
+# the installed packages, one name per line (fz_stage_build compares them around each build)
+fz_installed_pkgs() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" {print $2}' | LC_ALL=C sort; }
+fz_purge_pkgs() { DEBIAN_FRONTEND=noninteractive apt-get -y -qq purge "$@"; }
+
 fz_stage_build() {
-    local repo
+    local repo before new
     mkdir -p "$FZ_RUN/build"
     while read -r repo; do
         [ -f "$FZ_SRC/$repo/.github/ci/deb13.sh" ] || fz_fail "$repo has no .github/ci/deb13.sh"
+        before=$(fz_installed_pkgs)
         fz_note "build $repo (.github/ci/deb13.sh)"
         if ! (cd "$FZ_SRC/$repo" && TLANIA_SOUNDS_TOKEN=${GHTOK:-} bash .github/ci/deb13.sh < /dev/null) \
             > "$FZ_RUN/build/$repo.log" 2>&1; then
@@ -304,6 +309,15 @@ fz_stage_build() {
         # repository's sibling step takes every ../*.deb, so remove the binary packages
         # (ci-out keeps the copies; the upstream tarballs of stage 4 stay in place)
         find "$FZ_SRC" -mindepth 1 -maxdepth 1 -type f \( -name '*.deb' -o -name '*.ddeb' -o -name '*.udeb' \) -delete
+        # every repository builds and tests on the system its CI job starts from: purge what
+        # this build installed (its packages, siblings, test dependencies), or the next one's
+        # lifecycle tests see them (an installed Recommends: keeps a dpkg record of the name)
+        new=$(LC_ALL=C comm -13 <(printf '%s\n' "$before") <(fz_installed_pkgs))
+        if [ -n "$new" ]; then
+            # shellcheck disable=SC2086  # one package name per word
+            fz_purge_pkgs $new > "$FZ_RUN/build/$repo.purge.log" 2>&1 ||
+                fz_fail "purging the packages the $repo build installed failed: $FZ_RUN/build/$repo.purge.log"
+        fi
         cp "$FZ_SRC/$repo/ci-out/lintian.txt" "$FZ_RUN/build/$repo.lintian.txt" 2>/dev/null || true
     done < <(fz_build_order "$FZ_DISTRO/lab/rc-commits.tsv" "$FZ_DISTRO/repo/components.list")
 }

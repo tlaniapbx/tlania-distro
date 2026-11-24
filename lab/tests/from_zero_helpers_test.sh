@@ -157,7 +157,17 @@ for r in tlania-asterisk tlania-release tlania-framework; do
     printf '#!/bin/bash\ncat > /dev/null\nls ../*.deb > /dev/null 2>&1 && { echo "foreign .deb in .."; exit 1; }\ntouch ../%s_1_all.deb ../%s_1_amd64.changes\nmkdir -p ci-out && touch ci-out/x_1_all.deb ci-out/x_1.dsc ci-out/x_1_amd64.buildinfo ci-out/x_1_amd64.changes\n' "$r" "$r" \
         > "$FZ_SRC/$r/.github/ci/deb13.sh"
 done
+# package state stand-ins: each build "installs" its repository's name, the purge removes names
+: > "$W/installed"
+fz_installed_pkgs() { LC_ALL=C sort "$W/installed"; }
+fz_purge_pkgs() { local p; for p; do printf '%s\n' "$p" >> "$W/purged"; grep -vx "$p" "$W/installed" > "$W/i2"; mv "$W/i2" "$W/installed"; done; }
+for r in tlania-asterisk tlania-release tlania-framework; do
+    printf 'printf "%%s\\n" %s-pkg >> %s\n' "$r" "$W/installed" >> "$FZ_SRC/$r/.github/ci/deb13.sh"
+done
 ( fz_stage_build ) > "$W/build.log" 2>&1
+[ "$(paste -sd' ' "$W/purged" 2>/dev/null)" = 'tlania-asterisk-pkg tlania-release-pkg tlania-framework-pkg' ] && [ ! -s "$W/installed" ] &&
+    ok "fz_stage_build: after each build the packages it installed are purged (each repo starts like its CI job)" ||
+    bad "fz_stage_build purge: purged '$(paste -sd' ' "$W/purged" 2>/dev/null)', left '$(paste -sd' ' "$W/installed")'"
 b=("$FZ_SRC"/*/ci-out/x_1_all.deb); built=${#b[@]}
 [ "$built" = 3 ] && ok "fz_stage_build: all 3 repositories built, a deb13.sh reading stdin does not stop the list" ||
     { bad "fz_stage_build built $built of 3 repositories"; cat "$W/build.log"; }
