@@ -10,12 +10,14 @@ names its run directory and the file line it comes from:
 | round 4 | `~/.cache/isom5/` | ISO build (`iso-out/build.log`, `iso-out/SHA256SUMS`, `iso-out/packages.tsv`, `heads.txt`) and the runs `runs/<firmware>-<cpu>-<n>/` (`summary.txt`, `timings.txt`, `checks.txt`, `dpkg-query.txt`) |
 | round 5 | `~/.cache/isom6/` | same layout, rebuilt from tlania-distro `4331e58` |
 | round 6 | `~/.cache/isom7/` | same layout, rebuilt from tlania-distro `d22b41a`; adds `iso-out/netinst-packages.tsv` and, per run, `versions.txt`, `inventory.txt`, `secureboot.txt`, `cpu-ldso.txt` (and `runs/uefi-host-2/fx89.txt`) |
+| round 7 | `~/.cache/isom8/` | ISO build only, release mode with `--snapshot` (`iso-out/build.log`, `iso-out/SHA256SUMS`, `iso-out/packages.tsv`, `heads.txt`); no `runs/` |
+| round 7b | `~/.cache/isom9/` | same layout as round 6 over virtio-scsi; adds `slotA.log`, `slotB.log` and, on `runs/uefi-host-1`, `asterisk-V.txt`, `php-v.txt`, `mariadb-version.txt`, `uname-r.txt` |
 | netinstall | `~/.cache/fx10/` | `logs/qemu-2.log` (harness output), `out-run2/` (`summary.txt`, `timings.txt`, `dpkg-1.txt`, `dpkg-2.txt`) |
 | netinstall alpha.2 | `~/.cache/netinst/` | `logs/run1.log`, `logs/run2.log` (harness output), `out-run1-stock-checks/` and `run/out/` (same files plus `base-sources.txt`, `guest-checks.txt`), `run/qemu/base.qcow2` |
 
 Harnesses: ISO runs `lab/qemu-iso-install.sh --run-dir R --iso I --firmware bios|uefi|uefi-sb
 --cpu host|Nehalem|qemu64 --stages "..."` (round 5 through `isom6/matrix.sh` and `isom6/launch.sh`,
-round 6 through `isom7/matrix.sh`);
+round 6 through `isom7/matrix.sh`, round 7b through `isom9/matrix.sh` with `--cdrom-bus scsi`);
 netinstall `netinstall/tests/test-netinstall.sh` in QEMU.
 
 ## ISO builds
@@ -167,6 +169,109 @@ every full-stage `summary.txt`). Battery sources: tlaniaPBX `debian13 895dc70b`;
 tlania-distro `3f2b67c` (round 4) and `4331e58` (round 5) (`summary.txt` "battery source" lines).
 Round 6: tlaniaPBX `debian13 b733eb52`, GUI battery from tlania-distro `d22b41a`
 (`isom7/runs/*/summary.txt` "battery source" lines).
+
+### Round 7 / 7b (`isom8` / `isom9`, release mode, pinned Debian snapshot)
+
+Both ISOs were built in release mode against the pinned Debian snapshot (`isom8/iso.sh`,
+`isom9/iso.sh`):
+
+```
+iso/build-iso.sh --repo pool-in --out iso-out --keys <signing dir> \
+  --netinst debian-13.8.0-amd64-netinst.iso --work iso-work --install tlania \
+  --snapshot 20261123T160000Z
+```
+
+| Item | Round 7 (`isom8`) | Round 7b (`isom9`) | Source |
+|---|---|---|---|
+| tlania-distro | `9b9faea` (`main dirty=0`) | `78d1715` (`main dirty=3`) | `heads.txt` |
+| Changed inputs | tlania-email_admin 5.0.0.30 (`3e94229`), tlania-framework 5.0.0.44, tlaniaPBX 2.12.0.33 | tlania-email_admin 5.0.0.30, tlania-framework 5.0.0.46 (`050df9b`), tlaniaPBX 2.12.0.34 (`3cab2a8`) | `heads.txt` (23 lines each) |
+| Debian archive | snapshot.debian.org `20261123T160000Z` | same | `iso-out/build.log` "Debian archive" |
+| Tlania packages in | 32 | 32 | `iso-out/build.log` "Tlania packages: 32" |
+| Closure | 969 files | 969 files | `iso-out/build.log` "closure: 969 files" |
+| `packages.tsv` rows | 971 (debian 908, debian-security 31, tlania 32) | 971 (debian 908, debian-security 31, tlania 32) | `iso-out/build.log` "packages.tsv: 971 rows" |
+| Pool size | 634M | 634M | `iso-out/build.log` "pool: 971 packages (634M)" |
+| netinst inventory | 495 packages | 495 packages | `iso-out/build.log` "netinst-packages.tsv" |
+| Base upgrade gate (FX-90) | 7 netinst packages upgraded by safe-upgrade | same | `iso-out/build.log` "base upgrade" |
+| Layout gate | 48 passed, 0 failed | 48 passed, 0 failed | `iso-out/build.log` |
+| Build time | 507 s (19:59:34 to the last stamp 20:08:01) | 538 s (22:08:10 to the last stamp 22:17:08) | `iso-out/build.log` stage stamps |
+| Size | 1454243840 bytes | 1454243840 bytes | `iso-out/build.log` "build-iso: ISO … bytes" |
+| sha256 | `d77e13b73be13ebb858f528f542a13938cd6cc17768aa800a48fd2394bcfbf5c` | `4c585e4c094a48020a4a30224b6f5c2e8229436d1f7ee504ddc17d4f2fe22a51` | `iso-out/SHA256SUMS` |
+
+The tlania-distro commits above (`9b9faea`, `78d1715`, and the GUI battery source `08dd7ef`)
+predate the history rewrite and are not in the current tlania-distro history (plan L164).
+Round 7 (`isom8`) has no `runs/` directory: its matrix was never run (plan L143: "Matrix for
+round 7 pending"), and round 7b replaced it after the tlaniaPBX 2.12.0.34 rebuild.
+
+Round 7b matrix: `isom9/matrix.sh`, two slots (`isom9/slotA.log`, `isom9/slotB.log`), each run:
+
+```
+lab/qemu-iso-install.sh --run-dir runs/<run> --iso iso-out/tlania-0.1.0-alpha.2-amd64.iso \
+  --firmware bios|uefi|uefi-sb --cpu host|Nehalem|qemu64 --ssh-port <p> --https-port <p> \
+  --cdrom-bus scsi --stages "checks pages funca funcb battery"   # host rows
+                   --stages "checks"                              # Nehalem and qemu64 rows
+```
+
+(environment: `OVMF_DIR=OVMF_SB_DIR=~/.cache/isom5/ovmf-sb`, pinned tlania-distro, tlaniaPBX and
+tlania-security clones; stage lists from the `start` lines of the slot logs). Every
+`summary.txt` first line names `cdrom-bus scsi` (18 of 18). Columns as in the earlier rounds;
+CPU level is the highest `x86-64-vN (supported, searched)` line of `runs/<run>/cpu-ldso.txt`
+(`ld.so --help` in the guest), with the guest check line for the CPU rows.
+
+| Run dir | Firmware | CPU | Install s | First boot s | Stages s | CPU level (guest) | Packages | checks | inventory | pages | func-a | func-b | battery (T6) | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `isom9/runs/bios-host-1` | bios | host | 460 | 130 | 975 | v3 (v4 not) | 935 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom9/runs/bios-host-2` | bios | host | 470 | 116 | 966 | v3 (v4 not) | 935 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom9/runs/bios-nehalem-1` | bios | Nehalem | 481 | 130 | — | v2, v3 not | 935 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/bios-nehalem-2` | bios | Nehalem | 490 | 115 | — | v2, v3 not | 935 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/bios-qemu64-1` | bios | qemu64 | 481 | 114 | — | v1 (none above baseline) | 935 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/bios-qemu64-2` | bios | qemu64 | 490 | 131 | — | v1 (none above baseline) | 935 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefi-host-1` | uefi | host | 470 | 130 | 971 | v3 (v4 not) | 943 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom9/runs/uefi-host-2` | uefi | host | 471 | 114 | 1056 | v3 (v4 not) | 943 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom9/runs/uefi-nehalem-1` | uefi | Nehalem | 490 | 130 | — | v2, v3 not | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefi-nehalem-2` | uefi | Nehalem | 500 | 130 | — | v2, v3 not | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefi-qemu64-1` | uefi | qemu64 | 501 | 130 | — | v1 (none above baseline) | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefi-qemu64-2` | uefi | qemu64 | 511 | 130 | — | v1 (none above baseline) | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefisb-host-1` | uefi-sb | host | 460 | 131 | 1052 | v3 (v4 not) | 943 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom9/runs/uefisb-host-2` | uefi-sb | host | 470 | 130 | 1067 | v3 (v4 not) | 943 | 44/0 | 2/0 | 84/0 | 363/0/0 | 459/0 | 187/0/1 | GREEN |
+| `isom9/runs/uefisb-nehalem-1` | uefi-sb | Nehalem | 500 | 131 | — | v2, v3 not | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefisb-nehalem-2` | uefi-sb | Nehalem | 511 | 130 | — | v2, v3 not | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefisb-qemu64-1` | uefi-sb | qemu64 | 512 | 130 | — | v1 (none above baseline) | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+| `isom9/runs/uefisb-qemu64-2` | uefi-sb | qemu64 | 500 | 130 | — | v1 (none above baseline) | 943 | 45/0 | 2/0 | — | — | — | — | GREEN |
+
+Round 7b: 18 GREEN of 18 (`grep -l 'result GREEN' isom9/runs/*/summary.txt`), every row twice
+in a row, no relaunch and no firmware retry: no `install-retry` stamp in any
+`runs/*/timings.txt`, no `serial-install-f8-*.log`, and no F8/"untouched"/"retrying" line in any
+`runs/<run>.log`. Ranges (`runs/*/timings.txt`): install 460-512 s, first boot 114-131 s, full
+stages 966-1067 s. Guest evidence:
+- CPU rows: `grep -h 'CPU row\|firmware row uefi-sb' isom9/runs/*/checks.txt | sort | uniq -c`
+  gives 6 `PASS: CPU row v2: x86-64-v2 supported, v3 not`, 6 `PASS: CPU row v1: no level above
+  the baseline`, 6 `PASS: firmware row uefi-sb: SecureBoot enabled`; the `host` rows run on an
+  `Intel(R) Xeon(R) CPU E5-2680 v4` model name (`cpu-ldso.txt`).
+- Firmware: the 6 `uefisb-*` summaries read `firmware (guest): SecureBoot enabled`; the 6 plain
+  `uefi-*` read `This system doesn't support Secure Boot`; the BIOS rows show F4's `mokutil`
+  message with `bios-boot`.
+- FX-90/91: all 18 `versions.txt` have `uname -r: 6.12.118+deb13-amd64`, `libkrb5-3
+  1.21.3-5+deb13u2 ii` and "every installed package is at the pool version"; all 18
+  `checks.txt` have `PASS: nothing installed is older than the medium's pools`; inventory 2/0
+  in all 18.
+- Packages: 935 (BIOS) and 943 (UEFI), two more than round 6; the name lists differ by exactly
+  `libzip5 php8.4-zip`, present only in round 7b (`comm -3` of the sorted names of
+  `isom7/runs/bios-host-1/dpkg-query.txt` and `isom9/runs/bios-host-1/dpkg-query.txt`, same
+  for `uefi-host-1`).
+- FX-96 (F6): `isom9/runs/uefi-host-2/fx89.txt` "upload http 200", the bytes landed in
+  `/var/lib/tlania-webmail/temp`, and `/var/log/tlania-webmail/errors.log 1 -> 1 (no new
+  lines)` (php-fpm, Apache and tlaniapbx logs: no new lines either).
+- Versions (`isom9/runs/uefi-host-1/asterisk-V.txt`, `php-v.txt`, `mariadb-version.txt`,
+  `uname-r.txt`): Asterisk 24.0.0, PHP 8.4.28, MariaDB 11.8.9, kernel 6.12.118+deb13-amd64.
+- Battery sources: tlaniaPBX `debian13 3cab2a82`, GUI battery from tlania-distro `08dd7ef`
+  (6 full-stage `summary.txt`).
+
+F8 study (FX-97, plan L150): the firmware failure behind F1 and F5 (OVMF/shim `Device Error`
+reading `\EFI\BOOT\grubx64.efi` from the DVD) happened in 19 of 100 UEFI boots with the ISO on
+an emulated AHCI DVD and in 0 of 100 over virtio-scsi (p≈7e-7). With round 7b's 18 runs over
+virtio-scsi (0 F8 on BIOS, UEFI and UEFI-SB) that is 0 of 118, and `--cdrom-bus scsi` became the
+harness default (plan L164; `docs/installer/README.md` F8). The study's per-boot files are not
+under `~/.cache/`; its counts come from the plan Log (L150), not from a run directory here.
 
 ## Netinstall (QEMU), 0.1.0~alpha2, Debian snapshot 20261123T160000Z
 
@@ -334,10 +439,13 @@ The FX-89 probe uploaded an attachment through webmail successfully ("upload htt
 landed in `/var/lib/tlania-webmail/temp`), but `/var/log/tlania-webmail/errors.log` gained 3 lines
 "PHP Error: php-zip extension is required for the zipdownload plugin" (same file, "3 -> 6 NEW
 LINES"). This is FX-96, fixed in tlania-email-admin 5.0.0.30, after this ISO (round 6 ships
-5.0.0.29, `isom7/heads.txt`).
+5.0.0.29, `isom7/heads.txt`). Resolved in round 7b (5.0.0.30, `isom9/heads.txt`): the same
+probe leaves `errors.log` at "1 -> 1 (no new lines)" (`isom9/runs/uefi-host-2/fx89.txt`), and
+every round 7b guest has `php8.4-zip` and `libzip5` (section Round 7 / 7b).
 
 ## Not yet measured
 
-- An ISO with tlania-email-admin 5.0.0.30 (FX-96, F6).
 - Lab row (real x86-64-v2 hardware) and the attended console install on the current ISO: not
-  run in rounds 4 to 6.
+  run in rounds 4 to 7b.
+- The rc ISO rebuilt after the history rewrite and the key UID change (plan L164): round 7b
+  predates both.
