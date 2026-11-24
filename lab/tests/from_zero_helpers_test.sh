@@ -153,7 +153,8 @@ printf 'repo\ttag\tcommit\n' > "$FZ_DISTRO/lab/rc-commits.tsv"
 for r in tlania-asterisk tlania-release tlania-framework; do
     printf '%s\t%s\t%s\n' "$r" "$T" "$c1" >> "$FZ_DISTRO/lab/rc-commits.tsv"
     mkdir -p "$FZ_SRC/$r/.github/ci"
-    printf '#!/bin/bash\ncat > /dev/null\nmkdir -p ci-out && touch ci-out/x_1_all.deb ci-out/x_1.dsc ci-out/x_1_amd64.buildinfo ci-out/x_1_amd64.changes\n' \
+    # like deb13.sh: outputs land in .. and are copied to ci-out; a build must not see another repo's .deb in ..
+    printf '#!/bin/bash\ncat > /dev/null\nls ../*.deb > /dev/null 2>&1 && { echo "foreign .deb in .."; exit 1; }\ntouch ../%s_1_all.deb ../%s_1_amd64.changes\nmkdir -p ci-out && touch ci-out/x_1_all.deb ci-out/x_1.dsc ci-out/x_1_amd64.buildinfo ci-out/x_1_amd64.changes\n' "$r" "$r" \
         > "$FZ_SRC/$r/.github/ci/deb13.sh"
 done
 ( fz_stage_build ) > "$W/build.log" 2>&1
