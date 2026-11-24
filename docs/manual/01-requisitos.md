@@ -6,24 +6,40 @@ prueba de concepto, no apta para producción.
 
 ## Resumen
 
-| Elemento | Recomendado para empezar |
+| Elemento | Probado (medido en QEMU) |
 |---|---|
-| CPU | 2 núcleos x86-64 (cualquier procesador de 64 bits de Intel o AMD; no hace falta AVX ni AVX2) |
+| CPU | x86-64-v1 o más reciente, 2 núcleos (cualquier procesador de 64 bits de Intel o AMD; no hace falta AVX ni AVX2) |
 | Memoria | 4 GB |
 | Disco | 20 GB (el instalador borra el disco elegido) |
 | Firmware | UEFI, UEFI con Secure Boot o BIOS |
 | Red | Ninguna durante la instalación desde la ISO; una interfaz con salida a Internet para las actualizaciones |
 
-Esta es la forma de las máquinas virtuales de prueba de Tlania. Para una central en servicio,
-dimensione la memoria y el disco según el número de llamadas simultáneas, de grabaciones y de
-buzones de correo.
+Todas las pruebas de instalación de esta alfa se hicieron en máquinas virtuales QEMU/KVM con
+2 vCPU, 4 GB de memoria y un disco virtual de 20 GB; no se probó ningún equipo físico (ver
+[Límites conocidos](15-limites-conocidos.md)). Medido en QEMU:
+
+- Memoria: con la central en marcha quedan unos 3 GB disponibles de los 4 GB (`MemAvailable`),
+  también durante 30 minutos de llamadas de prueba.
+- Disco: después de la instalación y el primer arranque, el disco virtual ocupaba 3,46 GiB; después
+  de las pruebas completas y de 30 minutos de llamadas, 3,92 GiB.
+
+Para una central en servicio, dimensione la memoria y el disco según el número de llamadas
+simultáneas, de grabaciones y de buzones de correo.
 
 ## CPU
 
 Tlania usa el sistema base de Debian 13 amd64, que funciona en cualquier procesador x86-64, y
-compila Asterisk sin instrucciones específicas de un modelo de CPU. Por eso no exige un nivel de
-microarquitectura concreto (x86-64-v1 o más reciente): funciona también en procesadores antiguos
-y en máquinas virtuales con un tipo de CPU genérico.
+compila Asterisk sin instrucciones específicas de un modelo de CPU. Por eso basta un procesador
+x86-64-v1 o más reciente: funciona también en procesadores antiguos y en máquinas virtuales con
+un tipo de CPU genérico.
+
+Medido en QEMU, con BIOS, UEFI y UEFI con Secure Boot:
+
+| Tipo de CPU de QEMU | Nivel | Resultado |
+|---|---|---|
+| `qemu64` | x86-64-v1 (ningún nivel por encima del básico) | la instalación y las comprobaciones del sistema pasan |
+| `Nehalem` | x86-64-v2 (sin v3) | la instalación y las comprobaciones del sistema pasan |
+| `host` (la CPU del equipo de pruebas) | — | la instalación y todas las pruebas pasan |
 
 ## Red y puertos
 

@@ -33,8 +33,10 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 
 | Hecho | Evidencia | Estado |
 |---|---|---|
-| x86-64 sin nivel mínimo (v1 o más reciente) | `docs/installer/results.md` ronda 5: filas `*-qemu64-*` «CPU row v1: no level above the baseline» (6 corridas) y `*-nehalem-*` «x86-64-v2 supported, v3 not» (6 corridas), todas GREEN; L127; D27 | trazado (CPU emuladas); hardware real: pendiente: fila de laboratorio (T19.6) |
-| 2 vCPU, 4 GB, 20 GB | `lab/qemu-iso-install.sh:69` (`memory=4096`), `:142` (`-smp 2`), `:193` (disco 20G); 27 corridas GREEN en las rondas 4-5 | trazado |
+| x86-64-v1 o más reciente; tabla de tipos de CPU de QEMU | `docs/installer/results.md` rondas 5 y 6: filas `*-qemu64-*` «CPU row v1: no level above the baseline» y `*-nehalem-*` «x86-64-v2 supported, v3 not» (6 corridas cada una por ronda), todas GREEN, en BIOS, UEFI y UEFI-SB; ronda 7b (`~/.cache/isom9/runs/*/checks.txt`, `grep -h 'CPU row' \| sort \| uniq -c`: 6 y 6, L164); `host`: todas las etapas (pages, func-a, func-b, batería) en las mismas rondas; D27 | trazado (solo CPU emuladas en QEMU; sin fila de hardware real: D-L163, L163) |
+| 2 vCPU, 4 GB, 20 GB (medido en QEMU) | `lab/qemu-iso-install.sh:70` (`memory=4096`), `:143` (`-smp 2`), `:194` (disco 20G); todas las corridas GREEN de las rondas 4-7b | trazado |
+| Unos 3 GB de `MemAvailable` de 4 GB con la central en marcha y durante 30 minutos de llamadas | `~/.cache/soak197/run1/soak-20261124T011124Z-3285676/soak.tsv` (columna `mem_avail_kb`: 3200164 al inicio, 3189680 al final, 7 muestras, 173 llamadas, `SOAK: PASS`), L170; invitado UEFI con los 4096 MB por defecto del arnés | trazado |
+| Disco virtual: 3,46 GiB tras instalar y primer arranque; 3,92 GiB tras las pruebas y 30 min de llamadas | `qemu-img info -U ~/.cache/p17q/att-uefi/disk.qcow2` («disk size: 3.46 GiB», instalación atendida de L145); `qemu-img info -U ~/.cache/soak197/run1/disk.qcow2` («disk size: 3.92 GiB», L170); espacio asignado en el archivo qcow2, cota superior del espacio usado | ejecutado (T20.1, 2026-11-23) |
 | Tabla de puertos | `nft list table inet tlania` en el contenedor (E1): cada puerto de la tabla está aceptado | ejecutado (T20.1); ISO: pendiente: ronda 6 |
 | DAHDI opcional y experimental | D33; `docs/debian/spikes/S-DAHDI.md` | trazado; con tarjeta: pendiente: laboratorio (T19.4) |
 
@@ -59,14 +61,14 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 |---|---|---|
 | Entradas del menú, predeterminada, 10 s | `iso/preseed/boot/grub.cfg:39-51`, `iso/preseed/boot/isolinux.cfg` (`timeout 100`) | código; arranque de la entrada predeterminada: rondas 4-5 (trazado) |
 | Secure Boot: cadena de Debian sin cambios | `docs/installer/results.md`: «firmware row uefi-sb: SecureBoot enabled» en 6 corridas GREEN de la ronda 5 | trazado |
-| Valores propuestos es/MX/latam/America/Mexico_City | `iso/preseed/preseed.cfg` («Localisation») | código; pantallas: pendiente: instalación atendida en consola (results.md «Not yet measured») |
-| Orden de las preguntas | orden estándar de d-i con `iso/preseed/preseed.cfg` | pendiente: instalación atendida en consola sobre la ISO actual |
-| LVM, todo en una partición, confirmaciones | `iso/preseed/preseed.cfg` («Partitioning»); `iso/tests/preseed_test.sh`; results.md (LVM en la lista de paquetes de la ISO) | trazado |
+| Valores propuestos es/MX/latam/America/Mexico_City | `iso/preseed/preseed.cfg` («Localisation»); L145: instalación atendida en consola sobre la ISO de la ronda 6 (UEFI QEMU), valores mostrados Español / México / Latinoamericano / Central; invitado con `America/Mexico_City`, `es_MX.UTF-8`, `latam` (`~/.cache/p17q/att-uefi/guest-check.txt`) | trazado |
+| Orden y nombres de las pantallas (Select a language … Terminar la instalación); sin red: avisos de tarjeta e interfaz no detectadas; sin pregunta de dominio, método ni disco con un solo disco | `~/.cache/p17q/attended.log` y `att-uefi/screens.tsv` (L145): language, country, keyboard, no-nic-driver, no-nic, hostname, root-password ×2, user-fullname, user-name, user-password ×2, timezone, partman-lvm-confirm, partman-overview, partman-confirm, finish; textos en `att-uefi/screens/install-*.txt` | trazado (UEFI, un disco, sin red); BIOS (pregunta de GRUB) y dominio con red: código de d-i |
+| LVM, todo en una partición, confirmaciones (propuesta *No*) | `iso/preseed/preseed.cfg` («Partitioning»: `lvm`, `atomic`); `lab/qemu-iso-attended.py` (cabecera: «the shown default is No»); L145 (confirmaciones de LVM, resumen y escritura pedidas); `iso/tests/preseed_test.sh` | trazado |
 | Usuario en el grupo `sudo` | `iso/preseed/preseed.cfg:62` (FX-26) | código |
 | Paquetes: estándar, SSH, `tlania`; sin espejo | `iso/preseed/preseed.cfg:65-66`; results.md («ISO only, 39 packages») | trazado |
 | `safe-upgrade` con los paquetes del disco | `iso/preseed/preseed.cfg:72`; `iso/late/in-target.sh:85-86`; FX-90 (9d017ff), L124 | código; pendiente: ronda 6 de la ISO (results.md F2) |
 | Debian de una fecha fija (snapshot), línea `# debian:` de `packages.tsv` | `iso/build-iso.sh:310`; `iso/lib/iso-build.sh:39` (`TLANIA_DEBIAN_SNAPSHOT`); `docs/release/repository.md` «ISO de la versión: snapshot de Debian fijado (FX-95)» (f7df503) | código; pendiente: ISO de la versión (T20.7) |
-| 7-8 min de instalación, unos 2 min de primer arranque, 2 vCPU / 4 GB / 20 GB sin red | results.md rondas 4-5: install 410-480 s, first boot 114-131 s; `lab/qemu-iso-install.sh:69,142,193,196` (`-nic none` en la instalación) | trazado |
+| 7-9 min de instalación desatendida, unos 2 min de primer arranque; atendida unos 10 min y unos 2 min hasta el acceso web; 2 vCPU / 4 GB / 20 GB sin red | results.md rondas 4-6: install 410-510 s, first boot 114-131 s; ronda 7b `~/.cache/isom9/runs/*/summary.txt`: install-end 460-512 s, ssh-up + firstboot-end 114-131 s (L164); L145: atendida 588 s, encendido → acceso web 121 s; `lab/qemu-iso-install.sh:70,143,194` y `-nic none` en la instalación | trazado |
 | `debian.sources`; pool en `/var/lib/tlania/pool`; cdrom comentado; `/root/tlania-install.log` | `iso/late/in-target.sh:39-76`; `iso/late/late-di.sh:15-33`; `iso/lib/guest-checks.sh:26-33` (fuentes del pool, 43/0) | trazado |
 | Medio `TLANIAANS`: `tlania-answers.cfg`, `firstboot.answers`, `late.sh` | `iso/preseed/early.sh`; `iso/tests/preseed_test.sh`; `lab/qemu-iso-install.sh:150` (answers.iso en cada corrida de las rondas 4-5) | trazado |
 | Bloque `text`: ejemplo de `tlania-answers.cfg` (`d-i netcfg/enable boolean false` … `d-i finish-install/reboot_in_progress note`) | subconjunto de `lab/iso-answers.sh` (claves de prueba y de apagado omitidas), usado en las rondas 4-5 | trazado (como parte del archivo del arnés); el subconjunto exacto: código |
@@ -83,14 +85,14 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | `bash tlania-netinstall.sh` | results.md «Netinstall (QEMU)»: run 1 exit 0, 300 s, 910 paquetes; run 2 exit 0, 3 s (`fx10/out-run2`), L108 | trazado contra un repositorio de prueba (`--repo`); contra el repositorio publicado: T20.7 |
 | `bash tlania-netinstall.sh --yes --reboot` | `netinstall/tests/test-netinstall.sh:368,417` (`--yes` con `--repo`) | `--yes` trazado; `--reboot`: código |
 | Opciones, mensajes, registro, código 1 sin cambios | `netinstall/tlania-netinstall.sh` (`usage`, `refuse`, `die`); `netinstall/tests/preconditions_test.sh` | trazado |
-| Tiempos (300 s / 910 paquetes; 4549 s / 838 paquetes; segunda ejecución 3-6 s; primer arranque 22 s) | results.md «Netinstall (QEMU)»; `phase-17-installer.md` T17.4 | trazado |
+| Tiempos (300 s / 910 paquetes desde una base de 251; 4549 s / 838 paquetes; segunda ejecución 3-6 s; primer arranque 22 s / unos 80 s); QEMU 4 vCPU / 6 GB | results.md «Netinstall (QEMU)»; `~/.cache/fx10/logs/qemu-2.log:126` (`251`, `dpkg-query` de la base); `netinstall/tests/test-netinstall.sh:168` (`QEMU_SMP` 4, `QEMU_MEM` 6144); fila del contenedor: commit `0c8d589` (T17.4, la página 04 de entonces; el registro de esa ejecución no se conservó) | trazado; fila del contenedor: solo el commit |
 | URL oficial del repositorio | `tlania-release/src/tlania.sources`; E1 | ver «Hallazgos» |
 
 ## 06-primer-arranque.md
 
 | Comando o hecho | Evidencia | Estado |
 |---|---|---|
-| Diálogos: MariaDB, `admin`, idioma; sin pregunta de controlador SIP | `tlania-firstboot/tlania-admin-passwords` (`--init`); `tlania-config_helpers/tlania-change-sip:52-57` (FX-63) | código; diálogos en consola: pendiente: instalación atendida |
+| Primer arranque: `Installing TlaniaPBX, please wait...`, después 4 diálogos «Tlania password configuration (Screen N of 4)» (MariaDB ×2, `admin` ×2), idioma; sin pregunta de controlador SIP | `tlania-firstboot/tlania-admin-passwords:1598` (estado), `:526,544,722` (títulos), `action_initPasswords` (instala la PBX antes de pedir contraseñas); L145 `~/.cache/p17q/att-uefi/screens.tsv` (firstboot 604 s estado, 660-694 s los 4 diálogos); diálogo de idioma: `tlania-config_helpers/tlania-change-language` (`--radiolist`, propone `es`); `tlania-change-sip:52-57` (FX-63) | trazado (contraseñas); diálogo de idioma: código, no registrado por el arnés de L145 |
 | Bloque `text`: `TLANIA_MARIADB_PASSWORD=…`, `TLANIA_ADMIN_PASSWORD=…` | `lab/iso-answers.sh` (`firstboot.answers`), primer arranque de cada corrida de las rondas 4-5 (first boot 114-131 s); `docker/README.md` «Primer arranque en el contenedor» (E1) | trazado |
 | `tlania-admin-passwords --cli init` | `tlania-firstboot/README.md` («Sin consola»); `tests/admin_passwords_test.php` | trazado (prueba) |
 | Marcadores, reintentos, certificado, tabla temporal | `tlania-firstboot/README.md`; L48; `iso/lib/guest-checks.sh:63-66` (marcadores y archivo de respuestas borrados, 43/0) | trazado |
@@ -263,6 +265,8 @@ de desarrollo bajo `~/.cache/t201b/` (`checks.out`, `echo.out`, `purge.out`, `p0
 
 ## Comprobación de comandos
 
-Un script corto (fuera del repositorio; su salida va en la Evidencia de T20.1d) extrae la primera
-línea de cada comando de los bloques `sh`/`bash` (y sin etiqueta) de las páginas, uniendo las
-continuaciones, y comprueba que aparece entre comillas invertidas en una fila de este archivo.
+`bash tests/docs/manual_trace_test.sh` toma la primera línea de cada comando de los bloques `sh`,
+`bash`, `console` y sin etiqueta de cada página (las líneas sangradas o que siguen a una `\`
+continúan el comando; se quita el comentario final ` # …`) y comprueba que aparece entre comillas
+invertidas en la primera celda de una fila de la sección `## <página>` de este archivo. Termina con
+código 1 si falta alguna fila.

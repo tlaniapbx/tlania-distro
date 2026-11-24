@@ -32,19 +32,22 @@ sin modificar, así que la ISO y el sistema instalado arrancan con Secure Boot a
 
 ## Preguntas del instalador
 
-El instalador propone los valores de Tlania; cada uno se puede cambiar.
+El instalador propone los valores de Tlania; cada uno se puede cambiar. Las preguntas aparecen
+en este orden (instalación atendida en consola, UEFI, sin red y con un solo disco):
 
-| Paso | Qué responder |
+| Pantalla | Qué responder |
 |---|---|
-| Idioma, país | Propuestos: español y México (`es_MX.UTF-8`; el inglés `en_US.UTF-8` se instala también) |
-| Teclado | Propuesto: latinoamericano (`latam`) |
-| Red | Con un cable conectado y DHCP se configura sola. Sin red, el instalador lo avisa y se puede continuar sin configurarla: la instalación no la necesita |
-| Nombre del equipo y dominio | El nombre de la central (aparece en el certificado HTTPS) y su dominio, si tiene |
-| Contraseña de `root` | Una contraseña fuerte, escrita dos veces. Es la cuenta del sistema operativo, distinta del usuario web `admin` |
-| Usuario | Nombre y contraseña de una cuenta personal de administración; queda en el grupo `sudo` |
-| Zona horaria | Propuesta: `America/Mexico_City`. Elija la de su sitio: el registro de llamadas y la agenda usan esta zona |
-| Disco | Propuesto: «Guiado - utilizar todo el disco y configurar LVM», todo en una partición. Elija el disco y confirme el borrado y la escritura de los cambios |
-| Cargador de arranque | Si el instalador pregunta dónde instalar GRUB, elija el disco donde instaló Tlania |
+| **Select a language** (la primera pantalla, en inglés) | Propuesto: *Spanish - Español*. El inglés (`en_US.UTF-8`) se instala también |
+| **Seleccione su ubicación** | Propuesto: México (`es_MX.UTF-8`) |
+| **Configure el teclado** | Propuesto: latinoamericano (`latam`) |
+| **Configurar la red** | Con un cable conectado y DHCP se configura sola. Sin red, el instalador avisa que no detectó ninguna tarjeta ni interfaz de red; continúe sin configurarla: la instalación no la necesita |
+| **Configurar la red**: nombre de la máquina | El nombre de la central (aparece en el certificado HTTPS). Con red, el instalador pregunta también el dominio |
+| **Configurar usuarios y contraseñas**: superusuario | La contraseña de `root`, escrita dos veces. Es la cuenta del sistema operativo, distinta del usuario web `admin` |
+| **Configurar usuarios y contraseñas**: usuario | Nombre completo, nombre de usuario y contraseña (dos veces) de una cuenta personal de administración; queda en el grupo `sudo` |
+| **Configurar el reloj** | Propuesta: la zona Central de México (`America/Mexico_City`). Elija la de su sitio: el registro de llamadas y la agenda usan esta zona |
+| **Particionado de discos** | El método está fijado: todo el disco, con LVM y todo en una partición. Confirme que se guarde el esquema antes de configurar LVM, revise el resumen de particiones, elija terminar y confirme la escritura de los cambios en el disco (en las dos confirmaciones la opción propuesta es *No*) |
+| Cargador de arranque | Si el instalador pregunta dónde instalar GRUB, elija el disco donde instaló Tlania (con UEFI no se pregunta) |
+| **Terminar la instalación** | Instalación completada: retire la ISO y continúe; el equipo se reinicia |
 
 Los paquetes no se eligen: el instalador instala el sistema estándar de Debian, el servidor SSH y
 el metapaquete `tlania` desde el propio disco. No se pregunta por un espejo de red. Antes de
@@ -56,9 +59,10 @@ Los paquetes de Debian del disco corresponden a una fecha fija del archivo de De
 ISO. Las actualizaciones posteriores llegan con `apt` cuando el equipo tiene red
 ([Actualizaciones](14-actualizaciones.md)).
 
-En las máquinas virtuales de prueba (2 vCPU, 4 GB, disco de 20 GB, sin red) la instalación tardó
-entre 7 y 8 minutos y el primer arranque unos 2 minutos más; el tiempo depende sobre todo de la
-velocidad del disco.
+Medido en QEMU (2 vCPU, 4 GB, disco de 20 GB, sin red): la instalación desatendida tardó entre
+7 y 9 minutos y el primer arranque unos 2 minutos más; la instalación atendida en consola, unos
+10 minutos, y del primer encendido del sistema instalado al primer acceso web como `admin`, unos
+2 minutos. El tiempo depende sobre todo de la velocidad del disco.
 
 ## Qué deja instalado
 
