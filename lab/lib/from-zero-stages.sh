@@ -294,7 +294,7 @@ fz_stage_build() {
     while read -r repo; do
         [ -f "$FZ_SRC/$repo/.github/ci/deb13.sh" ] || fz_fail "$repo has no .github/ci/deb13.sh"
         fz_note "build $repo (.github/ci/deb13.sh)"
-        if ! (cd "$FZ_SRC/$repo" && TLANIA_SOUNDS_TOKEN=${GHTOK:-} bash .github/ci/deb13.sh) \
+        if ! (cd "$FZ_SRC/$repo" && TLANIA_SOUNDS_TOKEN=${GHTOK:-} bash .github/ci/deb13.sh < /dev/null) \
             > "$FZ_RUN/build/$repo.log" 2>&1; then
             tail -30 "$FZ_RUN/build/$repo.log" >&2
             fz_fail "deb13.sh of $repo failed (lintian errors stop it too): $FZ_RUN/build/$repo.log"

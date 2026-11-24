@@ -34,11 +34,11 @@ usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 # Build-Depends marked [V] in docs/debian/research-2026-11-21.md.
 TOOLCHAIN=(
     build-essential debhelper devscripts dh-php fakeroot dpkg-dev equivs
-    lintian piuparts aptly xorriso debootstrap git gnupg ca-certificates
+    lintian piuparts aptly xorriso debootstrap git gnupg ca-certificates curl
     php8.4-cli sqlite3 shellcheck sudo
     libedit-dev libjansson-dev libsqlite3-dev uuid-dev libxml2-dev
-    libssl-dev libsrtp2-dev libspandsp-dev libopus-dev libcodec2-dev
-    libunbound-dev unixodbc-dev libnewt-dev liburiparser-dev
+    libssl-dev libsrtp2-dev libspandsp-dev libopus-dev
+    unixodbc-dev libnewt-dev liburiparser-dev
     libresample1-dev libpri-dev libss7-dev libopenr2-dev libtonezone-dev
 )
 GIT_REPO_URL=https://github.com/tlaniapbx/tlania-distro.git

@@ -30,6 +30,11 @@ printf '%s\n' "$list" | grep -qx build-essential && printf '%s\n' "$list" | grep
 printf 'TOOLCHAIN=(\n    git $(evil)\n)\n' > "$W/evil.sh"
 fz_toolchain_list "$W/evil.sh" >/dev/null 2>&1 && bad "unexpected TOOLCHAIN word refused" || ok "unexpected TOOLCHAIN word refused"
 
+printf '%s\n' "$list" | grep -qx curl && ok "TOOLCHAIN has curl (stage 4 fetch: get-orig.sh, netinst download)" || bad "TOOLCHAIN lacks curl"
+printf '%s\n' "$list" | grep -qxE 'libcodec2-dev|libunbound-dev' &&
+    bad "TOOLCHAIN has libcodec2-dev/libunbound-dev (Asterisk would build codec_codec2/res_resolver_unbound)" ||
+    ok "TOOLCHAIN has no library that adds Asterisk modules outside the expected list"
+
 # rc-commits.tsv
 c1=$(printf 'a%.0s' {1..40}) c2=$(printf 'b%.0s' {1..40}) c3=$(printf 'c%.0s' {1..40})
 T=tlania-0.1.0-alpha.1-rc1
@@ -139,5 +144,21 @@ touch "$W/ci-out/a_1_all.deb" "$W/ci-out/a_1.dsc" "$W/ci-out/a_1_amd64.buildinfo
 fz_artifacts_ok "$W/ci-out" 2>/dev/null && bad "missing .changes refused" || ok "missing .changes refused"
 touch "$W/ci-out/a_1_amd64.changes"
 fz_artifacts_ok "$W/ci-out" && ok "deb, dsc, buildinfo, changes accepted" || bad "complete output accepted"
+
+# fz_stage_build builds every repository of the order (a deb13.sh that reads stdin must not eat the list)
+FZ_SRC=$W/src FZ_RUN=$W/run FZ_DISTRO=$W/distro
+mkdir -p "$FZ_DISTRO/lab" "$FZ_DISTRO/repo"
+printf 'tlania-asterisk\ntlania-release\ntlania-framework\n' > "$FZ_DISTRO/repo/components.list"
+printf 'repo\ttag\tcommit\n' > "$FZ_DISTRO/lab/rc-commits.tsv"
+for r in tlania-asterisk tlania-release tlania-framework; do
+    printf '%s\t%s\t%s\n' "$r" "$T" "$c1" >> "$FZ_DISTRO/lab/rc-commits.tsv"
+    mkdir -p "$FZ_SRC/$r/.github/ci"
+    printf '#!/bin/bash\ncat > /dev/null\nmkdir -p ci-out && touch ci-out/x_1_all.deb ci-out/x_1.dsc ci-out/x_1_amd64.buildinfo ci-out/x_1_amd64.changes\n' \
+        > "$FZ_SRC/$r/.github/ci/deb13.sh"
+done
+( fz_stage_build ) > "$W/build.log" 2>&1
+b=("$FZ_SRC"/*/ci-out/x_1_all.deb); built=${#b[@]}
+[ "$built" = 3 ] && ok "fz_stage_build: all 3 repositories built, a deb13.sh reading stdin does not stop the list" ||
+    { bad "fz_stage_build built $built of 3 repositories"; cat "$W/build.log"; }
 
 summary
