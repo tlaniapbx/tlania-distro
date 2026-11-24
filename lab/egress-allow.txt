@@ -5,8 +5,12 @@
 
 # Debian: mirrors, security, CD images (netinst), snapshot archive, time (systemd-timesyncd)
 deb.debian.org
+# CDN target of deb.debian.org (CNAME, queried by the resolver)
+debian.map.fastlydns.net
 security.debian.org
 cdimage.debian.org
+# cdimage.debian.org redirects the netinst download to its mirror at Umeå University
+*.ftp.acc.umu.se
 snapshot.debian.org
 *.debian.pool.ntp.org
 # GitHub: the Tlania repositories (git clone), release assets of tlania-sounds-es-mx (api),
@@ -19,3 +23,5 @@ objects.githubusercontent.com
 release-assets.githubusercontent.com
 # Asterisk upstream tarballs (tlania-asterisk/sources/tlania-asterisk.sha256)
 downloads.asterisk.org
+# the builder resolves its own host name
+tlania-fz-builder
