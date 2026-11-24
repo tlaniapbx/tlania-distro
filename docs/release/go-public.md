@@ -26,9 +26,10 @@ ni en la salida, y el inicio de sesión guardado de `gh` no se usa nunca.
 tlania-framework, tlania-email_admin (los hermanos que leen las CI de los demás) → los otros
 componentes en el orden de `repo/components.list` → tlania-asterisk, tlania-release → tlania-distro.
 El script solo escribe en `tlaniapbx/<repositorio de la lista>`; nunca en otro propietario (D19).
-`tlania-repo` y el alojamiento de T16.2 no forman parte de esta herramienta.
+`tlania-repo` y el alojamiento de T16.2 no forman parte de esta herramienta; `tlaniapbx/tlania-repo`
+todavía no existe en GitHub y queda como punto abierto de T20.6/T20.7 (L179).
 
-## Diferencia con el plan: ajustes "antes del cambio"
+## Protecciones: justo después de cada cambio (T20.6, corregido en L179)
 
 En una cuenta gratuita, un repositorio privado no admite protección de rama ni escaneo de secretos:
 la API responde HTTP 403 ("Upgrade to GitHub Pro or make this repository public") y
@@ -42,15 +43,20 @@ protección de push no recibe contenido nuevo.
 
 ## Después del cambio
 
-Cuando todos son públicos se borran las claves de despliegue y los secretos `*_DEPLOY_KEY` (ocho
-nombres por repositorio, no dos como dice el plan); la CI vuelve sola al clonado HTTPS de los hermanos
-cuando la clave está vacía (`.github/workflows/deb13.yml`, función `sibling`). Al final, por
-repositorio: `git -c credential.helper= clone --depth 1` sin credenciales ni configuración global, y
+Cuando todos son públicos se borran las claves de despliegue y los secretos `*_DEPLOY_KEY`
+(ocho claves en total; los mismos ocho nombres de secreto en 21 repositorios, 168 secretos); la CI
+vuelve sola al clonado HTTPS de los hermanos cuando la clave está vacía (`.github/workflows/deb13.yml`,
+función `sibling`). Al final, por repositorio: `git -c credential.helper= clone --depth 1` sin credenciales ni configuración global, y
 HTTP 200 sin autenticar. Una nueva ejecución de la CI en `main` y el `InRelease` publicado se
 comprueban aparte (T20.6, última casilla).
 
 ## Bloqueos que muestra `--check` hoy (2026-11-23)
 
-- Rama por defecto `debian13` en los 22 repositorios de código (falta el cambio de `main` de T19.1 y
-  apuntar la rama por defecto a `main`); tlania-sounds-es-mx todavía no tiene `main`.
-- Ejecuciones y artefactos de Actions sin borrar en los 23 (`--purge-actions`).
+Salida de `lab/go-public.sh --plan` (solo GET), leída el 2026-11-23 (después de L178):
+
+- Los 23 repositorios son privados, con rama por defecto `main`, rama `main` presente y permisos de
+  Actions `read` (el cambio de `main` de T19.1, L174, ya está hecho).
+- Único bloqueo, en los 23: ejecuciones y artefactos de Actions sin borrar (422 ejecuciones y 340
+  artefactos en total; la CI sigue añadiendo ejecuciones). Se resuelve con `--purge-actions`.
+- Pendiente después del cambio, no es bloqueo: 8 claves de despliegue y 168 secretos `*_DEPLOY_KEY`
+  (8 nombres en 21 repositorios; tlania-sounds-es-mx y tlania-distro no tienen ninguno).
