@@ -12,7 +12,8 @@
   in its `LICENSE`/`COPYING` file; every package states its licenses in `debian/copyright`.
 - **Removed before publication:** third-party code without a license that allows redistribution
   with source (the Neon admin theme, the IRANSans font, GSAP, amCharts 4, jqueryTooltip.js) was
-  removed or replaced by free alternatives.
+  removed or replaced by free alternatives; the three FreePlay Music on-hold tracks, licensed for
+  use with Asterisk only, were removed.
 - **Trademarks:** Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
   endorsed by the Debian project. Debian is a registered United States trademark of Software in the
   Public Interest, Inc. Asterisk is a trademark of Sangoma US Inc. Issabel and Elastix belong to
@@ -29,8 +30,8 @@ El texto en español que sigue es el aviso completo.
 
 Tlania es una distribución de central telefónica (PBX) de software libre basada en Issabel, que a
 su vez deriva de Elastix, construida sobre Debian 13. Modernización y distribución Tlania: Evert
-Daniel Romero Garrido. La primera versión publicada, Tlania 0.1.0 alpha, es una prueba de concepto,
-no apta para producción.
+Daniel Romero Garrido. La primera versión, Tlania 0.1.0 alpha, es una prueba de concepto, no apta
+para producción.
 
 ## Linaje
 
@@ -59,7 +60,7 @@ SPDX, en `debian/copyright` (instalado como `/usr/share/doc/<paquete>/copyright`
 | geoip | GPL-2.0-or-later; el conversor `geoip-csv-to-dat.cpp`, ISC. La biblioteca GeoIP ya no se incluye: se usa la de Debian |
 | packetbl | GPL-2.0-or-later |
 | firstboot, config_helpers, portknock, prosody-auth | GPL-3.0-or-later |
-| Asterisk (`tlania-asterisk`) | GPL-2.0-only con la excepción de Asterisk (enlace con OpenSSL, OpenH323, UniMRCP y UW IMAP; protocolos AMI, AGI y ARI), según el `LICENSE` del paquete original; pjproject GPL-2.0-or-later; sonidos en inglés y música en espera CC-BY-SA-3.0 |
+| Asterisk (`tlania-asterisk`) | GPL-2.0-only con la excepción de Asterisk (enlace con OpenSSL, OpenH323, UniMRCP y UW IMAP; protocolos AMI, AGI y ARI), según el `LICENSE` del paquete original; pjproject GPL-2.0-or-later; códec GSM TU-Berlin-1.0; iLBC BSD-3-Clause; sonidos en inglés y música en espera CC-BY-SA-3.0; empaquetado (`debian/*`) GPL-2.0-only |
 | Voz en español de México (`tlania-sounds-es-mx`) | CC-BY-SA-3.0 |
 | Código nuevo de Tlania (tlania-release, renombrador, scripts de construcción) | GPL-3.0-or-later |
 | Bibliotecas incluidas de terceros (Smarty, PEAR, Ember, Handlebars...) | Su propia licencia, conservada junto al código incluido (`THIRD_PARTY.md` y un párrafo `Files:` en `debian/copyright`) |
@@ -91,6 +92,7 @@ junto con el código fuente o que no tenían licencia:
 | GSAP 1.9.3 | Licencia gratuita revocable | Transiciones CSS |
 | amCharts 4 (mapa GeoIP) | Licencia con enlace obligatorio y cláusula que prohíbe la venta | jsVectorMap 1.7.0 (MIT) |
 | `jqueryTooltip.js` (reportes) | Sin licencia | jQuery UI Tooltip (MIT) |
+| Música en espera de FreePlay Music (`fpm-*.wav` de tlania-pbx) | Licencia "for use in conjunction with the Asterisk software only" | Ninguno: se eliminaron (tlania-pbx 5.0.0.23); quedan las otras tres pistas del módulo |
 
 Además se añadieron los textos de licencia que faltaban junto a cada componente MIT o Apache
 incluido.
@@ -111,8 +113,8 @@ Uso de las marcas en la distribución:
 |---|---|
 | Nombre | El producto se llama Tlania; ningún nombre de paquete, de producto ni de repositorio contiene "Debian". "Issabel" solo aparece en créditos, avisos de copyright, historiales y en el código que migra instalaciones y respaldos de Issabel |
 | Sistema operativo | Paquetes de Debian 13 sin modificar, del archivo de Debian (la ISO lleva copias idénticas); Tlania no reconstruye ni copia paquetes de Debian en su repositorio, que solo contiene paquetes propios. `/etc/os-release` (de Debian) no se toca y sigue diciendo Debian |
-| Identidad propia | `tlania-release` instala `/etc/tlania-release`, los avisos de inicio de sesión con la frase de arriba y `/etc/dpkg/origins/tlania` (`Vendor: Tlania`, `Parent: Debian`); el anillo de claves de Tlania es un paquete propio (`tlania-archive-keyring`), no un cambio del de Debian |
-| Instalador | La ISO es la netinst oficial de Debian remasterizada: el instalador de Debian (d-i), el cargador de arranque firmado y el núcleo se ejecutan sin modificar (la prueba de la ISO comprueba que solo cambian los menús de arranque y `md5sum.txt`). La marca de Tlania se limita a los títulos del menú de arranque ("Install Tlania 0.1.0 alpha", "Install Tlania 0.1.0 alpha (graphical)"); las pantallas del instalador son las de Debian |
+| Identidad propia | `tlania-release` instala `/etc/tlania-release`, `/etc/dpkg/origins/tlania` (`Vendor: Tlania`, `Parent: Debian`), el mensaje de inicio de sesión `/etc/motd.d/tlania` con la frase de arriba y `/etc/issue.d/tlania.issue` (nombre de la versión y dirección de la interfaz web); el anillo de claves de Tlania es un paquete propio (`tlania-archive-keyring`), no un cambio del de Debian |
+| Instalador | La ISO es la netinst oficial de Debian remasterizada: el instalador de Debian (d-i), el cargador de arranque firmado, el núcleo y los initrd de la netinst se conservan idénticos byte a byte; de los archivos de la netinst solo se sustituyen los dos menús de arranque y `md5sum.txt` (lo comprueba la prueba de la ISO), y se añaden `/tlania/` y los archivos de la raíz descritos en "Oferta de código fuente". La marca de Tlania se limita al título del menú BIOS ("Tlania 0.1.0 alpha") y a dos entradas del menú de arranque ("Install Tlania 0.1.0 alpha", "Install Tlania 0.1.0 alpha (graphical)"; la tercera es "Rescue"). Lo registrado en la instalación atendida (T17.5) son pantallas del instalador de Debian con valores por defecto preseleccionados (español de México, teclado latinoamericano, zona horaria de la Ciudad de México) que piden el nombre del equipo, las contraseñas y cada confirmación de disco y de LVM |
 | Logotipos | Los logotipos de Issabel se reemplazan por los de Tlania; los paquetes de Tlania no incluyen el logotipo de Debian ni el de Asterisk (el instalador de Debian muestra el suyo tal como Debian lo distribuye) |
 | Incidencias | Tlania tiene su propio gestor de incidencias: `https://github.com/tlaniapbx/tlania-distro` |
 
@@ -124,7 +126,8 @@ Uso de las marcas en la distribución:
   la entrada de fuentes de `/etc/apt/sources.list.d/tlania.sources` en `Enabled: yes`,
   `apt-get source <paquete>` (por ejemplo `apt-get source tlania-framework`) lo descarga y apt
   comprueba sus sumas contra el índice firmado.
-- **ISO:** la raíz de la ISO incluye `LICENSE`, `NOTICE`, `SOURCES.md` y `packages.tsv`.
+- **ISO:** la raíz de la ISO incluye `LICENSE`, `NOTICE`, `SOURCES.md` y `packages.tsv` (además de
+  `netinst-packages.tsv`, la lista de paquetes de la netinst de Debian).
   `packages.tsv` lista cada paquete de la ISO con su versión, su origen (`debian`,
   `debian-security` o `tlania`) y su paquete fuente; `SOURCES.md` indica dónde está el código
   fuente de cada uno: los paquetes de Debian en sources.debian.org y snapshot.debian.org para esa
@@ -177,20 +180,24 @@ General Public License.
 | Linaje, créditos, frase sobre Debian | `NOTICE:1-12`; decisión D23 (`odd/tasks/tlania-debian13.md:57`) |
 | Titular de la marca Debian, aviso de no respaldo, nombre sin "Debian" | política de marcas de Debian, https://www.debian.org/trademark |
 | Repositorio solo con paquetes propios, anillo de claves propio, `Parent: Debian`, gestor de incidencias propio | directrices para derivadas de Debian, https://wiki.debian.org/Derivatives/Guidelines; decisión D23 |
-| Titular de la marca Asterisk | `LICENSE` de Asterisk 24.0.0 ("trademarks owned by Sangoma US Inc"); https://docs.asterisk.org/About-the-Project/License-Information/ |
-| Licencias por repositorio y columna `debian/copyright` | `docs/baseline/licenses.md:21-44` |
+| Titular de la marca Asterisk | `LICENSE` de Asterisk 24.0.0 ("trademarks owned by Sangoma US Inc"); `tlania-asterisk/debian/copyright:16`; https://docs.asterisk.org/About-the-Project/License-Information/ |
+| Licencias por repositorio y columna `debian/copyright` (regenerada el 2026-11-23, T20.5d) | `docs/baseline/licenses.md:3,21-44`; componentes de Asterisk: `docs/baseline/licenses.md:42`; música de opsound.org en tlaniaPBX: `docs/baseline/licenses.md:26` |
 | Excepción de Asterisk | `LICENSE` de Asterisk 24.0.0; `tlania-asterisk/debian/copyright`; https://spdx.org/licenses/Asterisk-linking-protocols-exception.html |
-| `/etc/tlania-release`, `/etc/dpkg/origins/tlania`, `/etc/os-release` sin tocar | decisión D23; `tlania-release/src/tlania.origins:1-4`; `odd/tasks/tlania-debian13/phase-16-apt-repo-release.md:56` |
-| Instalador sin modificar, marca solo en el menú de arranque | decisión D34 (`odd/tasks/tlania-debian13.md:68`); `odd/tasks/tlania-debian13/phase-17-installer.md:16,95`; `docs/installer/README.md:19,269-277`; `iso/tests/iso_layout_test.sh`; `iso/preseed/boot/isolinux.cfg:8`; `iso/preseed/boot/grub.cfg:41` |
+| `/etc/tlania-release`, `/etc/dpkg/origins/tlania`, `/etc/os-release` sin tocar | decisión D23; `tlania-release/src/tlania.origins:1-4`; `tlania-release/debian/rules:20,30`; `odd/tasks/tlania-debian13/phase-16-apt-repo-release.md:56` |
+| Mensaje de inicio de sesión y `/etc/issue.d` | `tlania-release/src/tlania.motd:2-4`; `tlania-release/src/tlania.issue:1-2`; `tlania-release/debian/rules:36-37` |
+| Anillo de claves propio | `tlania-release/debian/control:29,36` |
+| Instalador sin modificar, marca solo en el menú de arranque | decisión D34 (`odd/tasks/tlania-debian13.md:68`); `odd/tasks/tlania-debian13/phase-17-installer.md:16,95`; `docs/installer/README.md:13-18,19,283-293`; `iso/tests/iso_layout_test.sh`; `iso/preseed/boot/isolinux.cfg:8,14,19,23`; `iso/preseed/boot/grub.cfg:41,46,51` |
+| Pantallas registradas en la instalación atendida | T17.5c (`odd/tasks/tlania-debian13/phase-17-installer.md:187`); L145 (`odd/tasks/tlania-debian13.md:292`); `docs/installer/README.md:19-21` |
 | Logotipos de Tlania | decisión D15 (`odd/tasks/tlania-distro.md:76`) |
 | Lista de excepciones del nombre Issabel | spec S9 (`odd/tasks/tlania-distro.md:23`) |
 | Suites, URL del repositorio APT | `docs/release/repository.md:12,15`; decisión D35 |
-| Paquetes fuente en la suite, `apt-get source`, `SOURCES.md`, `packages.tsv` | `docs/release/repository.md:274-288`; T16.5 |
+| Paquetes fuente en la suite, `apt-get source`, `SOURCES.md`, `packages.tsv` | `docs/release/repository.md:274-289`; T16.5 |
 | Texto de la oferta escrita | `docs/release/repository.md:292-300` (T16.5) |
-| `LICENSE`/`NOTICE`/`SOURCES.md`/`packages.tsv` en la ISO | `iso/build-iso.sh:417-420,426` |
+| `LICENSE`/`NOTICE`/`SOURCES.md`/`packages.tsv`/`netinst-packages.tsv` en la ISO | `iso/build-iso.sh:417-420,426`; `docs/installer/README.md:15-17` |
 | Módulos AGPL y enlace de la sección 13 | `docs/baseline/licenses.md:26,52`; `tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/utility.functions.php:18,34-39`; `tlaniaPBX/framework/amp_conf/htdocs/admin/views/footer_content.php:32`; `tlaniaPBX/debian/rules:23` |
-| Componentes eliminados y reemplazos | `docs/baseline/licenses.md:74`; `odd/tasks/tlania-distro/phase-06-rename-execution.md` T6.6, T6.11 |
-| URL de los repositorios Git | campo `Source:` de `debian/copyright` de cada repositorio |
+| Componentes eliminados y reemplazos | `docs/baseline/licenses.md:96`; `odd/tasks/tlania-distro/phase-06-rename-execution.md` T6.6, T6.11 |
+| Pistas de FreePlay Music eliminadas | `docs/baseline/licenses.md:27`; `tlania-pbx/debian/changelog:3-4` (FX-98) |
+| URL de los repositorios Git | campo `Source:` de `debian/copyright` de cada repositorio de componente; tlania-asterisk y tlania-distro (cuyo `Source:` no es su repositorio o que no tienen `debian/copyright`): `README.md:144-170`; URL del repositorio APT: `docs/release/repository.md:15` |
 | Prueba de concepto | decisión D20 (`odd/tasks/tlania-distro.md:59`) |
 | Sin llamadas a Issabel | decisión D12 (`odd/tasks/tlania-distro.md:52`); `odd/tasks/tlania-distro/phase-03-external-endpoints.md` T3.1-T3.9 |
 

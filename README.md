@@ -10,7 +10,7 @@
   <strong>Versión 0.1.0-alpha.2 (alfa)</strong>
 </p>
 
-> **Versión alfa.** Tlania está en su primera etapa pública de pruebas: ya funciona de punta a
+> **Versión alfa.** Tlania está en su primera etapa de pruebas: ya funciona de punta a
 > punta, pero todavía puede cambiar y tener errores. Recomendamos probarla en equipos de prueba
 > y no en una central que esté dando servicio. Los comentarios y reportes de errores son
 > bienvenidos.
@@ -189,8 +189,10 @@ Aviso sobre terceros
 ----
 
 Todos los nombres de productos y empresas son marcas comerciales™ o marcas registradas® de sus
-respectivos titulares; su uso no implica afiliación ni respaldo. ASTERISK y DAHDI son marcas
-registradas de Digium, Inc. FREEPBX es una marca registrada de Sangoma Technologies.
+respectivos titulares; su uso no implica afiliación ni respaldo. Debian es una marca registrada en
+los Estados Unidos de Software in the Public Interest, Inc.; Asterisk es una marca de Sangoma US
+Inc.; Issabel y Elastix pertenecen a sus respectivos titulares. Tlania no está afiliada a ninguno de
+ellos. El detalle y sus fuentes están en `LEGAL.md` (sección "Marcas").
 
 Créditos
 ----
