@@ -124,6 +124,9 @@ IFS= read -r GHTOK || GHTOK=''
 export GHTOK
 tag=$1 w=$2 from=$3 to=$4
 if [ -e "$w" ]; then echo "guest: $w exists: the builder is not clean" >&2; exit 1; fi
+# this guest was just reverted to its clean snapshot: tests that only run on throwaway
+# systems (tlania-release apt_integration, update_policy) accept this marker
+: > /run/tlania-throwaway-builder 2> /dev/null || echo "guest: cannot write /run/tlania-throwaway-builder (not root?)" >&2
 mkdir -p "$w/src/tlania-distro" && tar -C "$w/src/tlania-distro" -xf - || exit 1
 d=$w/src/tlania-distro
 set -- --tag "$tag" --work "$w"

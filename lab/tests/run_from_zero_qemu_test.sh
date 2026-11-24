@@ -109,4 +109,8 @@ FAKE_BUILDER_RC=1 rfq --tag "$TAG" --out "$W/o5" > "$W/5.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && ! grep -q '^builder ssh' "$FAKE_LOG" && grep -q 'FAILED at step rollback' "$W/5.out" && ok "failed revert: exit 1, no guest command" || bad "failed revert (rc=$rc)"
 
+grep -q '^: > /run/tlania-throwaway-builder' "$LAB_TOP/lab/run-from-zero-qemu.sh" &&
+    ok "the guest payload marks the reverted builder as throwaway (/run/tlania-throwaway-builder)" ||
+    bad "the guest payload does not mark the reverted builder as throwaway"
+
 summary
