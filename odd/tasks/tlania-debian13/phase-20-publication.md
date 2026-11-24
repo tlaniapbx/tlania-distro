@@ -59,9 +59,9 @@ Lista de trabajo página por página (acción; qué cambia; evidencia que la lle
 | `15-limites-conocidos.md` | reescribir | lista a partir de las condiciones de salida de la Fase 19; frase sobre DAHDI de T19.4; "sin actualización en sitio"; áreas no probadas (proveedor SIP por Internet, correo saliente, fuente Issabel 5 como mejor esfuerzo); componentes fuera de alcance (D14); comportamientos conservados comprobados de nuevo. Se elimina: F1, la cabecera del instalador, "repositorio no publicado", las filas de `dnf` | condiciones de salida de la Fase 19, T19.4, T18.5 |
 
 #### T20.1a Páginas de instalación (README, 01-06)
-- [ ] Requisitos: x86-64-v1 o más reciente (la tabla de evidencia de T19.6), RAM/disco a partir de las instalaciones del laboratorio
+- [x] Requisitos: x86-64-v1 o más reciente (la tabla de evidencia de T19.6), RAM/disco a partir de las instalaciones del laboratorio — hecho (bf02172): x86-64-v1 por las filas QEMU qemu64/Nehalem/host, "medido en QEMU", sin máquina física (D-L163); 2 vCPU/4 GB/20 GB con memoria y disco medidos
 - [x] Descarga y verificación (`SHA256SUMS` + firma separada, huella de la clave) — L82: docs/manual/02 (SHA256SUMS.asc, fingerprints only)
-- [ ] Instalación desde la ISO (pantallas de d-i, atendida y con el disco de respuestas), netinstall sobre Debian 13, primer arranque y primer inicio de sesión
+- [x] Instalación desde la ISO (pantallas de d-i, atendida y con el disco de respuestas), netinstall sobre Debian 13, primer arranque y primer inicio de sesión — hecho (bf02172): pantallas de la instalación atendida registrada (L145), disco de respuestas contra iso/preseed, netinstall contra --help, primer arranque según action_initPasswords
 - [x] `git rm docs/manual/05-instalacion-remota.md`; los demás números de archivo sin cambios (supuesto: los enlaces estables importan más que un hueco en la numeración) — L82: page 05 removed, numbering unchanged
 - [x] Verificar: `grep -nE 'AlmaLinux|EL10|dnf|rpm|RPM|kickstart|inst\.|firewalld|SELinux|getenforce|EPEL|CRB|Remi|x86_64\.iso|x86-64-v3' docs/manual/README.md docs/manual/0[1-6]-*.md` → ninguna coincidencia — L82: forbidden-word grep over docs/manual → 0
 Evidencia:
