@@ -41,18 +41,26 @@ pool_check() {
     t=$(mktemp -d)
     grep -hE '^deb[[:space:]].*file:/var/lib/tlania/pool/' "$etc/sources.list" "$etc"/sources.list.d/*.list \
         2>/dev/null > "$t/sources.list"
+    local what="the medium's pools" parts=$t/parts
     if [ ! -s "$t/sources.list" ]; then
-        ko "pool check: no deb file:/var/lib/tlania/pool/ source (the medium's pools)"; rm -rf "$t"; return
+        # netinstall (T17.4): no medium, the system's own enabled sources (the Tlania repository
+        # of tlania-netinstall.sources or tlania.sources, and Debian's) take the pools' place
+        if [ -e "$etc/sources.list.d/tlania-netinstall.sources" ] || [ -e "$etc/sources.list.d/tlania.sources" ]; then
+            what="the enabled APT sources (netinstall, no medium)"; parts=$etc/sources.list.d
+            cp "$etc/sources.list" "$t/sources.list" 2>/dev/null || : > "$t/sources.list"
+        else
+            ko "pool check: no deb file:/var/lib/tlania/pool/ source (the medium's pools) and no Tlania netinstall source"; rm -rf "$t"; return
+        fi
     fi
     mkdir -p "$t/parts" "$t/lists/partial" "$t/cache/archives/partial"
-    ao=(-o "Dir::Etc::SourceList=$t/sources.list" -o "Dir::Etc::SourceParts=$t/parts"
+    ao=(-o "Dir::Etc::SourceList=$t/sources.list" -o "Dir::Etc::SourceParts=$parts"
         -o "Dir::State::Lists=$t/lists" -o "Dir::Cache=$t/cache")
-    if ! apt-get "${ao[@]}" -qq update >/dev/null 2>&1; then ko "pool check: apt-get update against the medium's pools"
-    elif ! sim=$(apt-get "${ao[@]}" -s dist-upgrade 2>/dev/null); then ko "pool check: apt-get -s dist-upgrade against the medium's pools"
+    if ! apt-get "${ao[@]}" -qq update >/dev/null 2>&1; then ko "pool check: apt-get update against $what"
+    elif ! sim=$(apt-get "${ao[@]}" -s dist-upgrade 2>/dev/null); then ko "pool check: apt-get -s dist-upgrade against $what"
     else
         up=$(awk '$1 == "Inst" {printf "%s ", $2}' <<< "$sim")
-        if [ -z "$up" ]; then ok "nothing installed is older than the medium's pools (apt: nothing to upgrade from them)"
-        else ko "older than the medium's pools (upgradable from them): ${up% }"; fi
+        if [ -z "$up" ]; then ok "nothing installed is older than $what (apt: nothing to upgrade from them)"
+        else ko "older than $what (upgradable from them): ${up% }"; fi
     fi
     rm -rf "$t"
 }

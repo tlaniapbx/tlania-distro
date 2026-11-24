@@ -11,6 +11,7 @@ names its run directory and the file line it comes from:
 | round 5 | `~/.cache/isom6/` | same layout, rebuilt from tlania-distro `4331e58` |
 | round 6 | `~/.cache/isom7/` | same layout, rebuilt from tlania-distro `d22b41a`; adds `iso-out/netinst-packages.tsv` and, per run, `versions.txt`, `inventory.txt`, `secureboot.txt`, `cpu-ldso.txt` (and `runs/uefi-host-2/fx89.txt`) |
 | netinstall | `~/.cache/fx10/` | `logs/qemu-2.log` (harness output), `out-run2/` (`summary.txt`, `timings.txt`, `dpkg-1.txt`, `dpkg-2.txt`) |
+| netinstall alpha.2 | `~/.cache/netinst/` | `logs/run1.log`, `logs/run2.log` (harness output), `out-run1-stock-checks/` and `run/out/` (same files plus `base-sources.txt`, `guest-checks.txt`), `run/qemu/base.qcow2` |
 
 Harnesses: ISO runs `lab/qemu-iso-install.sh --run-dir R --iso I --firmware bios|uefi|uefi-sb
 --cpu host|Nehalem|qemu64 --stages "..."` (round 5 through `isom6/matrix.sh` and `isom6/launch.sh`,
@@ -167,7 +168,50 @@ tlania-distro `3f2b67c` (round 4) and `4331e58` (round 5) (`summary.txt` "batter
 Round 6: tlaniaPBX `debian13 b733eb52`, GUI battery from tlania-distro `d22b41a`
 (`isom7/runs/*/summary.txt` "battery source" lines).
 
-## Netinstall (QEMU)
+## Netinstall (QEMU), 0.1.0~alpha2, Debian snapshot 20261123T160000Z
+
+QEMU replaces the Proxmox lab rows (user decision "QEMU sustituye al lab", L163). Files under
+`~/.cache/netinst/` (`logs/run1.log`, `logs/run2.log`, `out-run1-stock-checks/`, `run/out/`,
+`run/qemu/base.qcow2` + `base.method`).
+
+- Base: the unmodified `debian-13.8.0-amd64-netinst.iso` (signature by the pinned Debian CD key
+  DF9B9C49EAA9298432589D76DA87E80D6294BE9B, then the signed sha512), its `install.amd` kernel
+  and initrd, `url=` preseed served by the host; every Debian package from snapshot.debian.org
+  at the rc pin (mirror, `trixie-updates`, and `trixie-security` as apt-setup `local0`).
+  `run/out/base-sources.txt`: 5 `deb`/`deb-src` lines, all at the pin. Saved as
+  `run/qemu/base.qcow2`, `base.method` = `netinst-kernel-initrd-url-preseed;snapshot=20261123T160000Z`.
+- Repository: `~/.cache/isom9/pool-in` (the 38 `.deb` of the alpha.2 ISO build, `heads.txt`
+  there), copied to `~/.cache/netinst/debs`. There is no local T16.2 aptly tree, so
+  `test-netinstall.sh` built its signed test tree from this set: 32 packages (dbgsym excluded),
+  keyring rebuilt with the throwaway key, served by the host over HTTP (`10.0.2.2:18420`).
+
+| Step | Run A (stock guest checks) | Run B (base reused) | Source |
+|---|---|---|---|
+| base install (UEFI, KVM) | 322 s | reused | `timings.txt` "qemu base-install 322s" |
+| `tlania-netinstall.sh` run 1 | exit 0, 390 s, "tlania 0.1.0~alpha2, 916 packages installed" | exit 0, 531 s, 916 | `timings.txt` "qemu run-1" |
+| run 2 (idempotence) | exit 0, 2 s, "already installed", `dpkg-query -W` identical (916), `/etc/apt` identical | same | `summary.txt` |
+| reboot + first boot from the answers file | success, 28 s; answers consumed, markers gone, `inet tlania` loaded | success, 34 s | `summary.txt` |
+| GUI (`seam.sh gui`) | 3 checks pass | 3 checks pass | `gui.txt` |
+| guest checks | `RESUMEN: PASS=43 FAIL=1` | `RESUMEN: PASS=44 FAIL=0` | `guest-checks.txt` |
+| harness | `tests: pass=16 fail=1` | `tests: pass=15 fail=0` | `logs/run*.log` |
+
+The one FAIL of run A is `iso/lib/guest-checks.sh` `pool_check`: "no deb
+file:/var/lib/tlania/pool/ source (the medium's pools)". A netinstall guest has no medium, so
+the FX-90 rule cannot pass as written. Run B used `GUEST_CHECKS=~/.cache/netinst/guest-checks.netinstall.sh`,
+a copy where the same check falls back to the guest's enabled APT sources when
+`tlania-netinstall.sources` or `tlania.sources` exists. Result: "nothing installed is older than
+the enabled APT sources (netinstall, no medium) (apt: nothing to upgrade from them)". The change
+is in `~/.cache/netinst/guest-checks-netinstall.patch`. It is not applied to `iso/lib/guest-checks.sh`
+(outside this task's edit surface): until it is, the QEMU netinstall row stays at FAIL=1.
+
+Found on the way: the d-i `apt-setup` 0.198 `91security` generator always writes
+`http://HOST/debian-security` and has no path setting. A snapshot security host is a 404, and
+that shows a critical "Cannot access repository" dialog that stops the unattended install
+(`logs/attempt1-base-console.log`). `netinstall/tests/lib/qemu-preseed.sh` removes security
+from `services-select` and adds the snapshot's security archive as `local0`
+(`netinstall/tests/qemu_preseed_test.sh`).
+
+## Netinstall (QEMU), earlier run (0.1.0~alpha1, live mirror)
 
 `fx10/out-run2/summary.txt` and `fx10/logs/qemu-2.log` (`test-netinstall.sh`, UEFI, `== [738s]
 tests: pass=16 fail=0`):

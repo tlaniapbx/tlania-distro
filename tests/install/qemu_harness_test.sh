@@ -282,6 +282,17 @@ else bad "guest pool check: FAIL case (rc $rc: $out)"; fi
 out=$(gc "$t/sim0"); rc=$?
 if [ "$rc" != 0 ] && grep -q '^FAIL: .*pool' <<< "$out"; then ok "guest pool check: no pool source fails"
 else bad "guest pool check: no pool source (rc $rc: $out)"; fi
+# netinstall guest (T17.4): no pool source, a Tlania netinstall source -> the enabled sources are checked
+printf 'deb http://deb.debian.org/debian trixie main\n' > "$gr/etc/apt/sources.list"
+: > "$gr/etc/apt/sources.list.d/tlania-netinstall.sources"
+out=$(gc "$t/sim0"); rc=$?
+if [ "$rc" = 0 ] && grep -q '^PASS: nothing installed is older than the enabled APT sources (netinstall' <<< "$out"; then
+    ok "guest pool check: netinstall guest checked against its enabled sources -> PASS"
+else bad "guest pool check: netinstall PASS case (rc $rc: $out)"; fi
+out=$(gc "$t/sim1"); rc=$?
+if [ "$rc" != 0 ] && grep -q '^FAIL: .*older than the enabled APT sources.*libkrb5-3' <<< "$out"; then ok "guest pool check: netinstall guest, an upgradable package fails"
+else bad "guest pool check: netinstall FAIL case (rc $rc: $out)"; fi
+rm -f "$gr/etc/apt/sources.list.d/tlania-netinstall.sources"
 
 # 11. F8 detection and retries (FX-97); stand-ins only, QEMU_ISO_POLL=1 for one-second polls
 fb=$t/f8bin; mkdir "$fb"

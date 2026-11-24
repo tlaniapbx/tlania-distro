@@ -28,8 +28,10 @@ directories and logs live outside every worktree.
 
 | Path | What |
 |---|---|
+| `iso/README.md` | the ISO internals (layout, stages, preseed) in Spanish |
 | `iso/build-iso.sh` | the ISO build: stages `input`, `closure`, `pool`, `iso`; `--help` prints its usage |
 | `iso/lib/iso-build.sh` | functions shared by the build and its tests (pinned fingerprints, netinst verification, closure checks, `packages.tsv` rows, `md5sum.txt`, product version, `netinst-packages.tsv`, the base-system upgrade check) |
+| `iso/lib/tlania-archive-keyring.pgp` | public keyring of `tlania-archive-keyring` (pinned release key `A6D2…9E1A`); the reference the `--lab-key` checks compare against (keygrips) |
 | `iso/lib/inventory-check.sh` | the inventory rule of an installed system (FX-91, FX-90): every installed name=version in `packages.tsv` or `netinst-packages.tsv`, and at a pool version when the pools carry the package; bash + awk, run on the lab host by `lab/qemu-iso-install.sh` |
 | `iso/packages/installer-extras.list` | packages d-i adds by itself beyond the base system, tasksel and `tlania` (kernel, boot loader chain, LVM, locales, guest agents, microcode); resolved into the closure |
 | `iso/packages/installer-alternatives.list` | packages that conflict with `installer-extras.list` (e.g. `grub-pc`); each resolved on its own with the base system |
@@ -58,10 +60,19 @@ directories and logs live outside every worktree.
 | `lab/preseed/trixie-minimal.cfg` | test-only preseed of a plain Debian 13 lab install (whole first disk erased); `netinstall/tests/test-netinstall.sh` serves it over HTTP to the QEMU target with a throwaway root hash and its own `late_command`; `lab/build-preseed-iso.sh` embeds it in a lab netinst |
 | `lab/preseed/lab-late.sh` | lab conveniences run `in-target` at the end of that install (host name from the SMBIOS serial, key-only SSH, serial console); nothing Tlania-specific |
 | `lab/preseed/grub.cfg` | UEFI boot menu of the lab netinst built by `lab/build-preseed-iso.sh` |
+| `lab/build-preseed-iso.sh` | test-only: the official netinst with `lab/preseed/trixie-minimal.cfg`, an SSH key and `lab-late.sh` appended to the initrd (UEFI only; erases the first disk) |
 | `tests/install/qemu_harness_test.sh` | the QEMU harness without starting a guest (usage, refusals, screen rules, summary parsing, the inventory check on ISO round 5 fixtures, the guest pool check with an apt-get stub) |
+| `tests/install/fixtures/inventory/*` | ISO round 5 `packages.tsv`, `netinst-packages.tsv` and a guest's `dpkg-query -W` output, read by `qemu_harness_test.sh` |
+| `tests/install/guest_checks_mode_test.sh` | `iso/lib/guest-checks.sh` refuses an unknown `TLANIA_GUEST_CHECKS` value (rc 2, no `RESUMEN`) |
+| `tests/install/guest_checks_container_test.sh` | the container mode of `iso/lib/guest-checks.sh` (T17.5b) with a scratch root and stand-ins |
+| `tests/install/battery_web_test.sh` | `iso/lib/battery-web.sh` logs in again after an expired session's empty 302 (FX-107) |
+| `tests/install/backup_restore_test.sh`, `tests/install/soak_test.sh` | Phase 19 harnesses (`lab/backup-restore.sh`, `lab/soak.sh`, `lab/resilience.sh`) with stand-ins; they live here, they are not installer files |
+| `tests/install/installer_docs_test.sh` | this file's tables against the tree: every path in them exists, every tracked file under `iso/`, `netinstall/` and `tests/install/` has a row |
 | `netinstall/tlania-netinstall.sh` | network install on an existing Debian 13 |
 | `netinstall/tests/preconditions_test.sh` | the netinstall's refusals and its embedded `debconf-product.cfg` copy, with stubs |
 | `netinstall/tests/test-netinstall.sh` | netinstall end to end on a clean Debian 13 (docker, QEMU, SSH or LXC target) |
+| `netinstall/tests/lib/qemu-preseed.sh` | builds the test-only preseed of the QEMU target from `lab/preseed/trixie-minimal.cfg` (Debian packages from `--snapshot`) |
+| `netinstall/tests/qemu_preseed_test.sh` | that preseed without starting a guest |
 
 The AlmaLinux 10 installer files (its build container, RPM fetcher, answer file, Anaconda
 branding, prototypes, package lists and old QEMU test script) were removed from `main` in
@@ -87,11 +98,14 @@ The product version comes from the `tlania-release` package in `--repo`: `0.1.0~
 DOCKER="sudo docker" iso/build-iso.sh \
     --repo DIR|URL --out DIR --keys DIR \
     --netinst /path/to/debian-13.x.y-amd64-netinst.iso \
-    --snapshot 20261123T160000Z | --no-snapshot-dev \
+    --snapshot 20261123T160000Z [--snapshot-dev-override] | --no-snapshot-dev \
     [--cd-keyring FILE] [--install "tlania"] \
     [--stage input|closure|pool|iso] [--work DIR] [--tag TAG] [--no-container] \
     [--lab-key KEYRING]
 ```
+
+The options are those of `iso/build-iso.sh --help` (its synopsis:
+`iso/build-iso.sh --repo DIR|URL --out DIR --keys DIR --netinst FILE [options]`).
 
 The steps that need Debian tools run in `tlania/deb-build:13` (no privileges, the caller's uid,
 every path mounted at the same place; `IMAGE` overrides the image); signing runs on the host.
@@ -302,11 +316,17 @@ installed without a question. Keep such media to throwaway test guests or an iso
 
 ## Test
 
+The plan's `test-install.sh` is `lab/qemu-iso-install.sh` (local QEMU/KVM) and, for the lab
+row, `lab/pve-iso-install.sh`; no file of that name exists. Every command line below is the
+synopsis printed by the script's `--help`, except `netinstall/tests/test-netinstall.sh`, whose
+usage is its header comment (it answers `--help` with `unknown option`).
+
 ### Build and harness tests (no guest)
 
 ```sh
 sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<test>.sh
 bash tests/install/qemu_harness_test.sh
+bash tests/install/installer_docs_test.sh
 bash netinstall/tests/preconditions_test.sh
 ```
 
@@ -382,8 +402,26 @@ repository at `--gui-ref` (default `HEAD`), the real-server battery from tlaniaP
 `--battery-ref` (default `debian13`). Test-only changes to the guest are listed in
 `RUN_DIR/stages.txt`.
 
-Matrix rows: firmware `bios`, `uefi`, `uefi-sb` × CPU `host`, `Nehalem`, `qemu64`, each with
-`--stages "checks pages funca funcb battery"`, plus one Proxmox lab row:
+Matrix rows, as run and recorded in [results.md](results.md) (run directories
+`runs/<firmware>-<cpu>-<n>/`, `uefisb` for `uefi-sb`; two GREEN runs in a row per row):
+
+| Row | `--firmware` | `--cpu` | CPU level proven in the guest | `--stages` |
+|---|---|---|---|---|
+| 1 | `bios` | `host` | build host's | `checks pages funca funcb battery` |
+| 2 | `bios` | `Nehalem` | x86-64-v2 (`CPU row v2`) | `checks` |
+| 3 | `bios` | `qemu64` | x86-64-v1 (`CPU row v1`) | `checks` |
+| 4 | `uefi` | `host` | build host's | `checks pages funca funcb battery` |
+| 5 | `uefi` | `Nehalem` | x86-64-v2 | `checks` |
+| 6 | `uefi` | `qemu64` | x86-64-v1 | `checks` |
+| 7 | `uefi-sb` | `host` | build host's; `SecureBoot enabled` | `checks pages funca funcb battery` |
+| 8 | `uefi-sb` | `Nehalem` | x86-64-v2; `SecureBoot enabled` | `checks` |
+| 9 | `uefi-sb` | `qemu64` | x86-64-v1; `SecureBoot enabled` | `checks` |
+
+The emulated-CPU rows run the install and the guest checks only (decision D-L127 of the plan);
+`checks` there counts one more than on `host` (the CPU row check). The tenth row, a Proxmox lab
+VM on real x86-64-v2 hardware, has not been run: the Proxmox host is unavailable and QEMU
+replaces the lab for the 0.1.0 alpha (D-L144, D-L163), so it is a known limit of the release.
+Its command, for when the lab returns:
 
 ```sh
 lab/pve-iso-install.sh VMID --run-dir RUN_DIR --iso VOLID --answers VOLID \
@@ -397,6 +435,8 @@ root password asked, time to the web login measured):
 ```sh
 lab/qemu-iso-attended.py --run-dir DIR --iso FILE [--firmware uefi|bios] [--ssh-port N] \
     [--https-port N] [--tessdata DIR] [--max-minutes N]
+lab/qemu-iso-attended.py --classify TEXTFILE         # prints the rule a screen text matches
+lab/qemu-iso-attended.py --attach --run-dir DIR ...  # drive an install this script started
 ```
 
 ## Netinstall
@@ -419,7 +459,7 @@ End-to-end test (no `--help`; the usage is the script's header):
 
 ```sh
 netinstall/tests/test-netinstall.sh --debs DIR [--target docker|qemu|ssh|lxc] \
-    [--dir WORK] [--prefix NAME] [--keep] [--netinst ISO] [--cd-keyring F] \
+    [--dir WORK] [--prefix NAME] [--keep] [--netinst ISO] [--snapshot S|live] [--cd-keyring F] \
     [--host ADDR] [--vmid N] [--serve-ip IP] [--port PORT]
 ```
 
