@@ -336,10 +336,10 @@ st_battery() {
         mig_root target "R11 voicemail with the source PIN" "bash $RWORK/vm_pin/vm_pin.sh $VM_BOX $RWORK/vm_pin/vmpin; rc=\$?; rm -rf $RWORK/vm_pin; exit \$rc" > "$OUT/log/vm_pin.log" 2>&1
         printf 'vm_pin\t%s\n' "$?" >> "$OUT/battery.tsv"
     fi
-    for run in 02=02 03=03 05:ivr=05:ivr: mail=11::mail portknock=11::xmpp_pk 11=11; do
-        name=${run%%=*}; t=${run#*=}; stage=${t%%:*}; t05=""; t11=""
-        case $t in *:*:*) t11=${t##*:} ;; *:*) t05=${t#*:} ;; esac
-        t05=${t05%:}
+    # fixed fields STAGE:T05:T11 (the old "*:*:*" match took "05:ivr:" for a T11 run: full stage 05)
+    for run in 02=02 03=03 05:ivr=05:ivr mail=11::mail portknock=11::xmpp_pk 11=11; do
+        name=${run%%=*}
+        IFS=: read -r stage t05 t11 <<< "${run#*=}"
         if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] battery stage $stage${t05:+ T05=$t05}${t11:+ T11=$t11} on the target -> battery.tsv $name"; continue; fi
         bat_run "$stage" "$t05" "$t11" > "$OUT/log/battery-$name.log" 2>&1
         rc=$?; printf '%s\t%s\n' "$name" "$rc" >> "$OUT/battery.tsv"
