@@ -6,13 +6,15 @@ hay contraseñas predeterminadas: hasta completar este paso nadie puede entrar a
 
 ## Ruta rápida
 
-1. Encienda el equipo recién instalado. En la consola aparecen los diálogos: escriba la
-   **contraseña de `root` de MariaDB** y la del **usuario web `admin`**.
-2. Elija el idioma de la PBX (viene propuesto el español; `Enter` lo acepta). El canal SIP es
-   siempre PJSIP, así que no hay que elegir controlador.
-3. Espere a que termine: Tlania instala los módulos de la PBX (el `install_amp` diferido), aplica
-   las contraseñas, crea el certificado, carga el firewall y reinicia Asterisk. Todo ocurre sin
-   conexión a Internet.
+1. Encienda el equipo recién instalado. En la consola (`tty1`) aparece primero
+   `Installing TlaniaPBX, please wait...`: Tlania instala los módulos de la PBX (el `install_amp`
+   diferido), sin conexión a Internet.
+2. Después aparecen los diálogos **Tlania password configuration** (en inglés, *Screen 1 of 4* a
+   *4 of 4*): escriba dos veces la **contraseña de `root` de MariaDB** y dos veces la del
+   **usuario web `admin`**.
+3. Elija el idioma de la PBX si se le pregunta (viene propuesto el español; `Enter` lo acepta). El
+   canal SIP es siempre PJSIP, así que no hay que elegir controlador. Espere a que termine: Tlania
+   aplica las contraseñas, crea el certificado, carga el firewall y reinicia Asterisk.
 4. La consola muestra `Tlania 0.1.0 alpha` y la dirección de la interfaz web
    (`Interfaz web: https://<servidor>/`).
 5. En un navegador, abra esa dirección y entre con el usuario `admin` y la contraseña que acaba de
