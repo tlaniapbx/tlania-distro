@@ -25,8 +25,10 @@
 #           repositories". Lists every run and artifact again (fresh), refuses while a run is not
 #           completed, downloads the ones missing from the archive (run logs, artifacts; an
 #           artifact already expired on GitHub is recorded as expired), then verifies that every
-#           listed id is in MANIFEST.tsv and that its file has the recorded sha256. Any id that
-#           is not archived refuses the whole purge (nothing deleted). Then DELETE artifacts and
+#           listed id is in MANIFEST.tsv (same repository and kind) and that its file exists, is
+#           not empty and has the recorded size and sha256; "expired" (no file) is accepted only
+#           for an artifact the fresh listing reports expired. An empty download is a failure. Any
+#           id that is not archived refuses the whole purge (nothing deleted). Then DELETE artifacts and
 #           runs, and lists again (new runs since the listing: re-run).
 # --apply   gate: --i-understand and the typed text "make N repositories public". Fresh --check
 #           (any blocker: nothing changed), then:
@@ -40,17 +42,21 @@
 #                key is empty); read back;
 #             4. every repository: anonymous `git -c credential.helper= clone --depth 1` (no
 #                credential, no global or system git config) and HTTP 200 without authentication.
-#           A re-run resumes: the state is read from the API (a public repository, an enabled
+#           Every write is read back (workflow permissions, visibility, both statuses, the
+#           protection body, empty key and secret lists); on any stop it prints
+#           "already public: ...". A re-run resumes: the state is read from the API (a public repository, an enabled
 #           setting, a deleted key count as done).
 #
 # Options:
-#   --token-file PATH   token of tlaniapbx; read only into GH_TOKEN of each single gh command
-#                       (never in argv, never printed; gh's own stored login is never used)
-#   --components FILE   repository list (default repo/components.list of this tlania-distro)
+#   --token-file PATH   token of tlaniapbx, mode 0600; read only into GH_TOKEN of each single gh
+#                       command (never in argv, never printed; gh's own stored login is never used)
+#   --components FILE   repository list (default repo/components.list of this tlania-distro); it
+#                       must hold exactly the 22 code repositories this script knows (built in)
 #   --archive DIR       Actions archive (default $HOME/tlania-actions-archive): MANIFEST.tsv
 #                       "repo kind id name created_at size sha256", SHA256SUMS, <repo>/logs,
 #                       <repo>/artifacts
-#   --confirm TEXT      the typed confirmation (otherwise one line of stdin)
+#   --confirm TEXT      the typed confirmation (otherwise one line of stdin; an inherited
+#                       GP_CONFIRM variable never answers it)
 # Exit: 0 ok; 1 blocker or failed step; 2 usage or refused gate.
 # Environment: GOPUBLIC_NET_TIMEOUT (seconds per network call, default 120),
 #   GOPUBLIC_CLONE_BASE / GOPUBLIC_WEB_BASE (default https://github.com; tests only).
@@ -64,6 +70,14 @@ GP_TIMEOUT=${GOPUBLIC_NET_TIMEOUT:-120}
 GP_CLONE_BASE=${GOPUBLIC_CLONE_BASE:-https://github.com}
 GP_WEB_BASE=${GOPUBLIC_WEB_BASE:-https://github.com}
 GP_TOKEN_FILE=''
+# the only repositories this script may read or write: tlania-distro and the 22 code repositories
+# of repo/components.list (2026-11-23); the --components file must list exactly those 22
+GP_KNOWN="tlania-distro tlania-framework tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx
+tlania-system tlania-security tlania-email_admin tlania-reports tlania-agenda tlania-endpointconfig2
+tlania-my_extension tlania-extras tlania-storage tlania-geoip tlania-packetbl tlania-portknock
+tlania-prosody-auth tlania-control-panel tlania-asterisk tlania-sounds-es-mx tlania-release"
+# the confirmation is answered only by --confirm or stdin, never by an inherited variable
+unset GP_CONFIRM
 # only the per-command GH_TOKEN below authenticates gh; no ambient token, no stored login
 unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN
 export GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 GIT_TERMINAL_PROMPT=0 NO_COLOR=1
@@ -96,13 +110,15 @@ GP_SLOT=
 # gp_list EP KEY: every page of a list endpoint as one JSON array of KEY items
 gp_list() { gp_api --paginate --slurp "$1" 2> "$GP_TMP/err" | jq -c "[.[].$2[]]"; }
 
-# the switch order (T20.6); dies when the list lacks one of the fixed names
+# the switch order (T20.6); fails unless the list holds exactly the 22 known code repositories
 gp_repos() {
-    local all r
-    all=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "$GP_COMPONENTS")
-    for r in tlania-framework tlania-email_admin tlania-asterisk tlania-release; do
-        grep -qx "$r" <<< "$all" || { gp_err "$GP_COMPONENTS lacks $r"; return 1; }
-    done
+    local all r known
+    all=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$GP_COMPONENTS")
+    known=$(tr -s ' \n' '\n\n' <<< "$GP_KNOWN" | grep -vx tlania-distro)
+    if [ "$(sort <<< "$all")" != "$(sort <<< "$known")" ]; then
+        gp_err "$GP_COMPONENTS must list exactly the 22 Tlania code repositories, once each (no tlania-distro, tlania-repo, Biografia or any other name)"
+        return 1
+    fi
     printf '%s\n' tlania-framework tlania-email_admin
     grep -vxE 'tlania-(framework|email_admin|asterisk|release|distro)' <<< "$all" || true
     printf '%s\n' tlania-asterisk tlania-release tlania-distro
@@ -111,11 +127,25 @@ gp_repos() {
 # gp_write METHOD EP [ARGS...]: the only write path; refuses any endpoint outside the list
 gp_write() {
     local m=$1 ep=$2 r; shift 2
+    [[ $ep != *..* ]] || { gp_err "refusing $m $ep (..)"; return 1; }
     [[ $ep =~ ^repos/$GP_OWNER/([A-Za-z0-9._-]+)(/|$) ]] || { gp_err "refusing $m $ep (owner)"; return 1; }
     r=${BASH_REMATCH[1]}
-    grep -qx -- "$r" <<< "$GP_ORDER" || { gp_err "refusing $m $ep (not in the list)"; return 1; }
+    grep -qxF -- "$r" <<< "$GP_ORDER" || { gp_err "refusing $m $ep (not in the list)"; return 1; }
+    grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
     gp_say "+ gh api -X $m $ep${*:+ $*}"
     gp_api -X "$m" "$ep" "$@" > /dev/null 2> "$GP_TMP/err" || { gp_err "$m $ep failed: $(head -c 300 "$GP_TMP/err")"; return 1; }
+}
+
+# gp_prot_ok < GET protection body: "on" when force pushes and deletions are off and admins are
+# included, otherwise "weak"
+gp_prot_ok() {
+    jq -r 'if (.allow_force_pushes.enabled == false and .allow_deletions.enabled == false
+        and .enforce_admins.enabled == true) then "on" else "weak" end'
+}
+# gp_wf_ok < GET workflow permissions body: "read" only with no PR approval by Actions
+gp_wf_ok() {
+    jq -r 'if (.default_workflow_permissions == "read" and .can_approve_pull_request_reviews == false)
+        then "read" else (.default_workflow_permissions + (if .can_approve_pull_request_reviews then "+approve" else "" end)) end'
 }
 
 declare -A VIS DEF MAINB PROT SS PP WFP KEYS SECS RUNS ARTS BLOCK
@@ -132,11 +162,11 @@ gp_scan() {
     [ "$adm" = true ] || b+="token has no admin; "
     [ "${DEF[$r]}" = main ] || b+="default branch ${DEF[$r]}, not main; "
     if gp_get "$ep/branches/main" > /dev/null; then MAINB[$r]=yes; else MAINB[$r]=no; b+="no main branch; "; fi
-    if gp_get "$ep/branches/main/protection" > /dev/null; then PROT[$r]=on
+    if j=$(gp_get "$ep/branches/main/protection"); then PROT[$r]=$(gp_prot_ok <<< "$j")
     elif [ "$(gp_http)" = 404 ]; then PROT[$r]=off
     elif [ "$(gp_http)" = 403 ] && [ "${VIS[$r]}" = private ]; then PROT[$r]=n/a
     else b+="cannot read branch protection (HTTP $(gp_http)); "; fi
-    if j=$(gp_get "$ep/actions/permissions/workflow"); then WFP[$r]=$(jq -r .default_workflow_permissions <<< "$j")
+    if j=$(gp_get "$ep/actions/permissions/workflow"); then WFP[$r]=$(gp_wf_ok <<< "$j")
     else b+="cannot read workflow permissions (HTTP $(gp_http)); "; fi
     if j=$(gp_get "$ep/keys?per_page=100"); then KEYS[$r]=$(jq -r '.[] | "\(.id)\t\(.title)"' <<< "$j")
     else b+="cannot read deploy keys (HTTP $(gp_http)); "; fi
@@ -185,13 +215,13 @@ gp_check() {
     login=$(gp_get user | jq -r .login) || { gp_err "cannot read the token's user (HTTP $(gp_http))"; return 1; }
     [ "$login" = "$GP_OWNER" ] || { gp_err "the token belongs to '$login', not $GP_OWNER"; return 1; }
     gp_say "owner: $GP_OWNER (token user checked); source: GitHub API, fresh"
-    printf '%-3s %-23s %-8s %-8s %-4s %-5s %-8s %-8s %-6s %-4s %-7s %-5s %-5s %s\n' '#' REPO VIS DEFAULT MAIN PROT SECSCAN PUSHPROT WFPERM KEYS SECRETS RUNS ARTS BLOCKERS
+    printf '%-3s %-23s %-8s %-8s %-4s %-5s %-8s %-8s %-13s %-4s %-7s %-5s %-5s %s\n' '#' REPO VIS DEFAULT MAIN PROT SECSCAN PUSHPROT WFPERM KEYS SECRETS RUNS ARTS BLOCKERS
     local i=0
     gp_scan_all
     for r in $GP_ORDER; do
         i=$((i + 1))
         [ -z "${BLOCK[$r]}" ] || rc=1
-        printf '%-3s %-23s %-8s %-8s %-4s %-5s %-8s %-8s %-6s %-4s %-7s %-5s %-5s %s\n' "$i" "$r" "${VIS[$r]}" \
+        printf '%-3s %-23s %-8s %-8s %-4s %-5s %-8s %-8s %-13s %-4s %-7s %-5s %-5s %s\n' "$i" "$r" "${VIS[$r]}" \
             "${DEF[$r]}" "${MAINB[$r]}" "${PROT[$r]}" "${SS[$r]}" "${PP[$r]}" "${WFP[$r]}" \
             "$(gp_count "${KEYS[$r]}")" "$(gp_count "${SECS[$r]}")" "${RUNS[$r]}" "${ARTS[$r]}" \
             "${BLOCK[$r]:+BLOCKER: ${BLOCK[$r]}}"
@@ -244,7 +274,7 @@ gp_plan() {
     gp_say "# 4. anonymous checks (no credential, no global/system git config, no token in the environment)"
     for r in $GP_ORDER; do
         gp_say "git -c credential.helper= clone -q --depth 1 $GP_CLONE_BASE/$GP_OWNER/$r <tmp>/$r"
-        gp_say "curl -s -o /dev/null -w '%{http_code}' $GP_WEB_BASE/$GP_OWNER/$r   # 200"
+        gp_say "curl -q -s -o /dev/null -w '%{http_code}' $GP_WEB_BASE/$GP_OWNER/$r   # 200"
     done
     [ -z "$(for r in $GP_ORDER; do printf '%s' "${BLOCK[$r]}"; done)" ] ||
         gp_say "# NOTE: --check reports blockers; --apply would refuse"
@@ -265,8 +295,8 @@ gp_safe() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }   # the archive's file-name map
 
 # gp_fetch EP DEST: download into the archive; returns 1 (and leaves nothing) on failure
 gp_fetch() {
-    if gp_api "$1" > "$2.part" 2> "$GP_TMP/err"; then mv "$2.part" "$2"; return 0; fi
-    rm -f "$2.part"; return 1
+    if gp_api "$1" > "$2.part" 2> "$GP_TMP/err" && [ -s "$2.part" ]; then mv "$2.part" "$2"; return 0; fi
+    rm -f "$2.part"; return 1   # an error, or an empty body (never archived as a log or artifact)
 }
 
 # gp_record REPO KIND ID NAME CREATED FILE|-: appends to MANIFEST.tsv (and SHA256SUMS)
@@ -277,6 +307,25 @@ gp_record() {
         printf '%s  %s\n' "$h" "${f#"$GP_ARCHIVE"/}" >> "$GP_ARCHIVE/SHA256SUMS"
     fi
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$r" "$k" "$id" "$name" "$created" "$sz" "$h" >> "$GP_ARCHIVE/MANIFEST.tsv"
+}
+
+# gp_verify REPO KIND ID FILE EXPIRED: prints why the id is not safely archived (nothing when it
+# is). "expired" (no file) is accepted only for an artifact the fresh listing says is expired;
+# otherwise the file must exist, be non-empty and match the MANIFEST size and sha256 columns.
+gp_verify() {
+    local r=$1 k=$2 id=$3 f=$4 exp=$5 row sz want h
+    row=$(awk -F '\t' -v r="$r" -v k="$k" -v i="$id" '$1 == r && $2 == k && $3 == i {print $6 "\t" $7; exit}' "$GP_ARCHIVE/MANIFEST.tsv")
+    [ -n "$row" ] || { echo "$r $k $id not in the archive"; return; }
+    IFS=$'\t' read -r sz want <<< "$row"
+    if [ "$want" = expired ]; then
+        [ "$k" = artifact ] && [ "$exp" = true ] || echo "$r $k $id recorded as expired but GitHub still has it"
+        return
+    fi
+    [ -r "$f" ] || { echo "$r $k $id: archived file missing"; return; }
+    [ "$(stat -c %s "$f")" != 0 ] || { echo "$r $k $id: archived file is empty"; return; }
+    [[ $sz =~ ^[1-9][0-9]*$ ]] && [ "$(stat -c %s "$f")" = "$sz" ] || { echo "$r $k $id: size differs from MANIFEST ($sz)"; return; }
+    h=$(timeout "$GP_TIMEOUT" sha256sum "$f" | cut -d' ' -f1)
+    [ "$h" = "$want" ] || echo "$r $k $id: sha256 differs"
 }
 
 gp_purge() {
@@ -326,26 +375,16 @@ gp_purge() {
         local n=0
         while IFS=$'\t' read -r id name created _; do
             [ -n "$id" ] || continue
-            want=$(awk -F '\t' -v r="$r" -v i="$id" '$1 == r && $2 == "run-log" && $3 == i {print $7; exit}' "$M")
-            f=$GP_ARCHIVE/$r/logs/run-$id.zip
-            if [ -z "$want" ]; then bad+="$r run $id not in the archive; "
-            elif [ "$want" != expired ]; then
-                h=$( [ -r "$f" ] && timeout "$GP_TIMEOUT" sha256sum "$f" | cut -d' ' -f1 || true)
-                [ "$h" = "$want" ] || bad+="$r run $id: archived file missing or sha256 differs; "
-            fi
+            want=$(gp_verify "$r" run-log "$id" "$GP_ARCHIVE/$r/logs/run-$id.zip" false)
+            [ -z "$want" ] || bad+="$want; "
             n=$((n + 1))
         done < "$L/$r.runs"
         nr=$((nr + n))
         local m=0
         while IFS=$'\t' read -r id name created exp; do
             [ -n "$id" ] || continue
-            want=$(awk -F '\t' -v r="$r" -v i="$id" '$1 == r && $2 == "artifact" && $3 == i {print $7; exit}' "$M")
-            f=$GP_ARCHIVE/$r/artifacts/artifact-$id-$(gp_safe "$name").zip
-            if [ -z "$want" ]; then bad+="$r artifact $id not in the archive; "
-            elif [ "$want" != expired ]; then
-                h=$( [ -r "$f" ] && timeout "$GP_TIMEOUT" sha256sum "$f" | cut -d' ' -f1 || true)
-                [ "$h" = "$want" ] || bad+="$r artifact $id: archived file missing or sha256 differs; "
-            fi
+            want=$(gp_verify "$r" artifact "$id" "$GP_ARCHIVE/$r/artifacts/artifact-$id-$(gp_safe "$name").zip" "$exp")
+            [ -z "$want" ] || bad+="$want; "
             m=$((m + 1))
         done < "$L/$r.arts"
         na=$((na + m))
@@ -376,11 +415,26 @@ gp_purge() {
 }
 
 # --- apply ------------------------------------------------------------------------------------
+# gp_apply: gp_apply_run, and on any stop after the confirmation the list of repositories that
+# are public (known public at the check, or switched by this run)
+GP_PUBLIC=''
 gp_apply() {
+    local rc=0
+    gp_apply_run || rc=$?
+    if [ "$rc" != 0 ] && [ "${GP_CONFIRMED:-0}" = 1 ]; then
+        gp_say "already public: ${GP_PUBLIC:-none}"
+        gp_err "stopped; --check reads the live state, a re-run of --apply resumes"
+    fi
+    return "$rc"
+}
+
+gp_apply_run() {
     local r ep n id t j c
     gp_check || { gp_err "--check has blockers; nothing changed"; return 1; }
     n=$(wc -w <<< "$GP_ORDER")
     gp_confirm "make $n repositories public"
+    GP_CONFIRMED=1
+    for r in $GP_ORDER; do [ "${VIS[$r]}" != public ] || GP_PUBLIC+="${GP_PUBLIC:+ }$r"; done
     printf '%s\n' "$GP_WF_JSON" > "$GP_TMP/workflow.json"
     printf '%s\n' "$GP_SA_JSON" > "$GP_TMP/security.json"
     printf '%s\n' "$GP_PROT_JSON" > "$GP_TMP/protection.json"
@@ -388,11 +442,16 @@ gp_apply() {
     for r in $GP_ORDER; do
         [ "${WFP[$r]}" = read ] && { gp_say "$r: already read"; continue; }
         gp_write PUT "repos/$GP_OWNER/$r/actions/permissions/workflow" --input "$GP_TMP/workflow.json" || return 1
+        j=$(gp_get "repos/$GP_OWNER/$r/actions/permissions/workflow") || { gp_err "$r: workflow permissions read back failed"; return 1; }
+        [ "$(gp_wf_ok <<< "$j")" = read ] || { gp_err "$r: workflow permissions read back '$(gp_wf_ok <<< "$j")', expected read; nothing switched"; return 1; }
     done
     gp_say "== 2. switch"
     for r in $GP_ORDER; do
         ep=repos/$GP_OWNER/$r
-        [ "${VIS[$r]}" = public ] || gp_write PATCH "$ep" -f visibility=public || { gp_err "stopped at $r (visibility)"; return 1; }
+        if [ "${VIS[$r]}" != public ]; then
+            gp_write PATCH "$ep" -f visibility=public || { gp_err "stopped at $r (visibility)"; return 1; }
+            GP_PUBLIC+="${GP_PUBLIC:+ }$r"
+        fi
         { [ "${SS[$r]}" = enabled ] && [ "${PP[$r]}" = enabled ]; } ||
             gp_write PATCH "$ep" --input "$GP_TMP/security.json" || { gp_err "stopped at $r (secret scanning)"; return 1; }
         [ "${PROT[$r]}" = on ] ||
@@ -400,7 +459,8 @@ gp_apply() {
         j=$(gp_get "$ep") || { gp_err "$r: read back failed"; return 1; }
         c=$(jq -r '[.visibility, (.security_and_analysis.secret_scanning.status // "-"), (.security_and_analysis.secret_scanning_push_protection.status // "-")] | join(" ")' <<< "$j")
         [ "$c" = "public enabled enabled" ] || { gp_err "$r: read back '$c', expected 'public enabled enabled'; stopped"; return 1; }
-        gp_get "$ep/branches/main/protection" > /dev/null || { gp_err "$r: main protection not readable after the PUT; stopped"; return 1; }
+        j=$(gp_get "$ep/branches/main/protection") || { gp_err "$r: main protection not readable after the PUT; stopped"; return 1; }
+        [ "$(gp_prot_ok <<< "$j")" = on ] || { gp_err "$r: main protection read back is weak (force push, deletion or admin bypass); stopped"; return 1; }
         gp_say "$r: public, secret scanning + push protection enabled, main protected"
     done
     gp_say "== 3. deploy keys and *_DEPLOY_KEY secrets"
@@ -410,8 +470,11 @@ gp_apply() {
             [ -z "$id" ] || gp_write DELETE "$ep/keys/$id" || { gp_err "stopped at $r (deploy key $t)"; return 1; }
         done <<< "${KEYS[$r]}"
         for t in $(gp_dksecs "$r"); do gp_write DELETE "$ep/actions/secrets/$t" || { gp_err "stopped at $r (secret $t)"; return 1; }; done
-        gp_scan "$r"
-        [ -z "${KEYS[$r]}" ] && [ -z "$(gp_dksecs "$r")" ] || { gp_err "$r: deploy keys or deploy-key secrets remain"; return 1; }
+        # read back with explicit GETs: a failed GET is a failure, never an empty list
+        j=$(gp_get "$ep/keys?per_page=100") || { gp_err "$r: deploy keys read back failed (HTTP $(gp_http))"; return 1; }
+        [ "$(jq length <<< "$j")" = 0 ] || { gp_err "$r: deploy keys remain"; return 1; }
+        j=$(gp_get "$ep/actions/secrets?per_page=100") || { gp_err "$r: secret names read back failed (HTTP $(gp_http))"; return 1; }
+        ! jq -r '.secrets[].name' <<< "$j" | grep -qE '_DEPLOY_KEY$' || { gp_err "$r: deploy-key secrets remain"; return 1; }
         gp_say "$r: no deploy key, no deploy-key secret"
     done
     gp_say "== 4. anonymous checks"
@@ -421,7 +484,7 @@ gp_apply() {
         if env -u GH_TOKEN -u GITHUB_TOKEN HOME="$home" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
             GIT_TERMINAL_PROMPT=0 timeout "$GP_TIMEOUT" git -c credential.helper= clone -q --depth 1 \
             "$GP_CLONE_BASE/$GP_OWNER/$r" "$home/$r" > /dev/null 2>&1; then c=ok; else c=FAIL; fail=1; fi
-        code=$(env -u GH_TOKEN -u GITHUB_TOKEN timeout "$GP_TIMEOUT" curl -s -o /dev/null -w '%{http_code}' "$GP_WEB_BASE/$GP_OWNER/$r" || true)
+        code=$(env -u GH_TOKEN -u GITHUB_TOKEN timeout "$GP_TIMEOUT" curl -q -s -o /dev/null -w '%{http_code}' "$GP_WEB_BASE/$GP_OWNER/$r" || true)
         [ "$code" = 200 ] || fail=1
         gp_say "$r: anonymous clone $c, HTTP $code"
         rm -rf "${home:?}/$r"
@@ -440,7 +503,8 @@ gp_main() {
             --components) [ $# -ge 2 ] || gp_die2 "$1 needs a value"; GP_COMPONENTS=$2; shift ;;
             --archive) [ $# -ge 2 ] || gp_die2 "$1 needs a value"; GP_ARCHIVE=$2; shift ;;
             --token-file) [ $# -ge 2 ] || gp_die2 "$1 needs a value"
-                [ -r "$2" ] && [ -s "$2" ] || gp_die2 "token file not readable or empty"; GP_TOKEN_FILE=$2; shift ;;
+                [ -r "$2" ] && [ -s "$2" ] || gp_die2 "token file not readable or empty"
+                [ "$(stat -c %a "$2")" = 600 ] || gp_die2 "token file must be mode 0600"; GP_TOKEN_FILE=$2; shift ;;
             -h | --help) gp_usage; exit 0 ;;
             *) gp_die2 "unknown argument: $1 (see --help)" ;;
         esac
