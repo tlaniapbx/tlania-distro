@@ -300,6 +300,10 @@ fz_stage_build() {
             fz_fail "deb13.sh of $repo failed (lintian errors stop it too): $FZ_RUN/build/$repo.log"
         fi
         fz_artifacts_ok "$FZ_SRC/$repo/ci-out"
+        # deb13.sh copies its outputs from .. into ci-out and leaves them in ..; the next
+        # repository's sibling step takes every ../*.deb, so remove the binary packages
+        # (ci-out keeps the copies; the upstream tarballs of stage 4 stay in place)
+        find "$FZ_SRC" -mindepth 1 -maxdepth 1 -type f \( -name '*.deb' -o -name '*.ddeb' -o -name '*.udeb' \) -delete
         cp "$FZ_SRC/$repo/ci-out/lintian.txt" "$FZ_RUN/build/$repo.lintian.txt" 2>/dev/null || true
     done < <(fz_build_order "$FZ_DISTRO/lab/rc-commits.tsv" "$FZ_DISTRO/repo/components.list")
 }
