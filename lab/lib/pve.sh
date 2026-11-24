@@ -6,7 +6,7 @@
 #     FIRST, and lab_api only makes the calls of its allowlist (below), checking the VMID or
 #     task UPID in the path, before the environment file is read and before any network call;
 #   - secrets only through the pve_auth_header function of the lab environment file
-#     (TLANIA_PVE_ENV, default ~/tlania-lab/pve.env, sourced at run time, never printed): the
+#     (TLANIA_PVE_ENV, default $TLANIA_LAB/pve.env, sourced at run time, never printed): the
 #     API token reaches curl through a file descriptor (-H @<(...)), never through argv; xtrace
 #     is switched off inside every helper; curl's own error text (which names the host) is not
 #     shown, only its exit code;
@@ -29,7 +29,8 @@
 #   lab_guest_addr VMID              first global IPv4 of the guest (agent) -> LAB_GUEST_ADDR
 #   lab_iso_upload FILE SHA256 [STORAGE]  upload to the ISO storage (recipe 4); Proxmox checks
 #                                    the sha256 after the transfer (checksum-algorithm=sha256)
-# Tunables: LAB_POLL_INTERVAL (seconds, default 3), LAB_ISO_STORAGE (default storage_isos).
+# Tunables: LAB_POLL_INTERVAL (seconds, default 3), LAB_ISO_STORAGE (default: PVE_TEST_STORAGE_ISO
+# from the lab environment file).
 #
 # lab/lib.sh (older T13.2 helpers) also defines an lab_api, without the VMID guard; a script
 # sources one of the two, never both.
@@ -132,7 +133,7 @@ _lab_env_load() {
     local -
     set +x
     [ -z "${_LAB_ENV_LOADED:-}" ] || return 0
-    local f=${TLANIA_PVE_ENV:-$HOME/tlania-lab/pve.env}
+    local f=${TLANIA_PVE_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/pve.env}
     [ -r "$f" ] || { _lab_err "lab environment file not readable (TLANIA_PVE_ENV)"; return 1; }
     # shellcheck source=/dev/null
     . "$f" >/dev/null 2>&1
@@ -253,13 +254,15 @@ lab_guest_addr() {
 }
 
 lab_iso_upload() {
-    local file=${1-} sum=${2-} storage=${3:-${LAB_ISO_STORAGE:-storage_isos}} out
+    local file=${1-} sum=${2-} storage=${3:-${LAB_ISO_STORAGE:-}} out
     file=$(readlink -f -- "$file") || file=''
     [ -r "$file" ] || { _lab_err "ISO not readable: $file"; return 1; }
     [[ $sum =~ ^[0-9a-f]{64}$ ]] || { _lab_err "not a sha256: '$sum'"; return 1; }
-    [[ $storage =~ ^[A-Za-z][A-Za-z_-]*$ ]] || { _lab_err "bad storage name '$storage'"; return 1; }
+    [ -z "$storage" ] || [[ $storage =~ ^[A-Za-z][A-Za-z_-]*$ ]] || { _lab_err "bad storage name '$storage'"; return 1; }
     [[ $(basename "$file") =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*\.iso$ ]] || { _lab_err "bad ISO file name"; return 1; }
     _lab_env_load || return 1
+    storage=${storage:-${PVE_TEST_STORAGE_ISO:-}}
+    [[ $storage =~ ^[A-Za-z][A-Za-z_-]*$ ]] || { _lab_err "no valid ISO storage (STORAGE, LAB_ISO_STORAGE or PVE_TEST_STORAGE_ISO in the lab environment file)"; return 1; }
     out=$(lab_api POST "/nodes/$PVE_NODE/storage/$storage/upload" \
         --form-string content=iso --form-string checksum-algorithm=sha256 \
         --form-string "checksum=$sum" -F "filename=@$file") || return 1

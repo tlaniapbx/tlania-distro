@@ -36,7 +36,7 @@ refused() {
     else ok "$d: refused before any call"; fi
 }
 
-UP='UPID:pve:0001A2B3:00C4D5E6:6740ABCD:qmstart:199:claude@pve!claude-code:'
+UP='UPID:pve:0001A2B3:00C4D5E6:6740ABCD:qmstart:199:tester@test!fake:'
 for v in 199 250 100 9000 '' 20x; do
     refused "lab_vm_start '$v'" lab_vm_start "$v"
     refused "lab_vm_rollback '$v' clean" lab_vm_rollback "$v" clean
@@ -45,72 +45,72 @@ for v in 199 250 100 9000 '' 20x; do
     refused "lab_require_tag '$v'" lab_require_tag "$v"
     refused "lab_vm_status '$v'" lab_vm_status "$v"
 done
-refused "lab_api path /qemu/101" lab_api GET /nodes/pve/qemu/101/status/current
-refused "lab_api path /lxc/9000" lab_api GET /nodes/pve/lxc/9000/config
-refused "lab_api path /qemu/2x0" lab_api POST /nodes/pve/qemu/2x0/status/start
+refused "lab_api path /qemu/101" lab_api GET /nodes/$FAKE_NODE/qemu/101/status/current
+refused "lab_api path /lxc/9000" lab_api GET /nodes/$FAKE_NODE/lxc/9000/config
+refused "lab_api path /qemu/2x0" lab_api POST /nodes/$FAKE_NODE/qemu/2x0/status/start
 refused "lab_api query vmid=105" lab_api GET '/cluster/nextid?vmid=105'
-refused "lab_api form vmid=150" lab_api POST /nodes/pve/qemu --data-urlencode vmid=150
-refused "lab_api form newid=9001" lab_api POST /nodes/pve/qemu/201/clone --data-urlencode newid=9001
-refused "lab_api percent-encoded path" lab_api GET '/nodes/pve/tasks/UPID%3Apve%3A1/status'
-refused "lab_api path with .." lab_api GET /nodes/pve/qemu/201/../../qemu/101/config
-refused "lab_api relative path" lab_api GET nodes/pve/qemu
+refused "lab_api form vmid=150" lab_api POST /nodes/$FAKE_NODE/qemu --data-urlencode vmid=150
+refused "lab_api form newid=9001" lab_api POST /nodes/$FAKE_NODE/qemu/201/clone --data-urlencode newid=9001
+refused "lab_api percent-encoded path" lab_api GET "/nodes/$FAKE_NODE/tasks/UPID%3Apve%3A1/status"
+refused "lab_api path with .." lab_api GET /nodes/$FAKE_NODE/qemu/201/../../qemu/101/config
+refused "lab_api relative path" lab_api GET nodes/$FAKE_NODE/qemu
 refused "lab_api unknown method" lab_api PATCH /version
 refused "lab_task_wait UPID of VMID 199" lab_task_wait "$UP"
 refused "lab_task_wait not a UPID" lab_task_wait 'pve:12:qmstart'
-refused "lab_task_wait UPID in a path of VMID 120" lab_api GET "/nodes/pve/tasks/${UP/:199:/:120:}/status"
+refused "lab_task_wait UPID in a path of VMID 120" lab_api GET "/nodes/$FAKE_NODE/tasks/${UP/:199:/:120:}/status"
 
 # verifier probes (T19.1b correction, B2): VMIDs in bodies, extra curl arguments, host-wide and
 # storage/HA/replication/pool endpoints: all outside the allowlist, refused before any call
-refused "body -d vmid=150" lab_api POST /nodes/pve/qemu -d vmid=150
-refused "body -d 'name=x&vmid=150'" lab_api POST /nodes/pve/qemu -d 'name=x&vmid=150'
-refused "body -dvmid=150" lab_api POST /nodes/pve/qemu -dvmid=150
-refused "body --data=vmid=150" lab_api POST /nodes/pve/qemu --data=vmid=150
-refused "body JSON {vmid:150}" lab_api POST /nodes/pve/qemu -H 'Content-Type: application/json' -d '{"vmid":150}'
-refused "body on an allowlisted path" lab_api POST /nodes/pve/qemu/220/status/start -d 'vmid=150'
-refused "query ?name=x&vmid=150" lab_api POST '/nodes/pve/qemu?name=x&vmid=150'
-refused "query ?vmid=200&vmid=150" lab_api POST '/nodes/pve/qemu?vmid=200&vmid=150'
-refused "query on an allowlisted path" lab_api GET '/nodes/pve/qemu/220/config?vmid=150'
-refused "POST /nodes/pve/stopall" lab_api POST /nodes/pve/stopall
-refused "POST /nodes/pve/status command=reboot" lab_api POST /nodes/pve/status --form-string command=reboot
-refused "DELETE storage content vm-150-disk-0" lab_api DELETE /nodes/pve/storage/local-lvm/content/vm-150-disk-0
+refused "body -d vmid=150" lab_api POST /nodes/$FAKE_NODE/qemu -d vmid=150
+refused "body -d 'name=x&vmid=150'" lab_api POST /nodes/$FAKE_NODE/qemu -d 'name=x&vmid=150'
+refused "body -dvmid=150" lab_api POST /nodes/$FAKE_NODE/qemu -dvmid=150
+refused "body --data=vmid=150" lab_api POST /nodes/$FAKE_NODE/qemu --data=vmid=150
+refused "body JSON {vmid:150}" lab_api POST /nodes/$FAKE_NODE/qemu -H 'Content-Type: application/json' -d '{"vmid":150}'
+refused "body on an allowlisted path" lab_api POST /nodes/$FAKE_NODE/qemu/220/status/start -d 'vmid=150'
+refused "query ?name=x&vmid=150" lab_api POST "/nodes/$FAKE_NODE/qemu?name=x&vmid=150"
+refused "query ?vmid=200&vmid=150" lab_api POST "/nodes/$FAKE_NODE/qemu?vmid=200&vmid=150"
+refused "query on an allowlisted path" lab_api GET "/nodes/$FAKE_NODE/qemu/220/config?vmid=150"
+refused "POST /nodes/$FAKE_NODE/stopall" lab_api POST /nodes/$FAKE_NODE/stopall
+refused "POST /nodes/$FAKE_NODE/status command=reboot" lab_api POST /nodes/$FAKE_NODE/status --form-string command=reboot
+refused "DELETE storage content vm-150-disk-0" lab_api DELETE /nodes/$FAKE_NODE/storage/local-lvm/content/vm-150-disk-0
 refused "DELETE /cluster/ha/resources/vm:150" lab_api DELETE /cluster/ha/resources/vm:150
 refused "DELETE /cluster/replication/150-0" lab_api DELETE /cluster/replication/150-0
 refused "PUT /pools/p?vms=150" lab_api PUT '/pools/p?vms=150'
-refused "vzdump all=1" lab_api POST /nodes/pve/vzdump --form-string all=1 --form-string mode=stop
-refused "vzdump vmid=200,150" lab_api POST /nodes/pve/vzdump --form-string vmid=200,150
-refused "extra URL argument" lab_api GET /nodes/pve/qemu/220/config https://pve.invalid:8006/api2/json/nodes/pve/qemu/150/status/stop
-refused "curl -K config" lab_api GET /nodes/pve/qemu/220/config -K /dev/null
-refused "double slash before the VMID" lab_api GET /nodes/pve/qemu//150
-refused "status/stop is not on the allowlist" lab_api POST /nodes/pve/qemu/200/status/stop
-refused "storage name with digits" lab_api POST /nodes/pve/storage/vm150/upload --form-string content=iso \
+refused "vzdump all=1" lab_api POST /nodes/$FAKE_NODE/vzdump --form-string all=1 --form-string mode=stop
+refused "vzdump vmid=200,150" lab_api POST /nodes/$FAKE_NODE/vzdump --form-string vmid=200,150
+refused "extra URL argument" lab_api GET /nodes/$FAKE_NODE/qemu/220/config https://pve.invalid:8006/api2/json/nodes/$FAKE_NODE/qemu/150/status/stop
+refused "curl -K config" lab_api GET /nodes/$FAKE_NODE/qemu/220/config -K /dev/null
+refused "double slash before the VMID" lab_api GET /nodes/$FAKE_NODE/qemu//150
+refused "status/stop is not on the allowlist" lab_api POST /nodes/$FAKE_NODE/qemu/200/status/stop
+refused "storage name with digits" lab_api POST /nodes/$FAKE_NODE/storage/vm150/upload --form-string content=iso \
     --form-string checksum-algorithm=sha256 --form-string "checksum=$(printf '0%.0s' {1..64})" -F filename=@/x/a.iso
-refused "upload with an extra field" lab_api POST /nodes/pve/storage/storage_isos/upload --form-string content=iso \
+refused "upload with an extra field" lab_api POST /nodes/$FAKE_NODE/storage/isostore/upload --form-string content=iso \
     --form-string checksum-algorithm=sha256 --form-string "checksum=$(printf '0%.0s' {1..64})" -F filename=@/x/a.iso \
     --form-string vmid=150
-refused "upload file with ;type=" lab_api POST /nodes/pve/storage/storage_isos/upload --form-string content=iso \
+refused "upload file with ;type=" lab_api POST /nodes/$FAKE_NODE/storage/isostore/upload --form-string content=iso \
     --form-string checksum-algorithm=sha256 --form-string "checksum=$(printf '0%.0s' {1..64})" -F 'filename=@/x/a.iso;type=x'
-refused "upload field twice" lab_api POST /nodes/pve/storage/storage_isos/upload --form-string content=iso \
+refused "upload field twice" lab_api POST /nodes/$FAKE_NODE/storage/isostore/upload --form-string content=iso \
     --form-string content=iso --form-string checksum-algorithm=sha256 -F filename=@/x/a.iso
 
 # a node other than PVE_NODE is refused after the environment is read, still before curl
 : > "$FAKE_LOG"; unset _LAB_ENV_LOADED
-lab_api GET /nodes/other/qemu/220/config >/dev/null 2>&1 && bad "foreign node refused" ||
+lab_api GET /nodes/other-$FAKE_NODE/qemu/220/config >/dev/null 2>&1 && bad "foreign node refused" ||
     { grep -q '^curl' "$FAKE_LOG" && bad "foreign node refused before curl" || ok "foreign node refused before curl"; }
 
 # every allowlisted call is accepted (one curl call each)
 UP220=${UP/:199:/:220:}
 SUM0=$(printf '0%.0s' {1..64})
 export FAKE_CURL_BODY='{"data":null}'
-for c in "GET /nodes/pve/qemu/220/config" "GET /nodes/pve/qemu/220/status/current" \
-    "GET /nodes/pve/qemu/220/agent/network-get-interfaces" "GET /nodes/pve/tasks/$UP220/status" \
-    "POST /nodes/pve/qemu/220/status/start" "POST /nodes/pve/qemu/220/agent/ping" \
-    "POST /nodes/pve/qemu/220/snapshot/clean/rollback"; do
+for c in "GET /nodes/$FAKE_NODE/qemu/220/config" "GET /nodes/$FAKE_NODE/qemu/220/status/current" \
+    "GET /nodes/$FAKE_NODE/qemu/220/agent/network-get-interfaces" "GET /nodes/$FAKE_NODE/tasks/$UP220/status" \
+    "POST /nodes/$FAKE_NODE/qemu/220/status/start" "POST /nodes/$FAKE_NODE/qemu/220/agent/ping" \
+    "POST /nodes/$FAKE_NODE/qemu/220/snapshot/clean/rollback"; do
     reset
     # shellcheck disable=SC2086  # method and path on purpose
     if lab_api $c >/dev/null 2>&1 && [ "$(grep -c '^curl' "$FAKE_LOG")" -eq 1 ]; then ok "allowed: $c"; else bad "allowed: $c"; fi
 done
 reset
-if lab_api POST /nodes/pve/storage/storage_isos/upload --form-string content=iso --form-string checksum-algorithm=sha256 \
+if lab_api POST /nodes/$FAKE_NODE/storage/isostore/upload --form-string content=iso --form-string checksum-algorithm=sha256 \
     --form-string "checksum=$SUM0" -F filename=@/x/a.iso >/dev/null 2>&1; then ok "allowed: ISO upload with its four fields"
 else bad "allowed: ISO upload with its four fields"; fi
 
@@ -121,7 +121,7 @@ cat > "$W/bin/curl" <<'EOT'
 echo "curl: (6) Could not resolve host: pve.invalid" >&2; exit 6
 EOT
 chmod +x "$W/bin/curl"
-lab_api GET /nodes/pve/qemu/220/config 2> "$W/e2" >/dev/null
+lab_api GET /nodes/$FAKE_NODE/qemu/220/config 2> "$W/e2" >/dev/null
 grep -q 'pve.invalid' "$W/e2" && bad "curl error text hidden" || ok "curl error text (host name) hidden"
 fake_bin "$W" >/dev/null
 
@@ -140,7 +140,7 @@ lab_task_wait "${UP/:199:/:220:}" 5 >/dev/null 2>&1 && bad "failed task returns 
 
 reset
 export FAKE_CURL_CODE=500 FAKE_CURL_BODY='{"data":null}'
-lab_api GET /nodes/pve/qemu/220/config >/dev/null 2>&1 && bad "HTTP 500 returns non-zero" || ok "HTTP 500 returns non-zero"
+lab_api GET /nodes/$FAKE_NODE/qemu/220/config >/dev/null 2>&1 && bad "HTTP 500 returns non-zero" || ok "HTTP 500 returns non-zero"
 unset FAKE_CURL_CODE
 
 reset
@@ -157,7 +157,7 @@ lab_guest_addr 220 >/dev/null 2>&1
 
 reset
 set -x
-lab_api GET /nodes/pve/qemu/220/config > "$W/x.out" 2> "$W/x.err"
+lab_api GET /nodes/$FAKE_NODE/qemu/220/config > "$W/x.out" 2> "$W/x.err"
 set +x
 grep -q 'FAKE-SECRET-VALUE' "$W/x.err" && bad "xtrace shows the token" || ok "xtrace never shows the token"
 

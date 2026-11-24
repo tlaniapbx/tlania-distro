@@ -18,7 +18,7 @@
 # -accel kvm -cpu qemu64 and dies with SIGILL under -accel tcg), so only TCG
 # proves that a binary runs on that level. TLANIA_QEMU_ACCEL=kvm boots faster
 # for work that needs no CPU-level proof. Everything lives under TLANIA_QEMU_DIR
-# (default /home/desarrollo/tlania-lab/d13/qemu-spike), never inside a
+# (default $TLANIA_LAB/d13/qemu-spike), never inside a
 # repository: the pristine image, the seed ISOs and one throwaway overlay
 # per guest. The seed creates one throwaway user ("spike") with the lab SSH
 # key and passwordless sudo; root stays locked and no password exists.
@@ -33,7 +33,7 @@ set -euo pipefail
 
 usage() { sed -n '2,/^[^#]/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 
-QEMU_DIR=${TLANIA_QEMU_DIR:-/home/desarrollo/tlania-lab/d13/qemu-spike}
+QEMU_DIR=${TLANIA_QEMU_DIR:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/qemu-spike}
 CLOUD_URL=${TLANIA_DEB_CLOUD_URL:-https://cloud.debian.org/images/cloud/trixie/latest}
 IMAGE=debian-13-genericcloud-amd64.qcow2
 SPIKE_USER=spike
@@ -43,7 +43,7 @@ case $1 in -h|--help) usage; exit 0 ;; esac
 action=$1
 shift
 
-guests_env="${TLANIA_LAB_GUESTS_ENV:-$HOME/tlania-lab/d13/lab-guests.env}"
+guests_env="${TLANIA_LAB_GUESTS_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/lab-guests.env}"
 [ -r "$guests_env" ] || lab_die "guest environment file not readable: $guests_env (lab-guests.env)"
 # shellcheck disable=SC1090 source=/dev/null
 . "$guests_env"

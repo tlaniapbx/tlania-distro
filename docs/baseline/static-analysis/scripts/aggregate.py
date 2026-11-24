@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T4.10: aggregate the raw outputs into counts and the list of ERROR-level items."""
 import json, os, re, sys
-T = os.environ.get('T', '/home/desarrollo/tlania-lab/t410')
+T = os.environ.get('T') or os.path.join(os.environ.get('TLANIA_LAB') or sys.exit('set TLANIA_LAB to the private lab directory'), 't410')
 O = T + '/out'
 repos = [l.split()[0] for l in open(T + '/heads.txt')]
 

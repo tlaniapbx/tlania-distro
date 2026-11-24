@@ -60,12 +60,12 @@ kind=$(lab_require_owned "$vmid" "$force")
 ip=$(lab_wait_ipv4 "$vmid" qemu 300)
 
 # Guest access: the lab SSH key pinned in the lab state directory.
-guests_env="${TLANIA_LAB_GUESTS_ENV:-$HOME/tlania-lab/d13/lab-guests.env}"
+guests_env="${TLANIA_LAB_GUESTS_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/lab-guests.env}"
 [ -r "$guests_env" ] || lab_die "guest environment file not readable: $guests_env"
 # shellcheck disable=SC1090 source=/dev/null
 . "$guests_env"
 [ -r "${LAB_SSH_KEY:-}" ] || lab_die "LAB_SSH_KEY is not set or not readable (lab-guests.env)"
-LAB_KNOWN_HOSTS="${LAB_KNOWN_HOSTS:-$HOME/tlania-lab/d13/known_hosts}"
+LAB_KNOWN_HOSTS="${LAB_KNOWN_HOSTS:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/known_hosts}"
 touch "$LAB_KNOWN_HOSTS"
 
 guest_ssh() {

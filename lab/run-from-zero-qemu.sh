@@ -20,7 +20,7 @@
 #
 #   --tag TAG        rc tag to build (tlania-0.1.0-alpha.1-rc1)
 #   --repo URL|DIR   where the tag is cloned from (a local repository is accepted for dry runs)
-#   --out DIR        results (default ~/tlania-lab/from-zero-qemu/<UTC stamp>-TAG)
+#   --out DIR        results (default $TLANIA_LAB/from-zero-qemu/<UTC stamp>-TAG)
 #   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
 #                    repositories, used for the clone here and handed to the guest as the first
 #                    line of the SSH stdin (as lab/run-from-zero.sh); never in argv or a log
@@ -83,7 +83,7 @@ if [ "$dry" = 1 ]; then
     exit 0
 fi
 
-out=${out:-${TLANIA_LAB:-$HOME/tlania-lab}/from-zero-qemu/$(date -u +%Y%m%dT%H%M%SZ)-$tag}
+out=${out:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/from-zero-qemu/$(date -u +%Y%m%dT%H%M%SZ)-$tag}
 mkdir -p "$out"
 [ -z "$(find "$out" -mindepth 1 -maxdepth 1 | head -1)" ] || uerr "output directory $out is not empty"
 out=$(cd "$out" && pwd)

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # T4.10: snapshot every component repo at its main HEAD (git archive) and list the files to check.
 set -euo pipefail
-W=${W:-/home/desarrollo/github/Tlania}
-T=${T:-/home/desarrollo/tlania-lab/t410}
+W=${W:-$HOME/github/Tlania}
+T=${T:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/t410}
 REPOS="tlania-framework tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx tlania-system tlania-security
 tlania-email_admin tlania-reports tlania-agenda tlania-endpointconfig2 tlania-my_extension tlania-extras tlania-storage
 tlania-geoip tlania-packetbl tlania-portknock tlania-prosody-auth tlania-control-panel"

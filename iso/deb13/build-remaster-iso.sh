@@ -31,18 +31,18 @@
 #      QEMU tests; write packages.tsv (closure note).
 #
 # Environment (defaults match the spike scratch):
-#   SPIKE=$HOME/tlania-lab/d13/iso-spike   scratch {dl,work,out,logs,vm}
-#   KEYS=$HOME/tlania-lab/keys/signing     passphrase.txt, subkey secret, pub
+#   SPIKE=$TLANIA_LAB/d13/iso-spike   scratch {dl,work,out,logs,vm}
+#   KEYS=$TLANIA_LAB/keys/signing     passphrase.txt, subkey secret, pub
 #   DOCKER="sudo -n docker"
 set -euo pipefail
 
 DISTRO=$(cd "$(dirname "$0")/../.." && pwd)
-SPIKE=${SPIKE:-$HOME/tlania-lab/d13/iso-spike}
-KEYS=${KEYS:-$HOME/tlania-lab/keys/signing}
+SPIKE=${SPIKE:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/iso-spike}
+KEYS=${KEYS:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/keys/signing}
 DOCKER=${DOCKER:-sudo -n docker}
 TOOLS_IMAGE=${TOOLS_IMAGE:-tlania/deb-build:13}
 NETINST=${NETINST:-$SPIKE/dl/debian-13.8.0-amd64-netinst.iso}
-HELLO_DEB=${HELLO_DEB:-$HOME/tlania-lab/d13/key-spike/repo3/pool/main/t/tlania-hello/tlania-hello_5.0.0.1_all.deb}
+HELLO_DEB=${HELLO_DEB:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/key-spike/repo3/pool/main/t/tlania-hello/tlania-hello_5.0.0.1_all.deb}
 ISO_OUT=${ISO_OUT:-$SPIKE/out/tlania-0.1.0-alpha.1-amd64.iso}
 VOLID=TLANIA-0-1-ALPHA-AMD64
 CD_KEY_FPR=DF9B9C49EAA9298432589D76DA87E80D6294BE9B

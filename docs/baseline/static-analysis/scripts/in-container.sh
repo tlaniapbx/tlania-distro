@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs inside almalinux:10 with /t = /home/desarrollo/tlania-lab/t410.
+# Runs inside almalinux:10 with /t = $TLANIA_LAB/t410.
 # Mode php83: AppStream php-cli (8.3). Mode php85: Remi php:remi-8.5 + EPEL ShellCheck.
 set -uo pipefail
 mode=$1

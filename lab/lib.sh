@@ -2,7 +2,7 @@
 # Shared helpers for the Tlania Proxmox lab scripts. Source it, do not run it.
 #
 # Access data comes from an environment file outside every repository
-# (default ~/tlania-lab/pve.env) that defines PVE_API_HOST, PVE_API_PORT,
+# (default $TLANIA_LAB/pve.env) that defines PVE_API_HOST, PVE_API_PORT,
 # PVE_NODE and the function pve_auth_header. No secret is stored here and
 # the API token never reaches a process argument list: curl reads the
 # header from a file descriptor.
@@ -10,7 +10,7 @@
 LAB_VMID_MIN=200
 LAB_VMID_MAX=249
 LAB_OWNER_TAG=tlania-test
-LAB_ENV_FILE="${TLANIA_PVE_ENV:-$HOME/tlania-lab/pve.env}"
+LAB_ENV_FILE="${TLANIA_PVE_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/pve.env}"
 
 lab_die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 lab_log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
