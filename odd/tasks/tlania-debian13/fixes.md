@@ -117,6 +117,7 @@ Estado: `abierto` · `en curso` (hay un worker asignado) · `bloqueado` (depende
 | FX-105 | tlania-endpointconfig2 | El purge no borraba la base MariaDB `endpointconfig` (no había `setup/db/delete/`): una reinstalación quedaba bloqueada por tlania-module-sync | barrido de ciclo de vida (L152) | corregido en 5.0.0.22 (2bc56b6): ciclo de vida 35/4 → 39/0 |
 | FX-106 | tlania-framework | `tlania-import --rollback` falla en "restoring the nftables ruleset" cuando el sistema tiene reglas de iptables-nft (p. ej. las de DNS 127.0.0.11 de una red de docker): el restore point las guarda pero `nft -f` no las puede recargar | ensayo de rollback (L154) | corregido en tlania-framework 5.0.0.47: el punto de restauración guarda y restaura solo table inet tlania |
 | FX-107 | tlania-distro batería | Tras un reinicio o un reset del invitado, la etapa 11 de la batería falla 10 casos: subidas de grabaciones y de música en espera devuelven HTTP 302 en lugar de la página de éxito | soak/resiliencia (L170) | corregido: era la batería (web.sh no reconocía el 302 a /index.php de una sesión vencida por phpsessionclean); no es del producto |
+| FX-108 | tlania-system backupengine | Restaurar `em_db` copia el `sasldb2` del origen con la contraseña del admin de Cyrus del origen; el `cyrususerpwd` del destino deja de servir: la restauración termina "failed" y no se pueden crear cuentas de correo nuevas (12 casos de la batería 11) | backup → restore entre VMs (L175) | abierto |
 
 ## Corregidos
 
