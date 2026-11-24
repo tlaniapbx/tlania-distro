@@ -171,7 +171,7 @@ sbom_archive_note() {
 # shellcheck disable=SC2034
 LAB_VOLID=TLANIA-LAB-ONLY-AMD64
 # The public Tlania archive keyring (the /usr/share/keyrings/tlania-archive-keyring.pgp of
-# tlania-archive-keyring 0.1.0~alpha1, sha256 66f45e46...a7250a4): primary TLANIA_KEY_FPR,
+# tlania-archive-keyring 0.1.0~alpha3, sha256 f2ec378c...1b73b34e; single tlaniapbx UID, FX-44): primary TLANIA_KEY_FPR,
 # subkey TLANIA_SUBKEY. lab_key_load reads the release keygrips from it (fail closed when its
 # fingerprints are not the pins), so release key material rebound under a new fingerprint is
 # refused too.
