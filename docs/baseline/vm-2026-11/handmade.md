@@ -17,7 +17,7 @@ Classes: (a) written by a package scriptlet or helper (fine, keeps working after
 | `/etc/sasl2/smtpd.conf` | postfix | auxprop sasldb | issabel-email-config:179-180 | a | — |
 | `/etc/imapd.conf` | cyrus-imapd | virtdomains, auxprop, altnamespace, autocreate | email_admin `imapd.settings` | a | — ; `servername/defaultdomain: example.com` = default of the GUI (c: set by the admin) |
 | `/etc/cyrus.conf` | cyrus-imapd | `#issabel-disabled:` http/https | email_admin issabel-email-config | a | rename the marker `#issabel-disabled:` (S8, T5.2 map; migration keeps reading the old marker) |
-| `/etc/fail2ban/jail.d/issabel.conf` | issabel-security | `ignoreip += 172.16.20.1 172.16.21.184` | security GUI (`fb_client`) | d (lab whitelist set through the GUI) | — |
+| `/etc/fail2ban/jail.d/issabel.conf` | issabel-security | `ignoreip += <production-pbx> <lab-vm-3>` | security GUI (`fb_client`) | d (lab whitelist set through the GUI) | — |
 | `/etc/selinux/targeted/contexts/files/file_contexts.local` | selinux-policy-targeted (libsemanage output) | `/tftpboot(/.*)?` tftpdir_rw_t | endpointconfig2.spec:160 | a | — |
 |  |  | `/usr/libexec/issabel-f2b-nft` issabel_f2b_exec_t | framework.spec:337 | a | — |
 |  |  | `/usr/bin/php-fpm` bin_t, `/usr/bin/asterisk` bin_t | framework.spec:327-333 `%post` loop (selinux.md:27-31 documents that `%post`) | a | — (tlania-asterisk must keep `/usr/bin/asterisk` at the same path or the rule follows it, T2.1) |
