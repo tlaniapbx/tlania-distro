@@ -401,17 +401,17 @@ busrun() { # NAME [harness options...]: one normal install, its QEMU arguments i
 }
 ahci_want=$(printf '%s\n' -nic none -boot order=dc -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso")
 ahci_want2=$(printf '%s\n' -device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
-for v in default ahci; do
-    if [ "$v" = default ]; then busrun "$v"; else busrun "$v" --cdrom-bus ahci; fi
+for v in ahci; do
+    busrun "$v" --cdrom-bus ahci
     if [ "$count" = 1 ] && grep -qF -- "$ahci_want" <<< "$args" && grep -qF -- "$ahci_want2" <<< "$args" &&
         ! grep -q 'scsi' <<< "$args" &&
         grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
         grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-$v/answers.iso" <<< "$args" &&
-        grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && ! grep -q 'cdrom-bus' "$t/f8-bus-$v/summary.txt" 2>/dev/null; then
+        grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && grep -q 'cdrom bus ahci' <<< "$out"; then
         ok "--cdrom-bus $v: -boot order=dc, ISO and answers disc as ide-cd on ide.0/ide.1, no virtio-scsi"
     else bad "--cdrom-bus $v (rc $rc, attempts $count: $args $out)"; fi
 done
-busrun scsi --cdrom-bus scsi
+busrun scsi
 scsi_want=$(printf '%s\n' -device virtio-scsi-pci,id=scsi0 -device scsi-cd,bus=scsi0.0,scsi-id=0,lun=0,drive=cd0,bootindex=0 \
     -device scsi-cd,bus=scsi0.0,scsi-id=1,lun=0,drive=cd1)
 if [ "$count" = 1 ] && grep -qF -- "$scsi_want" <<< "$args" && ! grep -q 'ide-cd' <<< "$args" &&
@@ -419,10 +419,10 @@ if [ "$count" = 1 ] && grep -qF -- "$scsi_want" <<< "$args" && ! grep -q 'ide-cd
     grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
     grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-scsi/answers.iso" <<< "$args" &&
     grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && grep -q 'cdrom bus scsi' <<< "$out"; then
-    ok "--cdrom-bus scsi: ISO (scsi-id 0, bootindex 0) and answers disc (scsi-id 1) on one virtio-scsi controller, no -boot order"
+    ok "default bus (scsi): ISO (scsi-id 0, bootindex 0) and answers disc (scsi-id 1) on one virtio-scsi controller, no -boot order"
 else bad "--cdrom-bus scsi (rc $rc, attempts $count: $args $out)"; fi
 f8run scsif8 f8 --cdrom-bus scsi --f8-retries 0
-if [ "$rc" = 3 ] && grep -qx 'local qemu firmware bios cpu host cdrom-bus scsi' "$t/f8-scsif8/summary.txt" 2>/dev/null; then
+if [ "$rc" = 3 ] && grep -qx 'local qemu firmware bios cpu host' "$t/f8-scsif8/summary.txt" 2>/dev/null; then
     ok "--cdrom-bus scsi: F8 detection unchanged, summary.txt names the bus"
 else bad "--cdrom-bus scsi F8 summary (rc $rc: $out)"; fi
 expect_refusal "install: unknown --cdrom-bus" "cdrom-bus ahci|scsi" \

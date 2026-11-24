@@ -15,7 +15,8 @@
 # Steps, each timed into DIR/timings.txt:
 #   1 install   ISO + answers disc on the AHCI bus, no NIC at all (-nic none); QEMU ends when
 #               d-i powers the guest off; serial.log must hold the TLANIA-LATE-DONE marker.
-#               --cdrom-bus scsi puts both discs on one virtio-scsi controller instead
+#               --cdrom-bus scsi (default since the F8 study: AHCI 19/100 firmware failures, scsi 0/118)
+#               puts both discs on one virtio-scsi controller instead
 #               (scsi-cd, the ISO first: scsi-id 0 with bootindex 0, the answers disc scsi-id 1);
 #               the default, ahci, is unchanged (FX-97 experiment, see F8 below)
 #   2 firstboot from the disk, CDs gone, user-mode NIC restricted to the host (restrict=on:
@@ -68,7 +69,7 @@ usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 run="" iso="" fw=uefi cpu=host memory=4096 sport=22401 hport=22443 itimeout=3600 ftimeout=2400
 stages=checks battery_stages="" inventory="" f8retries=2 f8window=300 poll=${QEMU_ISO_POLL:-10}
-cdbus=ahci
+cdbus=scsi
 while [ $# -gt 0 ]; do
     case $1 in
         -h|--help) usage; exit 0 ;;
@@ -224,7 +225,7 @@ trap - INT TERM HUP
 if [ -n "$f8" ]; then
     msg="F8: firmware could not read the installer from the DVD ($attempt attempt$([ "$attempt" = 1 ] || echo s); serial-install-f8-*.log)"
     {
-        echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = ahci ] || echo " cdrom-bus $cdbus")"
+        echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = scsi ] || echo " cdrom-bus $cdbus")"
         awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
         echo "$msg"
         echo "failure class: harness/firmware (F8), not a product failure"
@@ -310,7 +311,7 @@ if [ -n "$rest" ]; then
     stamp "stages-end rc=$src"
 fi
 {
-    echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = ahci ] || echo " cdrom-bus $cdbus")"
+    echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = scsi ] || echo " cdrom-bus $cdbus")"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
     echo "late marker: $(cat "$run/late-marker.txt")"
     echo "firmware (guest): $(oneline < "$run/firmware.txt")"
