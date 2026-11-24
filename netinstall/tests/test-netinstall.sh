@@ -29,6 +29,11 @@
 #                    pinned by preseed/url/checksum), the ISO attached as the installer's CD and
 #                    -no-reboot (QEMU exits at the installer's reboot); WORK/qemu/base.method
 #                    records how a base was made, and only a base made this way is reused
+#   --snapshot S     qemu: the snapshot.debian.org timestamp every Debian package of the base
+#                    install comes from (mirror and security archive, netinstall/tests/lib/
+#                    qemu-preseed.sh); default the rc pin TLANIA_DEBIAN_SNAPSHOT of
+#                    iso/lib/iso-build.sh; "live" uses deb.debian.org. The stamp is part of
+#                    base.method: a base made from another stamp is rebuilt
 #   --cd-keyring F   qemu: keyring with the Debian CD signing key (default WORK/qemu/debian-cd-key.gpg,
 #                    exported once from the debian-keyring package, which apt verifies)
 #   --host ADDR      ssh: the guest address
@@ -64,7 +69,7 @@ set -uo pipefail
 here=$(dirname "$(readlink -f "$0")")
 distro=$(dirname "$(dirname "$here")")
 debs='' work=$HOME/.cache/tlania-netinstall-test prefix=tlania-netinst keep=0
-target=docker netinst='' cdkeys='' host='' vmid='' serve_ip='' port=18174
+target=docker netinst='' snapshot='' cdkeys='' host='' vmid='' serve_ip='' port=18174
 while [ $# -gt 0 ]; do
     case $1 in
         --debs) debs=$(readlink -f "$2"); shift ;;
@@ -73,6 +78,7 @@ while [ $# -gt 0 ]; do
         --keep) keep=1 ;;
         --target) target=$2; shift ;;
         --netinst) netinst=$(readlink -f "$2"); shift ;;
+        --snapshot) snapshot=$2; shift ;;
         --cd-keyring) cdkeys=$(readlink -f "$2"); shift ;;
         --host) host=$2; shift ;;
         --vmid) vmid=$2; shift ;;
@@ -193,8 +199,11 @@ reboot_target() { # waits for a new boot id; NAME
     done
 }
 
-BASE_METHOD='netinst-kernel-initrd-url-preseed'
 isolib=$distro/iso/lib/iso-build.sh
+# shellcheck source=netinstall/tests/lib/qemu-preseed.sh
+. "$here/lib/qemu-preseed.sh"
+[ -n "$snapshot" ] || snapshot=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$isolib")
+BASE_METHOD="netinst-kernel-initrd-url-preseed;snapshot=$snapshot"
 qemu_base() { # the unmodified netinst booted by its own kernel and initrd, preseed over HTTP (url=)
     local dl iso sums keys www pk md5 hpid tb rc
     tb=$(date +%s)
@@ -239,25 +248,14 @@ qemu_base() { # the unmodified netinst booted by its own kernel and initrd, pres
     local hash
     hash=$(openssl passwd -6 "$(head -c 24 /dev/urandom | base64)") || { bad "openssl passwd -6"; return 1; }
     local src=http://10.0.2.2:$port
-    awk -v h="$hash" -v src="$src" '
-        /^d-i preseed\/late_command/ {skip = 1}
-        skip { if ($0 !~ /\\$/) skip = 0; next }
-        { gsub(/@ROOT_PASSWORD_HASH@/, h); print }
-        END {
-            print "d-i preseed/late_command string \\"
-            print "    mkdir -p -m 700 /target/root/.ssh; \\"
-            print "    wget -q -O /target/root/.ssh/authorized_keys " src "/authorized_keys; \\"
-            print "    chmod 600 /target/root/.ssh/authorized_keys; \\"
-            print "    wget -q -O /target/root/lab-late.sh " src "/lab-late.sh; \\"
-            print "    in-target sh /root/lab-late.sh; \\"
-            print "    rm -f /target/root/lab-late.sh"
-        }' "$distro/lab/preseed/trixie-minimal.cfg" > "$www/preseed.cfg"
+    netinst_preseed "$hash" "$src" "$snapshot" < "$distro/lab/preseed/trixie-minimal.cfg" > "$www/preseed.cfg" \
+        || { bad "preseed for snapshot '$snapshot'"; return 1; }
     grep -q '@ROOT_PASSWORD_HASH@' "$www/preseed.cfg" && { bad "placeholder left in preseed.cfg"; return 1; }
     md5=$(md5sum < "$www/preseed.cfg" | cut -d' ' -f1)
     setsid python3 -m http.server --bind 127.0.0.1 "$port" -d "$www" > "$QDIR/preseed-httpd.log" 2>&1 < /dev/null &
     hpid=$!; httpd_pid=$hpid
     sleep 1; curl -fsS -o /dev/null "http://127.0.0.1:$port/preseed.cfg" || { bad "preseed HTTP server on 127.0.0.1:$port"; return 1; }
-    log "QEMU base: unattended Debian 13 install, ${iso##*/} kernel+initrd, url=$src/preseed.cfg (once; QEMU exits at the installer's reboot)"
+    log "QEMU base: unattended Debian 13 install, ${iso##*/} kernel+initrd, url=$src/preseed.cfg, Debian archive snapshot=$snapshot (once; QEMU exits at the installer's reboot)"
     cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$QDIR/vars.fd"
     rm -f "$QDIR/base.part.qcow2"; qemu-img create -q -f qcow2 "$QDIR/base.part.qcow2" 24G
     # hostname/domain on the command line: with url= netcfg asks them before the preseed is read
@@ -402,7 +400,13 @@ case $target in
         rm -f "$QDIR/run.qcow2"; qemu-img create -q -f qcow2 -F qcow2 -b "$QDIR/base.qcow2" "$QDIR/run.qcow2"
         qemu_run "$QDIR/run.qcow2" -daemonize -pidfile "$QDIR/run.pid" -serial "file:$out/console.log" \
             -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$SSHP-:22" > "$out/qemu.log" 2>&1 || { bad "QEMU guest start"; finish; }
-        wait_ssh 300 || { bad "QEMU guest: no ssh"; finish; } ;;
+        wait_ssh 300 || { bad "QEMU guest: no ssh"; finish; }
+        # every enabled Debian source of the base is at the snapshot (d-i's apt-setup wrote them)
+        gx "$S" sh -c 'grep -hE "^deb(-src)? " /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null; grep -hE "^URIs:" /etc/apt/sources.list.d/*.sources 2>/dev/null' > "$out/base-sources.txt"
+        if [ "$snapshot" = live ]; then ok "Debian sources of the base at snapshot: none (live): $(grep -oE 'https?://[^ ]+' "$out/base-sources.txt" | sort -u | xargs)"
+        elif [ -s "$out/base-sources.txt" ] && ! grep -vqE "https?://snapshot\.debian\.org/archive/debian(-security)?/$snapshot/?( |$)" "$out/base-sources.txt"; then
+            ok "Debian sources of the base at snapshot $snapshot ($(wc -l < "$out/base-sources.txt") lines)"
+        else bad "Debian sources of the base at snapshot $snapshot: $(xargs < "$out/base-sources.txt")"; fi ;;
     ssh) wait_ssh 60 || { bad "no ssh to root@$host"; finish; } ;;
     lxc)
         bash "$distro/tests/deb/lxc-seam.sh" create "$vmid" > "$out/lxc-create.txt" 2>&1 || { bad "CT $vmid create: $(tail -n 2 "$out/lxc-create.txt" | xargs)"; finish; } ;;
