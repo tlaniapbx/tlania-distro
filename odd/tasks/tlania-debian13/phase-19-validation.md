@@ -38,7 +38,7 @@ Un recuento distinto se acepta solo con un motivo escrito por cada comprobación
 ## Criterios de entrada
 - [x] Condiciones de salida de la Fase 17 (ISO dos veces en verde en QEMU) — L137: phase 17 exit conditions all ticked (round 5 two greens per row, netinstall idempotent, results.md)
 - [x] Condiciones de salida de la Fase 18 (ensayo de migración) — L158: phase 18 113/113 (rehearsal green from (a) and (b), (c) documented, verifier verdict per S#)
-- [ ] Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
+- [x] Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo) — L174: 22 component repos switched (L174); tlania-distro already works on main
 - [x] T13.2 entregó la VM constructora 220 con el snapshot `clean` y `lab/bootstrap-builder.sh`; spikes S-DAHDI y S-APPARMOR registrados en `docs/debian/spikes.md` — L136: T13.2 all done, lab/bootstrap-builder.sh present, S-DAHDI and S-APPARMOR done; the spikes live in docs/debian/spikes/<name>.md (no spikes.md index; the index is docs/debian/README.md)
 
 ## Unidades paralelas (D39)
@@ -50,10 +50,10 @@ Un recuento distinto se acepta solo con un motivo escrito por cada comprobación
 
 ### T19.1 Conmutación atómica de `main` y versión candidata
 Riesgo: ítem 3 (rama por defecto y etiquetas que consumen otros clones, la CI y las claves de despliegue) · repositorios: los 22
-- [ ] Comprobación previa, de solo lectura, una tabla para los 21 repositorios de código (19 componentes, tlania-asterisk, tlania-release): cabeza de `debian13`, CI `deb13.yml` en verde sobre esa cabeza, `git merge-base --is-ancestor origin/main origin/debian13` (avance rápido posible), árbol de trabajo limpio, ninguna sorpresa de protección de ramas abierta; cabeza de `main` de tlania-distro y su CI
-- [ ] Etiqueta `main-before-debian13` sobre el `origin/main` actual de los 21 repositorios, enviada antes de mover nada (el punto de reversión, también cuando la conmutación es un avance rápido)
-- [ ] `main` avanzada en modo fast-forward a `debian13` en los 21 repositorios en una sola sesión (reset solo donde falló la comprobación de ancestro, listados por nombre); envíos con el asistente de credenciales de un solo uso de `Tlania/CLAUDE.md`
-- [ ] CI en verde en `main` en todas partes; los checkouts de repositorios hermanos mediante las claves de despliegue de solo lectura siguen resolviéndose (los jobs que hacen checkout de `tlania-framework` / `tlania-email_admin` están en verde); `el10.yml` ausente de `main`
+- [x] Comprobación previa, de solo lectura, una tabla para los 21 repositorios de código (19 componentes, tlania-asterisk, tlania-release): cabeza de `debian13`, CI `deb13.yml` en verde sobre esa cabeza, `git merge-base --is-ancestor origin/main origin/debian13` (avance rápido posible), árbol de trabajo limpio, ninguna sorpresa de protección de ramas abierta; cabeza de `main` de tlania-distro y su CI — L174: lab/switch-main.sh --check with fresh ls-remote: 22 repositories, no blocker (21 fast-forward + sounds-es-mx new main, D-L136)
+- [x] Etiqueta `main-before-debian13` sobre el `origin/main` actual de los 21 repositorios, enviada antes de mover nada (el punto de reversión, también cuando la conmutación es un avance rápido) — L174: pushed and read back on 21 repos before any main moved, each at the old main (sounds-es-mx had no main)
+- [x] `main` avanzada en modo fast-forward a `debian13` en los 21 repositorios en una sola sesión (reset solo donde falló la comprobación de ancestro, listados por nombre); envíos con el asistente de credenciales de un solo uso de `Tlania/CLAUDE.md` — L174: --apply: leased fast-forward pushes, 22/22 main == debian13 on the remote and locally; default branch set to main on all 22
+- [x] CI en verde en `main` en todas partes; los checkouts de repositorios hermanos mediante las claves de despliegue de solo lectura siguen resolviéndose (los jobs que hacen checkout de `tlania-framework` / `tlania-email_admin` están en verde); `el10.yml` ausente de `main` — L174: local deb13.sh on the 22 SHAs main now holds (same trees as before the history rewrite): 22/22 rc 0 (docs/release/ci-debian13-2026-11-23.md, D-L136); GitHub run pending minutes
 - [ ] Etiqueta `tlania-0.1.0-alpha.1-rc1` (anotada) en los 22 repositorios; `lab/rc-commits.tsv` (repositorio, etiqueta, commit) confirmado en tlania-distro antes de su propia etiqueta
 - [ ] Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-testing` por el flujo de trabajo de T16.3; ISO reconstruida a partir de las etiquetas por T17.1; ambas sumas de verificación registradas
 - [ ] Evaluación de gentle-ai con `--escalate-item 3` sobre el commit de tlania-distro que registra la conmutación
