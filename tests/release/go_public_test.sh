@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015,SC2016  # ok/bad return 0; literal bodies of the fake gh
+# shellcheck disable=SC2015,SC2016,SC1090,SC2034  # ok/bad return 0; literal fake gh bodies; the sourced script reads GP_* set here
 # go_public_test.sh: lab/go-public.sh (T20.6) against a fake `gh` on PATH that serves a small
 # state tree, a fake `curl`, and local bare repositories for the anonymous clone; no network,
 # no real repository or account is touched.
@@ -19,9 +19,15 @@ git config --global user.email gopublic@example.invalid
 git config --global init.defaultBranch main
 TOKEN=ghp_FAKEtokenNEVERprinted0123456789
 printf '%s\n' "$TOKEN" > "$W/token"
-REPOS="tlania-framework tlania-aa tlania-email_admin tlania-asterisk tlania-bb tlania-release"
-ORDER="tlania-framework tlania-email_admin tlania-aa tlania-bb tlania-asterisk tlania-release tlania-distro"
-printf '%s\n' '# test list' $REPOS > "$W/components.list"
+chmod 600 "$W/token"
+# the real list (the script accepts only the 23 Tlania repositories) and its switch order
+cp "$d/repo/components.list" "$W/components.list"
+ORDER="tlania-framework tlania-email_admin tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx tlania-system
+tlania-security tlania-reports tlania-agenda tlania-endpointconfig2 tlania-my_extension tlania-extras tlania-storage
+tlania-geoip tlania-packetbl tlania-portknock tlania-prosody-auth tlania-control-panel tlania-sounds-es-mx
+tlania-asterisk tlania-release tlania-distro"
+ORDER=$(tr '\n' ' ' <<< "$ORDER" | sed 's/ $//')
+git init -q "$W/seed" && git -C "$W/seed" commit -q --allow-empty -m init && git clone -q --bare "$W/seed" "$W/seed.git"
 mkdir -p "$W/bin"
 
 # --- fake gh: state in $FAKE/state/<repo>/; every call logged (argv) to $FAKE/calls.log; the
@@ -31,6 +37,14 @@ cat > "$W/bin/gh" <<'EOF'
 F=$FAKEGH_DIR
 printf '%s\n' "$*" >> "$F/calls.log"
 if [ "${GH_TOKEN:-}" = "$(cat "$F/expected-token")" ]; then echo ok >> "$F/token.log"; else echo BAD >> "$F/token.log"; fi
+# fault injection (a regex on argv): hook.re runs $F/hook once; noop.re answers 0 doing
+# nothing; fail.re fails with HTTP 500 after fail.after matching calls
+if [ -e "$F/hook" ] && grep -qE -- "$(cat "$F/hook.re")" <<< "$*"; then bash "$F/hook"; rm -f "$F/hook"; fi
+if [ -e "$F/noop.re" ] && grep -qE -- "$(cat "$F/noop.re")" <<< "$*"; then echo "$* (NOOP)" >> "$F/calls.log"; exit 0; fi
+if [ -e "$F/fail.re" ] && grep -qE -- "$(cat "$F/fail.re")" <<< "$*"; then
+    n=$(( $(cat "$F/fail.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/fail.n"
+    if [ "$n" -gt "$(cat "$F/fail.after" 2>/dev/null || echo 0)" ]; then echo "$* (FAILED)" >> "$F/calls.log"; echo "gh: boom (HTTP 500)" >&2; exit 1; fi
+fi
 [ "$1" = api ] || exit 9
 shift
 m=GET ep='' input='' slurp=0 vis=''
@@ -61,7 +75,8 @@ case "$m $rest" in
     "GET branches/main") [ -e "$D/main" ] && echo '{"name":"main"}' || die 404 "Branch not found" ;;
     "GET branches/main/protection")
         [ "$(jq -r .visibility "$D/repo.json")" = public ] || die 403 "Upgrade to GitHub Pro or make this repository public to enable this feature."
-        [ -e "$D/protection" ] && echo '{"enforce_admins":{"enabled":true}}' || die 404 "Branch not protected" ;;
+        [ -e "$D/protection" ] || die 404 "Branch not protected"
+        jq -c '{enforce_admins: {enabled: .enforce_admins}, allow_force_pushes: {enabled: .allow_force_pushes}, allow_deletions: {enabled: .allow_deletions}}' "$D/protection" ;;
     "PUT branches/main/protection") cp "$input" "$D/protection" ;;
     "GET actions/permissions/workflow") cat "$D/wf.json" ;;
     "PUT actions/permissions/workflow") cp "$input" "$D/wf.json" ;;
@@ -112,8 +127,7 @@ setup() {
         echo '[{"name":"TLANIA_FRAMEWORK_DEPLOY_KEY"},{"name":"TLANIA_EMAIL_ADMIN_DEPLOY_KEY"},{"name":"OTHER_SECRET"}]' > "$D/secrets.json"
         echo '{"total_count":0,"workflow_runs":[]}' > "$D/runs.json"
         echo '{"total_count":0,"artifacts":[]}' > "$D/arts.json"
-        git init -q "$W/seed-$1-$r" && git -C "$W/seed-$1-$r" commit -q --allow-empty -m init &&
-            git clone -q --bare "$W/seed-$1-$r" "$F/remotes/tlaniapbx/$r" && rm -rf "$W/seed-$1-$r"
+        ln -s "$W/seed.git" "$F/remotes/tlaniapbx/$r"
     done
 }
 # runs REPO ID...: completed runs; arts REPO ID...: artifacts named a-ID
@@ -126,7 +140,7 @@ archived() {
     local A=$W/$1/archive f h
     if [ "$3" = run-log ]; then f=$2/logs/run-$4.zip; else f=$2/artifacts/artifact-$4-a-$4_.zip; fi
     mkdir -p "$A/$(dirname "$f")"; printf '%s\n' "$5" > "$A/$f"; h=$(sha256sum "$A/$f" | cut -d' ' -f1)
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$2" "$3" "$4" x 2026-11-23T00:00:00Z 1 "$h" >> "$A/MANIFEST.tsv"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$2" "$3" "$4" x 2026-11-23T00:00:00Z "$(stat -c %s "$A/$f")" "$h" >> "$A/MANIFEST.tsv"
 }
 gp() { local n=$1; shift; FAKEGH_DIR=$W/$n GOPUBLIC_CLONE_BASE=file://$W/$n/remotes GOPUBLIC_WEB_BASE=https://example.invalid \
     "$S" --components "$W/components.list" --archive "$W/$n/archive" --token-file "$W/token" "$@"; }
@@ -146,22 +160,22 @@ out=$(gp g --purge-actions 2>&1); rc=$?
 [ "$rc" = 2 ] && grep -q 'add --i-understand' <<< "$out" && ok "--purge-actions without --i-understand refuses" || bad "purge gate rc=$rc: $out"
 out=$(FAKEGH_DIR=$W/g "$S" --check --components "$W/components.list" 2>&1); rc=$?
 [ "$rc" = 2 ] && grep -q 'needs --token-file' <<< "$out" && ok "--check without --token-file refuses (no stored gh login)" || bad "token gate rc=$rc: $out"
-printf '%s\n' tlania-aa > "$W/short.list"
+printf '%s\n' tlania-firstboot > "$W/short.list"
 out=$(FAKEGH_DIR=$W/g "$S" --check --components "$W/short.list" --token-file "$W/token" 2>&1); rc=$?
-[ "$rc" = 2 ] && grep -q 'lacks tlania-framework' <<< "$out" && ok "a list without the fixed names refuses" || bad "short list rc=$rc: $out"
+[ "$rc" = 2 ] && grep -q 'exactly the 22 Tlania code repositories' <<< "$out" && ok "a list without the 22 code repositories refuses" || bad "short list rc=$rc: $out"
 
 # --- --check: blockers and the table
 setup c
-jq -c '.default_branch = "debian13"' "$W/c/state/tlania-aa/repo.json" > "$W/c/x" && mv "$W/c/x" "$W/c/state/tlania-aa/repo.json"
-rm "$W/c/state/tlania-bb/main"
+jq -c '.default_branch = "debian13"' "$W/c/state/tlania-firstboot/repo.json" > "$W/c/x" && mv "$W/c/x" "$W/c/state/tlania-firstboot/repo.json"
+rm "$W/c/state/tlania-config_helpers/main"
 runs c tlania-release 5; arts c tlania-release 6
 : > "$W/c/calls.log"
 out=$(gp c --check 2>&1); rc=$?
-[ "$rc" = 1 ] && grep -q '^3 .*tlania-aa .*BLOCKER: default branch debian13, not main' <<< "$out" &&
-    grep -q 'tlania-bb .*no main branch' <<< "$out" && grep -q 'tlania-release .*Actions not purged (1 runs, 1 artifacts' <<< "$out" &&
+[ "$rc" = 1 ] && grep -q '^3 .*tlania-firstboot .*BLOCKER: default branch debian13, not main' <<< "$out" &&
+    grep -q 'tlania-config_helpers .*no main branch' <<< "$out" && grep -q 'tlania-release .*Actions not purged (1 runs, 1 artifacts' <<< "$out" &&
     ! grep -q 'tlania-framework .*BLOCKER' <<< "$out" && grep -q 'check: BLOCKED' <<< "$out" &&
     ok "--check reports default branch, missing main and unpurged Actions as blockers" || bad "--check blockers rc=$rc: $out"
-grep -q '^1 .*tlania-framework .*private .*main .*yes .*n/a .*n/a .*n/a .*write .*1 .*3 ' <<< "$out" &&
+grep -q '^1 .*tlania-framework .*private .*main .*yes .*n/a .*n/a .*n/a .*write+approve .*1 .*3 ' <<< "$out" &&
     grep -q '  tlania-framework: TLANIA_FRAMEWORK_DEPLOY_KEY TLANIA_EMAIL_ADMIN_DEPLOY_KEY OTHER_SECRET' <<< "$out" &&
     ok "--check table: visibility, protection n/a while private, key and secret counts, secret names" || bad "--check table: $out"
 [ "$(writes c)" = 0 ] && ! grep -q -- ' -X ' "$W/c/calls.log" && ok "--check makes GET calls only" || bad "--check wrote: $(cat "$W/c/calls.log")"
@@ -178,8 +192,8 @@ firstwf=$(grep -n -- 'actions/permissions/workflow --input' <<< "$out" | head -1
 firstvis=$(grep -n -- '-f visibility=public' <<< "$out" | head -1 | cut -d: -f1)
 [ -n "$firstdel" ] && [ "$firstdel" -gt "$lastvis" ] && [ "$firstwf" -lt "$firstvis" ] &&
     ok "--plan: workflow permissions before any switch, deploy keys/secrets after the last switch" || bad "--plan phases: $out"
-grep -q '^gh api -X DELETE repos/tlaniapbx/tlania-aa/keys/103   # ci-sibling-readonly$' <<< "$out" &&
-    grep -q '^gh api -X DELETE repos/tlaniapbx/tlania-aa/actions/secrets/TLANIA_EMAIL_ADMIN_DEPLOY_KEY$' <<< "$out" &&
+grep -q '^gh api -X DELETE repos/tlaniapbx/tlania-firstboot/keys/103   # ci-sibling-readonly$' <<< "$out" &&
+    grep -q '^gh api -X DELETE repos/tlaniapbx/tlania-firstboot/actions/secrets/TLANIA_EMAIL_ADMIN_DEPLOY_KEY$' <<< "$out" &&
     ! grep -q 'secrets/OTHER_SECRET' <<< "$out" && ok "--plan: exact key ids and only *_DEPLOY_KEY secrets" || bad "--plan deletes: $out"
 grep -q '^git -c credential.helper= clone -q --depth 1 file://.*/tlaniapbx/tlania-distro ' <<< "$out" &&
     ok "--plan ends with the anonymous clone per repository" || bad "--plan clone: $out"
@@ -187,42 +201,42 @@ grep -q '^git -c credential.helper= clone -q --depth 1 file://.*/tlaniapbx/tlani
 
 # --- --purge-actions
 setup u
-runs u tlania-aa 11 12; arts u tlania-aa 21
-archived u tlania-aa run-log 11 L11; archived u tlania-aa artifact 21 A21
-touch "$W/u/state/tlania-aa/fail-12"          # run 12 not archived and its download fails
+runs u tlania-firstboot 11 12; arts u tlania-firstboot 21
+archived u tlania-firstboot run-log 11 L11; archived u tlania-firstboot artifact 21 A21
+touch "$W/u/state/tlania-firstboot/fail-12"          # run 12 not archived and its download fails
 : > "$W/u/calls.log"
 out=$(gp u --purge-actions --i-understand --confirm 'delete 2 runs and 1 artifacts in 1 repositories' 2>&1); rc=$?
-[ "$rc" = 1 ] && grep -q 'tlania-aa run 12 not in the archive' <<< "$out" && grep -q 'nothing deleted' <<< "$out" &&
+[ "$rc" = 1 ] && grep -q 'tlania-firstboot run-log 12 not in the archive' <<< "$out" && grep -q 'nothing deleted' <<< "$out" &&
     [ "$(writes u)" = 0 ] && ok "--purge-actions refuses when an id is missing from the archive (nothing deleted)" || bad "purge missing rc=$rc: $out"
-rm "$W/u/state/tlania-aa/fail-12"
-printf 'tampered\n' > "$W/u/archive/tlania-aa/logs/run-11.zip"
+rm "$W/u/state/tlania-firstboot/fail-12"
+printf 'L12\n' > "$W/u/archive/tlania-firstboot/logs/run-11.zip"
 out=$(gp u --purge-actions --i-understand --confirm 'delete 2 runs and 1 artifacts in 1 repositories' 2>&1); rc=$?
-[ "$rc" = 1 ] && grep -q 'run 11: archived file missing or sha256 differs' <<< "$out" && [ "$(writes u)" = 0 ] &&
+[ "$rc" = 1 ] && grep -q 'run-log 11: sha256 differs' <<< "$out" && [ "$(writes u)" = 0 ] &&
     ok "--purge-actions refuses when an archived file does not match its sha256" || bad "purge sha rc=$rc: $out"
-printf 'L11\n' > "$W/u/archive/tlania-aa/logs/run-11.zip"
-runs u tlania-bb 31; arts u tlania-bb 41
+printf 'L11\n' > "$W/u/archive/tlania-firstboot/logs/run-11.zip"
+runs u tlania-config_helpers 31; arts u tlania-config_helpers 41
 out=$(gp u --purge-actions --i-understand --confirm 'delete 2 runs and 1 artifacts in 1 repositories' 2>&1); rc=$?
 [ "$rc" = 2 ] && [ "$(writes u)" = 0 ] && ok "--purge-actions: confirmation counts every fresh id (stale text refused)" || bad "purge stale confirm rc=$rc: $out"
 out=$(gp u --purge-actions --i-understand --confirm 'delete 3 runs and 2 artifacts in 2 repositories' 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q 'none left' <<< "$out" &&
-    [ "$(awk -F '\t' '$1 == "tlania-aa" && $3 == 12 {print $7}' "$W/u/archive/MANIFEST.tsv")" = "$(sha256sum "$W/u/archive/tlania-aa/logs/run-12.zip" | cut -d' ' -f1)" ] &&
-    grep -q 'tlania-bb/artifacts/artifact-41-a-41_.zip' "$W/u/archive/SHA256SUMS" &&
+    [ "$(awk -F '\t' '$1 == "tlania-firstboot" && $3 == 12 {print $7}' "$W/u/archive/MANIFEST.tsv")" = "$(sha256sum "$W/u/archive/tlania-firstboot/logs/run-12.zip" | cut -d' ' -f1)" ] &&
+    grep -q 'tlania-config_helpers/artifacts/artifact-41-a-41_.zip' "$W/u/archive/SHA256SUMS" &&
     ok "--purge-actions downloads the missing ids into the archive (MANIFEST + SHA256SUMS), then deletes" || bad "purge ok rc=$rc: $out"
 del=$(grep -- '-X DELETE' "$W/u/calls.log" | awk '{print $4}' | tr '\n' ' ')
-[ "$del" = "repos/tlaniapbx/tlania-aa/actions/artifacts/21 repos/tlaniapbx/tlania-aa/actions/runs/11 repos/tlaniapbx/tlania-aa/actions/runs/12 repos/tlaniapbx/tlania-bb/actions/artifacts/41 repos/tlaniapbx/tlania-bb/actions/runs/31 " ] &&
+[ "$del" = "repos/tlaniapbx/tlania-firstboot/actions/artifacts/21 repos/tlaniapbx/tlania-firstboot/actions/runs/11 repos/tlaniapbx/tlania-firstboot/actions/runs/12 repos/tlaniapbx/tlania-config_helpers/actions/artifacts/41 repos/tlaniapbx/tlania-config_helpers/actions/runs/31 " ] &&
     ok "--purge-actions deletes exactly the listed ids, artifacts before runs" || bad "purge deletes: $del"
-[ "$(stat -c %a "$W/u/archive/tlania-aa/logs/run-12.zip")" = 600 ] && ok "downloaded archive files are 0600" || bad "mode $(stat -c %a "$W/u/archive/tlania-aa/logs/run-12.zip")"
+[ "$(stat -c %a "$W/u/archive/tlania-firstboot/logs/run-12.zip")" = 600 ] && ok "downloaded archive files are 0600" || bad "mode $(stat -c %a "$W/u/archive/tlania-firstboot/logs/run-12.zip")"
 setup v
-runs v tlania-aa 51
-jq -c '.workflow_runs[0].status = "in_progress"' "$W/v/state/tlania-aa/runs.json" > "$W/v/x" && mv "$W/v/x" "$W/v/state/tlania-aa/runs.json"
+runs v tlania-firstboot 51
+jq -c '.workflow_runs[0].status = "in_progress"' "$W/v/state/tlania-firstboot/runs.json" > "$W/v/x" && mv "$W/v/x" "$W/v/state/tlania-firstboot/runs.json"
 out=$(gp v --purge-actions --i-understand --confirm x 2>&1); rc=$?
-[ "$rc" = 1 ] && grep -q 'a run is not completed' <<< "$out" && [ "$(writes v)" = 0 ] && [ ! -e "$W/v/archive/tlania-aa/logs/run-51.zip" ] &&
+[ "$rc" = 1 ] && grep -q 'a run is not completed' <<< "$out" && [ "$(writes v)" = 0 ] && [ ! -e "$W/v/archive/tlania-firstboot/logs/run-51.zip" ] &&
     ok "--purge-actions refuses while a run is in progress (no download, no delete)" || bad "purge in progress rc=$rc: $out"
 
 # --- --apply
 setup a
-out=$(gp a --apply --i-understand --confirm 'make 7 repositories public' 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q 'public: 7 repositories; anonymous clone and HTTP 200 on each' <<< "$out" &&
+out=$(gp a --apply --i-understand --confirm 'make 23 repositories public' 2>&1); rc=$?
+[ "$rc" = 0 ] && grep -q 'public: 23 repositories; anonymous clone and HTTP 200 on each' <<< "$out" &&
     ok "--apply switches every repository and the anonymous checks pass" || bad "--apply rc=$rc: $out"
 vis=$(grep -- '-f visibility=public' "$W/a/calls.log" | awk '{print $4}' | sed 's#repos/tlaniapbx/##' | tr '\n' ' ')
 [ "$vis" = "$ORDER " ] && ok "--apply: visibility in the T20.6 order" || bad "--apply order '$vis'"
@@ -237,21 +251,121 @@ seq=$(grep -E -- '-X (PATCH|PUT) repos/tlaniapbx/tlania-(framework|email_admin)(
 [ "$seq" = "PATCHrepos/tlaniapbx/tlania-framework-f PATCHrepos/tlaniapbx/tlania-framework--input PUTrepos/tlaniapbx/tlania-framework/branches/main/protection--input PATCHrepos/tlaniapbx/tlania-email_admin-f PATCHrepos/tlaniapbx/tlania-email_admin--input PUTrepos/tlaniapbx/tlania-email_admin/branches/main/protection--input " ] &&
     ok "--apply: secret scanning and protection set right after each switch" || bad "--apply per-repo seq: $seq"
 st=$(for r in $ORDER; do jq -r '[.visibility, .security_and_analysis.secret_scanning.status, .security_and_analysis.secret_scanning_push_protection.status]|join(",")' "$W/a/state/$r/repo.json"; done | sort -u)
-[ "$st" = "public,enabled,enabled" ] && [ "$(jq -r .default_workflow_permissions "$W/a/state/tlania-aa/wf.json")" = read ] &&
+[ "$st" = "public,enabled,enabled" ] && [ "$(jq -r .default_workflow_permissions "$W/a/state/tlania-firstboot/wf.json")" = read ] &&
     jq -e '.allow_force_pushes == false and .allow_deletions == false and .enforce_admins == true' "$W/a/state/tlania-distro/protection" > /dev/null &&
     ok "--apply end state: public, secret scanning + push protection, main protected, permissions read" || bad "--apply state: $st"
 k=$(for r in $ORDER; do jq length "$W/a/state/$r/keys.json"; jq -r '.[].name' "$W/a/state/$r/secrets.json"; done | sort | uniq -c | awk '{print $1 ":" $2}' | tr '\n' ' ')
-[ "$k" = "7:0 7:OTHER_SECRET " ] && ok "--apply removes every deploy key and *_DEPLOY_KEY secret, keeps the others" || bad "--apply keys/secrets: $k"
-out=$(gp a --apply --i-understand --confirm 'make 7 repositories public' 2>&1); rc=$?
+[ "$k" = "23:0 23:OTHER_SECRET " ] && ok "--apply removes every deploy key and *_DEPLOY_KEY secret, keeps the others" || bad "--apply keys/secrets: $k"
+out=$(gp a --apply --i-understand --confirm 'make 23 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && ! grep -q -- '-X' <<< "$(sed -n '/== 1/,$p' <<< "$out")" && ok "--apply re-run resumes: everything already done, no write" || bad "--apply re-run rc=$rc: $out"
 setup b
-runs b tlania-aa 7
-out=$(gp b --apply --i-understand --confirm 'make 7 repositories public' 2>&1); rc=$?
+runs b tlania-firstboot 7
+out=$(gp b --apply --i-understand --confirm 'make 23 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'nothing changed' <<< "$out" && [ "$(writes b)" = 0 ] && ok "--apply refuses on a --check blocker (unpurged runs)" || bad "--apply blocker rc=$rc: $out"
 setup e
-rm -rf "$W/e/remotes/tlaniapbx/tlania-bb"
-out=$(gp e --apply --i-understand --confirm 'make 7 repositories public' 2>&1); rc=$?
-[ "$rc" = 1 ] && grep -q 'tlania-bb: anonymous clone FAIL' <<< "$out" && ok "--apply reports a failing anonymous clone" || bad "--apply clone fail rc=$rc: $out"
+rm -rf "$W/e/remotes/tlaniapbx/tlania-config_helpers"
+out=$(gp e --apply --i-understand --confirm 'make 23 repositories public' 2>&1); rc=$?
+[ "$rc" = 1 ] && grep -q 'tlania-config_helpers: anonymous clone FAIL' <<< "$out" && ok "--apply reports a failing anonymous clone" || bad "--apply clone fail rc=$rc: $out"
+
+
+# --- verifier probes (correction batch 1)
+C23='make 23 repositories public'
+man() { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$2" "$3" "$4" x 2026-11-23T00:00:00Z "$5" "$6" >> "$W/$1/archive/MANIFEST.tsv"; }
+dels() { grep -- '-X DELETE' "$W/$1/calls.log" | grep -v NOOP | awk '{print $4}' | tr '\n' ' '; }
+setup p7; runs p7 tlania-firstboot 11; man p7 tlania-firstboot run-log 11 0 expired
+out=$(gp p7 --purge-actions --i-understand --confirm 'delete 1 runs and 0 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ -z "$(dels p7)" ] && ok "P7: a run log recorded as expired is not archived (nothing deleted)" || bad "P7 rc=$rc del=$(dels p7): $out"
+setup p9; arts p9 tlania-firstboot 21; man p9 tlania-firstboot artifact 21 0 expired
+out=$(gp p9 --purge-actions --i-understand --confirm 'delete 0 runs and 1 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ -z "$(dels p9)" ] && ok "P9: 'expired' in MANIFEST refused while the API lists the artifact as not expired" || bad "P9 rc=$rc del=$(dels p9): $out"
+setup p9b; arts p9b tlania-firstboot 21; man p9b tlania-firstboot artifact 21 0 expired
+jq -c '.artifacts[0].expired = true' "$W/p9b/state/tlania-firstboot/arts.json" > "$W/p9b/x" && mv "$W/p9b/x" "$W/p9b/state/tlania-firstboot/arts.json"
+out=$(gp p9b --purge-actions --i-understand --confirm 'delete 0 runs and 1 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(dels p9b)" = "repos/tlaniapbx/tlania-firstboot/actions/artifacts/21 " ] && ok "P9b: an artifact expired on GitHub and recorded expired is purged" || bad "P9b rc=$rc: $out"
+setup p8; runs p8 tlania-firstboot 11; mkdir -p "$W/p8/archive/tlania-firstboot/logs"; : > "$W/p8/archive/tlania-firstboot/logs/run-11.zip"
+man p8 tlania-firstboot run-log 11 0 "$(sha256sum < /dev/null | cut -d' ' -f1)"
+out=$(gp p8 --purge-actions --i-understand --confirm 'delete 1 runs and 0 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ -z "$(dels p8)" ] && ok "P8: a zero-size archived file is refused" || bad "P8 rc=$rc del=$(dels p8): $out"
+setup p8s; runs p8s tlania-firstboot 11; archived p8s tlania-firstboot run-log 11 L11
+sed -i '$s/\t4\t/\t5\t/' "$W/p8s/archive/MANIFEST.tsv"
+out=$(gp p8s --purge-actions --i-understand --confirm 'delete 1 runs and 0 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ -z "$(dels p8s)" ] && ok "P8 size: a file whose size differs from the MANIFEST size column is refused" || bad "P8s rc=$rc: $out"
+setup p8b; runs p8b tlania-firstboot 11; echo 'actions/runs/11/logs' > "$W/p8b/noop.re"
+out=$(gp p8b --purge-actions --i-understand --confirm 'delete 1 runs and 0 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ -z "$(dels p8b)" ] && [ "$(wc -l < "$W/p8b/archive/MANIFEST.tsv")" = 1 ] &&
+    ok "P8b: an empty download body (rc 0) is not archived and nothing is deleted" || bad "P8b rc=$rc: $out"
+setup p10; runs p10 tlania-firstboot 11; archived p10 tlania-firstboot run-log 11 L11
+printf '%s\n' "jq -c '.workflow_runs += [{\"id\":99,\"name\":\"ci\",\"run_number\":99,\"created_at\":\"x\",\"status\":\"completed\"}] | .total_count = 1' $W/p10/state/tlania-config_helpers/runs.json > $W/p10/y && mv $W/p10/y $W/p10/state/tlania-config_helpers/runs.json" > "$W/p10/hook"
+printf '%s\n' '-X DELETE' > "$W/p10/hook.re"
+out=$(gp p10 --purge-actions --i-understand --confirm 'delete 1 runs and 0 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && [ "$(dels p10)" = "repos/tlaniapbx/tlania-firstboot/actions/runs/11 " ] && grep -q 'tlania-config_helpers: still 1 runs' <<< "$out" &&
+    ok "P10: a run created after the listing is not deleted and is reported (re-run)" || bad "P10 rc=$rc del=$(dels p10): $out"
+setup p10b; runs p10b tlania-firstboot 11 12; archived p10b tlania-firstboot run-log 11 L11; archived p10b tlania-firstboot run-log 12 L12
+printf '%s\n' '-X DELETE repos/tlaniapbx/tlania-firstboot/actions/runs/11' > "$W/p10b/fail.re"
+out=$(gp p10b --purge-actions --i-understand --confirm 'delete 2 runs and 0 artifacts in 1 repositories' 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'runs/12' "$W/p10b/calls.log" && grep -q 'stopped at tlania-firstboot' <<< "$out" &&
+    ok "P10b: a failing DELETE stops the purge before the next id" || bad "P10b rc=$rc: $out"
+setup p4; echo '^api repos/tlaniapbx/tlania-firstboot/branches/main/protection$' > "$W/p4/fail.re"; echo 1 > "$W/p4/fail.after"
+out=$(gp p4 --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'tlania-config_helpers -f visibility' "$W/p4/calls.log" &&
+    grep -q '^already public: tlania-framework tlania-email_admin tlania-firstboot$' <<< "$out" &&
+    ok "P4: protection read-back failure stops before the next repository; already-public summary" || bad "P4 rc=$rc: $out"
+setup p4b; echo '^api repos/tlaniapbx/tlania-firstboot$' > "$W/p4b/fail.re"; echo 1 > "$W/p4b/fail.after"
+out=$(gp p4b --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'tlania-config_helpers -f visibility' "$W/p4b/calls.log" && ok "P4b: repository read-back failure stops the switch" || bad "P4b rc=$rc: $out"
+setup p4c; echo '^api -X PATCH repos/tlaniapbx/tlania-firstboot --input' > "$W/p4c/noop.re"
+out=$(gp p4c --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'tlania-config_helpers -f visibility' "$W/p4c/calls.log" && ok "P4c: a security PATCH accepted but not applied stops the switch" || bad "P4c rc=$rc: $out"
+setup p3; echo '^api -X PATCH repos/tlaniapbx/tlania-firstboot -f visibility' > "$W/p3/fail.re"
+out=$(gp p3 --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && grep -q '^already public: tlania-framework tlania-email_admin$' <<< "$out" && ok "P3: a failed switch prints the already-public summary" || bad "P3 rc=$rc: $out"
+setup p6; echo '^api -X DELETE repos/tlaniapbx/tlania-firstboot/keys/' > "$W/p6/noop.re"; echo '^api repos/tlaniapbx/tlania-firstboot/keys' > "$W/p6/fail.re"; echo 1 > "$W/p6/fail.after"
+out=$(gp p6 --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'tlania-firstboot: no deploy key' <<< "$out" && ok "P6: a failing deploy-key read-back is not success" || bad "P6 rc=$rc: $out"
+setup p6b; echo '^api -X DELETE repos/tlaniapbx/tlania-firstboot/' > "$W/p6b/noop.re"; echo '^api repos/tlaniapbx/tlania-firstboot$' > "$W/p6b/fail.re"; echo 2 > "$W/p6b/fail.after"
+out=$(gp p6b --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q 'tlania-firstboot: no deploy key' <<< "$out" && ok "P6b: deletes that did nothing are caught by the read-back" || bad "P6b rc=$rc: $out"
+setup p15
+for r in $ORDER; do
+    jq -c '.visibility="public"|.security_and_analysis={"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}' "$W/p15/state/$r/repo.json" > "$W/p15/x" && mv "$W/p15/x" "$W/p15/state/$r/repo.json"
+    echo '{"allow_force_pushes":true,"allow_deletions":false,"enforce_admins":false}' > "$W/p15/state/$r/protection"
+done
+out=$(gp p15 --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(grep -c 'branches/main/protection --input' "$W/p15/calls.log")" = 23 ] &&
+    jq -e '.allow_force_pushes == false and .enforce_admins == true' "$W/p15/state/tlania-firstboot/protection" > /dev/null &&
+    ok "P15: weak protection on an already-public repository is replaced" || bad "P15 rc=$rc: $out"
+setup p16; for r in $ORDER; do echo '{"default_workflow_permissions":"read","can_approve_pull_request_reviews":true}' > "$W/p16/state/$r/wf.json"; done
+out=$(gp p16 --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(grep -c 'permissions/workflow --input' "$W/p16/calls.log")" = 23 ] &&
+    [ "$(jq -r .can_approve_pull_request_reviews "$W/p16/state/tlania-firstboot/wf.json")" = false ] &&
+    ok "P16: read permissions with PR approval allowed are corrected" || bad "P16 rc=$rc: $out"
+setup p16b; echo '^api -X PUT repos/tlaniapbx/tlania-firstboot/actions/permissions/workflow' > "$W/p16b/noop.re"
+out=$(gp p16b --apply --i-understand --confirm "$C23" 2>&1); rc=$?
+[ "$rc" = 1 ] && ! grep -q -- '-f visibility' "$W/p16b/calls.log" && ok "P16b: a workflow-permissions PUT that did nothing stops before any switch" || bad "P16b rc=$rc: $out"
+setup pg
+gr=$( (
+    export FAKEGH_DIR=$W/pg
+    . "$S"; set +e
+    GP_TOKEN_FILE=$W/token GP_ORDER=$(printf '%s\n' $ORDER)
+    for ep in repos/tlaniapbx/tlania.firstboot repos/tlaniapbx/tlania-firstboot/../../other/x repos/tlaniapbx/../tlania-firstboot \
+        repos/other/tlania-firstboot repos/tlaniapbx/tlania-repo repos/tlaniapbx/Biografia 'repos/tlaniapbx/tlania-firstboot?x' \
+        repos/TLANIAPBX/tlania-firstboot repos/tlaniapbx/tlania-firstboot/keys/1; do
+        gp_write DELETE "$ep" > /dev/null 2>&1; printf '%s ' "$?"
+    done ) )
+[ "$gr" = "1 1 1 1 1 1 1 1 0 " ] && [ "$(grep -c -- '-X' "$W/pg/calls.log")" = 1 ] && ok "P1/B3: the write guard refuses lookalikes, '..', other owners and repositories" || bad "guard: $gr"
+for l in "Biografia" "tlania-repo" "tlania-framework"; do
+    { cat "$W/components.list"; echo "$l"; } > "$W/bad.list"
+    out=$(FAKEGH_DIR=$W/pg "$S" --plan --components "$W/bad.list" --token-file "$W/token" 2>&1); rc=$?
+    [ "$rc" = 2 ] && ! grep -q 'visibility=public' <<< "$out" && ok "P2/B4: a list adding '$l' refuses" || bad "list +$l rc=$rc: $out"
+done
+setup pc
+out=$(GP_CONFIRM="$C23" gp pc --apply --i-understand < /dev/null 2>&1); rc=$?
+[ "$rc" = 2 ] && [ "$(writes pc)" = 0 ] && ok "GP_CONFIRM in the environment does not answer the confirmation" || bad "env confirm rc=$rc: $out"
+chmod 644 "$W/token"
+out=$(gp pc --check 2>&1); rc=$?
+chmod 600 "$W/token"
+[ "$rc" = 2 ] && grep -q 'mode 0600' <<< "$out" && ok "a token file not 0600 refuses" || bad "token mode rc=$rc: $out"
+grep -q '^curl -q ' "$W/a/calls.log" && ok "the anonymous curl ignores any .curlrc (-q)" || bad "curl -q: $(grep curl "$W/a/calls.log" | head -1)"
 
 # --- the token: only in gh's environment, never in argv or output
 all=$(cat "$W"/*/calls.log)
