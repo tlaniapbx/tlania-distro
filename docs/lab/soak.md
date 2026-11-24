@@ -16,7 +16,10 @@ sin RTPC (`PSTN=0`).
 | `lab/lib/soak.sh` | máquina de desarrollo | `soak_rule_write`, `soak_eval` (la regla evaluada por un script, no a ojo), `qmp_exec`, `SOAK_COLUMNS`. |
 | `lab/lib/soak-sample.sh` | invitado (root, `bash -s`) | Una fila de `soak.tsv`. |
 | `lab/lib/resilience-checks.sh` | invitado (root, `bash -s`) | Estado del sistema, servicios, unidades fallidas, `mariadb-check --all-databases`, `PRAGMA integrity_check` de cada `/var/www/db/*.db`. |
-| `tests/install/soak_test.sh` | CI | Todo lo anterior con sustitutos (ssh, socat, ps...), sin invitado. |
+| `lab/backup-restore.sh` | máquina de desarrollo | Respaldo desde la GUI en un invitado, restauración desde la GUI en un segundo invitado recién instalado y batería sobre el restaurado. `BACKUP-RESTORE: PASS` o `BACKUP-RESTORE: FAIL (...)`. |
+| `lab/lib/backup-restore.sh` | máquina de desarrollo | `br_guest_port`, `br_restore_missing`, `br_fx107`. |
+| `lab/lib/backup-restore-guest.sh` | invitado (root, `bash -s`) | Modo `source`: cuenta de correo por la GUI, mensajes, hechos (`facts.txt`) y respaldo por la GUI; modo `target`: los hechos comparados después de la restauración. |
+| `tests/install/soak_test.sh`, `tests/install/backup_restore_test.sh` | CI | Todo lo anterior con sustitutos (ssh, socat, ps, curl, mariadb, sendmail, IMAP...), sin invitado. |
 
 ## Generador de llamadas: en el propio invitado
 
@@ -92,8 +95,41 @@ pierde lo que el invitado aún no había entregado a su disco; el proceso QEMU s
 lo que ya llegó al disco virtual se conserva (`cache=unsafe` solo ignora los vaciados hacia el
 disco del anfitrión). Simula un corte del invitado, no del anfitrión.
 
+## Respaldo desde la GUI → restauración en una segunda VM nueva → batería
+
+`lab/backup-restore.sh SRC_RUN_DIR DST_RUN_DIR` cubre la última casilla de T19.7 (usuarios SASL y
+correo después de la restauración, la trampa de email_admin de T10.5). El puerto SSH de cada
+invitado sale de su QEMU en marcha (`hostfwd` en `/proc/PID/cmdline` de `qemu.pid`), o de
+`--src-port`/`--dst-port`. Con la regla de dos invitados, `--phase backup` solo necesita el origen
+encendido y `--phase restore` solo el destino; `all` (por defecto) hace las dos seguidas.
+
+| Paso | Qué hace | Aprueba si |
+|---|---|---|
+| `objects` | Si `--battery` tiene `05` y el origen no tiene el grupo de timbre 7910: la etapa `04` de la batería (objetos GUITEST por la GUI) en el origen, para que el respaldo los lleve | etapa 04 en 0 |
+| `source` | Dominio y cuenta `t197br@t197br.invalid` creados por la GUI (las peticiones de la etapa 11 `mail`), 2 mensajes con `sendmail`, leídos por IMAPS; `facts.txt`; respaldo completo por la GUI (`backup_restore`, todos los componentes, `em_mailbox` incluido) | página "Backup Complete!" y un archivo nuevo en `/var/www/backup` |
+| `copy` | El tar fuera del invitado (`SRC/backup-restore/`, 0700) y los secretos de la batería (`t45/secrets`) | sha256 igual al del invitado |
+| `fresh` | El destino tiene 0 filas en `asterisk.users`; sin SIPp, la etapa `setup 00` de la batería primero | 0 filas (`--allow-used-target` lo omite) |
+| `restore` | `tests/migration/gui_restore_target.sh`: subida y restauración por la GUI | `upload restore A1 A3 A4 A5 R8 R16` en PASS (`restore` = `restore_status` `ok`); A4/A5 = filas por tabla de `menu.db`/`acl.db` iguales a las del respaldo; solo se informan A2 (240 filas de la línea base de Issabel) y R7 (contraseña de admin del respaldo: backupengine conserva las credenciales de admin actuales del destino, `be_admin_credentials_read/write`) |
+| `target` | `backup-restore-guest.sh target` contra `facts.txt` | filas de `users`, `devices`, `ringgroups` y `tlaniapbx_settings` iguales al origen; los usuarios SASL del origen presentes; inicio de sesión IMAPS con la contraseña de la cuenta del origen; el INBOX con los mensajes y asuntos del origen; el admin entra en la GUI con la contraseña propia del destino |
+| `battery` | Etapas `02 03 05 06 11 10` (`--battery`) con `lab/qemu-iso-stages.sh` en una vista `DST/backup-restore-*/view` (llave, root y admin del destino, contraseña de MariaDB leída del `/etc/tlania.conf` del destino) | todas en 0; una etapa 11 cuyos únicos FAIL son `recordings:`/`music:` (HTTP 302 de las subidas, FX-107) se informa `KNOWN FX-107` y no cuenta |
+
+```bash
+B=~/.cache/<prefijo>; lab/iso-answers.sh $B/src; lab/iso-answers.sh $B/dst
+OVMF_SB_DIR=~/.cache/isom5/ovmf-sb lab/qemu-iso-install.sh --run-dir $B/src --iso <iso> \
+  --ssh-port 22481 --https-port 22491 --stages "checks battery" --battery "setup 00 01"
+lab/backup-restore.sh $B/src $B/dst --phase backup
+ssh -F none -i $B/src/id_ed25519 -p 22481 root@127.0.0.1 poweroff
+OVMF_SB_DIR=~/.cache/isom5/ovmf-sb lab/qemu-iso-install.sh --run-dir $B/dst --iso <iso> \
+  --ssh-port 22482 --https-port 22492 --stages "checks battery" --battery "setup 00"
+lab/backup-restore.sh $B/src $B/dst --phase restore
+```
+
+Un `restore` fallido no detiene los pasos `target` y `battery`: también se informa lo que sí volvió.
+
+Cambios de solo prueba: la cuenta de correo `t197br@t197br.invalid` en el origen (y, restaurada,
+en el destino) y los secretos de la batería del origen en `/root/tlania-install/t45/secrets` del
+destino. Las copias del tar y de las contraseñas en los invitados se borran al terminar.
+
 ## Fuera de estos scripts
 
-- Respaldo desde la GUI → restauración en una segunda VM nueva → batería (usuarios SASL y correo
-  después de la restauración, la trampa de email_admin de T10.5): pendiente, sin script todavía.
 - La ejecución de 24 h en sí y su evidencia en la fase 19.
