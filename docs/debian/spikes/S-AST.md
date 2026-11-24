@@ -8,7 +8,7 @@ ejecución de 10 s en consola con `asterisk -cvvv`, `core stop gracefully`, 311 
 (esa primera corrida fue con KVM y no prueba v1); la prueba válida es la corrida independiente con
 `-accel tcg -cpu qemu64` (327 módulos según `module show`, 0 instrucciones ilegales). No se tocaron las imágenes ni los contenedores `tlania/*` (solo un
 contenedor desechable propio, eliminado después). Directorio temporal:
-`/home/desarrollo/tlania-lab/d13/ast-spike/` (`dl`, `src`, `logs`, `img`, `guest`,
+`<home>/d13/ast-spike/` (`dl`, `src`, `logs`, `img`, `guest`,
 `ast-img.tar.gz`; 2.1 GB, conservado como evidencia).
 
 | Elemento | Estado |
@@ -33,7 +33,7 @@ configuración debe fijar D27, y sobrevive sin cambios en trixie la selección d
   `ece42a75bc965180007c56b03f2fd1dc8484eb84fc4cddc090db0ee5d5da1af9`, igual al del archivo de la
   release de GitHub de la etiqueta `24.0.0`; el sitio ya no publica `.sha1`/`.md5`, solo `.asc`).
 - Contenedor desechable: `sudo docker run -d --name ast-spike-build
-  -v /home/desarrollo/tlania-lab/d13/ast-spike:/work debian:13` (sin tocar las imágenes `tlania/*`
+  -v <home>/d13/ast-spike:/work debian:13` (sin tocar las imágenes `tlania/*`
   existentes ni `tl13-base-1`); dependencias de compilación mediante `apt-get install -y
   --no-install-recommends` (lista de la investigación §3; versiones exactas abajo).
 - Configure y menuselect exactamente como en la spec RPM de `tlania-asterisk` (D8), sin el
@@ -197,7 +197,7 @@ $ grep -iE "illegal|sigill|segfault" ast-fg.log -> none
 (`module show` y `module show like .` cuentan de forma distinta: 327 frente a 311 en la primera ejecución.)
 Análisis estático independiente: 318 archivos ELF del árbol (binario, módulos, bibliotecas), 0 con
 mnemónicos SSSE3/SSE4/POPCNT/CRC32/MOVBE/BMI/AVX; control positivo sobre la sonda: 5042 coincidencias.
-Evidencia y scripts: `~/tlania-lab/d13/supervisor/` (`S-AST-tcg-evidence.md`,
+Evidencia y scripts: `<home>/d13/supervisor/` (`S-AST-tcg-evidence.md`,
 `ast-tcg-run.sh`, `probe.c`). Por este motivo, `lab/qemu-deb13.sh` usa ahora TCG por defecto.
 
 ### Dependencias de ejecución del invitado (paquetes de Debian, misma suite)
@@ -242,7 +242,7 @@ independientes a nivel de instrucción de todos los objetos entregados.
   automáticamente; esperado).
 - Las demás piezas de empaquetado de D8/D27 (unidad systemd, sysusers.d `asterisk`, tmpfiles.d
   para `/run/asterisk`, `Provides/Conflicts/Replaces: asterisk`) no formaban parte de este spike.
-- Directorio temporal conservado como evidencia (2.1 GB): `/home/desarrollo/tlania-lab/d13/ast-spike/`
+- Directorio temporal conservado como evidencia (2.1 GB): `<home>/d13/ast-spike/`
   (`dl/` tarball + qcow2, `src/` árbol de compilación, `logs/` logs completos de compilación e
   instalación, `img/` árbol DESTDIR, `ast-img.tar.gz`, `guest/` overlay + log serie). El proceso
   padre puede podarlo una vez revisado el spike; el contenedor desechable `ast-spike-build` y el

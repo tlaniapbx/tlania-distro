@@ -4,10 +4,10 @@
 **Hecho (2026-11-21).** D35 confirmada: reutilizar la clave RSA-4096 existente. Las autofirmas y las
 firmas de `InRelease`/`Release.gpg` son SHA-512 (digest algo 10) y pasan la política por defecto de
 sqv 1.3.0; `apt update` + instalación funcionan sin ningún aviso de algoritmo débil. Evidencia
-temporal: `~/tlania-lab/d13/key-spike/` (repositorios desechables `apt-repo-full`,
+temporal: `<home>/d13/key-spike/` (repositorios desechables `apt-repo-full`,
 `apt-repo-sha512only`; el keybox temporal `gnupg/` de ese directorio contiene claves secretas
 importadas y debe borrarse cuando ya no haga falta; las claves originales nunca salieron de
-`~/tlania-lab/keys/signing/`).
+`<home>/keys/signing/`).
 
 ## Pregunta
 ¿Verifica la clave de firma RSA-4096 existente de Tlania un `InRelease` con apt 3.0/sqv en trixie
@@ -17,11 +17,11 @@ importadas y debe borrarse cuando ya no haga falta; las claves originales nunca 
 Solo se inspeccionaron paquetes de clave pública (`gpg --show-keys`, `gpg --list-packets` sobre la
 exportación pública); no se imprimió material de clave privada, ni se copió a un contenedor, ni se
 colocó en una ruta legible por todos. La firma se hizo en el host de desarrollo en un `GNUPGHOME`
-temporal (`~/tlania-lab/d13/key-spike/gnupg`, modo 700, frase de paso mediante `--passphrase-file`,
+temporal (`<home>/d13/key-spike/gnupg`, modo 700, frase de paso mediante `--passphrase-file`,
 nunca mostrada); solo el anillo de claves público exportado entró en el contenedor (montaje de solo
 lectura).
 
-Datos de la clave (de `~/tlania-lab/keys/signing/RPM-GPG-KEY-Tlania.pub.asc`):
+Datos de la clave (de `<home>/keys/signing/RPM-GPG-KEY-Tlania.pub.asc`):
 
 ```
 pub   rsa4096 2026-11-21 [C] [expires: 2031-11-20]

@@ -15,7 +15,7 @@ puertos, y cuál es el estado de Secure Boot?
 
 Se ejecutó la lista exacta de comandos de este spike el 2026-11-21 (VM 202 `tl13-dahdi202`, creada
 con `lab/pve-create-vm.sh 202 --name tl13-dahdi202`, ISO preseed desatendida
-`storage_isos:iso/tlania-lab-debian-13.8.0-amd64-netinst-preseed.iso`, mismo camino de instalación
+`<lab-host>:iso/tlania-lab-debian-13.8.0-amd64-netinst-preseed.iso`, mismo camino de instalación
 que la VM 201; instalación lista en ~480 s, snapshot `clean`). Precondición comprobada primero: VM 200 `stopped`.
 
 ```bash

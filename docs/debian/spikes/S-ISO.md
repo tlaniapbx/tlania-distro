@@ -9,7 +9,7 @@ modos, BIOS/SeaBIOS, UEFI/OVMF y UEFI + Secure Boot (varstore de Debian con clav
 y cada sistema arranca hasta un login en serie con la verificación del pool en `rc=0`. Hubo tres
 atascos reales de d-i (netcfg, `apt-cdrom`, `apt-get update` con cdrom activo), todos con causa
 raíz identificada y corregida. El bug #1110957 no se reproduce en QEMU con CD-ROM, pero la
-solución (`rm 08hw-detect`) se mantiene. Evidencia temporal: `~/tlania-lab/d13/iso-spike/`
+solución (`rm 08hw-detect`) se mantiene. Evidencia temporal: `<home>/d13/iso-spike/`
 (`out/` la ISO final y su `.sha512`; `logs/`; `vm/` los discos `bios.qcow2`, `uefi.qcow2`,
 `sb.qcow2`, `ctl-08hw.qcow2` y los varstore; `work/` el árbol, los repositorios y la ISO de
 control).
@@ -22,9 +22,9 @@ Secure Boot), terminando en un sistema arrancado que instala desde el pool del d
 bug #1110957 de d-i a este flujo y cómo se maneja?
 
 ## Método
-Todo en el host de desarrollo; evidencia temporal en `~/tlania-lab/d13/iso-spike/`
+Todo en el host de desarrollo; evidencia temporal en `<home>/d13/iso-spike/`
 (`dl/`, `work/`, `out/`, `logs/`, `vm/`, `run/`). Nada toca Proxmox ni la VM retirada
-172.16.19.105.
+<reference-vm>.
 
 Archivos del spike (en `tlania-distro`, sin commit):
 
@@ -88,7 +88,7 @@ La consola serie tiene autologin de root, así que el log muestra un shell alcan
 
 ### Imagen y firmas (`logs/iso-verify.log`, `logs/rebuild5-nohup.log`)
 ```
-/home/desarrollo/tlania-lab/d13/iso-spike/out/tlania-0.1.0-alpha.1-amd64.iso: OK
+<home>/d13/iso-spike/out/tlania-0.1.0-alpha.1-amd64.iso: OK
 == tlania/dists/tlania-13
 gpgv: Signature made Sat Nov 21 20:29:02 2026 CST
 gpgv:                using RSA key F612214267D887A14FCB03FA8FB57350DD0CF4F7

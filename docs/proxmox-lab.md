@@ -1,4 +1,4 @@
-# Laboratorio de pruebas Proxmox (192.168.100.200)
+# Laboratorio de pruebas Proxmox (<lab-host>)
 
 Arnés de pruebas de instalación de las ISO de Tlania en un anfitrión Proxmox VE, preparado el 2026-11-21 a
 petición del usuario. Complementa (no sustituye) las pruebas de arranque locales con QEMU
@@ -27,18 +27,18 @@ siendo las del plan de tlania-distro.
 
 | Elemento | Valor |
 |---|---|
-| Anfitrión | `192.168.100.200`, nodo `pve`, PVE 9.2 independiente (16 núcleos / 330 GB de RAM) |
-| API | `https://192.168.100.200:8006/api2/json/` |
-| Autenticación de la API | usuario solo con token `claude@pve!claude-code` (privsep=1, rol Administrator sobre `/`) |
-| Secreto del token | `~/tlania-lab/pve-api-token` (0600, fuera de todo repositorio) |
-| SSH | asistente `pve_ssh "<cmd>"` de `~/tlania-lab/pve.env` (sshpass -e; contraseña en `~/tlania-lab/pve-sshpass`, 0600); clave dedicada + alias `ssh pve-lab` = comando de una línea opcional para uso humano |
-| Almacenamiento de discos | `storage_ssd` · almacenamiento de ISO/plantillas `storage_isos` · puente `vmbr0` |
+| Anfitrión | `<lab-host>`, <lab-host>`, PVE 9.2 independiente (16 núcleos / 330 GB de RAM) |
+| API | `https://<lab-host>:8006/api2/json/` |
+| Autenticación de la API | usuario solo con token `<lab-host>` (privsep=1, rol Administrator sobre `/`) |
+| Secreto del token | `<home>/pve-api-token` (0600, fuera de todo repositorio) |
+| SSH | asistente `pve_ssh "<cmd>"` de `<home>/pve.env` (sshpass -e; contraseña en `<home>/pve-sshpass`, 0600); clave dedicada + alias `ssh <lab-host>` = comando de una línea opcional para uso humano |
+| Almacenamiento de discos | `<lab-host>` · almacenamiento de ISO/plantillas `<lab-host>` · puente `vmbr0` |
 
 ## Recursos preparados
 
-- ISO: `storage_isos:iso/tlania-0.1.0-alpha.1-x86_64.iso` (las compilaciones más nuevas se suben con la receta
+- ISO: `<lab-host>:iso/tlania-0.1.0-alpha.1-x86_64.iso` (las compilaciones más nuevas se suben con la receta
   de subida por API de automation-recipes §4).
-- Plantilla LXC: `storage_isos:vztmpl/almalinux-10-default_20250930_amd64.tar.xz`.
+- Plantilla LXC: `<lab-host>:vztmpl/almalinux-10-default_20250930_amd64.tar.xz`.
 - VM de prueba `200` `tlania-test-01`: q35, UEFI (`efidisk0` pre-enrolled-keys=0), 2 vCPU / 4 GB /
   20 GB, ISO de Tlania en el CD-ROM IDE; detenida, arranca el instalador (prueba de humo de arranque superada).
 - CT de prueba `210` `tlania-ct-test`: plantilla AlmaLinux 10, sin privilegios, 2 vCPU / 2 GB / 8 GB,
@@ -50,7 +50,7 @@ siendo las del plan de tlania-distro.
 Tarjeta: **Digium Wildcard TDM410** (4 puertos analógicos) `d161:8005` rev 11 en PCI `0000:25:04.0`,
 vinculada a `vfio-pci` en el anfitrión (en vivo y de forma persistente; el anfitrión nunca carga dahdi) y asignada a la
 VM 200 (`hostpci0=0000:25:04.0,pcie=1`). Guía completa con el camino de DAHDI dentro de la VM:
-`/home/desarrollo/github/proxmox/docs/digium-passthrough.md`. Advertencia clave para las pruebas de hardware:
+`~/github/proxmox/docs/digium-passthrough.md`. Advertencia clave para las pruebas de hardware:
 el RPM actual de `tlania-asterisk` está compilado **sin** dahdi (`chan_dahdi`); compilar dahdi
 3.4.0 para el kernel de EL10 necesita el recurso parcheado `PBX/assets/dahdi-3.4.0-modern-kernels/`.
 
@@ -68,9 +68,9 @@ el RPM actual de `tlania-asterisk` está compilado **sin** dahdi (`chan_dahdi`);
 - **Pruebas de instalación nueva de la Fase 10 (T10.7 "segunda máquina")**: crear las VM `201–249` con las
   recetas (dimensionamiento de referencia: 2 vCPU / 4 GB / 20 GB, q35, bios|uefi|uefi-sb).
 - Recetas (crear VM/CT, subir ISO, snapshot, reversión, ejecución en el invitado, consulta de tareas asíncronas):
-  `/home/desarrollo/github/proxmox/docs/automation-recipes.md`.
-- Arranque de sesión + salvaguardas: leer primero `/home/desarrollo/github/proxmox/CLAUDE.md`;
-  arranque en `docs/integration-claude-code.md` (`source ~/tlania-lab/pve.env`,
+  `~/github/proxmox/docs/automation-recipes.md`.
+- Arranque de sesión + salvaguardas: leer primero `~/github/proxmox/CLAUDE.md`;
+  arranque en `docs/integration-claude-code.md` (`source <home>/pve.env`,
   `pve_api_check`).
 - Trampa de la consulta de tareas asíncronas: pasar el **UPID en bruto** en la URL de tasks (no codificarlo con porcentajes);
   véase el ejemplo de consulta en `docs/api-access.md`.
@@ -78,7 +78,7 @@ el RPM actual de `tlania-asterisk` está compilado **sin** dahdi (`chan_dahdi`);
 ## Reglas duras (las hace cumplir el CLAUDE.md del espacio de trabajo proxmox)
 
 1. Solo los VMID de prueba `200–249`; nunca tocar las VM `100–109` ni los CT `9000–9001`.
-2. Intocables: la PBX de producción `172.16.20.1` y la pasarela `172.16.20.160`. La antigua VM de referencia está
+2. Intocables: la PBX de producción `<production-pbx>` y la pasarela `<gateway>`. La antigua VM de referencia está
    retirada (usuario, 2026-11-21: ya nada apunta a ella): nunca contactarla; cada destino de prueba
    es infraestructura nueva creada en este laboratorio.
 3. Los secretos nunca en repositorios/argv/registros/commits (gitleaks); acceso solo mediante los asistentes

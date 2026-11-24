@@ -1,6 +1,6 @@
 # T5.1 inventory: `issabel` occurrence classes
 
-Source: 19 clones in `tlania-lab/migrate` + `tlania-distro/docker` (repo `tlania-distro`, 726 lines), 2026-11-21. Scanner `inventory/scan.py` (heuristic precedence, one class per line). Lists: `inventory/<class>.txt` (`repo⇥path⇥line⇥match`). Occ = `issabel` matches, any case.
+Source: 19 clones in `<home>/migrate` + `tlania-distro/docker` (repo `tlania-distro`, 726 lines), 2026-11-21. Scanner `inventory/scan.py` (heuristic precedence, one class per line). Lists: `inventory/<class>.txt` (`repo⇥path⇥line⇥match`). Occ = `issabel` matches, any case.
 
 Flags: **P** persisted (installed disk/DB → Phase 7) · **X** external contract.
 

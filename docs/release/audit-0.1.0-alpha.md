@@ -279,4 +279,4 @@ commit (tabla de identidades) afecta a todas las referencias de 22 repositorios.
    salida 0 en tlania-distro y tlania-endpointconfig2.
 3. Registros y artefactos de Actions: borrarlos o revisarlos antes del cambio de visibilidad.
 4. Copiar el archivo de términos y el de permitidos al directorio del laboratorio (fuera de todo repositorio) para
-   que el verificador repita el análisis con `tools/audit-personal-data.sh` (hecho: `~/tlania-lab/audit/`, modo 0600). Sin el archivo de términos el análisis no ve las categorías del laboratorio ni de personas; si la ruta indicada no se puede leer, el script sale con 2.
+   que el verificador repita el análisis con `tools/audit-personal-data.sh` (hecho: `<home>/audit/`, modo 0600). Sin el archivo de términos el análisis no ve las categorías del laboratorio ni de personas; si la ruta indicada no se puede leer, el script sale con 2.
