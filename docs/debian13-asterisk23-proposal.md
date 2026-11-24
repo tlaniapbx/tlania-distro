@@ -12,7 +12,7 @@ fases 0-11) cambia hasta que el usuario elija.
 
 ## Motivación (real y verificada)
 
-- El anfitrión del laboratorio Proxmox (192.168.100.200) tiene una **CPU x86-64-v2** (Xeon E5-2643 v1).
+- El anfitrión del laboratorio Proxmox (<lab-host>) tiene una **CPU x86-64-v2** (Xeon E5-2643 v1).
   **AlmaLinux 10 requiere x86-64-v3**: ningún invitado Tlania/Alma 10 puede arrancar ahí (medido:
   glibc aborta al iniciar). **Debian 13 funciona bien en hardware v2**: el propio anfitrión PVE es
   Debian 13, y la plantilla LXC `debian-13` ya está descargada en el laboratorio. Una base Debian 13
@@ -49,7 +49,7 @@ fases 0-11) cambia hasta que el usuario elija.
 4. Alternativa de hardware (más barata que cambiar de base): una CPU de reemplazo directo **E5-26xx v3/v4** (mismo
    socket LGA2011) haría plenamente utilizable el laboratorio actual con Alma 10; comparar costos.
 5. Opción provisional (sin cambiar de base): validar ahora el camino Digium/DAHDI/Asterisk en un invitado
-   **Ubuntu 24.04** compatible con v2 en el laboratorio Proxmox (ISO ya en `storage_isos`), mientras las
+   **Ubuntu 24.04** compatible con v2 en el laboratorio Proxmox (ISO ya en `<lab-host>`), mientras las
    pruebas de instalación de Tlania se ejecutan en el QEMU de la máquina de desarrollo (`-cpu host`, compatible con v3, verificado).
 
 ## Relación con el laboratorio (ya conectado)
