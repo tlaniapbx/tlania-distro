@@ -366,7 +366,7 @@ stamps `install-interrupted` in `timings.txt` and exits 128+signal.
 
 `--cdrom-bus scsi` attaches the ISO and the answers disc to one virtio-scsi controller
 (`scsi-cd`, the ISO at SCSI id 0 with `bootindex=0` and no `-boot order`, the answers disc at
-id 1) instead of the default AHCI ports (`--cdrom-bus ahci`, unchanged, `-boot order=dc`); `summary.txt` names a non-default bus. It is
+id 1) (the default since round 7b: AHCI gave 19/100 firmware F8 failures on UEFI, virtio-scsi 0/100 plus 0/18 in round 7b on BIOS, UEFI and UEFI-SB); `--cdrom-bus ahci` keeps the old AHCI ports with `-boot order=dc`; `summary.txt` names a non-default bus. It is
 the FX-97 experiment: OVMF reads the DVD through VirtioScsiDxe there instead of the AHCI driver
 whose command timeout ends in F8.
 
