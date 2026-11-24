@@ -127,7 +127,7 @@ tlaniaPBX	digium_phones/README.md	13	This is a module for [IssabelPBX©](http://
 tlaniaPBX	digium_phones/README.md	14	[IssabelPBX](http://www.issabel.org/ "IssabelPBX Home Page") is a completely modular GUI for Asterisk written in PHP and Javascript. Meaning you can easily write any module you can think of and distribute it free of cost to your clients so 
 tlaniaPBX	digium_phones/README.md	19	Please file bug reports at http://issues.issabel.org
 tlaniaPBX	docs/modernization/README.md	5	Autor de la modernización: **Evert Daniel Romero Garrido** ([taniapbx@gmail.com](mailto:taniapbx@gmail.com)). Tlania está basada en [Issabel](https://www.issabel.org/) y es software de código abierto: se conservan las licencias y los avisos
-tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	149	asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@172.16.20.160:5062 extension s@issabel-test-echo"
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	149	asterisk -rx "channel originate PJSIP/trunk2/sip:5550100@<gateway>:5062 extension s@issabel-test-echo"
 tlaniaPBX	fax/bin/fax2mail.php	11	$var['from']  = $var['from'] ? $var['from'] : 'fax@issabel.pbx';
 tlaniaPBX	fax/install.php	303	$set['value'] = 'www.issabel.org';
 tlaniaPBX	framework/SQL/newinstall.sql	169	INSERT INTO `globals` VALUES("FAX_RX_FROM","fax@issabel.org");

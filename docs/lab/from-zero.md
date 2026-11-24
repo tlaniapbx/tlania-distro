@@ -35,17 +35,17 @@ printf '%s\n' "$GITHUB_API_KEY" |
   lab/run-from-zero-qemu.sh --tag tlania-0.1.0-alpha.1-rc1 --token-stdin --fetch-iso
 ```
 
-El constructor QEMU vive en `~/tlania-lab/fz-qemu` (`TLANIA_FZ_QEMU_DIR`; nunca dentro de un
+El constructor QEMU vive en `<home>/fz-qemu` (`TLANIA_FZ_QEMU_DIR`; nunca dentro de un
 repositorio): `builder.qcow2` de 200G disperso con el snapshot `clean`, `clean-vars.fd`,
 `builder.method`, `run/` (pidfile, clave por ejecución, consola). Por defecto 8 vCPU y 16 GiB
 (`TLANIA_FZ_QEMU_SMP`, `TLANIA_FZ_QEMU_MEM`). Los resultados van a
-`~/tlania-lab/from-zero-qemu/<sello>-<tag>/`.
+`<home>/from-zero-qemu/<sello>-<tag>/`.
 
 Entradas que debe existir antes de la ejecución real: `lab/rc-commits.tsv` (T19.1: repositorio,
 etiqueta, commit; debe nombrar cada repositorio de `repo/components.list`) y la VM 220 con la etiqueta
 `tlania-test` y el snapshot `clean`, alcanzable con la clave de `lab-guests.env`.
 
-## Resultados (en `/srv/tlania-from-zero/run` del constructor, copiados a `~/tlania-lab/from-zero/<sello>-<tag>/`)
+## Resultados (en `/srv/tlania-from-zero/run` del constructor, copiados a `<home>/from-zero/<sello>-<tag>/`)
 
 `from-zero.log`, `timings.tsv` (`stage<TAB>seconds`), `run.status` (`complete`, `partial` o
 `failed <N> <etapa>`), `sources.tsv`, `build-env.txt`, `cpu-levels.txt`, `build/<repo>.log`,

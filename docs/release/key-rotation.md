@@ -37,7 +37,7 @@ Al rotar o sustituir la clave se actualiza en el mismo cambio:
 
 - La clave se generó el 2026-11-21 en un `GNUPGHOME` temporal (`mktemp -d`, fuera de todo repositorio),
   con GnuPG 2.4.9; ese directorio se destruyó tras la exportación.
-- Entregada en `/home/desarrollo/tlania-lab/keys/signing/` (directorio 0700, archivos 0600), nunca en un
+- Entregada en `<home>/keys/signing/` (directorio 0700, archivos 0600), nunca en un
   repositorio:
   - `tlania-primary-secret.asc`: material secreto de la primaria y la subclave (protegido por frase de paso);
   - `tlania-revocation-cert.asc`: certificado de revocación de la primaria (generado por GnuPG; su primera

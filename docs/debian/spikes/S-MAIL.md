@@ -2,7 +2,7 @@
 
 ## Estado
 **Hecho (2026-11-21, CT 211, LXC de Debian 13).** Dos intentos anteriores fallaron (evidencia:
-`~/tlania-lab/d13/spike-logs/s-mail-1.log`, `s-mail-2-failure.log`); esta ejecución parte del
+`<home>/d13/spike-logs/s-mail-1.log`, `s-mail-2-failure.log`); esta ejecución parte del
 snapshot `clean`, corrige la causa raíz y completa el ciclo entero (crear → entregar → leer). Después,
 el CT se revirtió a `clean` y quedó en marcha; todos los cambios hechos dentro se listan en Método.
 Las contraseñas de prueba eran desechables y aquí están ocultas.

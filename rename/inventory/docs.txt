@@ -405,7 +405,7 @@ tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	38	- Constructores PHP4: **0
 tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	52	- `userman/functions.inc/auth/issabelpbx.php`: **vacío (0 bytes) también en master upstream** (stub de origen, `git log` = Initial commit). No es regresión; la verificación funcional del login userman va a las pruebas E2E (Fase 6).
 tlaniaPBX	docs/modernization/PHP85_COMPATIBILITY.md	56	Fase 3 restante: TD-7 (inspección debug_backtrace) y decisión TD-3 (vendor PEAR). Fase 4: corrida E_ALL por módulo con log a `/var/log/asterisk/issabelpbx.log` para cero warnings propios.
 tlaniaPBX	docs/modernization/README.md	1	# Modernización integral de issabelPBX — Tlania
-tlaniaPBX	docs/modernization/README.md	7	Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `/home/desarrollo/github/PBX/odd/tasks/issabelpbx-modernization.md`; este directorio c
+tlaniaPBX	docs/modernization/README.md	7	Rama de trabajo: `modernization`. `master` = snapshot upstream intocado. Feature doc ODD: `../../odd` no está versionado en el repo — el tracking vive en `~/github/PBX/odd/tasks/issabelpbx-modernization.md`; este directorio c
 tlaniaPBX	docs/modernization/README.md	32	- La evidencia cruda de corridas largas vive en `/tmp/issabelpbx-baseline/` (efímero); los resúmenes destilados se copian aquí con comando y fecha.
 tlaniaPBX	docs/modernization/README.md	33	- Referencias de trabajo previo (fuera de este programa): waves T0–T23v en `odd/tasks/issabelpbx-el10.md` (port EL10, hardening de install_amp y privilegios).
 tlaniaPBX	docs/modernization/SECURITY_AUDIT.md	3	Método: auditoría profunda del explorador (segunda pasada, 2026-11-15) sobre los 61 árboles restantes + triage de la primera pasada. Los límites root/asterisk/apache y el hardening de `install_amp`/`amportal` ya están cubiertos por las olas
@@ -432,7 +432,7 @@ tlaniaPBX	docs/modernization/TEST_PLAN.md	31	Setup: extensiones PJSIP 600/601 + 
 tlaniaPBX	docs/modernization/TEST_PLAN.md	55	RPM rebuild (`make issabelpbx`) como parte de I1; instalación sobre imagen previa (actualización preservando `*_custom.conf`) → M10; ShellCheck y secret scanning → backlog M11.
 tlaniaPBX	docs/modernization/TEST_RESULTS.md	9	- Entorno: PHP 8.5.12 CLI (`/tmp/issabelpbx-baseline/php-version.txt`).
 tlaniaPBX	docs/modernization/TEST_RESULTS.md	11	- Resultado: **TOTAL=571 FAIL=0** (`/tmp/issabelpbx-baseline/php-lint-summary.txt`). Los 571 PHP versionados compilan sin errores de sintaxis en PHP 8.5.12.
-tlaniaPBX	docs/modernization/TEST_RESULTS.md	16	- Comando: `cd /home/desarrollo/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary issabelPBX`
+tlaniaPBX	docs/modernization/TEST_RESULTS.md	16	- Comando: `cd ~/github/PBX && tools/phpcs/vendor/bin/phpcs --standard=tools/phpcs/phpcs.xml --runtime-set testVersion 8.3-8.5 --report=summary issabelPBX`
 tlaniaPBX	docs/modernization/TEST_RESULTS.md	18	- Línea base (pre-fix): **3 ERROR + 22 WARNING en 14 archivos** (exit 2) — detalle crudo: `/tmp/issabelpbx-baseline/phpcompat-detail-8.3-8.5.txt`.
 tlaniaPBX	docs/modernization/TEST_RESULTS.md	19	- Post-fix (2026-11-15): **1 ERROR + 22 WARNING en 13 archivos** (`/tmp/issabelpbx-baseline/phpcompat-summary-postfix3.txt`):
 tlaniaPBX	docs/modernization/TEST_RESULTS.md	44	- Arnés completo post-wave: **21/21 PASS** (7 shell + 14 PHP, incluye los 5 nuevos) — `/tmp/issabelpbx-baseline/harness2/`.
@@ -553,7 +553,7 @@ tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	45	### Corregido
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	112	del gateway funciona desde el Issabel nuevo sin tocar la cuenta 1.
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	137	; Issabel install test: two-way audio check through a trunk (echo test, 60 s max, recorded)
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	138	[issabel-test-echo]
-tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	174	| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = 172.16.20.1) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Issabel) |
+tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	174	| SIP Server (`P3306`) | `ch1-4:p1;` (las 4 líneas a la cuenta 1 = <production-pbx>) | `ch1:p1;ch2:p2;ch3-4:p1;` (solo la línea 2 a la cuenta 2 = Issabel) |
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	180	### Issabel: ruta entrante
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	233	restaurar porque el gateway no la muestra; queda la que se usó con Issabel (la cuenta
 tlaniaPBX	docs/modernization/install-el10/11-troncal-gxw410x.md	236	En Issabel la troncal `trunk2` y la ruta entrante DID 400 siguen configuradas; el
