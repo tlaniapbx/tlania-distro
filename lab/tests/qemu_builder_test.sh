@@ -205,7 +205,7 @@ qb stop > "$W/7.out" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] && grep -q 'systemctl poweroff' "$FAKE_LOG" && [ ! -e "$W/q/run/key" ] && [ ! -e "$W/q/run/qemu.pid" ] &&
     ok "stop: poweroff over SSH, run key and pidfile removed" || bad "stop (rc=$rc)"
-qb ssh true > /dev/null 2>&1; [ $? -ne 0 ] && ok "no SSH without a run key" || bad "ssh after stop"
+if ! qb ssh true > /dev/null 2>&1; then ok "no SSH without a run key"; else bad "ssh after stop"; fi
 qb status | grep -q '^stopped' && qb status | grep -q 'snapshot clean: yes' && ok "status: stopped, snapshot clean" || bad "status: $(qb status)"
 
 summary

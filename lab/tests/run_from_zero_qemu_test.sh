@@ -84,6 +84,7 @@ rc=$?
 [ "$rc" -eq 0 ] && ok "--to-stage 2 exits 0" || bad "--to-stage 2 (rc=$rc: $(tail -3 "$W/2.out"))"
 [ "$(cat "$W/o2/run.status" 2>/dev/null)" = "partial (to-stage 2)" ] && ok "run.status: partial (to-stage 2)" || bad "run.status: $(cat "$W/o2/run.status" 2>/dev/null)"
 [ "$(tail -n +2 "$W/o2/timings.tsv" | cut -f1 | tr '\n' ' ')" = "preflight bootstrap " ] && ok "timings: preflight bootstrap only" || bad "timings: $(cat "$W/o2/timings.tsv")"
+# shellcheck disable=SC2012  # marker names are fixed words; ls gives them sorted on one line
 [ "$(cd "$W/o2" && ls ./*.ran | tr '\n' ' ')" = "./bootstrap.ran ./preflight.ran " ] && ok "no stage after 2 ran" || bad "stages ran: $(cd "$W/o2" && ls ./*.ran)"
 grep -q 'stopped after stage 2 as asked' "$W/o2/from-zero.log" && ok "from-zero.log says the run stopped after stage 2" || bad "stop note"
 [ ! -e /dev/shm/tlania-fz-to-stage.sh ] && ok "the stage shim is removed" || bad "shim left in /dev/shm"

@@ -84,6 +84,7 @@ count() { sql "select count(*) from $1" 2>/dev/null | head -n1; }
 
 source_mode() {
     local apw=$1 mpw=$2 did before name i n subj
+    # shellcheck disable=SC2015  # the || branch is meant for either test failing
     [ -r "$apw" ] && [ -r "$mpw" ] || { echo "ERROR: ADMIN_PW_FILE and MAIL_PW_FILE must be readable"; return 1; }
     tr -d '\n' < "$apw" > "$W/apw"
     login "$W/apw" || { echo "ERROR: admin login failed"; return 1; }
@@ -131,10 +132,12 @@ source_mode() {
     local comp="" k
     for k in as_config_files as_db as_monitor as_voicemail as_sounds em_db em_mailbox ep_db ep_config_files \
              menus_permissions calendar_db address_db conference_db eop_db fx_db fx_pdf; do comp="$comp&$k=on"; done
+    # shellcheck disable=SC2012  # backup names are plain tar names written by backupengine
     before=$(ls "$R/var/www/backup" 2>/dev/null | sort)
     c -o "$W/page" "$(U backup_restore)" --data "process=Process&option_url=backup$comp"
     grep -q 'Backup Complete!\|Respaldo Completado!' "$W/page" ||
         { echo "ERROR: the backup page did not say Backup Complete!: $(sed 's/<[^>]*>/ /g' "$W/page" | grep -iE 'error|fail' | head -n2 | tr -s ' \n' '  ')"; return 1; }
+    # shellcheck disable=SC2012  # backup names are plain tar names written by backupengine
     name=$(comm -13 <(printf '%s\n' "$before") <(ls "$R/var/www/backup" 2>/dev/null | sort) | head -n1)
     [ -n "$name" ] || { echo "ERROR: no new file in /var/www/backup"; return 1; }
     echo "backup_file=$name"
@@ -145,6 +148,7 @@ target_mode() {
     local mpw=$1 facts=$2 apw=$3 pass=0 failed=0 k want got u miss n s
     ok() { pass=$((pass + 1)); echo "PASS: $*"; }
     no() { failed=$((failed + 1)); echo "FAIL: $*"; }
+    # shellcheck disable=SC2015  # the || branch is meant for either test failing
     [ -r "$mpw" ] && [ -r "$facts" ] && [ -r "$apw" ] ||
         { echo "FAIL: MAIL_PW_FILE, FACTS_FILE and ADMIN_PW_FILE must be readable"; echo "RESUMEN: PASS=0 FAIL=1"; return 1; }
     fact() { sed -n "s/^$1=//p" "$facts" | head -n1; }

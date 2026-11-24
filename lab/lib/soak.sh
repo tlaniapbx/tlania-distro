@@ -60,6 +60,7 @@ soak_rule_write() { # FILE KEY=VALUE...: every key of SOAK_RULE_KEYS, whole numb
 
 soak_eval() { # RULE TSV [FACTS]
     local rule=$1 tsv=$2 facts=${3:-/dev/null} k
+    # shellcheck disable=SC2015  # the || branch runs only when a file is unreadable
     [ -r "$rule" ] && [ -r "$tsv" ] && [ -r "$facts" ] ||
         { echo "soak_eval: unreadable rule, TSV or facts file" >&2; return 2; }
     for k in $SOAK_RULE_KEYS; do
