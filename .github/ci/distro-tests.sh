@@ -34,7 +34,7 @@ PACKAGES="ca-certificates bash coreutils findutils grep sed gawk diffutils file 
 # tools a suite needs beyond bash/coreutils: without them the suite is skipped with this reason
 # locally, and fails under GitHub Actions (where --install-only has installed them all)
 declare -A NEEDS=(
-    [tests/release/rewrite_history_test.sh]=git-filter-repo [lab/tests/pve_lib_test.sh]=jq [lab/tests/run_from_zero_test.sh]=jq
+    [tests/release/go_public_test.sh]=jq [tests/release/rewrite_history_test.sh]=git-filter-repo [lab/tests/pve_lib_test.sh]=jq [lab/tests/run_from_zero_test.sh]=jq
     [repo/tests/publish_test.sh]=aptly [repo/tests/rotation_test.sh]=aptly [repo/tests/client_test.sh]=aptly
     [repo/tests/act_release_test.sh]=python3-yaml
 )
