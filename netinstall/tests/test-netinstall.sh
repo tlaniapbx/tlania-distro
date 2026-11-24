@@ -48,7 +48,7 @@
 # (the first boot names, default iso/lists/component-names.conf), GUEST_CHECKS (default
 # iso/lib/guest-checks.sh; qemu/ssh/lxc run it after the first boot), SSH_KEY (qemu/ssh: the
 # private key whose public half is root's authorized key in the guest; default LAB_SSH_KEY of
-# ~/tlania-lab/d13/lab-guests.env), PVE_ENV (lxc: the lab pve.env with pve_ssh),
+# $TLANIA_LAB/d13/lab-guests.env), PVE_ENV (lxc: the lab pve.env with pve_ssh),
 # QEMU_SMP/QEMU_MEM (default 4 / 6144).
 #
 # 1. Test repository: the .deb set in an APT tree like the published one (dists/tlania-13-testing,
@@ -137,13 +137,13 @@ QDIR=$work/qemu SSHP=22
 if [ "$target" = qemu ] || [ "$target" = ssh ]; then
     if [ -z "${SSH_KEY:-}" ]; then
         # shellcheck source=/dev/null
-        . "${TLANIA_LAB_GUESTS_ENV:-$HOME/tlania-lab/d13/lab-guests.env}" 2> /dev/null; SSH_KEY=${LAB_SSH_KEY:-}
+        . "${TLANIA_LAB_GUESTS_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/lab-guests.env}" 2> /dev/null; SSH_KEY=${LAB_SSH_KEY:-}
     fi
     [ -r "$SSH_KEY" ] || { echo "test-netinstall: SSH_KEY not readable" >&2; exit 2; }
 fi
 if [ "$target" = lxc ]; then
     # shellcheck source=/dev/null
-    type pve_ssh > /dev/null 2>&1 || . "${PVE_ENV:-$HOME/tlania-lab/pve.env}" > /dev/null 2>&1
+    type pve_ssh > /dev/null 2>&1 || . "${PVE_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/pve.env}" > /dev/null 2>&1
     type pve_ssh > /dev/null 2>&1 || { echo "test-netinstall: pve_ssh missing (PVE_ENV)" >&2; exit 2; }
 fi
 rssh() {

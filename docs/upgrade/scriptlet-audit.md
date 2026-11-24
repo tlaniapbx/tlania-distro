@@ -143,7 +143,7 @@ No `%preun`/`%postun`: S. Its erase removes `/usr/src/issabelPBX` and the web fi
 `obsoletion_red.sh RPM_DIR OUT_DIR` (retired with the EL bridge plan, FX-56; commit 047cb3c) in `tlania-sysd:el10` (AlmaLinux 10 +
 systemd, privileged), EPEL + CRB + Remi `php:remi-8.5`, the 20 component RPMs with the VM's exact
 NEVRAs (issabelPBX 2.12.0-22 and system 5.0.0-25 rebuilt from the frozen PBX workspace HEAD,
-the rest from `tlania-lab/rpms-issabel-final`) + tlania-asterisk 24.0.0-2, installed as the VM
+the rest from `<home>/rpms-issabel-final`) + tlania-asterisk 24.0.0-2, installed as the VM
 was (install-el10/04 → 05 install_amp in `%posttrans` → 06 `--cli init` → 07 modules → 10
 firewall active). Stubs (`make_stub_specs.py`): `tlania-<x>` V-(R+1), `Obsoletes: <old> <
 V-(R+1)`, `Provides: <old> = V-(R+1)`, no scriptlets, every old path as `%ghost` (old files stay,
