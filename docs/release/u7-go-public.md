@@ -282,3 +282,7 @@ check that the old personal fork remotes are still private.
 | C6 | Phase file line 33: the T20.5 verifier runs "antes de la presentación de U7" | Not run; T20.5b/c/d boxes open | Run it (P2) before the answer is acted on |
 | C7 | go-public.md "Bloqueos que muestra `--check` hoy": default branch `debian13`, sounds without `main` | Stale: all 23 now have default branch `main` (L174); the only blocker is the Actions purge | Update that section |
 | C8 | T20.5c: the ref decision covers "las etiquetas de la rc" | No rc tag exists yet (P5); cutting rc1 after the freeze snapshot breaks P3 | Cut rc1 first, then take the freeze snapshot |
+
+Status (L179, 2026-11-23): C1, C2, C3, C5 amended in the T20.6 boxes of the phase file; C7 updated in
+`go-public.md` from a fresh `--plan` (only blocker: the Actions purge, 422 runs and 340 artifacts); C4
+recorded as an open T20.6/T20.7 box (nothing created). C6 and C8 remain open.
