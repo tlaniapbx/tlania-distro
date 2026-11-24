@@ -6,7 +6,7 @@
 #   web.sh OUT PATH [curl args...]
 # Requests https://127.0.0.1PATH with the web admin session (web login of the framework with the admin
 # password of <battery dir>/credentials.txt; cookie jar kept between calls, logged in again when
-# the login form comes back), writes the body to OUT and prints the HTTP status code.
+# the login form or the guard's redirect to /index.php comes back), writes the body to OUT and prints the HTTP status code.
 set -u
 IW=$(cd "$(dirname "$0")" && pwd)
 J=$IW/.webjar; B=https://127.0.0.1
@@ -19,8 +19,12 @@ login() {
         | curl -sk -c "$J" -b "$J" -o /dev/null --data-urlencode input_user=admin \
             --data-urlencode input_pass@- --data-urlencode submit_login= "$B/index.php"
 }
-req() { curl -sk -c "$J" -b "$J" -o "$out" -w '%{http_code}' "$@" "$B$path"; }
+req() { curl -sk -c "$J" -b "$J" -o "$out" -w '%{http_code} %{redirect_url}' "$@" "$B$path"; }
+# An expired session (Debian's phpsessionclean drops it after session.gc_maxlifetime idle, FX-107)
+# comes back as an empty "302 Location: /index.php" from the admin guard, not as the login form:
+# log in again on either. A save's own 302 goes to config.php, never to /index.php.
+expired() { case $1 in 302\ */index.php) return 0 ;; esac; grep -q 'name="input_user"' "$out" 2>/dev/null; }
 [ -s "$J" ] || login
-code=$(req "$@")
-if grep -q 'name="input_user"' "$out" 2>/dev/null; then login; code=$(req "$@"); fi
-echo "$code"
+r=$(req "$@")
+if expired "$r"; then login; r=$(req "$@"); fi
+echo "${r%% *}"
