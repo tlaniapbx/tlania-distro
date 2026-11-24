@@ -401,16 +401,15 @@ busrun() { # NAME [harness options...]: one normal install, its QEMU arguments i
 }
 ahci_want=$(printf '%s\n' -nic none -boot order=dc -drive "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso")
 ahci_want2=$(printf '%s\n' -device ide-cd,drive=cd0,bus=ide.0 -device ide-cd,drive=cd1,bus=ide.1)
-for v in ahci; do
-    busrun "$v" --cdrom-bus ahci
-    if [ "$count" = 1 ] && grep -qF -- "$ahci_want" <<< "$args" && grep -qF -- "$ahci_want2" <<< "$args" &&
-        ! grep -q 'scsi' <<< "$args" &&
-        grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
-        grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-$v/answers.iso" <<< "$args" &&
-        grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && grep -q 'cdrom bus ahci' <<< "$out"; then
-        ok "--cdrom-bus $v: -boot order=dc, ISO and answers disc as ide-cd on ide.0/ide.1, no virtio-scsi"
-    else bad "--cdrom-bus $v (rc $rc, attempts $count: $args $out)"; fi
-done
+v=ahci
+busrun "$v" --cdrom-bus ahci
+if [ "$count" = 1 ] && grep -qF -- "$ahci_want" <<< "$args" && grep -qF -- "$ahci_want2" <<< "$args" &&
+    ! grep -q 'scsi' <<< "$args" &&
+    grep -qx "if=none,id=cd0,media=cdrom,readonly=on,file=$t/iso" <<< "$args" &&
+    grep -qx "if=none,id=cd1,media=cdrom,readonly=on,file=$t/f8-bus-$v/answers.iso" <<< "$args" &&
+    grep -q 'install powered off: TLANIA-LATE-DONE' <<< "$out" && grep -q 'cdrom bus ahci' <<< "$out"; then
+    ok "--cdrom-bus $v: -boot order=dc, ISO and answers disc as ide-cd on ide.0/ide.1, no virtio-scsi"
+else bad "--cdrom-bus $v (rc $rc, attempts $count: $args $out)"; fi
 busrun scsi
 scsi_want=$(printf '%s\n' -device virtio-scsi-pci,id=scsi0 -device scsi-cd,bus=scsi0.0,scsi-id=0,lun=0,drive=cd0,bootindex=0 \
     -device scsi-cd,bus=scsi0.0,scsi-id=1,lun=0,drive=cd1)
