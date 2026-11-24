@@ -213,8 +213,8 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   alpha puede exigir reinstalar.
 - **Migración desde Issabel 4 y 5:** de mejor esfuerzo; la exportación se probó en contenedores y
   la importación desde esos sistemas no se ha ensayado.
-- **Voz de Tania:** la confirmación de que el plan de la cuenta de ElevenLabs permite redistribuir
-  el audio está pendiente. Las locuciones `.wav` y `.sln16` no se incluyen; los tonos y silencios
+- **Voz de Tania:** generada con ElevenLabs con un plan de pago que permite redistribuir el audio
+  (atribución en el paquete `tlania-sounds-es-mx`). Las locuciones `.wav` y `.sln16` no se incluyen; los tonos y silencios
   solo existen en GSM.
 - **Migración, zona horaria y firewall:** ponga en el Tlania nuevo la misma zona horaria que en el
   sistema antiguo antes de importar (el historial de llamadas guarda la hora local sin zona). El

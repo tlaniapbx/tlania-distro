@@ -13,12 +13,12 @@
 # answers.iso, ...). Everything the guest needs lives in DIR: disk.qcow2 (20 GB, virtio =
 # /dev/vda), OVMF variables (uefi), serial.log, qmp.sock (screendump: see below), pid file.
 # Steps, each timed into DIR/timings.txt:
-#   1 install   ISO + answers disc on the AHCI bus, no NIC at all (-nic none); QEMU ends when
+#   1 install   ISO + answers disc on one virtio-scsi controller (default), no NIC at all (-nic none); QEMU ends when
 #               d-i powers the guest off; serial.log must hold the TLANIA-LATE-DONE marker.
 #               --cdrom-bus scsi (default since the F8 study: AHCI 19/100 firmware failures, scsi 0/118)
-#               puts both discs on one virtio-scsi controller instead
+#               puts both discs on one virtio-scsi controller; --cdrom-bus ahci uses the q35 SATA ports
 #               (scsi-cd, the ISO first: scsi-id 0 with bootindex 0, the answers disc scsi-id 1);
-#               the default, ahci, is unchanged (FX-97 experiment, see F8 below)
+#               (FX-97 experiment, see F8 below)
 #   2 firstboot from the disk, CDs gone, user-mode NIC restricted to the host (restrict=on:
 #               the guest has no route out) with SSH and HTTPS forwarded to 127.0.0.1;
 #               waits until every first-boot marker is gone
