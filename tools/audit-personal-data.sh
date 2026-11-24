@@ -5,6 +5,10 @@
 #   tools/audit-personal-data.sh --tree DIR            scan the text files under DIR (.git skipped)
 #   tools/audit-personal-data.sh --rev GITDIR REF      scan every text blob of REF (no checkout)
 #   tools/audit-personal-data.sh --history GITDIR      scan the lines added by `git log --all -p`
+#   tools/audit-personal-data.sh --objects GITDIR      scan every stored object (`git cat-file
+#                                                      --batch-all-objects`): text blobs, commit
+#                                                      and tag objects (messages and headers),
+#                                                      unreachable ones included; trees skipped
 # Options:
 #   --terms FILE   extra patterns, one per line: CATEGORY<TAB>PERL-REGEX[<TAB>PLACEHOLDER]
 #                  (lab addresses, host/storage names, person names). Default: $AUDIT_TERMS_FILE.
@@ -16,7 +20,8 @@
 #
 # Output: one line per finding
 #   <label> <CATEGORY> <location> v=<value-id> <masked excerpt>
-# where <location> is path:line (tree/rev) or commit:path:line (history) and <value-id> is the
+# where <location> is path:line (tree/rev), commit:path:line (history) or TYPE:sha:line (objects,
+# TYPE blob/commit/tag, sha = first 10 hex digits of the object) and <value-id> is the
 # first 10 hex digits of the SHA-256 of the value, so findings can be grouped and compared
 # between tips and history without printing the value. A summary follows:
 #   SUMMARY <label> <CATEGORY> findings=N distinct=M allowed=K
@@ -34,18 +39,22 @@ set -u
 mode="" target="" ref="" label="-" allow="" terms="${AUDIT_TERMS_FILE:-}"
 while [ $# -gt 0 ]; do
   case "$1" in
-    --tree) mode=tree; target=${2:-}; shift 2 ;;
-    --rev) mode=rev; target=${2:-}; ref=${3:-}; shift 3 ;;
-    --history) mode=history; target=${2:-}; shift 2 ;;
-    --terms) terms=${2:-}; shift 2 ;;
-    --allow) allow=${2:-}; shift 2 ;;
-    --label) label=${2:-}; shift 2 ;;
-    -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
+    --tree) mode=tree; target=${2:-}; shift $(($# < 2 ? $# : 2)) ;;
+    --rev) mode=rev; target=${2:-}; ref=${3:-}; shift $(($# < 3 ? $# : 3)) ;;
+    --history) mode=history; target=${2:-}; shift $(($# < 2 ? $# : 2)) ;;
+    --objects) mode=objects; target=${2:-}; shift $(($# < 2 ? $# : 2)) ;;
+    --terms) terms=${2:-}; shift $(($# < 2 ? $# : 2)) ;;
+    --allow) allow=${2:-}; shift $(($# < 2 ? $# : 2)) ;;
+    --label) label=${2:-}; shift $(($# < 2 ? $# : 2)) ;;
+    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
     *) echo "audit-personal-data: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 if [ -z "$mode" ] || [ -z "$target" ] || { [ "$mode" = rev ] && [ -z "$ref" ]; }; then
-  sed -n '2,32p' "$0" >&2; exit 2
+  sed -n '2,36p' "$0" >&2; exit 2
+fi
+if [ "$mode" != tree ] && ! git --git-dir="$target" rev-parse -q --git-dir >/dev/null 2>&1; then
+  echo "audit-personal-data: not a git directory: $target" >&2; exit 2
 fi
 for f in "$terms" "$allow"; do
   if [ -n "$f" ] && [ ! -r "$f" ]; then
@@ -159,6 +168,15 @@ if ($mode eq "tree") {
     my $c=""; my $got=0; while ($got<$sz) { my $k=read($out,$c,$sz-$got,$got); last unless $k; $got+=$k; }
     read($out,my $nl,1); scan_blob($e->[1],\$c) if $sz <= 20_000_000; }
   close $in; waitpid $pid,0;
+} elsif ($mode eq "objects") {
+  open my $ob,"-|","git","--git-dir=$target","cat-file","--batch-all-objects","--unordered","--batch" or die;
+  binmode $ob;
+  while (my $h=<$ob>) { chomp $h; my ($sha,$type,$sz)=split / /,$h; die "audit-personal-data: bad cat-file line\n" unless defined $sz;
+    my $c=""; my $got=0; while ($got<$sz) { my $k=read($ob,$c,$sz-$got,$got); last unless $k; $got+=$k; }
+    read($ob,my $nl,1);
+    next unless $type eq "blob" || $type eq "commit" || $type eq "tag";
+    scan_blob("$type:".substr($sha,0,10),\$c) if $sz <= 20_000_000; }
+  close $ob or die "audit-personal-data: git cat-file failed\n";
 } else {
   open my $lg,"-|","git","--git-dir=$target","log","--all","-p","-U0","--no-color","--no-ext-diff","--no-textconv","--format=\@\@\@COMMIT %h" or die;
   my ($c,$p,$ln)=("?","?",0);
