@@ -10,7 +10,9 @@
 LAB_VMID_MIN=200
 LAB_VMID_MAX=249
 LAB_OWNER_TAG=tlania-test
-LAB_ENV_FILE="${TLANIA_PVE_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/pve.env}"
+# resolved by lab_init, not at source time: the read-only helpers (lab_require_vmid, used by
+# tests/migration) need no lab directory
+LAB_ENV_FILE="${TLANIA_PVE_ENV:-${TLANIA_LAB:+$TLANIA_LAB/pve.env}}"
 
 lab_die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 lab_log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
@@ -20,6 +22,7 @@ lab_init() {
     for tool in curl jq; do
         command -v "$tool" >/dev/null || lab_die "missing tool: $tool"
     done
+    [ -n "$LAB_ENV_FILE" ] || lab_die "set TLANIA_LAB to the private lab directory (or TLANIA_PVE_ENV)"
     [ -r "$LAB_ENV_FILE" ] || lab_die "lab environment file not readable: $LAB_ENV_FILE"
     # shellcheck source=/dev/null
     . "$LAB_ENV_FILE"

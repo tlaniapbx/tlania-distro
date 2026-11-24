@@ -96,7 +96,8 @@ EOF
         "$name" "$ver" > "$b/$name/debian/changelog"
     printf '%s %s\n' "$name" "$ver" > "$b/$name/fixture.txt"
     printf 'fixture.txt usr/share/%s\n' "$name" > "$b/$name/debian/install"
-    (cd "$b/$name" && dpkg-buildpackage -us -uc >/dev/null 2>&1) || { echo "fixture $name $ver: build failed" >&2; return 1; }
+    (cd "$b/$name" && dpkg-buildpackage -us -uc > "$b/build.log" 2>&1) ||
+        { echo "fixture $name $ver: build failed" >&2; tail -5 "$b/build.log" >&2; return 1; }
     cp "$b"/*.deb "$b"/*.dsc "$b"/*.tar.xz "$out"/
     rm -rf "$b"
 }
