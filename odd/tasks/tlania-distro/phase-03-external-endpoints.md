@@ -100,7 +100,7 @@ Evidence: tcpdump port 53 on the VM during the whole battery: 0 DNS queries (con
 - [x] gentle-ai assess recorded per commit (T3.2 and T3.11 escalated, item 3) — L12/L13
 
 ## Rollback
-Revert the commit of the affected task; previous RPM is in `~/tlania-lab`.
+Revert the commit of the affected task; previous RPM is in `<home>`.
 
 Open verifies moved to Phase 10 (T10.4 battery adds them): News applet with network blocked, module pages 160/160, sipsettings page, GeoIP map offline, SOAP tests.
 

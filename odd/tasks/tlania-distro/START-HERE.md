@@ -3,35 +3,35 @@
 Plan approved 2026-11-20; run started 2026-11-20 (L8). Progress: see the board in the index and its last Log entries.
 
 ## 1. What to read, in this order
-1. `/home/desarrollo/github/Tlania/tlania-distro/odd/tasks/tlania-distro.md` — index: Specs S1-S13, Decisions D1-D18, progress board, user-pending list U1-U7, Log (read until `## Log`, then the last log entries)
-2. The phase file of the first phase whose Status is not `done` in the board: `/home/desarrollo/github/Tlania/tlania-distro/odd/tasks/tlania-distro/phase-NN-*.md`
-3. `/home/desarrollo/github/Tlania/CLAUDE.md` (workspace rules; the old `PBX/CLAUDE.md` describes the archive) and memory `issabel-review-gotchas` (VM and lab gotchas)
+1. `~/github/Tlania/tlania-distro/odd/tasks/tlania-distro.md` — index: Specs S1-S13, Decisions D1-D18, progress board, user-pending list U1-U7, Log (read until `## Log`, then the last log entries)
+2. The phase file of the first phase whose Status is not `done` in the board: `~/github/Tlania/tlania-distro/odd/tasks/tlania-distro/phase-NN-*.md`
+3. `~/github/Tlania/CLAUDE.md` (workspace rules; the old `PBX/CLAUDE.md` describes the archive) and memory `issabel-review-gotchas` (VM and lab gotchas)
 Resume rule: the first unchecked `- [ ]` box of the first unfinished task is where to continue. Reconcile with reality first (git state of the repos, VM state) before trusting a checkbox.
 
 ## 2. Paths
 | What | Path |
 |---|---|
-| Workspace (Tlania repos, branch `main`) | `/home/desarrollo/github/Tlania/` |
-| Old Issabel workspace (frozen archive, forks `tlaniapbx/<repo>`) | `/home/desarrollo/github/PBX/` |
+| Workspace (Tlania repos, branch `main`) | `~/github/Tlania/` |
+| Old Issabel workspace (frozen archive, forks `tlaniapbx/<repo>`) | `~/github/PBX/` |
 | Plan index / phase files | `Tlania/tlania-distro/odd/tasks/tlania-distro.md` / `Tlania/tlania-distro/odd/tasks/tlania-distro/` |
-| Plan backup copy (refresh after each phase) | `/home/desarrollo/tlania-lab/plan-backup/` |
+| Plan backup copy (refresh after each phase) | `<home>/plan-backup/` |
 | Research docs / baseline | `Tlania/tlania-distro/docs/research/`, `Tlania/tlania-distro/docs/baseline/` |
 | VM install procedure (source of Phase 2) | `PBX/issabelPBX/docs/modernization/install-el10/` |
 | VM test harness | `Tlania/tlaniaPBX/tests/real-server/vm.sh` (`VM=<retired reference VM> PSTN=0`; stage order `setup 00 01 02 03 04 05 06 11 10 09`) |
 | Docker test stack (needs `DOCKER="sudo docker"`) | `Tlania/tlania-distro/docker/` |
 | PHP 8 lint | `PBX/tools/phpcs/` (vendor installed) or `Tlania/tlania-distro/tools/phpcs/` after `composer install` |
-| Lab folder (backups, old RPMs, secrets file; outside every repo) | `/home/desarrollo/tlania-lab/` |
-| Proxmox test lab (install-test VMs/CTs; docs + hard rules) | `/home/desarrollo/github/proxmox/` (integration doc: `tlania-distro/docs/proxmox-lab.md`) |
-| New workspace (created in T1.5) | `/home/desarrollo/github/Tlania/` |
+| Lab folder (backups, old RPMs, secrets file; outside every repo) | `<home>/` |
+| Proxmox test lab (install-test VMs/CTs; docs + hard rules) | `~/github/proxmox/` (integration doc: `tlania-distro/docs/proxmox-lab.md`) |
+| New workspace (created in T1.5) | `~/github/Tlania/` |
 | Baseline output until T1.5 exists | `PBX/docs/baseline/vm-2026-11/` (moves to `Tlania/tlania-distro/docs/baseline/`) |
 | Older feature docs for reference | `PBX/odd/tasks/real-server-validation.md`, `tlania-rebrand.md`, `issabelpbx-modernization.md` |
 
 ## 3. Access
-- VM: `usuario@<retired reference VM>` (retired), sudo with the same password. Password file: `/home/desarrollo/tlania-lab/.sshpass` (mode 0600). Use `export SSHPASS=$(cat /home/desarrollo/tlania-lab/.sshpass)`; never in argv, never in a repo, never in a log.
+- VM: `usuario@<retired reference VM>` (retired), sudo with the same password. Password file: `<home>/.sshpass` (mode 0600). Use `export SSHPASS=$(cat <home>/.sshpass)`; never in argv, never in a repo, never in a log.
 - On the VM: `/root/issabel-install/` (sources, built RPMs, credentials of the install procedure, test scripts).
 - GitHub: account `tlaniapbx`, token in env `GITHUB_API_KEY` (not `GH_TOKEN`, which is another account); push through the one-shot credential helper (memory `github-push-credential-helper`).
-- Lab limits (never break): production PBX 172.16.20.1 and gateway GXW4104 172.16.20.160 config untouched; phone 172.16.20.180 ext 7904 never deleted; SELinux enforcing; firewall on; no `sshd stop`; a PSTN call only with the user's number and OK.
-- Proxmox lab 192.168.100.200: source `~/tlania-lab/pve.env` → API via `pve_auth_header` (token `claude@pve!claude-code`; secret `~/tlania-lab/pve-api-token`, 0600) and SSH via `pve_ssh "<cmd>"`. Test VMIDs 200–249 only; never touch VMs 100–109 or CTs 9000–9001. Recipes: `/home/desarrollo/github/proxmox/docs/automation-recipes.md`.
+- Lab limits (never break): production PBX <production-pbx> and gateway GXW4104 <gateway> config untouched; phone <phone> ext 7904 never deleted; SELinux enforcing; firewall on; no `sshd stop`; a PSTN call only with the user's number and OK.
+- Proxmox lab <lab-host>: source `<home>/pve.env` → API via `pve_auth_header` (token `<lab-host>`; secret `<home>/pve-api-token`, 0600) and SSH via `pve_ssh "<cmd>"`. Test VMIDs 200–249 only; never touch VMs 100–109 or CTs 9000–9001. Recipes: `~/github/proxmox/docs/automation-recipes.md`.
 
 ## 4. Tools on the dev machine (checked 2026-11-20)
 Present: `sshpass`, `gh`, `gentle-ai`, `qemu-system-x86_64`, OVMF (`/usr/share/edk2-ovmf/x64/OVMF_CODE.4m.fd`, `.secboot.4m.fd`), docker (sudo), PHP 8.3, 1.1 TB free in /home.
@@ -53,7 +53,7 @@ Missing locally: `gitleaks`, `git-filter-repo`, `rpmlint`, `createrepo_c`, `mkks
 | Point | Why | Can be answered in advance |
 |---|---|---|
 | U4 before T0.6 ends and before T10.2 | hypervisor snapshot of the VM is made by the user | yes: "snapshot hecho" or "sigue sin snapshot, bastan los respaldos" |
-| U5 at T8.2 | the user must receive the primary signing key | yes: tell where to leave it (e.g. `~/tlania-lab/keys/`, user moves it offline later) |
+| U5 at T8.2 | the user must receive the primary signing key | yes: tell where to leave it (e.g. `<home>/keys/`, user moves it offline later) |
 | U3 before T9.4 | Remi PHP 8.5 vs AppStream PHP 8.4 for the ISO | yes |
 | (resolved) U6 base distro | decided 2026-11-21 (L23, D22): Debian 13 + Asterisk 24 LTS; plan v3 = phases 13-19 | — |
 | U6 at T9.4 | ISO hosting if > 2 GiB | yes |
@@ -65,7 +65,7 @@ Everything else continues without asking (memory `issabel-modernization-autonomy
 
 ## 7. Kickoff prompt for the new session (paste as is, edit the answers)
 ```
-Retoma la distro Tlania. Lee /home/desarrollo/github/PBX/odd/tasks/tlania-distro/START-HERE.md y sigue el plan aprobado desde la primera casilla sin marcar. Usa ODD y gentle-ai, subagentes donde el plan lo indica (en paralelo cuando sean independientes), actualiza las casillas, el tablero y la bitácora al terminar cada tarea, y no pares hasta terminar la fase 11; solo detente en los puntos de la sección 6 que no haya contestado aquí:
+Retoma la distro Tlania. Lee ~/github/PBX/odd/tasks/tlania-distro/START-HERE.md y sigue el plan aprobado desde la primera casilla sin marcar. Usa ODD y gentle-ai, subagentes donde el plan lo indica (en paralelo cuando sean independientes), actualiza las casillas, el tablero y la bitácora al terminar cada tarea, y no pares hasta terminar la fase 11; solo detente en los puntos de la sección 6 que no haya contestado aquí:
 - Snapshot de la VM: <hecho / sigue sin snapshot>
 - Clave de firma principal: déjala en <ruta>
 - PHP de la ISO: <Remi 8.5 / AppStream 8.4>

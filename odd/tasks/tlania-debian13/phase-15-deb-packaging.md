@@ -287,7 +287,7 @@ Depends (R1): email-admin — `tlania-framework`, `postfix`, `postfix-lmdb?`, `c
 Evidence:
 
 ### T15.7 Voces de Tania (es-MX) como sonidos por defecto
-Origen (pedido del usuario, 2026-11-22, literal): "se genero un set de datos /home/desarrollo/github/APBX en español con asento Latino de mexico de la mascota que se llama tani ve cambiandolas por las que estan y dejalas como default incluye eso en el plan"
+Origen (pedido del usuario, 2026-11-22, literal): "se genero un set de datos ~/github/APBX en español con asento Latino de mexico de la mascota que se llama tani ve cambiandolas por las que estan y dejalas como default incluye eso en el plan"
 Corrección del usuario (2026-11-22): "la mascota se llma tania" · "es un vtuve virtual" — la mascota es Tania, una VTuber virtual (no "Tani").
 Riesgo: ítem 3 (reemplaza un paquete que otros consumen: `tlania-asterisk-sounds-core-es`) · repos: APBX (fuente de las voces, release v1.0.0), tlania-asterisk, tlaniaPBX/tlania-firstboot (idioma por defecto), tlania-distro (ISO, manual)
 - [x] Paquetes `.deb` de las voces de Tania desde los tarballs de APBX (`dist/apbx-core-sounds-es-*`, `dist/apbx-extra-sounds-es-*`, sha256 fijados como los componentes de tlania-asterisk, D41): core y extra en es-MX, formatos gsm, ulaw, alaw y g722; `Provides` de `asterisk-sounds-core-es-*`/extra; `Replaces`/`Breaks` del `tlania-asterisk-sounds-core-es` anterior (las voces 1.6.1 de upstream quedan reemplazadas) — L59: tlania-asterisk aa2f1d6 (24.0.0-6): per-format tarballs, largest orig 18.4 MB, largest deb 51.4 MB; deb_metadata 130/0

@@ -46,7 +46,7 @@ Totals: 55 tasks, 699 checkboxes, 561 done.
 - Comprobación negativa observada una vez por sesión: `lab_vmid_ok 199`, `lab_vmid
 - Las VM 100-199 y los CT 9000-9001 nunca se nombran en ningún comando (ni siquier
 - La PBX de producción, la pasarela y la VM de referencia nunca se contactan (ni p
-- Secretos solo mediante `pve_auth_header` / `pve_ssh` de `~/tlania-lab/pve.env`; 
+- Secretos solo mediante `pve_auth_header` / `pve_ssh` de `<home>/pve.env`; 
 - Operaciones destructivas (detener, revertir, borrar, borrar disco) solo sobre re
 - El mapeo de la TDM410 `tlania-tdm410` está asignado a una sola VM a la vez; nunc
 - Ninguna llamada a la RTPC: cada ejecución de la batería tiene `PSTN=0`; una prue

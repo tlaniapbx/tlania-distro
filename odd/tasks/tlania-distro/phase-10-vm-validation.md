@@ -5,7 +5,7 @@ Index: [../tlania-distro.md](../tlania-distro.md) · Specs: S2, S5, S7, S12 · R
 Objective: the real server <retired reference VM> becomes Tlania by the documented procedure and passes the same battery as before; a fresh ISO install passes it too.
 
 ## Constraints (carried from real-server-validation S3)
-- Production PBX 172.16.20.1 and the GXW4104 gateway config are never touched; gateway reboot only with user approval
+- Production PBX <production-pbx> and the GXW4104 gateway config are never touched; gateway reboot only with user approval
 - SELinux stays enforcing; firewall stays active; never `sshd stop`, no date/shutdown actions
 - Passwords never in argv; test data marked GUITEST and removed; the phone's extension 7904 is never deleted by a cleanup
 
@@ -81,4 +81,4 @@ Evidence:
 - [ ] Verifier verdict per S# with no open blocker
 
 ## Rollback
-1. `dnf history undo <id>` is NOT relied on (renames + data moves). 2. Restore the hypervisor snapshot (fastest, complete). 3. Without snapshot: reinstall `~/tlania-lab/rpms-issabel-final/`, restore the T0.6 backup and the independent DB/config copy. The rollback path is rehearsed once in T7.10.
+1. `dnf history undo <id>` is NOT relied on (renames + data moves). 2. Restore the hypervisor snapshot (fastest, complete). 3. Without snapshot: reinstall `<home>/rpms-issabel-final/`, restore the T0.6 backup and the independent DB/config copy. The rollback path is rehearsed once in T7.10.

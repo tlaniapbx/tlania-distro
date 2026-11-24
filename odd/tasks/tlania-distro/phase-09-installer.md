@@ -22,7 +22,7 @@ Specs: D2
 - [x] Record what the installer header shows in text and graphical mode, and whether AlmaLinux logos appear in graphical mode
 - [x] Decision recorded: keep the working method; if none works, text mode default and boot-menu branding only
 - [x] Draft the question to AlmaLinux (U2) with the screenshots
-Evidence: updates image with .buildstamp Product=Tlania (Version must be 10.3, not 1.0: installer dnf uses it as releasever) + profile tlania.conf: headers say "TLANIA 1.0", UEFI entry "Tlania", VG `tlania`; AlmaLinux sidebar logo remains unless pixmaps are replaced in the same updates image (no rebuild, Secure Boot untouched); text mode shows no logos. Screenshots `/home/desarrollo/tlania-lab/iso-proto/shots/`. Decision D2 (parent): default text mode + updates image with replaced artwork (option 3), pending AlmaLinux's answer to U2 (draft `docs/installer/almalinux-question.md`; fallback option 1).
+Evidence: updates image with .buildstamp Product=Tlania (Version must be 10.3, not 1.0: installer dnf uses it as releasever) + profile tlania.conf: headers say "TLANIA 1.0", UEFI entry "Tlania", VG `tlania`; AlmaLinux sidebar logo remains unless pixmaps are replaced in the same updates image (no rebuild, Secure Boot untouched); text mode shows no logos. Screenshots `<home>/iso-proto/shots/`. Decision D2 (parent): default text mode + updates image with replaced artwork (option 3), pending AlmaLinux's answer to U2 (draft `docs/installer/almalinux-question.md`; fallback option 1).
 
 ### T9.3 Prototype: PHP 8.4 offline (rewritten 2026-11-21 for D9 revised)
 AlmaLinux 10.3 AppStream ships PHP 8.4 as non-modular `php8.4-*` packages that Provide `php-*`, while plain `php`/`php-cli` are 8.3.36: a generic `Requires: php-cli` can resolve to 8.3.

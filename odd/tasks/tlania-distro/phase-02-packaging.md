@@ -94,7 +94,7 @@ Specs: S2, S7 · Route: per-action worker
 - [x] Full battery = `battery-before.md`
 - [x] Verify: `rpm -Va` shows no unexplained changes; 0 new SELinux denials; logrotate green
 Evidence:
-Evidence: CI artifacts of all 19 (NEVRAs in /home/desarrollo/tlania-lab/deploy-2026-11-21/runs.txt) upgraded in one transaction, then reinstalled together: /etc root:root 0755, `systemctl --failed` empty, firstboot not triggered, `table inet issabel` byte-identical. Battery (setup 00 01 02 03 04 05 06 11 10 09): pages 84/0, func A 347/0+2 skip (= baseline 354 minus the 7 removed registration checks), B 459/0, register 5/0, call/CDR 3/0, objects 2/0, telephony 28/0, transport 13/0, services 186/0, 0 new AVC (1 pre-existing php/pipe map denial). VM func_a.sh: registration lines removed like 98c8e12 (.bak kept).
+Evidence: CI artifacts of all 19 (NEVRAs in <home>/deploy-2026-11-21/runs.txt) upgraded in one transaction, then reinstalled together: /etc root:root 0755, `systemctl --failed` empty, firstboot not triggered, `table inet issabel` byte-identical. Battery (setup 00 01 02 03 04 05 06 11 10 09): pages 84/0, func A 347/0+2 skip (= baseline 354 minus the 7 removed registration checks), B 459/0, register 5/0, call/CDR 3/0, objects 2/0, telephony 28/0, transport 13/0, services 186/0, 0 new AVC (1 pre-existing php/pipe map denial). VM func_a.sh: registration lines removed like 98c8e12 (.bak kept).
 
 
 ### T2.9 gentle-ai assessment per work-unit commit
@@ -117,4 +117,4 @@ Evidence: tlania-geoip (1.6.12-7) "fix(spec): link geoip-csv-to-dat with the bun
 - [x] Tag `pre-rename-packaged` on every repo (2026-11-21, 21 repos with code; tlania-distro later)
 
 ## Rollback
-Per task (stated above); global: reinstall `~/tlania-lab/rpms-issabel-final/` and the source Asterisk, or restore the snapshot.
+Per task (stated above); global: reinstall `<home>/rpms-issabel-final/` and the source Asterisk, or restore the snapshot.

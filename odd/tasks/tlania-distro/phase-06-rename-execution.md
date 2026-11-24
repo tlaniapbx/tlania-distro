@@ -14,7 +14,7 @@ Objective: every repo renamed on branch `tlania`. Paths cross repos, so a half-r
 - [x] Branch `tlania` from `pre-rename` in the 19 repos; CI sibling checkouts follow the branch (T1.6)
 - [x] Commit 1 per repo, tool-only: `refactor(rename): mechanical issabel to tlania rename` + body with tool version, map hash and report counts (exception to the ~400-line slice: generated, S10)
 - [x] Commit 2..n: hand fixes, small and reviewable
-Evidence: (2026-11-21) tags pre-rename/pre-rename-packaged pushed on 21 repos; dry run at the tag: 0 unclassified except 3 length-dependent; `tlania-rename --apply --allow-length-dependent` commit 1 in 19 repos (framework 17cd67c 282 files, tlaniaPBX 3ae40813 1193 files, …); source gate GREEN in all 19; specs renamed (tlania-*.spec, tlaniaPBX.spec). Hand fixes delegated to 8 writers W0-W7 (W0 = framework, W8 umbrella later); shared brief /home/desarrollo/tlania-lab/w6-common.md.
+Evidence: (2026-11-21) tags pre-rename/pre-rename-packaged pushed on 21 repos; dry run at the tag: 0 unclassified except 3 length-dependent; `tlania-rename --apply --allow-length-dependent` commit 1 in 19 repos (framework 17cd67c 282 files, tlaniaPBX 3ae40813 1193 files, …); source gate GREEN in all 19; specs renamed (tlania-*.spec, tlaniaPBX.spec). Hand fixes delegated to 8 writers W0-W7 (W0 = framework, W8 umbrella later); shared brief <home>/w6-common.md.
 
 ### T6.2 `tlania-framework` first
 Route: inline (every other repo depends on its paths, helpers, Smarty wrapper and SELinux policy) · Risk: items 2, 3

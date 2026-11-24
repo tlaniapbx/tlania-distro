@@ -5,7 +5,7 @@ Objective: record exactly what the installed VM <retired reference VM> is today,
 
 ## Entry criteria
 - [x] Plan approved by the user
-- [x] `SSHPASS` available from `/home/desarrollo/tlania-lab/.sshpass` (0600; never in argv, never in this repo)
+- [x] `SSHPASS` available from `<home>/.sshpass` (0600; never in argv, never in this repo)
 
 ## Tasks
 
@@ -58,14 +58,14 @@ Evidence: `baseline/vm-2026-11/logrotate.txt` + handmade.md §T0.5. Root cause: 
 
 ### T0.6 Restore points (the only writes of this phase)
 Specs: S2 · Risk: item 1
-- [x] Full Issabel backup (all components) with backupengine → copy to `~/tlania-lab/backups/issabel5-vm-<date>.tar` on the dev machine, `sha256sum` recorded here
+- [x] Full Issabel backup (all components) with backupengine → copy to `<home>/backups/issabel5-vm-<date>.tar` on the dev machine, `sha256sum` recorded here
 - [x] `tar -tf` listing checked (no silent errors; never grep errors away)
-- [x] Copy of `/root/issabel-install/rpmbuild/RPMS` (current RPMs) → `~/tlania-lab/rpms-issabel-final/`
+- [x] Copy of `/root/issabel-install/rpmbuild/RPMS` (current RPMs) → `<home>/rpms-issabel-final/`
 - [x] `mysqldump --all-databases` + copy of `/var/www/db/*.db` + `/etc/asterisk` as a second, independent restore set
 - [x] Hypervisor snapshot requested from the user (U4) and confirmed — waived by the user (L8: "sigue sin snapshot, bastan los respaldos")
 - [x] Verify: checksums match after copy; rule recorded: nothing here is deleted before T10.9 passes
-Evidence: (2026-11-20 23:51) set in `/home/desarrollo/tlania-lab/backups/t0-2026-11-20/` (0700, files 0600; second copy kept on the VM in `/var/tmp/t06/`, 0700). backupengine `--components as_db,as_config_files,as_monitor,as_voicemail,as_sounds,as_mohmp3,as_dahdi,email,fax,endpoint,otros,otros_new` rc=0 (WARN only for absent optional parts: /etc/dahdi, fax.db, call_center, qstats, FOP2), `tar -tf` rc=0, 26 entries (`backup-listing.txt`). Note: backupengine has no `asteriskcdrdb` component; the CDR database is in the independent set. sha256 (checked after copy with `sha256sum -c SHA256SUMS`, all OK):
-`issabelbackup-20261120235100-t0.tar` 43 MB, `mysqldump-all.sql.gz` (mariadb-dump --all-databases --single-transaction --routines --events --triggers, rc=0), `sqlite-db.tgz` (/var/www/db), `etc-asterisk.tgz`, `rpms-issabel-final.tar` (624 MB, 115 RPMs unpacked in `/home/desarrollo/tlania-lab/rpms-issabel-final/`). Hashes in `SHA256SUMS` of that folder. Rule: nothing in this set is deleted before T10.9 passes.
+Evidence: (2026-11-20 23:51) set in `<home>/backups/t0-2026-11-20/` (0700, files 0600; second copy kept on the VM in `/var/tmp/t06/`, 0700). backupengine `--components as_db,as_config_files,as_monitor,as_voicemail,as_sounds,as_mohmp3,as_dahdi,email,fax,endpoint,otros,otros_new` rc=0 (WARN only for absent optional parts: /etc/dahdi, fax.db, call_center, qstats, FOP2), `tar -tf` rc=0, 26 entries (`backup-listing.txt`). Note: backupengine has no `asteriskcdrdb` component; the CDR database is in the independent set. sha256 (checked after copy with `sha256sum -c SHA256SUMS`, all OK):
+`issabelbackup-20261120235100-t0.tar` 43 MB, `mysqldump-all.sql.gz` (mariadb-dump --all-databases --single-transaction --routines --events --triggers, rc=0), `sqlite-db.tgz` (/var/www/db), `etc-asterisk.tgz`, `rpms-issabel-final.tar` (624 MB, 115 RPMs unpacked in `<home>/rpms-issabel-final/`). Hashes in `SHA256SUMS` of that folder. Rule: nothing in this set is deleted before T10.9 passes.
 
 ### T0.7 Battery on the untouched VM
 Specs: S7 · Route: per-action worker (long run)
