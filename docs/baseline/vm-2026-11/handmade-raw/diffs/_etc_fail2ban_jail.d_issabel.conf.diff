@@ -5,7 +5,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-auth]
  banaction = nftables-issabel
@@ -13,7 +13,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-badbots]
  banaction = nftables-issabel
@@ -21,7 +21,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-noscript]
  banaction = nftables-issabel
@@ -29,7 +29,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-overflows]
  banaction = nftables-issabel
@@ -37,7 +37,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-nohome]
  banaction = nftables-issabel
@@ -45,7 +45,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-botsearch]
  banaction = nftables-issabel
@@ -53,7 +53,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-fakegooglebot]
  banaction = nftables-issabel
@@ -61,7 +61,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-modsecurity]
  banaction = nftables-issabel
@@ -69,7 +69,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [apache-shellshock]
  banaction = nftables-issabel
@@ -77,7 +77,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [sshd]
  banaction = nftables-issabel
@@ -86,7 +86,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [postfix-sasl]
  banaction = nftables-issabel
@@ -94,7 +94,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [asterisk-ami]
  banaction = nftables-issabel
@@ -103,7 +103,7 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>
  
  [issabel-gui]
  banaction = nftables-issabel
@@ -112,4 +112,4 @@
  maxretry = 5
  bantime = 43200
 -ignoreip = 127.0.0.1 ::1
-+ignoreip = 127.0.0.1 ::1 172.16.20.1 172.16.21.184
++ignoreip = 127.0.0.1 ::1 <production-pbx> <lab-vm-3>

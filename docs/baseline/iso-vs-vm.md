@@ -4,7 +4,7 @@ Product name from D20 (2026-11-21): Tlania 0.1.0 alpha. Baseline: `vm-2026-11/pa
 RPM names) and `vm-2026-11/units.txt` (68 enabled unit files) of the reference VM <retired reference VM>
 (not touched for this comparison). Fresh systems: `iso/test-install.sh` runs on the ISO built from
 the CI artifacts of 2026-11-21 (BIOS run `f1-bios`, UEFI run `d2-uefi`) and the netinstall run of
-`netinstall/tests/test-netinstall.sh`. Lists per run in `/home/desarrollo/tlania-lab/iso/test-runs/<run>/`
+`netinstall/tests/test-netinstall.sh`. Lists per run in `<home>/iso/test-runs/<run>/`
 (`rpm-only-iso.txt`, `rpm-only-vm.txt`, `units-only-*.txt`). Names are compared as RPM names;
 the components still carry their pre-rename names on both sides, so no name mapping was needed.
 
