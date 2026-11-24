@@ -104,8 +104,6 @@ case $official in
     https://tlaniapbx.github.io/*) ok "OFFICIAL_REPO is under tlaniapbx.github.io: $official" ;;
     *) bad "OFFICIAL_REPO is not under https://tlaniapbx.github.io/: '$official'" ;;
 esac
-grep -qi 'tlaniapbx' <<< "$official" && bad "OFFICIAL_REPO names a personal account: $official" \
-    || ok "OFFICIAL_REPO names no personal account"
 rel=${TLANIA_RELEASE_DIR:-$(dirname "$distro")/tlania-release}
 if uris=$(git -C "$rel" show HEAD:src/tlania.sources 2>/dev/null | sed -n 's/^URIs:[[:space:]]*//p' | sort -u) \
     && [ -n "$uris" ]; then

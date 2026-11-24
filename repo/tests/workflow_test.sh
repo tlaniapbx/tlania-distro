@@ -143,7 +143,7 @@ wf_env() {
 OWNER=$(wf_env OWNER)
 TAG_RE=$(wf_env TAG_RE)
 if [ "$OWNER" = tlaniapbx ]; then ok "workflow env OWNER is tlaniapbx (FX-41)"; else bad "workflow env OWNER is tlaniapbx (got '$OWNER')"; fi
-if grep -q tlaniapbx "$wf"; then bad "no tlaniapbx/ left in the workflow (FX-41)"; else ok "no tlaniapbx/ left in the workflow (FX-41)"; fi
+if grep -oE 'github\.com/[A-Za-z0-9-]+/' "$wf" | grep -vqx 'github\.com/tlaniapbx/'; then bad "every github.com owner in the workflow is tlaniapbx (FX-41)"; else ok "every github.com owner in the workflow is tlaniapbx (FX-41)"; fi
 if grep -qE '\b21 (code )?repositories' "$wf"; then bad "no '21 repositories' in the workflow (FX-43)"; else ok "no '21 repositories' in the workflow (FX-43)"; fi
 check "the workflow names the 22 repositories (FX-43)" grep -qE '22 (code )?repositories' "$wf"
 check "the artifacts token scope names tlania-sounds-es-mx (FX-43)" grep -q 'tlania-sounds-es-mx' "$wf"

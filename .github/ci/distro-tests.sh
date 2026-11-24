@@ -29,12 +29,12 @@ set -uo pipefail
 
 PACKAGES="ca-certificates bash coreutils findutils grep sed gawk diffutils file procps util-linux
  passwd git python3 python3-yaml shellcheck jq gnupg gpg-agent sqv dpkg-dev fakeroot xorriso aptly
- debootstrap debconf apt-utils sqlite3 mariadb-server mariadb-client curl openssh-client"
+ debootstrap debconf apt-utils sqlite3 mariadb-server mariadb-client curl openssh-client git-filter-repo"
 
 # tools a suite needs beyond bash/coreutils: without them the suite is skipped with this reason
 # locally, and fails under GitHub Actions (where --install-only has installed them all)
 declare -A NEEDS=(
-    [lab/tests/pve_lib_test.sh]=jq [lab/tests/run_from_zero_test.sh]=jq
+    [tests/release/rewrite_history_test.sh]=git-filter-repo [lab/tests/pve_lib_test.sh]=jq [lab/tests/run_from_zero_test.sh]=jq
     [repo/tests/publish_test.sh]=aptly [repo/tests/rotation_test.sh]=aptly [repo/tests/client_test.sh]=aptly
     [repo/tests/act_release_test.sh]=python3-yaml
 )
