@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 82 | 89 | 92.1 | 7 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 9 | 87 | 10.3 | 78 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 10 | 87 | 11.5 | 77 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 36 | 89 | 40.4 | 53 |
-| all | | 55 | 560 | 699 | 80.1 | 139 |
+| all | | 55 | 561 | 699 | 80.3 | 138 |
 
-Totals: 55 tasks, 699 checkboxes, 560 done.
+Totals: 55 tasks, 699 checkboxes, 561 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -39,7 +39,7 @@ Totals: 55 tasks, 699 checkboxes, 560 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 9/87 (10.3%), 78 open
+## Phase 19: 10/87 (11.5%), 77 open
 
 - Arranque de sesión hecho exactamente como en `proxmox/docs/integration-claude-co
 - Cada VMID que esta sesión vaya a crear, arrancar, detener, tomar snapshot, rever
@@ -51,7 +51,6 @@ Totals: 55 tasks, 699 checkboxes, 560 done.
 - El mapeo de la TDM410 `tlania-tdm410` está asignado a una sola VM a la vez; nunc
 - Ninguna llamada a la RTPC: cada ejecución de la batería tiene `PSTN=0`; una prue
 - Después de la sesión: inventario "después" comparado con el "antes" (solo cambia
-- Condiciones de salida de la Fase 18 (ensayo de migración)
 - Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
 - Comprobación previa, de solo lectura, una tabla para los 21 repositorios de códi
 - Etiqueta `main-before-debian13` sobre el `origin/main` actual de los 21 reposito
