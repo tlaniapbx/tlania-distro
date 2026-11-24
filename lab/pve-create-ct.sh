@@ -40,7 +40,7 @@ hostname=${hostname:-tlania-ct-$vmid}
 lab_init
 lab_require_vmid "$vmid"
 lab_require_absent "$vmid"
-iso_storage=${PVE_TEST_STORAGE_ISO:-storage_isos}
+iso_storage=${PVE_TEST_STORAGE_ISO:?PVE_TEST_STORAGE_ISO is not set (lab environment file)}
 
 if ! lab_api_data GET "/nodes/$LAB_NODE/storage/$iso_storage/content?content=vztmpl" |
         jq -e --arg v "$iso_storage:vztmpl/$template" 'any(.[]; .volid == $v)' >/dev/null; then

@@ -38,14 +38,18 @@ EOF
     printf '%s\n' "$d"
 }
 
-# fake_env FILE: a lab environment file with the same contract as ~/tlania-lab/pve.env,
-# pointing at a reserved, never-resolvable name.
+# fake_env FILE: a lab environment file with the same contract as $TLANIA_LAB/pve.env,
+# pointing at a reserved, never-resolvable name, a fake node and fake storage names.
+FAKE_NODE=testnode
+export FAKE_NODE
 fake_env() {
     cat > "$1" <<'EOF'
 PVE_API_HOST=pve.invalid
 PVE_API_PORT=8006
-PVE_NODE=pve
-pve_auth_header() { printf 'Authorization: PVEAPIToken=fake@pve!t=FAKE-SECRET-VALUE\n'; }
+PVE_NODE=testnode
+PVE_TEST_STORAGE_ISO=isostore
+PVE_TEST_STORAGE_DISK=diskstore
+pve_auth_header() { printf 'Authorization: PVEAPIToken=fake@test!t=FAKE-SECRET-VALUE\n'; }
 pve_ssh() { printf 'pve_ssh %s\n' "$*" >> "$FAKE_LOG"; }
 EOF
 }

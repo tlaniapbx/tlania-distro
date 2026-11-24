@@ -54,19 +54,19 @@ for a in "$@"; do
     prev=$a
 done
 u=${url#*/api2/json}
-up() { printf '{"data":"UPID:pve:00000001:00000002:00000003:%s:220:claude@pve!claude-code:"}' "$1"; }
+up() { printf '{"data":"UPID:pve:00000001:00000002:00000003:%s:220:tester@test!fake:"}' "$1"; }
 case "$m $u" in
-    "GET /nodes/pve/qemu/220/config") printf '{"data":{"tags":"%s"}}' "${FAKE_TAGS-tlania-test}" ;;
-    "POST /nodes/pve/qemu/220/snapshot/clean/rollback") up qmrollback ;;
-    "POST /nodes/pve/qemu/220/status/start") up qmstart ;;
-    "GET /nodes/pve/qemu/220/status/current") printf '{"data":{"status":"stopped"}}' ;;
-    "GET /nodes/pve/tasks/UPID:"*"/status") printf '{"data":{"status":"stopped","exitstatus":"%s"}}' "${FAKE_TASK_EXIT:-OK}" ;;
-    "POST /nodes/pve/qemu/220/agent/ping") printf '{"data":{}}' ;;
-    "GET /nodes/pve/qemu/220/agent/network-get-interfaces")
+    "GET /nodes/$FAKE_NODE/qemu/220/config") printf '{"data":{"tags":"%s"}}' "${FAKE_TAGS-tlania-test}" ;;
+    "POST /nodes/$FAKE_NODE/qemu/220/snapshot/clean/rollback") up qmrollback ;;
+    "POST /nodes/$FAKE_NODE/qemu/220/status/start") up qmstart ;;
+    "GET /nodes/$FAKE_NODE/qemu/220/status/current") printf '{"data":{"status":"stopped"}}' ;;
+    "GET /nodes/$FAKE_NODE/tasks/UPID:"*"/status") printf '{"data":{"status":"stopped","exitstatus":"%s"}}' "${FAKE_TASK_EXIT:-OK}" ;;
+    "POST /nodes/$FAKE_NODE/qemu/220/agent/ping") printf '{"data":{}}' ;;
+    "GET /nodes/$FAKE_NODE/qemu/220/agent/network-get-interfaces")
         printf '{"data":{"result":[{"name":"eth0","ip-addresses":[{"ip-address-type":"ipv4","ip-address":"%s"}]}]}}' "$FAKE_ADDR" ;;
-    "POST /nodes/pve/storage/storage_isos/upload")
+    "POST /nodes/$FAKE_NODE/storage/isostore/upload")
         if [ -n "${FAKE_UPLOAD_CODE:-}" ]; then printf '{"data":null}\n%s' "$FAKE_UPLOAD_CODE"; exit 0; fi
-        printf '{"data":"UPID:pve:00000001:00000002:00000004:imgcopy::claude@pve!claude-code:"}' ;;
+        printf '{"data":"UPID:pve:00000001:00000002:00000004:imgcopy::tester@test!fake:"}' ;;
     *) printf '{"data":null}\n404' ; exit 0 ;;
 esac
 case " $* " in *"%{http_code}"*) printf '\n200' ;; esac
@@ -117,8 +117,8 @@ rc=$?
 [ "$rc" -eq 0 ] && ok "full run exits 0" || bad "full run exits 0 (rc=$rc: $(tail -3 "$W/1.out"))"
 [ "$(tail -n +2 "$W/o1/run-timings.tsv" | cut -f1 | tr '\n' ' ')" = "guard rollback agent guest results upload " ] &&
     ok "run-timings.tsv: guard rollback agent guest results upload" || bad "steps: $(cut -f1 "$W/o1/run-timings.tsv" | tr '\n' ' ')"
-order=$(grep -oE 'qemu/220/(config|snapshot/clean/rollback|status/start|agent/ping|agent/network-get-interfaces)|^ssh|storage_isos/upload' "$FAKE_LOG" | uniq | tr '\n' ' ')
-[ "$order" = "qemu/220/config qemu/220/snapshot/clean/rollback qemu/220/status/start qemu/220/agent/ping qemu/220/agent/network-get-interfaces ssh storage_isos/upload " ] &&
+order=$(grep -oE 'qemu/220/(config|snapshot/clean/rollback|status/start|agent/ping|agent/network-get-interfaces)|^ssh|isostore/upload' "$FAKE_LOG" | uniq | tr '\n' ' ')
+[ "$order" = "qemu/220/config qemu/220/snapshot/clean/rollback qemu/220/status/start qemu/220/agent/ping qemu/220/agent/network-get-interfaces ssh isostore/upload " ] &&
     ok "call order: tag, rollback clean, start, agent, address, ssh, upload" || bad "call order: $order"
 grep -q "$TOKEN" "$FAKE_LOG" && bad "token in an argv" || ok "token never in an argv"
 grep -qx "$TOKEN" "$W/ssh-stdin-0" && ok "token on the stdin of the guest ssh call" || bad "token on the guest ssh stdin"
@@ -171,7 +171,7 @@ printf '%s  %s\n' "$SUM" tlania-0.1.0-alpha.1-amd64.iso > "$G/iso/SHA256SUMS"
 printf '%s\n' "$TOKEN" | ISO=tlania-0.1.0-alpha.1-amd64.iso rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o18" \
     --token-stdin --upload-iso > "$W/18.out" 2>&1
 rc=$?
-[ "$rc" -eq 1 ] && grep -q 'no lab-only ISO' "$W/18.out" && ! grep -q 'storage_isos/upload' "$FAKE_LOG" &&
+[ "$rc" -eq 1 ] && grep -q 'no lab-only ISO' "$W/18.out" && ! grep -q 'isostore/upload' "$FAKE_LOG" &&
     ok "a release-named ISO in the results: exit 1, nothing uploaded" || bad "release-named ISO (rc=$rc: $(tail -2 "$W/18.out"))"
 reset
 mv "$G/iso/lab-only-SHA256SUMS" "$W/lab-sums.keep"
@@ -179,7 +179,7 @@ printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o19" --tok
 rc=$?
 mv "$W/lab-sums.keep" "$G/iso/lab-only-SHA256SUMS"
 rm -f "$G/iso/SHA256SUMS"
-[ "$rc" -eq 1 ] && grep -q 'differs from lab-only-SHA256SUMS' "$W/19.out" && ! grep -q 'storage_isos/upload' "$FAKE_LOG" &&
+[ "$rc" -eq 1 ] && grep -q 'differs from lab-only-SHA256SUMS' "$W/19.out" && ! grep -q 'isostore/upload' "$FAKE_LOG" &&
     ok "no lab-only-SHA256SUMS (only a release SHA256SUMS): exit 1, nothing uploaded" || bad "release sums only (rc=$rc: $(tail -2 "$W/19.out"))"
 
 # 8. verifier probe B3: under bash -x neither the token nor the guest address is shown or logged

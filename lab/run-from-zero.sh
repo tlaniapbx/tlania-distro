@@ -18,7 +18,7 @@
 #
 #   --tag TAG        rc tag to build (tlania-0.1.0-alpha.1-rc1)
 #   --vmid N         builder VM (default 220; refused outside 200-249)
-#   --out DIR        results on this machine (default ~/tlania-lab/from-zero/<UTC stamp>-TAG)
+#   --out DIR        results on this machine (default $TLANIA_LAB/from-zero/<UTC stamp>-TAG)
 #   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
 #                    repositories. It travels only over the SSH stdin channel and lives in the
 #                    environment of the guest processes until it is unset at the end; never in
@@ -29,8 +29,8 @@
 #   --from-stage N   passed to from-zero.sh (debugging; the run is "partial", not evidence)
 #   --dry-run        print the plan and exit 0: no environment file, no network call
 #
-# Access: TLANIA_PVE_ENV (default ~/tlania-lab/pve.env: pve_auth_header) through lab/lib/pve.sh;
-# TLANIA_LAB_GUESTS_ENV (default ~/tlania-lab/d13/lab-guests.env: LAB_SSH_KEY, LAB_KNOWN_HOSTS).
+# Access: TLANIA_PVE_ENV (default $TLANIA_LAB/pve.env: pve_auth_header) through lab/lib/pve.sh;
+# TLANIA_LAB_GUESTS_ENV (default $TLANIA_LAB/d13/lab-guests.env: LAB_SSH_KEY, LAB_KNOWN_HOSTS).
 # Output: DIR/run-timings.tsv ("step<TAB>seconds"), DIR/run-from-zero.log, the guest results
 # (from-zero.log, timings.tsv, run.status, sources.tsv, ...). Exit 0 when every step passed,
 # 1 when a step failed (named on stderr), 2 usage.
@@ -78,7 +78,7 @@ if [ "$dry" = 1 ]; then
     exit 0
 fi
 
-out=${out:-${TLANIA_LAB:-$HOME/tlania-lab}/from-zero/$(date -u +%Y%m%dT%H%M%SZ)-$tag}
+out=${out:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/from-zero/$(date -u +%Y%m%dT%H%M%SZ)-$tag}
 mkdir -p "$out"
 [ -z "$(find "$out" -mindepth 1 -maxdepth 1 | head -1)" ] || uerr "output directory $out is not empty"
 exec > >(tee -a "$out/run-from-zero.log") 2>&1
@@ -93,7 +93,7 @@ if [ "$token_stdin" = 1 ]; then
     [ -n "$tok" ] || uerr "--token-stdin: no token on stdin"
 fi
 
-guests_env=${TLANIA_LAB_GUESTS_ENV:-$HOME/tlania-lab/d13/lab-guests.env}
+guests_env=${TLANIA_LAB_GUESTS_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/lab-guests.env}
 # guest_ssh ARGS...: ssh to the builder; its error text has the address replaced by "<guest>",
 # so the address never reaches the terminal or run-from-zero.log.
 guest_ssh() {
@@ -110,7 +110,7 @@ step_guard() {
     # shellcheck source=/dev/null
     . "$guests_env"
     [ -r "${LAB_SSH_KEY:-}" ] || { _lab_err "LAB_SSH_KEY not set or not readable"; return 1; }
-    LAB_KNOWN_HOSTS=${LAB_KNOWN_HOSTS:-$HOME/tlania-lab/d13/known_hosts}
+    LAB_KNOWN_HOSTS=${LAB_KNOWN_HOSTS:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/known_hosts}
     touch "$LAB_KNOWN_HOSTS" || return 1
 }
 step_rollback() { lab_vm_rollback "$vmid" clean && lab_vm_start "$vmid"; }

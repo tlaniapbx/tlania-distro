@@ -4,7 +4,7 @@
 # cannot prove (the first boot firewall step and the nftables table need CAP_NET_ADMIN).
 # Runs tests/deb/seam.sh phases unchanged inside the container; adds the `nftmatch` check.
 #
-# Host side (dev machine; needs `source ~/tlania-lab/pve.env` for pve_ssh; VMID inside 200-249):
+# Host side (dev machine; needs `source $TLANIA_LAB/pve.env` for pve_ssh; VMID inside 200-249):
 #   tests/deb/lxc-seam.sh create VMID           privileged Debian 13 CT (nesting=1), DHCP on vmbr0
 #   tests/deb/lxc-seam.sh push VMID REPO        REPO (dir with the .deb set + Packages) -> /repo1,
 #                                               seam.sh and this script -> /t
@@ -21,13 +21,15 @@
 #                                               dynamic set elements left out)
 set -u
 OUT=${SEAM_OUT:-/out}
-TEMPLATE=${LXC_SEAM_TEMPLATE:-storage_isos:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst}
+# LXC_SEAM_TEMPLATE default: the Debian 13 template on PVE_TEST_STORAGE_ISO (lab environment file)
+TEMPLATE=${LXC_SEAM_TEMPLATE:-}
+TEMPLATE_NAME=debian-13-standard_13.6-1_amd64.tar.zst
 here=$(cd "$(dirname "$0")" && pwd)
 
 vmid_ok() {
     case ${1:-} in 2[0-4][0-9]) ;; *) echo "VMID must be inside 200-249" >&2; exit 2 ;; esac
     # shellcheck source=/dev/null
-    type pve_ssh > /dev/null 2>&1 || . "${PVE_ENV:-$HOME/tlania-lab/pve.env}" 2> /dev/null
+    type pve_ssh > /dev/null 2>&1 || . "${PVE_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/pve.env}" 2> /dev/null
     type pve_ssh > /dev/null 2>&1 || { echo "pve_ssh missing: set PVE_ENV to the lab pve.env" >&2; exit 2; }
 }
 
@@ -78,9 +80,11 @@ case $cmd in
     nftmatch) nftmatch ;;
     create)
         vmid_ok "${1:-}"
+        TEMPLATE=${TEMPLATE:-${PVE_TEST_STORAGE_ISO:?PVE_TEST_STORAGE_ISO is not set (lab environment file)}:vztmpl/$TEMPLATE_NAME}
+        rootfs=${PVE_TEST_STORAGE_DISK:?PVE_TEST_STORAGE_DISK is not set (lab environment file)}
         pve_ssh "pct status $1 >/dev/null 2>&1 && { echo 'CT $1 exists'; exit 1; }; \
             pct create $1 $TEMPLATE --hostname tlania-seam$1 --cores 4 --memory 8192 --swap 1024 \
-            --rootfs storage_ssd:24 --net0 name=eth0,bridge=vmbr0,ip=dhcp --unprivileged 0 \
+            --rootfs $rootfs:24 --net0 name=eth0,bridge=vmbr0,ip=dhcp --unprivileged 0 \
             --features nesting=1 --tags tlania,test,seam --start 1 > /dev/null && sleep 8 && \
             pct exec $1 -- systemctl is-system-running" ;;
     push)

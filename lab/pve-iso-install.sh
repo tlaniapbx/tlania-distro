@@ -44,15 +44,17 @@ done
 { [ -n "$iso" ] && [ -n "$answers" ]; } || lab_die "--iso and --answers are required"
 case $fw in
     bios) fwargs=(--data-urlencode "bios=seabios") ;;
-    uefi) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=${PVE_TEST_STORAGE_DISK:-storage_ssd}:1,format=qcow2,efitype=4m,pre-enrolled-keys=0") ;;
-    uefi-sb) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=${PVE_TEST_STORAGE_DISK:-storage_ssd}:1,format=qcow2,efitype=4m,pre-enrolled-keys=1") ;;
+    uefi) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=@STORAGE@:1,format=qcow2,efitype=4m,pre-enrolled-keys=0") ;;
+    uefi-sb) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=@STORAGE@:1,format=qcow2,efitype=4m,pre-enrolled-keys=1") ;;
     *) lab_die "--firmware bios|uefi|uefi-sb" ;;
 esac
 
 lab_init
 lab_require_vmid "$vmid"
 lab_require_absent "$vmid"
-storage=${PVE_TEST_STORAGE_DISK:-storage_ssd}
+storage=${PVE_TEST_STORAGE_DISK:?PVE_TEST_STORAGE_DISK is not set (lab environment file)}
+# the EFI disk goes to the same storage, known only once the lab environment file is read
+fwargs=("${fwargs[@]//@STORAGE@/$storage}")
 base=/nodes/$LAB_NODE/qemu/$vmid
 T=$run/timings.txt
 stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }

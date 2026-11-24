@@ -1,21 +1,24 @@
 # lab/ — Laboratorio Proxmox de Tlania y scripts de QEMU local
 
-Herramientas de desarrollo que controlan el laboratorio de pruebas Proxmox (`192.168.100.200`,
-reglas en `docs/proxmox-lab.md` y `/home/desarrollo/github/proxmox/CLAUDE.md`) y los invitados
+Herramientas de desarrollo que controlan el laboratorio de pruebas Proxmox (`<lab-host>`,
+reglas en `docs/proxmox-lab.md` y `~/github/proxmox/CLAUDE.md`) y los invitados
 QEMU locales que se usan como segundo entorno. Lea esos archivos de reglas antes de usar nada de
 este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` y comparten `lib.sh`.
 
 ## Reglas estrictas (de los documentos del laboratorio, aplicadas por los scripts)
 
 - Solo VMIDs de prueba `200–249`; no tocar nunca las VMs `100–199` ni los CTs `9000–9001`.
-- Intocables: la PBX de producción `172.16.20.1`, el gateway `172.16.20.160` y la VM de
+- Intocables: la PBX de producción `<production-pbx>`, el gateway `<gateway>` y la VM de
   referencia retirada.
 - Los invitados creados por estos scripts llevan la etiqueta `tlania-test`; las acciones de ciclo
   de vida sobre un invitado existente necesitan `--force-owned`, así que nunca se modifica nada
   que no lleve esta etiqueta.
 - Los datos de acceso (token de la API, claves SSH, direcciones de los invitados) viven en
-  `~/tlania-lab/`, fuera de todos los repositorios; los secretos nunca llegan a argv, a los logs
+  `<home>/`, fuera de todos los repositorios; los secretos nunca llegan a argv, a los logs
   ni a un commit.
+- Los scripts leen ese directorio de `TLANIA_LAB` (sin valor por defecto: sin `TLANIA_LAB` ni
+  `TLANIA_PVE_ENV` fallan con un mensaje) y los almacenamientos de Proxmox de
+  `PVE_TEST_STORAGE_DISK` y `PVE_TEST_STORAGE_ISO` del archivo `pve.env`.
 - Nunca llamadas a la PSTN sin el número y el visto bueno del usuario.
 
 ## Scripts
@@ -63,7 +66,7 @@ su gitconfig:
 
 La afirmación de hardware de D22 (la ISO se instala y el sistema funciona en CPUs x86-64-v1 y
 x86-64-v2) se prueba en local con la imagen oficial genericcloud de Debian 13: `v1` =
-`-cpu qemu64`, `v2` = `-cpu Nehalem`. Todo se guarda en `~/tlania-lab/d13/qemu-spike/` (nunca
+`-cpu qemu64`, `v2` = `-cpu Nehalem`. Todo se guarda en `<home>/d13/qemu-spike/` (nunca
 dentro de un repositorio). El script usa `-accel tcg` por defecto: con KVM el modelo de CPU solo
 enmascara CPUID y el host sigue ejecutando instrucciones v2 (control medido en
 `docs/debian/spikes/S-AST.md`); `TLANIA_QEMU_ACCEL=kvm` arranca más rápido, pero no prueba el nivel

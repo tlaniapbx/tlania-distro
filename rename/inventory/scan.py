@@ -2,8 +2,8 @@
 """Inventory of 'issabel' occurrences per class (T5.1, read-only)."""
 import os, re, subprocess, sys, json, collections
 
-MIG = '/home/desarrollo/tlania-lab/migrate'
-UMB = '/home/desarrollo/github/Tlania/tlania-distro'
+MIG = os.path.join(os.environ.get('TLANIA_LAB') or sys.exit('set TLANIA_LAB to the private lab directory'), 'migrate')
+UMB = os.path.expanduser('~/github/Tlania/tlania-distro')
 OUT = sys.argv[1]
 REPOS = sorted(d for d in os.listdir(MIG) if os.path.isdir(os.path.join(MIG, d, '.git')))
 

@@ -24,7 +24,7 @@
 #   stop     poweroff over SSH, then the pid of this script's own pidfile; the run key is deleted
 #   status   running | stopped, and whether the "clean" snapshot exists
 #
-# Environment: TLANIA_FZ_QEMU_DIR (default ${TLANIA_LAB:-~/tlania-lab}/fz-qemu, never inside a
+# Environment: TLANIA_FZ_QEMU_DIR (default $TLANIA_LAB/fz-qemu, never inside a
 # repository), TLANIA_FZ_QEMU_PORT (ssh on 127.0.0.1, default 22480; preseed HTTP is PORT+1),
 # TLANIA_FZ_QEMU_SMP (8), TLANIA_FZ_QEMU_MEM (MiB, 16384), TLANIA_FZ_QEMU_DISK (200G, sparse),
 # TLANIA_FZ_QEMU_MAX_GUESTS (2: tlania-* QEMU guests allowed on this host, this one included),
@@ -40,7 +40,7 @@ die() { printf 'qemu-builder: %s\n' "$*" >&2; exit 1; }
 uerr() { printf 'qemu-builder: %s\n' "$*" >&2; usage >&2; exit 2; }
 log() { printf 'qemu-builder: %s\n' "$*"; }
 
-QDIR=${TLANIA_FZ_QEMU_DIR:-${TLANIA_LAB:-$HOME/tlania-lab}/fz-qemu}
+QDIR=${TLANIA_FZ_QEMU_DIR:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/fz-qemu}
 PORT=${TLANIA_FZ_QEMU_PORT:-22480}
 NAME=tlania-fz-builder
 DISK=$QDIR/builder.qcow2

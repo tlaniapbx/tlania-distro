@@ -42,8 +42,8 @@ done
 lab_init
 lab_require_vmid "$vmid"
 lab_require_absent "$vmid"
-storage=${storage:-${PVE_TEST_STORAGE_DISK:-storage_ssd}}
-iso_storage=${PVE_TEST_STORAGE_ISO:-storage_isos}
+storage=${storage:-${PVE_TEST_STORAGE_DISK:?PVE_TEST_STORAGE_DISK is not set (lab environment file)}}
+iso_storage=${PVE_TEST_STORAGE_ISO:?PVE_TEST_STORAGE_ISO is not set (lab environment file)}
 if [ -z "$iso" ]; then
     iso=$(lab_api_data GET "/nodes/$LAB_NODE/storage/$iso_storage/content?content=iso" |
         jq -r '[.[].volid | select(test("tlania-lab-debian-13[0-9.]*-amd64-netinst-preseed\\.iso$"))] | sort | last // empty')

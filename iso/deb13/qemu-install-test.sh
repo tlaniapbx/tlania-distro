@@ -16,7 +16,7 @@
 # Success markers are grepped from the serial log; exit 0 = pass.
 #
 # Environment:
-#   SPIKE    scratch root {vm,logs,work/ovmf} (default $HOME/tlania-lab/d13/iso-spike)
+#   SPIKE    scratch root {vm,logs,work/ovmf} (default $TLANIA_LAB/d13/iso-spike)
 #   ANSWERS  answers medium (ISO 9660 labelled TLANIAANS) attached as a second CD-ROM; the
 #            production ISO installs unattended only with it (T17.2)
 #   INSTALL_MARKER  text the install must print on ttyS0 (the production ISO has no serial
@@ -28,7 +28,7 @@
 # A stalled guest leaves a screenshot logs/<v>-<mode>-stall.ppm (QEMU monitor screendump).
 set -uo pipefail
 
-SPIKE=${SPIKE:-$HOME/tlania-lab/d13/iso-spike}
+SPIKE=${SPIKE:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/iso-spike}
 ISO=${3:-$SPIKE/out/tlania-0.1.0-alpha.1-amd64.iso}
 VM=$SPIKE/vm LOGS=$SPIKE/logs OVMF=${OVMF:-$SPIKE/work/ovmf}
 V=$1 MODE=$2
