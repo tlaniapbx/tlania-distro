@@ -147,7 +147,9 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
   parte de su contenido; desde `tlaniapbx` 2.12.0.36 una actualización los devuelve a `root`, salvo
   `/etc/dahdi/system.conf`. Desde `tlaniapbx` 2.12.0.37 con `tlania-system` 5.0.0.39, la página
   DAHDI de la interfaz web escribe esos archivos a través del asistente privilegiado de
-  `tlania-system` (`tlania-helper dahdiconfig`), que valida cada valor.
+  `tlania-system` (`tlania-helper dahdiconfig`), que valida cada valor; desde `tlaniapbx` 2.12.0.41
+  con `tlania-system` 5.0.0.42 también aplica la configuración de los puertos (`dahdi_cfg`) por ese
+  asistente.
 
 ## Correcciones de última hora
 
@@ -160,7 +162,12 @@ Corregido antes de la publicación, con efecto visible para quien usa el sistema
 | Migración: `tlania-import --rollback` | El punto de restauración guarda y restaura solo la tabla de nftables de Tlania, `table inet tlania`; las tablas de otros (redes de docker, reglas de iptables-nft, tablas propias del administrador) no se guardan ni se tocan (`tlania-framework` 5.0.0.47). Si la tabla guardada falta o está vacía, el rollback se niega y deja nftables como está, en lugar de borrar la tabla activa (5.0.0.48) |
 | Respaldos: restaurar el correo | Restaurar un respaldo de la GUI en otro Tlania vuelve a fijar la entrada del administrador de Cyrus con la contraseña del sistema de destino; antes la restauración terminaba "failed" y no se podían crear cuentas de correo nuevas (`tlania-system` 5.0.0.38) |
 | XMPP (prosody) sin `/etc/resolv.conf` | Prosody arranca aunque falte `/etc/resolv.conf` (instalación o arranque sin red): antes se reiniciaba cada 3 segundos hasta tener red; ahora resuelve con los servidores raíz de DNS hasta que se reinicia (`tlania-prosody-auth` 1.0.12; ver [Límites conocidos](#límites-conocidos)) |
-| DAHDI | `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` quedan de `root`, y la página DAHDI de la interfaz web regenera `/etc/dahdi/system.conf` y escribe los archivos de módulos, las opciones de modprobe y `/etc/wanpipe/global.conf` a través del asistente privilegiado de `tlania-system`; si rechaza un cambio, la página lo muestra en un aviso (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39; ver [Sistema](#sistema)). Sin probar con tarjetas (ver [Límites conocidos](#límites-conocidos)) |
+| DAHDI | `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` quedan de `root`, y la página DAHDI de la interfaz web regenera `/etc/dahdi/system.conf`, aplica la configuración de los puertos con `dahdi_cfg` y escribe los archivos de módulos, las opciones de modprobe y `/etc/wanpipe/global.conf` a través del asistente privilegiado de `tlania-system`. Si el asistente rechaza un cambio o `dahdi_cfg` falla, la página lo muestra en un aviso; antes `dahdi_cfg` fallaba sin avisar. El asistente no pierde módulos de `/etc/dahdi/modules`, conserva sus comentarios y rechaza un módulo repetido; la página omite, con un aviso, una opción de modprobe no válida en lugar de bloquear las demás (`tlaniapbx` 2.12.0.37 a 2.12.0.42, `tlania-system` 5.0.0.39 a 5.0.0.42; ver [Sistema](#sistema)). Sin probar con tarjetas (ver [Límites conocidos](#límites-conocidos)) |
+| Correo: filtro antispam sin consultas a terceros | SpamAssassin ya no hace pruebas de red por defecto: no consulta listas negras DNS ni otros servicios de terceros, que reciben datos de cada mensaje. Las reglas locales, el filtro bayesiano y la lista automática de remitentes siguen puntuando, pero el filtro detecta menos spam. El administrador puede encender las pruebas de red en `/etc/spamassassin/tlania-network-tests.cf`; una actualización del paquete conserva su cambio (`tlania-email-admin` 5.0.0.32; manual, [Filtro antispam](../manual/11-correo.md#filtro-antispam-spamassassin)) |
+| Actualizaciones: `apt-listchanges` sin red | `apt-listchanges` ya no descarga cada hora los registros de cambios de los paquetes desde el servidor de Debian (`metadata.ftp-master.debian.org`); al actualizar sigue mostrando los registros de cambios y las novedades que traen los paquetes (`tlania-release` 0.1.0~alpha3) |
+| Teléfonos: menús en el idioma del sistema | Los menús que muestran los teléfonos aprovisionados (servicio XML de la agenda y los servicios del teléfono) usan el idioma configurado en el sistema, con el inglés como respaldo; antes salían siempre en inglés (`tlania-endpointconfig2` 5.0.0.23 y 5.0.0.24) |
+| Instalación de módulos con MariaDB en marcha | Si MariaDB ya está en marcha cuando se instalan los módulos (instalación sobre un sistema en marcha), el SQL de un módulo que da permisos a la cuenta `asteriskuser` queda en cola hasta que el primer arranque crea esa cuenta, y se aplica entonces. Antes la instalación de `tlania-pbx` (conferencias) se deshacía y los módulos que dependen de su menú, como `tlania-control-panel`, quedaban pendientes para siempre (`tlania-framework` 5.0.0.49) |
+| Interfaz web en español | Más páginas traducidas al español: inicio de sesión, doble factor, asistente y notificaciones; tablero, respaldos y canal beta; extensiones, usuarios, dispositivos, troncales, rutas, buzón de voz, DAHDI, reportes de llamadas, sígueme, directorio, respaldo de la PBX y otros módulos de la PBX; cuentas y dominios de correo; firewall, lista blanca y fail2ban; calendario y libreta de direcciones; configurador de teléfonos (`tlania-framework` 5.0.0.50, `tlania-system` 5.0.0.43, `tlania-pbx` 5.0.0.24, `tlaniapbx` 2.12.0.43 a 2.12.0.46, `tlania-email-admin` 5.0.0.31, `tlania-security` 5.0.0.25, `tlania-agenda` 5.0.0.16, `tlania-endpointconfig2` 5.0.0.23). Algunos textos siguen en inglés |
 
 **Historial de los repositorios.** Antes de publicarlos, el historial de git de los 23 repositorios
 del proyecto se reescribió para quitar datos personales y del laboratorio. El código y los paquetes
@@ -176,8 +183,20 @@ instalado, las baterías de pruebas del sistema instalado, la migración desde I
 restauración entre dos sistemas, reinicios y una prueba de funcionamiento continuo con llamadas.
 
 En curso en el laboratorio (D-L181): las mismas pruebas de validación en las máquinas virtuales
-del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico x86-64-v2. El
-resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
+del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico x86-64-v2. Antes
+de la versión candidata se hicieron ensayos generales con una ISO solo para el laboratorio,
+construida con el código actual; no cuentan como resultado de la versión:
+
+| Ensayo en el laboratorio | Resultado |
+|---|---|
+| Respaldo de la GUI y restauración en otro sistema recién instalado | Restauración sin errores, comprobaciones del destino sin fallos (cuentas de correo, acceso IMAPS con la cuenta del origen, buzones) y baterías verdes |
+| Migración desde Issabel | Exportación, importación de los 11 pasos, comparación sin fallos, páginas web y baterías verdes |
+| Reinicios | 3 reinicios y 1 corte de energía en reposo, sin fallos en las comprobaciones ni en las bases de datos |
+| Instalación UEFI con la CPU del equipo anfitrión del laboratorio | Comprobaciones del sistema instalado y páginas web sin fallos |
+| Instalación sin red | `apt` instala desde los repositorios del disco sin red; encontró el reinicio en bucle de XMPP corregido en [Correcciones de última hora](#correcciones-de-última-hora) |
+| Salida de red con la batería completa | Ninguna consulta DNS a nombres de Issabel; encontró dos consultas a terceros (filtro antispam y `apt-listchanges`), ya corregidas en los paquetes; falta repetir el ensayo con ellos |
+
+El resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
 x86-64-v1 e instalación desde una memoria USB.
 
 ## Migración desde Issabel
@@ -247,6 +266,9 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 - **Restaurar un respaldo de la GUI en otro Tlania:** se conserva la contraseña del administrador
   de la interfaz web del sistema de destino; `tlania-import` (migración desde Issabel) pone la del
   sistema de origen salvo con `--keep-admin-password`.
+- **Filtro antispam sin pruebas de red:** SpamAssassin no consulta listas negras DNS ni otros
+  servicios de terceros, así que detecta menos spam que con ellas; el administrador puede
+  encenderlas (manual, [Filtro antispam](../manual/11-correo.md#filtro-antispam-spamassassin)).
 - **XMPP tras un arranque sin red:** prosody resuelve nombres con los servidores raíz de DNS hasta
   que se reinicia (`sudo systemctl restart prosody`); solo afecta a las consultas de servidor a servidor.
 - **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
@@ -304,7 +326,12 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
 | Sesión de 24 minutos sin actividad | `odd/tasks/tlania-debian13.md` L172 (D-L172); `docs/release/known-limits-0.1.0-alpha.3.md` K12 |
 | `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | `odd/tasks/tlania-debian13/fixes.md` FX-109; `tlaniaPBX/debian/changelog` (2.12.0.35, 2.12.0.36, 2.12.0.37) |
-| La página DAHDI escribe los archivos de `root` con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza | `odd/tasks/tlania-debian13/fixes.md` FX-110; `odd/tasks/tlania-debian13.md` L183; `tlaniaPBX/debian/changelog` (2.12.0.37); `tlania-system/debian/changelog` (5.0.0.39); `docs/release/known-limits-0.1.0-alpha.3.md` K25 |
+| La página DAHDI escribe los archivos de `root` con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza; `dahdi_cfg` por el asistente (`tlaniapbx` 2.12.0.41, `tlania-system` 5.0.0.42); módulos, comentarios y repetidos (`tlania-system` 5.0.0.40, 5.0.0.41; `tlaniapbx` 2.12.0.38, 2.12.0.39); opciones de modprobe no válidas omitidas con aviso (2.12.0.38); avisos en español (2.12.0.42) | `odd/tasks/tlania-debian13/fixes.md` FX-110; `odd/tasks/tlania-debian13.md` L183, L184, L186; `tlaniaPBX/debian/changelog` (2.12.0.37 a 2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39 a 5.0.0.42); `docs/release/known-limits-0.1.0-alpha.3.md` K25 |
+| Filtro antispam: pruebas de red apagadas (`dns_available no`, `skip_rbl_checks 1`), puntuación local activa, cómo encenderlas, menor detección (`tlania-email-admin` 5.0.0.32) | `odd/tasks/tlania-debian13/fixes.md` FX-112; `odd/tasks/tlania-debian13.md` L187; `tlania-email_admin/debian/changelog` (5.0.0.32); [`11-correo.md`](../manual/11-correo.md#filtro-antispam-spamassassin); `docs/release/known-limits-0.1.0-alpha.3.md` K27 |
+| `apt-listchanges` sin red (`no_network=true`), registros de cambios locales al actualizar (`tlania-release` 0.1.0~alpha3) | `odd/tasks/tlania-debian13/fixes.md` FX-113; `odd/tasks/tlania-debian13.md` L187; `tlania-release/debian/changelog` (0.1.0~alpha3) |
+| Menús de los teléfonos en el idioma del sistema, inglés de respaldo (`tlania-endpointconfig2` 5.0.0.23, 5.0.0.24) | `tlania-endpointconfig2/debian/changelog` (5.0.0.23, 5.0.0.24); `tlania-endpointconfig2/tests/web_phonesrv_lang_test.php` |
+| SQL de módulos que da permisos a `asteriskuser` en cola hasta que existe la cuenta; antes `tlania-pbx` (meetme) se deshacía y `tlania-control-panel` quedaba pendiente (`tlania-framework` 5.0.0.49) | `odd/tasks/tlania-debian13.md` L185, L187; `tlania-framework/debian/changelog` (5.0.0.49) |
+| Páginas traducidas al español y versiones de cada paquete; quedan textos en inglés | `tlania-framework/debian/changelog` (5.0.0.50); `tlania-system/debian/changelog` (5.0.0.43); `tlania-pbx/debian/changelog` (5.0.0.24); `tlaniaPBX/debian/changelog` (2.12.0.43 a 2.12.0.46); `tlania-email_admin/debian/changelog` (5.0.0.31); `tlania-security/debian/changelog` (5.0.0.25); `tlania-agenda/debian/changelog` (5.0.0.16); `tlania-endpointconfig2/debian/changelog` (5.0.0.23); `odd/tasks/tlania-debian13.md` L187 (cobertura del español del 84 % al 87 %) |
 | Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25; D33; FX-110 |
 | Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
 | Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
@@ -313,6 +340,8 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Prosody arranca sin `/etc/resolv.conf` y resuelve con los servidores raíz hasta reiniciarse (`tlania-prosody-auth` 1.0.12); solo consultas de servidor a servidor | `odd/tasks/tlania-debian13/fixes.md` FX-111; `odd/tasks/tlania-debian13.md` L184; `tlania-prosody-auth/debian/changelog` (1.0.12); `docs/release/known-limits-0.1.0-alpha.3.md` K26 |
 | Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
 | Pruebas en el laboratorio en curso, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final en T20.7, desde `docs/installer/results.md`) | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
+| Ensayos generales en el laboratorio con la ISO solo para el laboratorio (no son resultado de la versión): respaldo y restauración, migración, reinicios, instalación UEFI con la CPU del anfitrión, instalación sin red | `odd/tasks/tlania-debian13.md` L184 (respaldo y restauración: comprobaciones 9/0, batería verde), L185 (migración: importación 11/11, comparación 0 FAIL, páginas 84/0; reinicios: 3 reinicios y 1 corte, 28/0; VM 204 UEFI/anfitrión 44/0 y páginas 84/0; VM 203 sin red), D-L181 (L181) |
+| Ensayo de salida de red: 0 consultas a `issabel.*`, dos nombres de terceros corregidos; repetición pendiente | `odd/tasks/tlania-debian13.md` L187 (`lab/pve-egress.sh`, VM 204); `odd/tasks/tlania-debian13/fixes.md` FX-112, FX-113; `docs/release/known-limits-0.1.0-alpha.3.md` P10 |
 | Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
