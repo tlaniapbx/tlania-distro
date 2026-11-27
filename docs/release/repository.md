@@ -148,7 +148,7 @@ publicación posterior nunca sustituye el sitio entero ni pierde las instantáne
 | `collect` | `TLANIA_ARTIFACTS_TOKEN` | comprueba la ref y las entradas; para cada repositorio resuelve la etiqueta a un commit (`git/ref/tags`), exige una ejecución `deb13` correcta en ese commit exacto, descarga su artefacto `debs-<repo>-<sha>`, descarga el árbol publicado actual (fallando cerrado), lo contrasta con `first_release` y ejecuta `repo/collect.sh` |
 | `publish` (entorno `release`) | `TLANIA_SIGNING_KEY`, `TLANIA_SIGNING_PASSPHRASE` | herramientas de firma en versiones fijas; `GNUPGHOME` desechable en `/dev/shm` (memoria) con las tres líneas SHA-512; importa la subclave desde el secreto por la entrada estándar (`set +x`, nunca se escribe ni se muestra); frase de paso en ese directorio con modo 0600; `repo/check-key.sh`; `repo/publish.sh testing <tag>`; el último paso, con `if: always()`, ejecuta `gpgconf --kill all`, destruye los archivos con `shred` y borra el directorio |
 | `verify` | ninguno | contenedor `debian:13` limpio con solo `tlania-archive-keyring` y `tlania-release` de esta ejecución, árbol servido en `127.0.0.1`, `apt-get update` sin líneas `W:`/`E:` y `apt-get install -y tlania-branding` |
-| `deploy` (solo si `dry_run` es `false`, entorno `release`) | `TLANIA_REPO_DEPLOY_KEY` | empuja el árbol a `tlaniapbx/tlania-repo` (rama `main`, origen de GitHub Pages); solo su último paso tiene la credencial de escritura; confía solo en las claves de host publicadas por GitHub; si el árbol no cambió no hace commit y sale con 0 («nothing to commit» en el registro) |
+| `deploy` (solo si `dry_run` es `false`, entorno `release`) | `TLANIA_REPO_DEPLOY_KEY` (secreto del entorno `release`, no del repositorio) | empuja el árbol a `tlaniapbx/tlania-repo` (rama `main`, origen de GitHub Pages); solo su último paso tiene la credencial de escritura; confía solo en las claves de host publicadas por GitHub; si el árbol no cambió no hace commit y sale con 0 («nothing to commit» en el registro) |
 
 `repo/check-key.sh` detiene el trabajo antes de firmar si la clave primaria secreta está presente (debe
 verse `sec#`), si la subclave no es la fijada en el flujo (`SIGNING_SUBKEY`) o si caduca en menos de
@@ -164,6 +164,30 @@ secreto del repositorio y referenciado solo en el trabajo `collect`; nunca llega
 `GH_TOKEN`; `git` lo recibe de un *credential helper* definido en el entorno (`GIT_CONFIG_*`), nunca en una
 URL, en la línea de órdenes ni en `.git/config` (FX-40). Cuando los repositorios sean públicos (T20.6) deja
 de hacer falta. Lo crea el mantenedor, no un script.
+
+Credencial de escritura de `deploy` (`TLANIA_REPO_DEPLOY_KEY`): una clave de despliegue SSH con
+escritura en `tlaniapbx/tlania-repo` y nada más. Su parte privada es un **secreto del entorno
+`release`** de `tlaniapbx/tlania-distro`, nunca un secreto del repositorio: así solo la reciben los
+trabajos con `environment: release` (`deploy`), y `lab/go-public.sh`, que en el paso 3 borra los 8
+secretos hermanos por nombre, no la ve ni la toca (su `--check` bloquea si existe como secreto del
+repositorio en `tlania-distro`). La crea el mantenedor, no un script, cuando `tlania-repo` ya existe
+(`lab/go-public.sh --apply`, paso 2b) y antes del primer `deploy`:
+
+```sh
+d=$(mktemp -d /dev/shm/tlania-repo-key.XXXXXX)      # en memoria
+ssh-keygen -q -t ed25519 -N '' -C tlania-repo-deploy -f "$d/key"
+gh repo deploy-key add "$d/key.pub" --repo tlaniapbx/tlania-repo --allow-write --title release-deploy
+gh secret set TLANIA_REPO_DEPLOY_KEY --repo tlaniapbx/tlania-distro --env release < "$d/key"
+shred -u "$d/key" "$d/key.pub"; rmdir "$d"
+gh secret list --repo tlaniapbx/tlania-distro --env release   # TLANIA_REPO_DEPLOY_KEY
+gh secret list --repo tlaniapbx/tlania-distro                 # sin TLANIA_REPO_DEPLOY_KEY
+```
+
+En la interfaz web: `tlania-repo` → Settings → Deploy keys → Add deploy key con «Allow write access»;
+`tlania-distro` → Settings → Environments → `release` → Environment secrets → Add secret. Si existe
+por error en Settings → Secrets and variables → Actions → Repository secrets, se crea primero el del
+entorno y después se borra ese. La clave privada no se guarda en ningún otro sitio: para rotarla se
+genera otra, se sustituye el secreto y se borra la clave de despliegue anterior.
 
 Material de la clave (FX-39): `GNUPGHOME` y el archivo de la frase de paso viven en `/dev/shm` (tmpfs, en
 memoria) del contenedor del trabajo. Si `/dev/shm` no existe o no es un tmpfs escribible, el paso escribe
