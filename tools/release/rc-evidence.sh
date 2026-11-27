@@ -19,8 +19,11 @@
 #                                               T19.5   PASS export-identity with that digest, result GREEN
 #   t19.6/<row>/summary.txt, checks.txt         T19.6   >= 1 lab row ("vmid ..."), >= 1 local QEMU row,
 #                                                       every row GREEN, no two rows with the same checks.txt
-#   t19.7/soak-<UTC time>/ (the newest)         T19.7   >= 280 samples, rule min_samples >= 280, result.txt
-#                                                       "SOAK: PASS" and soak_eval (lab/lib/soak.sh) re-run PASS
+#   t19.7/soak-<UTC>-<pid>/ (the newest)        T19.7   >= 280 samples, rule min_samples >= 280, result.txt
+#                                                       "SOAK: PASS" and soak_eval (lab/lib/soak.sh) re-run PASS;
+#   t19.7/resilience-<UTC>-<pid>/summary.txt,           box evidence, newest directory of each:
+#   t19.7/backup-restore-<UTC>-<pid>/summary.txt        "RESILIENCE: PASS", "BACKUP-RESTORE: PASS"
+# Run directories may be copies or symbolic links to the original run directories.
 # Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 361, 459, the
 # "Números esperados" table); a different count needs its written reason in
 # docs/baseline/deb13/battery-lab-rc1.md.
@@ -31,7 +34,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(cd "$here/../.." && pwd)
-usage() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; }
 root="" tag=tlania-0.1.0-alpha.3-rc1
 while [ $# -gt 0 ]; do
     case $1 in
@@ -113,7 +116,7 @@ battery_ok() { # STAGES_FILE: the full battery in the plan's order, PASS, every 
     [[ $l == "battery ($BATTERY): PASS ("* ]] && ! grep -qE '(setup|[0-9]{2})=[1-9]' <<<"$l"
 }
 passes() { # the pass directories under t19.2, one per line
-    find "$root/t19.2" -mindepth 2 -maxdepth 2 -type d -name 'pass-*' 2>/dev/null | sort
+    find -L "$root/t19.2" -mindepth 2 -maxdepth 2 -type d -name 'pass-*' 2>/dev/null | sort
 }
 row_t192a() {
     local p n=0
@@ -164,7 +167,9 @@ row_t193() {
         v=$(sed -nE 's/^vmid ([0-9]+)( .*)?$/\1/p' "$root/t19.3/$f.txt" | head -n1)
         if [ -z "$v" ]; then bad="$bad$f.txt names no VMID; "
         elif [ "$v" -lt 200 ] || [ "$v" -gt 249 ]; then bad="$bad$f.txt VMID $v outside 200-249; "; fi
-        grep -qE '^snapshot [A-Za-z0-9_-]+' "$root/t19.3/$f.txt" || bad="$bad$f.txt names no snapshot; "
+        # pve-iso-install.sh writes "snapshot skipped (reason)" when it took none
+        grep -E '^snapshot [A-Za-z0-9_-]+' "$root/t19.3/$f.txt" | grep -qv '^snapshot skipped' ||
+            bad="$bad$f.txt names no snapshot; "
     done
     if [ -n "$bad" ]; then verdict T19.3 FAIL "${bad%; }"
     else verdict T19.3 PASS "offline.txt, egress.txt, upgrade.txt each name a VMID and a snapshot"; fi
@@ -217,13 +222,19 @@ row_t196() {
 }
 
 # --- T19.7 ------------------------------------------------------------------------------------
+newest() { # DIR PREFIX: the newest DIR/PREFIX-<UTC>[-<pid>] directory (copy or symlink)
+    find -L "$1" -mindepth 1 -maxdepth 1 -type d -name "$2-*" 2>/dev/null | sort | tail -n1
+}
 row_t197() {
-    local s f n ms bad="" ev
-    s=$(find "$root/t19.7" -mindepth 1 -maxdepth 1 -type d -name 'soak-*' 2>/dev/null | sort | tail -n1)
+    local s f n ms bad="" ev rs br l
+    s=$(newest "$root/t19.7" soak)
     [ -n "$s" ] || { verdict T19.7 MISSING "no t19.7/soak-<time>"; return; }
     for f in rule.txt soak.tsv facts.txt result.txt; do
         [ -f "$s/$f" ] || { verdict T19.7 MISSING "t19.7/$(basename "$s")/$f"; return; }
     done
+    rs=$(newest "$root/t19.7" resilience) br=$(newest "$root/t19.7" backup-restore)
+    [ -n "$rs" ] && [ -f "$rs/summary.txt" ] || { verdict T19.7 MISSING "no t19.7/resilience-<time>/summary.txt"; return; }
+    [ -n "$br" ] && [ -f "$br/summary.txt" ] || { verdict T19.7 MISSING "no t19.7/backup-restore-<time>/summary.txt"; return; }
     n=$(( $(wc -l < "$s/soak.tsv") - 1 ))
     ms=$(sed -nE 's/^min_samples=([0-9]+)$/\1/p' "$s/rule.txt" | head -n1)
     [ "$n" -ge 280 ] || bad="$bad$n samples, >= 280 needed; "
@@ -232,8 +243,13 @@ row_t197() {
     # shellcheck source=lab/lib/soak.sh
     ev=$( . "$distro/lab/lib/soak.sh" && soak_eval "$s/rule.txt" "$s/soak.tsv" "$s/facts.txt" 2>&1 | tail -n1)
     [[ $ev == "SOAK: PASS"* ]] || bad="${bad}soak_eval re-run: $ev; "
+    # the last unprefixed verdict line ("backup phase: ..." lines are the copied backup summary)
+    l=$(grep -a '^RESILIENCE: ' "$rs/summary.txt" | tail -n1)
+    [[ $l == "RESILIENCE: PASS"* ]] || bad="$bad$(basename "$rs") ${l:-has no RESILIENCE line}; "
+    l=$(grep -a '^BACKUP-RESTORE: ' "$br/summary.txt" | tail -n1)
+    [[ $l == "BACKUP-RESTORE: PASS"* ]] || bad="$bad$(basename "$br") ${l:-has no BACKUP-RESTORE line}; "
     if [ -n "$bad" ]; then verdict T19.7 FAIL "$(basename "$s"): ${bad%; }"
-    else verdict T19.7 PASS "$(basename "$s"): $n samples, rule re-evaluated by soak_eval: ${ev#SOAK: }"; fi
+    else verdict T19.7 PASS "$(basename "$s"): $n samples, rule re-evaluated by soak_eval: ${ev#SOAK: }; RESILIENCE: PASS, BACKUP-RESTORE: PASS"; fi
 }
 
 row_t191; row_t191b; row_t192a; row_t192; row_t193; row_t194; row_t195; row_t196; row_t197
