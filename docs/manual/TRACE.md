@@ -38,7 +38,8 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Unos 3 GB de `MemAvailable` de 4 GB con la central en marcha y durante 30 minutos de llamadas | `~/.cache/soak197/run1/soak-20261124T011124Z-3285676/soak.tsv` (columna `mem_avail_kb`: 3200164 al inicio, 3189680 al final, 7 muestras, 173 llamadas, `SOAK: PASS`), L170; invitado UEFI con los 4096 MB por defecto del arnés | trazado |
 | Disco virtual: 3,46 GiB tras instalar y primer arranque; 3,92 GiB tras las pruebas y 30 min de llamadas | `qemu-img info -U ~/.cache/p17q/att-uefi/disk.qcow2` («disk size: 3.46 GiB», instalación atendida de L145); `qemu-img info -U ~/.cache/soak197/run1/disk.qcow2` («disk size: 3.92 GiB», L170); espacio asignado en el archivo qcow2, cota superior del espacio usado | ejecutado (T20.1, 2026-11-23) |
 | Tabla de puertos | `nft list table inet tlania` en el contenedor (E1): cada puerto de la tabla está aceptado | ejecutado (T20.1); ISO: pendiente: ronda 6 |
-| DAHDI opcional y experimental | D33; `docs/debian/spikes/S-DAHDI.md` | trazado; con tarjeta: pendiente: laboratorio (T19.4) |
+| Fila en un procesador físico x86-64-v2 en curso en el laboratorio; ensayo previo con 0.1.0-alpha.2 | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163), L183 (ensayo con alpha.2 en la VM 202 con CPU `host`: comprobaciones 45/0, `CPU row v2: x86-64-v2 supported, v3 not`, páginas 84/0; no es evidencia de rc); `docs/installer/results.md` («Not yet measured»: sin fila del laboratorio todavía) | pendiente: laboratorio (fila v2 real, fase 19); redacción final: T20.7 |
+| Sin DAHDI en 0.1.0 alpha (tarjetas sin probar) | D33; `docs/debian/spikes/S-DAHDI.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K1 | trazado; con tarjeta: pendiente: laboratorio (T19.4) |
 
 ## 02-descarga-y-verificacion.md
 
@@ -226,7 +227,9 @@ La página lleva además su propia tabla «Fuentes» (T20.1c).
 |---|---|---|
 | Fallo único tras `install_amp` interrumpido | L48 | trazado |
 | Sin actualización en sitio | A8, D22; `phase-18-migration.md:4` | trazado |
-| DAHDI | D33; `docs/debian/spikes/S-DAHDI.md` | trazado; tarjeta: pendiente: laboratorio (T19.4) |
+| Sin DAHDI en 0.1.0 alpha; `dahdi-dkms` de Debian compila y carga `wctdm24xxp` | D33; `docs/debian/spikes/S-DAHDI.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K1 | trazado; tarjeta: pendiente: laboratorio (T19.4) |
+| Archivos de DAHDI de `root` (salvo `system.conf`); la página DAHDI los escribe con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza | `odd/tasks/tlania-debian13/fixes.md` FX-109, FX-110; L183; `tlaniaPBX/debian/changelog` (2.12.0.37), `tests/dahdiconfig_privileged_test.php`; `tlania-system/debian/changelog` (5.0.0.39), `tests/dahdiconfig_actions_test.php` | código; con tarjeta: pendiente: laboratorio (T19.4) |
+| Validación en curso en el laboratorio, en paralelo con QEMU, con una fila en un procesador físico x86-64-v2 | L181 (D-L181, sustituye a D-L163); L183 (ensayo con alpha.2, no evidencia de rc) | pendiente: laboratorio (fase 19); redacción final: T20.7 |
 | Issabel 4/5 de mejor esfuerzo | `docs/migration/known-limits.md`; notas de la versión | trazado |
 | Fuera de alcance; sin servicios en línea | D14, D12 | trazado |
 | Lo que queda después de purgar | D40; `tests/deb/seam.sh` (`purge-all`, `purge-order`); L107 | trazado |

@@ -16,12 +16,19 @@ validar en el laboratorio.
 | Entre compilaciones alpha | No se promete otra ruta de actualización que `apt full-upgrade`; una compilación alpha puede exigir reinstalar ([Actualizaciones](14-actualizaciones.md)) |
 | `apt-get update` antes de publicar el repositorio | Hasta que se publique el repositorio de Tlania con la primera versión (T20.7) no existe ninguna suite en `https://tlaniapbx.github.io/tlania-repo/debian`: `apt-get update` informa que falta el `Release` de `tlania-13-testing` y sale con error. Los paquetes de Debian se actualizan igual. Es lo esperado y se corrige solo al publicar; mientras tanto, la estrofa `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` se puede poner en `Enabled: no` y volver a `Enabled: yes` (o activarla desde **Sistema → Canal Beta**) después de la publicación ([Actualizaciones](14-actualizaciones.md)) |
 
-## DAHDI: opcional y experimental
+## Sin DAHDI en 0.1.0 alpha
 
-- DAHDI no forma parte del metapaquete `tlania`: es opcional, experimental y no bloquea la versión.
-- El `dahdi-dkms` 3.1.0 de Debian 13 compila sobre el núcleo 6.12 y el controlador `wctdm24xxp`
-  carga, pero **ninguna tarjeta se ha probado todavía** con puertos reales: la tarjeta del
+- **Ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con puertos reales:** la tarjeta del
   laboratorio no se pudo asignar a una máquina virtual (problema del equipo anfitrión).
+- DAHDI no forma parte del metapaquete `tlania` y Tlania no distribuye ningún paquete de
+  controladores DAHDI. El `dahdi-dkms` 3.1.0 de Debian 13 compila sobre el núcleo 6.12 y el
+  controlador `wctdm24xxp` carga, pero eso no sustituye una prueba con una tarjeta.
+- Los archivos de configuración de DAHDI son de `root`: `/etc/dahdi` (salvo
+  `/etc/dahdi/system.conf`), `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe`. Desde `tlaniapbx`
+  2.12.0.37 con `tlania-system` 5.0.0.39, la página DAHDI de la interfaz web los escribe a través
+  del asistente privilegiado de `tlania-system` (`tlania-helper dahdiconfig`), que valida cada
+  valor; si rechaza un cambio, la página lo muestra en un aviso. Este camino tampoco se ha probado
+  con una tarjeta.
 - Con Secure Boot activo, los módulos DKMS firmados localmente necesitan registrar una clave MOK.
 - Alternativa: pasarelas SIP ([Troncales](12-troncales.md)).
 
@@ -32,14 +39,17 @@ validar en el laboratorio.
 | Proveedor SIP por Internet | Sin probar |
 | Correo hacia Internet | Sin probar (falta un relay de salida) |
 | Migración desde Issabel 4 (CentOS 7) e Issabel 5 (Rocky Linux 8) | Mejor esfuerzo: la exportación se probó en contenedores; la importación desde esos sistemas no se ha ensayado ([Migración](07-migracion-desde-issabel.md#sistemas-de-origen)) |
-| Tarjetas DAHDI | Ver arriba |
+| Tarjetas DAHDI | Sin probar ([Sin DAHDI en 0.1.0 alpha](#sin-dahdi-en-010-alpha)) |
 | Certificado de Let's Encrypt desde la interfaz web | Sin probar ([WebRTC](13-webrtc.md#certificado)) |
 | Grabación de la ISO en una memoria USB y arranque en un equipo físico | Sin probar; las pruebas de instalación se hicieron en máquinas virtuales |
 
-## Validación pendiente en el laboratorio
+## Validación en curso en el laboratorio
 
-Hasta ahora los paquetes se probaron en contenedores `debian:13` y en instalaciones automáticas
-en máquinas virtuales locales. Lo siguiente se confirma en las máquinas virtuales del laboratorio:
+Los paquetes se probaron en contenedores `debian:13` y en instalaciones automáticas en máquinas
+virtuales QEMU locales. Además, las pruebas de validación de esta versión se están ejecutando en las
+máquinas virtuales del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico
+x86-64-v2 ([Requisitos](01-requisitos.md#cpu)). El resultado final se publica con la versión.
+Se confirma ahí:
 
 - la batería completa de pruebas del servidor real (extensiones, llamadas, troncal, WebRTC, correo,
   port knock);

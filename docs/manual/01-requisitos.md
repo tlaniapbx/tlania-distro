@@ -14,9 +14,10 @@ prueba de concepto, no apta para producción.
 | Firmware | UEFI, UEFI con Secure Boot o BIOS |
 | Red | Ninguna durante la instalación desde la ISO; una interfaz con salida a Internet para las actualizaciones |
 
-Todas las pruebas de instalación de esta alfa se hicieron en máquinas virtuales QEMU/KVM con
-2 vCPU, 4 GB de memoria y un disco virtual de 20 GB; no se probó ningún equipo físico (ver
-[Límites conocidos](15-limites-conocidos.md)). Medido en QEMU:
+Las pruebas de instalación cuyos resultados se dan aquí se hicieron en máquinas virtuales QEMU/KVM
+con 2 vCPU, 4 GB de memoria y un disco virtual de 20 GB. Las pruebas en el laboratorio, incluida
+una fila en un procesador físico, están en curso (ver [CPU](#cpu) y
+[Límites conocidos](15-limites-conocidos.md#validación-en-curso-en-el-laboratorio)). Medido en QEMU:
 
 - Memoria: con la central en marcha quedan unos 3 GB disponibles de los 4 GB (`MemAvailable`),
   también durante 30 minutos de llamadas de prueba.
@@ -41,6 +42,12 @@ Medido en QEMU, con BIOS, UEFI y UEFI con Secure Boot:
 | `Nehalem` | x86-64-v2 (sin v3) | la instalación y las comprobaciones del sistema pasan |
 | `host` (la CPU del equipo de pruebas) | — | la instalación y todas las pruebas pasan |
 
+Las filas `qemu64` y `Nehalem` emulan el nivel de CPU. La prueba en un procesador físico x86-64-v2
+(una máquina virtual del laboratorio con el tipo de CPU `host`) está en curso; su resultado se
+publica con la versión. Un ensayo previo con la compilación 0.1.0-alpha.2 instaló el sistema y
+pasó las comprobaciones del sistema en ese procesador, pero no cuenta como resultado de esta
+versión.
+
 ## Red y puertos
 
 Después de la instalación, la central usa estos puertos. Los que abre el firewall de Tlania por
@@ -60,6 +67,6 @@ defecto se listan en [Firewall](09-firewall-fail2ban-portknock.md#puertos-defini
 ## Hardware de telefonía
 
 Para conectar líneas analógicas use una pasarela SIP (por ejemplo una Grandstream GXW410x, ver
-[Troncales](12-troncales.md)). Las tarjetas de telefonía (FXO/FXS, E1/T1) con DAHDI son
-opcionales y experimentales en esta alfa y no se han probado con puertos reales; ver
-[Límites conocidos](15-limites-conocidos.md#dahdi-opcional-y-experimental).
+[Troncales](12-troncales.md)). Las tarjetas de telefonía (FXO/FXS, E1/T1) con DAHDI
+no forman parte de esta alfa y ninguna se ha probado con puertos reales; ver
+[Límites conocidos](15-limites-conocidos.md#sin-dahdi-en-010-alpha).
