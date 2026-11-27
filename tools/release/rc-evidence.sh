@@ -13,7 +13,12 @@
 #   t19.2/<vm>/pass-1/, pass-2/                 T19.2a  battery "setup 00 01 02 03 04 05 06 11 10 09" green
 #                                               T19.2   >= 2 VMs, both passes: pages, func-a, func-b,
 #                                                       battery PASS with FAIL=0 and the expected counts
-#   t19.3/offline.txt, egress.txt, upgrade.txt  T19.3   each names "vmid N" (200-249) and "snapshot NAME"
+#   t19.2/<vm>/deferred.txt                     T19.2d  box "Verificaciones diferidas heredadas de la Fase 3":
+#                                                       >= 1 summary of lab/pve-deferred-checks.sh, each
+#                                                       "vmid N" (200-249) "snapshot installed", the five
+#                                                       checks PASS, modules = MODULES, "DEFERRED: PASS"
+#   t19.3/offline.txt, egress.txt, upgrade.txt  T19.3   each names "vmid N" (200-249) and "snapshot NAME";
+#                                                       upgrade.txt (lab/pve-apt-upgrade.sh) ends "UPGRADE: PASS"
 #   t19.4/result.txt                            T19.4   "result: ..." and "mapping-vms: 1" (non-gating, D33)
 #   t19.5/t195-summary.txt, expected-export-digest.txt
 #                                               T19.5   PASS export-identity with that digest, result GREEN
@@ -25,16 +30,16 @@
 #   t19.7/backup-restore-<UTC>-<pid>/summary.txt        "RESILIENCE: PASS", "BACKUP-RESTORE: PASS"
 # Run directories may be copies or symbolic links to the original run directories.
 # Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 363, 459, the
-# "Números esperados" table); func A is 363 since FX-25/27 and FX-84 (reason in docs/release/verify-rc-handoff.md,
+# "Números esperados" table) and MODULES (default 160, the module pages of T3.2); func A is 363 since FX-25/27 and FX-84 (reason in docs/release/verify-rc-handoff.md,
 # "Expected numbers"); any other difference needs its written reason there.
-# Output: "T19.x: PASS|FAIL|MISSING (detail)" per Verify line in plan order, then
+# Output: "T19.x: PASS|FAIL|MISSING (detail)" per Verify line (and the T19.2d box) in plan order, then
 # "RC-EVIDENCE: PASS" or "RC-EVIDENCE: FAIL (rows)". MISSING = an input file is absent; FAIL =
 # present and wrong. Exit 0 when every gating row is PASS (T19.4 never gates), 1 otherwise,
 # 2 usage.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(cd "$here/../.." && pwd)
-usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; }
 root="" tag=tlania-0.1.0-alpha.3-rc1
 while [ $# -gt 0 ]; do
     case $1 in
@@ -47,10 +52,10 @@ done
 [ -n "$root" ] || { usage >&2; exit 2; }
 [ -d "$root" ] || { echo "rc-evidence: $root is not a directory" >&2; exit 2; }
 
-PAGES=84 FUNCA=363 FUNCB=459
+PAGES=84 FUNCA=363 FUNCB=459 MODULES=160
 if [ -f "$root/expected.env" ]; then
     while IFS='=' read -r k v; do
-        case $k in PAGES|FUNCA|FUNCB) [[ $v =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;; esac
+        case $k in PAGES|FUNCA|FUNCB|MODULES) [[ $v =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;; esac
     done < "$root/expected.env"
 fi
 BATTERY="setup 00 01 02 03 04 05 06 11 10 09"
@@ -157,9 +162,34 @@ row_t192() {
     else verdict T19.2 PASS "$nvm VMs x 2 passes: pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0"; fi
 }
 
+# --- T19.2d: the deferred Phase 3 checks (lab/pve-deferred-checks.sh summary per VM) ------------
+row_t192d() {
+    local f vm v c l bad="" n=0
+    for f in "$root"/t19.2/*/deferred.txt; do
+        [ -f "$f" ] || continue
+        n=$((n + 1)) vm=$(basename "$(dirname "$f")")
+        v=$(sed -nE '1s/^vmid ([0-9]+) .*/\1/p' "$f")
+        if [ -z "$v" ]; then bad="$bad$vm names no VMID; "
+        elif [ "$v" -lt 200 ] || [ "$v" -gt 249 ]; then bad="$bad$vm VMID $v outside 200-249; "; fi
+        head -n1 "$f" | grep -qE '^vmid [0-9]+ snapshot installed ' || bad="$bad$vm not run from the snapshot installed; "
+        for c in modules news sipsettings geoip soap; do
+            l=$(grep -aE "^$c: " "$f" | tail -n1)
+            if [ -z "$l" ]; then bad="$bad$vm $c absent; "
+            elif [[ $l != "$c: PASS ("* ]]; then bad="$bad$vm $l; "; fi
+        done
+        c=$(sed -nE 's/^modules: PASS \(RESUMEN: PASS=([0-9]+) FAIL=0\)$/\1/p' "$f" | tail -n1)
+        [ -z "$c" ] || [ "$c" = "$MODULES" ] || bad="$bad$vm modules $c, expected $MODULES; "
+        l=$(grep -a '^DEFERRED: ' "$f" | tail -n1)
+        [[ $l == "DEFERRED: PASS"* ]] || bad="$bad$vm ${l:-has no DEFERRED line}; "
+    done
+    [ "$n" -gt 0 ] || { verdict T19.2d MISSING "no t19.2/<vm>/deferred.txt"; return; }
+    if [ -n "$bad" ]; then verdict T19.2d FAIL "${bad%; }"
+    else verdict T19.2d PASS "$n VM(s): modules $MODULES, news, sipsettings, geoip, soap PASS from the snapshot installed"; fi
+}
+
 # --- T19.3 ------------------------------------------------------------------------------------
 row_t193() {
-    local f v bad=""
+    local f v l bad=""
     for f in offline egress upgrade; do
         [ -f "$root/t19.3/$f.txt" ] || { verdict T19.3 MISSING "t19.3/$f.txt"; return; }
     done
@@ -171,8 +201,10 @@ row_t193() {
         grep -E '^snapshot [A-Za-z0-9_-]+' "$root/t19.3/$f.txt" | grep -qv '^snapshot skipped' ||
             bad="$bad$f.txt names no snapshot; "
     done
+    l=$(grep -a '^UPGRADE: ' "$root/t19.3/upgrade.txt" | tail -n1)
+    [[ $l == "UPGRADE: PASS"* ]] || bad="${bad}upgrade.txt ${l:-has no UPGRADE line}; "
     if [ -n "$bad" ]; then verdict T19.3 FAIL "${bad%; }"
-    else verdict T19.3 PASS "offline.txt, egress.txt, upgrade.txt each name a VMID and a snapshot"; fi
+    else verdict T19.3 PASS "offline.txt, egress.txt, upgrade.txt each name a VMID and a snapshot; UPGRADE: PASS"; fi
 }
 
 # --- T19.4 (non-gating) -----------------------------------------------------------------------
@@ -252,7 +284,7 @@ row_t197() {
     else verdict T19.7 PASS "$(basename "$s"): $n samples, rule re-evaluated by soak_eval: ${ev#SOAK: }; RESILIENCE: PASS, BACKUP-RESTORE: PASS"; fi
 }
 
-row_t191; row_t191b; row_t192a; row_t192; row_t193; row_t194; row_t195; row_t196; row_t197
+row_t191; row_t191b; row_t192a; row_t192; row_t192d; row_t193; row_t194; row_t195; row_t196; row_t197
 if [ -z "$failed_rows" ]; then echo "RC-EVIDENCE: PASS"; exit 0; fi
 echo "RC-EVIDENCE: FAIL ($failed_rows)"
 exit 1

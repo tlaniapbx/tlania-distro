@@ -1,0 +1,384 @@
+#!/usr/bin/env bash
+# Deferred Phase 3 checks on an installed lab VM (T19.2 box "Verificaciones diferidas heredadas
+# de la Fase 3": News offline T3.3, module pages T3.2, sipsettings T3.6, GeoIP map offline T3.8,
+# SOAP T3.11).
+#
+#   lab/pve-deferred-checks.sh VMID --run-dir DIR [--checks "modules news sipsettings geoip soap"]
+#                              [--snapshot installed] [--no-rollback] [--pass N]
+#   lab/pve-deferred-checks.sh --print-guest     the guest program (below), for review
+#
+# DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
+# --snapshot installed): id_ed25519, known_hosts, admin.pw (or media/firstboot.answers). Steps:
+#   1 guard     VMID 200-249 (lab_vmid_ok) and every usage check, before any call
+#   2 out dir   DIR/deferred-N/ (0700, must not exist; default N: the first free one)
+#   3 rollback  owner tag, rollback to SNAPSHOT, start, guest agent, guest IPv4 (lab/lib/pve.sh;
+#               kept in a variable, never printed). --no-rollback skips rollback, start and stop
+#               (the VM must be running); VM=<address> in the environment (vm.sh style) replaces
+#               the guest agent lookup
+#   4 checks    the guest program goes to /root/tlania-guitest-deferred/checks.sh and runs as
+#               root with CHECKS; the admin password reaches it on stdin, the database password
+#               is read on the guest (/etc/tlania.conf). PSTN is never used; the program only
+#               reads the configuration (pages, the sipsettings tables before/after, SOAP calls to
+#               an operation that does not exist); its one change is the nftables table
+#               inet guitest_offline, present only during news and geoip
+#   5 cleanup   program removed, guitest_offline dropped (also from the exit trap), VM stopped
+# Checks (guest side):
+#   modules      every menu.db page and every config.php?display= page of the enabled tlaniaPBX
+#                modules: HTTP 200, no login form, no PHP/SQL error text, no new error-log line
+#                ("RESUMEN: PASS=n FAIL=m"; tools/release/rc-evidence.sh compares n with 160)
+#   news         network blocked (a control request to the outside must fail), then the News
+#                applet answers HTTP 200 with JSON status success|error within 10 s (no hang)
+#   sipsettings  the page loads, shows the external IP field with the stored value, the detect
+#                button is disabled (empty NAT_IP_DETECTION_URL), sipsettings/pjsipsettings
+#                unchanged by the load
+#   geoip        network blocked; the map page and its homecountry lookup load, no external
+#                script and no ipwhois reference
+#   soap         per scenarios/soap.php: ?wsdl has urn:tlania:webservices and no issabel, an
+#                unauthenticated call is refused, an authenticated call of an unknown operation
+#                gets a SOAP fault ("RESUMEN: PASS=n FAIL=m")
+# DIR/deferred-N/summary: "vmid N snapshot S checks ...", one "NAME: PASS|FAIL (detail)" line per
+# check (a check without a result line is FAIL), "DEFERRED: PASS (n/n)" or "DEFERRED: FAIL (...)";
+# DIR/deferred-N/guest.log: the full guest output. Exit 0 on PASS, 1 on FAIL (a red check or a
+# failed lab step), 2 on a usage error.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+
+print_guest() {
+    cat <<'GUEST'
+#!/bin/bash
+# Deferred Phase 3 checks of lab/pve-deferred-checks.sh (T19.2). Runs as root on the guest:
+#   CHECKS="modules news sipsettings geoip soap" checks.sh     (admin password: line 1 of stdin)
+# One "NAME: PASS|FAIL (detail)" line per check, after its "PASS:"/"FAIL:" detail lines. Reads
+# the configuration only; the nftables table inet guitest_offline (new outgoing connections
+# dropped, loopback and established connections kept) exists only during news and geoip and is
+# removed on exit. Exit 0 when every check passed.
+set -uo pipefail
+BASE=${GUITEST_BASE:-https://127.0.0.1}
+WEBROOT=${GUITEST_WEBROOT:-/var/www/html}
+MENUDB=${GUITEST_MENUDB:-/var/www/db/menu.db}
+CONF=${GUITEST_TLANIA_CONF:-/etc/tlania.conf}
+LIMIT=${GUITEST_LIMIT:-10}
+CONTROL_URL=${GUITEST_CONTROL_URL:-https://github.com/}
+read -ra LOGS <<< "${GUITEST_LOGS:-/var/log/tlania-php/error.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log}"
+CHECKS=${CHECKS:-modules news sipsettings geoip soap}
+ADMIN_PW=''
+IFS= read -r ADMIN_PW || true
+W=$(mktemp -d)
+JAR=$W/jar
+failed=0
+
+offline_on() {
+    nft add table inet guitest_offline &&
+        nft add chain inet guitest_offline out '{ type filter hook output priority -10 ; policy accept ; }' &&
+        nft add rule inet guitest_offline out oifname lo accept &&
+        nft add rule inet guitest_offline out ct state established,related accept &&
+        nft add rule inet guitest_offline out counter drop
+}
+offline_off() {
+    if nft list table inet guitest_offline >/dev/null 2>&1; then nft delete table inet guitest_offline; fi
+}
+trap 'offline_off; rm -rf "$W"' EXIT
+
+verdict() { echo "$1: $2 ($3)"; [ "$2" = PASS ] || failed=1; }
+# get URL OUT [curl args]: "HTTP-CODE SECONDS" (000 when the request failed)
+get() {
+    local u=$1 o=$2
+    shift 2
+    curl -sk -b "$JAR" -c "$JAR" -o "$o" -w '%{http_code} %{time_total}' --max-time 30 "$@" "$u" || true
+}
+within() { awk -v t="$1" -v l="$LIMIT" 'BEGIN { exit !(t + 0 <= l + 0) }'; }
+login() {
+    rm -f "$JAR"
+    get "$BASE/" /dev/null >/dev/null
+    printf '%s' "$ADMIN_PW" | curl -sk -c "$JAR" -b "$JAR" -o /dev/null --max-time 30 --data-urlencode input_user=admin \
+        --data-urlencode 'input_pass@-' --data-urlencode submit_login= "$BASE/index.php" || true
+    get "$BASE/index.php" "$W/home.html" >/dev/null
+    grep -q logout=yes "$W/home.html" 2>/dev/null
+}
+dbpw() { sed -n 's/^mysqlrootpwd=//p' "$CONF" 2>/dev/null | head -n1; }
+sql() { MYSQL_PWD=$1 mariadb -N -B -u root asterisk -e "$2"; }
+logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
+count_logs() { local f; for f in "${LOGS[@]}"; do if [ -f "$f" ]; then wc -l < "$f"; else echo 0; fi; done | paste -sd' '; }
+new_log_lines() {
+    local i=0 f n before
+    read -ra before <<< "$1"
+    for f in "${LOGS[@]}"; do
+        n=${before[$i]:-0}
+        i=$((i + 1))
+        [ -f "$f" ] || continue
+        tail -n "+$((n + 1))" "$f" | grep -aE "$logpat" | sed "s|^|$(basename "$f"): |"
+    done
+}
+body_errors() {
+    grep -aoE "(Fatal error|Parse error|Warning|Notice|Deprecated)</b>:[^<]{0,160}|Uncaught [A-Za-z]+[^<]{0,120}|SQLSTATE\[[^<]{0,120}" "$1" | head -3
+}
+# page URL LABEL: one PASS:/FAIL: line; 0 when the page is clean
+page() {
+    local before r code p=() e
+    before=$(count_logs)
+    r=$(get "$1" "$W/page.html")
+    code=${r%% *}
+    [ "$code" = 200 ] || p+=("HTTP $code")
+    if grep -q 'name="input_user"' "$W/page.html" 2>/dev/null; then p+=("login form shown"); fi
+    e=$(body_errors "$W/page.html")
+    [ -z "$e" ] || p+=("page: $(tr '\n' ' ' <<<"$e")")
+    e=$(new_log_lines "$before" | head -4)
+    [ -z "$e" ] || p+=("log: $(cut -c1-220 <<<"$e" | tr '\n' ' ')")
+    if [ ${#p[@]} -eq 0 ]; then echo "PASS: page $2"; return 0; fi
+    echo "FAIL: page $2 - ${p[*]}"
+    return 1
+}
+blocked() { ! curl -s -o /dev/null --max-time 5 "$CONTROL_URL"; }
+menuitems() {
+    python3 -I -c 'import sys, xml.etree.ElementTree as E
+m = E.parse(sys.argv[1]).getroot().find("menuitems")
+print("\n".join(c.tag for c in (m if m is not None else [])))' "$1" 2>/dev/null
+}
+
+c_modules() {
+    local pw pass=0 fail=0 id name mods m item
+    pw=$(dbpw)
+    [ -n "$pw" ] || { verdict modules FAIL "no mysqlrootpwd in $CONF"; return; }
+    login || { verdict modules FAIL "admin login failed"; return; }
+    while IFS='|' read -r id _ _ name _; do
+        [ -n "$id" ] || continue
+        if page "$BASE/index.php?menu=$id" "menu=$id ($name)"; then pass=$((pass + 1)); else fail=$((fail + 1)); fi
+    done < <(sqlite3 -separator '|' "$MENUDB" "SELECT id, IdParent, Link, Name, Type FROM menu ORDER BY IdParent, id")
+    mods=$(sql "$pw" "SELECT modulename FROM modules WHERE enabled=1 ORDER BY modulename") ||
+        { verdict modules FAIL "enabled tlaniaPBX modules not readable"; return; }
+    for m in $mods; do
+        if ! [[ $m =~ ^[A-Za-z0-9_-]+$ ]] || [ ! -f "$WEBROOT/admin/modules/$m/module.xml" ]; then continue; fi
+        for item in $(menuitems "$WEBROOT/admin/modules/$m/module.xml"); do
+            [[ $item =~ ^[A-Za-z0-9_-]+$ ]] || continue
+            if page "$BASE/admin/config.php?display=$item" "display=$item ($m)"; then pass=$((pass + 1)); else fail=$((fail + 1)); fi
+        done
+    done
+    if [ "$fail" = 0 ] && [ "$pass" -gt 0 ]; then verdict modules PASS "RESUMEN: PASS=$pass FAIL=$fail"
+    else verdict modules FAIL "RESUMEN: PASS=$pass FAIL=$fail"; fi
+}
+
+c_news() {
+    local r code t st
+    login || { verdict news FAIL "admin login failed"; return; }
+    offline_on || { offline_off; verdict news FAIL "nftables table inet guitest_offline not added"; return; }
+    if ! blocked; then offline_off; verdict news FAIL "network not blocked: the control request answered"; return; fi
+    r=$(get "$BASE/index.php?menu=dashboard&applet=News&action=getContent&rawmode=yes" "$W/news.json")
+    offline_off
+    code=${r%% *} t=${r#* }
+    st=$(python3 -I -c 'import json, sys
+d = json.load(open(sys.argv[1]))
+print(d.get("status", "") + "|" + str(d.get("message", "")))' "$W/news.json" 2>/dev/null) || st='|'
+    if [ "$code" != 200 ]; then verdict news FAIL "applet HTTP $code in $t s"
+    elif ! within "$t"; then verdict news FAIL "applet took $t s, limit $LIMIT s (hang)"
+    elif [ -n "$(body_errors "$W/news.json")" ]; then verdict news FAIL "PHP error in the applet answer"
+    elif [[ ${st%%|*} != success && ${st%%|*} != error ]] || grep -qi unimplemented <<<"$st"; then
+        verdict news FAIL "applet answer is not News JSON (${st:0:120})"
+    else verdict news PASS "network blocked (control failed); applet HTTP 200 status ${st%%|*} in $t s"; fi
+}
+
+c_sipsettings() {
+    local pw before after val stored
+    pw=$(dbpw)
+    [ -n "$pw" ] || { verdict sipsettings FAIL "no mysqlrootpwd in $CONF"; return; }
+    login || { verdict sipsettings FAIL "admin login failed"; return; }
+    before=$(sql "$pw" "SELECT keyword, data FROM sipsettings ORDER BY keyword; SELECT keyword, data FROM pjsipsettings ORDER BY keyword" 2>&1 | sha256sum)
+    if ! page "$BASE/admin/config.php?display=sipsettings" "display=sipsettings"; then verdict sipsettings FAIL "page not clean"; return; fi
+    after=$(sql "$pw" "SELECT keyword, data FROM sipsettings ORDER BY keyword; SELECT keyword, data FROM pjsipsettings ORDER BY keyword" 2>&1 | sha256sum)
+    val=$(grep -aoE 'name="externip_val" value="[^"]*"' "$W/page.html" | head -n1 | sed 's/.*value="//; s/"$//')
+    stored=$(sql "$pw" "SELECT data FROM pjsipsettings WHERE keyword='externip_val' UNION ALL SELECT data FROM sipsettings WHERE keyword='externip_val'" 2>/dev/null)
+    if ! grep -aq 'name="externip_val"' "$W/page.html"; then verdict sipsettings FAIL "no external IP field"
+    elif [ -n "$val$stored" ] && ! grep -qxF -- "$val" <<<"$stored"; then verdict sipsettings FAIL "external IP field differs from the stored value"
+    elif ! grep -aqE 'id="nat-auto-configure"[^>]* disabled' "$W/page.html"; then verdict sipsettings FAIL "detect button enabled (NAT_IP_DETECTION_URL is empty on a fresh install)"
+    elif [ "$before" != "$after" ]; then verdict sipsettings FAIL "sipsettings/pjsipsettings changed by the page load"
+    else verdict sipsettings PASS "HTTP 200; external IP field present; detect button disabled; settings unchanged"; fi
+}
+
+c_geoip() {
+    local r code t bad=''
+    login || { verdict geoip FAIL "admin login failed"; return; }
+    offline_on || { offline_off; verdict geoip FAIL "nftables table inet guitest_offline not added"; return; }
+    if ! blocked; then offline_off; verdict geoip FAIL "network not blocked: the control request answered"; return; fi
+    page "$BASE/index.php?menu=sec_geoip_map" "menu=sec_geoip_map" || bad="map page not clean; "
+    cp "$W/page.html" "$W/map.html" 2>/dev/null || true
+    r=$(get "$BASE/index.php?menu=sec_geoip_map&rawmode=yes&homecountry=1" "$W/home.json")
+    offline_off
+    code=${r%% *} t=${r#* }
+    [ "$code" = 200 ] || bad="${bad}homecountry HTTP $code; "
+    within "$t" || bad="${bad}homecountry took $t s, limit $LIMIT s; "
+    if grep -aiE '<script[^>]+src="(https?:)?//' "$W/map.html" | grep -qviE '//(127\.0\.0\.1|localhost)[:/"]'; then bad="${bad}external script in the map page; "; fi
+    if grep -aqi ipwhois "$W/map.html" "$W/home.json"; then bad="${bad}ipwhois reference; "; fi
+    if [ -n "$bad" ]; then verdict geoip FAIL "${bad%; }"
+    else verdict geoip PASS "network blocked; map HTTP 200, homecountry HTTP 200 in $t s; no external script"; fi
+}
+
+c_soap() {
+    local pass=0 fail=0 f url rel r code q
+    printf '<?xml version="1.0"?><SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"><SOAP-ENV:Body><guitestNoSuchOp/></SOAP-ENV:Body></SOAP-ENV:Envelope>' > "$W/call.xml"
+    q=${ADMIN_PW//\\/\\\\}
+    q=${q//\"/\\\"}
+    (umask 077 && printf 'user = "admin:%s"\n' "$q" > "$W/auth.cfg")
+    one() { if [ "$1" = 0 ]; then echo "PASS: soap $2"; pass=$((pass + 1)); else echo "FAIL: soap $2"; fail=$((fail + 1)); fi; }
+    while IFS= read -r f; do
+        rel=${f#"$WEBROOT"/}
+        url=$BASE/$rel
+        r=$(get "$url?wsdl" "$W/wsdl.xml")
+        code=${r%% *}
+        [ "$code" = 200 ] && grep -aq 'urn:tlania:webservices' "$W/wsdl.xml" && ! grep -aqi issabel "$W/wsdl.xml"
+        one $? "$rel wsdl (HTTP $code, urn:tlania:webservices, no issabel)"
+        r=$(get "$url" "$W/anon.xml" -H 'Content-Type: text/xml; charset=utf-8' --data-binary "@$W/call.xml")
+        grep -aq UNAUTHORIZED "$W/anon.xml"
+        one $? "$rel unauthenticated call refused (HTTP ${r%% *})"
+        r=$(get "$url" "$W/auth.xml" -K "$W/auth.cfg" -H 'Content-Type: text/xml; charset=utf-8' --data-binary "@$W/call.xml")
+        code=${r%% *}
+        { [ "$code" = 200 ] || [ "$code" = 500 ]; } && grep -aq Fault "$W/auth.xml" && ! grep -aq UNAUTHORIZED "$W/auth.xml" &&
+            [ -z "$(body_errors "$W/auth.xml")" ]
+        one $? "$rel authenticated unknown operation gets a SOAP fault (HTTP $code)"
+    done < <(find "$WEBROOT/modules" -path '*/scenarios/soap.php' -type f 2>/dev/null | sort)
+    rm -f "$W/auth.cfg"
+    if [ $((pass + fail)) = 0 ]; then verdict soap FAIL "no scenarios/soap.php under $WEBROOT/modules"
+    elif [ "$fail" = 0 ]; then verdict soap PASS "RESUMEN: PASS=$pass FAIL=$fail"
+    else verdict soap FAIL "RESUMEN: PASS=$pass FAIL=$fail"; fi
+}
+
+for c in $CHECKS; do
+    case $c in
+        modules) c_modules ;; news) c_news ;; sipsettings) c_sipsettings ;; geoip) c_geoip ;; soap) c_soap ;;
+        *) verdict "$c" FAIL "unknown check" ;;
+    esac
+done
+exit "$failed"
+GUEST
+}
+
+usage() { sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; }
+die() { printf 'pve-deferred-checks: %s\n' "$*" >&2; exit 2; }
+log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
+
+[ $# -ge 1 ] || { usage >&2; exit 2; }
+case $1 in
+    -h|--help) usage; exit 0 ;;
+    --print-guest) print_guest; exit 0 ;;
+esac
+vmid=$1; shift
+# shellcheck source=lab/lib/pve.sh
+. "$here/lib/pve.sh"
+lab_vmid_ok "$vmid" || exit 2
+ALL="modules news sipsettings geoip soap"
+run="" pass="" checks=$ALL snap=installed rollback=1
+while [ $# -gt 0 ]; do
+    case $1 in
+        --no-rollback) rollback=0; shift; continue ;;
+    esac
+    [ $# -ge 2 ] || die "$1 needs a value"
+    case $1 in
+        --run-dir) run=$2 ;;
+        --checks) checks=$2 ;;
+        --snapshot) snap=$2 ;;
+        --pass) pass=$2 ;;
+        *) die "unknown option: $1" ;;
+    esac
+    shift 2
+done
+for w in $checks; do case " $ALL " in *" $w "*) ;; *) die "--checks: unknown check '$w'" ;; esac; done
+[ -n "${checks// /}" ] || die "--checks: give at least one check"
+read -ra cw <<< "$checks"
+checks="${cw[*]}"
+[[ $snap =~ ^[A-Za-z][A-Za-z0-9_-]{0,39}$ ]] || die "--snapshot: bad name '$snap'"
+{ [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] &&
+    { [ -r "$run/admin.pw" ] || [ -r "$run/media/firstboot.answers" ]; }; } ||
+    die "--run-dir DIR from lab/iso-answers.sh is required"
+run=$(cd "$run" && pwd)
+if [ -z "$pass" ]; then
+    pass=1
+    while [ -e "$run/deferred-$pass" ]; do pass=$((pass + 1)); done
+fi
+[[ $pass =~ ^[1-9][0-9]{0,2}$ ]] || die "--pass: a number from 1"
+D=$run/deferred-$pass
+[ ! -e "$D" ] || die "result directory exists: deferred-$pass"
+# jq parses the API answers (rollback, guest agent lookup)
+{ [ "$rollback" = 0 ] && [ -n "${VM:-}" ]; } || command -v jq >/dev/null || die "missing tool: jq"
+if [ -r "$run/admin.pw" ]; then adminpw=$(head -n1 "$run/admin.pw")
+else adminpw=$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' "$run/media/firstboot.answers" | head -n1); fi
+(umask 077 && mkdir "$D")
+
+if [ "$rollback" = 1 ]; then snapline="snapshot $snap"; else snapline="snapshot none (no rollback)"; fi
+addr="" started=0 stopped=0
+sshopt=(-i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new
+        -o BatchMode=yes -o LogLevel=ERROR -o ConnectTimeout=10)
+# shellcheck disable=SC2029  # the remote commands are built here from checked words on purpose
+gssh() { ssh "${sshopt[@]}" "root@$addr" "$@"; }
+guest_cleanup() {
+    [ -n "$addr" ] || return 0
+    gssh 'nft delete table inet guitest_offline 2>/dev/null; rm -rf /root/tlania-guitest-deferred' </dev/null >/dev/null 2>&1 || true
+}
+stop_vm() {
+    [ "$started" = 1 ] && [ "$stopped" = 0 ] || return 0
+    stopped=1
+    lab_vm_stop "$vmid"
+}
+cleanup() {
+    guest_cleanup
+    addr=""
+    stop_vm || true
+}
+trap cleanup EXIT
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
+
+# write_summary VERDICT: header, one line per requested check, verdict
+write_summary() {
+    local c l
+    {
+        echo "vmid $vmid $snapline checks $checks"
+        for c in $checks; do
+            l=$(grep -aE "^$c: (PASS|FAIL)( |$)" "$D/guest.log" 2>/dev/null | tail -n1 || true)
+            echo "${l:-$c: FAIL (no result from the guest)}"
+        done
+        echo "DEFERRED: $1"
+    } > "$D/summary"
+    cat "$D/summary"
+}
+red() { log "$1"; guest_cleanup; addr=""; stop_vm || true; : >> "$D/guest.log"; write_summary "FAIL (lab step: $1)"; exit 1; }
+
+if [ "$rollback" = 1 ]; then
+    log "VM $vmid: rollback to $snap"
+    lab_require_tag "$vmid" || red "owner tag check failed"
+    lab_vm_rollback "$vmid" "$snap" || red "rollback to $snap failed"
+    started=1
+    lab_vm_start "$vmid" || red "start failed"
+fi
+if [ -n "${VM:-}" ]; then
+    target=$VM
+else
+    lab_guest_agent_wait "$vmid" "${LAB_AGENT_TIMEOUT:-300}" || red "no guest agent"
+    waited=0
+    until lab_guest_addr "$vmid" 2>/dev/null; do
+        [ "$waited" -lt "${LAB_ADDR_TIMEOUT:-180}" ] || red "no guest address"
+        sleep "${LAB_POLL_INTERVAL:-3}"; waited=$((waited + ${LAB_POLL_INTERVAL:-3} + 1))
+    done
+    target=$LAB_GUEST_ADDR
+fi
+waited=0
+until ssh "${sshopt[@]}" "root@$target" true </dev/null >/dev/null 2>&1; do
+    [ "$waited" -lt "${LAB_SSH_TIMEOUT:-300}" ] || red "no SSH on the guest"
+    sleep 10; waited=$((waited + 10))
+done
+addr=$target
+
+log "checks '$checks' on VM $vmid into deferred-$pass"
+print_guest | gssh 'install -d -m 700 /root/tlania-guitest-deferred && install -m 700 /dev/stdin /root/tlania-guitest-deferred/checks.sh' \
+    >/dev/null 2>&1 || red "guest program not installed"
+set +e
+printf '%s\n' "$adminpw" | gssh "CHECKS='$checks' /root/tlania-guitest-deferred/checks.sh" > "$D/guest.log" 2>&1
+grc=$?
+set -e
+guest_cleanup
+addr=""
+stop_vm || log "stop failed"
+write_summary PASS > /dev/null
+bad=$(grep -aE '^[a-z]+: FAIL' "$D/summary" | cut -d: -f1 | paste -sd' ' | sed 's/ /, /g' || true)
+n=$(wc -w <<<"$checks")
+if [ -n "$bad" ]; then write_summary "FAIL ($bad)"; exit 1
+elif [ "$grc" != 0 ]; then write_summary "FAIL (guest program exit $grc)"; exit 1
+else write_summary "PASS ($n/$n)"; fi

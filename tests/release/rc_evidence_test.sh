@@ -47,6 +47,15 @@ stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every sui
     } > "$1/stages.txt"
     echo "== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0" > "$1/battery.log"
 }
+deferred() { # FILE [VMID] [MODULES]: the summary of lab/pve-deferred-checks.sh, all green
+    { echo "vmid ${2:-200} snapshot installed checks modules news sipsettings geoip soap"
+      echo "modules: PASS (RESUMEN: PASS=${3:-160} FAIL=0)"
+      echo "news: PASS (network blocked (control failed); applet HTTP 200 status error in 3.1 s)"
+      echo "sipsettings: PASS (HTTP 200; external IP field present; detect button disabled; settings unchanged)"
+      echo "geoip: PASS (network blocked; map HTTP 200, homecountry HTTP 200 in 0.4 s; no external script)"
+      echo "soap: PASS (RESUMEN: PASS=15 FAIL=0)"
+      echo "DEFERRED: PASS (5/5)"; } > "$1"
+}
 installrow() { # DIR FIRST-LINE CHECKS-TEXT
     mkdir -p "$1"
     printf '%s\nRESUMEN: PASS=45 FAIL=0\nresult GREEN\n' "$2" > "$1/summary.txt"
@@ -88,10 +97,11 @@ mkgreen() { # ROOT: evidence of every phase-19 Verify line, all green
     t191 "$r/t19.1"
     fzrun "$r/t19.1b/run-1"; fzrun "$r/t19.1b/run-2"
     for vm in vm200 vm202; do stagesrun "$r/t19.2/$vm/pass-1"; stagesrun "$r/t19.2/$vm/pass-2"; done
+    deferred "$r/t19.2/vm200/deferred.txt" 200
     mkdir -p "$r/t19.3"
     printf 'vmid 203 firmware bios cpu host\nRESUMEN: PASS=45 FAIL=0\nresult GREEN\nsnapshot installed (powered off)\n' > "$r/t19.3/offline.txt"
     printf 'vmid 203\nsnapshot installed\ncontrol query seen: yes\n' > "$r/t19.3/egress.txt"
-    printf 'vmid 204\nsnapshot installed\nresult GREEN\n' > "$r/t19.3/upgrade.txt"
+    printf 'vmid 204\nsnapshot installed\nsource staging suite tlania-13-testing package tlania-framework 5.0.0.49\nversion: PASS (tlania-framework 5.0.0.48 -> 5.0.0.49)\nUPGRADE: PASS\n' > "$r/t19.3/upgrade.txt"
     mkdir -p "$r/t19.4"
     printf 'result: no DAHDI in 0.1.0 alpha\nmapping-vms: 1\n' > "$r/t19.4/result.txt"
     mkdir -p "$r/t19.5"
@@ -121,8 +131,8 @@ grep -qE '^(set |here=)' <<<"$out" && bad "--help prints code after the header" 
 fresh
 run "$W/r"
 n=$(grep -cE '^T19\.[0-9a-z]+: PASS' <<<"$out")
-[ $rc -eq 0 ] && [ "$n" = 9 ] && grep -q '^RC-EVIDENCE: PASS' <<<"$out" && ok "green fixtures: 9 PASS lines, exit 0" || bad "green: rc=$rc n=$n $out"
-want="T19.1 T19.1b T19.2a T19.2 T19.3 T19.4 T19.5 T19.6 T19.7"
+[ $rc -eq 0 ] && [ "$n" = 10 ] && grep -q '^RC-EVIDENCE: PASS' <<<"$out" && ok "green fixtures: 10 PASS lines, exit 0" || bad "green: rc=$rc n=$n $out"
+want="T19.1 T19.1b T19.2a T19.2 T19.2d T19.3 T19.4 T19.5 T19.6 T19.7"
 got=$(grep -oE '^T19\.[0-9a-z]+' <<<"$out" | tr '\n' ' '); got=${got% }
 [ "$got" = "$want" ] && ok "one line per Verify line, in plan order" || bad "order: $got"
 
@@ -130,7 +140,7 @@ got=$(grep -oE '^T19\.[0-9a-z]+' <<<"$out" | tr '\n' ' '); got=${got% }
 mkdir -p "$W/empty"
 run "$W/empty"
 n=$(grep -cE '^T19\.[0-9a-z]+: MISSING' <<<"$out")
-[ $rc -eq 1 ] && [ "$n" = 9 ] && grep -q '^RC-EVIDENCE: FAIL' <<<"$out" && ok "empty root: 9 MISSING, exit 1" || bad "empty: rc=$rc n=$n $out"
+[ $rc -eq 1 ] && [ "$n" = 10 ] && grep -q '^RC-EVIDENCE: FAIL' <<<"$out" && ok "empty root: 10 MISSING, exit 1" || bad "empty: rc=$rc n=$n $out"
 
 # --- T19.4 is non-gating (D33) ------------------------------------------------------------
 fresh; rm -rf "$W/r/t19.4"
@@ -183,7 +193,29 @@ run "$W/r"; is T19.2a FAIL && ok "T19.2a the battery without the full stage orde
 fresh; rm -rf "$W/r/t19.2"
 run "$W/r"; is T19.2a MISSING && is T19.2 MISSING && ok "T19.2/T19.2a no t19.2: MISSING" || bad "T19.2 none: $(line T19.2a) $(line T19.2)"
 
+# --- T19.2d (deferred Phase 3 checks, lab/pve-deferred-checks.sh) ----------------------------
+fresh; rm "$W/r/t19.2/vm200/deferred.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2d MISSING && ok "T19.2d no deferred.txt: MISSING" || bad "T19.2d missing: rc=$rc $(line T19.2d)"
+fresh; sed -i 's/^news: PASS.*/news: FAIL (applet took 12.0 s, limit 10 s (hang))/; s/^DEFERRED: PASS.*/DEFERRED: FAIL (news)/' "$W/r/t19.2/vm200/deferred.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2d FAIL && line T19.2d | grep -q news && ok "T19.2d a red check: FAIL naming it" || bad "T19.2d red: $(line T19.2d)"
+fresh; sed -i '/^soap: /d' "$W/r/t19.2/vm200/deferred.txt"
+run "$W/r"; is T19.2d FAIL && line T19.2d | grep -q soap && ok "T19.2d a check line absent (summary still PASS): FAIL" || bad "T19.2d absent: $(line T19.2d)"
+fresh; deferred "$W/r/t19.2/vm200/deferred.txt" 200 84
+run "$W/r"; is T19.2d FAIL && line T19.2d | grep -q 'modules 84, expected 160' && ok "T19.2d module pages 84 with 160 expected: FAIL" || bad "T19.2d count: $(line T19.2d)"
+fresh; deferred "$W/r/t19.2/vm200/deferred.txt" 200 84; echo 'MODULES=84' > "$W/r/expected.env"
+run "$W/r"; is T19.2d PASS && ok "T19.2d expected.env MODULES=84 (recorded reason): PASS" || bad "T19.2d override: $(line T19.2d)"
+fresh; deferred "$W/r/t19.2/vm202/deferred.txt" 150
+run "$W/r"; is T19.2d FAIL && line T19.2d | grep -q 'outside 200-249' && ok "T19.2d a VMID outside 200-249: FAIL" || bad "T19.2d vmid: $(line T19.2d)"
+fresh; sed -i 's/^vmid 200 snapshot installed/vmid 200 snapshot none (no rollback)/' "$W/r/t19.2/vm200/deferred.txt"
+run "$W/r"; is T19.2d FAIL && line T19.2d | grep -q snapshot && ok "T19.2d a run without the installed snapshot: FAIL" || bad "T19.2d snapshot: $(line T19.2d)"
+fresh; deferred "$W/r/t19.2/vm202/deferred.txt" 202
+run "$W/r"; is T19.2d PASS && line T19.2d | grep -q '2 VM' && is T19.2 PASS && ok "T19.2d both VMs green: PASS (T19.2 unaffected by the files)" || bad "T19.2d two: $(line T19.2d) $(line T19.2)"
+
 # --- T19.3 --------------------------------------------------------------------------------
+fresh; sed -i '/^UPGRADE: /d' "$W/r/t19.3/upgrade.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.3 FAIL && line T19.3 | grep -q 'UPGRADE' && ok "T19.3 upgrade.txt without UPGRADE: PASS: FAIL" || bad "T19.3 upgrade line: $(line T19.3)"
+fresh; sed -i 's/^UPGRADE: PASS/UPGRADE: FAIL (data)/' "$W/r/t19.3/upgrade.txt"
+run "$W/r"; is T19.3 FAIL && line T19.3 | grep -q 'UPGRADE: FAIL (data)' && ok "T19.3 a red upgrade: FAIL with its verdict" || bad "T19.3 upgrade red: $(line T19.3)"
 fresh; sed -i '/^snapshot/d' "$W/r/t19.3/upgrade.txt"
 run "$W/r"; is T19.3 FAIL && line T19.3 | grep -q upgrade.txt && ok "T19.3 a result file without its snapshot: FAIL" || bad "T19.3 snap: $(line T19.3)"
 fresh; sed -i 's/^vmid 203$/vmid 150/' "$W/r/t19.3/egress.txt"
