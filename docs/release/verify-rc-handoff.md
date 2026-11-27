@@ -134,7 +134,8 @@ must never print a secret file.
 
 ```text
 ROOT/
-  expected.env                 optional: PAGES= FUNCA= FUNCB= MODULES= (only with a reason in battery-lab-rc1.md)
+  expected.env                 optional: PAGES= FUNCA= FUNCB= MODULES= (only with a reason in battery-lab-rc1.md);
+                               TESTS_REF=<rc tag> (every suite must come from that tag, section 5)
   t19.1/verify.tsv             probe output (section 3)
   t19.1/rc-commits.tsv         lab/rc-commits.tsv at the rc tag
   t19.1b/run-1/  run-2/        run-from-zero[-qemu].sh --out: run-timings.tsv, run-from-zero.log,
@@ -168,10 +169,10 @@ Summary lines by script:
 |---|---|---|
 | `lab/qemu-iso-install.sh` | `RUN/summary.txt` | `local qemu firmware F cpu C`, `checks: RESUMEN: PASS=n FAIL=0`, `inventory (...): RESUMEN ...`, the `stages.txt` lines, `result GREEN|RED` (F8: `failure class: harness/firmware`) |
 | `lab/pve-iso-install.sh` | `RUN/summary.txt` (+ `RUN/stages.txt`) | `vmid N firmware F cpu C`, `RESUMEN: PASS=n FAIL=0`, `result GREEN|RED` (written before the stages), `stages S rc=N`, `snapshot NAME (powered off)` or `snapshot skipped (...)` |
-| `lab/qemu-iso-stages.sh` | `RUN/stages.txt` | `pages: PASS|FAIL ... (RESUMEN: ...) [s]`, `func-a: ...`, `func-b: ...`, `battery (STAGES): PASS|FAIL ... (== stages ...: setup=0 ...) [s]` |
+| `lab/qemu-iso-stages.sh` | `RUN/stages.txt` | `tests-ref REF tlania-distro SHA tlaniaPBX SHA tlania-security SHA|none` (first line of each run: the revision of the suites, `--tests-ref`), `pages: PASS|FAIL ... (RESUMEN: ...) [s]`, `func-a: ...`, `func-b: ...`, `battery (STAGES): PASS|FAIL ... (== stages ...: setup=0 ...) [s]` |
 | `lab/qemu-migrate.sh` | `RUN/t195-summary.txt` | `PASS|FAIL export-identity: ...`, `PASS|FAIL R1..R18`, `PASS pages: 84/0`, `PASS battery 00 02 03 05 06 11 10: ...`, last line `result GREEN|RED` |
-| `lab/pve-deferred-checks.sh` | `RUN/deferred-N/summary` | `vmid N snapshot S checks ...`, one `NAME: PASS|FAIL (detail)` per check, `DEFERRED: PASS (n/n)|FAIL (...)` |
-| `lab/pve-apt-upgrade.sh` | `RUN/upgrade-VMID-SNAPSHOT.txt` | `vmid N`, `snapshot NAME`, `source staging|local suite S package P V`, one `NAME: PASS|FAIL (detail)` per check, the `stages.txt` lines, `UPGRADE: PASS|FAIL (...)` |
+| `lab/pve-deferred-checks.sh` | `RUN/deferred-N/summary` | `vmid N snapshot S checks ...`, `tests-ref REF tlania-distro SHA` (REF `worktree` without `--tests-ref`), one `NAME: PASS|FAIL (detail)` per check, `DEFERRED: PASS (n/n)|FAIL (...)` |
+| `lab/pve-apt-upgrade.sh` | `RUN/upgrade-VMID-SNAPSHOT.txt` | `vmid N`, `snapshot NAME`, `source staging|local suite S package P V`, the `tests-ref` line, one `NAME: PASS|FAIL (detail)` per check, the `stages.txt` lines, `UPGRADE: PASS|FAIL (...)` |
 | `lab/backup-restore.sh` | `DST/backup-restore-<UTC>-<pid>/summary.txt` | one line per step, `BACKUP-RESTORE: PASS|FAIL (steps)` |
 | `lab/soak.sh` | `RUN/soak-<UTC>/result.txt` | `rule <item>: PASS|FAIL`, `SOAK: PASS (n samples over s s)` |
 | `lab/resilience.sh` | `RUN/resilience-<UTC>/summary.txt` | one line per event and step, `RESILIENCE: PASS|FAIL (...)` |
@@ -193,6 +194,14 @@ T19.2 box of the deferred Phase 3 checks). Each line is
   It also refuses a rule with `min_samples` below 280, and needs `RESILIENCE: PASS` and
   `BACKUP-RESTORE: PASS` in the newest `resilience-*` and `backup-restore-*` summaries.
 - Run directories under ROOT may be copies or symbolic links; both are read alike.
+- With `TESTS_REF=<rc tag>` in `ROOT/expected.env`, every pass `stages.txt` (T19.2a, T19.2),
+  every `deferred.txt` (T19.2d), `egress.txt` and `upgrade.txt` (T19.3) needs a `tests-ref` line
+  naming that tag, and each commit it names for tlaniaPBX, tlania-distro or tlania-security must
+  equal that repository's row in `t19.1/rc-commits.tsv` (when the row exists). The lab scripts
+  record the line; pass `--tests-ref <rc tag>` (or `TLANIA_TESTS_REF=<rc tag>`) to
+  `lab/pve-battery.sh`, `lab/pve-iso-install.sh --stages`, `lab/pve-egress.sh`,
+  `lab/pve-deferred-checks.sh` and `lab/pve-apt-upgrade.sh`. Without it the suites come from
+  tlania-distro `HEAD` and tlaniaPBX `debian13`, and the line says so.
 - Test: `bash tests/release/rc_evidence_test.sh` (fixture run directories, no network).
 
 The checker is a summary for the orchestrator. The verifier still re-derives each row from
@@ -243,6 +252,12 @@ Commit SHAs before L176 refer to the pre-rewrite history.
 - T19.3 `egress.txt` comes from `lab/pve-egress.sh` and `upgrade.txt` from `lab/pve-apt-upgrade.sh`;
   both write `vmid N` and `snapshot NAME`. The upgrade needs a staging suite (or a local lab
   repository) holding one rebuilt package at a higher version than the rc.
+  `lab/make-upgrade-repo.sh --out DIR --pool <rc pool>` (default package `tlania-agenda`: small,
+  arch-all, its files under `/var/www/html` activate the framework trigger the `trigger` check
+  counts) rebuilds it as `VERSION+rc1.upg1` into `DIR/repo`, signed by a throwaway lab key
+  (`DIR/keyring.pgp`; the private half is deleted), and prints the arguments to pass on:
+  `--local-repo DIR/repo --keyring DIR/keyring.pgp --package PKG --version VERSION+rc1.upg1`.
+  Test: `bash lab/tests/make_upgrade_repo_test.sh` (offline; apt reads the repository when present).
 - Module pages "160/160" (T3.2): the plan's number comes from the earlier reference VM; the
   deferred `modules` check counts every `menu.db` page plus every `config.php?display=` page of
   the enabled tlaniaPBX modules. A different count on the rc needs its reason recorded and

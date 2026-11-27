@@ -143,6 +143,51 @@ export FAKE_CURL_CODE=500 FAKE_CURL_BODY='{"data":null}'
 lab_api GET /nodes/$FAKE_NODE/qemu/220/config >/dev/null 2>&1 && bad "HTTP 500 returns non-zero" || ok "HTTP 500 returns non-zero"
 unset FAKE_CURL_CODE
 
+# --- an API error is never an empty success (lab readiness check, 2026-11-27) ---------------
+reset
+out=$(FAKE_CURL_CODE=500 lab_vm_status 249 2>/dev/null); rc=$?
+[ "$rc" != 0 ] && [ -z "$out" ] && ok "lab_vm_status: an API error (missing VMID) returns non-zero, prints nothing" ||
+    bad "lab_vm_status on an API error (rc $rc, out '$out')"
+reset
+out=$( (set +o pipefail; FAKE_CURL_CODE=500 lab_vm_status 249) 2>/dev/null); rc=$?
+[ "$rc" != 0 ] && [ -z "$out" ] && ok "lab_vm_status: non-zero also in a caller without pipefail" || bad "lab_vm_status without pipefail (rc $rc, out '$out')"
+reset
+out=$(FAKE_CURL_CODE=200 FAKE_CURL_BODY='{"data":{"status":"running"}}' lab_vm_status 249 2>/dev/null); rc=$?
+[ "$rc" = 0 ] && [ "$out" = running ] && ok "lab_vm_status: the power state on success" || bad "lab_vm_status on success (rc $rc, out '$out')"
+reset
+err=$( (set +o pipefail; FAKE_CURL_CODE=500 lab_require_tag 249) 2>&1 >/dev/null); rc=$?
+[ "$rc" != 0 ] && grep -q 'API error 500' <<<"$err" && ! grep -q 'has no' <<<"$err" &&
+    ok "lab_require_tag: an API error is reported as such, not as a missing tag" || bad "lab_require_tag on an API error (rc $rc: $err)"
+
+# --- the read-only readiness GETs: snapshot list and storage content -------------------------
+# allowed: curl is reached with GET and the exact path
+allowed() { # NAME PATH
+    reset
+    if lab_api GET "$2" >/dev/null 2>&1 && grep -q "^curl .*-X GET .*/api2/json$2 " <(calls | sed 's/$/ /'); then ok "$1: allowed"
+    else bad "$1: allowed ($(calls | tr '\n' ';'))"; fi
+}
+export FAKE_CURL_BODY='{"data":[]}'
+allowed "GET snapshot list of 249" "/nodes/$FAKE_NODE/qemu/249/snapshot"
+allowed "GET storage content" "/nodes/$FAKE_NODE/storage/isostore/content"
+allowed "GET storage content ?content=iso" "/nodes/$FAKE_NODE/storage/isostore/content?content=iso"
+allowed "GET storage content ?vmid=200" "/nodes/$FAKE_NODE/storage/diskstore/content?vmid=200"
+allowed "GET storage content ?content=images&vmid=220" "/nodes/$FAKE_NODE/storage/diskstore/content?content=images&vmid=220"
+refused "GET snapshot list of 150" lab_api GET /nodes/$FAKE_NODE/qemu/150/snapshot
+refused "GET snapshot list of 250" lab_api GET /nodes/$FAKE_NODE/qemu/250/snapshot
+refused "POST snapshot (create) is not on the allowlist" lab_api POST /nodes/$FAKE_NODE/qemu/220/snapshot
+refused "GET snapshot list with a query" lab_api GET "/nodes/$FAKE_NODE/qemu/220/snapshot?vmid=150"
+refused "GET storage content ?vmid=150" lab_api GET "/nodes/$FAKE_NODE/storage/diskstore/content?vmid=150"
+refused "GET storage content ?vmid=220&vmid=150" lab_api GET "/nodes/$FAKE_NODE/storage/diskstore/content?vmid=220&vmid=150"
+refused "GET storage content ?content=backup" lab_api GET "/nodes/$FAKE_NODE/storage/diskstore/content?content=backup"
+refused "GET storage content ?content=iso&content=iso" lab_api GET "/nodes/$FAKE_NODE/storage/isostore/content?content=iso&content=iso"
+refused "GET storage content of a volume" lab_api GET "/nodes/$FAKE_NODE/storage/diskstore/content/vm-150-disk-0"
+refused "GET storage content, storage name with digits" lab_api GET "/nodes/$FAKE_NODE/storage/vm150/content"
+refused "POST storage content" lab_api POST "/nodes/$FAKE_NODE/storage/isostore/content"
+refused "GET storage content with a curl argument" lab_api GET "/nodes/$FAKE_NODE/storage/isostore/content" -d vmid=150
+refused "GET storage content ?content=*" lab_api GET "/nodes/$FAKE_NODE/storage/isostore/content?content=*"
+refused "GET storage content ?refused "GET storage content with a curl argument" lab_api GET "/nodes/$FAKE_NODE/storage/isostore/content" -d vmid=150content=iso" lab_api GET "/nodes/$FAKE_NODE/storage/isostore/content?&content=iso"
+unset FAKE_CURL_BODY
+
 reset
 # addresses built at run time: the T19.1b files carry no address literal (checked below)
 lo4=$(printf '%d.%d.%d.%d' 127 0 0 1)

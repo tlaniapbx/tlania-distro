@@ -32,6 +32,12 @@
 # Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 363, 459, the
 # "Números esperados" table) and MODULES (default 160, the module pages of T3.2); func A is 363 since FX-25/27 and FX-84 (reason in docs/release/verify-rc-handoff.md,
 # "Expected numbers"); any other difference needs its written reason there.
+# ROOT/expected.env may also set TESTS_REF (the rc tag): then every run that took suites from git
+# (t19.2 pass stages.txt, t19.2 deferred.txt, t19.3 egress.txt and upgrade.txt) must carry a
+# "tests-ref TESTS_REF ..." line (lab/qemu-iso-stages.sh --tests-ref, lab/pve-deferred-checks.sh
+# --tests-ref), and each commit it names for tlaniaPBX, tlania-distro or tlania-security must be
+# that repository's commit in t19.1/rc-commits.tsv when that file has a row for it; T19.2a counts
+# only passes that satisfy it. Without TESTS_REF those lines are not judged.
 # Output: "T19.x: PASS|FAIL|MISSING (detail)" per Verify line (and the T19.2d box) in plan order, then
 # "RC-EVIDENCE: PASS" or "RC-EVIDENCE: FAIL (rows)". MISSING = an input file is absent; FAIL =
 # present and wrong. Exit 0 when every gating row is PASS (T19.4 never gates), 1 otherwise,
@@ -39,7 +45,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(cd "$here/../.." && pwd)
-usage() { sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; }
 root="" tag=tlania-0.1.0-alpha.3-rc1
 while [ $# -gt 0 ]; do
     case $1 in
@@ -52,12 +58,37 @@ done
 [ -n "$root" ] || { usage >&2; exit 2; }
 [ -d "$root" ] || { echo "rc-evidence: $root is not a directory" >&2; exit 2; }
 
-PAGES=84 FUNCA=363 FUNCB=459 MODULES=160
+PAGES=84 FUNCA=363 FUNCB=459 MODULES=160 TESTS_REF=""
 if [ -f "$root/expected.env" ]; then
     while IFS='=' read -r k v; do
-        case $k in PAGES|FUNCA|FUNCB|MODULES) [[ $v =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;; esac
+        case $k in
+            PAGES|FUNCA|FUNCB|MODULES) [[ $v =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;;
+            TESTS_REF)
+                { [[ $v =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]*$ ]] && [[ $v != *..* ]]; } ||
+                    { echo "rc-evidence: expected.env: bad TESTS_REF '$v'" >&2; exit 2; }
+                TESTS_REF=$v ;;
+        esac
     done < "$root/expected.env"
 fi
+# tests_ref_bad FILE LABEL: empty when TESTS_REF is unset or FILE's last tests-ref line names it
+# (and, per repository with a row in t19.1/rc-commits.tsv, that row's commit); else the problem
+tests_ref_bad() {
+    local l ref repo want got c=$root/t19.1/rc-commits.tsv bad=""
+    [ -n "$TESTS_REF" ] || return 0
+    l=$(grep -a '^tests-ref ' "$1" 2>/dev/null | tail -n1)
+    [ -n "$l" ] || { echo "$2 names no tests-ref"; return; }
+    ref=$(awk '{ print $2 }' <<<"$l")
+    [ "$ref" = "$TESTS_REF" ] || { echo "$2 tests-ref $ref, expected $TESTS_REF"; return; }
+    [ -f "$c" ] || return 0
+    for repo in tlania-distro tlaniaPBX tlania-security; do
+        want=$(awk -F'\t' -v r="$repo" '$1 == r { print $3; exit }' "$c")
+        [ -n "$want" ] || continue
+        got=$(awk -v r="$repo" '{ for (i = 3; i < NF; i++) if ($i == r) { print $(i + 1); exit } }' <<<"$l")
+        # a repository the line does not name (deferred.txt names tlania-distro only) is not judged
+        [ -z "$got" ] || [ "$got" = "$want" ] || bad="$bad$2 $repo ${got:0:12}, rc-commits ${want:0:12}; "
+    done
+    [ -z "$bad" ] || echo "${bad%; }"
+}
 BATTERY="setup 00 01 02 03 04 05 06 11 10 09"
 failed_rows=""
 # verdict ROW STATUS DETAIL [nongating]
@@ -129,13 +160,13 @@ row_t192a() {
     # shellcheck disable=SC2015  # C must run when either test fails
     [ -d "$root/t19.2" ] && [ -n "$(passes)" ] || { verdict T19.2a MISSING "no t19.2/<vm>/pass-N"; return; }
     while IFS= read -r p; do
-        [ -f "$p/stages.txt" ] && battery_ok "$p/stages.txt" && n=$((n + 1))
+        [ -f "$p/stages.txt" ] && battery_ok "$p/stages.txt" && [ -z "$(tests_ref_bad "$p/stages.txt" x)" ] && n=$((n + 1))
     done < <(passes)
-    if [ "$n" -gt 0 ]; then verdict T19.2a PASS "battery '$BATTERY' green in $n pass(es)"
-    else verdict T19.2a FAIL "no pass with the battery '$BATTERY' green"; fi
+    if [ "$n" -gt 0 ]; then verdict T19.2a PASS "battery '$BATTERY' green in $n pass(es)${TESTS_REF:+ from $TESTS_REF}"
+    else verdict T19.2a FAIL "no pass with the battery '$BATTERY' green${TESTS_REF:+ from $TESTS_REF}"; fi
 }
 row_t192() {
-    local vm p f l c k s bad="" nvm=0 rel
+    local vm p f l c k s t bad="" nvm=0 rel
     [ -d "$root/t19.2" ] || { verdict T19.2 MISSING "no t19.2"; return; }
     for vm in "$root"/t19.2/*/; do
         [ -d "$vm" ] || continue
@@ -157,16 +188,17 @@ row_t192() {
                 fi
             done
             battery_ok "$f" || bad="$bad$rel battery red or not '$BATTERY'; "
+            t=$(tests_ref_bad "$f" "$rel"); [ -z "$t" ] || bad="$bad$t; "
         done
     done
     [ "$nvm" -ge 2 ] || bad="${bad}$nvm VM, 2 expected (attended and unattended); "
     if [ -n "$bad" ]; then verdict T19.2 FAIL "${bad%; }"
-    else verdict T19.2 PASS "$nvm VMs x 2 passes: pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0"; fi
+    else verdict T19.2 PASS "$nvm VMs x 2 passes: pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0${TESTS_REF:+, every suite from $TESTS_REF}"; fi
 }
 
 # --- T19.2d: the deferred Phase 3 checks (lab/pve-deferred-checks.sh summary per VM) ------------
 row_t192d() {
-    local f vm v c l bad="" n=0
+    local f vm v c l t bad="" n=0
     for f in "$root"/t19.2/*/deferred.txt; do
         [ -f "$f" ] || continue
         n=$((n + 1)) vm=$(basename "$(dirname "$f")")
@@ -183,6 +215,7 @@ row_t192d() {
         [ -z "$c" ] || [ "$c" = "$MODULES" ] || bad="$bad$vm modules $c, expected $MODULES; "
         l=$(grep -a '^DEFERRED: ' "$f" | tail -n1)
         [[ $l == "DEFERRED: PASS"* ]] || bad="$bad$vm ${l:-has no DEFERRED line}; "
+        t=$(tests_ref_bad "$f" "$vm"); [ -z "$t" ] || bad="$bad$t; "
     done
     [ "$n" -gt 0 ] || { verdict T19.2d MISSING "no t19.2/<vm>/deferred.txt"; return; }
     if [ -n "$bad" ]; then verdict T19.2d FAIL "${bad%; }"
@@ -191,7 +224,7 @@ row_t192d() {
 
 # --- T19.3 ------------------------------------------------------------------------------------
 row_t193() {
-    local f v l bad=""
+    local f v l t bad=""
     for f in offline egress upgrade; do
         [ -f "$root/t19.3/$f.txt" ] || { verdict T19.3 MISSING "t19.3/$f.txt"; return; }
     done
@@ -202,6 +235,9 @@ row_t193() {
         # pve-iso-install.sh writes "snapshot skipped (reason)" when it took none
         grep -E '^snapshot [A-Za-z0-9_-]+' "$root/t19.3/$f.txt" | grep -qv '^snapshot skipped' ||
             bad="$bad$f.txt names no snapshot; "
+    done
+    for f in egress upgrade; do
+        t=$(tests_ref_bad "$root/t19.3/$f.txt" "$f.txt"); [ -z "$t" ] || bad="$bad$t; "
     done
     l=$(grep -a '^UPGRADE: ' "$root/t19.3/upgrade.txt" | tail -n1)
     [[ $l == "UPGRADE: PASS"* ]] || bad="${bad}upgrade.txt ${l:-has no UPGRADE line}; "

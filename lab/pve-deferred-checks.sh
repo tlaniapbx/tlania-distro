@@ -4,7 +4,7 @@
 # SOAP T3.11).
 #
 #   lab/pve-deferred-checks.sh VMID --run-dir DIR [--checks "modules news sipsettings geoip soap"]
-#                              [--snapshot installed] [--no-rollback] [--pass N]
+#                              [--snapshot installed] [--no-rollback] [--pass N] [--tests-ref REF]
 #   lab/pve-deferred-checks.sh --print-guest     the guest program (below), for review
 #
 # DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
@@ -15,7 +15,10 @@
 #               kept in a variable, never printed). --no-rollback skips rollback, start and stop
 #               (the VM must be running); VM=<address> in the environment (vm.sh style) replaces
 #               the guest agent lookup
-#   4 checks    the guest program goes to /root/tlania-guitest-deferred/checks.sh and runs as
+#   4 checks    the guest program (from this script; with --tests-ref REF, default
+#               TLANIA_TESTS_REF, from lab/pve-deferred-checks.sh of tlania-distro at REF, the rc
+#               tag: TLANIA_DISTRO_REPO or this checkout, resolved before any call) goes to
+#               /root/tlania-guitest-deferred/checks.sh and runs as
 #               root with CHECKS; the admin password reaches it on stdin, the database password
 #               is read on the guest (/etc/tlania.conf). PSTN is never used; the program only
 #               reads the configuration (pages, the sipsettings tables before/after, SOAP calls to
@@ -36,7 +39,9 @@
 #   soap         per scenarios/soap.php: ?wsdl has urn:tlania:webservices and no issabel, an
 #                unauthenticated call is refused, an authenticated call of an unknown operation
 #                gets a SOAP fault ("RESUMEN: PASS=n FAIL=m")
-# DIR/deferred-N/summary: "vmid N snapshot S checks ...", one "NAME: PASS|FAIL (detail)" line per
+# DIR/deferred-N/summary: "vmid N snapshot S checks ...", "tests-ref REF tlania-distro SHA" (REF
+# "worktree" without --tests-ref: SHA is the checkout's HEAD, "+modified" when this script differs
+# from it, "unknown" outside git), one "NAME: PASS|FAIL (detail)" line per
 # check (a check without a result line is FAIL), "DEFERRED: PASS (n/n)" or "DEFERRED: FAIL (...)";
 # DIR/deferred-N/guest.log: the full guest output. Exit 0 on PASS, 1 on FAIL (a red check or a
 # failed lab step), 2 on a usage error.
@@ -250,7 +255,7 @@ exit "$failed"
 GUEST
 }
 
-usage() { sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,47p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'pve-deferred-checks: %s\n' "$*" >&2; exit 2; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 
@@ -265,6 +270,7 @@ vmid=$1; shift
 lab_vmid_ok "$vmid" || exit 2
 ALL="modules news sipsettings geoip soap"
 run="" pass="" checks=$ALL snap=installed rollback=1
+tests_ref=${TLANIA_TESTS_REF:-} tests_ref_set=${TLANIA_TESTS_REF:+1}
 while [ $# -gt 0 ]; do
     case $1 in
         --no-rollback) rollback=0; shift; continue ;;
@@ -275,6 +281,7 @@ while [ $# -gt 0 ]; do
         --checks) checks=$2 ;;
         --snapshot) snap=$2 ;;
         --pass) pass=$2 ;;
+        --tests-ref) tests_ref=$2; tests_ref_set=1 ;;
         *) die "unknown option: $1" ;;
     esac
     shift 2
@@ -284,6 +291,24 @@ for w in $checks; do case " $ALL " in *" $w "*) ;; *) die "--checks: unknown che
 read -ra cw <<< "$checks"
 checks="${cw[*]}"
 [[ $snap =~ ^[A-Za-z][A-Za-z0-9_-]{0,39}$ ]] || die "--snapshot: bad name '$snap'"
+# the guest program and its recorded source, settled before any call
+distro_repo=${TLANIA_DISTRO_REPO:-$(dirname "$here")}
+if [ -n "$tests_ref_set" ]; then
+    lab_ref_ok "$tests_ref" || die "--tests-ref: bad revision"
+    src_sha=$(git -C "$distro_repo" rev-parse -q --verify "$tests_ref^{commit}" 2>/dev/null) ||
+        die "--tests-ref: tlania-distro has no revision '$tests_ref'"
+    # the heredoc of print_guest in the script at that revision (read, never run)
+    guest_prog=$(git -C "$distro_repo" show "$src_sha:lab/pve-deferred-checks.sh" 2>/dev/null |
+        awk '$0 == "GUEST" { exit } go { print } $0 == "    cat <<'"'GUEST'"'" { go = 1 }') || guest_prog=''
+    [ -n "$guest_prog" ] || die "--tests-ref: no guest program in lab/pve-deferred-checks.sh at '$tests_ref'"
+    src_line="tests-ref $tests_ref tlania-distro $src_sha"
+else
+    guest_prog=$(print_guest)
+    src_sha=$(git -C "$distro_repo" rev-parse -q --verify 'HEAD^{commit}' 2>/dev/null) || src_sha=unknown
+    if [ "$src_sha" != unknown ] && ! git -C "$distro_repo" show "HEAD:lab/pve-deferred-checks.sh" 2>/dev/null |
+        cmp -s - "$here/pve-deferred-checks.sh"; then src_sha=$src_sha+modified; fi
+    src_line="tests-ref worktree tlania-distro $src_sha"
+fi
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] &&
     { [ -r "$run/admin.pw" ] || [ -r "$run/media/firstboot.answers" ]; }; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
@@ -331,6 +356,7 @@ write_summary() {
     local c l
     {
         echo "vmid $vmid $snapline checks $checks"
+        echo "$src_line"
         for c in $checks; do
             l=$(grep -aE "^$c: (PASS|FAIL)( |$)" "$D/guest.log" 2>/dev/null | tail -n1 || true)
             echo "${l:-$c: FAIL (no result from the guest)}"
@@ -367,7 +393,7 @@ done
 addr=$target
 
 log "checks '$checks' on VM $vmid into deferred-$pass"
-print_guest | gssh 'install -d -m 700 /root/tlania-guitest-deferred && install -m 700 /dev/stdin /root/tlania-guitest-deferred/checks.sh' \
+printf '%s\n' "$guest_prog" | gssh 'install -d -m 700 /root/tlania-guitest-deferred && install -m 700 /dev/stdin /root/tlania-guitest-deferred/checks.sh' \
     >/dev/null 2>&1 || red "guest program not installed"
 set +e
 printf '%s\n' "$adminpw" | gssh "CHECKS='$checks' /root/tlania-guitest-deferred/checks.sh" > "$D/guest.log" 2>&1

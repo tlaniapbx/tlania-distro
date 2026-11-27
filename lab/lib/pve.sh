@@ -29,6 +29,8 @@
 #                                    off the API allowlist); the host's output is discarded
 #   lab_guest_agent_wait VMID [timeout]  until the guest agent answers a ping
 #   lab_guest_addr VMID              first global IPv4 of the guest (agent) -> LAB_GUEST_ADDR
+#   lab_ref_ok REF                   0 for a git branch, tag or commit name usable as --tests-ref
+#                                    (no option, no "..", no blank or shell character)
 #   lab_iso_upload FILE SHA256 [STORAGE]  upload to the ISO storage (recipe 4); Proxmox checks
 #                                    the sha256 after the transfer (checksum-algorithm=sha256)
 # Tunables: LAB_POLL_INTERVAL (seconds, default 3), LAB_ISO_STORAGE (default: PVE_TEST_STORAGE_ISO
@@ -52,6 +54,12 @@ lab_vmid_ok() {
     return 1
 }
 
+lab_ref_ok() {
+    [[ ${1-} =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]*$ ]] && [[ $1 != *..* ]] && return 0
+    _lab_err "refused revision '${1-}': a branch, tag or commit name"
+    return 1
+}
+
 # _lab_upid_ok UPID: well-formed task id; a numeric id field is a VMID and goes through the guard.
 _lab_upid_ok() {
     local u=$1 id
@@ -66,13 +74,16 @@ _lab_upid_ok() {
 # lab_api accepts ONLY the calls the T19.1b helpers make (allowlist, checked before the
 # environment file is read):
 #   GET  /nodes/<node>/qemu/<vmid>/config | status/current | agent/network-get-interfaces
+#   GET  /nodes/<node>/qemu/<vmid>/snapshot          (snapshot list, readiness checks)
+#   GET  /nodes/<node>/storage/<storage>/content[?Q] (volume list, readiness checks); Q holds at
+#        most content=iso|images and vmid=<vmid>, each once, joined by &
 #   GET  /nodes/<node>/tasks/<raw UPID>/status
 #   POST /nodes/<node>/qemu/<vmid>/status/start | agent/ping
 #   POST /nodes/<node>/qemu/<vmid>/snapshot/<name>/rollback
 #   POST /nodes/<node>/storage/<storage>/upload   with exactly --form-string content=iso,
 #        --form-string checksum-algorithm=sha256, --form-string checksum=<sha256> and
 #        -F filename=@<absolute .iso path>
-# No query string, no other method, no other curl argument (no -d, -K, -H, extra URL...).
+# No other query string, no other method, no other curl argument (no -d, -K, -H, extra URL...).
 # <vmid> goes through lab_vmid_ok, the UPID through _lab_upid_ok; <name> and <storage> hold no
 # digits, so no number reaches the host unchecked. <node> must equal PVE_NODE (checked after load).
 _LAB_RE_NODE='[A-Za-z][A-Za-z0-9.-]{0,62}'
@@ -83,9 +94,12 @@ _lab_route_ok() {
     local m=$1 p=$2 n=$_LAB_RE_NODE nm=$_LAB_RE_NAME upload=0
     shift 2
     _LAB_ROUTE_NODE=''
-    if [ "$m" = GET ] && [[ $p =~ ^/nodes/($n)/qemu/([^/]+)/(config|status/current|agent/network-get-interfaces)$ ]]; then
+    if [ "$m" = GET ] && [[ $p =~ ^/nodes/($n)/qemu/([^/]+)/(config|status/current|agent/network-get-interfaces|snapshot)$ ]]; then
         _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
         lab_vmid_ok "${BASH_REMATCH[2]}" || return 1
+    elif [ "$m" = GET ] && [[ $p =~ ^/nodes/($n)/storage/($nm)/content(\?([^/]*))?$ ]]; then
+        _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
+        _lab_content_query_ok "${BASH_REMATCH[4]}" || { _lab_err "refused query on $m $p"; return 1; }
     elif [ "$m" = GET ] && [[ $p =~ ^/nodes/($n)/tasks/([^/]+)/status$ ]]; then
         _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
         _lab_upid_ok "${BASH_REMATCH[2]}" || return 1
@@ -107,6 +121,22 @@ _lab_route_ok() {
         return 0
     fi
     _lab_upload_args_ok "$@" || { _lab_err "refused upload arguments on $m $p"; return 1; }
+}
+
+# _lab_content_query_ok QUERY: empty, or content=iso|images and vmid=<200-249>, each at most once
+_lab_content_query_ok() {
+    local q=$1 kv seen=' ' fields
+    [ -n "$q" ] || return 0
+    IFS='&' read -ra fields <<<"$q"
+    for kv in "${fields[@]}"; do
+        case $kv in
+            content=iso | content=images) [[ $seen != *" content "* ]] || return 1; seen="$seen content " ;;
+            vmid=*) [[ $seen != *" vmid "* ]] || return 1; lab_vmid_ok "${kv#vmid=}" || return 1; seen="$seen vmid " ;;
+            *) return 1 ;;
+        esac
+    done
+    # no empty field (a leading, trailing or doubled &)
+    [[ $q != '&'* && $q != *'&' && $q != *'&&'* ]]
 }
 
 # _lab_upload_args_ok ARGS...: exactly the four fields of an ISO upload, each once.
@@ -196,17 +226,22 @@ lab_task_wait() {
 # _lab_upid_of JSON: the .data of an asynchronous call.
 _lab_upid_of() { jq -r '.data // empty' <<<"$1"; }
 
+# the API answer is captured first: a pipe into jq would hide a failed call (an unknown VMID
+# answers HTTP 500) behind jq's exit status when the caller has no pipefail
 lab_vm_status() {
+    local out
     lab_vmid_ok "${1-}" || return 1
     _lab_env_load || return 1
-    lab_api GET "/nodes/$PVE_NODE/qemu/$1/status/current" | jq -r '.data.status // "unknown"'
+    out=$(lab_api GET "/nodes/$PVE_NODE/qemu/$1/status/current") || return 1
+    jq -r '.data.status // "unknown"' <<<"$out"
 }
 
 lab_require_tag() {
-    local tags
+    local tags out
     lab_vmid_ok "${1-}" || return 1
     _lab_env_load || return 1
-    tags=$(lab_api GET "/nodes/$PVE_NODE/qemu/$1/config" | jq -r '.data.tags // ""') || return 1
+    out=$(lab_api GET "/nodes/$PVE_NODE/qemu/$1/config") || return 1
+    tags=$(jq -r '.data.tags // ""' <<<"$out") || return 1
     case ";${tags//,/;};" in
         *";$LAB_OWNER_TAG;"*) return 0 ;;
         *) _lab_err "VMID $1 has no '$LAB_OWNER_TAG' tag (tags: '$tags'); not created by the lab scripts"; return 1 ;;

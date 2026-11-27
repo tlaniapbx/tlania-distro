@@ -2,7 +2,7 @@
 # One battery pass on a lab VM from its `installed` snapshot (T19.2, "two passes in a row").
 #
 #   lab/pve-battery.sh VMID --run-dir DIR [--stages "setup 00 01 02 03 04 05 06 11 10 09"]
-#                      [--suites "battery"] [--pass N]
+#                      [--suites "battery"] [--pass N] [--tests-ref REF]
 #
 # DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
 # --snapshot installed). Steps:
@@ -14,16 +14,19 @@
 #   3 rollback  owner tag checked, rollback to `installed`, start, guest agent, guest IPv4
 #               (lab/lib/pve.sh; the address is kept in a variable, never printed)
 #   4 stages    SSH tunnel 127.0.0.1:(28000+VMID) -> guest port 22, then lab/qemu-iso-stages.sh
-#               --run-dir DIR/pass-N --stages SUITES --battery STAGES with PSTN=0
+#               --run-dir DIR/pass-N --stages SUITES --battery STAGES with PSTN=0; --tests-ref REF
+#               (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the battery at debian13)
+#               takes every suite from that revision (the rc tag)
 #   5 stop      tunnel closed (also by the exit trap), VM stopped (pve_ssh "qm stop VMID")
-# DIR/pass-N/summary: the stage lines of DIR/pass-N/stages.txt and `result GREEN|RED`.
+# DIR/pass-N/summary: the "tests-ref REF tlania-distro SHA tlaniaPBX SHA ..." line and the stage
+# lines of DIR/pass-N/stages.txt, and `result GREEN|RED`.
 # Exit 0 on GREEN, 1 on RED (a red suite or a failed lab step), 2 on a usage error.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=lab/lib/pve.sh
 . "$here/lib/pve.sh"
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'pve-battery: %s\n' "$*" >&2; exit 2; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 
@@ -31,7 +34,7 @@ log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 case $1 in -h|--help) usage; exit 0 ;; esac
 vmid=$1; shift
 lab_vmid_ok "$vmid" || exit 2
-run="" pass="" stages="setup 00 01 02 03 04 05 06 11 10 09" suites=battery
+run="" pass="" stages="setup 00 01 02 03 04 05 06 11 10 09" suites=battery tests_ref=${TLANIA_TESTS_REF:-} tests_ref_set=${TLANIA_TESTS_REF:+1}
 while [ $# -gt 0 ]; do
     [ $# -ge 2 ] || die "$1 needs a value"
     case $1 in
@@ -39,6 +42,7 @@ while [ $# -gt 0 ]; do
         --stages) stages=$2 ;;
         --suites) suites=$2 ;;
         --pass) pass=$2 ;;
+        --tests-ref) tests_ref=$2; tests_ref_set=1 ;;
         *) die "unknown option: $1" ;;
     esac
     shift 2
@@ -47,6 +51,7 @@ for w in $stages; do [[ $w =~ ^[a-z0-9]+$ ]] || die "--stages: bad stage '$w'"; 
 [ -n "${stages// /}" ] || die "--stages: give at least one stage"
 for w in $suites; do case $w in pages|funca|funcb|battery) ;; *) die "--suites: unknown suite '$w'" ;; esac; done
 [ -n "${suites// /}" ] || die "--suites: give at least one suite"
+[ -z "$tests_ref_set" ] || lab_ref_ok "$tests_ref" || die "--tests-ref: bad revision"
 # media/ may have been removed after the install (it duplicates the passwords): the pass then
 # rebuilds media/firstboot.answers from admin.pw and mariadb.pw, as lab/iso-answers.sh writes it
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/root.pw" ] &&
@@ -100,6 +105,7 @@ trap 'exit 129' HUP
 write_summary() {
     {
         echo "vmid $vmid pass $pass snapshot installed suites $suites"
+        grep -a '^tests-ref ' "$P/stages.txt" 2>/dev/null | tail -n1 || true
         grep -aE '^[^:]+: (PASS|FAIL)' "$P/stages.txt" 2>/dev/null || true
         [ -z "${2:-}" ] || echo "$2"
         echo "result $1"
@@ -138,7 +144,8 @@ sleep "${LAB_TUNNEL_SETTLE:-3}"
 kill -0 "$tunnel" 2>/dev/null || { tunnel=""; red "tunnel on 127.0.0.1:$port failed"; }
 log "suites '$suites' (battery: $stages) through 127.0.0.1:$port into pass-$pass"
 set +e
-PSTN=0 "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$port" --stages "$suites" --battery "$stages"
+PSTN=0 "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$port" --stages "$suites" --battery "$stages" \
+    ${tests_ref_set:+--tests-ref "$tests_ref"}
 src=$?
 set -e
 close_tunnel

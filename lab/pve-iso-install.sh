@@ -5,7 +5,7 @@
 #                          [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB]
 #                          [--install-timeout S] [--firstboot-timeout S]
 #                          [--stages "pages funca funcb battery"] [--snapshot NAME]
-#                          [--offline-apt "PKG ..."]
+#                          [--offline-apt "PKG ..."] [--tests-ref REF]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519, ...);
 # the ISO and the answers medium (ISO 9660 labelled TLANIAANS) are already on the lab ISO
@@ -19,11 +19,15 @@
 #               command line) into DIR/checks-offline.txt, a "no default route" proof, then
 #               `apt-get install -y PKG` for each PKG from the medium's pools (T19.3);
 #               results in DIR/offline.txt, repeated in summary.txt; red skips 5 and 6
-#   3 network   link up, IPv4 from the agent
+#   3 network   link up, IPv4 from the agent, kept in DIR/ipv4 (0600); never printed, and the
+#               log names the ISO and answers media by file name only (no storage volume ID)
 #   4 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
 #               (dpkg-query -W, enabled units) saved in DIR; summary.txt
 #   5 stages    (--stages) lab/qemu-iso-stages.sh through an SSH tunnel on 127.0.0.1 (port
-#               28000+VMID; that script only connects to the loopback); only after green checks
+#               28000+VMID; that script only connects to the loopback); only after green checks;
+#               --tests-ref REF (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the
+#               battery at debian13) takes the suites from that revision, recorded in summary.txt
+#               as its "tests-ref REF tlania-distro SHA ..." line
 #   6 snapshot  (--snapshot) guest shut down, snapshot NAME taken powered off; skipped, with
 #               the guest left running for inspection, when the checks or a suite are red
 # The CPU row of the guest checks follows --cpu (qemu64/kvm64 v1, Nehalem* v2, other host).
@@ -34,11 +38,12 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 here=$(cd "$(dirname "$0")" && pwd)
 
-usage() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 case $1 in -h|--help) usage; exit 0 ;; esac
 vmid=$1; shift
 run="" iso="" answers="" stages="" snapname="" offline_pkgs="" offline_set=0 fw=uefi cpu=host memory=4096 itimeout=3600 ftimeout=2400
+tests_ref=${TLANIA_TESTS_REF:-} tests_ref_set=${TLANIA_TESTS_REF:+1}
 while [ $# -gt 0 ]; do
     case $1 in
         --run-dir) run=$2; shift 2 ;;
@@ -52,6 +57,7 @@ while [ $# -gt 0 ]; do
         --stages) stages=$2; shift 2 ;;
         --snapshot) snapname=$2; shift 2 ;;
         --offline-apt) offline_pkgs=$2; offline_set=1; shift 2 ;;
+        --tests-ref) tests_ref=$2; tests_ref_set=1; shift 2 ;;
         *) lab_die "unknown option: $1" ;;
     esac
 done
@@ -65,6 +71,10 @@ if [ "$offline_set" = 1 ]; then
     for p in $offline_pkgs; do
         [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || lab_die "--offline-apt: bad package name '$p'"
     done
+fi
+if [ -n "$tests_ref_set" ]; then
+    { [[ $tests_ref =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]*$ ]] && [[ $tests_ref != *..* ]]; } ||
+        lab_die "--tests-ref: bad revision '$tests_ref' (a branch, tag or commit name)"
 fi
 [ -z "$snapname" ] || [[ $snapname =~ ^[A-Za-z][A-Za-z0-9_-]{0,39}$ ]] ||
     lab_die "--snapshot: bad snapshot name '$snapname' (a letter, then letters, digits, _ or -)"
@@ -102,7 +112,7 @@ agent_sh() {
     return "$(jq -r '.exitcode // 1' <<<"$result")"
 }
 
-lab_log "VM $vmid: firmware $fw, cpu $cpu, ISO $iso, answers $answers"
+lab_log "VM $vmid: firmware $fw, cpu $cpu, ISO ${iso##*[:/]}, answers ${answers##*[:/]}"
 created=$(lab_api_data POST "/nodes/$LAB_NODE/qemu" \
     --data-urlencode "vmid=$vmid" --data-urlencode "name=t175-$fw-${cpu,,}" \
     --data-urlencode "machine=q35" --data-urlencode "cpu=$cpu" \
@@ -171,19 +181,22 @@ if [ -n "$offline_pkgs" ]; then
 fi
 # offline end
 
+# network begin: the guest address goes to DIR/ipv4 (0600) only, never to the log or timings
 lab_api_data PUT "$base/config" \
     --data-urlencode "net0=$(lab_api_data GET "$base/config" | jq -r '.net0' | sed 's/,link_down=1//')" >/dev/null
 ip=$(lab_wait_ipv4 "$vmid" qemu 300)
-stamp "network-up $ip"
-printf '%s\n' "$ip" > "$run/ipv4"
+stamp network-up
+(umask 077 && printf '%s\n' "$ip" > "$run/ipv4")
+chmod 600 "$run/ipv4"
 
 sshc=(ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new
       -o ConnectTimeout=10 -o BatchMode=yes "root@$ip")
 waited=0
-until "${sshc[@]}" true 2>/dev/null; do
-    [ "$waited" -lt 300 ] || lab_die "no SSH to $ip"
+until "${sshc[@]}" true </dev/null >/dev/null 2>&1; do
+    [ "$waited" -lt "${LAB_SSH_TIMEOUT:-300}" ] || lab_die "no SSH to the guest after ${waited}s (its address is in DIR/ipv4)"
     sleep 10; waited=$((waited + 10))
 done
+# network end
 "${sshc[@]}" 'umask 077; cat > /root/t175-admin.pw' < "$run/admin.pw"
 set +e
 "${sshc[@]}" bash -s /root/t175-admin.pw "$row" "$fw" < "$here/../iso/lib/guest-checks.sh" > "$run/checks.txt" 2>&1
@@ -218,14 +231,17 @@ if [ -n "$stages$snapname" ]; then
         port=$((28000 + vmid))
         ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new \
             -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
-            -N -L "127.0.0.1:$port:127.0.0.1:22" "root@$ip" < /dev/null &
+            -N -L "127.0.0.1:$port:127.0.0.1:22" "root@$ip" < /dev/null > /dev/null 2>&1 &
         tunnel=$!
         sleep 3
         lab_log "stages '$stages' through 127.0.0.1:$port"
         set +e
-        "$here/qemu-iso-stages.sh" --run-dir "$run" --ssh-port "$port" --stages "$stages"
+        "$here/qemu-iso-stages.sh" --run-dir "$run" --ssh-port "$port" --stages "$stages" \
+            ${tests_ref_set:+--tests-ref "$tests_ref"}
         src=$?
         set -e
+        tl=$(grep -a '^tests-ref ' "$run/stages.txt" 2>/dev/null | tail -n1 || true)
+        [ -z "$tl" ] || summary_set tests-ref "$tl"
         kill "$tunnel" 2>/dev/null || true
         wait "$tunnel" 2>/dev/null || true
         stamp "stages-end rc=$src"

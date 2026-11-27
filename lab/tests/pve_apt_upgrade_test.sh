@@ -86,11 +86,12 @@ cp "$LAB_TOP/lab/lib/pve.sh" "$W/lab/lib/"
 cat > "$W/lab/qemu-iso-stages.sh" <<'EOF'
 #!/bin/bash
 echo "stages $* PSTN=${PSTN-unset}" >> "$FAKE_LOG"
-dir='' st='' bat=''
+dir='' st='' bat='' tr=''
 while [ $# -gt 0 ]; do
-    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; esac
+    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; --tests-ref) tr=$2 ;; esac
     shift 2
 done
+printf 'tests-ref %s tlania-distro %040d tlaniaPBX %040d tlania-security none\n' "${tr:-gui=HEAD,battery=debian13}" 1 2 >> "$dir/stages.txt"
 echo "battery source: tlaniaPBX debian13 0000000" >> "$dir/stages.txt"
 [ "${FAKE_STAGES_SILENT:-0}" = 0 ] || exit 0
 for s in $st; do
@@ -351,6 +352,22 @@ else
 fi
 
 # --- hygiene ------------------------------------------------------------------------------------
+# --- --tests-ref / TLANIA_TESTS_REF: passed to the quick subset, recorded in the result -------
+TREF=tlania-0.1.0-alpha.3-rc1
+reset; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
+[ "$rc" = 0 ] && grep -q '^tests-ref gui=HEAD,battery=debian13 ' "$RES" && ! grep -q -- '--tests-ref' "$FAKE_LOG" &&
+    ok "default: no --tests-ref passed, the default sources recorded" || bad "default sources (rc $rc: $(cat "$RES"))"
+reset; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING" --tests-ref "$TREF"; rc=$?
+[ "$rc" = 0 ] && grep -Eq -- "^stages .* --tests-ref $TREF PSTN=0$" "$FAKE_LOG" && grep -q "^tests-ref $TREF tlania-distro " "$RES" &&
+    [ "$(tail -n1 "$RES")" = 'UPGRADE: PASS' ] &&
+    ok "--tests-ref: passed to qemu-iso-stages.sh, recorded in the result, still PASS" || bad "--tests-ref (rc $rc: $(grep '^stages' "$FAKE_LOG"); $(cat "$RES" 2>/dev/null))"
+reset; TLANIA_TESTS_REF=$TREF upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
+grep -Eq -- "--tests-ref $TREF PSTN=0$" "$FAKE_LOG" && ok "TLANIA_TESTS_REF: passed as --tests-ref" || bad "TLANIA_TESTS_REF ($(grep '^stages' "$FAKE_LOG"))"
+for r in '-x' 'a..b' ''; do
+    reset; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING" --tests-ref "$r"; rc=$?
+    [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$RES" ] && ok "--tests-ref '$r' refused before any API call" || bad "--tests-ref '$r' refused (rc $rc)"
+done
+
 if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$LAB_TOP/lab/pve-apt-upgrade.sh" | grep -v '127\.0\.0\.1' >/dev/null; then
     bad "no address literal in the script (loopback aside)"
 else ok "no address literal in the script (loopback aside)"; fi
