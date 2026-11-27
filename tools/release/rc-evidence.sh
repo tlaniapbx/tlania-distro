@@ -1,0 +1,242 @@
+#!/usr/bin/env bash
+# rc-evidence.sh: one line per phase-19 "Verificar" line of the release candidate, read from the
+# run directories the rc rows left behind (T19.8 verifier handoff,
+# docs/release/verify-rc-handoff.md). Reads local files only: no network, no guest, no lab.
+#
+#   tools/release/rc-evidence.sh ROOT [--tag TAG]
+#
+# ROOT is the evidence root of the rc (layout in docs/release/verify-rc-handoff.md):
+#   t19.1/verify.tsv, t19.1/rc-commits.tsv      T19.1   22 rows, same tag, rc-commits commit, CI success
+#   t19.1b/run-1/, t19.1b/run-2/                T19.1b  from-zero results: run.status complete,
+#                                                       same sources.tsv and package list,
+#                                                       compare-rc.tsv/compare-rc.rc clean twice
+#   t19.2/<vm>/pass-1/, pass-2/                 T19.2a  battery "setup 00 01 02 03 04 05 06 11 10 09" green
+#                                               T19.2   >= 2 VMs, both passes: pages, func-a, func-b,
+#                                                       battery PASS with FAIL=0 and the expected counts
+#   t19.3/offline.txt, egress.txt, upgrade.txt  T19.3   each names "vmid N" (200-249) and "snapshot NAME"
+#   t19.4/result.txt                            T19.4   "result: ..." and "mapping-vms: 1" (non-gating, D33)
+#   t19.5/t195-summary.txt, expected-export-digest.txt
+#                                               T19.5   PASS export-identity with that digest, result GREEN
+#   t19.6/<row>/summary.txt, checks.txt         T19.6   >= 1 lab row ("vmid ..."), >= 1 local QEMU row,
+#                                                       every row GREEN, no two rows with the same checks.txt
+#   t19.7/soak-<UTC time>/ (the newest)         T19.7   >= 280 samples, rule min_samples >= 280, result.txt
+#                                                       "SOAK: PASS" and soak_eval (lab/lib/soak.sh) re-run PASS
+# Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 361, 459, the
+# "Números esperados" table); a different count needs its written reason in
+# docs/baseline/deb13/battery-lab-rc1.md.
+# Output: "T19.x: PASS|FAIL|MISSING (detail)" per Verify line in plan order, then
+# "RC-EVIDENCE: PASS" or "RC-EVIDENCE: FAIL (rows)". MISSING = an input file is absent; FAIL =
+# present and wrong. Exit 0 when every gating row is PASS (T19.4 never gates), 1 otherwise,
+# 2 usage.
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+distro=$(cd "$here/../.." && pwd)
+usage() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
+root="" tag=tlania-0.1.0-alpha.3-rc1
+while [ $# -gt 0 ]; do
+    case $1 in
+        -h|--help) usage; exit 0 ;;
+        --tag) [ $# -ge 2 ] || { usage >&2; exit 2; }; tag=$2; shift 2 ;;
+        -*) echo "rc-evidence: unknown option $1" >&2; exit 2 ;;
+        *) [ -z "$root" ] || { echo "rc-evidence: one ROOT only" >&2; exit 2; }; root=$1; shift ;;
+    esac
+done
+[ -n "$root" ] || { usage >&2; exit 2; }
+[ -d "$root" ] || { echo "rc-evidence: $root is not a directory" >&2; exit 2; }
+
+PAGES=84 FUNCA=361 FUNCB=459
+if [ -f "$root/expected.env" ]; then
+    while IFS='=' read -r k v; do
+        case $k in PAGES|FUNCA|FUNCB) [[ $v =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;; esac
+    done < "$root/expected.env"
+fi
+BATTERY="setup 00 01 02 03 04 05 06 11 10 09"
+failed_rows=""
+# verdict ROW STATUS DETAIL [nongating]
+verdict() {
+    if [ "${4:-}" = nongating ]; then echo "$1: $2 ($3; non-gating, D33)"; return; fi
+    echo "$1: $2 ($3)"
+    [ "$2" = PASS ] || failed_rows="$failed_rows${failed_rows:+, }$1"
+}
+
+# --- T19.1 ------------------------------------------------------------------------------------
+row_t191() {
+    local v=$root/t19.1/verify.tsv c=$root/t19.1/rc-commits.tsv bad n
+    [ -f "$v" ] && [ -f "$c" ] || { verdict T19.1 MISSING "t19.1/verify.tsv or t19.1/rc-commits.tsv"; return; }
+    n=$(awk -F'\t' 'NR > 1 && $1 != "" && $1 !~ /^#/' "$v" | wc -l)
+    bad=$(awk -F'\t' -v tag="$tag" '
+        FNR == 1 { next }
+        FILENAME == ARGV[1] { if ($1 != "" && $1 !~ /^#/) want[$1] = $3; next }
+        $1 == "" || $1 ~ /^#/ { next }
+        { seen[$1] = 1
+          if ($2 != tag) printf "%s tag %s; ", $1, $2
+          else if (!($1 in want)) printf "%s not in rc-commits.tsv; ", $1
+          else if ($3 != want[$1]) printf "%s at %s, rc-commits %s; ", $1, substr($3, 1, 12), substr(want[$1], 1, 12)
+          if ($4 != "success") printf "%s CI %s; ", $1, ($4 == "" ? "none" : $4) }
+        END { for (r in want) if (!(r in seen)) printf "%s absent; ", r }' "$c" "$v")
+    if [ "$n" != 22 ]; then verdict T19.1 FAIL "$n rows, 22 expected${bad:+; ${bad%; }}"
+    elif [ -n "$bad" ]; then verdict T19.1 FAIL "${bad%; }"
+    else verdict T19.1 PASS "22 repositories at $tag = lab/rc-commits.tsv, CI success"; fi
+}
+
+# --- T19.1b -----------------------------------------------------------------------------------
+row_t191b() {
+    local b=$root/t19.1b r f bad=""
+    for r in run-1 run-2; do
+        for f in run.status sources.tsv compare-rc.tsv compare-rc.rc; do
+            [ -f "$b/$r/$f" ] || { verdict T19.1b MISSING "t19.1b/$r/$f"; return; }
+        done
+    done
+    for r in run-1 run-2; do
+        [ "$(head -n1 "$b/$r/run.status")" = complete ] || bad="$bad$r run.status $(head -n1 "$b/$r/run.status"); "
+        [ "$(tr -d '[:space:]' < "$b/$r/compare-rc.rc")" = 0 ] || bad="$bad$r compare-rc.sh exit $(tr -d '[:space:]' < "$b/$r/compare-rc.rc"); "
+        f=$(awk -F'\t' 'NR > 1 && $5 != "same" && $5 != "explained" { printf "%s %s, ", $1, $5 }' "$b/$r/compare-rc.tsv")
+        [ -z "$f" ] || bad="$bad$r compare-rc ${f%, }; "
+        [ "$(awk 'NR > 1' "$b/$r/compare-rc.tsv" | wc -l)" -gt 0 ] || bad="$bad$r compare-rc.tsv has no package; "
+    done
+    cmp -s "$b/run-1/sources.tsv" "$b/run-2/sources.tsv" || bad="${bad}sources.tsv differ between runs; "
+    cmp -s <(cut -f1-3 "$b/run-1/compare-rc.tsv") <(cut -f1-3 "$b/run-2/compare-rc.tsv") ||
+        bad="${bad}package list differs between runs; "
+    if [ -n "$bad" ]; then verdict T19.1b FAIL "${bad%; }"
+    else verdict T19.1b PASS "two complete runs, same sources.tsv and package list, compare-rc.sh 0 twice"; fi
+}
+
+# --- T19.2 / T19.2a ---------------------------------------------------------------------------
+# suite_line FILE NAME: the stages.txt line of a suite
+suite_line() { grep -aE "^$2: " "$1" | tail -n1; }
+# count LINE: PASS=n of its RESUMEN; fails0 LINE: true when it says FAIL=0 and is a PASS line
+count() { sed -nE 's/.*RESUMEN: PASS=([0-9]+).*/\1/p' <<<"$1"; }
+green() { [[ $1 == *": PASS ("* ]] && [[ $1 == *"FAIL=0"* ]]; }
+battery_ok() { # STAGES_FILE: the full battery in the plan's order, PASS, every stage 0
+    local l
+    l=$(grep -aF "battery ($BATTERY): " "$1" | tail -n1)
+    [[ $l == "battery ($BATTERY): PASS ("* ]] && ! grep -qE '(setup|[0-9]{2})=[1-9]' <<<"$l"
+}
+passes() { # the pass directories under t19.2, one per line
+    find "$root/t19.2" -mindepth 2 -maxdepth 2 -type d -name 'pass-*' 2>/dev/null | sort
+}
+row_t192a() {
+    local p n=0
+    [ -d "$root/t19.2" ] && [ -n "$(passes)" ] || { verdict T19.2a MISSING "no t19.2/<vm>/pass-N"; return; }
+    while IFS= read -r p; do
+        [ -f "$p/stages.txt" ] && battery_ok "$p/stages.txt" && n=$((n + 1))
+    done < <(passes)
+    if [ "$n" -gt 0 ]; then verdict T19.2a PASS "battery '$BATTERY' green in $n pass(es)"
+    else verdict T19.2a FAIL "no pass with the battery '$BATTERY' green"; fi
+}
+row_t192() {
+    local vm p f l c k s bad="" nvm=0 rel
+    [ -d "$root/t19.2" ] || { verdict T19.2 MISSING "no t19.2"; return; }
+    for vm in "$root"/t19.2/*/; do
+        [ -d "$vm" ] || continue
+        nvm=$((nvm + 1))
+        for p in pass-1 pass-2; do
+            [ -f "$vm$p/stages.txt" ] || { verdict T19.2 MISSING "t19.2/$(basename "$vm")/$p/stages.txt"; return; }
+        done
+    done
+    [ "$nvm" -gt 0 ] || { verdict T19.2 MISSING "no t19.2/<vm>"; return; }
+    for vm in "$root"/t19.2/*/; do
+        for p in pass-1 pass-2; do
+            f=$vm$p/stages.txt rel=$(basename "$vm")/$p
+            for s in pages:PAGES func-a:FUNCA func-b:FUNCB; do
+                l=$(suite_line "$f" "${s%%:*}")
+                c=$(count "$l") k=${s#*:}
+                if [ -z "$l" ]; then bad="$bad$rel ${s%%:*} absent; "
+                elif ! green "$l"; then bad="$bad$rel ${s%%:*} red; "
+                elif [ "$c" != "${!k}" ]; then bad="$bad$rel ${s%%:*} $c, expected ${!k}; "
+                fi
+            done
+            battery_ok "$f" || bad="$bad$rel battery red or not '$BATTERY'; "
+        done
+    done
+    [ "$nvm" -ge 2 ] || bad="${bad}$nvm VM, 2 expected (attended and unattended); "
+    if [ -n "$bad" ]; then verdict T19.2 FAIL "${bad%; }"
+    else verdict T19.2 PASS "$nvm VMs x 2 passes: pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0"; fi
+}
+
+# --- T19.3 ------------------------------------------------------------------------------------
+row_t193() {
+    local f v bad=""
+    for f in offline egress upgrade; do
+        [ -f "$root/t19.3/$f.txt" ] || { verdict T19.3 MISSING "t19.3/$f.txt"; return; }
+    done
+    for f in offline egress upgrade; do
+        v=$(sed -nE 's/^vmid ([0-9]+)( .*)?$/\1/p' "$root/t19.3/$f.txt" | head -n1)
+        if [ -z "$v" ]; then bad="$bad$f.txt names no VMID; "
+        elif [ "$v" -lt 200 ] || [ "$v" -gt 249 ]; then bad="$bad$f.txt VMID $v outside 200-249; "; fi
+        grep -qE '^snapshot [A-Za-z0-9_-]+' "$root/t19.3/$f.txt" || bad="$bad$f.txt names no snapshot; "
+    done
+    if [ -n "$bad" ]; then verdict T19.3 FAIL "${bad%; }"
+    else verdict T19.3 PASS "offline.txt, egress.txt, upgrade.txt each name a VMID and a snapshot"; fi
+}
+
+# --- T19.4 (non-gating) -----------------------------------------------------------------------
+row_t194() {
+    local f=$root/t19.4/result.txt r m
+    [ -f "$f" ] || { verdict T19.4 MISSING "t19.4/result.txt" nongating; return; }
+    r=$(sed -n 's/^result: //p' "$f" | head -n1); m=$(sed -n 's/^mapping-vms: //p' "$f" | head -n1)
+    if [ -n "$r" ] && [ "$m" = 1 ]; then verdict T19.4 PASS "result: $r; mapping on 1 VM" nongating
+    else verdict T19.4 FAIL "result '${r:-none}', mapping-vms '${m:-none}' (1 expected)" nongating; fi
+}
+
+# --- T19.5 ------------------------------------------------------------------------------------
+row_t195() {
+    local s=$root/t19.5/t195-summary.txt e=$root/t19.5/expected-export-digest.txt want got bad=""
+    [ -f "$s" ] && [ -f "$e" ] || { verdict T19.5 MISSING "t19.5/t195-summary.txt or t19.5/expected-export-digest.txt"; return; }
+    want=$(grep -oE '[0-9a-f]{64}' "$e" | head -n1)
+    got=$(sed -nE 's/^PASS export-identity: sha256\(SHA256SUMS\)=([0-9a-f]{64}).*/\1/p' "$s" | head -n1)
+    [ -n "$want" ] || bad="${bad}no digest in expected-export-digest.txt; "
+    if [ -z "$got" ]; then bad="${bad}no PASS export-identity line; "
+    elif [ "$got" != "$want" ]; then bad="${bad}export digest ${got:0:12}, T18.5 ${want:0:12}; "; fi
+    [ "$(tail -n1 "$s")" = "result GREEN" ] || bad="${bad}rehearsal $(tail -n1 "$s"); "
+    if [ -n "$bad" ]; then verdict T19.5 FAIL "${bad%; }"
+    else verdict T19.5 PASS "export digest ${got:0:12}... = T18.5, result GREEN"; fi
+}
+
+# --- T19.6 ------------------------------------------------------------------------------------
+row_t196() {
+    local r first lab=0 qemu=0 n=0 bad="" dup
+    [ -d "$root/t19.6" ] || { verdict T19.6 MISSING "no t19.6"; return; }
+    for r in "$root"/t19.6/*/; do
+        [ -d "$r" ] || continue
+        [ -f "$r/summary.txt" ] && [ -f "$r/checks.txt" ] || { verdict T19.6 MISSING "t19.6/$(basename "$r")/summary.txt or checks.txt"; return; }
+        n=$((n + 1))
+        first=$(head -n1 "$r/summary.txt")
+        case $first in vmid\ *) lab=$((lab + 1)) ;; local\ qemu\ *) qemu=$((qemu + 1)) ;;
+            *) bad="$bad$(basename "$r") neither lab nor local QEMU ($first); " ;; esac
+        grep -qx 'result GREEN' "$r/summary.txt" || bad="$bad$(basename "$r") not GREEN; "
+    done
+    [ "$n" -gt 0 ] || { verdict T19.6 MISSING "no t19.6/<row>"; return; }
+    [ "$lab" -gt 0 ] || bad="${bad}no real-hardware (lab) row; "
+    [ "$qemu" -gt 0 ] || bad="${bad}no emulated (local QEMU) row; "
+    dup=$(for r in "$root"/t19.6/*/; do printf '%s %s\n' "$(sha256sum < "$r/checks.txt" | cut -c1-64)" "$(basename "$r")"; done |
+        sort | awk '$1 == p { printf "%s=%s ", q, $2 } { p = $1; q = $2 }')
+    [ -z "$dup" ] || bad="${bad}copied checks.txt: ${dup% }; "
+    if [ -n "$bad" ]; then verdict T19.6 FAIL "${bad%; }"
+    else verdict T19.6 PASS "$lab lab row(s), $qemu QEMU row(s), all GREEN, no copied row"; fi
+}
+
+# --- T19.7 ------------------------------------------------------------------------------------
+row_t197() {
+    local s f n ms bad="" ev
+    s=$(find "$root/t19.7" -mindepth 1 -maxdepth 1 -type d -name 'soak-*' 2>/dev/null | sort | tail -n1)
+    [ -n "$s" ] || { verdict T19.7 MISSING "no t19.7/soak-<time>"; return; }
+    for f in rule.txt soak.tsv facts.txt result.txt; do
+        [ -f "$s/$f" ] || { verdict T19.7 MISSING "t19.7/$(basename "$s")/$f"; return; }
+    done
+    n=$(( $(wc -l < "$s/soak.tsv") - 1 ))
+    ms=$(sed -nE 's/^min_samples=([0-9]+)$/\1/p' "$s/rule.txt" | head -n1)
+    [ "$n" -ge 280 ] || bad="$bad$n samples, >= 280 needed; "
+    [ "${ms:-0}" -ge 280 ] || bad="${bad}rule min_samples ${ms:-none}, >= 280 needed; "
+    grep -q '^SOAK: PASS' "$s/result.txt" || bad="${bad}result.txt $(grep -m1 '^SOAK:' "$s/result.txt" || echo 'has no SOAK line'); "
+    # shellcheck source=lab/lib/soak.sh
+    ev=$( . "$distro/lab/lib/soak.sh" && soak_eval "$s/rule.txt" "$s/soak.tsv" "$s/facts.txt" 2>&1 | tail -n1)
+    [[ $ev == "SOAK: PASS"* ]] || bad="${bad}soak_eval re-run: $ev; "
+    if [ -n "$bad" ]; then verdict T19.7 FAIL "$(basename "$s"): ${bad%; }"
+    else verdict T19.7 PASS "$(basename "$s"): $n samples, rule re-evaluated by soak_eval: ${ev#SOAK: }"; fi
+}
+
+row_t191; row_t191b; row_t192a; row_t192; row_t193; row_t194; row_t195; row_t196; row_t197
+if [ -z "$failed_rows" ]; then echo "RC-EVIDENCE: PASS"; exit 0; fi
+echo "RC-EVIDENCE: FAIL ($failed_rows)"
+exit 1
