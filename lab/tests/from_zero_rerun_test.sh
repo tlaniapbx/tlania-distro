@@ -36,9 +36,20 @@ t=$3
 [ ! -e "$t" ] || [ -z "$(ls -A "$t")" ] || { echo "E: Tried to extract package, but tar failed. Exit..."; exit 1; }
 mkdir -p "$t/etc/apt/sources.list.d" "$t/usr/sbin" "$t/proc" && touch "$t/etc/apt/sources.list"
 EOF
+# the install leaves the module pass of a chroot: SQL of FZ_SEAM_QUEUED queued for the first boot
 cat > "$W/bin/chroot" <<'EOF'
 #!/bin/sh
-case "$*" in *dpkg-query*) printf 'ii \ttlania\t0.1\n' ;; esac
+c=$1
+case "$*" in
+    *"apt-get install"*)
+        mkdir -p "$c/var/lib/tlania/modules" "$c/usr/lib/systemd/system/mariadb.service.d"
+        touch "$c/var/lib/tlania/modules/tlania-endpointconfig2.queued" "$c/var/lib/tlania/modules/tlania-pbx.queued" \
+            "$c/usr/lib/systemd/system/tlania-module-sync.service"
+        echo Wants=tlania-module-sync.service > "$c/usr/lib/systemd/system/mariadb.service.d/tlania-module-sync.conf" ;;
+    *dpkg-query*) printf 'ii \ttlania\t0.1\n' ;;
+    *"tlania-module-sync --check"*)
+        printf 'pending: tlania-endpointconfig2 (queued SQL)\npending: tlania-pbx (queued SQL)\n'; exit 1 ;;
+esac
 exit 0
 EOF
 printf '#!/bin/sh\nexit 0\n' > "$W/bin/mount"

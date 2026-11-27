@@ -19,10 +19,16 @@
 # run-from-zero.sh's stdin; used through a git credential helper and TLANIA_SOUNDS_TOKEN,
 # never in argv or a log; tlania-sounds-es-mx's get-orig.sh keeps it briefly in a 0600 mktemp
 # header file it deletes), FZ_MIN_DISK_GB (default 80), FZ_NETINST_BASE (default the current
-# Debian amd64 netinst directory on cdimage.debian.org), FZ_EGRESS_ALLOW.
+# Debian amd64 netinst directory on cdimage.debian.org), FZ_EGRESS_ALLOW. Tests only:
+# FZ_PROC_MOUNTS, the mount table read by the chroot helpers (default /proc/mounts).
 
 FZ_SUITE=tlania-13-testing
 FZ_FIRST_BUILT="tlania-asterisk tlania-release tlania-framework"
+# Modules whose install SQL tlania-module-sync of tlania-framework queues for the first boot in
+# the stage 7 chroot (tlania-dbprocess: MariaDB not running): their db.info creates databases
+# (meetme, endpointconfig). The unit tlania-module-sync.service applies it once MariaDB starts.
+# Every other module is applied by the chroot install itself.
+FZ_SEAM_QUEUED="tlania-endpointconfig2 tlania-pbx"
 
 fz_note() { printf 'from-zero: %s\n' "$*"; }
 fz_fail() { printf 'from-zero: ERROR: %s\n' "$*" >&2; return 1; }
@@ -173,7 +179,7 @@ fz_fresh_dir() {
         case $d in "$FZ_WORK"/?*) ;; *) fz_fail "refusing to reset $d (only directories below FZ_WORK)"; return 1 ;; esac
         [ -e "$d" ] || continue
         fz_chroot_umount "$d"
-        if awk -v d="$d/" 'index($2, d) == 1 {f = 1} END {exit !f}' /proc/mounts; then
+        if awk -v d="$d/" 'index($2, d) == 1 {f = 1} END {exit !f}' "${FZ_PROC_MOUNTS:-/proc/mounts}"; then
             fz_fail "refusing to reset $d: a mount below it is still active"
             return 1
         fi
@@ -208,9 +214,22 @@ fz_chroot_lab_source() {
     ! grep -rqs 'trusted=yes\|Trusted: yes' "$1/etc/apt/sources.list" "$1/etc/apt/sources.list.d" ||
         { fz_fail "a source in $1 is marked trusted"; return 1; }
 }
+# fz_chroot_api_mount DIR: the kernel file systems apt, dpkg and the maintainer scripts expect
+# in a chroot: /proc, a read-only /sys, a private devpts instance at /dev/pts (apt's log needs a
+# pty: "E: Can not write log (Is /dev/pts mounted?)" without it) and an empty tmpfs /run, as
+# on a booted system (no /run/systemd/system: invoke-rc.d and deb-systemd-invoke start
+# nothing). The caller's EXIT trap runs fz_chroot_umount, also when a mount here fails.
+fz_chroot_api_mount() {
+    mount -t proc -o nosuid,nodev,noexec proc "$1/proc"
+    mount -t sysfs -o ro,nosuid,nodev,noexec sysfs "$1/sys"
+    mkdir -p "$1/dev/pts"
+    mount -t devpts -o newinstance,ptmxmode=0666,mode=0620,gid=5,nosuid,noexec devpts "$1/dev/pts"
+    mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs "$1/run"
+    install -d -m 1777 "$1/run/lock"
+}
 fz_chroot_umount() { # DIR: every mount below DIR, deepest first
     local m
-    awk -v d="$1/" 'index($2, d) == 1 {print $2}' /proc/mounts | LC_ALL=C sort -r |
+    awk -v d="$1/" 'index($2, d) == 1 {print $2}' "${FZ_PROC_MOUNTS:-/proc/mounts}" | LC_ALL=C sort -r |
         while read -r m; do umount "$m" || umount -l "$m" || true; done
 }
 
@@ -395,7 +414,9 @@ fz_stage_repo() {
     fz_chroot_new "$c"
     trap 'fz_chroot_umount "$c"' EXIT
     fz_chroot_lab_source "$c"
+    fz_chroot_api_mount "$c"
     chroot "$c" apt-get update 2>&1 | tee "$FZ_RUN/repo-apt-update.log"
+    [ "${PIPESTATUS[0]}" = 0 ] || fz_fail "apt-get update failed"
     ! grep -qE '^(W|E):' "$FZ_RUN/repo-apt-update.log" || fz_fail "apt-get update reported warnings or errors"
     fz_chroot_umount "$c"
     trap - EXIT
@@ -406,17 +427,55 @@ fz_stage_seam() {
     fz_chroot_new "$c"
     trap 'fz_chroot_umount "$c"' EXIT
     fz_chroot_lab_source "$c"
-    mount -t proc proc "$c/proc"
+    fz_chroot_api_mount "$c"
     printf '#!/bin/sh\nexit 101\n' > "$c/usr/sbin/policy-rc.d"
     chmod 755 "$c/usr/sbin/policy-rc.d"
-    chroot "$c" apt-get update -qq
+    chroot "$c" apt-get update -qq 2>&1 | tee "$FZ_RUN/seam-apt-update.log"
+    [ "${PIPESTATUS[0]}" = 0 ] || fz_fail "apt-get update failed"
     chroot "$c" env DEBIAN_FRONTEND=noninteractive apt-get install -y tlania 2>&1 | tee "$FZ_RUN/seam-install.log"
+    [ "${PIPESTATUS[0]}" = 0 ] || fz_fail "apt-get install tlania failed (seam-install.log)"
+    # apt reports some errors and still exits 0 (the log it cannot write without /dev/pts)
+    ! grep -E '^(W|E):' "$FZ_RUN/seam-apt-update.log" >&2 || fz_fail "apt-get update reported warnings or errors"
+    ! grep -E '^E:' "$FZ_RUN/seam-install.log" >&2 || fz_fail "apt reported errors (seam-install.log)"
     # shellcheck disable=SC2016  # dpkg-query format, not shell
     chroot "$c" dpkg-query -W -f='${db:Status-Abbrev}\t${Package}\t${Version}\n' > "$FZ_RUN/seam-dpkg.txt"
     ! grep -v '^ii ' "$FZ_RUN/seam-dpkg.txt" | grep . || fz_fail "packages not configured (seam-dpkg.txt)"
     grep -q $'\ttlania\t' "$FZ_RUN/seam-dpkg.txt" || fz_fail "tlania not installed"
+    fz_seam_modules_ok "$c"
     fz_chroot_umount "$c"
     trap - EXIT
+}
+
+# fz_seam_modules_ok DIR: the module pass of the chroot install. tlania-framework's postinst
+# configure defers the modules dpkg has only unpacked ("deferred(package not configured yet)")
+# and re-arms its trigger; the triggered pass applies them. Without MariaDB (a chroot) the
+# modules of FZ_SEAM_QUEUED stay pending with their SQL queued (<pkg>.queued) for
+# tlania-module-sync.service at the first boot: exactly those, nothing else pending.
+fz_seam_modules_ok() {
+    local c=$1 rc=0 out want got p
+    out=$(chroot "$c" tlania-module-sync --check) || rc=$?
+    printf '%s\n' "$out" > "$FZ_RUN/seam-module-check.txt"
+    want=$(for p in $FZ_SEAM_QUEUED; do printf 'pending: %s (queued SQL)\n' "$p"; done | LC_ALL=C sort)
+    got=$(printf '%s\n' "$out" | grep . | LC_ALL=C sort)
+    if [ "$got" != "$want" ] || [ "$rc" != "$([ -n "$want" ] && echo 1 || echo 0)" ]; then
+        diff <(printf '%s\n' "$want") <(printf '%s\n' "$got") >&2
+        fz_fail "tlania-module-sync --check (exit $rc) in the chroot: the pending modules are not exactly the queued SQL of $FZ_SEAM_QUEUED (< expected, > found)"
+        return 1
+    fi
+    # shellcheck disable=SC2086  # one module name per word
+    want=$(printf '%s\n' $FZ_SEAM_QUEUED | LC_ALL=C sort)
+    got=$(find "$c/var/lib/tlania/modules" -maxdepth 1 -type f -name '*.queued' -printf '%f\n' 2>/dev/null |
+        sed 's/\.queued$//' | LC_ALL=C sort)
+    if [ "$got" != "$want" ]; then
+        fz_fail "queued SQL records (/var/lib/tlania/modules/*.queued) in the chroot: '$(printf '%s' "$got" | tr '\n' ' ')', expected $FZ_SEAM_QUEUED"
+        return 1
+    fi
+    if [ ! -f "$c/usr/lib/systemd/system/tlania-module-sync.service" ] ||
+        ! grep -qx 'Wants=tlania-module-sync.service' "$c/usr/lib/systemd/system/mariadb.service.d/tlania-module-sync.conf" 2>/dev/null; then
+        fz_fail "no first-boot tlania-module-sync.service wanted by mariadb.service: the queued SQL would never be applied"
+        return 1
+    fi
+    fz_note "module pass: SQL of $FZ_SEAM_QUEUED queued for the first boot (tlania-module-sync.service), every other module applied"
 }
 
 fz_stage_iso() {
