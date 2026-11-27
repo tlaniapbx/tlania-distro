@@ -175,6 +175,9 @@ La página lleva además su propia tabla «Fuentes» (T20.1c).
 | 587 con STARTTLS, jaula `postfix-sasl` | `tlania-email-config:210`; E1 (587 aceptado, jaula `postfix-sasl`) | trazado |
 | Menús Dominios, Cuentas, SMTP Remoto, Webmail | `tlania-email_admin/menu.xml`; `es.lang`; pages 84/0 | trazado |
 | Entrega, IMAP y webmail de extremo a extremo | L91 (FX-67: 451 → 250 de extremo a extremo); L127 (subida real a Roundcube, FX-89); func-b 459/0 en las rondas 4-5 | trazado |
+| Pruebas de red de SpamAssassin apagadas (`dns_available no`, `skip_rbl_checks 1`); puntuación local activa | `tlania-email_admin/setup/etc/spamassassin/tlania-network-tests.cf`; `tlania-email_admin/tests/e2_spam_network_tests_off_test.sh` (lint, 0 consultas DNS, GTUBE marcado); FX-112 (consulta a `fresh.fmb.la` en el ensayo de egress de T19.3, VM 204) | trazado (prueba del paquete); en la VM: pendiente: repetición de T19.3 |
+| `spamassassin --lint` | `tests/e2_spam_network_tests_off_test.sh` (con el archivo, en un contenedor Debian 13 con `spamassassin` 4.0.1) | trazado |
+| `systemctl restart spamd` | `tlania-email_admin/setup/usr/share/tlania/privileged/spamconfig` (unidad `unit.spamd`) | código |
 | Correo hacia Internet | — | sin probar (página 15) |
 
 ## 12-troncales.md

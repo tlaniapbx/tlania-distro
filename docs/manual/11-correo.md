@@ -54,6 +54,35 @@ Tlania salvo que se excluyan las recomendaciones.
 - Los inicios de sesión fallidos los vigila la jaula de fail2ban `roundcube-auth` (5 intentos,
   baneo de 12 horas).
 
+## Filtro antispam (SpamAssassin)
+
+El filtro se activa en **Email → Antispam**. Clasifica cada mensaje con reglas locales, el filtro
+bayesiano y la lista automática de remitentes, sin consultar servicios externos.
+
+Las pruebas de red de SpamAssassin vienen **apagadas**: las listas negras DNS (DNSBL, por ejemplo
+Spamhaus o `fresh.fmb.la`), las listas de URL, las consultas DNS de SPF y DKIM, Razor y Pyzor.
+Esas pruebas envían a terceros el remitente, los servidores de paso y los enlaces de cada
+mensaje. Las apaga `/etc/spamassassin/tlania-network-tests.cf`:
+
+```text
+dns_available no
+skip_rbl_checks 1
+```
+
+Con ellas apagadas el filtro detecta menos spam. Para encenderlas:
+
+1. Edite `/etc/spamassassin/tlania-network-tests.cf` y cambie a `dns_available yes` y
+   `skip_rbl_checks 0` (las actualizaciones del paquete conservan su cambio).
+2. Compruebe la configuración y reinicie el filtro:
+
+   ```bash
+   spamassassin --lint
+   systemctl restart spamd
+   ```
+
+Algunas listas, como Spamhaus, no responden a consultas hechas desde resolutores DNS públicos y
+limitan el uso comercial: revise sus condiciones antes de encenderlas.
+
 ## Correo hacia Internet
 
 Para enviar correo a otros dominios, configure un relay de salida (el servidor SMTP de su
