@@ -349,21 +349,45 @@ escribe una suma a mano: las constantes se reescriben con `tools/release/pin-key
 ```bash
 deb=tlania-repo-tree/debian/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb
 tools/release/pin-keyring.sh "$deb"                       # KEYRING_VERSION y KEYRING_SHA256
-tools/release/pin-keyring.sh "$deb" --repo-url https://…  # además OFFICIAL_REPO (https, sin / final)
+tools/release/pin-keyring.sh "$deb" --repo-url https://…  # además OFFICIAL_REPO (https, host DNS, sin / final)
 git diff netinstall/tlania-netinstall.sh                  # solo cambian esas líneas
 ```
 
-Antes de escribir comprueba que el `.deb` es el paquete `tlania-archive-keyring` (`Architecture: all`,
-versión sin época, leída con `dpkg-deb -f`), que lleva un único anillo,
-`usr/share/keyrings/tlania-archive-keyring.pgp` (ningún otro `*.gpg`/`*.pgp`/`*.asc`/`*.kbx` ni nada en
-`etc/apt/trusted.gpg*`), y que ese anillo contiene exactamente la clave de publicación: la primaria
-`TLANIA_KEY_FPR` y la subclave `TLANIA_SUBKEY` de `iso/lib/iso-build.sh`, sin revocar ni caducar y sin
-material secreto. Un paquete con otro nombre, una clave de laboratorio o de usar y tirar, o la clave de
-Tlania acompañada de otra, se rechaza (salida 1) sin tocar el script; un error de uso sale con 2. La suma
-es la `sha256sum` del `.deb` entero. Con el mismo paquete una segunda vez el script queda idéntico byte a
-byte («unchanged»); `--script RUTA` reescribe otra copia (para ensayos). Pruebas:
-`tests/release/pin_keyring_test.sh` (paquetes de prueba hechos con `dpkg-deb -b`, el anillo real y claves
-de usar y tirar en un `GNUPGHOME` temporal).
+El netinstall instala ese `.deb` con `dpkg -i` como root, así que todo se comprueba con listas de lo
+permitido, nunca de lo prohibido. El script lee el `.deb` una sola vez a una copia privada y solo
+comprueba y suma esa copia (un cambio del fichero durante la ejecución no puede colar otra suma). Antes
+de escribir comprueba:
+
+- **Área de control**: solo los miembros `control` y `md5sums` (ningún `preinst`/`postinst`/`prerm`/
+  `postrm`/`config`, `triggers` ni `conffiles`); `control` es un único párrafo bien formado que
+  `dpkg-deb -f` lee, cuyos campos (sin distinguir mayúsculas) son solo los del paquete real
+  (`Package`, `Source`, `Version`, `Architecture`, `Maintainer`, `Installed-Size`, `Section`,
+  `Priority`, `Multi-Arch`, `Homepage`, `Description`), cada uno una vez: ningún `Depends`,
+  `Pre-Depends`, `Recommends`, `Conflicts`, `Breaks`, `Replaces`, `Provides` ni `Essential`.
+  `Package: tlania-archive-keyring`, `Architecture: all` y versión sin época.
+- **Contenido**: solo ficheros normales y directorios (ningún enlace simbólico, enlace duro, dispositivo
+  ni FIFO), y solo estas rutas: `usr/share/keyrings/tlania-archive-keyring.pgp`, ficheros directamente
+  en `usr/share/doc/tlania-archive-keyring/` (el paquete real lleva `changelog.gz` y `copyright`) y sus
+  directorios padre. Cualquier otra ruta (`etc/apt/…`, un `.sources` con la clave en línea, un
+  `apt.conf.d`, una unidad de systemd, `../`) se rechaza.
+- **Anillo**: contiene exactamente la clave de publicación, la primaria `TLANIA_KEY_FPR` y la subclave
+  `TLANIA_SUBKEY` de `iso/lib/iso-build.sh`, sin revocar ni caducar y sin material secreto; y sus bytes
+  son exactamente los de `gpg --export` de esa clave importada en un `GNUPGHOME` temporal (binario, no
+  armadura ASCII; sin basura, identidades sin firmar ni subclaves sin firma de enlace, que gpg descarta al
+  importar). Se compara con la exportación canónica y no con `iso/lib/tlania-archive-keyring.pgp` porque
+  la identidad ya la fijan las huellas, y así renovar las autofirmas de la clave (p. ej. ampliar la
+  caducidad) no obliga a cambiar a la vez la copia de la ISO.
+- **`--repo-url`**: `https://`, un host hecho de etiquetas DNS, ruta opcional sin segmentos `.` ni `..`,
+  sin `/` final ni caracteres especiales. **`--script`** no puede ser un enlace simbólico.
+
+Un paquete con otro nombre, una clave de laboratorio o de usar y tirar, la clave de Tlania acompañada de
+otra, o cualquier cosa fuera de esas listas se rechaza (salida 1, mensaje `pin-keyring: …`) sin tocar el
+script; un error de uso (incluido un `--repo-url` inválido) sale con 2. La suma es la `sha256sum` del
+`.deb` entero. Con el mismo paquete una segunda vez el script queda idéntico byte a byte («unchanged»);
+`--script RUTA` reescribe otra copia (para ensayos). Pruebas: `tests/release/pin_keyring_test.sh`
+(paquetes de prueba hechos con `dpkg-deb -b` o montados con `ar`, uno con la forma del real, el anillo
+real y claves de usar y tirar en un `GNUPGHOME` temporal; cada truco del área de control, del contenido y
+del anillo, y un cambio del `.deb` durante la ejecución).
 
 El `.deb` del anillo es reproducible: `dpkg-buildpackage` fija `SOURCE_DATE_EPOCH` a la fecha de
 `debian/changelog` y `dpkg-deb` acota con ella las fechas y ordena el contenido, así que el mismo commit de
