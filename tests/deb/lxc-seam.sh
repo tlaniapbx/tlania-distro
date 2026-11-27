@@ -67,9 +67,11 @@ nftmatch() {
             echo "FAIL: live table differs from fwconfig's ruleset"; head -n 30 "$OUT/nft-match.diff"; fail=$((fail + 1))
         fi
     fi
-    systemctl is-enabled tlania-firewall.service > /dev/null 2>&1 \
-        && { echo "PASS: tlania-firewall.service enabled"; pass=$((pass + 1)); } \
-        || { echo "FAIL: tlania-firewall.service not enabled"; fail=$((fail + 1)); }
+    if systemctl is-enabled tlania-firewall.service > /dev/null 2>&1; then
+        echo "PASS: tlania-firewall.service enabled"; pass=$((pass + 1))
+    else
+        echo "FAIL: tlania-firewall.service not enabled"; fail=$((fail + 1))
+    fi
     nft list tables | grep -q guard && { echo "FAIL: a guard table is still loaded: $(nft list tables | xargs)"; fail=$((fail + 1)); }
     echo "tests: pass=$pass fail=$fail"
     [ "$fail" -eq 0 ]

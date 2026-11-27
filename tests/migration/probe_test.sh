@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2016  # check strings are eval'd: their $ expands there
 # probe_test.sh: offline self-test of the name-migration fact of probe.sh (R8 of T18.5) on a
 # synthetic root (--root). meet.db is created by the meet module on first use, so a fresh target
 # and an EL10 source without meetings have none: the probe scans only the SQLite files that exist

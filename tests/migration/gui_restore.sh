@@ -12,7 +12,7 @@
 # password files are removed at the end. Exit 0 no FAIL, 1 a FAIL or a failed step, 2 usage.
 set -u
 LC_ALL=C; export LC_ALL
-# shellcheck source=lib.sh
+# shellcheck source=tests/migration/lib.sh
 . "$(dirname "$0")/lib.sh"
 umask 077
 TAR="" OUT=""
@@ -24,6 +24,7 @@ while [ $# -gt 0 ]; do
         *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
     esac
 done
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -n "$TAR" ] && [ -n "$OUT" ] || mig_die "--tar TAR and --out DIR are required"
 [ -r "$TAR" ] || [ "$DRY_RUN" = 1 ] || mig_die "backup tar not readable: $TAR"
 [ -r "${GUI_PASS_FILE:-}" ] || [ "$DRY_RUN" = 1 ] || mig_die "set GUI_PASS_FILE (the fresh target's admin password)"

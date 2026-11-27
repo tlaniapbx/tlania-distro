@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
 # installer_docs_test.sh: the file tables of docs/installer/README.md match the tree (T17.6).
 #   bash tests/install/installer_docs_test.sh [README]
 # README defaults to docs/installer/README.md; paths are resolved against the repository root.

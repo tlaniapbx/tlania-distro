@@ -1,11 +1,12 @@
 #!/bin/bash
+# shellcheck disable=SC2016  # bash -c programs expand their own arguments; literal $ in fixtures
 # Self-test of lab/qemu-migrate.sh, lab/lib/migrate.sh and tests/migration/guitest_guard.sh
 # (T19.5): local files only, no guest, no network, no QEMU.
 set -u
 LC_ALL=C; export LC_ALL
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
-# shellcheck source=../../lab/lib/migrate.sh
+# shellcheck source=lab/lib/migrate.sh
 . "$repo/lab/lib/migrate.sh"
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 pass=0 fail=0
@@ -23,6 +24,7 @@ EOF
     tar -C "$W" -cf "$1/files/asterisk-etc-custom.tar" voicemail.conf
     echo db > "$1/sqlite/acl.db"
     echo '{}' > "$1/manifest.json"
+    # shellcheck disable=SC2094  # find skips SHA256SUMS, the file being written
     (cd "$1" && find . -type f ! -name SHA256SUMS | sed 's#^\./##' | sort | xargs sha256sum > SHA256SUMS)
 }
 E=$W/exp; mkexp "$E"

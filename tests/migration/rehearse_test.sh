@@ -19,7 +19,6 @@ printf 'Synthetic-Pass-7\n' > "$W/pw"; chmod 600 "$W/pw"
 # a clean environment: only what the harness reads
 E=(env -i PATH="$W/bin:$PATH" HOME="$W" TMPDIR="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/pw"
    SRC=source.invalid SRCUSER=tester TLANIA_EXPORT_BIN="$W/fake-export" TLANIA_EXPORT_TEST="$W/fake-export-test")
-R() { "${E[@]}" "$@" bash "$H/rehearse.sh"; }
 
 echo "# rehearse.sh --dry-run"
 o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" 2>&1); r=$?
@@ -87,8 +86,11 @@ check "no network call" "[ ! -e '$W/net.log' ]"
 echo "# timezone check (T18.5 FX-33: imported CDR rows keep the source's local time)"
 o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" check 2>&1); r=$?
 check "check stage reads the timezone of both hosts (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'source as root\] timezone of the source: tz=\$(readlink -f /etc/localtime' && ! printf '%s\n' \"\$o\" | grep -q 'timezone of the .*timedatectl' && printf '%s\n' \"\$o\" | grep -q 'target as root\] timezone of the target'"
+# shellcheck source=/dev/null  # lib.sh is checked on its own; following it mixes its local array o with this o
 (. "$H/lib.sh"; mig_tz_check UTC UTC > /dev/null); r1=$?
+# shellcheck source=/dev/null  # lib.sh is checked on its own; following it mixes its local array o with this o
 o=$(. "$H/lib.sh"; mig_tz_check UTC America/Mexico_City); r2=$?
+# shellcheck source=/dev/null  # lib.sh is checked on its own; following it mixes its local array o with this o
 (. "$H/lib.sh"; mig_tz_check '' UTC > /dev/null); r3=$?
 check "mig_tz_check: equal zones pass, different or unknown zones fail naming SOURCE_TZ" "[ $r1 = 0 ] && [ $r2 = 1 ] && [ $r3 = 1 ] && printf '%s\n' \"\$o\" | grep -q 'SOURCE_TZ=America/Mexico_City'"
 

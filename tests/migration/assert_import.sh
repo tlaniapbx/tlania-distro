@@ -15,6 +15,7 @@ set -u
 LC_ALL=C; export LC_ALL
 here=$(cd "$(dirname "$0")/../.." && pwd)
 MAP=${TLANIA_PATH_MAP:-$here/docs/migration/path-map.tsv}
+# shellcheck disable=SC2015  # C must run when either test fails
 [ $# = 2 ] && [ -r "$1" ] && [ -d "$2" ] || { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 E=$1 T=$2
 nfail=0 npass=0 nskip=0

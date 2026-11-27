@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015  # ok/bad return 0
+# shellcheck disable=SC2015,SC2016  # ok/bad return 0; Markdown backticks in fixtures, not command substitution
 # freeze_check_test.sh: tools/freeze-check.sh (T20.5 verifier probe 3, P3 freeze check) against
 # throwaway local bare repositories used as the remotes; no network. Also parses the real digest
 # table of docs/release/u7-go-public.md with --list (no ls-remote).

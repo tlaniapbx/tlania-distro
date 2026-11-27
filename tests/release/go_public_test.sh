@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015,SC2016,SC1090,SC2034  # ok/bad return 0; literal fake gh bodies; the sourced script reads GP_* set here
+# shellcheck disable=SC2015,SC2016,SC1090,SC2034,SC2086,SC2030,SC2031  # ok/bad return 0; literal fake gh bodies; the sourced script reads GP_* set here; $ORDER and $SIB8 are word lists; each subshell exports its own FAKEGH_DIR
 # go_public_test.sh: lab/go-public.sh (T20.6) against a fake `gh` on PATH that serves a small
 # state tree, a fake `curl`, and local bare repositories for the anonymous clone; no network,
 # no real repository or account is touched.
@@ -512,6 +512,7 @@ out=$(gp a3 --apply --i-understand --confirm "$C24" 2>&1); rc=$?
     [ "$(jq -r '.[].name' "$W/a3/state/tlania-firstboot/secrets.json" | tr '\n' ' ')" = "OTHER_SECRET " ] &&
     ok "A2: step 3 deletes exactly the 8 sibling secret names, never TLANIA_REPO_DEPLOY_KEY or another *_DEPLOY_KEY" || bad "A2 names rc=$rc: $out"
 gr=$( ( export FAKEGH_DIR=$W/a3; . "$S"; set +e
+    # shellcheck disable=SC2154  # SECS is an associative array of the sourced script: x is a key
     SECS[x]=$(printf '%s\n' $SIB8 TLANIA_REPO_DEPLOY_KEY TLANIA_OTHER_DEPLOY_KEY OTHER_SECRET); gp_dksecs x | tr '\n' ' ' ) )
 [ "$gr" = "$SIB8 " ] && ok "A2: gp_dksecs selects only the 8 sibling names" || bad "A2 gp_dksecs: $gr"
 # B: tlania-repo created (public) but its read back fails: the stop summary lists it as public

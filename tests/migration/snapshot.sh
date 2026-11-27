@@ -56,6 +56,7 @@ while [ $# -gt 0 ]; do
         *) echo "snapshot.sh: unknown argument: $1" >&2; usage ;;
     esac
 done
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -n "$side" ] && [ -n "$map" ] && [ -n "$out" ] || usage
 case $side in source|target) ;; *) usage ;; esac
 [ -r "$map" ] || die "path map not readable: $map"
@@ -140,6 +141,7 @@ RO=""
 sq() { "$SQLITE" $RO -batch -noheader -separator "$(printf '\t')" "$@"; }
 sqid() { local s=${1//\"/\"\"}; printf '"%s"' "$s"; }
 for f in "$R"/var/www/db/*.db; do
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -f "$f" ] && [ ! -L "$f" ] || continue
     n=${f##*/}
     printf '%s\t#\t#integrity\t%s\n' "$n" "$(sq "$f" 'pragma integrity_check;' 2>&1 | head -1)" >> "$out/sqlite.tsv"
@@ -268,7 +270,7 @@ while IFS=$'\t' read -r id p h; do
                 awk -F/ '{ n[$1 "/" $2]++ } END { for (b in n) print "asterisk-voicemail\tvm:" b "\t" n[b] }' >> "$out/counts.tsv" ;;
         postfix-relay-networks|postfix-remote-smtp) [ -f "$R$p" ] && lineset "$id" "$R$p" ;;
         fail2ban-ignoreip)
-            sed -n 's/^[[:space:]]*ignoreip[[:space:]]*=[[:space:]]*//p' "$R$p" | tr ' ,' '\n\n' | grep . | sort -u |
+            sed -n 's/^[[:space:]]*ignoreip[[:space:]]*=[[:space:]]*//p' "$R$p" | tr ' ,' '\n' | grep . | sort -u |
                 awk '{ print "fail2ban-ignoreip\tignoreip:" $0 "\t1" }' >> "$out/counts.tsv" ;;
     esac
 done < "$out/.rows"

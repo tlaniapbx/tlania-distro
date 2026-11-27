@@ -21,6 +21,7 @@ mk "$W/src/backup" "sysinfo pbxconfig faxmaster" "sysinfo pbxconfig faxmaster"
 tar -C "$W/src" -cf "$W/issabelbackup-20261120235100-t0.tar" backup
 printf 'Synthetic-Fresh-1\n' > "$W/gp"; printf 'Synthetic-Old-2\n' > "$W/sgp"; chmod 600 "$W/gp" "$W/sgp"
 # stub scan: records its argv (the real tool exits 2 on a usage error such as a bare --scan)
+# shellcheck disable=SC2016  # the stub's body expands when it runs
 printf '#!/bin/sh\necho "$*" > "%s/scan.args"\nexit ${SCAN_RC:-0}\n' "$W" > "$R/usr/share/tlania/migration/tlania-name-migration"
 mkdir -p "$R/etc"; printf 'mysqlrootpwd=Synthetic-Db-4\n' > "$R/etc/tlania.conf"
 chmod 755 "$R/usr/share/tlania/migration/tlania-name-migration"
@@ -51,6 +52,7 @@ case "$*" in
 esac
 exit 0
 EOF
+# shellcheck disable=SC2016  # the stub's body expands when it runs
 printf '#!/bin/sh\n[ -z "${FAILED_UNIT:-}" ] || echo "$FAILED_UNIT loaded failed failed x"\n' > "$W/bin/systemctl"
 chmod 755 "$W/bin"/*
 run() { # restored-dir state [extra args]
@@ -108,4 +110,4 @@ check "gui_restore.sh without GUI_PASS_FILE: rc 2" "[ $r = 2 ] && printf '%s\n' 
 o=$(env -i PATH="$W/nbin:$PATH" HOME="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/ssh.pw" GUI_PASS_FILE="$W/gp" bash "$H/gui_restore.sh" --tar "$H/README.md" --out "$W/gr" 2>&1); r=$?
 check "gui_restore.sh refuses a tar inside the repository: rc 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'outside the repository'"
 
-[ $fail = 0 ] && echo "gui_restore_target_test: all passed" || { echo "gui_restore_target_test: FAILED"; exit 1; }
+if [ $fail = 0 ]; then echo "gui_restore_target_test: all passed"; else echo "gui_restore_target_test: FAILED"; exit 1; fi

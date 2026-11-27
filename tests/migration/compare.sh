@@ -80,6 +80,7 @@ fi
 if [ "$exact" = 1 ]; then
     fails=0 passes=0
     for f in mariadb sqlite keys astdb files counts; do
+        # shellcheck disable=SC2015  # C must run when either test fails
         [ -f "$S/$f.tsv" ] && [ -f "$D/$f.tsv" ] || { echo "FAIL $f: missing in a snapshot"; fails=$((fails + 1)); continue; }
         out=$(awk -F'\t' -v cat="$f" '
             FNR == NR { a[$0] = 1; g = (cat == "astdb" ? "astdb" : $1); grp[g] = 1; next }

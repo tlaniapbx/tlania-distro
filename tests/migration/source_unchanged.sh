@@ -83,6 +83,7 @@ snapshot() {
 
 compare() {
     local before=$1 after=$2 pat res
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -r "$before" ] && [ -r "$after" ] || usage
     pat=$(printf '%s\n' "${ALLOWED[@]}" | cut -d'|' -f1 | paste -sd'|' -)
     # the pattern goes through the environment: awk -v would process its backslashes
@@ -103,6 +104,7 @@ compare() {
           } }
         END { for (p in b) if (!(p in a) && p !~ allow) print "- " p ": removed" }' "$before" "$after" | sort; exit "${PIPESTATUS[0]}")
     # fail closed: an awk error (a bad pattern) must never read as "no difference"
+    # shellcheck disable=SC2181  # status of the multi-line res=$(...) above
     [ $? -eq 0 ] || { echo "source_unchanged: FAIL (compare error)"; return 1; }
     if [ -z "$res" ]; then
         echo "source_unchanged: PASS ($(wc -l < "$before") entries; allowed: $(printf '%s\n' "${ALLOWED[@]}" | cut -d'|' -f1 | paste -sd' ' -))"
