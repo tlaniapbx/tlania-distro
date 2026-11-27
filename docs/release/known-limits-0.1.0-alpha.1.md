@@ -6,7 +6,7 @@ release notes (`docs/release/notes-0.1.0-alpha.md`, "Límites conocidos") and th
 `docs/manual/15-limites-conocidos.md` are written from this list; the migration-specific limits stay
 in `docs/migration/known-limits.md` and are only referenced here.
 
-State: 2026-11-23, plan Log up to L177. Every item cites its source: an `FX-` ID of
+State: 2026-11-24, plan Log up to L180; fixes up to FX-110. Every item cites its source: an `FX-` ID of
 `odd/tasks/tlania-debian13/fixes.md`, a decision (`D..`, `D-L..`) or a Log entry (`L..`) of
 `odd/tasks/tlania-debian13.md`, or a file of this repository. An item whose source changes is
 updated here before the notes are.
@@ -15,7 +15,7 @@ updated here before the notes are.
 
 | # | Limit | Source |
 |---|---|---|
-| K1 | **No DAHDI in 0.1.0 alpha.** No telephony card has been tested with real ports: the lab TDM410 cannot be passed through to a VM (RMRR failure of the Proxmox host BIOS) and the Proxmox host itself is down. `chan_dahdi` is built (`tlania-asterisk-dahdi`) but no DAHDI kernel driver package ships and DAHDI is not in the `tlania` metapackage. The notes use the wording "sin DAHDI en 0.1.0 alpha" unless T19.4 passes before the release. Alternative: SIP gateways. | D33; T19.4 last box and the 2026-11-21 note in `phase-19-validation.md`; FX-16; L163 |
+| K1 | **No DAHDI in 0.1.0 alpha.** No telephony card has been tested with real ports: the lab TDM410 cannot be passed through to a VM (RMRR failure of the Proxmox host BIOS) and the Proxmox host itself is down. `chan_dahdi` is built (`tlania-asterisk-dahdi`) but no DAHDI kernel driver package ships and DAHDI is not in the `tlania` metapackage. The notes use the wording "sin DAHDI en 0.1.0 alpha" unless T19.4 passes before the release. Alternative: SIP gateways. `/etc/dahdi` and `/etc/wanpipe` are root's (FX-109), so the DAHDI page cannot regenerate `system.conf` or the module files (K25). | D33; T19.4 last box and the 2026-11-21 note in `phase-19-validation.md`; FX-16; FX-109; L163 |
 | K2 | **No real x86-64-v2 or x86-64-v1 hardware row.** The v1 and v2 rows of the install matrix ran on emulated CPUs (QEMU `qemu64` and `Nehalem`, `CPU row v1/v2` checks in the guest); the tenth row, a Proxmox VM on the lab's real x86-64-v2 host, was never run. QEMU replaces the lab for the alpha; anything that needs real hardware is a known limit. | D-L144, D-L163 (L163); FX-16, FX-17; `docs/installer/results.md` (round 6, "Not yet measured") |
 | K3 | The emulated-CPU rows run the install and the guest checks only; the GUI batteries and the real-server battery ran on the `host` CPU rows. | D-L127 (L127) |
 | K4 | No install from a USB stick on a physical machine: every install test was a virtual machine. | `docs/manual/15-limites-conocidos.md` ("Sin probar"); `docs/installer/results.md` |
@@ -30,7 +30,7 @@ updated here before the notes are.
 | # | Behaviour | Source |
 |---|---|---|
 | K10 | A Tlania-to-Tlania restore of a GUI backup keeps the **target's** admin GUI password (backupengine design); the restored Cyrus admin entry is set again to the target's password. `tlania-import` (migration from an Issabel/EL10 source) instead sets the source's admin password unless `--keep-admin-password` is given. | D-L175 (L175); FX-108 (fixed, tlania-system 5.0.0.38); `tlania-import --help`; `docs/migration/known-limits.md` L13 |
-| K11 | `tlania-import --rollback` saves and restores only the nftables table it owns, `table inet tlania`. Tables of other owners (docker networks, iptables-nft rules, an administrator's own nft tables) are neither saved in the restore point nor put back by the rollback. | FX-106 (fixed, tlania-framework 5.0.0.47); L154, L167 |
+| K11 | `tlania-import --rollback` saves and restores only the nftables table it owns, `table inet tlania`. Tables of other owners (docker networks, iptables-nft rules, an administrator's own nft tables) are neither saved in the restore point nor put back by the rollback. A restore point whose saved table is missing or empty is refused and nftables are left as they are (5.0.0.48). | FX-106 (fixed, tlania-framework 5.0.0.47, follow-up 5.0.0.48); L154, L167, L178 |
 | K12 | The admin web session expires after 24 minutes idle (Debian's `session.gc_maxlifetime` 1440 and `phpsessionclean`); the 30-day `ini_set` in `config.php` has no effect on Debian. | D-L172 (L172); FX-107 (battery bug, not product) |
 | K13 | Asterisk is never restarted by a package upgrade or by needrestart; the upgrade leaves a "restart pending" flag, the administrator restarts it by hand. | D46 |
 | K14 | Removing a module package takes it out of the GUI and keeps its data; only `purge` deletes data. A full purge keeps, on purpose, the databases, passwords, certificate and Asterisk/mail data created at first boot. | D40; `docs/manual/15-limites-conocidos.md` ("Lo que queda después de purgar Tlania") |
@@ -49,6 +49,7 @@ updated here before the notes are.
 |---|---|---|
 | K23 | **UEFI firmware sometimes does not start the installer from the optical drive** ("Device Error" reading `\EFI\BOOT\grubx64.efi`); booting again fixes it. Seen with OVMF on an emulated AHCI DVD (19 of 100 UEFI boots); with virtio-scsi 0 of 118, which is now the test harness default (`--cdrom-bus scsi`). Not known on real hardware (none tested, K2). | FX-07 (open); FX-97 (harness fixed); L150, L164; `docs/installer/README.md` (F8) |
 | K24 | A component's purge test failed once in CI (`deb_lifecycle_test.sh: purge exits 0`, 40/1) and was not reproduced in 7 runs; the test now prints the purge's rc and log. | FX-05 |
+| K25 | **The DAHDI page cannot write the DAHDI configuration.** Since `/etc/dahdi` and `/etc/wanpipe` are root's (FX-109, tlaniapbx 2.12.0.36; only `/etc/dahdi/system.conf` stays writable by the web user), `dahdi_genconf` from the page cannot regenerate `system.conf` (it renames inside `/etc/dahdi`) and its "run amportal chown" hint for the module and modprobe files no longer applies; the files are edited as root. The fix goes through the privileged helper of tlania-system. DAHDI is untested in the alpha (K1). | FX-110 (open); FX-109 |
 
 ## 4. Release-process items still open (not product limits)
 
@@ -76,14 +77,15 @@ final.
 
 ## 6. Corrections the existing notes and manual need
 
-Found while drafting this list; the files are not changed here.
+Found while drafting this list. Applied to `notes-0.1.0-alpha.md` on 2026-11-24 (T20.4); the manual
+page `15-limites-conocidos.md` is not changed here.
 
-- The voice of Tania: `notes-0.1.0-alpha.md` and `15-limites-conocidos.md` still say that the
-  ElevenLabs redistribution confirmation is pending. The user confirmed the paid plan allows it and
-  FX-14 is closed (L162, L169).
-- Purge: `15-limites-conocidos.md` lists the `endpointconfig` MariaDB database among what a purge
-  keeps; since FX-105 (tlania-endpointconfig2 5.0.0.22) the purge drops it (L152).
-- DAHDI wording: the notes say "opcional y experimental"; T19.4 asks for "sin DAHDI en 0.1.0 alpha"
-  while no card has been tested (K1).
-- Lab validation: "Validación pendiente en el laboratorio" in both files predates D-L163; after it,
-  what does not need real hardware runs on QEMU and what needs it is a known limit (K1, K2).
+- The voice of Tania: the paid plan allows redistribution and FX-14 is closed (L162, L169). Done in
+  the notes and in `15-limites-conocidos.md`.
+- Purge: since FX-105 (tlania-endpointconfig2 5.0.0.22) the purge drops the `endpointconfig`
+  MariaDB database (L152). The notes do not list it; `15-limites-conocidos.md` already says so.
+- DAHDI wording: "sin DAHDI en 0.1.0 alpha" while no card has been tested (K1), plus K25. Done in
+  the notes; `15-limites-conocidos.md` still says "opcional y experimental".
+- Lab validation: "Validación pendiente en el laboratorio" predates D-L163; after it, what does not
+  need real hardware runs on QEMU and what needs it is a known limit (K1, K2). Done in the notes
+  ("Cómo se probó", "Solo máquinas virtuales"); `15-limites-conocidos.md` still has the old section.
