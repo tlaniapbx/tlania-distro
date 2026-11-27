@@ -202,12 +202,18 @@ stamp "checks-end rc=$crc"
     if [ "$crc" = 0 ] && [ "${ocrc:-0}" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
 # post-checks begin: --stages through a loopback SSH tunnel, then --snapshot powered off
+# summary_set KEY LINE: LINE replaces every earlier "KEY ..." line of summary.txt (a resumed or
+# retried stage, or its snapshot, never leaves the earlier attempt's line behind)
+summary_set() {
+    { grep -v "^$1 " "$run/summary.txt" || true; printf '%s\n' "$2"; } > "$run/summary.txt.new"
+    mv -f "$run/summary.txt.new" "$run/summary.txt"
+}
 if [ -n "$stages$snapname" ]; then
     green=1 why=""
     [ "${ocrc:-0}" = 0 ] || { green=0; why="offline result red"; }
     [ "$crc" = 0 ] || { green=0; why="guest checks red"; }
     if [ -n "$stages" ] && [ "$green" = 0 ]; then
-        echo "stages $stages skipped ($why)" >> "$run/summary.txt"
+        summary_set stages "stages $stages skipped ($why)"
     elif [ -n "$stages" ]; then
         port=$((28000 + vmid))
         ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new \
@@ -223,7 +229,7 @@ if [ -n "$stages$snapname" ]; then
         kill "$tunnel" 2>/dev/null || true
         wait "$tunnel" 2>/dev/null || true
         stamp "stages-end rc=$src"
-        echo "stages $stages rc=$src" >> "$run/summary.txt"
+        summary_set stages "stages $stages rc=$src"
         [ "$src" = 0 ] || { green=0; why="stages red"; }
     fi
     if [ -n "$snapname" ] && [ "$green" = 1 ]; then
@@ -232,9 +238,9 @@ if [ -n "$stages$snapname" ]; then
         lab_task POST "$base/snapshot" --data-urlencode "snapname=$snapname" \
             --data-urlencode "description=Tlania ${iso##*/} unattended $fw install, cpu $cpu, first boot done, $(grep -m1 '^RESUMEN' "$run/checks.txt" 2>/dev/null || echo 'checks green')${stages:+, stages $stages green}, powered off"
         stamp "snapshot $snapname"
-        echo "snapshot $snapname (powered off)" >> "$run/summary.txt"
+        summary_set snapshot "snapshot $snapname (powered off)"
     elif [ -n "$snapname" ]; then
-        echo "snapshot skipped ($why; guest left running)" >> "$run/summary.txt"
+        summary_set snapshot "snapshot skipped ($why; guest left running)"
     fi
 fi
 # post-checks end
