@@ -141,7 +141,7 @@ stamp "checks-end rc=$crc"
     echo "vmid $vmid firmware $fw cpu $cpu"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
     grep -E '^RESUMEN' "$run/checks.txt"
-    grep -E '^FAIL' "$run/checks.txt"
+    grep -E '^FAIL' "$run/checks.txt" || true  # none on a green run: must not trip set -e
     echo "packages $(wc -l < "$run/dpkg-query.txt")"
     if [ "$crc" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
