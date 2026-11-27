@@ -39,6 +39,25 @@ este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` 
 | `guest-online-sources.sh` | se ejecuta en el invitado antes de las baterías: desactiva solo las fuentes de APT cuyas URIs apuntan a Tlania (repositorio en línea sin publicar; nunca el pool del medio ni las fuentes de Debian) y agrega un mirror de Debian solo si el invitado no tiene ninguno habilitado |
 | `qemu-iso-attended.py` | instalación atendida por consola en QEMU local: lee la pantalla (QMP screendump + tesseract spa) y responde con las teclas; comprueba que se piden las preguntas obligatorias y ninguna de las preconfiguradas (`apt-setup/no_mirror` entre ellas) y mide el tiempo hasta el inicio de sesión web |
 
+## Instalación de la ISO en el laboratorio (T17.5c, `pve-iso-install.sh`)
+
+Necesita `TLANIA_LAB` (o `TLANIA_PVE_ENV`) con `PVE_TEST_STORAGE_DISK` y `PVE_TEST_STORAGE_ISO`
+en `pve.env`, un directorio de ejecución hecho con `iso-answers.sh` y la ISO y el medio de
+respuestas ya subidos al almacenamiento de ISOs (`--iso` y `--answers` son VOLIDs). Además de
+`--firmware bios|uefi|uefi-sb`, `--cpu`, `--memory` y los tiempos límite:
+
+- `--stages "pages funca funcb battery"`: después de los checks en verde ejecuta esas baterías
+  con `qemu-iso-stages.sh` a través de un túnel SSH en `127.0.0.1` (puerto 28000+VMID).
+- `--snapshot NOMBRE`: apaga el invitado y toma el snapshot `NOMBRE` con la VM apagada; se omite
+  (y el invitado queda encendido para inspeccionarlo) si los checks o una batería fallan. Sin
+  `--snapshot` la VM queda encendida; `lab/pve-guest.sh VMID --force-owned destroy` la borra.
+
+Una fila del rc (UEFI, CPU x86-64-v2, batería de páginas y snapshot `installed`):
+
+    lab/iso-answers.sh run-206
+    lab/pve-iso-install.sh 206 --run-dir run-206 --iso VOLID --answers VOLID \
+        --firmware uefi --cpu Nehalem --stages pages --snapshot installed
+
 ## La VM constructora (T13.2, `bootstrap-builder.sh`)
 
 La VM 220 `tl13-builder220` es la máquina en la que debe poder ejecutarse desde cero toda la
