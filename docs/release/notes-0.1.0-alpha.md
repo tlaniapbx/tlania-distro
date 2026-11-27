@@ -25,7 +25,7 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 | Telefonía | Asterisk 24 LTS (pjproject 2.17 incluido) empaquetado por Tlania (`tlania-asterisk`), solo PJSIP; versión exacta en [Versiones](#versiones) |
 | Voz | Mensajes en español de México con la voz de Tania (`tlania-sounds-es-mx`), español por defecto |
 | Instalación | ISO sin red y netinstall sobre Debian 13 |
-| Pruebas | Solo en máquinas virtuales QEMU; nada probado en hardware físico (ver [Cómo se probó](#cómo-se-probó)) |
+| Pruebas | En máquinas virtuales QEMU; las pruebas en el laboratorio, incluida una fila en un procesador físico x86-64-v2, están en curso (ver [Cómo se probó](#cómo-se-probó)) |
 | Nombres | Todo lo que se llamaba `issabel` se llama `tlania` (paquetes, rutas, comandos, servicios, tablas) |
 | Nube | Sin servicios de Issabel: Tlania no contacta servidores de Issabel |
 | Migración | Desde Issabel: `tlania-export` en el sistema antiguo y `tlania-import` en un Tlania nuevo; no hay actualización en sitio |
@@ -142,9 +142,12 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
   y se reinicia a mano en una ventana sin llamadas.
 - **Sesión de la interfaz web:** la sesión del administrador vence tras 24 minutos sin actividad
   (valor por defecto de PHP en Debian); después se vuelve a iniciar sesión.
-- **Configuración de DAHDI:** `/etc/dahdi` y `/etc/wanpipe` pertenecen a `root`. Antes el motor de
-  la PBX los entregaba al usuario web, y `root` ejecuta o lee parte de su contenido; desde
-  `tlaniapbx` 2.12.0.36 una actualización los devuelve a `root`, salvo `/etc/dahdi/system.conf`.
+- **Configuración de DAHDI:** `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe`
+  pertenecen a `root`. Antes el motor de la PBX los entregaba al usuario web, y `root` ejecuta o lee
+  parte de su contenido; desde `tlaniapbx` 2.12.0.36 una actualización los devuelve a `root`, salvo
+  `/etc/dahdi/system.conf`. Desde `tlaniapbx` 2.12.0.37 con `tlania-system` 5.0.0.39, la página
+  DAHDI de la interfaz web escribe esos archivos a través del asistente privilegiado de
+  `tlania-system` (`tlania-helper dahdiconfig`), que valida cada valor.
 
 ## Correcciones de última hora
 
@@ -156,7 +159,7 @@ Corregido antes de la publicación, con efecto visible para quien usa el sistema
 | Webmail: registros y adjuntos | Roundcube escribe sus registros en `/var/log/tlania-webmail` (5.0.0.28) y sube los adjuntos a `/var/lib/tlania-webmail/temp` (5.0.0.29), dos directorios en los que puede escribir el pool de php-fpm, que corre como `asterisk` |
 | Migración: `tlania-import --rollback` | El punto de restauración guarda y restaura solo la tabla de nftables de Tlania, `table inet tlania`; las tablas de otros (redes de docker, reglas de iptables-nft, tablas propias del administrador) no se guardan ni se tocan (`tlania-framework` 5.0.0.47). Si la tabla guardada falta o está vacía, el rollback se niega y deja nftables como está, en lugar de borrar la tabla activa (5.0.0.48) |
 | Respaldos: restaurar el correo | Restaurar un respaldo de la GUI en otro Tlania vuelve a fijar la entrada del administrador de Cyrus con la contraseña del sistema de destino; antes la restauración terminaba "failed" y no se podían crear cuentas de correo nuevas (`tlania-system` 5.0.0.38) |
-| DAHDI | `/etc/dahdi` y `/etc/wanpipe` quedan de `root` (ver [Sistema](#sistema)). Consecuencia todavía abierta: la página DAHDI de la interfaz web no puede regenerar `/etc/dahdi/system.conf` ni los archivos de módulos; esos archivos se editan como `root` (ver [Límites conocidos](#límites-conocidos)) |
+| DAHDI | `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` quedan de `root`, y la página DAHDI de la interfaz web regenera `/etc/dahdi/system.conf` y escribe los archivos de módulos, las opciones de modprobe y `/etc/wanpipe/global.conf` a través del asistente privilegiado de `tlania-system`; si rechaza un cambio, la página lo muestra en un aviso (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39; ver [Sistema](#sistema)). Sin probar con tarjetas (ver [Límites conocidos](#límites-conocidos)) |
 
 **Historial de los repositorios.** Antes de publicarlos, el historial de git de los 23 repositorios
 del proyecto se reescribió para quitar datos personales y del laboratorio. El código y los paquetes
@@ -166,13 +169,15 @@ proyectos de origen conservan su SHA.
 
 ## Cómo se probó
 
-Todas las pruebas de esta alfa se hicieron en máquinas virtuales QEMU locales, no en hardware
-físico: la instalación desde la ISO (BIOS, UEFI y UEFI con Secure Boot; CPU `qemu64`, `Nehalem` y
-la del anfitrión), el netinstall sobre un Debian 13 recién instalado, las baterías de pruebas del
-sistema instalado, la migración desde Issabel, respaldo y restauración entre dos sistemas,
-reinicios y una prueba de funcionamiento continuo con llamadas. Lo
-que solo se puede probar en hardware real queda como límite conocido: tarjetas DAHDI, procesadores
-físicos x86-64-v1 y x86-64-v2 e instalación desde una memoria USB.
+En máquinas virtuales QEMU locales se probaron la instalación desde la ISO (BIOS, UEFI y UEFI con
+Secure Boot; CPU `qemu64`, `Nehalem` y la del anfitrión), el netinstall sobre un Debian 13 recién
+instalado, las baterías de pruebas del sistema instalado, la migración desde Issabel, respaldo y
+restauración entre dos sistemas, reinicios y una prueba de funcionamiento continuo con llamadas.
+
+En curso en el laboratorio (D-L181): las mismas pruebas de validación en las máquinas virtuales
+del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico x86-64-v2. El
+resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
+x86-64-v1 e instalación desde una memoria USB.
 
 ## Migración desde Issabel
 
@@ -225,14 +230,16 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   importadas no se cargan hasta activarlo.
 - **Sin DAHDI en 0.1.0 alpha:** ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con
   puertos reales; no se distribuye ningún paquete de controladores DAHDI y DAHDI no forma parte del
-  metapaquete `tlania`. La página DAHDI de la interfaz web no puede regenerar `system.conf` ni los
-  archivos de módulos (`/etc/dahdi` es de `root`): se editan como `root`. Use pasarelas SIP.
+  metapaquete `tlania`. La página DAHDI de la interfaz web escribe los archivos de configuración de
+  `root` a través del asistente privilegiado de `tlania-system`, también sin probar con una
+  tarjeta. Use pasarelas SIP.
 - **Sin probar:** proveedor SIP por Internet, correo hacia Internet, certificado de Let's Encrypt
   desde la interfaz web y la instalación desde una memoria USB en un equipo físico (las pruebas de
   instalación se hicieron en máquinas virtuales).
-- **Solo máquinas virtuales:** todas las pruebas se hicieron en QEMU (ver
-  [Cómo se probó](#cómo-se-probó)); ningún procesador físico x86-64-v1 o x86-64-v2 se ha probado y
-  no se ha hecho ninguna llamada a la red telefónica pública.
+- **Hardware real en curso en el laboratorio (D-L181):** las pruebas con resultados registrados se
+  hicieron en QEMU; la fila en un procesador físico x86-64-v2 está en curso en el laboratorio (ver
+  [Cómo se probó](#cómo-se-probó)). No se ha probado un procesador físico x86-64-v1 y no se ha hecho
+  ninguna llamada a la red telefónica pública.
 - **Rollback de la importación:** `tlania-import --rollback` solo restaura la tabla `inet tlania` de
   nftables; las reglas de otros programas que cambien entre la importación y el rollback no vuelven
   a su estado anterior.
@@ -285,7 +292,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Asterisk 24 LTS, pjproject 2.17 | `tlania-asterisk/sources/tlania-asterisk.sha256`; `tlania-asterisk/debian/changelog` |
 | PHP 8.4 (`php8.4-fpm`) | [`docs/manual/README.md`](../manual/README.md) ("Convenciones") |
 | MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
-| Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación pendiente | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
+| Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación en curso en el laboratorio | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
 | Tabla de versiones (recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian, salidas del sistema instalado), versión del producto, etiqueta, nombre y SHA-256 de la ISO | `tools/release/version-table.py --fill` sobre el `packages.tsv` y la ISO publicados (`--run` con las salidas de un sistema instalado desde ella); la versión del producto es la del paquete `tlania-release`; `tests/release/version_table_test.sh` |
 | Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
 | NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
@@ -293,15 +300,15 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07 (abierto), FX-08 (corregido: `iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
 | Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
 | Sesión de 24 minutos sin actividad | `odd/tasks/tlania-debian13.md` L172 (D-L172); `docs/release/known-limits-0.1.0-alpha.3.md` K12 |
-| `/etc/dahdi` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | `odd/tasks/tlania-debian13/fixes.md` FX-109; `tlaniaPBX/debian/changelog` (2.12.0.36) |
-| La página DAHDI no regenera `system.conf` ni los archivos de módulos | `odd/tasks/tlania-debian13/fixes.md` FX-110 (abierto) |
-| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6; D33 |
+| `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | `odd/tasks/tlania-debian13/fixes.md` FX-109; `tlaniaPBX/debian/changelog` (2.12.0.35, 2.12.0.36, 2.12.0.37) |
+| La página DAHDI escribe los archivos de `root` con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza | `odd/tasks/tlania-debian13/fixes.md` FX-110; `odd/tasks/tlania-debian13.md` L183; `tlaniaPBX/debian/changelog` (2.12.0.37); `tlania-system/debian/changelog` (5.0.0.39); `docs/release/known-limits-0.1.0-alpha.3.md` K25 |
+| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25; D33; FX-110 |
 | Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
 | Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
 | Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
 | Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
 | Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
-| Solo QEMU; lo que necesita hardware real es un límite conocido | `odd/tasks/tlania-debian13.md` L163 (D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
+| Pruebas en el laboratorio en curso, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final en T20.7, desde `docs/installer/results.md`) | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
 | Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
