@@ -56,9 +56,12 @@ Riesgo: ítem 3 (rama por defecto y etiquetas que consumen otros clones, la CI y
 - [x] `main` avanzada en modo fast-forward a `debian13` en los 21 repositorios en una sola sesión (reset solo donde falló la comprobación de ancestro, listados por nombre); envíos con el asistente de credenciales de un solo uso de `Tlania/CLAUDE.md` — L174: --apply: leased fast-forward pushes, 22/22 main == debian13 on the remote and locally; default branch set to main on all 22
 - [x] CI en verde en `main` en todas partes; los checkouts de repositorios hermanos mediante las claves de despliegue de solo lectura siguen resolviéndose (los jobs que hacen checkout de `tlania-framework` / `tlania-email_admin` están en verde); `el10.yml` ausente de `main` — L174: local deb13.sh on the 22 SHAs main now holds (same trees as before the history rewrite): 22/22 rc 0 (docs/release/ci-debian13-2026-11-23.md, D-L136); GitHub run pending minutes
 - [ ] Etiqueta `tlania-0.1.0-alpha.3-rc1` (anotada) en los 22 repositorios; `lab/rc-commits.tsv` (repositorio, etiqueta, commit) confirmado en tlania-distro antes de su propia etiqueta
+  - (herramienta lista: `lab/switch-main.sh --rc-tag` y `lab/rc-commits.tsv`, `tests/release/switch_main_test.sh` 53/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-testing` por el flujo de trabajo de T16.3; ISO reconstruida a partir de las etiquetas por T17.1; ambas sumas de verificación registradas
+  - (herramienta lista: `.github/workflows/release.yml` e `iso/build-iso.sh`, 0c05a17; falta la ejecución sobre la rc)
 - [ ] Evaluación de gentle-ai con `--escalate-item 3` sobre el commit de tlania-distro que registra la conmutación
 - [ ] Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run list --branch main --limit 1`) imprime 22 filas con la misma etiqueta, el commit de `lab/rc-commits.tsv` y una conclusión en verde
+  - (herramienta lista: `tools/release/rc-evidence.sh` (línea T19.1), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.1b Proceso completo de creación desde cero en el laboratorio (S15)
@@ -66,21 +69,33 @@ Riesgo: ítem 5 · Specs: S15, A5 · repositorio tlania-distro (`lab/`), Unidad 
 Supuesto (comunicado al usuario el 2026-11-21, A5): "desde cero" = Debian limpio → paquetes desde git → repositorio firmado → ISO → instalación → batería, sin ningún artefacto de la máquina de desarrollo.
 - [ ] RED primero: `lab/tests/vmid_guard_test.sh` (los seis valores negativos de las reglas duras, más 200, 220, 249 aceptados) y `lab/tests/from_zero_test.sh` (`--dry-run` imprime las nueve etapas en orden y sale con 0; una etapa desconocida sale con 2; ShellCheck limpio) fallan antes de que existan los scripts
 - [ ] `lab/lib/pve.sh`: `lab_vmid_ok`, envoltorios `lab_api METHOD PATH`, `lab_task_wait UPID` (UPID en bruto, sin codificar con porcentajes: trampa descrita en `docs/proxmox-lab.md`), `lab_guest_addr VMID` (agente del invitado; el valor se usa, nunca se imprime); cada envoltorio que recibe un VMID llama primero a `lab_vmid_ok`; ningún literal de dirección ni de secreto en el archivo (`grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' lab/` vacío, como prueba)
-- [ ] `lab/run-from-zero.sh` (máquina de desarrollo, solo orquestación): revierte la VM 220 al snapshot `clean` (receta §5), la arranca, espera al agente y después ejecuta en el invitado solo `git clone --branch tlania-0.1.0-alpha.3-rc1 <tlania-distro>` y `lab/from-zero.sh`; no copia nada más. Mientras los repositorios sean privados, la única entrada es una credencial de solo lectura pasada por stdin y borrada al final (supuesto; innecesario después de T20.6)
+- [x] `lab/run-from-zero.sh` (máquina de desarrollo, solo orquestación): revierte la VM 220 al snapshot `clean` (receta §5), la arranca, espera al agente y después ejecuta en el invitado solo `git clone --branch tlania-0.1.0-alpha.3-rc1 <tlania-distro>` y `lab/from-zero.sh`; no copia nada más. Mientras los repositorios sean privados, la única entrada es una credencial de solo lectura pasada por stdin y borrada al final (supuesto; innecesario después de T20.6) — 2026-11-27: `lab/run-from-zero.sh` (3087f40, probado en 0c05a17): reversión a `clean`, arranque, agente, `git clone --branch TAG` y `lab/from-zero.sh` como único programa del invitado, credencial por stdin y borrada al final; `lab/tests/run_from_zero_test.sh` 35/0
 - [ ] `lab/from-zero.sh` etapa 1 `preflight`: Debian 13 confirmado a partir de `/etc/os-release`, directorio de trabajo vacío, disco libre, reloj correcto, niveles de CPU registrados (`/lib64/ld-linux-x86-64.so.2 --help`), inicio de la captura de DNS (`tcpdump -n port 53`, el método de T3.13)
+  - (herramienta lista: `lab/from-zero.sh` y `lab/lib/from-zero-stages.sh`, `lab/tests/from_zero_run_test.sh` 18/0 y `lab/tests/from_zero_helpers_test.sh` 37/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 2 `bootstrap`: `lab/bootstrap-builder.sh` (T13.2) instala las herramientas de construcción solo desde Debian; `dpkg-query -W` guardado como `build-env.txt`
+  - (herramienta lista: `lab/from-zero.sh` etapa `bootstrap` con `lab/bootstrap-builder.sh`, `lab/tests/from_zero_helpers_test.sh` 37/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 3 `clone`: los otros 21 repositorios en la etiqueta de la rc; `sources.tsv` (repositorio, commit) igual a `lab/rc-commits.tsv`, si no, se detiene
+  - (herramienta lista: `lab/from-zero.sh` etapa `clone`, `lab/tests/from_zero_helpers_test.sh` 37/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 4 `fetch`: tarballs de upstream (Asterisk 24.x, sonidos, el snapshot de DAHDI) y la netinst oficial de Debian, cada uno verificado contra la suma de verificación o la firma fijada en el repositorio que lo usa; si no coincide, la ejecución se detiene
+  - (herramienta lista: `lab/from-zero.sh` etapa `fetch`, `lab/tests/from_zero_helpers_test.sh` 37/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 5 `build`: cada repositorio mediante `.github/ci/deb13.sh` en orden de dependencias (tlania-asterisk, tlania-release, tlania-framework y después los componentes), produciendo `.deb`, `.dsc`, `.buildinfo`, `.changes`; los errores de lintian detienen la ejecución
+  - (herramienta lista: `lab/from-zero.sh` etapa `build`, `lab/tests/from_zero_helpers_test.sh` 37/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 6 `repo`: clave de firma desechable solo para el laboratorio generada en el constructor (el uid indica que es solo de laboratorio, caducidad corta, nunca exportada, destruida por la reversión); snapshot de aptly de `tlania-13-testing` con binarios y fuentes; `apt-get update` en un chroot limpio de trixie que confía solo en el anillo de claves del laboratorio termina correctamente
+  - (herramienta lista: `lab/from-zero.sh` etapa `repo`, `lab/tests/from_zero_chroot_test.sh` 21/0 y `lab/tests/from_zero_snapshot_test.sh` 6/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 7 `seam`: `apt-get install tlania` desde ese repositorio en un chroot limpio se resuelve y se configura (la comprobación de T15.5, repetida sobre la salida desde cero)
+  - (herramienta lista: `lab/from-zero.sh` etapa `seam`, `lab/tests/from_zero_chroot_test.sh` 21/0 y `lab/tests/from_zero_rerun_test.sh` 7/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 8 `iso`: `iso/build-iso.sh` (T17.1) contra el repositorio de la etapa 6; ISO, `SHA256SUMS`, `packages.tsv`
+  - (herramienta lista: `lab/from-zero.sh` etapa `iso` con `iso/build-iso.sh --lab-key`, `lab/tests/from_zero_rerun_test.sh` 7/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Etapa 9 `report`: `timings.tsv` (etapa, segundos), `from-zero.log`, nombres de DNS consultados; falla si un nombre está fuera de `lab/egress-allow.txt` (espejos de Debian, GitHub, los anfitriones de upstream fijados)
-- [ ] Camino de fallo: cualquier error de etapa sale con código distinto de cero nombrando la etapa y conserva el registro; `--from-stage N` existe para depurar y marca la ejecución como `partial` (no es evidencia)
+  - (herramienta lista: `lab/from-zero.sh` etapa `report` y `lab/egress-allow.txt`, `lab/tests/from_zero_run_test.sh` 18/0 en 0c05a17; falta la ejecución sobre la rc)
+- [x] Camino de fallo: cualquier error de etapa sale con código distinto de cero nombrando la etapa y conserva el registro; `--from-stage N` existe para depurar y marca la ejecución como `partial` (no es evidencia) — 2026-11-27: `lab/from-zero.sh` (3087f40, probado en 0c05a17): `lab/tests/from_zero_run_test.sh` 18/0 (etapa fallida: salida 1 con el nombre de la etapa, registro conservado, `run.status` `failed 5 build`; `--from-stage iso` marca `partial`)
 - [ ] La ISO va del constructor al almacenamiento de ISO del laboratorio (receta §4, o la llamada `download-url` del almacenamiento si se confirma que funciona con el token) con el sha256 verificado después de la transferencia, y es la que se instala en T19.2 en una VM limpia nueva (VMID 200-249); toda la cadena es una sola ejecución registrada con tiempos
+  - (herramienta lista: `lab/run-from-zero.sh --upload-iso` (`lab_iso_upload` con verificación del sha256), `lab/tests/run_from_zero_test.sh` 35/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Comprobación de reproducibilidad `lab/compare-rc.sh`: nombres y versiones de paquetes iguales a los de la rc construida por CI; igualdad de sha256 por `.deb` donde lo permitan las construcciones con `SOURCE_DATE_EPOCH` (confirmar: las construcciones reproducibles son [I] en la investigación); cada diferencia explicada en `docs/release/from-zero-rc1.md` (esperado: paquete del anillo de claves, firmas)
+  - (herramienta lista: `lab/compare-rc.sh`, `lab/tests/compare_rc_test.sh` 11/0 en la imagen `tlania/ci-deb13` en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Evaluación de gentle-ai con `--escalate-item 5`
 - [ ] Verificar: la ejecución repetida una vez más desde `clean` da el mismo resultado (dos veces en verde): mismo `sources.tsv`, misma lista de paquetes, `compare-rc.sh` sale con 0 las dos veces
+  - (herramienta lista: `tools/release/rc-evidence.sh` (línea T19.1b), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.2a Port de la batería de servidor real a Debian (división de T19.2; ninguna fase anterior se encarga de ella y T17.5 también la necesita)
@@ -97,21 +112,31 @@ Evidencia:
 ### T19.2 Instalación nueva en el laboratorio
 Riesgo: ninguno (sin código; ejecución en el laboratorio)
 - [ ] ISO (la salida de T19.1b) subida al almacenamiento de Proxmox; VM 200 instalada de forma atendida (consola) y VM 202 de forma desatendida (disco de respuestas); primer arranque; inicio de sesión web
+  - (herramienta lista: `lab/pve-iso-install.sh`, `lab/tests/pve_iso_install_test.sh` 8/0 y `lab/tests/pve_iso_install_stages_test.sh` 29/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Forma de la VM según la receta §1 (q35, 2 vCPU, 4 GB, 20 GB, red virtio, agente activado); 200 UEFI, 202 BIOS; snapshot `installed` tomado después del primer arranque y antes de cualquier prueba
+  - (herramienta lista: `lab/pve-create-vm.sh` y `lab/pve-iso-install.sh --snapshot`, `lab/tests/pve_iso_install_stages_test.sh` 29/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Comprobaciones del invitado, páginas, func A/B: los números de la línea base funcional (S7 tal como se modificó: páginas 84, func A 361, func B 459, o los motivos registrados para cada diferencia), mediante el controlador de Proxmox de T17.5 (`checks pages funca funcb`)
+  - (herramienta lista: `lab/pve-battery.sh`, `lab/tests/pve_battery_test.sh` 49/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Batería `vm.sh` portada a la VM del laboratorio (`VM=<lab ip> PSTN=0`), orden de etapas `setup 00 01 02 03 04 05 06 11 10 09`; la etapa 10 comprueba las denegaciones de AppArmor y las unidades fallidas en lugar de AVC; las líneas de resumen son iguales a la tabla de "Números esperados"
+  - (herramienta lista: `lab/pve-battery.sh`, `lab/tests/pve_battery_test.sh` 49/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Las mismas suites en la VM 202 (desatendida); ambos conjuntos de resultados escritos en `docs/baseline/deb13/battery-lab-rc1.md` con el directorio de ejecución bajo `<home>/d13/runs/`
+  - (herramienta lista: `lab/pve-battery.sh`, `lab/tests/pve_battery_test.sh` 49/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Verificaciones diferidas heredadas de la Fase 3 (Noticias sin conexión, páginas de módulos, sipsettings, mapa GeoIP sin conexión, SOAP) se ejecutan aquí: prueba de páginas de módulos 160/160 (T3.2), el applet de Noticias se muestra con la red bloqueada y sin colgarse (T3.3), prueba de la página sipsettings con la introducción manual de la dirección externa sin cambios (T3.6), el mapa GeoIP carga sin Internet (T3.8), pruebas SOAP de la batería (T3.11)
 - [ ] Verificar: ambas VM muestran cada línea de resumen esperada con FAIL=0 dos veces seguidas desde el snapshot `installed`
+  - (herramienta lista: `lab/pve-battery.sh` y `tools/release/rc-evidence.sh` (línea T19.2), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.3 Comportamiento sin conexión y en red
 Riesgo: ninguno
 - [ ] Instalación y primer arranque sin ninguna red (VM 203, enlace de `net0` desactivado desde su creación); después, con red: 0 consultas DNS a issabel.*/terceros durante la batería (la comprobación de T3.13), solo los espejos de Debian y el repositorio de Tlania cuando el administrador actualiza
+  - (herramienta lista: `lab/pve-iso-install.sh` sin red y `lab/pve-egress.sh`, `lab/tests/pve_iso_install_offline_test.sh` 25/0 y `lab/tests/pve_egress_test.sh` 54/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Resultado sin conexión: comprobaciones del invitado FAIL=0, marcadores del primer arranque desaparecidos, `apt-get install` de un paquete del pool del disco funciona sin red (el tratamiento del bug #1110957 elegido en S-ISO)
+  - (herramienta lista: `lab/pve-iso-install.sh` sin red, `lab/tests/pve_iso_install_offline_test.sh` 25/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] La captura de DNS incluye una consulta de control (demuestra que la captura funciona); nombres consultados guardados en `docs/baseline/deb13/egress-lab-rc1.md`
+  - (herramienta lista: `lab/pve-egress.sh` y `lab/egress-allow-t19.3.txt`, `lab/tests/pve_egress_test.sh` 54/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] `apt upgrade` desde la suite testing de staging en la VM instalada (un paquete reconstruido con una versión mayor) conserva los datos y los servicios: sha256 antes/después de los volcados de MariaDB, `/var/www/db/*.db` y `/etc/asterisk/*_custom.conf` iguales; el trigger del framework se ejecutó una vez (D25); ninguna pregunta de conffile; un segundo `apt upgrade` no hace nada; páginas + etapas `02 03` en verde después
 - [ ] Verificar: existen los tres archivos de resultados y cada uno nombra su VMID y su snapshot
+  - (herramienta lista: `tools/release/rc-evidence.sh` (línea T19.3), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; la parte de `apt upgrade` aún no tiene herramienta; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.4 Hardware de telefonía (no bloquea la alfa salvo que pase)
@@ -135,32 +160,46 @@ Evidencia: 2026-11-26 — T19.4 cerrado como "sin DAHDI en 0.1.0 alpha" (D33): c
 ### T19.5 Migración en el laboratorio
 Riesgo: ítem 1 (la herramienta de importación sobre hardware real; sin código nuevo)
 - [ ] El ensayo de la Fase 18 repetido contra la instalación de la ISO de la rc (fuente: invitado EL10 de QEMU y los respaldos de T0.6); la batería después de la importación
+  - (herramienta lista: `lab/qemu-migrate.sh` y `lab/lib/migrate.sh`, `tests/migration/qemu_migrate_test.sh` 47/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Destino = una VM nueva instalada desde la ISO de T19.1b, snapshot `installed`; informe de `tlania-import --dry-run` guardado y después la importación; las aserciones de T18.5 una por una (recuentos, inicio de sesión con la contraseña de admin antigua, llamada interna, buzón de voz, correo, firewall, 0 unidades fallidas)
+  - (herramienta lista: `lab/lib/migrate.sh`, `tests/migration/qemu_migrate_test.sh` 47/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Batería después de la importación: páginas 84/0 y etapas `02 03 05 06 11 10`; los objetos GUITEST nunca chocan con los datos importados (las suites se niegan a arrancar en caso contrario)
+  - (herramienta lista: `lab/lib/migrate.sh` y `tests/migration/guitest_guard.sh`, `tests/migration/qemu_migrate_test.sh` 47/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Verificar: el sha256 del tarball de exportación es el producido en T18.5 (las fuentes no se vuelven a tocar)
+  - (herramienta lista: `tools/release/rc-evidence.sh` (línea T19.5), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.6 Afirmación sobre el hardware
 Riesgo: ninguno
 - [ ] Tabla en `docs/installer/results.md`: modelo y nivel de la CPU del anfitrión Proxmox, filas de QEMU `qemu64`/`Nehalem`/`host`, cada una con el resultado de la instalación y de la batería; la evidencia de "funciona en x86-64-v1/v2"
+  - (herramienta lista: `lab/pve-iso-install.sh` (tipo de CPU) y `tools/release/rc-evidence.sh` (línea T19.6), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; `docs/installer/results.md` todavía no tiene filas del laboratorio; falta la ejecución sobre la rc)
 - [ ] Filas del laboratorio: tipos de CPU de VM `host`, `Nehalem`, `qemu64` (VM 206-208); por fila, el nivel informado dentro del invitado, el resultado de la instalación, las comprobaciones del invitado, las páginas, las etapas `02 03 05 06`; 0 líneas `invalid opcode` en `journalctl -k` y Asterisk en marcha (ninguna instrucción ilegal)
+  - (herramienta lista: `lab/pve-iso-install.sh` y `lab/pve-battery.sh`, `lab/tests/pve_iso_install_test.sh` 8/0 y `lab/tests/pve_battery_test.sh` 49/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Verificar: la tabla distingue las filas de hardware real (laboratorio) de las filas emuladas (QEMU local, T17.5) y ninguna fila se copia de otra
+  - (herramienta lista: `tools/release/rc-evidence.sh` (línea T19.6: filas distintas, al menos una del laboratorio y una de QEMU), `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.7 Prueba de resistencia y resiliencia
 Riesgo: ninguno
 - [ ] Prueba de resistencia de 24 h en la VM del laboratorio con un generador de llamadas SIPp a baja tasa: sin tendencia de crecimiento de memoria, sin unidades fallidas, los registros rotan, el estado de fail2ban y nftables estable
+  - (herramienta lista: `lab/soak.sh` y `lab/lib/soak.sh`, `tests/install/soak_test.sh` PASS=69 FAIL=0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Generador en su propia VM/CT del laboratorio, solo contra extensiones GUITEST (supuesto: aproximadamente una llamada corta cada 10 s a la prueba de eco); muestra cada 5 min en `soak.tsv`: RSS de asterisk, php-fpm, mariadbd, apache2; unidades fallidas; hash del conjunto de reglas de nft; recuentos de las jaulas de fail2ban; recuento de denegaciones de AppArmor
+  - (herramienta lista: `lab/soak.sh` y `lab/lib/soak-sample.sh`, `tests/install/soak_test.sh` PASS=69 FAIL=0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Regla de aprobación escrita antes de la ejecución (supuesto): RSS medio de las últimas 6 h ≤ media de las horas 2-8 + 10 % por proceso; llamadas fallidas de SIPp 0; logrotate se ejecutó; 0 denegaciones; ningún error fatal de PHP en los registros de php-fpm/apache; `tlaniapbx.log` revisado
+  - (herramienta lista: `soak_rule_write` de `lab/lib/soak.sh`, `tests/install/soak_test.sh` PASS=69 FAIL=0 en 0c05a17; la revisión de `tlaniapbx.log` no está en la regla; falta la ejecución sobre la rc)
 - [ ] Reinicio ×3, simulación de corte de energía (reset de la VM) en reposo: los servicios vuelven, bases de datos consistentes (comprobaciones del invitado FAIL=0 después de cada uno; `mariadb-check --all-databases`, `PRAGMA integrity_check` en cada `/var/www/db/*.db`)
+  - (herramienta lista: `lab/resilience.sh` y `lab/lib/resilience-checks.sh`, `tests/install/resilience_battery_log_test.sh` PASS=3 FAIL=0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Respaldo desde la GUI → restauración en una segunda VM nueva → batería; los usuarios SASL y el correo funcionan después de la restauración (la trampa de email_admin de T10.5)
+  - (herramienta lista: `lab/backup-restore.sh` y `lab/lib/backup-restore.sh`, `tests/install/backup_restore_test.sh` PASS=45 FAIL=0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Verificar: `soak.tsv` tiene ≥ 280 muestras y la regla de aprobación se evalúa como verdadera con un script, no a ojo
+  - (herramienta lista: `soak_eval` de `lab/lib/soak.sh` y `tools/release/rc-evidence.sh` (línea T19.7), `tests/install/soak_test.sh` PASS=69 FAIL=0 y `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 Evidencia:
 
 ### T19.8 Verificación independiente de la versión candidata
 Riesgo: n/a (verificación) · Specs: S13
 - [ ] Verificador independiente: todo el documento de la funcionalidad, las etiquetas de la rc como base, los comandos de sondeo; veredicto por S#; un lote de corrección para los bloqueos y después una nueva comprobación
 - [ ] El traspaso contiene: el índice hasta `## Log`, la base `el10-final..tlania-0.1.0-alpha.3-rc1`, las formas de sondeo de las líneas Verificar de este archivo, acceso de solo lectura a los directorios de ejecución; el verificador no toca el laboratorio
+  - (herramienta lista: `docs/release/verify-rc-handoff.md` y `tools/release/rc-evidence.sh`, `tests/release/rc_evidence_test.sh` 51/0 en 0c05a17; falta la ejecución sobre la rc)
 - [ ] Los sondeos devueltos se agregan como pruebas de regresión en el repositorio responsable
 - [ ] Cualquier cambio después de rc1 → rc2 con las filas afectadas ejecutadas de nuevo (filas elegidas según lo que toca el cambio; T19.1b siempre se vuelve a ejecutar, porque su entrada cambió)
 Evidencia:
@@ -170,6 +209,7 @@ Evidencia:
 - [ ] Ejecución desde cero dos veces en verde y su ISO es la validada
 - [ ] Veredicto del verificador registrado
 - [ ] Lista final de límites conocidos (entrada de las notas de la versión)
+  - (herramienta lista: `docs/release/known-limits-0.1.0-alpha.3.md`, 0c05a17; falta la ejecución sobre la rc)
 - [ ] Laboratorio limpio: solo cambiaron los VMID asignados; limpiezas informadas
 
 ## Reversión
