@@ -66,6 +66,7 @@ directories and logs live outside every worktree.
 | `tests/install/guest_checks_mode_test.sh` | `iso/lib/guest-checks.sh` refuses an unknown `TLANIA_GUEST_CHECKS` value (rc 2, no `RESUMEN`) |
 | `tests/install/guest_checks_container_test.sh` | the container mode of `iso/lib/guest-checks.sh` (T17.5b) with a scratch root and stand-ins |
 | `tests/install/battery_web_test.sh` | `iso/lib/battery-web.sh` logs in again after an expired session's empty 302 (FX-107) |
+| `tests/install/resilience_battery_log_test.sh` | `lab/resilience.sh` keeps each event's battery log and names the first FAIL lines of a failing battery |
 | `tests/install/backup_restore_test.sh`, `tests/install/soak_test.sh` | Phase 19 harnesses (`lab/backup-restore.sh`, `lab/soak.sh`, `lab/resilience.sh`) with stand-ins; they live here, they are not installer files |
 | `tests/install/installer_docs_test.sh` | this file's tables against the tree: every path in them exists, every tracked file under `iso/`, `netinstall/` and `tests/install/` has a row |
 | `netinstall/tlania-netinstall.sh` | network install on an existing Debian 13 |
