@@ -21,6 +21,25 @@ según L161 (FX-82). Nada de esto se ejecuta sin la autorización U7.
 El token solo llega a la variable `GH_TOKEN` de cada orden `gh`; nunca aparece en la línea de órdenes
 ni en la salida, y el inicio de sesión guardado de `gh` no se usa nunca.
 
+## Token que necesita
+
+Un token de la cuenta `tlaniapbx` (`--check` comprueba que `gh api user` responde `tlaniapbx` y que el
+token es administrador de cada repositorio), en un archivo de modo 0600. Cualquiera de los dos tipos:
+
+- **Clásico**: ámbito `repo` (repositorios privados, visibilidad, protección de ramas, claves de
+  despliegue, secretos de Actions, ejecuciones y artefactos, Pages y la creación de `tlania-repo`).
+  No hace falta `workflow` (no se escribe ningún archivo de flujo), `delete_repo` ni `admin:org`.
+- ***Fine-grained***: propietario del recurso `tlaniapbx` y acceso a **todos los repositorios** («All
+  repositories»): con «Only select repositories» no puede crear `tlania-repo` (`POST user/repos`), que
+  aún no existe y no se puede seleccionar. Permisos de repositorio: `Administration` lectura y
+  escritura (visibilidad, escaneo de secretos, protección de `main`, permisos de Actions, claves de
+  despliegue, creación), `Secrets` lectura y escritura (nombres y borrado de los secretos de Actions),
+  `Actions` lectura y escritura (ejecuciones, registros y artefactos), `Pages` lectura y escritura,
+  `Contents` lectura (ramas y contenido de `main` de `tlania-repo`) y `Metadata` lectura.
+
+Es un token de un solo uso para U7: se revoca al terminar. No es `TLANIA_ARTIFACTS_TOKEN` ni la clave de
+`deploy`.
+
 ## Orden del cambio
 
 tlania-framework, tlania-email_admin (los hermanos que leen las CI de los demás) → los otros
@@ -37,20 +56,35 @@ y Pages lo sirve desde `main`, carpeta `/` (`https://tlaniapbx.github.io/tlania-
 - `--check` y `--plan` lo muestran aparte. Si no existe: «missing → will be created» (no es un
   bloqueo). Si existe: visibilidad, rama `main`, origen de Pages, protección y los dos estados de
   escaneo. Bloqueos: no pertenece a `tlaniapbx` (propietario/nombre que responde la API), es un fork,
-  el token no es administrador, una rama distinta de `main`, Pages desde otra rama o carpeta, o
-  contenido en `main` fuera del árbol APT (`.nojekyll`, `debian`, `index.html`, `manifests`,
+  el token no es administrador, una rama distinta de `main`, Pages desde otra rama o carpeta o
+  construido por un flujo (`build_type` distinto de `legacy`), no se puede leer (cualquier error HTTP
+  que no sea 404: se muestra como bloqueo, nunca como «missing»), o contenido en `main` fuera del
+  árbol APT (`.nojekyll`, `debian`, `index.html`, `manifests`,
   `release-manifest.txt[.asc]`, `tlania-archive-keyring.{asc,pgp,pgp.sha256}`; `debian` y
   `release-manifest.txt` obligatorios).
+- Mientras falten `main`, Pages o la protección de `main`, `--check` añade «PENDING
+  (Pages/protection)» a su línea y a la línea final `check:` (no es un bloqueo), y la última línea de
+  `--apply` dice «tlania-repo PENDING (Pages/protection): re-run --apply after the first release
+  deploy» en lugar de «tlania-repo complete».
 - `--apply`, paso 2b, detrás de la misma compuerta U7 (`--i-understand` y el texto "make 24
   repositories public"): si falta, lo crea público y vacío (`gh api -X POST user/repos -f
   name=tlania-repo -F private=false -F auto_init=false`; sin commit inicial porque el primer `deploy`
   con `first_release: true` exige el repositorio vacío) y lo lee de vuelta (propietario, no fork,
   público); si existe privado, lo hace público. Enseguida, escaneo de secretos y protección de push.
-  Pages (`{"source":{"branch":"main","path":"/"}}`) y la protección de `main` necesitan que `main`
+  Pages (`{"build_type":"legacy","source":{"branch":"main","path":"/"}}`: construido desde la rama,
+  no por un flujo de Actions) y la protección de `main` necesitan que `main`
   exista: hasta el primer `deploy` esperan, y una nueva ejecución de `--apply` después de ese
   `deploy` los aplica y los lee de vuelta. Sin cambios pendientes no escribe nada.
 - Su clave de despliegue (la credencial de escritura del `deploy`, `TLANIA_REPO_DEPLOY_KEY`) no se
-  borra: el paso 3 solo recorre los 23 repositorios.
+  borra: el paso 3 solo recorre los 23 repositorios y solo borra los 8 secretos hermanos por nombre.
+- El secreto `TLANIA_REPO_DEPLOY_KEY` debe ser un **secreto del entorno `release`** de `tlania-distro`,
+  nunca un secreto del repositorio (lo usa solo el trabajo `deploy`, que corre en ese entorno; cómo
+  crear la clave y el secreto: `docs/release/repository.md`, «Credencial de escritura de `deploy`»).
+  Si `--check` lo encuentra como secreto del repositorio en `tlania-distro`, es un bloqueo: «BLOCKER:
+  TLANIA_REPO_DEPLOY_KEY is a repository secret; it must be an environment secret of environment
+  release only». Se crea como secreto del entorno, se borra a mano el del repositorio y se vuelve a
+  ejecutar. Los secretos de entorno no aparecen en la lista que lee el script
+  (`repos/…/actions/secrets`).
 - Paso 4: también clon anónimo y HTTP 200 de `tlania-repo` (un clon vacío es válido).
 
 ## Protecciones: justo después de cada cambio (T20.6, corregido en L179)
@@ -67,8 +101,12 @@ protección de push no recibe contenido nuevo.
 
 ## Después del cambio
 
-Cuando todos son públicos se borran las claves de despliegue y los secretos `*_DEPLOY_KEY`
-(ocho claves en total; los mismos ocho nombres de secreto en 21 repositorios, 168 secretos); la CI
+Cuando todos son públicos se borran las claves de despliegue y los 8 secretos hermanos, por nombre
+exacto: `TLANIA_FRAMEWORK_DEPLOY_KEY`, `TLANIA_EMAIL_ADMIN_DEPLOY_KEY`,
+`TLANIA_CONFIG_HELPERS_DEPLOY_KEY`, `TLANIA_SYSTEM_DEPLOY_KEY`, `TLANIA_TLANIAPBX_DEPLOY_KEY`,
+`TLANIA_PBX_DEPLOY_KEY`, `TLANIA_REPORTS_DEPLOY_KEY` y `TLANIA_AGENDA_DEPLOY_KEY` (ocho claves en
+total; los mismos ocho nombres de secreto en 21 repositorios, 168 secretos). Ningún otro secreto
+acabado en `_DEPLOY_KEY` se borra, y nunca `TLANIA_REPO_DEPLOY_KEY`; la CI
 vuelve sola al clonado HTTPS de los hermanos cuando la clave está vacía (`.github/workflows/deb13.yml`,
 función `sibling`). Al final, por repositorio: `git -c credential.helper= clone --depth 1` sin credenciales ni configuración global, y
 HTTP 200 sin autenticar. Una nueva ejecución de la CI en `main` y el `InRelease` publicado se
