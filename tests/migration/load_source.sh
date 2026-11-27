@@ -25,7 +25,7 @@
 # operator; this script only checks its mode. IMAP accounts for the snapshots: IMAP_ACCOUNTS.
 set -u
 LC_ALL=C; export LC_ALL
-# shellcheck source=lib.sh
+# shellcheck source=tests/migration/lib.sh
 . "$(dirname "$0")/lib.sh"
 umask 077
 OUT=""

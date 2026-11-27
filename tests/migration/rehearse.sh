@@ -60,9 +60,10 @@
 # --dry-run prints every action ("DRY ...") without running anything remote or local; no network.
 # Exit: 0 every stage ran and every verdict passed; 1 a stage failed (named) or a verdict file
 # (unchanged.txt, compare.txt, rollback.txt, assert.txt) holds a FAIL; 2 usage or environment error.
+# shellcheck disable=SC2317  # the st_* functions (and the helpers only they call) run through "st_${s//-/_}"
 set -u
 LC_ALL=C; export LC_ALL
-# shellcheck source=lib.sh
+# shellcheck source=tests/migration/lib.sh
 . "$(dirname "$0")/lib.sh"
 umask 077
 
@@ -132,7 +133,7 @@ st_check() {
     ttz=$(mig_root target "timezone of the target" "$MIG_TZ_CMD")
     [ "$DRY_RUN" = 1 ] && { printf '%s\n%s\n' "$stz" "$ttz"; return 0; }
     if ! msg=$(mig_tz_check "$stz" "$ttz"); then
-        [ "${ALLOW_TZ_MISMATCH:-0}" = 1 ] && echo "WARNING: $msg" || mig_die "$msg"
+        if [ "${ALLOW_TZ_MISMATCH:-0}" = 1 ]; then echo "WARNING: $msg"; else mig_die "$msg"; fi
     fi
 }
 

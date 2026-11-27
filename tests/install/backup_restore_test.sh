@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
 # backup_restore_test.sh: the GUI backup -> restore harness of T19.7 (lab/backup-restore.sh,
 # lab/lib/backup-restore.sh, lab/lib/backup-restore-guest.sh) with stand-ins, without a guest.
 #   bash tests/install/backup_restore_test.sh

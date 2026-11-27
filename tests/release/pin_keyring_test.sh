@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015  # ok/bad return 0
+# shellcheck disable=SC2015,SC2016  # ok/bad return 0; literal $(id) payloads the tool must refuse
 # pin_keyring_test.sh: tools/release/pin-keyring.sh (FX-52, T20.7) against fixture .debs built
 # here with dpkg-deb -b. The right-key fixture carries the real public keyring
 # iso/lib/tlania-archive-keyring.pgp; the wrong keys are throwaway keys made in a temporary
@@ -202,6 +202,7 @@ refused1 "keyring: armored" "$W/kr-armored.deb"
 r=$(skel); printf '\xb4\x0bEvil <e@x>' >> "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; bld "$r" kr-uid
 refused1 "keyring: unsigned extra UID packet appended" "$W/kr-uid.deb"
 b0=$(head -c 1 "$W/evil.bin" | od -An -tu1 | tr -d ' ')
+# shellcheck disable=SC2059  # the format is an octal escape built to emit one byte
 { printf "\\$(printf %o $(( (b0 & 0xC3) | (14 << 2) )))"; tail -c +2 "$W/evil.bin"; } > "$W/evilsub.bin"
 r=$(skel); cat "$W/evilsub.bin" >> "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; bld "$r" kr-sub
 refused1 "keyring: foreign key spliced in as an unbound subkey packet" "$W/kr-sub.deb"

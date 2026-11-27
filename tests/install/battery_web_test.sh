@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
 # iso/lib/battery-web.sh logs in again when the admin guard answers an expired session with an
 # empty "302 Location: /index.php" (FX-107), and does not on a save's 302 to config.php.
 d=$(cd "$(dirname "$0")/../.." && pwd); P=0 F=0

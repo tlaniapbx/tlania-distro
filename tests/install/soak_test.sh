@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in stand-in scripts and greps
 # soak_test.sh: the soak and resilience harness of T19.7 (lab/soak.sh, lab/resilience.sh,
 # lab/lib/soak.sh, lab/lib/soak-sample.sh) with stand-ins, without a guest.
 #   bash tests/install/soak_test.sh
@@ -195,6 +196,7 @@ chmod +x "$fs/ssh"
 rm -f "$t/ssh-called"
 out=$(PATH="$fs:$PATH" FAKE_LOG=$t/fake.log FAKE_RUN=$t/run timeout 60 bash "$d/lab/soak.sh" --run-dir "$t/run" --ssh-port 1 \
     --no-provision --duration 2 --interval 1 --period 1000 --baseline 0-2 --final-window 1 2>&1); rc=$?
+# shellcheck disable=SC2012  # one run directory the harness names
 sd=$(ls -d "$t/run"/soak-* 2>/dev/null | head -1)
 grep -qx GEN-AFTER-RULE "$t/fake.log" && ! grep -q GEN-BEFORE-RULE "$t/fake.log" && ok "soak.sh: rule.txt written before the generator" || bad "rule order: $(cat "$t/fake.log")"
 [ "$rc" = 0 ] && [ "$(wc -l < "$sd/soak.tsv")" = 4 ] && tail -1 "$sd/result.txt" | grep -q '^SOAK: PASS' && ok "soak.sh: 3 samples, SOAK: PASS" ||

@@ -11,7 +11,8 @@
 #
 # Suites: iso/tests, tests/install, tests/release, tests/migration, lab/tests, repo/tests
 # (*_test.sh), docker/tests/lifecycle_runner_test.sh, tests/plan_board_test.sh,
-# tools/legal/*_test.sh, netinstall/tests, rename/gate/*_test.sh, rename/tests/test_*.py.
+# tools/legal/*_test.sh, netinstall/tests, rename/gate/*_test.sh, rename/tests/test_*.py,
+# tests/lint/*_test.sh (ShellCheck at its default level over lab/ tools/ iso/ repo/ tests/ .github/ci/).
 # Each runs from the repository root with TLANIA_TEST_OFFLINE=1 and a time limit of
 # TLANIA_TEST_TIMEOUT seconds (default 600); a suite over its limit is killed and fails.
 # .github/ci/distro-skip lists the suites that do not run here, one per line with its reason:
@@ -37,7 +38,7 @@ PACKAGES="ca-certificates bash coreutils findutils grep sed gawk diffutils file 
 declare -A NEEDS=(
     [tests/release/go_public_test.sh]=jq [tests/release/rewrite_history_test.sh]=git-filter-repo [lab/tests/pve_lib_test.sh]=jq [lab/tests/run_from_zero_test.sh]=jq
     [repo/tests/publish_test.sh]=aptly [repo/tests/rotation_test.sh]=aptly [repo/tests/collect_test.sh]=dh
-    [repo/tests/act_release_test.sh]=python3-yaml
+    [repo/tests/act_release_test.sh]=python3-yaml [tests/lint/shellcheck_all_test.sh]=shellcheck
 )
 have() { # <tool>
     case $1 in
@@ -117,7 +118,7 @@ shopt -s nullglob
 suites=(iso/tests/*_test.sh tests/install/*_test.sh tests/release/*_test.sh tests/migration/*_test.sh
     lab/tests/*_test.sh docker/tests/lifecycle_runner_test.sh tests/plan_board_test.sh
     tools/legal/*_test.sh netinstall/tests/*_test.sh netinstall/tests/test-*.sh repo/tests/*_test.sh
-    tests/docs/*_test.sh rename/gate/*_test.sh rename/tests/test_*.py)
+    tests/docs/*_test.sh rename/gate/*_test.sh rename/tests/test_*.py tests/lint/*_test.sh)
 shopt -u nullglob
 
 run() { # <name> <command...>

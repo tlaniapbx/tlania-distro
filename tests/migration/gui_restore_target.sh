@@ -34,6 +34,7 @@ while [ $# -gt 0 ]; do
         *) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
     esac
 done
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -r "$tar" ] && [ -r "$gp" ] || { echo "gui_restore_target.sh: --tar and --gui-pass are required and readable" >&2; exit 2; }
 case $tmo in ''|*[!0-9]*) echo "gui_restore_target.sh: --timeout must be a number" >&2; exit 2 ;; esac
 R=${TLANIA_GR_ROOT:-}
@@ -60,8 +61,10 @@ tr -d '\n' < "$gp" > "$W/gp"
 
 # ---- upload and restore through the GUI module
 login "$W/gp" || { res FAIL upload "admin login with the fresh target's password failed"; finish; }
+# shellcheck disable=SC2012  # backup file names written by the GUI module; ls output compared before/after
 before=$(ls "$BK" 2> /dev/null | sort)
 c -o "$W/page" -F uploadbk=Upload -F "upload_backup_file=@$tar;filename=$(basename "$tar")" "$U"
+# shellcheck disable=SC2012  # same listing as above
 name=$(comm -13 <(printf '%s\n' "$before") <(ls "$BK" 2> /dev/null | sort) | head -n1)
 if [ -z "$name" ]; then res FAIL upload "no new file in /var/www/backup after the upload"; finish; fi
 res PASS upload "$(basename "$tar") stored by the GUI as $name"

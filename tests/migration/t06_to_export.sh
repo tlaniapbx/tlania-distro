@@ -33,6 +33,7 @@ while [ $# -gt 0 ]; do
         *) usage ;;
     esac
 done
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -n "$t06" ] && [ -n "$out" ] || usage
 [ "$(id -u)" != 0 ] || die "run as a plain user (tlania-export ignores its test hooks as root)"
 case $(readlink -m -- "$out")/ in "$here"/*) die "the output would contain secrets inside the repository" ;; esac

@@ -104,7 +104,7 @@ else
 fi
 ig=$(param F2B_IGNOREIP)
 if [ -n "$ig" ] && command -v fail2ban-client > /dev/null; then
-    fact f2b_ignoreip "$(fail2ban-client status 2> /dev/null | sed -n 's/.*Jail list:[[:space:]]*//p' | tr ', ' '\n\n' | grep . | while read -r j; do
+    fact f2b_ignoreip "$(fail2ban-client status 2> /dev/null | sed -n 's/.*Jail list:[[:space:]]*//p' | tr ', ' '\n' | grep . | while read -r j; do
         fail2ban-client get "$j" ignoreip 2> /dev/null; done | grep -qF "$ig" && echo yes || echo no)"
 else
     fact f2b_ignoreip

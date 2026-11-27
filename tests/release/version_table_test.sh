@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015  # ok/bad always return 0
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; Markdown backticks in expected text, not command substitution
 # version_table_test.sh: tools/release/version-table.py prints the release-notes version table
 # from an ISO's packages.tsv (counts per origin, key component versions, netinst and snapshot)
 # and, with --run, the guest's captured outputs; without them it says the table rests on the

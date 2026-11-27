@@ -160,8 +160,11 @@ for i in items:
     if i not in ids: err.append("item not in path-map: " + i)
 print("\n".join(err)); sys.exit(1 if err else 0)
 ' "$tmp/example.json" "$tmp/ids" 2>&1); then pass "manifest-v1.md example: valid JSON, format 1, items in path-map"
-    else fail "manifest-v1.md example:"; echo "$out" | sed 's/^/  /'; fi
+    else fail "manifest-v1.md example:"
+        # shellcheck disable=SC2001  # indents every line of a multi-line message
+        echo "$out" | sed 's/^/  /'; fi
 elif command -v php > /dev/null 2>&1; then
+    # shellcheck disable=SC2016  # PHP code: $argv is PHP's
     if php -r 'exit(is_array(json_decode(file_get_contents($argv[1]), true)) ? 0 : 1);' "$tmp/example.json"
     then pass "manifest-v1.md example: valid JSON (php; item check needs python3)"
     else fail "manifest-v1.md example: invalid JSON"; fi

@@ -56,7 +56,7 @@ mig_host_init() {
 mig_check_vmids() {
     local v
     for v in ${VMID:+"$VMID"} ${SRC_VMID:+"$SRC_VMID"}; do
-        ( # shellcheck source=../../lab/lib.sh
+        ( # shellcheck source=lab/lib.sh
           . "$MIG_REPO/lab/lib.sh"; lab_require_vmid "$v" ) || exit 2
     done
 }
@@ -113,7 +113,7 @@ mig_get_kv() { sed -n "s/^$1=//p" "$2" 2> /dev/null | tail -n1; }
 # PrivateTmp directories (/tmp and /var/tmp/systemd-private-*-systemd-timedated.service-*) vanish
 # when it exits idle about 30 s later, inside the export window of R18 (source_unchanged.sh FAIL
 # seen in the 2026-11-23 rehearsal).
-# shellcheck disable=SC2034  # used by rehearse.sh, which sources this file
+# shellcheck disable=SC2034,SC2016  # used by rehearse.sh, which sources this file; run by the remote shell
 MIG_TZ_CMD='tz=$(readlink -f /etc/localtime 2>/dev/null | sed -n "s#.*/zoneinfo/##p"); [ -n "$tz" ] || tz=$(head -n1 /etc/timezone 2>/dev/null); echo "$tz"'
 
 # mig_tz_check SOURCE_TZ TARGET_TZ: CDR rows keep the source's local time in calldate (text, no

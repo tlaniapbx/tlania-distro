@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
+# shellcheck disable=SC2034,SC2317  # check and setup strings are eval'd: the variables and functions they name are used there
 # compare_test.sh: offline self-test of snapshot.sh + compare.sh (T18.5 harness).
 # Two synthetic fake roots (an el10-issabel source and the Debian target an import would leave)
 # are snapshotted (no MariaDB: its rows are written by hand into the snapshots); equal data must
@@ -159,6 +159,7 @@ plant() {
     local name=$1 item=$2 setup=$3 o r f
     P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"
     eval "$setup"
+    # shellcheck disable=SC2086  # PLANT_OPTS holds several options
     o=$(cmp ${PLANT_OPTS:-} "$W/s1" "$P"); r=$?
     f=$(printf '%s\n' "$o" | grep '^FAIL' | cut -d: -f1 | paste -sd' ')
     check "$name -> FAIL $item (rc=$r; got: ${f:-none})" "[ $r = 1 ] && [ '$f' = 'FAIL $item' ]"
@@ -208,6 +209,7 @@ check "source-side oldmod removed: FAIL without --removed" "printf '%s\n' \"\$o\
 P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"
 o=$(cmp --removed "$W/removed.txt" "$W/s1" "$P"); r=$?
 check "with --removed: oldmod named as removed, sqlite-menu and sqlite-acl PASS (rc=$r)" "printf '%s\n' \"\$o\" | grep -q 'oldmod removed by the import' && printf '%s\n' \"\$o\" | grep -q '^PASS sqlite-menu' && printf '%s\n' \"\$o\" | grep -q '^PASS sqlite-acl'"
+# shellcheck disable=SC2016  # resnap evals it: $R2 expands there
 resnap 'echo changed > "$R2"/var/lib/asterisk/agi-bin/admin.agi; chmod 0775 "$R2"/var/lib/asterisk/agi-bin/admin.agi'
 o=$(cmp --removed "$W/removed.txt" "$W/s1" "$P"); r=$?
 check "agi-bin: a file kept on the target is a note, not a FAIL (dirkeep)" "printf '%s\n' \"\$o\" | grep -q '^PASS asterisk-agi-bin' && printf '%s\n' \"\$o\" | grep -q 'kept the target copy of admin.agi'"
