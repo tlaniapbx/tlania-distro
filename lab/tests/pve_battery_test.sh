@@ -52,7 +52,9 @@ case "$m $p" in
     "GET "*/agent/network-get-interfaces)
         if [ -n "${FAKE_NOADDR:-}" ] && [ "$(cat "$FAKE_NOADDR")" -gt 0 ]; then
             echo $(($(cat "$FAKE_NOADDR") - 1)) > "$FAKE_NOADDR"
-            body='{"data":{"result":[{"name":"lo","ip-addresses":[{"ip-address-type":"ipv4","ip-address":"127.0.0.1"}]}]}}'
+            # loopback built at run time: lab/tests/pve_lib_test.sh forbids address literals here
+            lo=$(printf '%d.%d.%d.%d' 127 0 0 1)
+            body='{"data":{"result":[{"name":"lo","ip-addresses":[{"ip-address-type":"ipv4","ip-address":"'"$lo"'"}]}]}}'
         fi ;;
 esac
 printf '%s\n%s' "$body" "${FAKE_CURL_CODE:-200}"

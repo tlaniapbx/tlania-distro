@@ -122,6 +122,7 @@ refused "--repo-url empty" "$W/good.deb" --repo-url ''
 # --- control area, payload allowlist, canonical keyring (verifier blockers B1/B2) -------------
 # skel [VERSION]: a package tree shaped like the real tlania-archive-keyring (all the control fields
 # of the published 0.1.0~alpha3, doc files, md5sums); callers add the trick, then bld it.
+# shellcheck disable=SC2120  # VERSION is optional; every caller so far takes the default
 skel() {
     local r; r=$(mktemp -d "$W/skel.XXXXXX")
     mkdir -p "$r/DEBIAN" "$r/usr/share/keyrings" "$r/usr/share/doc/tlania-archive-keyring"
