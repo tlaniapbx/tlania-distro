@@ -163,7 +163,25 @@ fz_git() {
 }
 
 # --- chroot helpers (stages 6 and 7) ---------------------------------------------------------
+# fz_fresh_dir DIR...: remove what an earlier attempt of the stage left in DIR (from-zero.sh
+# --from-stage repo|seam after a failure): publish.sh refuses TLANIA_FIRST_RELEASE=true on an
+# old tree and debootstrap fails on an old chroot. Only below FZ_WORK; the mounts below DIR are
+# taken down first and the removal stays on DIR's file system.
+fz_fresh_dir() {
+    local d
+    for d in "$@"; do
+        case $d in "$FZ_WORK"/?*) ;; *) fz_fail "refusing to reset $d (only directories below FZ_WORK)"; return 1 ;; esac
+        [ -e "$d" ] || continue
+        fz_chroot_umount "$d"
+        if awk -v d="$d/" 'index($2, d) == 1 {f = 1} END {exit !f}' /proc/mounts; then
+            fz_fail "refusing to reset $d: a mount below it is still active"
+            return 1
+        fi
+        rm -rf --one-file-system "$d"
+    done
+}
 fz_chroot_new() { # DIR: clean trixie minbase from the Debian mirror
+    fz_fresh_dir "$1" || return 1
     debootstrap --variant=minbase trixie "$1" http://deb.debian.org/debian > "$1.debootstrap.log" 2>&1 ||
         { tail -20 "$1.debootstrap.log" >&2; fz_fail "debootstrap $1"; return 1; }
 }
@@ -349,6 +367,8 @@ fz_stage_repo() {
     local -a outs=()
     local repo
     fz_lab_key
+    # a new tree on every attempt: the chroot first (it bind-mounts publish), then the tree
+    fz_fresh_dir "$FZ_WORK/chroot-repo" "$FZ_WORK/publish" "$FZ_WORK/aptly"
     while read -r repo; do outs+=("$FZ_SRC/$repo/ci-out"); done \
         < <(fz_build_order "$FZ_DISTRO/lab/rc-commits.tsv" "$FZ_DISTRO/repo/components.list")
     rm -rf "$FZ_WORK/artifacts"

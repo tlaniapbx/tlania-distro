@@ -1,0 +1,78 @@
+#!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
+# Stages 6 (repo) and 7 (seam) of lab/lib/from-zero-stages.sh run again on the work tree of an
+# earlier attempt (from-zero.sh --from-stage repo|seam after a failure): the published tree, the
+# aptly database and the chroots of that attempt are replaced, never built upon. Found by the
+# local stage 6-8 rehearsal: publish.sh refused TLANIA_FIRST_RELEASE=true on the old tree and
+# debootstrap failed ("tar failed") on the old chroot. debootstrap, chroot, mount, umount and
+# the repo/ scripts are fakes here; no network, no root.
+set -u
+# shellcheck source=lab/tests/lib.sh
+. "$(dirname "$0")/lib.sh"
+# shellcheck source=lab/lib/from-zero-stages.sh
+. "$LAB_TOP/lab/lib/from-zero-stages.sh"
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+export FZ_WORK=$W/work FZ_SRC=$W/work/src FZ_RUN=$W/work/run FZ_DISTRO=$W/distro FZ_TAG=t1
+mkdir -p "$FZ_SRC/tlania-x/ci-out" "$FZ_RUN" "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$W/bin"
+printf 'tlania-x\tt1\t%s\n' "$(printf 'a%.0s' {1..40})" > "$FZ_DISTRO/lab/rc-commits.tsv"
+echo tlania-x > "$FZ_DISTRO/repo/components.list"
+# the fakes keep the two refusals the real tools have on a used work tree
+cat > "$FZ_DISTRO/repo/collect.sh" <<'EOF'
+[ ! -e "$1" ] || [ -z "$(ls -A "$1")" ] || { echo "collect.sh: output directory is not empty" >&2; exit 1; }
+mkdir -p "$1" && touch "$1/tlania-x_1_all.deb"
+EOF
+cat > "$FZ_DISTRO/repo/publish.sh" <<'EOF'
+[ -z "$(ls -A "$TLANIA_PUBLISH_ROOT")" ] || { echo "publish.sh: TLANIA_FIRST_RELEASE=true but $TLANIA_PUBLISH_ROOT already holds a published tree" >&2; exit 1; }
+[ ! -e "$TLANIA_APTLY_ROOT" ] || { echo "publish.sh: old aptly database" >&2; exit 1; }
+mkdir -p "$TLANIA_PUBLISH_ROOT/debian/dists" "$TLANIA_APTLY_ROOT" && touch "$TLANIA_PUBLISH_ROOT/release-manifest.txt"
+EOF
+cat > "$W/bin/debootstrap" <<'EOF'
+#!/bin/sh
+t=$3
+[ ! -e "$t" ] || [ -z "$(ls -A "$t")" ] || { echo "E: Tried to extract package, but tar failed. Exit..."; exit 1; }
+mkdir -p "$t/etc/apt/sources.list.d" "$t/usr/sbin" "$t/proc" && touch "$t/etc/apt/sources.list"
+EOF
+cat > "$W/bin/chroot" <<'EOF'
+#!/bin/sh
+case "$*" in *dpkg-query*) printf 'ii \ttlania\t0.1\n' ;; esac
+exit 0
+EOF
+printf '#!/bin/sh\nexit 0\n' > "$W/bin/mount"
+cp "$W/bin/mount" "$W/bin/umount"
+chmod +x "$W/bin"/*
+PATH=$W/bin:$PATH
+fz_lab_key() { # the real one makes an RSA key with gpg; the stages only read these files
+    export GNUPGHOME=$W/gnupg
+    mkdir -p "$GNUPGHOME"
+    printf 'B%.0s' {1..40} > "$GNUPGHOME/subkey.fpr"
+    echo pass > "$GNUPGHOME/passphrase.txt"
+    echo key > "$FZ_RUN/lab-keyring.pgp"
+}
+
+# as from-zero.sh runs a stage: errexit only holds when the subshell is not tested by && or ||
+run_stage() { (set -e; "fz_stage_$1") > "$W/$1.$2.log" 2>&1; }
+for stage in repo seam; do
+    run_stage "$stage" 1; rc=$?
+    [ "$rc" -eq 0 ] && ok "stage $stage: first attempt" || bad "stage $stage: first attempt: $(tail -3 "$W/$stage.1.log")"
+done
+touch "$FZ_WORK/publish/stale-from-attempt-1" "$FZ_WORK/chroot-seam/stale-from-attempt-1"
+for stage in repo seam; do
+    run_stage "$stage" 2; rc=$?
+    [ "$rc" -eq 0 ] && ok "stage $stage: runs again on the work tree of an earlier attempt" ||
+        bad "stage $stage: second attempt: $(tail -3 "$W/$stage.2.log")"
+done
+[ ! -e "$FZ_WORK/publish/stale-from-attempt-1" ] && [ ! -e "$FZ_WORK/chroot-seam/stale-from-attempt-1" ] &&
+    ok "the second attempt starts from a new published tree and a new chroot" ||
+    bad "files of the earlier attempt survived"
+
+# the reset never leaves the work tree
+mkdir -p "$W/outside"
+out=$(fz_fresh_dir "$W/outside" 2>&1); rc=$?
+[ "$rc" -ne 0 ] && [ -d "$W/outside" ] && [[ $out == *refusing* ]] && ok "fz_fresh_dir refuses a path outside FZ_WORK" ||
+    bad "fz_fresh_dir outside FZ_WORK: $out"
+out=$(fz_fresh_dir "$FZ_WORK" 2>&1); rc=$?
+[ "$rc" -ne 0 ] && [ -d "$FZ_WORK/src" ] && [[ $out == *refusing* ]] && ok "fz_fresh_dir refuses FZ_WORK itself" ||
+    bad "fz_fresh_dir FZ_WORK: $out"
+summary
