@@ -24,9 +24,9 @@
 #   t19.7/resilience-<UTC>-<pid>/summary.txt,           box evidence, newest directory of each:
 #   t19.7/backup-restore-<UTC>-<pid>/summary.txt        "RESILIENCE: PASS", "BACKUP-RESTORE: PASS"
 # Run directories may be copies or symbolic links to the original run directories.
-# Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 361, 459, the
-# "Números esperados" table); a different count needs its written reason in
-# docs/baseline/deb13/battery-lab-rc1.md.
+# Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 363, 459, the
+# "Números esperados" table); func A is 363 since FX-25/27 and FX-84 (reason in docs/release/verify-rc-handoff.md,
+# "Expected numbers"); any other difference needs its written reason there.
 # Output: "T19.x: PASS|FAIL|MISSING (detail)" per Verify line in plan order, then
 # "RC-EVIDENCE: PASS" or "RC-EVIDENCE: FAIL (rows)". MISSING = an input file is absent; FAIL =
 # present and wrong. Exit 0 when every gating row is PASS (T19.4 never gates), 1 otherwise,
@@ -47,7 +47,7 @@ done
 [ -n "$root" ] || { usage >&2; exit 2; }
 [ -d "$root" ] || { echo "rc-evidence: $root is not a directory" >&2; exit 2; }
 
-PAGES=84 FUNCA=361 FUNCB=459
+PAGES=84 FUNCA=363 FUNCB=459
 if [ -f "$root/expected.env" ]; then
     while IFS='=' read -r k v; do
         case $k in PAGES|FUNCA|FUNCB) [[ $v =~ ^[0-9]+$ ]] && printf -v "$k" '%s' "$v" ;; esac

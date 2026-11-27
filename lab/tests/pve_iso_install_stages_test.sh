@@ -29,12 +29,14 @@ grep -q 'unknown\|snapshot name' <<<"$out" && bad "valid --stages/--snapshot acc
 sed -n '/^# post-checks begin/,/^# post-checks end/p' "$script" > "$W/block.sh"
 if [ -s "$W/block.sh" ]; then ok "post-checks block found in pve-iso-install.sh"; else bad "post-checks block found in pve-iso-install.sh"; fi
 
-# run_block NAME CRC STAGES_RC STAGES SNAPNAME: runs the block in a strict shell with stubs;
-# the calls land in $W/NAME/calls, the summary in $W/NAME/run/summary.txt; prints the exit code
+# run_block NAME CRC STAGES_RC STAGES SNAPNAME [SEED]: runs the block in a strict shell with stubs;
+# the calls land in $W/NAME/calls, the summary in $W/NAME/run/summary.txt; prints the exit code.
+# SEED (optional) is appended to summary.txt first: the lines an earlier attempt left there.
 run_block() {
     local d=$W/$1
     mkdir -p "$d/run" "$d/here" "$d/bin"
     : > "$d/calls"; echo "vmid 206" > "$d/run/summary.txt"
+    [ -z "${6:-}" ] || printf '%s\n' "$6" >> "$d/run/summary.txt"
     printf '#!/bin/sh\necho "stages $*" >> %q\nexit %s\n' "$d/calls" "$3" > "$d/here/qemu-iso-stages.sh"
     # the tunnel: a fake ssh that records its arguments and stays alive like ssh -N
     printf '#!/bin/sh\necho "ssh $*" >> %q\necho $$ > %q\nexec sleep 30\n' "$d/calls" "$d/tunnel.pid" > "$d/bin/ssh"
@@ -85,6 +87,14 @@ grep -q '^snapshot skipped' "$s" && ok "red checks: summary says snapshot skippe
 # neither option: the block does nothing (previous behaviour: guest left running)
 rc=$(run_block n 0 0 "" ""); c=$W/n/calls; s=$W/n/run/summary.txt
 [ "$rc" = 0 ] && [ ! -s "$c" ] && [ "$(cat "$s")" = "vmid 206" ] && ok "no options: block is a no-op" || bad "no options: block is a no-op (rc $rc: $(cat "$c"))"
+
+# resumed run: a retried stage and its snapshot replace the earlier attempt's lines
+rc=$(run_block e 0 0 "pages" installed "$(printf 'result GREEN\nstages pages rc=2\nsnapshot skipped (stages red; guest left running)')"); s=$W/e/run/summary.txt
+[ "$rc" = 0 ] && ok "resumed: block exits 0" || bad "resumed: block exits 0 (rc $rc)"
+[ "$(grep -c '^stages ' "$s")" = 1 ] && grep -qx 'stages pages rc=0' "$s" && ok "resumed: one stages line, the retry's rc=0" || bad "resumed: one stages line, the retry's rc=0 ($(cat "$s"))"
+[ "$(grep -c '^snapshot ' "$s")" = 1 ] && grep -qx 'snapshot installed (powered off)' "$s" && ok "resumed: one snapshot line, the retry's" || bad "resumed: one snapshot line, the retry's ($(cat "$s"))"
+[ "$(head -2 "$s" | paste -sd'|')" = "vmid 206|result GREEN" ] && ok "resumed: earlier non-stage lines kept in order" || bad "resumed: earlier non-stage lines kept in order ($(cat "$s"))"
+[ "$(ls -A "$W/e/run")" = summary.txt ] && ok "resumed: no temporary file left in the run directory" || bad "resumed: no temporary file left ($(ls -A "$W/e/run"))"
 
 # snapshot only (no stages)
 rc=$(run_block o 0 0 "" installed); c=$W/o/calls

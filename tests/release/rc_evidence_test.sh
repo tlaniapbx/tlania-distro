@@ -41,7 +41,7 @@ stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every sui
     mkdir -p "$1"
     { echo "GUI battery source: tlania-distro $TAG abc1234"
       echo "pages: PASS (RESUMEN: PASS=$p FAIL=0) [19s]"
-      echo "func-a: PASS (RESUMEN: PASS=361 FAIL=0 SKIP=0) [300s]"
+      echo "func-a: PASS (RESUMEN: PASS=363 FAIL=0 SKIP=0) [300s]"
       echo "func-b: PASS (RESUMEN: PASS=459 FAIL=0) [400s]"
       echo "battery ($BATTERY): PASS (== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0) [900s]"
     } > "$1/stages.txt"
