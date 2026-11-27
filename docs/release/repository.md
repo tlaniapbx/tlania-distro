@@ -342,11 +342,35 @@ Cuándo (T20.7): las dos constantes del anillo se actualizan **antes de etiqueta
 tlania-distro**, una vez etiquetado tlania-release y terminada la ejecución en seco de la rc. La
 publicación promueve ese snapshot sin reconstruir, así que el `.deb` publicado es el mismo byte a byte; un
 cambio de `netinstall/` después de la rc obliga a una rc nueva (regla de mismo commit de T20.7). Nunca se
-escribe una suma que no salga de ese artefacto:
+escribe una suma a mano: las constantes se reescriben con `tools/release/pin-keyring.sh` a partir del
+`.deb` de ese artefacto (necesita `dpkg-deb`, `gpg` y `sha256sum`; Debian o la imagen
+`tlania/ci-deb13:local`):
 
 ```bash
-sha256sum tlania-repo-tree/debian/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb
+deb=tlania-repo-tree/debian/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb
+tools/release/pin-keyring.sh "$deb"                       # KEYRING_VERSION y KEYRING_SHA256
+tools/release/pin-keyring.sh "$deb" --repo-url https://…  # además OFFICIAL_REPO (https, sin / final)
+git diff netinstall/tlania-netinstall.sh                  # solo cambian esas líneas
 ```
+
+Antes de escribir comprueba que el `.deb` es el paquete `tlania-archive-keyring` (`Architecture: all`,
+versión sin época, leída con `dpkg-deb -f`), que lleva un único anillo,
+`usr/share/keyrings/tlania-archive-keyring.pgp` (ningún otro `*.gpg`/`*.pgp`/`*.asc`/`*.kbx` ni nada en
+`etc/apt/trusted.gpg*`), y que ese anillo contiene exactamente la clave de publicación: la primaria
+`TLANIA_KEY_FPR` y la subclave `TLANIA_SUBKEY` de `iso/lib/iso-build.sh`, sin revocar ni caducar y sin
+material secreto. Un paquete con otro nombre, una clave de laboratorio o de usar y tirar, o la clave de
+Tlania acompañada de otra, se rechaza (salida 1) sin tocar el script; un error de uso sale con 2. La suma
+es la `sha256sum` del `.deb` entero. Con el mismo paquete una segunda vez el script queda idéntico byte a
+byte («unchanged»); `--script RUTA` reescribe otra copia (para ensayos). Pruebas:
+`tests/release/pin_keyring_test.sh` (paquetes de prueba hechos con `dpkg-deb -b`, el anillo real y claves
+de usar y tirar en un `GNUPGHOME` temporal).
+
+El `.deb` del anillo es reproducible: `dpkg-buildpackage` fija `SOURCE_DATE_EPOCH` a la fecha de
+`debian/changelog` y `dpkg-deb` acota con ella las fechas y ordena el contenido, así que el mismo commit de
+tlania-release construido con las mismas versiones de `dpkg`/`debhelper`/`xz` da la misma suma (dos
+reconstrucciones de 0.1.0~alpha3 en `tlania/deb-build:13`, dpkg 1.22.22, dieron la suma del pool de la
+pre-rc, `6c319988c59727c9418f2873dae816dc2e2910967a44fda6ecaff2a0c26362f6`). Aun así la suma que se fija
+es la del artefacto de la rc, nunca una calculada en otra máquina.
 
 Después de publicar, la verificación externa de T20.7 vuelve a calcularla sobre la URL pública
 (`curl -fsSL "$OFFICIAL_REPO/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb" | sha256sum`)
@@ -368,6 +392,7 @@ bash repo/tests/act_release_test.sh                      # necesita python3 con 
 bash iso/tests/sbom_test.sh
 bash iso/tests/snapshot_test.sh                          # FX-95, sin red
 bash tests/release/snapshot_guard_test.sh
+sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" tlania/ci-deb13:local bash /src/tlania-distro/tests/release/pin_keyring_test.sh
 ```
 
 `client_test.sh` cubre el cliente limpio: `apt-get update` correcto con `Signed-By`, instalación, versión
