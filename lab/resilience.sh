@@ -22,7 +22,8 @@
 #              The battery's setup stage must have run before (lab/soak.sh or the install's
 #              --stages "checks battery" --battery "setup 00 01")
 # Results: DIR/resilience-<UTC time>/ with one directory per event (checks.txt, guest-checks.txt,
-# stages-run.log) and summary.txt, one line per event and step, then "RESILIENCE: PASS" or
+# stages-run.log, battery.log: that event's copy, with its first "FAIL:" lines in the summary
+# when the battery fails) and summary.txt, one line per event and step, then "RESILIENCE: PASS" or
 # "RESILIENCE: FAIL (...)". Exit 0 only on PASS, 1 on a failure, 2 on bad options.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -112,7 +113,10 @@ for ev in "${events[@]}"; do
         rc=0
         "$here/qemu-iso-stages.sh" --run-dir "$run" --ssh-port "$port" --stages battery --battery "$battery" \
             > "$d/stages-run.log" 2>&1 || rc=$?
-        step "$ev" "battery-${battery// /+}" "$rc" "($(grep -E '^battery' "$d/stages-run.log" | tail -1))"
+        # the runner rewrites DIR/battery.log on every call: keep this event's copy
+        cp "$run/battery.log" "$d/battery.log" 2>/dev/null || true
+        step "$ev" "battery-${battery// /+}" "$rc" "($(grep -E '^battery' "$d/stages-run.log" | tail -1)$(
+            [ "$rc" = 0 ] || grep -E '^FAIL: ' "$d/battery.log" 2>/dev/null | head -3 | sed 's/^/; /' | tr -d '\n'))"
     fi
 done
 if [ -n "$failed" ]; then note "RESILIENCE: FAIL (${failed# })"; exit 1; fi
