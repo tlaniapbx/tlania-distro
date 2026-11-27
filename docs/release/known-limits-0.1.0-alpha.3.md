@@ -6,7 +6,7 @@ release notes (`docs/release/notes-0.1.0-alpha.md`, "Límites conocidos") and th
 `docs/manual/15-limites-conocidos.md` are written from this list; the migration-specific limits stay
 in `docs/migration/known-limits.md` and are only referenced here.
 
-State: 2026-11-26, plan Log up to L183; fixes up to FX-110. Every item cites its source: an `FX-` ID of
+State: 2026-11-26, plan Log up to L184; fixes up to FX-111. Every item cites its source: an `FX-` ID of
 `odd/tasks/tlania-debian13/fixes.md`, a decision (`D..`, `D-L..`) or a Log entry (`L..`) of
 `odd/tasks/tlania-debian13.md`, or a file of this repository. An item whose source changes is
 updated here before the notes are.
@@ -42,6 +42,7 @@ updated here before the notes are.
 | K20 | AppArmor stays as Debian ships it; Tlania ships no profile of its own in the alpha. | D32; `docs/manual/10-apparmor.md` |
 | K21 | Country filtering (GeoIP) needs MaxMind GeoLite2 data (free key); without it the country rules are skipped with a warning. | `docs/manual/15-limites-conocidos.md` ("Comportamientos conocidos") |
 | K22 | Out of this release: `callcenter`, `ai_assistant`, `addons`, `ledcontrol`; the original project's online services (registration, online module repository, news) are removed. | D14, D12 |
+| K26 | After a boot with no network, Prosody (XMPP) resolves names through libunbound's root hints until it is restarted: without `/etc/resolv.conf` (NetworkManager does not write it until it has DNS) libunbound failed and Prosody restarted every 3 s, so the configuration now detects the unreadable file and uses root hints (tlania-prosody-auth 1.0.12); libunbound reads its configuration once at start, so the resolvers that appear later are not used until `systemctl restart prosody`. The impact is limited to server-to-server lookups. | FX-111 (fixed, tlania-prosody-auth 1.0.12); L184; `tlania-prosody-auth/debian/changelog` (1.0.12) |
 
 ## 3. Open defects
 

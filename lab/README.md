@@ -52,12 +52,26 @@ respuestas ya subidos al almacenamiento de ISOs (`--iso` y `--answers` son VOLID
 - `--snapshot NOMBRE`: apaga el invitado y toma el snapshot `NOMBRE` con la VM apagada; se omite
   (y el invitado queda encendido para inspeccionarlo) si los checks o una batería fallan. Sin
   `--snapshot` la VM queda encendida; `lab/pve-guest.sh VMID --force-owned destroy` la borra.
+- `--offline-apt "PKG ..."`: comprueba la instalación sin red (T19.3). Después del primer arranque
+  y todavía con el enlace caído, a través del agente del invitado: `iso/lib/guest-checks.sh` (el
+  script y la contraseña de admin entran por stdin, nunca en una línea de órdenes) en
+  `DIR/checks-offline.txt`, la prueba de que no hay ruta por defecto y `apt-get install -y PKG`
+  de cada paquete desde los pools del disco, cada uno en `DIR/offline-apt-PKG.txt`. El resumen va
+  en `DIR/offline.txt` y se repite en `summary.txt`; si sale en rojo, el resultado es RED y se
+  omiten `--stages` y `--snapshot`.
 
 Una fila del rc (UEFI, CPU x86-64-v2, batería de páginas y snapshot `installed`):
 
     lab/iso-answers.sh run-206
     lab/pve-iso-install.sh 206 --run-dir run-206 --iso VOLID --answers VOLID \
         --firmware uefi --cpu Nehalem --stages pages --snapshot installed
+
+La fila sin red de T19.3 (paquetes instalados desde el disco con el enlace caído):
+
+    lab/iso-answers.sh run-203
+    lab/pve-iso-install.sh 203 --run-dir run-203 --iso VOLID --answers VOLID \
+        --firmware uefi --cpu host --offline-apt "zerofree tlania-asterisk-dev" \
+        --snapshot installed
 
 ## Pasadas desde el snapshot `installed` (T19.2, `pve-battery.sh`)
 
