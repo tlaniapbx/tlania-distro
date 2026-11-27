@@ -5,6 +5,7 @@
 #                          [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB]
 #                          [--install-timeout S] [--firstboot-timeout S]
 #                          [--stages "pages funca funcb battery"] [--snapshot NAME]
+#                          [--offline-apt "PKG ..."]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519, ...);
 # the ISO and the answers medium (ISO 9660 labelled TLANIAANS) are already on the lab ISO
@@ -13,6 +14,11 @@
 #               all), boots the ISO; d-i powers the guest off at the end
 #   2 firstboot both CDs removed, boot from the disk with the link still down; the guest
 #               agent (virtio-serial, no network) reports when every first-boot marker is gone
+#   2b offline  (--offline-apt) still with the link down: iso/lib/guest-checks.sh through the
+#               guest agent (the script and the admin password go in as stdin, never in a
+#               command line) into DIR/checks-offline.txt, a "no default route" proof, then
+#               `apt-get install -y PKG` for each PKG from the medium's pools (T19.3);
+#               results in DIR/offline.txt, repeated in summary.txt; red skips 5 and 6
 #   3 network   link up, IPv4 from the agent
 #   4 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
 #               (dpkg-query -W, enabled units) saved in DIR; summary.txt
@@ -28,11 +34,11 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 here=$(cd "$(dirname "$0")" && pwd)
 
-usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 case $1 in -h|--help) usage; exit 0 ;; esac
 vmid=$1; shift
-run="" iso="" answers="" stages="" snapname="" fw=uefi cpu=host memory=4096 itimeout=3600 ftimeout=2400
+run="" iso="" answers="" stages="" snapname="" offline_pkgs="" offline_set=0 fw=uefi cpu=host memory=4096 itimeout=3600 ftimeout=2400
 while [ $# -gt 0 ]; do
     case $1 in
         --run-dir) run=$2; shift 2 ;;
@@ -45,6 +51,7 @@ while [ $# -gt 0 ]; do
         --firstboot-timeout) ftimeout=$2; shift 2 ;;
         --stages) stages=$2; shift 2 ;;
         --snapshot) snapname=$2; shift 2 ;;
+        --offline-apt) offline_pkgs=$2; offline_set=1; shift 2 ;;
         *) lab_die "unknown option: $1" ;;
     esac
 done
@@ -53,6 +60,12 @@ done
 for st in $stages; do
     case $st in pages|funca|funcb|battery) ;; *) lab_die "--stages: unknown stage: $st" ;; esac
 done
+if [ "$offline_set" = 1 ]; then
+    [ -n "${offline_pkgs// /}" ] || lab_die "--offline-apt: give at least one package name"
+    for p in $offline_pkgs; do
+        [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || lab_die "--offline-apt: bad package name '$p'"
+    done
+fi
 [ -z "$snapname" ] || [[ $snapname =~ ^[A-Za-z][A-Za-z0-9_-]{0,39}$ ]] ||
     lab_die "--snapshot: bad snapshot name '$snapname' (a letter, then letters, digits, _ or -)"
 case $fw in
@@ -71,17 +84,21 @@ fwargs=("${fwargs[@]//@STORAGE@/$storage}")
 base=/nodes/$LAB_NODE/qemu/$vmid
 T=$run/timings.txt
 stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }
-# agent_sh CMD: run "sh -c CMD" through the guest agent; prints stdout, returns its exit code
+# agent_sh CMD [STDIN_FILE]: run "sh -c CMD" through the guest agent, STDIN_FILE (if given) as
+# its stdin (curl reads the file: its content never reaches a command line); prints stdout,
+# the guest's stderr on stderr, returns its exit code
 agent_sh() {
     local pid result
     pid=$(lab_api_data POST "$base/agent/exec" --data-urlencode "command=sh" \
-        --data-urlencode "command=-c" --data-urlencode "command=$1" | jq -r '.pid') || return 1
+        --data-urlencode "command=-c" --data-urlencode "command=$1" \
+        ${2:+--data-urlencode "input-data@$2"} | jq -r '.pid') || return 1
     while :; do
         result=$(lab_api_data GET "$base/agent/exec-status?pid=$pid") || return 1
         [ "$(jq -r '.exited' <<<"$result")" = 1 ] && break
         sleep 1
     done
     jq -r '."out-data" // empty' <<<"$result"
+    jq -r '."err-data" // empty' <<<"$result" >&2
     return "$(jq -r '.exitcode // 1' <<<"$result")"
 }
 
@@ -127,6 +144,32 @@ stamp firstboot-end
 agent_sh 'systemctl show -p ActiveState,Result,ExecMainStatus tlania-firstboot.service; journalctl -b -u tlania-firstboot --no-pager | tail -40' \
     > "$run/firstboot-journal.txt" 2>&1 || true
 lab_log "first boot complete (offline)"
+case $cpu in qemu64|kvm64) row=v1 ;; Nehalem*) row=v2 ;; *) row=host ;; esac
+
+# offline begin: --offline-apt, through the guest agent while the link is still down
+ocrc=0
+if [ -n "$offline_pkgs" ]; then
+    : > "$run/offline.txt"
+    agent_sh 'umask 077; cat > /root/t175-admin.pw' "$run/admin.pw" >/dev/null 2>&1 || ocrc=1
+    agent_sh "bash -s /root/t175-admin.pw $row $fw" "$here/../iso/lib/guest-checks.sh" \
+        > "$run/checks-offline.txt" 2>&1 && orc=0 || orc=$?
+    echo "offline checks $(grep -m1 '^RESUMEN' "$run/checks-offline.txt" || echo 'RESUMEN missing') rc=$orc" >> "$run/offline.txt"
+    [ "$orc" = 0 ] || ocrc=1
+    if agent_sh '! ip -4 route show default | grep -q .' >/dev/null 2>&1; then
+        echo "offline network: no default route" >> "$run/offline.txt"
+    else
+        echo "offline network: default route present" >> "$run/offline.txt"; ocrc=1
+    fi
+    for p in $offline_pkgs; do
+        agent_sh "DEBIAN_FRONTEND=noninteractive apt-get install -y $p && dpkg-query -W $p" \
+            > "$run/offline-apt-$p.txt" 2>&1 && arc=0 || arc=$?
+        echo "offline apt-get install $p rc=$arc" >> "$run/offline.txt"
+        [ "$arc" = 0 ] || ocrc=1
+    done
+    agent_sh 'rm -f /root/t175-admin.pw' >/dev/null 2>&1 || true
+    stamp "offline-end rc=$ocrc"
+fi
+# offline end
 
 lab_api_data PUT "$base/config" \
     --data-urlencode "net0=$(lab_api_data GET "$base/config" | jq -r '.net0' | sed 's/,link_down=1//')" >/dev/null
@@ -142,7 +185,6 @@ until "${sshc[@]}" true 2>/dev/null; do
     sleep 10; waited=$((waited + 10))
 done
 "${sshc[@]}" 'umask 077; cat > /root/t175-admin.pw' < "$run/admin.pw"
-case $cpu in qemu64|kvm64) row=v1 ;; Nehalem*) row=v2 ;; *) row=host ;; esac
 set +e
 "${sshc[@]}" bash -s /root/t175-admin.pw "$row" "$fw" < "$here/../iso/lib/guest-checks.sh" > "$run/checks.txt" 2>&1
 crc=$?
@@ -156,11 +198,13 @@ stamp "checks-end rc=$crc"
     grep -E '^RESUMEN' "$run/checks.txt"
     grep -E '^FAIL' "$run/checks.txt" || true  # none on a green run: must not trip set -e
     echo "packages $(wc -l < "$run/dpkg-query.txt")"
-    if [ "$crc" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
+    [ ! -s "$run/offline.txt" ] || cat "$run/offline.txt"
+    if [ "$crc" = 0 ] && [ "${ocrc:-0}" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
 # post-checks begin: --stages through a loopback SSH tunnel, then --snapshot powered off
 if [ -n "$stages$snapname" ]; then
     green=1 why=""
+    [ "${ocrc:-0}" = 0 ] || { green=0; why="offline result red"; }
     [ "$crc" = 0 ] || { green=0; why="guest checks red"; }
     if [ -n "$stages" ] && [ "$green" = 0 ]; then
         echo "stages $stages skipped ($why)" >> "$run/summary.txt"
