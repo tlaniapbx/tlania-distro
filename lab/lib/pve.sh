@@ -5,7 +5,7 @@
 #   - only VMIDs 200-249 are ever named: every helper that receives a VMID calls lab_vmid_ok
 #     FIRST, and lab_api only makes the calls of its allowlist (below), checking the VMID or
 #     task UPID in the path, before the environment file is read and before any network call;
-#   - secrets only through the pve_auth_header function of the lab environment file
+#   - secrets only through the pve_auth_header (API) and pve_ssh (lab_vm_stop) functions of the lab environment file
 #     (TLANIA_PVE_ENV, default $TLANIA_LAB/pve.env, sourced at run time, never printed): the
 #     API token reaches curl through a file descriptor (-H @<(...)), never through argv; xtrace
 #     is switched off inside every helper; curl's own error text (which names the host) is not
@@ -25,6 +25,8 @@
 #                                    lab scripts at creation
 #   lab_vm_rollback VMID SNAPSHOT    rollback and wait for the task
 #   lab_vm_start VMID                start (when not running) and wait for the task
+#   lab_vm_stop VMID                 hard stop through pve_ssh "qm stop VMID" (status/stop stays
+#                                    off the API allowlist); the host's output is discarded
 #   lab_guest_agent_wait VMID [timeout]  until the guest agent answers a ping
 #   lab_guest_addr VMID              first global IPv4 of the guest (agent) -> LAB_GUEST_ADDR
 #   lab_iso_upload FILE SHA256 [STORAGE]  upload to the ISO storage (recipe 4); Proxmox checks
@@ -228,6 +230,18 @@ lab_vm_start() {
     [ "$state" != running ] || return 0
     out=$(lab_api POST "/nodes/$PVE_NODE/qemu/$1/status/start") || return 1
     lab_task_wait "$(_lab_upid_of "$out")" "${LAB_TASK_TIMEOUT:-300}"
+}
+
+# lab_vm_stop VMID: the one helper that uses pve_ssh (the lab environment file's SSH helper; no
+# credential handled here). The VMID is checked first; qm stop is synchronous; whatever the
+# host prints (it may name the host) is discarded, only the exit code is reported.
+lab_vm_stop() {
+    local -
+    set +x
+    lab_vmid_ok "${1-}" || return 1
+    _lab_env_load || return 1
+    declare -F pve_ssh >/dev/null || { _lab_err "pve_ssh not defined by the lab environment file"; return 1; }
+    pve_ssh "qm stop $1" >/dev/null 2>&1 || { _lab_err "qm stop $1 failed"; return 1; }
 }
 
 lab_guest_agent_wait() {
