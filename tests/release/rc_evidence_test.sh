@@ -249,7 +249,8 @@ run "$W/r"; [ $rc -eq 0 ] && is T19.2a PASS && is T19.2 PASS && is T19.7 PASS &&
 # --- hygiene ------------------------------------------------------------------------------
 if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$F" >/dev/null; then bad "no address literal in the script"; else ok "no address literal in the script"; fi
 if command -v shellcheck >/dev/null; then
-    shellcheck -x "$F" && ok "shellcheck clean" || bad "shellcheck"
+    # warnings and errors, the gate of .github/ci/distro-tests.sh: the script guards with "A && B || C" on purpose (SC2015)
+    shellcheck -x -S warning "$F" && ok "shellcheck clean" || bad "shellcheck"
 fi
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" -eq 0 ]

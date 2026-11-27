@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015,SC2016,SC2329  # ok/bad always return 0; literal patterns; stubs called by the cut block
+# shellcheck disable=SC2015,SC2016,SC2317,SC2329  # ok/bad always return 0; literal patterns; stubs called by the cut block (SC2317 on shellcheck 0.10, SC2329 on 0.11+)
 # lab/pve-iso-install.sh --offline-apt "PKG..." (T19.3 offline row as one command): after the
 # first boot and BEFORE the NIC link comes up, the guest checks run through the guest agent
 # (no network at all: the script goes in as stdin of the agent exec, the admin password as
@@ -98,14 +98,17 @@ sed -n '/stamp "checks-end/,/} > "\$run\/summary.txt"/p' "$script" | sed 1d > "$
 r=$W/sum; mkdir -p "$r"
 printf 'RESUMEN: PASS=2 FAIL=0\n' > "$r/checks.txt"; printf 'a\t1\n' > "$r/dpkg-query.txt"
 printf 'x 100 a\nx 200 b\n' > "$r/timings.txt"; printf 'offline checks RESUMEN: PASS=44 FAIL=0 rc=0\n' > "$r/offline.txt"
+# shellcheck disable=SC2034,SC1091  # read by the sum block, cut out of the script at run time
 ( set -euo pipefail; vmid=203 fw=uefi cpu=host crc=0 ocrc=0 run=$r T=$r/timings.txt; . "$W/sum.sh" ) >/dev/null 2>&1
 grep -qx 'offline checks RESUMEN: PASS=44 FAIL=0 rc=0' "$r/summary.txt" 2>/dev/null && ok "summary repeats offline.txt" || bad "summary repeats offline.txt"
 printf 'offline apt-get install zerofree rc=100\n' > "$r/offline.txt"
+# shellcheck disable=SC2034,SC1091  # read by the sum block, cut out of the script at run time
 ( set -euo pipefail; vmid=203 fw=uefi cpu=host crc=0 ocrc=1 run=$r T=$r/timings.txt; . "$W/sum.sh" ) >/dev/null 2>&1
 grep -qx 'result RED' "$r/summary.txt" 2>/dev/null && ok "red offline result: summary says result RED" || bad "red offline result: summary says result RED ($(cat "$r/summary.txt" 2>/dev/null))"
 
 sed -n '/^# post-checks begin/,/^# post-checks end/p' "$script" > "$W/post.sh"
 p=$W/post; mkdir -p "$p/run"; : > "$p/calls"; echo "vmid 203" > "$p/run/summary.txt"
+# shellcheck disable=SC2034,SC1091  # read by the post-checks block, cut out of the script at run time
 (
     set -euo pipefail
     vmid=203 ip=guest-addr fw=uefi cpu=host iso=i:iso/x.iso run=$p/run here=$p base=/nodes/n/qemu/203 crc=0 ocrc=1 stages=pages snapname=installed

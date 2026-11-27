@@ -1,5 +1,5 @@
 #!/bin/bash
-# shellcheck disable=SC2015,SC2016,SC2329  # ok/bad always return 0; literal patterns; stubs called by the cut block
+# shellcheck disable=SC2015,SC2016,SC2317,SC2329  # ok/bad always return 0; literal patterns; stubs called by the cut block (SC2317 on shellcheck 0.10, SC2329 on 0.11+)
 # lab/pve-iso-install.sh --stages LIST / --snapshot NAME (T19.6 rows as one command each):
 # after the guest checks, the suites of lab/qemu-iso-stages.sh run through an SSH tunnel on
 # the loopback (that script only connects there), then the guest is shut down and the
