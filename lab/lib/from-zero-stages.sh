@@ -180,10 +180,21 @@ fz_fresh_dir() {
         rm -rf --one-file-system "$d"
     done
 }
-fz_chroot_new() { # DIR: clean trixie minbase from the Debian mirror
+# fz_chroot_new DIR: clean trixie minbase resolving against the Debian closure the ISO ships:
+# snapshot.debian.org at the rc's TLANIA_DEBIAN_SNAPSHOT, the apt sources written by
+# debian_sources of iso/lib/iso-build.sh (trixie + trixie-security, as build-iso.sh), never the
+# live mirror, so stages 6 and 7 install the same Debian versions as the stage 8 ISO.
+fz_chroot_new() {
+    local snap lib=$FZ_DISTRO/iso/lib/iso-build.sh
     fz_fresh_dir "$1" || return 1
-    debootstrap --variant=minbase trixie "$1" http://deb.debian.org/debian > "$1.debootstrap.log" 2>&1 ||
+    snap=$(fz_rc_snapshot "$lib") || return 1
+    # shellcheck source=iso/lib/iso-build.sh
+    debootstrap --variant=minbase trixie "$1" "$(. "$lib" && debian_uri debian "$snap")" > "$1.debootstrap.log" 2>&1 ||
         { tail -20 "$1.debootstrap.log" >&2; fz_fail "debootstrap $1"; return 1; }
+    # debootstrap leaves its mirror in sources.list: replaced by the ISO's deb822 sources
+    rm -f "$1/etc/apt/sources.list" "$1"/etc/apt/sources.list.d/*.list "$1"/etc/apt/sources.list.d/*.sources
+    # shellcheck source=iso/lib/iso-build.sh
+    (. "$lib" && debian_sources "$snap") > "$1/etc/apt/sources.list.d/debian.sources"
 }
 # fz_chroot_lab_source DIR: the stage 6 tree bind-mounted read-only at /srv/tlania-repo, trusted
 # through the lab keyring only (Signed-By, never [trusted=yes]).

@@ -15,7 +15,9 @@ set -u
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 export FZ_WORK=$W/work FZ_SRC=$W/work/src FZ_RUN=$W/work/run FZ_DISTRO=$W/distro FZ_TAG=t1
-mkdir -p "$FZ_SRC/tlania-x/ci-out" "$FZ_RUN" "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$W/bin"
+mkdir -p "$FZ_SRC/tlania-x/ci-out" "$FZ_RUN" "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$FZ_DISTRO/iso/lib" "$W/bin"
+# the chroots read the rc snapshot pin and debian_sources from the real library
+cp "$LAB_TOP/iso/lib/iso-build.sh" "$FZ_DISTRO/iso/lib/iso-build.sh"
 printf 'tlania-x\tt1\t%s\n' "$(printf 'a%.0s' {1..40})" > "$FZ_DISTRO/lab/rc-commits.tsv"
 echo tlania-x > "$FZ_DISTRO/repo/components.list"
 # the fakes keep the two refusals the real tools have on a used work tree
