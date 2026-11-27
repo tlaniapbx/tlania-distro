@@ -8,7 +8,8 @@
 # --snapshot installed). Steps:
 #   1 guard     VMID 200-249 (lab_vmid_ok), before anything is read or called
 #   2 pass dir  DIR/pass-N/ (0700, must not exist; default N: the first free one) gets a copy
-#               of the run directory (keys, passwords, known_hosts, media/), never its logs:
+#               of the run directory (keys, passwords, known_hosts, media/ or, when media/ was
+#               removed, media/firstboot.answers rebuilt from the password files), never its logs:
 #               qemu-iso-stages.sh appends to stages.txt, so each pass has its own
 #   3 rollback  owner tag checked, rollback to `installed`, start, guest agent, guest IPv4
 #               (lab/lib/pve.sh; the address is kept in a variable, never printed)
@@ -46,8 +47,11 @@ for w in $stages; do [[ $w =~ ^[a-z0-9]+$ ]] || die "--stages: bad stage '$w'"; 
 [ -n "${stages// /}" ] || die "--stages: give at least one stage"
 for w in $suites; do case $w in pages|funca|funcb|battery) ;; *) die "--suites: unknown suite '$w'" ;; esac; done
 [ -n "${suites// /}" ] || die "--suites: give at least one suite"
+# media/ may have been removed after the install (it duplicates the passwords): the pass then
+# rebuilds media/firstboot.answers from admin.pw and mariadb.pw, as lab/iso-answers.sh writes it
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/root.pw" ] &&
-    [ -r "$run/media/firstboot.answers" ]; } || die "--run-dir DIR from lab/iso-answers.sh is required"
+    { [ -r "$run/media/firstboot.answers" ] || { [ -r "$run/admin.pw" ] && [ -r "$run/mariadb.pw" ]; }; }; } ||
+    die "--run-dir DIR from lab/iso-answers.sh is required"
 run=$(cd "$run" && pwd)
 if [ -z "$pass" ]; then
     pass=1
@@ -63,7 +67,13 @@ command -v jq >/dev/null || die "missing tool: jq"
 for f in id_ed25519 id_ed25519.pub root.pw admin.pw mariadb.pw known_hosts; do
     [ ! -e "$run/$f" ] || cp -p "$run/$f" "$P/$f"
 done
-cp -pR "$run/media" "$P/media"
+if [ -d "$run/media" ]; then
+    cp -pR "$run/media" "$P/media"
+else
+    (umask 077 && mkdir "$P/media" &&
+        { printf 'TLANIA_MARIADB_PASSWORD=%s\n' "$(cat "$run/mariadb.pw")"
+          printf 'TLANIA_ADMIN_PASSWORD=%s\n' "$(cat "$run/admin.pw")"; } > "$P/media/firstboot.answers")
+fi
 
 port=$((28000 + vmid)) tunnel="" started=0 stopped=0
 close_tunnel() {
@@ -104,7 +114,12 @@ lab_vm_rollback "$vmid" installed || red "rollback to installed failed"
 started=1
 lab_vm_start "$vmid" || red "start failed"
 lab_guest_agent_wait "$vmid" "${LAB_AGENT_TIMEOUT:-300}" || red "no guest agent"
-lab_guest_addr "$vmid" || red "no guest address"
+# the agent answers before the guest's network is configured: poll for the address
+waited=0
+until lab_guest_addr "$vmid" 2>/dev/null; do
+    [ "$waited" -lt "${LAB_ADDR_TIMEOUT:-180}" ] || red "no guest address"
+    sleep "${LAB_POLL_INTERVAL:-3}"; waited=$((waited + ${LAB_POLL_INTERVAL:-3} + 1))
+done
 addr=$LAB_GUEST_ADDR
 sshkey=(-i "$P/id_ed25519" -o UserKnownHostsFile="$P/known_hosts" -o StrictHostKeyChecking=accept-new
         -o BatchMode=yes -o LogLevel=ERROR)
