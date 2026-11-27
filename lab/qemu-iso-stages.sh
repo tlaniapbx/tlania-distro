@@ -16,7 +16,9 @@
 #   funcb    docker/tests/gui_functional_b.sh  /  becomes ssh root@guest)
 #   battery  tlaniaPBX tests/real-server/vm.sh at --battery-ref (default debian13), as user
 #            "usuario" with sudo; stages --battery (default: all of vm.sh). Its setup stage
-#            installs build tools with apt-get on the guest: the guest needs a route out.
+#            installs build tools with apt-get on the guest: the guest needs a route out. Until the
+#            public Tlania repository is published (T20.7) vm.sh leaves its 404 online source out of
+#            those apt calls only (one INFO line in battery.log; the guest's sources are unchanged).
 # Test-only guest changes (listed in stages.txt): /etc/tlania-docker.env (the GUI batteries'
 # environment file, removed at the end), /root/tlania-install (web.sh, credentials.txt,
 # test.env and formpost.py the real-server battery expects), a [test] context in extensions_custom.conf.
@@ -26,7 +28,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(dirname "$here")
 ws=$(dirname "$distro")
-usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 dir="" port="" stages="pages funca funcb battery" gui_ref=HEAD battery_ref=debian13
 battery_stages="setup 00 01 02 03 04 05 06 11 10 09"
