@@ -46,6 +46,15 @@ case "$m $p" in
         body="{\"data\":{\"result\":[{\"name\":\"enp1s0\",\"ip-addresses\":[{\"ip-address-type\":\"ipv4\",\"ip-address\":\"$FAKE_ADDR\"}]}]}}" ;;
     *) body='{"data":null}' ;;
 esac
+# FAKE_NOADDR: a file with N; the first N address queries see only the loopback (agent up,
+# network not yet configured)
+case "$m $p" in
+    "GET "*/agent/network-get-interfaces)
+        if [ -n "${FAKE_NOADDR:-}" ] && [ "$(cat "$FAKE_NOADDR")" -gt 0 ]; then
+            echo $(($(cat "$FAKE_NOADDR") - 1)) > "$FAKE_NOADDR"
+            body='{"data":{"result":[{"name":"lo","ip-addresses":[{"ip-address-type":"ipv4","ip-address":"127.0.0.1"}]}]}}'
+        fi ;;
+esac
 printf '%s\n%s' "$body" "${FAKE_CURL_CODE:-200}"
 EOF
 # ssh: the tunnel (-N) records its pid and stays alive; any other call succeeds at once
@@ -152,6 +161,36 @@ grep -Eq "^stages --run-dir $R/pass-2 .*--battery setup 05 PSTN=0$" "$FAKE_LOG" 
 reset
 battery 206 --run-dir "$R" --pass 1; rc=$?
 [ "$rc" != 0 ] && [ ! -s "$FAKE_LOG" ] && ok "an existing pass directory is refused before any API call" || bad "an existing pass directory is refused (rc $rc)"
+
+# --- a run directory whose media/ was removed after the install (the lab run dirs keep only the
+# password files): the pass rebuilds media/firstboot.answers like lab/iso-answers.sh -----------
+R2=$W/run-nomedia
+mkdir -p "$R2"
+for f in id_ed25519 root.pw known_hosts; do echo "x-$f" > "$R2/$f"; done
+printf 'adm-pw' > "$R2/admin.pw"; printf 'db-pw' > "$R2/mariadb.pw"
+reset
+battery 206 --run-dir "$R2" --pass 1; rc=$?
+[ "$rc" = 0 ] && ok "run dir without media/: green pass" || bad "run dir without media/: green pass (rc $rc: $(cat "$W/out"))"
+[ "$(cat "$R2/pass-1/media/firstboot.answers" 2>/dev/null)" = "$(printf 'TLANIA_MARIADB_PASSWORD=db-pw\nTLANIA_ADMIN_PASSWORD=adm-pw')" ] &&
+    ok "run dir without media/: firstboot.answers rebuilt from the password files" || bad "run dir without media/: firstboot.answers rebuilt ($(cat "$R2/pass-1/media/firstboot.answers" 2>&1))"
+[ "$(stat -c %a "$R2/pass-1/media/firstboot.answers" 2>/dev/null)" = 600 ] && ok "rebuilt firstboot.answers is 0600" || bad "rebuilt firstboot.answers is 0600"
+[ ! -e "$R2/media" ] && ok "run dir without media/: the run directory is not written" || bad "run dir without media/: the run directory is not written"
+rm "$R2/mariadb.pw"
+reset
+battery 206 --run-dir "$R2" --pass 2; rc=$?
+[ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$R2/pass-2" ] && ok "no media/ and no mariadb.pw: refused before any API call" || bad "no media/ and no mariadb.pw: refused (rc $rc)"
+
+# --- the guest agent answers before the network is up: the address is polled -------------------
+reset
+echo 2 > "$W/noaddr"
+FAKE_NOADDR=$W/noaddr battery 206 --run-dir "$R" --pass 6; rc=$?
+[ "$rc" = 0 ] && ok "address not ready at the first query: still a green pass" || bad "address not ready at the first query: green pass (rc $rc: $(cat "$W/out"))"
+[ "$(grep -c 'network-get-interfaces$' "$FAKE_LOG")" = 3 ] && ok "address polled until the guest reports one" || bad "address polled ($(grep -c 'network-get-interfaces$' "$FAKE_LOG") queries)"
+reset
+echo 1000 > "$W/noaddr"
+FAKE_NOADDR=$W/noaddr LAB_ADDR_TIMEOUT=2 battery 206 --run-dir "$R" --pass 7; rc=$?
+[ "$rc" = 1 ] && grep -q '^no guest address$' "$R/pass-7/summary" 2>/dev/null && ok "no address within LAB_ADDR_TIMEOUT: RED" || bad "no address within LAB_ADDR_TIMEOUT: RED (rc $rc)"
+grep -qx 'pve_ssh qm stop 206' "$FAKE_LOG" && ok "no address: VM still stopped" || bad "no address: VM still stopped"
 
 # --- a red stage -------------------------------------------------------------------------------
 reset
