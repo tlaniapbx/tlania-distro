@@ -38,7 +38,7 @@ args=$(cat "$W/debootstrap.args" 2>/dev/null)
 want=$(. "$FZ_DISTRO/iso/lib/iso-build.sh" && debian_sources "$stamp")
 [ "$(cat "$chr/etc/apt/sources.list.d/debian.sources" 2>/dev/null)" = "$want" ] &&
     ok "the chroot's apt sources are debian_sources of iso-build.sh at the rc stamp (as build-iso.sh)" ||
-    bad "chroot debian.sources: $(cat "$chr/etc/apt/sources.list.d/debian.sources" 2>/dev/null | tr '\n' '|')"
+    bad "chroot debian.sources: $(tr '\n' '|' 2>/dev/null < "$chr/etc/apt/sources.list.d/debian.sources")"
 srcs=$(cat "$chr/etc/apt/sources.list" "$chr"/etc/apt/sources.list.d/* 2>/dev/null)
 printf '%s\n' "$srcs" | grep -qx "URIs: https://snapshot.debian.org/archive/debian-security/$stamp" &&
     printf '%s\n' "$srcs" | grep -qx 'Suites: trixie-security' &&
