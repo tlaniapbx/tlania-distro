@@ -1,0 +1,187 @@
+#!/bin/bash
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns in fixtures
+# lab/pve-battery.sh (T19.2 "two passes from the installed snapshot") with fake network tools:
+# a copy of the script, of lab/lib/pve.sh and a stub lab/qemu-iso-stages.sh run in a scratch
+# tree; curl answers per API path, ssh records its arguments (the -N tunnel stays alive like
+# ssh -N), pve_ssh comes from the fake lab environment file. Contacts no host.
+set -u
+# shellcheck source=lab/tests/lib.sh
+. "$(dirname "$0")/lib.sh"
+if ! command -v jq >/dev/null; then
+    bad "jq available (lab/lib/pve.sh parses the API answers with it)"
+    summary
+    exit 1
+fi
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+export FAKE_LOG=$W/calls.log
+PATH=$(fake_bin "$W"):$PATH
+fake_env "$W/pve.env"
+printf 'printf "env-sourced\\n" >> "$FAKE_LOG"\n' >> "$W/pve.env"
+export TLANIA_PVE_ENV=$W/pve.env LAB_POLL_INTERVAL=0 LAB_TUNNEL_SETTLE=0
+# a documentation-range guest address, built at run time (no address literal in lab/tests)
+FAKE_ADDR=$(printf '%s.%s.%s.%s' 192 0 2 77)
+export FAKE_ADDR
+
+# curl: one answer per API path; logs "curl METHOD PATH"
+cat > "$W/bin/curl" <<'EOF'
+#!/bin/bash
+m=GET url='' prev=''
+for a; do
+    [ "$prev" = -X ] && m=$a
+    case $a in https://*) url=$a ;; esac
+    prev=$a
+done
+p=${url#*/api2/json}
+printf 'curl %s %s\n' "$m" "$p" >> "$FAKE_LOG"
+upid='UPID:testnode:0000ABCD:0000ABCD:0000ABCD:qmtask:206:root@pam:'
+case "$m $p" in
+    "GET "*/config) body='{"data":{"tags":"tlania-test"}}' ;;
+    "GET "*/tasks/*/status) body='{"data":{"status":"stopped","exitstatus":"OK"}}' ;;
+    "GET "*/status/current) body='{"data":{"status":"stopped"}}' ;;
+    "POST "*/rollback | "POST "*/status/start) body="{\"data\":\"$upid\"}" ;;
+    "POST "*/agent/ping) body='{"data":{}}' ;;
+    "GET "*/agent/network-get-interfaces)
+        body="{\"data\":{\"result\":[{\"name\":\"enp1s0\",\"ip-addresses\":[{\"ip-address-type\":\"ipv4\",\"ip-address\":\"$FAKE_ADDR\"}]}]}}" ;;
+    *) body='{"data":null}' ;;
+esac
+printf '%s\n%s' "$body" "${FAKE_CURL_CODE:-200}"
+EOF
+# ssh: the tunnel (-N) records its pid and stays alive; any other call succeeds at once
+cat > "$W/bin/ssh" <<'EOF'
+#!/bin/sh
+case " $* " in
+    *" -N "*) echo "ssh-tunnel $*" >> "$FAKE_LOG"; echo $$ > "$FAKE_TUNNEL_PID"; exec sleep 30 ;;
+    *) echo "ssh $*" >> "$FAKE_LOG"; exit 0 ;;
+esac
+EOF
+chmod +x "$W/bin/curl" "$W/bin/ssh"
+export FAKE_TUNNEL_PID=$W/tunnel.pid
+
+# the script under test, its library and a stub qemu-iso-stages.sh in a scratch tree
+mkdir -p "$W/lab/lib"
+cp "$LAB_TOP/lab/pve-battery.sh" "$W/lab/" 2>/dev/null
+cp "$LAB_TOP/lab/lib/pve.sh" "$W/lab/lib/"
+cat > "$W/lab/qemu-iso-stages.sh" <<'EOF'
+#!/bin/bash
+# stub: records its arguments and PSTN, appends one line per suite like the real script
+echo "stages $* PSTN=${PSTN-unset}" >> "$FAKE_LOG"
+dir='' st='' bat=''
+while [ $# -gt 0 ]; do
+    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; esac
+    shift 2
+done
+echo "battery source: tlaniaPBX debian13 0000000" >> "$dir/stages.txt"
+for s in $st; do
+    n=$s; [ "$s" = battery ] && n="battery ($bat)"
+    if [ "${FAKE_STAGES_RC:-0}" = 0 ]; then echo "$n: PASS (RESUMEN 5/0/0) [1s]" >> "$dir/stages.txt"
+    else echo "$n: FAIL rc=1 (RESUMEN 4/1/0) [1s]" >> "$dir/stages.txt"; fi
+done
+[ -z "${FAKE_KILL_PARENT:-}" ] || kill -TERM "$PPID"
+exit "${FAKE_STAGES_RC:-0}"
+EOF
+chmod +x "$W/lab/qemu-iso-stages.sh"
+
+# a run directory as lab/iso-answers.sh leaves it, plus the install's stages.txt
+R=$W/run
+mkdir -p "$R/media"
+for f in id_ed25519 root.pw admin.pw mariadb.pw known_hosts; do echo "x-$f" > "$R/$f"; done
+echo 'TLANIA_ADMIN_PASSWORD=x' > "$R/media/firstboot.answers"
+echo 'pages: PASS (install run) [9s]' > "$R/stages.txt"
+
+reset() { : > "$FAKE_LOG"; rm -f "$FAKE_TUNNEL_PID"; }
+battery() { bash "$W/lab/pve-battery.sh" "$@" > "$W/out" 2>&1; }
+line() { grep -n -m1 -E "$1" "$FAKE_LOG" | cut -d: -f1; }
+
+[ -f "$W/lab/pve-battery.sh" ] && ok "lab/pve-battery.sh exists" || bad "lab/pve-battery.sh exists"
+
+# --- the VMID guard: refused before the environment file is read and before any network call ---
+for v in 199 250 100 9000 020 abc ''; do
+    reset
+    battery "$v" --run-dir "$R" --pass 1; rc=$?
+    if [ "$rc" != 0 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$R/pass-1" ]; then ok "VMID '$v' refused before any API call"
+    else bad "VMID '$v' refused before any API call (rc $rc: $(cat "$FAKE_LOG"))"; fi
+done
+reset
+battery 206 --run-dir "$W/nope"; rc=$?
+[ "$rc" != 0 ] && [ ! -s "$FAKE_LOG" ] && ok "missing run directory refused before any API call" || bad "missing run directory refused (rc $rc)"
+reset
+battery 206 --run-dir "$R" --stages 'setup 0;0'; rc=$?
+[ "$rc" != 0 ] && [ ! -s "$FAKE_LOG" ] && ok "bad stage word refused before any API call" || bad "bad stage word refused (rc $rc)"
+
+# --- green pass 1 ------------------------------------------------------------------------------
+reset
+battery 206 --run-dir "$R" --pass 1; rc=$?
+P=$R/pass-1
+[ "$rc" = 0 ] && ok "green pass: exit 0" || bad "green pass: exit 0 (rc $rc: $(cat "$W/out"))"
+[ -r "$P/id_ed25519" ] && [ -r "$P/root.pw" ] && [ -r "$P/media/firstboot.answers" ] && ok "pass-1 holds a copy of the run directory" || bad "pass-1 holds a copy of the run directory"
+[ "$(stat -c %a "$P")" = 700 ] && ok "pass-1 is 0700" || bad "pass-1 is 0700 ($(stat -c %a "$P"))"
+[ "$(cat "$R/stages.txt")" = 'pages: PASS (install run) [9s]' ] && ok "the run directory's stages.txt is untouched" || bad "the run directory's stages.txt is untouched"
+! grep -q 'install run' "$P/stages.txt" 2>/dev/null && ok "pass-1 starts a fresh stages.txt" || bad "pass-1 starts a fresh stages.txt"
+grep -Eq "^stages --run-dir $P --ssh-port 28206 --stages battery --battery setup 00 01 02 03 04 05 06 11 10 09 PSTN=0$" "$FAKE_LOG" &&
+    ok "stages: pass dir, port 28000+VMID, default battery stages, PSTN=0" || bad "stages call ($(grep '^stages' "$FAKE_LOG"))"
+grep -Eq '^curl POST /nodes/testnode/qemu/206/snapshot/installed/rollback$' "$FAKE_LOG" && ok "rolls back to snapshot installed" || bad "rolls back to snapshot installed"
+grep -Eq "^ssh-tunnel .*-N .*-L 127\.0\.0\.1:28206:127\.0\.0\.1:22 .*root@" "$FAKE_LOG" && ok "loopback tunnel to the guest's port 22" || bad "loopback tunnel ($(grep ssh-tunnel "$FAKE_LOG"))"
+grep -Eq "^ssh-tunnel .*-i $P/id_ed25519 " "$FAKE_LOG" && ok "tunnel uses the run key" || bad "tunnel uses the run key"
+grep -qx 'pve_ssh qm stop 206' "$FAKE_LOG" && ok "VM stopped through pve_ssh" || bad "VM stopped through pve_ssh"
+# call order: owner tag, rollback, start, agent, tunnel, stages, stop
+o_tag=$(line '^curl GET .*/qemu/206/config$'); o_rb=$(line 'rollback$'); o_st=$(line '/status/start$')
+o_ag=$(line '/agent/ping$'); o_tu=$(line '^ssh-tunnel'); o_sg=$(line '^stages'); o_sp=$(line '^pve_ssh qm stop')
+if [ -n "$o_tag" ] && [ -n "$o_sp" ] && [ "$o_tag" -lt "$o_rb" ] && [ "$o_rb" -lt "$o_st" ] && [ "$o_st" -lt "$o_ag" ] &&
+    [ "$o_ag" -lt "$o_tu" ] && [ "$o_tu" -lt "$o_sg" ] && [ "$o_sg" -lt "$o_sp" ]; then
+    ok "call order: tag, rollback, start, agent, tunnel, stages, stop"
+else
+    bad "call order ($o_tag $o_rb $o_st $o_ag $o_tu $o_sg $o_sp)"
+fi
+tp=$(cat "$FAKE_TUNNEL_PID" 2>/dev/null)
+[ -n "$tp" ] && ! kill -0 "$tp" 2>/dev/null && ok "tunnel closed" || bad "tunnel closed (pid '$tp')"
+grep -qx 'battery (setup 00 01 02 03 04 05 06 11 10 09): PASS (RESUMEN 5/0/0) \[1s\]' "$P/summary" && ok "summary has the stage line" || bad "summary has the stage line ($(cat "$P/summary" 2>/dev/null))"
+grep -q 'battery source' "$P/summary" 2>/dev/null && bad "summary holds only stage lines" || ok "summary holds only stage lines"
+[ "$(tail -1 "$P/summary" 2>/dev/null)" = 'result GREEN' ] && ok "summary ends with result GREEN" || bad "summary ends with result GREEN"
+grep -q "$FAKE_ADDR" "$W/out" "$P/summary" && bad "guest address never printed" || ok "guest address never printed"
+grep -q 'FAKE-SECRET-VALUE\|pve.invalid' "$W/out" && bad "no secret or host printed" || ok "no secret or host printed"
+
+# --- per-pass directories ----------------------------------------------------------------------
+cp "$P/summary" "$W/summary-1"
+reset
+battery 206 --run-dir "$R" --stages "setup 05"; rc=$?
+[ "$rc" = 0 ] && [ -f "$R/pass-2/summary" ] && ok "without --pass: the next free pass (pass-2)" || bad "without --pass: the next free pass (rc $rc)"
+cmp -s "$W/summary-1" "$P/summary" && [ "$(grep -c ': PASS' "$P/stages.txt")" = 1 ] && ok "pass-1 untouched by pass 2" || bad "pass-1 untouched by pass 2"
+grep -Eq "^stages --run-dir $R/pass-2 .*--battery setup 05 PSTN=0$" "$FAKE_LOG" && ok "--stages reaches the battery list" || bad "--stages reaches the battery list"
+reset
+battery 206 --run-dir "$R" --pass 1; rc=$?
+[ "$rc" != 0 ] && [ ! -s "$FAKE_LOG" ] && ok "an existing pass directory is refused before any API call" || bad "an existing pass directory is refused (rc $rc)"
+
+# --- a red stage -------------------------------------------------------------------------------
+reset
+FAKE_STAGES_RC=1 battery 206 --run-dir "$R" --pass 3; rc=$?
+[ "$rc" = 1 ] && ok "red stage: exit 1" || bad "red stage: exit 1 (rc $rc)"
+[ "$(tail -1 "$R/pass-3/summary" 2>/dev/null)" = 'result RED' ] && ok "red stage: result RED" || bad "red stage: result RED"
+grep -q ': FAIL' "$R/pass-3/summary" && ok "red stage: the FAIL line is in the summary" || bad "red stage: the FAIL line is in the summary"
+grep -qx 'pve_ssh qm stop 206' "$FAKE_LOG" && ok "red stage: VM still stopped" || bad "red stage: VM still stopped"
+tp=$(cat "$FAKE_TUNNEL_PID" 2>/dev/null)
+[ -n "$tp" ] && ! kill -0 "$tp" 2>/dev/null && ok "red stage: tunnel closed" || bad "red stage: tunnel closed"
+
+# --- killed during the stages: the trap closes the tunnel --------------------------------------
+reset
+FAKE_KILL_PARENT=1 battery 206 --run-dir "$R" --pass 4; rc=$?
+tp=$(cat "$FAKE_TUNNEL_PID" 2>/dev/null)
+[ "$rc" != 0 ] && ok "terminated: non-zero exit" || bad "terminated: non-zero exit"
+[ -n "$tp" ] && ! kill -0 "$tp" 2>/dev/null && ok "terminated: tunnel closed by the trap" || bad "terminated: tunnel closed by the trap (pid '$tp')"
+
+# --- an API failure before the stages: RED, no stages, no tunnel left ---------------------------
+reset
+FAKE_CURL_CODE=500 battery 206 --run-dir "$R" --pass 5; rc=$?
+[ "$rc" = 1 ] && [ "$(tail -1 "$R/pass-5/summary" 2>/dev/null)" = 'result RED' ] && ok "API failure: result RED, exit 1" || bad "API failure: result RED, exit 1 (rc $rc)"
+grep -q '^stages\|^ssh-tunnel' "$FAKE_LOG" && bad "API failure: no tunnel, no stages" || ok "API failure: no tunnel, no stages"
+
+# --- ShellCheck (the CI image has it) ------------------------------------------------------------
+if command -v shellcheck >/dev/null; then
+    shellcheck -x -P "$LAB_TOP" -S info "$LAB_TOP/lab/pve-battery.sh" "$LAB_TOP/lab/lib/pve.sh" "$LAB_TOP/lab/tests/pve_battery_test.sh" &&
+        ok "shellcheck clean" || bad "shellcheck clean"
+else
+    echo "note - shellcheck not installed here; the CI image (tlania/ci-deb13) runs it"
+fi
+
+summary

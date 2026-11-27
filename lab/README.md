@@ -34,6 +34,7 @@ este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` 
 | `qemu-deb13.sh` | invitados Debian 13 locales sin interfaz gráfica que prueban la afirmación x86-64-v1/v2 |
 | `iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba de la ISO (T17.5) |
 | `pve-iso-install.sh` | instalación desatendida de la ISO en una VM nueva del laboratorio Proxmox, primer arranque y `iso/lib/guest-checks.sh` |
+| `pve-battery.sh` | una pasada de las baterías desde el snapshot `installed` de una VM del laboratorio (T19.2): rollback, arranque, túnel SSH y `qemu-iso-stages.sh` en `DIR/pass-N/`, VM detenida al final |
 | `qemu-iso-install.sh` | lo mismo en QEMU/KVM local (BIOS, UEFI o UEFI con Secure Boot y las claves de Microsoft; el firmware UEFI es siempre el OVMF de Debian que `iso/fetch-ovmf.sh` deja en `OVMF_SB_DIR` (`OVMF_DIR` para otro directorio; `OVMF_CODE` y `OVMF_VARS` eligen otros archivos, p. ej. el OVMF de Arch, que se cuelga con `--cpu qemu64`); sin red durante la instalación, red restringida al anfitrión en el primer arranque) cuando el laboratorio no está disponible; `--stages "checks pages funca funcb battery"` reinicia el invitado con salida a la red y ejecuta las baterías |
 | `qemu-iso-stages.sh` | baterías GUI (`docker/tests/gui_*.sh` por `docker-over-ssh`) y batería real-server de tlaniaPBX contra un invitado instalado desde la ISO; fuentes tomadas de referencias de git; lista en `stages.txt` los cambios hechos en el invitado solo para las pruebas |
 | `guest-online-sources.sh` | se ejecuta en el invitado antes de las baterías: desactiva solo las fuentes de APT cuyas URIs apuntan a Tlania (repositorio en línea sin publicar; nunca el pool del medio ni las fuentes de Debian) y agrega un mirror de Debian solo si el invitado no tiene ninguno habilitado |
@@ -57,6 +58,28 @@ Una fila del rc (UEFI, CPU x86-64-v2, batería de páginas y snapshot `installed
     lab/iso-answers.sh run-206
     lab/pve-iso-install.sh 206 --run-dir run-206 --iso VOLID --answers VOLID \
         --firmware uefi --cpu Nehalem --stages pages --snapshot installed
+
+## Pasadas desde el snapshot `installed` (T19.2, `pve-battery.sh`)
+
+T19.2 pide cada línea de resumen con FAIL=0 dos veces seguidas desde el snapshot `installed`.
+Cada llamada es una pasada sobre una VM (200-249, con la etiqueta del laboratorio) instalada con
+`pve-iso-install.sh ... --snapshot installed`, con el mismo directorio de ejecución:
+
+    lab/pve-battery.sh 206 --run-dir run-206 --pass 1
+    lab/pve-battery.sh 206 --run-dir run-206 --pass 2
+
+- Rollback a `installed`, arranque, espera del agente y dirección IPv4 por `lib/pve.sh` (la
+  dirección no se imprime); túnel SSH `127.0.0.1:(28000+VMID)` → puerto 22 del invitado, como
+  `pve-iso-install.sh --stages`; `qemu-iso-stages.sh` con `PSTN=0`; túnel cerrado (también por
+  la trampa de salida) y VM detenida con `pve_ssh "qm stop VMID"`.
+- `qemu-iso-stages.sh` añade líneas a `stages.txt`, así que cada pasada usa `DIR/pass-N/` (0700,
+  no debe existir; sin `--pass`, el primer N libre) con una copia de las claves, contraseñas,
+  `known_hosts` y `media/` del directorio de ejecución.
+- `--stages` es la lista de etapas de `vm.sh` (por omisión `setup 00 01 02 03 04 05 06 11 10 09`);
+  `--suites` las baterías de `qemu-iso-stages.sh` (por omisión `battery`; p. ej.
+  `"pages funca funcb battery"`).
+- `DIR/pass-N/summary`: las líneas `NOMBRE: PASS|FAIL` de la pasada y `result GREEN|RED`; sale con
+  1 si es RED (una batería en rojo o un paso del laboratorio fallido).
 
 ## La VM constructora (T13.2, `bootstrap-builder.sh`)
 
