@@ -4,6 +4,7 @@
 #   lab/pve-iso-install.sh VMID --run-dir DIR --iso VOLID --answers VOLID
 #                          [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB]
 #                          [--install-timeout S] [--firstboot-timeout S]
+#                          [--stages "pages funca funcb battery"] [--snapshot NAME]
 #
 # DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519, ...);
 # the ISO and the answers medium (ISO 9660 labelled TLANIAANS) are already on the lab ISO
@@ -15,18 +16,23 @@
 #   3 network   link up, IPv4 from the agent
 #   4 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
 #               (dpkg-query -W, enabled units) saved in DIR; summary.txt
-# The VM is left running for more suites; lab/pve-guest.sh VMID --force-owned destroy
-# removes it. Never stop the guest while steps 1-2 run.
+#   5 stages    (--stages) lab/qemu-iso-stages.sh through an SSH tunnel on 127.0.0.1 (port
+#               28000+VMID; that script only connects to the loopback); only after green checks
+#   6 snapshot  (--snapshot) guest shut down, snapshot NAME taken powered off; skipped, with
+#               the guest left running for inspection, when the checks or a suite are red
+# The CPU row of the guest checks follows --cpu (qemu64/kvm64 v1, Nehalem* v2, other host).
+# Without --snapshot the VM is left running for more suites; lab/pve-guest.sh VMID
+# --force-owned destroy removes it. Never stop the guest while steps 1-2 run.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
 here=$(cd "$(dirname "$0")" && pwd)
 
-usage() { sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
 case $1 in -h|--help) usage; exit 0 ;; esac
 vmid=$1; shift
-run="" iso="" answers="" fw=uefi cpu=host memory=4096 itimeout=3600 ftimeout=2400
+run="" iso="" answers="" stages="" snapname="" fw=uefi cpu=host memory=4096 itimeout=3600 ftimeout=2400
 while [ $# -gt 0 ]; do
     case $1 in
         --run-dir) run=$2; shift 2 ;;
@@ -37,11 +43,18 @@ while [ $# -gt 0 ]; do
         --memory) memory=$2; shift 2 ;;
         --install-timeout) itimeout=$2; shift 2 ;;
         --firstboot-timeout) ftimeout=$2; shift 2 ;;
+        --stages) stages=$2; shift 2 ;;
+        --snapshot) snapname=$2; shift 2 ;;
         *) lab_die "unknown option: $1" ;;
     esac
 done
 { [ -d "$run" ] && [ -r "$run/admin.pw" ] && [ -r "$run/id_ed25519" ]; } || lab_die "--run-dir DIR from lab/iso-answers.sh is required"
 { [ -n "$iso" ] && [ -n "$answers" ]; } || lab_die "--iso and --answers are required"
+for st in $stages; do
+    case $st in pages|funca|funcb|battery) ;; *) lab_die "--stages: unknown stage: $st" ;; esac
+done
+[ -z "$snapname" ] || [[ $snapname =~ ^[A-Za-z][A-Za-z0-9_-]{0,39}$ ]] ||
+    lab_die "--snapshot: bad snapshot name '$snapname' (a letter, then letters, digits, _ or -)"
 case $fw in
     bios) fwargs=(--data-urlencode "bios=seabios") ;;
     uefi) fwargs=(--data-urlencode "bios=ovmf" --data-urlencode "efidisk0=@STORAGE@:1,format=qcow2,efitype=4m,pre-enrolled-keys=0") ;;
@@ -145,4 +158,40 @@ stamp "checks-end rc=$crc"
     echo "packages $(wc -l < "$run/dpkg-query.txt")"
     if [ "$crc" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
+# post-checks begin: --stages through a loopback SSH tunnel, then --snapshot powered off
+if [ -n "$stages$snapname" ]; then
+    green=1 why=""
+    [ "$crc" = 0 ] || { green=0; why="guest checks red"; }
+    if [ -n "$stages" ] && [ "$green" = 0 ]; then
+        echo "stages $stages skipped ($why)" >> "$run/summary.txt"
+    elif [ -n "$stages" ]; then
+        port=$((28000 + vmid))
+        ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new \
+            -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+            -N -L "127.0.0.1:$port:127.0.0.1:22" "root@$ip" < /dev/null &
+        tunnel=$!
+        sleep 3
+        lab_log "stages '$stages' through 127.0.0.1:$port"
+        set +e
+        "$here/qemu-iso-stages.sh" --run-dir "$run" --ssh-port "$port" --stages "$stages"
+        src=$?
+        set -e
+        kill "$tunnel" 2>/dev/null || true
+        wait "$tunnel" 2>/dev/null || true
+        stamp "stages-end rc=$src"
+        echo "stages $stages rc=$src" >> "$run/summary.txt"
+        [ "$src" = 0 ] || { green=0; why="stages red"; }
+    fi
+    if [ -n "$snapname" ] && [ "$green" = 1 ]; then
+        lab_task POST "$base/status/shutdown" --data-urlencode "timeout=180"
+        lab_wait_status "$vmid" qemu stopped 240
+        lab_task POST "$base/snapshot" --data-urlencode "snapname=$snapname" \
+            --data-urlencode "description=Tlania ${iso##*/} unattended $fw install, cpu $cpu, first boot done, $(grep -m1 '^RESUMEN' "$run/checks.txt" 2>/dev/null || echo 'checks green')${stages:+, stages $stages green}, powered off"
+        stamp "snapshot $snapname"
+        echo "snapshot $snapname (powered off)" >> "$run/summary.txt"
+    elif [ -n "$snapname" ]; then
+        echo "snapshot skipped ($why; guest left running)" >> "$run/summary.txt"
+    fi
+fi
+# post-checks end
 cat "$run/summary.txt"
