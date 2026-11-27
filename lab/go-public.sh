@@ -9,7 +9,8 @@
 # Repositories: github.com/tlaniapbx/<name> for tlania-distro and every name of
 # repo/components.list. Switch order (T20.6): tlania-framework, tlania-email_admin (the siblings
 # other CI runs read) -> the other components in list order -> tlania-asterisk, tlania-release ->
-# tlania-distro. Nothing outside that list and that owner is ever written (D19).
+# tlania-distro -> tlania-repo (C4: the APT tree, created here when missing). Nothing outside that
+# list, tlania-repo and that owner is ever written (D19).
 #
 # --check   per repository: visibility, default branch, main branch, branch protection on main,
 #           secret scanning and push protection, Actions default workflow permissions, deploy
@@ -20,6 +21,12 @@
 #           A private repository of a free account has no branch protection and no secret
 #           scanning (the API answers HTTP 403 / security_and_analysis null): both are shown as
 #           n/a and --apply sets them right after that repository's switch, before the next one.
+#           tlania-repo is shown apart: "missing -> will be created" (not a blocker), or its
+#           visibility, main branch, Pages source, protection and both statuses. Blockers: not owned
+#           by tlaniapbx (owner/name the API answers), a fork, token without admin, a branch other
+#           than main, Pages from anything but main /, content of main outside the APT tree that
+#           repo/publish.sh and release.yml write (.nojekyll debian index.html manifests
+#           release-manifest.txt[.asc] tlania-archive-keyring.{asc,pgp,pgp.sha256}).
 # --plan    --check, then every write --apply would make, in order (nothing is executed).
 # --purge-actions  gate: --i-understand and the typed text "delete R runs and A artifacts in N
 #           repositories". Lists every run and artifact again (fresh), refuses while a run is not
@@ -30,18 +37,27 @@
 #           for an artifact the fresh listing reports expired. An empty download is a failure. Any
 #           id that is not archived refuses the whole purge (nothing deleted). Then DELETE artifacts and
 #           runs, and lists again (new runs since the listing: re-run).
-# --apply   gate: --i-understand and the typed text "make N repositories public". Fresh --check
+# --apply   gate: --i-understand and the typed text "make N repositories public" (N counts
+#           tlania-repo: 24). Fresh --check
 #           (any blocker: nothing changed), then:
 #             1. every repository, while private: Actions default workflow permissions read
 #                (contents: read), no approval of pull requests by Actions;
 #             2. in the switch order, per repository: visibility public; secret scanning and
 #                push protection enabled; protection on main (no force push, no deletion,
 #                admins included); read back; any error stops before the next repository;
+#             2b. tlania-repo, after tlania-distro: created when missing (POST user/repos, public,
+#                no initial commit: release.yml's first_release deploy needs it empty) and read
+#                back (owner tlaniapbx, not a fork, public), or switched when private; secret
+#                scanning and push protection enabled right away; once main exists (the first
+#                release deploy pushed it) GitHub Pages from main / and the protection on main,
+#                both read back. Before that deploy both wait: a re-run of --apply sets them.
+#                Its deploy key (the release deploy's write credential) is never deleted;
 #             3. every repository: delete each deploy key and each Actions secret named
 #                *_DEPLOY_KEY (the CI then clones the siblings over HTTPS, its fallback when the
 #                key is empty); read back;
 #             4. every repository: anonymous `git -c credential.helper= clone --depth 1` (no
-#                credential, no global or system git config) and HTTP 200 without authentication.
+#                credential, no global or system git config) and HTTP 200 without authentication
+#                (tlania-repo included; an empty clone is fine).
 #           Every write is read back (workflow permissions, visibility, both statuses, the
 #           protection body, empty key and secret lists); on any stop it prints
 #           "already public: ...". A re-run resumes: the state is read from the API (a public repository, an enabled
@@ -76,6 +92,11 @@ GP_KNOWN="tlania-distro tlania-framework tlania-firstboot tlania-config_helpers 
 tlania-system tlania-security tlania-email_admin tlania-reports tlania-agenda tlania-endpointconfig2
 tlania-my_extension tlania-extras tlania-storage tlania-geoip tlania-packetbl tlania-portknock
 tlania-prosody-auth tlania-control-panel tlania-asterisk tlania-sounds-es-mx tlania-release"
+# the APT repository (GitHub Pages, docs/release/repository.md): its own step after tlania-distro (C4)
+GP_SITE=tlania-repo
+# the root of the tree repo/publish.sh writes and release.yml's deploy pushes to its main branch
+GP_SITE_ROOT='.nojekyll debian index.html manifests release-manifest.txt release-manifest.txt.asc
+tlania-archive-keyring.asc tlania-archive-keyring.pgp tlania-archive-keyring.pgp.sha256'
 # the confirmation is answered only by --confirm or stdin, never by an inherited variable
 unset GP_CONFIRM
 # only the per-command GH_TOKEN below authenticates gh; no ambient token, no stored login
@@ -128,10 +149,20 @@ gp_repos() {
 gp_write() {
     local m=$1 ep=$2 r; shift 2
     [[ $ep != *..* ]] || { gp_err "refusing $m $ep (..)"; return 1; }
-    [[ $ep =~ ^repos/$GP_OWNER/([A-Za-z0-9._-]+)(/|$) ]] || { gp_err "refusing $m $ep (owner)"; return 1; }
-    r=${BASH_REMATCH[1]}
-    grep -qxF -- "$r" <<< "$GP_ORDER" || { gp_err "refusing $m $ep (not in the list)"; return 1; }
-    grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
+    if [ "$ep" = user/repos ]; then
+        # the only creation: tlania-repo, public, empty
+        [ "$m $*" = "POST -f name=$GP_SITE -F private=false -F auto_init=false" ] || { gp_err "refusing $m $ep $* (only the public creation of $GP_SITE)"; return 1; }
+    elif [[ $ep =~ ^repos/$GP_OWNER/$GP_SITE(/.*)?$ ]]; then
+        case "$m ${BASH_REMATCH[1]}" in
+            "PATCH " | "POST /pages" | "PUT /branches/main/protection") ;;
+            *) gp_err "refusing $m $ep ($GP_SITE: visibility, security, Pages and main protection only)"; return 1 ;;
+        esac
+    else
+        [[ $ep =~ ^repos/$GP_OWNER/([A-Za-z0-9._-]+)(/|$) ]] || { gp_err "refusing $m $ep (owner)"; return 1; }
+        r=${BASH_REMATCH[1]}
+        grep -qxF -- "$r" <<< "$GP_ORDER" || { gp_err "refusing $m $ep (not in the list)"; return 1; }
+        grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
+    fi
     gp_say "+ gh api -X $m $ep${*:+ $*}"
     gp_api -X "$m" "$ep" "$@" > /dev/null 2> "$GP_TMP/err" || { gp_err "$m $ep failed: $(head -c 300 "$GP_TMP/err")"; return 1; }
 }
@@ -206,6 +237,49 @@ gp_scan_all() {
     done
 }
 
+# gp_scan_site: tlania-repo (GET only): S_STATE missing|present and its settings; S_BLOCK
+gp_scan_site() {
+    local ep=repos/$GP_OWNER/$GP_SITE j b='' adm owner name fork def x
+    S_STATE=missing S_VIS=- S_MAIN=- S_PAGES=- S_PROT=- S_SS=- S_PP=- S_BLOCK=''
+    if ! j=$(gp_get "$ep"); then
+        [ "$(gp_http)" = 404 ] || S_BLOCK="cannot read $GP_SITE (HTTP $(gp_http))"
+        return 0
+    fi
+    S_STATE=present
+    IFS=$'\t' read -r owner name fork S_VIS def S_SS S_PP adm < <(jq -r '[(.owner.login // "?"), (.name // "?"),
+        (.fork // false | tostring), .visibility, .default_branch,
+        (.security_and_analysis.secret_scanning.status // "n/a"),
+        (.security_and_analysis.secret_scanning_push_protection.status // "n/a"),
+        (.permissions.admin // false | tostring)] | @tsv' <<< "$j")
+    [ "$owner/$name" = "$GP_OWNER/$GP_SITE" ] || b+="not owned by $GP_OWNER (the API answers $owner/$name); "
+    [ "$fork" = false ] || b+="a fork; "
+    [ "$adm" = true ] || b+="token has no admin; "
+    if j=$(gp_get "$ep/branches?per_page=100"); then
+        x=$(jq -r '.[].name' <<< "$j" | grep -vx main | tr '\n' ' ' || true)
+        [ -z "$x" ] || b+="unexpected branches: ${x% }; "
+        if jq -e 'any(.[]; .name == "main")' > /dev/null <<< "$j"; then S_MAIN=yes; else S_MAIN=no; fi
+    else b+="cannot read branches (HTTP $(gp_http)); "; fi
+    if [ "$S_MAIN" = yes ]; then
+        [ "$def" = main ] || b+="default branch $def, not main; "
+        if j=$(gp_get "$ep/contents?ref=main"); then
+            x=$(jq -r '.[].name' <<< "$j" | grep -vxF -f <(tr -s ' \n' '\n\n' <<< "$GP_SITE_ROOT") | tr '\n' ' ' || true)
+            [ -z "$x" ] || b+="unexpected content: ${x% }; "
+            jq -e '([.[].name] | index("debian")) and ([.[].name] | index("release-manifest.txt"))' > /dev/null <<< "$j" ||
+                b+="unexpected content: no APT tree (debian/, release-manifest.txt); "
+        else b+="cannot read the content of main (HTTP $(gp_http)); "; fi
+        if j=$(gp_get "$ep/branches/main/protection"); then S_PROT=$(gp_prot_ok <<< "$j")
+        elif [ "$(gp_http)" = 404 ]; then S_PROT=off
+        elif [ "$(gp_http)" = 403 ] && [ "$S_VIS" = private ]; then S_PROT=n/a
+        else b+="cannot read branch protection (HTTP $(gp_http)); "; fi
+    fi
+    if j=$(gp_get "$ep/pages"); then
+        S_PAGES=$(jq -r '"\(.source.branch) \(.source.path)"' <<< "$j")
+        [ "$S_PAGES" = "main /" ] || b+="Pages source $S_PAGES, expected main /; "
+    elif [ "$(gp_http)" = 404 ]; then S_PAGES=off
+    else b+="cannot read Pages (HTTP $(gp_http)); "; fi
+    S_BLOCK=${b%; }
+}
+
 gp_count() { [ -n "$1" ] && grep -c . <<< "$1" || echo 0; }
 gp_dksecs() { grep -E '_DEPLOY_KEY$' <<< "${SECS[$1]}" || true; }
 
@@ -228,12 +302,21 @@ gp_check() {
     done
     gp_say "Actions secret names (names only):"
     for r in $GP_ORDER; do gp_say "  $r: $(tr '\n' ' ' <<< "${SECS[$r]}" | sed 's/ $//')"; done
-    if [ "$rc" = 0 ]; then gp_say "check: $i repositories, no blocker"; else gp_say "check: BLOCKED"; fi
+    gp_scan_site
+    [ -z "$S_BLOCK" ] || rc=1
+    gp_say "APT repository (after tlania-distro; GitHub Pages from main /, the branch release.yml deploys to):"
+    if [ "$S_STATE" = missing ]; then
+        gp_say "  $GP_SITE: missing → will be created (public, empty until the first release deploy)${S_BLOCK:+  BLOCKER: $S_BLOCK}"
+    else
+        gp_say "  $GP_SITE: $S_VIS, main $S_MAIN, Pages $S_PAGES, protection $S_PROT, secret scanning $S_SS, push protection $S_PP${S_BLOCK:+  BLOCKER: $S_BLOCK}"
+    fi
+    if [ "$rc" = 0 ]; then gp_say "check: $i repositories and $GP_SITE, no blocker"; else gp_say "check: BLOCKED"; fi
     return "$rc"
 }
 
 GP_WF_JSON='{"default_workflow_permissions":"read","can_approve_pull_request_reviews":false}'
 GP_SA_JSON='{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}'
+GP_PAGES_JSON='{"source":{"branch":"main","path":"/"}}'
 GP_PROT_JSON='{"required_status_checks":null,"enforce_admins":true,"required_pull_request_reviews":null,"restrictions":null,"allow_force_pushes":false,"allow_deletions":false}'
 
 gp_plan() {
@@ -242,6 +325,7 @@ gp_plan() {
     gp_say "#   workflow.json   $GP_WF_JSON"
     gp_say "#   security.json   $GP_SA_JSON"
     gp_say "#   protection.json $GP_PROT_JSON"
+    gp_say "#   pages.json      $GP_PAGES_JSON"
     gp_say "# 0. lab/go-public.sh --purge-actions (separate gate), then --apply re-runs --check (fresh)"
     gp_say "# 1. while private, every repository (Actions default permissions = contents: read)"
     for r in $GP_ORDER; do
@@ -262,6 +346,25 @@ gp_plan() {
         gp_say "gh api $ep   # visibility public, both statuses enabled"
         gp_say "gh api $ep/branches/main/protection"
     done
+    ep=repos/$GP_OWNER/$GP_SITE
+    gp_say "# 2b. $GP_SITE, after tlania-distro (APT tree; GitHub Pages from main /, the branch release.yml deploys to)"
+    if [ "$S_STATE" = missing ]; then
+        gp_say "#      $GP_SITE: missing → will be created (public, no initial commit: the first release deploy, first_release: true, needs it empty)"
+        gp_say "gh api -X POST user/repos -f name=$GP_SITE -F private=false -F auto_init=false"
+        gp_say "gh api $ep   # owner $GP_OWNER, name $GP_SITE, not a fork, public"
+    elif [ "$S_VIS" = public ]; then gp_say "#      already public"
+    else gp_say "gh api -X PATCH $ep -f visibility=public"; fi
+    if [ "$S_SS" = enabled ] && [ "$S_PP" = enabled ]; then gp_say "#      secret scanning and push protection already enabled"
+    else gp_say "gh api -X PATCH $ep --input security.json"; fi
+    gp_say "gh api $ep   # visibility public, both statuses enabled"
+    [ "$S_MAIN" = yes ] || gp_say "#      main absent until the first release deploy: the calls below run on the re-run of --apply after it"
+    if [ "$S_PAGES" = "main /" ]; then gp_say "#      Pages already from main /"
+    else gp_say "gh api -X POST $ep/pages --input pages.json"; fi
+    if [ "$S_PROT" = on ]; then gp_say "#      main already protected"
+    else gp_say "gh api -X PUT $ep/branches/main/protection --input protection.json"; fi
+    gp_say "gh api $ep/pages   # source main /"
+    gp_say "gh api $ep/branches/main/protection"
+    gp_say "#      its deploy key stays (the release deploy writes with it): not part of step 3"
     gp_say "# 3. after every repository is public: deploy keys and *_DEPLOY_KEY secrets"
     for r in $GP_ORDER; do
         ep=repos/$GP_OWNER/$r
@@ -272,7 +375,7 @@ gp_plan() {
     done
     gp_say "#    then every repository: gh api .../keys = [] and no *_DEPLOY_KEY secret"
     gp_say "# 4. anonymous checks (no credential, no global/system git config, no token in the environment)"
-    for r in $GP_ORDER; do
+    for r in $GP_ORDER $GP_SITE; do
         gp_say "git -c credential.helper= clone -q --depth 1 $GP_CLONE_BASE/$GP_OWNER/$r <tmp>/$r"
         gp_say "curl -q -s -o /dev/null -w '%{http_code}' $GP_WEB_BASE/$GP_OWNER/$r   # 200"
     done
@@ -431,13 +534,15 @@ gp_apply() {
 gp_apply_run() {
     local r ep n id t j c
     gp_check || { gp_err "--check has blockers; nothing changed"; return 1; }
-    n=$(wc -w <<< "$GP_ORDER")
+    n=$(( $(wc -w <<< "$GP_ORDER") + 1 ))   # and tlania-repo
     gp_confirm "make $n repositories public"
     GP_CONFIRMED=1
     for r in $GP_ORDER; do [ "${VIS[$r]}" != public ] || GP_PUBLIC+="${GP_PUBLIC:+ }$r"; done
+    [ "$S_VIS" != public ] || GP_PUBLIC+="${GP_PUBLIC:+ }$GP_SITE"
     printf '%s\n' "$GP_WF_JSON" > "$GP_TMP/workflow.json"
     printf '%s\n' "$GP_SA_JSON" > "$GP_TMP/security.json"
     printf '%s\n' "$GP_PROT_JSON" > "$GP_TMP/protection.json"
+    printf '%s\n' "$GP_PAGES_JSON" > "$GP_TMP/pages.json"
     gp_say "== 1. while private: Actions default workflow permissions read"
     for r in $GP_ORDER; do
         [ "${WFP[$r]}" = read ] && { gp_say "$r: already read"; continue; }
@@ -463,6 +568,8 @@ gp_apply_run() {
         [ "$(gp_prot_ok <<< "$j")" = on ] || { gp_err "$r: main protection read back is weak (force push, deletion or admin bypass); stopped"; return 1; }
         gp_say "$r: public, secret scanning + push protection enabled, main protected"
     done
+    gp_say "== 2b. $GP_SITE (after tlania-distro)"
+    gp_site_apply || return 1
     gp_say "== 3. deploy keys and *_DEPLOY_KEY secrets"
     for r in $GP_ORDER; do
         ep=repos/$GP_OWNER/$r
@@ -480,7 +587,7 @@ gp_apply_run() {
     gp_say "== 4. anonymous checks"
     local fail=0 home=$GP_TMP/anon code
     mkdir -p "$home"
-    for r in $GP_ORDER; do
+    for r in $GP_ORDER $GP_SITE; do
         if env -u GH_TOKEN -u GITHUB_TOKEN HOME="$home" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
             GIT_TERMINAL_PROMPT=0 timeout "$GP_TIMEOUT" git -c credential.helper= clone -q --depth 1 \
             "$GP_CLONE_BASE/$GP_OWNER/$r" "$home/$r" > /dev/null 2>&1; then c=ok; else c=FAIL; fail=1; fi
@@ -491,6 +598,43 @@ gp_apply_run() {
     done
     [ "$fail" = 0 ] || { gp_err "an anonymous check failed"; return 1; }
     gp_say "public: $n repositories; anonymous clone and HTTP 200 on each"
+}
+
+# gp_site_apply: step 2b (S_* from the fresh --check); every write read back
+gp_site_apply() {
+    local ep=repos/$GP_OWNER/$GP_SITE j c
+    if [ "$S_STATE" = missing ]; then
+        gp_write POST user/repos -f name="$GP_SITE" -F private=false -F auto_init=false || { gp_err "stopped at $GP_SITE (creation)"; return 1; }
+        j=$(gp_get "$ep") || { gp_err "$GP_SITE: read back after the creation failed (HTTP $(gp_http)); stopped"; return 1; }
+        c=$(jq -r '[.owner.login, .name, (.fork | tostring), .visibility] | join(" ")' <<< "$j")
+        [ "$c" = "$GP_OWNER $GP_SITE false public" ] || { gp_err "$GP_SITE: read back '$c', expected '$GP_OWNER $GP_SITE false public'; stopped"; return 1; }
+        GP_PUBLIC+="${GP_PUBLIC:+ }$GP_SITE"
+        IFS=$'\t' read -r S_SS S_PP < <(jq -r '[(.security_and_analysis.secret_scanning.status // "n/a"),
+            (.security_and_analysis.secret_scanning_push_protection.status // "n/a")] | @tsv' <<< "$j")
+        S_VIS=public S_MAIN=no
+    elif [ "$S_VIS" != public ]; then
+        gp_write PATCH "$ep" -f visibility=public || { gp_err "stopped at $GP_SITE (visibility)"; return 1; }
+        GP_PUBLIC+="${GP_PUBLIC:+ }$GP_SITE"
+    fi
+    { [ "$S_SS" = enabled ] && [ "$S_PP" = enabled ]; } ||
+        gp_write PATCH "$ep" --input "$GP_TMP/security.json" || { gp_err "stopped at $GP_SITE (secret scanning)"; return 1; }
+    j=$(gp_get "$ep") || { gp_err "$GP_SITE: read back failed"; return 1; }
+    c=$(jq -r '[.visibility, (.security_and_analysis.secret_scanning.status // "-"), (.security_and_analysis.secret_scanning_push_protection.status // "-")] | join(" ")' <<< "$j")
+    [ "$c" = "public enabled enabled" ] || { gp_err "$GP_SITE: read back '$c', expected 'public enabled enabled'; stopped"; return 1; }
+    if [ "$S_MAIN" != yes ]; then
+        gp_say "$GP_SITE: main absent (empty until the first release deploy, release.yml first_release: true): Pages and main protection wait; re-run --apply after that deploy"
+        return 0
+    fi
+    [ "$S_PAGES" = "main /" ] ||
+        gp_write POST "$ep/pages" --input "$GP_TMP/pages.json" || { gp_err "stopped at $GP_SITE (Pages)"; return 1; }
+    j=$(gp_get "$ep/pages") || { gp_err "$GP_SITE: Pages read back failed (HTTP $(gp_http)); stopped"; return 1; }
+    c=$(jq -r '"\(.source.branch) \(.source.path)"' <<< "$j")
+    [ "$c" = "main /" ] || { gp_err "$GP_SITE: Pages read back '$c', expected 'main /'; stopped"; return 1; }
+    [ "$S_PROT" = on ] ||
+        gp_write PUT "$ep/branches/main/protection" --input "$GP_TMP/protection.json" || { gp_err "stopped at $GP_SITE (protection)"; return 1; }
+    j=$(gp_get "$ep/branches/main/protection") || { gp_err "$GP_SITE: main protection not readable after the PUT; stopped"; return 1; }
+    [ "$(gp_prot_ok <<< "$j")" = on ] || { gp_err "$GP_SITE: main protection read back is weak; stopped"; return 1; }
+    gp_say "$GP_SITE: public, Pages main /, main protected, secret scanning + push protection enabled"
 }
 
 gp_main() {

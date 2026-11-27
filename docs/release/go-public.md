@@ -16,7 +16,7 @@ según L161 (FX-82). Nada de esto se ejecuta sin la autorización U7.
    falte, comprueba que cada id esté en `MANIFEST.tsv` con su sha256 y solo entonces los borra. Pide
    escribir "delete R runs and A artifacts in N repositories".
 4. `lab/go-public.sh --apply --token-file <archivo> --i-understand`: pide escribir
-   "make N repositories public".
+   "make N repositories public" (24: los 23 y `tlania-repo`).
 
 El token solo llega a la variable `GH_TOKEN` de cada orden `gh`; nunca aparece en la línea de órdenes
 ni en la salida, y el inicio de sesión guardado de `gh` no se usa nunca.
@@ -24,10 +24,34 @@ ni en la salida, y el inicio de sesión guardado de `gh` no se usa nunca.
 ## Orden del cambio
 
 tlania-framework, tlania-email_admin (los hermanos que leen las CI de los demás) → los otros
-componentes en el orden de `repo/components.list` → tlania-asterisk, tlania-release → tlania-distro.
-El script solo escribe en `tlaniapbx/<repositorio de la lista>`; nunca en otro propietario (D19).
-`tlania-repo` y el alojamiento de T16.2 no forman parte de esta herramienta; `tlaniapbx/tlania-repo`
-todavía no existe en GitHub y queda como punto abierto de T20.6/T20.7 (L179).
+componentes en el orden de `repo/components.list` → tlania-asterisk, tlania-release → tlania-distro
+→ `tlania-repo` (paso propio, ver abajo). El script solo escribe en `tlaniapbx/<repositorio de la
+lista>` y en `tlaniapbx/tlania-repo`; nunca en otro propietario (D19).
+
+## `tlania-repo` (C4, después de tlania-distro)
+
+El árbol APT se publica con GitHub Pages de `tlaniapbx/tlania-repo` (`docs/release/repository.md`):
+el `deploy` de `.github/workflows/release.yml` empuja el árbol de `repo/publish.sh` a su rama `main`,
+y Pages lo sirve desde `main`, carpeta `/` (`https://tlaniapbx.github.io/tlania-repo/debian`).
+
+- `--check` y `--plan` lo muestran aparte. Si no existe: «missing → will be created» (no es un
+  bloqueo). Si existe: visibilidad, rama `main`, origen de Pages, protección y los dos estados de
+  escaneo. Bloqueos: no pertenece a `tlaniapbx` (propietario/nombre que responde la API), es un fork,
+  el token no es administrador, una rama distinta de `main`, Pages desde otra rama o carpeta, o
+  contenido en `main` fuera del árbol APT (`.nojekyll`, `debian`, `index.html`, `manifests`,
+  `release-manifest.txt[.asc]`, `tlania-archive-keyring.{asc,pgp,pgp.sha256}`; `debian` y
+  `release-manifest.txt` obligatorios).
+- `--apply`, paso 2b, detrás de la misma compuerta U7 (`--i-understand` y el texto "make 24
+  repositories public"): si falta, lo crea público y vacío (`gh api -X POST user/repos -f
+  name=tlania-repo -F private=false -F auto_init=false`; sin commit inicial porque el primer `deploy`
+  con `first_release: true` exige el repositorio vacío) y lo lee de vuelta (propietario, no fork,
+  público); si existe privado, lo hace público. Enseguida, escaneo de secretos y protección de push.
+  Pages (`{"source":{"branch":"main","path":"/"}}`) y la protección de `main` necesitan que `main`
+  exista: hasta el primer `deploy` esperan, y una nueva ejecución de `--apply` después de ese
+  `deploy` los aplica y los lee de vuelta. Sin cambios pendientes no escribe nada.
+- Su clave de despliegue (la credencial de escritura del `deploy`, `TLANIA_REPO_DEPLOY_KEY`) no se
+  borra: el paso 3 solo recorre los 23 repositorios.
+- Paso 4: también clon anónimo y HTTP 200 de `tlania-repo` (un clon vacío es válido).
 
 ## Protecciones: justo después de cada cambio (T20.6, corregido en L179)
 

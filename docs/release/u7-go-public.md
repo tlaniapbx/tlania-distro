@@ -16,6 +16,9 @@ changed to write it. The owner's personal name and addresses are never written h
 > U7: may the 23 repositories listed below be made public, in the order of "Switch order", with the
 > ref set and dispositions chosen in "Decisions"?
 
+With C4 fixed in the tooling, `lab/go-public.sh --apply` also creates `tlaniapbx/tlania-repo` (public,
+empty, the 24th repository) right after tlania-distro; that creation waits for this same answer.
+
 Answering U7 authorizes T20.6 only. It does not authorize T20.7 (signed tags, publication of the suite
 and the ISO), the pbxapi communication to IssabelFoundation (asked separately, as the box requires) or
 any history rewrite. Recommended answer: **yes, with the defaults of every decision below, executed
@@ -220,7 +223,10 @@ The box: tlania-framework and tlania-email_admin (siblings other CI runs read) �
 → tlania-asterisk, tlania-release → tlania-distro → `tlania-repo` and the T16.2 hosting; never the
 repository D19 forbids. `lab/go-public.sh` follows it with the other components in
 `repo/components.list` order (rows 3-20 of the table above, 18 repositories including
-tlania-sounds-es-mx). `tlania-repo` and the hosting are not part of the tool (see C4).
+tlania-sounds-es-mx). Then `tlania-repo` as its own step (C4, fixed in the tooling): created public
+and empty when missing, secret scanning and push protection right away, GitHub Pages from `main` `/`
+(the branch release.yml's deploy pushes to) and the protection on `main` once the first release deploy
+created `main` (a re-run of `--apply` after that deploy).
 
 ## Commands
 
@@ -239,7 +245,7 @@ The sequence after U7 and the preconditions (not run; each has its own typed gat
 ```sh
 lab/go-public.sh --check --token-file <token-file>                       # fresh, GET only
 lab/go-public.sh --purge-actions --token-file <token-file> --i-understand # types "delete R runs and A artifacts in N repositories"
-lab/go-public.sh --apply --token-file <token-file> --i-understand         # types "make 23 repositories public"
+lab/go-public.sh --apply --token-file <token-file> --i-understand         # types "make 24 repositories public"
 ```
 
 What `--apply` would call, from the `--plan` output (repository `r` in the switch order; ids
@@ -253,6 +259,13 @@ gh api -X PATCH repos/tlaniapbx/<r> --input security.json      # secret scanning
 gh api -X PUT repos/tlaniapbx/<r>/branches/main/protection --input protection.json
 gh api repos/tlaniapbx/<r>
 gh api repos/tlaniapbx/<r>/branches/main/protection
+# 2b. tlania-repo, after tlania-distro (missing → will be created; nothing before U7):
+gh api -X POST user/repos -f name=tlania-repo -F private=false -F auto_init=false
+gh api repos/tlaniapbx/tlania-repo                              # owner tlaniapbx, not a fork, public
+gh api -X PATCH repos/tlaniapbx/tlania-repo --input security.json
+#    once main exists (first release deploy, first_release: true), on a re-run of --apply:
+gh api -X POST repos/tlaniapbx/tlania-repo/pages --input pages.json   # {"source":{"branch":"main","path":"/"}}
+gh api -X PUT repos/tlaniapbx/tlania-repo/branches/main/protection --input protection.json
 # 3. after all are public: 8 x
 gh api -X DELETE repos/tlaniapbx/<r>/keys/<id>                 # ci-sibling-readonly
 #    and 168 x
@@ -267,7 +280,7 @@ Request bodies: `workflow.json` `{"default_workflow_permissions":"read","can_app
 `{"required_status_checks":null,"enforce_admins":true,"required_pull_request_reviews":null,"restrictions":null,"allow_force_pushes":false,"allow_deletions":false}`.
 
 Not covered by the tool, done separately in T20.6: a new CI run on `main` green in every repository,
-HTTP 200 on the published `InRelease`, creation and hosting of `tlania-repo` (T16.2/D36), and the
+HTTP 200 on the published `InRelease` (tlania-repo is created and gets Pages through the tool, C4), and the
 check that the old personal fork remotes are still private.
 
 ## Contradictions between the plan and the tooling
@@ -277,7 +290,7 @@ check that the old personal fork remotes are still private.
 | C1 | T20.6: "Antes del cambio, por repositorio: escaneo de secretos y protección de push habilitados; protección de rama en `main`" | Impossible on a free account while private (HTTP 403); `--apply` sets them right after each switch (go-public.md, L168) | Amend the box to the O7a order, or choose O7b |
 | C2 | T20.6: "los dos secretos de claves de despliegue" | 8 secret names in 21 repositories (168), plus 8 deploy keys | Amend the box: 8 names |
 | C3 | T20.6: "→ los otros 17 componentes →" | 18 (tlania-sounds-es-mx is the 18th; 2 + 18 + 2 + 1 = 23) | Amend the box: 18 |
-| C4 | T20.6: "→ `tlania-repo` y el alojamiento de T16.2" | `tlaniapbx/tlania-repo` does not exist on GitHub (API 404) and `lab/go-public.sh` does not handle it | Add a separate step: create it public (or choose the D36 alternative) after tlania-distro |
+| C4 | T20.6: "→ `tlania-repo` y el alojamiento de T16.2" | `tlaniapbx/tlania-repo` does not exist on GitHub (API 404) and `lab/go-public.sh` does not handle it | Add a separate step: create it public (or choose the D36 alternative) after tlania-distro. **Fixed in the tooling (2026-11-27)**: step 2b of `lab/go-public.sh` (see `go-public.md`); the creation itself still waits for U7 |
 | C5 | T20.6: "`git ls-remote` de cada repositorio igual a los SHA del informe de auditoría" | The audit report lists no per-ref SHAs, and `main` of tlania-distro and tlaniaPBX moved after it (placeholders and the license report, L178) | Re-scan the moved tips (P1), take this page's snapshot as the approved list, compare digests right before `--apply` |
 | C6 | Phase file line 33: the T20.5 verifier runs "antes de la presentación de U7" | Not run; T20.5b/c/d boxes open | Run it (P2) before the answer is acted on |
 | C7 | go-public.md "Bloqueos que muestra `--check` hoy": default branch `debian13`, sounds without `main` | Stale: all 23 now have default branch `main` (L174); the only blocker is the Actions purge | Update that section |
@@ -285,4 +298,8 @@ check that the old personal fork remotes are still private.
 
 Status (L179, 2026-11-23): C1, C2, C3, C5 amended in the T20.6 boxes of the phase file; C7 updated in
 `go-public.md` from a fresh `--plan` (only blocker: the Actions purge, 422 runs and 340 artifacts); C4
-recorded as an open T20.6/T20.7 box (nothing created). C6 and C8 remain open.
+recorded as an open T20.6/T20.7 box (nothing created). 2026-11-27: C4 fixed in the tooling —
+`lab/go-public.sh` handles `tlania-repo` as its own step after tlania-distro (`--check`/`--plan` show
+"missing → will be created"; `--apply` creates it only behind the U7 gate and the typed "make 24
+repositories public"); tested only against the fake `gh`, nothing created on GitHub. Creation still
+waits for U7. C6 and C8 remain open.
