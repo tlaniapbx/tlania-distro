@@ -1,0 +1,209 @@
+#!/bin/bash
+# shellcheck disable=SC2015  # ok/bad return 0
+# rc_evidence_test.sh: tools/release/rc-evidence.sh (T19.8 verifier handoff) against fixture run
+# directories built here; no network, no guest, no lab. The layout is the one of
+# docs/release/verify-rc-handoff.md "Evidence root layout".
+#   bash tests/release/rc_evidence_test.sh
+set -u
+d=$(cd "$(dirname "$0")/../.." && pwd)
+F=$d/tools/release/rc-evidence.sh
+pass=0 failed=0
+ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
+bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+TAG=tlania-0.1.0-alpha.3-rc1
+DIGEST=$(printf 'export' | sha256sum | cut -c1-64)
+BATTERY="setup 00 01 02 03 04 05 06 11 10 09"
+
+# --- fixtures -----------------------------------------------------------------------------
+t191() { # DIR: rc-commits.tsv (22 repos) and the verify.tsv its probe would print
+    mkdir -p "$1"
+    { printf 'repo\ttag\tcommit\n'
+      for i in $(seq -w 1 22); do printf 'tlania-r%s\t%s\t%040d\n' "$i" "$TAG" "$((10#$i))"; done
+      printf '# version\ttlania-r01\t5.0.0.1\n'; } > "$1/rc-commits.tsv"
+    { printf 'repo\ttag\tcommit\tconclusion\n'
+      for i in $(seq -w 1 22); do printf 'tlania-r%s\t%s\t%040d\tsuccess\n' "$i" "$TAG" "$((10#$i))"; done; } > "$1/verify.tsv"
+}
+fzrun() { # DIR: one from-zero result directory with its compare-rc output
+    mkdir -p "$1/iso"
+    echo complete > "$1/run.status"
+    printf 'tlania-distro\t%040d\n' 1 > "$1/sources.tsv"
+    printf 'stage\tseconds\npreflight\t3\n' > "$1/timings.tsv"
+    printf 'package\tarch\tversion_from_zero\tversion_rc\tresult\n' > "$1/compare-rc.tsv"
+    printf 'tlania-framework\tall\t5.0.0.48\t5.0.0.48\tsame\n' >> "$1/compare-rc.tsv"
+    printf 'tlania-archive-keyring\tall\t0.1.0~alpha3\t0.1.0~alpha3\texplained\n' >> "$1/compare-rc.tsv"
+    echo 0 > "$1/compare-rc.rc"
+}
+stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every suite green
+    local p=${2:-84}
+    mkdir -p "$1"
+    { echo "GUI battery source: tlania-distro $TAG abc1234"
+      echo "pages: PASS (RESUMEN: PASS=$p FAIL=0) [19s]"
+      echo "func-a: PASS (RESUMEN: PASS=361 FAIL=0 SKIP=0) [300s]"
+      echo "func-b: PASS (RESUMEN: PASS=459 FAIL=0) [400s]"
+      echo "battery ($BATTERY): PASS (== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0) [900s]"
+    } > "$1/stages.txt"
+    echo "== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0" > "$1/battery.log"
+}
+installrow() { # DIR FIRST-LINE CHECKS-TEXT
+    mkdir -p "$1"
+    printf '%s\nRESUMEN: PASS=45 FAIL=0\nresult GREEN\n' "$2" > "$1/summary.txt"
+    printf 'PASS CPU row: %s\nRESUMEN: PASS=45 FAIL=0\n' "$3" > "$1/checks.txt"
+}
+soakdir() { # DIR SAMPLES [MIN_SAMPLES]
+    local i ms=${3:-280}
+    mkdir -p "$1"
+    (   # shellcheck source=lab/lib/soak.sh
+        . "$d/lab/lib/soak.sh"
+        soak_rule_write "$1/rule.txt" min_samples="$ms" baseline_from=7200 baseline_to=28800 final_window=21600 \
+            rss_tolerance_pct=10 max_failed_calls=0 min_ok_calls=7776 max_failed_units=0 max_aa_denials=0 \
+            max_php_fatal=0 nft_stable=1 logrotate_required=1
+        soak_header > "$1/soak.tsv"
+        for i in $(seq 0 $(($2 - 1))); do
+            printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+                "t$i" $((1000 + i * 300)) 90000 200000 60000 30000 0.1 2000000 0 $((i * 30)) 0 0 0 h1 0 0 0
+        done >> "$1/soak.tsv"
+        printf 'logrotate_ran=1\nfinal_ok_calls=8600\nfinal_failed_calls=0\n' > "$1/facts.txt"
+        soak_eval "$1/rule.txt" "$1/soak.tsv" "$1/facts.txt" > "$1/result.txt" 2>&1
+    ) || true
+}
+mkgreen() { # ROOT: evidence of every phase-19 Verify line, all green
+    local r=$1
+    t191 "$r/t19.1"
+    fzrun "$r/t19.1b/run-1"; fzrun "$r/t19.1b/run-2"
+    for vm in vm200 vm202; do stagesrun "$r/t19.2/$vm/pass-1"; stagesrun "$r/t19.2/$vm/pass-2"; done
+    mkdir -p "$r/t19.3"
+    printf 'vmid 203 firmware bios cpu host\nRESUMEN: PASS=45 FAIL=0\nresult GREEN\nsnapshot installed (powered off)\n' > "$r/t19.3/offline.txt"
+    printf 'vmid 203\nsnapshot installed\ncontrol query seen: yes\n' > "$r/t19.3/egress.txt"
+    printf 'vmid 204\nsnapshot installed\nresult GREEN\n' > "$r/t19.3/upgrade.txt"
+    mkdir -p "$r/t19.4"
+    printf 'result: no DAHDI in 0.1.0 alpha\nmapping-vms: 1\n' > "$r/t19.4/result.txt"
+    mkdir -p "$r/t19.5"
+    { echo "# T19.5 run"; echo "PASS export-identity: sha256(SHA256SUMS)=$DIGEST, every file verified"
+      echo "PASS pages: 84/0"; echo "PASS R18: report"; echo "result GREEN"; } > "$r/t19.5/t195-summary.txt"
+    echo "$DIGEST" > "$r/t19.5/expected-export-digest.txt"
+    installrow "$r/t19.6/lab-host" "vmid 202 firmware bios cpu host" "v2: x86-64-v2 supported, v3 not"
+    installrow "$r/t19.6/lab-qemu64" "vmid 208 firmware uefi cpu qemu64" "v1: x86-64-v1 only"
+    installrow "$r/t19.6/qemu-v1" "local qemu firmware bios cpu qemu64" "v1: x86-64-v1 only (tcg)"
+    soakdir "$r/t19.7/soak-20261201T000000Z" 288
+}
+run() { out=$(bash "$F" "$@" 2>&1); rc=$?; }
+line() { grep -E "^$1: " <<<"$out"; }
+is() { line "$1" | grep -qE "^$1: $2( |$)"; }
+fresh() { rm -rf "$W/r"; mkgreen "$W/r"; }
+
+# --- usage --------------------------------------------------------------------------------
+[ -x "$F" ] || [ -f "$F" ] || { bad "tools/release/rc-evidence.sh exists"; echo "RESUMEN: PASS=$pass FAIL=$failed"; exit 1; }
+run; [ $rc -eq 2 ] && ok "no argument: exit 2" || bad "no argument: rc=$rc"
+run "$W/nope"; [ $rc -eq 2 ] && ok "a root that is not a directory: exit 2" || bad "not a dir: rc=$rc"
+run --help; [ $rc -eq 0 ] && grep -q 'rc-evidence.sh' <<<"$out" && ok "--help" || bad "--help: rc=$rc"
+
+# --- all green ----------------------------------------------------------------------------
+fresh
+run "$W/r"
+n=$(grep -cE '^T19\.[0-9a-z]+: PASS' <<<"$out")
+[ $rc -eq 0 ] && [ "$n" = 9 ] && grep -q '^RC-EVIDENCE: PASS' <<<"$out" && ok "green fixtures: 9 PASS lines, exit 0" || bad "green: rc=$rc n=$n $out"
+want="T19.1 T19.1b T19.2a T19.2 T19.3 T19.4 T19.5 T19.6 T19.7"
+got=$(grep -oE '^T19\.[0-9a-z]+' <<<"$out" | tr '\n' ' '); got=${got% }
+[ "$got" = "$want" ] && ok "one line per Verify line, in plan order" || bad "order: $got"
+
+# --- empty root ---------------------------------------------------------------------------
+mkdir -p "$W/empty"
+run "$W/empty"
+n=$(grep -cE '^T19\.[0-9a-z]+: MISSING' <<<"$out")
+[ $rc -eq 1 ] && [ "$n" = 9 ] && grep -q '^RC-EVIDENCE: FAIL' <<<"$out" && ok "empty root: 9 MISSING, exit 1" || bad "empty: rc=$rc n=$n $out"
+
+# --- T19.4 is non-gating (D33) ------------------------------------------------------------
+fresh; rm -rf "$W/r/t19.4"
+run "$W/r"
+[ $rc -eq 0 ] && is T19.4 MISSING && line T19.4 | grep -q 'non-gating' && ok "T19.4 missing: reported, exit still 0" || bad "T19.4 missing: rc=$rc $out"
+fresh; echo 'mapping-vms: 2' > "$W/r/t19.4/result.txt"; echo 'result: x' >> "$W/r/t19.4/result.txt"
+run "$W/r"; is T19.4 FAIL && [ $rc -eq 0 ] && ok "T19.4 mapping on two VMs: FAIL, non-gating" || bad "T19.4 two: rc=$rc $out"
+
+# --- T19.1 --------------------------------------------------------------------------------
+fresh; sed -i '5s/\t0\{38\}04\t/\t0000000000000000000000000000000000000099\t/' "$W/r/t19.1/verify.tsv"
+run "$W/r"; [ $rc -eq 1 ] && is T19.1 FAIL && line T19.1 | grep -q tlania-r04 && ok "T19.1 a tag on another commit: FAIL naming the repo" || bad "T19.1 commit: rc=$rc $(line T19.1)"
+fresh; sed -i '3s/success$/failure/' "$W/r/t19.1/verify.tsv"
+run "$W/r"; is T19.1 FAIL && ok "T19.1 a red CI conclusion: FAIL" || bad "T19.1 ci: $(line T19.1)"
+fresh; sed -i '$d' "$W/r/t19.1/verify.tsv"
+run "$W/r"; is T19.1 FAIL && line T19.1 | grep -q '21' && ok "T19.1 21 rows: FAIL" || bad "T19.1 rows: $(line T19.1)"
+fresh; sed -i "3s/$TAG/tlania-0.1.0-alpha.3-rc2/" "$W/r/t19.1/verify.tsv"
+run "$W/r"; is T19.1 FAIL && ok "T19.1 another tag name: FAIL" || bad "T19.1 tag: $(line T19.1)"
+fresh; rm "$W/r/t19.1/verify.tsv"
+run "$W/r"; is T19.1 MISSING && ok "T19.1 no verify.tsv: MISSING" || bad "T19.1 missing: $(line T19.1)"
+
+# --- T19.1b -------------------------------------------------------------------------------
+fresh; printf 'tlania-distro\t%040d\n' 2 > "$W/r/t19.1b/run-2/sources.tsv"
+run "$W/r"; [ $rc -eq 1 ] && is T19.1b FAIL && line T19.1b | grep -q sources.tsv && ok "T19.1b sources.tsv differ: FAIL" || bad "T19.1b sources: $(line T19.1b)"
+fresh; sed -i 's/\tsame$/\tdiffers/' "$W/r/t19.1b/run-1/compare-rc.tsv"
+run "$W/r"; is T19.1b FAIL && ok "T19.1b an unexplained byte difference: FAIL" || bad "T19.1b differs: $(line T19.1b)"
+fresh; echo 1 > "$W/r/t19.1b/run-2/compare-rc.rc"
+run "$W/r"; is T19.1b FAIL && ok "T19.1b compare-rc.sh exit 1: FAIL" || bad "T19.1b rc: $(line T19.1b)"
+fresh; sed -i 's/5.0.0.48\t5.0.0.48/5.0.0.49\t5.0.0.49/' "$W/r/t19.1b/run-2/compare-rc.tsv"
+run "$W/r"; is T19.1b FAIL && line T19.1b | grep -q 'package list' && ok "T19.1b package lists differ between runs: FAIL" || bad "T19.1b list: $(line T19.1b)"
+fresh; echo 'partial (to-stage 5)' > "$W/r/t19.1b/run-1/run.status"
+run "$W/r"; is T19.1b FAIL && ok "T19.1b a partial run: FAIL (not evidence)" || bad "T19.1b partial: $(line T19.1b)"
+fresh; rm -rf "$W/r/t19.1b/run-2"
+run "$W/r"; is T19.1b MISSING && ok "T19.1b only one run: MISSING" || bad "T19.1b one run: $(line T19.1b)"
+
+# --- T19.2 / T19.2a -----------------------------------------------------------------------
+fresh; stagesrun "$W/r/t19.2/vm202/pass-2" 83; sed -i 's/^pages: PASS (RESUMEN: PASS=83 FAIL=0)/pages: FAIL rc=1 (RESUMEN: PASS=83 FAIL=1)/' "$W/r/t19.2/vm202/pass-2/stages.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm202/pass-2' && ok "T19.2 a red second pass: FAIL naming it" || bad "T19.2 red: $(line T19.2)"
+fresh; stagesrun "$W/r/t19.2/vm200/pass-1" 83
+run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q 'pages 83' && ok "T19.2 pages 83 with FAIL=0 but 84 expected: FAIL" || bad "T19.2 count: $(line T19.2)"
+fresh; for p in vm200/pass-1 vm200/pass-2 vm202/pass-1 vm202/pass-2; do stagesrun "$W/r/t19.2/$p" 85; done; echo 'PAGES=85' > "$W/r/expected.env"
+run "$W/r"; is T19.2 PASS && ok "T19.2 expected.env PAGES=85 (recorded reason): PASS" || bad "T19.2 override: $(line T19.2)"
+fresh; rm -rf "$W/r/t19.2/vm202"
+run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q '1 VM' && ok "T19.2 one VM only: FAIL" || bad "T19.2 one vm: $(line T19.2)"
+fresh; rm -rf "$W/r/t19.2/vm200/pass-2"
+run "$W/r"; is T19.2 MISSING && ok "T19.2 a missing second pass: MISSING" || bad "T19.2 pass-2: $(line T19.2)"
+fresh; sed -i 's/09=0) \[900s\]/09=1) [900s]/; s/^battery (\(.*\)): PASS/battery (\1): FAIL rc=1/' "$W/r/t19.2/vm200/pass-1/stages.txt"
+run "$W/r"; is T19.2 FAIL && ok "T19.2 a red battery: FAIL" || bad "T19.2 battery: $(line T19.2)"
+fresh; for p in vm200/pass-1 vm200/pass-2 vm202/pass-1 vm202/pass-2; do sed -i 's/^battery (setup 00 01 02 03 04 05 06 11 10 09)/battery (setup 00 02)/' "$W/r/t19.2/$p/stages.txt"; done
+run "$W/r"; is T19.2a FAIL && ok "T19.2a the battery without the full stage order: FAIL" || bad "T19.2a order: $(line T19.2a)"
+fresh; rm -rf "$W/r/t19.2"
+run "$W/r"; is T19.2a MISSING && is T19.2 MISSING && ok "T19.2/T19.2a no t19.2: MISSING" || bad "T19.2 none: $(line T19.2a) $(line T19.2)"
+
+# --- T19.3 --------------------------------------------------------------------------------
+fresh; sed -i '/^snapshot/d' "$W/r/t19.3/upgrade.txt"
+run "$W/r"; is T19.3 FAIL && line T19.3 | grep -q upgrade.txt && ok "T19.3 a result file without its snapshot: FAIL" || bad "T19.3 snap: $(line T19.3)"
+fresh; sed -i 's/^vmid 203$/vmid 150/' "$W/r/t19.3/egress.txt"
+run "$W/r"; is T19.3 FAIL && ok "T19.3 a VMID outside 200-249: FAIL" || bad "T19.3 vmid: $(line T19.3)"
+fresh; rm "$W/r/t19.3/egress.txt"
+run "$W/r"; is T19.3 MISSING && ok "T19.3 a missing result file: MISSING" || bad "T19.3 missing: $(line T19.3)"
+
+# --- T19.5 --------------------------------------------------------------------------------
+fresh; printf 'other' | sha256sum | cut -c1-64 > "$W/r/t19.5/expected-export-digest.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.5 FAIL && ok "T19.5 another export digest: FAIL" || bad "T19.5 digest: $(line T19.5)"
+fresh; sed -i 's/^result GREEN/result RED/' "$W/r/t19.5/t195-summary.txt"
+run "$W/r"; is T19.5 FAIL && ok "T19.5 rehearsal RED: FAIL" || bad "T19.5 red: $(line T19.5)"
+fresh; rm "$W/r/t19.5/expected-export-digest.txt"
+run "$W/r"; is T19.5 MISSING && ok "T19.5 no expected digest: MISSING" || bad "T19.5 missing: $(line T19.5)"
+
+# --- T19.6 --------------------------------------------------------------------------------
+fresh; cp "$W/r/t19.6/lab-host/checks.txt" "$W/r/t19.6/qemu-v1/checks.txt"
+run "$W/r"; is T19.6 FAIL && line T19.6 | grep -q copied && ok "T19.6 two rows with the same checks.txt: FAIL (copied)" || bad "T19.6 copy: $(line T19.6)"
+fresh; rm -rf "$W/r/t19.6/lab-host" "$W/r/t19.6/lab-qemu64"
+run "$W/r"; is T19.6 FAIL && line T19.6 | grep -q 'real-hardware' && ok "T19.6 no lab row: FAIL" || bad "T19.6 lab: $(line T19.6)"
+fresh; sed -i 's/^result GREEN/result RED/' "$W/r/t19.6/qemu-v1/summary.txt"
+run "$W/r"; is T19.6 FAIL && ok "T19.6 a RED row: FAIL" || bad "T19.6 red: $(line T19.6)"
+
+# --- T19.7 --------------------------------------------------------------------------------
+fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z"; soakdir "$W/r/t19.7/soak-20261201T000000Z" 279
+run "$W/r"; [ $rc -eq 1 ] && is T19.7 FAIL && line T19.7 | grep -q 279 && ok "T19.7 279 samples: FAIL" || bad "T19.7 279: $(line T19.7)"
+fresh; sed -i '$s/\t0$/\t3/' "$W/r/t19.7/soak-20261201T000000Z/soak.tsv"
+run "$W/r"; is T19.7 FAIL && ok "T19.7 result.txt says PASS but the TSV fails the rule (re-evaluated): FAIL" || bad "T19.7 recompute: $(line T19.7)"
+fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z"; soakdir "$W/r/t19.7/soak-20261201T000000Z" 288 10
+run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q min_samples && ok "T19.7 a rule with min_samples 10: FAIL" || bad "T19.7 rule: $(line T19.7)"
+fresh; soakdir "$W/r/t19.7/soak-20261202T000000Z" 12 10
+run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q 'soak-20261202' && ok "T19.7 the newest soak directory is the one judged" || bad "T19.7 newest: $(line T19.7)"
+
+# --- hygiene ------------------------------------------------------------------------------
+if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$F" >/dev/null; then bad "no address literal in the script"; else ok "no address literal in the script"; fi
+if command -v shellcheck >/dev/null; then
+    shellcheck -x "$F" && ok "shellcheck clean" || bad "shellcheck"
+fi
+echo "RESUMEN: PASS=$pass FAIL=$failed"
+[ "$failed" -eq 0 ]
