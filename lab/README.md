@@ -35,6 +35,7 @@ este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` 
 | `iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba de la ISO (T17.5) |
 | `pve-iso-install.sh` | instalación desatendida de la ISO en una VM nueva del laboratorio Proxmox, primer arranque y `iso/lib/guest-checks.sh` |
 | `pve-battery.sh` | una pasada de las baterías desde el snapshot `installed` de una VM del laboratorio (T19.2): rollback, arranque, túnel SSH y `qemu-iso-stages.sh` en `DIR/pass-N/`, VM detenida al final |
+| `pve-egress.sh` | consultas DNS de un invitado instalado durante la batería (T19.3, la comprobación de T3.13): captura en el invitado, consultas de control, comparación con `egress-allow-t19.3.txt`, `DIR/egress.txt` con VMID, snapshot y PASS/FAIL |
 | `qemu-iso-install.sh` | lo mismo en QEMU/KVM local (BIOS, UEFI o UEFI con Secure Boot y las claves de Microsoft; el firmware UEFI es siempre el OVMF de Debian que `iso/fetch-ovmf.sh` deja en `OVMF_SB_DIR` (`OVMF_DIR` para otro directorio; `OVMF_CODE` y `OVMF_VARS` eligen otros archivos, p. ej. el OVMF de Arch, que se cuelga con `--cpu qemu64`); sin red durante la instalación, red restringida al anfitrión en el primer arranque) cuando el laboratorio no está disponible; `--stages "checks pages funca funcb battery"` reinicia el invitado con salida a la red y ejecuta las baterías |
 | `qemu-iso-stages.sh` | baterías GUI (`docker/tests/gui_*.sh` por `docker-over-ssh`) y batería real-server de tlaniaPBX contra un invitado instalado desde la ISO; fuentes tomadas de referencias de git; lista en `stages.txt` los cambios hechos en el invitado solo para las pruebas |
 | `guest-online-sources.sh` | se ejecuta en el invitado antes de las baterías: desactiva solo las fuentes de APT cuyas URIs apuntan a Tlania (repositorio en línea sin publicar; nunca el pool del medio ni las fuentes de Debian) y agrega un mirror de Debian solo si el invitado no tiene ninguno habilitado |
@@ -94,6 +95,33 @@ Cada llamada es una pasada sobre una VM (200-249, con la etiqueta del laboratori
   `"pages funca funcb battery"`).
 - `DIR/pass-N/summary`: las líneas `NOMBRE: PASS|FAIL` de la pasada y `result GREEN|RED`; sale con
   1 si es RED (una batería en rojo o un paso del laboratorio fallido).
+
+## Salida a Internet durante la batería (T19.3, `pve-egress.sh`)
+
+T19.3 pide "0 consultas DNS a issabel.*/terceros durante la batería", una consulta de control que
+demuestre que la captura funciona y un archivo de resultados que nombre su VMID y su snapshot:
+
+    lab/pve-egress.sh 204 --run-dir run-204 --suites "pages funca funcb battery"
+
+- Mismo arranque que `pve-battery.sh` (rollback a `installed`, agente, SSH con la clave de la
+  ejecución) y la misma copia de entradas, en `DIR/egress/` (0700; ni `egress/` ni `egress.txt`
+  deben existir).
+- La captura corre en el invitado, nunca en el puente del host: no ve el tráfico de otras VM ni
+  necesita credenciales nuevas. Es un programa python3 (AF_PACKET, como root; `--print-sniffer` lo
+  muestra) que escribe una línea por consulta DNS saliente (UDP/TCP 53, IPv4/IPv6) en el formato
+  de `tcpdump -n`, porque la imagen instalada no trae tcpdump.
+- Antes de la batería, la consulta de control `start.tlania-egress-control.invalid`; después,
+  `end.tlania-egress-control.invalid`. Si falta alguna, la captura no está demostrada: FAIL.
+- Los nombres salen con `fz_dns_names` y se comparan con `fz_egress_check`
+  (`lib/from-zero-stages.sh`) contra `egress-allow-t19.3.txt` (espejos de Debian, el pool NTP de
+  Debian y el repositorio de Tlania; `--allow` cambia la lista). El nombre propio del invitado es
+  `own-host`; las consultas inversas de direcciones privadas, de bucle local o de enlace local solo
+  se cuentan (`local-reverse N`), porque llevan direcciones del laboratorio.
+- `DIR/egress.txt`: `vmid N`, `snapshot installed`, las líneas de la batería, `battery
+  GREEN|RED`, las consultas de control (`seen|missing`), `name NOMBRE allowed|own-host|OUTSIDE`,
+  `outside N` y `result PASS|FAIL` (el resultado de salida; una batería en rojo no lo cambia, pero
+  el script sale con 1). La captura y los nombres quedan en `DIR/egress/dns-capture.txt` y
+  `dns-names.txt`.
 
 ## La VM constructora (T13.2, `bootstrap-builder.sh`)
 

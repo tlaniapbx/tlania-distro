@@ -1,0 +1,18 @@
+# DNS names an installed Tlania guest may query during the battery (T19.3, the T3.13 check;
+# lab/pve-egress.sh). Phase 19: "0 consultas DNS a issabel.*/terceros durante la batería ...
+# solo los espejos de Debian y el repositorio de Tlania cuando el administrador actualiza".
+# One name per line; "*.example.org" matches any name below example.org (not example.org itself).
+# The apt SRV prefixes _http._tcp. / _https._tcp. are stripped before matching.
+# Not listed because lab/pve-egress.sh classifies them itself: the control queries, the guest's
+# own host name, private reverse lookups (counted, never printed).
+# A queried name outside this list fails the run: add a name only with the reason next to it.
+
+# Debian mirrors and security (/etc/apt/sources.list.d/debian.sources of the installed system)
+deb.debian.org
+# CDN target of deb.debian.org (CNAME, queried by some resolvers)
+debian.map.fastlydns.net
+security.debian.org
+# Debian's default time source (systemd-timesyncd in the Debian package, not a Tlania setting)
+*.debian.pool.ntp.org
+# the Tlania repository (/etc/apt/sources.list.d/tlania.sources)
+tlaniapbx.github.io
