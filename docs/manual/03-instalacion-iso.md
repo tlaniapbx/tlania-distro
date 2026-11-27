@@ -1,10 +1,10 @@
 # Instalación desde la ISO
 
-La ISO instala Tlania 0.1.0-alpha.2 completa **sin conexión a Internet**: el sistema base de
+La ISO instala Tlania 0.1.0-alpha.3 completa **sin conexión a Internet**: el sistema base de
 Debian 13, Asterisk 24, PHP 8.4, MariaDB 11.8 y todos los módulos de Tlania viajan en el propio disco.
 El instalador es el de Debian (debian-installer), con los valores de Tlania ya propuestos.
 
-> **Atención:** la instalación borra el disco que elija. Tlania 0.1.0-alpha.2 es una prueba de
+> **Atención:** la instalación borra el disco que elija. Tlania 0.1.0-alpha.3 es una prueba de
 > concepto, no apta para producción.
 
 ## Ruta rápida

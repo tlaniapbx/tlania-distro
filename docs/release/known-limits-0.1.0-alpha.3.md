@@ -1,4 +1,4 @@
-# Known limits of Tlania 0.1.0-alpha.1 (input for the release notes)
+# Known limits of Tlania 0.1.0-alpha.3 (input for the release notes)
 
 Final list of known limits for the exit gate of Phase 19 ("Lista final de límites conocidos (entrada
 de las notas de la versión)", `odd/tasks/tlania-debian13/phase-19-validation.md`). The Spanish

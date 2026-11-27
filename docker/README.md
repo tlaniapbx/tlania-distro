@@ -1,6 +1,6 @@
 # Infraestructura Docker de desarrollo y pruebas
 
-Pila de pruebas de Tlania 0.1.0-alpha.2: **Debian 13 + PHP 8.4 + MariaDB 11.8 + Asterisk 24 LTS**,
+Pila de pruebas de Tlania 0.1.0-alpha.3: **Debian 13 + PHP 8.4 + MariaDB 11.8 + Asterisk 24 LTS**,
 instalada desde los mismos paquetes `.deb` que la ISO.
 
 ## Imágenes

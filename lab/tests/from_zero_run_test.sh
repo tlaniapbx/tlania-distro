@@ -24,7 +24,7 @@ export TLANIA_FZ_STAGES=$W/stages.sh
 run() { # run WORKDIR ARGS...
     local w=$1; shift
     mkdir -p "$w/src"
-    bash "$LAB_TOP/lab/from-zero.sh" --work "$w" --tag tlania-0.1.0-alpha.1-rc1 "$@" > "$w.out" 2>&1
+    bash "$LAB_TOP/lab/from-zero.sh" --work "$w" --tag tlania-0.1.0-alpha.3-rc1 "$@" > "$w.out" 2>&1
 }
 
 # full run

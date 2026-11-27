@@ -18,7 +18,7 @@ git config --global user.email switch@example.invalid
 git config --global init.defaultBranch debian13
 git config --global advice.detachedHead false
 REPOS="tlania-aa tlania-bb tlania-sounds-es-mx"
-RC=tlania-0.1.0-alpha.1-rc1
+RC=tlania-0.1.0-alpha.3-rc1
 
 # commit REPO MSG: one commit with a debian/changelog naming MSG as the version
 commit() {

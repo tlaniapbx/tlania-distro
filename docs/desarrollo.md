@@ -128,8 +128,8 @@ La ISO se firma con la subclave del proyecto (`--keys`), que solo tienen los man
 | Notas de la versión | [release/notes-0.1.0-alpha.md](release/notes-0.1.0-alpha.md) |
 
 Versiones: el producto usa [Versionado Semántico](https://semver.org/lang/es/) con etapas
-(`0.1.0-alpha.2`, etiqueta git `v0.1.0-alpha.2`); en los paquetes la etapa lleva la tilde de Debian
-(`0.1.0~alpha2`) para que la versión estable se instale como actualización. Cada paquete
+(`0.1.0-alpha.3`, etiqueta git `v0.1.0-alpha.3`); en los paquetes la etapa lleva la tilde de Debian
+(`0.1.0~alpha3`) para que la versión estable se instale como actualización. Cada paquete
 `tlania-*` lleva su propia numeración en `debian/changelog`.
 
 ## Empaquetado

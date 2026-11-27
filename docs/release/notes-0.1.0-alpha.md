@@ -248,7 +248,7 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   certificado y los datos de Asterisk y del correo; la lista y cómo borrarlos está en el manual.
 
 Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md); lista de trabajo
-de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.1.md`](known-limits-0.1.0-alpha.1.md).
+de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`](known-limits-0.1.0-alpha.3.md).
 
 ## Descarga y verificación
 
@@ -292,16 +292,16 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | `odd/tasks/tlania-debian13.md` L84 (matriz de la ISO en QEMU local); [`01-requisitos.md`](../manual/01-requisitos.md) |
 | Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07 (abierto), FX-08 (corregido: `iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
 | Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
-| Sesión de 24 minutos sin actividad | `odd/tasks/tlania-debian13.md` L172 (D-L172); `docs/release/known-limits-0.1.0-alpha.1.md` K12 |
+| Sesión de 24 minutos sin actividad | `odd/tasks/tlania-debian13.md` L172 (D-L172); `docs/release/known-limits-0.1.0-alpha.3.md` K12 |
 | `/etc/dahdi` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | `odd/tasks/tlania-debian13/fixes.md` FX-109; `tlaniaPBX/debian/changelog` (2.12.0.36) |
 | La página DAHDI no regenera `system.conf` ni los archivos de módulos | `odd/tasks/tlania-debian13/fixes.md` FX-110 (abierto) |
-| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.1.md` K1, K6; D33 |
+| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6; D33 |
 | Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
 | Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
-| Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.1.md` K11 |
-| Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.1.md` K10 |
+| Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
+| Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
 | Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
-| Solo QEMU; lo que necesita hardware real es un límite conocido | `odd/tasks/tlania-debian13.md` L163 (D-L163); `docs/release/known-limits-0.1.0-alpha.1.md` K2, K4 |
+| Solo QEMU; lo que necesita hardware real es un límite conocido | `odd/tasks/tlania-debian13.md` L163 (D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
 | Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |

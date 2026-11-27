@@ -9,7 +9,7 @@
 # TLANIA-LAB-ONLY-AMD64, /LAB-ONLY.txt naming the key, KEYRING on the disc); a keyring that is
 # not a lab key (lab_key_load) is refused before the ISO is read.
 #
-#   bash iso/tests/iso_layout_test.sh tlania-0.1.0-alpha.1-amd64.iso debian-13.8.0-amd64-netinst.iso
+#   bash iso/tests/iso_layout_test.sh tlania-0.1.0-alpha.3-amd64.iso debian-13.8.0-amd64-netinst.iso
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 # shellcheck source=iso/lib/iso-build.sh

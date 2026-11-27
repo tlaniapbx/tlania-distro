@@ -37,7 +37,7 @@ mkdir -p "$G/iso"
 printf 'stage\tseconds\npreflight\t3\n' > "$G/timings.tsv"
 echo complete > "$G/run.status"
 printf 'iso-bytes\n' > "$W/the.iso"
-ISO=tlania-0.1.0-alpha.1-lab-only-amd64.iso   # from-zero ISOs are LAB ONLY builds (--lab-key)
+ISO=tlania-0.1.0-alpha.3-lab-only-amd64.iso   # from-zero ISOs are LAB ONLY builds (--lab-key)
 SUM=$(sha256sum < "$W/the.iso" | cut -d' ' -f1)
 printf '%s  %s\n' "$SUM" "$ISO" > "$G/iso/lab-only-SHA256SUMS"
 export G ISO W
@@ -94,7 +94,7 @@ rfz() { bash "$LAB_TOP/lab/run-from-zero.sh" "$@"; }
 # 1. guard before anything
 for v in 199 250 100 9000 '' 20x; do
     reset
-    rfz --vmid "$v" --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o-guard" > "$W/g.out" 2>&1 < /dev/null
+    rfz --vmid "$v" --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o-guard" > "$W/g.out" 2>&1 < /dev/null
     rc=$?
     if [ "$rc" -ne 0 ] && [ ! -s "$FAKE_LOG" ] && grep -q "'$v'" "$W/g.out"; then
         ok "--vmid '$v' refused before the environment file and any network tool"
@@ -104,7 +104,7 @@ for v in 199 250 100 9000 '' 20x; do
 done
 [ ! -e "$W/o-guard" ] && ok "a refused VMID creates no output directory" || bad "output directory created on refusal"
 reset
-if rfz --tag tlania-0.1.0-alpha.1-rc1 --dry-run > "$W/d.out" 2>&1 && [ ! -s "$FAKE_LOG" ]; then
+if rfz --tag tlania-0.1.0-alpha.3-rc1 --dry-run > "$W/d.out" 2>&1 && [ ! -s "$FAKE_LOG" ]; then
     ok "--dry-run: exit 0, no call"
 else
     bad "--dry-run"
@@ -112,7 +112,7 @@ fi
 
 # 2. full run with token and ISO upload
 reset
-printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o1" --token-stdin --upload-iso > "$W/1.out" 2>&1
+printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o1" --token-stdin --upload-iso > "$W/1.out" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] && ok "full run exits 0" || bad "full run exits 0 (rc=$rc: $(tail -3 "$W/1.out"))"
 [ "$(tail -n +2 "$W/o1/run-timings.tsv" | cut -f1 | tr '\n' ' ')" = "guard rollback agent guest results upload " ] &&
@@ -129,7 +129,7 @@ prog=$(printf '%s' "$payload" | base64 -d 2>/dev/null)
 printf '%s' "$prog" | grep -q 'clone -q --depth 1 --branch "$tag"' && printf '%s' "$prog" | grep -q 'lab/from-zero.sh' &&
     ok "guest program: git clone of the tag, then lab/from-zero.sh" || bad "guest program content"
 printf '%s' "$prog" | grep -q 'unset GHTOK' && ok "guest program unsets the token at the end" || bad "guest unset"
-grep -q 'tlania-0.1.0-alpha.1-rc1' "$FAKE_LOG" && ok "tag passed to the guest" || bad "tag passed"
+grep -q 'tlania-0.1.0-alpha.3-rc1' "$FAKE_LOG" && ok "tag passed to the guest" || bad "tag passed"
 [ "$(cat "$W/o1/run.status" 2>/dev/null)" = complete ] && [ -s "$W/o1/timings.tsv" ] && ok "guest results unpacked" || bad "results unpacked"
 grep -q "checksum=$SUM" "$FAKE_LOG" && grep -q 'checksum-algorithm=sha256' "$FAKE_LOG" &&
     ok "upload asks Proxmox to verify the sha256 after the transfer" || bad "upload checksum fields"
@@ -138,7 +138,7 @@ grep -q "$doc4" "$W/1.out" "$W/o1/run-from-zero.log" && bad "guest address print
 
 # 3. failing rollback task: stops, names the step, no ssh
 reset
-FAKE_TASK_EXIT='VM is locked' rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o2" > "$W/2.out" 2>&1 < /dev/null
+FAKE_TASK_EXIT='VM is locked' rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o2" > "$W/2.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step rollback' "$W/2.out" && ! grep -q '^ssh' "$FAKE_LOG" &&
     ok "failed rollback task: exit 1, names the step, no guest contact" || bad "rollback failure (rc=$rc)"
@@ -146,36 +146,36 @@ grep -q 'FAILED at step rollback' "$W/o2/run-from-zero.log" && ok "log kept on f
 
 # 4. failing guest run: exit 1, results still fetched
 reset
-FAKE_GUEST_RC=1 rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o3" > "$W/3.out" 2>&1 < /dev/null
+FAKE_GUEST_RC=1 rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o3" > "$W/3.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step guest' "$W/3.out" && [ -s "$W/o3/timings.tsv" ] &&
     ok "failed guest run: exit 1, names the step, guest results kept" || bad "guest failure (rc=$rc)"
 
 # 5. a guest without the owner tag is never rolled back
 reset
-FAKE_TAGS=other rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o4" > "$W/4.out" 2>&1 < /dev/null
+FAKE_TAGS=other rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o4" > "$W/4.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step guard' "$W/4.out" && ! grep -q rollback "$FAKE_LOG" &&
     ok "missing owner tag: exit 1 at guard, no rollback" || bad "owner tag (rc=$rc)"
 
 # 7. verifier probe B1: a failing upload (HTTP 500) fails the run at step upload
 reset
-printf '%s\n' "$TOKEN" | FAKE_UPLOAD_CODE=500 rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o6" --token-stdin --upload-iso > "$W/6.out" 2>&1
+printf '%s\n' "$TOKEN" | FAKE_UPLOAD_CODE=500 rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o6" --token-stdin --upload-iso > "$W/6.out" 2>&1
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step upload' "$W/6.out" && ! grep -q 'uploaded, sha256' "$W/6.out" &&
     ok "upload HTTP 500: exit 1, 'FAILED at step upload', no 'verified' claim" || bad "upload 500 (rc=$rc: $(tail -2 "$W/6.out"))"
 
 # 9. verifier probe (lab names): a release-named ISO, or only a release SHA256SUMS, is never uploaded
 reset
-printf '%s  %s\n' "$SUM" tlania-0.1.0-alpha.1-amd64.iso > "$G/iso/SHA256SUMS"
-printf '%s\n' "$TOKEN" | ISO=tlania-0.1.0-alpha.1-amd64.iso rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o18" \
+printf '%s  %s\n' "$SUM" tlania-0.1.0-alpha.3-amd64.iso > "$G/iso/SHA256SUMS"
+printf '%s\n' "$TOKEN" | ISO=tlania-0.1.0-alpha.3-amd64.iso rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o18" \
     --token-stdin --upload-iso > "$W/18.out" 2>&1
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'no lab-only ISO' "$W/18.out" && ! grep -q 'isostore/upload' "$FAKE_LOG" &&
     ok "a release-named ISO in the results: exit 1, nothing uploaded" || bad "release-named ISO (rc=$rc: $(tail -2 "$W/18.out"))"
 reset
 mv "$G/iso/lab-only-SHA256SUMS" "$W/lab-sums.keep"
-printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o19" --token-stdin --upload-iso > "$W/19.out" 2>&1
+printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o19" --token-stdin --upload-iso > "$W/19.out" 2>&1
 rc=$?
 mv "$W/lab-sums.keep" "$G/iso/lab-only-SHA256SUMS"
 rm -f "$G/iso/SHA256SUMS"
@@ -184,7 +184,7 @@ rm -f "$G/iso/SHA256SUMS"
 
 # 8. verifier probe B3: under bash -x neither the token nor the guest address is shown or logged
 reset
-printf '%s\n' "$TOKEN" | bash -x "$LAB_TOP/lab/run-from-zero.sh" --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o7" \
+printf '%s\n' "$TOKEN" | bash -x "$LAB_TOP/lab/run-from-zero.sh" --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o7" \
     --token-stdin --upload-iso > "$W/7.out" 2>&1
 rc=$?
 [ "$rc" -eq 0 ] && ok "bash -x run exits 0" || bad "bash -x run (rc=$rc)"
@@ -205,7 +205,7 @@ EOT
 chmod +x "$W/ssh-err"
 cp "$bin/ssh" "$W/ssh-ok"
 cp "$W/ssh-err" "$bin/ssh"
-rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o8" > "$W/8.out" 2>&1 < /dev/null
+rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o8" > "$W/8.out" 2>&1 < /dev/null
 rc=$?
 cp "$W/ssh-ok" "$bin/ssh"
 [ "$rc" -eq 1 ] && grep -q 'connect to host <guest>' "$W/o8/run-from-zero.log" && ! grep -q "$doc4" "$W/8.out" "$W/o8/run-from-zero.log" &&
@@ -213,7 +213,7 @@ cp "$W/ssh-ok" "$bin/ssh"
 
 # 6. --token-stdin without a token is a usage error
 reset
-rfz --tag tlania-0.1.0-alpha.1-rc1 --out "$W/o5" --token-stdin > /dev/null 2>&1 < /dev/null
+rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o5" --token-stdin > /dev/null 2>&1 < /dev/null
 [ $? -eq 2 ] && ok "--token-stdin with empty stdin exits 2" || bad "--token-stdin empty"
 
 summary

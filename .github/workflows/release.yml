@@ -41,7 +41,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag present on the 22 code repositories of repo/components.list (v0.1.0-alpha.1, tlania-0.1.0-alpha.1-rc1)
+        description: Release tag present on the 22 code repositories of repo/components.list (v0.1.0-alpha.3, tlania-0.1.0-alpha.3-rc1)
         required: true
         type: string
       channel:

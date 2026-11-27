@@ -7,7 +7,7 @@ no use la imagen.
 ## Ruta rápida
 
 1. Descargue tres archivos de `<<T20.7: URL de descarga>>`: la ISO
-   `tlania-0.1.0-alpha.2-amd64.iso` (unos 1,4 GB), `SHA256SUMS` y `SHA256SUMS.asc`.
+   `tlania-0.1.0-alpha.3-amd64.iso` (unos 1,4 GB), `SHA256SUMS` y `SHA256SUMS.asc`.
 2. Descargue la clave pública `tlania-archive-keyring.pgp` de
    `https://tlaniapbx.github.io/tlania-repo/tlania-archive-keyring.pgp`.
 3. Compruebe la huella de la clave, la firma y la suma (abajo).
@@ -36,7 +36,7 @@ En un Debian 13 (o cualquier Linux con GnuPG), en el directorio de la descarga:
 ```sh
 gpg --show-keys tlania-archive-keyring.pgp                              # A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
 gpgv --keyring ./tlania-archive-keyring.pgp SHA256SUMS.asc SHA256SUMS   # Good signature
-sha256sum -c SHA256SUMS                                                  # tlania-0.1.0-alpha.2-amd64.iso: OK
+sha256sum -c SHA256SUMS                                                  # tlania-0.1.0-alpha.3-amd64.iso: OK
 ```
 
 - Con el sistema en español, `gpgv` escribe `Firma correcta` y `sha256sum` escribe

@@ -1,6 +1,6 @@
 # Requisitos y hardware
 
-Tlania 0.1.0-alpha.2 se instala en equipos x86-64 de 64 bits (amd64), físicos o virtuales, con
+Tlania 0.1.0-alpha.3 se instala en equipos x86-64 de 64 bits (amd64), físicos o virtuales, con
 arranque UEFI (con o sin Secure Boot) o BIOS. La ISO instala sin conexión a Internet. Es una
 prueba de concepto, no apta para producción.
 

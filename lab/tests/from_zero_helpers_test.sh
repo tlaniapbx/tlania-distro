@@ -37,7 +37,7 @@ printf '%s\n' "$list" | grep -qxE 'libcodec2-dev|libunbound-dev' &&
 
 # rc-commits.tsv
 c1=$(printf 'a%.0s' {1..40}) c2=$(printf 'b%.0s' {1..40}) c3=$(printf 'c%.0s' {1..40})
-T=tlania-0.1.0-alpha.1-rc1
+T=tlania-0.1.0-alpha.3-rc1
 printf 'repo\ttag\tcommit\ntlania-distro\t%s\t%s\ntlania-framework\t%s\t%s\ntlania-asterisk\t%s\t%s\n' \
     "$T" "$c1" "$T" "$c2" "$T" "$c3" > "$W/rc.tsv"
 [ "$(fz_read_rc "$W/rc.tsv" | wc -l)" -eq 3 ] && ok "rc-commits.tsv: header skipped, 3 rows" || bad "rc rows"

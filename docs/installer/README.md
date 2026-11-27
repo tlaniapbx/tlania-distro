@@ -89,8 +89,8 @@ spike (T13.3), kept as the quick local QEMU check.
 | Signing key | `--keys DIR` with `tlania-signing-subkey-secret.asc` and `passphrase.txt` | read on the host only, into a throwaway `GNUPGHOME` (SHA-512 preferences) shredded on exit; never mounted into a container, never on a command line; subkey `F612214267D887A14FCB03FA8FB57350DD0CF4F7` |
 | Product set | `--install "PKG..."` (default `tlania`) | package names validated; recorded in the `packages.tsv` header |
 
-The product version comes from the `tlania-release` package in `--repo`: `0.1.0~alpha2` gives
-`tlania-0.1.0-alpha.2-amd64.iso` and the default `--tag v0.1.0-alpha.2`.
+The product version comes from the `tlania-release` package in `--repo`: `0.1.0~alpha3` gives
+`tlania-0.1.0-alpha.3-amd64.iso` and the default `--tag v0.1.0-alpha.3`.
 
 ## Build the ISO
 

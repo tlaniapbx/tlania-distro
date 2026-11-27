@@ -12,7 +12,7 @@ código y por hecho comprobable del manual, con la evidencia que lo respalda. Es
 - **pendiente: <ejecución>**: falta la ejecución indicada (laboratorio, ronda 6 de la ISO, T19.x);
 - **T20.7**: se completa con la publicación (marcador de T20.7 entre dobles corchetes angulares en la página).
 
-Hechos actuales de la versión: Tlania 0.1.0-alpha.2, ISO `tlania-0.1.0-alpha.2-amd64.iso`,
+Hechos actuales de la versión: Tlania 0.1.0-alpha.3, ISO `tlania-0.1.0-alpha.3-amd64.iso`,
 Debian 13 "trixie", Asterisk 24 (`tlania-asterisk` 24.0.0-11), PHP 8.4 (`php8.4-fpm` 8.4.28),
 MariaDB 11.8 (`mariadb-server` 11.8.9) — `~/.cache/isom6/iso-out/packages.tsv` de la ronda 5
 (`docs/installer/results.md`, «ISO builds»).
@@ -25,7 +25,7 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Hecho | Evidencia | Estado |
 |---|---|---|
 | Debian 13 + Asterisk 24 LTS, frase sobre Debian | `odd/tasks/tlania-debian13.md` D22, D23 | trazado |
-| Versión `0.1.0-alpha.2`, canal `tlania-13-testing` | `docs/release/notes-0.1.0-alpha.md:3-4`; `tlania-release/src/tlania.sources`; `/etc/apt/sources.list.d/tlania.sources` en el contenedor (E1) | trazado |
+| Versión `0.1.0-alpha.3`, canal `tlania-13-testing` | `docs/release/notes-0.1.0-alpha.md:3-4`; `tlania-release/src/tlania.sources`; `/etc/apt/sources.list.d/tlania.sources` en el contenedor (E1) | trazado |
 | Interfaz en español por defecto, menús traducidos | `tlania-config_helpers/tlania-change-language:63-65`; `tlania-framework/framework/html/lang/es.lang`; pages 84/0 en las rondas 4-5 | trazado |
 | Nombres de servicios de Debian | `tlania-config_helpers/platform/platform.d/debian13.conf:11-36`; `iso/lib/guest-checks.sh:78-81` (43/0, rondas 4-5) | trazado |
 
@@ -50,7 +50,7 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Huellas, algoritmo y vencimientos de la clave | `docs/release/key-rotation.md:12-16`; E2 | trazado |
 | Huella en la cabecera de `tlania.sources` | E1 (`head -5`: «fingerprint A6D2 4829 … 9BC9 9E1A») | ejecutado (T20.1) |
 | Archivos de la clave en la raíz del sitio | `docs/release/repository.md` («Estructura del árbol publicado») | código; sitio público: T20.7 |
-| Nombre `tlania-0.1.0-alpha.2-amd64.iso`, unos 1,4 GB | `docs/installer/results.md` «ISO builds» (Output; 1457127424 bytes en las rondas 4 y 5) | trazado; tamaño exacto de la ISO publicada: T20.7 |
+| Nombre `tlania-0.1.0-alpha.3-amd64.iso`, unos 1,4 GB | `docs/installer/results.md` «ISO builds» (Output; 1457127424 bytes en las rondas 4 y 5) | trazado; tamaño exacto de la ISO publicada: T20.7 |
 | URL de descarga | — | T20.7 |
 | ISO híbrida grabable en USB; guía de Debian 4.3 | ISO = remaster del netinst oficial (D34, `iso/README.md`) | pendiente: arranque desde USB en hardware real (laboratorio) |
 | Comprobación de integridad del medio desde el menú de d-i | componente estándar de d-i | pendiente: ejecución en QEMU (L121, «d-i integrity check») |

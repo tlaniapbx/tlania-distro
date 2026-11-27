@@ -147,7 +147,7 @@ refused mixed 'exactly one address'
 o=$(load "$W/missing.pgp") && bad "missing keyring refused" || ok "missing keyring refused"
 
 # --- 2. names and marker
-check "lab ISO name" test "$(lab_iso_name tlania-0.1.0-alpha.1-amd64.iso)" = tlania-0.1.0-alpha.1-lab-only-amd64.iso
+check "lab ISO name" test "$(lab_iso_name tlania-0.1.0-alpha.3-amd64.iso)" = tlania-0.1.0-alpha.3-lab-only-amd64.iso
 check "lab volume id differs from the release one and fits 32 chars" \
     test "$LAB_VOLID" != TLANIA-0-1-ALPHA-AMD64 -a "${#LAB_VOLID}" -le 32
 case $LAB_VOLID in *LAB*) ok "lab volume id says LAB ($LAB_VOLID)" ;; *) bad "lab volume id says LAB ($LAB_VOLID)" ;; esac
@@ -222,14 +222,14 @@ b emptylab --lab-key '' && bad "--lab-key '' refused" ||
 # lab outputs never share a name or a directory with release ones
 check "lab mode: build log is lab-only-build.log, no build.log" \
     test -s "$W/out-lab/lab-only-build.log" -a ! -e "$W/out-lab/build.log"
-for f in SHA256SUMS packages.tsv tlania-0.1.0-alpha.1-amd64.iso; do
+for f in SHA256SUMS packages.tsv tlania-0.1.0-alpha.3-amd64.iso; do
     rm -rf "$W/out-mixed"; mkdir -p "$W/out-mixed"; : > "$W/out-mixed/$f"
     b mixedout --out "$W/out-mixed" --lab-key "$W/lab.pgp"
     grep -q "holds the release" "$W/mixedout.log" && ! grep -q 'signing' "$W/mixedout.log" &&
         ok "lab mode: an --out holding the release $f is refused before signing" ||
         { bad "lab mode: an --out holding the release $f is refused"; tail -2 "$W/mixedout.log"; }
 done
-for f in LAB-ONLY.txt lab-only-SHA256SUMS tlania-0.1.0-alpha.1-lab-only-amd64.iso; do
+for f in LAB-ONLY.txt lab-only-SHA256SUMS tlania-0.1.0-alpha.3-lab-only-amd64.iso; do
     rm -rf "$W/out-mixed"; mkdir -p "$W/out-mixed"; : > "$W/out-mixed/$f"
     b mixedrel --out "$W/out-mixed" "${SNAP[@]}"
     grep -q "holds the lab" "$W/mixedrel.log" && ok "release mode: an --out holding the lab $f is refused" ||

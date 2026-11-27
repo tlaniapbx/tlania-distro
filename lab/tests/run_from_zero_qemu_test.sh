@@ -14,7 +14,7 @@ set -u
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 export FAKE_LOG=$W/calls.log W
-TAG=tlania-0.1.0-alpha.1-rc1
+TAG=tlania-0.1.0-alpha.3-rc1
 TOKEN='TOKEN-SECRET-XYZ'
 
 # a tlania-distro repository with the real from-zero.sh and fake stages, tagged
