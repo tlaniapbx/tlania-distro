@@ -331,6 +331,7 @@ product_names() {
 deb_row() {
     local origin=$1 deb=$2 name ver src srcver sum
     name=$(deb_field "$deb" Package) ver=$(deb_field "$deb" Version) src=$(deb_field "$deb" Source)
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -n "$name" ] && [ -n "$ver" ] || die "not a .deb: $deb"
     srcver=$ver
     if [ -z "$src" ]; then src=$name

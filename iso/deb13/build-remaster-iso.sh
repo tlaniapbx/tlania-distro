@@ -73,6 +73,7 @@ mkdir -p "$POOLS/debs"
 log "step 1: verify the netinst source image"
 cd "$DL"
 grep ' debian-13.8.0-amd64-netinst.iso$' SHA512SUMS | sha512sum -c -
+# shellcheck disable=SC2016  # the script is expanded by the container's bash
 $DOCKER run --rm -u 0:0 -e CD_KEY_FPR="$CD_KEY_FPR" -v "$DL":/dl:ro -v "$WORK":/w:rw "$TOOLS_IMAGE" bash -exc '
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends debian-keyring gpgv >/dev/null
     gpg --batch --no-default-keyring --keyring /usr/share/keyrings/debian-role-keys.gpg --export "$CD_KEY_FPR" > /w/cd-key.gpg
@@ -84,6 +85,7 @@ $DOCKER run --rm -u 0:0 -e CD_KEY_FPR="$CD_KEY_FPR" -v "$DL":/dl:ro -v "$WORK":/
 log "step 2: frozen Debian closure from a pristine debian:13 container"
 # --download-only downloads exactly what a minimal trixie needs for these
 # packages; the drift against the netinst pool is reported in step 7.
+# shellcheck disable=SC2016  # the script is expanded by the container's bash
 $DOCKER run --rm -v "$POOLS":/p:rw debian:13 bash -exc '
     apt-get update -qq
     mkdir -p /p/debs/partial
@@ -100,6 +102,7 @@ log "step 3: build the two on-disc repositories (indices)"
 # The repo trees are (re)built inside the tools container: previous runs may
 # have left root-owned files there, so the cleanup also runs as root; host
 # ownership is restored at the end.
+# shellcheck disable=SC2016  # the script is expanded by the container's bash
 $DOCKER run --rm -u 0:0 -e HUID="$(id -u)" -e HGID="$(id -g)" \
     -v "$POOLS":/p:ro -v "$REPO_T":/t:rw -v "$REPO_D":/d:rw \
     -v "$HELLO_DEB":/hello.deb:ro \

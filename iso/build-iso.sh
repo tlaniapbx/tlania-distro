@@ -116,6 +116,7 @@ while [ $# -gt 0 ]; do
     shift 2
 done
 case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure, pool or iso" ;; esac
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -n "$repo" ] && [ -n "$out" ] && [ -n "$netinst" ] || die "--repo, --out and --netinst are required"
 [ -n "$inner" ] || [ "$stage" = input ] || [ "$stage" = closure ] || [ -n "$keys" ] ||
     die "--keys is required for --stage $stage"

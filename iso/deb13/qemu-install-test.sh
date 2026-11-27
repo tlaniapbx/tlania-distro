@@ -49,6 +49,7 @@ sb)     MACHINE=q35; CODE=$OVMF/OVMF_CODE_4M.secboot.fd;  TEMPLATE=$OVMF/OVMF_VA
 *) echo "bad variant"; exit 2 ;;
 esac
 if [ "$V" != bios ]; then
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -r "$CODE" ] && [ -r "$TEMPLATE" ] || { echo "missing OVMF files under $OVMF"; exit 2; }
     PFLASH=(-drive "if=pflash,format=raw,readonly=on,file=$CODE"
            -drive "if=pflash,format=raw,file=$VM/$V-vars.fd")

@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in preseed and postfix fixtures
 # preseed_test.sh [PRESEED]: the ISO preseed (T17.2) and its answers-medium hook.
 #   bash iso/tests/preseed_test.sh            # checks iso/preseed/preseed.cfg
 # 1. check_preseed on the real file passes; on an empty file, a copy with a forbidden key and a

@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015  # pass/ko always return 0
 # Test of tools/legal/coherence.py: builds a tiny workspace (tlania-distro with
 # docs/baseline/licenses.md and two fake repositories with debian/copyright, NOTICE and
 # THIRD_PARTY.md), checks that the clean fixture has 0 discrepancies, then plants three

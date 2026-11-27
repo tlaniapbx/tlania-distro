@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
 # lists_test.sh: the installer package lists and names (T17.1a, T17.2).
 #   bash iso/tests/lists_test.sh
 # 1. every name in iso/packages/*.list exists in trixie (main or non-free-firmware, amd64),

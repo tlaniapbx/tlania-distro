@@ -52,7 +52,7 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(dirname "$here")
 mig=$distro/tests/migration
-# shellcheck source=lib/migrate.sh
+# shellcheck source=lab/lib/migrate.sh
 . "$here/lib/migrate.sh"
 usage() { sed -n '2,/^set -uo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
@@ -85,6 +85,7 @@ for s in $steps; do case $s in identity|install|snapshot|revert|migrate|battery|
 case $fw in bios|uefi) ;; *) die "--firmware bios|uefi" ;; esac
 for n in "$sport" "$hport" "$pages"; do case $n in ''|*[!0-9]*) die "--ssh-port, --https-port and --pages take numbers" ;; esac; done
 printf '%s' "$digest" | grep -qE '^[0-9a-f]{64}$' || die "--export-digest takes the 64-hex identity recorded for the T18.5 export"
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -n "$reh" ] && [ -d "$reh/export" ] && [ -r "$reh/expected.env" ] && [ -r "$reh/secrets.env" ] && [ -d "$reh/snap-src" ] &&
     [ -r "$reh/unchanged.txt" ] || die "--rehearsal DIR must be a T18.5 result directory (export/, snap-src/, expected.env, secrets.env, unchanged.txt)"
 [ -z "$imap" ] || [ -r "$imap" ] || die "--imap-accounts FILE is not readable"
@@ -124,6 +125,7 @@ qemu_boot() { # SERIALLOG: boot the installed disk (unrestricted user-mode NIC),
         sleep 10; waited=$((waited + 10))
     done
     # the services of a normal boot (no first-boot markers any more)
+    # shellcheck disable=SC2016  # expanded by the guest shell
     gssh 'for i in $(seq 1 60); do s=$(systemctl is-system-running 2>/dev/null); case $s in running|degraded) break ;; esac; sleep 5; done; echo "system $s"'
 }
 qemu_off() { # power the guest of this run off (its own pid only)
@@ -230,6 +232,7 @@ st_battery() {
     post_dir
     stages battery setup > "$M/log/battery-setup.log" 2>&1 || { note "FAIL battery setup ($M/log/battery-setup.log)"; return 1; }
     # the source's battery secrets, from the export (the source is not contacted again)
+    # shellcheck disable=SC2016  # expanded by the guest shell
     t195_ext_secrets "$M/export" | gssh 't=/root/tlania-install/t45/secrets; [ ! -f $t ] || [ -f $t.pre-import ] || cp -p $t $t.pre-import; umask 077; cat > $t'
     box=7902
     t195_vm_pin "$M/export" "$box" | gssh 'umask 077; cat > /root/t195-vmpin'
