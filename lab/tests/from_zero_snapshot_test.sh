@@ -1,0 +1,56 @@
+#!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
+# The chroots of from-zero stages 6 (repo) and 7 (seam) resolve against the Debian closure the
+# ISO ships (FX-95): debootstrap and the chroot's apt sources read snapshot.debian.org at the
+# rc's TLANIA_DEBIAN_SNAPSHOT (iso/lib/iso-build.sh, the single source of the stamp), trixie and
+# trixie-security exactly as debian_sources writes them for build-iso.sh, never the live
+# deb.debian.org. debootstrap is a fake that records its arguments; no network, no root.
+set -u
+# shellcheck source=lab/tests/lib.sh
+. "$(dirname "$0")/lib.sh"
+# shellcheck source=lab/lib/from-zero-stages.sh
+. "$LAB_TOP/lab/lib/from-zero-stages.sh"
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+export FZ_WORK=$W/work FZ_DISTRO=$W/distro
+mkdir -p "$FZ_WORK" "$FZ_DISTRO/iso/lib" "$W/bin"
+# the real library: its stamp and its debian_sources are what the chroot must carry
+cp "$LAB_TOP/iso/lib/iso-build.sh" "$FZ_DISTRO/iso/lib/iso-build.sh"
+stamp=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$LAB_TOP/iso/lib/iso-build.sh")
+# what debootstrap leaves: a sources.list naming the mirror it was given
+cat > "$W/bin/debootstrap" <<EOF
+#!/bin/sh
+printf '%s\n' "\$*" > "$W/debootstrap.args"
+t=\$3
+mkdir -p "\$t/etc/apt/sources.list.d"
+printf 'deb %s trixie main\n' "\$4" > "\$t/etc/apt/sources.list"
+EOF
+chmod +x "$W/bin/debootstrap"
+PATH=$W/bin:$PATH
+
+chr=$FZ_WORK/chroot-x
+fz_chroot_new "$chr" > "$W/new.log" 2>&1 && ok "fz_chroot_new builds a chroot" || bad "fz_chroot_new: $(tail -3 "$W/new.log")"
+args=$(cat "$W/debootstrap.args" 2>/dev/null)
+[ "$args" = "--variant=minbase trixie $chr https://snapshot.debian.org/archive/debian/$stamp" ] &&
+    ok "debootstrap reads trixie from snapshot.debian.org at the rc stamp ($stamp)" ||
+    bad "debootstrap mirror: '$args'"
+want=$(. "$FZ_DISTRO/iso/lib/iso-build.sh" && debian_sources "$stamp")
+[ "$(cat "$chr/etc/apt/sources.list.d/debian.sources" 2>/dev/null)" = "$want" ] &&
+    ok "the chroot's apt sources are debian_sources of iso-build.sh at the rc stamp (as build-iso.sh)" ||
+    bad "chroot debian.sources: $(cat "$chr/etc/apt/sources.list.d/debian.sources" 2>/dev/null | tr '\n' '|')"
+srcs=$(cat "$chr/etc/apt/sources.list" "$chr"/etc/apt/sources.list.d/* 2>/dev/null)
+printf '%s\n' "$srcs" | grep -qx "URIs: https://snapshot.debian.org/archive/debian-security/$stamp" &&
+    printf '%s\n' "$srcs" | grep -qx 'Suites: trixie-security' &&
+    ok "trixie-security comes from the snapshot security archive" || bad "no snapshot trixie-security source"
+! printf '%s\n' "$srcs" | grep -q 'deb\.debian\.org\|security\.debian\.org' &&
+    ok "no live deb.debian.org or security.debian.org source in the chroot" ||
+    bad "live mirror in the chroot: $(printf '%s' "$srcs" | grep 'debian\.org' | grep -v snapshot | tr '\n' '|')"
+
+# a broken pin stops the stage before debootstrap
+sed -i 's/^TLANIA_DEBIAN_SNAPSHOT=.*/TLANIA_DEBIAN_SNAPSHOT=latest/' "$FZ_DISTRO/iso/lib/iso-build.sh"
+rm -f "$W/debootstrap.args"
+fz_chroot_new "$FZ_WORK/chroot-y" > "$W/bad.log" 2>&1 && bad "fz_chroot_new refuses a bad snapshot pin" ||
+    { [ ! -e "$W/debootstrap.args" ] && grep -q TLANIA_DEBIAN_SNAPSHOT "$W/bad.log" &&
+        ok "a bad snapshot pin fails before debootstrap, naming TLANIA_DEBIAN_SNAPSHOT" || bad "bad pin: $(cat "$W/bad.log")"; }
+summary
