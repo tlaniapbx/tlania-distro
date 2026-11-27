@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 25 | 87 | 28.7 | 62 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 30 | 87 | 34.5 | 57 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 587 | 700 | 83.9 | 113 |
+| all | | 55 | 592 | 700 | 84.6 | 108 |
 
-Totals: 55 tasks, 700 checkboxes, 587 done.
+Totals: 55 tasks, 700 checkboxes, 592 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,15 +29,13 @@ Totals: 55 tasks, 700 checkboxes, 587 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 25/87 (28.7%), 62 open
+## Phase 19: 30/87 (34.5%), 57 open
 
 - Etiqueta `tlania-0.1.0-alpha.3-rc1` (anotada) en los 22 repositorios; `lab/rc-co
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
 - Evaluación de gentle-ai con `--escalate-item 3` sobre el commit de tlania-distro
 - Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run lis
 - RED primero: `lab/tests/vmid_guard_test.sh` (los seis valores negativos de las r
-- `lab/lib/pve.sh`: `lab_vmid_ok`, envoltorios `lab_api METHOD PATH`, `lab_task_wa
-- `lab/run-from-zero.sh` (máquina de desarrollo, solo orquestación): revierte la V
 - `lab/from-zero.sh` etapa 1 `preflight`: Debian 13 confirmado a partir de `/etc/o
 - Etapa 2 `bootstrap`: `lab/bootstrap-builder.sh` (T13.2) instala las herramientas
 - Etapa 3 `clone`: los otros 21 repositorios en la etiqueta de la rc; `sources.tsv
@@ -47,7 +45,6 @@ Totals: 55 tasks, 700 checkboxes, 587 done.
 - Etapa 7 `seam`: `apt-get install tlania` desde ese repositorio en un chroot limp
 - Etapa 8 `iso`: `iso/build-iso.sh` (T17.1) contra el repositorio de la etapa 6; I
 - Etapa 9 `report`: `timings.tsv` (etapa, segundos), `from-zero.log`, nombres de D
-- Camino de fallo: cualquier error de etapa sale con código distinto de cero nombr
 - La ISO va del constructor al almacenamiento de ISO del laboratorio (receta §4, o
 - Comprobación de reproducibilidad `lab/compare-rc.sh`: nombres y versiones de paq
 - Evaluación de gentle-ai con `--escalate-item 5`
@@ -68,8 +65,6 @@ Totals: 55 tasks, 700 checkboxes, 587 done.
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
 - Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/lín
 - Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retenció
-- Secure Boot + DKMS (inscripción de MOK) se documenta, no se prueba aquí salvo qu
-- El resultado decide la redacción de las notas de la versión: "DAHDI experimental
 - Verificar: la línea de resultado y las salidas de sus comandos están en `docs/de
 - El ensayo de la Fase 18 repetido contra la instalación de la ISO de la rc (fuent
 - Destino = una VM nueva instalada desde la ISO de T19.1b, snapshot `installed`; i
