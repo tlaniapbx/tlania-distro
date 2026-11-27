@@ -103,3 +103,57 @@ prueba de hardware de T19.4 a una dependencia que debe resolverse antes de esa t
 VM 202 destruida a las 16:56 (`lab/pve-guest.sh 202 --force-owned destroy`, rc=0, discos purgados);
 VM 200 verificada `stopped` después; VMs 201/211/220 y CT 210 sin tocar; el mapeo
 `tlania-tdm410` y el `hostpci0` de la VM 200 sin cambios.
+
+## Seguimiento de T19.4 (2026-11-26)
+Nota: `docs/debian/spikes.md`, que nombra la casilla Verificar de T19.4, no existe; los spikes viven
+en `docs/debian/spikes/<nombre>.md` (L46), así que el seguimiento de S-DAHDI se registra aquí.
+
+**Resultado de T19.4: "sin DAHDI en 0.1.0 alpha".** Las casillas de hardware de T19.4 no se
+ejecutaron: bloqueado: passthrough PCI de la TDM410 imposible por el fallo RMRR del BIOS del
+anfitrión (D33). La redacción ya es la usada en `docs/release/notes-0.1.0-alpha.md` ("Sin DAHDI en
+0.1.0 alpha"), `docs/manual/15-limites-conocidos.md` ("Sin DAHDI en 0.1.0 alpha") y
+`docs/release/known-limits-0.1.0-alpha.3.md` K1.
+
+Evidencia:
+1. **Bloqueo (fuente)**: la Salida observada 3 de este spike (2026-11-21): `qmstart` con
+   `hostpci0=mapping=tlania-tdm410,pcie=1` falla con `failed to setup container for group 19`, y el
+   dmesg del anfitrión dice `Firmware has requested this device have a 1:1 IOMMU mapping, rejecting
+   configuring the device without a 1:1 mapping`. No hay registro de ningún cambio en el anfitrión desde entonces
+   (ningún parche ignore-RMRR, override DMAR ni cambio de BIOS en L181-L183 ni en el plan).
+   Recetas de referencia: `~/github/proxmox/docs/digium-passthrough.md`.
+2. **Mapeo `tlania-tdm410` (lectura por la API, 2026-11-26)**: arranque de sesión con
+   `lab/lib.sh` `lab_init` (API Proxmox VE 9.2.21); guardia negativa observada:
+   `lab_require_vmid` rechaza `199`, `250`, `100`, `9000`, `''` y `20x` (rc=1 e imprime el valor).
+   `GET /cluster/mapping/pci` → un único mapeo `tlania-tdm410`, dispositivo `0000:25:04.0`,
+   `id=d161:8005`, grupo IOMMU 19. Configuración leída solo de las VM 200-249 (cada VMID pasó
+   `lab_require_vmid` antes de leerse): 200, 201, 202, 206, 207, 220, 240-244; solo la VM 200
+   (`tlania-test-01`) tiene `hostpci0=mapping=tlania-tdm410,pcie=1`; ninguna otra tiene `hostpci*`;
+   todas `stopped`. Las 9 VM fuera de 200-249 no se leyeron (regla dura), así que "una sola VM" se
+   comprueba dentro del rango del plan. No se comprobó por SSH si hay módulos DAHDI cargados en el
+   anfitrión (fuera de esta lectura por la API).
+3. **Propiedad de la configuración DAHDI (FX-109)**: `tlaniapbx` 2.12.0.35 (`bb23e9d8`, el motor ya
+   no entrega `/etc/dahdi` ni `/etc/wanpipe` al usuario web) y 2.12.0.36 (`a209b9a2`, el postinst los
+   devuelve a root salvo `system.conf`). `framework/tests/dahdiconfig_hook_test.sh` desde el commit
+   `b05aa079` (con `tlania-config_helpers` al lado): 33 PASS, 1 FAIL — la única aserción fallida es
+   `deb: built package readable` (`TLANIA_DEB_DIR is not set`), que necesita el .deb construido por
+   la CI; no se construyó aquí.
+4. **Camino del helper root (FX-110)**: `tlaniapbx` 2.12.0.37 (`b05aa079`, la página DAHDI usa
+   `tlania-helper dahdiconfig`) y `tlania-system` 5.0.0.39 (`cc0c656`, acciones `--genconf`,
+   `--write-modules`, `--write-modprobe`, `--write-wanpipe` validadas). Pruebas desde esos commits:
+   `php tests/dahdiconfig_privileged_test.php` (tlaniaPBX) → `ALL PASS`;
+   `php tests/dahdiconfig_actions_test.php` (tlania-system) → `ALL PASS`. Abierto: la revisión de
+   5.0.0.39 encontró un CRÍTICO (`--write-modules` podía perder un módulo e informar éxito, L183);
+   la corrección 5.0.0.40 está en curso y sin commit, y FX-110 sigue "abierto" en `fixes.md`.
+5. **La ISO no lleva controlador DAHDI**: `packages.tsv` de `tlania-0.1.0-alpha.2-amd64.iso` (978
+   líneas) no tiene `dahdi-dkms` ni `tlania-dahdi-dkms` (0 coincidencias); solo
+   `tlania-asterisk-dahdi 24.0.0-11` (`chan_dahdi`, `Suggests: dahdi-dkms`). `netinst-packages.tsv`
+   solo tiene `dahdi-firmware-nonfree 2.11.1.0.20170917-3` (firmware de Debian del instalador).
+   `repo/components.list` (22 repositorios) no tiene ningún componente DAHDI.
+6. **Secure Boot + DKMS**: documentado, no probado (Resultado 4 de este spike;
+   `docs/manual/15-limites-conocidos.md`: "Con Secure Boot activo, los módulos DKMS firmados
+   localmente necesitan registrar una clave MOK.").
+
+No ejecutado (necesita la tarjeta en una VM): `lspci`, `dkms status` de `tlania-dahdi-dkms`,
+`modprobe wctdm24xxp` con la tarjeta, `dahdi_scan` con 4 puertos, `dahdi_cfg -vv`,
+`asterisk -rx "dahdi show channels"`, `hardware_detector`/`dahdiconfig` en la GUI, cableado,
+actualización del kernel con DKMS. Se reabren cuando el anfitrión se corrija o haya otra máquina.
