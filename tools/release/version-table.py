@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the release-notes version table from an ISO's packages.tsv.
 
-Usage: version-table.py PACKAGES_TSV [--run RUN_DIR]
+Usage: version-table.py PACKAGES_TSV [--run RUN_DIR] [--iso ISO --fill NOTES]
 
 PACKAGES_TSV is the packages.tsv at the root of a Tlania ISO: '#' header lines
 (ISO name, netinst, Debian snapshot) and tab-separated rows: name, version,
@@ -15,8 +15,19 @@ not captured; the table then rests on the package versions alone.
 
 The output is Markdown in Spanish (the language of the release notes). It never
 prints the local pool path of the header, only the ISO's own facts.
+
+--fill NOTES (needs --iso) prints NOTES with the markers that the published
+artifacts answer filled in, and lists the markers left on stderr:
+  <<T20.7: tabla de versiones>>       the table above, between generated-block comments
+  <<T20.7: nombre de la ISO>>         basename of ISO
+  <<T20.7: suma SHA-256 de la ISO>>   SHA-256 of ISO
+  <<T20.7: versión del producto>>     tlania-release version, 0.1.0~alpha3 -> 0.1.0-alpha.3
+  <<T20.7: etiqueta>>                 v + the product version
+ISO must be the ISO that packages.tsv names and carry that product version; a
+SHA256SUMS next to ISO must agree with it. Any disagreement exits 2.
 """
 import argparse
+import hashlib
 import os
 import re
 import sys
@@ -127,13 +138,7 @@ def md(text):
     return text.replace("|", "\\|")
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("packages_tsv")
-    ap.add_argument("--run", help="ISO install run dir with captured guest outputs")
-    args = ap.parse_args()
-
-    headers, rows, counts = read_tsv(args.packages_tsv)
+def version_table(headers, rows, counts, run):
     total = sum(counts.values())
     lines = []
     iso = iso_name(headers)
@@ -162,12 +167,12 @@ def main():
         lines.append("| Snapshot de Debian | — | %s | — |" % md(snapshot))
     lines.append("")
 
-    guest = guest_outputs(args.run) if args.run else [(label, None) for label, _ in GUEST]
+    guest = guest_outputs(run) if run else [(label, None) for label, _ in GUEST]
     captured = [(label, value) for label, value in guest if value]
     missing = [label for label, value in guest if not value]
     if captured:
         lines.append("Salidas del sistema instalado (ejecución `%s`):" %
-                     os.path.basename(os.path.normpath(args.run)))
+                     os.path.basename(os.path.normpath(run)))
         lines.append("")
         lines.append("| Comando | Salida |")
         lines.append("|---|---|")
@@ -177,7 +182,89 @@ def main():
     if missing:
         lines.append("No capturado en un sistema instalado: %s; las versiones de esos "
                      "componentes son las de los paquetes de `packages.tsv`." % ", ".join(missing))
-    print("\n".join(lines).rstrip("\n"))
+    return "\n".join(lines).rstrip("\n")
+
+
+def product_version(deb_version):
+    """tlania-release's Debian version as the product version: 0.1.0~alpha3 -> 0.1.0-alpha.3."""
+    m = re.fullmatch(r"(\d+\.\d+\.\d+)(?:~(alpha|beta|rc)(\d+))?", deb_version)
+    if not m:
+        die("tlania-release version %r is not <x.y.z> or <x.y.z>~<alpha|beta|rc><n>" % deb_version)
+    return m.group(1) + ("-%s.%s" % (m.group(2), m.group(3)) if m.group(2) else "")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+    except OSError as e:
+        die("cannot read %s: %s" % (path, e.strerror))
+    return h.hexdigest()
+
+
+def iso_facts(headers, rows, iso):
+    name = os.path.basename(iso)
+    listed = iso_name(headers)
+    if listed != name:
+        die("%s is not the ISO packages.tsv describes (%s)" % (name, listed or "no ISO name in its header"))
+    if "tlania-release" not in rows:
+        die("packages.tsv has no tlania-release row: no product version")
+    version = product_version(rows["tlania-release"][0])
+    if name != "tlania-%s-amd64.iso" % version:
+        die("%s does not carry the product version %s of tlania-release" % (name, version))
+    digest = sha256_file(iso)
+    sums = os.path.join(os.path.dirname(iso) or ".", "SHA256SUMS")
+    if os.path.exists(sums):
+        with open(sums, encoding="utf-8") as f:
+            listed_sums = [l.split() for l in f if l.strip()]
+        for cols in listed_sums:
+            if len(cols) == 2 and cols[1].lstrip("*") == name and cols[0].lower() != digest:
+                die("SHA256SUMS next to the ISO gives %s for %s, the ISO is %s" % (cols[0], name, digest))
+    return name, digest, version
+
+
+def fill(notes_path, table, name, digest, version):
+    try:
+        with open(notes_path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError as e:
+        die("cannot read %s: %s" % (notes_path, e.strerror))
+    block = ("<!-- generado por tools/release/version-table.py: no editar a mano -->\n%s\n"
+             "<!-- fin de la tabla generada -->" % table)
+    values = {
+        "tabla de versiones": block,
+        "nombre de la ISO": name,
+        "suma SHA-256 de la ISO": digest,
+        "versión del producto": version,
+        "etiqueta": "v" + version,
+    }
+    for key, value in values.items():
+        text = text.replace("<<T20.7: %s>>" % key, value)
+    left = sorted(set(re.findall(r"<<T20\.7: [^>]*>>", text)))
+    if left:
+        print("version-table: markers left for T20.7 by hand: " + ", ".join(left), file=sys.stderr)
+    return text
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("packages_tsv")
+    ap.add_argument("--run", help="ISO install run dir with captured guest outputs")
+    ap.add_argument("--iso", help="the published ISO (name and SHA-256 for --fill)")
+    ap.add_argument("--fill", metavar="NOTES", help="print NOTES with the artifact markers filled")
+    args = ap.parse_args()
+
+    if args.fill and not args.iso:
+        die("--fill needs --iso")
+    headers, rows, counts = read_tsv(args.packages_tsv)
+    table = version_table(headers, rows, counts, args.run)
+    if not args.fill:
+        print(table)
+        return
+    name, digest, version = iso_facts(headers, rows, args.iso)
+    sys.stdout.write(fill(args.fill, table, name, digest, version))
 
 
 if __name__ == "__main__":

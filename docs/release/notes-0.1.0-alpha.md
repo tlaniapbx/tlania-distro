@@ -1,9 +1,9 @@
-# Tlania 0.1.0-alpha.2: notas de la versión
+# Tlania 0.1.0 alpha: notas de la versión
 
-Fecha: `<<T20.7: fecha de publicación>>` · Versión: `0.1.0-alpha.2` · Etiqueta: `v0.1.0-alpha.2` ·
-Canal: `tlania-13-testing`
+Fecha: `<<T20.7: fecha de publicación>>` · Versión: `<<T20.7: versión del producto>>` ·
+Etiqueta: `<<T20.7: etiqueta>>` · Canal: `tlania-13-testing`
 
-> **Tlania 0.1.0-alpha.2 es una prueba de concepto, no apta para producción.** Úsela en laboratorio
+> **Tlania 0.1.0 alpha es una prueba de concepto, no apta para producción.** Úsela en laboratorio
 > o en equipos de prueba. Puede tener errores conocidos (ver [Límites conocidos](#límites-conocidos))
 > y cambios incompatibles en versiones siguientes.
 
@@ -22,59 +22,29 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 | Tema | Resumen |
 |---|---|
 | Base | Debian 13 "trixie" amd64 sin modificar; paquetes de Tlania en su propio repositorio APT firmado |
-| Telefonía | Asterisk 24.0.0 LTS (pjproject 2.17 incluido) empaquetado por Tlania (`tlania-asterisk`), solo PJSIP |
+| Telefonía | Asterisk 24 LTS (pjproject 2.17 incluido) empaquetado por Tlania (`tlania-asterisk`), solo PJSIP; versión exacta en [Versiones](#versiones) |
 | Voz | Mensajes en español de México con la voz de Tania (`tlania-sounds-es-mx`), español por defecto |
 | Instalación | ISO sin red y netinstall sobre Debian 13 |
+| Pruebas | Solo en máquinas virtuales QEMU; nada probado en hardware físico (ver [Cómo se probó](#cómo-se-probó)) |
 | Nombres | Todo lo que se llamaba `issabel` se llama `tlania` (paquetes, rutas, comandos, servicios, tablas) |
 | Nube | Sin servicios de Issabel: Tlania no contacta servidores de Issabel |
 | Migración | Desde Issabel: `tlania-export` en el sistema antiguo y `tlania-import` en un Tlania nuevo; no hay actualización en sitio |
 
 ## Versiones
 
-La tabla siguiente se genera, no se escribe a mano: sale de `packages.tsv`, en la raíz de la ISO,
-con
+La tabla siguiente se genera, no se escribe a mano: `tools/release/version-table.py` la lee del
+`packages.tsv` de la raíz de la ISO publicada (recuentos de paquetes por origen y versiones de los
+paquetes principales) y de las salidas de `asterisk -V`, `php -v`, `mariadb --version` y `uname -r`
+de un sistema instalado desde esa ISO. La versión del producto, la etiqueta, el nombre de la ISO y
+su suma SHA-256 salen de los mismos artefactos.
 
-```
-python3 tools/release/version-table.py packages.tsv
-```
+<<T20.7: tabla de versiones>>
 
-Esta versión de la tabla viene de la ISO candidata construida el 2026-11-23; T20.7 la vuelve a
-generar con el `packages.tsv` de la ISO publicada y, con `--run <directorio de la ejecución>`, con
-las salidas de `asterisk -V`, `php -v`, `mariadb --version` y `uname -r` de un sistema instalado
-desde ella.
+Cada paquete `tlania-*` lleva su propia numeración; la versión del producto es la del paquete
+`tlania-release`.
 
-<!-- generado por tools/release/version-table.py: no editar a mano -->
-Paquetes de la ISO `tlania-0.1.0-alpha.2-amd64.iso` según `packages.tsv`:
-
-| Origen | Paquetes |
-|---|---|
-| `debian` | 908 |
-| `debian-security` | 31 |
-| `tlania` | 32 |
-| Total | 971 |
-
-| Componente | Paquete | Versión | Origen |
-|---|---|---|---|
-| Metapaquete de Tlania | `tlania` | `0.1.0~alpha2` | `tlania` |
-| Versión del producto | `tlania-release` | `0.1.0~alpha2` | `tlania` |
-| Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |
-| PHP | `php8.4` | `8.4.28-1~deb13u1` | `debian-security` |
-| PHP-FPM | `php8.4-fpm` | `8.4.28-1~deb13u1` | `debian-security` |
-| MariaDB | `mariadb-server` | `1:11.8.9+ds-0+deb13u1` | `debian` |
-| Núcleo | `linux-image-amd64` | `6.12.118-1` | `debian-security` |
-| Roundcube | `roundcube` | `1.6.21+dfsg-0+deb13u1` | `debian-security` |
-| Debian (base-files) | `base-files` | `13.8+deb13u8` | `debian` |
-| Imagen base de Debian | netinst | `debian-13.8.0-amd64-netinst.iso` | — |
-| Snapshot de Debian | — | snapshot.debian.org 20261123T160000Z, trixie Release Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Release Mon, 23 Nov 2026 14:12:46 UTC | — |
-
-No capturado en un sistema instalado: `asterisk -V`, `php -v`, `mariadb --version`, `uname -r`; las versiones de esos componentes son las de los paquetes de `packages.tsv`.
-<!-- fin de la tabla generada -->
-
-Cada paquete `tlania-*` lleva su propia numeración; "Tlania 0.1.0-alpha.2" es la versión del
-producto (paquete `tlania-release`).
-
-La etapa `alpha` se escribe con tilde en los paquetes (`0.1.0~alpha2`) para que la versión estable
-`0.1.0` siempre se instale como actualización.
+La etapa `alpha` se escribe con tilde en los paquetes (`0.1.0~alphaN` para `0.1.0-alpha.N`) para
+que la versión estable `0.1.0` siempre se instale como actualización.
 
 Lista completa de paquetes de la ISO con su origen: archivo `packages.tsv` en la raíz de la ISO.
 `SOURCES.md`, en la misma raíz, indica dónde está el código fuente de cada uno.
@@ -126,7 +96,7 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
 
 ### Funciones de Issabel eliminadas o desactivadas
 
-| Función | En Tlania 0.1.0-alpha.2 |
+| Función | En Tlania 0.1.0 alpha |
 |---|---|
 | Registro en la nube de Issabel (módulo de registro) | Eliminado |
 | Registro de tarjetas en el applet de hardware de telefonía | Eliminado (detección local solamente) |
@@ -170,6 +140,39 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
   recrean como PJSIP ([equivalencias](../manual/12-troncales.md#equivalencias-chan_sip--pjsip)).
 - **Asterisk tras una actualización:** nunca se reinicia solo; queda la marca «reinicio pendiente»
   y se reinicia a mano en una ventana sin llamadas.
+- **Sesión de la interfaz web:** la sesión del administrador vence tras 24 minutos sin actividad
+  (valor por defecto de PHP en Debian); después se vuelve a iniciar sesión.
+- **Configuración de DAHDI:** `/etc/dahdi` y `/etc/wanpipe` pertenecen a `root`. Antes el motor de
+  la PBX los entregaba al usuario web, y `root` ejecuta o lee parte de su contenido; desde
+  `tlaniapbx` 2.12.0.36 una actualización los devuelve a `root`, salvo `/etc/dahdi/system.conf`.
+
+## Correcciones de última hora
+
+Corregido antes de la publicación, con efecto visible para quien usa el sistema:
+
+| Área | Qué cambia |
+|---|---|
+| Webmail: descarga en ZIP | El complemento `zipdownload` de Roundcube solo se activa si el PHP de la interfaz web carga la extensión zip; `tlania-email-admin` recomienda `php8.4-zip`. Antes, cada petición del webmail escribía "php-zip extension is required" en el registro (`tlania-email-admin` 5.0.0.30) |
+| Webmail: registros y adjuntos | Roundcube escribe sus registros en `/var/log/tlania-webmail` (5.0.0.28) y sube los adjuntos a `/var/lib/tlania-webmail/temp` (5.0.0.29), dos directorios en los que puede escribir el pool de php-fpm, que corre como `asterisk` |
+| Migración: `tlania-import --rollback` | El punto de restauración guarda y restaura solo la tabla de nftables de Tlania, `table inet tlania`; las tablas de otros (redes de docker, reglas de iptables-nft, tablas propias del administrador) no se guardan ni se tocan (`tlania-framework` 5.0.0.47). Si la tabla guardada falta o está vacía, el rollback se niega y deja nftables como está, en lugar de borrar la tabla activa (5.0.0.48) |
+| Respaldos: restaurar el correo | Restaurar un respaldo de la GUI en otro Tlania vuelve a fijar la entrada del administrador de Cyrus con la contraseña del sistema de destino; antes la restauración terminaba "failed" y no se podían crear cuentas de correo nuevas (`tlania-system` 5.0.0.38) |
+| DAHDI | `/etc/dahdi` y `/etc/wanpipe` quedan de `root` (ver [Sistema](#sistema)). Consecuencia todavía abierta: la página DAHDI de la interfaz web no puede regenerar `/etc/dahdi/system.conf` ni los archivos de módulos; esos archivos se editan como `root` (ver [Límites conocidos](#límites-conocidos)) |
+
+**Historial de los repositorios.** Antes de publicarlos, el historial de git de los 23 repositorios
+del proyecto se reescribió para quitar datos personales y del laboratorio. El código y los paquetes
+no cambian; cambian los identificadores de commit (SHA): un SHA citado en un documento anterior a
+la publicación no existe en los repositorios públicos. Los commits firmados heredados de los
+proyectos de origen conservan su SHA.
+
+## Cómo se probó
+
+Todas las pruebas de esta alfa se hicieron en máquinas virtuales QEMU locales, no en hardware
+físico: la instalación desde la ISO (BIOS, UEFI y UEFI con Secure Boot; CPU `qemu64`, `Nehalem` y
+la del anfitrión), el netinstall sobre un Debian 13 recién instalado, las baterías de pruebas del
+sistema instalado, la migración desde Issabel, respaldo y restauración entre dos sistemas,
+reinicios y una prueba de funcionamiento continuo con llamadas. Lo
+que solo se puede probar en hardware real queda como límite conocido: tarjetas DAHDI, procesadores
+físicos x86-64-v1 y x86-64-v2 e instalación desde una memoria USB.
 
 ## Migración desde Issabel
 
@@ -186,7 +189,7 @@ el sistema antiguo solo se lee, nunca se modifica. Volver atrás consiste en seg
    nada), lea el informe y después `tlania-import <directorio>`.
 5. `tlania-import --status` muestra los pasos de la importación; todos deben quedar en `done`.
 6. Si algo sale mal, `tlania-import --rollback` vuelve al punto de restauración (bases de datos,
-   archivos y reglas de nftables) y reinicia los servicios que estaban en marcha.
+   archivos y la tabla `inet tlania` de nftables) y reinicia los servicios que estaban en marcha.
 
 Se migran las bases de datos de la central, los ajustes de la interfaz web, los archivos propios
 de `/etc/asterisk`, buzones de voz, grabaciones, correo, certificado, reglas del firewall y archivos
@@ -220,14 +223,22 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   sistema antiguo antes de importar (el historial de llamadas guarda la hora local sin zona). El
   estado del firewall viaja con los datos: si estaba inactivo en el sistema antiguo, las reglas
   importadas no se cargan hasta activarlo.
-- **DAHDI:** opcional y experimental, fuera del metapaquete `tlania`; ninguna tarjeta telefónica
-  (FXO/FXS, E1/T1) se ha probado todavía con puertos reales. Use pasarelas SIP.
+- **Sin DAHDI en 0.1.0 alpha:** ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con
+  puertos reales; no se distribuye ningún paquete de controladores DAHDI y DAHDI no forma parte del
+  metapaquete `tlania`. La página DAHDI de la interfaz web no puede regenerar `system.conf` ni los
+  archivos de módulos (`/etc/dahdi` es de `root`): se editan como `root`. Use pasarelas SIP.
 - **Sin probar:** proveedor SIP por Internet, correo hacia Internet, certificado de Let's Encrypt
   desde la interfaz web y la instalación desde una memoria USB en un equipo físico (las pruebas de
   instalación se hicieron en máquinas virtuales).
-- **Validación pendiente en el laboratorio:** la batería completa del servidor real, el recuento
-  de denegaciones de AppArmor, la tabla de procesadores en equipos del laboratorio y la
-  actualización con `apt` contra el repositorio publicado.
+- **Solo máquinas virtuales:** todas las pruebas se hicieron en QEMU (ver
+  [Cómo se probó](#cómo-se-probó)); ningún procesador físico x86-64-v1 o x86-64-v2 se ha probado y
+  no se ha hecho ninguna llamada a la red telefónica pública.
+- **Rollback de la importación:** `tlania-import --rollback` solo restaura la tabla `inet tlania` de
+  nftables; las reglas de otros programas que cambien entre la importación y el rollback no vuelven
+  a su estado anterior.
+- **Restaurar un respaldo de la GUI en otro Tlania:** se conserva la contraseña del administrador
+  de la interfaz web del sistema de destino; `tlania-import` (migración desde Issabel) pone la del
+  sistema de origen salvo con `--keep-admin-password`.
 - **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
 - **GeoIP:** el filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita).
 - **Repositorio en línea:** se activa con la publicación (`<<T20.7: repositorio publicado>>`);
@@ -236,7 +247,8 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 - **Purgar Tlania:** `apt-get purge` conserva a propósito las bases de datos, las contraseñas, el
   certificado y los datos de Asterisk y del correo; la lista y cómo borrarlos está en el manual.
 
-Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md).
+Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md); lista de trabajo
+de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.1.md`](known-limits-0.1.0-alpha.1.md).
 
 ## Descarga y verificación
 
@@ -267,19 +279,30 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 
 | Dato | Fuente |
 |---|---|
-| Versión `0.1.0-alpha.2`, `0.1.0~alpha2`, organización `tlaniapbx`, voz de Tania (más de 1,900 mensajes, formatos), créditos | `README.md` (secciones "La voz de Tania", "Versiones", "Repositorios del proyecto", "Créditos") |
+| Esquema `0.1.0~alphaN` / `0.1.0-alpha.N`, organización `tlaniapbx`, voz de Tania (más de 1,900 mensajes, formatos), créditos | `README.md` (secciones "La voz de Tania", "Versiones", "Repositorios del proyecto", "Créditos") |
 | Canal `tlania-13-testing`, `tlania.sources`, actualización con `apt` | [`14-actualizaciones.md`](../manual/14-actualizaciones.md) |
 | URL del repositorio APT | `docs/release/repository.md` ("URL base") |
-| Asterisk 24.0.0, pjproject 2.17 | `tlania-asterisk/sources/tlania-asterisk.sha256`; `tlania-asterisk/debian/changelog` |
+| Asterisk 24 LTS, pjproject 2.17 | `tlania-asterisk/sources/tlania-asterisk.sha256`; `tlania-asterisk/debian/changelog` |
 | PHP 8.4 (`php8.4-fpm`) | [`docs/manual/README.md`](../manual/README.md) ("Convenciones") |
 | MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
-| Núcleo 6.12, DAHDI, límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación pendiente | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
-| Tabla de versiones: recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian | `python3 tools/release/version-table.py packages.tsv` sobre el `packages.tsv` de la ISO candidata del 2026-11-23 (cabecera y columnas nombre, versión, origen); `tests/release/version_table_test.sh` |
+| Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación pendiente | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
+| Tabla de versiones (recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian, salidas del sistema instalado), versión del producto, etiqueta, nombre y SHA-256 de la ISO | `tools/release/version-table.py --fill` sobre el `packages.tsv` y la ISO publicados (`--run` con las salidas de un sistema instalado desde ella); la versión del producto es la del paquete `tlania-release`; `tests/release/version_table_test.sh` |
 | Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
 | NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
 | CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | `odd/tasks/tlania-debian13.md` L84 (matriz de la ISO en QEMU local); [`01-requisitos.md`](../manual/01-requisitos.md) |
 | Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07 (abierto), FX-08 (corregido: `iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
 | Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
+| Sesión de 24 minutos sin actividad | `odd/tasks/tlania-debian13.md` L172 (D-L172); `docs/release/known-limits-0.1.0-alpha.1.md` K12 |
+| `/etc/dahdi` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | `odd/tasks/tlania-debian13/fixes.md` FX-109; `tlaniaPBX/debian/changelog` (2.12.0.36) |
+| La página DAHDI no regenera `system.conf` ni los archivos de módulos | `odd/tasks/tlania-debian13/fixes.md` FX-110 (abierto) |
+| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.1.md` K1, K6; D33 |
+| Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
+| Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
+| Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.1.md` K11 |
+| Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.1.md` K10 |
+| Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
+| Solo QEMU; lo que necesita hardware real es un límite conocido | `odd/tasks/tlania-debian13.md` L163 (D-L163); `docs/release/known-limits-0.1.0-alpha.1.md` K2, K4 |
+| Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
 | Firewall nftables, fail2ban, portknock | [`09-firewall-fail2ban-portknock.md`](../manual/09-firewall-fail2ban-portknock.md) |
@@ -295,5 +318,5 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 
 | Marcador | Lo completa |
 |---|---|
-| `<<T20.7: fecha de publicación>>`, `<<T20.7: nombre de la ISO>>`, `<<T20.7: suma SHA-256 de la ISO>>`, `<<T20.7: URL de descarga>>`, `<<T20.7: repositorio publicado>>` | T20.7 (la suma es la de la ISO que se publique; la de la última construcción del laboratorio no se fija aquí) |
-| Tabla de versiones generada (hoy de la ISO candidata) | T20.7 la vuelve a generar con `tools/release/version-table.py` sobre el `packages.tsv` de la ISO publicada y `--run` de un sistema instalado desde ella |
+| Los marcadores T20.7 «tabla de versiones», «versión del producto», «etiqueta», «nombre de la ISO» y «suma SHA-256 de la ISO» | T20.7, sin escribirlos a mano: `python3 tools/release/version-table.py packages.tsv --iso <ISO publicada> --run <directorio de la ejecución> --fill docs/release/notes-0.1.0-alpha.md` imprime las notas completadas (falla si la ISO no es la que nombra `packages.tsv` o si no coincide con su `SHA256SUMS`); después esta sección queda en «Ninguno» |
+| Los marcadores T20.7 «fecha de publicación», «URL de descarga» y «repositorio publicado» | T20.7, a mano, al publicar (no salen de ningún artefacto) |

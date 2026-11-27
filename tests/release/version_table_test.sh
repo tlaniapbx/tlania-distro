@@ -49,5 +49,86 @@ has "$out" 'expected 6 tab-separated columns' "the bad row is named"
 out=$(python3 "$gen" "$fx/missing.tsv" 2>&1); rc=$?
 [ "$rc" = 2 ] && ok "a missing packages.tsv: exit 2" || bad "missing file: exit $rc"
 
+# --fill: the artifact markers of the release notes are filled from packages.tsv and the ISO.
+# Fixture: the header and the component rows of the real packages.tsv of the 0.1.0-alpha.2
+# candidate ISO (built 2026-11-23), copied verbatim (tab-separated); the ISO is a stand-in file.
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+cat >"$tmp/packages.tsv" <<'TSV'
+# packages.tsv: every package on tlania-0.1.0-alpha.2-amd64.iso (T17.1b), one row per .deb, tab-separated:
+# name, version, origin (debian | debian-security | tlania), sha256, source, source version
+# netinst: debian-13.8.0-amd64-netinst.iso sha512 825d85a068532854f81c2d99a1890d8dfa969beeafd2ace976d86fb22ca5a3b0e4012f8b681682e668db3b883bd5f4e3dcdbdb2685f945a27aef0230558eaadb
+# debian: snapshot.debian.org 20261123T160000Z, trixie Release Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Release Mon, 23 Nov 2026 14:12:46 UTC
+# tlania: local pool pool-in (build-host path not recorded)
+# install set: tlania
+# pool publications: aptly tlania-iso-20261123T221211Z, debian-iso-20261123T221211Z
+base-files	13.8+deb13u8	debian	f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af	base-files	13.8+deb13u8
+linux-image-amd64	6.12.118-1	debian-security	1ecc6404fe1a87c42c47875ea2d29f908dda96f9c2b1e675f52e8ba7c3db473a	linux-signed-amd64	6.12.118+1
+mariadb-server	1:11.8.9+ds-0+deb13u1	debian	0995f9607243a5ef203a95446ab86b9b6306c9fdee63b25c9645e75be5905f3b	mariadb	1:11.8.9+ds-0+deb13u1
+php8.4	8.4.28-1~deb13u1	debian-security	b2646fe5e0ade9fb7322ff3ca1e90e6fb86e6cd9e97ad0a78f038b7c30616d96	php8.4	8.4.28-1~deb13u1
+php8.4-fpm	8.4.28-1~deb13u1	debian-security	5e5fae88368670fc0cc6357ef8abfa7dcfb2532670953daff745eeb121141c16	php8.4	8.4.28-1~deb13u1
+roundcube	1.6.21+dfsg-0+deb13u1	debian-security	8ccc7e48e3eee70e7620698ccf892e444c76cc2fe83b45bb354284db54401963	roundcube	1.6.21+dfsg-0+deb13u1
+tlania	0.1.0~alpha2	tlania	4c2cfc7646c2a6a75d718bd4d310893d66125876599643e940db949206bc81c1	tlania-release	0.1.0~alpha2
+tlania-asterisk	24.0.0-11	tlania	a374025d7f645ec754b7ae06b70253dd18e3ca9b1779700801eff77619e90d97	tlania-asterisk	24.0.0-11
+tlania-release	0.1.0~alpha2	tlania	088d4e18df0422030989d65ed9cd5201997534d86a52b13bbb3bf980cf2cdb0e	tlania-release	0.1.0~alpha2
+TSV
+mkdir "$tmp/iso"
+printf 'stand-in ISO\n' >"$tmp/iso/tlania-0.1.0-alpha.2-amd64.iso"
+isosum=$(sha256sum "$tmp/iso/tlania-0.1.0-alpha.2-amd64.iso" | cut -d' ' -f1)
+cat >"$tmp/notes.md" <<'MD'
+Fecha: `<<T20.7: fecha de publicación>>` · Versión: `<<T20.7: versión del producto>>` · Etiqueta: `<<T20.7: etiqueta>>`
+
+<<T20.7: tabla de versiones>>
+
+| `<<T20.7: nombre de la ISO>>` | `<<T20.7: suma SHA-256 de la ISO>>` |
+Descarga: `<<T20.7: URL de descarga>>`.
+MD
+out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md 2>"$tmp/err"); rc=$?
+err=$(cat "$tmp/err")
+[ "$rc" = 0 ] && ok "--fill: exit 0" || bad "--fill: exit $rc: $err"
+has "$out" 'Versión: `0.1.0-alpha.2`' "product version from tlania-release 0.1.0~alpha2"
+has "$out" 'Etiqueta: `v0.1.0-alpha.2`' "tag from the product version"
+has "$out" '| `tlania-0.1.0-alpha.2-amd64.iso` | `'"$isosum"'` |' "ISO name and its SHA-256"
+has "$out" '<!-- generado por tools/release/version-table.py: no editar a mano -->' "table block opens"
+has "$out" '<!-- fin de la tabla generada -->' "table block closes"
+has "$out" '| `debian` | 2 |' "alpha.2 rows: count of debian"
+has "$out" '| `debian-security` | 4 |' "alpha.2 rows: count of debian-security"
+has "$out" '| Total | 9 |' "alpha.2 rows: total"
+has "$out" '| Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |' "alpha.2 tlania-asterisk row"
+has "$out" '| MariaDB | `mariadb-server` | `1:11.8.9+ds-0+deb13u1` | `debian` |' "alpha.2 mariadb-server row"
+has "$out" '`debian-13.8.0-amd64-netinst.iso`' "alpha.2 netinst"
+has "$out" 'Fecha: `<<T20.7: fecha de publicación>>`' "a marker no artifact holds is kept"
+has "$out" 'Descarga: `<<T20.7: URL de descarga>>`.' "the download URL marker is kept"
+hasnt "$out" '<<T20.7: tabla de versiones>>' "the table marker is replaced"
+hasnt "$out" '<<T20.7: suma SHA-256' "the checksum marker is replaced"
+has "$err" '<<T20.7: fecha de publicación>>' "the markers left are listed on stderr"
+hasnt "$out" "$tmp" "no absolute path in the filled notes"
+
+cp "$tmp/iso/tlania-0.1.0-alpha.2-amd64.iso" "$tmp/iso/tlania-0.1.0-alpha.3-amd64.iso"
+out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.3-amd64.iso --fill notes.md 2>&1); rc=$?
+[ "$rc" = 2 ] && ok "--fill with an ISO other than the one in packages.tsv: exit 2" || bad "ISO mismatch: exit $rc"
+has "$out" 'tlania-0.1.0-alpha.2-amd64.iso' "the ISO named by packages.tsv is quoted"
+
+printf '%064d  tlania-0.1.0-alpha.2-amd64.iso\n' 0 >"$tmp/iso/SHA256SUMS"
+out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md 2>&1); rc=$?
+[ "$rc" = 2 ] && ok "--fill with a SHA256SUMS that disagrees with the ISO: exit 2" || bad "SHA256SUMS mismatch: exit $rc"
+has "$out" 'SHA256SUMS' "the disagreeing SHA256SUMS is named"
+printf '%s  tlania-0.1.0-alpha.2-amd64.iso\n' "$isosum" >"$tmp/iso/SHA256SUMS"
+out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md 2>&1); rc=$?
+[ "$rc" = 0 ] && ok "--fill with an agreeing SHA256SUMS: exit 0" || bad "SHA256SUMS agree: exit $rc: $out"
+
+out=$(cd "$tmp" && python3 "$gen" packages.tsv --fill notes.md 2>&1); rc=$?
+[ "$rc" = 2 ] && ok "--fill without --iso: exit 2" || bad "--fill without --iso: exit $rc"
+
+# The release notes themselves: every artifact marker is fillable, only hand markers remain.
+out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso \
+      --fill "$d/docs/release/notes-0.1.0-alpha.md" 2>/dev/null); rc=$?
+[ "$rc" = 0 ] && ok "notes-0.1.0-alpha.md: --fill exit 0" || bad "notes: --fill exit $rc"
+left=$(grep -o '<<T20\.7: [^>]*>>' <<<"$out" | LC_ALL=C sort -u | tr '\n' ' ')
+[ "$left" = "<<T20.7: URL de descarga>> <<T20.7: fecha de publicación>> <<T20.7: repositorio publicado>> " ] \
+    && ok "notes: only the date, download URL and repository markers remain" || bad "notes: markers left: $left"
+has "$out" '| Total | 9 |' "notes: the version table is generated into the notes"
+grep -q '<<T20.7: tabla de versiones>>' "$d/docs/release/notes-0.1.0-alpha.md" \
+    && ok "notes: the version table is a marker, not hand-written numbers" || bad "notes: no table marker"
+
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
