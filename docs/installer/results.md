@@ -385,6 +385,94 @@ Netinstall only, 9 packages, by reason:
 Both guests have `qemu-guest-agent 1:10.0.13+ds-0+deb13u1` (`grep qemu-guest-agent` on both
 inventories).
 
+## Proxmox lab (D-L181) — dress rehearsals, not rc evidence
+
+These rows ran on the Proxmox lab after decision D-L181 (plan L181, L183-L185). They are real
+hardware, not emulation, and are kept apart from the QEMU rounds above: no number here is
+copied from a QEMU run, and no QEMU number is copied here. None of them is rc evidence; they
+rehearse the T19.6 lab rows, which are refilled from the rc ISO (see "rc rows" below).
+
+Host CPU: Intel Xeon E5-2643 (v1), no AVX2, so the host is an **x86-64-v2** machine (plan
+L181, read-only API check). A VM with CPU type `host` is the real v2 hardware row; `Nehalem`
+and `qemu64` are CPU models that Proxmox's KVM presents on that same host.
+
+Harness: `lab/pve-iso-install.sh` (unattended install from the uploaded ISO plus an answers
+ISO, offline first boot, guest checks, optional `--stages`, snapshot `installed` when green),
+then `pve-battery.sh` for the batteries from the `installed` snapshot (plan L184). Run
+directories on the build host:
+
+| Short name | Directory on the build host | What it holds |
+|---|---|---|
+| lab alpha.2 (VM 202) | `~/.cache/lab19/` | `install-202.log`, `pages-202.log`, `before.jsonl`/`after.jsonl` (inventory) and `run-202/` (`summary.txt`, `timings.txt`, `checks.txt`, `checks-v2.txt`, `stages.txt`, `pages/report.txt`, `dpkg-query.txt`) |
+| lab alpha.2 (VM 206, 207) | `~/.cache/lab19b/` | `resume-*.log`, `resume2-*.log`, `post-*.log`, `after.jsonl` and `run-206/`, `run-207/` (same files as `run-202/` without `checks-v2.txt`) |
+| lab pre-rc (VM 204, 203) | `~/.cache/lab19c/` | `vm204.log`, `vm203.log`, `inventory-after.json`, `run-204/` (same files, plus `pass-1/`, `pass-2/` of `pve-battery.sh`), `run-203/` (`offline.txt`, `checks-offline.txt`, `offline-apt-*.txt`) |
+
+ISOs:
+
+| ISO | sha256 | Source |
+|---|---|---|
+| `tlania-0.1.0-alpha.2-amd64.iso` (= round 7b) | `4c585e4c094a48020a4a30224b6f5c2e8229436d1f7ee504ddc17d4f2fe22a51` | `~/.cache/isom9/iso-out/SHA256SUMS`; `~/.cache/lab19/upload.log` "iso upload rc=0" |
+| `tlania-0.1.0-alpha.3-lab-only-amd64.iso` (pre-rc, lab only, never published) | `721c5f502da91b8a8237b3a888326bd161b2d1f35913a437c7acf0bf139d2a87` | `~/.cache/prerc/iso-out/lab-only-SHA256SUMS`; same Debian snapshot `20261123T160000Z`, 32 Tlania packages, layout gate "50 passed, 0 failed" (`~/.cache/prerc/iso-out/lab-only-build.log`); `~/.cache/lab19c/upload-iso.log` "UPLOAD-OK" |
+
+Columns: install = `install-start` → `install-end`; first boot = `install-end` →
+`firstboot-end` (both from `run-*/timings.txt`, offline); checks = the `RESUMEN` line of
+`run-*/checks.txt` (as in `summary.txt`); CPU row = the `ld.so levels` and `CPU row` lines of the
+same file; pages = `pages/report.txt`; func-a/func-b from `pve-battery.sh` (`pass-N/summary`);
+snapshot = the `snapshot` line of the run's log.
+
+| VMID | Firmware | CPU type | ISO | Install s | First boot s | Packages | checks | CPU row in the guest | pages | func-a | func-b | Snapshot | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 202 | BIOS | `host` (real v2) | alpha.2 | 1051 | 202 | 936 | 44/0; 45/0 in `checks-v2.txt` | `ld.so levels: x86-64-v2`; `PASS: CPU row v2: x86-64-v2 supported, v3 not` (`checks-v2.txt`) | 84/0 | — | — | `installed` (`lab19b/after.jsonl`) | GREEN (rehearsal) |
+| 206 | UEFI | `Nehalem` | alpha.2 | 1175 (a) | 1100 (a) | 944 | 45/0 | `ld.so levels: x86-64-v2`; `PASS: CPU row v2: x86-64-v2 supported, v3 not` | 84/0 (b) | — | — | `installed` (`lab19b/post-206.log`) | GREEN (rehearsal) |
+| 207 | BIOS | `qemu64` | alpha.2 | 1175 (a) | 1084 (a) | 936 | 45/0 | `ld.so levels:` (empty); `PASS: CPU row v1: no level above the baseline` | 84/0 (b) | — | — | `installed` (`lab19b/post-207.log`) | GREEN (rehearsal) |
+| 204 | UEFI | `host` (real v2) | pre-rc lab-only | 1071 | 216 | 944 | 44/0 | `ld.so levels: x86-64-v2` (no `CPU row` check in this run) | 84/0; pass-1 84/0, pass-2 84/0 | pass-1 363/0/0, pass-2 363/0/0 | pass-1 459/0, pass-2 459/0 | `installed` (`lab19c/vm204.log`) | GREEN install; battery blocked (c) |
+| 203 | UEFI | `host` (real v2) | pre-rc lab-only | 1071 | 216 | 946 | 44/0; offline 43/1 (d) | `ld.so levels: x86-64-v2` | — | — | — | skipped (offline result red) | RED (d), fixed by FX-111 |
+
+Sources per row: `~/.cache/lab19/run-202/`, `~/.cache/lab19b/run-206/`,
+`~/.cache/lab19b/run-207/`, `~/.cache/lab19c/run-204/` (and `pass-1/`, `pass-2/`),
+`~/.cache/lab19c/run-203/`.
+
+- VM 202: the install log ends `BGRUN-EXIT rc=1` after "first boot complete (offline)"
+  (`lab19/install-202.log`): the lab script's summary step failed under `set -e`, fixed after this
+  run (plan L183); `summary.txt` reads `result GREEN`. `checks.txt` (44/0) predates the `CPU row`
+  check; `checks-v2.txt` is the same guest re-checked with it (45/0). Pages ran separately
+  (`lab19/pages-202.log`, `RESUMEN: PASS=84 FAIL=0`).
+- (a) VM 206 and 207 were installed in parallel and a reboot of the local build host interrupted
+  the harness (`lab19b/resume-206.log`, `resume-207.log`: "install already powered off (step 1
+  done before the local reboot)"). Both `timings.txt` hold the same `install-end` second and an
+  874 s gap before `firstboot-start`, so the install and first boot seconds of these two rows are
+  not per-VM measurements; `firstboot-start` → `firstboot-end` is 226 s (206) and 210 s (207).
+- (b) The first `pages` stage of VM 206 and 207 returned `stages pages rc=2` with "tar: Esto no
+  parece un archivo tar" (`lab19b/resume2-206.log`, `resume2-207.log`), a battery-source copy
+  failure of the harness, not a guest result; the re-run passed 84/0 and took the snapshot
+  (`lab19b/post-206.log`, `post-207.log`). `summary.txt` of both still carries the first attempt.
+- (c) VM 204, two `pve-battery.sh` passes from the `installed` snapshot: pages, func-a and func-b
+  green in both (`lab19c/run-204/pass-1/summary`, `pass-2/summary`); the T6 battery stopped at
+  `setup=100` with every stage `127` because `apt` refused the unpublished `tlania-13-testing`
+  source ("no tiene un fichero de Publicación", one line in each `pass-N/battery.log`). Fixed
+  since (plan L185); no stage result exists for these passes.
+- (d) VM 203, offline row: with no default route ("offline network: no default route"),
+  `apt-get install zerofree` came from the Debian disc pool
+  (`file:/var/lib/tlania/pool/debian trixie-tlania-iso`) and `apt-get install tlania-asterisk-dev`
+  from the Tlania disc pool (`file:/var/lib/tlania/pool/tlania tlania-13-testing`), both `rc=0`
+  (`offline-apt-zerofree.txt`, `offline-apt-tlania-asterisk-dev.txt`); offline checks 43/1, the
+  failure `FAIL: service prosody active` (`checks-offline.txt`): prosody crash-looped without
+  `/etc/resolv.conf`, FX-111, fixed in tlania-prosody-auth 1.0.12 (plan L185). With the network
+  up the same guest passed 44/0 (`checks.txt`).
+- Not in these rows: the `journalctl -k` `invalid opcode` count and the `02 03 05 06` stages
+  that T19.6 asks for per lab row; they were not recorded in these run directories.
+
+### rc rows (T19.6, to be filled)
+
+The T19.6 lab rows are refilled from the rc ISO built from zero (T19.1b), each from its own run
+directory, never from the rows above or from a QEMU row:
+
+| VMID | Firmware | CPU type | ISO | Install s | First boot s | Packages | checks | CPU row in the guest | `invalid opcode` | pages | stages `02 03 05 06` | Snapshot | Result |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| pending | pending | `host` | rc (pending) | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| pending | pending | `Nehalem` | rc (pending) | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| pending | pending | `qemu64` | rc (pending) | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+
 ## Findings
 
 **F1 — firmware did not start the installer (`isom6/runs/uefisb-qemu64-2`).** The first attempt
@@ -445,7 +533,8 @@ every round 7b guest has `php8.4-zip` and `libzip5` (section Round 7 / 7b).
 
 ## Not yet measured
 
-- Lab row (real x86-64-v2 hardware) and the attended console install on the current ISO: not
-  run in rounds 4 to 7b.
+- Lab rows (real x86-64-v2 hardware) on the rc ISO: only dress rehearsals so far, on alpha.2
+  and on the pre-rc lab-only ISO (section "Proxmox lab (D-L181)"); the rc rows are pending.
+- The attended console install on the current ISO: not run in rounds 4 to 7b nor in the lab.
 - The rc ISO rebuilt after the history rewrite and the key UID change (plan L164): round 7b
   predates both.
