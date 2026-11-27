@@ -302,6 +302,10 @@ fz_stage_build() {
         if ! (cd "$FZ_SRC/$repo" && TLANIA_SOUNDS_TOKEN=${GHTOK:-} bash .github/ci/deb13.sh < /dev/null) \
             > "$FZ_RUN/build/$repo.log" 2>&1; then
             tail -30 "$FZ_RUN/build/$repo.log" >&2
+            # deb13.sh prints only the last 40 lines of a failing test; its full output, the
+            # build and sibling logs stay in ci-out, which the builder's revert would lose
+            mkdir -p "$FZ_RUN/build/$repo-ci-out"
+            cp "$FZ_SRC/$repo/ci-out/"*.log "$FZ_SRC/$repo/ci-out/lintian.txt" "$FZ_RUN/build/$repo-ci-out/" 2>/dev/null || true
             fz_fail "deb13.sh of $repo failed (lintian errors stop it too): $FZ_RUN/build/$repo.log"
         fi
         fz_artifacts_ok "$FZ_SRC/$repo/ci-out"

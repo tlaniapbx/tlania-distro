@@ -138,6 +138,18 @@ else
     bad "stage 6 uid/expiry not found in from-zero-stages.sh (uid '$uid', expiry '$exp') or no gpg"
 fi
 
+# a failing deb13.sh: the full logs of ci-out are kept in the run directory
+FZ_SRC=$W/fsrc FZ_RUN=$W/frun FZ_DISTRO=$W/fdistro
+mkdir -p "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$FZ_SRC/tlania-x/.github/ci"
+printf 'tlania-x\n' > "$FZ_DISTRO/repo/components.list"
+printf 'repo\ttag\tcommit\ntlania-x\t%s\t%s\n' "$T" "$c1" > "$FZ_DISTRO/lab/rc-commits.tsv"
+printf '#!/bin/bash\nmkdir -p ci-out\nfor i in $(seq 1 100); do echo "line $i"; done > ci-out/test-tests_x_test.sh.log\nexit 1\n' \
+    > "$FZ_SRC/tlania-x/.github/ci/deb13.sh"
+( fz_installed_pkgs() { :; }; fz_stage_build ) > "$W/fbuild.log" 2>&1
+[ "$(wc -l < "$FZ_RUN/build/tlania-x-ci-out/test-tests_x_test.sh.log" 2>/dev/null)" = 100 ] &&
+    ok "a failed build keeps the full test logs of ci-out in the run directory" ||
+    bad "failed build: full test log not kept ($(find "$FZ_RUN/build" -mindepth 1 -printf '%f '))"
+
 # deb13.sh output
 mkdir -p "$W/ci-out"
 touch "$W/ci-out/a_1_all.deb" "$W/ci-out/a_1.dsc" "$W/ci-out/a_1_amd64.buildinfo"
