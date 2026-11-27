@@ -5,7 +5,7 @@ Input for the single blocking question U7 of `odd/tasks/tlania-debian13/phase-20
 refs each one would expose, the open audit findings with a proposed disposition, what cannot be undone,
 the switch order and the exact calls `lab/go-public.sh` would make.
 
-State: 2026-11-23, plan Log up to L178. Sources: `docs/release/audit-0.1.0-alpha.1.md` (the audit,
+State: 2026-11-23, plan Log up to L178. Sources: `docs/release/audit-0.1.0-alpha.3.md` (the audit,
 "O1"-"O5"), `docs/release/go-public.md`, `lab/go-public.sh --plan` (read-only, run for this page),
 `git ls-remote` of every `tlaniapbx` repository (read-only, run for this page). Nothing on GitHub was
 changed to write it. The owner's personal name and addresses are never written here; the text says

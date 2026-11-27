@@ -25,7 +25,7 @@ queda fuera de todo repositorio (0700).
 ## Ejecución (un comando)
 
 ```
-lab/qemu-migrate.sh --run-dir RUN --iso tlania-0.1.0-alpha.1-amd64.iso \
+lab/qemu-migrate.sh --run-dir RUN --iso tlania-0.1.0-alpha.3-amd64.iso \
     --rehearsal T185_RUN --imap-accounts T185_IMAP \
     --export-digest f67c6380ab2a2a3296fd09edd777cb46977b5c72a74311419b1335e68331c890
 ```

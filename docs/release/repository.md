@@ -131,8 +131,8 @@ del flujo (`tlaniapbx`).
 
 Etiquetas y ref (FX-38): el flujo solo corre desde `main` o desde una etiqueta de versión de tlania-distro
 (`github.ref`; cualquier otra rama o ref de PR se rechaza en `collect` y otra vez en `deploy`). `tag` debe
-cumplir `TAG_RE` (`v<x.y.z>[-alpha.N|-beta.N][-rcN]` o `tlania-<lo mismo>`, por ejemplo `v0.1.0-alpha.1` o
-`tlania-0.1.0-alpha.1-rc1`): nunca un nombre de rama ni un SHA. Cada repositorio resuelve la etiqueta solo
+cumplir `TAG_RE` (`v<x.y.z>[-alpha.N|-beta.N][-rcN]` o `tlania-<lo mismo>`, por ejemplo `v0.1.0-alpha.3` o
+`tlania-0.1.0-alpha.3-rc1`): nunca un nombre de rama ni un SHA. Cada repositorio resuelve la etiqueta solo
 con `gh api repos/<dueño>/<repo>/git/ref/tags/<tag>` (exige `ref` = `refs/tags/<tag>`; una etiqueta anotada
 se pela con `git/tags/<sha>` hasta su commit), nunca con `commits/<tag>`, que acepta ramas y SHA.
 
@@ -280,7 +280,7 @@ de D36, SourceForge) porque el pool nunca se borra solo. Más formatos de sonido
 - ISO: `iso/sources-list.sh packages.tsv > SOURCES.md` (columnas binario, versión, paquete fuente, versión
   fuente, origen; las filas de Debian apuntan a sources.debian.org y snapshot.debian.org para esa versión
   exacta, las de Tlania a la suite y al repositorio en la etiqueta `TLANIA_TAG`).
-- SBOM: `iso/sbom.sh packages.tsv` → `tlania-0.1.0-alpha.1-amd64.spdx.json` (SPDX 2.3 JSON; trixie no
+- SBOM: `iso/sbom.sh packages.tsv` → `tlania-0.1.0-alpha.3-amd64.spdx.json` (SPDX 2.3 JSON; trixie no
   empaqueta ningún generador ni validador SPDX, así que el script lo escribe; determinista con
   `SOURCE_DATE_EPOCH`). Se publica como artefacto de la versión.
 - `packages.tsv` (lo escribe la construcción de la ISO, T17.1): una fila por paquete binario, separada por
@@ -351,8 +351,8 @@ sha256sum tlania-repo-tree/debian/pool/main/t/tlania-release/tlania-archive-keyr
 Después de publicar, la verificación externa de T20.7 vuelve a calcularla sobre la URL pública
 (`curl -fsSL "$OFFICIAL_REPO/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb" | sha256sum`)
 y el netinstall se ejecuta sin `--keyring-url`. Estado al escribir esto: el script fija `0.1.0~alpha1`
-mientras tlania-release está en `0.1.0~alpha2`; la suma de alpha2 no existe hasta la ejecución en seco
-de la rc, así que este par queda pendiente para T20.7.
+mientras tlania-release está en `0.1.0~alpha3` (la del primer lanzamiento público, 0.1.0-alpha.3, D-L182);
+la suma de alpha3 no existe hasta la ejecución en seco de la rc, así que este par queda pendiente para T20.7.
 
 ## Pruebas
 

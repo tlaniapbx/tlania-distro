@@ -16,7 +16,7 @@
 #   6 upload    with --upload-iso: the ISO copied to DIR, checked against SHA256SUMS, uploaded
 #               to the lab ISO storage with Proxmox verifying the sha256 after the transfer
 #
-#   --tag TAG        rc tag to build (tlania-0.1.0-alpha.1-rc1)
+#   --tag TAG        rc tag to build (tlania-0.1.0-alpha.3-rc1)
 #   --vmid N         builder VM (default 220; refused outside 200-249)
 #   --out DIR        results on this machine (default $TLANIA_LAB/from-zero/<UTC stamp>-TAG)
 #   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
@@ -61,7 +61,7 @@ while [ $# -gt 0 ]; do
 done
 # the guard comes first: nothing below runs for a VMID outside the lab range
 lab_vmid_ok "$vmid" || exit 1
-[[ $tag =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || uerr "--tag is required (e.g. tlania-0.1.0-alpha.1-rc1)"
+[[ $tag =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || uerr "--tag is required (e.g. tlania-0.1.0-alpha.3-rc1)"
 [ -z "$from" ] || [[ $from =~ ^[1-9a-z]+$ ]] || uerr "malformed --from-stage '$from'"
 
 GIT_URL=${TLANIA_FZ_GIT_BASE:-https://github.com/tlaniapbx}/tlania-distro.git

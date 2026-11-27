@@ -90,7 +90,7 @@ esta línea).
 ## Cómo llega un arreglo a `tlania-13-testing`
 
 1. Commit en el repositorio del componente; el CI `deb13` construye el paquete y pasa sus pruebas.
-2. Etiqueta con el nombre de la versión en los 22 repositorios de código (`v0.1.0-alpha.1`, `tlania-0.1.0-alpha.1-rc1`).
+2. Etiqueta con el nombre de la versión en los 22 repositorios de código (`v0.1.0-alpha.3`, `tlania-0.1.0-alpha.3-rc1`).
 3. El flujo de publicación (`.github/workflows/release.yml`), iniciado a mano: comprueba que cada etiqueta
    tiene una ejecución `deb13` correcta, verifica las sumas de los artefactos, firma la instantánea nueva
    y la prueba en un Debian 13 limpio.

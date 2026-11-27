@@ -3,8 +3,8 @@
 #
 #   sbom.sh <packages.tsv> [output.spdx.json]
 #
-# Default output: ./tlania-0.1.0-alpha.1-amd64.spdx.json (document name = TLANIA_ISO_NAME,
-# default tlania-0.1.0-alpha.1-amd64). packages.tsv (written by the ISO build, T17.1): one row per
+# Default output: ./tlania-0.1.0-alpha.3-amd64.spdx.json (document name = TLANIA_ISO_NAME,
+# default tlania-0.1.0-alpha.3-amd64). packages.tsv (written by the ISO build, T17.1): one row per
 # binary package, tab-separated: name, version, origin (debian | debian-security | tlania),
 # sha256 of the .deb, source package, source version; lines starting with # are comments.
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 die() { echo "sbom.sh: $*" >&2; exit 1; }
 [ $# -eq 1 ] || [ $# -eq 2 ] || die "usage: sbom.sh <packages.tsv> [output.spdx.json]"
 tsv=$1
-name=${TLANIA_ISO_NAME:-tlania-0.1.0-alpha.1-amd64}
+name=${TLANIA_ISO_NAME:-tlania-0.1.0-alpha.3-amd64}
 out=${2:-$name.spdx.json}
 [ -f "$tsv" ] || die "not found: $tsv"
 [[ $name =~ ^[A-Za-z0-9._-]+$ ]] || die "invalid TLANIA_ISO_NAME"

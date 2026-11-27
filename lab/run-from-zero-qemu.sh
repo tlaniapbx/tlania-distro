@@ -18,7 +18,7 @@
 #               lab-only-SHA256SUMS
 #   6 stop      lab/qemu-builder.sh stop (also after a failed step; --keep leaves it running)
 #
-#   --tag TAG        rc tag to build (tlania-0.1.0-alpha.1-rc1)
+#   --tag TAG        rc tag to build (tlania-0.1.0-alpha.3-rc1)
 #   --repo URL|DIR   where the tag is cloned from (a local repository is accepted for dry runs)
 #   --out DIR        results (default $TLANIA_LAB/from-zero-qemu/<UTC stamp>-TAG)
 #   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
@@ -60,7 +60,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-[[ $tag =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || uerr "--tag is required (e.g. tlania-0.1.0-alpha.1-rc1)"
+[[ $tag =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || uerr "--tag is required (e.g. tlania-0.1.0-alpha.3-rc1)"
 [ -z "$from" ] || [[ $from =~ ^[1-9a-z]+$ ]] || uerr "malformed --from-stage '$from'"
 [ -z "$to" ] || [[ $to =~ ^[1-8]$ ]] || uerr "--to-stage must be 1-8"
 [ -z "$to" ] || [ -z "$from" ] || ! [[ $from =~ ^[0-9]+$ ]] || [ "$from" -le "$to" ] || uerr "--from-stage after --to-stage"

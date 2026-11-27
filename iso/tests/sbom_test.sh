@@ -34,9 +34,9 @@ if [ ! -f "$srcl" ]; then bad "iso/sources-list.sh exists"; fi
 
 # --- SBOM ------------------------------------------------------------------------------------
 (cd "$W" && SOURCE_DATE_EPOCH=1795300000 bash "$sbom" packages.tsv) > "$W/sbom.log" 2>&1; rc=$?
-out=$W/tlania-0.1.0-alpha.1-amd64.spdx.json
-if [ $rc -eq 0 ] && [ -s "$out" ]; then ok "sbom.sh packages.tsv -> tlania-0.1.0-alpha.1-amd64.spdx.json"
-else bad "sbom.sh packages.tsv -> tlania-0.1.0-alpha.1-amd64.spdx.json (rc=$rc)"; cat "$W/sbom.log"; fi
+out=$W/tlania-0.1.0-alpha.3-amd64.spdx.json
+if [ $rc -eq 0 ] && [ -s "$out" ]; then ok "sbom.sh packages.tsv -> tlania-0.1.0-alpha.3-amd64.spdx.json"
+else bad "sbom.sh packages.tsv -> tlania-0.1.0-alpha.3-amd64.spdx.json (rc=$rc)"; cat "$W/sbom.log"; fi
 
 py() { python3 -I -c "$1" "$out"; }
 if py 'import json,sys; json.load(open(sys.argv[1]))' 2>/dev/null; then ok "valid JSON"; else bad "valid JSON"; fi
@@ -44,7 +44,7 @@ if py '
 import json, sys
 d = json.load(open(sys.argv[1]))
 assert d["spdxVersion"] == "SPDX-2.3" and d["dataLicense"] == "CC0-1.0" and d["SPDXID"] == "SPDXRef-DOCUMENT"
-assert d["name"] == "tlania-0.1.0-alpha.1-amd64"
+assert d["name"] == "tlania-0.1.0-alpha.3-amd64"
 assert d["documentNamespace"].startswith("https://")
 assert d["creationInfo"]["created"] == "2026-11-21T22:26:40Z", d["creationInfo"]["created"]
 assert any(c.startswith("Tool: ") for c in d["creationInfo"]["creators"])
@@ -87,7 +87,7 @@ if (cd "$W" && bash "$sbom" quote.tsv "$W/q.json") >/dev/null 2>&1; then bad "a 
 else ok "a name outside the Debian package charset is refused"; fi
 
 # --- SOURCES.md --------------------------------------------------------------------------------
-TLANIA_TAG=v0.1.0-alpha.1 bash "$srcl" "$W/packages.tsv" > "$W/SOURCES.md" 2> "$W/srcl.err"; rc=$?
+TLANIA_TAG=v0.1.0-alpha.3 bash "$srcl" "$W/packages.tsv" > "$W/SOURCES.md" 2> "$W/srcl.err"; rc=$?
 if [ $rc -eq 0 ] && [ -s "$W/SOURCES.md" ]; then ok "sources-list.sh packages.tsv -> SOURCES.md"; else bad "sources-list.sh (rc=$rc)"; cat "$W/srcl.err"; fi
 tr=$(grep -cE '^\| [a-z0-9]' "$W/SOURCES.md")
 if [ "$tr" = "$rows" ]; then ok "one table row per binary ($rows)"; else bad "one table row per binary (rows=$rows, table=$tr)"; fi
@@ -97,8 +97,8 @@ if grep -qF 'https://snapshot.debian.org/package/vim/2%3A9.1.1230-2%2Bdeb13u2/' 
    && grep -qF 'https://sources.debian.org/src/glib2.0/2.84.4-3~deb13u5/' "$W/SOURCES.md"; then
     ok "Debian rows point at sources.debian.org and snapshot.debian.org for that exact version"
 else bad "Debian rows point at the Debian source archive and snapshot service"; fi
-if grep -qF 'https://github.com/tlaniapbx/tlaniaPBX/tree/v0.1.0-alpha.1' "$W/SOURCES.md" \
-   && grep -qF 'https://github.com/tlaniapbx/tlania-asterisk/tree/v0.1.0-alpha.1' "$W/SOURCES.md" \
+if grep -qF 'https://github.com/tlaniapbx/tlaniaPBX/tree/v0.1.0-alpha.3' "$W/SOURCES.md" \
+   && grep -qF 'https://github.com/tlaniapbx/tlania-asterisk/tree/v0.1.0-alpha.3' "$W/SOURCES.md" \
    && grep -qF 'tlania-13-testing' "$W/SOURCES.md"; then
     ok "Tlania rows point at the suite and the tagged repository"
 else bad "Tlania rows point at the suite and the tagged repository"; fi

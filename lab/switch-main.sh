@@ -48,7 +48,7 @@
 #   --components FILE   repository list (default repo/components.list of this tlania-distro)
 #   --remote NAME       remote to read and push (default official)
 #   --out FILE          rc commits file (default lab/rc-commits.tsv)
-#   --rc NAME           rc tag (default tlania-0.1.0-alpha.1-rc1)
+#   --rc NAME           rc tag (default tlania-0.1.0-alpha.3-rc1)
 #   --token-file PATH   GitHub token file, read only by a one-shot git credential helper
 #                       (never printed, never in argv); without it git uses no credential and
 #                       never prompts
@@ -65,7 +65,7 @@ SM_WS=$(dirname "$SM_DIR")
 SM_COMPONENTS=$SM_DIR/repo/components.list
 SM_REMOTE=official
 SM_OUT=$SM_DIR/lab/rc-commits.tsv
-SM_RC=tlania-0.1.0-alpha.1-rc1
+SM_RC=tlania-0.1.0-alpha.3-rc1
 SM_LSREMOTE=1
 SM_NET_TIMEOUT=${SWITCH_NET_TIMEOUT:-120}
 export GIT_TERMINAL_PROMPT=0 GIT_OPTIONAL_LOCKS=0
@@ -367,7 +367,7 @@ sm_rc_tag() {
     for r in $(sm_repos); do
         c=$(awk -F '\t' -v r="$r" -v t="$SM_RC" '$1 == r && $2 == t {print $3}' <<< "$rows")
         if [ "${RCT[$r]}" = "$c" ]; then sm_say "$r: $SM_RC already on $SM_REMOTE (done)"; continue; fi
-        sm_tag "$r" "$SM_RC" "$c" "Tlania 0.1.0 alpha.1 release candidate 1" ||
+        sm_tag "$r" "$SM_RC" "$c" "Tlania 0.1.0 alpha.3 release candidate 1" ||
             { sm_err "stopped at $r ($SM_RC); re-run --rc-tag to resume"; return 1; }
         sm_say "$r: $SM_RC pushed at $c"
     done

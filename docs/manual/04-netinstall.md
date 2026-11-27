@@ -1,7 +1,7 @@
 # Netinstall: instalar sobre un Debian 13 existente
 
 El netinstall convierte un Debian 13 (trixie) amd64 recién instalado en una central Tlania
-0.1.0-alpha.2. Descarga los paquetes de Tlania de su repositorio APT firmado y los de Debian de los
+0.1.0-alpha.3. Descarga los paquetes de Tlania de su repositorio APT firmado y los de Debian de los
 espejos de Debian. Instala lo mismo que la ISO (el metapaquete `tlania`). Úselo cuando el proveedor
 de la máquina (nube, servidor privado virtual) solo ofrece imágenes de Debian.
 

@@ -7,56 +7,31 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 |---|---|---|---|---|---|---|
 | 13 | [phase-13-debian-foundation.md](phase-13-debian-foundation.md) | 4 | 29 | 29 | 100.0 | 0 |
 | 14 | [phase-14-platform-port.md](phase-14-platform-port.md) | 9 | 80 | 80 | 100.0 | 0 |
-| 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 127 | 128 | 99.2 | 1 |
+| 15 | [phase-15-deb-packaging.md](phase-15-deb-packaging.md) | 7 | 128 | 128 | 100.0 | 0 |
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
-| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 82 | 89 | 92.1 | 7 |
+| 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 10 | 87 | 11.5 | 77 |
-| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 36 | 89 | 40.4 | 53 |
-| all | | 55 | 561 | 699 | 80.3 | 138 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 25 | 87 | 28.7 | 62 |
+| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
+| all | | 55 | 587 | 700 | 83.9 | 113 |
 
-Totals: 55 tasks, 699 checkboxes, 561 done.
+Totals: 55 tasks, 700 checkboxes, 587 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
 ## Phase 14: 80/80 (100.0%), 0 open
 
-## Phase 15: 127/128 (99.2%), 1 open
-
-- Atribución y licencia: voz generada con ElevenLabs (voz propia de la cuenta del 
+## Phase 15: 128/128 (100.0%), 0 open
 
 ## Phase 16: 84/84 (100.0%), 0 open
 
-## Phase 17: 82/89 (92.1%), 7 open
-
-- Prueba `netinstall/tests/test-netinstall.sh` en el snapshot `clean` del LXC/VM d
-- Base de QEMU: la netinst sin modificar arrancada con su kernel e initrd y un pre
-- Verificar: ejecución 1 OK, ejecución 2 sin cambios, comprobaciones del invitado 
-- La misma instalación dirigida en el laboratorio Proxmox (VM 200-249 mediante las
-- Detalles de la fila del laboratorio: la ISO y la imagen `TLANIAANS` subidas a `s
-- Verificar: 20 resúmenes terminan en `result GREEN`; una fila en rojo se corrige 
-- Tabla de archivos que coincide con el árbol después de esta fase; las líneas de 
+## Phase 17: 89/89 (100.0%), 0 open
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 10/87 (11.5%), 77 open
+## Phase 19: 25/87 (28.7%), 62 open
 
-- Arranque de sesión hecho exactamente como en `proxmox/docs/integration-claude-co
-- Cada VMID que esta sesión vaya a crear, arrancar, detener, tomar snapshot, rever
-- Comprobación negativa observada una vez por sesión: `lab_vmid_ok 199`, `lab_vmid
-- Las VM 100-199 y los CT 9000-9001 nunca se nombran en ningún comando (ni siquier
-- La PBX de producción, la pasarela y la VM de referencia nunca se contactan (ni p
-- Secretos solo mediante `pve_auth_header` / `pve_ssh` de `<home>/pve.env`; 
-- Operaciones destructivas (detener, revertir, borrar, borrar disco) solo sobre re
-- El mapeo de la TDM410 `tlania-tdm410` está asignado a una sola VM a la vez; nunc
-- Ninguna llamada a la RTPC: cada ejecución de la batería tiene `PSTN=0`; una prue
-- Después de la sesión: inventario "después" comparado con el "antes" (solo cambia
-- Todos los repositorios: `main` conmutada (precondición de T19.1 más abajo)
-- Comprobación previa, de solo lectura, una tabla para los 21 repositorios de códi
-- Etiqueta `main-before-debian13` sobre el `origin/main` actual de los 21 reposito
-- `main` avanzada en modo fast-forward a `debian13` en los 21 repositorios en una 
-- CI en verde en `main` en todas partes; los checkouts de repositorios hermanos me
-- Etiqueta `tlania-0.1.0-alpha.1-rc1` (anotada) en los 22 repositorios; `lab/rc-co
+- Etiqueta `tlania-0.1.0-alpha.3-rc1` (anotada) en los 22 repositorios; `lab/rc-co
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
 - Evaluación de gentle-ai con `--escalate-item 3` sobre el commit de tlania-distro
 - Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run lis
@@ -119,16 +94,13 @@ Totals: 55 tasks, 699 checkboxes, 561 done.
 - Lista final de límites conocidos (entrada de las notas de la versión)
 - Laboratorio limpio: solo cambiaron los VMID asignados; limpiezas informadas
 
-## Phase 20: 36/89 (40.4%), 53 open
+## Phase 20: 39/90 (43.3%), 51 open
 
 - Condiciones de salida de la Fase 19
 - Respuestas pendientes del usuario: U7 (hacerlo público) en T20.6; comunicación a
 - Entradas presentes: `docs/installer/results.md` reescrito (T17.5, T19.6), `docs/
-- Requisitos: x86-64-v1 o más reciente (la tabla de evidencia de T19.6), RAM/disco
-- Instalación desde la ISO (pantallas de d-i, atendida y con el disco de respuesta
 - Verificar: `ls docs/manual/07-*` muestra solo `07-migracion-desde-issabel.md`; `
 - Verificar: `grep -rn '<<' docs/manual` → ninguna coincidencia; cada comando en b
-- Sección por sección: resumen en inglés y "Qué es Tlania" (base Debian 13); fila 
 - AGPL §13: el enlace del pie "Código fuente / Source code" de las páginas de admi
 - Tabla de versiones leída de los artefactos publicados, no escrita a mano: `packa
 - Marcadores que se completan en T20.7: fecha de publicación, URL de descarga, SHA
@@ -149,16 +121,17 @@ Totals: 55 tasks, 699 checkboxes, 561 done.
 - Un verificador independiente vuelve a ejecutar T20.5a/b a partir de los comandos
 - Evaluación de gentle-ai con `--escalate-item 2` sobre los commits de la auditorí
 - Verificar: informe de auditoría adjunto al log del índice
-- Congelación: ningún push entre los commits auditados y el cambio; `git ls-remote
+- Congelación: ningún push entre los commits auditados y el cambio. El informe de 
 - Presentar el resultado de la auditoría y la lista de repositorios; esperar la au
 - La presentación es una única pregunta bloqueante (U7) con: los 23 repositorios, 
-- Antes del cambio, por repositorio: escaneo de secretos y protección de push habi
+- Antes del cambio, en todos los repositorios: permisos de Actions `contents: read
 - Cambiar la visibilidad; quitar las claves de despliegue; CI con checkouts normal
 - Orden del cambio: tlania-framework y tlania-email_admin (hermanos que leen otras
-- CI después del cambio: claves de despliegue y los dos secretos de claves de desp
+- Pendiente (T20.6/T20.7): `tlaniapbx/tlania-repo` no existe en GitHub (API 404) y
+- CI después del cambio: las claves de despliegue (8 en total) y los secretos `*_D
 - Verificar: el clonado anónimo funciona; CI en verde después del cambio
 - Verificar (exacto): para cada uno de los 23 repositorios, `git -c credential.hel
-- Etiquetas firmadas `v0.1.0-alpha.1` en todos los repositorios (mismos commits qu
+- Etiquetas firmadas `v0.1.0-alpha.3` en todos los repositorios (mismos commits qu
 - Prueba de mismo commit: en los 21 repositorios de código `git diff <last rc> mai
 - Orden: etiquetar los 21 repositorios de código → ejecutar el flujo de trabajo de
 - Flujo de trabajo de publicación → publicar en `tlania-13-testing` (D21: ningún c

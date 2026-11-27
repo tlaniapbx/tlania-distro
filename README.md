@@ -7,7 +7,7 @@
 <p align="center">
   <strong>La central telefónica IP de código abierto, en español y lista para instalar.</strong><br>
   Basada en <strong>Issabel 5</strong> · Debian 13 · Asterisk 24 LTS · Software libre<br>
-  <strong>Versión 0.1.0-alpha.2 (alfa)</strong>
+  <strong>Versión 0.1.0-alpha.3 (alfa)</strong>
 </p>
 
 > **Versión alfa.** Tlania está en su primera etapa de pruebas: ya funciona de punta a
@@ -126,11 +126,11 @@ Tlania numera sus versiones con [Versionado Semántico](https://semver.org/lang/
   cambiar entre una versión y otra.
 - **Etapas antes de cada versión estable:** `alpha` (primeras pruebas, funciones todavía en
   cambio) → `beta` (funciones completas, se corrigen errores) → `rc` (candidata final) →
-  versión estable. Ejemplo: `0.1.0-alpha.2` < `0.1.0-beta.1` < `0.1.0-rc.1` < `0.1.0`.
+  versión estable. Ejemplo: `0.1.0-alpha.3` < `0.1.0-beta.1` < `0.1.0-rc.1` < `0.1.0`.
 - **1.0.0** será la primera versión estable, recomendada para producción.
 
 En los paquetes del sistema la etapa se escribe con tilde, como manda Debian
-(`0.1.0~alpha2`), para que la versión estable `0.1.0` siempre se instale como actualización.
+(`0.1.0~alpha3`), para que la versión estable `0.1.0` siempre se instale como actualización.
 
 ## Basado en Issabel 5
 

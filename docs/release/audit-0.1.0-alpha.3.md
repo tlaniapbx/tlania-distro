@@ -1,4 +1,4 @@
-# Pre-publication audit 0.1.0-alpha.1 on the rewritten history (T20.5)
+# Pre-publication audit 0.1.0-alpha.3 on the rewritten history (T20.5)
 
 Task T20.5 of `odd/tasks/tlania-debian13/phase-20-publication.md`, read-only pass on the history
 rewritten on 2026-11-23 (L169, L176; independently verified in L171, L177). Date: 2026-11-23.

@@ -21,18 +21,18 @@ describe los scripts.
 ## Uso
 
 ```bash
-lab/run-from-zero.sh --tag tlania-0.1.0-alpha.1-rc1 --dry-run            # plan, sin red
+lab/run-from-zero.sh --tag tlania-0.1.0-alpha.3-rc1 --dry-run            # plan, sin red
 printf '%s\n' "$GITHUB_API_KEY" |
-  lab/run-from-zero.sh --tag tlania-0.1.0-alpha.1-rc1 --token-stdin --upload-iso
+  lab/run-from-zero.sh --tag tlania-0.1.0-alpha.3-rc1 --token-stdin --upload-iso
 lab/compare-rc.sh <dir-desde-cero> <dir-rc> docs/release/from-zero-rc1.md
 
 # constructor QEMU local (fase 19, L163)
 lab/qemu-builder.sh create --netinst <dl>/debian-13.8.0-amd64-netinst.iso \
   --cd-keyring <clave-cd-debian.gpg>                                    # una vez, ~5 min
-lab/run-from-zero-qemu.sh --tag tlania-0.1.0-alpha.1-rc1 --dry-run      # plan
+lab/run-from-zero-qemu.sh --tag tlania-0.1.0-alpha.3-rc1 --dry-run      # plan
 lab/run-from-zero-qemu.sh --tag <tag> --repo <clon-local> --to-stage 2  # prueba del camino
 printf '%s\n' "$GITHUB_API_KEY" |
-  lab/run-from-zero-qemu.sh --tag tlania-0.1.0-alpha.1-rc1 --token-stdin --fetch-iso
+  lab/run-from-zero-qemu.sh --tag tlania-0.1.0-alpha.3-rc1 --token-stdin --fetch-iso
 ```
 
 El constructor QEMU vive en `<home>/fz-qemu` (`TLANIA_FZ_QEMU_DIR`; nunca dentro de un

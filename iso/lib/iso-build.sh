@@ -297,8 +297,8 @@ EOF
 deb_field() { dpkg-deb -f "$1" "$2" 2>/dev/null; }
 
 # product_version DEBVER: the product version of a tlania-release Debian version (FX-61), the
-# spelling of the release tags (TAG_RE in .github/workflows/release.yml): 0.1.0~alpha2 ->
-# 0.1.0-alpha.2, ~betaN -> -beta.N, ~rcN -> -rcN; an epoch is dropped. Anything else dies.
+# spelling of the release tags (TAG_RE in .github/workflows/release.yml): 0.1.0~alpha3 ->
+# 0.1.0-alpha.3, ~betaN -> -beta.N, ~rcN -> -rcN; an epoch is dropped. Anything else dies.
 product_version() {
     local v=${1#*:}
     [[ $1 == *:* ]] || v=$1

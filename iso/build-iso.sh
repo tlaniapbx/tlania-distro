@@ -10,8 +10,8 @@
 #   --out DIR          output: tlania-<version>-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
 #                      packages.tsv, netinst-packages.tsv, SOURCES.md, the SPDX SBOM and
 #                      build.log; <version> is the
-#                      product version of the tlania-release package in --repo (0.1.0~alpha2
-#                      -> 0.1.0-alpha.2, the spelling of the release tags)
+#                      product version of the tlania-release package in --repo (0.1.0~alpha3
+#                      -> 0.1.0-alpha.3, the spelling of the release tags)
 #   --keys DIR         signing subkey: tlania-signing-subkey-secret.asc + passphrase.txt. Read
 #                      on the host only (throwaway GNUPGHOME, shredded on exit); never mounted
 #                      into a container, never on a command line.
