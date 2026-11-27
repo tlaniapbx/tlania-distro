@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2015  # ok/bad always return 0
 # closure_test.sh: the dependency closure checks of iso/build-iso.sh (T17.1b), on fixtures.
 # No network, no root: tiny .deb files built with dpkg-deb, a local repository, apt in an
 # unprivileged state tree (apt_root_init). Needs bash, apt, dpkg-deb, dpkg-scanpackages.

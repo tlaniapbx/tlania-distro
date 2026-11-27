@@ -41,6 +41,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 usage() { sed -n '2,/^set -uo/p' "$0" | sed '$d; /^set +x/d; s/^# \{0,1\}//'; }
 uerr() { printf 'run-from-zero-qemu: %s\n' "$*" >&2; usage >&2; exit 2; }
+# shellcheck disable=SC2317  # only called from the step_* functions, run indirectly
 err() { printf 'run-from-zero-qemu: %s\n' "$*" >&2; }
 
 tag='' repo='' out='' token_stdin=0 from='' to='' fetch=0 keep=0 dry=0
@@ -100,6 +101,7 @@ if [ "$token_stdin" = 1 ]; then
 fi
 clone=$out/src/tlania-distro
 
+# shellcheck disable=SC2317  # called indirectly: "step_$s" in the step loop
 step_clone() {
     local head want
     mkdir -p "$out/src"
@@ -112,10 +114,12 @@ step_clone() {
     [ -f "$clone/lab/from-zero.sh" ] || { err "$tag has no lab/from-zero.sh"; return 1; }
     echo "run-from-zero-qemu: $tag = $head"
 }
+# shellcheck disable=SC2317  # called indirectly: "step_$s" in the step loop
 step_rollback() { bash "$BUILDER" revert && bash "$BUILDER" start; }
 
 # The guest program (not secret) travels base64-encoded in the ssh argument; the ssh stdin is
 # the token line (empty without --token-stdin) followed by the tar stream of the clone.
+# shellcheck disable=SC2317  # called indirectly: "step_$s" in the step loop
 step_guest() {
     local payload
     payload=$(base64 -w0 <<'GUEST'
@@ -168,6 +172,7 @@ step_results() {
         tar -C "$out" -xf "$out/run.tar"
 }
 
+# shellcheck disable=SC2317  # called indirectly: "step_$s" in the step loop
 step_iso() {
     local iso sum
     iso=$(bash "$BUILDER" ssh "cd '$GW/run/iso' && ls tlania-*-lab-only-amd64.iso" | head -1)

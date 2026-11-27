@@ -94,6 +94,7 @@ backup_phase() {
     [ -n "$sport" ] || { echo "backup-restore: no running source guest (qemu.pid) and no --src-port" >&2; exit 1; }
     local -a o; mapfile -t o < <(sshopts "$src" "$sport")
     sshs() { ssh -n "${o[@]}" root@127.0.0.1 "$@"; }
+    # shellcheck disable=SC2029  # the remote command line is built here on purpose
     sshi() { ssh "${o[@]}" root@127.0.0.1 "$@"; }
     sshs true || { echo "backup-restore: no SSH as root on the source (port $sport)" >&2; exit 1; }
     local keep="" t0 rc name sum
@@ -136,6 +137,7 @@ backup_phase() {
 }
 
 restore_phase() {
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -r "$bk/facts.txt" ] && [ -r "$bk/backup-file.txt" ] || { echo "backup-restore: no backup in $bk: run --phase backup first" >&2; exit 1; }
     local name; name=$(cat "$bk/backup-file.txt")
     [ -r "$bk/$name" ] || { echo "backup-restore: $bk/$name missing" >&2; exit 1; }
@@ -143,6 +145,7 @@ restore_phase() {
     [ -n "$dport" ] || { echo "backup-restore: no running target guest (qemu.pid) and no --dst-port" >&2; exit 1; }
     local -a o; mapfile -t o < <(sshopts "$dst" "$dport")
     sshs() { ssh -n "${o[@]}" root@127.0.0.1 "$@"; }
+    # shellcheck disable=SC2029  # the remote command line is built here on purpose
     sshi() { ssh "${o[@]}" root@127.0.0.1 "$@"; }
     sshs true || { echo "backup-restore: no SSH as root on the target (port $dport)" >&2; exit 1; }
     local out t0 rc n need
@@ -220,5 +223,6 @@ case $phase in
     backup) backup_phase || rc=1 ;;
     restore) restore_phase || rc=1 ;;
 esac
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -z "$failed" ] && [ "$rc" = 0 ] || { note "BACKUP-RESTORE: FAIL (${failed# })"; exit 1; }
 note "BACKUP-RESTORE: PASS (phase $phase)"

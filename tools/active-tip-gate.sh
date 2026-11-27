@@ -35,6 +35,7 @@ while [ $# -gt 0 ]; do
         *) dirs+=("$1"); shift ;;
     esac
 done
+# shellcheck disable=SC2015  # C must run when either test fails
 [ ${#dirs[@]} -gt 0 ] && [ -n "$classes" ] || usage
 if [ -z "$terms" ]; then echo "active-tip-gate: --terms FILE is required" >&2; exit 2; fi
 

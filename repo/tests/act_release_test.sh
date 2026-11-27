@@ -15,9 +15,11 @@ if [ ! -f "$act" ]; then
 fi
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
+# shellcheck disable=SC2120  # extra flags are optional; most calls pass none
 plan() { python3 "$act" --plan --tag v0 --artifacts "$W/none" --work "$W/work" --log "$W/log" "$@"; }
 
 # the real workflow: every construct known, exactly the one network step substituted
+# shellcheck disable=SC2119  # plan takes no script arguments
 if plan > "$W/plan" 2> "$W/plan.err"; then ok "--plan of release.yml exits 0"
 else bad "--plan of release.yml exits 0"; cat "$W/plan.err"; fi
 n=$(grep -c $'\tSUBSTITUTED\t' "$W/plan")

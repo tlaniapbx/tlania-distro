@@ -102,6 +102,7 @@ REMOTE
 # remote payload (not secret) is carried base64-encoded in the ssh argument,
 # staged in tmpfs (RAM, never the guest disk) and removed by an EXIT trap.
 if [ "$do_git_check" = 1 ]; then
+    # shellcheck disable=SC2016  # a literal command line shown to the user
     [ ! -t 0 ] || lab_die 'git-check needs the GitHub token on stdin: printf "%s\n" "$GITHUB_API_KEY" | lab/bootstrap-builder.sh VMID --force-owned git-check'
     check_payload=$(base64 -w0 <<'PAYLOAD'
 set -eu

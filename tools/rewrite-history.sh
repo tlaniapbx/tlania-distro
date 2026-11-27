@@ -373,6 +373,7 @@ py rules "$tmp" "$project_email" "$login_to" "$dir" "${repo_list[*]}" "${phone_i
 
 # ---- --rewrite ---------------------------------------------------------------------------------
 if [ "$do_rewrite" = 1 ]; then
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -n "$fr" ] && [ -x "$fr" ] || die "git-filter-repo not found (PATH, GIT_FILTER_REPO or ~/.local/bin)"
     mkdir -p "$dir/maps"
     for r in "${repo_list[@]}"; do

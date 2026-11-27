@@ -50,6 +50,7 @@ KH=$QDIR/run/known_hosts
 OVMF_CODE=${TLANIA_FZ_OVMF_CODE:-/usr/share/edk2/x64/OVMF_CODE.4m.fd}
 OVMF_VARS=${TLANIA_FZ_OVMF_VARS:-/usr/share/edk2/x64/OVMF_VARS.4m.fd}
 METHOD='netinst-kernel-initrd-url-preseed'
+# shellcheck disable=SC2015  # C must run when either test fails
 [[ $PORT =~ ^[0-9]+$ ]] && [ "$PORT" -ge 1024 ] && [ "$PORT" -le 65000 ] || uerr "TLANIA_FZ_QEMU_PORT must be 1024-65000"
 
 running() { local p; p=$(cat "$PIDF" 2>/dev/null) && [ -n "$p" ] && kill -0 "$p" 2>/dev/null; }
@@ -58,7 +59,9 @@ has_clean() { [ -f "$DISK" ] && qemu-img snapshot -l "$DISK" 2>/dev/null | awk '
 # guest_slot: at most TLANIA_FZ_QEMU_MAX_GUESTS tlania-* QEMU guests on this host, ours included
 guest_slot() {
     local n max=${TLANIA_FZ_QEMU_MAX_GUESTS:-2}
+    # shellcheck disable=SC2009  # anchored regex on the full argument list, timeout prefix included
     n=$(ps -eo args= | grep -cE '^(timeout [0-9]+ )?qemu-system[^ ]* .*-name tlania-')
+    # shellcheck disable=SC2009  # same match as above
     if ps -eo args= | grep -qE "^(timeout [0-9]+ )?qemu-system[^ ]* .*-name $NAME( |$)"; then
         die "a QEMU guest named $NAME is already running (not started by this pidfile?)"
     fi
@@ -117,6 +120,7 @@ cmd_create() {
     else
         xorriso -osirrox on -indev "$netinst" -extract /install.amd "$QDIR/boot/install.amd" 2> /dev/null
     fi
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -s "$QDIR/boot/install.amd/vmlinuz" ] && [ -s "$QDIR/boot/install.amd/initrd.gz" ] ||
         die "cannot extract install.amd/vmlinuz and initrd.gz from ${netinst##*/} (bsdtar or xorriso)"
 
@@ -231,7 +235,7 @@ cmd_stop() {
 
 cmd_status() {
     if running; then echo "running (pid $(cat "$PIDF"), ssh 127.0.0.1:$PORT)"; else echo stopped; fi
-    if has_clean; then echo "snapshot clean: yes ($(cat "$QDIR/builder.method" 2>/dev/null | cut -d' ' -f1-2))"; else echo "snapshot clean: no"; fi
+    if has_clean; then echo "snapshot clean: yes ($(cut -d' ' -f1-2 "$QDIR/builder.method" 2>/dev/null))"; else echo "snapshot clean: no"; fi
 }
 
 [ $# -ge 1 ] || uerr "a command is required"

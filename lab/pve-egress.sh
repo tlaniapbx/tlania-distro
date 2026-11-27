@@ -152,12 +152,14 @@ for w in $stages; do [[ $w =~ ^[a-z0-9]+$ ]] || die "--stages: bad stage '$w'"; 
 [ -n "${stages// /}" ] || die "--stages: give at least one stage"
 for w in $suites; do case $w in pages|funca|funcb|battery) ;; *) die "--suites: unknown suite '$w'" ;; esac; done
 [ -n "${suites// /}" ] || die "--suites: give at least one suite"
+# shellcheck disable=SC2015  # C must run when either test fails
 [ -r "$allow" ] && [ -f "$allow" ] || die "--allow: not a readable file"
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/root.pw" ] &&
     { [ -r "$run/media/firstboot.answers" ] || { [ -r "$run/admin.pw" ] && [ -r "$run/mariadb.pw" ]; }; }; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
 run=$(cd "$run" && pwd)
 P=$run/egress OUT=$run/egress.txt
+# shellcheck disable=SC2015  # C must run when either test fails
 [ ! -e "$P" ] && [ ! -e "$OUT" ] || die "egress/ or egress.txt exists in the run directory (each run needs its own)"
 command -v jq >/dev/null || die "missing tool: jq"
 # shellcheck source=lab/lib/from-zero-stages.sh

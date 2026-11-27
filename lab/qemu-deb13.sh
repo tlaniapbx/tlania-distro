@@ -158,6 +158,7 @@ case $action in
         accel=$(cat "$QEMU_DIR/run/accel-$g" 2>/dev/null || echo unknown)
         echo "accel: $accel"
         [ "$accel" = tcg ] || echo "WARNING: not TCG; flags below are only masked, newer instructions still execute (no CPU-level proof)"
+        # shellcheck disable=SC2016  # expanded by the guest shell
         guest_ssh "$g" 'grep -m1 "model name" /proc/cpuinfo;
                        flags=$(grep -m1 ^flags /proc/cpuinfo);
                        for f in sse4_2 popcnt ssse3; do

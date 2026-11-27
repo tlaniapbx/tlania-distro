@@ -70,6 +70,7 @@ verdict() {
 # --- T19.1 ------------------------------------------------------------------------------------
 row_t191() {
     local v=$root/t19.1/verify.tsv c=$root/t19.1/rc-commits.tsv bad n
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -f "$v" ] && [ -f "$c" ] || { verdict T19.1 MISSING "t19.1/verify.tsv or t19.1/rc-commits.tsv"; return; }
     n=$(awk -F'\t' 'NR > 1 && $1 != "" && $1 !~ /^#/' "$v" | wc -l)
     bad=$(awk -F'\t' -v tag="$tag" '
@@ -125,6 +126,7 @@ passes() { # the pass directories under t19.2, one per line
 }
 row_t192a() {
     local p n=0
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -d "$root/t19.2" ] && [ -n "$(passes)" ] || { verdict T19.2a MISSING "no t19.2/<vm>/pass-N"; return; }
     while IFS= read -r p; do
         [ -f "$p/stages.txt" ] && battery_ok "$p/stages.txt" && n=$((n + 1))
@@ -219,6 +221,7 @@ row_t194() {
 # --- T19.5 ------------------------------------------------------------------------------------
 row_t195() {
     local s=$root/t19.5/t195-summary.txt e=$root/t19.5/expected-export-digest.txt want got bad=""
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -f "$s" ] && [ -f "$e" ] || { verdict T19.5 MISSING "t19.5/t195-summary.txt or t19.5/expected-export-digest.txt"; return; }
     want=$(grep -oE '[0-9a-f]{64}' "$e" | head -n1)
     got=$(sed -nE 's/^PASS export-identity: sha256\(SHA256SUMS\)=([0-9a-f]{64}).*/\1/p' "$s" | head -n1)
@@ -236,6 +239,7 @@ row_t196() {
     [ -d "$root/t19.6" ] || { verdict T19.6 MISSING "no t19.6"; return; }
     for r in "$root"/t19.6/*/; do
         [ -d "$r" ] || continue
+        # shellcheck disable=SC2015  # C must run when either test fails
         [ -f "$r/summary.txt" ] && [ -f "$r/checks.txt" ] || { verdict T19.6 MISSING "t19.6/$(basename "$r")/summary.txt or checks.txt"; return; }
         n=$((n + 1))
         first=$(head -n1 "$r/summary.txt")
@@ -265,7 +269,9 @@ row_t197() {
         [ -f "$s/$f" ] || { verdict T19.7 MISSING "t19.7/$(basename "$s")/$f"; return; }
     done
     rs=$(newest "$root/t19.7" resilience) br=$(newest "$root/t19.7" backup-restore)
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -n "$rs" ] && [ -f "$rs/summary.txt" ] || { verdict T19.7 MISSING "no t19.7/resilience-<time>/summary.txt"; return; }
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -n "$br" ] && [ -f "$br/summary.txt" ] || { verdict T19.7 MISSING "no t19.7/backup-restore-<time>/summary.txt"; return; }
     n=$(( $(wc -l < "$s/soak.tsv") - 1 ))
     ms=$(sed -nE 's/^min_samples=([0-9]+)$/\1/p' "$s/rule.txt" | head -n1)

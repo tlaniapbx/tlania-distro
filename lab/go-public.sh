@@ -150,7 +150,7 @@ gp_list() { gp_api --paginate --slurp "$1" 2> "$GP_TMP/err" | jq -c "[.[].$2[]]"
 gp_repos() {
     local all r known
     all=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$GP_COMPONENTS")
-    known=$(tr -s ' \n' '\n\n' <<< "$GP_KNOWN" | grep -vx tlania-distro)
+    known=$(tr -s ' \n' '\n' <<< "$GP_KNOWN" | grep -vx tlania-distro)
     if [ "$(sort <<< "$all")" != "$(sort <<< "$known")" ]; then
         gp_err "$GP_COMPONENTS must list exactly the 22 Tlania code repositories, once each (no tlania-distro, tlania-repo, Biografia or any other name)"
         return 1
@@ -181,7 +181,7 @@ gp_write() {
         [[ $ep =~ ^repos/$GP_OWNER/([A-Za-z0-9._-]+)(/|$) ]] || { gp_err "refusing $m $ep (owner)"; return 1; }
         r=${BASH_REMATCH[1]}
         grep -qxF -- "$r" <<< "$GP_ORDER" || { gp_err "refusing $m $ep (not in the list)"; return 1; }
-        grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
+        grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
     fi
     gp_say "+ gh api -X $m $ep${*:+ $*}"
     gp_api -X "$m" "$ep" "$@" > /dev/null 2> "$GP_TMP/err" || { gp_err "$m $ep failed: $(head -c 300 "$GP_TMP/err")"; return 1; }
@@ -285,7 +285,7 @@ gp_scan_site() {
     if [ "$S_MAIN" = yes ]; then
         [ "$def" = main ] || b+="default branch $def, not main; "
         if j=$(gp_get "$ep/contents?ref=main"); then
-            x=$(jq -r '.[].name' <<< "$j" | grep -vxF -f <(tr -s ' \n' '\n\n' <<< "$GP_SITE_ROOT") | tr '\n' ' ' || true)
+            x=$(jq -r '.[].name' <<< "$j" | grep -vxF -f <(tr -s ' \n' '\n' <<< "$GP_SITE_ROOT") | tr '\n' ' ' || true)
             [ -z "$x" ] || b+="unexpected content: ${x% }; "
             jq -e '([.[].name] | index("debian")) and ([.[].name] | index("release-manifest.txt"))' > /dev/null <<< "$j" ||
                 b+="unexpected content: no APT tree (debian/, release-manifest.txt); "
@@ -312,7 +312,7 @@ GP_PENDING='PENDING (Pages/protection)'
 
 gp_count() { [ -n "$1" ] && grep -c . <<< "$1" || echo 0; }
 # gp_dksecs REPO: the sibling secret names REPO has (GP_SIBLING_SECRETS order); gp_sibsecs reads names on stdin
-gp_sibsecs() { grep -xF -f <(tr -s ' \n' '\n\n' <<< "$GP_SIBLING_SECRETS") || true; }
+gp_sibsecs() { grep -xF -f <(tr -s ' \n' '\n' <<< "$GP_SIBLING_SECRETS") || true; }
 gp_dksecs() { local n; for n in $GP_SIBLING_SECRETS; do grep -qxF -- "$n" <<< "${SECS[$1]}" && printf '%s\n' "$n"; done; return 0; }
 
 # gp_check: who the token is, then every repository; prints the table; returns 1 on a blocker
@@ -464,6 +464,7 @@ gp_verify() {
     fi
     [ -r "$f" ] || { echo "$r $k $id: archived file missing"; return; }
     [ "$(stat -c %s "$f")" != 0 ] || { echo "$r $k $id: archived file is empty"; return; }
+    # shellcheck disable=SC2015  # C must run when either test fails
     [[ $sz =~ ^[1-9][0-9]*$ ]] && [ "$(stat -c %s "$f")" = "$sz" ] || { echo "$r $k $id: size differs from MANIFEST ($sz)"; return; }
     h=$(timeout "$GP_TIMEOUT" sha256sum "$f" | cut -d' ' -f1)
     [ "$h" = "$want" ] || echo "$r $k $id: sha256 differs"
@@ -472,6 +473,7 @@ gp_verify() {
 gp_purge() {
     local r ep L id name created exp f h want bad='' nr=0 na=0 nrepo=0 got=0
     local M=$GP_ARCHIVE/MANIFEST.tsv
+    # shellcheck disable=SC2015  # C must run when either test fails
     [ -d "$GP_ARCHIVE" ] && [ -r "$M" ] && [ -w "$M" ] || { gp_err "no writable archive MANIFEST.tsv in $GP_ARCHIVE"; return 1; }
     [ "$(stat -c %a "$GP_ARCHIVE")" = 700 ] || { gp_err "$GP_ARCHIVE is not mode 0700"; return 1; }
     [ "$(head -1 "$M")" = "$(printf 'repo\tkind\tid\tname\tcreated_at\tsize\tsha256')" ] || { gp_err "unexpected MANIFEST.tsv header"; return 1; }
@@ -549,6 +551,7 @@ gp_purge() {
     for r in $GP_ORDER; do
         j=$(gp_get "repos/$GP_OWNER/$r/actions/runs?per_page=1" | jq -r .total_count) || j='?'
         h=$(gp_get "repos/$GP_OWNER/$r/actions/artifacts?per_page=1" | jq -r .total_count) || h='?'
+        # shellcheck disable=SC2015  # C must run when either test fails
         [ "$j" = 0 ] && [ "$h" = 0 ] || { left=1; gp_say "$r: still $j runs, $h artifacts (created after the listing?)"; }
     done
     [ "$left" = 0 ] || { gp_err "runs or artifacts remain; re-run --purge-actions"; return 1; }
@@ -691,6 +694,7 @@ gp_main() {
             --components) [ $# -ge 2 ] || gp_die2 "$1 needs a value"; GP_COMPONENTS=$2; shift ;;
             --archive) [ $# -ge 2 ] || gp_die2 "$1 needs a value"; GP_ARCHIVE=$2; shift ;;
             --token-file) [ $# -ge 2 ] || gp_die2 "$1 needs a value"
+                # shellcheck disable=SC2015  # C must run when either test fails
                 [ -r "$2" ] && [ -s "$2" ] || gp_die2 "token file not readable or empty"
                 [ "$(stat -c %a "$2")" = 600 ] || gp_die2 "token file must be mode 0600"; GP_TOKEN_FILE=$2; shift ;;
             -h | --help) gp_usage; exit 0 ;;
