@@ -33,7 +33,8 @@
 # tolerance 10 %, failed calls 0, successful calls >= 90 % of duration/period, failed units 0,
 # AppArmor denials 0, new PHP fatal errors 0, nft ruleset unchanged, logrotate required when
 # --duration >= 86400 (--logrotate yes|no overrides).
-# --print-rule prints the rule a run with these options would write and exits, contacting no guest.
+# --print-rule prints the rule a run with these options would write and exits, contacting no guest
+# (--run-dir and --ssh-port are not needed then).
 # Why the generator runs on the guest: QEMU's user-mode NIC forwards single TCP ports, not SIP
 # with RTP, and the host allows two Tlania guests at a time; on the guest SIPp reaches Asterisk on
 # 127.0.0.1:5060 exactly as the battery does. Its own RSS is not counted (only asterisk,
@@ -68,10 +69,15 @@ while [ $# -gt 0 ]; do
     esac
 done
 bad() { echo "soak: $*" >&2; exit 2; }
-for n in "$port" "$duration" "$interval" "$period" "$tol" ${minsamples:+"$minsamples"} ${final:+"$final"}; do
+# --print-rule contacts no guest, so it needs no --ssh-port (a given one is still checked)
+portarg=("$port")
+if [ "$printrule" = 1 ] && [ -z "$port" ]; then portarg=(); fi
+for n in "${portarg[@]}" "$duration" "$interval" "$period" "$tol" ${minsamples:+"$minsamples"} ${final:+"$final"}; do
     case $n in ''|*[!0-9]*) bad "--ssh-port, --duration, --interval, --period, --rss-tolerance, --min-samples and --final-window take whole numbers" ;; esac
 done
-[ "$interval" -gt 0 ] && [ "$period" -gt 0 ] && [ "$duration" -ge "$interval" ] || bad "--interval and --period must be > 0 and --duration >= --interval"
+if ! { [ "$interval" -gt 0 ] && [ "$period" -gt 0 ] && [ "$duration" -ge "$interval" ]; }; then
+    bad "--interval and --period must be > 0 and --duration >= --interval"
+fi
 # GUITEST extensions only (01_extensions.sh); 7904 is the lab's physical phone, never used
 case $caller in 7901|7902|7903|7905|7907) ;; *) bad "--caller must be a GUITEST extension made by the battery: 7901 7902 7903 7905 7907" ;; esac
 case $dial in ''|*[!0-9*#]*) bad "--dial takes digits, * and # only" ;; esac
