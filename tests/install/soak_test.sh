@@ -50,6 +50,8 @@ refuse "soak: caller 7904 refused" "GUITEST" --run-dir "$t/run" --ssh-port 1 --c
 refuse "soak: caller 1000 refused" "GUITEST" --run-dir "$t/run" --ssh-port 1 --caller 1000
 refuse "soak: outside number refused" "no trunk" --run-dir "$t/run" --ssh-port 1 --dial 5550100
 refuse "soak: missing run dir" "run-dir" --run-dir "$t/none" --ssh-port 1
+refuse "soak: guest run without --ssh-port refused" "ssh-port" --run-dir "$t/run"
+refuse "soak: non-numeric --ssh-port refused" "ssh-port" --run-dir "$t/run" --ssh-port x
 
 # 2. the printed rule
 rule24=$(bash "$d/lab/soak.sh" --run-dir "$t/run" --ssh-port 1 --print-rule 2>&1)
@@ -61,6 +63,14 @@ rule30=$(bash "$d/lab/soak.sh" --run-dir "$t/run" --ssh-port 1 --duration 1800 -
 for kv in min_samples=6 baseline_from=150 baseline_to=600 final_window=450 logrotate_required=0; do
     grep -qx "$kv" <<< "$rule30" && ok "30 min rule: $kv" || bad "30 min rule: $kv missing ($rule30)"
 done
+# --print-rule needs no guest option: same rule (comment lines carry the time) without --run-dir and --ssh-port
+keys() { grep -v '^#' <<< "$1"; }
+rulebare=$(PATH="$t/nossh:$PATH" bash "$d/lab/soak.sh" --print-rule 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(keys "$rulebare")" = "$(keys "$rule24")" ] && [ -n "$(keys "$rule24")" ] && ok "--print-rule alone: rc 0, same rule" ||
+    bad "--print-rule alone (rc $rc: $rulebare)"
+rulebare30=$(PATH="$t/nossh:$PATH" bash "$d/lab/soak.sh" --duration 1800 --print-rule 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(keys "$rulebare30")" = "$(keys "$rule30")" ] && [ -n "$(keys "$rule30")" ] && ok "--print-rule --duration 1800 alone: same rule" ||
+    bad "--print-rule --duration 1800 alone (rc $rc: $rulebare30)"
 [ ! -e "$t/ssh-called" ] && ok "--print-rule contacts no guest" || bad "--print-rule called ssh"
 
 # 3. sampling format
