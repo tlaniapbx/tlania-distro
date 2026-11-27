@@ -10,6 +10,7 @@
 # layout. Returns 1 (reason on stderr) on any mismatch, 2 when DIR is not an export.
 t195_export_identity() {
     local d=$1 listed present
+    # shellcheck disable=SC2015  # the || branch is meant for either test failing
     [ -d "$d" ] && [ -r "$d/SHA256SUMS" ] || { echo "not an export directory (no SHA256SUMS): $d" >&2; return 2; }
     listed=$(sed -E 's/^[0-9a-f]{64} [ *]//; s#^\./##' "$d/SHA256SUMS" | LC_ALL=C sort)
     present=$(cd "$d" && find . -type f ! -path ./SHA256SUMS | sed 's#^\./##' | LC_ALL=C sort)

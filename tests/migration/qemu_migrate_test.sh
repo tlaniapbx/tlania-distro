@@ -29,14 +29,14 @@ E=$W/exp; mkexp "$E"
 id=$(t195_export_identity "$E" 2> /dev/null); rc=$?
 t "identity: intact export rc 0" test "$rc" = 0
 t "identity: is sha256 of SHA256SUMS" test "$id" = "$(sha256sum < "$E/SHA256SUMS" | cut -d' ' -f1)"
-t "check_identity: PASS on the recorded digest" sh -c '. "$1"; t195_check_identity "$2" "$3" | grep -q "^PASS export-identity"' _ "$repo/lab/lib/migrate.sh" "$E" "$id"
-t "check_identity: FAIL on another digest" sh -c '. "$1"; ! t195_check_identity "$2" "$3" | grep -q "^PASS"' _ "$repo/lab/lib/migrate.sh" "$E" "$(printf '0%.0s' $(seq 64))"
+t "check_identity: PASS on the recorded digest" bash -c '. "$1"; t195_check_identity "$2" "$3" | grep -q "^PASS export-identity"' _ "$repo/lab/lib/migrate.sh" "$E" "$id"
+t "check_identity: FAIL on another digest" bash -c '. "$1"; ! t195_check_identity "$2" "$3" | grep -q "^PASS"' _ "$repo/lab/lib/migrate.sh" "$E" "$(printf '0%.0s' $(seq 64))"
 cp -a "$E" "$W/x1"; echo extra > "$W/x1/files/extra.tar"
-t "identity: an unlisted file fails" sh -c '. "$1"; ! t195_export_identity "$2" 2>/dev/null' _ "$repo/lab/lib/migrate.sh" "$W/x1"
+t "identity: an unlisted file fails" bash -c '. "$1"; ! t195_export_identity "$2" 2>/dev/null' _ "$repo/lab/lib/migrate.sh" "$W/x1"
 cp -a "$E" "$W/x2"; rm "$W/x2/sqlite/acl.db"
-t "identity: a missing file fails" sh -c '. "$1"; ! t195_export_identity "$2" 2>/dev/null' _ "$repo/lab/lib/migrate.sh" "$W/x2"
+t "identity: a missing file fails" bash -c '. "$1"; ! t195_export_identity "$2" 2>/dev/null' _ "$repo/lab/lib/migrate.sh" "$W/x2"
 cp -a "$E" "$W/x3"; echo changed > "$W/x3/sqlite/acl.db"
-t "identity: a changed file fails" sh -c '. "$1"; ! t195_export_identity "$2" 2>/dev/null' _ "$repo/lab/lib/migrate.sh" "$W/x3"
+t "identity: a changed file fails" bash -c '. "$1"; ! t195_export_identity "$2" 2>/dev/null' _ "$repo/lab/lib/migrate.sh" "$W/x3"
 mkdir -p "$W/x4"
 t195_export_identity "$W/x4" 2> /dev/null; t "identity: no SHA256SUMS rc 2" test $? = 2
 
@@ -47,15 +47,15 @@ printf 'TLANIA_MARIADB_PASSWORD=db1\nTLANIA_ADMIN_PASSWORD=target\nX=1\n' > "$W/
 t "answers_admin: admin replaced, the rest kept" test "$(t195_answers_admin "$W/answers" 'src pw$1' | tr '\n' '|')" = 'TLANIA_MARIADB_PASSWORD=db1|TLANIA_ADMIN_PASSWORD=src pw$1|X=1|'
 
 printf '%s\n' 'GUI battery source: x' 'pages: PASS (RESUMEN: PASS=84 FAIL=0) [19s]' 'battery (02 03 05 06 11 10): PASS (== stages) [900s]' > "$W/st1"
-t "pages: 84/0 PASS" sh -c '. "$1"; t195_pages_verdict "$2" 84 | grep -q "^PASS pages: 84/0"' _ "$repo/lab/lib/migrate.sh" "$W/st1"
-t "pages: another count FAILs" sh -c '. "$1"; t195_pages_verdict "$2" 85 | grep -q "^FAIL pages"' _ "$repo/lab/lib/migrate.sh" "$W/st1"
+t "pages: 84/0 PASS" bash -c '. "$1"; t195_pages_verdict "$2" 84 | grep -q "^PASS pages: 84/0"' _ "$repo/lab/lib/migrate.sh" "$W/st1"
+t "pages: another count FAILs" bash -c '. "$1"; t195_pages_verdict "$2" 85 | grep -q "^FAIL pages"' _ "$repo/lab/lib/migrate.sh" "$W/st1"
 printf '%s\n' 'pages: FAIL rc=1 (RESUMEN: PASS=83 FAIL=1) [19s]' > "$W/st2"
-t "pages: a FAIL line FAILs" sh -c '. "$1"; t195_pages_verdict "$2" 84 | grep -q "^FAIL pages: 83/1"' _ "$repo/lab/lib/migrate.sh" "$W/st2"
+t "pages: a FAIL line FAILs" bash -c '. "$1"; t195_pages_verdict "$2" 84 | grep -q "^FAIL pages: 83/1"' _ "$repo/lab/lib/migrate.sh" "$W/st2"
 t "stage_line: the battery line" test "$(t195_stage_line "$W/st1" battery | cut -c1-30)" = "battery (02 03 05 06 11 10): P"
 printf 'guitest-guard: 0\n' > "$W/g0"; printf 'foreign: extensions 7901\nguitest-guard: 1\n' > "$W/g1"
-t "guard_verdict: 0 collisions PASS" sh -c '. "$1"; t195_guard_verdict "$2" 0 | grep -q "^PASS"' _ "$repo/lab/lib/migrate.sh" "$W/g0"
-t "guard_verdict: a collision FAILs and names it" sh -c '. "$1"; t195_guard_verdict "$2" 1 | grep -q "^FAIL guitest-guard: 1 .*extensions 7901"' _ "$repo/lab/lib/migrate.sh" "$W/g1"
-t "guard_verdict: guard not run FAILs" sh -c '. "$1"; t195_guard_verdict /nonexistent 0 | grep -q "^FAIL guitest-guard: not run"' _ "$repo/lab/lib/migrate.sh"
+t "guard_verdict: 0 collisions PASS" bash -c '. "$1"; t195_guard_verdict "$2" 0 | grep -q "^PASS"' _ "$repo/lab/lib/migrate.sh" "$W/g0"
+t "guard_verdict: a collision FAILs and names it" bash -c '. "$1"; t195_guard_verdict "$2" 1 | grep -q "^FAIL guitest-guard: 1 .*extensions 7901"' _ "$repo/lab/lib/migrate.sh" "$W/g1"
+t "guard_verdict: guard not run FAILs" bash -c '. "$1"; t195_guard_verdict /nonexistent 0 | grep -q "^FAIL guitest-guard: not run"' _ "$repo/lab/lib/migrate.sh"
 
 # the R9-R16 battery runs: 05:ivr must filter stage 05 to the IVR scenario (T05=ivr), mail and
 # portknock filter stage 11 (T11); rehearse.sh's "*:*:*" case swallowed "05:ivr:" (full stage 05)
@@ -105,10 +105,10 @@ EOF
     t "guard: a query that cannot run is rc 2, never a pass" test $? = 2
     STUB_DIR=$W/stub MARIADB=$W/mariadb-down bash "$here/guitest_guard.sh" "$R" > "$W/guard-down.txt" 2>&1; grc=$?
     t "guard: a query that cannot run prints no count line" sh -c '! grep -qx "guitest-guard: [0-9]*" "$1"' _ "$W/guard-down.txt"
-    t "verdict: the guard output of a failed query is a FAIL, never a PASS" sh -c '. "$1"; ! t195_guard_verdict "$2" "$3" > /dev/null' _ "$repo/lab/lib/migrate.sh" "$W/guard-down.txt" "$grc"
+    t "verdict: the guard output of a failed query is a FAIL, never a PASS" bash -c '. "$1"; ! t195_guard_verdict "$2" "$3" > /dev/null' _ "$repo/lab/lib/migrate.sh" "$W/guard-down.txt" "$grc"
     printf 'guitest-guard: 0\n' > "$W/guard-zero.txt"
-    t "verdict: a count of 0 with a non-zero rc is a FAIL" sh -c '. "$1"; ! t195_guard_verdict "$2" 2 > /dev/null' _ "$repo/lab/lib/migrate.sh" "$W/guard-zero.txt"
-    t "verdict: a count of 0 with rc 0 is a PASS" sh -c '. "$1"; t195_guard_verdict "$2" 0 > /dev/null' _ "$repo/lab/lib/migrate.sh" "$W/guard-zero.txt"
+    t "verdict: a count of 0 with a non-zero rc is a FAIL" bash -c '. "$1"; ! t195_guard_verdict "$2" 2 > /dev/null' _ "$repo/lab/lib/migrate.sh" "$W/guard-zero.txt"
+    t "verdict: a count of 0 with rc 0 is a PASS" bash -c '. "$1"; t195_guard_verdict "$2" 0 > /dev/null' _ "$repo/lab/lib/migrate.sh" "$W/guard-zero.txt"
 else
     echo "SKIP: guitest_guard.sh tests (no sqlite3)"
 fi
