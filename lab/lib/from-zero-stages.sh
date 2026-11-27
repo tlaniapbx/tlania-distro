@@ -432,11 +432,19 @@ fz_stage_seam() {
     chmod 755 "$c/usr/sbin/policy-rc.d"
     chroot "$c" apt-get update -qq 2>&1 | tee "$FZ_RUN/seam-apt-update.log"
     [ "${PIPESTATUS[0]}" = 0 ] || fz_fail "apt-get update failed"
+    # the package answers the ISO gives (its preseed includes this very file) and the
+    # netinstall applies: without them the chroot install is not the one the ISO makes
+    local answers=$FZ_DISTRO/iso/preseed/debconf-product.cfg
+    [ -s "$answers" ] || fz_fail "no package answers: $answers is missing or empty"
+    chroot "$c" debconf-set-selections < "$answers" || fz_fail "debconf-set-selections $answers in the chroot failed"
     chroot "$c" env DEBIAN_FRONTEND=noninteractive apt-get install -y tlania 2>&1 | tee "$FZ_RUN/seam-install.log"
     [ "${PIPESTATUS[0]}" = 0 ] || fz_fail "apt-get install tlania failed (seam-install.log)"
     # apt reports some errors and still exits 0 (the log it cannot write without /dev/pts)
     ! grep -E '^(W|E):' "$FZ_RUN/seam-apt-update.log" >&2 || fz_fail "apt-get update reported warnings or errors"
     ! grep -E '^E:' "$FZ_RUN/seam-install.log" >&2 || fz_fail "apt reported errors (seam-install.log)"
+    # dbconfig-common reaching for a database no install makes (the roundcube answer missed)
+    ! grep -E 'noninteractive fail|ERROR 2002' "$FZ_RUN/seam-install.log" >&2 ||
+        fz_fail "dbconfig-common tried a database in the chroot (seam-install.log); the answers of $answers did not apply"
     # shellcheck disable=SC2016  # dpkg-query format, not shell
     chroot "$c" dpkg-query -W -f='${db:Status-Abbrev}\t${Package}\t${Version}\n' > "$FZ_RUN/seam-dpkg.txt"
     ! grep -v '^ii ' "$FZ_RUN/seam-dpkg.txt" | grep . || fz_fail "packages not configured (seam-dpkg.txt)"
