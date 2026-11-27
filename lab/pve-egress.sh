@@ -3,6 +3,7 @@
 #
 #   lab/pve-egress.sh VMID --run-dir DIR [--suites "battery"]
 #                     [--stages "setup 00 01 02 03 04 05 06 11 10 09"] [--allow FILE]
+#                     [--tests-ref REF]
 #   lab/pve-egress.sh --print-sniffer      the guest program (below), for review
 #
 # DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
@@ -18,12 +19,15 @@
 #               `tcpdump -n` text form; the run waits for its `# ready` line, then makes the
 #               control query start.tlania-egress-control.invalid
 #   5 battery   SSH tunnel 127.0.0.1:(28000+VMID), lab/qemu-iso-stages.sh --run-dir DIR/egress
-#               --stages SUITES --battery STAGES with PSTN=0
+#               --stages SUITES --battery STAGES with PSTN=0; --tests-ref REF (default
+#               TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the battery at debian13) takes
+#               every suite from that revision (the rc tag)
 #   6 report    control query end.tlania-egress-control.invalid, sniffer stopped, capture
 #               fetched (DIR/egress/dns-capture.txt), names extracted with fz_dns_names
 #               (DIR/egress/dns-names.txt), compared with FILE through fz_egress_check
 #               (default lab/egress-allow-t19.3.txt), VM stopped
-# DIR/egress.txt: `vmid N`, `snapshot installed`, the battery lines, both control queries
+# DIR/egress.txt: `vmid N`, `snapshot installed`, the `tests-ref REF tlania-distro SHA ...` line
+# and the battery lines of DIR/egress/stages.txt, both control queries
 # (seen|missing), `name NAME allowed|own-host|OUTSIDE` per queried name (private reverse
 # lookups are only counted: they carry lab addresses), `outside N`, `result PASS|FAIL`.
 # PASS = both control queries captured and no name outside the list. Exit 0 on PASS with a
@@ -123,7 +127,7 @@ main()
 EOF
 }
 
-usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'pve-egress: %s\n' "$*" >&2; exit 2; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 
@@ -137,6 +141,7 @@ esac
 vmid=$1; shift
 lab_vmid_ok "$vmid" || exit 2
 run="" stages="setup 00 01 02 03 04 05 06 11 10 09" suites=battery allow=$here/egress-allow-t19.3.txt
+tests_ref=${TLANIA_TESTS_REF:-} tests_ref_set=${TLANIA_TESTS_REF:+1}
 while [ $# -gt 0 ]; do
     [ $# -ge 2 ] || die "$1 needs a value"
     case $1 in
@@ -144,6 +149,7 @@ while [ $# -gt 0 ]; do
         --stages) stages=$2 ;;
         --suites) suites=$2 ;;
         --allow) allow=$2 ;;
+        --tests-ref) tests_ref=$2; tests_ref_set=1 ;;
         *) die "unknown option: $1" ;;
     esac
     shift 2
@@ -152,6 +158,7 @@ for w in $stages; do [[ $w =~ ^[a-z0-9]+$ ]] || die "--stages: bad stage '$w'"; 
 [ -n "${stages// /}" ] || die "--stages: give at least one stage"
 for w in $suites; do case $w in pages|funca|funcb|battery) ;; *) die "--suites: unknown suite '$w'" ;; esac; done
 [ -n "${suites// /}" ] || die "--suites: give at least one suite"
+[ -z "$tests_ref_set" ] || lab_ref_ok "$tests_ref" || die "--tests-ref: bad revision"
 # shellcheck disable=SC2015  # C must run when either test fails
 [ -r "$allow" ] && [ -f "$allow" ] || die "--allow: not a readable file"
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/root.pw" ] &&
@@ -261,7 +268,8 @@ sleep "${LAB_TUNNEL_SETTLE:-3}"
 kill -0 "$tunnel" 2>/dev/null || { tunnel=""; red "tunnel on 127.0.0.1:$port failed"; }
 log "suites '$suites' (battery: $stages) through 127.0.0.1:$port into egress/"
 set +e
-PSTN=0 "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$port" --stages "$suites" --battery "$stages"
+PSTN=0 "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$port" --stages "$suites" --battery "$stages" \
+    ${tests_ref_set:+--tests-ref "$tests_ref"}
 src=$?
 set -e
 close_tunnel
@@ -335,6 +343,7 @@ result=PASS
 [ "$ctl_start" = seen ] && [ "$ctl_end" = seen ] && [ "$nout" = 0 ] || result=FAIL
 {
     head_lines
+    grep -a '^tests-ref ' "$P/stages.txt" 2>/dev/null | tail -n1 || true
     grep -aE '^[^:]+: (PASS|FAIL)' "$P/stages.txt" 2>/dev/null || true
     echo "battery $battery"
     echo "queries $(grep -c '? ' "$P/dns-capture.txt" || true)"

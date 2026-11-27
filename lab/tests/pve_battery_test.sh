@@ -78,11 +78,12 @@ cat > "$W/lab/qemu-iso-stages.sh" <<'EOF'
 #!/bin/bash
 # stub: records its arguments and PSTN, appends one line per suite like the real script
 echo "stages $* PSTN=${PSTN-unset}" >> "$FAKE_LOG"
-dir='' st='' bat=''
+dir='' st='' bat='' tr=''
 while [ $# -gt 0 ]; do
-    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; esac
+    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; --tests-ref) tr=$2 ;; esac
     shift 2
 done
+printf 'tests-ref %s tlania-distro %040d tlaniaPBX %040d tlania-security none\n' "${tr:-gui=HEAD,battery=debian13}" 1 2 >> "$dir/stages.txt"
 echo "battery source: tlaniaPBX debian13 0000000" >> "$dir/stages.txt"
 for s in $st; do
     n=$s; [ "$s" = battery ] && n="battery ($bat)"
@@ -216,6 +217,24 @@ reset
 FAKE_CURL_CODE=500 battery 206 --run-dir "$R" --pass 5; rc=$?
 [ "$rc" = 1 ] && [ "$(tail -1 "$R/pass-5/summary" 2>/dev/null)" = 'result RED' ] && ok "API failure: result RED, exit 1" || bad "API failure: result RED, exit 1 (rc $rc)"
 grep -q '^stages\|^ssh-tunnel' "$FAKE_LOG" && bad "API failure: no tunnel, no stages" || ok "API failure: no tunnel, no stages"
+
+# --- --tests-ref / TLANIA_TESTS_REF: passed to the stages, recorded in the summary -------------
+TREF=tlania-0.1.0-alpha.3-rc1
+grep -q '^tests-ref gui=HEAD,battery=debian13 ' "$R/pass-1/summary" && ok "default: the summary records the default sources" ||
+    bad "default: the summary records the default sources ($(cat "$R/pass-1/summary"))"
+reset
+battery 206 --run-dir "$R" --pass 16 --tests-ref "$TREF"; rc=$?
+[ "$rc" = 0 ] && grep -Eq "^stages --run-dir $R/pass-16 --ssh-port 28206 --stages battery --battery setup 00 01 02 03 04 05 06 11 10 09 --tests-ref $TREF PSTN=0$" "$FAKE_LOG" &&
+    ok "--tests-ref: passed to qemu-iso-stages.sh" || bad "--tests-ref passed (rc $rc: $(grep '^stages' "$FAKE_LOG"))"
+grep -q "^tests-ref $TREF tlania-distro " "$R/pass-16/summary" && ok "--tests-ref: the summary records the revision" || bad "--tests-ref recorded ($(cat "$R/pass-16/summary"))"
+reset
+TLANIA_TESTS_REF=$TREF battery 206 --run-dir "$R" --pass 27; rc=$?
+[ "$rc" = 0 ] && grep -Eq -- "--tests-ref $TREF PSTN=0$" "$FAKE_LOG" && ok "TLANIA_TESTS_REF: passed as --tests-ref" || bad "TLANIA_TESTS_REF ($(grep '^stages' "$FAKE_LOG"))"
+for r in '-x' 'a..b' 'a b' ''; do
+    reset
+    battery 206 --run-dir "$R" --pass 18 --tests-ref "$r"; rc=$?
+    [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$R/pass-18" ] && ok "--tests-ref '$r' refused before any API call" || bad "--tests-ref '$r' refused (rc $rc)"
+done
 
 # --- ShellCheck (the CI image has it) ------------------------------------------------------------
 if command -v shellcheck >/dev/null; then

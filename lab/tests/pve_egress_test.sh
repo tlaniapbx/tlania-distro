@@ -80,11 +80,12 @@ cp "$LAB_TOP"/lab/egress-allow*.txt "$W/lab/"
 cat > "$W/lab/qemu-iso-stages.sh" <<'EOF'
 #!/bin/bash
 echo "stages $* PSTN=${PSTN-unset}" >> "$FAKE_LOG"
-dir='' st='' bat=''
+dir='' st='' bat='' tr=''
 while [ $# -gt 0 ]; do
-    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; esac
+    case $1 in --run-dir) dir=$2 ;; --stages) st=$2 ;; --battery) bat=$2 ;; --tests-ref) tr=$2 ;; esac
     shift 2
 done
+printf 'tests-ref %s tlania-distro %040d tlaniaPBX %040d tlania-security none\n' "${tr:-gui=HEAD,battery=debian13}" 1 2 >> "$dir/stages.txt"
 for s in $st; do
     n=$s; [ "$s" = battery ] && n="battery ($bat)"
     if [ "${FAKE_STAGES_RC:-0}" = 0 ]; then echo "$n: PASS (RESUMEN 5/0/0) [1s]" >> "$dir/stages.txt"
@@ -259,6 +260,25 @@ grep -Eq ' tcp [0-9]+\+ A\? tlaniapbx\.github\.io\.$' "$W/parsed.txt" && ok "TCP
 grep -Eq ' TYPE65534\? x\.example\.$' "$W/parsed.txt" && ok "unknown query type kept as TYPEn" || bad "unknown query type"
 ! grep -q 'reply.example\|other.example' "$W/parsed.txt" && ok "answers and other ports ignored" || bad "answers and other ports ignored"
 [ "$(wc -l < "$W/parsed.txt")" = 4 ] && ok "one line per query, junk frame ignored" || bad "one line per query ($(wc -l < "$W/parsed.txt"))"
+
+# --- --tests-ref / TLANIA_TESTS_REF: passed to the stages, recorded in egress.txt --------------
+TREF=tlania-0.1.0-alpha.3-rc1
+reset
+egress 204 --run-dir "$R"; rc=$?
+grep -q '^tests-ref gui=HEAD,battery=debian13 ' "$E" && ! grep -q -- '--tests-ref' "$FAKE_LOG" &&
+    ok "default: no --tests-ref passed, the default sources recorded" || bad "default sources ($(grep '^stages' "$FAKE_LOG"))"
+reset
+egress 204 --run-dir "$R" --tests-ref "$TREF"; rc=$?
+grep -Eq -- "^stages .* --tests-ref $TREF PSTN=0$" "$FAKE_LOG" && grep -q "^tests-ref $TREF tlania-distro " "$E" &&
+    ok "--tests-ref: passed to qemu-iso-stages.sh and recorded in egress.txt" || bad "--tests-ref (rc $rc: $(grep '^stages' "$FAKE_LOG"); $(cat "$E" 2>/dev/null))"
+reset
+TLANIA_TESTS_REF=$TREF egress 204 --run-dir "$R"; rc=$?
+grep -Eq -- "--tests-ref $TREF PSTN=0$" "$FAKE_LOG" && ok "TLANIA_TESTS_REF: passed as --tests-ref" || bad "TLANIA_TESTS_REF ($(grep '^stages' "$FAKE_LOG"))"
+for r in '-x' 'a..b' ''; do
+    reset
+    egress 204 --run-dir "$R" --tests-ref "$r"; rc=$?
+    [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$E" ] && ok "--tests-ref '$r' refused before any API call" || bad "--tests-ref '$r' refused (rc $rc)"
+done
 
 if command -v shellcheck >/dev/null; then
     shellcheck -x -P "$LAB_TOP" -S info "$LAB_TOP/lab/pve-egress.sh" "$LAB_TOP/lab/tests/pve_egress_test.sh" &&

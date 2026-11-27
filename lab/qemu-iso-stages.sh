@@ -4,7 +4,8 @@
 # checks; usable by hand against any guest whose run directory came from lab/iso-answers.sh.
 #
 #   lab/qemu-iso-stages.sh --run-dir DIR --ssh-port N [--stages "pages funca funcb battery"]
-#                          [--gui-ref REF] [--battery-ref REF] [--battery "setup 00 ..."]
+#                          [--tests-ref REF | --gui-ref REF --battery-ref REF] [--battery "setup 00 ..."]
+#   lab/qemu-iso-stages.sh --print-sources [--tests-ref REF | --gui-ref REF --battery-ref REF]
 #
 # DIR holds id_ed25519 (root key of the run), root.pw (also the password of user "usuario"),
 # admin.pw, mariadb.pw and media/firstboot.answers. Written there: ssh_config + bin/ssh,
@@ -19,6 +20,11 @@
 #            installs build tools with apt-get on the guest: the guest needs a route out. Until the
 #            public Tlania repository is published (T20.7) vm.sh leaves its 404 online source out of
 #            those apt calls only (one INFO line in battery.log; the guest's sources are unchanged).
+# --tests-ref REF (or TLANIA_TESTS_REF; not with --gui-ref/--battery-ref) takes all of them, and
+# the tlania-security port knocking sample, from one revision (the rc tag). The refs are resolved
+# before the guest is contacted and recorded as the first line of the run in DIR/stages.txt:
+#   tests-ref REF tlania-distro SHA tlaniaPBX SHA tlania-security SHA|none
+# (REF is "gui=A,battery=B" when the two refs differ); --print-sources prints it and stops.
 # Test-only guest changes (listed in stages.txt): /etc/tlania-docker.env (the GUI batteries'
 # environment file, removed at the end), /root/tlania-install (web.sh, credentials.txt,
 # test.env and formpost.py the real-server battery expects), a [test] context in extensions_custom.conf.
@@ -28,32 +34,80 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(dirname "$here")
 ws=$(dirname "$distro")
-usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
-dir="" port="" stages="pages funca funcb battery" gui_ref=HEAD battery_ref=debian13
+dir="" port="" stages="pages funca funcb battery" gui_ref="" battery_ref="" print_sources=0
+tests_ref=${TLANIA_TESTS_REF:-} tests_ref_set=${TLANIA_TESTS_REF:+1}
 battery_stages="setup 00 01 02 03 04 05 06 11 10 09"
 while [ $# -gt 0 ]; do
     case $1 in
         -h|--help) usage; exit 0 ;;
-        --run-dir) dir=$2; shift 2 ;;
-        --ssh-port) port=$2; shift 2 ;;
-        --stages) stages=$2; shift 2 ;;
-        --gui-ref) gui_ref=$2; shift 2 ;;
-        --battery-ref) battery_ref=$2; shift 2 ;;
-        --battery) battery_stages=$2; shift 2 ;;
+        --print-sources) print_sources=1; shift; continue ;;
+    esac
+    [ $# -ge 2 ] || { echo "qemu-iso-stages: $1 needs a value" >&2; exit 2; }
+    case $1 in
+        --run-dir) dir=$2 ;;
+        --ssh-port) port=$2 ;;
+        --stages) stages=$2 ;;
+        --tests-ref) tests_ref=$2; tests_ref_set=1 ;;
+        --gui-ref) gui_ref=$2 ;;
+        --battery-ref) battery_ref=$2 ;;
+        --battery) battery_stages=$2 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
+    shift 2
 done
 die() { echo "qemu-iso-stages: $*" >&2; exit 1; }
-for st in $stages; do case $st in pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
-[ -n "$port" ] || die "--ssh-port N is required"
-{ [ -d "$dir" ] && [ -r "$dir/id_ed25519" ] && [ -r "$dir/root.pw" ] && [ -r "$dir/media/firstboot.answers" ]; } ||
-    die "--run-dir DIR from lab/iso-answers.sh is required"
+usage_die() { echo "qemu-iso-stages: $*" >&2; exit 2; }
+# ref_ok REF: a branch, tag or commit name (no option, no "..", no blank or shell character)
+ref_ok() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]*$ ]] && [[ $1 != *..* ]]; }
+if [ -n "$tests_ref_set" ]; then
+    { [ -z "$gui_ref" ] && [ -z "$battery_ref" ]; } || usage_die "--tests-ref (or TLANIA_TESTS_REF) replaces --gui-ref and --battery-ref"
+    ref_ok "$tests_ref" || usage_die "--tests-ref: bad revision '$tests_ref'"
+    gui_ref=$tests_ref battery_ref=$tests_ref
+fi
+gui_ref=${gui_ref:-HEAD} battery_ref=${battery_ref:-debian13}
+ref_ok "$gui_ref" || usage_die "--gui-ref: bad revision '$gui_ref'"
+ref_ok "$battery_ref" || usage_die "--battery-ref: bad revision '$battery_ref'"
+if [ "$print_sources" = 0 ]; then
+    for st in $stages; do case $st in pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
+    [ -n "$port" ] || die "--ssh-port N is required"
+    { [ -d "$dir" ] && [ -r "$dir/id_ed25519" ] && [ -r "$dir/root.pw" ] && [ -r "$dir/media/firstboot.answers" ]; } ||
+        die "--run-dir DIR from lab/iso-answers.sh is required"
+fi
+
+# the source revisions, resolved before the guest is contacted (an unknown ref stops here)
+distro_repo=${TLANIA_DISTRO_REPO:-$distro}
+pbx=${TLANIAPBX_REPO:-$ws/tlaniaPBX}
+security_repo=${TLANIA_SECURITY_REPO:-$ws/tlania-security}
+gui_sha=$(git -C "$distro_repo" rev-parse -q --verify "$gui_ref^{commit}" 2>/dev/null) ||
+    die "tlania-distro has no revision '$gui_ref'"
+pbx_sha=$(git -C "$pbx" rev-parse -q --verify "$battery_ref^{commit}" 2>/dev/null) ||
+    die "tlaniaPBX has no revision '$battery_ref'"
+sec_sha=$(git -C "$security_repo" rev-parse -q --verify "$battery_ref^{commit}" 2>/dev/null) || sec_sha=none
+if [ "$gui_ref" = "$battery_ref" ]; then src_ref=$gui_ref; else src_ref="gui=$gui_ref,battery=$battery_ref"; fi
+sources_line="tests-ref $src_ref tlania-distro $gui_sha tlaniaPBX $pbx_sha tlania-security $sec_sha"
+if [ "$print_sources" = 1 ]; then printf '%s\n' "$sources_line"; exit 0; fi
 dir=$(cd "$dir" && pwd)
 umask 077
 out=$dir/stages.txt
 note() { echo "$*" | tee -a "$out"; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
+
+# sources from git refs, at the commits resolved above (never from the working trees), before
+# the guest is contacted
+note "$sources_line"
+bsrc=$dir/battery-src
+rm -rf "$bsrc" "$dir/tlania-security"; mkdir -p "$bsrc" "$dir/tlania-security"
+git -C "$distro_repo" archive "$gui_sha" docker/tests/gui_modules_test.sh docker/tests/gui_functional_a.sh \
+    docker/tests/gui_functional_b.sh | tar -x -C "$bsrc"
+note "GUI battery source: tlania-distro $gui_ref ${gui_sha:0:7}"
+git -C "$pbx" archive "$pbx_sha" tests/real-server tests/web tests/sipp | tar -x -C "$bsrc"
+note "battery source: tlaniaPBX $battery_ref ${pbx_sha:0:7}"
+# vm.sh builds its port knocking client from ../../../tlania-security (from its own directory)
+{ [ "$sec_sha" != none ] && git -C "$security_repo" archive "$sec_sha" setup/usr/src/portknock-client-sample \
+    | tar -x -C "$dir/tlania-security" 2>/dev/null; } ||
+    note "WARNING: no tlania-security $battery_ref port knocking sample client: the battery cannot knock"
 
 cat > "$dir/ssh_config" <<EOF
 Host tlania-guest tlania-root
@@ -82,19 +136,6 @@ install -m 700 "$distro/iso/lib/docker-over-ssh" "$dir/bin/docker-over-ssh"
 gssh() { /usr/bin/ssh -F "$dir/ssh_config" tlania-root "$@"; }
 gssh -n true || die "no SSH as root on 127.0.0.1:$port"
 
-# sources from git refs
-bsrc=$dir/battery-src
-rm -rf "$bsrc" "$dir/tlania-security"; mkdir -p "$bsrc" "$dir/tlania-security"
-git -C "${TLANIA_DISTRO_REPO:-$distro}" archive "$gui_ref" docker/tests/gui_modules_test.sh docker/tests/gui_functional_a.sh \
-    docker/tests/gui_functional_b.sh | tar -x -C "$bsrc"
-note "GUI battery source: tlania-distro $gui_ref $(git -C "${TLANIA_DISTRO_REPO:-$distro}" rev-parse --short "$gui_ref")"
-pbx=${TLANIAPBX_REPO:-$ws/tlaniaPBX}
-git -C "$pbx" archive "$battery_ref" tests/real-server tests/web tests/sipp | tar -x -C "$bsrc"
-note "battery source: tlaniaPBX $battery_ref $(git -C "$pbx" rev-parse --short "$battery_ref")"
-# vm.sh builds its port knocking client from ../../../tlania-security (from its own directory)
-git -C "${TLANIA_SECURITY_REPO:-$ws/tlania-security}" archive "$battery_ref" setup/usr/src/portknock-client-sample \
-    | tar -x -C "$dir/tlania-security" 2>/dev/null ||
-    note "WARNING: no tlania-security $battery_ref port knocking sample client: the battery cannot knock"
 
 # test-only provisioning of the guest
 adminpw=$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' "$dir/media/firstboot.answers")

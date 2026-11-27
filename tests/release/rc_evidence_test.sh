@@ -278,6 +278,43 @@ done
 for x in "$W/r/t19.7"/*; do mv "$x" "$W/ext/"; ln -s "$W/ext/$(basename "$x")" "$x"; done
 run "$W/r"; [ $rc -eq 0 ] && is T19.2a PASS && is T19.2 PASS && is T19.7 PASS && ok "symlinked pass and t19.7 directories: read like copies" || bad "symlinks: rc=$rc $(line T19.2a) $(line T19.7)"
 
+# --- TESTS_REF in expected.env: every battery came from the rc tag (lab readiness, 2026-11-27) ---
+PBXSHA=$(printf '%040d' 4) DSHA=$(printf '%040d' 77)
+# withrefs ROOT [REF]: tlania-r04 becomes tlaniaPBX in t19.1, and every run that ran suites
+# carries the line lab/qemu-iso-stages.sh writes (deferred.txt: lab/pve-deferred-checks.sh's)
+withrefs() {
+    local r=$1 ref=${2:-$TAG} f
+    sed -i 's/^tlania-r04\t/tlaniaPBX\t/' "$r/t19.1/rc-commits.tsv" "$r/t19.1/verify.tsv"
+    for f in "$r"/t19.2/*/pass-*/stages.txt "$r/t19.3/egress.txt" "$r/t19.3/upgrade.txt"; do
+        sed -i "1i tests-ref $ref tlania-distro $DSHA tlaniaPBX $PBXSHA tlania-security none" "$f"
+    done
+    sed -i "1a tests-ref $ref tlania-distro $DSHA" "$r/t19.2/vm200/deferred.txt"
+    echo "TESTS_REF=$TAG" >> "$r/expected.env"
+}
+fresh; withrefs "$W/r"
+run "$W/r"; [ $rc -eq 0 ] && grep -q '^RC-EVIDENCE: PASS' <<<"$out" && line T19.2 | grep -q "from $TAG" &&
+    ok "TESTS_REF: every run from the rc tag, tlaniaPBX at its rc-commits commit: PASS" || bad "TESTS_REF green: rc=$rc $out"
+fresh; echo "TESTS_REF=$TAG" > "$W/r/expected.env"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2a FAIL && is T19.2 FAIL && is T19.2d FAIL && is T19.3 FAIL &&
+    line T19.2 | grep -q 'pass-1 names no tests-ref' && line T19.3 | grep -q 'egress.txt names no tests-ref' &&
+    ok "TESTS_REF: runs without a tests-ref line: FAIL on T19.2a, T19.2, T19.2d, T19.3" || bad "TESTS_REF no lines: rc=$rc $out"
+fresh; withrefs "$W/r"; sed -i "s/^tests-ref $TAG /tests-ref gui=HEAD,battery=debian13 /" "$W/r/t19.2/vm202/pass-2/stages.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q "vm202/pass-2 tests-ref gui=HEAD,battery=debian13, expected $TAG" && is T19.2a PASS &&
+    ok "TESTS_REF: one pass on the default sources: T19.2 FAIL naming it" || bad "TESTS_REF default pass: rc=$rc $(line T19.2) $(line T19.2a)"
+fresh; withrefs "$W/r"; sed -i "s/ tlaniaPBX $PBXSHA / tlaniaPBX $(printf '%040d' 5) /" "$W/r/t19.2/vm200/pass-1/stages.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm200/pass-1 tlaniaPBX 000000000000, rc-commits 000000000000' &&
+    ok "TESTS_REF: a battery commit other than rc-commits.tsv's tlaniaPBX: FAIL" || bad "TESTS_REF pbx sha: rc=$rc $(line T19.2)"
+fresh; withrefs "$W/r"; sed -i "s/^tests-ref $TAG /tests-ref debian13 /" "$W/r/t19.3/upgrade.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.3 FAIL && line T19.3 | grep -q "upgrade.txt tests-ref debian13, expected $TAG" &&
+    ok "TESTS_REF: upgrade.txt from another revision: T19.3 FAIL" || bad "TESTS_REF upgrade: rc=$rc $(line T19.3)"
+fresh; withrefs "$W/r"; sed -i "2s/^tests-ref $TAG /tests-ref worktree /" "$W/r/t19.2/vm200/deferred.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2d FAIL && line T19.2d | grep -q "vm200 tests-ref worktree, expected $TAG" &&
+    ok "TESTS_REF: deferred checks from the working tree: T19.2d FAIL" || bad "TESTS_REF deferred: rc=$rc $(line T19.2d)"
+fresh; withrefs "$W/r" gui=HEAD,battery=debian13; sed -i '/^TESTS_REF=/d' "$W/r/expected.env"
+run "$W/r"; [ $rc -eq 0 ] && grep -q '^RC-EVIDENCE: PASS' <<<"$out" && ok "no TESTS_REF: tests-ref lines are not judged (unchanged)" || bad "no TESTS_REF: rc=$rc $out"
+fresh; echo 'TESTS_REF=a..b' > "$W/r/expected.env"
+run "$W/r"; [ $rc -eq 2 ] && grep -q 'TESTS_REF' <<<"$out" && ok "a malformed TESTS_REF: exit 2" || bad "malformed TESTS_REF: rc=$rc $out"
+
 # --- hygiene ------------------------------------------------------------------------------
 if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$F" >/dev/null; then bad "no address literal in the script"; else ok "no address literal in the script"; fi
 if command -v shellcheck >/dev/null; then

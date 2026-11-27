@@ -292,6 +292,35 @@ else
 fi
 
 # --- hygiene ------------------------------------------------------------------------------------
+# --- --tests-ref / TLANIA_TESTS_REF: the guest program from that revision, recorded ------------
+TREF=tlania-0.1.0-alpha.3-rc1
+grep -qx 'tests-ref worktree tlania-distro unknown' "$R/deferred-1/summary" &&
+    ok "default: the working-tree guest program, recorded as worktree" || bad "default recorded ($(cat "$R/deferred-1/summary"))"
+G=$W/distro-git
+mkdir -p "$G/lab"
+# the tagged script: the same script, its guest program carrying one marker line
+sed 's/^set -uo pipefail$/set -uo pipefail\n# tagged guest program/' "$LAB_TOP/lab/pve-deferred-checks.sh" > "$G/lab/pve-deferred-checks.sh"
+( cd "$G" && export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid \
+      GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+  git init -q -b main . && git add -A && git commit -qm rc && git tag -a -m rc "$TREF"
+  echo '# later' >> lab/pve-deferred-checks.sh && git commit -qam later ) >/dev/null 2>&1
+gsha=$(git -C "$G" rev-parse "$TREF^{commit}" 2>/dev/null)
+reset
+TLANIA_DISTRO_REPO=$G deferred 206 --run-dir "$R" --pass 41 --tests-ref "$TREF"; rc=$?
+[ "$rc" = 0 ] && grep -qx '# tagged guest program' "$FAKE_PUSHED" 2>/dev/null &&
+    cmp -s "$FAKE_PUSHED" <(git -C "$G" show "$TREF:lab/pve-deferred-checks.sh" | bash -s -- --print-guest) &&
+    ok "--tests-ref: the guest program pushed is the one at that revision" || bad "--tests-ref guest program (rc $rc: $(cat "$W/out"))"
+[ "$(sed -n 2p "$R/deferred-41/summary" 2>/dev/null)" = "tests-ref $TREF tlania-distro $gsha" ] &&
+    ok "--tests-ref: the summary records the revision and its commit" || bad "--tests-ref recorded ($(cat "$R/deferred-41/summary" 2>/dev/null))"
+reset
+TLANIA_TESTS_REF=$TREF TLANIA_DISTRO_REPO=$G deferred 206 --run-dir "$R" --pass 42; rc=$?
+[ "$rc" = 0 ] && grep -qx '# tagged guest program' "$FAKE_PUSHED" 2>/dev/null && ok "TLANIA_TESTS_REF: same as --tests-ref" || bad "TLANIA_TESTS_REF (rc $rc)"
+for r in no-such-ref '-x' 'a..b' ''; do
+    reset
+    TLANIA_DISTRO_REPO=$G deferred 206 --run-dir "$R" --pass 43 --tests-ref "$r"; rc=$?
+    [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$R/deferred-43" ] && ok "--tests-ref '$r' refused before any call" || bad "--tests-ref '$r' refused (rc $rc: $(cat "$W/out"))"
+done
+
 if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$LAB_TOP/lab/pve-deferred-checks.sh" | grep -v '127\.0\.0\.1' >/dev/null; then
     bad "no address literal in the script (loopback aside)"
 else ok "no address literal in the script (loopback aside)"; fi

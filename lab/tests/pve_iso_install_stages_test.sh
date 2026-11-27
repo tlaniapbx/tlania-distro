@@ -22,6 +22,8 @@ out=$(opt --stages "pages bogus"); rc=$?
 [ "$rc" != 0 ] && grep -q 'unknown stage: bogus' <<<"$out" && ok "--stages rejects an unknown suite" || bad "--stages rejects an unknown suite (rc $rc: $out)"
 out=$(opt --snapshot 'bad name'); rc=$?
 [ "$rc" != 0 ] && grep -q 'snapshot name' <<<"$out" && ok "--snapshot rejects a bad name" || bad "--snapshot rejects a bad name (rc $rc: $out)"
+out=$(opt --stages pages --tests-ref 'a..b'); rc=$?
+[ "$rc" != 0 ] && grep -q 'tests-ref: bad revision' <<<"$out" && ok "--tests-ref rejects a malformed revision" || bad "--tests-ref rejects a malformed revision (rc $rc: $out)"
 out=$(opt --stages "pages funca" --snapshot installed); rc=$?
 grep -q 'unknown\|snapshot name' <<<"$out" && bad "valid --stages/--snapshot accepted ($out)" || ok "valid --stages/--snapshot accepted (then stops at the lab environment)"
 
@@ -29,7 +31,7 @@ grep -q 'unknown\|snapshot name' <<<"$out" && bad "valid --stages/--snapshot acc
 sed -n '/^# post-checks begin/,/^# post-checks end/p' "$script" > "$W/block.sh"
 if [ -s "$W/block.sh" ]; then ok "post-checks block found in pve-iso-install.sh"; else bad "post-checks block found in pve-iso-install.sh"; fi
 
-# run_block NAME CRC STAGES_RC STAGES SNAPNAME [SEED]: runs the block in a strict shell with stubs;
+# run_block NAME CRC STAGES_RC STAGES SNAPNAME [SEED]: runs (TESTS_REF in the environment: --tests-ref) the block in a strict shell with stubs;
 # the calls land in $W/NAME/calls, the summary in $W/NAME/run/summary.txt; prints the exit code.
 # SEED (optional) is appended to summary.txt first: the lines an earlier attempt left there.
 run_block() {
@@ -37,7 +39,9 @@ run_block() {
     mkdir -p "$d/run" "$d/here" "$d/bin"
     : > "$d/calls"; echo "vmid 206" > "$d/run/summary.txt"
     [ -z "${6:-}" ] || printf '%s\n' "$6" >> "$d/run/summary.txt"
-    printf '#!/bin/sh\necho "stages $*" >> %q\nexit %s\n' "$d/calls" "$3" > "$d/here/qemu-iso-stages.sh"
+    # the stub records its arguments and writes the tests-ref line the real script writes
+    printf '#!/bin/sh\necho "stages $*" >> %q\nr=gui=HEAD,battery=debian13; [ "$7" = --tests-ref ] && r=$8\necho "tests-ref $r tlania-distro 1 tlaniaPBX 2 tlania-security none" >> %q\nexit %s\n' \
+        "$d/calls" "$d/run/stages.txt" "$3" > "$d/here/qemu-iso-stages.sh"
     # the tunnel: a fake ssh that records its arguments and stays alive like ssh -N
     printf '#!/bin/sh\necho "ssh $*" >> %q\necho $$ > %q\nexec sleep 30\n' "$d/calls" "$d/tunnel.pid" > "$d/bin/ssh"
     chmod +x "$d/here/qemu-iso-stages.sh" "$d/bin/ssh"
@@ -46,6 +50,8 @@ run_block() {
         PATH=$d/bin:$PATH
         # shellcheck disable=SC2034  # used by the block
         vmid=206 ip=guest-addr fw=uefi cpu=Nehalem iso=i:iso/x.iso run=$d/run here=$d/here base=/nodes/n/qemu/206 crc=$2 stages=$4 snapname=$5
+        # shellcheck disable=SC2034  # used by the block
+        [ -z "${TESTS_REF:-}" ] || { tests_ref=$TESTS_REF tests_ref_set=1; }
         stamp() { echo "stamp $*" >> "$d/calls"; }
         lab_log() { :; }
         lab_task() { echo "task $*" >> "$d/calls"; }
@@ -71,6 +77,15 @@ grep -Eq '^task POST /nodes/n/qemu/206/snapshot .*snapname=installed' "$c" && ok
 [ "$(grep -n shutdown "$c" | cut -d: -f1)" -lt "$(grep -n 'snapname=' "$c" | cut -d: -f1 || echo 0)" ] 2>/dev/null && ok "green: snapshot after the shutdown" || bad "green: snapshot after the shutdown"
 grep -qx 'stages pages rc=0' "$s" && ok "green: summary has the stages result" || bad "green: summary has the stages result ($(cat "$s"))"
 grep -qx 'snapshot installed (powered off)' "$s" && ok "green: summary names the snapshot" || bad "green: summary names the snapshot"
+grep -qx 'tests-ref gui=HEAD,battery=debian13 tlania-distro 1 tlaniaPBX 2 tlania-security none' "$s" &&
+    ok "green: summary records the default sources" || bad "green: summary records the default sources ($(cat "$s"))"
+
+# --tests-ref: passed to the stages, recorded in the summary
+rc=$(TESTS_REF=tlania-0.1.0-alpha.3-rc1 run_block t 0 0 "pages" installed); c=$W/t/calls; s=$W/t/run/summary.txt
+grep -Eq '^stages --run-dir [^ ]*/run --ssh-port [0-9]+ --stages pages --tests-ref tlania-0.1.0-alpha.3-rc1$' "$c" &&
+    ok "--tests-ref: passed to qemu-iso-stages.sh" || bad "--tests-ref passed ($(cat "$c"))"
+[ "$(grep -c '^tests-ref ' "$s")" = 1 ] && grep -qx 'tests-ref tlania-0.1.0-alpha.3-rc1 tlania-distro 1 tlaniaPBX 2 tlania-security none' "$s" &&
+    ok "--tests-ref: summary records the revision once" || bad "--tests-ref recorded ($(cat "$s"))"
 
 # red suite: no snapshot, guest left running
 rc=$(run_block r 0 1 "pages" installed); c=$W/r/calls; s=$W/r/run/summary.txt
@@ -94,7 +109,8 @@ rc=$(run_block e 0 0 "pages" installed "$(printf 'result GREEN\nstages pages rc=
 [ "$(grep -c '^stages ' "$s")" = 1 ] && grep -qx 'stages pages rc=0' "$s" && ok "resumed: one stages line, the retry's rc=0" || bad "resumed: one stages line, the retry's rc=0 ($(cat "$s"))"
 [ "$(grep -c '^snapshot ' "$s")" = 1 ] && grep -qx 'snapshot installed (powered off)' "$s" && ok "resumed: one snapshot line, the retry's" || bad "resumed: one snapshot line, the retry's ($(cat "$s"))"
 [ "$(head -2 "$s" | paste -sd'|')" = "vmid 206|result GREEN" ] && ok "resumed: earlier non-stage lines kept in order" || bad "resumed: earlier non-stage lines kept in order ($(cat "$s"))"
-[ "$(ls -A "$W/e/run")" = summary.txt ] && ok "resumed: no temporary file left in the run directory" || bad "resumed: no temporary file left ($(ls -A "$W/e/run"))"
+left=$(cd "$W/e/run" && for f in * .[!.]*; do [ -e "$f" ] && [ "$f" != stages.txt ] && echo "$f"; done)
+[ "$left" = summary.txt ] && ok "resumed: no temporary file left in the run directory" || bad "resumed: no temporary file left ($(ls -A "$W/e/run"))"
 
 # snapshot only (no stages)
 rc=$(run_block o 0 0 "" installed); c=$W/o/calls

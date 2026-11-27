@@ -35,6 +35,9 @@ este directorio. Todos los scripts están en inglés, usan `bash -euo pipefail` 
 | `iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba de la ISO (T17.5) |
 | `pve-iso-install.sh` | instalación desatendida de la ISO en una VM nueva del laboratorio Proxmox, primer arranque y `iso/lib/guest-checks.sh` |
 | `pve-battery.sh` | una pasada de las baterías desde el snapshot `installed` de una VM del laboratorio (T19.2): rollback, arranque, túnel SSH y `qemu-iso-stages.sh` en `DIR/pass-N/`, VM detenida al final |
+| `pve-deferred-checks.sh` | verificaciones diferidas de la Fase 3 en un invitado instalado (T19.2d): páginas de módulos, Noticias sin conexión, sipsettings, mapa GeoIP sin conexión y SOAP; resumen PASS/FAIL en `DIR/deferred-N/summary` |
+| `pve-apt-upgrade.sh` | `apt upgrade` de un paquete reconstruido desde una suite de staging o un repositorio local, sin escribir en `/etc/apt` (T19.3); `DIR/upgrade-<VMID>-<snapshot>.txt` |
+| `make-upgrade-repo.sh` | reconstruye un paquete de la rc con una versión mayor (`+rc1.upgN`) en un repositorio local firmado con una clave desechable; imprime los argumentos `--local-repo/--keyring/--package/--version` de `pve-apt-upgrade.sh` |
 | `pve-egress.sh` | consultas DNS de un invitado instalado durante la batería (T19.3, la comprobación de T3.13): captura en el invitado, consultas de control, comparación con `egress-allow-t19.3.txt`, `DIR/egress.txt` con VMID, snapshot y PASS/FAIL |
 | `qemu-iso-install.sh` | lo mismo en QEMU/KVM local (BIOS, UEFI o UEFI con Secure Boot y las claves de Microsoft; el firmware UEFI es siempre el OVMF de Debian que `iso/fetch-ovmf.sh` deja en `OVMF_SB_DIR` (`OVMF_DIR` para otro directorio; `OVMF_CODE` y `OVMF_VARS` eligen otros archivos, p. ej. el OVMF de Arch, que se cuelga con `--cpu qemu64`); sin red durante la instalación, red restringida al anfitrión en el primer arranque) cuando el laboratorio no está disponible; `--stages "checks pages funca funcb battery"` reinicia el invitado con salida a la red y ejecuta las baterías |
 | `qemu-iso-stages.sh` | baterías GUI (`docker/tests/gui_*.sh` por `docker-over-ssh`) y batería real-server de tlaniaPBX contra un invitado instalado desde la ISO; fuentes tomadas de referencias de git; lista en `stages.txt` los cambios hechos en el invitado solo para las pruebas |
@@ -95,6 +98,11 @@ Cada llamada es una pasada sobre una VM (200-249, con la etiqueta del laboratori
   `"pages funca funcb battery"`).
 - `DIR/pass-N/summary`: las líneas `NOMBRE: PASS|FAIL` de la pasada y `result GREEN|RED`; sale con
   1 si es RED (una batería en rojo o un paso del laboratorio fallido).
+
+Las pruebas de la rc se ejecutan con `--tests-ref <etiqueta de la rc>` (en `pve-battery.sh`,
+`pve-iso-install.sh --stages`, `pve-egress.sh`, `pve-apt-upgrade.sh` y `pve-deferred-checks.sh`): las
+suites salen de ese commit y la primera línea de `stages.txt` (o del resumen) lo registra;
+`tools/release/rc-evidence.sh` lo comprueba cuando `expected.env` define `TESTS_REF`.
 
 ## Salida a Internet durante la batería (T19.3, `pve-egress.sh`)
 

@@ -5,7 +5,7 @@
 #   lab/pve-apt-upgrade.sh VMID --run-dir DIR --package PKG --version VERSION
 #                          (--suite-url URL | --local-repo REPO) [--suite tlania-13-testing]
 #                          [--component main] [--keyring FILE] [--snapshot installed]
-#                          [--quick "pages battery"] [--battery "setup 02 03"]
+#                          [--quick "pages battery"] [--battery "setup 02 03"] [--tests-ref REF]
 #   lab/pve-apt-upgrade.sh --print-guest     the guest program (below), for review
 #
 # DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
@@ -38,10 +38,13 @@
 #                                 apt-cache policy does not list it)
 #               The database password is read on the guest (/etc/tlania.conf).
 #   5 quick     guest program removed, then lab/qemu-iso-stages.sh --stages QUICK --battery
-#               BATTERY with PSTN=0 through the tunnel (pages + stages 02 03 by default)
+#               BATTERY with PSTN=0 through the tunnel (pages + stages 02 03 by default);
+#               --tests-ref REF (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the
+#               battery at debian13) takes them from that revision (the rc tag)
 #   6 stop      tunnel and local server stopped (also by the exit trap), VM stopped
 # DIR/upgrade-VMID-SNAPSHOT.txt: "vmid N", "snapshot NAME", "source staging|local suite SUITE
-# package PKG VERSION" (never the URL), one "NAME: PASS|FAIL (detail)" line per check (a check
+# package PKG VERSION" (never the URL), the "tests-ref REF tlania-distro SHA ..." line of the quick
+# subset, one "NAME: PASS|FAIL (detail)" line per check (a check
 # without a result line is FAIL), the quick suite lines, then "UPGRADE: PASS" or
 # "UPGRADE: FAIL (...)". Exit 0 on PASS, 1 on FAIL (also a failed lab step), 2 on a usage error.
 set -euo pipefail
@@ -143,7 +146,7 @@ exit "$failed"
 GUEST
 }
 
-usage() { sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,49p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'pve-apt-upgrade: %s\n' "$*" >&2; exit 2; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 
@@ -158,6 +161,7 @@ vmid=$1; shift
 lab_vmid_ok "$vmid" || exit 2
 run="" pkg="" ver="" url="" repo="" suite=tlania-13-testing comp=main keyring="" snap=installed
 quick="pages battery" stages="setup 02 03"
+tests_ref=${TLANIA_TESTS_REF:-} tests_ref_set=${TLANIA_TESTS_REF:+1}
 while [ $# -gt 0 ]; do
     [ $# -ge 2 ] || die "$1 needs a value"
     case $1 in
@@ -172,6 +176,7 @@ while [ $# -gt 0 ]; do
         --snapshot) snap=$2 ;;
         --quick) quick=$2 ;;
         --battery) stages=$2 ;;
+        --tests-ref) tests_ref=$2; tests_ref_set=1 ;;
         *) die "unknown option: $1" ;;
     esac
     shift 2
@@ -194,6 +199,7 @@ fi
 [ -z "$keyring" ] || [ -r "$keyring" ] || die "--keyring: not readable"
 for w in $quick; do case $w in pages|funca|funcb|battery) ;; *) die "--quick: unknown suite '$w'" ;; esac; done
 for w in $stages; do [[ $w =~ ^[a-z0-9]+$ ]] || die "--battery: bad stage '$w'"; done
+[ -z "$tests_ref_set" ] || lab_ref_ok "$tests_ref" || die "--tests-ref: bad revision"
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/root.pw" ] &&
     { [ -r "$run/media/firstboot.answers" ] || { [ -r "$run/admin.pw" ] && [ -r "$run/mariadb.pw" ]; }; }; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
@@ -250,6 +256,7 @@ write_result() {
         echo "vmid $vmid"
         echo "snapshot $snap"
         echo "source $kind suite $suite package $pkg $ver"
+        grep -a '^tests-ref ' "$P/stages.txt" 2>/dev/null | tail -n1 || true
         for c in $CHECKS; do
             l=$(grep -aE "^$c: (PASS|FAIL)( |$)" "$P/guest.log" 2>/dev/null | tail -n1 || true)
             echo "${l:-$c: FAIL (no result from the guest)}"
@@ -309,7 +316,8 @@ kill_bg "$httpd"; httpd=""
 
 log "quick subset '$quick' (battery: $stages) through 127.0.0.1:$port"
 set +e
-PSTN=0 "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$port" --stages "$quick" --battery "$stages"
+PSTN=0 "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$port" --stages "$quick" --battery "$stages" \
+    ${tests_ref_set:+--tests-ref "$tests_ref"}
 src=$?
 set -e
 addr=""
