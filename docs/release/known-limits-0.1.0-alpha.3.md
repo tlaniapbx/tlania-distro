@@ -6,7 +6,7 @@ release notes (`docs/release/notes-0.1.0-alpha.md`, "Límites conocidos") and th
 `docs/manual/15-limites-conocidos.md` are written from this list; the migration-specific limits stay
 in `docs/migration/known-limits.md` and are only referenced here.
 
-State: 2026-11-26, plan Log up to L184; fixes up to FX-111. Every item cites its source: an `FX-` ID of
+State: 2026-11-27, plan Log up to L187; fixes up to FX-113. Every item cites its source: an `FX-` ID of
 `odd/tasks/tlania-debian13/fixes.md`, a decision (`D..`, `D-L..`) or a Log entry (`L..`) of
 `odd/tasks/tlania-debian13.md`, or a file of this repository. An item whose source changes is
 updated here before the notes are.
@@ -15,8 +15,8 @@ updated here before the notes are.
 
 | # | Limit | Source |
 |---|---|---|
-| K1 | **No DAHDI in 0.1.0 alpha.** No telephony card has been tested with real ports: the lab TDM410 cannot be passed through to a VM (RMRR failure of the Proxmox host BIOS). `chan_dahdi` is built (`tlania-asterisk-dahdi`) but no DAHDI kernel driver package ships and DAHDI is not in the `tlania` metapackage. The notes use the wording "sin DAHDI en 0.1.0 alpha" unless T19.4 passes before the release. Alternative: SIP gateways. `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109); the DAHDI page writes them through the tlania-system root helper (K25), a path also untested with a card. | D33; T19.4 last box and the 2026-11-21 note in `phase-19-validation.md`; FX-109; FX-110 |
-| K2 | **Real x86-64-v2 hardware row: in progress in the lab (D-L181).** The v1 and v2 rows of the install matrix with recorded results ran on emulated CPUs (QEMU `qemu64` and `Nehalem`, `CPU row v1/v2` checks in the guest). D-L181 supersedes D-L163: the phase-19 rows run on the Proxmox lab again, in parallel with local QEMU, including the row on the lab's real x86-64-v2 host (Xeon E5-2643 v1, no AVX2). One rehearsal with the alpha.2 ISO (VM 202, CPU type `host`: guest checks 45/0 with `CPU row v2: x86-64-v2 supported, v3 not`, pages 84/0) is not rc evidence; `docs/installer/results.md` holds no lab row yet. No real x86-64-v1 hardware is available. Final wording at T20.7. | D-L181 (L181), L183; D-L144; FX-16; `docs/installer/results.md` ("Not yet measured") |
+| K1 | **No DAHDI in 0.1.0 alpha.** No telephony card has been tested with real ports: the lab TDM410 cannot be passed through to a VM (RMRR failure of the Proxmox host BIOS). `chan_dahdi` is built (`tlania-asterisk-dahdi`) but no DAHDI kernel driver package ships and DAHDI is not in the `tlania` metapackage. The notes use the wording "sin DAHDI en 0.1.0 alpha" unless T19.4 passes before the release. Alternative: SIP gateways. `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109); the DAHDI page writes them through the tlania-system root helper (K25), a path also untested with a card. T19.4 is recorded as "sin DAHDI en 0.1.0 alpha" (L184). | D33; L184; T19.4 last box and the 2026-11-21 note in `phase-19-validation.md`; FX-109; FX-110 |
+| K2 | **Real x86-64-v2 hardware row: in progress in the lab (D-L181).** The v1 and v2 rows of the install matrix with recorded results ran on emulated CPUs (QEMU `qemu64` and `Nehalem`, `CPU row v1/v2` checks in the guest). D-L181 supersedes D-L163: the phase-19 rows run on the Proxmox lab again, in parallel with local QEMU, including the row on the lab's real x86-64-v2 host (Xeon E5-2643 v1, no AVX2). One rehearsal with the alpha.2 ISO (VM 202, CPU type `host`: guest checks 45/0 with `CPU row v2: x86-64-v2 supported, v3 not`, pages 84/0) is not rc evidence. Pre-rc dress rehearsals on a lab-only ISO built from current mains (sha256 721c5f50…) are not rc evidence either: VM 204 UEFI with CPU type `host` (guest checks 44/0, pages 84/0), VM 203 offline install, T19.7 backup → restore and resilience, T19.5 migration, T19.3 egress (L184, L185, L187). `docs/installer/results.md` holds no lab row yet. No real x86-64-v1 hardware is available. Final wording at T20.7. | D-L181 (L181), L183, L184, L185, L187; D-L144; FX-16; `docs/installer/results.md` ("Not yet measured") |
 | K3 | The emulated-CPU rows run the install and the guest checks only; the GUI batteries and the real-server battery ran on the `host` CPU rows. | D-L127 (L127) |
 | K4 | No install from a USB stick on a physical machine: every install test was a virtual machine. | `docs/manual/15-limites-conocidos.md` ("Sin probar"); `docs/installer/results.md` |
 | K5 | Not tested: an Internet SIP provider, outgoing mail to the Internet (no outbound relay), a Let's Encrypt certificate requested from the web GUI. | `docs/manual/15-limites-conocidos.md` ("Sin probar") |
@@ -24,6 +24,7 @@ updated here before the notes are.
 | K7 | Migration from Issabel 4 (CentOS 7) and Issabel 5 (Rocky 8) is best effort: `tlania-export` was tested in containers, a full import from such a system was not rehearsed. Candidate differences C1-C9 are documented. | `docs/migration/known-limits.md` L9, C1-C9; L156 (in `phase-18-migration.md`) |
 | K8 | The attended (console) install was measured once, on a local QEMU UEFI guest (round-6 ISO), not on hardware. | L145 |
 | K9 | The source admin password of the T0.6 reference backups is not available, so the admin login check after importing them (R7) was not run. | L144, L149 |
+| K25 | **The DAHDI page goes through the root helper, untested with a card.** `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109, tlaniapbx 2.12.0.35/.36). FX-110 is fixed: since tlaniapbx 2.12.0.37 with tlania-system 5.0.0.39 the page runs `dahdi_genconf` and writes `/etc/dahdi/modules`, the modprobe options and `/etc/wanpipe/global.conf` through `tlania-helper dahdiconfig`, which validates every value; since tlaniapbx 2.12.0.41 with tlania-system 5.0.0.42 it also runs `dahdi_cfg` through the helper (`--cfg`, fixed arguments) instead of as the web user, where it failed silently. The review defect of 5.0.0.39 (`--write-modules` could drop a module) is fixed in 5.0.0.40, the verifier follow-ups in 5.0.0.41 and tlaniapbx 2.12.0.38/.39; a refusal or failure shows a notification (Spanish since 2.12.0.42). Moved from "Open defects": what remains is that DAHDI is untested on real cards (K1). | FX-110 (fixed); FX-109; L183, L184, L186; `tlaniaPBX/debian/changelog` (2.12.0.37-2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39-5.0.0.42) |
 
 ## 2. Known behaviours (by design or by decision)
 
@@ -43,6 +44,7 @@ updated here before the notes are.
 | K21 | Country filtering (GeoIP) needs MaxMind GeoLite2 data (free key); without it the country rules are skipped with a warning. | `docs/manual/15-limites-conocidos.md` ("Comportamientos conocidos") |
 | K22 | Out of this release: `callcenter`, `ai_assistant`, `addons`, `ledcontrol`; the original project's online services (registration, online module repository, news) are removed. | D14, D12 |
 | K26 | After a boot with no network, Prosody (XMPP) resolves names through libunbound's root hints until it is restarted: without `/etc/resolv.conf` (NetworkManager does not write it until it has DNS) libunbound failed and Prosody restarted every 3 s, so the configuration now detects the unreadable file and uses root hints (tlania-prosody-auth 1.0.12); libunbound reads its configuration once at start, so the resolvers that appear later are not used until `systemctl restart prosody`. The impact is limited to server-to-server lookups. | FX-111 (fixed, tlania-prosody-auth 1.0.12); L184; `tlania-prosody-auth/debian/changelog` (1.0.12) |
+| K27 | **SpamAssassin network tests are off by default.** `/etc/spamassassin/tlania-network-tests.cf` (a conffile of tlania-email-admin 5.0.0.32) sets `dns_available no` and `skip_rbl_checks 1` and keeps Razor/Pyzor off, so spamd sends no message data (sender, relays, links) to third-party DNS blocklists, URI lists, SPF/DKIM lookups or Razor/Pyzor. Trade-off: local rules, Bayes and the auto-whitelist still score, but spam detection is weaker by default. The administrator can turn the network tests on (`dns_available yes`, `skip_rbl_checks 0`, `spamassassin --lint`, `systemctl restart spamd`); package upgrades keep the change. Some lists (Spamhaus) refuse queries from public resolvers and restrict commercial use. | FX-112 (fixed); L187 (T19.3 egress rehearsal, `fresh.fmb.la`); `tlania-email_admin/debian/changelog` (5.0.0.32); `docs/manual/11-correo.md` ("Filtro antispam (SpamAssassin)") |
 
 ## 3. Open defects
 
@@ -50,7 +52,6 @@ updated here before the notes are.
 |---|---|---|
 | K23 | **UEFI firmware sometimes does not start the installer from the optical drive** ("Device Error" reading `\EFI\BOOT\grubx64.efi`); booting again fixes it. Seen with OVMF on an emulated AHCI DVD (19 of 100 UEFI boots); with virtio-scsi 0 of 118, which is now the test harness default (`--cdrom-bus scsi`). Not known on real hardware (no recorded real-hardware row yet, K2). | FX-07 (open); FX-97 (harness fixed); L150, L164; `docs/installer/README.md` (F8) |
 | K24 | A component's purge test failed once in CI (`deb_lifecycle_test.sh: purge exits 0`, 40/1) and was not reproduced in 7 runs; the test now prints the purge's rc and log. | FX-05 |
-| K25 | **The DAHDI page writes root's DAHDI files through the root helper, untested with a card.** `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109, tlaniapbx 2.12.0.35/.36). Since tlaniapbx 2.12.0.37 with tlania-system 5.0.0.39 the page runs `dahdi_genconf` and writes `/etc/dahdi/modules`, the modprobe options and `/etc/wanpipe/global.conf` through `tlania-helper dahdiconfig`, which validates every value; a refusal shows a notification. The tlania-system review of 5.0.0.39 found a critical defect in `--write-modules` (a module could be dropped while success was reported); its correction (5.0.0.40) was in progress at L183. DAHDI stays untested on real cards (K1). | FX-110; FX-109; L183; `tlaniaPBX/debian/changelog` (2.12.0.37); `tlania-system/debian/changelog` (5.0.0.39) |
 
 ## 4. Release-process items still open (not product limits)
 
@@ -59,15 +60,16 @@ final.
 
 | # | Item | Source |
 |---|---|---|
-| P1 | The netinstall's pinned keyring version and sha256 are set together before the rc tag (the keyring is now 0.1.0~alpha3 after the UID change). | FX-52; FX-44 (L166, L169) |
+| P1 | The netinstall's pinned keyring version and sha256 are set together before the rc tag (the keyring is now 0.1.0~alpha3 after the UID change; FX-113 was folded into the unreleased 0.1.0~alpha3, so the name stays alpha.3). `pin-keyring.sh` was hardened after a verifier found control-area and payload gaps; that correction was in progress at L186. | FX-52; FX-44 (L166, L169); FX-113; L186, L187 |
 | P2 | The rc ISO is rebuilt after the history rewrite and the key UID change; round 7b predates both. | L164, L176 |
-| P3 | The 24 h soak has not run: only a 30-minute soak (PASS) on the round-7b ISO. | L170; T19.7 in `phase-19-validation.md` |
+| P3 | No 24 h soak on an rc ISO yet: a 30-minute soak (PASS) ran on the round-7b ISO, and a 24 h soak on the lab-only dress-rehearsal ISO was running until about 2026-11-27 23:30 CST (not rc evidence). | L170, L185; T19.7 in `phase-19-validation.md` |
 | P4 | The independent verifier of the release candidate (T19.8) has not run. | `phase-19-validation.md` T19.8 |
 | P5 | The lifecycle tests (`tests/deb_lifecycle_test.sh` of each component) run with `docker/lifecycle/run-lifecycle.sh`, but no CI runs them automatically. | FX-104; L148, L152 |
 | P6 | The Actions logs and artifacts of the private period are archived but not yet deleted; deletion runs right before the repositories go public (T20.6). | FX-82; L161, L167 |
-| P7 | The Proxmox lab is in use again (D-L181). The read-only FX-16 check of L183 found SMART PASSED on the disks in use and 0 I/O errors since boot; the old degraded 3 TB disk is not mounted and holds no lab storage (watch item). The lab rows of phase 19 (K2) are in progress. | FX-16; D-L181 (L181), L183 |
+| P7 | The Proxmox lab is in use again (D-L181). The read-only FX-16 check of L183 found SMART PASSED on the disks in use and 0 I/O errors since boot; the old degraded 3 TB disk is not mounted and holds no lab storage (watch item). The lab rows of phase 19 (K2) are in progress; dress rehearsals on a lab-only ISO ran on 2026-11-26/27 (L184, L185, L187). | FX-16; D-L181 (L181), L183, L184, L185, L187 |
 | P8 | Tooling residuals: `lab/switch-main.sh` has a small window between the tag re-read and the leased push (the lease guards `main`, not the tag); `lab/go-public.sh` accepts a truncated archived run log whose `MANIFEST.tsv` row matches. | L155, L173 |
 | P9 | Test environment only: `tlania-docker-init` of `tlania/controlpanel:alma10` exceeds its 15-minute timeout on the HDD host. | FX-36 |
+| P10 | The T19.3 egress rehearsal (VM 204, battery fully green) saw 0 `issabel.*` queries and two third-party names, both fixed in packages: FX-112 (SpamAssassin, tlania-email-admin 5.0.0.32) and FX-113 (apt-listchanges, tlania-release 0.1.0~alpha3). A rerun with the fixed packages, showing 0 third-party queries, has not been recorded. | L187; FX-112; FX-113; `docs/manual/TRACE.md` (SpamAssassin row, "pendiente: repetición de T19.3") |
 
 ## 5. Deferred after the alpha
 
@@ -78,8 +80,9 @@ final.
 
 ## 6. Corrections the existing notes and manual need
 
-Found while drafting this list. Applied to `notes-0.1.0-alpha.md` on 2026-11-24 (T20.4) and, for
-the last two items, to the notes and the manual on 2026-11-26.
+Found while drafting this list. Applied to `notes-0.1.0-alpha.md` on 2026-11-24 (T20.4), for
+the DAHDI and lab items to the notes and the manual on 2026-11-26, and for the last item on
+2026-11-27.
 
 - The voice of Tania: the paid plan allows redistribution and FX-14 is closed (L162, L169). Done in
   the notes and in `15-limites-conocidos.md`.
@@ -93,3 +96,9 @@ the last two items, to the notes and the manual on 2026-11-26.
   "En curso en el laboratorio"), in `15-limites-conocidos.md` ("Validación en curso en el
   laboratorio") and in `01-requisitos.md` ("CPU"). Final wording at T20.7, from
   `docs/installer/results.md`.
+- 2026-11-27 sync (L184-L187, FX-110 to FX-113): FX-110 complete (K25 moved from "Open defects"
+  to "Not tested"); SpamAssassin trade-off (K27) in the notes ("Correcciones de última hora",
+  "Límites conocidos") and in `15-limites-conocidos.md` ("Comportamientos conocidos"); FX-113,
+  the phone menus in the system language, the tlania-framework 5.0.0.49 module-install fix and
+  the wider Spanish translation in the notes' "Correcciones de última hora"; the lab dress
+  rehearsals (not rc evidence) and the egress result (P10) in "Cómo se probó".

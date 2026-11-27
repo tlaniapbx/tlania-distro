@@ -28,8 +28,9 @@ validar en el laboratorio.
   `/etc/dahdi/system.conf`), `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe`. Desde `tlaniapbx`
   2.12.0.37 con `tlania-system` 5.0.0.39, la página DAHDI de la interfaz web los escribe a través
   del asistente privilegiado de `tlania-system` (`tlania-helper dahdiconfig`), que valida cada
-  valor; si rechaza un cambio, la página lo muestra en un aviso. Este camino tampoco se ha probado
-  con una tarjeta.
+  valor; desde `tlaniapbx` 2.12.0.41 con `tlania-system` 5.0.0.42 también aplica la configuración
+  de los puertos (`dahdi_cfg`) por ese asistente. Si el asistente rechaza un cambio o `dahdi_cfg`
+  falla, la página lo muestra en un aviso. Este camino tampoco se ha probado con una tarjeta.
 - Con Secure Boot activo, los módulos DKMS firmados localmente necesitan registrar una clave MOK.
 - Alternativa: pasarelas SIP ([Troncales](12-troncales.md)).
 
@@ -49,8 +50,10 @@ validar en el laboratorio.
 Los paquetes se probaron en contenedores `debian:13` y en instalaciones automáticas en máquinas
 virtuales QEMU locales. Además, las pruebas de validación de esta versión se están ejecutando en las
 máquinas virtuales del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico
-x86-64-v2 ([Requisitos](01-requisitos.md#cpu)). El resultado final se publica con la versión.
-Se confirma ahí:
+x86-64-v2 ([Requisitos](01-requisitos.md#cpu)). Ya se hicieron ensayos generales en el
+laboratorio con una ISO de prueba (respaldo y restauración, migración, reinicios, instalación sin
+red y salida de red), pero no cuentan como resultado de la versión. El resultado final se publica
+con la versión. Se confirma ahí:
 
 - la batería completa de pruebas del servidor real (extensiones, llamadas, troncal, WebRTC, correo,
   port knock);
@@ -75,6 +78,7 @@ Se confirma ahí:
 |---|---|
 | GeoIP | El filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita); sin ellos las reglas por país se omiten con un aviso y el resto del firewall carga |
 | Asterisk tras una actualización | Nunca se reinicia solo: `needrestart -b` lo informa (`NEEDRESTART-SVC: asterisk.service`) y se reinicia a mano ([Actualizaciones](14-actualizaciones.md#reiniciar-asterisk-a-mano)) |
+| Filtro antispam (SpamAssassin) | Las pruebas de red vienen apagadas: el filtro no consulta listas negras DNS ni otros servicios de terceros, que recibirían datos de cada mensaje. Las reglas locales, el filtro bayesiano y la lista automática de remitentes siguen puntuando, pero se detecta menos spam. Se pueden encender ([Correo](11-correo.md#filtro-antispam-spamassassin)) |
 | Desinstalar un módulo | `remove` lo quita de la interfaz y conserva sus datos; solo `purge` los borra |
 
 ## Lo que queda después de purgar Tlania
