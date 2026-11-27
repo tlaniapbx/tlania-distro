@@ -9,6 +9,12 @@
 #   - stage 7 fails on an apt "E:" line and on a failing apt-get (tee no longer hides it);
 #   - stage 7 passes only when the module pass left exactly FZ_SEAM_QUEUED pending, as queued
 #     SQL, with their <pkg>.queued records and the first-boot unit that applies them.
+# Found by the next rehearsal: stage 7 installed without the package answers the ISO gives
+# (iso/preseed/debconf-product.cfg, preseed/include), so dbconfig-common tried roundcube's
+# database ("ERROR 2002", "noninteractive fail") where the ISO install never does. Here:
+#   - stage 7 loads that very file with debconf-set-selections in the chroot before
+#     apt-get install, and fails when the file is missing or debconf-set-selections fails;
+#   - stage 7 fails on a dbconfig-common "noninteractive fail" or an "ERROR 2002" in the log.
 # debootstrap, chroot, mount and umount are fakes (the mount table is a file, FZ_PROC_MOUNTS);
 # no network, no root.
 set -u
@@ -21,8 +27,10 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 export FZ_WORK=$W/work FZ_SRC=$W/work/src FZ_RUN=$W/work/run FZ_DISTRO=$W/distro FZ_TAG=t1
 export FZ_PROC_MOUNTS=$W/mounts W
-mkdir -p "$FZ_SRC/tlania-x/ci-out" "$FZ_RUN" "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$FZ_DISTRO/iso/lib" "$W/bin"
+mkdir -p "$FZ_SRC/tlania-x/ci-out" "$FZ_RUN" "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$FZ_DISTRO/iso/lib" \
+    "$FZ_DISTRO/iso/preseed" "$W/bin"
 : > "$FZ_PROC_MOUNTS"
+cp "$LAB_TOP/iso/preseed/debconf-product.cfg" "$FZ_DISTRO/iso/preseed/debconf-product.cfg"
 cp "$LAB_TOP/iso/lib/iso-build.sh" "$FZ_DISTRO/iso/lib/iso-build.sh"
 printf 'tlania-x\tt1\t%s\n' "$(printf 'a%.0s' {1..40})" > "$FZ_DISTRO/lab/rc-commits.tsv"
 echo tlania-x > "$FZ_DISTRO/repo/components.list"
@@ -51,10 +59,19 @@ cat > "$W/bin/umount" <<'EOF'
 awk -v t="$1" '$2 != t' "$FZ_PROC_MOUNTS" > "$FZ_PROC_MOUNTS.new" && mv "$FZ_PROC_MOUNTS.new" "$FZ_PROC_MOUNTS"
 EOF
 # chroot DIR CMD...: records the mounts below DIR when apt runs; the module pass of the install
-# leaves the <pkg>.queued records of FAKE_QUEUED and the first-boot unit (unless FAKE_NO_UNIT)
+# leaves the <pkg>.queued records of FAKE_QUEUED and the first-boot unit (unless FAKE_NO_UNIT);
+# debconf-set-selections keeps its stdin in W/debconf.in (exit FAKE_DSS_RC); W/order.log
+# lists the debconf-set-selections and apt-get install calls in order
 cat > "$W/bin/chroot" <<'EOF'
 #!/bin/bash
 c=$1; shift
+case "$*" in
+    debconf-set-selections*)
+        echo debconf-set-selections >> "$W/order.log"
+        cat > "$W/debconf.in"
+        exit "${FAKE_DSS_RC:-0}" ;;
+    *"apt-get install"*) echo apt-get-install >> "$W/order.log" ;;
+esac
 case "$*" in
     *apt-get*)
         printf '%s|%s\n' "$*" "$(awk -v d="$c/" 'index($2, d) == 1 {printf "%s:%s ", substr($2, length(d)), $3}' "$FZ_PROC_MOUNTS")" >> "$W/apt-mounts.log" ;;
@@ -91,7 +108,10 @@ fz_lab_key() {
 }
 
 n=0
-run_stage() { n=$((n + 1)); : > "$W/apt-mounts.log"; (set -e; "fz_stage_$1") > "$W/$1.$n.log" 2>&1; }
+run_stage() {
+    n=$((n + 1)); : > "$W/apt-mounts.log"; : > "$W/order.log"; rm -f "$W/debconf.in"
+    (set -e; "fz_stage_$1") > "$W/$1.$n.log" 2>&1
+}
 left() { awk -v d="$FZ_WORK/" 'index($2, d) == 1' "$FZ_PROC_MOUNTS"; }
 # the API file systems apt and the maintainer scripts expect, on every apt-get call of the stage
 api_ok() {
@@ -111,6 +131,34 @@ for stage in repo seam; do
         bad "stage $stage: mounts when apt ran: $(tr '\n' ';' < "$W/apt-mounts.log")"
     [ -z "$(left)" ] && ok "stage $stage: nothing stays mounted below the work tree" || bad "stage $stage left: $(left | tr '\n' ';')"
 done
+
+# stage 7: the ISO's package answers, loaded before the install, from the one file
+[ "$(tr '\n' ' ' < "$W/order.log")" = "debconf-set-selections apt-get-install " ] &&
+    ok "stage seam runs debconf-set-selections in the chroot before apt-get install" ||
+    bad "seam calls: $(tr '\n' ' ' < "$W/order.log")"
+cmp -s "$W/debconf.in" "$LAB_TOP/iso/preseed/debconf-product.cfg" &&
+    ok "stage seam loads exactly iso/preseed/debconf-product.cfg (the file the ISO preseed includes)" ||
+    bad "debconf-set-selections input differs from iso/preseed/debconf-product.cfg"
+FAKE_DSS_RC=1 run_stage seam; rc=$?
+[ "$rc" -ne 0 ] && grep -q 'debconf-set-selections' "$W/seam.$n.log" && ! grep -q apt-get-install "$W/order.log" &&
+    ok "stage seam fails, before installing, when debconf-set-selections fails" ||
+    bad "seam with debconf-set-selections rc 1: rc=$rc $(tail -3 "$W/seam.$n.log")"
+mv "$FZ_DISTRO/iso/preseed/debconf-product.cfg" "$W/dp.cfg"
+run_stage seam; rc=$?
+mv "$W/dp.cfg" "$FZ_DISTRO/iso/preseed/debconf-product.cfg"
+[ "$rc" -ne 0 ] && grep -q 'debconf-product.cfg' "$W/seam.$n.log" && ! grep -q apt-get-install "$W/order.log" &&
+    ok "stage seam fails, before installing, without iso/preseed/debconf-product.cfg" ||
+    bad "seam without debconf-product.cfg: rc=$rc $(tail -3 "$W/seam.$n.log")"
+[ -z "$(left)" ] && ok "a failed debconf seeding leaves nothing mounted" || bad "failed seeding left: $(left | tr '\n' ';')"
+# dbconfig-common trying a database the ISO install never makes
+FAKE_INSTALL_OUT='ERROR 2002 (HY000): Can'"'"'t connect to local server through socket '"'"'/run/mysqld/mysqld.sock'"'"' (2)
+' run_stage seam; rc=$?
+[ "$rc" -ne 0 ] && grep -q 'dbconfig' "$W/seam.$n.log" &&
+    ok "stage seam fails on an ERROR 2002 in the install log" || bad "seam with ERROR 2002: rc=$rc $(tail -3 "$W/seam.$n.log")"
+FAKE_INSTALL_OUT='dbconfig-common: roundcube configure: noninteractive fail.
+' run_stage seam; rc=$?
+[ "$rc" -ne 0 ] && grep -q 'noninteractive fail' "$W/seam.$n.log" &&
+    ok "stage seam fails on a dbconfig-common noninteractive fail" || bad "seam with noninteractive fail: rc=$rc $(tail -3 "$W/seam.$n.log")"
 
 # stage 7: an apt E: line fails the stage even when apt-get exits 0, and the mounts go
 FAKE_INSTALL_OUT='E: Can not write log (Is /dev/pts mounted?) - posix_openpt (19: No such device)
