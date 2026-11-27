@@ -226,6 +226,7 @@ La página lleva además su propia tabla «Fuentes» (T20.1c).
 | Comando o hecho | Evidencia | Estado |
 |---|---|---|
 | Fallo único tras `install_amp` interrumpido | L48 | trazado |
+| XMPP (prosody) tras un arranque sin red: servidores raíz hasta reiniciarse; solo servidor a servidor | `odd/tasks/tlania-debian13/fixes.md` FX-111; L184 (VM 203 sin red); `tlania-prosody-auth/debian/changelog` (1.0.12) | código; arranque sin red con 1.0.12: pendiente: laboratorio (T19.3) |
 | Sin actualización en sitio | A8, D22; `phase-18-migration.md:4` | trazado |
 | Sin DAHDI en 0.1.0 alpha; `dahdi-dkms` de Debian compila y carga `wctdm24xxp` | D33; `docs/debian/spikes/S-DAHDI.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K1 | trazado; tarjeta: pendiente: laboratorio (T19.4) |
 | Archivos de DAHDI de `root` (salvo `system.conf`); la página DAHDI los escribe con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza | `odd/tasks/tlania-debian13/fixes.md` FX-109, FX-110; L183; `tlaniaPBX/debian/changelog` (2.12.0.37), `tests/dahdiconfig_privileged_test.php`; `tlania-system/debian/changelog` (5.0.0.39), `tests/dahdiconfig_actions_test.php` | código; con tarjeta: pendiente: laboratorio (T19.4) |

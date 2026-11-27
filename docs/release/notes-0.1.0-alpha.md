@@ -159,6 +159,7 @@ Corregido antes de la publicación, con efecto visible para quien usa el sistema
 | Webmail: registros y adjuntos | Roundcube escribe sus registros en `/var/log/tlania-webmail` (5.0.0.28) y sube los adjuntos a `/var/lib/tlania-webmail/temp` (5.0.0.29), dos directorios en los que puede escribir el pool de php-fpm, que corre como `asterisk` |
 | Migración: `tlania-import --rollback` | El punto de restauración guarda y restaura solo la tabla de nftables de Tlania, `table inet tlania`; las tablas de otros (redes de docker, reglas de iptables-nft, tablas propias del administrador) no se guardan ni se tocan (`tlania-framework` 5.0.0.47). Si la tabla guardada falta o está vacía, el rollback se niega y deja nftables como está, en lugar de borrar la tabla activa (5.0.0.48) |
 | Respaldos: restaurar el correo | Restaurar un respaldo de la GUI en otro Tlania vuelve a fijar la entrada del administrador de Cyrus con la contraseña del sistema de destino; antes la restauración terminaba "failed" y no se podían crear cuentas de correo nuevas (`tlania-system` 5.0.0.38) |
+| XMPP (prosody) sin `/etc/resolv.conf` | Prosody arranca aunque falte `/etc/resolv.conf` (instalación o arranque sin red): antes se reiniciaba cada 3 segundos hasta tener red; ahora resuelve con los servidores raíz de DNS hasta que se reinicia (`tlania-prosody-auth` 1.0.12; ver [Límites conocidos](#límites-conocidos)) |
 | DAHDI | `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` quedan de `root`, y la página DAHDI de la interfaz web regenera `/etc/dahdi/system.conf` y escribe los archivos de módulos, las opciones de modprobe y `/etc/wanpipe/global.conf` a través del asistente privilegiado de `tlania-system`; si rechaza un cambio, la página lo muestra en un aviso (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39; ver [Sistema](#sistema)). Sin probar con tarjetas (ver [Límites conocidos](#límites-conocidos)) |
 
 **Historial de los repositorios.** Antes de publicarlos, el historial de git de los 23 repositorios
@@ -246,6 +247,8 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 - **Restaurar un respaldo de la GUI en otro Tlania:** se conserva la contraseña del administrador
   de la interfaz web del sistema de destino; `tlania-import` (migración desde Issabel) pone la del
   sistema de origen salvo con `--keep-admin-password`.
+- **XMPP tras un arranque sin red:** prosody resuelve nombres con los servidores raíz de DNS hasta
+  que se reinicia (`sudo systemctl restart prosody`); solo afecta a las consultas de servidor a servidor.
 - **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
 - **GeoIP:** el filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita).
 - **Repositorio en línea:** se activa con la publicación (`<<T20.7: repositorio publicado>>`);
@@ -307,6 +310,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
 | Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
 | Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
+| Prosody arranca sin `/etc/resolv.conf` y resuelve con los servidores raíz hasta reiniciarse (`tlania-prosody-auth` 1.0.12); solo consultas de servidor a servidor | `odd/tasks/tlania-debian13/fixes.md` FX-111; `odd/tasks/tlania-debian13.md` L184; `tlania-prosody-auth/debian/changelog` (1.0.12); `docs/release/known-limits-0.1.0-alpha.3.md` K26 |
 | Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
 | Pruebas en el laboratorio en curso, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final en T20.7, desde `docs/installer/results.md`) | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
 | Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
