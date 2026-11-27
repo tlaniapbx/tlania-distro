@@ -33,6 +33,8 @@ done
 DOCKER=${DOCKER:-sudo -n docker}
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 1; }
 mkdir -p "$run"; chmod 700 "$run"; umask 077
+# docker takes a non-absolute -v source for a named volume: mount the absolute path
+run=$(cd "$run" && pwd)
 mkdir "$run/media"
 for p in root admin mariadb; do
     # 20 characters from [A-Za-z0-9] plus a fixed tail with a digit and a symbol: passes cracklib
