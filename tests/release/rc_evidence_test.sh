@@ -69,6 +69,20 @@ soakdir() { # DIR SAMPLES [MIN_SAMPLES]
         soak_eval "$1/rule.txt" "$1/soak.tsv" "$1/facts.txt" > "$1/result.txt" 2>&1
     ) || true
 }
+resdir() { # DIR [RESULT]: one resilience.sh event directory (summary.txt only)
+    mkdir -p "$1"
+    { echo "reboot-1 boot: PASS (18 s to SSH)"; echo "reset-1 checks: PASS (RESUMEN: PASS=28 FAIL=0; )"
+      if [ "${2:-PASS}" = PASS ]; then echo "RESILIENCE: PASS (4 events: reboot-1 reboot-2 reboot-3 reset-1)"
+      else echo "RESILIENCE: FAIL (reboot-1/battery-11)"; fi; } > "$1/summary.txt"
+}
+brdir() { # DIR [RESULT]: one backup-restore.sh restore directory; the backup phase lines are prefixed
+    mkdir -p "$1"
+    { echo "backup phase: source: PASS [10 s] (extensions=6)"
+      echo "backup phase: BACKUP-RESTORE: PASS (phase backup)"
+      echo "restore: PASS [55 s] (9 PASS)"
+      if [ "${2:-PASS}" = PASS ]; then echo "BACKUP-RESTORE: PASS (phase restore)"
+      else echo "BACKUP-RESTORE: FAIL (battery)"; fi; } > "$1/summary.txt"
+}
 mkgreen() { # ROOT: evidence of every phase-19 Verify line, all green
     local r=$1
     t191 "$r/t19.1"
@@ -87,7 +101,9 @@ mkgreen() { # ROOT: evidence of every phase-19 Verify line, all green
     installrow "$r/t19.6/lab-host" "vmid 202 firmware bios cpu host" "v2: x86-64-v2 supported, v3 not"
     installrow "$r/t19.6/lab-qemu64" "vmid 208 firmware uefi cpu qemu64" "v1: x86-64-v1 only"
     installrow "$r/t19.6/qemu-v1" "local qemu firmware bios cpu qemu64" "v1: x86-64-v1 only (tcg)"
-    soakdir "$r/t19.7/soak-20261201T000000Z" 288
+    soakdir "$r/t19.7/soak-20261201T000000Z-4242" 288
+    resdir "$r/t19.7/resilience-20261201T000000Z-4243"
+    brdir "$r/t19.7/backup-restore-20261201T000000Z-4244"
 }
 run() { out=$(bash "$F" "$@" 2>&1); rc=$?; }
 line() { grep -E "^$1: " <<<"$out"; }
@@ -99,6 +115,7 @@ fresh() { rm -rf "$W/r"; mkgreen "$W/r"; }
 run; [ $rc -eq 2 ] && ok "no argument: exit 2" || bad "no argument: rc=$rc"
 run "$W/nope"; [ $rc -eq 2 ] && ok "a root that is not a directory: exit 2" || bad "not a dir: rc=$rc"
 run --help; [ $rc -eq 0 ] && grep -q 'rc-evidence.sh' <<<"$out" && ok "--help" || bad "--help: rc=$rc"
+grep -qE '^(set |here=)' <<<"$out" && bad "--help prints code after the header" || ok "--help prints the header only"
 
 # --- all green ----------------------------------------------------------------------------
 fresh
@@ -191,14 +208,43 @@ fresh; sed -i 's/^result GREEN/result RED/' "$W/r/t19.6/qemu-v1/summary.txt"
 run "$W/r"; is T19.6 FAIL && ok "T19.6 a RED row: FAIL" || bad "T19.6 red: $(line T19.6)"
 
 # --- T19.7 --------------------------------------------------------------------------------
-fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z"; soakdir "$W/r/t19.7/soak-20261201T000000Z" 279
+fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z-4242"; soakdir "$W/r/t19.7/soak-20261201T000000Z-4242" 279
 run "$W/r"; [ $rc -eq 1 ] && is T19.7 FAIL && line T19.7 | grep -q 279 && ok "T19.7 279 samples: FAIL" || bad "T19.7 279: $(line T19.7)"
-fresh; sed -i '$s/\t0$/\t3/' "$W/r/t19.7/soak-20261201T000000Z/soak.tsv"
+fresh; sed -i '$s/\t0$/\t3/' "$W/r/t19.7/soak-20261201T000000Z-4242/soak.tsv"
 run "$W/r"; is T19.7 FAIL && ok "T19.7 result.txt says PASS but the TSV fails the rule (re-evaluated): FAIL" || bad "T19.7 recompute: $(line T19.7)"
-fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z"; soakdir "$W/r/t19.7/soak-20261201T000000Z" 288 10
+fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z-4242"; soakdir "$W/r/t19.7/soak-20261201T000000Z-4242" 288 10
 run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q min_samples && ok "T19.7 a rule with min_samples 10: FAIL" || bad "T19.7 rule: $(line T19.7)"
 fresh; soakdir "$W/r/t19.7/soak-20261202T000000Z" 12 10
 run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q 'soak-20261202' && ok "T19.7 the newest soak directory is the one judged" || bad "T19.7 newest: $(line T19.7)"
+
+# soak.sh, resilience.sh and backup-restore.sh name their directories <UTC time>-<pid>
+fresh; soakdir "$W/r/t19.7/soak-20261202T000000Z-99" 12 10
+run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q 'soak-20261202T000000Z-99' && ok "T19.7 soak-<UTC>-<pid>: the newest is judged" || bad "T19.7 pid name: $(line T19.7)"
+# the handoff's T19.7 box evidence: RESILIENCE: PASS and BACKUP-RESTORE: PASS, newest directory
+fresh; rm -rf "$W/r/t19.7"/resilience-*
+run "$W/r"; [ $rc -eq 1 ] && is T19.7 MISSING && line T19.7 | grep -q resilience && ok "T19.7 no resilience run: MISSING" || bad "T19.7 no resilience: rc=$rc $(line T19.7)"
+fresh; rm -rf "$W/r/t19.7"/backup-restore-*
+run "$W/r"; [ $rc -eq 1 ] && is T19.7 MISSING && line T19.7 | grep -q backup-restore && ok "T19.7 no backup-restore run: MISSING" || bad "T19.7 no backup-restore: rc=$rc $(line T19.7)"
+fresh; resdir "$W/r/t19.7/resilience-20261202T000000Z-1" FAIL
+run "$W/r"; [ $rc -eq 1 ] && is T19.7 FAIL && line T19.7 | grep -q 'RESILIENCE: FAIL' && ok "T19.7 newest resilience run red: FAIL" || bad "T19.7 resilience red: rc=$rc $(line T19.7)"
+fresh; resdir "$W/r/t19.7/resilience-20261130T000000Z-1" FAIL
+run "$W/r"; is T19.7 PASS && ok "T19.7 an older red resilience run, newest green: PASS" || bad "T19.7 resilience older: $(line T19.7)"
+fresh; brdir "$W/r/t19.7/backup-restore-20261201T000000Z-4244" FAIL
+run "$W/r"; [ $rc -eq 1 ] && is T19.7 FAIL && line T19.7 | grep -q 'BACKUP-RESTORE: FAIL' && ok "T19.7 restore phase red (backup phase PASS): FAIL" || bad "T19.7 br red: rc=$rc $(line T19.7)"
+fresh; sed -i '/^BACKUP-RESTORE:/d' "$W/r/t19.7/backup-restore-20261201T000000Z-4244/summary.txt"
+run "$W/r"; is T19.7 FAIL && ok "T19.7 only the prefixed backup-phase PASS line: FAIL" || bad "T19.7 br backup only: $(line T19.7)"
+
+# --- T19.3: a pve-iso-install.sh summary.txt that skipped its snapshot names no snapshot ----
+fresh; sed -i 's/^snapshot installed (powered off)$/snapshot skipped (offline result red; guest left running)/' "$W/r/t19.3/offline.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.3 FAIL && line T19.3 | grep -q 'offline.txt names no snapshot' && ok "T19.3 'snapshot skipped (...)': FAIL" || bad "T19.3 skipped: rc=$rc $(line T19.3)"
+
+# --- run directories linked into the root (the orchestrator may symlink instead of copying) --
+fresh; mkdir -p "$W/ext"; rm -rf "$W/ext"/*
+for p in vm200/pass-1 vm200/pass-2 vm202/pass-1 vm202/pass-2; do
+    mv "$W/r/t19.2/$p" "$W/ext/${p/\//-}"; ln -s "$W/ext/${p/\//-}" "$W/r/t19.2/$p"
+done
+for x in "$W/r/t19.7"/*; do mv "$x" "$W/ext/"; ln -s "$W/ext/$(basename "$x")" "$x"; done
+run "$W/r"; [ $rc -eq 0 ] && is T19.2a PASS && is T19.2 PASS && is T19.7 PASS && ok "symlinked pass and t19.7 directories: read like copies" || bad "symlinks: rc=$rc $(line T19.2a) $(line T19.7)"
 
 # --- hygiene ------------------------------------------------------------------------------
 if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$F" >/dev/null; then bad "no address literal in the script"; else ok "no address literal in the script"; fi

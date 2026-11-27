@@ -24,7 +24,10 @@ artifacts answer filled in, and lists the markers left on stderr:
   <<T20.7: versión del producto>>     tlania-release version, 0.1.0~alpha3 -> 0.1.0-alpha.3
   <<T20.7: etiqueta>>                 v + the product version
 ISO must be the ISO that packages.tsv names and carry that product version; a
-SHA256SUMS next to ISO must agree with it. Any disagreement exits 2.
+SHA256SUMS next to ISO must agree with it. Any disagreement exits 2. A LAB ONLY
+ISO (tlania-<version>-lab-only-amd64.iso of build-iso.sh --lab-key) is refused
+with exit 2: the notes take the release build of the rc, whose names are the
+release names (tlania-<version>-amd64.iso, packages.tsv, SHA256SUMS).
 """
 import argparse
 import hashlib
@@ -206,6 +209,9 @@ def sha256_file(path):
 
 def iso_facts(headers, rows, iso):
     name = os.path.basename(iso)
+    if name.endswith("-lab-only-amd64.iso"):
+        die("%s is a LAB ONLY ISO (build-iso.sh --lab-key); the release notes take the "
+            "release ISO tlania-<version>-amd64.iso with its packages.tsv and SHA256SUMS" % name)
     listed = iso_name(headers)
     if listed != name:
         die("%s is not the ISO packages.tsv describes (%s)" % (name, listed or "no ISO name in its header"))
