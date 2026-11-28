@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Local headless QEMU recipe for Debian 13 guests, proving the D22 hardware
 # claim on this machine: the official Debian 13 genericcloud image boots and
 # runs with -cpu Nehalem (x86-64-v2) and with -cpu qemu64 (x86-64-v1, the

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # compare-rc.sh: reproducibility check of a from-zero build against the CI-built rc (T19.1b).
 #
 #   lab/compare-rc.sh FROM_ZERO_DIR RC_DIR [EXPLAINED_MD]

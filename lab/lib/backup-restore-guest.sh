@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # backup-restore-guest.sh: the guest side of lab/backup-restore.sh (T19.7), run as root on a
 # Tlania guest (bash -s over SSH). Two modes:
 #

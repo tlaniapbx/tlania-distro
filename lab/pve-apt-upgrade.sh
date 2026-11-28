@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # apt upgrade of an installed lab VM from the staging testing suite (T19.3 box "apt upgrade desde
 # la suite testing de staging en la VM instalada (un paquete reconstruido con una versión mayor)").
 #

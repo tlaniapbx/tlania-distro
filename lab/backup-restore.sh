@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # GUI backup on one Tlania guest, GUI restore on a second, freshly installed guest, then the
 # battery on the restored one (T19.7; local QEMU replaces the Proxmox lab, L163).
 #

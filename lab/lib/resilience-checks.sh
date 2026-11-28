@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/no always return 0, so "test && ok || no" is an if-then-else
 # resilience-checks.sh: after a reboot or a power cut (T19.7), run as root on the guest (bash -s
 # over SSH from lab/resilience.sh). Prints PASS/FAIL lines and "RESUMEN: PASS=n FAIL=m".
