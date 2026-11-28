@@ -173,12 +173,12 @@ grep -q "root@$FAKE_ADDR" "$FAKE_LOG" && ok "VM= is the SSH target" || bad "VM= 
 # --- part B: the guest program against fakes ---------------------------------------------------
 G=$W/guest
 mkdir -p "$G/bin" "$G/www/admin/modules/core" "$G/www/admin/modules/sipsettings" "$G/www/admin/modules/fax" \
-    "$G/www/modules/calendar/scenarios" "$G/www/modules/cdrreport/scenarios" "$G/logs"
+    "$G/www/modules/calendar/scenarios" "$G/www/modules/cdrreport/scenarios" "$G/www/modules/voicemail/scenarios" "$G/logs"
 cp "$W/printed" "$G/checks.sh"
 printf '<module><rawname>core</rawname><menuitems><extensions>Extensions</extensions><did>Inbound Routes</did></menuitems></module>\n' > "$G/www/admin/modules/core/module.xml"
 printf '<module><rawname>sipsettings</rawname><menuitems><sipsettings>SIP Settings</sipsettings><pjsipsettings>PJSIP Settings</pjsipsettings></menuitems></module>\n' > "$G/www/admin/modules/sipsettings/module.xml"
 printf '<module><rawname>fax</rawname><menuitems><fax>Fax</fax></menuitems></module>\n' > "$G/www/admin/modules/fax/module.xml"
-touch "$G/www/modules/calendar/scenarios/soap.php" "$G/www/modules/cdrreport/scenarios/soap.php"
+touch "$G/www/modules/calendar/scenarios/soap.php" "$G/www/modules/cdrreport/scenarios/soap.php" "$G/www/modules/voicemail/scenarios/soap.php"
 printf 'mysqlrootpwd=db-pw\n' > "$G/tlania.conf"
 : > "$G/logs/error.log"
 export GLOG=$G/guest-calls.log NFT_STATE=$G/nft-table
@@ -186,13 +186,14 @@ export GLOG=$G/guest-calls.log NFT_STATE=$G/nft-table
 # curl: answers by URL; -o FILE, -w FORMAT (%{http_code} %{time_total}), -K FILE (auth config)
 cat > "$G/bin/curl" <<'EOF'
 #!/bin/bash
-out=/dev/stdout fmt='' url='' prev='' auth=0 data=0
+out=/dev/stdout fmt='' url='' prev='' auth=0 data=0 req=''
 for a; do
-    case $prev in -o) out=$a ;; -w) fmt=$a ;; -K) auth=1 ;; esac
+    case $prev in -o) out=$a ;; -w) fmt=$a ;; -K) auth=1 ;; --data-binary) req=${a#@} ;; esac
     case $a in http*://*) url=$a ;; --data*|-d) data=1 ;; esac
     prev=$a
 done
-echo "curl $url auth=$auth" >> "$GLOG"
+op=''; [ -z "$req" ] || ! grep -q listVoicemail "$req" || op=' op=listVoicemail'
+echo "curl $url auth=$auth$op" >> "$GLOG"
 code=200 t=0.2
 case $url in
     *github.com*|*example.invalid*)
@@ -216,6 +217,15 @@ case $url in
         [ -z "${FAKE_SIP_WRITE:-}" ] || echo changed > "$FAKE_SIP_WRITE" ;;
     *'soap.php?wsdl')
         body="<definitions targetNamespace=\"${FAKE_NS:-urn:tlania:webservices}\"></definitions>" ;;
+    # listVoicemail (document/literal): the admin's ACL extension (in the fake acl.db) is needed
+    *voicemail/scenarios/soap.php)
+        if [ -n "$op" ] && [ "$auth" = 1 ]; then
+            if [ "${FAKE_VM_FAULT:-0}" = 1 ] || ! grep -q '^admin-ext=[0-9]' "$GUITEST_ACLDB"; then
+                body='<SOAP-ENV:Fault><faultcode>EXTENSION</faultcode><faultstring>Extension lookup failed</faultstring></SOAP-ENV:Fault>'; code=500
+            else body='<SOAP-ENV:Envelope><SOAP-ENV:Body><ns1:listVoicemail_Response><ns1:totalVoicemail>0</ns1:totalVoicemail></ns1:listVoicemail_Response></SOAP-ENV:Body></SOAP-ENV:Envelope>'; fi
+        elif [ "$auth" = 1 ]; then body="<SOAP-ENV:Fault><faultstring>Procedure 'guitestNoSuchOp' not present</faultstring></SOAP-ENV:Fault>"; code=500
+        elif [ "${FAKE_SOAP_OPEN:-0}" = 1 ]; then body='<ok/>'
+        else body='<SOAP-ENV:Fault><faultcode>UNAUTHORIZED</faultcode></SOAP-ENV:Fault>'; fi ;;
     *soap.php)
         if [ "$auth" = 1 ]; then body="<SOAP-ENV:Fault><faultstring>Procedure 'guitestNoSuchOp' not present</faultstring></SOAP-ENV:Fault>"; code=500
         elif [ "${FAKE_SOAP_OPEN:-0}" = 1 ]; then body='<ok/>'
@@ -240,6 +250,11 @@ EOF
 cat > "$G/bin/sqlite3" <<'EOF'
 #!/bin/bash
 echo "sqlite3 $*" >> "$GLOG"
+# acl.db (GUITEST_ACLDB): one "admin-ext=EXT" line holds the admin's ACL extension
+case "$*" in
+    *"SELECT"*acl_user*) sed -n 's/^admin-ext=//p' "$1"; exit 0 ;;
+    *"UPDATE acl_user SET extension='"*) a=$*; e=${a#*extension=\'}; e=${e%%\'*}; printf 'acl-db\nadmin-ext=%s\n' "$e" > "$1"; exit 0 ;;
+esac
 printf 'dashboard|||Dashboard|module\nsysinfo|dashboard||System Info|module\n'
 EOF
 cat > "$G/bin/mariadb" <<'EOF'
@@ -261,8 +276,10 @@ echo "${FAKE_SYSTEM_STATE:-running}"
 EOF
 chmod +x "$G"/bin/*
 export FAKE_LOGFILE=$G/logs/error.log
+export GUITEST_ACLDB=$G/acl.db
 guest() { # [ENV=VALUE ...]: runs the guest program as the lab side does (password on stdin)
     : > "$GLOG"; rm -f "$NFT_STATE" "$G/sipwrite"
+    [ -n "${KEEP_ACL:-}" ] || printf 'acl-db\nadmin-ext=\n' > "$GUITEST_ACLDB"
     printf 'ADMIN-PW-GUITEST\n' | env PATH="$G/bin:$PATH" GUITEST_WEBROOT="$G/www" GUITEST_TLANIA_CONF="$G/tlania.conf" \
         GUITEST_LOGS="$G/logs/error.log" GUITEST_SETTLE=0 "$@" bash "$G/checks.sh" > "$G/out" 2>&1
 }
@@ -278,8 +295,25 @@ if [ -s "$G/checks.sh" ]; then
     grep -q 'pw=db-pw' "$GLOG" && ok "database password read on the guest (tlania.conf)" || bad "database password read on the guest"
     grep -q 'ADMIN-PW-GUITEST' "$GLOG" && bad "admin password never on a command line" || ok "admin password never on a command line"
     [ ! -e "$NFT_STATE" ] && grep -q 'nft add table inet guitest_offline' "$GLOG" && ok "offline table added for news/geoip and removed at the end" || bad "offline table lifecycle ($(grep nft "$GLOG"))"
-    gl soap | grep -q 'RESUMEN: PASS=6 FAIL=0' && ok "soap: wsdl, unauthenticated refusal, authenticated fault per endpoint (2 x 3)" || bad "soap count ($(gl soap))"
+    gl soap | grep -q 'RESUMEN: PASS=11 FAIL=0' && ok "soap: wsdl, unauthenticated refusal, authenticated fault per endpoint (3 x 3), listVoicemail and acl.db restored" || bad "soap count ($(gl soap))"
     grep -q 'soap.php auth=1' "$GLOG" && ok "soap: authenticated call made through a curl config file" || bad "soap: authenticated call"
+    # T19.8 probe: one real read-only operation (listVoicemail) answers without a fault
+    grep -q 'voicemail/scenarios/soap.php auth=1 op=listVoicemail' "$GLOG" && grep -q '^PASS: soap modules/voicemail/scenarios/soap.php listVoicemail' "$G/out" &&
+        ok "soap: authenticated listVoicemail answers without a fault (totalVoicemail)" || bad "soap listVoicemail ($(grep -i listvoicemail "$G/out" "$GLOG"))"
+    [ "$(cat "$GUITEST_ACLDB")" = "$(printf 'acl-db\nadmin-ext=')" ] && grep -q "UPDATE acl_user SET extension='7999' WHERE name='admin'" "$GLOG" &&
+        ok "soap: admin without an extension gets GUITEST 7999 for the call, acl.db restored byte for byte" || bad "soap acl.db restore ($(cat "$GUITEST_ACLDB"))"
+    guest CHECKS=soap FAKE_VM_FAULT=1; rc=$?
+    [ "$rc" = 1 ] && gl soap | grep -q '^soap: FAIL' && grep -q '^FAIL: soap modules/voicemail/scenarios/soap.php listVoicemail' "$G/out" &&
+        ok "soap: a SOAP fault from listVoicemail is red" || bad "soap listVoicemail fault ($(gl soap))"
+    printf 'acl-db\nadmin-ext=7001\n' > "$GUITEST_ACLDB"
+    KEEP_ACL=1 guest CHECKS=soap; rc=$?
+    [ "$rc" = 0 ] && ! grep -q 'UPDATE acl_user' "$GLOG" && grep -q 'admin-ext=7001' "$GUITEST_ACLDB" && grep -q 'listVoicemail.*extension 7001' "$G/out" &&
+        ok "soap: an admin with an extension is used as is (acl.db never written)" || bad "soap admin ext ($(grep -i -e listvoicemail -e acl "$G/out" "$GLOG"))"
+    rm "$G/www/modules/voicemail/scenarios/soap.php"
+    guest CHECKS=soap; rc=$?
+    [ "$rc" = 1 ] && grep -q '^FAIL: soap listVoicemail: no modules/voicemail/scenarios/soap.php' "$G/out" &&
+        ok "soap: no voicemail endpoint: listVoicemail red" || bad "soap no voicemail ($(gl soap))"
+    touch "$G/www/modules/voicemail/scenarios/soap.php"
 
     guest CHECKS=modules FAKE_BROKEN='display=did'; rc=$?
     [ "$rc" = 1 ] && gl modules | grep -q '^modules: FAIL' && grep -q 'did' "$G/out" && ok "modules: a page with a PHP fatal turns modules red, naming it" || bad "modules red ($(gl modules))"

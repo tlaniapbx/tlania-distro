@@ -278,6 +278,7 @@ st_report() {
     {
         echo "# T19.5 $(date -u +%FT%TZ) ISO $(basename "${iso:-?}") firmware $fw cpu $cpu"
         echo "rehearsal: $reh (export identity $digest)"
+        t195_install_provenance "$G/summary.txt"
         cat "$SUM" 2> /dev/null
         if [ -s "$SUM" ] && ! grep -q '^FAIL' "$SUM" && grep -q '^PASS pages' "$SUM" && grep -q '^PASS R18' "$SUM"; then echo "result GREEN"; else echo "result RED"; fi
     } > "$run/t195-summary.txt"

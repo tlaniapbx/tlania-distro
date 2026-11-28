@@ -22,8 +22,9 @@
 #               root with CHECKS; the admin password reaches it on stdin, the database password
 #               is read on the guest (/etc/tlania.conf). PSTN is never used; the program only
 #               reads the configuration (pages, the sipsettings tables before/after, SOAP calls to
-#               an operation that does not exist); its one change is the nftables table
-#               inet guitest_offline, present only during news and geoip
+#               an operation that does not exist and to listVoicemail); its changes are the
+#               nftables table inet guitest_offline, present only during news and geoip, and the
+#               admin's ACL extension during the listVoicemail call when it had none (restored)
 #   5 cleanup   program removed, guitest_offline dropped (also from the exit trap), VM stopped
 # Checks (guest side), after the guest's boot settled (systemctl is-system-running --wait, at most
 # GUITEST_SETTLE s, default 300: boot jobs such as amportal-reload.service write log lines that
@@ -41,7 +42,11 @@
 #                script and no ipwhois reference
 #   soap         per scenarios/soap.php: ?wsdl has urn:tlania:webservices and no issabel, an
 #                unauthenticated call is refused, an authenticated call of an unknown operation
-#                gets a SOAP fault ("RESUMEN: PASS=n FAIL=m")
+#                gets a SOAP fault; then one real read-only operation, voicemail listVoicemail
+#                (startdate/enddate, authenticated as admin), answers listVoicemail_Response with
+#                totalVoicemail and no fault. It needs an ACL extension: an admin without one gets
+#                GUITEST_SOAP_EXT (default 7999) in acl.db for that call only, and acl.db is put
+#                back byte for byte right after it (and from the exit trap) ("RESUMEN: PASS=n FAIL=m")
 # DIR/deferred-N/summary: "vmid N snapshot S checks ...", "tests-ref REF tlania-distro SHA" (REF
 # "worktree" without --tests-ref: SHA is the checkout's HEAD, "+modified" when this script differs
 # from it, "unknown" outside git), one "NAME: PASS|FAIL (detail)" line per
@@ -71,6 +76,9 @@ SETTLE=${GUITEST_SETTLE:-300}
 CONTROL_URL=${GUITEST_CONTROL_URL:-https://github.com/}
 read -ra LOGS <<< "${GUITEST_LOGS:-/var/log/tlania-php/error.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log}"
 CHECKS=${CHECKS:-modules news sipsettings geoip soap}
+ACLDB=${GUITEST_ACLDB:-/var/www/db/acl.db}
+SOAP_EXT=${GUITEST_SOAP_EXT:-7999}
+[[ $SOAP_EXT =~ ^[0-9]{3,6}$ ]] || SOAP_EXT=7999
 ADMIN_PW=''
 IFS= read -r ADMIN_PW || true
 W=$(mktemp -d)
@@ -87,7 +95,13 @@ offline_on() {
 offline_off() {
     if nft list table inet guitest_offline >/dev/null 2>&1; then nft delete table inet guitest_offline; fi
 }
-trap 'offline_off; rm -rf "$W"' EXIT
+# acl_restore: acl.db back to the copy taken before the admin got GUITEST_SOAP_EXT (same inode,
+# owner and mode: the bytes are written over it); 1 when the bytes still differ
+acl_restore() {
+    [ -e "$W/acl.db.orig" ] || return 0
+    cat "$W/acl.db.orig" > "$ACLDB" && cmp -s "$W/acl.db.orig" "$ACLDB" && rm -f "$W/acl.db.orig"
+}
+trap 'acl_restore; offline_off; rm -rf "$W"' EXIT
 
 verdict() { echo "$1: $2 ($3)"; [ "$2" = PASS ] || failed=1; }
 # get URL OUT [curl args]: "HTTP-CODE SECONDS" (000 when the request failed)
@@ -231,6 +245,29 @@ c_geoip() {
     else verdict geoip PASS "network blocked; map HTTP 200, homecountry HTTP 200 in $t s; no external script"; fi
 }
 
+# vm_list: voicemail listVoicemail (read-only, document/literal) as admin, inside c_soap (one, auth.cfg)
+vm_list() {
+    local rel=modules/voicemail/scenarios/soap.php ext r code n=''
+    [ -f "$WEBROOT/$rel" ] || { one 1 "listVoicemail: no $rel"; return; }
+    ext=$(sqlite3 "$ACLDB" "SELECT IFNULL(extension,'') FROM acl_user WHERE name='admin'" 2>/dev/null)
+    if [ -z "$ext" ]; then
+        if ! cp -p "$ACLDB" "$W/acl.db.orig" ||
+            ! sqlite3 "$ACLDB" "UPDATE acl_user SET extension='$SOAP_EXT' WHERE name='admin'"; then
+            one 1 "$rel listVoicemail: admin has no ACL extension and $ACLDB could not give it $SOAP_EXT"
+            acl_restore; return
+        fi
+        ext="$SOAP_EXT (GUITEST, for this call)"
+    fi
+    printf '<?xml version="1.0"?><SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="urn:tlania:webservices"><SOAP-ENV:Body><ns1:listVoicemail><ns1:startdate>2000-01-01</ns1:startdate><ns1:enddate>2037-12-31</ns1:enddate></ns1:listVoicemail></SOAP-ENV:Body></SOAP-ENV:Envelope>' > "$W/list.xml"
+    r=$(get "$BASE/$rel" "$W/list-out.xml" -K "$W/auth.cfg" -H 'Content-Type: text/xml; charset=utf-8' --data-binary "@$W/list.xml")
+    code=${r%% *}
+    if [ -e "$W/acl.db.orig" ]; then acl_restore; one $? "$rel listVoicemail: $ACLDB restored byte for byte"; fi
+    n=$(grep -aoE 'totalVoicemail>[0-9]+<' "$W/list-out.xml" | grep -oE '[0-9]+' | head -n1)
+    [ "$code" = 200 ] && grep -aq 'listVoicemail_Response' "$W/list-out.xml" && [ -n "$n" ] &&
+        ! grep -aqE 'Fault|UNAUTHORIZED' "$W/list-out.xml" && [ -z "$(body_errors "$W/list-out.xml")" ]
+    one $? "$rel listVoicemail (authenticated, read-only, admin extension $ext) answers without a fault (HTTP $code, totalVoicemail ${n:-none})"
+}
+
 c_soap() {
     local pass=0 fail=0 f url rel r code q
     printf '<?xml version="1.0"?><SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"><SOAP-ENV:Body><guitestNoSuchOp/></SOAP-ENV:Body></SOAP-ENV:Envelope>' > "$W/call.xml"
@@ -254,6 +291,7 @@ c_soap() {
             [ -z "$(body_errors "$W/auth.xml")" ]
         one $? "$rel authenticated unknown operation gets a SOAP fault (HTTP $code)"
     done < <(find "$WEBROOT/modules" -path '*/scenarios/soap.php' -type f 2>/dev/null | sort)
+    vm_list
     rm -f "$W/auth.cfg"
     if [ $((pass + fail)) = 0 ]; then verdict soap FAIL "no scenarios/soap.php under $WEBROOT/modules"
     elif [ "$fail" = 0 ]; then verdict soap PASS "RESUMEN: PASS=$pass FAIL=$fail"

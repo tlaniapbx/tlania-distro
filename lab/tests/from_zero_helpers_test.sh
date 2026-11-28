@@ -81,6 +81,64 @@ fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-ok" >/dev/null && ok "
 printf 'debian.pool.ntp.org\n' > "$W/names-bare"
 fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-bare" >/dev/null && bad "*.x does not match x itself" || ok "*.x does not match x itself"
 
+# T19.8 probe: dns-names.txt (tcpdump text through fz_dns_names) equals the query names tshark
+# re-derives from dns.pcap; a query type fz_dns_names does not list would hide a name from the
+# egress check. tshark is a stub here (FZ_TSHARK); a real tshark also reads a fixture pcap below.
+mkdir -p "$W/tsbin"
+printf '#!/bin/sh\nprintf "tshark %%s\\n" "$*" >> "$FAKE_LOG"\ncat "$FAKE_TSHARK_OUT"\n' > "$W/tsbin/tshark"
+printf '#!/bin/sh\ncat "$FAKE_TCPDUMP_OUT"\n' > "$W/tsbin/tcpdump"
+chmod +x "$W/tsbin/tshark" "$W/tsbin/tcpdump"
+export FAKE_LOG=$W/ts.log FAKE_TSHARK_OUT=$W/ts.out FAKE_TCPDUMP_OUT=$W/dns.txt
+printf 'deb.debian.org\ndeb.debian.org\n_http._tcp.deb.debian.org\nGitHub.com\n2.debian.pool.ntp.org\nevil.example.com\n\n' > "$W/ts.out"
+: > "$W/fake.pcap"
+d=$(FZ_TSHARK=$W/tsbin/tshark fz_dns_cross_check "$W/fake.pcap" "$W/names"); rc=$?
+[ "$rc" = 0 ] && [ -z "$d" ] && grep -q "dns.flags.response==0" "$W/ts.log" && grep -q -- '-e dns.qry.name' "$W/ts.log" &&
+    ok "fz_dns_cross_check: tshark names (queries only) equal dns-names.txt: 0" || bad "cross-check equal: rc=$rc d='$d' $(cat "$W/ts.log" 2>&1)"
+printf 'deb.debian.org\nGitHub.com.,ANY-only.example.net\n_http._tcp.deb.debian.org\n2.debian.pool.ntp.org\nevil.example.com\n' > "$W/ts.out"
+d=$(FZ_TSHARK=$W/tsbin/tshark fz_dns_cross_check "$W/fake.pcap" "$W/names"); rc=$?
+[ "$rc" = 1 ] && [ "$d" = "+any-only.example.net" ] &&
+    ok "fz_dns_cross_check: a query name only in the pcap (two questions, one packet): 1, '+NAME'" || bad "cross-check extra: rc=$rc d='$d'"
+printf 'deb.debian.org\n_http._tcp.deb.debian.org\n2.debian.pool.ntp.org\nevil.example.com\n' > "$W/ts.out"
+d=$(FZ_TSHARK=$W/tsbin/tshark fz_dns_cross_check "$W/fake.pcap" "$W/names"); rc=$?
+[ "$rc" = 1 ] && [ "$d" = "-github.com" ] && ok "fz_dns_cross_check: a name only in dns-names.txt: 1, '-NAME'" || bad "cross-check missing: rc=$rc d='$d'"
+d=$(FZ_TSHARK=$W/no-such-tshark fz_dns_cross_check "$W/fake.pcap" "$W/names"); rc=$?
+[ "$rc" = 2 ] && ok "fz_dns_cross_check without tshark: 2 (not judged)" || bad "cross-check no tshark: rc=$rc d='$d'"
+# stage 9 (fz_stage_report) fails on a difference and keeps it in dns-names-diff.txt
+mkdir -p "$W/fzrun"; printf 'x' > "$W/fzrun/dns.pcap"
+printf 'deb.debian.org\nany-only.example.net\n' > "$W/ts.out"
+grep -v evil "$W/dns.txt" > "$W/dns-ok.txt"; export FAKE_TCPDUMP_OUT=$W/dns-ok.txt
+out=$(PATH=$W/tsbin:$PATH FZ_TSHARK=$W/tsbin/tshark FZ_RUN=$W/fzrun FZ_EGRESS_ALLOW=$LAB_TOP/lab/egress-allow.txt fz_stage_report 2>&1); rc=$?
+[ "$rc" != 0 ] && grep -q 'dns-names.txt differs from the query names of dns.pcap' <<<"$out" && grep -qx '+any-only.example.net' "$W/fzrun/dns-names-diff.txt" &&
+    ok "stage 9: dns-names.txt differs from the tshark names of dns.pcap: fails" || bad "stage 9 diff: rc=$rc $out"
+fz_dns_names < "$W/dns-ok.txt" > "$W/ts.out"; rm -f "$W/fzrun/dns-names-diff.txt"
+out=$(PATH=$W/tsbin:$PATH FZ_TSHARK=$W/tsbin/tshark FZ_RUN=$W/fzrun FZ_EGRESS_ALLOW=$LAB_TOP/lab/egress-allow.txt fz_stage_report 2>&1); rc=$?
+[ "$rc" = 0 ] && grep -q 'dns-names.txt = the query names tshark reads from dns.pcap' <<<"$out" && [ ! -e "$W/fzrun/dns-names-diff.txt" ] &&
+    ok "stage 9: dns-names.txt equal to the tshark names: passes, noted" || bad "stage 9 equal: rc=$rc $out"
+# a real tshark on a fixture pcap: one A query, one ANY query (a type fz_dns_names does not list), one answer
+if command -v tshark >/dev/null && command -v python3 >/dev/null; then
+    cat > "$W/mkpcap.py" <<'PYEOF'
+import struct, sys
+def name(n): return b''.join(bytes([len(l)]) + l.encode() for l in n.split('.')) + b'\0'
+def frame(qid, flags, qname, qtype, sport, dport, ancount=0):
+    dns = struct.pack('>HHHHHH', qid, flags, 1, ancount, 0, 0) + name(qname) + struct.pack('>HH', qtype, 1)
+    if ancount: dns += b'\xc0\x0c' + struct.pack('>HHIH', 1, 1, 60, 4) + bytes(4)
+    udp = struct.pack('>HHHH', sport, dport, 8 + len(dns), 0) + dns
+    ip = struct.pack('>BBHHHBBH4s4s', 0x45, 0, 20 + len(udp), 0, 0, 64, 17, 0, bytes([10, 0, 2, 15]), bytes([10, 0, 2, 3])) + udp
+    return b'\0' * 12 + b'\x08\x00' + ip
+pk = [frame(1, 0x0100, 'Deb.Debian.org', 1, 40000, 53), frame(2, 0x0100, 'any-only.example.net', 255, 40001, 53),
+      frame(1, 0x8180, 'answer-only.example.org', 1, 53, 40000, 1)]
+with open(sys.argv[1], 'wb') as f:
+    f.write(struct.pack('<IHHiIII', 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1))
+    for i, p in enumerate(pk): f.write(struct.pack('<IIII', 1, i, len(p), len(p)) + p)
+PYEOF
+    python3 -I "$W/mkpcap.py" "$W/fix.pcap"
+    got=$(FZ_TSHARK=tshark fz_pcap_names "$W/fix.pcap" | tr '\n' ' ')
+    [ "$got" = "any-only.example.net deb.debian.org " ] && ok "fz_pcap_names with tshark on a fixture pcap: queries only, ANY included, lower-case" ||
+        bad "fz_pcap_names fixture: '$got'"
+else
+    echo "skip - tshark or python3 absent: fixture pcap not read"
+fi
+
 # build-iso.sh lab mode (checked in preflight and in stage 8): the release pin stays, the lab-only
 # key of stage 6 signs through --lab-key
 printf 'IMAGE=x\nTLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7\n' > "$W/pinned.sh"

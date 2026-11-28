@@ -100,6 +100,7 @@ backup_phase() {
     local keep="" t0 rc name sum
     [ ! -r "$bk/mail.pw" ] || keep=$(cat "$bk/mail.pw")
     rm -rf "$bk"; mkdir -m 700 "$bk"; S=$bk/summary.txt
+    br_install_provenance "$src/summary.txt" | tee -a "$S"
     if [ -n "$keep" ]; then printf '%s' "$keep" > "$bk/mail.pw"
     else printf '%s-T1a' "$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)" > "$bk/mail.pw"; fi
     # the battery's GUITEST objects (stage 04, idempotent) on the source: the backup carries them
@@ -152,6 +153,7 @@ restore_phase() {
     out=$dst/backup-restore-$(date -u +%Y%m%dT%H%M%SZ)-$$
     mkdir -m 700 "$out"; S=$out/summary.txt
     [ ! -r "$bk/summary.txt" ] || sed 's/^/backup phase: /' "$bk/summary.txt" >> "$S"
+    br_install_provenance "$dst/summary.txt" | tee -a "$S"
     # 3 fresh target, the battery's tools
     t0=$(date +%s) rc=0
     n=$(sshs "MYSQL_PWD=\$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf) mariadb -uroot -N -B -e 'select count(*) from asterisk.users'" 2>/dev/null || true)

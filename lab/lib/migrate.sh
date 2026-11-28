@@ -96,3 +96,11 @@ t195_battery_runs() {
 # T195_SIPP_DIR (default /root/tlania-install/t45) is where vm.sh builds SIPp.
 # shellcheck disable=SC2016,SC2034  # expanded by the remote shell; used by lab/qemu-migrate.sh
 T195_SIPP_STOP='d=${T195_SIPP_DIR:-/root/tlania-install/t45}; pkill -f -- "$d/sipp-"; for i in $(seq 1 15); do pgrep -f -- "$d/sipp-" > /dev/null || exit 0; sleep 1; done; exit 1'
+
+# t195_install_provenance SUMMARY: the "iso sha256" and "tlania packages:" lines that
+# lab/qemu-iso-install.sh wrote in the install's summary.txt (the ISO and the Tlania package
+# versions this guest runs), or one line saying they are unknown (T19.8)
+t195_install_provenance() {
+    grep -aE '^(iso sha256|tlania packages:) ' "$1" 2>/dev/null ||
+        echo "iso sha256 unknown (no 'iso sha256' line in $1)"
+}
