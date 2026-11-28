@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // Full-page Chromium screenshots of a few representative Tlania GUI views,
 // to compare the layout before/after a library upgrade:
 //   login, dashboard, a grid list, a form with a jQuery UI datepicker open,

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Functional test of the web GUI modules of reports, security (+portknock,
 # geoip), agenda, email_admin (+packetbl), endpointconfig2, storage, extras,
 # prosody-auth and tlania-control-panel, inside the running pbx container, logged in

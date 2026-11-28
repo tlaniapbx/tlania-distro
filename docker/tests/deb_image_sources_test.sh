@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Static check of docker/deb/Dockerfile (FX-19): the local apt source used to install the .deb set
 # (file:/opt/tlania-repo) is build-time only. The RUN that adds it also removes it and the copied
 # repository, so `apt-get update` in the image never reads a source that is gone.

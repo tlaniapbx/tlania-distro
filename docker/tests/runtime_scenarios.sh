@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Batería runtime de escenarios de misión sobre el proyecto dedicado tlania-runtime
 # (docker/tests/runtime-compose.yaml). Fixtures idempotentes + limpieza final.
 # Uso: DOCKER="sudo docker" ./runtime_scenarios.sh
