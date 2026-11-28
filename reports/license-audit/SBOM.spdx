@@ -1,0 +1,307 @@
+SPDXVersion: SPDX-2.3
+DataLicense: CC0-1.0
+SPDXID: SPDXRef-DOCUMENT
+DocumentName: tlania-23-repositories
+DocumentNamespace: https://spdx.invalid/tlania/license-audit/b733421-2026-11-28
+Creator: Tool: tlania-license-audit (tools/license-audit)
+Created: 2026-11-28T13:35:12Z
+CreatorComment: <text>Repository-level technical inventory. License fields are NOASSERTION unless a header decides them; per-file detail is in files.csv and per-repo SPDX JSON from tools/license-audit. Not a legal compliance certification.</text>
+
+##### Package: tlania-agenda
+PackageName: tlania-agenda
+SPDXID: SPDXRef-Package-tlania-agenda
+PackageVersion: chore/license-compliance@b733421
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-agenda.git@b733421
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 145. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: A=1 B=15 C=10 E=44 F=2 G=9 H=4 J=9 K=7 L=44. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-agenda
+
+##### Package: tlania-asterisk
+PackageName: tlania-asterisk
+SPDXID: SPDXRef-Package-tlania-asterisk
+PackageVersion: chore/license-compliance@bcf0372
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-asterisk.git@bcf0372
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 52. Header-level SPDX identifiers found: none. Category counts: E=2 G=8 H=5 J=22 K=7 L=8. Readiness: Preparado con observaciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-asterisk
+
+##### Package: tlania-config_helpers
+PackageName: tlania-config_helpers
+SPDXID: SPDXRef-Package-tlania-config-helpers
+PackageVersion: chore/license-compliance@6665dc0
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-config_helpers.git@6665dc0
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 47. Header-level SPDX identifiers found: GPL-3.0-or-later. Category counts: C=13 E=2 G=11 H=5 J=9 K=5 L=2. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-config-helpers
+
+##### Package: tlania-control-panel
+PackageName: tlania-control-panel
+SPDXID: SPDXRef-Package-tlania-control-panel
+PackageVersion: chore/license-compliance@f4438c0
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-control-panel.git@f4438c0
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 119. Header-level SPDX identifiers found: GPL-2.0-only, MIT. Category counts: A=1 B=7 C=39 E=28 F=1 G=9 H=4 J=8 K=8 L=14. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-control-panel
+
+##### Package: tlania-distro
+PackageName: tlania-distro
+SPDXID: SPDXRef-Package-tlania-distro
+PackageVersion: chore/license-compliance@b05fc5f
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-distro.git@b05fc5f
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 831. Header-level SPDX identifiers found: GPL-3.0-or-later. Category counts: C=362 D=3 E=17 F=2 G=144 H=254 I=25 K=9 L=15. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-distro
+
+##### Package: tlania-email_admin
+PackageName: tlania-email_admin
+SPDXID: SPDXRef-Package-tlania-email-admin
+PackageVersion: chore/license-compliance@26681bf
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-email_admin.git@26681bf
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 318. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: A=2 B=31 C=50 E=66 G=8 H=4 J=16 K=6 L=135. Readiness: Preparado con observaciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-email-admin
+
+##### Package: tlania-endpointconfig2
+PackageName: tlania-endpointconfig2
+SPDXID: SPDXRef-Package-tlania-endpointconfig2
+PackageVersion: chore/license-compliance@afcf197
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-endpointconfig2.git@afcf197
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 243. Header-level SPDX identifiers found: GPL-2.0-only, MIT. Category counts: A=4 B=19 C=29 D=33 E=35 F=1 G=9 H=5 I=2 J=12 K=7 L=87. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-endpointconfig2
+
+##### Package: tlania-extras
+PackageName: tlania-extras
+SPDXID: SPDXRef-Package-tlania-extras
+PackageVersion: chore/license-compliance@ea88ec7
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-extras.git@ea88ec7
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 70. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: B=4 C=10 E=6 F=1 G=10 H=4 J=8 K=6 L=21. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-extras
+
+##### Package: tlania-firstboot
+PackageName: tlania-firstboot
+SPDXID: SPDXRef-Package-tlania-firstboot
+PackageVersion: chore/license-compliance@9a69c5e
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-firstboot.git@9a69c5e
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 51. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: B=1 C=13 E=2 G=9 H=4 J=12 K=6 L=4. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-firstboot
+
+##### Package: tlania-framework
+PackageName: tlania-framework
+SPDXID: SPDXRef-Package-tlania-framework
+PackageVersion: chore/license-compliance@1f459a7
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-framework.git@1f459a7
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 2660. Header-level SPDX identifiers found: GPL-2.0-only, GPL-3.0-or-later. Category counts: A=28 B=86 C=225 D=717 E=1225 F=12 G=25 H=14 I=7 J=22 K=7 L=292. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-framework
+
+##### Package: tlania-geoip
+PackageName: tlania-geoip
+SPDXID: SPDXRef-Package-tlania-geoip
+PackageVersion: chore/license-compliance@a488625
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-geoip.git@a488625
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 39. Header-level SPDX identifiers found: GPL-3.0-or-later, ISC. Category counts: B=1 C=9 E=2 G=9 H=4 J=10 K=4. Readiness: Requiere correcciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-geoip
+
+##### Package: tlania-my_extension
+PackageName: tlania-my_extension
+SPDXID: SPDXRef-Package-tlania-my-extension
+PackageVersion: chore/license-compliance@f9717ca
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-my_extension.git@f9717ca
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 66. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: B=6 C=10 E=7 G=9 H=4 J=8 K=8 L=14. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-my-extension
+
+##### Package: tlania-packetbl
+PackageName: tlania-packetbl
+SPDXID: SPDXRef-Package-tlania-packetbl
+PackageVersion: chore/license-compliance@d8372ad
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-packetbl.git@d8372ad
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 70. Header-level SPDX identifiers found: GPL-2.0-or-later, GPL-3.0-or-later. Category counts: B=3 C=13 E=2 G=15 H=4 J=10 K=5 L=18. Readiness: Requiere correcciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-packetbl
+
+##### Package: tlania-pbx
+PackageName: tlania-pbx
+SPDXID: SPDXRef-Package-tlania-pbx
+PackageVersion: chore/license-compliance@84fd42a
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-pbx.git@84fd42a
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 796. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: A=8 B=24 C=25 D=425 E=67 F=6 G=13 H=6 J=11 K=7 L=204. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-pbx
+
+##### Package: tlania-portknock
+PackageName: tlania-portknock
+SPDXID: SPDXRef-Package-tlania-portknock
+PackageVersion: chore/license-compliance@6f45521
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-portknock.git@6f45521
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 35. Header-level SPDX identifiers found: GPL-3.0-or-later. Category counts: C=6 E=2 G=8 H=4 J=9 K=4 L=2. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-portknock
+
+##### Package: tlania-prosody-auth
+PackageName: tlania-prosody-auth
+SPDXID: SPDXRef-Package-tlania-prosody-auth
+PackageVersion: chore/license-compliance@adb7bf9
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-prosody-auth.git@adb7bf9
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 42. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: B=1 C=10 E=2 G=9 H=4 J=8 K=6 L=2. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-prosody-auth
+
+##### Package: tlania-release
+PackageName: tlania-release
+SPDXID: SPDXRef-Package-tlania-release
+PackageVersion: chore/license-compliance@8f58840
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-release.git@8f58840
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 74. Header-level SPDX identifiers found: GPL-3.0-or-later. Category counts: C=19 E=16 G=18 H=5 J=9 K=7. Readiness: Preparado con observaciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-release
+
+##### Package: tlania-reports
+PackageName: tlania-reports
+SPDXID: SPDXRef-Package-tlania-reports
+PackageVersion: chore/license-compliance@09d41b0
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-reports.git@09d41b0
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 477. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: A=6 B=28 C=21 D=6 E=95 F=9 G=10 H=9 J=8 K=7 L=278. Readiness: Requiere correcciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-reports
+
+##### Package: tlania-security
+PackageName: tlania-security
+SPDXID: SPDXRef-Package-tlania-security
+PackageVersion: chore/license-compliance@b9d96b6
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-security.git@b9d96b6
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 399. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: A=4 B=47 C=42 D=4 E=95 F=9 G=9 H=6 J=13 K=6 L=164. Readiness: Requiere correcciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-security
+
+##### Package: tlania-sounds-es-mx
+PackageName: tlania-sounds-es-mx
+SPDXID: SPDXRef-Package-tlania-sounds-es-mx
+PackageVersion: chore/license-compliance@b7f7766
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-sounds-es-mx.git@b7f7766
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 34. Header-level SPDX identifiers found: none. Category counts: E=2 G=8 H=4 J=5 K=8 L=7. Readiness: Requiere revisión jurídica.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-sounds-es-mx
+
+##### Package: tlania-storage
+PackageName: tlania-storage
+SPDXID: SPDXRef-Package-tlania-storage
+PackageVersion: chore/license-compliance@26b1cf3
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-storage.git@26b1cf3
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 64. Header-level SPDX identifiers found: GPL-2.0-only. Category counts: A=1 B=3 C=11 E=10 G=9 H=4 J=9 K=6 L=11. Readiness: Requiere correcciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-storage
+
+##### Package: tlania-system
+PackageName: tlania-system
+SPDXID: SPDXRef-Package-tlania-system
+PackageVersion: chore/license-compliance@50e820d
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlania-system.git@50e820d
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 741. Header-level SPDX identifiers found: GPL-2.0-only, GPL-2.0-or-later. Category counts: A=10 B=61 C=36 E=189 F=3 G=10 H=6 J=10 K=7 L=409. Readiness: Requiere correcciones.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlania-system
+
+##### Package: tlaniaPBX
+PackageName: tlaniaPBX
+SPDXID: SPDXRef-Package-tlaniaPBX
+PackageVersion: chore/license-compliance@1b3938cc
+PackageSupplier: NOASSERTION
+PackageDownloadLocation: git+https://github.com/tlaniapbx/tlaniaPBX.git@1b3938cc
+FilesAnalyzed: false
+PackageLicenseConcluded: NOASSERTION
+PackageLicenseDeclared: NOASSERTION
+PackageCopyrightText: NOASSERTION
+PackageComment: <text>Files analyzed: 2193. Header-level SPDX identifiers found: AGPL-3.0-or-later, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-or-later. Category counts: A=27 B=311 C=167 D=16 E=217 F=23 G=104 H=67 I=12 J=13 K=8 L=1199 M=29. Readiness: Bloqueado.</text>
+Relationship: SPDXRef-DOCUMENT DESCRIBES SPDXRef-Package-tlaniaPBX

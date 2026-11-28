@@ -1,0 +1,89 @@
+{
+ "generated": "2026-11-28",
+ "scope": "23 repositories under ~/github/Tlania, branch chore/license-compliance",
+ "note": "Only checks marked executed were run during this report task; the others are reported, not re-run.",
+ "checks": [
+  {
+   "id": "V01",
+   "name": "tools/license-audit pytest",
+   "status": "executed",
+   "result": "passed",
+   "detail": "107 passed"
+  },
+  {
+   "id": "V02",
+   "name": "rename tests (tlania-distro/rename/tests)",
+   "status": "executed",
+   "result": "passed",
+   "detail": "47 passed, 1 skipped"
+  },
+  {
+   "id": "V03",
+   "name": "audit.py --dry-run over 23 repos",
+   "status": "executed",
+   "result": "passed",
+   "detail": "0 changes planned, 532 C files blocked needs-license-decision, 9566 files classified"
+  },
+  {
+   "id": "V04",
+   "name": "no_issabel source gate per repo",
+   "status": "executed",
+   "result": "passed",
+   "detail": "20 repos have the gate; all 20 pass (0 hits) on the committed state after the provenance allow rule in rename/keep.txt; the first run failed in 16 repos (COPYRIGHT.md, docs/legal/PROVENANCE.md, REUSE.toml name the upstream) and was fixed; distro keeps 27319 baseline hits (report mode); asterisk and release have no gate",
+   "action": "none"
+  },
+  {
+   "id": "V05",
+   "name": "header commits: additions only",
+   "status": "executed",
+   "result": "passed",
+   "detail": "git numstat over commits whose subject matches \"add Tlania\": 21 commits, 1236 files, +10422 / -0 lines"
+  },
+  {
+   "id": "V06",
+   "name": "wrong email taniapbx@gmail.com in tracked files",
+   "status": "executed",
+   "result": "partial",
+   "detail": "0 in component repo docs/debian; 15 tracked files still contain it: 14 in tlania-distro (docs, tools, tests, ODD records, mostly as the documented typo) and tlaniaPBX/tests/upgrade/deb_upgrade_test.sh:76 (DEBEMAIL value)"
+  },
+  {
+   "id": "V07",
+   "name": "REUSE.toml present",
+   "status": "executed",
+   "result": "partial",
+   "detail": "22 of 23 repos; tlania-distro has none yet"
+  },
+  {
+   "id": "V08",
+   "name": "reuse lint",
+   "status": "executed",
+   "result": "passed",
+   "detail": "reuse 6.3.0 in a scratch venv: reuse lint exit 0 on 22 of 22 repos; compliance counts placeholders LicenseRef-Tlania-Unresolved as licensed, so it is not a license determination; tlania-distro has no REUSE.toml"
+  },
+  {
+   "id": "V09",
+   "name": "token-equality check (S18) over touched files",
+   "status": "not-re-executed",
+   "result": "reported",
+   "detail": "performed by tools/license-audit validate.py at apply time (log T4: 0 deleted lines, 0 syntax failures, 0 mode changes); not repeated here"
+  },
+  {
+   "id": "V10",
+   "name": "independent verifier (T11)",
+   "status": "pending",
+   "result": "NOASSERTION",
+   "detail": "not yet run"
+  },
+  {
+   "id": "V11",
+   "name": "lintian / cme DEP-5 check",
+   "status": "not-executed",
+   "result": "NOASSERTION",
+   "detail": "unavailable offline; structural check only (debian-packages.csv)"
+  }
+ ],
+ "known_tool_issue": {
+  "id": "TOOL-01",
+  "detail": "superfecta/includes/rain.tpl.class.php in tlaniaPBX was assigned the non-SPDX id LGPL-2.6-only from \"@version 2.6.4\"; files.csv records NOASSERTION; the tool detector needs a fix"
+ }
+}
