@@ -12,7 +12,8 @@
 #               removed, media/firstboot.answers rebuilt from the password files), never its logs:
 #               qemu-iso-stages.sh appends to stages.txt, so each pass has its own
 #   3 rollback  owner tag checked, rollback to `installed`, start, guest agent, guest IPv4
-#               (lab/lib/pve.sh; the address is kept in a variable, never printed)
+#               (lab/lib/pve.sh; the address is kept in a variable, never printed), SSH, then
+#               Asterisk: `asterisk -rx 'core show version'` must answer (LAB_ASTERISK_TIMEOUT, 300 s)
 #   4 stages    SSH tunnel 127.0.0.1:(28000+VMID) -> guest port 22, then lab/qemu-iso-stages.sh
 #               --run-dir DIR/pass-N --stages SUITES --battery STAGES with PSTN=0; --tests-ref REF
 #               (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the battery at debian13)
@@ -26,7 +27,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=lab/lib/pve.sh
 . "$here/lib/pve.sh"
 
-usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'pve-battery: %s\n' "$*" >&2; exit 2; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 
@@ -133,6 +134,15 @@ waited=0
 until ssh "${sshkey[@]}" -o ConnectTimeout=10 "root@$addr" true </dev/null >/dev/null 2>&1; do
     [ "$waited" -lt "${LAB_SSH_TIMEOUT:-300}" ] || red "no SSH on the guest"
     sleep 10; waited=$((waited + 10))
+done
+# SSH answers before asterisk.service has its control socket: a suite started then fails with
+# "Unable to connect to remote asterisk" (rc1 VM 209 pass 2, rc2 VM 202 pass 1); wait until
+# `asterisk -rx 'core show version'` answers, each probe bounded, LAB_ASTERISK_TIMEOUT overall
+waited=0
+until ssh "${sshkey[@]}" -o ConnectTimeout=10 "root@$addr" \
+    "timeout 15 asterisk -rx 'core show version' 2>/dev/null | grep -q '^Asterisk '" </dev/null >/dev/null 2>&1; do
+    [ "$waited" -lt "${LAB_ASTERISK_TIMEOUT:-300}" ] || red "Asterisk not answering on the guest"
+    sleep "${LAB_POLL_INTERVAL:-3}"; waited=$((waited + ${LAB_POLL_INTERVAL:-3} + 1))
 done
 
 # the tunnel: the same forward as lab/pve-iso-install.sh --stages (qemu-iso-stages.sh only
