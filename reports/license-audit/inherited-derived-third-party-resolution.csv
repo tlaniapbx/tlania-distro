@@ -67,4 +67,4 @@ SPDX-FileCopyrightTex",
 tlania-framework,framework/html/themes/tania3/fonts/glyphicons-halflings-regular.svg,THIRD_PARTY,MIT,"SPDX-FileCopyrightText: Twitter, Inc.; The Bootstrap Authors",
 tlania-storage,setup/usr/lib/systemd/system/storage.service,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,setup/etc/systemd/system/storage.service
 tlania-reports,modules/cdrreport/lang/datatables.en.json,THIRD_PARTY,MIT,SPDX-FileCopyrightText: SpryMedia Limited,
-tlania-system,tests/fixtures/issabel5/asterisk.sql,DERIVED,LicenseRef-Tlania-Unresolved,SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,
+tlania-system,tests/fixtures/issabel5/asterisk.sql,DERIVED,GPL-2.0-or-later,2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,
