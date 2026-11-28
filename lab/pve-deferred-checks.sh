@@ -25,15 +25,18 @@
 #               an operation that does not exist); its one change is the nftables table
 #               inet guitest_offline, present only during news and geoip
 #   5 cleanup   program removed, guitest_offline dropped (also from the exit trap), VM stopped
-# Checks (guest side):
+# Checks (guest side), after the guest's boot settled (systemctl is-system-running --wait, at most
+# GUITEST_SETTLE s, default 300: boot jobs such as amportal-reload.service write log lines that
+# the page check would otherwise blame on the page being loaded):
 #   modules      every menu.db page and every config.php?display= page of the enabled tlaniaPBX
 #                modules: HTTP 200, no login form, no PHP/SQL error text, no new error-log line
 #                ("RESUMEN: PASS=n FAIL=m"; tools/release/rc-evidence.sh compares n with 160)
 #   news         network blocked (a control request to the outside must fail), then the News
 #                applet answers HTTP 200 with JSON status success|error within 10 s (no hang)
-#   sipsettings  the page loads, shows the external IP field with the stored value, the detect
-#                button is disabled (empty NAT_IP_DETECTION_URL), sipsettings/pjsipsettings
-#                unchanged by the load
+#   sipsettings  display=sipsettings and display=pjsipsettings load clean; the external IP field
+#                is on pjsipsettings (without chan_sip, Asterisk 21+, sipsettings shows only a
+#                notice) and every page showing it shows its table's stored value; the detect
+#                button is disabled (empty NAT_IP_DETECTION_URL); both tables unchanged
 #   geoip        network blocked; the map page and its homecountry lookup load, no external
 #                script and no ipwhois reference
 #   soap         per scenarios/soap.php: ?wsdl has urn:tlania:webservices and no issabel, an
@@ -63,6 +66,8 @@ WEBROOT=${GUITEST_WEBROOT:-/var/www/html}
 MENUDB=${GUITEST_MENUDB:-/var/www/db/menu.db}
 CONF=${GUITEST_TLANIA_CONF:-/etc/tlania.conf}
 LIMIT=${GUITEST_LIMIT:-10}
+SETTLE=${GUITEST_SETTLE:-300}
+[[ $SETTLE =~ ^[0-9]{1,4}$ ]] || SETTLE=300
 CONTROL_URL=${GUITEST_CONTROL_URL:-https://github.com/}
 read -ra LOGS <<< "${GUITEST_LOGS:-/var/log/tlania-php/error.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log}"
 CHECKS=${CHECKS:-modules news sipsettings geoip soap}
@@ -181,21 +186,31 @@ print(d.get("status", "") + "|" + str(d.get("message", "")))' "$W/news.json" 2>/
     else verdict news PASS "network blocked (control failed); applet HTTP 200 status ${st%%|*} in $t s"; fi
 }
 
+# Both pages of the sipsettings module. Without chan_sip (Asterisk 21+) display=sipsettings only
+# shows a notice pointing to PJSIP Settings, so the external IP field is required on
+# display=pjsipsettings; a page that shows the field must show its own table's stored value.
 c_sipsettings() {
-    local pw before after val stored
+    local pw before after d val stored bad='' pj=0
     pw=$(dbpw)
     [ -n "$pw" ] || { verdict sipsettings FAIL "no mysqlrootpwd in $CONF"; return; }
     login || { verdict sipsettings FAIL "admin login failed"; return; }
     before=$(sql "$pw" "SELECT keyword, data FROM sipsettings ORDER BY keyword; SELECT keyword, data FROM pjsipsettings ORDER BY keyword" 2>&1 | sha256sum)
-    if ! page "$BASE/admin/config.php?display=sipsettings" "display=sipsettings"; then verdict sipsettings FAIL "page not clean"; return; fi
+    for d in sipsettings pjsipsettings; do
+        if ! page "$BASE/admin/config.php?display=$d" "display=$d"; then bad="${bad}$d page not clean; "; continue; fi
+        grep -aq 'name="externip_val"' "$W/page.html" || continue
+        [ "$d" = sipsettings ] || pj=1
+        val=$(grep -aoE 'name="externip_val" value="[^"]*"' "$W/page.html" | head -n1 | sed 's/.*value="//; s/"$//')
+        stored=$(sql "$pw" "SELECT data FROM $d WHERE keyword='externip_val'" 2>/dev/null)
+        if [ -n "$val$stored" ] && ! grep -qxF -- "$val" <<<"$stored"; then bad="${bad}$d external IP field differs from the stored value; "; fi
+        if ! grep -aqE 'id="nat-auto-configure"[^>]* disabled' "$W/page.html"; then
+            bad="${bad}$d detect button enabled (NAT_IP_DETECTION_URL is empty on a fresh install); "
+        fi
+    done
     after=$(sql "$pw" "SELECT keyword, data FROM sipsettings ORDER BY keyword; SELECT keyword, data FROM pjsipsettings ORDER BY keyword" 2>&1 | sha256sum)
-    val=$(grep -aoE 'name="externip_val" value="[^"]*"' "$W/page.html" | head -n1 | sed 's/.*value="//; s/"$//')
-    stored=$(sql "$pw" "SELECT data FROM pjsipsettings WHERE keyword='externip_val' UNION ALL SELECT data FROM sipsettings WHERE keyword='externip_val'" 2>/dev/null)
-    if ! grep -aq 'name="externip_val"' "$W/page.html"; then verdict sipsettings FAIL "no external IP field"
-    elif [ -n "$val$stored" ] && ! grep -qxF -- "$val" <<<"$stored"; then verdict sipsettings FAIL "external IP field differs from the stored value"
-    elif ! grep -aqE 'id="nat-auto-configure"[^>]* disabled' "$W/page.html"; then verdict sipsettings FAIL "detect button enabled (NAT_IP_DETECTION_URL is empty on a fresh install)"
-    elif [ "$before" != "$after" ]; then verdict sipsettings FAIL "sipsettings/pjsipsettings changed by the page load"
-    else verdict sipsettings PASS "HTTP 200; external IP field present; detect button disabled; settings unchanged"; fi
+    [ "$pj" = 1 ] || [[ $bad == *"pjsipsettings page not clean"* ]] || bad="${bad}no external IP field on display=pjsipsettings; "
+    [ "$before" = "$after" ] || bad="${bad}sipsettings/pjsipsettings changed by the page loads; "
+    if [ -n "$bad" ]; then verdict sipsettings FAIL "${bad%; }"
+    else verdict sipsettings PASS "HTTP 200; external IP field present (pjsipsettings); detect button disabled; settings unchanged"; fi
 }
 
 c_geoip() {
@@ -245,6 +260,13 @@ c_soap() {
     else verdict soap FAIL "RESUMEN: PASS=$pass FAIL=$fail"; fi
 }
 
+# Boot settle: right after the rollback the boot jobs are still running (amportal-reload.service
+# runs "module_admin reload", whose log lines would be blamed on the page being loaded). Wait up
+# to SETTLE seconds for systemd to finish starting (state running or degraded); 0 skips.
+if [ "$SETTLE" != 0 ]; then
+    st=$(timeout "$SETTLE" systemctl is-system-running --wait 2>/dev/null) || true
+    case $st in running|degraded) ;; *) echo "NOTE: boot not settled after $SETTLE s (state ${st:-unknown})" ;; esac
+fi
 for c in $CHECKS; do
     case $c in
         modules) c_modules ;; news) c_news ;; sipsettings) c_sipsettings ;; geoip) c_geoip ;; soap) c_soap ;;
@@ -255,7 +277,7 @@ exit "$failed"
 GUEST
 }
 
-usage() { sed -n '2,47p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { awk 'NR == 1 { next } !/^#/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
 die() { printf 'pve-deferred-checks: %s\n' "$*" >&2; exit 2; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*" >&2; }
 

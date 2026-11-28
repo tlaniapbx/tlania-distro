@@ -176,7 +176,7 @@ mkdir -p "$G/bin" "$G/www/admin/modules/core" "$G/www/admin/modules/sipsettings"
     "$G/www/modules/calendar/scenarios" "$G/www/modules/cdrreport/scenarios" "$G/logs"
 cp "$W/printed" "$G/checks.sh"
 printf '<module><rawname>core</rawname><menuitems><extensions>Extensions</extensions><did>Inbound Routes</did></menuitems></module>\n' > "$G/www/admin/modules/core/module.xml"
-printf '<module><rawname>sipsettings</rawname><menuitems><sipsettings>SIP Settings</sipsettings></menuitems></module>\n' > "$G/www/admin/modules/sipsettings/module.xml"
+printf '<module><rawname>sipsettings</rawname><menuitems><sipsettings>SIP Settings</sipsettings><pjsipsettings>PJSIP Settings</pjsipsettings></menuitems></module>\n' > "$G/www/admin/modules/sipsettings/module.xml"
 printf '<module><rawname>fax</rawname><menuitems><fax>Fax</fax></menuitems></module>\n' > "$G/www/admin/modules/fax/module.xml"
 touch "$G/www/modules/calendar/scenarios/soap.php" "$G/www/modules/cdrreport/scenarios/soap.php"
 printf 'mysqlrootpwd=db-pw\n' > "$G/tlania.conf"
@@ -203,10 +203,16 @@ case $url in
         body='{"status":"error","message":"Could not get web server information"}' ;;
     *'menu=sec_geoip_map&rawmode=yes&homecountry=1'*) body='{"homecountry":"MX"}' ;;
     *'menu=sec_geoip_map'*) body="<html><script src=\"modules/sec_geoip_map/themes/default/js/map.js\"></script>${FAKE_MAP_EXTRA:-}</html>" ;;
-    *'display=sipsettings'*)
-        body="<input type=\"text\" class=\"input\" id=\"externip_val\" name=\"externip_val\" value=\"$DOCIP\">"
-        if [ "${FAKE_DETECT_ON:-0}" = 1 ]; then body="$body<input type=\"button\" id=\"nat-auto-configure\" value=\"Auto\"/>"
-        else body="$body<input type=\"button\" id=\"nat-auto-configure\" value=\"Auto\" disabled title=\"Set NAT_IP_DETECTION_URL\"/>"; fi
+    # Asterisk 21+ (no chan_sip): display=sipsettings is a notice, the field is on pjsipsettings
+    *'display=sipsettings'*|*'display=pjsipsettings'*)
+        if [[ $url == *display=sipsettings* && ${FAKE_CHAN_SIP:-0} != 1 ]]; then
+            body="<article class='message is-warning'>chan_sip is not available on this Asterisk <a href='config.php?display=pjsipsettings'>PJSIP</a></article>"
+        elif [[ $url == *display=pjsipsettings* && ${FAKE_PJ_NOFIELD:-0} = 1 ]]; then body='<form>no NAT section</form>'
+        else
+            body="<input type=\"text\" class=\"input\" id=\"externip_val\" name=\"externip_val\" value=\"${FAKE_PJ_VAL:-$DOCIP}\">"
+            if [ "${FAKE_DETECT_ON:-0}" = 1 ]; then body="$body<input type=\"button\" id=\"nat-auto-configure\" value=\"Auto\"/>"
+            else body="$body<input type=\"button\" id=\"nat-auto-configure\" value=\"Auto\" disabled title=\"Set NAT_IP_DETECTION_URL\"/>"; fi
+        fi
         [ -z "${FAKE_SIP_WRITE:-}" ] || echo changed > "$FAKE_SIP_WRITE" ;;
     *'soap.php?wsdl')
         body="<definitions targetNamespace=\"${FAKE_NS:-urn:tlania:webservices}\"></definitions>" ;;
@@ -245,6 +251,14 @@ case "$*" in
     *sipsettings*) if [ -n "${FAKE_SIP_WRITE:-}" ] && [ -e "$FAKE_SIP_WRITE" ]; then echo "externip_val|$DOCIP2"; else echo "externip_val|$DOCIP"; fi ;;
 esac
 EOF
+# systemctl is-system-running --wait: a boot job still writing its log line (FAKE_BOOT_LOG=1)
+cat > "$G/bin/systemctl" <<'EOF'
+#!/bin/bash
+echo "systemctl $*" >> "$GLOG"
+[ "${FAKE_BOOT_LOG:-0}" = 1 ] && echo '[PHP-WARNING] (accountcodepreserve/functions.inc.php:76) - foreach() argument must be of type array|object, null given' >> "$FAKE_LOGFILE"
+echo "${FAKE_SYSTEM_STATE:-running}"
+[ "${FAKE_SYSTEM_STATE:-running}" = running ]
+EOF
 chmod +x "$G"/bin/*
 export FAKE_LOGFILE=$G/logs/error.log
 guest() { # [ENV=VALUE ...]: runs the guest program as the lab side does (password on stdin)
@@ -259,7 +273,7 @@ if [ -s "$G/checks.sh" ]; then
     guest CHECKS='modules news sipsettings geoip soap'; rc=$?
     [ "$rc" = 0 ] && [ "$(grep -cE '^(modules|news|sipsettings|geoip|soap): PASS' "$G/out")" = 5 ] &&
         ok "guest green fixture: 5 PASS lines, exit 0" || bad "guest green fixture (rc $rc: $(cat "$G/out"))"
-    gl modules | grep -q 'RESUMEN: PASS=5 FAIL=0' && ok "modules: 2 framework pages + 3 PBX pages of the enabled modules" || bad "modules count ($(gl modules))"
+    gl modules | grep -q 'RESUMEN: PASS=6 FAIL=0' && ok "modules: 2 framework pages + 4 PBX pages of the enabled modules" || bad "modules count ($(gl modules))"
     grep -q 'display=fax' "$GLOG" && bad "a disabled module's page is not crawled" || ok "a disabled module's page is not crawled"
     grep -q 'pw=db-pw' "$GLOG" && ok "database password read on the guest (tlania.conf)" || bad "database password read on the guest"
     grep -q 'ADMIN-PW-GUITEST' "$GLOG" && bad "admin password never on a command line" || ok "admin password never on a command line"
@@ -274,6 +288,20 @@ if [ -s "$G/checks.sh" ]; then
     guest CHECKS=news FAKE_ONLINE=1; rc=$?
     [ "$rc" = 1 ] && gl news | grep -q 'not blocked' && ok "news: a reachable control host is red (network not blocked)" || bad "news online ($(gl news))"
     [ ! -e "$NFT_STATE" ] && ok "offline table removed after a red check" || bad "offline table removed after a red check"
+    guest CHECKS=sipsettings; rc=$?
+    [ "$rc" = 0 ] && gl sipsettings | grep -q '^sipsettings: PASS' && grep -q 'display=pjsipsettings' "$GLOG" &&
+        ok "sipsettings: without chan_sip the external IP field is checked on display=pjsipsettings" || bad "sipsettings pjsip ($(gl sipsettings))"
+    guest CHECKS=sipsettings FAKE_CHAN_SIP=1; rc=$?
+    [ "$rc" = 0 ] && gl sipsettings | grep -q '^sipsettings: PASS' && ok "sipsettings: with chan_sip both pages show the field and pass" || bad "sipsettings chan_sip ($(gl sipsettings))"
+    guest CHECKS=sipsettings FAKE_PJ_NOFIELD=1; rc=$?
+    [ "$rc" = 1 ] && gl sipsettings | grep -q 'no external IP field on display=pjsipsettings' && ok "sipsettings: no field on pjsipsettings is red" || bad "sipsettings no field ($(gl sipsettings))"
+    guest CHECKS=sipsettings FAKE_PJ_VAL="$DOCIP2"; rc=$?
+    [ "$rc" = 1 ] && gl sipsettings | grep -q 'pjsipsettings external IP field differs' && ok "sipsettings: a field value other than the stored one is red" || bad "sipsettings value ($(gl sipsettings))"
+    guest CHECKS=modules GUITEST_SETTLE=5 FAKE_BOOT_LOG=1; rc=$?
+    [ "$rc" = 0 ] && gl modules | grep -q 'RESUMEN: PASS=6 FAIL=0' && [ "$(grep -m1 -E '^(systemctl|curl) ' "$GLOG" | cut -d' ' -f1)" = systemctl ] &&
+        ok "boot settle: waits for systemd before the first page; a boot job's log line is not blamed on a page" || bad "boot settle (rc $rc: $(head -n3 "$GLOG"); $(gl modules))"
+    guest CHECKS=news GUITEST_SETTLE=5 FAKE_SYSTEM_STATE=starting
+    grep -q '^NOTE: boot not settled after 5 s (state starting)' "$G/out" && ok "boot settle: an unsettled boot is noted in the guest log" || bad "boot unsettled note ($(head -n2 "$G/out"))"
     guest CHECKS=sipsettings FAKE_DETECT_ON=1; rc=$?
     [ "$rc" = 1 ] && gl sipsettings | grep -q '^sipsettings: FAIL' && ok "sipsettings: an enabled detect button is red" || bad "sipsettings detect ($(gl sipsettings))"
     guest CHECKS=sipsettings FAKE_SIP_WRITE="$G/sipwrite"; rc=$?
