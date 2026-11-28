@@ -1,0 +1,68 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# License-compliance gate: blocks NEW license/copyright debt only (tools/license-audit/ci/check.py
+# against tools/license-audit/ci/baseline.json). `reuse lint` is informational until the baseline is
+# empty. Read-only: no secret, no write permission, never pushes, never edits the checkout.
+# How it works and how to adopt it elsewhere: docs/legal/CI-COMPLIANCE.md
+name: license-compliance
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'chore/**', 'feat/**', 'fix/**', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: license-compliance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    container:
+      # same digest as distro.yml and release.yml (debian 13.7 amd64)
+      image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+    timeout-minutes: 15
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Tools
+        run: |
+          apt-get -qq update
+          apt-get -y -qq install --no-install-recommends ca-certificates git python3 python3-venv python3-pytest
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: REUSE lint (informational)
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reuse"
+          "$RUNNER_TEMP/reuse/bin/pip" install --quiet reuse==6.3.0
+          "$RUNNER_TEMP/reuse/bin/reuse" lint > "$RUNNER_TEMP/reuse.txt" 2>&1 || echo "reuse lint reports debt (informational, see docs/legal/CI-COMPLIANCE.md)"
+          tail -n 25 "$RUNNER_TEMP/reuse.txt"
+      - name: license-audit tests
+        run: python3 -m pytest -q -p no:cacheprovider tools/license-audit/tests
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+      - name: No-new-debt gate
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [ "$EVENT" = pull_request ]; then
+              base="origin/$BASE_REF"
+          elif [ "$EVENT" = push ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+              base="$PUSH_BEFORE"
+          fi
+          echo "base: ${base:-none (diff rules skipped)}"
+          python3 -I -B tools/license-audit/ci/check.py ${base:+--base "$base"}
