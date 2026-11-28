@@ -169,3 +169,15 @@ Update after the report above, which is a snapshot of the dry-run before this st
 - One more file, `tools/rewrite-history.sh` in tlania-distro, was blocked only by a holder-detection false positive; it got a normal GPL-3.0-or-later Tlania header.
 - Checks per repo after applying: 0 deleted lines, 0 syntax failures, 0 mode changes, `no_issabel` gate 0 hits, `reuse lint` exit 0 (the `LICENSES/GPL-2.0-or-later.txt` text was added), second tool run plans 0 changes.
 - Remaining open items: 195 files without license (53 inherited, 142 unclear) need either upstream evidence or a maintainer decision; R-008 is closed for the 336 resolved files and stays open for those 195.
+
+### 11.1 Second pass: the 142 UNCLEAR files, one by one
+
+Four read-only reviewers read every one of the 142 files and classified each mention of Issabel, Elastix or paloSanto as functional (class name, path, pattern, assertion of absence, fixture string), credit, or copied text (`reports/license-audit/unclear-resolution.csv`, with the key lines). The parent re-checked the ORIGINAL rows for credit-like lines (4 hits, all the phrase "written by tlania-export", not an authorship credit).
+
+| Result | Files | Handling |
+|---|---:|---|
+| ORIGINAL | 130 | Tlania header with "Based on Issabel 5" and the SPDX identifier `GPL-2.0-or-later`, applied in 13 repos |
+| DERIVED | 5 | No Tlania license: `tlania.ini` (4 directives and the first comment adapted from upstream `issabel.ini`), three identical `login.tpl` (footer credit sentence matches upstream) and the fixture `tests/fixtures/issabel5/asterisk.sql` (schema and setting texts from IssabelPBX/FreePBX) |
+| THIRD_PARTY | 7 | No Tlania header: Firebase php-jwt v7.2.1 (2 files, mapped to BSD-3-Clause), Glyphicons Halflings from Bootstrap 3.4.1 (4 identical SVG, MIT per the bundled bootstrap license) and the stock DataTables English language file |
+
+Resulting state of the 531 files first blocked by the license decision: 466 now carry a Tlania header (336 + 130), 53 inherited and 5 derived have no Tlania license because Tlania does not own them, and 7 third-party files are not Tlania's to license: the 2 Firebase php-jwt files map to their component license `BSD-3-Clause` in `REUSE.toml`, while the 4 Glyphicons SVG files and the DataTables language file stay under the explicit placeholder `LicenseRef-Tlania-Unresolved` (the evidence says they are third-party, but no license was assigned to them here). Every file was reviewed; the third-party and derived files remain open for a maintainer decision or upstream evidence. Checks per repo: 0 deleted lines, 0 syntax failures, 0 mode changes, `no_issabel` gate 0 hits, `reuse lint` exit 0, and a second tool run plans 0 changes.

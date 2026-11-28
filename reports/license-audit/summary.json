@@ -48,8 +48,8 @@
   "ISC": 1
  },
  "license_texts_in_LICENSES_dirs_distinct_ids": 20,
- "blocked_needs_license_decision": 195,
- "blocked_note": "After S20: 531 files were blocked in 14 repos; 336 verified ORIGINAL got the Tlania header (GPL-2.0-or-later), 53 INHERITED and 142 UNCLEAR remain without license; plus 1 distro file resolved. See originality-verdicts.csv.",
+ "blocked_needs_license_decision": 0,
+ "blocked_note": "After S20 and the file-by-file pass: of 531 files first blocked, 466 got the Tlania header (GPL-2.0-or-later), 53 INHERITED and 5 DERIVED stay without Tlania license, 7 THIRD_PARTY are not Tlania's to license (2 Firebase files map to BSD-3-Clause; 5 stay under the placeholder). See originality-verdicts.csv and unclear-resolution.csv.",
  "debian_packages_audited": 33,
  "iso_inventory_rows": 45,
  "media_inventory_rows": 54,

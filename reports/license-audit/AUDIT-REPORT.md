@@ -169,3 +169,15 @@ Actualización posterior al informe anterior, que es una foto del dry-run previo
 - Un archivo más, `tools/rewrite-history.sh` de tlania-distro, estaba bloqueado solo por un falso positivo de detección de titular; recibió una cabecera normal GPL-3.0-or-later de Tlania.
 - Comprobaciones por repositorio tras aplicar: 0 líneas borradas, 0 fallos de sintaxis, 0 cambios de modo, compuerta `no_issabel` en 0, `reuse lint` con salida 0 (se agregó el texto `LICENSES/GPL-2.0-or-later.txt`) y la segunda corrida de la herramienta planifica 0 cambios.
 - Pendiente: 195 archivos sin licencia (53 heredados y 142 dudosos) requieren evidencia del upstream o una decisión del mantenedor; R-008 se cierra para los 336 archivos resueltos y sigue abierto para esos 195.
+
+### 11.1 Segunda pasada: los 142 archivos DUDOSOS, uno por uno
+
+Cuatro revisores de solo lectura leyeron cada uno de los 142 archivos y clasificaron cada mención de Issabel, Elastix o paloSanto como funcional (nombre de clase, ruta, patrón, aserción de ausencia, cadena de prueba), crédito o texto copiado (`reports/license-audit/unclear-resolution.csv`, con las líneas clave). El orquestador volvió a revisar las filas ORIGINAL en busca de líneas con aspecto de crédito (4 coincidencias, todas la frase "written by tlania-export", que no es un crédito de autoría).
+
+| Resultado | Archivos | Tratamiento |
+|---|---:|---|
+| ORIGINAL | 130 | Cabecera de Tlania con "Based on Issabel 5" y el identificador SPDX `GPL-2.0-or-later`, aplicada en 13 repositorios |
+| DERIVADO | 5 | Sin licencia de Tlania: `tlania.ini` (4 directivas y el primer comentario adaptados de `issabel.ini` del upstream), tres `login.tpl` idénticos (la frase de crédito del pie coincide con la del upstream) y el fixture `tests/fixtures/issabel5/asterisk.sql` (esquema y textos de ajustes de IssabelPBX/FreePBX) |
+| TERCEROS | 7 | Sin cabecera de Tlania: Firebase php-jwt v7.2.1 (2 archivos, mapeados a BSD-3-Clause), Glyphicons Halflings de Bootstrap 3.4.1 (4 SVG idénticos, MIT según la licencia de bootstrap incluida) y el archivo estándar de idioma inglés de DataTables |
+
+Estado resultante de los 531 archivos bloqueados al inicio por la decisión de licencia: 466 llevan ahora cabecera de Tlania (336 + 130), 53 heredados y 5 derivados no tienen licencia de Tlania porque Tlania no es su titular, y 7 archivos de terceros no son de Tlania para licenciar: los 2 de Firebase php-jwt se mapean a la licencia de su componente `BSD-3-Clause` en `REUSE.toml`, mientras que los 4 SVG de Glyphicons y el archivo de idioma de DataTables siguen bajo el marcador explícito `LicenseRef-Tlania-Unresolved` (la evidencia indica que son de terceros, pero aquí no se les asignó licencia). Todos los archivos fueron revisados; los de terceros y los derivados quedan abiertos para una decisión del mantenedor o evidencia del upstream. Comprobaciones por repositorio: 0 líneas borradas, 0 fallos de sintaxis, 0 cambios de modo, compuerta `no_issabel` en 0, `reuse lint` con salida 0 y la segunda corrida de la herramienta planifica 0 cambios.
