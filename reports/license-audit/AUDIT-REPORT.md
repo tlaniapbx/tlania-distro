@@ -163,7 +163,7 @@ Actualización posterior al informe anterior, que es una foto del dry-run previo
 | tlania-my_extension | 5 | 0 | 5 |
 | **Total** | **336** | **53** | **142** |
 
-- Los archivos ORIGINAL recibieron la cabecera de Tlania ("Based on Issabel 5") y `SPDX-License-Identifier: GPL-2.0-or-later`: es compatible con la obra combinada GPL-2.0-only, no estrecha la concesión propia de Tlania y sigue la preferencia "or later". Esta elección de licencia es decisión del mantenedor (S20) y requiere revisión jurídica.
+- Los archivos ORIGINAL recibieron la cabecera de Tlania ("Based on Issabel 5") y the SPDX identifier `GPL-2.0-or-later`: es compatible con la obra combinada GPL-2.0-only, no estrecha la concesión propia de Tlania y sigue la preferencia "or later". Esta elección de licencia es decisión del mantenedor (S20) y requiere revisión jurídica.
 - Los HEREDADOS (53, de ellos 52 en tlania-framework: temas copiados del upstream) y los DUDOSOS (142) quedan **sin licencia** (clase L). 6 archivos de terceros incluidos (Firebase JWT, Glyphicons) pasaron de ORIGINAL a DUDOSO porque Tlania no puede licenciarlos.
 - Límite de la evidencia: para tlania-control-panel no existe el repositorio público `IssabelFoundation/panel-issabel5`, así que sus 39 veredictos usaron como sustituto las referencias `upstream/*` ya descargadas del espacio de trabajo archivado.
 - Un archivo más, `tools/rewrite-history.sh` de tlania-distro, estaba bloqueado solo por un falso positivo de detección de titular; recibió una cabecera normal GPL-3.0-or-later de Tlania.
