@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 55 | 87 | 63.2 | 32 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 60 | 87 | 69.0 | 27 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 617 | 700 | 88.1 | 83 |
+| all | | 55 | 622 | 700 | 88.9 | 78 |
 
-Totals: 55 tasks, 700 checkboxes, 617 done.
+Totals: 55 tasks, 700 checkboxes, 622 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,7 +29,7 @@ Totals: 55 tasks, 700 checkboxes, 617 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 55/87 (63.2%), 32 open
+## Phase 19: 60/87 (69.0%), 27 open
 
 - Etiqueta `tlania-0.1.0-alpha.3-rc1` (anotada) en los 22 repositorios; `lab/rc-co
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
@@ -40,11 +40,6 @@ Totals: 55 tasks, 700 checkboxes, 617 done.
 - Evaluación de gentle-ai con `--escalate-item 5`
 - Verificar: la ejecución repetida una vez más desde `clean` da el mismo resultado
 - ISO (la salida de T19.1b) subida al almacenamiento de Proxmox; VM 200 instalada 
-- Forma de la VM según la receta §1 (q35, 2 vCPU, 4 GB, 20 GB, red virtio, agente 
-- Comprobaciones del invitado, páginas, func A/B: los números de la línea base fun
-- Batería `vm.sh` portada a la VM del laboratorio (`VM=<lab ip> PSTN=0`), orden de
-- Las mismas suites en la VM 202 (desatendida); ambos conjuntos de resultados escr
-- Verificar: ambas VM muestran cada línea de resumen esperada con FAIL=0 dos veces
 - VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
 - Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/lín
