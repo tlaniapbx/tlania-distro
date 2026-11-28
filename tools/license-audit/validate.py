@@ -32,8 +32,11 @@ def _comment_only(inserted, lang):
     return all(l.strip() == "" or l.lstrip().startswith(pre) for l in text.split("\n"))
 
 
-def validate_change(old, new, lang):
-    """Return the list of problems (empty when the change is safe)."""
+def validate_change(old, new, lang, expect_license=None):
+    """Return the list of problems (empty when the change is safe).
+
+    ``expect_license`` is set for files unlocked through --decisions: the inserted block must carry
+    exactly that SPDX identifier (the change is still a pure comment insertion like every other)."""
     problems = []
     if old == new:
         return problems
@@ -71,6 +74,10 @@ def validate_change(old, new, lang):
     # original notices are all still there (follows from pure insertion; checked explicitly)
     if oi.region and oi.notice_text and oi.text[oi.region[0]:oi.region[1]] not in ni.text:
         problems.append("original notice not preserved")
+    if expect_license is not None:
+        ids = re.findall(r"SPDX-License-Identifier:\s*(\S+)", ins)
+        if ids != [expect_license]:
+            problems.append("decided license mismatch: inserted %s, expected %s" % (ids or "none", expect_license))
     problems += _holders_carried(oi, ins)
     ta, tb = tokens(old, lang), tokens(new, lang)
     if ta is None or tb is None or ta != tb:
@@ -100,6 +107,8 @@ def _holders_carried(oi, inserted):
         n = _norm(raw)
         if not n or not _RAW_HOLDER.match(n) or re.match(r"copyright(notice|holders?|owners?)", n):
             continue
+        if n.startswith("(c)") and not re.match(H.PAREN_C, H._strip_markers(raw).strip(), re.I):
+            continue        # "(c) ..." list item without a year: not a holder (same rule as headers.analyze)
         if _TLANIA.search(raw):
             continue
         if not any(n.rstrip("\r") in c or c in n for c in carried if c):
