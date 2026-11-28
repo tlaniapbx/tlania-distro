@@ -163,7 +163,7 @@ Update after the report above, which is a snapshot of the dry-run before this st
 | tlania-my_extension | 5 | 0 | 5 |
 | **Total** | **336** | **53** | **142** |
 
-- ORIGINAL files got the Tlania header ("Based on Issabel 5") and `SPDX-License-Identifier: GPL-2.0-or-later`: compatible with the GPL-2.0-only combined work, it does not narrow Tlania's own grant, and it follows the Tlania "or later" preference. This license choice is the maintainer's decision under S20 and needs legal review.
+- ORIGINAL files got the Tlania header ("Based on Issabel 5") and the SPDX identifier `GPL-2.0-or-later`: compatible with the GPL-2.0-only combined work, it does not narrow Tlania's own grant, and it follows the Tlania "or later" preference. This license choice is the maintainer's decision under S20 and needs legal review.
 - INHERITED (53, 52 of them in tlania-framework: themes copied from upstream) and UNCLEAR (142) keep **no license** (class L). 6 vendored third-party files (Firebase JWT, Glyphicons) were moved from ORIGINAL to UNCLEAR because Tlania cannot license them.
 - Evidence limit: for tlania-control-panel the public repository `IssabelFoundation/panel-issabel5` does not exist, so its 39 verdicts used the local fetched `upstream/*` refs of the archived workspace as a proxy.
 - One more file, `tools/rewrite-history.sh` in tlania-distro, was blocked only by a holder-detection false positive; it got a normal GPL-3.0-or-later Tlania header.
