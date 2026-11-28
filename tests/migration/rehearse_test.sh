@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
 # rehearse_test.sh: offline self-test of the rehearsal drivers (rehearse.sh, load_source.sh,
 # t06_to_export.sh) in --dry-run mode against a fake target, and of the tlania-import stub.

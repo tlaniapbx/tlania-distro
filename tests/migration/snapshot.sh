@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # snapshot.sh: read-only snapshot of the migrated state of one host, for the before/after
 # comparison of the T18.5 rehearsal (compare.sh). It runs on the source before tlania-export
 # and on the Tlania target after tlania-import, as root; it never writes outside OUT.

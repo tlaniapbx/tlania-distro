@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # bash -c programs expand their own arguments; literal $ in fixtures
 # Self-test of lab/qemu-migrate.sh, lab/lib/migrate.sh and tests/migration/guitest_guard.sh
 # (T19.5): local files only, no guest, no network, no QEMU.

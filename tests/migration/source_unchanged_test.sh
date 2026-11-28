@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
 # source_unchanged_test.sh: offline self-test of source_unchanged.sh on a synthetic fake root.
 # Negative control (two snapshots, nothing changed) passes; each change outside the allowed list

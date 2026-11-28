@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
 # assert_import_test.sh: offline self-test of assert_import.sh (R1-R18 of T18.5) on synthetic
 # inputs: complete and equal facts give PASS for every R except R11 (SKIP, no scenario yet);

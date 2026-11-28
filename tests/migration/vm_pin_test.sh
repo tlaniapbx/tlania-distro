@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # vm_pin_test.sh: self-test of vm_pin.sh (R11) with a stub Asterisk CLI, a fake voicemail spool
 # and a fake full log; no Asterisk, no network, no root.
 set -u

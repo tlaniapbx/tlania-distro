@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # vm_pin.sh: R11 of the T18.5 rehearsal on the Tlania target, as root: dial the voicemail (*97)
 # with the source's PIN and check that Asterisk plays a message that was imported (one that
 # existed in the mailbox before the call), not a prompt only.

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # assert_import.sh: the R1-R18 assertions of T18.5, one PASS/FAIL/SKIP line each.
 #
 #   assert_import.sh EXPECTED TARGET

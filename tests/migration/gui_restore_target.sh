@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # gui_restore_target.sh: T18.5 source (a) "camino 1" on the Tlania target, as root: an Issabel 5
 # backupengine tar (the T0.6 issabelbackup-*.tar) is uploaded and restored through the GUI backup
 # module (menu backup_restore, the same requests the page sends), then checked against

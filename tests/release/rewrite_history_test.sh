@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # rewrite_history_test.sh: tools/rewrite-history.sh (FX-83) on a synthetic repository with made-up
 # terms: --prepare copies the "official" refs without touching the source clone, --rewrite maps the
