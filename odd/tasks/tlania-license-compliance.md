@@ -29,14 +29,14 @@ Branch: `chore/license-compliance` per repo (from `debian13`; `tlania-distro` fr
 | ID | Specs | Route | Status | Evidence |
 |---|---|---|---|---|
 | T0 | S1, S2, S7, S16 | delegated: one read-only explorer (mapping trigger) | done | baseline tables in session scratchpad `t0-baseline.md`; findings in L5 |
-| T1 | S1-S6 | inline | pending | |
-| T2 | S7-S9 | inline | pending | |
-| T3 | S5-S9 | inline | pending | |
-| T4 | S1-S6, S9 | delegated: parallel writers, one repo each, disjoint surfaces | pending | |
-| T5 | S10 | delegated with T4 | pending | |
-| T6 | S11 | inline (Risk item 5) | pending | |
-| T7 | S11 | explorer then inline | pending | |
-| T8 | S11 | explorer then inline | pending | |
+| T1 | S1-S6 | inline | done | docs/legal policy set (S19 decision), commit 4020ec4 |
+| T2 | S7-S9 | inline | done | tools/license-audit, 107 tests passed, commit f5e0778; two correction batches (holder extraction, header adjacency for the repo no_issabel gate) |
+| T3 | S5-S9 | inline | done | dry-run on 23 repos: 1,229 planned, 0 deleted lines, 0 placeholders; 3 holder-loss blocks; incidents in reports/license-audit (c887d4e) |
+| T4 | S1-S6, S9 | delegated: parallel writers, one repo each, disjoint surfaces | done (B/C eligible files) | headers applied to 22 repos + distro (361): 875+361 files, 0 deleted lines, 0 syntax failures, 0 mode changes, gate no_issabel 0 hits, idempotent; ~1,060 C files blocked needs-license-decision (user decision pending); pushed to official chore/license-compliance |
+| T5 | S10 | delegated with T4 | in progress | workflow wf_fbcfd7a8-ca3: REUSE.toml, LICENSES/, COPYRIGHT.md, PROVENANCE, NOTICE, debian/copyright, README labels in 7 groups |
+| T6 | S11 | inline (Risk item 5) | audit done; fixes in T5 | DEBIAN-LICENSE-COMPLIANCE.md + debian-packages.csv |
+| T7 | S11 | explorer then inline | done (audit) | ISO-LICENSE-COMPLIANCE.md, SOURCE-DISTRIBUTION-POLICY.md, iso-packages.csv |
+| T8 | S11 | explorer then inline | done (audit) | MEDIA-LICENSE-COMPLIANCE.md, media-inventory.csv (MED-01..14) |
 | T9 | S12 | inline | pending | |
 | T10 | S13 | inline (Risk item 5) | pending | |
 | T11 | S8, S9, S14 | independent verifier | pending | |
