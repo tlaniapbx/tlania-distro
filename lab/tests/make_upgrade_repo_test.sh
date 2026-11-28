@@ -108,6 +108,9 @@ mur --out "$W/o5" --pool "$W/pool" --package tlania-other; rc=$?
 [ "$rc" = 0 ] && grep -qx 'package tlania-other 9.0.0-1 -> 9.0.0-1+rc1.upg1' "$W/o5/source.txt" 2>/dev/null &&
     ok "--pool --package PKG" || bad "--pool --package (rc $rc: $(cat "$W/err"))"
 
+grep -qx 'Origin: Tlania' "$O/repo/dists/tlania-13-testing/Release" && grep -qx 'Origin: Tlania' "$O/repo/dists/tlania-13-testing/InRelease" &&
+    ok "Release and InRelease say Origin: Tlania (the origin the product pin raises)" || bad "Release origin ($(grep -a '^Origin' "$O/repo/dists/tlania-13-testing/Release"))"
+
 # --- refusals: usage errors, nothing written -------------------------------------------------
 AMD=$(mkdeb "$W/in" tlania-geoip 1.0.0-1 amd64)
 refuse() { # NAME WANT-IN-ERR ARGS...
@@ -143,6 +146,20 @@ if command -v apt-get >/dev/null && command -v apt-cache >/dev/null; then
     fi
     apt-cache "${aopt[@]}" policy tlania-agenda 2>/dev/null | grep -q "Candidate: $NEW" &&
         ok "apt sees $NEW as the candidate" || bad "apt candidate ($(apt-cache "${aopt[@]}" policy tlania-agenda 2>&1 | head -4))"
+    # the installed server: the old version from the ISO's pool (Origin Tlania) and the product
+    # pin (tlania-release src/tlania.pref, iso/deb13/iso-late.sh): o=Tlania at 600, over the
+    # default 500. The rebuild must win there too, so its Release says Origin: Tlania.
+    I=$A/iso; mkdir -p "$I/dists/iso/main/binary-amd64"
+    cp "$DEB" "$I/old.deb"
+    { dpkg-deb -f "$I/old.deb"; printf 'Filename: old.deb\nSize: %s\nSHA256: %s\n\n' "$(stat -c %s "$I/old.deb")" "$(sha256sum < "$I/old.deb" | cut -d' ' -f1)"; } \
+        > "$I/dists/iso/main/binary-amd64/Packages"
+    printf 'Origin: Tlania\nLabel: Tlania\nSuite: iso\nCodename: iso\nArchitectures: amd64\nComponents: main\n' > "$I/dists/iso/Release"
+    printf 'Types: deb\nURIs: file:%s\nSuites: iso\nComponents: main\nTrusted: yes\n' "$I" > "$A/sources.d/iso.sources"
+    printf 'Package: *\nPin: release o=Tlania\nPin-Priority: 600\n' > "$A/etc/preferences.d/tlania"
+    apt-get "${aopt[@]}" update > "$A/update2.log" 2>&1
+    apt-cache "${aopt[@]}" policy tlania-agenda 2>/dev/null | grep -q "Candidate: $NEW" &&
+        ok "with the product pin (o=Tlania 600) and the old version from an Origin Tlania source, apt still takes $NEW" ||
+        bad "candidate under the product pin ($(apt-cache "${aopt[@]}" policy tlania-agenda 2>&1 | head -8 | paste -sd' '))"
 else
     echo "note - apt-get not installed here; the CI image checks the repository with apt"
 fi

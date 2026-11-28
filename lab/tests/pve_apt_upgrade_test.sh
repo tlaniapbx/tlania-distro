@@ -67,6 +67,7 @@ case " $* " in
     *"install -m 700 /dev/stdin "*) cat > "$FAKE_PUSHED" ;;
     *"install -m 644 /dev/stdin "*) cat > "$FAKE_KEYRING_PUSHED" ;;
     *upgrade.sh*) cat "$FAKE_GUEST_OUT"; exit "${FAKE_GUEST_RC:-0}" ;;
+    *"tar -C /root/tlania-guitest-upgrade"*) d=$(mktemp -d); echo 'Unpacking x' > "$d/upgrade.log"; tar -C "$d" -cf - upgrade.log; rm -rf "$d" ;;
 esac
 exit 0
 EOF
@@ -169,8 +170,8 @@ for c in version conffile trigger services data second-upgrade source-removed; d
     grep -qE "^$c: PASS" "$RES" 2>/dev/null || { bad "result has '$c: PASS'"; continue; }
     ok "result has '$c: PASS'"
 done
-grep -qx 'pages: PASS (RESUMEN 5/0/0) \[1s\]' "$RES" && grep -qx 'battery (setup 02 03): PASS (RESUMEN 5/0/0) \[1s\]' "$RES" &&
-    ok "quick subset lines (pages, battery setup 02 03) in the result" || bad "quick subset lines ($(cat "$RES"))"
+grep -qx 'pages: PASS (RESUMEN 5/0/0) \[1s\]' "$RES" && grep -qx 'battery (setup 00 01 02 03): PASS (RESUMEN 5/0/0) \[1s\]' "$RES" &&
+    ok "quick subset lines (pages, battery setup 00 01 02 03) in the result" || bad "quick subset lines ($(cat "$RES"))"
 [ "$(tail -n1 "$RES")" = 'UPGRADE: PASS' ] && ok "result ends with UPGRADE: PASS" || bad "result last line ($(tail -n1 "$RES"))"
 grep -qF "$STAGING" "$RES" && bad "the source URL is not written to the result" || ok "the source URL is not written to the result"
 grep -qx "source staging suite tlania-13-testing package tlania-framework $NV" "$RES" && ok "result names source kind, suite, package, version" || bad "source line"
@@ -179,8 +180,8 @@ grep -qx "source staging suite tlania-13-testing package tlania-framework $NV" "
 gl=$(grep 'upgrade\.sh' "$FAKE_LOG" | grep -v 'install -')
 grep -qF "PKG='tlania-framework' VER='$NV' URI='$STAGING' SUITE='tlania-13-testing' COMPONENT='main' KEYRING='/usr/share/keyrings/tlania-archive-keyring.pgp' /root/tlania-guitest-upgrade/upgrade.sh" <<<"$gl" &&
     ok "guest program called with package, version, URI, suite, component, installed keyring" || bad "guest call ($gl)"
-grep -Eq "^stages --run-dir $P --ssh-port 28206 --stages pages battery --battery setup 02 03 PSTN=0$" "$FAKE_LOG" &&
-    ok "quick subset: pages + battery 'setup 02 03', PSTN=0, through the loopback port 28206" || bad "stages call ($(grep '^stages' "$FAKE_LOG"))"
+grep -Eq "^stages --run-dir $P --ssh-port 28206 --stages pages battery --battery setup 00 01 02 03 PSTN=0$" "$FAKE_LOG" &&
+    ok "quick subset: pages + battery 'setup 00 01 02 03', PSTN=0, through the loopback port 28206" || bad "stages call ($(grep '^stages' "$FAKE_LOG"))"
 grep -Eq "^ssh-tunnel .*-L $LOQ:28206:$LOQ:22 " "$FAKE_LOG" && ! grep -q -- '-R ' "$FAKE_LOG" && ok "tunnel: loopback forward only (no reverse forward for a URL)" || bad "tunnel ($(grep ssh-tunnel "$FAKE_LOG"))"
 grep -q '^python3' "$FAKE_LOG" && bad "no local HTTP server for a URL" || ok "no local HTTP server for a URL"
 o_up=$(grep -n -m1 "VER='$NV'" "$FAKE_LOG" | cut -d: -f1); o_cl=$(grep -n -m1 'rm -rf /root/tlania-guitest-upgrade' "$FAKE_LOG" | cut -d: -f1)
@@ -191,6 +192,8 @@ o_rb=$(grep -n -m1 'snapshot/installed/rollback$' "$FAKE_LOG" | cut -d: -f1)
     ok "order: rollback, upgrade, guest cleanup, quick subset, stop" || bad "order ($o_rb $o_up $o_cl $o_sg $o_sp)"
 tp=$(cat "$FAKE_TUNNEL_PID" 2>/dev/null)
 [ -n "$tp" ] && ! kill -0 "$tp" 2>/dev/null && ok "tunnel closed" || bad "tunnel closed"
+[ -s "$P/guest-logs/upgrade.log" ] && [ "$(stat -c %a "$P/guest-logs" 2>/dev/null)" = 700 ] &&
+    ok "the guest logs (update, upgrade, second, state) are copied back to the work directory" || bad "guest logs copied back ($(ls -la "$P/guest-logs" 2>&1))"
 grep -q "$FAKE_ADDR" "$W/out" "$RES" && bad "guest address never printed" || ok "guest address never printed"
 
 # --- a local lab repository served from this machine ---------------------------------------------
@@ -199,8 +202,10 @@ upgrade 206 --run-dir "$R" "${A[@]}" --local-repo "$REPO" --keyring "$W/lab.pgp"
 [ "$rc" = 0 ] && ok "local repo: green" || bad "local repo: green (rc $rc: $(cat "$W/out"))"
 grep -Eq "^python3 -m http.server --bind $LOQ --directory $REPO 29206$" "$FAKE_LOG" && ok "local repo: served on the loopback port 29206 only" || bad "http server ($(grep '^python3' "$FAKE_LOG"))"
 grep -Eq "^ssh-tunnel .*-R $LOQ:29206:$LOQ:29206 " "$FAKE_LOG" && ok "local repo: reverse forward to the guest's loopback" || bad "reverse forward ($(grep ssh-tunnel "$FAKE_LOG"))"
-grep -qF "URI='http://$LO:29206/'" "$FAKE_LOG" && grep -qF "KEYRING='/root/tlania-guitest-upgrade/keyring.pgp'" "$FAKE_LOG" &&
-    ok "local repo: guest URI through the forward, pushed keyring" || bad "local repo guest call ($(grep upgrade.sh "$FAKE_LOG"))"
+grep -qF "URI='http://$LO:29206/'" "$FAKE_LOG" && grep -qF "KEYRING='/run/tlania-guitest-upgrade.pgp'" "$FAKE_LOG" &&
+    ok "local repo: guest URI through the forward, pushed keyring outside /root (apt verifies as _apt)" || bad "local repo guest call ($(grep upgrade.sh "$FAKE_LOG"))"
+grep -q "ssh .*install -m 644 /dev/stdin /run/tlania-guitest-upgrade.pgp" "$FAKE_LOG" && grep -q "ssh .*rm -f /run/tlania-guitest-upgrade.pgp" "$FAKE_LOG" &&
+    ok "local repo: keyring pushed to /run and removed by the guest cleanup" || bad "keyring push/cleanup ($(grep -E 'install -m 644|rm -' "$FAKE_LOG"))"
 cmp -s "$FAKE_KEYRING_PUSHED" "$W/lab.pgp" && ok "keyring pushed to the guest" || bad "keyring pushed"
 hp=$(cat "$FAKE_HTTP_PID" 2>/dev/null)
 [ -n "$hp" ] && ! kill -0 "$hp" 2>/dev/null && ok "local HTTP server stopped" || bad "local HTTP server stopped"
@@ -219,9 +224,9 @@ upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
 reset; FAKE_GUEST_RC=4 upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
 [ "$rc" = 1 ] && [ "$(tail -n1 "$RES")" = 'UPGRADE: FAIL (guest program exit 4)' ] && ok "guest exit non-zero with all PASS lines: FAIL" || bad "guest exit (rc $rc: $(tail -n1 "$RES"))"
 reset; FAKE_STAGES_RC=1 upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
-[ "$rc" = 1 ] && [ "$(tail -n1 "$RES")" = 'UPGRADE: FAIL (pages, battery (setup 02 03))' ] && ok "a red quick suite: FAIL naming it" || bad "red quick suite (rc $rc: $(tail -n1 "$RES"))"
+[ "$rc" = 1 ] && [ "$(tail -n1 "$RES")" = 'UPGRADE: FAIL (pages, battery (setup 00 01 02 03))' ] && ok "a red quick suite: FAIL naming it" || bad "red quick suite (rc $rc: $(tail -n1 "$RES"))"
 reset; FAKE_STAGES_SILENT=1 upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
-[ "$rc" = 1 ] && [ "$(tail -n1 "$RES")" = 'UPGRADE: FAIL (pages (no line), battery (setup 02 03) (no line))' ] && ok "quick suites without a result line: FAIL (never a silent pass)" || bad "silent quick subset (rc $rc: $(tail -n1 "$RES"))"
+[ "$rc" = 1 ] && [ "$(tail -n1 "$RES")" = 'UPGRADE: FAIL (pages (no line), battery (setup 00 01 02 03) (no line))' ] && ok "quick suites without a result line: FAIL (never a silent pass)" || bad "silent quick subset (rc $rc: $(tail -n1 "$RES"))"
 reset; FAKE_CURL_CODE=500 upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
 [ "$rc" = 1 ] && grep -q '^UPGRADE: FAIL (lab step: ' "$RES" && ! grep -q 'upgrade\.sh\|^stages' "$FAKE_LOG" && ok "API failure: FAIL, nothing run on the guest" || bad "API failure (rc $rc)"
 reset; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING" --snapshot upgraded; rc=$?
@@ -249,13 +254,21 @@ case " $* " in
         [ -z "$parts" ] || cat "$parts"/* > "$GSTATE.update-sources" 2>/dev/null
         exit "${FAKE_UPDATE_RC:-0}" ;;
     *" upgrade "*)
+        if [ "${LC_ALL:-}" != C ]; then # the installed guest's locale (es_MX): translated messages
+            if [ -e "$GSTATE.upgraded" ]; then echo '0 actualizados, 0 nuevos se instalarán, 0 para eliminar y 0 no actualizados.'; exit 0; fi
+            echo "Desempaquetando tlania-framework ($NV) sobre ($OV) ..."
+            echo "Procesando disparadores para tlania-framework ($NV) ..."
+            touch "$GSTATE.upgraded"; exit 0
+        fi
         if [ -e "$GSTATE.upgraded" ]; then echo '0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.'; exit 0; fi
         echo '1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.'
         echo "Unpacking tlania-framework ($NV) over ($OV) ..."
         [ "${FAKE_CONFFILE:-0}" = 0 ] || echo "Configuration file '/etc/tlania/x.conf'"
         echo "Setting up tlania-framework ($NV) ..."
+        [ "${FAKE_UPGRADE_RC:-0}" = 0 ] || printf 'dpkg: error processing package roundcube-core (--configure):\ndpkg: error processing package roundcube (--configure):\n'
         for _ in $(seq 1 "${FAKE_TRIGGERS:-1}"); do echo "Processing triggers for tlania-framework ($NV) ..."; done
         [ "${FAKE_TOUCH_DB:-0}" = 0 ] || echo 'INSERT INTO acl VALUES(1);' >> "$GDB/acl.db"
+        [ "${FAKE_VOLATILE:-0}" = 0 ] || echo 'INSERT INTO samples VALUES(1);' >> "$GDB/samples.db"
         [ "${FAKE_NO_VERSION:-0}" = 1 ] || touch "$GSTATE.upgraded"
         [ "${FAKE_STAYS:-0}" = 0 ] || rm -f "$GSTATE.upgraded"
         exit "${FAKE_UPGRADE_RC:-0}" ;;
@@ -291,13 +304,23 @@ EOF
 cat > "$G/bin/mariadb" <<'EOF'
 #!/bin/bash
 echo "mariadb $* pw=${MYSQL_PWD:-}" >> "$GLOG"
+# FAKE_DB_DOWN=N: the first N calls fail (MariaDB still starting after the boot)
+n=$(( $(cat "$GSTATE.dbcalls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$GSTATE.dbcalls"
+[ "$n" -gt "${FAKE_DB_DOWN:-0}" ] || { echo 'ERROR 2002 (HY000): Can not connect' >&2; exit 1; }
 printf 'asterisk\nasteriskcdrdb\ninformation_schema\nmysql\nperformance_schema\nsys\n'
 EOF
 cat > "$G/bin/mariadb-dump" <<'EOF'
 #!/bin/bash
 echo "mariadb-dump $* pw=${MYSQL_PWD:-}" >> "$GLOG"
-echo "dump $*"
-[ -e "$GSTATE.upgraded" ] && [ "${FAKE_DB_CHANGE:-0}" = 1 ] && echo 'changed row'
+echo '-- Server version 11.8'
+for d in asterisk asteriskcdrdb; do
+    printf -- '-- Current Database: `%s`\nUSE `%s`;\n' "$d" "$d"
+    for t in users cdr module_xml; do
+        printf -- '-- Table structure for table `%s`\nCREATE TABLE `%s` (x int);\n-- Dumping data for table `%s`\nINSERT INTO `%s` VALUES (1);\n' "$t" "$t" "$t" "$t"
+        [ -e "$GSTATE.upgraded" ] && [ "${FAKE_DB_CHANGE:-0}" = 1 ] && [ "$d.$t" = asterisk.users ] && echo 'INSERT INTO `users` VALUES (2);'
+        [ -e "$GSTATE.upgraded" ] && [ "${FAKE_VOLATILE:-0}" = 1 ] && [ "$d.$t" = asterisk.module_xml ] && echo "INSERT INTO \`module_xml\` VALUES ('mod_serialized',$RANDOM);"
+    done
+done
 exit 0
 EOF
 cat > "$G/bin/sqlite3" <<'EOF'
@@ -309,9 +332,9 @@ chmod +x "$G"/bin/*
 leftover() { find "$G/work" -mindepth 1 -maxdepth 1 ! -name '*.log' 2>/dev/null; }
 gup() { # [ENV=VALUE ...]: the guest program as the lab side runs it
     : > "$GLOG"; rm -f "$GSTATE".*; rm -rf "$G/work"; mkdir -p "$G/work"
-    echo 'CREATE TABLE acl(x);' > "$G/db/acl.db"
+    echo 'CREATE TABLE acl(x);' > "$G/db/acl.db"; echo 'CREATE TABLE samples(x);' > "$G/db/samples.db"
     env PATH="$G/bin:$PATH" GUITEST_APT_ETC="$G/etc/apt" GUITEST_WWWDB="$G/db" GUITEST_ASTETC="$G/ast" \
-        GUITEST_TLANIA_CONF="$G/tlania.conf" GUITEST_WORK="$G/work" PKG=tlania-framework VER="$NV" \
+        GUITEST_TLANIA_CONF="$G/tlania.conf" GUITEST_WORK="$G/work" GUITEST_DB_WAIT=5 GUITEST_DB_INTERVAL=0 LANG=es_MX.UTF-8 LC_ALL= PKG=tlania-framework VER="$NV" \
         URI=https://staging.example.invalid/debian SUITE=tlania-13-testing COMPONENT=main \
         KEYRING=/usr/share/keyrings/tlania-archive-keyring.pgp FAKE_URI=https://staging.example.invalid/debian \
         "$@" bash "$G/upgrade.sh" > "$G/out" 2>&1
@@ -321,7 +344,8 @@ if [ -s "$G/upgrade.sh" ]; then
     bash -n "$G/upgrade.sh" && ok "guest program: valid bash" || bad "guest program: valid bash"
     gup; rc=$?
     [ "$rc" = 0 ] && [ "$(grep -cE '^(version|conffile|trigger|services|data|second-upgrade|source-removed): PASS' "$G/out")" = 7 ] &&
-        ok "guest green fixture: 7 PASS lines, exit 0" || bad "guest green fixture (rc $rc: $(cat "$G/out"))"
+        grep -qx 'info: upgraded tlania-framework' "$G/out" &&
+        ok "guest green fixture (guest locale es_MX: apt runs in the C locale): 7 PASS lines, exit 0" || bad "guest green fixture (rc $rc: $(cat "$G/out"))"
     grep -q 'Dir::Etc::SourceParts=' "$GLOG" && grep -qF 'URIs: https://staging.example.invalid/debian' "$GSTATE.update-sources" 2>/dev/null &&
         grep -qF 'Signed-By: /usr/share/keyrings/tlania-archive-keyring.pgp' "$GSTATE.update-sources" && grep -q 'deb.debian.org' "$GSTATE.update-sources" &&
         ok "update: a temporary source directory with the staging source, signed, plus the Debian sources" || bad "update sources ($(cat "$GSTATE.update-sources" 2>/dev/null))"
@@ -332,7 +356,18 @@ if [ -s "$G/upgrade.sh" ]; then
     grep -q 'apt-get .*-y .*upgrade' "$GLOG" && ! grep -q 'force-conf' "$GLOG" && ok "upgrade without any --force-conf option" || bad "upgrade options"
 
     gup FAKE_TOUCH_DB=1; rc=$?; [ "$rc" = 1 ] && gl data | grep -q 'acl.db' && ok "data: a changed sqlite database is red, named" || bad "data sqlite ($(gl data))"
-    gup FAKE_DB_CHANGE=1; rc=$?; [ "$rc" = 1 ] && gl data | grep -q mariadb && ok "data: a changed MariaDB dump is red" || bad "data mariadb ($(gl data))"
+    gup FAKE_VOLATILE=1; rc=$?; [ "$rc" = 0 ] && gl data | grep -q '^data: PASS' && gl data | grep -qF 'volatile, not compared: mariadb:asterisk.module_xml samples.db' &&
+        ok "data: the volatile cache table module_xml and the sampler's samples.db are named but not compared" || bad "data volatile ($(gl data))"
+    gup FAKE_VOLATILE=1 FAKE_TOUCH_DB=1; rc=$?; [ "$rc" = 1 ] && [ "$(gl data | sed 's/;.*//')" = 'data: FAIL (changed: acl.db' ] &&
+        ok "data: a real change next to the volatile ones is still red, named alone" || bad "data volatile + real ($(gl data))"
+    gup FAKE_DB_DOWN=3; rc=$?; [ "$rc" = 0 ] && gl data | grep -q '^data: PASS' && grep -q 'systemctl is-system-running --wait' "$GLOG" &&
+        ok "data: the guest program waits for the boot and for MariaDB before the first dump" || bad "data db wait (rc $rc: $(gl data))"
+    gup FAKE_DB_DOWN=99; rc=$?; [ "$rc" = 1 ] && gl data | grep -qF 'data: FAIL (MariaDB not answering before the upgrade' &&
+        ok "data: MariaDB never answering is red, never an empty dump compared" || bad "data db down ($(gl data))"
+    gup FAKE_DB_CHANGE=1; rc=$?; [ "$rc" = 1 ] && [ "$(gl data | sed 's/;.*//')" = 'data: FAIL (changed: mariadb:asterisk.users' ] &&
+        ok "data: a changed MariaDB table is red, named database.table (only that one)" || bad "data mariadb ($(gl data))"
+    gup FAKE_UPGRADE_RC=100; rc=$?; [ "$rc" = 1 ] && gl version | grep -qF 'apt-get upgrade exit 100' && gl version | grep -qF 'dpkg errors: roundcube-core roundcube' &&
+        ok "version: a failed upgrade names the packages dpkg failed on" || bad "version dpkg errors ($(gl version))"
     gup FAKE_CONFFILE=1; rc=$?; [ "$rc" = 1 ] && gl conffile | grep -q '^conffile: FAIL' && ok "conffile: a conffile prompt is red" || bad "conffile ($(gl conffile))"
     gup FAKE_TRIGGERS=2; rc=$?; [ "$rc" = 1 ] && gl trigger | grep -q '2' && ok "trigger: two runs are red (D25: once)" || bad "trigger 2 ($(gl trigger))"
     gup FAKE_TRIGGERS=0; rc=$?; [ "$rc" = 1 ] && gl trigger | grep -q '^trigger: FAIL' && ok "trigger: no run is red" || bad "trigger 0 ($(gl trigger))"
