@@ -1,115 +1,163 @@
 # Known limits of Tlania 0.1.0-alpha.3 (input for the release notes)
 
 Final list of known limits for the exit gate of Phase 19 ("Lista final de límites conocidos (entrada
-de las notas de la versión)", `odd/tasks/tlania-debian13/phase-19-validation.md`). The Spanish
-release notes (`docs/release/notes-0.1.0-alpha.md`, "Límites conocidos") and the manual page
-`docs/manual/15-limites-conocidos.md` are written from this list; the migration-specific limits stay
-in `docs/migration/known-limits.md` and are only referenced here.
+de las notas de la versión)", `odd/tasks/tlania-debian13/phase-19-validation.md`). This file is the
+master: the Spanish release notes (`docs/release/notes-0.1.0-alpha.md`, "Límites conocidos") and the
+manual page `docs/manual/15-limites-conocidos.md` are user-facing summaries written from it (section
+7 maps every item to them); the migration-specific limits stay in `docs/migration/known-limits.md`
+and are only referenced here.
 
-State: 2026-11-28, plan Log up to L191; fixes up to FX-134; release candidate rc2
-(`tlania-0.1.0-alpha.3-rc2`, tlania-distro a43b0f7), which replaces rc1 (FX-127, FX-131 to FX-133). Every item cites its source: an `FX-` ID of
-`odd/tasks/tlania-debian13/fixes.md`, a decision (`D..`, `D-L..`) or a Log entry (`L..`) of
-`odd/tasks/tlania-debian13.md`, or a file of this repository. An item whose source changes is
-updated here before the notes are.
+State: 2026-11-28, plan Log up to L195; fixes up to FX-134. The list applies to the release as it
+will ship, validated on release candidate rc2 (`tlania-0.1.0-alpha.3-rc2`, tlania-distro a43b0f7),
+which replaces rc1. Two values are still open and stay as markers until the rc2 soak ends
+(2026-11-29 07:52Z): `<<T19.7 soak result>>` and `<<T19.7 mariadb trend>>` (P3). Every item cites
+its source: an `FX-` ID of `odd/tasks/tlania-debian13/fixes.md`, a decision (`D..`, `D-L..`) or a
+Log entry (`L..`) of `odd/tasks/tlania-debian13.md`, or a file of this repository. An item whose
+source changes is updated here before the notes are.
+
+Columns: **What** the limit is, its **impact** for the user, the **workaround** or how to recover,
+and its **source**.
 
 ## 1. Not tested in this alpha
 
-| # | Limit | Source |
-|---|---|---|
-| K1 | **No DAHDI in 0.1.0 alpha.** No telephony card has been tested with real ports: the lab TDM410 cannot be passed through to a VM (RMRR failure of the Proxmox host BIOS). `chan_dahdi` is built (`tlania-asterisk-dahdi`) but no DAHDI kernel driver package ships and DAHDI is not in the `tlania` metapackage. The notes use the wording "sin DAHDI en 0.1.0 alpha" unless T19.4 passes before the release. Alternative: SIP gateways. `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109); the DAHDI page writes them through the tlania-system root helper (K25), a path also untested with a card. T19.4 is recorded as "sin DAHDI en 0.1.0 alpha" (L184). | D33; L184; T19.4 last box and the 2026-11-21 note in `phase-19-validation.md`; FX-109; FX-110 |
-| K2 | **Real x86-64-v2 hardware row: in progress in the lab (D-L181).** The v1 and v2 rows of the install matrix with recorded results ran on emulated CPUs (QEMU `qemu64` and `Nehalem`, `CPU row v1/v2` checks in the guest). D-L181 supersedes D-L163: the phase-19 rows run on the Proxmox lab again, in parallel with local QEMU, including the row on the lab's real x86-64-v2 host (Xeon E5-2643 v1, no AVX2). One rehearsal with the alpha.2 ISO (VM 202, CPU type `host`: guest checks 45/0 with `CPU row v2: x86-64-v2 supported, v3 not`, pages 84/0) is not rc evidence. Pre-rc dress rehearsals on a lab-only ISO built from current mains (sha256 721c5f50…) are not rc evidence either: VM 204 UEFI with CPU type `host` (guest checks 44/0, pages 84/0), VM 203 offline install, T19.7 backup → restore and resilience, T19.5 migration, T19.3 egress (L184, L185, L187). On rc1 the CPU rows were green: four lab rows (among them the real v2 host with CPU type `host`) and one local QEMU row (L191, T19.6); rc1 is superseded and its rows are run again on rc2. The rc-rows table of `docs/installer/results.md` is still empty. No real x86-64-v1 hardware is available. Final wording at T20.7. | D-L181 (L181), L183, L184, L185, L187, L191; D-L144; FX-16; `docs/installer/results.md` ("Not yet measured") |
-| K3 | The emulated-CPU rows run the install and the guest checks only; the GUI batteries and the real-server battery ran on the `host` CPU rows. | D-L127 (L127) |
-| K4 | No install from a USB stick on a physical machine: every install test was a virtual machine. | `docs/manual/15-limites-conocidos.md` ("Sin probar"); `docs/installer/results.md` |
-| K5 | Not tested: an Internet SIP provider, outgoing mail to the Internet (no outbound relay), a Let's Encrypt certificate requested from the web GUI. | `docs/manual/15-limites-conocidos.md` ("Sin probar") |
-| K6 | No call to the public telephone network was made (no PSTN test without the user's number and OK). | index "Needs the user" (T19.4) |
-| K7 | Migration from Issabel 4 (CentOS 7) and Issabel 5 (Rocky 8) is best effort: `tlania-export` was tested in containers, a full import from such a system was not rehearsed. Candidate differences C1-C9 are documented. | `docs/migration/known-limits.md` L9, C1-C9; L156 (in `phase-18-migration.md`) |
-| K8 | The attended (console) install was measured once, on a local QEMU UEFI guest (round-6 ISO), not on hardware. | L145 |
-| K9 | The source admin password of the T0.6 reference backups is not available, so the admin login check after importing them (R7) was not run. | L144, L149 |
-| K25 | **The DAHDI page goes through the root helper, untested with a card.** `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109, tlaniapbx 2.12.0.35/.36). FX-110 is fixed: since tlaniapbx 2.12.0.37 with tlania-system 5.0.0.39 the page runs `dahdi_genconf` and writes `/etc/dahdi/modules`, the modprobe options and `/etc/wanpipe/global.conf` through `tlania-helper dahdiconfig`, which validates every value; since tlaniapbx 2.12.0.41 with tlania-system 5.0.0.42 it also runs `dahdi_cfg` through the helper (`--cfg`, fixed arguments) instead of as the web user, where it failed silently. The review defect of 5.0.0.39 (`--write-modules` could drop a module) is fixed in 5.0.0.40, the verifier follow-ups in 5.0.0.41 and tlaniapbx 2.12.0.38/.39; a refusal or failure shows a notification (Spanish since 2.12.0.42). Moved from "Open defects": what remains is that DAHDI is untested on real cards (K1). | FX-110 (fixed); FX-109; L183, L184, L186; `tlaniaPBX/debian/changelog` (2.12.0.37-2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39-5.0.0.42) |
-| K30 | **The 24 h soak of the 0.1.0-alpha.3 validation runs its SIPp call generator on the system under test.** T19.7 asks for the generator in its own VM or container; after a host reboot killed the first rc1 soak, the restarted soak (one short call to the echo test every 10 s, 8640 calls in 24 h) runs SIPp on the target guest itself. The generator's own memory and CPU therefore count in the guest's samples, and the calls never cross a network between two machines. The T19.8 verifier accepts this as a recorded deviation, not as the T19.7 box (`docs/release/verify-rc-handoff.md`, section 5a, D5). | D-L191 (a) (L191); `docs/release/verify-rc-handoff.md`; `odd/tasks/tlania-debian13/phase-19-validation.md` T19.7 |
+| # | What | Impact | Workaround / recovery | Source |
+|---|---|---|---|---|
+| K1 | **No DAHDI in 0.1.0 alpha.** No telephony card has been tested with real ports: the lab TDM410 cannot be passed through to a VM (RMRR failure of the Proxmox host BIOS), so T19.4 did not run and does not gate (D33). `chan_dahdi` is built (`tlania-asterisk-dahdi`), but no DAHDI kernel driver package ships and DAHDI is not in the `tlania` metapackage. Debian 13's `dahdi-dkms` 3.1.0 builds on kernel 6.12 and `wctdm24xxp` loads, which does not replace a card test. | Analog (FXO/FXS) and digital (E1/T1) cards are unsupported in practice. | SIP gateways. With Secure Boot, locally signed DKMS modules need an enrolled MOK key. | D33; T19.4 (open, non-gating) in `phase-19-validation.md`; L184; `docs/debian/spikes/S-DAHDI.md`; `docs/release/verify-rc-handoff.md` section 5a, D4 |
+| K25 | **The DAHDI page goes through the root helper, untested with a card.** `/etc/dahdi` (except `system.conf`), `/etc/modprobe.d/dahdi.conf` and `/etc/wanpipe` are root's (FX-109). Since tlaniapbx 2.12.0.37 with tlania-system 5.0.0.39 the page writes them through `tlania-helper dahdiconfig`, which validates every value, and since 2.12.0.41 with 5.0.0.42 it runs `dahdi_cfg` through the helper (`--cfg`, fixed arguments); a refusal or failure shows a notification (Spanish since 2.12.0.42). | The GUI path that configures a card has only been exercised without hardware. | Check the notification and `dahdi_cfg -vv` by hand after a change on a system with a card. | FX-109, FX-110 (fixed); L183, L184, L186; `tlaniaPBX/debian/changelog` (2.12.0.37-2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39-5.0.0.42) |
+| K2 | **No real x86-64-v1 hardware.** On rc2 the CPU rows are green on the lab's real x86-64-v2 host (Xeon E5-2643 v1, no AVX2; VMs 206 UEFI and 202 BIOS with CPU type `host`), on emulated `Nehalem` (v2) and `qemu64` (v1) lab rows and on one local QEMU row (T19.6: "4 lab row(s), 1 QEMU row(s), all GREEN, no copied row"). The v1 level was only tested on an emulated CPU. | A real pre-2009 (v1-only) machine has not been tried. | Use x86-64-v2 or newer hardware; report a v1 result. | D-L181 (L181); L192; T19.6 in `phase-19-validation.md`; `docs/installer/results.md` ("rc rows (T19.6)") |
+| K3 | The emulated-CPU rows run the install and the guest checks (plus pages and battery in the lab rows); the full real-server battery ran on the `host` CPU rows. | Little: the code paths are the same. | — | D-L127 (L127); `docs/installer/results.md` |
+| K4 | No install from a USB stick on a physical machine: every install test was a virtual machine. | Writing the ISO to a USB stick and booting real firmware is unverified. | Use the ISO in a VM, or report the result on hardware. | `docs/installer/results.md` |
+| K5 | Not tested: an Internet SIP provider, outgoing mail to the Internet (no outbound relay), a Let's Encrypt certificate requested from the web GUI. | These work in principle but have no recorded run. | Test them before relying on them. | `docs/manual/15-limites-conocidos.md` ("Sin probar") |
+| K6 | No call to the public telephone network was made (no PSTN test without the user's number and OK). | PSTN calls are unverified (they also need DAHDI or a SIP provider, K1, K5). | — | index "Needs the user" (T19.4) |
+| K7 | Migration from Issabel 4 (CentOS 7) and Issabel 5 (Rocky 8) is best effort: `tlania-export` was tested in containers, a full import from such a system was not rehearsed (the rc2 migration row used the EL10 source and the T0.6 backups). Candidate differences C1-C9 are documented. | An import from those systems may need manual fixes. | `tlania-import --dry-run` first; `tlania-import --rollback` restores the target. | `docs/migration/known-limits.md` L9, C1-C9; L156; T19.5 (L192) |
+| K8 | **The attended (console) install was not run on rc2.** Every rc2 install (VMs 202, 209, 203, 204, 206-208 and the QEMU rows) used the answers disc; the attended path was measured once, on a local QEMU UEFI guest with the round-6 ISO. The T19.2 box stays open for that clause. | The interactive installer dialogs of the shipped ISO have no recorded run. | If a dialog fails, install with the answers disc (`docs/installer/README.md`) or report it. | L145, L193; T19.2 first box in `phase-19-validation.md` |
+| K9 | The source admin password of the T0.6 reference backups is not available, so the admin login check after importing them (R7) was not run (informational in the rc2 backup-restore and migration rows). | The "old admin password works after import" step has no lab proof. | `sudo change-passwords` sets the web admin password. | L144, L149, D-L175; L192 |
+| K30 | **The 24 h soak of the 0.1.0-alpha.3 validation runs its SIPp call generator on the system under test.** T19.7 asks for the generator in its own VM or container; after a host reboot killed the first rc1 soak, the restarted soak, and the rc2 soak after it, run SIPp on the target guest itself (one short call to the echo test every 10 s, 8640 calls in 24 h). Result of the rc2 soak: `<<T19.7 soak result>>`. | The generator's memory and CPU count in the guest's samples and the calls never cross a network between two machines, so the soak says less about network-facing load. | — (validation scope; a soak with a separate generator is for a later release). | D-L191 (a) (L191); L192; `docs/release/verify-rc-handoff.md` section 5a, D5; T19.7 in `phase-19-validation.md` |
 
 ## 2. Known behaviours (by design or by decision)
 
-| # | Behaviour | Source |
-|---|---|---|
-| K10 | A Tlania-to-Tlania restore of a GUI backup keeps the **target's** admin GUI password (backupengine design); the restored Cyrus admin entry is set again to the target's password. `tlania-import` (migration from an Issabel/EL10 source) instead sets the source's admin password unless `--keep-admin-password` is given. | D-L175 (L175); FX-108 (fixed, tlania-system 5.0.0.38); `tlania-import --help`; `docs/migration/known-limits.md` L13 |
-| K11 | `tlania-import --rollback` saves and restores only the nftables table it owns, `table inet tlania`. Tables of other owners (docker networks, iptables-nft rules, an administrator's own nft tables) are neither saved in the restore point nor put back by the rollback. A restore point whose saved table is missing or empty is refused and nftables are left as they are (5.0.0.48). | FX-106 (fixed, tlania-framework 5.0.0.47, follow-up 5.0.0.48); L154, L167, L178 |
-| K12 | The admin web session expires after 24 minutes idle (Debian's `session.gc_maxlifetime` 1440 and `phpsessionclean`); the 30-day `ini_set` in `config.php` has no effect on Debian. | D-L172 (L172); FX-107 (battery bug, not product) |
-| K13 | Asterisk is never restarted by a package upgrade or by needrestart; the upgrade leaves a "restart pending" flag, the administrator restarts it by hand. | D46 |
-| K14 | Removing a module package takes it out of the GUI and keeps its data; only `purge` deletes data. A full purge keeps, on purpose, the databases, passwords, certificate and Asterisk/mail data created at first boot. | D40; `docs/manual/15-limites-conocidos.md` ("Lo que queda después de purgar Tlania") |
-| K15 | Only the `tlania-13-testing` channel exists in the alpha. Until the repository is published (T20.7), `apt-get update` on an installed system reports the missing `Release` of `tlania-13-testing`; Debian packages update normally. | D21, D35; FX-66 (documented decision); `docs/migration/known-limits.md` L10 |
-| K16 | Migration does not carry the time zone (CDR times are local without zone): set the source's zone on the new Tlania before importing. The source's firewall state travels with the data: rules imported from an inactive firewall are not loaded until it is activated. | `docs/migration/known-limits.md` L12, L8 |
-| K17 | No in-place upgrade from Issabel: data moves by export and import to a new Tlania; between alpha builds only `apt full-upgrade` is promised and an alpha may require a reinstall. | `docs/manual/15-limites-conocidos.md` ("Problemas conocidos"); D21 |
-| K18 | An offline install leaves the host as `<host>.localdomain` (Postfix `myhostname`, `/etc/mailname`): set the full name before sending mail to the Internet. | `docs/manual/15-limites-conocidos.md`; `docs/release/notes-0.1.0-alpha.md` |
-| K19 | An interrupted `install_amp` during the first boot fails once (`Unknown Setting`) on the next attempt; the first boot retries by itself. | `docs/manual/15-limites-conocidos.md` |
-| K20 | AppArmor stays as Debian ships it; Tlania ships no profile of its own in the alpha. | D32; `docs/manual/10-apparmor.md` |
-| K21 | Country filtering (GeoIP) needs MaxMind GeoLite2 data (free key); without it the country rules are skipped with a warning. | `docs/manual/15-limites-conocidos.md` ("Comportamientos conocidos") |
-| K22 | Out of this release: `callcenter`, `ai_assistant`, `addons`, `ledcontrol`; the original project's online services (registration, online module repository, news) are removed. | D14, D12 |
-| K26 | After a boot with no network, Prosody (XMPP) resolves names through libunbound's root hints until it is restarted: without `/etc/resolv.conf` (NetworkManager does not write it until it has DNS) libunbound failed and Prosody restarted every 3 s, so the configuration now detects the unreadable file and uses root hints (tlania-prosody-auth 1.0.12); libunbound reads its configuration once at start, so the resolvers that appear later are not used until `systemctl restart prosody`. The impact is limited to server-to-server lookups. | FX-111 (fixed, tlania-prosody-auth 1.0.12); L184; `tlania-prosody-auth/debian/changelog` (1.0.12) |
-| K27 | **SpamAssassin network tests are off by default.** `/etc/spamassassin/tlania-network-tests.cf` (a conffile of tlania-email-admin 5.0.0.32) sets `dns_available no` and `skip_rbl_checks 1` and keeps Razor/Pyzor off, so spamd sends no message data (sender, relays, links) to third-party DNS blocklists, URI lists, SPF/DKIM lookups or Razor/Pyzor. Trade-off: local rules, Bayes and the auto-whitelist still score, but spam detection is weaker by default. The administrator can turn the network tests on (`dns_available yes`, `skip_rbl_checks 0`, `spamassassin --lint`, `systemctl restart spamd`); package upgrades keep the change. Some lists (Spamhaus) refuse queries from public resolvers and restrict commercial use. | FX-112 (fixed); L187 (T19.3 egress rehearsal, `fresh.fmb.la`); `tlania-email_admin/debian/changelog` (5.0.0.32); `docs/manual/11-correo.md` ("Filtro antispam (SpamAssassin)") |
-| K28 | **The first boot retries a failing step on every boot, with no attempt limit.** `tlania-firstboot.service` runs at every boot while a marker of `/var/lib/tlania-firstboot/` remains (`pending`, `firewall-pending`, `spool-pending`); only the deferred `install_amp` stops after 3 attempts (`installamp-attempts`). A failing Cyrus admin password or web admin password step (recorded in `init-steps` since tlania-firstboot 5.0.0.17; Cyrus is a step of its own since 5.0.0.18) and a failing queued database script of `/var/spool/tlania-mysqldbscripts` (since 5.0.0.15) are retried at each boot until they succeed. The self-signed certificate runs again only when the run stopped before it: a failure of its own is reported as a warning and not retried. While the password step keeps failing, the firewall step stays pending (`firewall-pending` is created only once the passwords are set, so no Tlania packet filter is loaded) and, on an unattended install, `/etc/tlania-firstboot.answers` (root, 0600, MariaDB root and web admin passwords in plain text) stays on disk; it is removed when the first boot completes (and by purge since 5.0.0.18). Without an answers file the password dialogs come back on tty1 at every boot. Recovery: `journalctl -u tlania-firstboot` shows the summary lines (the detailed `ERROR:` lines of `tlania-admin-passwords` go to the console, tty1); fix the cause and reboot, the next boot completes only the missing steps; failed database scripts can be retried with `sudo tlania-admin-passwords --apply-spool`. An empty `/var/lib/tlania-firstboot/` means the first boot is complete; only then use `sudo change-passwords` (MariaDB root, Cyrus admin and web admin passwords): while `pending` remains, the next boot sets the missing step again from the answers file or the dialogs. | FX-116, FX-118; `tlania-firstboot/tlania-firstboot` (steps 1-3 of the header, `first_boot_done`), `tlania-firstboot/tlania-admin-passwords` (`run_first_boot_init`, `run_generate_self_signed`, `--apply-spool`, `action_changePasswords`), `tlania-firstboot/tlania-firstboot.service`; `tlania-firstboot/debian/changelog` (5.0.0.15-5.0.0.18; 5.0.0.18 is local commit c4caadd, not yet on the official main) |
-| K29 | **A first boot that half-failed under tlania-firstboot 5.0.0.16 or earlier left the web admin password unset.** Those versions saved the MariaDB root password first; when a later step failed, the next boot printed "Password configuration already present." (exit 0) and removed `pending`, so the web admin password was never set; up to 5.0.0.17 a failed `saslpasswd2` likewise left the Cyrus admin account unset. Upgrading the package does not resume it (no `pending`, no `init-steps`): set the passwords with `sudo change-passwords`, which sets the MariaDB root, Cyrus admin and web admin passwords. | FX-118 (fixed, tlania-firstboot 5.0.0.17); `tlania-firstboot/debian/changelog` (5.0.0.17, 5.0.0.18); `tlania-firstboot/tlania-admin-passwords` (`run_first_boot_init`, `tlania_cli_mysql_passwd`); `tlania-firstboot/debian/change-passwords.8` |
-| K31 | **A Roundcube update on a system installed before tlania-email-admin 5.0.0.37 could leave dpkg half-configured.** With `roundcube/dbconfig-install` false (the product's preseed), dbconfig-common kept an empty database type in `/etc/dbconfig-common/roundcube.conf`; the next `roundcube-core` update regenerated `/etc/roundcube/debian-db.php` from it and its postinst failed ("Unsupported database driver"), so `roundcube-core`, `roundcube-plugins` and `roundcube` stayed unconfigured and every later `apt-get` exited 100 (found by T19.3 on rc1). Since 5.0.0.37 `tlania-webmail-config` records the webmail database there and regenerates `debian-db.php` (only while ucf would replace them without a prompt; a file changed by hand is kept); 5.0.0.38 also covers a Roundcube and tlania-email-admin install in one apt run (netinstall) and keeps the webmail password off the command line. Recovery on an affected system: install tlania-email-admin 5.0.0.38 or later, then `sudo dpkg --configure -a`. | FX-133 (fixed, tlania-email_admin 5.0.0.37, 5.0.0.38); L191; `tlania-email_admin/debian/changelog` (5.0.0.37, 5.0.0.38) |
+| # | What | Impact | Workaround / recovery | Source |
+|---|---|---|---|---|
+| K10 | A Tlania-to-Tlania restore of a GUI backup keeps the **target's** admin GUI password (backupengine design); the restored Cyrus admin entry is set again to the target's password. `tlania-import` (migration from an Issabel/EL10 source) instead sets the source's admin password unless `--keep-admin-password` is given. | After a restore, log in with the target's password. | `sudo change-passwords` to change it. | D-L175 (L175); FX-108 (fixed, tlania-system 5.0.0.38); `tlania-import --help`; `docs/migration/known-limits.md` L13 |
+| K11 | `tlania-import --rollback` saves and restores only the nftables table it owns, `table inet tlania`; tables of other owners are neither saved nor put back. A restore point whose saved table is missing or empty is refused and nftables are left as they are (5.0.0.48). | Rules of docker, iptables-nft or an administrator's own tables changed between import and rollback stay changed. | Save those tables yourself before importing. | FX-106 (fixed, tlania-framework 5.0.0.47, 5.0.0.48); L154, L167, L178 |
+| K12 | The admin web session expires after 24 minutes idle (Debian's `session.gc_maxlifetime` 1440 and `phpsessionclean`); the 30-day `ini_set` in `config.php` has no effect on Debian. | The administrator logs in again after 24 idle minutes. | — | D-L172 (L172); FX-107 (battery bug, not product) |
+| K13 | Asterisk is never restarted by a package upgrade or by needrestart; the upgrade leaves a "restart pending" flag. | Fixes in Asterisk take effect only after a restart. | Restart Asterisk by hand at a quiet time. | D46 |
+| K14 | Removing a module package takes it out of the GUI and keeps its data; only `purge` deletes data. A full purge keeps, on purpose, the databases, passwords, certificate and Asterisk/mail data created at first boot. | Data survives a purge. | The manual lists what remains and how to delete it. | D40; `docs/manual/15-limites-conocidos.md` ("Lo que queda después de purgar Tlania") |
+| K15 | Only the `tlania-13-testing` channel exists in the alpha. Until the repository is published (T20.7), `apt-get update` on an installed system reports the missing `Release` of `tlania-13-testing`. | `apt-get update` exits with an error; Debian packages update normally; no Tlania packages online. | Set the `tlania-13-testing` stanza to `Enabled: no` until publication. | D21, D35; FX-66 (documented decision); `docs/migration/known-limits.md` L10 |
+| K16 | Migration does not carry the time zone (CDR times are local without zone). The source's firewall state travels with the data: rules imported from an inactive firewall are not loaded until it is activated. | Wrong CDR times or an inactive firewall after import. | Set the source's zone before importing; activate the firewall. | `docs/migration/known-limits.md` L12, L8 |
+| K17 | No in-place upgrade from Issabel: data moves by export and import to a new Tlania; between alpha builds only `apt full-upgrade` is promised and an alpha may require a reinstall. | A new machine (or reinstall) is needed. | Export/import (manual chapter 7). | `docs/manual/15-limites-conocidos.md` ("Problemas conocidos"); D21 |
+| K18 | An offline install leaves the host as `<host>.localdomain` (Postfix `myhostname`, `/etc/mailname`). | Mail to the Internet may be refused. | `sudo postconf -e myhostname=<fqdn>` and `sudo systemctl reload postfix`. | FX-08; `docs/manual/15-limites-conocidos.md` |
+| K19 | An interrupted `install_amp` during the first boot fails once (`Unknown Setting`) on the next attempt; the next retry succeeds. | One failed attempt in the log. | None needed: the first boot retries by itself (up to 3 attempts, K28). | L48; `docs/manual/15-limites-conocidos.md` |
+| K20 | AppArmor stays as Debian ships it; Tlania ships no profile of its own in the alpha. | No extra confinement of the PBX services. | — | D32; `docs/manual/10-apparmor.md` |
+| K21 | Country filtering (GeoIP) needs MaxMind GeoLite2 data (free key); without it the country rules are skipped with a warning. | No country filtering out of the box. | Install the GeoLite2 data. | `docs/manual/15-limites-conocidos.md` ("Comportamientos conocidos") |
+| K22 | Out of this release: `callcenter`, `ai_assistant`, `addons`, `ledcontrol`; the original project's online services (registration, online module repository, news) are removed. | Those features are absent. | Modules install and update with `apt`. | D14, D12 |
+| K26 | After a boot with no network, Prosody (XMPP) resolves names through libunbound's root hints until it is restarted (it reads its DNS configuration once at start). | Server-to-server XMPP lookups ignore the resolvers that appear later. | `sudo systemctl restart prosody` once the network is up. | FX-111 (fixed, tlania-prosody-auth 1.0.12); L184 |
+| K27 | **SpamAssassin network tests are off by default.** `/etc/spamassassin/tlania-network-tests.cf` (a conffile of tlania-email-admin since 5.0.0.32) sets `dns_available no` and `skip_rbl_checks 1` and keeps Razor/Pyzor off, so spamd sends no message data (sender, relays, links) to third-party DNS blocklists, URI lists, SPF/DKIM lookups or Razor/Pyzor. The rc2 egress row saw 0 third-party queries with it. | Local rules, Bayes and the auto-whitelist still score, but spam detection is weaker by default. | Turn the network tests on (`dns_available yes`, `skip_rbl_checks 0`, `spamassassin --lint`, `systemctl restart spamd`); package upgrades keep the change. Some lists (Spamhaus) refuse queries from public resolvers and restrict commercial use. | FX-112 (fixed); L187, L192; `docs/baseline/deb13/egress-lab-rc2.md`; `docs/manual/11-correo.md` ("Filtro antispam (SpamAssassin)") |
+| K28 | **The first boot retries a failing step on every boot, with no attempt limit.** `tlania-firstboot.service` runs at every boot while a marker of `/var/lib/tlania-firstboot/` remains (`pending`, `firewall-pending`, `spool-pending`); only the deferred `install_amp` stops after 3 attempts (`installamp-attempts`). A failing Cyrus admin password or web admin password step (`init-steps`, tlania-firstboot 5.0.0.17-5.0.0.18) and a failing queued database script of `/var/spool/tlania-mysqldbscripts` (5.0.0.15) are retried at each boot until they succeed. The self-signed certificate runs again only when the run stopped before it: a failure of its own is a warning and not retried. rc2 ships tlania-firstboot 5.0.0.19. | While the password step keeps failing, no Tlania packet filter is loaded (`firewall-pending` is created only once the passwords are set) and, on an unattended install, `/etc/tlania-firstboot.answers` (root, 0600, MariaDB root and web admin passwords in plain text) stays on disk; without an answers file the password dialogs come back on tty1 at every boot. | `journalctl -u tlania-firstboot` (summary) and tty1 (`ERROR:` lines); fix the cause and reboot, the next boot completes only the missing steps; `sudo tlania-admin-passwords --apply-spool` retries failed database scripts. Only when `/var/lib/tlania-firstboot/` is empty use `sudo change-passwords`. The answers file is removed when the first boot completes (and by purge since 5.0.0.18). | FX-116, FX-118; `tlania-firstboot/tlania-firstboot`, `tlania-firstboot/tlania-admin-passwords` (`run_first_boot_init`, `run_generate_self_signed`, `--apply-spool`), `tlania-firstboot/tlania-firstboot.service`; `tlania-firstboot/debian/changelog` (5.0.0.15-5.0.0.19); `lab/rc-commits.tsv` (a43b0f7) |
+| K29 | **A first boot that half-failed under tlania-firstboot 5.0.0.16 or earlier left the web admin password unset** (and, up to 5.0.0.17, a failed `saslpasswd2` left the Cyrus admin unset): those versions printed "Password configuration already present." (exit 0) on the next boot and removed `pending`. Only systems installed with an earlier build (alpha.2 or older) can be affected; the rc2 ISO ships 5.0.0.19. | Upgrading the package does not resume it (no `pending`, no `init-steps`): the web admin (or Cyrus admin) account has no password set. | `sudo change-passwords` sets the MariaDB root, Cyrus admin and web admin passwords. | FX-118 (fixed, tlania-firstboot 5.0.0.17); `tlania-firstboot/debian/changelog` (5.0.0.17, 5.0.0.18); `tlania-firstboot/debian/change-passwords.8` |
+| K31 | **A Roundcube update on a system installed before tlania-email-admin 5.0.0.37 could leave dpkg half-configured.** dbconfig-common kept an empty database type in `/etc/dbconfig-common/roundcube.conf`; the next `roundcube-core` update failed ("Unsupported database driver") and every later `apt-get` exited 100 (found by T19.3 on rc1). Fixed in 5.0.0.37 and 5.0.0.38, which rc2 ships; the rc2 upgrade row is `UPGRADE: PASS`. Only systems installed from alpha.2 or rc1 can be affected. | `roundcube-core`, `roundcube-plugins` and `roundcube` stay unconfigured; apt keeps failing. | Install tlania-email-admin 5.0.0.38 or later, then `sudo dpkg --configure -a`. | FX-133 (fixed, tlania-email_admin 5.0.0.37, 5.0.0.38); L191, L192; `tlania-email_admin/debian/changelog` |
 
 ## 3. Open defects
 
-| # | Defect | Source |
+| # | What | Impact | Workaround / recovery | Source |
+|---|---|---|---|---|
+| K23 | **UEFI firmware sometimes does not start the installer from the optical drive** ("Device Error" reading `\EFI\BOOT\grubx64.efi`). Seen with OVMF on an emulated AHCI DVD (19 of 100 UEFI boots); with virtio-scsi 0 of 118, now the test harness default. Not seen on the rc2 lab UEFI rows; no real-hardware UEFI row (K2, K4). | The installer does not appear on the first boot. | Boot again; in a VM prefer a SCSI (virtio-scsi) CD-ROM. | FX-07 (open); FX-97 (harness fixed); L150, L164; `docs/installer/README.md` (F8) |
+| K24 | A component's purge test failed once in CI (`deb_lifecycle_test.sh: purge exits 0`, 40/1) and was not reproduced in 7 runs; the test now prints the purge's rc and log. | Possibly none (test flake); a purge that exits non-zero would be visible. | Run the purge again and keep its log. | FX-05 |
+
+## 4. Validation and release-process items (not product limits)
+
+These describe what the rc2 evidence does not prove or what must happen before publication. They are
+not user-facing limits; the notes and the manual mention only P3 (soak result) and, in one line, that
+P11 leaves some validation items unproved.
+
+| # | Item | State | Source |
+|---|---|---|---|
+| P1 | **Netinstall keyring pin.** `netinstall/tlania-netinstall.sh` still pins `KEYRING_VERSION=0.1.0~alpha1` and its sha256; the pair is rewritten by `tools/release/pin-keyring.sh` from the keyring `.deb` of the publication dry run, which needs Actions (P11). A change of `netinstall/` after the rc forces a new rc (T20.7 same-commit rule). | open; release blocker for the netinstall | FX-52; FX-113; `docs/release/repository.md` ("Constantes fijadas del netinstall (FX-52)"); L186, L189 |
+| P3 | **24 h soak on rc2.** Started 2026-11-28 07:52Z, ends 2026-11-29 07:52Z (generator on the guest, K30). Result: `<<T19.7 soak result>>`. mariadbd RSS trend: `<<T19.7 mariadb trend>>` (memory growth of mariadbd was seen during the soak; a diagnosis is running, so nothing is claimed yet: if it is a product behaviour it becomes a K item and reaches the notes and the manual, otherwise it is recorded here with its reason). The rc1 soaks (the first one killed by a host reboot after 93 samples, soak-rc1b) do not count for rc2. Resilience (3 reboots + 1 reset) and backup-restore passed on rc2. | open until 2026-11-29 07:52Z | L191, L192; T19.7 in `phase-19-validation.md`; `docs/release/verify-rc-handoff.md` (section 5a, D5) |
+| P4 | **Independent verifier (T19.8).** Interim verdict: rc2 is fit for 0.1.0-alpha.3 except the pending soak (P3), the Actions items (P11), the attended-install box (K8, P13) and the RED-first box (P15). Final verdict not recorded yet. | open | L195; `docs/release/verify-rc-handoff.md` |
+| P5 | The lifecycle tests (`tests/deb_lifecycle_test.sh` of each component) run with `docker/lifecycle/run-lifecycle.sh`, but no CI runs them automatically. | open | FX-104; L148, L152 |
+| P6 | The Actions logs and artifacts of the private period are archived; 303 superseded artifacts were deleted (FX-82); the rest is deleted right before the repositories go public (T20.6). | open (T20.6) | FX-82; L161, L167, L189 |
+| P7 | Lab state: the rc2 rows ran on the Proxmox lab and on local QEMU; the read-only FX-16 check found SMART PASSED on the disks in use (the old degraded disk holds no lab storage; watch item). The exit box "Laboratorio limpio" is still open. | open (cleanup report) | FX-16; D-L181, D-L190; L183, L191 |
+| P8 | Tooling residuals: `lab/switch-main.sh` has a small window between the tag re-read and the leased push (the lease guards `main`, not the tag); `lab/go-public.sh` accepts a truncated archived run log whose `MANIFEST.tsv` row matches. | open (tooling) | L155, L173 |
+| P9 | Test environment only: `tlania-docker-init` of `tlania/controlpanel:alma10` exceeds its 15-minute timeout on the HDD host. | open (test only) | FX-36 |
+| P11 | **GitHub Actions is blocked by the account billing problem**, so three phase-19 items cannot be proved: the rc packages in an aptly staging snapshot of `tlania-13-testing` by the T16.3 workflow (T19.1), a green CI conclusion on `main` for the 22 tagged commits (T19.1 Verify; on rc1 15 of 22 rows `failure`; on rc2 no `verify.tsv`) and the reproducibility check `lab/compare-rc.sh` against the CI-built rc pool (T19.1b, and with it the exit box "dos veces en verde"). The from-zero runs stand in for the build (two complete rc2 runs with identical `.deb` sha256), not for these items. Also found: tlania-distro has no repository secrets or environments, so `release.yml` cannot sign or publish even with Actions back; the artifacts of the 7 green runs expire 2026-12-08. | blocked (Actions) | L189, L191, L192; `docs/release/verify-rc-handoff.md` (section 5a, D1) |
+| P12 | rc1 is superseded by rc2 (FX-127, FX-131, FX-132, FX-133). On rc2: T19.1b twice complete, T19.2a, T19.2, T19.2d, T19.3, T19.5 and T19.6 PASS in `tools/release/rc-evidence.sh --tag tlania-0.1.0-alpha.3-rc2`; T19.7 soak as in P3; T19.1 and compare-rc as in P11; T19.4 not run (K1). | rows done except P3, P11 | L192, L193, L194; `lab/rc-commits.tsv` (a43b0f7) |
+| P13 | **T19.2 attended install.** The T19.2 install box stays open only for its attended (console) clause (K8). | open | L193 |
+| P14 | **Queue test flake on VM 202 (test side).** One rc2 battery attempt went red on "QUEUE 7920 (GUI, static member 7903) → ENTERQUEUE+CONNECT in queue_log" (27/1; queue_log ENTERQUEUE, RINGCANCELED 3488 ms, ABANDON): the caller hung up 4 s after the 200 OK while a ~2.5 s PBX-side ring delay used up a test with no margin; not a queue logic defect (the stall's own cause is unproven: the next rollback lost the guest log). The red attempt is kept and not counted; the test now holds the caller 12 s (tlaniaPBX e208761c, after rc2). No user impact: omitted from the notes and the manual. | closed (test fixed after rc2) | L192, L193; `docs/baseline/deb13/battery-lab-rc2.md` |
+| P15 | **T19.1b RED-first box.** `lab/tests/vmid_guard_test.sh` and `from_zero_test.sh` were added in the same commit as the scripts (3087f40), so the history cannot show RED first. | open (process) | L192, L195 |
+| P16 | **Post-rc2 commits vs. the phase-20 same-commit rule.** Test/tool-only commits exist after rc2 (tlaniaPBX e208761c; tlania-distro 342e529, 3c44ec3 and later), so `git diff <last rc> main` is not empty as phase 20 requires; the decision (release tags on the rc2 commits, or accept test/tool-only commits after the rc) is open for phase 20. | open decision (phase 20) | L195 |
+
+Closed since the previous sync: P2 (the rc ISO is rebuilt from zero after the history rewrite and the
+key UID change: rc1 and rc2 from-zero runs, L191, L192) and P10 (the T19.3 egress row on rc2, with
+FX-112 and FX-113 in the packages, saw 31 queries, 0 to `issabel.*`, 0 outside the allow list:
+`docs/baseline/deb13/egress-lab-rc2.md`, L192).
+
+## 5. Fixed by rc2 (no longer limits)
+
+Found during phase 19 and fixed in the packages rc2 ships (`lab/rc-commits.tsv` at a43b0f7); none
+leaves a limit except K31 (systems installed before the fix).
+
+| FX | Fixed in | What it was |
 |---|---|---|
-| K23 | **UEFI firmware sometimes does not start the installer from the optical drive** ("Device Error" reading `\EFI\BOOT\grubx64.efi`); booting again fixes it. Seen with OVMF on an emulated AHCI DVD (19 of 100 UEFI boots); with virtio-scsi 0 of 118, which is now the test harness default (`--cdrom-bus scsi`). Not known on real hardware (no recorded real-hardware row yet, K2). | FX-07 (open); FX-97 (harness fixed); L150, L164; `docs/installer/README.md` (F8) |
-| K24 | A component's purge test failed once in CI (`deb_lifecycle_test.sh: purge exits 0`, 40/1) and was not reproduced in 7 runs; the test now prints the purge's rc and log. | FX-05 |
+| FX-123, FX-124 | tlania-system 5.0.0.45, race follow-up 5.0.0.46 | Backup engine: root file read through a symlinked backup component; root code execution through a restored DAHDI `init.conf` |
+| FX-125 | tlania-framework 5.0.0.52, 5.0.0.53 | The sampler cron ran as root and could leave 0-byte root-owned databases during the first install |
+| FX-126 | tlania-email_admin 5.0.0.34, 5.0.0.35 | Root jobs could create an empty `email.db` |
+| FX-127 | tlania-framework 5.0.0.55 | `tlania-dbprocess`, `tlania-menumerge`, `tlania-menuremove` could create empty root-owned databases |
+| FX-128 | tlania-security 5.0.0.27, tlania-firstboot 5.0.0.19 | fwconfig and first-boot SQLite access could create empty databases |
+| FX-129 | tlania-framework 5.0.0.54 | Dead web first-boot form and its root password helper retired |
+| FX-130 | tlania-email_admin 5.0.0.36 | Build-time DNS leak (CI/build only; no installed-system effect) |
+| FX-131 | tlaniaPBX 2.12.0.47, 2.12.0.48 | PHP warnings/TypeError on a fresh install with no devices or users (restart, daynight, accountcodepreserve on every reload) |
+| FX-132 | tlania-pbx 5.0.0.26 | SOAP voicemail: PHP 8 fatal, every call HTTP 500 |
+| FX-133 | tlania-email_admin 5.0.0.37, 5.0.0.38 | Roundcube update left dpkg half-configured (recovery: K31) |
+| FX-134 | tlania-distro (lab tooling) | Lab check defects; no product effect |
 
-## 4. Release-process items still open (not product limits)
+`odd/tasks/tlania-debian13/fixes.md` still lists FX-127 as `en curso` and FX-133 as `abierto, en
+curso`; both are in rc2 (L192) and their rows there should move to fixed.
 
-These are not user-facing limits; they must be closed, or restated as limits, before the notes are
-final.
-
-| # | Item | Source |
-|---|---|---|
-| P1 | The netinstall's pinned keyring version and sha256 are set together before the rc tag (the keyring is now 0.1.0~alpha3 after the UID change; FX-113 was folded into the unreleased 0.1.0~alpha3, so the name stays alpha.3). `pin-keyring.sh` was hardened after a verifier found control-area and payload gaps; that correction was in progress at L186. | FX-52; FX-44 (L166, L169); FX-113; L186, L187 |
-| P2 | The rc ISO is rebuilt after the history rewrite and the key UID change; round 7b predates both. | L164, L176 |
-| P3 | No completed 24 h soak on an rc ISO yet: a 30-minute soak (PASS) ran on the round-7b ISO; the first rc1 soak (2026-11-27 18:06Z) was killed by a host reboot after 93 samples and the restarted one (generator on the guest, K30) ends 2026-11-29 02:26Z on an rc1 install. For rc2, either a soak on an rc2 install or a written reason why the rc1 soak stands for it (T19.8 box 4). | L170, L185, L191; T19.7 in `phase-19-validation.md`; `docs/release/verify-rc-handoff.md` (section 8) |
-| P4 | The independent verifier of the release candidate (T19.8) has not run; its brief is written for rc2 (base `el10-final..tlania-0.1.0-alpha.3-rc2`, accepted deviations, exact commands). | `phase-19-validation.md` T19.8; `docs/release/verify-rc-handoff.md` |
-| P5 | The lifecycle tests (`tests/deb_lifecycle_test.sh` of each component) run with `docker/lifecycle/run-lifecycle.sh`, but no CI runs them automatically. | FX-104; L148, L152 |
-| P6 | The Actions logs and artifacts of the private period are archived but not yet deleted; deletion runs right before the repositories go public (T20.6). | FX-82; L161, L167 |
-| P7 | The Proxmox lab is in use again (D-L181). The read-only FX-16 check of L183 found SMART PASSED on the disks in use and 0 I/O errors since boot; the old degraded 3 TB disk is not mounted and holds no lab storage (watch item). The lab rows of phase 19 (K2) are in progress; dress rehearsals on a lab-only ISO ran on 2026-11-26/27 (L184, L185, L187). | FX-16; D-L181 (L181), L183, L184, L185, L187 |
-| P8 | Tooling residuals: `lab/switch-main.sh` has a small window between the tag re-read and the leased push (the lease guards `main`, not the tag); `lab/go-public.sh` accepts a truncated archived run log whose `MANIFEST.tsv` row matches. | L155, L173 |
-| P9 | Test environment only: `tlania-docker-init` of `tlania/controlpanel:alma10` exceeds its 15-minute timeout on the HDD host. | FX-36 |
-| P10 | The T19.3 egress rehearsal (VM 204, battery fully green) saw 0 `issabel.*` queries and two third-party names, both fixed in packages: FX-112 (SpamAssassin, tlania-email-admin 5.0.0.32) and FX-113 (apt-listchanges, tlania-release 0.1.0~alpha3). A rerun with the fixed packages, showing 0 third-party queries, has not been recorded. | L187; FX-112; FX-113; `docs/manual/TRACE.md` (SpamAssassin row, "pendiente: repetición de T19.3") |
-| P11 | **GitHub Actions is blocked by the account billing problem**, so three phase-19 items cannot be proved: the rc packages in an aptly staging snapshot of `tlania-13-testing` by the T16.3 workflow (T19.1), a green CI conclusion on `main` for the 22 tagged commits (T19.1 Verify; on rc1 15 of 22 rows `failure`) and the reproducibility check `lab/compare-rc.sh` against the CI-built rc pool (T19.1b). The from-zero runs stand in for the build (two complete runs on rc1 with identical `.deb` sha256), not for these items. | L189, L191; `docs/release/verify-rc-handoff.md` (section 5a, D1) |
-| P12 | rc1 (`tlania-0.1.0-alpha.3-rc1`) is superseded by rc2: its T19.2d row found FX-131 (null device/user lists on a fresh install, tlaniaPBX 2.12.0.47, 2.12.0.48) and FX-132 (SOAP voicemail fatal, tlania-pbx 5.0.0.26), its T19.3 upgrade found FX-133 (K31), and FX-127 (tlania-framework 5.0.0.55: `tlania-dbprocess`, `tlania-menumerge` and `tlania-menuremove` never create empty root-owned databases) landed after the rc1 head. The rc2 rows (T19.1b twice, T19.2, T19.2d, T19.3, T19.5, T19.6, and T19.7 as in P3) are in progress. | L191; FX-127, FX-131, FX-132, FX-133; `lab/rc-commits.tsv` (a43b0f7) |
-
-## 5. Deferred after the alpha
+## 6. Deferred after the alpha
 
 | # | Item | Source |
 |---|---|---|
 | B1 | About 73 minor items left open in the `## Deferred fixes` sections of the EL10 modernization plans (endpointconfig2, email_admin, reports, pbx, agenda, issabelpbx, my_extension, security, panel, packetbl, portknock, system, small repos) were re-verified and moved out of the release, to the Phase 12 backlog; the backlog file does not list them one by one. | T0.8 evidence in `odd/tasks/tlania-distro/phase-00-baseline.md` |
-| B2 | Post-release backlog: operator panel front end, Asterisk maintenance, Debian 14 rebase before 2028-08, ifupdown network module, AppArmor profiles, Dovecot. | index board row "backlog" (`phase-12-post-release.md`); risk register |
+| B2 | Post-release backlog: operator panel front end, Asterisk maintenance, Debian 14 rebase before 2028-08, ifupdown network module, AppArmor profiles, Dovecot, a soak with the generator in its own VM (K30). | index board row "backlog" (`phase-12-post-release.md`); risk register; D-L191 (a) |
 
-## 6. Corrections the existing notes and manual need
+## 7. Where each item appears in the user-facing documents
 
-Found while drafting this list. Applied to `notes-0.1.0-alpha.md` on 2026-11-24 (T20.4), for
-the DAHDI and lab items to the notes and the manual on 2026-11-26, and for the last item on
-2026-11-27.
+N = `notes-0.1.0-alpha.md` "Límites conocidos" (or the section named); M =
+`15-limites-conocidos.md` (section named). P items are not user-facing, except P3 and P11 as noted.
 
-- The voice of Tania: the paid plan allows redistribution and FX-14 is closed (L162, L169). Done in
-  the notes and in `15-limites-conocidos.md`.
-- Purge: since FX-105 (tlania-endpointconfig2 5.0.0.22) the purge drops the `endpointconfig`
-  MariaDB database (L152). The notes do not list it; `15-limites-conocidos.md` already says so.
-- DAHDI wording: "sin DAHDI en 0.1.0 alpha" while no card has been tested (K1), plus K25 (root
-  helper since FX-110). Done in the notes and, on 2026-11-26, in `15-limites-conocidos.md`
-  ("Sin DAHDI en 0.1.0 alpha") and `01-requisitos.md`.
-- Lab validation: D-L181 supersedes D-L163; the lab rows, including the real x86-64-v2 row, are
-  in progress in parallel with QEMU (K2). Done on 2026-11-26 in the notes ("Cómo se probó",
-  "En curso en el laboratorio"), in `15-limites-conocidos.md` ("Validación en curso en el
-  laboratorio") and in `01-requisitos.md` ("CPU"). Final wording at T20.7, from
-  `docs/installer/results.md`.
-- 2026-11-27 sync (L184-L187, FX-110 to FX-113): FX-110 complete (K25 moved from "Open defects"
-  to "Not tested"); SpamAssassin trade-off (K27) in the notes ("Correcciones de última hora",
-  "Límites conocidos") and in `15-limites-conocidos.md` ("Comportamientos conocidos"); FX-113,
-  the phone menus in the system language, the tlania-framework 5.0.0.49 module-install fix and
-  the wider Spanish translation in the notes' "Correcciones de última hora"; the lab dress
-  rehearsals (not rc evidence) and the egress result (P10) in "Cómo se probó".
-- 2026-11-28 sync for rc2 (L188-L191, FX-127, FX-131 to FX-133): the four fixes in the notes'
-  "Correcciones de última hora"; K31 (Roundcube update recovery); the rc1 result and the rc2 rows
-  in "Cómo se probó"; K30 (soak generator on the guest) in the notes' "Límites conocidos"; P3, P4,
-  P11 and P12 here.
+| Item | Notes | Manual chapter 15 |
+|---|---|---|
+| K1, K25, K6 | N "Sin DAHDI en 0.1.0 alpha", "Hardware" (K6) | "Sin DAHDI en 0.1.0 alpha", "Sin probar" (K6) |
+| K2, K4, K5 | N "Sin probar", "Hardware" | "Sin probar" |
+| K3 | — (test scope) | — |
+| K7, K16, K17 | N (migration bullets, "Sin actualización en sitio") | "Sin probar" (K7), "Problemas conocidos" (K17); K16 in chapter 7 |
+| K8 | N "Instalación atendida" | "Sin probar", "Validación de esta versión" |
+| K9 | — (migration detail; `docs/migration/known-limits.md`) | — |
+| K30, P3 | N "Prueba de 24 horas"; "Cómo se probó" | "Validación de esta versión" |
+| P11 | N "Validación pendiente" | "Validación de esta versión" |
+| K10, K11 | N (restore, rollback bullets) | — (chapters 7, 8 and 9) |
+| K12 | N "Sistema" ("Sesión de la interfaz web") | "Comportamientos conocidos" |
+| K13, K14, K20, K21, K22 | N ("Sistema" for K13) | "Comportamientos conocidos", "Componentes fuera", "Lo que queda después de purgar" |
+| K15 | N "Repositorio en línea" | "Problemas conocidos" |
+| K18, K19, K23, K26 | N | "Problemas conocidos" |
+| K27 | N "Filtro antispam" | "Comportamientos conocidos" |
+| K28, K29 | N "Primer arranque" | "Problemas conocidos" |
+| K31 | N "Correcciones de última hora"; "Actualizar desde alpha.2 o rc1" | "Problemas conocidos" |
+| K24 | — (test) | — |
+
+## 8. Corrections log
+
+- 2026-11-24 (T20.4): voice of Tania (FX-14 closed), purge of `endpointconfig` (FX-105).
+- 2026-11-26: DAHDI wording "sin DAHDI en 0.1.0 alpha" (K1, K25) and lab validation (D-L181, K2)
+  in the notes, the manual and `01-requisitos.md`.
+- 2026-11-27 (L184-L187, FX-110 to FX-113): K25 moved to "Not tested"; SpamAssassin trade-off (K27);
+  FX-113 and other last-minute fixes in the notes; lab dress rehearsals and egress (P10).
+- 2026-11-28 sync for rc2 (L188-L191, FX-127, FX-131 to FX-133): K31; the rc1 result and the rc2
+  rows in "Cómo se probó"; K30 in the notes.
+- 2026-11-28 final-for-rc2 list (L192-L195): impact and workaround columns; K2 (real v2 green on
+  rc2, only v1 hardware missing), K8 (attended install not run on rc2), K28/K29 (tlania-firstboot
+  5.0.0.19 in rc2), K31 (rc2 upgrade row PASS) updated; P1, P3, P4, P7, P11, P12 updated; P2 and P10
+  closed; P13-P16 added; section 5 (fixed by rc2) and section 7 (mapping) added; the notes and
+  chapter 15 brought in line (K12, K28, K29, K31 added to chapter 15; K8, K28, K29, P11 added to
+  the notes; soak result marker `<<T19.7 soak result>>`).

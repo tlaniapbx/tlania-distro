@@ -25,7 +25,7 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 | Telefonía | Asterisk 24 LTS (pjproject 2.17 incluido) empaquetado por Tlania (`tlania-asterisk`), solo PJSIP; versión exacta en [Versiones](#versiones) |
 | Voz | Mensajes en español de México con la voz de Tania (`tlania-sounds-es-mx`), español por defecto |
 | Instalación | ISO sin red y netinstall sobre Debian 13 |
-| Pruebas | En máquinas virtuales QEMU; las pruebas en el laboratorio, incluida una fila en un procesador físico x86-64-v2, están en curso (ver [Cómo se probó](#cómo-se-probó)) |
+| Pruebas | En máquinas virtuales QEMU y del laboratorio, incluida una fila en un procesador físico x86-64-v2; la prueba de 24 horas: <<T19.7 soak result>> (ver [Cómo se probó](#cómo-se-probó)) |
 | Nombres | Todo lo que se llamaba `issabel` se llama `tlania` (paquetes, rutas, comandos, servicios, tablas) |
 | Nube | Sin servicios de Issabel: Tlania no contacta servidores de Issabel |
 | Migración | Desde Issabel: `tlania-export` en el sistema antiguo y `tlania-import` en un Tlania nuevo; no hay actualización en sitio |
@@ -186,8 +186,8 @@ Secure Boot; CPU `qemu64`, `Nehalem` y la del anfitrión), el netinstall sobre u
 instalado, las baterías de pruebas del sistema instalado, la migración desde Issabel, respaldo y
 restauración entre dos sistemas, reinicios y una prueba de funcionamiento continuo con llamadas.
 
-En curso en el laboratorio (D-L181): las mismas pruebas de validación en las máquinas virtuales
-del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico x86-64-v2. Antes
+En el laboratorio (D-L181): las mismas pruebas de validación en las máquinas virtuales del
+laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico x86-64-v2. Antes
 de la versión candidata se hicieron ensayos generales con una ISO solo para el laboratorio,
 construida con el código actual; no cuentan como resultado de la versión:
 
@@ -198,18 +198,27 @@ construida con el código actual; no cuentan como resultado de la versión:
 | Reinicios | 3 reinicios y 1 corte de energía en reposo, sin fallos en las comprobaciones ni en las bases de datos |
 | Instalación UEFI con la CPU del equipo anfitrión del laboratorio | Comprobaciones del sistema instalado y páginas web sin fallos |
 | Instalación sin red | `apt` instala desde los repositorios del disco sin red; encontró el reinicio en bucle de XMPP corregido en [Correcciones de última hora](#correcciones-de-última-hora) |
-| Salida de red con la batería completa | Ninguna consulta DNS a nombres de Issabel; encontró dos consultas a terceros (filtro antispam y `apt-listchanges`), ya corregidas en los paquetes; falta repetir el ensayo con ellos |
+| Salida de red con la batería completa | Ninguna consulta DNS a nombres de Issabel; encontró dos consultas a terceros (filtro antispam y `apt-listchanges`), corregidas en los paquetes; repetida con la rc2, sin consultas a terceros |
 
 La primera versión candidata (rc1) se probó en el laboratorio y en QEMU: la construcción desde
 cero dos veces con el mismo resultado, la instalación en dos máquinas virtuales del laboratorio
 con dos pasadas de las baterías, la migración desde Issabel y cuatro filas de CPU del laboratorio
 más una de QEMU salieron sin fallos. Las comprobaciones diferidas y la actualización con `apt`
 encontraron tres defectos, corregidos en la segunda versión candidata (rc2; ver
-[Correcciones de última hora](#correcciones-de-última-hora)); las pruebas de rc2 están en curso.
-La prueba de 24 horas con llamadas corre el generador de llamadas en el mismo sistema probado.
+[Correcciones de última hora](#correcciones-de-última-hora)).
+
+La versión se validó sobre la rc2: construcción desde cero dos veces con la misma lista de
+paquetes; instalación desde la ISO en dos máquinas virtuales del laboratorio (BIOS y UEFI) con dos
+pasadas seguidas de todas las baterías sin fallos; instalación sin red; salida de red sin consultas
+a Issabel ni a terceros; actualización con `apt` que conserva datos y servicios; migración desde
+Issabel; tres reinicios y un corte de energía; respaldo y restauración en otro sistema; y las
+filas de CPU en el procesador físico x86-64-v2 del laboratorio y en CPU emuladas, todas en verde.
+Prueba de 24 horas con llamadas (el generador de llamadas corre en el mismo sistema probado):
+<<T19.7 soak result>>.
 
 El resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
-x86-64-v1 e instalación desde una memoria USB.
+x86-64-v1, la instalación atendida desde la consola con la ISO de esta versión e instalación
+desde una memoria USB.
 
 ## Migración desde Issabel
 
@@ -239,6 +248,20 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 ## Límites conocidos
 
 - **Prueba de concepto:** no apta para producción; solo en el canal `tlania-13-testing`.
+- **El primer arranque reintenta sin límite:** mientras quede un marcador en
+  `/var/lib/tlania-firstboot/`, cada arranque repite el paso que falló (contraseñas de los
+  administradores de Cyrus y de la web, scripts de base de datos en cola); solo la instalación de
+  la PBX se abandona tras 3 intentos. Mientras falle el paso de las contraseñas, el firewall de
+  Tlania no se activa y, en una instalación desatendida, el archivo de respuestas (contraseñas en
+  texto plano, solo legible por `root`) sigue en el disco. Revise `journalctl -u tlania-firstboot`
+  y la consola, corrija la causa y reinicie; los detalles están en el manual.
+- **Primer arranque a medias con una compilación anterior:** en un sistema instalado con
+  `tlania-firstboot` 5.0.0.16 o anterior (alpha.2 o antes), un primer arranque que falló a mitad
+  pudo dejar sin contraseña al administrador web o al de Cyrus, y actualizar el paquete no lo
+  corrige: fíjelas con `sudo change-passwords`.
+- **Actualizar desde alpha.2 o rc1:** si una actualización de Roundcube dejó `dpkg` a medio
+  configurar, instale `tlania-email-admin` 5.0.0.38 y ejecute `sudo dpkg --configure -a` (ver
+  [Correcciones de última hora](#correcciones-de-última-hora)).
 - **Corte durante el primer arranque:** si la instalación de la PBX (`install_amp`) se interrumpe
   a mitad, el siguiente intento falla una vez (`Unknown Setting`) y el reintento termina bien; el
   primer arranque reintenta solo.
@@ -268,13 +291,21 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 - **Sin probar:** proveedor SIP por Internet, correo hacia Internet, certificado de Let's Encrypt
   desde la interfaz web y la instalación desde una memoria USB en un equipo físico (las pruebas de
   instalación se hicieron en máquinas virtuales).
-- **Hardware real en curso en el laboratorio (D-L181):** las pruebas con resultados registrados se
-  hicieron en QEMU; la fila en un procesador físico x86-64-v2 está en curso en el laboratorio (ver
+- **Hardware:** la instalación y las baterías pasaron en el procesador físico x86-64-v2 del
+  laboratorio; el nivel x86-64-v1 solo se probó con una CPU emulada (ver
   [Cómo se probó](#cómo-se-probó)). No se ha probado un procesador físico x86-64-v1 y no se ha hecho
   ninguna llamada a la red telefónica pública.
+- **Instalación atendida:** todas las instalaciones de prueba de esta versión usaron el disco de
+  respuestas; la instalación atendida desde la consola solo se probó una vez, con una ISO anterior,
+  en una máquina virtual. Si un diálogo del instalador falla, instale con el disco de respuestas.
 - **Prueba de 24 horas de esta versión:** el generador de llamadas SIPp corrió en el mismo sistema
   probado, no en otra máquina; su memoria y su CPU cuentan en las muestras y las llamadas no
-  cruzaron una red entre dos equipos.
+  cruzaron una red entre dos equipos. Resultado: <<T19.7 soak result>>.
+- **Validación pendiente:** con la integración continua de GitHub detenida, no se pudieron hacer
+  la publicación de prueba de los paquetes, la conclusión de la integración continua de los
+  commits de la versión ni la comparación de reproducibilidad con los paquetes construidos por
+  ella; las dos construcciones desde cero las sustituyen para la construcción. No cambia nada en el
+  sistema instalado.
 - **Rollback de la importación:** `tlania-import --rollback` solo restaura la tabla `inet tlania` de
   nftables; las reglas de otros programas que cambien entre la importación y el rollback no vuelven
   a su estado anterior.
@@ -332,7 +363,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Asterisk 24 LTS, pjproject 2.17 | `tlania-asterisk/sources/tlania-asterisk.sha256`; `tlania-asterisk/debian/changelog` |
 | PHP 8.4 (`php8.4-fpm`) | [`docs/manual/README.md`](../manual/README.md) ("Convenciones") |
 | MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
-| Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación en curso en el laboratorio | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
+| Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación de esta versión | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
 | Tabla de versiones (recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian, salidas del sistema instalado), versión del producto, etiqueta, nombre y SHA-256 de la ISO | `tools/release/version-table.py --fill` sobre el `packages.tsv` y la ISO publicados (`--run` con las salidas de un sistema instalado desde ella); la versión del producto es la del paquete `tlania-release`; `tests/release/version_table_test.sh` |
 | Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
 | NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
@@ -347,6 +378,10 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Menús de los teléfonos en el idioma del sistema, inglés de respaldo (`tlania-endpointconfig2` 5.0.0.23, 5.0.0.24) | `tlania-endpointconfig2/debian/changelog` (5.0.0.23, 5.0.0.24); `tlania-endpointconfig2/tests/web_phonesrv_lang_test.php` |
 | SQL de módulos que da permisos a `asteriskuser` en cola hasta que existe la cuenta; antes `tlania-pbx` (meetme) se deshacía y `tlania-control-panel` quedaba pendiente (`tlania-framework` 5.0.0.49) | `odd/tasks/tlania-debian13.md` L185, L187; `tlania-framework/debian/changelog` (5.0.0.49) |
 | Páginas traducidas al español y versiones de cada paquete; quedan textos en inglés | `tlania-framework/debian/changelog` (5.0.0.50); `tlania-system/debian/changelog` (5.0.0.43); `tlania-pbx/debian/changelog` (5.0.0.24); `tlaniaPBX/debian/changelog` (2.12.0.43 a 2.12.0.46); `tlania-email_admin/debian/changelog` (5.0.0.31); `tlania-security/debian/changelog` (5.0.0.25); `tlania-agenda/debian/changelog` (5.0.0.16); `tlania-endpointconfig2/debian/changelog` (5.0.0.23); `odd/tasks/tlania-debian13.md` L187 (cobertura del español del 84 % al 87 %) |
+| Primer arranque: reintentos sin límite (solo `install_amp` tras 3 intentos), firewall sin activar y archivo de respuestas en el disco mientras fallen las contraseñas; a medias con `tlania-firstboot` 5.0.0.16 o anterior, `sudo change-passwords`; la rc2 lleva 5.0.0.19 | `docs/release/known-limits-0.1.0-alpha.3.md` K28, K29; `odd/tasks/tlania-debian13/fixes.md` FX-116, FX-118; `tlania-firstboot/debian/changelog` (5.0.0.15 a 5.0.0.19); `lab/rc-commits.tsv` (a43b0f7) |
+| Validación sobre la rc2 (desde cero dos veces, instalación BIOS y UEFI con dos pasadas, sin red, salida de red, actualización con `apt`, migración, reinicios, respaldo y restauración, filas de CPU); instalación atendida sin ejecutar en la rc2 | `odd/tasks/tlania-debian13.md` L192, L193; `docs/installer/results.md` («rc rows (T19.6)»); `docs/baseline/deb13/egress-lab-rc2.md`; `docs/baseline/deb13/battery-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K2, K8, P12, P13 |
+| Prueba de 24 horas de la rc2 con el generador en el mismo sistema; resultado | `odd/tasks/tlania-debian13.md` L191 (D-L191 a), L192; `docs/release/known-limits-0.1.0-alpha.3.md` K30, P3 |
+| Validación pendiente por la integración continua detenida (snapshot de prueba, conclusión de CI, comparación de reproducibilidad) | `odd/tasks/tlania-debian13.md` L189, L191, L192; `docs/release/known-limits-0.1.0-alpha.3.md` P11 |
 | Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25; D33; FX-110 |
 | Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
 | Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
@@ -354,9 +389,9 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
 | Prosody arranca sin `/etc/resolv.conf` y resuelve con los servidores raíz hasta reiniciarse (`tlania-prosody-auth` 1.0.12); solo consultas de servidor a servidor | `odd/tasks/tlania-debian13/fixes.md` FX-111; `odd/tasks/tlania-debian13.md` L184; `tlania-prosody-auth/debian/changelog` (1.0.12); `docs/release/known-limits-0.1.0-alpha.3.md` K26 |
 | Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
-| Pruebas en el laboratorio en curso, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final en T20.7, desde `docs/installer/results.md`) | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
+| Pruebas en el laboratorio, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final en T20.7, desde `docs/installer/results.md`) | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
 | Ensayos generales en el laboratorio con la ISO solo para el laboratorio (no son resultado de la versión): respaldo y restauración, migración, reinicios, instalación UEFI con la CPU del anfitrión, instalación sin red | `odd/tasks/tlania-debian13.md` L184 (respaldo y restauración: comprobaciones 9/0, batería verde), L185 (migración: importación 11/11, comparación 0 FAIL, páginas 84/0; reinicios: 3 reinicios y 1 corte, 28/0; VM 204 UEFI/anfitrión 44/0 y páginas 84/0; VM 203 sin red), D-L181 (L181) |
-| Ensayo de salida de red: 0 consultas a `issabel.*`, dos nombres de terceros corregidos; repetición pendiente | `odd/tasks/tlania-debian13.md` L187 (`lab/pve-egress.sh`, VM 204); `odd/tasks/tlania-debian13/fixes.md` FX-112, FX-113; `docs/release/known-limits-0.1.0-alpha.3.md` P10 |
+| Ensayo de salida de red: 0 consultas a `issabel.*`, dos nombres de terceros corregidos; repetido con la rc2 sin consultas a terceros | `odd/tasks/tlania-debian13.md` L187 (`lab/pve-egress.sh`, VM 204), L192; `odd/tasks/tlania-debian13/fixes.md` FX-112, FX-113; `docs/baseline/deb13/egress-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` P10 |
 | Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
 | Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
@@ -375,3 +410,4 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 |---|---|
 | Los marcadores T20.7 «tabla de versiones», «versión del producto», «etiqueta», «nombre de la ISO» y «suma SHA-256 de la ISO» | T20.7, sin escribirlos a mano: `python3 tools/release/version-table.py packages.tsv --iso <ISO publicada> --run <directorio de la ejecución> --fill docs/release/notes-0.1.0-alpha.md` imprime las notas completadas (falla si la ISO no es la que nombra `packages.tsv` o si no coincide con su `SHA256SUMS`); después esta sección queda en «Ninguno» |
 | Los marcadores T20.7 «fecha de publicación», «URL de descarga» y «repositorio publicado» | T20.7, a mano, al publicar (no salen de ningún artefacto) |
+| El marcador `<<T19.7 soak result>>` («Lo esencial», «Cómo se probó» y «Límites conocidos») | T19.7, a mano, cuando termine la prueba de 24 horas de la rc2 (2026-11-29 07:52Z), con el resultado de `soak_eval` (`docs/release/known-limits-0.1.0-alpha.3.md` P3); `version-table.py --fill` no lo toca |
