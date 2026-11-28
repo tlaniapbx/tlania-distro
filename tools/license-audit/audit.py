@@ -69,8 +69,42 @@ def _years_dates(prov):
     return prov.years(), prov.first_tlania, prov.last_tlania
 
 
-def plan_change(rec, data, original_license, cfg, tracked_paths, repo_name=""):
-    """Return ("insert", new_bytes) / ("sidecar", (path, bytes)) / (None, reason)."""
+VERDICTS = ("ORIGINAL", "INHERITED", "UNCLEAR")
+VERDICT_COLUMNS = ["path", "verdict", "evidence", "upstream_path"]
+
+
+def load_verdicts(decisions_dir, repo_name):
+    """{path: verdict} from ``<decisions_dir>/<repo_name>.verdict.tsv`` ({} when the repo has no file).
+
+    Columns: path, verdict, evidence, upstream_path. A path listed more than once with different
+    verdicts is UNCLEAR (fail closed). A malformed file is an error, never a silent skip."""
+    f = os.path.join(decisions_dir, repo_name + ".verdict.tsv")
+    if not os.path.isfile(f):
+        return {}
+    with open(f, encoding="utf-8", errors="surrogateescape", newline="") as fh:
+        lines = fh.read().split("\n")
+    header = [c.strip() for c in lines[0].rstrip("\r").split("\t")] if lines else []
+    if header[:4] != VERDICT_COLUMNS:
+        raise SystemExit("%s: header must be %s" % (f, "<TAB>".join(VERDICT_COLUMNS)))
+    out = {}
+    for n, line in enumerate(lines[1:], 2):
+        line = line.rstrip("\r")
+        if not line.strip():
+            continue
+        cols = line.split("\t")
+        verdict = cols[1].strip().upper() if len(cols) > 1 else ""
+        if not cols[0] or verdict not in VERDICTS:
+            raise SystemExit("%s:%d: invalid row or verdict %r (expected one of %s)" % (f, n, verdict, "/".join(VERDICTS)))
+        path = cols[0]
+        out[path] = verdict if out.get(path, verdict) == verdict else "UNCLEAR"
+    return out
+
+
+def plan_change(rec, data, original_license, cfg, tracked_paths, repo_name="", decided=False):
+    """Return ("insert", new_bytes) / ("sidecar", (path, bytes)) / (None, reason).
+
+    ``decided``: the file was unlocked by a --decisions ORIGINAL verdict and ``original_license`` is the
+    config key ``decided_original_license``; the header then carries the matching short notice."""
     ident = identity_tuple(cfg)
     years, first, last = _years_dates(rec.prov)
     if rec.action == "sidecar":
@@ -91,6 +125,9 @@ def plan_change(rec, data, original_license, cfg, tracked_paths, repo_name=""):
             block = H.render_modified(rec.lang, info.newline, rec.holders, None if info.has_spdx else rec.license,
                                       years, first, last, ident,
                                       issabel_derived=repo_name in (cfg.get("issabel_derived_repos") or []))
+        elif decided:
+            block = H.render_decided_original(rec.lang, info.newline, original_license, years, ident,
+                                              issabel_derived=repo_name in (cfg.get("issabel_derived_repos") or []))
         else:
             lic = rec.license or original_license
             if not lic:
@@ -118,7 +155,7 @@ def make_patch(path, old, new):
     return "".join(out).encode("utf-8", "surrogateescape")
 
 
-def audit_repo(repo, cfg, apply=False, allow_dirty=False):
+def audit_repo(repo, cfg, apply=False, allow_dirty=False, decisions_dir=None):
     repo = os.path.realpath(repo)
     name = os.path.basename(repo)
     rcfg = (cfg.get("repos") or {}).get(name) or {}
@@ -146,11 +183,32 @@ def audit_repo(repo, cfg, apply=False, allow_dirty=False):
         recs.append(rec)
     original = C.resolve_original_license(recs, rcfg.get("original_license", cfg.get("original_license", "auto")))
     patches, writes = [], []
+    verdicts = load_verdicts(decisions_dir, name) if decisions_dir else {}
+    decided_license = cfg.get("decided_original_license")
+    stats = {"original": 0, "inherited": 0, "unclear": 0, "unlisted": 0, "ignored": 0}
+    blocked_paths = set()
     for rec in recs:
         if rec.action not in ("insert-header", "sidecar"):
             continue
         data = data_of[rec.path]
-        kind, res = plan_change(rec, data, original, cfg, tracked_paths, name)
+        # --decisions: only a header-less C file that needs a license decision is looked up
+        unlockable = bool(decisions_dir) and original is None and rec.category == "C" and rec.license is None
+        decided = False
+        if unlockable:
+            blocked_paths.add(rec.path)
+            verdict = verdicts.get(rec.path)
+            if verdict is None:
+                stats["unlisted"] += 1
+            else:
+                rec.decision = verdict
+                stats[verdict.lower()] += 1
+                if verdict != "ORIGINAL":
+                    rec.category, rec.eligible, rec.action = "L", False, "blocked"
+                    rec.reason = "inherited-upstream" if verdict == "INHERITED" else "originality-unclear"
+                    continue
+                if decided_license:
+                    decided = True
+        kind, res = plan_change(rec, data, decided_license if decided else original, cfg, tracked_paths, name, decided=decided)
         if kind is None and res == "sidecar-exists":
             rec.action, rec.reason = "none", "already-compliant (sidecar)"
             continue
@@ -158,7 +216,7 @@ def audit_repo(repo, cfg, apply=False, allow_dirty=False):
             rec.action, rec.reason = "blocked", "%s (%s)" % (rec.reason, res)
             continue
         if kind == "insert":
-            problems = V.validate_change(data, res, rec.lang)
+            problems = V.validate_change(data, res, rec.lang, expect_license=decided_license if decided else None)
             if problems:
                 rec.problems = problems
                 miss = [p for p in problems if p.startswith("original-holder-not-carried")]
@@ -184,7 +242,8 @@ def audit_repo(repo, cfg, apply=False, allow_dirty=False):
         for rec in recs:
             if rec.action == "planned":
                 rec.action = "applied"
-    audit_repo.patches, audit_repo.writes = patches, writes
+    stats["ignored"] = sum(1 for p in verdicts if p not in blocked_paths)
+    audit_repo.patches, audit_repo.writes, audit_repo.decision_stats = patches, writes, stats if decisions_dir else None
     return recs
 
 
@@ -197,10 +256,15 @@ def main(argv=None):
     ap.add_argument("--allow-dirty", action="store_true")
     ap.add_argument("--patch-dir", help="write <repo>.patch with every planned change (outside the repos)")
     ap.add_argument("--report-dir", help="write <repo>.json, .csv and .spdx.json (outside the repos)")
+    ap.add_argument("--decisions", metavar="DIR", help="directory with <repo-dir-name>.verdict.tsv files (path, verdict, "
+                    "evidence, upstream_path): ORIGINAL unlocks needs-license-decision files")
     ap.add_argument("--formats", default="json,csv,spdx")
     a = ap.parse_args(argv)
     if a.apply and a.dry_run:
         ap.error("--apply and --dry-run are mutually exclusive")
+    if a.decisions and not os.path.isdir(a.decisions):
+        sys.stderr.write("error: --decisions %s is not a directory\n" % a.decisions)
+        return 2
     cfg = CFG.load(a.config)
     repos = [os.path.realpath(r) for r in a.repos]
     for d in (a.patch_dir, a.report_dir):
@@ -215,7 +279,7 @@ def main(argv=None):
             sys.stderr.write("error: %s is not a git working tree\n" % repo)
             return 2
         try:
-            recs = audit_repo(repo, cfg, apply=a.apply, allow_dirty=a.allow_dirty)
+            recs = audit_repo(repo, cfg, apply=a.apply, allow_dirty=a.allow_dirty, decisions_dir=a.decisions)
         except SystemExit as e:
             sys.stderr.write("error: %s\n" % e)
             return 2
@@ -232,6 +296,10 @@ def main(argv=None):
         blocked = sum(1 for r in recs if r.action in ("blocked", "rejected"))
         print("%s: files=%d %s | changes: %d (%s) blocked/rejected: %d" % (
             name, s["files"], cats, changes, "applied" if a.apply else "dry-run", blocked))
+        ds = audit_repo.decision_stats
+        if ds is not None:
+            print("%s: decisions: original=%d inherited=%d unclear=%d unlisted=%d ignored-rows=%d" % (
+                name, ds["original"], ds["inherited"], ds["unclear"], ds["unlisted"], ds["ignored"]))
     return 0
 
 
