@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Tlania dev stack. Use DOCKER="sudo docker" if your user is not in the docker group.
 DOCKER  ?= docker
 # sudo resets the caller's environment, so "PBX_IMAGE=... make up DOCKER='sudo docker'"

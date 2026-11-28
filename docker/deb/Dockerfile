@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Tlania on Debian 13 from its .deb set (T15.5 box 7): ONE apt-get install of every
 # package of a local apt repository, as the ISO installs them.
 # Build context: docker/ (make deb). The repository comes from `make debs` (docker/deb/repo:

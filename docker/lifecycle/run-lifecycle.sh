@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs the tests/deb_lifecycle_test.sh of a Tlania component repository in a throwaway systemd
 # container (FX-104). The test installs, upgrades, removes and purges the package with systemd as
 # PID 1, which the CI container does not have, so every CI lists it in .github/ci/skip.
