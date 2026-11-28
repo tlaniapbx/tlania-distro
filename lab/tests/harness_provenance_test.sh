@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in stand-ins
 # The QEMU harness summaries name the ISO they installed (its sha256) and the Tlania package
 # versions the guest runs (T19.8 verifier probe), so a summary can be tied to one rc ISO:

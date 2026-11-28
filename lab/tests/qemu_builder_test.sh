@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in fake scripts
 # lab/qemu-builder.sh (T19.1b on QEMU, L163) against stand-ins for qemu-system-x86_64, qemu-img,
 # ps, ssh, gpgv, bsdtar, python3 and curl: create verifies the netinst before any QEMU call and

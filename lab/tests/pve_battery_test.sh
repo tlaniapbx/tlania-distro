@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns in fixtures
 # lab/pve-battery.sh (T19.2 "two passes from the installed snapshot") with fake network tools:
 # a copy of the script, of lab/lib/pve.sh and a stub lab/qemu-iso-stages.sh run in a scratch

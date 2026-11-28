@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # Stages 6 (repo) and 7 (seam) of lab/lib/from-zero-stages.sh run again on the work tree of an
 # earlier attempt (from-zero.sh --from-stage repo|seam after a failure): the published tree, the

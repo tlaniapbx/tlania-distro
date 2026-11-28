@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # No lab address is committed under lab/ (T19.1b): every IPv4-shaped literal in lab/ must be
 # loopback (127/8), the QEMU user-net (10.0.2/24), a documentation range of RFC 5737

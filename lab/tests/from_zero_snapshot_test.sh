@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # The chroots of from-zero stages 6 (repo) and 7 (seam) resolve against the Debian closure the
 # ISO ships (FX-95): debootstrap and the chroot's apt sources read snapshot.debian.org at the

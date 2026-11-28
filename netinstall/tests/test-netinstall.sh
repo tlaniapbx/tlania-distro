@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC2029,SC2317  # ok/bad always return 0; guest-side $ on purpose; remote commands built here; cleanup runs from the trap
 # test-netinstall.sh: runs netinstall/tlania-netinstall.sh on a clean Debian 13 and checks the
 # result (T17.4), on one of four targets:
