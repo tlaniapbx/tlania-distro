@@ -35,7 +35,7 @@ jobs:
       - name: Tools
         run: |
           apt-get -qq update
-          apt-get -y -qq install --no-install-recommends ca-certificates git python3 python3-venv python3-pytest
+          apt-get -y -qq install --no-install-recommends ca-certificates file git python3 python3-venv python3-pytest
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
@@ -47,6 +47,8 @@ jobs:
           "$RUNNER_TEMP/reuse/bin/pip" install --quiet reuse==6.3.0
           "$RUNNER_TEMP/reuse/bin/reuse" lint > "$RUNNER_TEMP/reuse.txt" 2>&1 || echo "reuse lint reports debt (informational, see docs/legal/CI-COMPLIANCE.md)"
           tail -n 25 "$RUNNER_TEMP/reuse.txt"
+          # debt is informational, a crash is not: the report must contain the summary section
+          grep -q '^# SUMMARY' "$RUNNER_TEMP/reuse.txt" || { echo "::error::reuse lint did not produce a report"; exit 1; }
       - name: license-audit tests
         run: python3 -m pytest -q -p no:cacheprovider tools/license-audit/tests
         env:
