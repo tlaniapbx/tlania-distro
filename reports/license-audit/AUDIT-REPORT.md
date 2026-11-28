@@ -140,3 +140,32 @@ Nota: los repositorios de "Requiere correcciones" también tienen puntos jurídi
 ## 11. Índice de evidencia
 
 `docs/legal/`: LICENSE-POLICY, COPYRIGHT-POLICY, HEADER-STANDARD, PROVENANCE, THIRD-PARTY, DEBIAN-LICENSE-COMPLIANCE, ISO-LICENSE-COMPLIANCE, SOURCE-DISTRIBUTION-POLICY, MEDIA-LICENSE-COMPLIANCE, LICENSE-COMPATIBILITY-MATRIX, LEGAL-RISKS, AUDIT-REPORT. `reports/license-audit/`: summary.json, repositories.csv, files.csv, copyright-inventory.csv, modified-files.csv, validation-results.json, SBOM.spdx, license-inventory.csv, third-party-inventory.csv, media-inventory.csv, debian-packages.csv, iso-packages.csv, unresolved-licenses.csv, compatibility-issues.csv.
+
+## 11. Resolución de los archivos bloqueados por `needs-license-decision` (S20)
+
+Actualización posterior al informe anterior, que es una foto del dry-run previo a este paso. Método: cinco agentes de solo lectura compararon cada archivo bloqueado contra el upstream público de IssabelFoundation (ruta con el mapa de renombre inverso, similitud de contenido >= 0.6 e historial local) y escribieron un veredicto por archivo (`reports/license-audit/originality-verdicts.csv`, con evidencia). El orquestador revisó cada fila ORIGINAL contra el historial de git (solo commits de Tlania, primer commit desde 2026-11-14) y contra créditos en el texto del archivo.
+
+| Repo | ORIGINAL (cabecera asignada) | HEREDADO | DUDOSO |
+|---|---:|---:|---:|
+| tlania-framework | 116 | 52 | 57 |
+| tlania-email_admin | 49 | 0 | 1 |
+| tlania-control-panel | 32 | 0 | 7 |
+| tlania-security | 27 | 0 | 15 |
+| tlania-system | 19 | 0 | 17 |
+| tlania-endpointconfig2 | 17 | 0 | 12 |
+| tlania-reports | 19 | 0 | 2 |
+| tlania-pbx | 14 | 0 | 11 |
+| tlania-extras | 10 | 0 | 0 |
+| tlania-storage | 9 | 1 | 1 |
+| tlania-firstboot | 8 | 0 | 5 |
+| tlania-prosody-auth | 6 | 0 | 4 |
+| tlania-agenda | 5 | 0 | 5 |
+| tlania-my_extension | 5 | 0 | 5 |
+| **Total** | **336** | **53** | **142** |
+
+- Los archivos ORIGINAL recibieron la cabecera de Tlania ("Based on Issabel 5") y `SPDX-License-Identifier: GPL-2.0-or-later`: es compatible con la obra combinada GPL-2.0-only, no estrecha la concesión propia de Tlania y sigue la preferencia "or later". Esta elección de licencia es decisión del mantenedor (S20) y requiere revisión jurídica.
+- Los HEREDADOS (53, de ellos 52 en tlania-framework: temas copiados del upstream) y los DUDOSOS (142) quedan **sin licencia** (clase L). 6 archivos de terceros incluidos (Firebase JWT, Glyphicons) pasaron de ORIGINAL a DUDOSO porque Tlania no puede licenciarlos.
+- Límite de la evidencia: para tlania-control-panel no existe el repositorio público `IssabelFoundation/panel-issabel5`, así que sus 39 veredictos usaron como sustituto las referencias `upstream/*` ya descargadas del espacio de trabajo archivado.
+- Un archivo más, `tools/rewrite-history.sh` de tlania-distro, estaba bloqueado solo por un falso positivo de detección de titular; recibió una cabecera normal GPL-3.0-or-later de Tlania.
+- Comprobaciones por repositorio tras aplicar: 0 líneas borradas, 0 fallos de sintaxis, 0 cambios de modo, compuerta `no_issabel` en 0, `reuse lint` con salida 0 (se agregó el texto `LICENSES/GPL-2.0-or-later.txt`) y la segunda corrida de la herramienta planifica 0 cambios.
+- Pendiente: 195 archivos sin licencia (53 heredados y 142 dudosos) requieren evidencia del upstream o una decisión del mantenedor; R-008 se cierra para los 336 archivos resueltos y sigue abierto para esos 195.
