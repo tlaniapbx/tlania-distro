@@ -18,7 +18,7 @@ Date: 2026-11-28. Branch audited: `chore/license-compliance` (22 repositories fr
 | Item | Value |
 |---|---|
 | Repositories | 23: tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers, tlania-asterisk, tlania-sounds-es-mx, tlania-release, tlania-distro |
-| Tool | `tools/license-audit/audit.py --dry-run` (Python 3 standard library), 107 unit tests |
+| Tool | `tools/license-audit/audit.py --dry-run` (Python 3 standard library), 121 unit tests |
 | License rule (S19) | The text of each file's own header decides its SPDX identifier ("version 2 ... any later version" is GPL-2.0-or-later; "version 2" with no later clause is GPL-2.0-only). No header means no assigned license (class L or M). Labels in LICENSE, NOTICE, README, debian/copyright never override a header |
 | Edit rule (S18) | Only copyright and license header comments change; no code token changes |
 | Excluded | Upstream and third-party repositories are never modified |
@@ -62,15 +62,15 @@ Only these were executed for this report (full detail in `reports/license-audit/
 
 | Check | Result |
 |---|---|
-| `python3 -m pytest tools/license-audit/tests` | 107 passed |
+| `python3 -m pytest tools/license-audit/tests` | 121 passed |
 | `python3 -m pytest rename/tests` | 47 passed, 1 skipped |
 | `audit.py --dry-run` over 23 repos | 0 changes planned; 532 blocked |
 | `no_issabel` source gate per repo | 20 repos have it: all 20 pass (0 hits) on the committed state after the provenance allow rule in `rename/keep.txt` was added and the gate copies were re-exported (it first failed in 16 repos because COPYRIGHT.md, `docs/legal/PROVENANCE.md` and `REUSE.toml` name the upstream; fixed, R-018); distro keeps its 27,319 baseline hits (report mode, unchanged); asterisk and release have no gate |
 | Header commits additions-only (numstat) | 21 commits, +10,422 / -0 |
-| Wrong email scan | 15 tracked files still contain `taniapbx@gmail.com` (14 in tlania-distro, 1 test in tlaniaPBX) |
+| Wrong email scan | 25 occurrences of `taniapbx@gmail.com` remain in tracked files, all in allowed places (tlania-distro records, history-rewrite tooling and its tests, tools/license-audit tests, one tlaniaPBX upgrade test); `tools/rewrite-history.sh:45,58` uses it as a functional default and is left unchanged on purpose (S18) |
 | `REUSE.toml` present | 22 of 23 |
 
-Not executed in this report task and therefore NOASSERTION: lintian/cme, the independent verifier T11, and the token-equality check (S18), which `validate.py` ran at apply time (0 deleted lines, 0 syntax failures, 0 mode changes per the task log) but was not repeated. `reuse lint` (REUSE 6.3.0, run by the orchestrator in a scratch venv) passed on 22 of 22 repositories; tlania-distro has no REUSE.toml yet (R-030).
+A REUSE pass is not license resolution: the 22 passes depend on a catch-all `LicenseRef-Tlania-Unresolved` annotation that covers about 5,800 files (for example 1,849 of 2,626 in tlania-framework), and tlania-distro itself needed its own REUSE.toml. Not executed in this report task and therefore NOASSERTION: lintian/cme, the independent verifier T11, and the token-equality check (S18), which `validate.py` ran at apply time (0 deleted lines, 0 syntax failures, 0 mode changes per the task log) but was not repeated. `reuse lint` (REUSE 6.3.0, run by the orchestrator in a scratch venv) passed on 22 of 22 repositories; tlania-distro has no REUSE.toml yet (R-030).
 
 ## 7. Per-repository table
 
@@ -80,27 +80,27 @@ Columns A-M are the dry-run categories; "Blocked C" are original Tlania files wi
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|---|
 | tlania-agenda | 145 | 1 | 15 | 10 | - | 44 | 2 | 9 | 4 | - | 9 | 7 | 44 | - | 10 | 15 | pass | Needs legal review |
 | tlania-asterisk | 52 | - | - | - | - | 2 | - | 8 | 5 | - | 22 | 7 | 8 | - | 0 | 0 | none | Ready with observations |
-| tlania-config_helpers | 47 | - | - | 13 | - | 2 | - | 11 | 5 | - | 9 | 5 | 2 | - | 0 | 13 | FAIL (4) | Needs legal review |
+| tlania-config_helpers | 47 | - | - | 13 | - | 2 | - | 11 | 5 | - | 9 | 5 | 2 | - | 0 | 13 | 0 hits (gate passes) | Needs legal review |
 | tlania-control-panel | 119 | 1 | 7 | 39 | - | 28 | 1 | 9 | 4 | - | 8 | 8 | 14 | - | 39 | 7 | pass | Needs legal review |
-| tlania-distro | 831 | - | - | 362 | 3 | 17 | 2 | 144 | 254 | 25 | - | 9 | 15 | - | 1 | 361 | FAIL (27319) | Needs legal review |
+| tlania-distro | 831 | - | - | 362 | 3 | 17 | 2 | 144 | 254 | 25 | - | 9 | 15 | - | 1 | 361 | 27319 (baseline, report mode) | Needs legal review |
 | tlania-email_admin | 318 | 2 | 31 | 50 | - | 66 | - | 8 | 4 | - | 16 | 6 | 135 | - | 50 | 31 | pass | Ready with observations |
 | tlania-endpointconfig2 | 243 | 4 | 19 | 29 | 33 | 35 | 1 | 9 | 5 | 2 | 12 | 7 | 87 | - | 29 | 19 | pass | Needs legal review |
-| tlania-extras | 70 | - | 4 | 10 | - | 6 | 1 | 10 | 4 | - | 8 | 6 | 21 | - | 10 | 4 | FAIL (3) | Needs legal review |
-| tlania-firstboot | 51 | - | 1 | 13 | - | 2 | - | 9 | 4 | - | 12 | 6 | 4 | - | 13 | 1 | FAIL (1) | Needs legal review |
-| tlania-framework | 2,660 | 28 | 86 | 225 | 717 | 1225 | 12 | 25 | 14 | 7 | 22 | 7 | 292 | - | 225 | 86 | FAIL (4) | Needs legal review |
-| tlania-geoip | 39 | - | 1 | 9 | - | 2 | - | 9 | 4 | - | 10 | 4 | - | - | 0 | 10 | FAIL (1) | Needs corrections |
-| tlania-my_extension | 66 | - | 6 | 10 | - | 7 | - | 9 | 4 | - | 8 | 8 | 14 | - | 10 | 6 | FAIL (3) | Needs legal review |
-| tlania-packetbl | 70 | - | 3 | 13 | - | 2 | - | 15 | 4 | - | 10 | 5 | 18 | - | 0 | 16 | FAIL (3) | Needs corrections |
-| tlania-pbx | 796 | 8 | 24 | 25 | 425 | 67 | 6 | 13 | 6 | - | 11 | 7 | 204 | - | 25 | 24 | FAIL (5) | Needs legal review |
-| tlania-portknock | 35 | - | - | 6 | - | 2 | - | 8 | 4 | - | 9 | 4 | 2 | - | 0 | 6 | FAIL (1) | Needs legal review |
-| tlania-prosody-auth | 42 | - | 1 | 10 | - | 2 | - | 9 | 4 | - | 8 | 6 | 2 | - | 10 | 1 | FAIL (3) | Needs legal review |
+| tlania-extras | 70 | - | 4 | 10 | - | 6 | 1 | 10 | 4 | - | 8 | 6 | 21 | - | 10 | 4 | 0 hits (gate passes) | Needs legal review |
+| tlania-firstboot | 51 | - | 1 | 13 | - | 2 | - | 9 | 4 | - | 12 | 6 | 4 | - | 13 | 1 | 0 hits (gate passes) | Needs legal review |
+| tlania-framework | 2,660 | 28 | 86 | 225 | 717 | 1225 | 12 | 25 | 14 | 7 | 22 | 7 | 292 | - | 225 | 86 | 0 hits (gate passes) | Needs legal review |
+| tlania-geoip | 39 | - | 1 | 9 | - | 2 | - | 9 | 4 | - | 10 | 4 | - | - | 0 | 10 | 0 hits (gate passes) | Needs corrections |
+| tlania-my_extension | 66 | - | 6 | 10 | - | 7 | - | 9 | 4 | - | 8 | 8 | 14 | - | 10 | 6 | 0 hits (gate passes) | Needs legal review |
+| tlania-packetbl | 70 | - | 3 | 13 | - | 2 | - | 15 | 4 | - | 10 | 5 | 18 | - | 0 | 16 | 0 hits (gate passes) | Needs corrections |
+| tlania-pbx | 796 | 8 | 24 | 25 | 425 | 67 | 6 | 13 | 6 | - | 11 | 7 | 204 | - | 25 | 24 | 0 hits (gate passes) | Needs legal review |
+| tlania-portknock | 35 | - | - | 6 | - | 2 | - | 8 | 4 | - | 9 | 4 | 2 | - | 0 | 6 | 0 hits (gate passes) | Needs legal review |
+| tlania-prosody-auth | 42 | - | 1 | 10 | - | 2 | - | 9 | 4 | - | 8 | 6 | 2 | - | 10 | 1 | 0 hits (gate passes) | Needs legal review |
 | tlania-release | 74 | - | - | 19 | - | 16 | - | 18 | 5 | - | 9 | 7 | - | - | 0 | 19 | none | Ready with observations |
-| tlania-reports | 477 | 6 | 28 | 21 | 6 | 95 | 9 | 10 | 9 | - | 8 | 7 | 278 | - | 21 | 28 | FAIL (3) | Needs corrections |
-| tlania-security | 399 | 4 | 47 | 42 | 4 | 95 | 9 | 9 | 6 | - | 13 | 6 | 164 | - | 42 | 47 | FAIL (3) | Needs corrections |
-| tlania-sounds-es-mx | 34 | - | - | - | - | 2 | - | 8 | 4 | - | 5 | 8 | 7 | - | 0 | 0 | FAIL (1) | Needs legal review |
-| tlania-storage | 64 | 1 | 3 | 11 | - | 10 | - | 9 | 4 | - | 9 | 6 | 11 | - | 11 | 3 | FAIL (3) | Needs corrections |
-| tlania-system | 741 | 10 | 61 | 36 | - | 189 | 3 | 10 | 6 | - | 10 | 7 | 409 | - | 36 | 61 | FAIL (9) | Needs corrections |
-| tlaniaPBX | 2,193 | 27 | 311 | 167 | 16 | 217 | 23 | 104 | 67 | 12 | 13 | 8 | 1199 | 29 | 0 | 478 | FAIL (4) | Blocked |
+| tlania-reports | 477 | 6 | 28 | 21 | 6 | 95 | 9 | 10 | 9 | - | 8 | 7 | 278 | - | 21 | 28 | 0 hits (gate passes) | Needs corrections |
+| tlania-security | 399 | 4 | 47 | 42 | 4 | 95 | 9 | 9 | 6 | - | 13 | 6 | 164 | - | 42 | 47 | 0 hits (gate passes) | Needs corrections |
+| tlania-sounds-es-mx | 34 | - | - | - | - | 2 | - | 8 | 4 | - | 5 | 8 | 7 | - | 0 | 0 | 0 hits (gate passes) | Needs legal review |
+| tlania-storage | 64 | 1 | 3 | 11 | - | 10 | - | 9 | 4 | - | 9 | 6 | 11 | - | 11 | 3 | 0 hits (gate passes) | Needs corrections |
+| tlania-system | 741 | 10 | 61 | 36 | - | 189 | 3 | 10 | 6 | - | 10 | 7 | 409 | - | 36 | 61 | 0 hits (gate passes) | Needs corrections |
+| tlaniaPBX | 2,193 | 27 | 311 | 167 | 16 | 217 | 23 | 104 | 67 | 12 | 13 | 8 | 1199 | 29 | 0 | 478 | 0 hits (gate passes) | Blocked |
 | **Total** | **9,566** | **92** | **648** | **1,120** | **1,204** | **2,133** | **69** | **473** | **430** | **46** | **241** | **151** | **2,930** | **29** | **532** | **1,236** | | |
 
 ## 8. Risks
