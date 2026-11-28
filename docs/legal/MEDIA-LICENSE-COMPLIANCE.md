@@ -1,0 +1,132 @@
+# Media license compliance (non-code assets)
+
+Scope: images, logos, icons, mascot artwork, fonts and audio tracked in the 23 Tlania repositories, plus the release assets of `tlania-sounds-es-mx`. Spec S11 (T8). Date of audit: 2026-11-28. Read-only audit: no asset, header or license was changed.
+
+This is a technical evidence inventory, not a legal certification of compliance (S12). Machine-readable detail: `reports/license-audit/media-inventory.csv` (54 rows, columns `repo,path_or_glob,type,count,origin,license_evidence,license,holder,redistribution_ok,notes`).
+
+## Method and rules applied
+
+- Source of truth: `git ls-files` per repo, `debian/copyright`, `NOTICE`, `THIRD_PARTY.md`, `ATTRIBUTION.md`, `LICENSE.md` next to assets, SVG comments, git history, and (read-only, outside the 23 repos) the generator project `~/github/APBX`.
+- No network access: upstream checksums, upstream license texts and vendor terms could not be fetched. Anything that needs them is marked unverified.
+- No asset is declared GPL by default. A license is recorded only when a file, a notice or a holder declaration states it. A repo-wide `Files: *` GPL stanza in `debian/copyright` is treated as insufficient evidence for media. Insufficient evidence gives `NOASSERTION` plus a pending-review incident.
+- Copyright on an asset and Tlania trademark/brand rights are separate questions (see "Trademark and brand usage").
+
+## Inventory summary (tracked media)
+
+| Group | Count (approx.) | Evidence status |
+|---|---|---|
+| Fonts bundled with themes (Inter, Space Grotesk, IBM Plex Mono, Vazirmatn, Glyphicons, Font Awesome 4.4.0, Entypo) | 18 + 4 + 20 + 8 + 4 files | Licenses stated; OFL text and notices incomplete (MED-09, MED-13) |
+| Tlania mark/wordmark SVG and PNG (`tlania-release/src/branding`, theme copies) | 4 SVG + 14 raster in release; 16 SVG + 4 PNG in framework | Holder declares GPL-3.0-or-later; contradiction in framework (MED-10) |
+| Tania mascot, greca art, README logo | 36 theme images + 15 grecas + 46 README copies + 4 dividers | No provenance, no per-asset license: NOASSERTION (MED-01) |
+| Module icons derived from Font Awesome Free | 195 (themes) + 24 (docs) | CC-BY-4.0 attribution present except theme `tania` (MED-11) |
+| Inherited Issabel/Elastix UI images, flags, phone wallpapers | about 2,500 raster files across 14 repos | Blanket license only: NOASSERTION per file (MED-12, MED-08) |
+| Audio prompts, tlaniaPBX | 108 prompt files + 5 CC-BY-SA music tracks | Prompts: no evidence (MED-06); music: CC-BY-SA-3.0 declared |
+| Audio music, tlania-pbx | 3 WAV | No evidence (MED-07) |
+| Audio, tlania-sounds-es-mx (release assets, not in git) | 598 core + 1,344 extra prompts, 4 formats each | CC-BY-SA-3.0 declared; ElevenLabs terms evidence weak (MED-03, MED-04) |
+
+Repos with no media beyond the two README `webp` files: tlania-config_helpers, tlania-firstboot, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-prosody-auth, tlania-asterisk (it downloads CC-BY-SA sounds at build time).
+
+## Findings by asset family
+
+### 1. Fonts
+
+| Family | Where | License evidence | Verdict |
+|---|---|---|---|
+| Inter, Space Grotesk, IBM Plex Mono (latin and latin-ext WOFF2 from Google Fonts) | `tlania-framework/framework/html/themes/{tania,tania2,tania3}/fonts/tania/` | `LICENSE.md` table: OFL-1.1 with upstream URLs; `debian/copyright` OFL-1.1 | OFL-1.1, redistribution allowed with conditions. `LICENSE.md` links the OFL but does not contain its text, per-family copyright notices or Reserved Font Names. |
+| Vazirmatn 33.003 | `themes/farsi_rtl/fonts/vazirmatn/` | `OFL.txt` shipped | OFL-1.1, complete. |
+| Font Awesome 4.4.0 (font + CSS) | `framework/html/libs/font-icons/font-awesome/` | CSS header: font SIL OFL 1.1, CSS MIT; `THIRD_PARTY.md:34` | OFL-1.1 (font) and MIT (CSS). No OFL text in the directory. |
+| Entypo | `framework/html/libs/font-icons/entypo/` | No license in the files; `THIRD_PARTY.md:35,53-54` cites upstream: pictograms CC-BY-SA-3.0, font OFL-1.1 | Stated by Tlania, not verifiable offline. Attribution string required: "Entypo pictograms by Daniel Bruce - www.entypo.com". |
+| Glyphicons Halflings (Bootstrap 3.4.1) | `themes/*/fonts/glyphicons-halflings-regular.*` | `THIRD_PARTY.md:37`, MIT | MIT. |
+
+License distinctions requested by the spec:
+
+- Font Awesome icons (SVG/PNG glyphs of Font Awesome Free 5/6): CC-BY-4.0. Used only as the base of the 65 module icons (see section 3).
+- Font Awesome fonts: OFL-1.1. The repo ships FA 4.4.0 fonts, not FA Free 5/6; the icon `ATTRIBUTION.md` explicitly says no typefaces are redistributed.
+- Font Awesome code (CSS/JS): MIT.
+
+No Inter, Space Grotesk or IBM Plex Mono file exists outside the three `tania*` themes. The wordmark SVGs contain no `<text>`/`font-family`, so they embed no font.
+
+### 2. Tlania logos, mascot Tania, decorative art
+
+- Logo/mark/wordmark/spinner SVG masters: `tlania-release/src/branding/*.svg` (4), rasters generated by `render.sh` (13 PNG, 1 ICO). `debian/copyright:12-15` and the SVG comment declare GPL-3.0-or-later, original work, copyright Evert Daniel Romero Garrido. This is an explicit holder declaration: recorded as GPL-3.0-or-later.
+- The same SVGs are copied into the four framework themes (`themes/*/images/tlania/`, 16 files) and `tlania_logo_pattern.png` (4). `tlania-framework/NOTICE:17-19` says the Tlania artwork is "under the license of this repository" (GPL-2.0-only in `debian/copyright`). Two licenses are asserted for identical files: incident MED-10.
+- Mascot Tania (avatars, hero, bust, logo, mark, wordmark, greca band: 36 theme images), greca borders and friezes (15 in themes, 4 README dividers) and the README logo `docs/images/tlania-logo.webp` (23 identical copies, SHA-256 prefix `ae5d289f23d2`) plus `cenefa-greca-escalonada-01.webp` (23 copies, `74a7097a48e3`): the only provenance is the holder's statement (`THIRD_PARTY.md:55-57`: "the tania* mascot images are the theme's own"). There is no author, tool, creation date, master file, nor a generation script, and no statement on whether generative AI was used. Git history (`ce79b22`, `9df0ecd`) shows only who committed them. License: NOASSERTION; incident MED-01.
+- No background photographs of Tlania origin were found. Inherited backgrounds are in section 4.
+
+### 3. Icons
+
+- 65 module icons per theme in `tania`, `tania2`, `tania3` (195 PNG): silhouettes derived from Font Awesome Free SVG solid, composed into original Tlania emblems. `tania2` and `tania3` carry `images/tania/icons/ATTRIBUTION.md` (CC-BY-4.0, Fonticons Inc., modifications listed). Theme `tania` has the same 65 files and no attribution file: incident MED-11. The FA Free version is not stated.
+- `tlania-distro/docs/images/icons/` and `tlaniaPBX/docs/images/icons/` each hold 12 of those icons plus the same `ATTRIBUTION.md`, which still says "65 iconos" (text mismatch, low).
+- The CC-BY-4.0 license covers the FA-derived glyph shapes; the license of the Tlania emblem compositions is not stated (NOASSERTION).
+- famfamfam Silk Icon Set (CC-BY-2.5, Mark James): `tlaniaPBX/framework/README.md:34` attributes it. File names such as `user_add.png`, `application_link.png`, `telephone_key.png` in `tlania-framework/framework/html/images/` (11 name hits) and `resultset_*.png`, `cog.png` in tlaniaPBX (17 name hits) match the Silk set. Name matching is not proof; no attribution exists in `tlania-framework/debian/copyright`: incident MED-08.
+- 14 round flag SVGs (`tlaniaPBX/framework/amp_conf/htdocs/admin/images/*.svg`) and 248 flag PNGs in the four themes have no origin notice (NOASSERTION).
+
+### 4. Inherited UI imagery
+
+About 494 images in the framework themes (backgrounds, buttons, gauges, `icons.psd` layered source in each theme listing) and roughly 1,900 icons and help screenshots in module repos (agenda 42, control-panel 26, email_admin 64, endpointconfig2 26, extras 3, my_extension 5, reports 93, security 94, storage 8, system 187, pbx 62 + 40 phpqrcode cache PNG, tlaniaPBX about 110) descend from Issabel/Elastix/FreePBX. Their only license evidence is the repo-level `Files: *` stanza. Per S11 they are NOASSERTION per file (MED-12). Observations:
+
+- The Envato "Neon" theme was removed (`LEGAL.md:90`, `tests/theme_licensing_test.php`) but the test checks names and words, not image pixels; residue cannot be excluded.
+- `tlania-endpointconfig2/setup/tftpboot/backgrounds/` (3 BMP Fanvil, 1 JPG Grandstream, committed 2018 as user `root`) may display vendor marks.
+- `tlania-security/modules/sec_geoip_map/images/{explosion,stars,twinkling}.png`, `misil.svg`: origin unknown; `gota-tlania.png` is Tlania-named (declared owner, undocumented).
+- `tlania-pbx/modules/qr_batch/libs/phpqrcode/cache/*.png` (40) are library cache files tracked in git; not covered by `THIRD_PARTY.md`.
+
+### 5. Audio
+
+#### 5.1 tlania-sounds-es-mx (Tania's es-MX voice set)
+
+Facts (all from files, not memory):
+
+- The git repo contains packaging only (28 tracked files, 2 webp). The audio lives in eight release assets of release `v1.0.0` fixed by `sources/tlania-sounds-es-mx.sha256` (core and extra x gsm, ulaw, alaw, g722). `sources/get-orig.sh` states the release is private.
+- I checked the two local GSM tarballs in `~/github/APBX/dist/` against the pinned hashes: core `e1e3a9fa...` and extra `ca6553f7...` match. Core GSM holds 598 files, extra GSM 1,344 files, matching the inventories `voces-es/inventario-core-24.csv` (598 rows: 415 ok, 136 new, 30 es-only, 17 no-voice) and `inventario-extra-24.csv` (1,344 rows: 1,340 new, 4 no-voice). 21 files are tones or silences copied unchanged from the upstream Spanish core sounds.
+- Generation: `APBX/scripts/generar_voces.py` (ElevenLabs API, model `eleven_v4`, voice id `dDJkKxQsJztk8WtH6HIX`, stability/similarity parameters, mp3 masters converted to 6 formats; 4 are packaged). Texts: column `texto_es` adapted from the English Asterisk prompt texts (column `texto_en`) and, for 527 core rows, an official Spanish reference text (`texto_es_referencia`).
+- License as declared in `tlania-sounds-es-mx/debian/copyright`: `Files: *` CC-BY-SA-3.0 (2026 Evert Daniel Romero Garrido, APBX voice project); tones and silences: CC-BY-SA-3.0, Sangoma Technologies (Digium); `debian/*`: GPL-2.0-only. The repo-root `LICENSE` is GPL-2.0 and, per `NOTICE`/`README`, covers only the packaging. The two licenses apply to different files and are not combined into one work; CC-BY-SA-3.0 is not GPL-compatible, so they must stay that way.
+- ElevenLabs terms: the only evidence is the sentence in `debian/copyright` that the paid plan grants commercial use and redistribution "confirmed by the project owner, 2026-11-23" (repeated in `README.md` and `docs/manual/15-limites-conocidos.md`). No plan tier, terms version/date, invoice or screenshot is stored, and "voz propia" does not say whether the voice is a designed, library or cloned voice.
+
+Judgement: redistribution under CC-BY-SA-3.0 is plausible and declared by the holder, but three points are unproven (MED-03, MED-04, MED-05).
+
+#### 5.2 Other audio
+
+- `tlaniaPBX/tgzassets/moh/*.wav` (5 opsound.org tracks): CC-BY-SA-3.0 with named credits in `debian/copyright:24-32`. `tlania-asterisk` fetches the same tracks and the English core sounds at build time (`debian/copyright:41,46`; NOTICE:14).
+- `tlaniaPBX` module prompts (108 files: `core/sounds`, `dictate`, `directory` incl. `fr`, `ivr`, `pbdirectory` and `speeddial` in en, en_GB, fr, it, ja, es, `framework/amp_conf/sounds`): no recording credit or license, covered only by the `Files: *` GPL-2.0-or-later stanza. A voice recording is not software; declaring it GPL has no support in the repo: NOASSERTION, MED-06.
+- `tlania-pbx/setup/asterisk/moh/` (3 WAV, 2017 commit "New and original moh :)" by the Issabel maintainer): no composer or license; MED-07. `fpm-*.wav` FreePlay Music tracks were removed in 5.0.0.23 (`debian/changelog:31`, `LEGAL.md:96`) because their license allows use "with the Asterisk software only"; the same risk class applies to these three.
+- `tlania-framework/tests/fixtures/.../*.wav` (4): test fixtures of unknown origin (MED-14).
+
+## Trademark and brand usage (separate from asset copyright)
+
+- Copyright licenses (GPL, CC-BY-SA, CC-BY) grant rights over the expression of a file. None of them grants trademark rights, and the GPL texts expressly do not.
+- `LEGAL.md` "Marcas" handles third-party marks (Debian, Asterisk, Issabel, Elastix) and the non-affiliation notices. It has no policy for the Tlania name, the Tlania mark, or the character Tania.
+- Because the Tlania mark and wordmark are declared GPL-3.0-or-later, anyone can copy and modify the files, but nothing says whether they may use the name "Tlania" or Tania's image to identify a derivative distribution. Pending decision (MED-02): publish a brand policy (for example: modified distributions must rename and remove the logo and the mascot) and, if wanted, a distinct license for the mascot image and voice that is not GPL by default.
+- Third-party marks inside media (Fanvil and Grandstream wallpapers, any Issabel/Elastix residue) are not licensed to Tlania by copyright terms.
+
+## Incident register (media)
+
+Severity: high = redistribution right unproven for a shipped asset; medium = attribution/notice gap or contradiction; low = informational. All are pending review; none was resolved or altered by this audit.
+
+| ID | Sev. | Incident | Path evidence | Needed to close |
+|---|---|---|---|---|
+| MED-01 | high | Tania mascot and Tlania pictorial art have no provenance or per-asset license; AI use neither stated nor excluded | `tlania-framework/NOTICE:17-19`, `tlania-framework/THIRD_PARTY.md:55-57`, `*/docs/images/tlania-logo.webp` (23 identical), `themes/*/images/tania/*` | Holder statement of creation (author, tool, date), master files, chosen license for the artwork |
+| MED-02 | high | No Tlania trademark/brand policy; GPL copyright grants do not cover the name, logo or Tania | `tlania-distro/LEGAL.md` section "Marcas" (third-party marks only) | Brand policy document and decision on mascot reuse |
+| MED-03 | high | ElevenLabs commercial/redistribution rights rest on an owner confirmation; no plan, terms version, or voice origin stored | `tlania-sounds-es-mx/debian/copyright` (Files: * comment), `README.md`, `docs/manual/15-limites-conocidos.md:15` | Dated copy of the plan and terms in force at generation time, voice-id origin (designed/library/cloned) with consent if cloned |
+| MED-04 | medium | CC-BY-SA attribution incomplete: texts adapted from Asterisk prompts and from an official Spanish reference text, but only Sangoma/Digium is credited; the audio tarballs carry no LICENSE/CREDITS file | `debian/copyright` stanzas; `APBX/voces-es/inventario-core-24.csv` column `texto_es_referencia`; core GSM tarball listing | Credit list of original recordists/translators, license text and credits inside the packaged audio directory |
+| MED-05 | medium | Mixed GPL-2.0-only (packaging) and CC-BY-SA-3.0 (audio) in one repo/package with a GPLv2 root `LICENSE` and a private release hosting the sources | `tlania-sounds-es-mx/LICENSE`, `NOTICE`, `sources/get-orig.sh` | Keep scopes explicit; make the orig tarballs obtainable for source-offer purposes |
+| MED-06 | high | 108 prompt recordings in tlaniaPBX have no recording credit or license; blanket GPL-2.0-or-later is unsupported | `tlaniaPBX/{core,dictate,directory,ivr,pbdirectory,speeddial,paging,findmefollow}/sounds/**`, `framework/amp_conf/sounds/*.gsm` | Upstream FreePBX/Issabel credit evidence per set, or removal/replacement |
+| MED-07 | high | 3 music WAV in tlania-pbx have no composer or license | `tlania-pbx/setup/asterisk/moh/*.wav`, commit `188e3f7` | Composer/license evidence or removal (same class as the removed FreePlay tracks) |
+| MED-08 | medium | Probable Silk Icon Set (CC-BY-2.5) files without attribution in tlania-framework and module repos | `tlania-framework/framework/html/images/{user_add,application_link,clock_link,email_edit,telephone_key}.png`, `tlaniaPBX/digium_phones/images/resultset_*.png`; attribution exists only at `tlaniaPBX/framework/README.md:34` | Confirm by checksum against Silk 1.3, then add attribution to `debian/copyright` and NOTICE |
+| MED-09 | medium | OFL text and notices not shipped with Inter/Space Grotesk/IBM Plex Mono and Font Awesome 4.4.0 although `debian/copyright` says the text is shipped | `themes/*/fonts/tania/LICENSE.md`, `libs/font-icons/font-awesome/` | Add OFL-1.1 text and each family's copyright line; correct the `debian/copyright` comment |
+| MED-10 | medium | Tlania SVG/PNG branding carries two licenses (GPL-3.0-or-later in tlania-release, "license of this repository" = GPL-2.0-only in framework) | `tlania-release/debian/copyright:12-15`, `tlania-framework/NOTICE:17-19` | Holder decision; align both repos (class M contradiction) |
+| MED-11 | medium | Theme `tania` ships 65 FA-derived icons without `ATTRIBUTION.md`; docs say 65 icons but ship 12 | `themes/tania/images/tania/icons/`, `tlania-distro/docs/images/icons/ATTRIBUTION.md` | Add the attribution file; fix the count text; state FA Free version |
+| MED-12 | medium | About 2,500 inherited raster images, 262 flags, phone wallpapers and geoip art have only blanket-license evidence (NOASSERTION per file) | CSV rows tagged MED-12 | Sample-based provenance check (Issabel upstream) or accept the blanket as inherited, documented in PROVENANCE |
+| MED-13 | low | Entypo license stated from upstream, bundled files carry none | `tlania-framework/THIRD_PARTY.md:53-54` | Verify upstream license for the bundled version, include the text |
+| MED-14 | low | Test-fixture WAVs of unknown origin | `tlania-framework/tests/fixtures/export/root/**.wav` | Confirm they are generated by tests and excluded from packages |
+
+## Recommendations (no change made)
+
+1. Decide the license model for Tlania-owned artwork and voice (CC-BY-SA-4.0, CC-BY-4.0, or all rights reserved with brand policy) and document it in `docs/legal/PROVENANCE.md`; do not default to GPL.
+2. Add `<file>.license` or `REUSE.toml` entries only after the evidence above exists; the HEADER-STANDARD already forbids editing media bytes.
+3. For `tlania-sounds-es-mx`, store the ElevenLabs terms snapshot and voice-origin statement in the repo, add credits to the audio tarballs in the next release, and open the orig tarballs to source requesters.
+4. Treat MED-06 and MED-07 as release candidates for removal if evidence cannot be found; MED-01 and MED-03 gate any claim that the distribution's media is cleared.
+
+## Checks run
+
+- `git ls-files` extension counts for each of the 23 repos; per-theme counts in `tlania-framework`; SHA-256 comparison of the README logo and greca in all repos; `sha256sum` of local APBX GSM tarballs against `sources/tlania-sounds-es-mx.sha256`; CSV parsed back with Python (55 lines, 10 columns each).
+- Not verified: byte-identity of moh tracks with upstream, Silk membership by checksum, Neon residue in pixels, ElevenLabs terms, all counts marked approximate.
