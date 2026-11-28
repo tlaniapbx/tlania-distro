@@ -1,34 +1,34 @@
 repo	tag	commit
-tlania-framework	tlania-0.1.0-alpha.3-rc1	ddefad264f5f4c0ce2b2d6e7e2a9ba14ea0b2a50
-tlania-firstboot	tlania-0.1.0-alpha.3-rc1	3f9369c394510e566dc80dc3b23e94fb8d33b209
-tlania-config_helpers	tlania-0.1.0-alpha.3-rc1	ee6623be5ffcebe6ae7bff72bf407412dace6cd0
-tlaniaPBX	tlania-0.1.0-alpha.3-rc1	429d2063b936db7d2eca94250a913bd0662e84e2
-tlania-pbx	tlania-0.1.0-alpha.3-rc1	7569c178d8e085e30e7b73a70cae3b67923447cc
-tlania-system	tlania-0.1.0-alpha.3-rc1	d8f26c925436648aec370345e985b9f98bfe9446
-tlania-security	tlania-0.1.0-alpha.3-rc1	9170da37cfeabc1b459862f96469640d3406911e
-tlania-email_admin	tlania-0.1.0-alpha.3-rc1	a9bac81964542b935520ade1bec04d707ab37b1e
-tlania-reports	tlania-0.1.0-alpha.3-rc1	8189ccfe32b70435ecaff688479a85b2287001ec
-tlania-agenda	tlania-0.1.0-alpha.3-rc1	839617bfa5289620e2fbf320d41585082b150c12
-tlania-endpointconfig2	tlania-0.1.0-alpha.3-rc1	6b9dad059033f698c9a942d7eaa3a1f5ae0a28b3
-tlania-my_extension	tlania-0.1.0-alpha.3-rc1	a6e8a6bb3cbf04f35740536445f96722d75fe6ed
-tlania-extras	tlania-0.1.0-alpha.3-rc1	13a8fb44d79777316a6b2424f534fc337147c885
-tlania-storage	tlania-0.1.0-alpha.3-rc1	280dfd15423690efbf11cb9665c75f2fd4a629a2
-tlania-geoip	tlania-0.1.0-alpha.3-rc1	bef7bb73dcb38b7c76adbef0e86b7d5aff062a1b
-tlania-packetbl	tlania-0.1.0-alpha.3-rc1	5d884624dc3bed3c89a5fe4d15767a439e84d5a0
-tlania-portknock	tlania-0.1.0-alpha.3-rc1	61c5055b38b0f9e08ed05bbeb2c97fffec69d62f
-tlania-prosody-auth	tlania-0.1.0-alpha.3-rc1	3a536bb523977d7f378cb7629977d65164863c50
-tlania-control-panel	tlania-0.1.0-alpha.3-rc1	e2c3360a500ccd39b380f35c00b23028960d151a
-tlania-asterisk	tlania-0.1.0-alpha.3-rc1	6b63cef4653347f7f2333e09e1717cdbfb11669e
-tlania-sounds-es-mx	tlania-0.1.0-alpha.3-rc1	9313b98200d67b5fb8e1f77f46c1d27e62c8aae2
-tlania-release	tlania-0.1.0-alpha.3-rc1	97c797904271be02f2d512f1b6cf57290e0570a4
-# version	tlania-framework	5.0.0.54
+tlania-framework	tlania-0.1.0-alpha.3-rc2	e6da3db2080d442c6cc79e51308077d6737e92f5
+tlania-firstboot	tlania-0.1.0-alpha.3-rc2	3f9369c394510e566dc80dc3b23e94fb8d33b209
+tlania-config_helpers	tlania-0.1.0-alpha.3-rc2	ee6623be5ffcebe6ae7bff72bf407412dace6cd0
+tlaniaPBX	tlania-0.1.0-alpha.3-rc2	b8e185da048c64eab9a55c38919b400ddb9934c2
+tlania-pbx	tlania-0.1.0-alpha.3-rc2	d7bc9e8767693659f867d8413ef9f582b93d46db
+tlania-system	tlania-0.1.0-alpha.3-rc2	d8f26c925436648aec370345e985b9f98bfe9446
+tlania-security	tlania-0.1.0-alpha.3-rc2	9170da37cfeabc1b459862f96469640d3406911e
+tlania-email_admin	tlania-0.1.0-alpha.3-rc2	3048b2b5b394db3872bdf1447501e528821c45ee
+tlania-reports	tlania-0.1.0-alpha.3-rc2	8189ccfe32b70435ecaff688479a85b2287001ec
+tlania-agenda	tlania-0.1.0-alpha.3-rc2	839617bfa5289620e2fbf320d41585082b150c12
+tlania-endpointconfig2	tlania-0.1.0-alpha.3-rc2	6b9dad059033f698c9a942d7eaa3a1f5ae0a28b3
+tlania-my_extension	tlania-0.1.0-alpha.3-rc2	a6e8a6bb3cbf04f35740536445f96722d75fe6ed
+tlania-extras	tlania-0.1.0-alpha.3-rc2	13a8fb44d79777316a6b2424f534fc337147c885
+tlania-storage	tlania-0.1.0-alpha.3-rc2	280dfd15423690efbf11cb9665c75f2fd4a629a2
+tlania-geoip	tlania-0.1.0-alpha.3-rc2	bef7bb73dcb38b7c76adbef0e86b7d5aff062a1b
+tlania-packetbl	tlania-0.1.0-alpha.3-rc2	5d884624dc3bed3c89a5fe4d15767a439e84d5a0
+tlania-portknock	tlania-0.1.0-alpha.3-rc2	61c5055b38b0f9e08ed05bbeb2c97fffec69d62f
+tlania-prosody-auth	tlania-0.1.0-alpha.3-rc2	3a536bb523977d7f378cb7629977d65164863c50
+tlania-control-panel	tlania-0.1.0-alpha.3-rc2	e2c3360a500ccd39b380f35c00b23028960d151a
+tlania-asterisk	tlania-0.1.0-alpha.3-rc2	6b63cef4653347f7f2333e09e1717cdbfb11669e
+tlania-sounds-es-mx	tlania-0.1.0-alpha.3-rc2	9313b98200d67b5fb8e1f77f46c1d27e62c8aae2
+tlania-release	tlania-0.1.0-alpha.3-rc2	97c797904271be02f2d512f1b6cf57290e0570a4
+# version	tlania-framework	5.0.0.55
 # version	tlania-firstboot	5.0.0.19
 # version	tlania-config_helpers	5.0.0.13
-# version	tlaniaPBX	2.12.0.46
-# version	tlania-pbx	5.0.0.25
+# version	tlaniaPBX	2.12.0.48
+# version	tlania-pbx	5.0.0.26
 # version	tlania-system	5.0.0.46
 # version	tlania-security	5.0.0.27
-# version	tlania-email_admin	5.0.0.36
+# version	tlania-email_admin	5.0.0.38
 # version	tlania-reports	5.0.0.16
 # version	tlania-agenda	5.0.0.16
 # version	tlania-endpointconfig2	5.0.0.24
