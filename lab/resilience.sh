@@ -64,10 +64,18 @@ mkdir -m 700 "$out"
 S=$out/summary.txt
 failed=""
 log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
+# install_provenance SUMMARY: the "iso sha256" and "tlania packages:" lines that
+# lab/qemu-iso-install.sh wrote in the install's summary.txt (the ISO and the Tlania package
+# versions this guest runs), or one line saying they are unknown (T19.8)
+install_provenance() {
+    grep -aE '^(iso sha256|tlania packages:) ' "$1" 2>/dev/null ||
+        echo "iso sha256 unknown (no 'iso sha256' line in $1)"
+}
 note() { echo "$*" | tee -a "$S"; }
 step() { # EVENT STEP RC DETAIL
     if [ "$3" = 0 ]; then note "$1 $2: PASS $4"; else note "$1 $2: FAIL $4"; failed="$failed $1/$2"; fi
 }
+install_provenance "$run/summary.txt" | tee -a "$S"
 boot_id() { "${sshn[@]}" 'cat /proc/sys/kernel/random/boot_id' 2>/dev/null; }
 wait_boot() { # OLD_BOOT_ID: SSH back with another boot id
     local waited=0 id

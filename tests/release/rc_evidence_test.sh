@@ -35,6 +35,11 @@ fzrun() { # DIR: one from-zero result directory with its compare-rc output
     printf 'tlania-framework\tall\t5.0.0.48\t5.0.0.48\tsame\n' >> "$1/compare-rc.tsv"
     printf 'tlania-archive-keyring\tall\t0.1.0~alpha3\t0.1.0~alpha3\texplained\n' >> "$1/compare-rc.tsv"
     echo 0 > "$1/compare-rc.rc"
+    # each from-zero run builds its own ISO (the bytes differ between runs: timestamps)
+    printf '%s  tlania-0.1.0-alpha.3-lab-only-amd64.iso\n' "$(printf '%s' "$1" | sha256sum | cut -c1-64)" > "$1/iso/lab-only-SHA256SUMS"
+}
+isoinstalled() { # T19.1B-DIR RUN: iso-installed.txt naming RUN's ISO, the one the rc rows installed
+    printf 'iso tlania-0.1.0-alpha.3-rc2-lab-only-amd64.iso\nsha256 %s\n' "$(cut -c1-64 "$1/$2/iso/lab-only-SHA256SUMS")" > "$1/iso-installed.txt"
 }
 stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every suite green
     local p=${2:-84}
@@ -45,7 +50,15 @@ stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every sui
       echo "func-b: PASS (RESUMEN: PASS=459 FAIL=0) [400s]"
       echo "battery ($BATTERY): PASS (== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0) [900s]"
     } > "$1/stages.txt"
-    echo "== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0" > "$1/battery.log"
+    batterylog "$1/battery.log"
+}
+batterylog() { # FILE: the battery.log of vm.sh: one summary per stage in run order (02 03 04 05 06 11 10), 09's leftovers
+    { echo "RESUMEN PASS=5 FAIL=0 SKIP=0"; echo "RESUMEN PASS=3 FAIL=0 SKIP=0"; echo "RESUMEN PASS=2 FAIL=0 SKIP=0"
+      echo "RESUMEN PASS=28 FAIL=0 SKIP=0"; echo "== TLS listener: 1 on :5061"; echo "RESUMEN PASS=13 FAIL=0 SKIP=0"
+      echo "== T6 RESULT: PASS=187 FAIL=0 SKIP=1"; echo "RESUMEN PASS=4 FAIL=0 SKIP=0"
+      echo "== leftovers (must be empty):"; echo 0; echo "== preserved: trunk2  | DID 400  | test-echo 0 | route 9_outside 1"
+      echo "== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0"
+    } > "$1"
 }
 deferred() { # FILE [VMID] [MODULES]: the summary of lab/pve-deferred-checks.sh, all green
     { echo "vmid ${2:-200} snapshot installed checks modules news sipsettings geoip soap"
@@ -59,7 +72,7 @@ deferred() { # FILE [VMID] [MODULES]: the summary of lab/pve-deferred-checks.sh,
 installrow() { # DIR FIRST-LINE CHECKS-TEXT
     mkdir -p "$1"
     printf '%s\nRESUMEN: PASS=45 FAIL=0\nresult GREEN\n' "$2" > "$1/summary.txt"
-    printf 'PASS CPU row: %s\nRESUMEN: PASS=45 FAIL=0\n' "$3" > "$1/checks.txt"
+    printf "PASS CPU row: %s\nPASS: no 'invalid opcode' trap in the kernel log\nRESUMEN: PASS=45 FAIL=0\n" "$3" > "$1/checks.txt"
 }
 soakdir() { # DIR SAMPLES [MIN_SAMPLES]
     local i ms=${3:-280}
@@ -95,7 +108,7 @@ brdir() { # DIR [RESULT]: one backup-restore.sh restore directory; the backup ph
 mkgreen() { # ROOT: evidence of every phase-19 Verify line, all green
     local r=$1
     t191 "$r/t19.1"
-    fzrun "$r/t19.1b/run-1"; fzrun "$r/t19.1b/run-2"
+    fzrun "$r/t19.1b/run-1"; fzrun "$r/t19.1b/run-2"; isoinstalled "$r/t19.1b" run-1
     for vm in vm200 vm202; do stagesrun "$r/t19.2/$vm/pass-1"; stagesrun "$r/t19.2/$vm/pass-2"; done
     deferred "$r/t19.2/vm200/deferred.txt" 200
     mkdir -p "$r/t19.3"
@@ -204,6 +217,7 @@ run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm202/pass-2
     ok "T19.2 (b) pass-1 green, pass-2 red: FAIL" || bad "T19.2 (b): rc=$rc $(line T19.2)"
 fresh; mv "$W/r/t19.2/vm202/pass-2" "$W/r/t19.2/vm202/red-pass-2-queue"; redpages "$W/r/t19.2/vm202/red-pass-2-queue"
 stagesrun "$W/r/t19.2/vm202/pass-3"; stagesrun "$W/r/t19.2/vm202/pass-4"
+echo "red-pass-2-queue: RED, stage 05 only; renamed so it is not counted" > "$W/r/t19.2/vm202/NOTE.txt"
 run "$W/r"; [ $rc -eq 0 ] && is T19.2 PASS && line T19.2 | grep -q 'vm202 passes 3,4' && line T19.2 | grep -q 'vm200 passes 1,2' &&
     ok "T19.2 (c) red pass renamed, passes 3,4 green: PASS naming 3,4" || bad "T19.2 (c): rc=$rc $(line T19.2)"
 fresh; redpages "$W/r/t19.2/vm202/pass-2"; stagesrun "$W/r/t19.2/vm202/pass-3"; stagesrun "$W/r/t19.2/vm202/pass-4"
@@ -218,6 +232,56 @@ run "$W/r"; [ $rc -eq 1 ] && is T19.2 MISSING && line T19.2 | grep -q 'vm202' &&
 fresh; redpages "$W/r/t19.2/vm202/pass-1"; stagesrun "$W/r/t19.2/vm202/pass-10"; stagesrun "$W/r/t19.2/vm202/pass-9"
 run "$W/r"; is T19.2 PASS && line T19.2 | grep -q 'vm202 passes 9,10' &&
     ok "T19.2 pass numbers sort numerically (9,10 over 1,2)" || bad "T19.2 numeric: $(line T19.2)"
+
+# --- T19.2 / T19.2a: per-stage battery.log counts (T19.8 verifier probe) -------------------
+allpasses() { find "$W/r/t19.2" -mindepth 2 -maxdepth 2 -type d -name 'pass-*'; }
+fresh
+sed -i 's/^RESUMEN PASS=28 FAIL=0 SKIP=0$/RESUMEN PASS=27 FAIL=0 SKIP=0/' "$W/r/t19.2/vm202/pass-2/battery.log"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm202/pass-2 battery 05 27/0/0, expected 28/0/0' && is T19.2a PASS &&
+    ok "T19.2 stage 05 lost a check (27/0/0, FAIL=0, exit 0): FAIL naming the stage" || bad "T19.2 stage 05 count: rc=$rc $(line T19.2) $(line T19.2a)"
+fresh; while IFS= read -r p; do sed -i 's/^RESUMEN PASS=5 FAIL=0 SKIP=0$/RESUMEN PASS=4 FAIL=0 SKIP=0/' "$p/battery.log"; done < <(allpasses)
+run "$W/r"; [ $rc -eq 1 ] && is T19.2a FAIL && is T19.2 FAIL && line T19.2 | grep -q 'battery 02 4/0, expected 5/0' &&
+    ok "T19.2a stage 02 4/0 in every pass: T19.2a and T19.2 FAIL" || bad "T19.2a stage 02: rc=$rc $(line T19.2a) $(line T19.2)"
+fresh; sed -i 's/^== T6 RESULT: PASS=187 FAIL=0 SKIP=1$/== T6 RESULT: PASS=186 FAIL=0 SKIP=2/' "$W/r/t19.2/vm200/pass-1/battery.log"
+run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q 'vm200/pass-1 battery 11 186/0/2, expected 187/0/1' &&
+    ok "T19.2 stage 11 a check turned SKIP: FAIL" || bad "T19.2 stage 11: $(line T19.2)"
+fresh; sed -i '/^RESUMEN PASS=4 FAIL=0 SKIP=0$/d' "$W/r/t19.2/vm200/pass-2/battery.log"
+run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q 'vm200/pass-2 battery 10 absent' &&
+    ok "T19.2 a stage summary missing from battery.log: FAIL" || bad "T19.2 stage absent: $(line T19.2)"
+fresh; sed -i 's/^== leftovers (must be empty):$/&\nusers\t7901/' "$W/r/t19.2/vm202/pass-1/battery.log"
+run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q 'vm202/pass-1 battery 09 leftovers' &&
+    ok "T19.2 a GUITEST leftover after 09: FAIL" || bad "T19.2 leftovers: $(line T19.2)"
+fresh; rm "$W/r/t19.2/vm202/pass-1/battery.log"
+run "$W/r"; is T19.2 MISSING && line T19.2 | grep -q 'vm202/pass-1/battery.log' && ok "T19.2 no battery.log: MISSING" || bad "T19.2 no battery.log: $(line T19.2)"
+fresh; while IFS= read -r p; do sed -i 's/^RESUMEN PASS=28 FAIL=0 SKIP=0$/RESUMEN PASS=27 FAIL=0 SKIP=0/' "$p/battery.log"; done < <(allpasses)
+printf '# one check removed, reason in the handoff\nSTAGE05=27/0/0\n' > "$W/r/expected.env"
+run "$W/r"; [ $rc -eq 0 ] && is T19.2 PASS && is T19.2a PASS && ok "T19.2 expected.env STAGE05=27/0/0 (recorded reason): PASS" || bad "T19.2 STAGE05 override: rc=$rc $(line T19.2)"
+fresh; echo 'STAGE05=28' > "$W/r/expected.env"
+run "$W/r"; [ $rc -eq 2 ] && grep -q STAGE05 <<<"$out" && ok "a malformed STAGE05: exit 2" || bad "malformed STAGE05: rc=$rc $out"
+# every directory beside pass-N, install and deferred* is a kept attempt that NOTE.txt explains
+fresh; mkdir -p "$W/r/t19.2/vm202/install" "$W/r/t19.2/vm202/deferred-1"
+run "$W/r"; is T19.2 PASS && ok "T19.2 install/ and deferred-1/ need no NOTE.txt" || bad "T19.2 install dirs: $(line T19.2)"
+fresh; stagesrun "$W/r/t19.2/vm202/red-pass-3-asterisk-not-up"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm202/red-pass-3-asterisk-not-up not explained in NOTE.txt' &&
+    ok "T19.2 a kept red attempt without NOTE.txt: FAIL" || bad "T19.2 no NOTE: rc=$rc $(line T19.2)"
+fresh; stagesrun "$W/r/t19.2/vm202/red-pass-3-asterisk-not-up"; echo "other-dir: explained" > "$W/r/t19.2/vm202/NOTE.txt"
+run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q 'red-pass-3-asterisk-not-up not explained' &&
+    ok "T19.2 a NOTE.txt that does not name the directory: FAIL" || bad "T19.2 NOTE other: $(line T19.2)"
+fresh; stagesrun "$W/r/t19.2/vm202/red-pass-3-asterisk-not-up"; echo "  01:47 red-pass-3-asterisk-not-up  RED: lab tool race" > "$W/r/t19.2/vm202/NOTE.txt"
+run "$W/r"; is T19.2 PASS && ok "T19.2 a kept red attempt named in NOTE.txt: PASS" || bad "T19.2 NOTE named: $(line T19.2)"
+
+# --- T19.1b: the installed ISO is one run's ISO (T19.8 verifier probe) ---------------------
+fresh; rm "$W/r/t19.1b/iso-installed.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.1b MISSING && line T19.1b | grep -q iso-installed.txt && ok "T19.1b no iso-installed.txt: MISSING" || bad "T19.1b no iso-installed: rc=$rc $(line T19.1b)"
+fresh; printf 'sha256 %064d\n' 7 > "$W/r/t19.1b/iso-installed.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.1b FAIL && line T19.1b | grep -q 'installed ISO 000000000000 in 0 runs' &&
+    ok "T19.1b installed ISO in no run's lab-only-SHA256SUMS: FAIL" || bad "T19.1b iso none: rc=$rc $(line T19.1b)"
+fresh; cp "$W/r/t19.1b/run-1/iso/lab-only-SHA256SUMS" "$W/r/t19.1b/run-2/iso/lab-only-SHA256SUMS"
+run "$W/r"; is T19.1b FAIL && line T19.1b | grep -q 'in 2 runs' && ok "T19.1b installed ISO listed by both runs: FAIL (exactly one)" || bad "T19.1b iso two: $(line T19.1b)"
+fresh; isoinstalled "$W/r/t19.1b" run-2
+run "$W/r"; is T19.1b PASS && line T19.1b | grep -q 'installed ISO .* = run-2' && ok "T19.1b installed ISO of run-2: PASS naming it" || bad "T19.1b iso run-2: $(line T19.1b)"
+fresh; sed -i '/^sha256 /d' "$W/r/t19.1b/iso-installed.txt"
+run "$W/r"; is T19.1b FAIL && line T19.1b | grep -q 'names no sha256' && ok "T19.1b iso-installed.txt without sha256: FAIL" || bad "T19.1b iso no sha: $(line T19.1b)"
 
 # --- T19.2d (deferred Phase 3 checks, lab/pve-deferred-checks.sh) ----------------------------
 fresh; rm "$W/r/t19.2/vm200/deferred.txt"
@@ -264,6 +328,14 @@ fresh; rm -rf "$W/r/t19.6/lab-host" "$W/r/t19.6/lab-qemu64"
 run "$W/r"; is T19.6 FAIL && line T19.6 | grep -q 'real-hardware' && ok "T19.6 no lab row: FAIL" || bad "T19.6 lab: $(line T19.6)"
 fresh; sed -i 's/^result GREEN/result RED/' "$W/r/t19.6/qemu-v1/summary.txt"
 run "$W/r"; is T19.6 FAIL && ok "T19.6 a RED row: FAIL" || bad "T19.6 red: $(line T19.6)"
+# an "invalid opcode" kernel trap anywhere in a row, other than the PASS line of the check (T19.8 probe)
+fresh; echo "[  12.3] traps: php-fpm[812] trap invalid opcode ip:7f0 sp:7ff error:0 in libc.so.6" >> "$W/r/t19.6/lab-qemu64/checks.txt"
+run "$W/r"; [ $rc -eq 1 ] && is T19.6 FAIL && line T19.6 | grep -q "lab-qemu64 'invalid opcode'" &&
+    ok "T19.6 an 'invalid opcode' trap line: FAIL" || bad "T19.6 opcode: rc=$rc $(line T19.6)"
+fresh; echo "kernel: invalid opcode: 0000 [#1] PREEMPT SMP" > "$W/r/t19.6/qemu-v1/dmesg.txt"
+run "$W/r"; is T19.6 FAIL && line T19.6 | grep -q "qemu-v1 'invalid opcode'" && ok "T19.6 a trap in another file of the row: FAIL" || bad "T19.6 opcode other file: $(line T19.6)"
+fresh; sed -i "s/^PASS: no 'invalid opcode' trap in the kernel log$/FAIL: 'invalid opcode' trap in the kernel log/" "$W/r/t19.6/lab-host/checks.txt"
+run "$W/r"; is T19.6 FAIL && ok "T19.6 the check's own FAIL line: FAIL" || bad "T19.6 opcode FAIL line: $(line T19.6)"
 
 # --- T19.7 --------------------------------------------------------------------------------
 fresh; rm -rf "$W/r/t19.7/soak-20261201T000000Z-4242"; soakdir "$W/r/t19.7/soak-20261201T000000Z-4242" 279

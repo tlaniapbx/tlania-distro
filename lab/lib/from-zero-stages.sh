@@ -101,6 +101,23 @@ fz_dns_names() {
         awk '{print $2}' | sed 's/\.$//' | tr '[:upper:]' '[:lower:]' | LC_ALL=C sort -u
 }
 
+# fz_pcap_names PCAP: the query names of PCAP as tshark ($FZ_TSHARK, default tshark) decodes them,
+# independently of the tcpdump text fz_dns_names reads: every question of every query (any
+# type), lower-case, no final dot, sorted, unique.
+fz_pcap_names() {
+    "${FZ_TSHARK:-tshark}" -n -r "$1" -Y 'dns.flags.response==0' -T fields -e dns.qry.name 2>/dev/null |
+        tr ',' '\n' | sed 's/\.$//' | tr '[:upper:]' '[:lower:]' | sed '/^$/d' | LC_ALL=C sort -u
+}
+
+# fz_dns_cross_check PCAP NAMES: 0 when the tshark names of PCAP equal the NAMES file; 1 with the
+# differences printed ("+NAME" only in the capture, "-NAME" only in NAMES); 2 without tshark.
+fz_dns_cross_check() {
+    local d
+    command -v "${FZ_TSHARK:-tshark}" >/dev/null 2>&1 || return 2
+    d=$(LC_ALL=C comm -3 <(fz_pcap_names "$1") <(LC_ALL=C sort -u "$2") | sed -e 's/^\t/-/' -e 's/^\([^-]\)/+\1/')
+    [ -z "$d" ] || { printf '%s\n' "$d"; return 1; }
+}
+
 # fz_egress_check ALLOW NAMES: prints the names outside ALLOW; non-zero when there are any.
 fz_egress_check() {
     local allow=$1 names=$2 n base p hit out=''
@@ -526,7 +543,15 @@ fz_stage_report() {
     [ -s "$FZ_RUN/dns.pcap" ] || fz_fail "no DNS capture ($FZ_RUN/dns.pcap); a partial run starting after stage 1 has none"
     tcpdump -n -r "$FZ_RUN/dns.pcap" 2>/dev/null | fz_dns_names > "$FZ_RUN/dns-names.txt"
     fz_note "DNS names queried: $(wc -l < "$FZ_RUN/dns-names.txt") (dns-names.txt)"
-    local outside
+    # T19.8: the names re-derived from the pcap by tshark must be the same list
+    local outside diff rc=0
+    diff=$(fz_dns_cross_check "$FZ_RUN/dns.pcap" "$FZ_RUN/dns-names.txt") || rc=$?
+    case $rc in
+        0) fz_note "dns-names.txt = the query names tshark reads from dns.pcap" ;;
+        2) fz_note "tshark absent: dns-names.txt not cross-checked against dns.pcap" ;;
+        *) printf '%s\n' "$diff" > "$FZ_RUN/dns-names-diff.txt"
+           fz_fail "dns-names.txt differs from the query names of dns.pcap (tshark; dns-names-diff.txt): $(printf '%s' "$diff" | tr '\n' ' ')" || return 1 ;;
+    esac
     if ! outside=$(fz_egress_check "$allow" "$FZ_RUN/dns-names.txt"); then
         printf '%s\n' "$outside" > "$FZ_RUN/dns-outside-allow.txt"
         fz_fail "DNS names outside $(basename "$allow"): $(printf '%s' "$outside" | tr '\n' ' ')"

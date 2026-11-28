@@ -11,6 +11,7 @@
 #   br_fx107 STAGES-LINE LOG   0 when the battery's "== stages ...: 02=0 ... 11=N" line has stage 11
 #                              as its only failed stage and every FAIL line of LOG is a
 #                              "recordings:"/"music:" check (the uploads' HTTP 302 of FX-107)
+#   br_install_provenance SUMMARY  the install's "iso sha256" and "tlania packages:" lines
 BR_RESTORE_IDS="upload restore A1 A3 A4 A5 R8 R16"
 
 br_guest_port() {
@@ -39,4 +40,11 @@ br_fx107() {
     # a check's "FAIL:" line, not a client's "FAILURE(not-authorized)" (qemu-iso-stages.sh log_failed)
     grep -aqE '^FAIL([^A-Za-z]|$)' "$2" || return 1
     ! grep -aE '^FAIL([^A-Za-z]|$)' "$2" | grep -qvE '^FAIL: (recordings|music): '
+}
+# br_install_provenance SUMMARY: the "iso sha256" and "tlania packages:" lines that
+# lab/qemu-iso-install.sh wrote in the install's summary.txt (the ISO and the Tlania package
+# versions this guest runs), or one line saying they are unknown (T19.8)
+br_install_provenance() {
+    grep -aE '^(iso sha256|tlania packages:) ' "$1" 2>/dev/null ||
+        echo "iso sha256 unknown (no 'iso sha256' line in $1)"
 }

@@ -110,6 +110,13 @@ for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "u
 pfx=''
 case $iso in *-lab-only-amd64.iso) pfx=lab-only- ;; esac
 inv_pkgs=$inventory/${pfx}packages.tsv inv_net=$inventory/${pfx}netinst-packages.tsv
+# provenance [DPKG_QUERY_TXT]: the summary lines that tie the run to its ISO (sha256 of the file
+# installed) and to the Tlania package versions installed from it (T19.8)
+iso_sha=$(sha256sum < "$iso" | cut -c1-64)
+provenance() {
+    echo "iso sha256 $iso_sha $(basename "$iso")"
+    [ -z "${1:-}" ] || echo "tlania packages: $(awk -F'\t' '$1 ~ /^tlania/ && $2 != "" { printf "%s%s=%s", s, $1, $2; s = " " } END { if (s == "") printf "none" }' "$1")"
+}
 { [ -s "$inv_pkgs" ] && [ -s "$inv_net" ]; } ||
     die "the inventory check needs ${pfx}packages.tsv and ${pfx}netinst-packages.tsv of the ISO in $inventory (build-iso.sh --out; --inventory DIR)"
 ovmf=${OVMF_DIR:-${OVMF_SB_DIR:-}}
@@ -226,6 +233,7 @@ if [ -n "$f8" ]; then
     msg="F8: firmware could not read the installer from the DVD ($attempt attempt$([ "$attempt" = 1 ] || echo s); serial-install-f8-*.log)"
     {
         echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = scsi ] || echo " cdrom-bus $cdbus")"
+        provenance
         awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
         echo "$msg"
         echo "failure class: harness/firmware (F8), not a product failure"
@@ -312,6 +320,7 @@ if [ -n "$rest" ]; then
 fi
 {
     echo "local qemu firmware $fw cpu $cpu$([ "$cdbus" = scsi ] || echo " cdrom-bus $cdbus")"
+    provenance "$run/dpkg-query.txt"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
     echo "late marker: $(cat "$run/late-marker.txt")"
     echo "firmware (guest): $(oneline < "$run/firmware.txt")"
