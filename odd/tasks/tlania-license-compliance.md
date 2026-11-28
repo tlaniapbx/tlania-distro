@@ -32,7 +32,7 @@ Branch: `chore/license-compliance` per repo (from `debian13`; `tlania-distro` fr
 | T1 | S1-S6 | inline | done | docs/legal policy set (S19 decision), commit 4020ec4 |
 | T2 | S7-S9 | inline | done | tools/license-audit, 107 tests passed, commit f5e0778; two correction batches (holder extraction, header adjacency for the repo no_issabel gate) |
 | T3 | S5-S9 | inline | done | dry-run on 23 repos: 1,229 planned, 0 deleted lines, 0 placeholders; 3 holder-loss blocks; incidents in reports/license-audit (c887d4e) |
-| T4 | S1-S6, S9 | delegated: parallel writers, one repo each, disjoint surfaces | done (B/C eligible files) | headers applied to 22 repos + distro (361): 875+361 files, 0 deleted lines, 0 syntax failures, 0 mode changes, gate no_issabel 0 hits, idempotent; ~1,060 C files blocked needs-license-decision (user decision pending); pushed to official chore/license-compliance |
+| T4 | S1-S6, S9 | delegated: parallel writers, one repo each, disjoint surfaces | done (B/C eligible files) | headers applied to 22 repos + distro (361): 875+361 files, 0 deleted lines, 0 syntax failures, 0 mode changes, gate no_issabel 0 hits, idempotent; 532 C files blocked needs-license-decision in 15 repos (user decision pending; an earlier figure of ~1,060 double-counted the reason string); pushed to official chore/license-compliance |
 | T5 | S10 | delegated with T4 | in progress | workflow wf_fbcfd7a8-ca3: REUSE.toml, LICENSES/, COPYRIGHT.md, PROVENANCE, NOTICE, debian/copyright, README labels in 7 groups |
 | T6 | S11 | inline (Risk item 5) | audit done; fixes in T5 | DEBIAN-LICENSE-COMPLIANCE.md + debian-packages.csv |
 | T7 | S11 | explorer then inline | done (audit) | ISO-LICENSE-COMPLIANCE.md, SOURCE-DISTRIBUTION-POLICY.md, iso-packages.csv |
