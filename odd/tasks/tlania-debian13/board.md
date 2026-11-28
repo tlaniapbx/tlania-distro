@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 53 | 87 | 60.9 | 34 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 55 | 87 | 63.2 | 32 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 615 | 700 | 87.9 | 85 |
+| all | | 55 | 617 | 700 | 88.1 | 83 |
 
-Totals: 55 tasks, 700 checkboxes, 615 done.
+Totals: 55 tasks, 700 checkboxes, 617 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,7 +29,7 @@ Totals: 55 tasks, 700 checkboxes, 615 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 53/87 (60.9%), 34 open
+## Phase 19: 55/87 (63.2%), 32 open
 
 - Etiqueta `tlania-0.1.0-alpha.3-rc1` (anotada) en los 22 repositorios; `lab/rc-co
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
@@ -45,13 +45,11 @@ Totals: 55 tasks, 700 checkboxes, 615 done.
 - Batería `vm.sh` portada a la VM del laboratorio (`VM=<lab ip> PSTN=0`), orden de
 - Las mismas suites en la VM 202 (desatendida); ambos conjuntos de resultados escr
 - Verificar: ambas VM muestran cada línea de resumen esperada con FAIL=0 dos veces
-- La captura de DNS incluye una consulta de control (demuestra que la captura func
 - VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
 - Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/lín
 - Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retenció
 - Verificar: la línea de resultado y las salidas de sus comandos están en `docs/de
-- Tabla en `docs/installer/results.md`: modelo y nivel de la CPU del anfitrión Pro
 - Prueba de resistencia de 24 h en la VM del laboratorio con un generador de llama
 - Generador en su propia VM/CT del laboratorio, solo contra extensiones GUITEST (s
 - Regla de aprobación escrita antes de la ejecución (supuesto): RSS medio de las ú
