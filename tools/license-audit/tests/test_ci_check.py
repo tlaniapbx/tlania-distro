@@ -106,6 +106,19 @@ def test_rule_e_allowlist_for_tool_and_history_tests(base):
     assert code == 0, out
 
 
+def test_rule_e_allowlist_for_audit_reports(base):
+    # the audit reports document the misspelled address as a finding
+    change(base, "reports/license-audit/x.py", TL + "# wrong address: " + WRONG + "\n")
+    code, out = run(base)
+    assert code == 0, out
+
+
+def test_rule_e_still_flags_other_paths(base):
+    change(base, "docs/other.md", "contact " + WRONG + "\n")
+    code, out = run(base)
+    assert code == 1 and "e" in rules(out), out
+
+
 HTML_HEADER = ("<!--\nCopyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n\n"
                "SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n"
                "SPDX-License-Identifier: GPL-3.0-or-later\n-->\n\n")
