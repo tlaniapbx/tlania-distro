@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 64 | 87 | 73.6 | 23 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 65 | 87 | 74.7 | 22 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 626 | 700 | 89.4 | 74 |
+| all | | 55 | 627 | 700 | 89.6 | 73 |
 
-Totals: 55 tasks, 700 checkboxes, 626 done.
+Totals: 55 tasks, 700 checkboxes, 627 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,7 +29,7 @@ Totals: 55 tasks, 700 checkboxes, 626 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 64/87 (73.6%), 23 open
+## Phase 19: 65/87 (74.7%), 22 open
 
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
 - Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run lis
@@ -47,7 +47,6 @@ Totals: 55 tasks, 700 checkboxes, 626 done.
 - Regla de aprobación escrita antes de la ejecución (supuesto): RSS medio de las ú
 - Verificar: `soak.tsv` tiene ≥ 280 muestras y la regla de aprobación se evalúa co
 - Verificador independiente: todo el documento de la funcionalidad, las etiquetas 
-- Los sondeos devueltos se agregan como pruebas de regresión en el repositorio res
 - Cualquier cambio después de rc1 → rc2 con las filas afectadas ejecutadas de nuev
 - Instalación nueva, batería, migración y prueba de resistencia en verde en el lab
 - Ejecución desde cero dos veces en verde y su ISO es la validada
