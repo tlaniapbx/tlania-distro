@@ -250,7 +250,7 @@ en fuentes). Las versiones anteriores (`versión-publicación`) se leyeron de ca
 
 | Campo | Valor |
 |---|---|
-| `Maintainer` | `Evert Daniel Romero Garrido <taniapbx@gmail.com>` (identidad oficial del proyecto; la misma en el remate de cada entrada nueva de `debian/changelog` y en `Upstream-Contact` de `debian/copyright`: con `DEBFULLNAME`/`DEBEMAIL` distintos, lintian marca la subida como NMU. Las entradas antiguas con `taniapbx@gmail.com` se conservan) |
+| `Maintainer` | `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>` (identidad oficial del proyecto; la misma en el remate de cada entrada nueva de `debian/changelog` y en `Upstream-Contact` de `debian/copyright`: con `DEBFULLNAME`/`DEBEMAIL` distintos, lintian marca la subida como NMU. Las entradas antiguas con `tlaniapbx@gmail.com` se conservan) |
 | `Build-Depends` | `debhelper-compat (= 13)` + `dh-sequence-installsysusers` si hay `.sysusers` (en compat 13 `dh_installsysusers` no está en la secuencia por defecto) + lo que la construcción ejecute (`sudo` para `visudo -cf`, compiladores y `-dev` de la tabla R1) |
 | `Standards-Version` | `4.7.2` |
 | `Rules-Requires-Root` | `no` |
@@ -450,7 +450,7 @@ tlania-example (5.0.0.8) trixie; urgency=medium
     dropped scriptlet actions (R6), renamed cron/logrotate files>
   * The Obsoletes/Provides of the old package name are dropped (R3).
 
- -- Evert Daniel Romero Garrido <taniapbx@gmail.com>  Sun, 22 Nov 2026 12:00:00 +0000
+ -- Evert Daniel Romero Garrido <tlaniapbx@gmail.com>  Sun, 22 Nov 2026 12:00:00 +0000
 ```
 
 Fecha en formato RFC 5322 (`date -R`). Entradas posteriores con `dch -v 5.0.0.9 -D trixie`.
@@ -467,7 +467,7 @@ de la que sigue la numeración.
 Source: tlania-example
 Section: web
 Priority: optional
-Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Maintainer: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.7.2
 Rules-Requires-Root: no
@@ -499,7 +499,7 @@ Notas: `php-cli` solo si el paquete trae scripts PHP ejecutables (lintian lo pid
 Source: tlania-example
 Section: web
 Priority: optional
-Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Maintainer: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                dh-sequence-installsysusers
 Standards-Version: 4.7.2
@@ -533,7 +533,7 @@ escribe igual).
 Source: tlania-example
 Section: admin
 Priority: optional
-Maintainer: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Maintainer: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 Build-Depends: debhelper-compat (= 13),
                libpcap-dev,
                pkgconf
@@ -955,7 +955,7 @@ Clases admitidas y prohibidas: sección 8.
 ```
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tlania-example
-Upstream-Contact: Evert Daniel Romero Garrido <taniapbx@gmail.com>
+Upstream-Contact: Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 Source: https://github.com/tlaniapbx/tlania-example
 Comment: Generated from LICENSE, NOTICE and THIRD_PARTY.md of the repository (R10).
  License of the component (as declared by the previous version): GPL-2.0-only.

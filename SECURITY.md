@@ -16,7 +16,7 @@ El reporte queda visible solo para usted y para los mantenedores. Le responderem
 aviso de seguridad, coordinaremos la corrección y publicaremos el aviso cuando haya una versión
 corregida.
 
-Si no puede usar GitHub, escriba al contacto del proyecto, <taniapbx@gmail.com>, con el asunto
+Si no puede usar GitHub, escriba al contacto del proyecto, <tlaniapbx@gmail.com>, con el asunto
 "Seguridad Tlania" y la misma información; no la publique en ningún otro lugar.
 
 ## Versiones con soporte
