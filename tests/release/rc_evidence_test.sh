@@ -193,6 +193,32 @@ run "$W/r"; is T19.2a FAIL && ok "T19.2a the battery without the full stage orde
 fresh; rm -rf "$W/r/t19.2"
 run "$W/r"; is T19.2a MISSING && is T19.2 MISSING && ok "T19.2/T19.2a no t19.2: MISSING" || bad "T19.2 none: $(line T19.2a) $(line T19.2)"
 
+# --- T19.2 "dos veces seguidas": the two highest-numbered pass-N, consecutive and both green ---
+# redpages DIR: make the pass red (pages FAIL=1)
+redpages() { sed -i 's/^pages: PASS (RESUMEN: PASS=84 FAIL=0)/pages: FAIL rc=1 (RESUMEN: PASS=83 FAIL=1)/' "$1/stages.txt"; }
+fresh
+run "$W/r"; is T19.2 PASS && line T19.2 | grep -q 'vm200 passes 1,2' && line T19.2 | grep -q 'vm202 passes 1,2' &&
+    ok "T19.2 (a) passes 1,2 green on each VM: PASS naming them" || bad "T19.2 (a): $(line T19.2)"
+fresh; redpages "$W/r/t19.2/vm202/pass-2"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm202/pass-2 pages red' &&
+    ok "T19.2 (b) pass-1 green, pass-2 red: FAIL" || bad "T19.2 (b): rc=$rc $(line T19.2)"
+fresh; mv "$W/r/t19.2/vm202/pass-2" "$W/r/t19.2/vm202/red-pass-2-queue"; redpages "$W/r/t19.2/vm202/red-pass-2-queue"
+stagesrun "$W/r/t19.2/vm202/pass-3"; stagesrun "$W/r/t19.2/vm202/pass-4"
+run "$W/r"; [ $rc -eq 0 ] && is T19.2 PASS && line T19.2 | grep -q 'vm202 passes 3,4' && line T19.2 | grep -q 'vm200 passes 1,2' &&
+    ok "T19.2 (c) red pass renamed, passes 3,4 green: PASS naming 3,4" || bad "T19.2 (c): rc=$rc $(line T19.2)"
+fresh; redpages "$W/r/t19.2/vm202/pass-2"; stagesrun "$W/r/t19.2/vm202/pass-3"; stagesrun "$W/r/t19.2/vm202/pass-4"
+run "$W/r"; is T19.2 PASS && line T19.2 | grep -q 'vm202 passes 3,4' &&
+    ok "T19.2 a red pass-2 kept in between, passes 3,4 green: PASS" || bad "T19.2 red between: $(line T19.2)"
+fresh; rm -rf "$W/r/t19.2/vm202/pass-1" "$W/r/t19.2/vm202/pass-2"; stagesrun "$W/r/t19.2/vm202/pass-3"; stagesrun "$W/r/t19.2/vm202/pass-5"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 FAIL && line T19.2 | grep -q 'vm202 passes 3,5 not consecutive' &&
+    ok "T19.2 (d) passes 3 and 5 green, no 4: FAIL (not consecutive)" || bad "T19.2 (d): rc=$rc $(line T19.2)"
+fresh; rm -rf "$W/r/t19.2/vm202/pass-2"
+run "$W/r"; [ $rc -eq 1 ] && is T19.2 MISSING && line T19.2 | grep -q 'vm202' &&
+    ok "T19.2 (e) only one pass on a VM: MISSING" || bad "T19.2 (e): rc=$rc $(line T19.2)"
+fresh; redpages "$W/r/t19.2/vm202/pass-1"; stagesrun "$W/r/t19.2/vm202/pass-10"; stagesrun "$W/r/t19.2/vm202/pass-9"
+run "$W/r"; is T19.2 PASS && line T19.2 | grep -q 'vm202 passes 9,10' &&
+    ok "T19.2 pass numbers sort numerically (9,10 over 1,2)" || bad "T19.2 numeric: $(line T19.2)"
+
 # --- T19.2d (deferred Phase 3 checks, lab/pve-deferred-checks.sh) ----------------------------
 fresh; rm "$W/r/t19.2/vm200/deferred.txt"
 run "$W/r"; [ $rc -eq 1 ] && is T19.2d MISSING && ok "T19.2d no deferred.txt: MISSING" || bad "T19.2d missing: rc=$rc $(line T19.2d)"
