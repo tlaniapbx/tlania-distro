@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # t06_to_export.sh: test helper of T18.5 path 2 (source (a)): turns the T0.6 restore points of the
 # retired reference system (mysqldump-all.sql.gz, sqlite-db.tgz, etc-asterisk.tgz) into a
 # format-1 export by running the real tlania-export on a fake root and a private MariaDB.

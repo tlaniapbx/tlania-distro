@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad return 0; Markdown backticks in fixtures, not command substitution
 # freeze_check_test.sh: tools/freeze-check.sh (T20.5 verifier probe 3, P3 freeze check) against
 # throwaway local bare repositories used as the remotes; no network. Also parses the real digest

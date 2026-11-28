@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad return 0
 # audit_objects_test.sh: tools/audit-personal-data.sh --objects (T20.5 verifier probe 2), the
 # every-object scan that also reads commit and tag messages, which --history skips. Fixture terms

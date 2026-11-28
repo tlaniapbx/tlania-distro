@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad return 0; literal $(id) payloads the tool must refuse
 # pin_keyring_test.sh: tools/release/pin-keyring.sh (FX-52, T20.7) against fixture .debs built
 # here with dpkg-deb -b. The right-key fixture carries the real public keyring

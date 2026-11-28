@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad return 0
 # active_tip_gate_test.sh: tools/active-tip-gate.sh (T20.5 verifier probe 1) against throwaway
 # local repositories with fixture terms only (fake lab address and host name); no network, no

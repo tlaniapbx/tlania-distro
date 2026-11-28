@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # probe.sh: facts for the R1-R18 assertions of T18.5, collected on one host as root. On the
 # source (after load_source.sh) its output becomes expected.env; on the target (after the
 # import) it becomes facts.env; assert_import.sh compares them. Read-only: it writes only OUT.

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # check strings are eval'd: their $ expands there
 # probe_test.sh: offline self-test of the name-migration fact of probe.sh (R8 of T18.5) on a
 # synthetic root (--root). meet.db is created by the meet module on first use, so a fresh target

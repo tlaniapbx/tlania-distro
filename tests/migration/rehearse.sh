@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # rehearse.sh: the T18.5 rehearsal as scriptable stages: source -> tlania-export -> transfer ->
 # tlania-import on a fresh Tlania -> before/after comparison -> R1-R18 assertions.
 #
