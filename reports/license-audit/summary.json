@@ -1,0 +1,71 @@
+{
+ "generated": "2026-11-28",
+ "disclaimer": "Technical inventory, not a legal certification of compliance.",
+ "repositories": 23,
+ "files_analyzed": 9566,
+ "categories": {
+  "A": 92,
+  "B": 648,
+  "C": 1120,
+  "D": 1204,
+  "E": 2133,
+  "F": 69,
+  "G": 473,
+  "H": 430,
+  "I": 46,
+  "J": 241,
+  "K": 151,
+  "L": 2930,
+  "M": 29
+ },
+ "files_with_header_spdx": {
+  "GPL-2.0-only": 346,
+  "GPL-3.0-or-later": 477,
+  "MIT": 2,
+  "ISC": 1,
+  "GPL-2.0-or-later": 357,
+  "AGPL-3.0-or-later": 3
+ },
+ "files_without_header_license": 8379,
+ "modified_inherited_files_B": 648,
+ "distinct_copyright_holder_strings": 217,
+ "headers_applied": {
+  "commits": 21,
+  "files": 1236,
+  "lines_added": 10422,
+  "lines_deleted": 0,
+  "repos_with_commit": 21,
+  "repos_without_eligible_file": [
+   "tlania-asterisk",
+   "tlania-sounds-es-mx"
+  ]
+ },
+ "header_identifiers_inserted": {
+  "GPL-3.0-or-later": 631,
+  "GPL-2.0-or-later": 308,
+  "GPL-2.0-only": 293,
+  "AGPL-3.0-or-later": 3,
+  "ISC": 1
+ },
+ "license_texts_in_LICENSES_dirs_distinct_ids": 20,
+ "blocked_needs_license_decision": 532,
+ "blocked_note": "Dry-run recount over 15 repos; the odd log T4 text says about 1,060, which counted the reason string about twice per file; the file-level count is 532.",
+ "debian_packages_audited": 33,
+ "iso_inventory_rows": 45,
+ "media_inventory_rows": 54,
+ "third_party_inventory_rows": 121,
+ "registers": {
+  "unresolved_licenses": 47,
+  "compatibility_issues": 14,
+  "media_incidents": "MED-01..MED-14",
+  "debian_findings": "F01-F15,F18",
+  "iso_gaps": "G1-G11"
+ },
+ "publication_readiness": {
+  "Requiere revisión jurídica": 13,
+  "Preparado con observaciones": 3,
+  "Requiere correcciones": 6,
+  "Bloqueado": 1
+ },
+ "legal_review_required": true
+}

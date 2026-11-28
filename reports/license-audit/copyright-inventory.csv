@@ -1,0 +1,218 @@
+repo,holder,files,categories,spdx_licenses
+tlania-agenda,Copyright (c) 2006 Palosanto Solutions S. A.,14,A:1 B:13,GPL-2.0-only
+tlania-agenda,The Initial Developer of the Original Code is PaloSanto Solutions,14,A:1 B:13,GPL-2.0-only
+tlania-agenda,(c) 2013 Adam Shaw,2,L:2,
+tlania-agenda,Copyright (c) 1997-2003 Palosanto Solutions S. A.,2,B:2,GPL-2.0-only
+tlania-agenda,Copyright (c) 2021 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-config_helpers,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,10,C:10,GPL-3.0-or-later
+tlania-control-panel,Copyright (c) 2006 Palosanto Solutions S. A.,6,B:6,GPL-2.0-only
+tlania-control-panel,The Initial Developer of the Original Code is PaloSanto Solutions,4,B:4,GPL-2.0-only
+tlania-control-panel,Copyright (C) 2011 by Yehuda Katz,1,A:1,MIT
+tlania-control-panel,Copyright (c) 2021 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-distro,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,222,C:222,GPL-3.0-or-later
+tlania-distro,"(c) commit count per ref unchanged; (d) non-owner identities (author,",1,C:1,
+tlania-email_admin,Copyright (c) 2006 Palosanto Solutions S. A.,32,A:2 B:30,GPL-2.0-only
+tlania-email_admin,The Initial Developer of the Original Code is PaloSanto Solutions,31,A:2 B:29,GPL-2.0-only
+tlania-email_admin,Copyright (c) 2021 Issabel Foundation,6,B:6,GPL-2.0-only
+tlania-email_admin,Copyright (c) 1997-2003 Palosanto Solutions S. A.,1,B:1,GPL-2.0-only
+tlania-email_admin,Copyright (c) 1999-2003 The SquirrelMail Project Team. Released under the,1,L:1,
+tlania-email_admin,Copyright 2001-2003 Dan Ellis <danellis@rushmore.com>; hmac_md5() is,1,L:1,
+tlania-endpointconfig2,Copyright (c) 2006 Palosanto Solutions S. A.,19,A:3 B:16,GPL-2.0-only
+tlania-endpointconfig2,The Initial Developer of the Original Code is PaloSanto Solutions,6,B:6,GPL-2.0-only
+tlania-endpointconfig2,Copyright (c) 2021 Issabel Foundation,2,B:2,GPL-2.0-only
+tlania-endpointconfig2,Copyright (C) 2011 by Yehuda Katz,1,A:1,MIT
+tlania-endpointconfig2,Copyright (c) 2023 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-extras,"Copyright (C) 2013, Fatih Koca (fattih@fattih.com), (http://jqueryte.com/about)",1,L:1,
+tlania-extras,Copyright (c) 2017 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-firstboot,Copyright (c) 2006 Palosanto Solutions S. A.,1,B:1,GPL-2.0-only
+tlania-firstboot,Copyright (c) 2023 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-firstboot,The Initial Developer of the Original Code is PaloSanto Solutions,1,B:1,GPL-2.0-only
+tlania-framework,The Initial Developer of the Original Code is PaloSanto Solutions,58,A:12 B:46,GPL-2.0-only
+tlania-framework,Copyright (c) 2006 Palosanto Solutions S. A.,54,A:12 B:42,GPL-2.0-only
+tlania-framework,Copyright (c) 2018 Issabel Foundation,54,A:16 B:38,GPL-2.0-only GPL-3.0-or-later
+tlania-framework,The Initial Developer of the Original Code is Issabel LLC,54,A:16 B:38,GPL-3.0-or-later
+tlania-framework,Copyright (c) 2021 Issabel Foundation,11,A:3 B:8,GPL-2.0-only
+tlania-framework,Copyright (c) 1997-2003 Palosanto Solutions S. A.,9,A:1 B:7 L:1,GPL-2.0-only
+tlania-framework,"Copyright 2011-2019 Twitter, Inc.",8,L:8,
+tlania-framework,Copyright (c) 2017 Issabel Foundation,2,A:1 B:1,GPL-2.0-only
+tlania-framework,Copyright (c) 2019 Issabel Foundation,2,A:1 B:1,GPL-2.0-only GPL-3.0-or-later
+tlania-geoip,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,9,C:9,GPL-3.0-or-later
+tlania-geoip,Copyright (c) 2009 Kalle Olavi Niemitalo.,1,B:1,ISC
+tlania-geoip,Copyright (c) 2011 Patrick Matthäi,1,B:1,ISC
+tlania-geoip,Copyright (c) 2014 Andrew Moise,1,B:1,ISC
+tlania-my_extension,Copyright (c) 2006 Palosanto Solutions S. A.,6,B:6,GPL-2.0-only
+tlania-my_extension,The Initial Developer of the Original Code is PaloSanto Solutions,6,B:6,GPL-2.0-only
+tlania-my_extension,"Copyright 2012-2020 SnapAppointments, LLC",2,L:2,
+tlania-my_extension,Copyright (c) 2021 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-packetbl,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,12,C:12,GPL-3.0-or-later
+tlania-packetbl,Copyright 2004 Russell Miller,2,B:2,GPL-2.0-or-later
+tlania-packetbl,Copyright 2017 Alvaro Cano <alvaro.cano@zevenet.com>,2,B:2,GPL-2.0-or-later
+tlania-packetbl,Copyright 2019 Nicolas Gudino <nicolas@issabel.com>,2,B:2,GPL-2.0-or-later
+tlania-packetbl,"Copyright (C) 1992-1996, 1998-2017, 2020-2026 Free Software Foundation,",1,L:1,
+tlania-packetbl,Copyright 1991 by the Massachusetts Institute of Technology,1,L:1,
+tlania-pbx,Copyright (c) 2006 Palosanto Solutions S. A.,27,A:7 B:20,GPL-2.0-only
+tlania-pbx,The Initial Developer of the Original Code is PaloSanto Solutions,27,A:7 B:20,GPL-2.0-only
+tlania-pbx,Copyright (c) 2021 Issabel Foundation,7,A:1 B:6,GPL-2.0-only
+tlania-pbx,"Copyright 2012-2020 SnapAppointments, LLC",2,L:2,
+tlania-pbx,"(c) Copyright 2005, theKid Enterprises, LLC                            #",1,L:1,
+tlania-pbx,"Copyright (c) 2016, Julian Motz",1,L:1,
+tlania-portknock,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,6,C:6,GPL-3.0-or-later
+tlania-prosody-auth,Copyright (c) 2017 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-prosody-auth,The Initial Developer of the Original Code is PaloSanto Solutions,1,B:1,GPL-2.0-only
+tlania-release,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,9,C:9,GPL-3.0-or-later
+tlania-reports,The Initial Developer of the Original Code is PaloSanto Solutions,34,A:6 B:28,GPL-2.0-only
+tlania-reports,Copyright (c) 2006 Palosanto Solutions S. A.,33,A:6 B:27,GPL-2.0-only
+tlania-reports,Copyright (c) 2021 Issabel Foundation,12,B:12,GPL-2.0-only
+tlania-reports,Copyright (c) 1997-2003 Palosanto Solutions S. A.,2,A:2,GPL-2.0-only
+tlania-reports,"Copyright (c) 2016, Julian Motz",1,L:1,
+tlania-security,Copyright (c) 2006 Palosanto Solutions S. A.,29,A:2 B:27,GPL-2.0-only
+tlania-security,The Initial Developer of the Original Code is PaloSanto Solutions,28,A:2 B:26,GPL-2.0-only
+tlania-security,Copyright (c) 2021 Issabel Foundation,11,B:11,GPL-2.0-only
+tlania-security,Copyright (c) 2017 Issabel Foundation,10,A:1 B:9,GPL-2.0-only
+tlania-security,Copyright (c) 2020 Issabel Foundation,7,A:1 B:6,GPL-2.0-only
+tlania-security,The Initial Developer of the Original Code is Issabel Foundation,5,A:1 B:4,GPL-2.0-only
+tlania-security,Copyright (c) 2017 - Issabel Foundation,3,B:1 L:2,GPL-2.0-only
+tlania-security,Copyright (c) 2011 Harvest http://getharvest.com,1,L:1,
+tlania-security,The Initial Developer of the Original Code is German Venturino,1,B:1,GPL-2.0-only
+tlania-security,The Initial Developer of the Original Code is Issabel Foundatio,1,B:1,GPL-2.0-only
+tlania-storage,Copyright (c) 2018 Issabel Foundation,3,A:1 B:2,GPL-2.0-only
+tlania-storage,"Copyright 2007, 2008 Chris Wanstrath [ chris@ozmm.org ]",1,L:1,
+tlania-storage,The Initial Developer of the Original Code is Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-storage,The Initial Developer of the Original Code is PaloSanto Solutions,1,A:1,GPL-2.0-only
+tlania-system,Copyright (c) 2006 Palosanto Solutions S. A.,57,A:8 B:49,GPL-2.0-only
+tlania-system,The Initial Developer of the Original Code is PaloSanto Solutions,57,A:9 B:48,GPL-2.0-only
+tlania-system,Copyright (c) 2021 Issabel Foundation,9,B:9,GPL-2.0-only
+tlania-system,Copyright (c) 2023 Issabel Foundation,5,A:1 B:4,GPL-2.0-only
+tlania-system,Copyright (c) 2017 Issabel Foundation,4,B:4,GPL-2.0-only
+tlania-system,Copyright (c) 2018 Issabel Foundation,4,B:4,GPL-2.0-only
+tlania-system,Copyright (C) 2017 Issabel Foundation,2,B:2,GPL-2.0-or-later
+tlania-system,Copyright (c) 2007-2014 IOLA and Ole Laursen.,2,L:2,
+tlania-system,Copyright (c) 2026 Issabel Foundation,2,B:2,GPL-2.0-only
+tlania-system,Copyright (c) 2006 Stefan Petre,1,L:1,
+tlania-system,Copyright (c) 2009 Palosanto Solutions S. A.,1,A:1,GPL-2.0-only
+tlania-system,Copyright (c) 2015 Markus Vinicius da Silva Lima,1,L:1,
+tlania-system,Copyright (c) 2017 Issabel Foundation & others,1,A:1,GPL-2.0-only
+tlania-system,Copyright (c) 2019 Issabel Foundation,1,B:1,GPL-2.0-only
+tlania-system,"Copyright 2007, 2008 Chris Wanstrath [ chris@ozmm.org ]",1,L:1,
+tlaniaPBX,Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,150,C:150,GPL-3.0-or-later
+tlaniaPBX,Copyright 2023 Issabel Foundation,131,B:122 M:9,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER,120,B:1 L:119,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009, 2010 Bandwith.com",89,B:80 M:9,GPL-2.0-or-later
+tlaniaPBX,Copyright 2013 Schmooze Com Inc,62,L:62,
+tlaniaPBX,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",25,A:16 B:8 M:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2006-2008 PostMet Corporation,22,B:4 L:18,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2006,19,B:3 L:16,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008-2015 Sangoma, Inc.",18,L:18,
+tlaniaPBX,Copyright 2013 Schmooze Com Inc.,18,L:18,
+tlaniaPBX,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",16,B:15 M:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (c) 2011, Digium, Inc.",11,L:11,
+tlaniaPBX,Copyright (c) 2006-2011 PostMet Corporation,8,B:3 L:3 M:2,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008-2016 Sangoma, Inc.",6,L:6,
+tlaniaPBX,Copyright (c) 2006-2012 PostMet Corporation,6,B:2 L:4,GPL-2.0-or-later
+tlaniaPBX,Copyright 2022 Issabel Foundation,6,B:1 L:5,GPL-3.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com",5,B:5,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009-2014 John Fawcett john@voipsupport.it,5,B:5,GPL-3.0-or-later
+tlaniaPBX,Copyright 2006-2014 Schmooze Com Inc.,5,B:1 L:4,GPL-2.0-or-later
+tlaniaPBX,Copyright 2008 FreePBX,5,B:5,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2004 Coalescent Systems Inc. (info@coalescentsystems.ca),4,L:4,
+tlaniaPBX,"Copyright (C) 2009 Mikael Carlsson, mickecamino@gmail.com",4,A:1 B:3,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2021 Asternic Corp,4,L:4,
+tlaniaPBX,"Copyright (c) 2003, 2004, 2005 Matthew Asham <matthewa@bcwireless.net>, David Eder <david@eder.us>",4,L:4,
+tlaniaPBX,"Copyright (C) 2009, 2010 Mikael Carlsson",3,B:3,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2010 Mikael Carlsson,3,B:2 L:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2011,3,B:2 L:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2011 Mikael Carlsson,3,B:3,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2021 Issabel Foundation,3,M:3,GPL-2.0-only
+tlaniaPBX,Copyright 2006 phpSysInfo,3,A:1 B:1 L:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2008 Francesco Romano <francesco.romano@alteclab.it>,2,A:2,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2008 PostMet GmbH,2,L:2,
+tlaniaPBX,"Copyright (C) 2008, 2009 Chavdar Iliev <chavdar_75@yahoo.com>",2,B:2,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009 EdwardBadBoy <zhougongjizhe@163.com>",2,B:2,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009 FreePBX",2,B:2,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009, 2010, 2011 Mikael Carlsson",2,B:2,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009 Bandwith.com,2,A:1 B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2010 Thomas Gagniere,2,B:2,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2010, 2011 Mikael Carlsson",2,B:2,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2022 Cédric MARTIN, martin.cedric3@gmail.com",2,A:1 B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright 2017 Issabel Foundation,2,L:2,
+tlaniaPBX,Copyright 2018 Issabel Foundation,2,L:2,
+tlaniaPBX,"Copyright 2023, Issabel Foundation",2,B:2,GPL-2.0-or-later
+tlaniaPBX,Copyright Rob Thomas (2009),2,B:1 L:1,AGPL-3.0-or-later
+tlaniaPBX,(c) 2006 Greg MacLellan,1,B:1,GPL-2.0-or-later
+tlaniaPBX,(c) 2011 Philippe Lindheimer,1,B:1,GPL-2.0-or-later
+tlaniaPBX,(c) 2016 Simon Reynolds - https://github.com/simon-reynolds/jquery.dirty,1,L:1,
+tlaniaPBX,@copyright	2008 - 2010 Joe Scylla <joe.scylla@gmail.com>,1,L:1,
+tlaniaPBX,"@copyright	Copyright (c) 2008 - 2010, EllisLab, Inc.",1,L:1,
+tlaniaPBX,"@copyright	Copyright (c) 2008 - 2011, EllisLab, Inc.",1,L:1,
+tlaniaPBX,@copyright  1997-2005 The PHP Group,1,L:1,
+tlaniaPBX,Copyright (C) 2003 Zac Sprackett <zsprackett-asterisk@sprackett.com>,1,L:1,
+tlaniaPBX,"Copyright (C) 2005 THE AMP\""S COPYRIGHT HOLDER",1,L:1,
+tlaniaPBX,Copyright (C) 2006 Keith Dowell (snowolfex@yahoo.com),1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2006 Richard Neese (r.neese@gmail.com),1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2006 Rob Thomas (xrobau@gmail.com),1,L:1,
+tlaniaPBX,"Copyright (C) 2006 Shimi <shimi@shimi.net>, 2006.",1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2007,1,L:1,
+tlaniaPBX,Copyright (C) 2008,1,L:1,
+tlaniaPBX,Copyright (C) 2008 Chavdar Iliev <chavdar_75@yahoo.com>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2008 EdwardBadBoy,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2008 Lónyai Gergely <alephlg@gmail.com>,1,A:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2008 Mikael Carlsson,1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009 Bandwith.com",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009 Francesco Romano <francesco.romano@alteclab.it>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009 Jouniaux <c.jouniaux@techtelecom.fr>",1,A:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009, 2010 Mikael Carlsson, mickecamino@gmail.com",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2008, 2009. 2011 Mikael Carlsson <mickecamino@gmail.com>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009 Chavdar Iliev <chavdar_75@yahoo.com>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009 EdwardBadBoy <zhougongjizhe@163.com>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009 Ethan Schreoder (ethan.schroeder@schmoozecom.com),1,L:1,
+tlaniaPBX,Copyright (C) 2009 Francesco Romano <francesco.romano@alteclab.it>,1,A:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009 FreePBX,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2009 Lónyai Gergely <alephlg@gmail.com>,1,A:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2010 Jouniaux <c.jouniaux@techtelecom.fr>,1,L:1,
+tlaniaPBX,"Copyright (C) 2010 Mikael Carlsson, mickecamino@gmail.com",1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2010 PostMet corporaton,1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2011 - 2015, Lefteris Zafiris <zaf.000@gmail.com>",1,M:1,GPL-2.0-only
+tlaniaPBX,"Copyright (C) 2011 - 2015, Lefteris Zafiris <zaf@fastmail.com>",1,M:1,GPL-2.0-only
+tlaniaPBX,Copyright (C) 2011 Igor Okunev,1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (C) 2012 HEHE Enterprises, LLC d.b.a. i9 Technologies",1,L:1,
+tlaniaPBX,Copyright (C) 2012 PostMet Corporation,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (C) 2014 THE PACKAGE'S COPYRIGHT HOLDER,1,L:1,
+tlaniaPBX,"Copyright (C) 2015, Steven Mirabito <smirabito@csh.rit.edu>",1,M:1,GPL-2.0-only
+tlaniaPBX,Copyright (C) 2018 Issabel Foundation,1,B:1,GPL-3.0-or-later
+tlaniaPBX,Copyright (C) 2023 Issabel Foundation. (nicolas@issabel.com),1,L:1,
+tlaniaPBX,Copyright (c) 1997-2004 The PHP Group,1,L:1,
+tlaniaPBX,"Copyright (c) 2003, 2005, 2006, 2009 Danilo Segan <danilo@kvota.net>.",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright (c) 2003, 2009 Danilo Segan <danilo@kvota.net>.",1,A:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2004 Matthew Asham <matthewa@bcwireless.net>,1,L:1,
+tlaniaPBX,Copyright (c) 2005 Nico Kaiser <nico@siriux.net>,1,A:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2005 Steven Armstrong <sa at c-area dot ch>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2006 Patrick Fitzgerald,1,L:1,
+tlaniaPBX,Copyright (c) 2006-2009 PostMet Corporation,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2006-2010 PostMet Corporation,1,L:1,
+tlaniaPBX,Copyright (c) 2006-2013 PostMet Corporation,1,L:1,
+tlaniaPBX,Copyright (c) 2009 Danilo Segan <danilo@kvota.net>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright (c) 2010 Klaus Hartl (stilbuero.de),1,L:1,
+tlaniaPBX,"Copyright (c) 2010 Michael Lang, http://nexul.com/",1,L:1,
+tlaniaPBX,Copyright (c) 2011-2018 Harvest http://getharvest.com,1,L:1,
+tlaniaPBX,Copyright 2008 Francesco Romano <francesco.romano@alteclab.it>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2008, 2009 Chavdar Iliev <chavdar_75@yahoo.com>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2008, 2009 Francesco Romano <francesco.romano@alteclab.it>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2008, 2009 Lónyai Gergely <alephlg@gmail.com>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2008, 2009, 2010 Mikael Carlsson <mickecamino@gmail.com>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright 2009 Chavdar Iliev <chavdar_75@yahoo.com>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright 2009 EdwardBadBoy <zhougongjizhe@163.com>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,Copyright 2009 Jouniaux <c.jouniauxdiv@laposte.net>,1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2009 Mikael Carlsson, mickecamino@gmail.com",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2009, 2011 Mikael Carlsson, mickecamino@gmail.com",1,B:1,AGPL-3.0-or-later
+tlaniaPBX,"Copyright 2009, Marcelo Arauj <marcelo.araujo@voffice.com.br>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2009, Marcelo Araujo",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2009, Marcelo Araujo, Flavio Eduardo Gonçalves",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2009, Mikael Carlsson",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2009, Mikael Carlsson <mickecamino@gmail.com>",1,B:1,GPL-2.0-or-later
+tlaniaPBX,"Copyright 2010, John Resig",1,M:1,GPL-2.0-only
+tlaniaPBX,Copyright 2012 Andrew Nagy,1,L:1,
+tlaniaPBX,Copyright 2021 Issabel Foundation,1,L:1,
+tlaniaPBX,Copyright Bandwidth.com (2009),1,B:1,AGPL-3.0-or-later
+tlaniaPBX,Copyright OpenJS Foundation and other contributors,1,L:1,
+tlaniaPBX,Copyright Philippe Lindheimer (2009),1,B:1,AGPL-3.0-or-later
+tlaniaPBX,Copyright: 2008-2010 Aaron Kuzemchak,1,L:1,

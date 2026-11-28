@@ -1,0 +1,24 @@
+repo,branch,head,files,cat_A,cat_B,cat_C,cat_D,cat_E,cat_F,cat_G,cat_H,cat_I,cat_J,cat_K,cat_L,cat_M,blocked_needs_license_decision,header_commits,header_files,header_lines_added,header_lines_deleted,no_issabel_gate,no_issabel_hits,publication_readiness,open_risk_ids
+tlania-agenda,chore/license-compliance,b733421,145,1,15,10,0,44,2,9,4,0,9,7,44,0,10,1,15,209,0,pass,0,Requiere revisión jurídica,UL-001;UL-035
+tlania-asterisk,chore/license-compliance,bcf0372,52,0,0,0,0,2,0,8,5,0,22,7,8,0,0,0,0,0,0,no-gate,0,Preparado con observaciones,UL-032;CI-011
+tlania-config_helpers,chore/license-compliance,6665dc0,47,0,0,13,0,2,0,11,5,0,9,5,2,0,0,1,13,51,0,fail,4,Requiere revisión jurídica,UL-009
+tlania-control-panel,chore/license-compliance,f4438c0,119,1,7,39,0,28,1,9,4,0,8,8,14,0,39,1,7,95,0,pass,0,Requiere revisión jurídica,UL-002;UL-036
+tlania-distro,chore/license-compliance,b05fc5f,831,0,0,362,3,17,2,144,254,25,0,9,15,0,1,1,361,1202,0,fail,27319,Requiere revisión jurídica,UL-047;CI-014;MED-02;ISO-G1
+tlania-email_admin,chore/license-compliance,26681bf,318,2,31,50,0,66,0,8,4,0,16,6,135,0,50,1,31,438,0,pass,0,Preparado con observaciones,UL-025;UL-037;CI-008
+tlania-endpointconfig2,chore/license-compliance,afcf197,243,4,19,29,33,35,1,9,5,2,12,7,87,0,29,1,19,239,0,pass,0,Requiere revisión jurídica,UL-003;UL-038
+tlania-extras,chore/license-compliance,ea88ec7,70,0,4,10,0,6,1,10,4,0,8,6,21,0,10,1,4,49,0,fail,3,Requiere revisión jurídica,UL-004;UL-039
+tlania-firstboot,chore/license-compliance,9a69c5e,51,0,1,13,0,2,0,9,4,0,12,6,4,0,13,1,1,15,0,fail,1,Requiere revisión jurídica,UL-007;CI-006
+tlania-framework,chore/license-compliance,1f459a7,2660,28,86,225,717,1225,12,25,14,7,22,7,292,0,225,1,86,1213,0,fail,4,Requiere revisión jurídica,UL-023;UL-024;UL-040;CI-004;MED-01
+tlania-geoip,chore/license-compliance,a488625,39,0,1,9,0,2,0,9,4,0,10,4,0,0,0,1,10,55,0,fail,1,Requiere correcciones,UL-006;UL-033;CI-013
+tlania-my_extension,chore/license-compliance,f9717ca,66,0,6,10,0,7,0,9,4,0,8,8,14,0,10,1,6,85,0,fail,3,Requiere revisión jurídica,UL-005;UL-041
+tlania-packetbl,chore/license-compliance,d8372ad,70,0,3,13,0,2,0,15,4,0,10,5,18,0,0,1,16,95,0,fail,3,Requiere correcciones,UL-011;UL-012;CI-009
+tlania-pbx,chore/license-compliance,84fd42a,796,8,24,25,425,67,6,13,6,0,11,7,204,0,25,1,24,334,0,fail,5,Requiere revisión jurídica,UL-026;UL-042;CI-005;MED-07
+tlania-portknock,chore/license-compliance,6f45521,35,0,0,6,0,2,0,8,4,0,9,4,2,0,0,1,6,27,0,fail,1,Requiere revisión jurídica,UL-010
+tlania-prosody-auth,chore/license-compliance,adb7bf9,42,0,1,10,0,2,0,9,4,0,8,6,2,0,10,1,1,14,0,fail,3,Requiere revisión jurídica,UL-008;CI-007
+tlania-release,chore/license-compliance,8f58840,74,0,0,19,0,16,0,18,5,0,9,7,0,0,0,1,19,68,0,no-gate,0,Preparado con observaciones,UL-034;MED-10
+tlania-reports,chore/license-compliance,09d41b0,477,6,28,21,6,95,9,10,9,0,8,7,278,0,21,1,28,403,0,fail,3,Requiere correcciones,UL-027;UL-043
+tlania-security,chore/license-compliance,b9d96b6,399,4,47,42,4,95,9,9,6,0,13,6,164,0,42,1,47,650,0,fail,3,Requiere correcciones,UL-028;UL-044
+tlania-sounds-es-mx,chore/license-compliance,b7f7766,34,0,0,0,0,2,0,8,4,0,5,8,7,0,0,0,0,0,0,fail,1,Requiere revisión jurídica,UL-031;CI-010;MED-03
+tlania-storage,chore/license-compliance,26b1cf3,64,1,3,11,0,10,0,9,4,0,9,6,11,0,11,1,3,37,0,fail,3,Requiere correcciones,UL-030;UL-046
+tlania-system,chore/license-compliance,50e820d,741,10,61,36,0,189,3,10,6,0,10,7,409,0,36,1,61,847,0,fail,9,Requiere correcciones,UL-029;UL-045;CI-012
+tlaniaPBX,chore/license-compliance,1b3938cc,2193,27,311,167,16,217,23,104,67,12,13,8,1199,29,0,1,478,4296,0,fail,4,Bloqueado,UL-013;UL-014;UL-015;UL-016;UL-017;UL-018;UL-019;UL-020;UL-021;UL-022;CI-001;CI-002;CI-003;MED-06
