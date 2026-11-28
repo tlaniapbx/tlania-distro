@@ -18,7 +18,7 @@ Fecha: 28 de noviembre de 2026. Rama auditada: `chore/license-compliance` (22 re
 | Concepto | Valor |
 |---|---|
 | Repositorios | 23: tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers, tlania-asterisk, tlania-sounds-es-mx, tlania-release, tlania-distro |
-| Herramienta | `tools/license-audit/audit.py --dry-run` (Python 3, biblioteca estándar), 107 pruebas unitarias |
+| Herramienta | `tools/license-audit/audit.py --dry-run` (Python 3, biblioteca estándar), 121 pruebas unitarias |
 | Regla de licencia (S19) | El texto de la cabecera de cada archivo decide su identificador SPDX ("versión 2 ... cualquier versión posterior" equivale a GPL-2.0-or-later; "versión 2" sin cláusula posterior equivale a GPL-2.0-only). Sin cabecera no se asigna licencia (clase L o M). Las etiquetas de LICENSE, NOTICE, README y debian/copyright nunca prevalecen sobre una cabecera |
 | Regla de edición (S18) | Solo cambian los comentarios de copyright y licencia; ningún token de código cambia |
 | Exclusiones | Los repositorios de terceros y los upstream nunca se modifican |
@@ -62,15 +62,15 @@ Solo se ejecutaron estas para este informe (detalle en `reports/license-audit/va
 
 | Verificación | Resultado |
 |---|---|
-| `python3 -m pytest tools/license-audit/tests` | 107 pruebas aprobadas |
+| `python3 -m pytest tools/license-audit/tests` | 121 pruebas aprobadas |
 | `python3 -m pytest rename/tests` | 47 aprobadas, 1 omitida |
 | `audit.py --dry-run` en 23 repositorios | 0 cambios planificados; 532 bloqueados |
 | Compuerta de fuentes `no_issabel` por repositorio | 20 repositorios la tienen: los 20 aprueban (0 hallazgos) sobre el estado commiteado, tras agregar la regla de excepción de procedencia en `rename/keep.txt` y reexportar las copias de la compuerta (primero falló en 16 repositorios porque COPYRIGHT.md, `docs/legal/PROVENANCE.md` y `REUSE.toml` nombran al upstream; corregido, R-018); distro conserva sus 27,319 hallazgos de línea base (modo reporte, sin cambio); asterisk y release no tienen compuerta |
 | Commits de cabeceras solo con adiciones (numstat) | 21 commits, +10,422 / -0 |
-| Búsqueda del correo erróneo | 15 archivos versionados aún contienen `taniapbx@gmail.com` (14 en tlania-distro y 1 prueba en tlaniaPBX) |
+| Búsqueda del correo erróneo | 25 apariciones de `taniapbx@gmail.com` siguen en archivos versionados, todas en lugares permitidos (registros de tlania-distro, herramienta de reescritura de historial y sus pruebas, pruebas de tools/license-audit, una prueba de actualización de tlaniaPBX); `tools/rewrite-history.sh:45,58` lo usa como valor por defecto funcional y se deja sin cambio a propósito (S18) |
 | `REUSE.toml` presente | 22 de 23 |
 
-No se ejecutaron en esta tarea del informe y por lo tanto quedan como NOASSERTION: lintian/cme, el verificador independiente T11 y la comparación de tokens (S18), que `validate.py` ejecutó al aplicar (0 líneas borradas, 0 fallos de sintaxis, 0 cambios de modo según el registro de la tarea) pero no se repitió. `reuse lint` (REUSE 6.3.0, ejecutado por el orquestador en un entorno virtual temporal) aprobó en 22 de 22 repositorios; tlania-distro aún no tiene REUSE.toml (R-030).
+Aprobar REUSE no equivale a resolver licencias: los 22 resultados dependen de una anotación general `LicenseRef-Tlania-Unresolved` que cubre unos 5,800 archivos (por ejemplo 1,849 de 2,626 en tlania-framework), y tlania-distro necesitó su propio REUSE.toml. No se ejecutaron en esta tarea del informe y por lo tanto quedan como NOASSERTION: lintian/cme, el verificador independiente T11 y la comparación de tokens (S18), que `validate.py` ejecutó al aplicar (0 líneas borradas, 0 fallos de sintaxis, 0 cambios de modo según el registro de la tarea) pero no se repitió. `reuse lint` (REUSE 6.3.0, ejecutado por el orquestador en un entorno virtual temporal) aprobó en 22 de 22 repositorios; tlania-distro aún no tiene REUSE.toml (R-030).
 
 ## 7. Tabla por repositorio
 
@@ -80,27 +80,27 @@ Las columnas A a M son las categorías del dry-run; "Bloq. C" son archivos origi
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|---|
 | tlania-agenda | 145 | 1 | 15 | 10 | - | 44 | 2 | 9 | 4 | - | 9 | 7 | 44 | - | 10 | 15 | aprueba | Requiere revisión jurídica |
 | tlania-asterisk | 52 | - | - | - | - | 2 | - | 8 | 5 | - | 22 | 7 | 8 | - | 0 | 0 | sin compuerta | Preparado con observaciones |
-| tlania-config_helpers | 47 | - | - | 13 | - | 2 | - | 11 | 5 | - | 9 | 5 | 2 | - | 0 | 13 | FALLA (4) | Requiere revisión jurídica |
+| tlania-config_helpers | 47 | - | - | 13 | - | 2 | - | 11 | 5 | - | 9 | 5 | 2 | - | 0 | 13 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
 | tlania-control-panel | 119 | 1 | 7 | 39 | - | 28 | 1 | 9 | 4 | - | 8 | 8 | 14 | - | 39 | 7 | aprueba | Requiere revisión jurídica |
-| tlania-distro | 831 | - | - | 362 | 3 | 17 | 2 | 144 | 254 | 25 | - | 9 | 15 | - | 1 | 361 | FALLA (27319) | Requiere revisión jurídica |
+| tlania-distro | 831 | - | - | 362 | 3 | 17 | 2 | 144 | 254 | 25 | - | 9 | 15 | - | 1 | 361 | 27319 (línea base, modo reporte) | Requiere revisión jurídica |
 | tlania-email_admin | 318 | 2 | 31 | 50 | - | 66 | - | 8 | 4 | - | 16 | 6 | 135 | - | 50 | 31 | aprueba | Preparado con observaciones |
 | tlania-endpointconfig2 | 243 | 4 | 19 | 29 | 33 | 35 | 1 | 9 | 5 | 2 | 12 | 7 | 87 | - | 29 | 19 | aprueba | Requiere revisión jurídica |
-| tlania-extras | 70 | - | 4 | 10 | - | 6 | 1 | 10 | 4 | - | 8 | 6 | 21 | - | 10 | 4 | FALLA (3) | Requiere revisión jurídica |
-| tlania-firstboot | 51 | - | 1 | 13 | - | 2 | - | 9 | 4 | - | 12 | 6 | 4 | - | 13 | 1 | FALLA (1) | Requiere revisión jurídica |
-| tlania-framework | 2,660 | 28 | 86 | 225 | 717 | 1225 | 12 | 25 | 14 | 7 | 22 | 7 | 292 | - | 225 | 86 | FALLA (4) | Requiere revisión jurídica |
-| tlania-geoip | 39 | - | 1 | 9 | - | 2 | - | 9 | 4 | - | 10 | 4 | - | - | 0 | 10 | FALLA (1) | Requiere correcciones |
-| tlania-my_extension | 66 | - | 6 | 10 | - | 7 | - | 9 | 4 | - | 8 | 8 | 14 | - | 10 | 6 | FALLA (3) | Requiere revisión jurídica |
-| tlania-packetbl | 70 | - | 3 | 13 | - | 2 | - | 15 | 4 | - | 10 | 5 | 18 | - | 0 | 16 | FALLA (3) | Requiere correcciones |
-| tlania-pbx | 796 | 8 | 24 | 25 | 425 | 67 | 6 | 13 | 6 | - | 11 | 7 | 204 | - | 25 | 24 | FALLA (5) | Requiere revisión jurídica |
-| tlania-portknock | 35 | - | - | 6 | - | 2 | - | 8 | 4 | - | 9 | 4 | 2 | - | 0 | 6 | FALLA (1) | Requiere revisión jurídica |
-| tlania-prosody-auth | 42 | - | 1 | 10 | - | 2 | - | 9 | 4 | - | 8 | 6 | 2 | - | 10 | 1 | FALLA (3) | Requiere revisión jurídica |
+| tlania-extras | 70 | - | 4 | 10 | - | 6 | 1 | 10 | 4 | - | 8 | 6 | 21 | - | 10 | 4 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-firstboot | 51 | - | 1 | 13 | - | 2 | - | 9 | 4 | - | 12 | 6 | 4 | - | 13 | 1 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-framework | 2,660 | 28 | 86 | 225 | 717 | 1225 | 12 | 25 | 14 | 7 | 22 | 7 | 292 | - | 225 | 86 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-geoip | 39 | - | 1 | 9 | - | 2 | - | 9 | 4 | - | 10 | 4 | - | - | 0 | 10 | 0 hallazgos (aprueba) | Requiere correcciones |
+| tlania-my_extension | 66 | - | 6 | 10 | - | 7 | - | 9 | 4 | - | 8 | 8 | 14 | - | 10 | 6 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-packetbl | 70 | - | 3 | 13 | - | 2 | - | 15 | 4 | - | 10 | 5 | 18 | - | 0 | 16 | 0 hallazgos (aprueba) | Requiere correcciones |
+| tlania-pbx | 796 | 8 | 24 | 25 | 425 | 67 | 6 | 13 | 6 | - | 11 | 7 | 204 | - | 25 | 24 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-portknock | 35 | - | - | 6 | - | 2 | - | 8 | 4 | - | 9 | 4 | 2 | - | 0 | 6 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-prosody-auth | 42 | - | 1 | 10 | - | 2 | - | 9 | 4 | - | 8 | 6 | 2 | - | 10 | 1 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
 | tlania-release | 74 | - | - | 19 | - | 16 | - | 18 | 5 | - | 9 | 7 | - | - | 0 | 19 | sin compuerta | Preparado con observaciones |
-| tlania-reports | 477 | 6 | 28 | 21 | 6 | 95 | 9 | 10 | 9 | - | 8 | 7 | 278 | - | 21 | 28 | FALLA (3) | Requiere correcciones |
-| tlania-security | 399 | 4 | 47 | 42 | 4 | 95 | 9 | 9 | 6 | - | 13 | 6 | 164 | - | 42 | 47 | FALLA (3) | Requiere correcciones |
-| tlania-sounds-es-mx | 34 | - | - | - | - | 2 | - | 8 | 4 | - | 5 | 8 | 7 | - | 0 | 0 | FALLA (1) | Requiere revisión jurídica |
-| tlania-storage | 64 | 1 | 3 | 11 | - | 10 | - | 9 | 4 | - | 9 | 6 | 11 | - | 11 | 3 | FALLA (3) | Requiere correcciones |
-| tlania-system | 741 | 10 | 61 | 36 | - | 189 | 3 | 10 | 6 | - | 10 | 7 | 409 | - | 36 | 61 | FALLA (9) | Requiere correcciones |
-| tlaniaPBX | 2,193 | 27 | 311 | 167 | 16 | 217 | 23 | 104 | 67 | 12 | 13 | 8 | 1199 | 29 | 0 | 478 | FALLA (4) | Bloqueado |
+| tlania-reports | 477 | 6 | 28 | 21 | 6 | 95 | 9 | 10 | 9 | - | 8 | 7 | 278 | - | 21 | 28 | 0 hallazgos (aprueba) | Requiere correcciones |
+| tlania-security | 399 | 4 | 47 | 42 | 4 | 95 | 9 | 9 | 6 | - | 13 | 6 | 164 | - | 42 | 47 | 0 hallazgos (aprueba) | Requiere correcciones |
+| tlania-sounds-es-mx | 34 | - | - | - | - | 2 | - | 8 | 4 | - | 5 | 8 | 7 | - | 0 | 0 | 0 hallazgos (aprueba) | Requiere revisión jurídica |
+| tlania-storage | 64 | 1 | 3 | 11 | - | 10 | - | 9 | 4 | - | 9 | 6 | 11 | - | 11 | 3 | 0 hallazgos (aprueba) | Requiere correcciones |
+| tlania-system | 741 | 10 | 61 | 36 | - | 189 | 3 | 10 | 6 | - | 10 | 7 | 409 | - | 36 | 61 | 0 hallazgos (aprueba) | Requiere correcciones |
+| tlaniaPBX | 2,193 | 27 | 311 | 167 | 16 | 217 | 23 | 104 | 67 | 12 | 13 | 8 | 1199 | 29 | 0 | 478 | 0 hallazgos (aprueba) | Bloqueado |
 | **Total** | **9,566** | **92** | **648** | **1,120** | **1,204** | **2,133** | **69** | **473** | **430** | **46** | **241** | **151** | **2,930** | **29** | **532** | **1,236** | | |
 
 ## 8. Riesgos principales
