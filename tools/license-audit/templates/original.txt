@@ -1,0 +1,4 @@
+Copyright (C) {years} {author_name} <{author_email}>
+
+SPDX-FileCopyrightText: {years} {author_name} <{author_email}>
+SPDX-License-Identifier: {license}

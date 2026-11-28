@@ -1,0 +1,4 @@
+# Runtime: Python 3.8+ standard library only. PyYAML is optional (a subset parser is built in).
+PyYAML>=6.0; extra == "yaml"
+# Tests
+pytest>=7
