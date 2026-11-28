@@ -327,7 +327,6 @@ path = [
   "tests/release/fixtures/version-table/run/versions.txt",
   "tools/legal/coherence_test.sh",
   "tools/legal/header_count.py",
-  "tools/license-audit/README.md",
   "tools/license-audit/classify.py",
   "tools/license-audit/report.py",
   "tools/license-audit/requirements.txt",
@@ -356,6 +355,7 @@ path = [
   "tools/license-audit/tests/test_audit.py",
   "tools/license-audit/tests/test_headers.py",
   "tools/license-audit/validate.py",
+  "tools/license-audit/README.md",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "NOASSERTION"

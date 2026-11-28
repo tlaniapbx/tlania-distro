@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # rewrite-history.sh - FX-83 history rewrite (plan L159) on MIRROR COPIES ONLY: never pushes.
 #
 # What the rewrite does, with git-filter-repo, on every ref of each mirror:
