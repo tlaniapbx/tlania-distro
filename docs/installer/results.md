@@ -462,16 +462,55 @@ Sources per row: `~/.cache/lab19/run-202/`, `~/.cache/lab19b/run-206/`,
 - Not in these rows: the `journalctl -k` `invalid opcode` count and the `02 03 05 06` stages
   that T19.6 asks for per lab row; they were not recorded in these run directories.
 
-### rc rows (T19.6, to be filled)
+### rc rows (T19.6): `tlania-0.1.0-alpha.3-rc2`
 
-The T19.6 lab rows are refilled from the rc ISO built from zero (T19.1b), each from its own run
-directory, never from the rows above or from a QEMU row:
+The T19.6 rows come from the rc2 ISO built from zero (T19.1b), each from its own run directory,
+never from the rows above or from a QEMU row. ISO `tlania-0.1.0-alpha.3-rc2-lab-only-amd64.iso`,
+sha256 `eb8e6dd6ddb6f4a04d31bfa8ca02549eeb9577ee15c6e66be922085174682e67` (from-zero run-1,
+uploaded to the lab ISO storage with the checksum verified by Proxmox, `t19.1b/iso-installed.txt`;
+the ISO of each lab install is named in `lab-logs/install-<VMID>.log`). Test sources of every
+battery: `tests-ref tlania-0.1.0-alpha.3-rc2` (tlania-distro `a43b0f7`, tlaniaPBX `b8e185d`,
+tlania-security `9170da3`).
 
-| VMID | Firmware | CPU type | ISO | Install s | First boot s | Packages | checks | CPU row in the guest | `invalid opcode` | pages | stages `02 03 05 06` | Snapshot | Result |
+Evidence root: `~/tlania-lab/d13/runs/rc2/` on the build host; every path below is relative to
+it. Columns as in the rehearsal table above; `invalid opcode` = the `no 'invalid opcode' trap in
+the kernel log` check of `checks.txt`; stages and battery = the summary lines of `stages.txt`
+(per-stage `RESUMEN` lines of `battery.log`: 02 register, 03 call/CDR/recording, 05 telephony,
+06 transport); battery = `vm.sh` with the stages listed, T6 = stage 11.
+
+**Lab rows (real hardware, Proxmox).** Host CPU as stated above: Intel Xeon E5-2643 (v1), no
+AVX2, an **x86-64-v2** machine. CPU type `host` passes that CPU through; `Nehalem` and `qemu64`
+are CPU models that Proxmox's KVM presents on the same host.
+
+| VMID | Firmware | CPU type | ISO | Install s | First boot s | Packages | checks | CPU row in the guest | `invalid opcode` | pages | stages `02 03 05 06` | battery | Snapshot | Result | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 206 | UEFI | `host` (real v2) | rc2 | 1856 | 263 | 944 | 44/0 | `ld.so levels: x86-64-v2` (no `CPU row` check on `host`) | PASS (0 traps) | 84/0 | 5/0/0, 3/0/0, 28/0/0, 13/0/0 | `setup 00 01 02 03 04 05 06 11 10 09` PASS: 04 2/0/0, T6 187/0/1, 10 4/0/0, every stage exit 0 | `installed` | GREEN | `t19.6/vm206-uefi-host/` |
+| 207 | UEFI | `Nehalem` | rc2 | 1916 | 273 | 944 | 45/0 | `ld.so levels: x86-64-v2`; `PASS: CPU row v2: x86-64-v2 supported, v3 not` | PASS (0 traps) | 84/0 | 5/0/0, 3/0/0, 28/0/0, 13/0/0 | `setup 00 01 02 03 04 05 06 11 10 09` PASS: 04 2/0/0, T6 187/0/1, 10 4/0/0, every stage exit 0 | `installed` | GREEN | `t19.6/vm207-uefi-nehalem/` |
+| 208 | BIOS | `qemu64` | rc2 | 1896 | 266 | 936 | 45/0 | `ld.so levels:` (empty); `PASS: CPU row v1: no level above the baseline` | PASS (0 traps) | 84/0 | 5/0/0, 3/0/0, 28/0/0, 13/0/0 | `setup 00 01 02 03 04 05 06 11 10 09` PASS: 04 2/0/0, T6 187/0/1, 10 4/0/0, every stage exit 0 | `installed` | GREEN | `t19.6/vm208-bios-qemu64/` |
+| 202 | BIOS | `host` (real v2) | rc2 | 1815 | 250 | 936 | 44/0 | `ld.so levels: x86-64-v2` (no `CPU row` check on `host`) | PASS (0 traps) | — (a) | — (a) | — (a) | `installed` | GREEN | `t19.6/vm202-bios-host/` |
+
+- (a) VM 202 is the BIOS `host` install row (install, first boot and guest checks only, from
+  `summary.txt`); its batteries are T19.2's, from the same `installed` snapshot, and are not
+  repeated in this table.
+- Every lab row: `PASS: service asterisk active` in `checks.txt`, so Asterisk runs on all three
+  CPU types with no illegal-instruction trap.
+
+**QEMU row (emulated, local build host).** Not the lab: a local QEMU guest (`summary.txt`
+"local qemu firmware uefi cpu qemu64"), like the rounds above, from the rc2 ISO (inventory
+against `lab-only-packages.tsv` + `lab-only-netinst-packages.tsv`, `RESUMEN: PASS=2 FAIL=0`; the
+run directory does not record the ISO file name).
+
+| Run dir | Firmware | CPU | Install s | First boot s | Packages | checks | CPU row in the guest | `invalid opcode` | pages | stages `02 03 05 06` | battery | Result | Evidence |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| pending | pending | `host` | rc (pending) | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| pending | pending | `Nehalem` | rc (pending) | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| pending | pending | `qemu64` | rc (pending) | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
+| `qemu-uefi-qemu64` | UEFI (no Secure Boot) | `qemu64` | 501 | 130 | 943 | 45/0 | `ld.so levels:` (empty); `PASS: CPU row v1: no level above the baseline` | PASS (0 traps) | 84/0 | 5/0/0, 3/0/0, 28/0/0, 13/0/0 | `setup 00 01 02 03 04 05 06` PASS: 04 2/0/0, every stage exit 0 (stages 11 10 09 not run) | GREEN | `t19.6/qemu-uefi-qemu64/` |
+
+Works on x86-64-v1 and x86-64-v2: v1 by the `qemu64` rows (lab VM 208 and the local QEMU row,
+`CPU row v1`), v2 by the `Nehalem` row (VM 207, `CPU row v2`, v3 not) and the real v2 host (VMs 206
+and 202, `ld.so levels: x86-64-v2`), each with the install GREEN, guest checks FAIL=0 and, on the
+three lab CPU types, pages and the full battery green.
+
+Check: `tools/release/rc-evidence.sh --tag tlania-0.1.0-alpha.3-rc2 ~/tlania-lab/d13/runs/rc2`
+line 9 `T19.6: PASS (4 lab row(s), 1 QEMU row(s), all GREEN, no copied row)`.
 
 ## Findings
 
@@ -533,8 +572,8 @@ every round 7b guest has `php8.4-zip` and `libzip5` (section Round 7 / 7b).
 
 ## Not yet measured
 
-- Lab rows (real x86-64-v2 hardware) on the rc ISO: only dress rehearsals so far, on alpha.2
-  and on the pre-rc lab-only ISO (section "Proxmox lab (D-L181)"); the rc rows are pending.
+- Lab rows (real x86-64-v2 hardware) on the rc ISO: measured on rc2 (section "rc rows (T19.6)"),
+  except the attended console install below.
 - The attended console install on the current ISO: not run in rounds 4 to 7b nor in the lab.
 - The rc ISO rebuilt after the history rewrite and the key UID change (plan L164): round 7b
   predates both.
