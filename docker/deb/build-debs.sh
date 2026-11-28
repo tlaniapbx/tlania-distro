@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds the Tlania .deb set for the docker stack into docker/deb/repo (with a Packages index).
 #   docker/deb/build-debs.sh                 every sibling repository with a debian/ directory,
 #                                            from its committed HEAD (git archive), built in

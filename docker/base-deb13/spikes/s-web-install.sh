@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Spike S-WEB (D28): lay the tlania-framework tree out by hand, the way
 # tlania-framework.spec %install/%post does on EL, inside a running
 # tlania/base:deb13 container. Throwaway: Phase 15 replaces this with the .deb.

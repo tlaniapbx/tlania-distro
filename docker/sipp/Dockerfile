@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # SIPp call generator for tests. Debian 13 does not ship a sipp package, so it is built
 # from the upstream release tag.
 FROM docker.io/debian:13 AS build
