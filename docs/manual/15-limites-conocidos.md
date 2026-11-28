@@ -1,8 +1,8 @@
 # Límites conocidos de Tlania 0.1.0 alpha
 
 Tlania 0.1.0 alpha es una **prueba de concepto, no apta para producción**. Esta página dice qué
-problemas conocidos tiene esta alfa, qué no incluye, qué no se ha podido probar y qué falta por
-validar en el laboratorio.
+problemas conocidos tiene esta alfa, qué no incluye, qué no se ha podido probar y cómo se validó
+esta versión.
 
 ## Problemas conocidos de esta alfa
 
@@ -10,7 +10,8 @@ validar en el laboratorio.
 |---|---|
 | Corte durante la instalación de la PBX en el primer arranque | Si `install_amp` se interrumpe a mitad (por ejemplo, un corte de luz), el siguiente intento falla una vez (`Unknown Setting`); el reintento siguiente termina bien. El primer arranque reintenta solo ([Primer arranque](06-primer-arranque.md)) |
 | El primer arranque reintenta sin límite un paso que falla | Mientras quede un marcador en `/var/lib/tlania-firstboot/`, cada arranque reintenta el paso que falló, sin límite de intentos: la contraseña del administrador de Cyrus, la contraseña del administrador web y los scripts de base de datos que quedaron en `/var/spool/tlania-mysqldbscripts` (solo la instalación de la PBX se abandona tras 3 intentos). Si falla la creación del certificado, se avisa en la consola, pero no se reintenta. Mientras falle el paso de las contraseñas, el firewall de Tlania queda sin activar y, en una instalación desatendida, `/etc/tlania-firstboot.answers` (dueño `root`, modo `0600`, contraseñas en texto plano) sigue en el disco; se borra cuando el primer arranque termina. Para recuperarse: revise `journalctl -u tlania-firstboot` y los mensajes de la consola (tty1), corrija la causa y reinicie; el siguiente arranque completa solo lo que falta. Los scripts de base de datos se pueden reintentar con `sudo tlania-admin-passwords --apply-spool`. Cuando `/var/lib/tlania-firstboot/` queda vacío, el primer arranque terminó; solo entonces cambie las contraseñas con `sudo change-passwords` (antes, el siguiente arranque vuelve a fijar el paso pendiente) ([Primer arranque](06-primer-arranque.md#si-algo-falla)) |
-| Primer arranque a medias con `tlania-firstboot` 5.0.0.16 o anterior | Si un paso falló después de fijar la contraseña de MariaDB, esas versiones daban el primer arranque por terminado y la contraseña del administrador web nunca se fijaba (con 5.0.0.17 o anterior, tampoco la del administrador de Cyrus si falló ese paso). Actualizar el paquete no lo corrige: fije las contraseñas con `sudo change-passwords`, que cambia la de root de MariaDB, la del administrador de Cyrus y la del administrador web |
+| Primer arranque a medias con `tlania-firstboot` 5.0.0.16 o anterior | Solo en sistemas instalados con una compilación anterior (alpha.2 o antes; esta versión lleva 5.0.0.19). Si un paso falló después de fijar la contraseña de MariaDB, esas versiones daban el primer arranque por terminado y la contraseña del administrador web nunca se fijaba (con 5.0.0.17 o anterior, tampoco la del administrador de Cyrus si falló ese paso). Actualizar el paquete no lo corrige: fije las contraseñas con `sudo change-passwords`, que cambia la de root de MariaDB, la del administrador de Cyrus y la del administrador web |
+| Actualizar un sistema instalado desde alpha.2 o rc1: Roundcube | En esos sistemas, una actualización de Roundcube (`roundcube-core`) podía dejar `dpkg` a medio configurar («Unsupported database driver») y cada `apt-get` posterior terminaba con error. Corregido en `tlania-email-admin` 5.0.0.37 y 5.0.0.38. En un sistema afectado: instale `tlania-email-admin` 5.0.0.38 o posterior y después ejecute `sudo dpkg --configure -a` |
 | Voz de Tania (locuciones en español) | Generada con ElevenLabs con un plan de pago que permite redistribuir el audio (atribución en el paquete `tlania-sounds-es-mx`). Las locuciones `.wav` y `.sln16` del set no se incluyen; los tonos y silencios solo existen en GSM ([Primer arranque](06-primer-arranque.md#idioma)) |
 | Arranque UEFI desde el CD | En el primer arranque UEFI desde el CD, el firmware a veces no lee el cargador del disco («Device Error») y el instalador no aparece. Reiniciar el equipo lo resuelve: el siguiente intento arranca normal ([Instalación desde la ISO](03-instalacion-iso.md#si-algo-falla)) |
 | Instalación sin red | Si se instala con la red desactivada, el instalador no pregunta el dominio y el equipo queda como `<equipo>.localdomain` (en `/etc/hosts`, en `myhostname` de Postfix y en `/etc/mailname`). Sirve para el correo local, pero no para enviar a Internet: antes, fije el nombre completo con `sudo postconf -e myhostname=<nombre.completo>` y `sudo systemctl reload postfix` ([Correo](11-correo.md)) |
@@ -46,29 +47,32 @@ validar en el laboratorio.
 | Tarjetas DAHDI | Sin probar ([Sin DAHDI en 0.1.0 alpha](#sin-dahdi-en-010-alpha)) |
 | Certificado de Let's Encrypt desde la interfaz web | Sin probar ([WebRTC](13-webrtc.md#certificado)) |
 | Grabación de la ISO en una memoria USB y arranque en un equipo físico | Sin probar; las pruebas de instalación se hicieron en máquinas virtuales |
+| Procesador físico x86-64-v1 | Sin probar: el nivel x86-64-v1 solo se probó con una CPU emulada; el procesador físico x86-64-v2 del laboratorio pasó la instalación y las baterías ([Requisitos](01-requisitos.md#cpu)) |
+| Instalación atendida desde la consola | Todas las instalaciones de prueba de esta versión usaron el disco de respuestas; la instalación atendida solo se probó una vez, con una ISO anterior, en una máquina virtual. Si un diálogo del instalador falla, instale con el disco de respuestas ([Instalación desde la ISO](03-instalacion-iso.md)) |
+| Llamadas a la red telefónica pública | Sin probar (necesitan DAHDI o un proveedor SIP) |
 
-## Validación en curso en el laboratorio
+<a id="validación-en-curso-en-el-laboratorio"></a>
 
-Los paquetes se probaron en contenedores `debian:13` y en instalaciones automáticas en máquinas
-virtuales QEMU locales. Además, las pruebas de validación de esta versión se están ejecutando en las
-máquinas virtuales del laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico
-x86-64-v2 ([Requisitos](01-requisitos.md#cpu)). Ya se hicieron ensayos generales en el
-laboratorio con una ISO de prueba (respaldo y restauración, migración, reinicios, instalación sin
-red y salida de red), pero no cuentan como resultado de la versión. El resultado final se publica
-con la versión. Se confirma ahí:
+## Validación de esta versión
 
-- la batería completa de pruebas del servidor real (extensiones, llamadas, troncal, WebRTC, correo,
-  port knock);
-- AppArmor: dentro de un contenedor no está disponible, así que el recuento de denegaciones solo
-  vale en una máquina física o virtual ([AppArmor](10-apparmor.md));
-- la instalación atendida desde la consola y la tabla de procesadores probados;
-- la actualización con `apt` contra el repositorio publicado;
-- los comportamientos conservados de la interfaz (panel de operador, configurador de teléfonos,
-  grabaciones del sistema).
+Los paquetes se probaron en contenedores `debian:13`, en máquinas virtuales QEMU locales y en las
+máquinas virtuales del laboratorio, incluida una fila en un procesador físico x86-64-v2
+([Requisitos](01-requisitos.md#cpu)). Sobre la versión candidata que se publica salieron en verde:
+la construcción desde cero dos veces con la misma lista de paquetes; la instalación desde la ISO
+(BIOS y UEFI) con dos pasadas seguidas de la batería completa de pruebas del servidor real
+(extensiones, llamadas, troncal, WebRTC, correo, port knock), las páginas web y sus pruebas
+funcionales; la instalación sin red; la salida de red sin consultas a Issabel ni a terceros; la
+actualización con `apt` desde un repositorio de prueba, que conserva datos y servicios; la
+migración desde Issabel; tres reinicios y un corte de energía; respaldo y restauración en otro
+sistema; y la tabla de procesadores probados. AppArmor: el recuento de denegaciones (ninguna nueva durante las baterías) vale en
+las máquinas virtuales, no dentro de un contenedor ([AppArmor](10-apparmor.md)).
 
 | Prueba | Cómo se hizo en esta versión |
 |---|---|
-| Prueba de resistencia de 24 horas | El generador de llamadas SIPp (una llamada corta a la prueba de eco cada 10 segundos) corre en el mismo servidor que se prueba, no en una máquina aparte: su memoria y su CPU cuentan en las mediciones del servidor y las llamadas no pasan por la red entre dos equipos |
+| Prueba de resistencia de 24 horas | El generador de llamadas SIPp (una llamada corta a la prueba de eco cada 10 segundos) corre en el mismo servidor que se prueba, no en una máquina aparte: su memoria y su CPU cuentan en las mediciones del servidor y las llamadas no pasan por la red entre dos equipos. Resultado: <<T19.7 soak result>> |
+| Instalación atendida desde la consola | No se ejecutó con la ISO de esta versión (ver [Sin probar](#sin-probar)) |
+| Integración continua | Con la integración continua de GitHub detenida, no se pudieron hacer la publicación de prueba de los paquetes, la conclusión de la integración continua de los commits de la versión ni la comparación de reproducibilidad con los paquetes construidos por ella; las dos construcciones desde cero las sustituyen para la construcción. No cambia nada en el sistema instalado |
+| Actualización con `apt` contra el repositorio publicado | Se confirma con la publicación del repositorio |
 
 ## Componentes fuera de Tlania 0.1.0 alpha
 
@@ -86,6 +90,7 @@ con la versión. Se confirma ahí:
 | Asterisk tras una actualización | Nunca se reinicia solo: `needrestart -b` lo informa (`NEEDRESTART-SVC: asterisk.service`) y se reinicia a mano ([Actualizaciones](14-actualizaciones.md#reiniciar-asterisk-a-mano)) |
 | Filtro antispam (SpamAssassin) | Las pruebas de red vienen apagadas: el filtro no consulta listas negras DNS ni otros servicios de terceros, que recibirían datos de cada mensaje. Las reglas locales, el filtro bayesiano y la lista automática de remitentes siguen puntuando, pero se detecta menos spam. Se pueden encender ([Correo](11-correo.md#filtro-antispam-spamassassin)) |
 | Desinstalar un módulo | `remove` lo quita de la interfaz y conserva sus datos; solo `purge` los borra |
+| Sesión de la interfaz web | La sesión del administrador vence tras 24 minutos sin actividad (valor por defecto de PHP en Debian); después se vuelve a iniciar sesión |
 
 ## Lo que queda después de purgar Tlania
 
