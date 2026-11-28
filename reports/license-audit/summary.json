@@ -49,7 +49,7 @@
  },
  "license_texts_in_LICENSES_dirs_distinct_ids": 20,
  "blocked_needs_license_decision": 0,
- "blocked_note": "After S20 and the file-by-file pass: of 531 files first blocked, 466 got the Tlania header (GPL-2.0-or-later), 53 INHERITED and 5 DERIVED stay without Tlania license, 7 THIRD_PARTY are not Tlania's to license (2 Firebase files map to BSD-3-Clause; 5 stay under the placeholder). See originality-verdicts.csv and unclear-resolution.csv.",
+ "blocked_note": "After S20, S21 and the file-by-file pass: of 531 files first blocked, 466 got the Tlania header (GPL-2.0-or-later); the other 65 are attributed to their real holder and license (50 inherited GPL-2.0-or-later per the upstream README, 3 MIT, 4 adapted GPL-2.0-or-later, 7 third-party MIT/BSD-3-Clause); 1 file (tlania-system tests/fixtures/issabel5/asterisk.sql) stays unresolved. See inherited-derived-third-party-resolution.csv.",
  "debian_packages_audited": 33,
  "iso_inventory_rows": 45,
  "media_inventory_rows": 54,
