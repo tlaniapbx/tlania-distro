@@ -144,6 +144,16 @@ _PERMISSIVE = [
 _SPDX_ID = re.compile(r"SPDX-License-Identifier:\s*([^\r\n]+?)\s*(?:\*/|-->|\*\})?\s*$", re.M)
 
 
+# SPDX identifiers exist only for these versions; anything else (for example "@version 2.6.4" next to
+# an LGPL mention) is a different kind of version number and must not become an identifier.
+_VALID_VERSIONS = {"GPL": {"1.0", "2.0", "3.0"}, "LGPL": {"2.0", "2.1", "3.0"}, "AGPL": {"1.0", "3.0"}}
+
+
+def _valid_version(fam, version):
+    v = version if "." in version else version + ".0"
+    return v in _VALID_VERSIONS.get(fam, {v})
+
+
 def _suffix(version, later):
     return "%s-%s" % (version if "." in version else version + ".0", "or-later" if later else "only")
 
@@ -167,6 +177,9 @@ def detect_license(text):
                 found.append((fam, None, fm.group(0)))
                 continue
             v = vers[0]
+            if not _valid_version(fam, v):
+                found.append((fam, None, fm.group(0)))     # not a license version: undecidable
+                continue
             later = bool(_LATER.search(window[: _first_end(window, v)]))
             found.append((fam, "%s-%s" % (fam, _suffix(v, later)), window[:60]))
     for spdx, rx in _PERMISSIVE:

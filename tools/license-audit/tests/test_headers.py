@@ -232,3 +232,17 @@ def test_blank_line_kept_after_block_only_when_no_original_notice():
     info = H.analyze(src, "c")
     out = H.insert_header(src, info, H.render_original("c", "\n", "MIT", "2026", ID)).decode()
     assert out.endswith(" */\n\nint x;\n")
+
+
+def test_license_rule_invalid_version_is_never_an_identifier():
+    # "@version 2.6.4" next to an LGPL mention is a script version, not a license version
+    f = H.detect_license("This library is under the LGPL.\n@version 2.6.4\n")
+    assert f.spdx != "LGPL-2.6-only" and not (f.spdx or "").startswith("LGPL-2.6")
+    assert f.status != "decided"
+
+
+def test_license_rule_valid_lgpl_version_still_decided():
+    f = H.detect_license("GNU Lesser General Public License as published by the Free Software Foundation; "
+                       "either version 2.1 of the License, or (at your option) any later version.")
+    assert f.spdx == "LGPL-2.1-or-later"
+
