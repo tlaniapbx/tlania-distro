@@ -1,0 +1,649 @@
+repo,path,spdx_license,original_holders,first_tlania_commit,last_tlania_commit,tlania_commits,other_commits,classification_reason,dry_run_action
+tlania-agenda,modules/address_book/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,5,already-compliant,none
+tlania-agenda,modules/address_book/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,8,20,already-compliant,none
+tlania-agenda,modules/address_book/libs/agendaSecurity.lib.php,GPL-2.0-only,,2026-11-16,2026-11-28,5,0,already-compliant,none
+tlania-agenda,modules/address_book/libs/core.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,6,6,already-compliant,none
+tlania-agenda,modules/address_book/libs/paloSantoAdressBook.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,7,already-compliant,none
+tlania-agenda,modules/address_book/scenarios/SOAP_AddressBook.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,5,already-compliant,none
+tlania-agenda,modules/address_book/scenarios/rest/ContactList.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,3,3,already-compliant,none
+tlania-agenda,modules/calendar/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-agenda,modules/calendar/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,7,already-compliant,none
+tlania-agenda,modules/calendar/libs/agendaMailer.class.php,GPL-2.0-only,,2026-11-16,2026-11-28,6,0,already-compliant,none
+tlania-agenda,modules/calendar/libs/calendarutils.lib.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,8,5,already-compliant,none
+tlania-agenda,modules/calendar/libs/core.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,5,already-compliant,none
+tlania-agenda,modules/calendar/libs/paloSantoCalendar.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,7,7,already-compliant,none
+tlania-agenda,modules/calendar/scenarios/SOAP_Calendar.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,3,4,already-compliant,none
+tlania-agenda,modules/calendar/scenarios/rest/CalendarEvent.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,3,3,already-compliant,none
+tlania-control-panel,control_panel/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlania-control-panel,control_panel/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,6,1,already-compliant,none
+tlania-control-panel,control_panel/libs/paloControlPanelStatus.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,6,2,already-compliant,none
+tlania-control-panel,control_panel/libs/paloControlPanelUtils.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,1,already-compliant,none
+tlania-control-panel,control_panel/libs/paloInterfaceSSE.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,3,1,already-compliant,none
+tlania-control-panel,control_panel/libs/paloServerSentEvents.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,4,1,already-compliant,none
+tlania-control-panel,setup/installer.php,GPL-2.0-only,,2026-11-16,2026-11-28,4,0,already-compliant,none
+tlania-email_admin,modules/antispam/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-email_admin,modules/antispam/libs/paloSantoAntispam.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-email_admin,modules/email_accounts/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-email_admin,modules/email_accounts/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,9,already-compliant,none
+tlania-email_admin,modules/email_domains/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-email_admin,modules/email_domains/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,5,already-compliant,none
+tlania-email_admin,modules/email_list/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-email_admin,modules/email_list/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-email_admin,modules/email_list/libs/paloSantoEmaillist.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,6,already-compliant,none
+tlania-email_admin,modules/email_relay/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,5,already-compliant,none
+tlania-email_admin,modules/email_relay/libs/paloSantoEmailRelayNetworks.class.php,GPL-2.0-only,,2026-11-15,2026-11-28,4,0,already-compliant,none
+tlania-email_admin,modules/email_stats/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-email_admin,modules/email_stats/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-email_admin,modules/email_stats/libs/paloSantoPostfixStats.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-email_admin,modules/remote_smtp/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-email_admin,modules/remote_smtp/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-email_admin,modules/remote_smtp/libs/paloSantoEmailRelay.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,8,already-compliant,none
+tlania-email_admin,modules/userlist/plugins/webmail/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,4,already-compliant,none
+tlania-email_admin,modules/vacations/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-email_admin,modules/vacations/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-email_admin,modules/vacations/libs/paloSantoVacations.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,7,already-compliant,none
+tlania-email_admin,setup/installer.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,4,already-compliant,none
+tlania-email_admin,setup/paloSantoEmail.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,10,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/email/disable_vacations.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-15,2026-11-28,5,0,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/email/postfix_stats.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,0,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/privileged/email_account,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,8,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/privileged/mailman_config,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/privileged/relayconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/privileged/remotesmtp,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,6,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/privileged/spamconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,8,7,already-compliant,none
+tlania-email_admin,setup/usr/share/tlania/privileged/vacationconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/dialogs/standard/EndpointManager_Standard.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,2,5,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,8,5,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/EndpointFile_Legacy.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,2,4,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/EndpointFile_Nested.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,3,4,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/endpointconfig.lib.php,GPL-2.0-only,,2026-11-16,2026-11-28,7,0,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/paloEndpointConfigStatus.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,4,6,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/paloEndpointScanStatus.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,3,7,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/paloSantoEndpoints.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,8,6,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/libs/paloServerSentEvents.class.php,GPL-2.0-only,Copyright (c) 2023 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,4,6,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/phonesrv/contacts.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,7,2,already-compliant,none
+tlania-endpointconfig2,modules/endpoint_configurator/phonesrv/phonesrv.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-16,2026-11-28,5,5,already-compliant,none
+tlania-endpointconfig2,setup/usr/bin/tlania-endpointconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,6,13,already-compliant,none
+tlania-endpointconfig2,setup/usr/share/tlania/endpoint-classes/class/tlania/BaseEndpoint.py,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,8,14,already-compliant,none
+tlania-endpointconfig2,setup/usr/share/tlania/endpoint-classes/class/tlania/ConfigException.py,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,4,4,already-compliant,none
+tlania-endpointconfig2,setup/usr/share/tlania/endpoint-classes/class/tlania/Extension.py,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,5,7,already-compliant,none
+tlania-endpointconfig2,setup/usr/share/tlania/endpoint-classes/class/tlania/ami.py,GPL-2.0-only,,2026-11-16,2026-11-28,5,0,already-compliant,none
+tlania-endpointconfig2,setup/usr/share/tlania/endpoint-classes/class/tlania/telnetclient.py,GPL-2.0-only,,2026-11-16,2026-11-28,4,0,already-compliant,none
+tlania-endpointconfig2,setup/usr/share/tlania/privileged/detect_endpoints,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,5,11,already-compliant,none
+tlania-extras,modules/meet/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-16,2026-11-28,3,1,already-compliant,none
+tlania-extras,modules/meet/index.php,GPL-2.0-only,,2026-11-16,2026-11-28,7,4,already-compliant,none
+tlania-extras,modules/meet/libs/meetMailer.class.php,GPL-2.0-only,,2026-11-16,2026-11-28,4,0,already-compliant,none
+tlania-extras,modules/meet/libs/meetSecurity.lib.php,GPL-2.0-only,,2026-11-16,2026-11-28,6,0,already-compliant,none
+tlania-firstboot,tlania-admin-passwords,GPL-2.0-only,Copyright (c) 2023 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,28,60,already-compliant,none
+tlania-framework,additionals/usr/bin/search_ami_admin_pwd,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,4,8,already-compliant,none
+tlania-framework,additionals/usr/bin/tlania-dbprocess,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,10,10,already-compliant,none
+tlania-framework,additionals/usr/bin/tlania-menumerge,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,4,7,already-compliant,none
+tlania-framework,additionals/usr/bin/tlania-menuremove,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,4,5,already-compliant,none
+tlania-framework,additionals/usr/bin/tlania-notification,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,5,already-compliant,none
+tlania-framework,additionals/usr/share/tlania/sampler.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,4,6,already-compliant,none
+tlania-framework,framework/html/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,5,8,already-compliant,none
+tlania-framework,framework/html/configs/email.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/configs/languages.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,6,already-compliant,none
+tlania-framework,framework/html/help/frameLeft.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/help/frameRight.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/help/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,12,32,already-compliant,none
+tlania-framework,framework/html/libs/SOAPhandler.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,8,already-compliant,none
+tlania-framework,framework/html/libs/TlaniaAuth.class.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-14,2026-11-28,3,3,already-compliant,none
+tlania-framework,framework/html/libs/TlaniaSmarty.class.php,GPL-2.0-only,,2026-11-14,2026-11-28,4,0,already-compliant,none
+tlania-framework,framework/html/libs/WSDLcreator.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,5,7,already-compliant,none
+tlania-framework,framework/html/libs/misc.lib.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,17,21,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoACL.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-17,2026-11-28,6,8,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoConfig.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,7,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoDB.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,10,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoForm.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,17,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoGraphImage.lib.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,7,8,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoGrid.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,9,8,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoInstaller.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,9,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoMenu.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,4,8,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoNavigation.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,4,10,already-compliant,none
+tlania-framework,framework/html/libs/paloSantoSampler.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,7,already-compliant,none
+tlania-framework,framework/html/libs/tlaniaEvents.class.php,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,3,5,already-compliant,none
+tlania-framework,framework/html/modules/_tlaniapanel/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlania-framework,framework/html/modules/_tlaniautils/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlania-framework,framework/html/modules/_tlaniautils/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,4,9,already-compliant,none
+tlania-framework,framework/html/modules/_tlaniautils/libs/tlaniautils.lib.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,8,12,already-compliant,none
+tlania-framework,framework/html/modules/group_permission/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-17,2026-11-28,4,6,already-compliant,none
+tlania-framework,framework/html/modules/grouplist/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,7,already-compliant,none
+tlania-framework,framework/html/modules/language/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/modules/themes_system/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/modules/themes_system/libs/PaloSantoThemes.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,3,6,already-compliant,none
+tlania-framework,framework/html/modules/userlist/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-14,2026-11-28,6,6,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/alldestinations.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,3,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/allextensions.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/blacklist.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/bosssecretary.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/callflow.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/classofservice.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,2,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/classofserviceadmin.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/conferences.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,5,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/customdestinations.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,3,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/customextensions.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/dahdichanneldids.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/dialplaninjection.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/dynamicroutes.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/extensions.php,GPL-3.0-or-later,Copyright (c) 2019 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,3,17,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/featurecodes.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/inboundroutes.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,3,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/ivr.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/modules.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,5,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/musiconhold.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/outboundroutes.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,5,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/paging.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/parkinglots.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/queues.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,4,5,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/recordings.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/ringgroups.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,4,6,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/routecongestionmessages.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/setcallerid.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/timeconditions.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/timegroups.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,2,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/trunks.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,9,already-compliant,none
+tlania-framework,framework/html/pbxapi/controllers/vmblast.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/pbxapi/index.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,5,5,already-compliant,none
+tlania-framework,framework/html/pbxapi/models/asmanager.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-19,2026-11-28,2,3,already-compliant,none
+tlania-framework,framework/html/pbxapi/models/asteriskmanager.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,2,7,already-compliant,none
+tlania-framework,framework/html/pbxapi/models/authorize.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,3,already-compliant,none
+tlania-framework,framework/html/pbxapi/models/help.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,3,4,already-compliant,none
+tlania-framework,framework/html/pbxapi/models/jwtauth.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,5,8,already-compliant,none
+tlania-framework,framework/html/pbxapi/models/rest.php,GPL-3.0-or-later,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel LLC,2026-11-14,2026-11-28,4,24,already-compliant,none
+tlania-framework,framework/html/rest.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-18,2026-11-28,4,5,already-compliant,none
+tlania-framework,framework/html/themes/farsi_rtl/_common/popup.tpl,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlania-framework,framework/html/themes/farsi_rtl/themesetup.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlania-framework,framework/html/themes/tania/_common/popup.tpl,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,0,already-compliant,none
+tlania-framework,framework/html/themes/tania/themesetup.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,0,already-compliant,none
+tlania-framework,framework/html/themes/tania2/_common/popup.tpl,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,0,already-compliant,none
+tlania-framework,framework/html/themes/tania2/themesetup.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,0,already-compliant,none
+tlania-framework,framework/html/themes/tania3/_common/popup.tpl,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; Copyright (c) 1997-2003 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,0,already-compliant,none
+tlania-framework,framework/html/themes/tania3/themesetup.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,3,0,already-compliant,none
+tlania-geoip,setup/src/geoip-csv-to-dat.cpp,ISC,Copyright (c) 2009 Kalle Olavi Niemitalo.; Copyright (c) 2011 Patrick Matthäi; Copyright (c) 2014 Andrew Moise,2026-11-22,2026-11-28,2,0,already-compliant,none
+tlania-my_extension,modules/myex_config/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-my_extension,modules/myex_config/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,11,already-compliant,none
+tlania-my_extension,modules/myex_config/libs/core.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-my_extension,modules/myex_config/libs/paloSantoMyExtension.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,5,already-compliant,none
+tlania-my_extension,modules/myex_config/scenarios/SOAP_MyExtension.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,4,already-compliant,none
+tlania-my_extension,setup/installer.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-packetbl,packetbl.c,GPL-2.0-or-later,Copyright 2004 Russell Miller; Copyright 2017 Alvaro Cano <alvaro.cano@zevenet.com>; Copyright 2019 Nicolas Gudino <nicolas@issabel.com>,2026-11-16,2026-11-28,4,1,already-compliant,none
+tlania-packetbl,pbl_core.c,GPL-2.0-or-later,Copyright 2004 Russell Miller; Copyright 2017 Alvaro Cano <alvaro.cano@zevenet.com>; Copyright 2019 Nicolas Gudino <nicolas@issabel.com>,2026-11-16,2026-11-28,4,0,already-compliant,none
+tlania-packetbl,pbl_core.h,GPL-2.0-or-later,,2026-11-16,2026-11-28,4,0,already-compliant,none
+tlania-pbx,modules/asterisk_cli/libs/paloSantoAsteriskCli.class.php,GPL-2.0-only,,2026-11-15,2026-11-28,6,0,already-compliant,none
+tlania-pbx,modules/conference/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,7,already-compliant,none
+tlania-pbx,modules/conference/libs/paloSantoConference.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-pbx,modules/extensions_batch/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-pbx,modules/extensions_batch/libs/paloSantoExtensionsBatch.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,8,14,already-compliant,none
+tlania-pbx,modules/festival/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-pbx,modules/festival/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,5,already-compliant,none
+tlania-pbx,modules/festival/libs/paloSantoFestival.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-pbx,modules/file_editor/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-pbx,modules/file_editor/libs/paloSantoFileEditor.class.php,GPL-2.0-only,,2026-11-15,2026-11-28,5,0,already-compliant,none
+tlania-pbx,modules/monitoring/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,9,already-compliant,none
+tlania-pbx,modules/monitoring/libs/paloSantoMonitoring.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,8,already-compliant,none
+tlania-pbx,modules/qr_batch/index.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation,2026-11-17,2026-11-28,4,1,already-compliant,none
+tlania-pbx,modules/qr_batch/libs/TlaniaQRConfig.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation,2026-11-15,2026-11-28,4,3,already-compliant,none
+tlania-pbx,modules/recordings/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-pbx,modules/recordings/libs/paloSantoRecordings.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-pbx,modules/userlist/plugins/extension/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,3,already-compliant,none
+tlania-pbx,modules/voicemail/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-pbx,modules/voicemail/lib/core.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-pbx,modules/voicemail/lib/paloSantoVoiceMail.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,4,already-compliant,none
+tlania-pbx,modules/voicemail/scenarios/SOAP_Voicemail.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-pbx,setup/asterisk/agi-bin/hangup.agi,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-pbx,setup/installer.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,7,already-compliant,none
+tlania-pbx,setup/usr/share/tlania/privileged/festival,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-prosody-auth,setup/usr/share/tlania/privileged/prosodygroup,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-16,2026-11-28,6,1,already-compliant,none
+tlania-reports,modules/asterisk_log/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-reports,modules/asterisk_log/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-reports,modules/asterisk_log/libs/paloSantoAsteriskLogs.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,8,already-compliant,none
+tlania-reports,modules/billing_rates/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-reports,modules/billing_rates/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,8,already-compliant,none
+tlania-reports,modules/billing_rates/libs/paloSantoBillingRates.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,7,already-compliant,none
+tlania-reports,modules/billing_report/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-reports,modules/billing_report/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-reports,modules/billing_report/libs/paloSantobilling_report.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-reports,modules/billing_setup/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-reports,modules/billing_setup/index.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-reports,modules/cdrreport/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,20,already-compliant,none
+tlania-reports,modules/cdrreport/libs/core.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-reports,modules/cdrreport/scenarios/SOAP_CDR.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,4,already-compliant,none
+tlania-reports,modules/channelusage/index.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,7,already-compliant,none
+tlania-reports,modules/dest_distribution/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-reports,modules/dest_distribution/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-reports,modules/graphic_report/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-reports,modules/graphic_report/libs/paloSantoExtention.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,2,5,already-compliant,none
+tlania-reports,modules/missed_calls/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-reports,modules/missed_calls/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-reports,modules/missed_calls/libs/paloSantoMissedCalls.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,5,already-compliant,none
+tlania-reports,modules/summary_by_extension/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,5,already-compliant,none
+tlania-reports,modules/summary_by_extension/libs/paloSantoReportCall.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-reports,setup/paloSantoCDR.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,12,already-compliant,none
+tlania-reports,setup/paloSantoQueue.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,2,6,already-compliant,none
+tlania-reports,setup/paloSantoRate.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,6,already-compliant,none
+tlania-reports,setup/paloSantoTrunk.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,7,already-compliant,none
+tlania-security,modules/sec_accessaudit/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-security,modules/sec_accessaudit/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-security,modules/sec_accessaudit/libs/paloSantoAccessAudit.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,7,already-compliant,none
+tlania-security,modules/sec_advanced_settings/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,7,already-compliant,none
+tlania-security,modules/sec_advanced_settings/libs/paloSantoChangePassword.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,9,already-compliant,none
+tlania-security,modules/sec_fb_admin/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlania-security,modules/sec_fb_admin/index.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,5,8,already-compliant,none
+tlania-security,modules/sec_fb_admin/libs/TlaniaF2Bservice.class.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-security,modules/sec_fb_banned/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlania-security,modules/sec_fb_banned/index.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,5,7,already-compliant,none
+tlania-security,modules/sec_geoip_key/index.php,GPL-2.0-only,Copyright (c) 2020 Issabel Foundation; The Initial Developer of the Original Code is Issabel Foundation,2026-11-15,2026-11-28,5,2,already-compliant,none
+tlania-security,modules/sec_geoip_key/libs/tlaniaGeoIP_KEY.class.php,GPL-2.0-only,Copyright (c) 2020 Issabel Foundation; The Initial Developer of the Original Code is Issabel Foundatio,2026-11-15,2026-11-28,4,1,already-compliant,none
+tlania-security,modules/sec_geoip_map/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlania-security,modules/sec_geoip_map/index.php,GPL-2.0-only,Copyright (c) 2020 Issabel Foundation; The Initial Developer of the Original Code is Issabel Foundation,2026-11-15,2026-11-28,5,2,already-compliant,none
+tlania-security,modules/sec_geoip_map/libs/tlaniaAttacks.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; The Initial Developer of the Original Code is Issabel Foundation,2026-11-15,2026-11-28,3,1,already-compliant,none
+tlania-security,modules/sec_geoip_map/libs/tlaniaGeoIPMap.class.php,GPL-2.0-only,,2026-11-15,2026-11-28,4,0,already-compliant,none
+tlania-security,modules/sec_letsencrypt/installcert.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,7,3,already-compliant,none
+tlania-security,modules/sec_letsencrypt/libs/letsencrypt.lib.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,6,0,already-compliant,none
+tlania-security,modules/sec_portknock_if/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-security,modules/sec_portknock_if/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,5,already-compliant,none
+tlania-security,modules/sec_portknock_if/libs/paloSantoPortKnockInterfaces.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-security,modules/sec_portknock_users/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-security,modules/sec_portknock_users/index.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,6,already-compliant,none
+tlania-security,modules/sec_portknock_users/libs/paloSantoPortKnockUsers.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-19,2026-11-28,2,5,already-compliant,none
+tlania-security,modules/sec_ports/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-security,modules/sec_ports/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,6,already-compliant,none
+tlania-security,modules/sec_ports/libs/paloSantoFirewallInput.class.php,GPL-2.0-only,,2026-11-15,2026-11-28,3,0,already-compliant,none
+tlania-security,modules/sec_ports/libs/paloSantoPortService.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,5,already-compliant,none
+tlania-security,modules/sec_ports/libs/paloSantoSecurityCsrf.lib.php,GPL-2.0-only,,2026-11-17,2026-11-28,3,0,already-compliant,none
+tlania-security,modules/sec_ports/libs/paloSantoSecurityHelper.class.php,GPL-2.0-only,,2026-11-15,2026-11-28,4,0,already-compliant,none
+tlania-security,modules/sec_rules/index.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,15,already-compliant,none
+tlania-security,modules/sec_rules/libs/paloSantoRules.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,12,already-compliant,none
+tlania-security,modules/sec_weak_keys/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-security,modules/sec_weak_keys/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-security,modules/sec_weak_keys/libs/paloSantoWeakKeys.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-security,modules/sec_whitelist/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2020 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlania-security,modules/sec_whitelist/index.php,GPL-2.0-only,Copyright (c) 2020 Issabel Foundation,2026-11-15,2026-11-28,5,3,already-compliant,none
+tlania-security,modules/sec_whitelist/libs/Tlaniawhitelist.class.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,2,already-compliant,none
+tlania-security,setup/installer.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,4,already-compliant,none
+tlania-security,setup/usr/bin/tlania-portknock-cleanup,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-security,setup/usr/bin/tlania-portknock-validate,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,6,already-compliant,none
+tlania-security,setup/usr/libexec/tlania-f2b-nft,GPL-2.0-only,Copyright (c) 2017 - Issabel Foundation,2026-11-15,2026-11-28,6,0,already-compliant,none
+tlania-security,setup/usr/libexec/tlania-portknock-launcher,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-15,2026-11-28,5,0,already-compliant,none
+tlania-security,setup/usr/share/tlania/privileged/anonymoussip,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,7,already-compliant,none
+tlania-security,setup/usr/share/tlania/privileged/fwconfig,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-15,2026-11-28,8,17,already-compliant,none
+tlania-security,setup/usr/share/tlania/privileged/manage_geoip_key,GPL-2.0-only,Copyright (c) 2020 Issabel Foundation; The Initial Developer of the Original Code is German Venturino,2026-11-15,2026-11-28,4,1,already-compliant,none
+tlania-security,setup/usr/share/tlania/privileged/setadminpwd,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-storage,modules/storage/index.php,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation; The Initial Developer of the Original Code is Issabel Foundation,2026-11-16,2026-11-28,4,1,already-compliant,none
+tlania-storage,modules/storage/libs/storage.lib.php,GPL-2.0-only,,2026-11-16,2026-11-28,4,0,already-compliant,none
+tlania-storage,setup/usr/share/tlania/privileged/storage,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation,2026-11-16,2026-11-28,5,1,already-compliant,none
+tlania-system,modules/applet_admin/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-system,modules/applet_admin/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,modules/applet_admin/libs/paloSantoAppletAdmin.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,6,already-compliant,none
+tlania-system,modules/backup_restore/configs/default.conf.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,modules/backup_restore/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,10,31,already-compliant,none
+tlania-system,modules/backup_restore/libs/backupFiles.lib.php,GPL-2.0-only,Copyright (c) 2026 Issabel Foundation,2026-11-15,2026-11-28,8,0,already-compliant,none
+tlania-system,modules/backup_restore/libs/paloSantoFTPBackup.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,9,already-compliant,none
+tlania-system,modules/backup_restore/restore.php,GPL-2.0-only,Copyright (c) 2023 Issabel Foundation,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-system,modules/betachannel/index.php,GPL-2.0-only,Copyright (c) 2023 Issabel Foundation,2026-11-19,2026-11-28,3,1,already-compliant,none
+tlania-system,modules/betachannel/libs/TlaniaBetaChannel.class.php,GPL-2.0-only,Copyright (c) 2023 Issabel Foundation,2026-11-15,2026-11-28,4,1,already-compliant,none
+tlania-system,modules/currency/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-system,modules/currency/libs/paloSantoCurrency.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,2,5,already-compliant,none
+tlania-system,modules/dashboard/applets/Calendar/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,modules/dashboard/applets/Calls/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,2,4,already-compliant,none
+tlania-system,modules/dashboard/applets/CommunicationActivity/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-system,modules/dashboard/applets/Emails/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,4,already-compliant,none
+tlania-system,modules/dashboard/applets/Faxes/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,modules/dashboard/applets/HardDrives/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,6,already-compliant,none
+tlania-system,modules/dashboard/applets/News/index.php,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,2,already-compliant,none
+tlania-system,modules/dashboard/applets/PerformanceGraphic/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,2,4,already-compliant,none
+tlania-system,modules/dashboard/applets/ProcessesStatus/index.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,12,already-compliant,none
+tlania-system,modules/dashboard/applets/System/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-system,modules/dashboard/applets/SystemResources/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,9,already-compliant,none
+tlania-system,modules/dashboard/applets/TelephonyHardware/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,6,already-compliant,none
+tlania-system,modules/dashboard/applets/Voicemails/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,2,4,already-compliant,none
+tlania-system,modules/dashboard/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-system,modules/dashboard/libs/Applet_ReportForExtension.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-system,modules/dashboard/libs/DashboardHelper.class.php,GPL-2.0-only,Copyright (c) 2026 Issabel Foundation,2026-11-15,2026-11-28,5,0,already-compliant,none
+tlania-system,modules/dashboard/libs/paloSantoApplets.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlania-system,modules/dhcp_by_mac/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlania-system,modules/dhcp_by_mac/libs/paloSantoDHCP_Configuration.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-system,modules/dhcp_clientlist/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,modules/dhcp_clientlist/libs/paloSantoDhcpClient.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,modules/dhcp_server/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,6,already-compliant,none
+tlania-system,modules/dhcp_server/libs/paloSantoDHCP.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-system,modules/hardware_detector/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,5,already-compliant,none
+tlania-system,modules/hardware_detector/libs/PaloSantoHardwareDetection.class.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-system,modules/hardware_detector/libs/paloSantoConfEcho.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,6,already-compliant,none
+tlania-system,modules/network_parameters/index.php,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,7,already-compliant,none
+tlania-system,modules/ping/generate.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-system,modules/ping/libs/pingCommand.php,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,3,0,already-compliant,none
+tlania-system,modules/shutdown/index.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,7,already-compliant,none
+tlania-system,modules/time_config/index.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,7,already-compliant,none
+tlania-system,setup/automatic_backup.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,6,already-compliant,none
+tlania-system,setup/installer.php,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,4,already-compliant,none
+tlania-system,setup/paloSantoNetwork.class.php,GPL-2.0-only,Copyright (c) 2021 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,11,already-compliant,none
+tlania-system,setup/usr/sbin/switch_wanpipe_media,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,3,4,already-compliant,none
+tlania-system,setup/usr/sbin/tlania_migration.sh,GPL-2.0-or-later,Copyright (C) 2017 Issabel Foundation,2026-11-15,2026-11-28,8,22,already-compliant,none
+tlania-system,setup/usr/sbin/tlania_migration_fpbx.sh,GPL-2.0-or-later,Copyright (C) 2017 Issabel Foundation,2026-11-15,2026-11-28,6,3,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/backupengine,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,36,22,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/betachannel,GPL-2.0-only,Copyright (c) 2023 Issabel Foundation,2026-11-15,2026-11-28,8,9,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/create_rm_crons,GPL-2.0-only,Copyright (c) 2019 Issabel Foundation,2026-11-15,2026-11-28,4,1,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/dahdiconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,9,5,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/dateconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,7,7,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/dhcpconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,10,10,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/dirspacereport,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,6,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/hardware_detector,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,6,6,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/hdmodelreport,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/migration,GPL-2.0-only,Copyright (c) 2017 Issabel Foundation,2026-11-15,2026-11-28,4,5,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/netconfig,GPL-2.0-only,Copyright (c) 2018 Issabel Foundation; Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,11,already-compliant,none
+tlania-system,setup/usr/share/tlania/privileged/rchkconfig,GPL-2.0-only,Copyright (c) 2006 Palosanto Solutions S. A.; The Initial Developer of the Original Code is PaloSanto Solutions,2026-11-15,2026-11-28,5,5,already-compliant,none
+tlaniaPBX,accountcodepreserve/i18n/es_ES/LC_MESSAGES/accountcodepreserve.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,announcement/i18n/es_ES/LC_MESSAGES/announcement.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,announcement/i18n/hu_HU/LC_MESSAGES/announcement.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 FreePBX",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,announcement/i18n/ja_JP/LC_MESSAGES/announcement.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,announcement/i18n/pt_BR/LC_MESSAGES/announcement.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,announcement/i18n/ru_RU/LC_MESSAGES/announcement.po,GPL-2.0-or-later,Copyright (c) 2006-2011 PostMet Corporation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,announcement/i18n/sv_SE/LC_MESSAGES/announcement.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,announcement/i18n/zh_CN/LC_MESSAGES/announcement.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 FreePBX",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,asterisk-cli/i18n/pt_BR/LC_MESSAGES/asterisk-cli.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,asterisk-cli/i18n/ru_RU/LC_MESSAGES/asterisk-cli.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com; Copyright (C) 2012 PostMet Corporation",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,asterisk-cli/i18n/sv_SE/LC_MESSAGES/asterisk-cli.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010 Mikael Carlsson",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,asteriskinfo/i18n/es_ES/LC_MESSAGES/asteriskinfo.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,7,already-compliant,none
+tlaniaPBX,asteriskinfo/i18n/he_IL/LC_MESSAGES/asteriskinfo.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,asteriskinfo/i18n/pt_BR/LC_MESSAGES/asteriskinfo.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,asteriskinfo/i18n/sv_SE/LC_MESSAGES/asteriskinfo.po,GPL-2.0-or-later,Copyright (C) 2010 Mikael Carlsson,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,backup/i18n/bg_BG/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright 2008, 2009 Chavdar Iliev <chavdar_75@yahoo.com>",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,backup/i18n/es_ES/LC_MESSAGES/backup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,3,8,already-compliant,none
+tlaniaPBX,backup/i18n/fr_FR/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright (C) 2022 Cédric MARTIN, martin.cedric3@gmail.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,backup/i18n/he_IL/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright (C) 2006 Shimi <shimi@shimi.net>, 2006.",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,backup/i18n/hu_HU/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright 2008, 2009 Lónyai Gergely <alephlg@gmail.com>",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,backup/i18n/it_IT/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright 2008, 2009 Francesco Romano <francesco.romano@alteclab.it>",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,backup/i18n/ja_JP/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,backup/i18n/pl/LC_MESSAGES/backup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,backup/i18n/ru_RU/LC_MESSAGES/backup.po,GPL-2.0-or-later,Copyright (c) 2006-2008 PostMet Corporation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,backup/i18n/sv_SE/LC_MESSAGES/backup.po,GPL-2.0-or-later,"Copyright 2008, 2009, 2010 Mikael Carlsson <mickecamino@gmail.com>",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,backup/pt_BR/LC_MESSAGES/backup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-16,2026-11-28,3,1,already-compliant,none
+tlaniaPBX,blacklist/i18n/es_ES/LC_MESSAGES/blacklist.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,9,already-compliant,none
+tlaniaPBX,blacklist/i18n/ja_JP/LC_MESSAGES/blacklist.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,blacklist/i18n/pl/LC_MESSAGES/blacklist.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,blacklist/i18n/pt_BR/LC_MESSAGES/blacklist.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,blacklist/i18n/sv_SE/LC_MESSAGES/blacklist.po,GPL-2.0-or-later,Copyright (C) 2011 Mikael Carlsson,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,bosssecretary/i18n/es_ES/LC_MESSAGES/bosssecretary.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,7,already-compliant,none
+tlaniaPBX,bosssecretary/i18n/pt_BR/LC_MESSAGES/bosssecretary.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,bulkdids/i18n/bg/LC_MESSAGES/bulkdids.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,bulkdids/i18n/bg_BG/LC_MESSAGES/bulkdids.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,bulkdids/i18n/es_ES/LC_MESSAGES/bulkdids.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,bulkdids/i18n/he_IL/LC_MESSAGES/bulkdids.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,bulkdids/i18n/ja_JP/LC_MESSAGES/bulkdids.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,bulkdids/i18n/ru_RU/LC_MESSAGES/bulkdids.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,bulkextensions/i18n/es_ES/LC_MESSAGES/bulkextensions.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,bulkextensions/i18n/he_IL/LC_MESSAGES/bulkextensions.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,bulkextensions/i18n/sv_SE/LC_MESSAGES/bulkextensions.po,GPL-2.0-or-later,"Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER; Copyright 2009 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,callback/i18n/es_ES/LC_MESSAGES/callback.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,callback/i18n/ja_JP/LC_MESSAGES/callback.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,callback/i18n/pt_BR/LC_MESSAGES/callback.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,callback/i18n/sv_SE/LC_MESSAGES/callback.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,callrecording/i18n/es_ES/LC_MESSAGES/callrecording.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,callrecording/i18n/ja_JP/LC_MESSAGES/callrecording.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,callrecording/i18n/pt_BR/LC_MESSAGES/callrecording.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,callwaiting/i18n/es_ES/LC_MESSAGES/callwaiting.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,callwaiting/i18n/he_IL/LC_MESSAGES/callwaiting.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,callwaiting/i18n/pt_BR/LC_MESSAGES/callwaiting.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,callwaiting/i18n/sv_SE/LC_MESSAGES/callwaiting.po,GPL-2.0-or-later,"Copyright (C) 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,cdr/i18n/es_ES/LC_MESSAGES/cdr.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,3,5,already-compliant,none
+tlaniaPBX,cdr/i18n/he_IL/LC_MESSAGES/cdr.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,cdr/i18n/ja_JP/LC_MESSAGES/cdr.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,cdr/i18n/pt_BR/LC_MESSAGES/cdr.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,cdr/i18n/ru_RU/LC_MESSAGES/cdr.po,GPL-2.0-or-later,Copyright (C) 2011 Igor Okunev,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,cdr/i18n/sv_SE/LC_MESSAGES/cdr.po,GPL-2.0-or-later,Copyright (C) 2011 Mikael Carlsson,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,cidlookup/i18n/bg_BG/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,Copyright (C) 2009 Chavdar Iliev <chavdar_75@yahoo.com>,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,cidlookup/i18n/es_ES/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,11,already-compliant,none
+tlaniaPBX,cidlookup/i18n/he_IL/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,Copyright (C) 2006,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,cidlookup/i18n/ja_JP/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,cidlookup/i18n/pt_BR/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,cidlookup/i18n/ru_RU/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,Copyright (c) 2006-2011 PostMet Corporation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,cidlookup/i18n/sv_SE/LC_MESSAGES/cidlookup.po,GPL-2.0-or-later,"Copyright (C) 2009 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,conferences/i18n/bg_BG/LC_MESSAGES/conferences.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 Chavdar Iliev <chavdar_75@yahoo.com>",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,conferences/i18n/es_ES/LC_MESSAGES/conferences.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,11,already-compliant,none
+tlaniaPBX,conferences/i18n/he_IL/LC_MESSAGES/conferences.po,GPL-2.0-or-later,Copyright (C) 2006,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,conferences/i18n/ja_JP/LC_MESSAGES/conferences.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,conferences/i18n/pt_BR/LC_MESSAGES/conferences.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,conferences/i18n/ru_RU/LC_MESSAGES/conferences.po,GPL-2.0-or-later,Copyright (c) 2006-2008 PostMet Corporation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,conferences/i18n/sv_SE/LC_MESSAGES/conferences.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,conferences/i18n/zh_CN/LC_MESSAGES/conferences.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 EdwardBadBoy <zhougongjizhe@163.com>",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,customappsreg/i18n/es_ES/LC_MESSAGES/customappsreg.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,customappsreg/i18n/fr_FR/LC_MESSAGES/customappsreg.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,customappsreg/i18n/he_IL/LC_MESSAGES/customappsreg.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,customappsreg/i18n/pt_BR/LC_MESSAGES/customappsreg.po,GPL-2.0-or-later,"Copyright 2023 Issabel Foundation; Copyright 2009, Marcelo Araujo",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,customappsreg/i18n/sv_SE/LC_MESSAGES/customappsreg.po,GPL-2.0-or-later,"Copyright (C) 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,customcontexts/i18n/bg/LC_MESSAGES/customcontexts.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,customcontexts/i18n/bg_BG/LC_MESSAGES/customcontexts.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,customcontexts/i18n/es_ES/LC_MESSAGES/customcontexts.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,27,already-compliant,none
+tlaniaPBX,customcontexts/i18n/he_IL/LC_MESSAGES/customcontexts.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,customcontexts/i18n/pt_BR/LC_MESSAGES/customcontexts.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-19,2026-11-28,3,3,already-compliant,none
+tlaniaPBX,customerdb/i18n/es_ES/LC_MESSAGES/customerdb.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,customerdb/page.customerdb.php,GPL-2.0-or-later,Copyright (C) 2006 Keith Dowell (snowolfex@yahoo.com),2026-11-15,2026-11-28,5,2,already-compliant,none
+tlaniaPBX,dahdiconfig/i18n/bg/LC_MESSAGES/dahdiconfig.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dahdiconfig/i18n/es_ES/LC_MESSAGES/dahdiconfig.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,4,6,already-compliant,none
+tlaniaPBX,dahdiconfig/i18n/he_IL/LC_MESSAGES/dahdiconfig.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,dahdiconfig/i18n/pt_BR/LC_MESSAGES/dahdiconfig.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/i18n/bg_BG/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,Copyright 2008 FreePBX; Copyright 2009 Chavdar Iliev <chavdar_75@yahoo.com>,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/i18n/es_ES/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,3,8,already-compliant,none
+tlaniaPBX,dashboard/i18n/fr_FR/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,Copyright 2008 FreePBX; Copyright 2009 Jouniaux <c.jouniauxdiv@laposte.net>,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/i18n/he_IL/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/i18n/it_IT/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,Copyright 2008 FreePBX; Copyright 2008 Francesco Romano <francesco.romano@alteclab.it>,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/i18n/pt_BR/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,"Copyright 2023, Issabel Foundation; Copyright 2009, Marcelo Arauj <marcelo.araujo@voffice.com.br>",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,dashboard/i18n/ru_RU/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,Copyright 2008 FreePBX; Copyright (c) 2006-2008 PostMet Corporation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,dashboard/i18n/sv_SE/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,"Copyright 2009, Mikael Carlsson <mickecamino@gmail.com>",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/i18n/zh_CN/LC_MESSAGES/dashboard.po,GPL-2.0-or-later,Copyright 2008 FreePBX; Copyright 2009 EdwardBadBoy <zhougongjizhe@163.com>,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dashboard/phpsysinfo/class.Linux.inc.php,GPL-2.0-or-later,Copyright 2006 phpSysInfo,2026-11-14,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,daynight/i18n/bg_BG/LC_MESSAGES/daynight.po,GPL-2.0-or-later,Copyright (C) 2008 Chavdar Iliev <chavdar_75@yahoo.com>,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,daynight/i18n/es_ES/LC_MESSAGES/daynight.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,13,already-compliant,none
+tlaniaPBX,daynight/i18n/fr_FR/LC_MESSAGES/daynight.po,GPL-2.0-or-later,Copyright (C) 2010 Thomas Gagniere,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,daynight/i18n/he_IL/LC_MESSAGES/daynight.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,daynight/i18n/ja_JP/LC_MESSAGES/daynight.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,daynight/i18n/pt_BR/LC_MESSAGES/daynight.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,daynight/i18n/ru_RU/LC_MESSAGES/daynight.po,GPL-2.0-or-later,Copyright (c) 2006-2009 PostMet Corporation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,daynight/i18n/sv_SE/LC_MESSAGES/daynight.po,GPL-2.0-or-later,"Copyright (C) 2009 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,daynight/i18n/zh_CN/LC_MESSAGES/daynight.po,GPL-2.0-or-later,Copyright (C) 2009 EdwardBadBoy <zhougongjizhe@163.com>,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,dialplaninjection/i18n/es_ES/LC_MESSAGES/dialplaninjection.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,dialplaninjection/i18n/pt_BR/LC_MESSAGES/dialplaninjection.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,dictate/i18n/es_ES/LC_MESSAGES/dictate.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,dictate/i18n/he_IL/LC_MESSAGES/dictate.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,dictate/i18n/ru_RU/LC_MESSAGES/dictate.po,GPL-2.0-or-later,Copyright (C) 2010 PostMet corporaton,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dictate/i18n/sv_SE/LC_MESSAGES/dictate.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,digium_phones/i18n/es_ES/LC_MESSAGES/digium_phones.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-27,2026-11-28,2,0,already-compliant,none
+tlaniaPBX,directory/i18n/es_ES/LC_MESSAGES/directory.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,3,3,already-compliant,none
+tlaniaPBX,directory/i18n/he_IL/LC_MESSAGES/directory.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,directory/i18n/ja_JP/LC_MESSAGES/directory.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,directory/i18n/sv_SE/LC_MESSAGES/directory.po,GPL-2.0-or-later,Copyright (C) 2010 Mikael Carlsson,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,disa/i18n/bg_BG/LC_MESSAGES/disa.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 Chavdar Iliev <chavdar_75@yahoo.com>",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,disa/i18n/es_ES/LC_MESSAGES/disa.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,disa/i18n/he_IL/LC_MESSAGES/disa.po,GPL-2.0-or-later,Copyright (C) 2006,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,disa/i18n/it_IT/LC_MESSAGES/disa.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 Francesco Romano <francesco.romano@alteclab.it>",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,disa/i18n/ja_JP/LC_MESSAGES/disa.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,disa/i18n/pt_BR/LC_MESSAGES/disa.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,disa/i18n/ru_RU/LC_MESSAGES/disa.po,GPL-2.0-or-later,Copyright (c) 2006-2012 PostMet Corporation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,disa/i18n/sv_SE/LC_MESSAGES/disa.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009. 2011 Mikael Carlsson <mickecamino@gmail.com>",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,disa/i18n/zh_CN/LC_MESSAGES/disa.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 EdwardBadBoy <zhougongjizhe@163.com>",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,donotdisturb/i18n/es_ES/LC_MESSAGES/donotdisturb.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,donotdisturb/i18n/he_IL/LC_MESSAGES/donotdisturb.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,donotdisturb/i18n/pt_BR/LC_MESSAGES/donotdisturb.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,donotdisturb/i18n/sv_SE/LC_MESSAGES/donotdisturb.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,dundicheck/i18n/es_ES/LC_MESSAGES/dundicheck.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,dundicheck/i18n/he_IL/LC_MESSAGES/dundicheck.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dynamicfeatures/i18n/es_ES/LC_MESSAGES/dynamicfeatures.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,dynamicfeatures/i18n/pt_BR/LC_MESSAGES/dynamicfeatures.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,dynroute/functions.inc.php,GPL-3.0-or-later,Copyright (C) 2018 Issabel Foundation; Copyright (C) 2009-2014 John Fawcett john@voipsupport.it,2026-11-14,2026-11-28,8,11,already-compliant,none
+tlaniaPBX,dynroute/i18n/dynroute.pot,GPL-3.0-or-later,Copyright (C) 2009-2014 John Fawcett john@voipsupport.it,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,dynroute/i18n/es_ES/LC_MESSAGES/dynroute.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,8,already-compliant,none
+tlaniaPBX,dynroute/i18n/pt_BR/LC_MESSAGES/dynroute.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,dynroute/install.php,GPL-3.0-or-later,Copyright (C) 2009-2014 John Fawcett john@voipsupport.it,2026-11-19,2026-11-28,3,2,already-compliant,none
+tlaniaPBX,dynroute/page.dynroute.php,GPL-3.0-or-later,Copyright (C) 2009-2014 John Fawcett john@voipsupport.it; Copyright 2022 Issabel Foundation,2026-11-15,2026-11-28,6,8,already-compliant,none
+tlaniaPBX,dynroute/uninstall.php,GPL-3.0-or-later,Copyright (C) 2009-2014 John Fawcett john@voipsupport.it,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,extensionsettings/i18n/es_ES/LC_MESSAGES/extensionsettings.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,extensionsettings/i18n/extensionsettings.pot,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,extensionsettings/i18n/he_IL/LC_MESSAGES/extensionsettings.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,extensionsettings/i18n/pt_BR/LC_MESSAGES/extensionsettings.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,fax/i18n/es_ES/LC_MESSAGES/fax.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,9,already-compliant,none
+tlaniaPBX,fax/i18n/fr_FR/LC_MESSAGES/fax.po,GPL-2.0-or-later,Copyright (C) 2010 Thomas Gagniere,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,fax/i18n/he_IL/LC_MESSAGES/fax.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,fax/i18n/ja_JP/LC_MESSAGES/fax.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,fax/i18n/ru_RU/LC_MESSAGES/fax.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com; Copyright (c) 2006-2012 PostMet Corporation",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,fax/i18n/zh_CN/LC_MESSAGES/fax.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,featurecodeadmin/i18n/es_ES/LC_MESSAGES/featurecodeadmin.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,7,already-compliant,none
+tlaniaPBX,featurecodeadmin/i18n/pt_BR/LC_MESSAGES/featurecodeadmin.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,featurecodeadmin/i18n/sv_SE/LC_MESSAGES/featurecodeadmin.po,GPL-2.0-or-later,Copyright (C) 2008 Mikael Carlsson,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,findmefollow/i18n/es_ES/LC_MESSAGES/findmefollow.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-19,2026-11-28,4,14,already-compliant,none
+tlaniaPBX,findmefollow/i18n/fr_FR/LC_MESSAGES/findmefollow.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,findmefollow/i18n/pt_BR/LC_MESSAGES/findmefollow.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-19,2026-11-28,3,1,already-compliant,none
+tlaniaPBX,framework/amp_conf/bin/module_admin,GPL-2.0-or-later,(c) 2006 Greg MacLellan; Copyright 2006-2014 Schmooze Com Inc.,2026-11-14,2026-11-28,6,6,already-compliant,none
+tlaniaPBX,framework/amp_conf/bin/tlaniapbx_setting,GPL-2.0-or-later,(c) 2011 Philippe Lindheimer,2026-11-14,2026-11-28,6,1,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,5,117,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/i18n/ja_JP/LC_MESSAGES/amp.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com",2026-11-21,2026-11-28,4,12,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/i18n/pt_BR/LC_MESSAGES/amp.po,GPL-2.0-or-later,"Copyright 2023, Issabel Foundation; Copyright 2009, Marcelo Araujo, Flavio Eduardo Gonçalves",2026-11-14,2026-11-28,5,17,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/i18n/ro_RO/LC_MESSAGES/amp.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,9,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/i18n/zh_CN/LC_MESSAGES/amp.po,GPL-2.0-or-later,Copyright (C) 2008 EdwardBadBoy,2026-11-21,2026-11-28,2,8,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/gettextinc.php,GPL-2.0-or-later,Copyright (c) 2005 Steven Armstrong <sa at c-area dot ch>; Copyright (c) 2009 Danilo Segan <danilo@kvota.net>,2026-11-14,2026-11-28,3,3,already-compliant,none
+tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/streams.php,GPL-2.0-or-later,"Copyright (c) 2003, 2005, 2006, 2009 Danilo Segan <danilo@kvota.net>.",2026-11-14,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,fw_langpacks/i18n/fr_FR/LC_MESSAGES/fw_langpacks.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,fw_langpacks/i18n/he_IL/LC_MESSAGES/fw_langpacks.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,fw_langpacks/i18n/sv_SE/LC_MESSAGES/fw_langpacks.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,hotelwakeup/i18n/es_ES/LC_MESSAGES/hotelwakeup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,hotelwakeup/i18n/pt_BR/LC_MESSAGES/hotelwakeup.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,hotelwakeup/page.hotelwakeup.php,GPL-2.0-or-later,,2026-11-14,2026-11-28,9,4,already-compliant,none
+tlaniaPBX,iaxsettings/i18n/sv_SE/LC_MESSAGES/iaxsettings.po,AGPL-3.0-or-later,Copyright Philippe Lindheimer (2009); Copyright Bandwidth.com (2009),2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,infoservices/i18n/es_ES/LC_MESSAGES/infoservices.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,infoservices/i18n/he_IL/LC_MESSAGES/infoservices.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,infoservices/i18n/ja_JP/LC_MESSAGES/infoservices.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,infoservices/i18n/pt_BR/LC_MESSAGES/infoservices.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,infoservices/i18n/sv_SE/LC_MESSAGES/infoservices.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,inventorydb/i18n/es_ES/LC_MESSAGES/inventorydb.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-27,2026-11-28,2,0,already-compliant,none
+tlaniaPBX,inventorydb/page.inventorydb.php,GPL-2.0-or-later,Copyright (C) 2006 Richard Neese (r.neese@gmail.com),2026-11-15,2026-11-28,5,3,already-compliant,none
+tlaniaPBX,ivr/i18n/es_ES/LC_MESSAGES/ivr.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,12,already-compliant,none
+tlaniaPBX,ivr/i18n/ja_JP/LC_MESSAGES/ivr.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,ivr/i18n/pt_BR/LC_MESSAGES/ivr.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,ivr/i18n/ru_RU/LC_MESSAGES/ivr.po,GPL-2.0-or-later,Copyright (c) 2006-2008 PostMet Corporation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,ivr/i18n/sv_SE/LC_MESSAGES/ivr.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,languages/i18n/es_ES/LC_MESSAGES/languages.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,languages/i18n/he_IL/LC_MESSAGES/languages.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,languages/i18n/ja_JP/LC_MESSAGES/languages.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,languages/i18n/pt_BR/LC_MESSAGES/languages.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,languages/i18n/sv_SE/LC_MESSAGES/languages.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,logfiles/i18n/bg_BG/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,Copyright (C) 2009 Bandwith.com,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,logfiles/i18n/es_ES/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,10,already-compliant,none
+tlaniaPBX,logfiles/i18n/he_IL/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,logfiles/i18n/ja_JP/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,logfiles/i18n/pt_BR/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,logfiles/i18n/ru_RU/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,logfiles/i18n/sv_SE/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,logfiles/i18n/zh_CN/LC_MESSAGES/logfiles.po,GPL-2.0-or-later,Copyright (C) 2009 FreePBX,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,manager/i18n/es_ES/LC_MESSAGES/manager.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,8,already-compliant,none
+tlaniaPBX,manager/i18n/pt_BR/LC_MESSAGES/manager.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,manager/i18n/ru_RU/LC_MESSAGES/manager.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com; Copyright (c) 2006-2011 PostMet Corporation",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,manager/i18n/sv_SE/LC_MESSAGES/manager.po,GPL-2.0-or-later,Copyright (C) 2011 Mikael Carlsson,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,miscapps/i18n/es_ES/LC_MESSAGES/miscapps.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,miscapps/i18n/fr_FR/LC_MESSAGES/miscapps.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,miscapps/i18n/he_IL/LC_MESSAGES/miscapps.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,miscapps/i18n/pt_BR/LC_MESSAGES/miscapps.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,miscapps/i18n/sv_SE/LC_MESSAGES/miscapps.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,miscdests/i18n/es_ES/LC_MESSAGES/miscdests.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,miscdests/i18n/fr_FR/LC_MESSAGES/miscdests.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,miscdests/i18n/ja_JP/LC_MESSAGES/miscdests.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,miscdests/i18n/pt_BR/LC_MESSAGES/miscdests.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,motif/i18n/bg/LC_MESSAGES/motif.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,motif/i18n/es/LC_MESSAGES/motif.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,motif/i18n/es_ES/LC_MESSAGES/motif.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-27,2026-11-28,2,0,already-compliant,none
+tlaniaPBX,music/i18n/es_ES/LC_MESSAGES/music.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,music/i18n/ja_JP/LC_MESSAGES/music.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,music/i18n/pt_BR/LC_MESSAGES/music.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,music/i18n/sv_SE/LC_MESSAGES/music.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,outroutemsg/i18n/es_ES/LC_MESSAGES/outroutemsg.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,outroutemsg/i18n/he_IL/LC_MESSAGES/outroutemsg.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,outroutemsg/i18n/pt_BR/LC_MESSAGES/outroutemsg.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,outroutemsg/i18n/sv_SE/LC_MESSAGES/outroutemsg.po,GPL-2.0-or-later,"Copyright (C) 2010 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,paging/i18n/es_ES/LC_MESSAGES/paging.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,11,already-compliant,none
+tlaniaPBX,paging/i18n/pt_BR/LC_MESSAGES/paging.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,paging/i18n/sv_SE/LC_MESSAGES/paging.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,parking/i18n/es_ES/LC_MESSAGES/parking.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,parking/i18n/ja_JP/LC_MESSAGES/parking.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,parking/i18n/pt_BR/LC_MESSAGES/parking.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,pbdirectory/i18n/es_ES/LC_MESSAGES/pbdirectory.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,pbdirectory/i18n/he_IL/LC_MESSAGES/pbdirectory.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,pbdirectory/i18n/ja_JP/LC_MESSAGES/pbdirectory.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,pbdirectory/i18n/sv_SE/LC_MESSAGES/pbdirectory.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,phonebook/i18n/es_ES/LC_MESSAGES/phonebook.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,phonebook/i18n/fr_FR/LC_MESSAGES/phonebook.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,phonebook/i18n/pt_BR/LC_MESSAGES/phonebook.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,phonebook/i18n/sv_SE/LC_MESSAGES/phonebook.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,phpagiconf/i18n/es_ES/LC_MESSAGES/phpagiconf.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,phpagiconf/i18n/ja_JP/LC_MESSAGES/phpagiconf.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,phpagiconf/i18n/ru_RU/LC_MESSAGES/phpagiconf.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,phpagiconf/i18n/sv_SE/LC_MESSAGES/phpagiconf.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,phpinfo/i18n/es_ES/LC_MESSAGES/phpinfo.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,phpinfo/i18n/he_IL/LC_MESSAGES/phpinfo.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,phpinfo/i18n/phpinfo.pot,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,phpinfo/i18n/sv_SE/LC_MESSAGES/phpinfo.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,pinsets/i18n/es_ES/LC_MESSAGES/pinsets.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,pinsets/i18n/he_IL/LC_MESSAGES/pinsets.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com; Copyright (C) 2011",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,pinsets/i18n/ja_JP/LC_MESSAGES/pinsets.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,pinsets/i18n/pt_BR/LC_MESSAGES/pinsets.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,pinsets/i18n/sv_SE/LC_MESSAGES/pinsets.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,printextensions/i18n/es_ES/LC_MESSAGES/printextensions.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,printextensions/i18n/he_IL/LC_MESSAGES/printextensions.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,printextensions/i18n/ja_JP/LC_MESSAGES/printextensions.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,printextensions/i18n/pt_BR/LC_MESSAGES/printextensions.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,queuemetrics/i18n/es_ES/LC_MESSAGES/queuemetrics.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,queueprio/i18n/es_ES/LC_MESSAGES/queueprio.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,queueprio/i18n/he_IL/LC_MESSAGES/queueprio.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,queueprio/i18n/ja_JP/LC_MESSAGES/queueprio.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,queueprio/i18n/pt_BR/LC_MESSAGES/queueprio.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,queueprio/i18n/sv_SE/LC_MESSAGES/queueprio.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,queues/i18n/es_ES/LC_MESSAGES/queues.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,23,already-compliant,none
+tlaniaPBX,queues/i18n/fr_FR/LC_MESSAGES/queues.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,queues/i18n/he_IL/LC_MESSAGES/queues.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com; Copyright (C) 2011",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,queues/i18n/ja_JP/LC_MESSAGES/queues.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,queues/i18n/pt_BR/LC_MESSAGES/queues.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,queues/i18n/sv_SE/LC_MESSAGES/queues.po,GPL-2.0-or-later,"Copyright 2009, Mikael Carlsson",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,recordings/i18n/es_ES/LC_MESSAGES/recordings.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,10,already-compliant,none
+tlaniaPBX,recordings/i18n/ja_JP/LC_MESSAGES/recordings.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,recordings/i18n/pt_BR/LC_MESSAGES/recordings.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,recordings/i18n/sv_SE/LC_MESSAGES/recordings.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,restart/i18n/es_ES/LC_MESSAGES/restart.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,restart/i18n/he_IL/LC_MESSAGES/restart.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010, 2011 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,ringgroups/i18n/es_ES/LC_MESSAGES/ringgroups.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,10,already-compliant,none
+tlaniaPBX,ringgroups/i18n/fr_FR/LC_MESSAGES/ringgroups.po,GPL-2.0-or-later,"Copyright (C) 2009 Séverine GUTIERREZ, severine@medialsace.fr",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,ringgroups/i18n/pt_BR/LC_MESSAGES/ringgroups.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,setcid/i18n/es_ES/LC_MESSAGES/setcid.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,setcid/i18n/he_IL/LC_MESSAGES/setcid.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,setcid/i18n/pt_BR/LC_MESSAGES/setcid.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,sipsettings/i18n/sv_SE/LC_MESSAGES/sipsettings.po,AGPL-3.0-or-later,"Copyright 2009, 2011 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,speeddial/i18n/es_ES/LC_MESSAGES/speeddial.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,speeddial/i18n/he_IL/LC_MESSAGES/speeddial.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,speeddial/i18n/ja_JP/LC_MESSAGES/speeddial.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,speeddial/i18n/pt_BR/LC_MESSAGES/speeddial.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,speeddial/i18n/sv_SE/LC_MESSAGES/speeddial.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,superfecta/i18n/es_ES/LC_MESSAGES/superfecta.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,superfecta/page.superfecta.php,GPL-2.0-or-later,,2026-11-16,2026-11-28,4,4,already-compliant,none
+tlaniaPBX,timeconditions/i18n/es_ES/LC_MESSAGES/timeconditions.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,12,already-compliant,none
+tlaniaPBX,timeconditions/i18n/ja_JP/LC_MESSAGES/timeconditions.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,timeconditions/i18n/pt_BR/LC_MESSAGES/timeconditions.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,trunkbalance/agi-bin/sqltrunkbal.php,AGPL-3.0-or-later,Copyright Rob Thomas (2009),2026-11-14,2026-11-28,8,3,already-compliant,none
+tlaniaPBX,trunkbalance/functions.inc.php,GPL-2.0-or-later,,2026-11-14,2026-11-28,5,6,already-compliant,none
+tlaniaPBX,trunkbalance/i18n/es_ES/LC_MESSAGES/trunkbalance.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,trunkbalance/i18n/pt_BR/LC_MESSAGES/trunkbalance.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,tts/i18n/es_ES/LC_MESSAGES/tts.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,tts/i18n/pt_BR/LC_MESSAGES/tts.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,vmblast/i18n/es_ES/LC_MESSAGES/vmblast.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,9,already-compliant,none
+tlaniaPBX,vmblast/i18n/he_IL/LC_MESSAGES/vmblast.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,vmblast/i18n/pt_BR/LC_MESSAGES/vmblast.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,vmblast/i18n/sv_SE/LC_MESSAGES/vmblast.po,GPL-2.0-or-later,"Copyright (C) 2009, 2010, 2011 Mikael Carlsson",2026-11-21,2026-11-28,2,2,already-compliant,none
+tlaniaPBX,voicemail/i18n/es_ES/LC_MESSAGES/voicemail.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,3,14,already-compliant,none
+tlaniaPBX,voicemail/i18n/he_IL/LC_MESSAGES/voicemail.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,voicemail/i18n/ja_JP/LC_MESSAGES/voicemail.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,voicemail/i18n/pt_BR/LC_MESSAGES/voicemail.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,4,already-compliant,none
+tlaniaPBX,voicemail/i18n/sv_SE/LC_MESSAGES/voicemail.po,GPL-2.0-or-later,"Copyright (C) 2009 Mikael Carlsson, mickecamino@gmail.com",2026-11-21,2026-11-28,2,3,already-compliant,none
+tlaniaPBX,weakpasswords/i18n/es_ES/LC_MESSAGES/weakpasswords.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,5,already-compliant,none
+tlaniaPBX,weakpasswords/i18n/he_IL/LC_MESSAGES/weakpasswords.po,GPL-2.0-or-later,"Copyright (C) 2008, 2009, 2010 Bandwith.com",2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,weakpasswords/i18n/pt_BR/LC_MESSAGES/weakpasswords.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
+tlaniaPBX,writequeuelog/i18n/es_ES/LC_MESSAGES/writequeuelog.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,6,already-compliant,none
+tlaniaPBX,writequeuelog/i18n/pt_BR/LC_MESSAGES/writequeuelog.po,GPL-2.0-or-later,Copyright 2023 Issabel Foundation,2026-11-21,2026-11-28,2,1,already-compliant,none
