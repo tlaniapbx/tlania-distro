@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/*
+ * Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ *
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
 // Headless Chromium crawl of the Tlania GUI: logs in, visits every menu id,
 // and records per page console errors/warnings, uncaught page errors, failed
 // same-origin requests, JQMIGRATE warnings (with the calling file:line) and

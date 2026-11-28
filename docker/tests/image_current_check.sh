@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # FX-93: the tlania/pbx:deb13 image is current. Every sibling repository with a debian/ directory
 # (the set docker/deb/build-debs.sh builds) has at least one binary of its source package installed
 # in the image, at a version not older than the top entry of debian/changelog at the repository's

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Headless-Chromium crawl of every Tlania GUI menu (see crawl.js).
 # Usage: DOCKER="sudo docker" gui_browser_test.sh [container] [base-url] [--strict] [--only id1,id2]
 #   container  default tlania-dev-pbx-1 (base https://127.0.0.1:18443);
