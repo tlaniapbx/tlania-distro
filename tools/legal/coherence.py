@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """License coherence check of the Tlania workspace (T20.3, FX-72).
 
 Usage: tools/legal/coherence.py <workspace-root>

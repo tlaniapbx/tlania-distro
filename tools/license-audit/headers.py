@@ -1,3 +1,8 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Header detection and rendering.
 
 Everything works on bytes decoded with ``utf-8``/``surrogateescape`` so any file round-trips byte for

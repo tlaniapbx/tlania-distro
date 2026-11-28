@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Print the release-notes version table from an ISO's packages.tsv.
 
 Usage: version-table.py PACKAGES_TSV [--run RUN_DIR] [--iso ISO --fill NOTES]
