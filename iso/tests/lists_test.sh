@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # lists_test.sh: the installer package lists and names (T17.1a, T17.2).
 #   bash iso/tests/lists_test.sh

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # iso-build.sh: functions shared by iso/build-iso.sh and its tests (T17.1). Sourced, never run.
 #
 # Every function here is pure shell + coreutils + gpgv/gpg + python3, so the tests can drive

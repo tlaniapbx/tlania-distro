@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # docker-over-ssh: stands in for "docker" for the GUI batteries of docker/tests/ (they only use
 # "docker exec [-i] CONTAINER CMD..."), so they run against an installed guest instead of a
 # container: the command runs as root on the host alias tlania-root of the ssh client config

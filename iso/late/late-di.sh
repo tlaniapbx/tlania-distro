@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # late-di.sh: preseed/late_command of the Tlania ISO (T17.2). Runs in the d-i ramdisk (busybox
 # sh) from the extra initrd as /tlania-di/late-di.sh, with the installed system at /target.
 # Every step must succeed: a non-zero exit makes d-i show "Failed to run preseeded command"

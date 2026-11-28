@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # the bash -c bodies below expand on the guest, in the child shell
 # guest-checks.sh: checks of an installed Tlania system (Debian 13), run as root on the guest
 # after the first boot (bash -s over SSH, from lab/qemu-iso-install.sh or by hand: T17.5b). Prints

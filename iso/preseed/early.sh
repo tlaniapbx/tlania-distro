@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # early.sh STAGE: preseed/early_command of the Tlania ISO (T17.2). Runs in the d-i ramdisk
 # (busybox sh) from the extra initrd, as /tlania-di/early.sh.
 #
