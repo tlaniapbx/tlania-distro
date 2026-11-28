@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """T4.10: aggregate the raw outputs into counts and the list of ERROR-level items."""
 import json, os, re, sys
 T = os.environ.get('T') or os.path.join(os.environ.get('TLANIA_LAB') or sys.exit('set TLANIA_LAB to the private lab directory'), 't410')

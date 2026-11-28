@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs inside almalinux:10 with /t = $TLANIA_LAB/t410.
 # Mode php83: AppStream php-cli (8.3). Mode php85: Remi php:remi-8.5 + EPEL ShellCheck.
 set -uo pipefail
