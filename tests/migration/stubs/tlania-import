@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Stub of tlania-import (T18.3, not written yet) for dry runs and shakedowns of the rehearsal
 # harness. It implements only the interface fixed in tests/migration/README.md (options, exit
 # codes, report lines, TLANIA_IMPORT_FAIL_AT) and changes nothing: every item is reported as

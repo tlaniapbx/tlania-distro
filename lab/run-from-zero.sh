@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # run-from-zero.sh: drive one from-zero build in the Proxmox lab from the dev machine (T19.1b).
 # Orchestration only: nothing built here and nothing copied to the builder.
 #

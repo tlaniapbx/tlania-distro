@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # lab/qemu-iso-stages.sh --tests-ref REF (T19.2/T19.3 readiness): the GUI suites (tlania-distro),
 # the real-server battery (tlaniaPBX) and the port knocking sample (tlania-security) can all be

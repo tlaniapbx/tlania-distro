@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # preconditions_test.sh: the checks netinstall/tlania-netinstall.sh makes before it touches the
 # system (T17.4), run as a plain user with stubs; nothing is installed and nothing outside a

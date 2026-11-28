@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2086,SC2046,SC2015,SC2012  # word lists on purpose; ok/bad always return 0
 # Seam install of every Tlania .deb together (T15.5, boxes 1-6), run as root inside a throwaway
 # systemd container started from tlania/base:deb13-clean (destructive: never on a real system).

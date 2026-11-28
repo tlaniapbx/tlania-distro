@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034,SC2317  # check and setup strings are eval'd: the variables and functions they name are used there
 # compare_test.sh: offline self-test of snapshot.sh + compare.sh (T18.5 harness).
 # Two synthetic fake roots (an el10-issabel source and the Debian target an import would leave)

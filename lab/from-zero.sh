@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # from-zero.sh: the whole Tlania release built from zero on the disposable builder VM
 # (T19.1b, S15, A5: clean Debian -> packages from git -> signed repository -> ISO).
 #

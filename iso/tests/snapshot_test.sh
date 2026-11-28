@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in greps
 # snapshot_test.sh: the Debian snapshot rule of iso/build-iso.sh (FX-95). No network, no root, no
 # docker, no OpenPGP key. Needs bash, coreutils (GNU date), awk, python3 (JSON check only).

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2012  # ok/bad always return 0; ls lists only run directories the harness names
 # resilience_battery_log_test.sh: lab/resilience.sh keeps each event's battery evidence (T19.7).
 # lab/qemu-iso-stages.sh writes DIR/battery.log again on every run, so without a copy the detail

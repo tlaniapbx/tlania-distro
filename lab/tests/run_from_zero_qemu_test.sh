@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in fake scripts
 # lab/run-from-zero-qemu.sh (T19.1b on QEMU, L163) against a stand-in for lab/qemu-builder.sh
 # whose "ssh" runs the guest command on this machine (work tree redirected into a temporary

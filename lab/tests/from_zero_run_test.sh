@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
 # lab/from-zero.sh stage runner (T19.1b) with fake stages (TLANIA_FZ_STAGES): stages run in
 # order 1-9; timings.tsv is "stage<TAB>seconds" under a header; a failing stage stops the run

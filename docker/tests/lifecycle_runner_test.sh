@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # check() evaluates its condition text later, in eval
 # docker/lifecycle/run-lifecycle.sh (FX-104) with a stub docker: argument handling, the packages it
 # prepares for the test (siblings, extras, local repository without the packages under test), the

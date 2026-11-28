@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # iso_layout_test.sh ISO NETINST [--lab-key KEYRING]: layout of the Tlania install ISO against
 # the netinst it was remastered from (T17.1c). No root: everything is read with xorriso. Needs xorriso, gpg,
 # gpgv, md5sum, sha256sum, tar, gzip and about twice the ISO size free under $TMPDIR.

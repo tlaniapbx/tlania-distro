@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Tlania .deb build image: Debian 13 "trixie" + the Debian packaging toolchain.
 # Used to build and check the Tlania packages (dpkg-buildpackage, lintian,
 # piuparts), the APT repository (aptly) and the ISO remaster (xorriso).

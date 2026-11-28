@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # guitest_guard.sh: read-only check, as root on a Tlania target after tlania-import, that no
 # GUITEST name the batteries create or delete belongs to imported foreign data (T19.5: "los
 # objetos GUITEST nunca chocan con los datos importados"). The rules are those of the guard of

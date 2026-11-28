@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # compare.sh: before/after comparison of the T18.5 rehearsal, one verdict per path-map item.
 #
 #   compare.sh [options] SRC_SNAPSHOT DST_SNAPSHOT

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # the stand-ins' bodies expand when they run, not here
 # guest_checks_container_test.sh: the container mode of iso/lib/guest-checks.sh (T17.5b), through
 # its test hook TLANIA_GUEST_CHECKS=container (only the container-sensitive rows: no leftover

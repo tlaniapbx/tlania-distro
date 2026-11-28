@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Soak a Tlania guest installed by lab/qemu-iso-install.sh with a low-rate SIPp call generator
 # and sample it every few minutes (T19.7; local QEMU replaces the Proxmox lab, L163).
 #

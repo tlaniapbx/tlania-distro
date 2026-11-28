@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
 # lib.sh: helpers shared by the controller-side scripts of the T18.5 rehearsal harness
 # (rehearse.sh, load_source.sh). Source it, do not run it.

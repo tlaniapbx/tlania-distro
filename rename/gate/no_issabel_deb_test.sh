@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Test of the .deb package gate no_issabel_deb.sh (T15.6).
 #   fixture mode: the committed captures fixtures/deb/text/{clean,planted} (no dpkg-deb needed)
 #   live mode:    builds fixtures/deb/pkg into a .deb at test time, then plants one old name at a

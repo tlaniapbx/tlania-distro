@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Functional GUI test, group A: framework (users, groups, permissions,
 # preferences, session, utilities, registration), system (dashboard, applets,
 # network, DHCP, ping, shutdown, hardware, beta channel, backup/restore,

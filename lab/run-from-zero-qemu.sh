@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # run-from-zero-qemu.sh: one from-zero build (T19.1b) on the local QEMU builder of
 # lab/qemu-builder.sh (L163: QEMU substitutes the Proxmox lab in phase 19). The Proxmox path,
 # with its VMID guard, stays lab/run-from-zero.sh.

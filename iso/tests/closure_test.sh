@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # closure_test.sh: the dependency closure checks of iso/build-iso.sh (T17.1b), on fixtures.
 # No network, no root: tiny .deb files built with dpkg-deb, a local repository, apt in an

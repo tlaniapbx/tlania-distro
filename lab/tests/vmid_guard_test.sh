@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
 # lab_vmid_ok (lab/lib/pve.sh, T19.1b): the hard lab rule "200 <= VMID <= 249", checked by a
 # function, never by eye. The six negative values of the hard rules of

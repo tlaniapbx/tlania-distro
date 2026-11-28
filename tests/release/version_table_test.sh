@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; Markdown backticks in expected text, not command substitution
 # version_table_test.sh: tools/release/version-table.py prints the release-notes version table
 # from an ISO's packages.tsv (counts per origin, key component versions, netinst and snapshot)

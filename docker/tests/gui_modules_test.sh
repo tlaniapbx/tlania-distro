@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Crawl every module of the Tlania web GUI (all entries of /var/www/db/menu.db)
 # logged in as admin, inside the running pbx container, and fail on:
 #   - HTTP status other than 200, or the login form instead of the module,

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build the unattended lab install ISO from the official Debian 13 netinst.
 #
 #   lab/build-preseed-iso.sh --pubkey FILE --root-hash-file FILE --out DIR

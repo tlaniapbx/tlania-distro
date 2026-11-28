@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC1090,SC2034,SC2086,SC2030,SC2031  # ok/bad return 0; literal fake gh bodies; the sourced script reads GP_* set here; $ORDER and $SIB8 are word lists; each subshell exports its own FAKEGH_DIR
 # go_public_test.sh: lab/go-public.sh (T20.6) against a fake `gh` on PATH that serves a small
 # state tree, a fake `curl`, and local bare repositories for the anonymous clone; no network,

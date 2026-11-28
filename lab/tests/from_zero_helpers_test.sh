@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
 # Helpers of lab/lib/from-zero-stages.sh (T19.1b): Debian 13 check, the TOOLCHAIN list read
 # from lab/bootstrap-builder.sh, lab/rc-commits.tsv parsing, the sources.tsv gate, the build

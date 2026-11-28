@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in preseed and postfix fixtures
 # preseed_test.sh [PRESEED]: the ISO preseed (T17.2) and its answers-medium hook.
 #   bash iso/tests/preseed_test.sh            # checks iso/preseed/preseed.cfg

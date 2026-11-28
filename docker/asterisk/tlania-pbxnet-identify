@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Test-only: point the anonymous [sipp-identify] of pjsip_custom.conf at the
 # docker network of this stack. compose.yaml passes PBX_SUBNET to PID 1
 # (systemd), whose services do not inherit it, so read it from /proc/1/environ.

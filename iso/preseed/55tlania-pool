@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # 55tlania-pool: apt-setup generator of the Tlania ISO (T17.2), installed into the d-i
 # ramdisk by early.sh. apt-setup runs its generators in name order; this one runs after
 # 50mirror and before 60local, which adds apt-setup/local0 and local1 (the two pools, D43)

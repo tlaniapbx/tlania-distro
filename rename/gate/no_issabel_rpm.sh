@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Package gate of the Tlania rename (T5.5, S8): fails when a built RPM carries `issabel` (any case)
 # in its file list, scriptlets, triggers, dependencies or header text, except:
 #   - Obsoletes/Provides/Conflicts naming the old packages issabel-*, issabelPBX, elastix-* (D5 upgrade path)

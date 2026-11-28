@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC2317,SC2329  # ok/bad always return 0; literal $run in the sed pattern; stubs called by the cut blocks (SC2317 on shellcheck 0.10, SC2329 on 0.11+)
 # lab/pve-iso-install.sh step 4 summary (found on the lab row of 2026-11-26): the script runs
 # under `set -euo pipefail`, so a summary block whose `grep '^FAIL'` finds nothing (a green

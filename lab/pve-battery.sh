@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # One battery pass on a lab VM from its `installed` snapshot (T19.2, "two passes in a row").
 #
 #   lab/pve-battery.sh VMID --run-dir DIR [--stages "setup 00 01 02 03 04 05 06 11 10 09"]

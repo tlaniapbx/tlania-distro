@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Tlania Debian 13 test base: debian:13 + systemd as PID 1 + the web/DB runtime
 # (apache2 as www-data, php8.4-fpm pool "tlania" as asterisk, MariaDB 11.8).
 # Every deb13 layer builds FROM this one.

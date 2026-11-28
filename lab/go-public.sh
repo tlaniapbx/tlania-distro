@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # go-public.sh: make the Tlania repositories public (T20.6, U7; Actions purge per L161/FX-82).
 #
 #   lab/go-public.sh --check         --token-file PATH [OPTIONS]   read-only table; exit 1 on a blocker

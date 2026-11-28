@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC2086,SC1090,SC1091,SC2031  # ok/bad return 0; literal hook bodies; $REPOS splits; sourced libs in subshells
 # switch_main_test.sh: lab/switch-main.sh (T19.1) against throwaway local bare repositories used
 # as the `official` remote; no network, no real repository is touched.

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # S-ISO spike (T13.3), extended for the production ISO of T17.1/T17.2: install/boot test of a
 # remastered ISO in LOCAL QEMU (throwaway guests under $SPIKE/vm, max 1.5G RAM, no network at
 # all, nothing touches the Proxmox lab). The automated install matrix of Phase 17 is

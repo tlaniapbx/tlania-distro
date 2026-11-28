@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Install the Tlania ISO unattended on a new lab VM and check the result (T17.5c, lab row).
 #
 #   lab/pve-iso-install.sh VMID --run-dir DIR --iso VOLID --answers VOLID

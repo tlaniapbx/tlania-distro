@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # collect_test.sh: repo/collect.sh checks the CI artifacts of the components before publication
 # (T16.3, T16.5). Runs in tlania/deb-build:13 (needs dpkg-buildpackage for the fixtures):
 #   sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" tlania/deb-build:13 \

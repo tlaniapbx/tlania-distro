@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in fixtures and greps
 # lab_key_test.sh: the lab mode of iso/build-iso.sh (--lab-key KEYRING, T19.1b stage 8) and the
 # release pins it must leave alone. No network, no root, no docker: throwaway OpenPGP keys made

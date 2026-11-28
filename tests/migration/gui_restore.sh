@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # gui_restore.sh: T18.5 source (a), camino 1, from the control machine: the T0.6 backupengine tar
 # is pushed to a fresh Tlania target and restored there through the GUI backup module
 # (gui_restore_target.sh), then checked against docs/baseline/vm-2026-11.

@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # A && B || die: die always exits
 # pin-keyring.sh: writes the netinstall trust-anchor pins (FX-52, T20.7) from the published
 # tlania-archive-keyring package itself, so no sum is ever typed by hand.

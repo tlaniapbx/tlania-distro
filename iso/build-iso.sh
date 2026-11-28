@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # build-iso.sh: builds the offline install ISO of Tlania 0.1.0 alpha on Debian 13 (T17.1, D34).
 #
 #   iso/build-iso.sh --repo DIR|URL --out DIR --keys DIR --netinst FILE [options]

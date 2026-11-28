@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # client_test.sh: a clean debian:13 container trusts the published tree only through the keyring
 # named in Signed-By (T16.2 client test, ported from the Phase 8 local trial).
 #

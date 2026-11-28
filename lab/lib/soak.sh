@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
 # lab/lib/soak.sh: the soak and resilience helpers of T19.7, sourced by lab/soak.sh,
 # lab/resilience.sh and tests/install/soak_test.sh. No guest, no network here.

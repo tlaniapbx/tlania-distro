@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs inside the systemd container started by run-lifecycle.sh (as root): prepares what the
 # deb_lifecycle_test.sh needs and runs it. Inputs (environment):
 #   LC_TREE     the repository tree (git archive HEAD), read-only

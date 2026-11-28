@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # upgrade_test.sh: the netinst package list and the base-system upgrade check of
 # iso/build-iso.sh (FX-90, FX-91), on fixtures. No network, no root: tiny .deb files built with
 # dpkg-deb, flat repositories, apt in an unprivileged state tree (apt_root_init).

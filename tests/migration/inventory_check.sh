@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # inventory_check.sh: consistency check of the T18.1 migration contracts (docs/migration/).
 #
 #   1. docs/migration/path-map.tsv: header, 11 columns, unique item ids, handler/owner/mode syntax;

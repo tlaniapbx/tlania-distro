@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # rc-evidence.sh: one line per phase-19 "Verificar" line of the release candidate, read from the
 # run directories the rc rows left behind (T19.8 verifier handoff,
 # docs/release/verify-rc-handoff.md). Reads local files only: no network, no guest, no lab.

@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # qemu-builder.sh: the disposable from-zero builder (T19.1b) as a local QEMU guest (L163: QEMU
 # substitutes the Proxmox lab in phase 19). Same contract as VMID 220: a clean Debian 13 kept as
 # the snapshot "clean", reverted before every run, reached over SSH as root.

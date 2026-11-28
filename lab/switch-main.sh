@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # switch-main.sh: atomic switch of `main` to `debian13` and the rc tag (T19.1, D-L136).
 #
 #   lab/switch-main.sh --check  [OPTIONS]   read-only precheck table; exit 1 on any blocker

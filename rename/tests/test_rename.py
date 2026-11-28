@@ -1,3 +1,8 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Tests for tlania-rename (Phase 5, T5.4) and the source gate (T5.5).
 
 Run: python3 -I -m unittest discover -s tlania-distro/rename/tests -v

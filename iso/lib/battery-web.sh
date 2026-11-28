@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # battery-web.sh: the web.sh helper the real-server battery (tlaniaPBX/tests/real-server/lib.sh)
 # expects in its working directory, for a system installed from the ISO (on the reference VM it
 # was left by the manual install procedure). lab/qemu-iso-stages.sh installs it as
