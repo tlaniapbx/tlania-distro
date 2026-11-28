@@ -381,6 +381,7 @@ path = [
   "docs/legal/CI-COMPLIANCE.md",
   "docs/legal/LICENSE-COMPATIBILITY-MATRIX.md",
   "reports/license-audit/SBOM.spdx",
+  "reports/license-audit/originality-verdicts.csv",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
