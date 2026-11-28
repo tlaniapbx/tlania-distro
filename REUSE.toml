@@ -383,6 +383,7 @@ path = [
   "reports/license-audit/SBOM.spdx",
   "reports/license-audit/originality-verdicts.csv",
   "reports/license-audit/unclear-resolution.csv",
+  "reports/license-audit/inherited-derived-third-party-resolution.csv",
   "tools/license-audit/templates/notice-GPL-2.0-or-later.txt",
   "tools/license-audit/templates/notice-GPL-3.0-or-later.txt",
   "tools/license-audit/templates/original_decided.txt",
