@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/ko return 0
 # licenses_table_test.sh: per-row comparison of tools/legal/header_count.py with the "Headers
 # (files)" column of docs/baseline/licenses.md (T20.5 verifier probe 4).

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """tlania license-audit: classify tracked files, plan header-only changes, report. Dry-run by default.
 
   python3 -I tools/license-audit/audit.py [--config FILE] [--patch-dir DIR] [--report-dir DIR]
