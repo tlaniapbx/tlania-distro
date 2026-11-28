@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # build_inputs_test.sh: the netinst input check of iso/build-iso.sh (T17.1a). No network, no
 # root, no docker: throwaway OpenPGP keys made in a scratch GNUPGHOME stand in for the Debian

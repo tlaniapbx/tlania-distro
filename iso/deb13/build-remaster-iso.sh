@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # S-ISO spike (T13.3): remaster the official Debian 13 netinst into
 # tlania-0.1.0-alpha.1-amd64.iso with a signed on-disc package pool (D34,
 # D43). Prototype for Phase 17; the production builder lives there.

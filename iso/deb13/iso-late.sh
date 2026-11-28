@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # S-ISO spike late script (runs in-target, as root, from preseed
 # late_command). The two signed pool repositories arrive as opaque tars
 # on the media (apt-cdrom walks the whole media and fails on signed

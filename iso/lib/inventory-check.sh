@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # inventory-check.sh: the package inventory of a system installed from the Tlania ISO, checked
 # against the ISO's two package lists (FX-91, FX-90). Runs anywhere with bash and awk (the lab
 # host, no dpkg needed): lab/qemu-iso-install.sh runs it on the guest's saved dpkg-query.txt.

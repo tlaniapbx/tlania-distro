@@ -1,4 +1,8 @@
 #!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # in-target.sh: the part of the Tlania ISO late_command that runs inside the installed system
 # (T17.2), as root through d-i's in-target. Appends to /root/tlania-install.log.
 # TLANIA_IN_TARGET_STEPS (tests only, iso/tests/preseed_test.sh): runs only the named steps

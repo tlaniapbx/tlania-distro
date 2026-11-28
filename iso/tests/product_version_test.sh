@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # product_version_test.sh: the ISO file name and the default release tag of iso/build-iso.sh
 # come from the product version, i.e. the version of the tlania-release package in --repo
 # (FX-61), never from a constant. No network, no root, no docker, no dpkg-deb.
