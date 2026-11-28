@@ -1,0 +1,127 @@
+repo,family,spdx_candidate,file_count,example_path
+tlania-agenda,No header,,51,.github/ci/deb13.sh
+tlania-agenda,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),30,modules/address_book/configs/default.conf.php
+tlania-agenda,Copyright-only (no license text),,3,modules/calendar/themes/default/css/fullcalendar.css
+tlania-agenda,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-asterisk,No header,,36,.github/ci/deb13.sh
+tlania-config_helpers,No header,,26,.github/ci/asroot
+tlania-config_helpers,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-config_helpers,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-control-panel,No header,,59,.github/ci/asroot
+tlania-control-panel,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),13,control_panel/configs/default.conf.php
+tlania-control-panel,MIT,MIT,2,control_panel/themes/default/js/ember-1.5.1.min.js
+tlania-control-panel,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-control-panel,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-distro,No header,,578,.github/ISSUE_TEMPLATE/bug_report.md
+tlania-distro,Copyright-only (no license text),,19,docs/baseline/vm-2026-11/handmade.md
+tlania-distro,GPL version unspecified,,4,rename/gate/keep.txt
+tlania-distro,AGPL-3.0-or-later,AGPL-3.0-or-later,3,tools/legal/coherence.py
+tlania-distro,GPL-2.0/3.0 mixed text,,2,odd/tasks/tlania-distro/phase-01-governance-repos.md
+tlania-distro,Apache-2.0,Apache-2.0,1,docker/tests/browser/package-lock.json
+tlania-distro,MIT,MIT,1,docker/tests/browser/vendor/jquery-migrate-3.6.0.js
+tlania-distro,LGPL,LGPL-2.1/3.0 (check text),1,docs/baseline/vm-2026-11/closure.md
+tlania-distro,CC,CC-* (check),1,docs/images/icons/ATTRIBUTION.md
+tlania-distro,BSD,BSD-2/3-Clause (check),1,lab/tests/qemu_builder_test.sh
+tlania-distro,AGPL-3.0-only (or unspecified),AGPL-3.0-only (check),1,odd/tasks/tlania-debian13/board.md
+tlania-distro,GPL-2.0-only,GPL-2.0-only,1,rename/inventory/allowlist_vendored.txt
+tlania-email_admin,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),118,modules/antispam/configs/default.conf.php
+tlania-email_admin,No header,,116,.github/ci/asroot
+tlania-email_admin,GPL version unspecified,,3,setup/usr/share/tlania/libs/email/cyradm.php
+tlania-email_admin,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-endpointconfig2,No header,,123,.github/ci/deb13.sh
+tlania-endpointconfig2,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),63,modules/endpoint_configurator/configs/default.conf.php
+tlania-endpointconfig2,MIT,MIT,3,modules/endpoint_configurator/themes/default/js/ember-1.5.1.min.js
+tlania-endpointconfig2,Copyright-only (no license text),,2,tests/no_external_endpoints_test.sh
+tlania-endpointconfig2,GPL version unspecified,,2,tests/no_issabel/keep.txt
+tlania-extras,No header,,26,.github/ci/asroot
+tlania-extras,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),18,modules/meet/configs/default.conf.php
+tlania-extras,MIT,MIT,1,modules/meet/themes/default/css/jquery-te-1.4.0.css
+tlania-extras,GPL-2.0-or-later,GPL-2.0-or-later,1,modules/meet/themes/default/js/jquery-te-1.4.0.min.js
+tlania-extras,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-extras,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-firstboot,No header,,31,.github/ci/asroot
+tlania-firstboot,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-firstboot,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-firstboot,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),1,tlania-admin-passwords
+tlania-framework,No header,,556,.github/ci/asroot
+tlania-framework,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),213,additionals/usr/bin/search_ami_admin_pwd
+tlania-framework,GPL-3.0-or-later,GPL-3.0-or-later,83,framework/html/pbxapi/controllers/alldestinations.php
+tlania-framework,LGPL,LGPL-2.1/3.0 (check text),50,framework/html/libs/js/jscalendar/calendar-setup.js
+tlania-framework,Copyright-only (no license text),,49,additionals/usr/sbin/tlania-helper
+tlania-framework,MIT,MIT,41,framework/html/libs/font-icons/font-awesome/css/font-awesome.css
+tlania-framework,GPL version unspecified,,8,framework/html/libs/js/jquery/VERSION
+tlania-framework,OFL,OFL-1.1,4,framework/html/themes/farsi_rtl/css/rtl.css
+tlania-framework,GPL-2.0/3.0 mixed text,,3,framework/html/pbxapi/lib/matrix.php
+tlania-framework,BSD,BSD-2/3-Clause (check),2,framework/html/libs/JSON.php
+tlania-framework,CC,CC-* (check),2,framework/html/themes/tania2/images/tania/icons/ATTRIBUTION.md
+tlania-framework,GPL-2.0-or-later,GPL-2.0-or-later,1,framework/html/libs/js/jquery/jquery-upl-blockUI.js
+tlania-geoip,No header,,18,.github/ci/deb13.sh
+tlania-geoip,Copyright-only (no license text),,2,tests/no_external_endpoints_test.sh
+tlania-geoip,ISC,ISC,1,setup/src/geoip-csv-to-dat.cpp
+tlania-geoip,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-my_extension,No header,,29,.github/ci/asroot
+tlania-my_extension,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),11,modules/myex_config/configs/default.conf.php
+tlania-my_extension,Copyright-only (no license text),,3,modules/myex_config/themes/default/css/bootstrap-select.css
+tlania-my_extension,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-packetbl,No header,,36,.github/ci/deb13.sh
+tlania-packetbl,GPL-2.0-or-later,GPL-2.0-or-later,5,config.guess
+tlania-packetbl,BSD,BSD-2/3-Clause (check),2,aclocal.m4
+tlania-packetbl,Copyright-only (no license text),,2,configure
+tlania-packetbl,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-pbx,No header,,349,.github/ci/deb13.sh
+tlania-pbx,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),144,modules/asterisk_cli/configs/default.conf.php
+tlania-pbx,LGPL,LGPL-2.1/3.0 (check text),16,modules/qr_batch/libs/phpqrcode/bindings/tcpdf/qrcode.php
+tlania-pbx,MIT,MIT,5,modules/monitoring/themes/default/js/3_datatables.min.js
+tlania-pbx,Copyright-only (no license text),,5,modules/monitoring/themes/default/js/amplitude.min.js
+tlania-pbx,GPL version unspecified,,2,tests/no_issabel/keep.txt
+tlania-pbx,BSD,BSD-2/3-Clause (check),1,modules/monitoring/themes/default/js/2_vfs_fonts.js
+tlania-pbx,Apache-2.0,Apache-2.0,1,modules/monitoring/themes/default/js/vfs_fonts.LICENSE.txt
+tlania-portknock,No header,,16,.github/ci/deb13.sh
+tlania-portknock,GPL-2.0/3.0 mixed text,,1,tests/check-packaging.sh
+tlania-portknock,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-portknock,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-prosody-auth,No header,,22,.github/ci/asroot
+tlania-prosody-auth,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),1,setup/usr/share/tlania/privileged/prosodygroup
+tlania-prosody-auth,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-prosody-auth,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-release,No header,,29,.github/ci/asroot
+tlania-release,GPL-3.0-or-later,GPL-3.0-or-later,1,src/branding-README.md
+tlania-reports,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),224,modules/asterisk_log/configs/default.conf.php
+tlania-reports,No header,,120,.github/ci/deb13.sh
+tlania-reports,MIT,MIT,11,modules/cdrreport/themes/default/js/3_datatables.min.js
+tlania-reports,BSD,BSD-2/3-Clause (check),3,modules/cdrreport/themes/default/js/2_vfs_fonts.js
+tlania-reports,Apache-2.0,Apache-2.0,3,modules/cdrreport/themes/default/js/vfs_fonts.LICENSE.txt
+tlania-reports,GPL version unspecified,,3,tests/no_issabel/keep.txt
+tlania-reports,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-security,No header,,146,.github/ci/deb13.sh
+tlania-security,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),129,modules/sec_accessaudit/configs/default.conf.php
+tlania-security,MIT,MIT,6,modules/sec_rules/themes/default/css/select.dataTables.LICENSE.txt
+tlania-security,Copyright-only (no license text),,4,modules/sec_rules/themes/default/js/dataTables.buttons.min.js
+tlania-security,GPL version unspecified,,2,tests/no_issabel/keep.txt
+tlania-sounds-es-mx,No header,,16,.github/ci/deb13.sh
+tlania-sounds-es-mx,Copyright-only (no license text),,1,tests/no_external_endpoints_test.sh
+tlania-sounds-es-mx,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-storage,No header,,30,.github/ci/deb13.sh
+tlania-storage,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),6,modules/storage/configs/default.conf.php
+tlania-storage,Copyright-only (no license text),,2,modules/storage/themes/default/js/jquery1.facebox.js
+tlania-storage,GPL version unspecified,,1,tests/no_issabel/keep.txt
+tlania-system,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),365,modules/applet_admin/configs/default.conf.php
+tlania-system,No header,,157,.github/ci/asroot
+tlania-system,MIT,MIT,5,modules/backup_restore/themes/default/css/jquery-filestyle.css
+tlania-system,Copyright-only (no license text),,3,modules/backup_restore/themes/default/js/jquery1.facebox.js
+tlania-system,GPL version unspecified,,3,modules/backup_restore/themes/default/js/jquery2.javascript.js
+tlania-system,GPL-2.0-or-later,GPL-2.0-or-later,3,setup/usr/sbin/tlania_migration.sh
+tlaniaPBX,No header,,904,.github/ci/asroot
+tlaniaPBX,Copyright-only (no license text),,395,announcement/functions.inc.php
+tlaniaPBX,GPL-2.0-or-later,GPL-2.0-or-later,374,accountcodepreserve/i18n/es_ES/LC_MESSAGES/accountcodepreserve.po
+tlaniaPBX,GPL-3.0-or-later,GPL-3.0-or-later,66,announcement/module.xml
+tlaniaPBX,MIT,MIT,27,backup/assets/js/views/jquery.jstree.LICENSE.txt
+tlaniaPBX,AGPL-3.0-only (or unspecified),AGPL-3.0-only (check),15,debian/rules
+tlaniaPBX,GPL-2.0-only,GPL-2.0-only,10,accountcodepreserve/functions.inc.php
+tlaniaPBX,BSD,BSD-2/3-Clause (check),10,framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php
+tlaniaPBX,AGPL-3.0-or-later,AGPL-3.0-or-later,8,callforward/module.xml
+tlaniaPBX,GPL version unspecified,,8,dahdiconfig/assets/js/jquery.form.js
+tlaniaPBX,LGPL,LGPL-2.1/3.0 (check text),4,framework/amp_conf/agi-bin/phpagi.php
+tlaniaPBX,"GPL-2.0-only (Issabel/Elastix ""(GPL) Version 2"" header)",GPL-2.0-only (legal review: non-standard grant wording),3,tts/functions.inc.php
+tlaniaPBX,GPL-2.0/3.0 mixed text,,2,digium_phones/module.xml
+tlaniaPBX,CC,CC-* (check),1,docs/images/icons/ATTRIBUTION.md
