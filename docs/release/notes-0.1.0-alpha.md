@@ -167,6 +167,10 @@ Corregido antes de la publicación, con efecto visible para quien usa el sistema
 | Actualizaciones: `apt-listchanges` sin red | `apt-listchanges` ya no descarga cada hora los registros de cambios de los paquetes desde el servidor de Debian (`metadata.ftp-master.debian.org`); al actualizar sigue mostrando los registros de cambios y las novedades que traen los paquetes (`tlania-release` 0.1.0~alpha3) |
 | Teléfonos: menús en el idioma del sistema | Los menús que muestran los teléfonos aprovisionados (servicio XML de la agenda y los servicios del teléfono) usan el idioma configurado en el sistema, con el inglés como respaldo; antes salían siempre en inglés (`tlania-endpointconfig2` 5.0.0.23 y 5.0.0.24) |
 | Instalación de módulos con MariaDB en marcha | Si MariaDB ya está en marcha cuando se instalan los módulos (instalación sobre un sistema en marcha), el SQL de un módulo que da permisos a la cuenta `asteriskuser` queda en cola hasta que el primer arranque crea esa cuenta, y se aplica entonces. Antes la instalación de `tlania-pbx` (conferencias) se deshacía y los módulos que dependen de su menú, como `tlania-control-panel`, quedaban pendientes para siempre (`tlania-framework` 5.0.0.49) |
+| Webmail: actualización de Roundcube | Una actualización de Roundcube desde Debian (`roundcube-core`) ya no deja `dpkg` a medio configurar: antes su script de instalación fallaba ("Unsupported database driver") y cada `apt-get` posterior terminaba con error. `tlania-email-admin` registra la base de datos del webmail en la configuración de dbconfig-common, también cuando Roundcube y `tlania-email-admin` se instalan en la misma ejecución de apt, y la contraseña del webmail ya no aparece en una línea de comandos. En un sistema afectado: instale `tlania-email-admin` 5.0.0.38 y ejecute `sudo dpkg --configure -a` (`tlania-email-admin` 5.0.0.37 y 5.0.0.38) |
+| Buzón de voz por SOAP | Las llamadas SOAP del buzón de voz (WSDL, con y sin autenticación) ya no devuelven el error HTTP 500 causado por un error fatal de PHP 8; las cinco operaciones responden con las mismas formas de antes (`tlania-pbx` 5.0.0.26) |
+| Instalación nueva sin extensiones ni usuarios | Las páginas de reinicio de teléfonos, día/noche, gestión de usuarios, colas, teléfonos Digium, PIN de las rutas salientes y el tablero ya no escriben avisos de PHP ni fallan (TypeError) cuando todavía no hay dispositivos ni usuarios; cada recarga de la configuración tampoco (`tlaniapbx` 2.12.0.47 y 2.12.0.48) |
+| Instalación de paquetes: bases de datos | `tlania-dbprocess`, `tlania-menumerge` y `tlania-menuremove`, que se ejecutan al instalar, actualizar o quitar un módulo, ya no crean bases de datos vacías de `root` cuando falta una; antes una base vacía podía tomarse por una existente y dejar sin crear las tablas del módulo (`tlania-framework` 5.0.0.55) |
 | Interfaz web en español | Más páginas traducidas al español: inicio de sesión, doble factor, asistente y notificaciones; tablero, respaldos y canal beta; extensiones, usuarios, dispositivos, troncales, rutas, buzón de voz, DAHDI, reportes de llamadas, sígueme, directorio, respaldo de la PBX y otros módulos de la PBX; cuentas y dominios de correo; firewall, lista blanca y fail2ban; calendario y libreta de direcciones; configurador de teléfonos (`tlania-framework` 5.0.0.50, `tlania-system` 5.0.0.43, `tlania-pbx` 5.0.0.24, `tlaniapbx` 2.12.0.43 a 2.12.0.46, `tlania-email-admin` 5.0.0.31, `tlania-security` 5.0.0.25, `tlania-agenda` 5.0.0.16, `tlania-endpointconfig2` 5.0.0.23). Algunos textos siguen en inglés |
 
 **Historial de los repositorios.** Antes de publicarlos, el historial de git de los 23 repositorios
@@ -195,6 +199,14 @@ construida con el código actual; no cuentan como resultado de la versión:
 | Instalación UEFI con la CPU del equipo anfitrión del laboratorio | Comprobaciones del sistema instalado y páginas web sin fallos |
 | Instalación sin red | `apt` instala desde los repositorios del disco sin red; encontró el reinicio en bucle de XMPP corregido en [Correcciones de última hora](#correcciones-de-última-hora) |
 | Salida de red con la batería completa | Ninguna consulta DNS a nombres de Issabel; encontró dos consultas a terceros (filtro antispam y `apt-listchanges`), ya corregidas en los paquetes; falta repetir el ensayo con ellos |
+
+La primera versión candidata (rc1) se probó en el laboratorio y en QEMU: la construcción desde
+cero dos veces con el mismo resultado, la instalación en dos máquinas virtuales del laboratorio
+con dos pasadas de las baterías, la migración desde Issabel y cuatro filas de CPU del laboratorio
+más una de QEMU salieron sin fallos. Las comprobaciones diferidas y la actualización con `apt`
+encontraron tres defectos, corregidos en la segunda versión candidata (rc2; ver
+[Correcciones de última hora](#correcciones-de-última-hora)); las pruebas de rc2 están en curso.
+La prueba de 24 horas con llamadas corre el generador de llamadas en el mismo sistema probado.
 
 El resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
 x86-64-v1 e instalación desde una memoria USB.
@@ -260,6 +272,9 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   hicieron en QEMU; la fila en un procesador físico x86-64-v2 está en curso en el laboratorio (ver
   [Cómo se probó](#cómo-se-probó)). No se ha probado un procesador físico x86-64-v1 y no se ha hecho
   ninguna llamada a la red telefónica pública.
+- **Prueba de 24 horas de esta versión:** el generador de llamadas SIPp corrió en el mismo sistema
+  probado, no en otra máquina; su memoria y su CPU cuentan en las muestras y las llamadas no
+  cruzaron una red entre dos equipos.
 - **Rollback de la importación:** `tlania-import --rollback` solo restaura la tabla `inet tlania` de
   nftables; las reglas de otros programas que cambien entre la importación y el rollback no vuelven
   a su estado anterior.

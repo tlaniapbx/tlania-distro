@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 30 | 87 | 34.5 | 57 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 53 | 87 | 60.9 | 34 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 592 | 700 | 84.6 | 108 |
+| all | | 55 | 615 | 700 | 87.9 | 85 |
 
-Totals: 55 tasks, 700 checkboxes, 592 done.
+Totals: 55 tasks, 700 checkboxes, 615 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,23 +29,13 @@ Totals: 55 tasks, 700 checkboxes, 592 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 30/87 (34.5%), 57 open
+## Phase 19: 53/87 (60.9%), 34 open
 
 - Etiqueta `tlania-0.1.0-alpha.3-rc1` (anotada) en los 22 repositorios; `lab/rc-co
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
 - Evaluación de gentle-ai con `--escalate-item 3` sobre el commit de tlania-distro
 - Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run lis
 - RED primero: `lab/tests/vmid_guard_test.sh` (los seis valores negativos de las r
-- `lab/from-zero.sh` etapa 1 `preflight`: Debian 13 confirmado a partir de `/etc/o
-- Etapa 2 `bootstrap`: `lab/bootstrap-builder.sh` (T13.2) instala las herramientas
-- Etapa 3 `clone`: los otros 21 repositorios en la etiqueta de la rc; `sources.tsv
-- Etapa 4 `fetch`: tarballs de upstream (Asterisk 24.x, sonidos, el snapshot de DA
-- Etapa 5 `build`: cada repositorio mediante `.github/ci/deb13.sh` en orden de dep
-- Etapa 6 `repo`: clave de firma desechable solo para el laboratorio generada en e
-- Etapa 7 `seam`: `apt-get install tlania` desde ese repositorio en un chroot limp
-- Etapa 8 `iso`: `iso/build-iso.sh` (T17.1) contra el repositorio de la etapa 6; I
-- Etapa 9 `report`: `timings.tsv` (etapa, segundos), `from-zero.log`, nombres de D
-- La ISO va del constructor al almacenamiento de ISO del laboratorio (receta §4, o
 - Comprobación de reproducibilidad `lab/compare-rc.sh`: nombres y versiones de paq
 - Evaluación de gentle-ai con `--escalate-item 5`
 - Verificar: la ejecución repetida una vez más desde `clean` da el mismo resultado
@@ -54,30 +44,17 @@ Totals: 55 tasks, 700 checkboxes, 592 done.
 - Comprobaciones del invitado, páginas, func A/B: los números de la línea base fun
 - Batería `vm.sh` portada a la VM del laboratorio (`VM=<lab ip> PSTN=0`), orden de
 - Las mismas suites en la VM 202 (desatendida); ambos conjuntos de resultados escr
-- Verificaciones diferidas heredadas de la Fase 3 (Noticias sin conexión, páginas 
 - Verificar: ambas VM muestran cada línea de resumen esperada con FAIL=0 dos veces
-- Instalación y primer arranque sin ninguna red (VM 203, enlace de `net0` desactiv
-- Resultado sin conexión: comprobaciones del invitado FAIL=0, marcadores del prime
 - La captura de DNS incluye una consulta de control (demuestra que la captura func
-- `apt upgrade` desde la suite testing de staging en la VM instalada (un paquete r
-- Verificar: existen los tres archivos de resultados y cada uno nombra su VMID y s
 - VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
 - Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/lín
 - Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retenció
 - Verificar: la línea de resultado y las salidas de sus comandos están en `docs/de
-- El ensayo de la Fase 18 repetido contra la instalación de la ISO de la rc (fuent
-- Destino = una VM nueva instalada desde la ISO de T19.1b, snapshot `installed`; i
-- Batería después de la importación: páginas 84/0 y etapas `02 03 05 06 11 10`; lo
-- Verificar: el sha256 del tarball de exportación es el producido en T18.5 (las fu
 - Tabla en `docs/installer/results.md`: modelo y nivel de la CPU del anfitrión Pro
-- Filas del laboratorio: tipos de CPU de VM `host`, `Nehalem`, `qemu64` (VM 206-20
-- Verificar: la tabla distingue las filas de hardware real (laboratorio) de las fi
 - Prueba de resistencia de 24 h en la VM del laboratorio con un generador de llama
 - Generador en su propia VM/CT del laboratorio, solo contra extensiones GUITEST (s
 - Regla de aprobación escrita antes de la ejecución (supuesto): RSS medio de las ú
-- Reinicio ×3, simulación de corte de energía (reset de la VM) en reposo: los serv
-- Respaldo desde la GUI → restauración en una segunda VM nueva → batería; los usua
 - Verificar: `soak.tsv` tiene ≥ 280 muestras y la regla de aprobación se evalúa co
 - Verificador independiente: todo el documento de la funcionalidad, las etiquetas 
 - El traspaso contiene: el índice hasta `## Log`, la base `el10-final..tlania-0.1.
