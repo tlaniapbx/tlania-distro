@@ -372,3 +372,16 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Original Tlania documents and reports written for the license compliance work (S6: new original
+# files of tlania-distro, whose code is GPL-3.0-or-later; the repo holds no GPL-2.0-only code in these
+# files). CI-COMPLIANCE.md quotes SPDX identifiers as examples, so it needs "override".
+[[annotations]]
+path = [
+  "docs/legal/CI-COMPLIANCE.md",
+  "docs/legal/LICENSE-COMPATIBILITY-MATRIX.md",
+  "reports/license-audit/SBOM.spdx",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
