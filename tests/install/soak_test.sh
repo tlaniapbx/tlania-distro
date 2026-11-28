@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in stand-in scripts and greps
 # soak_test.sh: the soak and resilience harness of T19.7 (lab/soak.sh, lab/resilience.sh,
 # lab/lib/soak.sh, lab/lib/soak-sample.sh) with stand-ins, without a guest.

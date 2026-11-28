@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # publish_test.sh: repo/publish.sh builds a signed APT tree with aptly (T16.2, T16.5).
 #
 # Runs in tlania/deb-build:13 as the unprivileged build user:

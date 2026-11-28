@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # rotation_test.sh: what the routine key rotation of docs/release/key-rotation.md relies on
 # (T16.3), with throwaway keys only. Runs in tlania/deb-build:13 as the build user:
 #   sudo docker run --rm -v "$PWD:/src/tlania-distro:ro" tlania/deb-build:13 \
