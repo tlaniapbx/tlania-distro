@@ -41,6 +41,43 @@ history is trusted (`repos.<name>.trust_history`). The license of C files is `GP
 the repository contains `GPL-2.0-only` code (then `blocked: needs-license-decision`), or set
 `original_license` per repository.
 
+## Decisions workflow (S20)
+
+Header-less files that only Tlania ever committed are class C, but in a repo that holds
+`GPL-2.0-only` code they stay `blocked: needs-license-decision`. A verdict file per repo unlocks them:
+
+```
+<DIR>/<repo-dir-name>.verdict.tsv      # TSV, header: path<TAB>verdict<TAB>evidence<TAB>upstream_path
+```
+
+`verdict` is `ORIGINAL`, `INHERITED` or `UNCLEAR` (case-insensitive; anything else is an error, exit 2).
+Rules (without `--decisions` nothing changes):
+
+- Only a file that is currently C, header-less and blocked by `needs-license-decision` is looked up, by exact path.
+  `ORIGINAL` makes it eligible; `INHERITED` / `UNCLEAR` keep it blocked with reason `inherited-upstream` /
+  `originality-unclear` (category L, reported, never patched). A path with no row stays blocked, a row for any
+  other path is ignored (counted as `ignored-rows`), a path listed twice with different verdicts is `UNCLEAR`.
+- The header is `templates/original_decided.txt`: the Tlania banner, `Based on Issabel 5` only for repos in
+  `issabel_derived_repos`, `Copyright (C)` and `SPDX-FileCopyrightText` with the years of the first and last
+  Tlania commit, the short notice of the license, and `SPDX-License-Identifier:` = config key
+  `decided_original_license` (`GPL-2.0-or-later`; notice in `templates/notice-<id>.txt`, a license with no
+  notice template blocks the file). That identifier is used only for files unlocked this way. Placement follows
+  the usual per-language rules; the block stays contiguous and directly against any existing leading comment,
+  so the `Based on Issabel 5` line sits in the first comment block (repo gate `no_issabel_check.py`).
+  Formats without comments get a `.license` sidecar with the same identifier.
+- `validate.py` checks the unlocked change like every other (pure comment insertion, token comparison S18,
+  notices preserved, no duplicate header) and also that the inserted identifier equals the decided one.
+- The second run finds the Tlania header and plans 0 changes.
+
+```
+python3 -I tools/license-audit/audit.py --decisions /path/to/verdicts --patch-dir /tmp/p REPO        # dry-run
+python3 -I tools/license-audit/audit.py --decisions /path/to/verdicts --apply REPO                  # writes, never commits
+```
+
+Holder extraction: a `(c)` line counts as a copyright holder only when a year, or a capitalized name and a
+year within 12 characters, follows it; `Copyright` and `©` lines are holders as before (a list item such as
+`(c) commit count per ref unchanged; ...` is not).
+
 ## Modules
 
 `audit.py` CLI and planning, `classify.py` categories, `provenance.py` git history (renames followed

@@ -42,6 +42,7 @@ class FileRecord:
     other_commits: int = 0
     problems: list = field(default_factory=list)
     sha1: str = None
+    decision: str = None      # verdict from --decisions (ORIGINAL | INHERITED | UNCLEAR), when one applied
     info: object = field(default=None, repr=False)
     prov: object = field(default=None, repr=False)
 
@@ -52,6 +53,7 @@ class FileRecord:
             "eligible": self.eligible, "language": self.lang, "first_tlania": self.first_tlania,
             "last_tlania": self.last_tlania, "tlania_commits": self.tlania_commits,
             "other_commits": self.other_commits, "problems": self.problems,
+            **({"decision": self.decision} if self.decision else {}),
         }
 
 

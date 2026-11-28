@@ -234,7 +234,10 @@ class HeaderInfo:
 NOTICE_RX = re.compile(r"copyright\s*(?:\(c\)|\u00a9|:|\d)|\(c\)\s*\d|\u00a9|SPDX-|licensed\s+under|warranty|general\s+public\s+licen|"
                        r"permission\s+is\s+hereby|permission\s+to\s+use|redistribution\s+and\s+use|"
                        r"license\s+file\s+inside|all\s+rights\s+reserved", re.I)
-_HOLDER = re.compile(r"^\s*(?:@copyright\s+|copyright\b|\(c\)|\u00a9|the\s+initial\s+developer\s+of\s+the\s+original\s+code\s+is\b)", re.I)
+# "(c)" alone is not a holder marker (it also numbers list items): it needs a year, or a capitalized
+# name with a year within 12 characters, right after it. "Copyright" and the (c) sign need nothing more.
+PAREN_C = r"\(c\)(?=\s*(?:\d{4}|(?-i:[A-Z])[^\d]{0,11}\d{4}))"
+_HOLDER = re.compile(r"^\s*(?:@copyright\s+|copyright\b|" + PAREN_C + r"|\u00a9|the\s+initial\s+developer\s+of\s+the\s+original\s+code\s+is\b)", re.I)
 _HOLDER_NOT = re.compile(r"^\s*copyright\s+(?:notice|holders?|owners?|law|statement|and\s+permission)|^\s*copyright\s*$", re.I)
 _MARK_IN = re.compile(r"^\s*(?:/\*+|\*+(?!/)|//+|#+|;+|--+|<!--|\{\*)\s?")
 _MARK_OUT = re.compile(r"\s*(?:\*/|-->|\*\})\s*$")
@@ -442,6 +445,9 @@ def _expand(template, values):
         if line == "{original_holders}":
             out.extend(values.get("original_holders") or [])
             continue
+        if line == "{license_notice}":
+            out.extend(values.get("license_notice") or [])
+            continue
         names = re.findall(r"\{(\w+)\}", line)
         if any(not values.get(n) for n in names):
             continue
@@ -492,6 +498,21 @@ def render_modified(lang, nl, holders, license, years, first, last, identity, is
 def render_original(lang, nl, license, years, identity):
     values = dict(author_name=identity[0], author_email=identity[1], years=years, license=license)
     return _wrap(lang, _expand(_load_template("original.txt"), values), nl)
+
+
+def _notice_lines(license):
+    name = "notice-%s.txt" % license
+    if not re.fullmatch(r"[A-Za-z0-9.+-]+", license or "") or not os.path.isfile(os.path.join(TEMPLATE_DIR, name)):
+        raise HeaderError("no short notice template for license %r" % license)
+    return _load_template(name)
+
+
+def render_decided_original(lang, nl, license, years, identity, issabel_derived=False):
+    """Original-Tlania header for a file unlocked through --decisions (S20): banner, optional Issabel
+    line, copyright, the short notice that matches ``license``, SPDX tags."""
+    values = dict(based_on="Based on Issabel 5" if issabel_derived else None, author_name=identity[0],
+                  author_email=identity[1], years=years, license=license, license_notice=_notice_lines(license))
+    return _wrap(lang, _expand(_load_template("original_decided.txt"), values), nl)
 
 
 def render_sidecar(license, years, identity):

@@ -1,0 +1,11 @@
+Tlania PBX
+Open Source IP Telephony and Unified Communications
+https://github.com/tlaniapbx
+{based_on}
+
+Copyright (C) {years} {author_name} <{author_email}>
+
+{license_notice}
+
+SPDX-FileCopyrightText: {years} {author_name} <{author_email}>
+SPDX-License-Identifier: {license}

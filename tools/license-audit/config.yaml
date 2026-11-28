@@ -71,3 +71,6 @@ language_globs:
 
 # Per repository path globs whose header and license evidence contradict each other (category M).
 contradiction_globs: {}
+
+# License id used ONLY for files unlocked through --decisions (S20) in repos holding GPL-2.0-only code.
+decided_original_license: GPL-2.0-or-later
