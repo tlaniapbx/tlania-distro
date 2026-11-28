@@ -16,7 +16,8 @@
 # VERSION+SUFFIX1, or SUFFIXn+1 when the version already ends in SUFFIXn) change, and
 # DEBIAN/md5sums follows. Written in DIR (0700, must not exist):
 #   repo/pool/COMPONENT/PKG_NEWVERSION_all.deb
-#   repo/dists/SUITE/{Release,InRelease,Release.gpg}, COMPONENT/binary-amd64/Packages{,.gz}
+#   repo/dists/SUITE/{Release,InRelease,Release.gpg}, COMPONENT/binary-amd64/Packages{,.gz};
+#                    the Release says Origin: Tlania, the origin the product's apt pin raises
 #   keyring.pgp      the public half of the throwaway key (the private half is deleted at the end)
 #   source.txt       input file name, its sha256 and version, the new version
 #   upgrade-args.txt the arguments of lab/pve-apt-upgrade.sh, also the last line printed:
@@ -24,7 +25,7 @@
 # (add --suite SUITE when it is not tlania-13-testing). Needs dpkg-deb, dpkg, gpg, gzip.
 # Exit 0 on success, 1 on a failed step, 2 on a usage error.
 set -euo pipefail
-usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'make-upgrade-repo: %s\n' "$*" >&2; exit 2; }
 fail() { printf 'make-upgrade-repo: %s\n' "$*" >&2; exit 1; }
 
@@ -119,7 +120,10 @@ P=$repo/dists/$suite/$comp/binary-amd64/Packages
       "$(md5sum < "$repo/$rel" | cut -d' ' -f1)" "$(sha256sum < "$repo/$rel" | cut -d' ' -f1)"; } > "$P"
 gzip -9nk "$P"
 R=$repo/dists/$suite/Release
-{ printf 'Origin: Tlania lab\nLabel: Tlania lab upgrade test\nSuite: %s\nCodename: %s\n' "$suite" "$suite"
+# Origin Tlania, as the staging suite: the product pin (o=Tlania, priority 600) raises the
+# installed version from the ISO's pool, and a rebuild of any other origin (priority 500) would
+# never become the candidate
+{ printf 'Origin: Tlania\nLabel: Tlania lab upgrade test\nSuite: %s\nCodename: %s\n' "$suite" "$suite"
   printf 'Date: %s\nArchitectures: amd64\nComponents: %s\n' "$(LC_ALL=C date -Ru)" "$comp"
   printf 'Description: throwaway lab repository for the T19.3 apt upgrade test\n'
   for h in MD5Sum:md5sum SHA256:sha256sum; do
