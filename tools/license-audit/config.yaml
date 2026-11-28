@@ -1,0 +1,69 @@
+# license-audit configuration. Read by config.py (PyYAML when installed, else a built-in subset parser).
+identity:
+  name: Evert Daniel Romero Garrido
+  email: tlaniapbx@gmail.com
+  # Git author names/emails that count as "Tlania" commits. The misspelled mailbox is the
+  # historical git identity: it is matched for provenance only and never written to a header.
+  git_names: [Evert Daniel Romero Garrido]
+  git_emails: [tlaniapbx@gmail.com, taniapbx@gmail.com]
+  # Holder lines matching one of these (case-insensitive regex) are Tlania holders, not third parties.
+  holder_patterns: ['Evert Daniel Romero Garrido', 'tlaniapbx@gmail\.com', 'taniapbx@gmail\.com', '\bTlania\b']
+
+# Only these categories are ever written by --apply (A inherited unmodified, B inherited and modified,
+# C original Tlania, D vendored, E media, F generated, G legal texts, H docs, I data, J debian,
+# K repo metadata, L unknown license or origin, M contradiction).
+eligible_categories: [B, C]
+
+# License for header-less original Tlania files (category C): "auto" resolves to GPL-3.0-or-later
+# unless the repository holds GPL-2.0-only code (then a documented decision is required), or an SPDX id.
+original_license: auto
+rename_similarity: 30
+header_scan_lines: 80
+
+# Per repository: trust_history=false means "no header + only Tlania commits" does not prove the file
+# is original (the repository bundles code whose upstream history is not in git).
+repos:
+  tlania-asterisk: {trust_history: false}
+  tlania-sounds-es-mx: {trust_history: false}
+  tlania-release: {trust_history: true}
+
+# Repos that derive from Issabel 5: their modified-file header says "Based on Issabel 5".
+# Not derived: tlania-asterisk, tlania-distro, tlania-release, tlania-sounds-es-mx.
+issabel_derived_repos: [tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers]
+
+vendored_globs:
+  - '**/vendor/**'
+  - '**/node_modules/**'
+  - '**/pear/**'
+  - '**/libs/smarty/**'
+  - '**/libs/tcpdf/**'
+  - '**/libs/js/jquery/**'
+  - '**/libs/js/jscalendar/**'
+  - '**/libs/js/chart.js/**'
+  - '**/libs/font-icons/font-awesome/**'
+  - '**/pbxapi/lib/**'
+  - '**/phpqrcode/**'
+  - '**/tests/lib/**'
+  - '**/libs/JSON.php'
+  - '**/Parsedown.php'
+
+legal_names: [LICENSE, LICENCE, COPYING, COPYRIGHT, NOTICE, AUTHORS, PATENTS, THIRD_PARTY.md, CONTRIBUTORS, LEGAL.md, COPYRIGHT.md, PROVENANCE.md, REUSE.toml, '.reuse/dep5']
+legal_globs: ['LICENSES/**', '**/LICENSE*', '**/COPYING*', '**/*.license']
+meta_globs: ['.github/**', '.gitignore', '.gitattributes', '.gitleaks.toml', '.editorconfig', '.gitmodules', 'CODEOWNERS']
+generated_globs: ['**/*.min.js', '**/*.min.css', '**/package-lock.json', '**/yarn.lock', '**/composer.lock', '**/*.map', '**/*.pb.go']
+docs_extensions: ['.md', '.rst', '.txt', '.adoc']
+media_extensions: ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.svgz', '.wav', '.gsm', '.ulaw', '.alaw', '.sln', '.g722', '.mp3', '.ogg', '.flac', '.mp4', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.pdf', '.zip', '.gz', '.xz', '.bz2', '.tar', '.deb', '.rpm', '.iso', '.mo', '.so', '.a', '.bin', '.psd']
+data_extensions: ['.csv', '.tsv', '.dat', '.db', '.sqlite', '.lock', '.pem', '.crt', '.key']
+
+# Comment syntax overrides by glob (first match wins): a language name from headers.LANGS, or null
+# to force a .license sidecar. Unknown *.conf files default to a sidecar: guessing the comment
+# character of an Asterisk/Apache/nginx file would change behaviour.
+language_globs:
+  '**/asterisk/**/*.conf': asterisk
+  '**/etc/asterisk/*.conf': asterisk
+  '**/nginx/**/*.conf': nginx
+  '**/apache2/**/*.conf': apache
+  '**/httpd/**/*.conf': apache
+
+# Per repository path globs whose header and license evidence contradict each other (category M).
+contradiction_globs: {}
