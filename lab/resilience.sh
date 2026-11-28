@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Reboots and power cuts at idle on a Tlania guest installed by lab/qemu-iso-install.sh (T19.7;
 # local QEMU replaces the Proxmox lab, L163).
 #

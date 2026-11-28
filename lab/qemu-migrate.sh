@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # T19.5 on a local QEMU guest (L163: QEMU substitutes the lab): the Phase 18 rehearsal repeated
 # against a fresh install of the ISO, from the export T18.5 recorded. The source is never
 # contacted again (the export, the source snapshot, expected.env, secrets.env and the R18 result

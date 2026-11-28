@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Helpers of lab/backup-restore.sh (T19.7), sourced; tested by tests/install/backup_restore_test.sh.
 #   br_guest_port RUNDIR       the host port the running QEMU of RUNDIR (qemu.pid) forwards to the
 #                              guest's SSH (hostfwd=tcp:127.0.0.1:PORT-:22); exit 1 without one

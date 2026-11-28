@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Deferred Phase 3 checks on an installed lab VM (T19.2 box "Verificaciones diferidas heredadas
 # de la Fase 3": News offline T3.3, module pages T3.2, sipsettings T3.6, GeoIP map offline T3.8,
 # SOAP T3.11).

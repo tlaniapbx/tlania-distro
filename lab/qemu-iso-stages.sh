@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Run the GUI batteries and the real-server battery against a guest installed from the Tlania
 # ISO (T17.5a stages pages funca funcb battery). Called by lab/qemu-iso-install.sh after its
 # checks; usable by hand against any guest whose run directory came from lab/iso-answers.sh.

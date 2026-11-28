@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # DNS egress check of an installed lab guest during the battery (T19.3, the T3.13 check).
 #
 #   lab/pve-egress.sh VMID --run-dir DIR [--suites "battery"]

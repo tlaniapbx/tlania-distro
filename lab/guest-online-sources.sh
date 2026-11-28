@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Prepare the APT sources of an ISO-installed guest for the online stages (T17.5, test-only).
 # Run on the guest as root by lab/qemu-iso-install.sh (ssh ... bash -s < this file):
 #

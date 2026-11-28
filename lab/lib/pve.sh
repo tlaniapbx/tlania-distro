@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
 # Guarded Proxmox lab helpers for T19.1b (from-zero run). Source it, never run it.
 #

@@ -1,3 +1,7 @@
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
 # lab/lib/migrate.sh: helpers of lab/qemu-migrate.sh (T19.5, the Phase 18 rehearsal repeated
 # against a fresh install of the ISO, from the recorded T18.5 export). Source it, do not run it.

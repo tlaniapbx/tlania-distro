@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Input of lab/pve-apt-upgrade.sh --local-repo (T19.3 box "apt upgrade desde la suite testing de
 # staging en la VM instalada (un paquete reconstruido con una versión mayor)"): one package of the
 # rc rebuilt with a higher version into a local apt repository signed by a throwaway lab key.

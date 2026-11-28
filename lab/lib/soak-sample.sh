@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # soak-sample.sh: one soak sample of an installed Tlania guest (T19.7), run as root on the guest
 # (bash -s over SSH from lab/soak.sh). Prints exactly one tab-separated row, the columns of
 # SOAK_COLUMNS in lab/lib/soak.sh, in that order:

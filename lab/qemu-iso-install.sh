@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Install the Tlania ISO unattended in a local QEMU/KVM guest and check the result (T17.5,
 # local equivalent of lab/pve-iso-install.sh for when the Proxmox lab is not available).
 #
