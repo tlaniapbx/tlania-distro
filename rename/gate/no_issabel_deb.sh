@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Package gate of the Tlania rename for Debian packages (T15.6; port of no_issabel_rpm.sh, T5.5 S8):
 # fails when a built .deb carries `issabel` (any case) in its package name, its file list
 # (`dpkg-deb -c`), its control files (`dpkg-deb -e`: maintainer scripts, triggers, conffiles,
