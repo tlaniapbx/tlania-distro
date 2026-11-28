@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
 # qemu_preseed_test.sh: the test-only preseed of the QEMU target of test-netinstall.sh (T17.4),
 # built from lab/preseed/trixie-minimal.cfg by netinstall/tests/lib/qemu-preseed.sh, without

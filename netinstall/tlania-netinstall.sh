@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # tlania-netinstall.sh: turns a clean, running Debian 13 (trixie) amd64 system into Tlania over the
 # network (T17.4), with the same package set as the ISO (iso/preseed/preseed.cfg: tlania).
 #

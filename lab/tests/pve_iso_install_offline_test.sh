@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC2317,SC2329  # ok/bad always return 0; literal patterns; stubs called by the cut block (SC2317 on shellcheck 0.10, SC2329 on 0.11+)
 # lab/pve-iso-install.sh --offline-apt "PKG..." (T19.3 offline row as one command): after the
 # first boot and BEFORE the NIC link comes up, the guest checks run through the guest agent

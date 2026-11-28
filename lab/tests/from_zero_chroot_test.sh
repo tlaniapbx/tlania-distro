@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; fake scripts expand at run time
 # The chroots of from-zero stages 6 (repo) and 7 (seam) of lab/lib/from-zero-stages.sh.
 # Found by the stage 6-7 rehearsal: apt in the seam chroot printed "E: Can not write log (Is
