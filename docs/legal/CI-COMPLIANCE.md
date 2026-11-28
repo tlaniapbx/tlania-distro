@@ -99,3 +99,9 @@ For each repository, in its own branch and PR:
   line is identical; a rename with heavy edits can hide a change from git's rename detection.
 - Not a legal certification. `reuse lint` and `check.py` pass or fail mechanical conditions; a person
   decides compliance. PyPI installation of `reuse` is pinned by version, not by hash.
+
+## Troubleshooting (found by running the workflow steps in a clean `debian:13` container)
+
+- `reuse lint` needs the `file` package (or the `charset-normalizer` extra) to detect encodings. Without it the tool crashes with `NoEncodingModuleError`; the job installs `file` and the step fails if the report has no `# SUMMARY` section, so a crash cannot pass as "informational debt".
+- A job that ends with "The job was not started because recent account payments have failed or your spending limit needs to be increased" never ran any step: it is a GitHub billing or spending-limit matter of the account, not a result of this gate. Until it is fixed, run the same steps locally or in a container as described above.
+
