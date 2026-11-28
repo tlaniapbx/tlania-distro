@@ -96,6 +96,8 @@ Cada llamada es una pasada sobre una VM (200-249, con la etiqueta del laboratori
 - `--stages` es la lista de etapas de `vm.sh` (por omisión `setup 00 01 02 03 04 05 06 11 10 09`);
   `--suites` las baterías de `qemu-iso-stages.sh` (por omisión `battery`; p. ej.
   `"pages funca funcb battery"`).
+- Tras el SSH espera a que `asterisk -rx 'core show version'` responda (`LAB_ASTERISK_TIMEOUT`,
+  300 s por omisión; si no, la pasada es RED) antes de lanzar las baterías.
 - `DIR/pass-N/summary`: las líneas `NOMBRE: PASS|FAIL` de la pasada y `result GREEN|RED`; sale con
   1 si es RED (una batería en rojo o un paso del laboratorio fallido).
 

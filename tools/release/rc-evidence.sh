@@ -10,9 +10,11 @@
 #   t19.1b/run-1/, t19.1b/run-2/                T19.1b  from-zero results: run.status complete,
 #                                                       same sources.tsv and package list,
 #                                                       compare-rc.tsv/compare-rc.rc clean twice
-#   t19.2/<vm>/pass-1/, pass-2/                 T19.2a  battery "setup 00 01 02 03 04 05 06 11 10 09" green
-#                                               T19.2   >= 2 VMs, both passes: pages, func-a, func-b,
+#   t19.2/<vm>/pass-N/ (N = 1, 2, ...)          T19.2a  battery "setup 00 01 02 03 04 05 06 11 10 09" green
+#                                               T19.2   >= 2 VMs; per VM the two highest-numbered pass-N,
+#                                                       consecutive (N-1, N), both: pages, func-a, func-b,
 #                                                       battery PASS with FAIL=0 and the expected counts
+#                                                       (a red attempt kept as red-pass-N-<why>/ is ignored)
 #   t19.2/<vm>/deferred.txt                     T19.2d  box "Verificaciones diferidas heredadas de la Fase 3":
 #                                                       >= 1 summary of lab/pve-deferred-checks.sh, each
 #                                                       "vmid N" (200-249) "snapshot installed", the five
@@ -45,7 +47,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(cd "$here/../.." && pwd)
-usage() { sed -n '2,44p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//'; }
 root="" tag=tlania-0.1.0-alpha.3-rc1
 while [ $# -gt 0 ]; do
     case $1 in
@@ -165,20 +167,33 @@ row_t192a() {
     if [ "$n" -gt 0 ]; then verdict T19.2a PASS "battery '$BATTERY' green in $n pass(es)${TESTS_REF:+ from $TESTS_REF}"
     else verdict T19.2a FAIL "no pass with the battery '$BATTERY' green${TESTS_REF:+ from $TESTS_REF}"; fi
 }
+# last_two VMDIR: "A B", the two highest N of VMDIR/pass-N (N an integer; other names such as
+# red-pass-2-<reason>/ are kept red attempts and ignored), or fewer numbers when there are fewer
+last_two() {
+    find -L "$1" -mindepth 1 -maxdepth 1 -type d -name 'pass-*' 2>/dev/null |
+        sed -nE 's|.*/pass-([0-9]+)$|\1|p' | sort -n | tail -n2 | tr '\n' ' ' | sed 's/ $//'
+}
 row_t192() {
-    local vm p f l c k s t bad="" nvm=0 rel
+    local vm v p f l c k s t a b bad="" nvm=0 rel used="" sel
     [ -d "$root/t19.2" ] || { verdict T19.2 MISSING "no t19.2"; return; }
     for vm in "$root"/t19.2/*/; do
         [ -d "$vm" ] || continue
-        nvm=$((nvm + 1))
-        for p in pass-1 pass-2; do
-            [ -f "$vm$p/stages.txt" ] || { verdict T19.2 MISSING "t19.2/$(basename "$vm")/$p/stages.txt"; return; }
+        nvm=$((nvm + 1)) v=$(basename "$vm") sel=$(last_two "$vm")
+        read -r a b <<<"$sel"
+        [ -n "${b:-}" ] || { verdict T19.2 MISSING "t19.2/$v has ${a:+only pass-$a}${a:-no pass-N}, two consecutive passes needed"; return; }
+        for p in "pass-$a" "pass-$b"; do
+            [ -f "$vm$p/stages.txt" ] || { verdict T19.2 MISSING "t19.2/$v/$p/stages.txt"; return; }
         done
     done
     [ "$nvm" -gt 0 ] || { verdict T19.2 MISSING "no t19.2/<vm>"; return; }
+    # "dos veces seguidas": per VM the two highest-numbered pass-N, consecutive and both green
     for vm in "$root"/t19.2/*/; do
-        for p in pass-1 pass-2; do
-            f=$vm$p/stages.txt rel=$(basename "$vm")/$p
+        v=$(basename "$vm")
+        read -r a b <<<"$(last_two "$vm")"
+        used="$used${used:+; }$v passes $((10#$a)),$((10#$b))"
+        [ $((10#$b)) -eq $((10#$a + 1)) ] || bad="$bad$v passes $((10#$a)),$((10#$b)) not consecutive; "
+        for p in "pass-$a" "pass-$b"; do
+            f=$vm$p/stages.txt rel=$v/$p
             for s in pages:PAGES func-a:FUNCA func-b:FUNCB; do
                 l=$(suite_line "$f" "${s%%:*}")
                 c=$(count "$l") k=${s#*:}
@@ -192,8 +207,8 @@ row_t192() {
         done
     done
     [ "$nvm" -ge 2 ] || bad="${bad}$nvm VM, 2 expected (attended and unattended); "
-    if [ -n "$bad" ]; then verdict T19.2 FAIL "${bad%; }"
-    else verdict T19.2 PASS "$nvm VMs x 2 passes: pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0${TESTS_REF:+, every suite from $TESTS_REF}"; fi
+    if [ -n "$bad" ]; then verdict T19.2 FAIL "${bad%; } [$used]"
+    else verdict T19.2 PASS "$nvm VMs x 2 consecutive passes ($used): pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0${TESTS_REF:+, every suite from $TESTS_REF}"; fi
 }
 
 # --- T19.2d: the deferred Phase 3 checks (lab/pve-deferred-checks.sh summary per VM) ------------

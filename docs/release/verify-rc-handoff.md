@@ -210,7 +210,8 @@ ROOT/
                                upload (lab_iso_upload); it must be a line of a run's
                                iso/lab-only-SHA256SUMS (not read by the checker)
   t19.2/vm<A>/pass-1/ pass-2/  qemu-iso-stages.sh run directories: stages.txt, pages.log,
-  t19.2/vm<B>/pass-1/ pass-2/  funca.log, funcb.log, battery.log, pages/ funca/ funcb/ (report.txt)
+  t19.2/vm<B>/pass-1/ pass-2/  funca.log, funcb.log, battery.log, pages/ funca/ funcb/ (report.txt);
+                               more passes (pass-3/ ...) may follow: the checker reads the last two
   t19.2/vm<A>/deferred.txt     pve-deferred-checks.sh R/deferred-N/summary (>= 1 VM)
   t19.2/vm<A>/install/ ...     optional: the pve-iso-install.sh run directory (summary.txt,
                                checks.txt, timings.txt, dpkg-query.txt, units-enabled.txt)
@@ -265,6 +266,12 @@ T19.2 box of the deferred Phase 3 checks). Each line is
 - T19.7 re-runs `soak_eval` on the saved rule, TSV and facts instead of trusting `result.txt`.
   It also refuses a rule with `min_samples` below 280, and needs `RESILIENCE: PASS` and
   `BACKUP-RESTORE: PASS` in the newest `resilience-*` and `backup-restore-*` summaries.
+- T19.2 ("dos veces seguidas") reads, per VM, the two highest-numbered `pass-N/` directories
+  (N an integer): they must be consecutive (N-1, N) and both green with every expected summary
+  line and FAIL=0 (and, with `TESTS_REF`, from the rc tag). A red pass in between is allowed;
+  a red attempt kept under another name (`red-pass-2-<why>/`, with its `NOTE.txt`) is ignored.
+  The line names the passes it used, e.g. `vm202 passes 3,4`. Fewer than two `pass-N` on a VM
+  is MISSING.
 - Run directories under ROOT may be copies or symbolic links; both are read alike.
 - With `TESTS_REF=<rc tag>` in `ROOT/expected.env`, every pass `stages.txt` (T19.2a, T19.2),
   every `deferred.txt` (T19.2d), `egress.txt` and `upgrade.txt` (T19.3) needs a `tests-ref` line
