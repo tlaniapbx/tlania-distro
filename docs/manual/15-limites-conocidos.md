@@ -66,6 +66,10 @@ con la versión. Se confirma ahí:
 - los comportamientos conservados de la interfaz (panel de operador, configurador de teléfonos,
   grabaciones del sistema).
 
+| Prueba | Cómo se hizo en esta versión |
+|---|---|
+| Prueba de resistencia de 24 horas | El generador de llamadas SIPp (una llamada corta a la prueba de eco cada 10 segundos) corre en el mismo servidor que se prueba, no en una máquina aparte: su memoria y su CPU cuentan en las mediciones del servidor y las llamadas no pasan por la red entre dos equipos |
+
 ## Componentes fuera de Tlania 0.1.0 alpha
 
 | Componente | Motivo |
