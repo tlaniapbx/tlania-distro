@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # iso/lib/guest-checks.sh: an unknown TLANIA_GUEST_CHECKS value must never pass with zero checks
 # (verifier B1 on df5eea3: any value used to skip every check and exit 0).
 d=$(cd "$(dirname "$0")/../.." && pwd)

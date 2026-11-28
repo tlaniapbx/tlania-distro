@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2029  # remote commands are built on purpose
 # Seam install of every Tlania .deb in a Proxmox LXC (T15.5 unit B): what a docker container
 # cannot prove (the first boot firewall step and the nftables table need CAP_NET_ADMIN).

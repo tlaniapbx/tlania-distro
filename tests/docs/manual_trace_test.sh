@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # manual_trace_test.sh: every command in a code block of the user manual has a row in
 # docs/manual/TRACE.md (T20.1d).
 #   bash tests/docs/manual_trace_test.sh [MANUAL_DIR]

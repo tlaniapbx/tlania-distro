@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # tree_check.sh: the tree-level checks of publish_test.sh (lib.sh: tree_checks) on a published
 # tree made elsewhere, e.g. the "tlania-repo-tree" artifact of a release run (T16.3 Verify).
 #   bash repo/tests/tree_check.sh <tree> <public-keyring> <primary-fpr> <testing-snapshot> [other-keyring]

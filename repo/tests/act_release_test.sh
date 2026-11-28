@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # act_release_test.sh: static checks of repo/act-release.py, the local stand-in for a dry run of
 # .github/workflows/release.yml (T16.3). No docker, no network: python3 with PyYAML.
 #   bash repo/tests/act_release_test.sh

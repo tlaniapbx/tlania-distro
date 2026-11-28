@@ -1,4 +1,8 @@
 #!/bin/bash
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
 # workflow_test.sh: static hygiene checks of .github/workflows/release.yml (T16.3). No network,
 # no docker: bash, grep and awk only.
 #   bash repo/tests/workflow_test.sh [path-to-release.yml]
