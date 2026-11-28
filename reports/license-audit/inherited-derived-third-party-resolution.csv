@@ -1,0 +1,70 @@
+repo,path,verdict,effective_license,holder,upstream_path
+tlania-framework,additionals/etc/cron.d/tlania.cron,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,additionals/etc/cron.d/issabel.cron
+tlania-framework,framework/html/themes/tania/_common/_list.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/_list.tpl
+tlania-framework,framework/html/themes/tania/_common/_menu.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/_common/_menu.tpl
+tlania-framework,framework/html/themes/tania/_common/_shortcut.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/_shortcut.tpl
+tlania-framework,framework/html/themes/tania/_common/index.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/_common/index.tpl
+tlania-framework,framework/html/themes/tania/_common/listcsv.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/listcsv.tpl
+tlania-framework,framework/html/themes/tania/applet.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/applet.css
+tlania-framework,framework/html/themes/tania/content.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/content.css
+tlania-framework,framework/html/themes/tania/header.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/header.css
+tlania-framework,framework/html/themes/tania/help.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/help.css
+tlania-framework,framework/html/themes/tania/ie.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/ie.css
+tlania-framework,framework/html/themes/tania/js/iframe-show-loader.js,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/js/iframe-show-loader.js
+tlania-framework,framework/html/themes/tania/js/loadingoverlay.js,INHERITED,MIT,SPDX-FileCopyrightText: Gaspare Sganga,framework/html/themes/tenant/js/loadingoverlay.js
+tlania-framework,framework/html/themes/tania/login_styles.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/login_styles.css
+tlania-framework,framework/html/themes/tania/rightbar.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/rightbar.css
+tlania-framework,framework/html/themes/tania/styles.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/styles.css
+tlania-framework,framework/html/themes/tania/table.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/table.css
+tlania-framework,framework/html/themes/tania/widgets.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/widgets.css
+tlania-framework,framework/html/themes/tania2/_common/_list.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/_list.tpl
+tlania-framework,framework/html/themes/tania2/_common/_menu.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/_common/_menu.tpl
+tlania-framework,framework/html/themes/tania2/_common/_shortcut.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/_shortcut.tpl
+tlania-framework,framework/html/themes/tania2/_common/index.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/_common/index.tpl
+tlania-framework,framework/html/themes/tania2/_common/listcsv.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/listcsv.tpl
+tlania-framework,framework/html/themes/tania2/applet.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/applet.css
+tlania-framework,framework/html/themes/tania2/content.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/content.css
+tlania-framework,framework/html/themes/tania2/header.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/header.css
+tlania-framework,framework/html/themes/tania2/help.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/help.css
+tlania-framework,framework/html/themes/tania2/ie.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/ie.css
+tlania-framework,framework/html/themes/tania2/js/iframe-show-loader.js,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/js/iframe-show-loader.js
+tlania-framework,framework/html/themes/tania2/js/loadingoverlay.js,INHERITED,MIT,SPDX-FileCopyrightText: Gaspare Sganga,framework/html/themes/tenant/js/loadingoverlay.js
+tlania-framework,framework/html/themes/tania2/login_styles.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/login_styles.css
+tlania-framework,framework/html/themes/tania2/rightbar.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/rightbar.css
+tlania-framework,framework/html/themes/tania2/styles.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/styles.css
+tlania-framework,framework/html/themes/tania2/table.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/table.css
+tlania-framework,framework/html/themes/tania2/widgets.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/widgets.css
+tlania-framework,framework/html/themes/tania3/_common/_list.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/_list.tpl
+tlania-framework,framework/html/themes/tania3/_common/_menu.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/_common/_menu.tpl
+tlania-framework,framework/html/themes/tania3/_common/_shortcut.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/_shortcut.tpl
+tlania-framework,framework/html/themes/tania3/_common/index.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/_common/index.tpl
+tlania-framework,framework/html/themes/tania3/_common/listcsv.tpl,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/_common/listcsv.tpl
+tlania-framework,framework/html/themes/tania3/applet.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/applet.css
+tlania-framework,framework/html/themes/tania3/content.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/content.css
+tlania-framework,framework/html/themes/tania3/header.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/header.css
+tlania-framework,framework/html/themes/tania3/help.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/help.css
+tlania-framework,framework/html/themes/tania3/ie.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/ie.css
+tlania-framework,framework/html/themes/tania3/js/iframe-show-loader.js,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/js/iframe-show-loader.js
+tlania-framework,framework/html/themes/tania3/js/loadingoverlay.js,INHERITED,MIT,SPDX-FileCopyrightText: Gaspare Sganga,framework/html/themes/tenant/js/loadingoverlay.js
+tlania-framework,framework/html/themes/tania3/login_styles.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/login_styles.css
+tlania-framework,framework/html/themes/tania3/rightbar.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/rightbar.css
+tlania-framework,framework/html/themes/tania3/styles.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/tenant/styles.css
+tlania-framework,framework/html/themes/tania3/table.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/table.css
+tlania-framework,framework/html/themes/tania3/widgets.css,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,framework/html/themes/farsi_rtl/widgets.css
+tlania-framework,additionals/etc/php/8.4/mods-available/tlania.ini,DERIVED,GPL-2.0-or-later,"SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-FileCopyrightTex",
+tlania-framework,framework/html/pbxapi/models/Firebase/JWT/JWTExceptionWithPayloadInterface.php,THIRD_PARTY,BSD-3-Clause,SPDX-FileCopyrightText: Neuman Vong; Anant Narayanan,
+tlania-framework,framework/html/pbxapi/models/Firebase/JWT/Key.php,THIRD_PARTY,BSD-3-Clause,SPDX-FileCopyrightText: Neuman Vong; Anant Narayanan,
+tlania-framework,framework/html/themes/farsi_rtl/fonts/glyphicons-halflings-regular.svg,THIRD_PARTY,MIT,"SPDX-FileCopyrightText: Twitter, Inc.; The Bootstrap Authors",
+tlania-framework,framework/html/themes/tania/_common/login.tpl,DERIVED,GPL-2.0-or-later,"SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-FileCopyrightTex",
+tlania-framework,framework/html/themes/tania/fonts/glyphicons-halflings-regular.svg,THIRD_PARTY,MIT,"SPDX-FileCopyrightText: Twitter, Inc.; The Bootstrap Authors",
+tlania-framework,framework/html/themes/tania2/_common/login.tpl,DERIVED,GPL-2.0-or-later,"SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-FileCopyrightTex",
+tlania-framework,framework/html/themes/tania2/fonts/glyphicons-halflings-regular.svg,THIRD_PARTY,MIT,"SPDX-FileCopyrightText: Twitter, Inc.; The Bootstrap Authors",
+tlania-framework,framework/html/themes/tania3/_common/login.tpl,DERIVED,GPL-2.0-or-later,"SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-FileCopyrightTex",
+tlania-framework,framework/html/themes/tania3/fonts/glyphicons-halflings-regular.svg,THIRD_PARTY,MIT,"SPDX-FileCopyrightText: Twitter, Inc.; The Bootstrap Authors",
+tlania-storage,setup/usr/lib/systemd/system/storage.service,INHERITED,GPL-2.0-or-later,SPDX-FileCopyrightText: Issabel Foundation and contributors,setup/etc/systemd/system/storage.service
+tlania-reports,modules/cdrreport/lang/datatables.en.json,THIRD_PARTY,MIT,SPDX-FileCopyrightText: SpryMedia Limited,
+tlania-system,tests/fixtures/issabel5/asterisk.sql,DERIVED,LicenseRef-Tlania-Unresolved,SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>,
