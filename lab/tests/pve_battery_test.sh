@@ -59,11 +59,21 @@ case "$m $p" in
 esac
 printf '%s\n%s' "$body" "${FAKE_CURL_CODE:-200}"
 EOF
-# ssh: the tunnel (-N) records its pid and stays alive; any other call succeeds at once
+# ssh: the tunnel (-N) records its pid and stays alive; the Asterisk probe ("core show version")
+# fails while FAKE_AST_DOWN (a file with N) counts down, then prints the version banner; any
+# other call succeeds at once
 cat > "$W/bin/ssh" <<'EOF'
 #!/bin/sh
 case " $* " in
     *" -N "*) echo "ssh-tunnel $*" >> "$FAKE_LOG"; echo $$ > "$FAKE_TUNNEL_PID"; exec sleep 30 ;;
+    *"core show version"*)
+        echo "ssh-asterisk $*" >> "$FAKE_LOG"
+        if [ -n "${FAKE_AST_DOWN:-}" ] && [ "$(cat "$FAKE_AST_DOWN")" -gt 0 ]; then
+            echo $(($(cat "$FAKE_AST_DOWN") - 1)) > "$FAKE_AST_DOWN"
+            echo 'Unable to connect to remote asterisk (does /var/run/asterisk/asterisk.ctl exist?)'
+            exit 1
+        fi
+        echo 'Asterisk 22.6.0 built by root @ build on a x86_64 running Linux'; exit 0 ;;
     *) echo "ssh $*" >> "$FAKE_LOG"; exit 0 ;;
 esac
 EOF
@@ -194,6 +204,37 @@ echo 1000 > "$W/noaddr"
 FAKE_NOADDR=$W/noaddr LAB_ADDR_TIMEOUT=2 battery 206 --run-dir "$R" --pass 7; rc=$?
 [ "$rc" = 1 ] && grep -q '^no guest address$' "$R/pass-7/summary" 2>/dev/null && ok "no address within LAB_ADDR_TIMEOUT: RED" || bad "no address within LAB_ADDR_TIMEOUT: RED (rc $rc)"
 grep -qx 'pve_ssh qm stop 206' "$FAKE_LOG" && ok "no address: VM still stopped" || bad "no address: VM still stopped"
+
+# --- Asterisk answers only after the boot: the suites wait for it (rc1 VM 209 pass 2, rc2 VM 202
+# pass 1: "Unable to connect to remote asterisk" right after the rollback) -----------------------
+reset
+battery 206 --run-dir "$R" --pass 8; rc=$?
+o_ssh=$(line '^ssh .* true$'); o_ast=$(line '^ssh-asterisk '); o_tu=$(line '^ssh-tunnel'); o_sg=$(line '^stages')
+if [ "$rc" = 0 ] && [ -n "$o_ssh" ] && [ -n "$o_ast" ] && [ -n "$o_tu" ] && [ "$o_ssh" -lt "$o_ast" ] && [ "$o_ast" -lt "$o_tu" ] &&
+    [ "$o_tu" -lt "$o_sg" ]; then
+    ok "Asterisk probed after SSH answers and before the tunnel and the suites"
+else
+    bad "Asterisk probed after SSH, before the suites (rc $rc: $o_ssh $o_ast $o_tu $o_sg)"
+fi
+grep -Eq "^ssh-asterisk .*-i $R/pass-8/id_ed25519 .*root@.* asterisk -rx 'core show version'" "$FAKE_LOG" &&
+    ok "the probe runs asterisk -rx 'core show version' as root with the run key" || bad "the probe command ($(grep '^ssh-asterisk' "$FAKE_LOG"))"
+reset
+echo 3 > "$W/astdown"
+FAKE_AST_DOWN=$W/astdown battery 206 --run-dir "$R" --pass 9; rc=$?
+[ "$rc" = 0 ] && ok "Asterisk not up at the first probes: still a green pass" || bad "Asterisk not up at the first probes: green pass (rc $rc: $(cat "$W/out"))"
+[ "$(grep -c '^ssh-asterisk ' "$FAKE_LOG")" = 4 ] && ok "Asterisk polled until it answers" || bad "Asterisk polled ($(grep -c '^ssh-asterisk ' "$FAKE_LOG") probes)"
+o_last=$(grep -n '^ssh-asterisk ' "$FAKE_LOG" | tail -1 | cut -d: -f1); o_sg=$(line '^stages')
+[ -n "$o_sg" ] && [ "$o_last" -lt "$o_sg" ] && ok "the suites start only after Asterisk answered" || bad "the suites start only after Asterisk answered ($o_last $o_sg)"
+reset
+echo 1000 > "$W/astdown"
+FAKE_AST_DOWN=$W/astdown LAB_ASTERISK_TIMEOUT=3 battery 206 --run-dir "$R" --pass 10; rc=$?
+[ "$rc" = 1 ] && grep -q '^Asterisk not answering on the guest$' "$R/pass-10/summary" 2>/dev/null &&
+    [ "$(tail -1 "$R/pass-10/summary")" = 'result RED' ] && ok "Asterisk down within LAB_ASTERISK_TIMEOUT: RED" || bad "Asterisk down within LAB_ASTERISK_TIMEOUT: RED (rc $rc: $(cat "$R/pass-10/summary" 2>&1))"
+n=$(grep -c '^ssh-asterisk ' "$FAKE_LOG")
+[ "$n" -ge 1 ] && [ "$n" -le 4 ] && ok "Asterisk wait is bounded ($n probes)" || bad "Asterisk wait is bounded ($n probes)"
+grep -q '^stages\|^ssh-tunnel' "$FAKE_LOG" && bad "Asterisk down: no tunnel, no suites" || ok "Asterisk down: no tunnel, no suites"
+grep -qx 'pve_ssh qm stop 206' "$FAKE_LOG" && ok "Asterisk down: VM still stopped" || bad "Asterisk down: VM still stopped"
+grep -q "$FAKE_ADDR" "$W/out" "$R/pass-10/summary" && bad "Asterisk down: guest address never printed" || ok "Asterisk down: guest address never printed"
 
 # --- a red stage -------------------------------------------------------------------------------
 reset
