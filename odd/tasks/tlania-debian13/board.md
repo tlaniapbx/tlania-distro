@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 67 | 87 | 77.0 | 20 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 69 | 87 | 79.3 | 18 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 629 | 700 | 89.9 | 71 |
+| all | | 55 | 631 | 700 | 90.1 | 69 |
 
-Totals: 55 tasks, 700 checkboxes, 629 done.
+Totals: 55 tasks, 700 checkboxes, 631 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,11 +29,10 @@ Totals: 55 tasks, 700 checkboxes, 629 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 67/87 (77.0%), 20 open
+## Phase 19: 69/87 (79.3%), 18 open
 
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
-- Verificar: un comando (`git ls-remote --tags` sobre los 22 remotos + `gh run lis
-- RED primero: `lab/tests/vmid_guard_test.sh` (los seis valores negativos de las r
+- Evaluación de gentle-ai con `--escalate-item 5` — L199: desmarcada; la nota decí
 - ISO (la salida de T19.1b) subida al almacenamiento de Proxmox; VM 200 instalada 
 - VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
@@ -47,7 +46,6 @@ Totals: 55 tasks, 700 checkboxes, 629 done.
 - Verificador independiente: todo el documento de la funcionalidad, las etiquetas 
 - Cualquier cambio después de rc1 → rc2 con las filas afectadas ejecutadas de nuev
 - Instalación nueva, batería, migración y prueba de resistencia en verde en el lab
-- Ejecución desde cero dos veces en verde y su ISO es la validada
 - Veredicto del verificador registrado
 - Lista final de límites conocidos (entrada de las notas de la versión)
 - Laboratorio limpio: solo cambiaron los VMID asignados; limpiezas informadas
