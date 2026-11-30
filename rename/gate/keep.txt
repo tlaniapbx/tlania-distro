@@ -104,3 +104,34 @@ span issabel-known-phones in={setup/usr/share/tlania/privileged/dhcpconfig,tests
 span issabel456 in=tests/backupengine_fixes_test.php  # the test asserts the old default admin password is gone (W3)
 span no[_-]issabel  # the name of the T5.5 source gate (tests/no_issabel_test.sh, tests/no_issabel/) wherever other files refer to it
 line (?i:issabel) in={COPYRIGHT.md,docs/legal/PROVENANCE.md,REUSE.toml}  # license compliance: provenance and copyright documents must name the upstream project and original holders (GPLv2 section 2, S1/S5); not renamed
+
+# --- tlania-distro (umbrella repository): evidence, plan, tooling and the documents that name the origin ---
+# The gate was written for the component repositories, where "issabel" in a shipped file is a defect. In the umbrella
+# repository these folders hold data about the old product on purpose; the packages, the ISO and the installer
+# folders stay under the gate.
+file rename/**  # T5: the renamer, its map, its inventory of every occurrence it changed, its tests and the gate fixtures name the old product by design
+file docs/baseline/**  # T1/T19: captured evidence of the reference systems (VM state, ISO/VM comparison, egress rehearsals, license tables): it records what the old product looked like
+file reports/license-audit/**  # T1/T20.5: the license audit reports and CSVs list upstream components and their old names
+file odd/**  # the plan and its logbook: they describe the rename and the migration from Issabel
+file docs/research/**  # research notes on the old product and on the Debian base
+file docs/migration/**  # S9: the migration from Issabel (state inventory, path map) must name the source system
+file docs/upgrade/**  # S9: upgrade notes from the old packages name them
+file docs/legal/**  # legal notes (provenance, CI compliance) cite the upstream project
+file tests/migration/**  # S9: the migration rehearsal tests read an Issabel source system
+file tools/license-audit/**  # the license audit tools read upstream names and licenses
+file LEGAL.md  # S5/S9: credits, origin of the code, trademarks of Issabel and Elastix, and the statement of where the name may appear
+span 07-migracion-desde-issabel\.md in=README.md  # S5: link to the migration manual page, whose file name states the source system
+span Issabel\x20y\x20Elastix in=README.md  # S5: trademark sentence "Issabel y Elastix pertenecen a sus respectivos titulares"
+span Issabel\x20y\x20Elastix in=SECURITY.md  # support scope table: Issabel and Elastix are not supported by Tlania
+file docs/manual/**  # S9: the migration, backup and known-limits pages name the source system
+file docs/release/**  # S9: release notes (the "before/after" table of renamed paths), audits and limits name the old names on purpose
+file docs/debian/**  # the Debian packaging guide and research notes: they state that no relation names issabel-*/elastix-* and describe the old RPM packaging
+file docs/debian13-asterisk23-proposal.md  # the decision record names the old RPM-based Issabel systems it replaces
+file docs/desarrollo.md  # developer notes on the origin of the code and the old product
+file docs/el10-archive.md  # S9: describes the archived EL10 line, which was named after the old product
+file docs/lab/**  # lab notes (soak, egress rehearsal) say that no query goes to the old product hosts
+file lab/**  # the lab harness: egress tests assert 0 queries to issabel.*, and the backup/restore rehearsal restores an Issabel 5 backup (S9)
+file iso/tests/lists_test.sh  # asserts that the ISO package lists name no issabel-*/elastix-* package (T15 R3); the shipped iso/ files stay under the gate
+file tools/audit-personal-data.sh  # the audit script scans for the old product hosts and e-mail domains
+file tools/legal/**  # the license tools read the upstream header forms (Elastix/Issabel) they count
+file tools/phpcs/phpcs.xml  # the lint ruleset excludes upstream code paths that carry the old product name
