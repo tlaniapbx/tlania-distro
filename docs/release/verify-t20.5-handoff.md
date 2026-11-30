@@ -1,3 +1,7 @@
+<!--
+SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
 # T20.5 verifier handoff: final audits before the repositories go public
 
 This file is the brief for the independent verifier of T20.5
