@@ -301,6 +301,49 @@ descriptions (46-72 characters) scanned clean.
 The secret names are the same 8 everywhere: `TLANIA_{AGENDA,CONFIG_HELPERS,EMAIL_ADMIN,FRAMEWORK,PBX,
 REPORTS,SYSTEM,TLANIAPBX}_DEPLOY_KEY`. No signing or token secret is stored at repository level.
 
+### Refresh 2026-11-29 (read-only counters through the API, same fields)
+
+Counters only; no log, artifact or release body was opened. The 23 repositories are still private, with the wiki and Pages
+disabled, no homepage, no fork and no webhook. The issues tab still holds 0 issues and 0 pull requests.
+
+| Repository | Runs | Artifacts | Releases | Deploy keys | Actions secrets | Issues and PRs | Webhooks |
+|---|---|---|---|---|---|---|---|
+| tlania-agenda | 18 | 3 | 0 | 1 | 8 | 0 | 0 |
+| tlania-asterisk | 16 | 2 | 0 | 0 | 8 | 0 | 0 |
+| tlania-config_helpers | 18 | 3 | 0 | 1 | 8 | 0 | 0 |
+| tlania-control-panel | 19 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-distro | 158 | 0 | 0 | 0 | 0 | 0 | 0 |
+| tlania-email_admin | 40 | 3 | 0 | 1 | 8 | 0 | 0 |
+| tlania-endpointconfig2 | 21 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-extras | 18 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-firstboot | 28 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-framework | 47 | 2 | 0 | 1 | 8 | 0 | 0 |
+| tlania-geoip | 16 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-my_extension | 18 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-packetbl | 16 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-pbx | 24 | 3 | 0 | 1 | 8 | 0 | 0 |
+| tlania-portknock | 16 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-prosody-auth | 18 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-release | 17 | 2 | 0 | 0 | 8 | 0 | 0 |
+| tlania-reports | 18 | 3 | 0 | 1 | 8 | 0 | 0 |
+| tlania-security | 24 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-sounds-es-mx | 16 | 2 | 1 | 0 | 0 | 0 | 0 |
+| tlania-storage | 18 | 3 | 0 | 0 | 8 | 0 | 0 |
+| tlania-system | 41 | 3 | 0 | 1 | 8 | 0 | 0 |
+| tlaniaPBX | 70 | 3 | 0 | 1 | 8 | 0 | 0 |
+| **Total** | **695** | **62** | **1** | **8** | **168** | **0** | **0** |
+
+Differences with the 2026-11-23 table above:
+
+- **Runs 378 → 695.** New runs after the rc1 and rc2 work. Many of them did not start: GitHub rejects the jobs because the account
+  has no Actions minutes left (annotation: "recent account payments have failed or your spending limit needs to be increased").
+  They still count as runs and must be purged with the rest before T20.6.
+- **Artifacts 335 → 62.** Not explained by this pass. It is consistent with an earlier partial purge or with artifact retention, but
+  neither was checked. Do not assume the remaining 62 are clean: they were not opened.
+- **Releases, deploy keys and secrets are unchanged:** 1 release (`tlania-sounds-es-mx` `v1.0.0`), 8 deploy keys and 168 Actions
+  secrets. Their disposition below still applies.
+
+
 | Item | Disposition |
 |---|---|
 | Actions runs and artifacts | Delete before T20.6 with `lab/go-public.sh purge-actions`. Most predate the rewrite: their logs and built `.deb` artifacts carry the pre-rewrite history and the old maintainer address (P2). L167 archived 280 runs and 250 artifacts; 98 runs and 85 artifacts came after that archive and must be archived or listed again just before the purge. |

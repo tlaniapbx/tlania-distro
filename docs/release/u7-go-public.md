@@ -155,6 +155,28 @@ plan", reachable from `main`, `deb13-packaged` and `el10-final`.
 
 Recommended: **a** (consistent with O2a).
 
+### O3b: lab values that exist only in history (L186)
+
+The refreshed audit of 2026-11-27 found four more classes of value that no longer exist on any tip
+(O2a removed them) but are still in the pre-placeholder history of tlania-distro and tlaniaPBX, hence
+reachable from `main`. Values are not written here; the audit lists them by repository and commit.
+
+| Class | Placeholder | What it is | Risk |
+|---|---|---|---|
+| Lab home path | `<home>` | a path under a personal directory | reveals a local user name and layout |
+| Lab API token ID | `<lab-token-id>` | the identifier of a lab API token, not its secret | an identifier alone grants nothing; the secret is stored only outside every repository |
+| Reference VM MAC | `<reference-vm-mac>` | the entity MAC of the retired reference VM | identifies a retired guest |
+| Lab phone MAC | `<phone-mac>` | the MAC of a lab phone | identifies one device |
+
+| Option | Consequence |
+|---|---|
+| **a. Accept them, with a written reason (default, same as O2b and O3)** | The lab is retired (D48), the values are private-range or identifier-only, no credential is exposed (T20.5a gitleaks clean). Add them to the O2/O3 disposition rows. |
+| b. Rewrite the history of tlania-distro and tlaniaPBX | Removes them; new SHAs, re-tag and rc rebuild, as O1b limited to two repositories |
+
+Recommended: **a**, and revoke the lab API token whose ID appears (it is retired with the lab) so the
+identifier cannot be used for anything. The revocation is a user action in the lab host; it is not
+done here.
+
 ### O4: allow-list rows for the F1-F6 classes
 
 Write the reviewed F1-F6 rows into the out-of-repo allow list so the T20.5b verify box ("0
