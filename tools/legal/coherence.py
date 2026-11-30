@@ -167,7 +167,7 @@ for repo in repos:
         inline = '\n' in p['License']
         for a in atoms(first):
             lid, _, exc = a.partition(' WITH ')
-            if lid not in SPDX_OK:
+            if lid not in SPDX_OK and not lid.startswith('LicenseRef-'):  # LicenseRef-* is the SPDX form for a custom license
                 bad(repo, f'License short name "{lid}" is not an SPDX id (Files: {p.get("Files", "-")[:60]})')
             if exc and exc not in EXC_OK:
                 bad(repo, f'exception "{exc}" is not an SPDX exception id')

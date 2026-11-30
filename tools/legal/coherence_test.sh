@@ -29,8 +29,9 @@ EOF
 
 # tlania-a: GPL-3.0-or-later with one vendored MIT file
 a="$ws/tlania-a"
-mkdir -p "$a/debian" "$a/js"
+mkdir -p "$a/debian" "$a/js" "$a/lib"
 echo 'x' > "$a/js/lib.min.js"
+echo 'x' > "$a/lib/helper.php"
 echo 'x' > "$a/main.php"
 printf 'tlania-a\n\n%s\n\nLicense: GPL-3.0-or-later\n' "$d23" > "$a/NOTICE"
 cat > "$a/debian/copyright" <<'EOF'
@@ -45,12 +46,20 @@ Files: js/lib.min.js
 Copyright: 2020 Lib Author
 License: Expat
 
+Files: lib/helper.php
+Copyright: 2010 Helper Author
+License: LicenseRef-Helper-unstated
+Comment: The header only points to a URL; no license text is shipped.
+
 License: GPL-3.0-or-later
  On Debian systems, the complete text of the GNU General Public License
  version 3 can be found in /usr/share/common-licenses/GPL-3.
 
 License: Expat
  Permission is hereby granted, free of charge, to any person obtaining a copy.
+
+License: LicenseRef-Helper-unstated
+ The author did not state a license text; the header only points to a URL.
 EOF
 cat > "$a/THIRD_PARTY.md" <<'EOF'
 # Third-party components
@@ -58,6 +67,7 @@ cat > "$a/THIRD_PARTY.md" <<'EOF'
 | Component | Version | License | Path |
 |---|---|---|---|
 | Lib | 1.0 | MIT (header) | `js/lib.min.js` |
+| Helper | not stated | NOASSERTION (header only points to a URL) | `lib/helper.php` |
 EOF
 
 # tlania-b: GPL-2.0-only, nothing vendored
@@ -79,7 +89,7 @@ License: GPL-2.0-only
 EOF
 
 out=$(python3 "$script" "$ws" 2>&1); rc=$?
-if [ $rc -eq 0 ] && grep -q 'repos=2 thirdparty_paths=1 discrepancies=0' <<<"$out"; then
+if [ $rc -eq 0 ] && grep -q 'repos=2 thirdparty_paths=2 discrepancies=0' <<<"$out"; then
     pass "clean fixture: 0 discrepancies, exit 0"
 else
     ko "clean fixture: rc=$rc, output: $out"
