@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 69 | 87 | 79.3 | 18 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 70 | 87 | 80.5 | 17 |
 | 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 39 | 90 | 43.3 | 51 |
-| all | | 55 | 631 | 700 | 90.1 | 69 |
+| all | | 55 | 632 | 700 | 90.3 | 68 |
 
-Totals: 55 tasks, 700 checkboxes, 631 done.
+Totals: 55 tasks, 700 checkboxes, 632 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,10 +29,9 @@ Totals: 55 tasks, 700 checkboxes, 631 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 69/87 (79.3%), 18 open
+## Phase 19: 70/87 (80.5%), 17 open
 
 - Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
-- Evaluación de gentle-ai con `--escalate-item 5` — L199: desmarcada; la nota decí
 - ISO (la salida de T19.1b) subida al almacenamiento de Proxmox; VM 200 instalada 
 - VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
