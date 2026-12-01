@@ -200,6 +200,8 @@ INSTALL_RULES = [
     ('user-password', r'contrasena para el nuevo usuario|elija una contrasena', TYPE_PW),
     ('timezone', r'seleccione (su|la) zona horaria|zona horaria.*<', ENTER),
     # partman-auto/method is preseeded (lvm): the method question must not come
+    # a used disk (a reinstall): the old LVM is removed first; the shown default is No, so Yes is chosen
+    ('partman-lvm-remove', r'eliminar todos los datos de los volumenes logicos', YES),
     ('partman-lvm-confirm', r'antes de poder configurar el gestor|configurar (el )?lvm', YES),
     ('partman-overview', r'finalizar el particionado', ENTER),
     ('forbidden:partman-method', r'metodo de particionado:', ENTER),
@@ -301,21 +303,41 @@ else:
 if a.pve:
     vm = PVE(a.pve)
     state = vm.status()
-    if state != 'stopped':
+    if state != 'stopped' and not a.attach:
         sys.exit(f'lab VM {a.pve} is {state}: an install starts only on a stopped VM that the caller created for it')
-    log(f'attended install on lab VM {a.pve}')
-    vm.start()
-    time.sleep(5)
-    seen, stall = drive(vm, INSTALL_RULES, lambda s: vm.status() == 'stopped', 'install', 900)
-    if stall:
-        log(f'install stalled ({stall}); VM {a.pve} left as it is')
-        sys.exit(1)
-    t_install = time.time() - t0
-    log(f'install done in {t_install:.0f}s (the installer powered the VM off)')
-    # the same step as lab/pve-iso-install.sh: no installation medium, boot from the disk
-    vm.ssh(f'qm set {a.pve} --ide2 none,media=cdrom --boot order=virtio0')
+    if a.attach:
+        # resume after an install that already finished (the VM is stopped): its screens are the first pass of screens.tsv
+        seen, t_install = [], 0.0
+        for line in open(run + '/screens.tsv'):
+            f = line.rstrip('\n').split('\t')
+            if len(f) > 2 and f[1] == 'install':
+                seen.append(f[2])
+                if f[2] == 'finish':
+                    t_install = float(f[0])
+                    break
+        if 'finish' not in seen:
+            sys.exit('--attach --pve needs a screens.tsv whose install reached "finish"')
+        log(f'resuming lab VM {a.pve} after an install that finished at {t_install:.0f}s')
+    else:
+        log(f'attended install on lab VM {a.pve}')
+        # the guest reboots when the installer ends, and the ISO is still the first boot device: reboot=0 makes
+        # the VM stop instead (qemu -no-reboot), so that the disk can be booted next, as lab/pve-iso-install.sh does
+        vm.ssh(f'qm set {a.pve} --reboot 0')
+        vm.start()
+        time.sleep(5)
+        seen, stall = drive(vm, INSTALL_RULES, lambda s: vm.status() == 'stopped', 'install', 900)
+        if stall:
+            log(f'install stalled ({stall}); VM {a.pve} left as it is')
+            sys.exit(1)
+        t_install = time.time() - t0
+        log(f'install done in {t_install:.0f}s (the VM stopped when the installer rebooted it)')
     t1 = time.time()
-    vm.start()
+    if state == 'stopped':
+        # no installation medium, boot from the disk, reboots allowed again
+        vm.ssh(f'qm set {a.pve} --ide2 none,media=cdrom --boot order=virtio0 --delete reboot')
+        vm.start()
+    else:
+        log(f'lab VM {a.pve} is already {state}: its first boot is adopted as it is')
 
     def web_login_pve():
         ip = vm.guest_ip()
