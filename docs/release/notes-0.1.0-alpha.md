@@ -290,10 +290,10 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   sistema antiguo antes de importar (el historial de llamadas guarda la hora local sin zona). El
   estado del firewall viaja con los datos: si estaba inactivo en el sistema antiguo, las reglas
   importadas no se cargan hasta activarlo.
-- **Integración continua en un servidor de laboratorio:** GitHub Actions no pudo ejecutar trabajos para esta
-  versión (la cuenta se quedó sin minutos). Las pruebas de integración de los 22 repositorios y la reconstrucción
-  de los paquetes corrieron en un Gitea del laboratorio sobre los mismos commits (límite K32). Se repite en
-  GitHub cuando la cuota vuelva.
+- **Integración continua en el Gitea del proyecto:** el CI/CD de Tlania corre en un Gitea propio con `act_runner`,
+  no en GitHub Actions (límite K32). Las pruebas de integración de los 22 repositorios y la reconstrucción de los
+  paquetes de esta versión corrieron allí sobre los mismos commits, así que en GitHub no hay historial de ejecuciones
+  ni insignias de CI.
 - **Licencias pendientes de revisión:** el código PEAR bajo PHP-3.0 que forma parte de una obra GPL (el FSF
   considera esa licencia incompatible con la GPL) y los helpers de CodeIgniter, cuyas cabeceras no indican licencia,
   quedan como puntos de revisión abiertos (K33). Constan en `THIRD_PARTY.md` y en `debian/copyright`.
