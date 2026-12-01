@@ -136,7 +136,7 @@ N = `notes-0.1.0-alpha.md` "Límites conocidos" (or the section named); M =
 | K7, K16, K17 | N (migration bullets, "Sin actualización en sitio") | "Sin probar" (K7), "Problemas conocidos" (K17); K16 in chapter 7 |
 | K8 | N "Instalación atendida" | "Sin probar", "Validación de esta versión" |
 | K9 | — (migration detail; `docs/migration/known-limits.md`) | — |
-| K32, K33, K34 | not yet in the notes or the manual (to add before the notes are final) | not yet |
+| K32, K33, K34 | `docs/release/notes-0.1.0-alpha.md` section "Límites conocidos" (2026-11-30); not yet in the manual page 15 | notes only |
 | K30, P3 | N "Prueba de 24 horas"; "Cómo se probó" | "Validación de esta versión" |
 | P11 | N "Validación pendiente" | "Validación de esta versión" |
 | K10, K11 | N (restore, rollback bullets) | — (chapters 7, 8 and 9) |
