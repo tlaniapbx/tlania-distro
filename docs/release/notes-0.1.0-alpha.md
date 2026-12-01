@@ -382,7 +382,7 @@ de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`]
 
 | Archivo | SHA-256 |
 |---|---|
-| `tlania-0.1.0-alpha.3-amd64.iso` | `569e402df98c3c219ab2e14397f647fd11a4a47bbb6fa6f96adfccfb4495ae3c` |
+| `tlania-0.1.0-alpha.3-amd64.iso` | `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733` |
 
 Descarga: `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`. Junto a la ISO se publican `SHA256SUMS` y su firma separada
 `SHA256SUMS.asc`. Repositorio APT: `https://tlaniapbx.github.io/tlania-repo/debian`.

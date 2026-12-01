@@ -15,6 +15,8 @@ hay contraseñas predeterminadas: hasta completar este paso nadie puede entrar a
 3. Elija el idioma de la PBX si se le pregunta (viene propuesto el español; `Enter` lo acepta). El
    canal SIP es siempre PJSIP, así que no hay que elegir controlador. Espere a que termine: Tlania
    aplica las contraseñas, crea el certificado, carga el firewall y reinicia Asterisk.
+   El primer arranque no sigue hasta que responda: mientras tanto `systemctl is-system-running` dice `starting`
+   (la interfaz web ya funciona, pero los módulos no se terminan de cargar). Con `Enter` sigue en unos 30 segundos.
 4. La consola muestra `Tlania 0.1.0 alpha` y la dirección de la interfaz web
    (`Interfaz web: https://<servidor>/`).
 5. En un navegador, abra esa dirección y entre con el usuario `admin` y la contraseña que acaba de
