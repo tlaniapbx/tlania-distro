@@ -140,6 +140,8 @@ classify user-fullname 'Se creará una cuenta de usuario para que la use en vez 
 classify user-name 'Seleccione un nombre de usuario para la nueva cuenta.'
 classify timezone 'Configurar el reloj. Seleccione su zona horaria: Centro <Continuar>'
 classify partman-disk 'Particionado de discos. Seleccione el disco a particionar:'
+# reinstalling on a used disk: the installer asks first whether to remove the old LVM (default No)
+classify partman-lvm-remove 'El dispositivo que ha seleccionado contiene los siguientes volúmenes lógicos LVM, grupos de volúmenes y volúmenes físicos que se van a eliminar: Volumen/es lógico/s a eliminar: root, swap_1. ¿Eliminar todos los datos de los volúmenes lógicos? <Retroceder> <Sí> <No>'
 classify partman-lvm-confirm 'Debe guardarse el esquema de particionado actual en el disco antes de poder configurar el gestor de volúmenes lógicos (LVM).'
 classify forbidden:partman-method 'Si elige la partición guiada en un disco completo, se le preguntará qué disco desea utilizar. Método de particionado:'
 classify partman-overview 'Finalizar el particionado y escribir los cambios en el disco'
