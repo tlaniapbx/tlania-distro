@@ -39,8 +39,8 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 # Updated together with each release, at the release candidate (docs/release/repository.md,
 # "Constantes fijadas del netinstall"); the primary key inside is
 # A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A.
-KEYRING_VERSION=0.1.0~alpha1
-KEYRING_SHA256=50846e4679184a8069d2fe8eb0294a988ab564d65848d51f15868fe255b961e6
+KEYRING_VERSION=0.1.0~alpha3
+KEYRING_SHA256=cf663a3e54e89095438da8b4ebb17687a90e380f020b9bdbe5e15cd2aa5221e4
 # = the URIs of tlania-release's tlania.sources (netinstall/tests/preconditions_test.sh compares them)
 OFFICIAL_REPO=https://tlaniapbx.github.io/tlania-repo/debian
 SUITE=tlania-13-testing

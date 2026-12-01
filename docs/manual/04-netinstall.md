@@ -17,7 +17,7 @@ Como `root`, en Debian 13 amd64:
 
 ```sh
 apt-get install -y wget        # si el sistema no lo trae
-wget <<T20.7: URL pública de tlania-netinstall.sh>>
+wget https://raw.githubusercontent.com/tlaniapbx/tlania-distro/v0.1.0-alpha.3/netinstall/tlania-netinstall.sh
 bash tlania-netinstall.sh      # pregunta antes de cambiar nada
 ```
 
