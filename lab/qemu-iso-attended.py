@@ -8,6 +8,10 @@
 
     lab/qemu-iso-attended.py --run-dir DIR --iso FILE [--firmware uefi|bios] [--ssh-port N]
                              [--https-port N] [--tessdata DIR] [--max-minutes N]
+    lab/qemu-iso-attended.py --run-dir DIR --pve VMID [--max-minutes N]
+                             (the same install on a lab VM of the Proxmox host, driven through qm; the VM is
+                             created by the caller with the ISO in ide2, boot order ide2;virtio0, a NIC and the
+                             guest agent, and must be stopped)
     lab/qemu-iso-attended.py --classify TEXTFILE     (prints the rule a screen text matches)
     lab/qemu-iso-attended.py --attach --run-dir DIR ...  (drive an install this script started,
                                                          after the driver itself was stopped)
@@ -40,6 +44,7 @@ import argparse, json, os, re, secrets, shutil, socket, string, subprocess, sys,
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 p.add_argument('--run-dir')
 p.add_argument('--iso')
+p.add_argument('--pve', type=int, metavar='VMID')
 p.add_argument('--classify', metavar='TEXTFILE')
 p.add_argument('--attach', action='store_true')
 p.add_argument('--firmware', choices=['uefi', 'bios'], default='uefi')
@@ -48,8 +53,8 @@ p.add_argument('--https-port', type=int, default=22461)
 p.add_argument('--tessdata', default=os.environ.get('TESSDATA_PREFIX', ''))
 p.add_argument('--max-minutes', type=int, default=60)
 a = p.parse_args()
-if not a.classify and not (a.run_dir and a.iso):
-    p.error('--run-dir and --iso are required')
+if not a.classify and not (a.run_dir and (a.iso or a.pve)):
+    p.error('--run-dir and --iso (or --pve VMID) are required')
 
 
 def log(msg):
@@ -91,6 +96,66 @@ class QMP:
                 self.keys('spc')
             else:
                 raise ValueError('only letters, digits and spaces can be typed')
+
+
+
+class PVE:
+    """A lab VM of the Proxmox host through qm, with the interface of QMP that drive() uses
+    (cmd screendump, keys, type). Credentials come from the lab environment file (pve_ssh)."""
+
+    def __init__(self, vmid):
+        self.vmid = vmid
+
+    def ssh(self, remote, timeout=120):
+        return subprocess.run(['bash', '-c', 'source "$HOME/tlania-lab/pve.env" && pve_ssh "$1"', '_', remote],
+                              capture_output=True, timeout=timeout)
+
+    def status(self):
+        m = re.search(r'status:\s*(\w+)', self.ssh(f'qm status {self.vmid}').stdout.decode(errors='replace'))
+        return m.group(1) if m else 'unknown'
+
+    def start(self):
+        r = self.ssh(f'qm start {self.vmid}')
+        if r.returncode != 0:
+            sys.exit(f'qm start {self.vmid} failed: {r.stderr.decode(errors="replace")[:200]}')
+
+    def cmd(self, name, **args):
+        assert name == 'screendump'
+        tmp = f'/var/tmp/tlania-attended-{self.vmid}.ppm'
+        r = self.ssh(f"rm -f {tmp}; echo 'screendump {tmp}' | qm monitor {self.vmid} >/dev/null 2>&1; cat {tmp}")
+        if not r.stdout.startswith(b'P6'):
+            raise OSError('screendump through qm monitor gave no image')
+        with open(args['filename'], 'wb') as f:
+            f.write(r.stdout)
+        return {'return': {}}
+
+    def keys(self, *combo):
+        self.ssh(f"qm sendkey {self.vmid} {'-'.join(combo)}")
+        time.sleep(0.15)
+
+    def type(self, text):
+        names = []
+        for c in text:
+            if c.isdigit() or c.islower():
+                names.append(c)
+            elif c.isupper():
+                names.append('shift-' + c.lower())
+            elif c == ' ':
+                names.append('spc')
+            else:
+                raise ValueError('only letters, digits and spaces can be typed')
+        self.ssh('; '.join(f'qm sendkey {self.vmid} {k}; sleep 0.15' for k in names))
+
+    def guest_ip(self):
+        try:
+            ifs = json.loads(self.ssh(f'qm guest cmd {self.vmid} network-get-interfaces', timeout=30).stdout)
+        except (ValueError, subprocess.TimeoutExpired):
+            return ''
+        for i in ifs:
+            for ad in i.get('ip-addresses', []):
+                if ad.get('ip-address-type') == 'ipv4' and not ad['ip-address'].startswith('127.'):
+                    return ad['ip-address']
+        return ''
 
 
 def screen(q, name):
@@ -233,6 +298,59 @@ else:
     open(run + '/pw.txt', 'w').write(pw)
     t0 = time.time()
     events = open(run + '/screens.tsv', 'w')
+if a.pve:
+    vm = PVE(a.pve)
+    state = vm.status()
+    if state != 'stopped':
+        sys.exit(f'lab VM {a.pve} is {state}: an install starts only on a stopped VM that the caller created for it')
+    log(f'attended install on lab VM {a.pve}')
+    vm.start()
+    time.sleep(5)
+    seen, stall = drive(vm, INSTALL_RULES, lambda s: vm.status() == 'stopped', 'install', 900)
+    if stall:
+        log(f'install stalled ({stall}); VM {a.pve} left as it is')
+        sys.exit(1)
+    t_install = time.time() - t0
+    log(f'install done in {t_install:.0f}s (the installer powered the VM off)')
+    # the same step as lab/pve-iso-install.sh: no installation medium, boot from the disk
+    vm.ssh(f'qm set {a.pve} --ide2 none,media=cdrom --boot order=virtio0')
+    t1 = time.time()
+    vm.start()
+
+    def web_login_pve():
+        ip = vm.guest_ip()
+        if not ip:
+            return False
+        jar = f'{run}/jar'
+        base = f'https://{ip}'
+        c = ['curl', '-sk', '-m', '10', '-c', jar, '-b', jar]
+        if subprocess.run(c + ['-o', '/dev/null', base + '/'], capture_output=True).returncode != 0:
+            return False
+        subprocess.run(c + ['-o', '/dev/null', '--data-urlencode', 'input_user=admin', '--data-urlencode',
+                            'input_pass=' + pw, '--data-urlencode', 'submit_login=', base + '/index.php'],
+                       capture_output=True)
+        return re.search(r'logout', subprocess.run(c + [base + '/index.php'], capture_output=True,
+                                                   text=True).stdout, re.I) is not None
+
+    fb_seen, stall = drive(vm, FIRSTBOOT_RULES, lambda s: 'fb-language' in s and web_login_pve(), 'firstboot', 1500)
+    t_web = time.time() - t1
+    vm.ssh(f'rm -f /var/tmp/tlania-attended-{a.pve}.ppm')
+    forbidden = [s for s in seen if s.startswith('forbidden:')]
+    missing = [r for r in REQUIRED if not any(s.split('(')[0] == r for s in seen)]
+    missing += [r for r in REQUIRED_FIRSTBOOT if not any(s.split('(')[0] == r for s in fb_seen)]
+    ok = not stall and not forbidden and not missing
+    with open(run + '/summary.txt', 'w') as f:
+        f.write(f'attended install, Proxmox lab VM {a.pve} (driven through qm on the lab host)\n')
+        f.write(f'install seconds {t_install:.0f}\n')
+        f.write(f'power-on to web login as admin seconds {t_web:.0f}' + (f' (STALLED: {stall})' if stall else '') + '\n')
+        f.write('install screens answered: ' + ' '.join(seen) + '\n')
+        f.write('first boot screens answered: ' + ' '.join(fb_seen) + '\n')
+        f.write('forbidden questions asked: ' + (' '.join(forbidden) or 'none') + '\n')
+        f.write('required questions missing: ' + (' '.join(missing) or 'none') + '\n')
+        f.write(f'result {"GREEN" if ok else "RED"}\n')
+    print(open(run + '/summary.txt').read(), end='')
+    sys.exit(0 if ok else 1)
+
 ovmf = os.environ.get('OVMF_DIR', '/usr/share/edk2/x64')
 
 common = ['qemu-system-x86_64', '-name', 'tlania-attended', '-machine', 'q35,accel=kvm', '-cpu', 'host',
