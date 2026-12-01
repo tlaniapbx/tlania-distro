@@ -82,7 +82,7 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Comando o hecho | Evidencia | Estado |
 |---|---|---|
 | `apt-get install -y wget` | paquete estándar de Debian | pendiente: ejecución de T20.7 fuera del laboratorio |
-| `wget <<T20.7: URL pública de tlania-netinstall.sh>>` | — | T20.7 |
+| `wget https://raw.githubusercontent.com/tlaniapbx/tlania-distro/v0.1.0-alpha.3/netinstall/tlania-netinstall.sh` | — | T20.7 |
 | `bash tlania-netinstall.sh` | results.md «Netinstall (QEMU)»: run 1 exit 0, 300 s, 910 paquetes; run 2 exit 0, 3 s (`fx10/out-run2`), L108 | trazado contra un repositorio de prueba (`--repo`); contra el repositorio publicado: T20.7 |
 | `bash tlania-netinstall.sh --yes --reboot` | `netinstall/tests/test-netinstall.sh:368,417` (`--yes` con `--repo`) | `--yes` trazado; `--reboot`: código |
 | Opciones, mensajes, registro, código 1 sin cambios | `netinstall/tlania-netinstall.sh` (`usage`, `refuse`, `die`); `netinstall/tests/preconditions_test.sh` | trazado |

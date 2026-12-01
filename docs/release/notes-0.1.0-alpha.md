@@ -1,7 +1,7 @@
 # Tlania 0.1.0 alpha: notas de la versión
 
-Fecha: `<<T20.7: fecha de publicación>>` · Versión: `<<T20.7: versión del producto>>` ·
-Etiqueta: `<<T20.7: etiqueta>>` · Canal: `tlania-13-testing`
+Fecha: `2026-12-01` · Versión: `0.1.0-alpha.3` ·
+Etiqueta: `v0.1.0-alpha.3` · Canal: `tlania-13-testing`
 
 > **Tlania 0.1.0 alpha es una prueba de concepto, no apta para producción.** Úsela en laboratorio
 > o en equipos de prueba. Puede tener errores conocidos (ver [Límites conocidos](#límites-conocidos))
@@ -38,7 +38,39 @@ paquetes principales) y de las salidas de `asterisk -V`, `php -v`, `mariadb --ve
 de un sistema instalado desde esa ISO. La versión del producto, la etiqueta, el nombre de la ISO y
 su suma SHA-256 salen de los mismos artefactos.
 
-<<T20.7: tabla de versiones>>
+<!-- generado por tools/release/version-table.py: no editar a mano -->
+Paquetes de la ISO `tlania-0.1.0-alpha.3-amd64.iso` según `packages.tsv`:
+
+| Origen | Paquetes |
+|---|---|
+| `debian` | 908 |
+| `debian-security` | 31 |
+| `tlania` | 38 |
+| Total | 977 |
+
+| Componente | Paquete | Versión | Origen |
+|---|---|---|---|
+| Metapaquete de Tlania | `tlania` | `0.1.0~alpha3` | `tlania` |
+| Versión del producto | `tlania-release` | `0.1.0~alpha3` | `tlania` |
+| Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |
+| PHP | `php8.4` | `8.4.28-1~deb13u1` | `debian-security` |
+| PHP-FPM | `php8.4-fpm` | `8.4.28-1~deb13u1` | `debian-security` |
+| MariaDB | `mariadb-server` | `1:11.8.9+ds-0+deb13u1` | `debian` |
+| Núcleo | `linux-image-amd64` | `6.12.118-1` | `debian-security` |
+| Roundcube | `roundcube` | `1.6.21+dfsg-0+deb13u1` | `debian-security` |
+| Debian (base-files) | `base-files` | `13.8+deb13u8` | `debian` |
+| Imagen base de Debian | netinst | `debian-13.8.0-amd64-netinst.iso` | — |
+| Snapshot de Debian | — | snapshot.debian.org 20261123T160000Z, trixie Release Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Release Mon, 23 Nov 2026 15:45:44 UTC | — |
+
+Salidas del sistema instalado (ejecución `qemu-uefi-release-iso-2`):
+
+| Comando | Salida |
+|---|---|
+| `asterisk -V` | `Asterisk 24.0.0` |
+| `php -v` | `PHP 8.4.28 (cli) (built: Nov 18 2026 10:55:31) (NTS)` |
+| `mariadb --version` | `mariadb from 11.8.9-MariaDB, client 15.2 for debian-linux-gnu (x86_64) using  EditLine wrapper` |
+| `uname -r` | `6.12.118+deb13-amd64` |
+<!-- fin de la tabla generada -->
 
 Cada paquete `tlania-*` lleva su propia numeración; la versión del producto es la del paquete
 `tlania-release`.
@@ -337,7 +369,7 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   que se reinicia (`sudo systemctl restart prosody`); solo afecta a las consultas de servidor a servidor.
 - **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
 - **GeoIP:** el filtrado por país necesita los datos GeoLite2 de MaxMind (clave gratuita).
-- **Repositorio en línea:** se activa con la publicación (`<<T20.7: repositorio publicado>>`);
+- **Repositorio en línea:** se activa con la publicación (`https://tlaniapbx.github.io/tlania-repo/debian`);
   hasta entonces `apt-get update` informa que falta el `Release` de `tlania-13-testing` y los
   sistemas instalados no reciben paquetes de Tlania en línea (los de Debian se actualizan igual).
 - **Purgar Tlania:** `apt-get purge` conserva a propósito las bases de datos, las contraseñas, el
@@ -350,9 +382,9 @@ de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`]
 
 | Archivo | SHA-256 |
 |---|---|
-| `<<T20.7: nombre de la ISO>>` | `<<T20.7: suma SHA-256 de la ISO>>` |
+| `tlania-0.1.0-alpha.3-amd64.iso` | `569e402df98c3c219ab2e14397f647fd11a4a47bbb6fa6f96adfccfb4495ae3c` |
 
-Descarga: `<<T20.7: URL de descarga>>`. Junto a la ISO se publican `SHA256SUMS` y su firma separada
+Descarga: `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`. Junto a la ISO se publican `SHA256SUMS` y su firma separada
 `SHA256SUMS.asc`. Repositorio APT: `https://tlaniapbx.github.io/tlania-repo/debian`.
 
 Clave de firma de Tlania (`SHA256SUMS.asc`, paquetes y repositorio):

@@ -148,7 +148,11 @@ INSTALL_RULES = [
 # partman-disk is asked only when the machine has more than one disk (one virtio disk here)
 REQUIRED = ['language', 'country', 'keyboard', 'hostname', 'root-password', 'user-password',
             'timezone', 'partman-lvm-confirm', 'partman-overview', 'partman-confirm', 'finish']
+# the PBX language dialog comes after the password screens and blocks tlania-firstboot (and with it
+# tlania-module-sync and multi-user.target) until somebody answers it: Spanish is the pre-selected item
+REQUIRED_FIRSTBOOT = ['fb-password', 'fb-language']
 FIRSTBOOT_RULES = [
+    ('fb-language', r'select pbx language', ENTER),
     ('fb-password', r'screen [1-4] of 4|password for tlaniapbx|mariadb root password', TYPE_PW),
     ('fb-warning', r'warning', ENTER),
     ('fb-msg', r'<\s*ok\s*>', ENTER),
@@ -157,9 +161,9 @@ DEFAULTS = {'language': r'espanol|spanish', 'country': r'mexico', 'keyboard': r'
             'timezone': r'ciudad de mexico|centro|mexico city|central'}
 
 
-def drive(q, rules, stop, phase, limit):
+def drive(q, rules, stop, phase, limit):  # stop(seen): True when the phase is over
     seen, last, same_since, acted_on, n = [], None, time.time(), None, 0
-    while not stop():
+    while not stop(seen):
         if time.time() - t0 > a.max_minutes * 60 or time.time() - same_since > limit:
             return seen, f'stalled on: {last[:200] if last else "nothing"}'
         try:
@@ -263,7 +267,7 @@ else:
     open(run + '/qemu.pid', 'w').write(str(inst.pid))
     time.sleep(2)
 q = QMP(f'{run}/qmp-install.sock')
-seen, stall = drive(q, INSTALL_RULES, lambda: inst.poll() is not None, 'install', 900)
+seen, stall = drive(q, INSTALL_RULES, lambda s: inst.poll() is not None, 'install', 900)
 if a.attach and os.path.exists(run + '/seen-before.txt'):
     seen = open(run + '/seen-before.txt').read().split() + seen
 if stall:
@@ -291,13 +295,17 @@ def web_login():
     subprocess.run(c + ['-o', '/dev/null', '--data-urlencode', 'input_user=admin', '--data-urlencode',
                         'input_pass=' + pw, '--data-urlencode', 'submit_login=', base + '/index.php'],
                    capture_output=True)
-    return 'Logout' in subprocess.run(c + [base + '/index.php'], capture_output=True, text=True).stdout
+    # the interface language follows the answer to the PBX language dialog, so the marker is not case sensitive
+    return re.search(r'logout', subprocess.run(c + [base + '/index.php'], capture_output=True, text=True).stdout, re.I) is not None
 
 
-fb_seen, stall = drive(q, FIRSTBOOT_RULES, web_login, 'firstboot', 1500)
+# the web login works while tlania-firstboot still waits for the language dialog, so the first boot is over
+# only when the login works and that dialog has been answered
+fb_seen, stall = drive(q, FIRSTBOOT_RULES, lambda s: 'fb-language' in s and web_login(), 'firstboot', 1500)
 t_web = time.time() - t1
 forbidden = [s for s in seen if s.startswith('forbidden:')]
 missing = [r for r in REQUIRED if not any(s.split('(')[0] == r for s in seen)]
+missing += [r for r in REQUIRED_FIRSTBOOT if not any(s.split('(')[0] == r for s in fb_seen)]
 ok = not stall and not forbidden and not missing
 with open(run + '/summary.txt', 'w') as f:
     f.write(f'attended install, local qemu firmware {a.firmware} cpu host\n')
