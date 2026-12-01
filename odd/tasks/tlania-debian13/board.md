@@ -12,10 +12,10 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
 | 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 80 | 87 | 92.0 | 7 |
-| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 40 | 90 | 44.4 | 50 |
-| all | | 55 | 643 | 700 | 91.9 | 57 |
+| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 43 | 90 | 47.8 | 47 |
+| all | | 55 | 646 | 700 | 92.3 | 54 |
 
-Totals: 55 tasks, 700 checkboxes, 643 done.
+Totals: 55 tasks, 700 checkboxes, 646 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -39,7 +39,7 @@ Totals: 55 tasks, 700 checkboxes, 643 done.
 - Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retenció
 - Verificar: la línea de resultado y las salidas de sus comandos están en `docs/de
 
-## Phase 20: 40/90 (44.4%), 50 open
+## Phase 20: 43/90 (47.8%), 47 open
 
 - Condiciones de salida de la Fase 19
 - Respuestas pendientes del usuario: U7 (hacerlo público) en T20.6; comunicación a
@@ -55,10 +55,7 @@ Totals: 55 tasks, 700 checkboxes, 643 done.
 - Contenido binario y capturado listado sobre todo el historial (`git log --all --
 - Revisión archivo por archivo de los directorios capturados de sistemas reales: `
 - Verificar: el script imprime 0 coincidencias sin revisar por repositorio para la
-- Decisión registrada sobre qué parte de `odd/` y de la documentación del laborato
 - Las entradas de la decisión se escriben primero: coincidencias en las puntas fre
-- Conjunto de marcadores de posición aplicado en las puntas: `<lab-host>`, `<refer
-- Por referencia, una de estas opciones: publicar tal cual (análisis limpio), publ
 - Verificar: análisis ejecutado de nuevo sobre las puntas → 0 coincidencias fuera 
 - Informe de licencias regenerado; las tres compuertas en verde en `main`; CI en v
 - `docs/baseline/licenses.md` regenerado a partir de `main` (nuevo recuento de cab

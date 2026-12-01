@@ -290,6 +290,17 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   sistema antiguo antes de importar (el historial de llamadas guarda la hora local sin zona). El
   estado del firewall viaja con los datos: si estaba inactivo en el sistema antiguo, las reglas
   importadas no se cargan hasta activarlo.
+- **Integración continua en un servidor de laboratorio:** GitHub Actions no pudo ejecutar trabajos para esta
+  versión (la cuenta se quedó sin minutos). Las pruebas de integración de los 22 repositorios y la reconstrucción
+  de los paquetes corrieron en un Gitea del laboratorio sobre los mismos commits (límite K32). Se repite en
+  GitHub cuando la cuota vuelva.
+- **Licencias pendientes de revisión:** el código PEAR bajo PHP-3.0 que forma parte de una obra GPL (el FSF
+  considera esa licencia incompatible con la GPL) y los helpers de CodeIgniter, cuyas cabeceras no indican licencia,
+  quedan como puntos de revisión abiertos (K33). Constan en `THIRD_PARTY.md` y en `debian/copyright`.
+- **Paquetes de Asterisk no reproducibles bit a bit:** dos construcciones de los mismos fuentes dan sumas
+  distintas en 5 paquetes. Además el paquete opcional `tlania-asterisk-dahdi` de la ISO depende de librerías
+  (`libss7`, `libopenr2`) que no están en el disco, así que no se puede instalar sin red desde la ISO (K34). El
+  metapaquete `tlania` no lo instala.
 - **Sin DAHDI en 0.1.0 alpha:** ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con
   puertos reales; no se distribuye ningún paquete de controladores DAHDI y DAHDI no forma parte del
   metapaquete `tlania`. La página DAHDI de la interfaz web escribe los archivos de configuración de
