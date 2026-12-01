@@ -60,6 +60,8 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
+          # the job container runs as root on a workspace owned by the runner user: git refuses it otherwise
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           base=""
           if [ "$EVENT" = pull_request ]; then
               base="origin/$BASE_REF"
