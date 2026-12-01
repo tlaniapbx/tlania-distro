@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 80 | 87 | 92.0 | 7 |
-| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 43 | 90 | 47.8 | 47 |
-| all | | 55 | 646 | 700 | 92.3 | 54 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 82 | 87 | 94.3 | 5 |
+| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 45 | 90 | 50.0 | 45 |
+| all | | 55 | 650 | 700 | 92.9 | 50 |
 
-Totals: 55 tasks, 700 checkboxes, 646 done.
+Totals: 55 tasks, 700 checkboxes, 650 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,25 +29,21 @@ Totals: 55 tasks, 700 checkboxes, 646 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 80/87 (92.0%), 7 open
+## Phase 19: 82/87 (94.3%), 5 open
 
-- Paquetes de la rc publicados en un snapshot de staging de aptly de `tlania-13-te
-- ISO (la salida de T19.1b) subida al almacenamiento de Proxmox; VM 200 instalada 
 - VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
 - Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
 - Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/lín
 - Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retenció
 - Verificar: la línea de resultado y las salidas de sus comandos están en `docs/de
 
-## Phase 20: 43/90 (47.8%), 47 open
+## Phase 20: 45/90 (50.0%), 45 open
 
 - Condiciones de salida de la Fase 19
 - Respuestas pendientes del usuario: U7 (hacerlo público) en T20.6; comunicación a
 - Entradas presentes: `docs/installer/results.md` reescrito (T17.5, T19.6), `docs/
 - Verificar: `grep -rn '<<' docs/manual` → ninguna coincidencia; cada comando en b
 - AGPL §13: el enlace del pie "Código fuente / Source code" de las páginas de admi
-- Tabla de versiones leída de los artefactos publicados, no escrita a mano: `packa
-- Marcadores que se completan en T20.7: fecha de publicación, URL de descarga, SHA
 - Verificar: `grep -n 'AlmaLinux\|dnf\|SELinux\|Remi\|bridge\|puente\|<<' docs/rel
 - Fuera de git pero públicos después del cambio: registros y artefactos de GitHub 
 - Script de análisis `tools/audit-personal-data.sh` (nuevo, de solo lectura; motiv

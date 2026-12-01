@@ -113,11 +113,11 @@ Evidencia:
 ### T20.4 Notas de la versión 0.1.0 alpha
 Riesgo: ninguno · `docs/release/notes-0.1.0-alpha.md`
 - [x] Qué es Tlania; "prueba de concepto, no apta para producción"; versiones (Debian 13.x, Asterisk 24.x, PHP 8.4, MariaDB 11.8) — L89
-- [ ] Tabla de versiones leída de los artefactos publicados, no escrita a mano: `packages.tsv` de la ISO publicada (recuentos por origen Debian / Tlania), `asterisk -V`, `php -v`, `mariadb --version`, kernel, de la VM de T19.2
+- [x] Tabla de versiones leída de los artefactos publicados, no escrita a mano: `packages.tsv` de la ISO publicada (recuentos por origen Debian / Tlania), `asterisk -V`, `php -v`, `mariadb --version`, kernel, de la VM de T19.2 — L210 (2026-12-01): `tools/release/version-table.py packages.tsv --run <sistema instalado desde la ISO real> --iso <ISO> --fill` (packages.tsv de la ISO real: 977 paquetes, 908/31/38; asterisk -V, php -v, mariadb --version y uname -r capturados del invitado atendido `qemu-uefi-release-iso-2`)
 - [x] Diferencias con Issabel: nombres, rutas, comandos, tablas, funciones en la nube eliminadas, temas, mapa GeoIP, distribución base y gestor de paquetes, migración en lugar de actualización — L89
 - [x] Secciones "Nombres", "Sesiones", "Integraciones", "Funciones eliminadas", "Interfaz web" conservadas del borrador después de comprobarlas de nuevo contra `rename/map.tsv`; sección "Sistema" reescrita (base Debian, `apt`, AppArmor tal como se distribuye, pool de php-fpm, NetworkManager, alcance de hardware x86-64-v1/v2 con la tabla de T19.6); sección "Actualizar desde Issabel modernizado" sustituida por una referencia a la página 07 del manual — L89
 - [x] Límites conocidos (de las condiciones de salida de T19), sumas de verificación, huella de la clave — L89: límites del manual 15, known-limits L8/L12, FX-07/FX-08; huellas = key-rotation.md
-- [ ] Marcadores que se completan en T20.7: fecha de publicación, URL de descarga, SHA-256 de la ISO, URL del repositorio
+- [x] Marcadores que se completan en T20.7: fecha de publicación, URL de descarga, SHA-256 de la ISO, URL del repositorio — L210 (2026-12-01): fecha 2026-12-01 (la de las etiquetas), URL de descarga `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`, SHA-256 de la ISO 569e402d…, repositorio `https://tlaniapbx.github.io/tlania-repo/debian`; también URL de `tlania-netinstall.sh` en el manual 04 y `TRACE.md` (etiqueta `v0.1.0-alpha.3` de tlania-distro, que se crea al final); 0 marcadores `<<` en `docs/manual`, `docs/release` y `LEGAL.md`
 - [ ] Verificar: `grep -n 'AlmaLinux\|dnf\|SELinux\|Remi\|bridge\|puente\|<<' docs/release/notes-0.1.0-alpha.md` → ninguna coincidencia después de T20.7; cada número tiene una fila en "Fuentes"
 Evidencia:
 
