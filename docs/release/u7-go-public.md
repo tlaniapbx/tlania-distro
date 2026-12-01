@@ -238,8 +238,8 @@ authorization at that moment.
 | O2b frozen refs | **a**, publish with the written reason of O2b | private RFC 1918 addresses and names of a retired, non-routable lab; no credential; the same values are in `main` history | recorded here |
 | O3 one address in a commit message | **a**, accept | same class as O2a | recorded |
 | O3b history-only lab values | **a**, accept; the owner revokes the retired lab API token | identifier alone grants nothing | the revocation is a user action in the lab host |
-| O4 allow list | **applied** | the reviewed F1-F6 rows | out-of-repo file `audit-allow.txt` 89 -> 3411 rows (backup kept), three more reviewed rows: the lab directory name used on purpose in lab-only artifact names (`LAB-DIR`), and two fake commands of `lab/tests/pve_egress_test.sh` (`PVE`) |
-| `LAB-DIR` (25 lines in tlania-distro) | **accept the value, do not rename** | it is the name of the lab data directory with no user name in it (a user path is the separate `HOME` class); renaming would change lab-only artifact and host names used by the lab scripts and the preseed | allow row, reason in the allow file |
+| O4 allow list | **applied** | the reviewed F1-F6 rows | out-of-repo file `audit-allow.txt` 89 -> 3410 rows (backup kept), including two fake commands of `lab/tests/pve_egress_test.sh` (`PVE`) |
+| `LAB-DIR` (25 lines in tlania-distro) | **narrow the term, do not rename** | the name of the lab data directory carries no user name (a user path is the separate `HOME` class); renaming would change lab-only artifact and host names used by the lab scripts and the preseed. The scanner never applies allow rows to hits of the terms file (only to its generic patterns), so an allow row cannot accept them: the term now matches only a personal path to the directory (`/home/<user>/<dir>`) | out-of-repo `audit-terms.txt` edited (backup kept); the tips of tlania-distro show `LAB-DIR` 0 |
 | `EMAIL` and `PERSON` in tips | **accept as attribution, do not allow by class** | they are copyright holders, authors and translators of upstream files whose license requires keeping them (S5), already public upstream, plus the project identity (O1); a class-wide allow row would hide a new private address | documented, the counts stay visible in every audit run |
 | O5 other GitHub content | defaults: extra private repository stays private, sounds release clean, issues tab on, old personal forks stay private | | applied at T20.6 |
 | O6 Actions runs and artifacts | the L161 decision stands: archive privately, then purge right before the switch | | applied at T20.6 (`--purge-actions`, destructive) |
@@ -250,7 +250,7 @@ Re-scan of the active tips with the gate of T20.5 (`tools/active-tip-gate.sh`, c
 refs and the allow list now in force: `LAB-IP=0 LAB-HOST=0 PVE=0` everywhere; `HOME=1` only in tlania-distro, the line of the plan Log
 corrected in this branch, after which the gate passes (`GATE PASS`). The classes that are not gate classes stay informative: `PERSON` and
 `EMAIL` (attribution, see above), `PHONE`, `CRED` and `MAC` (counts per repository in the audit of 2026-11-30: PHONE 0 on every tip except
-tlania-distro 4 and tlania-system 1, CRED 1 in tlania-system) still need the hand review that T20.5b names before the switch.
+tlania-distro 4 and tlania-system 1, CRED 1 in tlania-system) were reviewed by hand on 2026-11-30 and are false positives: long numbers in the plan Log and in a CSV, an octal file mode in `backupengine` and the path of a fake secret file in a test.
 
 ## What cannot be undone
 

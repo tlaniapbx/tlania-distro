@@ -73,8 +73,9 @@ EOF
 rows=$(compare "$table" -); rc=$?
 n=$(grep -c '^ROW ' <<<"$rows")
 [ $rc -eq 0 ] && [ "$n" = 22 ] && ok "table parses into 22 rows" || ko "table rows: rc=$rc n=$n"
-grep -qx 'ROW tlania-firstboot files=13 -' <<<"$rows" && grep -q '^ROW tlaniaPBX files=758 GPL-2: 8, ' <<<"$rows" \
-    && grep -q '^ROW tlania-control-panel ' <<<"$rows" && ok "row names map to repository directories" || ko "mapping: $rows"
+# names only: the counts change every time the table is regenerated (the real-file comparison below checks them)
+grep -q '^ROW tlania-firstboot files=[0-9]' <<<"$rows" && grep -q '^ROW tlaniaPBX files=[0-9]' <<<"$rows" \
+    && grep -q '^ROW tlania-control-panel files=[0-9]' <<<"$rows" && ok "row names map to repository directories" || ko "mapping: $rows"
 
 # comparator self-check: counts equal to the table pass, one planted difference fails
 sed -n 's/^ROW \(\S*\) files=\([0-9]*\) \(.*\)$/\1 files=\2 \3 none=0/p' <<<"$rows" > "$t/same.txt"
