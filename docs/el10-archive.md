@@ -7,7 +7,7 @@ Congelada el 2026-11-21 por la decisión D22 (base Debian 13 + Asterisk 24 LTS).
 | Etiqueta | Dónde | A qué apunta |
 |---|---|---|
 | `el10-final` | 19 repositorios de componentes (cabeza de la rama `tlania`), `tlania-asterisk`, `tlania-release` (cabeza de `main`), `tlania-distro` (commit anterior al plan v3) | código renombrado con los spec RPM, CI `el10.yml`, política SELinux, scripts de la ISO con kickstart |
-| `el10-bridge-final` | 15 repositorios de componentes (rama `issabel-bridge`), `tlania-distro` (rama `bridge-tests`) | versión puente de los paquetes `issabel-*` y su arnés de pruebas (T7.2) |
+| `el10-bridge-final` | 15 repositorios de componentes (rama `issabel-bridge`), `tlania-distro` (rama `bridge-tests`) | paquete de transición de los paquetes `issabel-*` y su arnés de pruebas (T7.2) |
 | `pre-rename`, `pre-rename-packaged` | repositorios de componentes | entradas del renombre (puntos de control del plan v2) |
 
 ## Hasta dónde llegó la línea
@@ -36,4 +36,4 @@ Reglas de trabajo que valían solo para la línea AlmaLinux 10 / RPM. Describen 
 
 ## Reutilizado por el plan v3
 
-El renombre, todo el código PHP/JS, la lógica de las pruebas y las compuertas, la limpieza de artes gráficas y licencias, la clave de firma (si pasa apt 3.0/sqv), el arnés de pruebas de instalación con QEMU, el contrato del primer arranque, la lógica de respaldo de `tlania-migrate-from-issabel --prepare` (base de `tlania-export`).
+El renombre, todo el código PHP/JS, la lógica de las pruebas y las compuertas, la limpieza de artes gráficas y licencias, la clave de firma (si pasa apt 3.0/sqv), el arnés de pruebas de instalación con QEMU, el contrato del primer arranque, la lógica de respaldo del script de migración del archivo EL10 (`--prepare`; véase la etiqueta `el10-bridge-final`) (base de `tlania-export`).

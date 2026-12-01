@@ -261,7 +261,7 @@ Ningún valor secreto se copia en este documento ni en un informe o registro. Re
 
 ## 15. Cobertura (verificación de T18.1)
 
-Cada fila `P7` de `rename/map.tsv`, cada ruta de `ETC_PATHS` de `tlania-migrate-from-issabel` (`el10-bridge-final`) y cada componente del plan de backupengine (tlania-system `debian13`, `backupengine:88-540`) tiene una fila aquí con su clase: `migrado`, `regenerado`, `informado` o `no migrado`. `tests/migration/inventory_check.sh` extrae las tres listas de sus fuentes y falla si falta alguna.
+Cada fila `P7` de `rename/map.tsv`, cada ruta de `ETC_PATHS` del script de migración del archivo EL10 (véase la etiqueta `el10-bridge-final`) y cada componente del plan de backupengine (tlania-system `debian13`, `backupengine:88-540`) tiene una fila aquí con su clase: `migrado`, `regenerado`, `informado` o `no migrado`. `tests/migration/inventory_check.sh` extrae las tres listas de sus fuentes y falla si falta alguna.
 
 | Fuente | Entrada | Clase | Ítem o motivo |
 |---|---|---|---|

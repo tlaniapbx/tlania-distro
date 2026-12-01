@@ -25,7 +25,7 @@ El proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx).
 | Telefonía | Asterisk 24 LTS (pjproject 2.17 incluido) empaquetado por Tlania (`tlania-asterisk`), solo PJSIP; versión exacta en [Versiones](#versiones) |
 | Voz | Mensajes en español de México con la voz de Tania (`tlania-sounds-es-mx`), español por defecto |
 | Instalación | ISO sin red y netinstall sobre Debian 13 |
-| Pruebas | En máquinas virtuales QEMU y del laboratorio, incluida una fila en un procesador físico x86-64-v2; la prueba de 24 horas: <<T19.7 soak result>> (ver [Cómo se probó](#cómo-se-probó)) |
+| Pruebas | En máquinas virtuales QEMU y del laboratorio, incluida una fila en un procesador físico x86-64-v2; la prueba de 24 horas de la rc2 sin fallos: 8640 de 8640 llamadas correctas, sin unidades fallidas, sin negaciones de AppArmor y sin errores fatales de PHP (ver [Cómo se probó](#cómo-se-probó)) |
 | Nombres | Todo lo que se llamaba `issabel` se llama `tlania` (paquetes, rutas, comandos, servicios, tablas) |
 | Nube | Sin servicios de Issabel: Tlania no contacta servidores de Issabel |
 | Migración | Desde Issabel: `tlania-export` en el sistema antiguo y `tlania-import` en un Tlania nuevo; no hay actualización en sitio |
@@ -213,8 +213,15 @@ pasadas seguidas de todas las baterías sin fallos; instalación sin red; salida
 a Issabel ni a terceros; actualización con `apt` que conserva datos y servicios; migración desde
 Issabel; tres reinicios y un corte de energía; respaldo y restauración en otro sistema; y las
 filas de CPU en el procesador físico x86-64-v2 del laboratorio y en CPU emuladas, todas en verde.
-Prueba de 24 horas con llamadas (el generador de llamadas corre en el mismo sistema probado):
-<<T19.7 soak result>>.
+Prueba de 24 horas con llamadas (el generador de llamadas corre en el mismo sistema probado),
+rc2 en un sistema instalado, del 2026-11-29 17:03Z al 2026-11-30 17:03Z (289 muestras,
+86398 s), con una llamada cada 10 s a la prueba de eco: 8640 de 8640 llamadas correctas y 0 fallidas;
+0 unidades de systemd fallidas, 0 negaciones de AppArmor, 0 errores fatales de PHP, el conjunto de
+reglas de nftables sin cambios y logrotate ejecutado. Memoria residente media de las últimas 6 horas
+frente a las horas 2 a 8: asterisk +0,3 %, mariadbd +6,2 %, php-fpm 0 %, apache2 +3,9 % (límite
++10 % cada uno). El aumento de mariadbd son páginas del búfer de InnoDB tocadas por los registros de
+llamadas (unos 4 kB por llamada, sin cambio sin llamadas); no es una fuga. Una primera prueba se
+cortó en la muestra 135 por una caída del equipo del laboratorio y no cuenta.
 
 El resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
 x86-64-v1, la instalación atendida desde la consola con la ISO de esta versión e instalación
@@ -300,7 +307,7 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   en una máquina virtual. Si un diálogo del instalador falla, instale con el disco de respuestas.
 - **Prueba de 24 horas de esta versión:** el generador de llamadas SIPp corrió en el mismo sistema
   probado, no en otra máquina; su memoria y su CPU cuentan en las muestras y las llamadas no
-  cruzaron una red entre dos equipos. Resultado: <<T19.7 soak result>>.
+  cruzaron una red entre dos equipos. Resultado: 8640 de 8640 llamadas correctas (ver [Cómo se probó](#cómo-se-probó)).
 - **Validación pendiente:** con la integración continua de GitHub detenida, no se pudieron hacer
   la publicación de prueba de los paquetes, la conclusión de la integración continua de los
   commits de la versión ni la comparación de reproducibilidad con los paquetes construidos por
@@ -403,6 +410,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | `chan_sip` | [`12-troncales.md`](../manual/12-troncales.md#equivalencias-chan_sip--pjsip) |
 | Clave de firma | `docs/release/key-rotation.md` |
 | `packages.tsv`, `SOURCES.md`, `SHA256SUMS`, `SHA256SUMS.asc` | `iso/build-iso.sh`; [`02-descarga-y-verificacion.md`](../manual/02-descarga-y-verificacion.md) |
+| Prueba de 24 horas de la rc2: llamadas, unidades, AppArmor, PHP, nftables, memoria | `soak.tsv` y `result.txt` del directorio de evidencia `<home>/d13/runs/rc2/t19.7/soak-20261129T170119Z-3879363` (fuera del repositorio) |
 
 ## Marcadores pendientes
 
@@ -410,4 +418,3 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 |---|---|
 | Los marcadores T20.7 «tabla de versiones», «versión del producto», «etiqueta», «nombre de la ISO» y «suma SHA-256 de la ISO» | T20.7, sin escribirlos a mano: `python3 tools/release/version-table.py packages.tsv --iso <ISO publicada> --run <directorio de la ejecución> --fill docs/release/notes-0.1.0-alpha.md` imprime las notas completadas (falla si la ISO no es la que nombra `packages.tsv` o si no coincide con su `SHA256SUMS`); después esta sección queda en «Ninguno» |
 | Los marcadores T20.7 «fecha de publicación», «URL de descarga» y «repositorio publicado» | T20.7, a mano, al publicar (no salen de ningún artefacto) |
-| El marcador `<<T19.7 soak result>>` («Lo esencial», «Cómo se probó» y «Límites conocidos») | T19.7, a mano, cuando termine la prueba de 24 horas de la rc2 (2026-11-29 07:52Z), con el resultado de `soak_eval` (`docs/release/known-limits-0.1.0-alpha.3.md` P3); `version-table.py --fill` no lo toca |
