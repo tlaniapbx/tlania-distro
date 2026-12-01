@@ -188,7 +188,21 @@ gp_write() {
         grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
     fi
     gp_say "+ gh api -X $m $ep${*:+ $*}"
-    gp_api -X "$m" "$ep" "$@" > /dev/null 2> "$GP_TMP/err" || { gp_err "$m $ep failed: $(head -c 300 "$GP_TMP/err")"; return 1; }
+    # GitHub locks a repository for a few seconds after its visibility changes: the security and protection
+    # calls that follow answer HTTP 403 "Repository has been locked". That is transient, so it is retried
+    # (GP_LOCK_TRIES times, GP_LOCK_WAIT seconds apart); any other error stops at once.
+    local try=1 max=${GP_LOCK_TRIES:-12}
+    while :; do
+        gp_api -X "$m" "$ep" "$@" > /dev/null 2> "$GP_TMP/err" && return 0
+        if grep -qi 'has been locked' "$GP_TMP/err" && [ "$try" -lt "$max" ]; then
+            gp_say "  repository locked by GitHub after the visibility change; retry $try of $((max - 1)) in ${GP_LOCK_WAIT:-15}s"
+            sleep "${GP_LOCK_WAIT:-15}"
+            try=$((try + 1))
+            continue
+        fi
+        gp_err "$m $ep failed: $(head -c 300 "$GP_TMP/err")"
+        return 1
+    done
 }
 
 # gp_prot_ok < GET protection body: "on" when force pushes and deletions are off and admins are

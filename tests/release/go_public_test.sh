@@ -50,6 +50,12 @@ if [ -e "$F/fail.re" ] && grep -qE -- "$(cat "$F/fail.re")" <<< "$*"; then
     n=$(( $(cat "$F/fail.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/fail.n"
     if [ "$n" -gt "$(cat "$F/fail.after" 2>/dev/null || echo 0)" ]; then echo "$* (FAILED)" >> "$F/calls.log"; echo "gh: boom (HTTP 500)" >&2; exit 1; fi
 fi
+# GitHub locks a repository for a few seconds after its visibility changes: lock.re answers HTTP 403
+# "Repository has been locked" to the first lock.times matching calls, then lets them through
+if [ -e "$F/lock.re" ] && grep -qE -- "$(cat "$F/lock.re")" <<< "$*"; then
+    n=$(( $(cat "$F/lock.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/lock.n"
+    if [ "$n" -le "$(cat "$F/lock.times" 2>/dev/null || echo 0)" ]; then echo "$* (LOCKED)" >> "$F/calls.log"; echo "gh: Repository has been locked. (HTTP 403)" >&2; exit 1; fi
+fi
 [ "$1" = api ] || exit 9
 shift
 m=GET ep='' input='' slurp=0 vis='' name='' priv=''
@@ -298,6 +304,16 @@ setup e
 rm -rf "$W/e/remotes/tlaniapbx/tlania-config_helpers"
 out=$(gp e --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-config_helpers: anonymous clone FAIL' <<< "$out" && ok "--apply reports a failing anonymous clone" || bad "--apply clone fail rc=$rc: $out"
+# GitHub locks a repository right after the switch to public: the protection call is retried, not fatal
+setup lk; echo '^api -X PUT repos/tlaniapbx/tlania-framework/branches/main/protection' > "$W/lk/lock.re"; echo 2 > "$W/lk/lock.times"
+out=$(GP_LOCK_WAIT=0 gp lk --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+[ "$rc" = 0 ] && [ "$(grep -c '(LOCKED)' "$W/lk/calls.log")" = 2 ] && grep -q 'locked by GitHub.*retry 2 of' <<< "$out" &&
+    jq -e '.enforce_admins == true' "$W/lk/state/tlania-framework/protection" > /dev/null &&
+    ok "--apply: a repository locked by GitHub after the switch is retried until it accepts the protection" || bad "--apply lock retry rc=$rc: $(grep -c LOCKED "$W/lk/calls.log") locked: $out"
+setup lk2; echo '^api -X PUT repos/tlaniapbx/tlania-framework/branches/main/protection' > "$W/lk2/lock.re"; echo 99 > "$W/lk2/lock.times"
+out=$(GP_LOCK_WAIT=0 GP_LOCK_TRIES=3 gp lk2 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+[ "$rc" = 1 ] && grep -q 'failed: gh: Repository has been locked' <<< "$out" && [ "$(grep -c '(LOCKED)' "$W/lk2/calls.log")" = 3 ] &&
+    ok "--apply: a repository that stays locked stops the run after the retries, naming the error" || bad "--apply lock exhausted rc=$rc: $out"
 
 
 # --- verifier probes (correction batch 1)
