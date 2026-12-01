@@ -11,6 +11,14 @@ set -eu
 R=${TLANIA_DI_ROOT:-}
 LOG=$R/root/tlania-install.log
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) in-target: $*" >> "$LOG"; }
+
+# D34 (offline install): apt reads ONLY /etc/apt/sources.list, where d-i keeps the pools of the medium,
+# and ignores /etc/apt/sources.list.d. By the time this script runs, the tlania-release package has
+# already put its online source (tlania.sources) in the target, so a plain apt-get would contact
+# the Internet: an unpublished or unreachable repository (404, proxy, captive portal) then failed
+# the whole install on a machine whose NIC was up (Proxmox attended install). Every apt call goes
+# through this function.
+apt_pool() { apt-get -o Dir::Etc::sourceparts=/nonexistent "$@"; }
 export DEBIAN_FRONTEND=noninteractive PAGER=cat
 
 # netcfg writes the host name only when the network step ran; an install without it (the
@@ -91,10 +99,10 @@ mail_fqdn() {
 # the install changed, then an apt simulation against the pools (the only sources now) must
 # find nothing to upgrade: no installed package stays older than the pool.
 step_pool_current() {
-    apt-get -y -q --no-install-recommends -o Dpkg::Options::=--force-confdef \
+    apt_pool -y -q --no-install-recommends -o Dpkg::Options::=--force-confdef \
         -o Dpkg::Options::=--force-confold upgrade --with-new-pkgs >> "$LOG" 2>&1 ||
         { log "apt-get upgrade against the pool failed"; return 1; }
-    sim=$(apt-get -s dist-upgrade 2>> "$LOG") || { log "apt-get -s dist-upgrade against the pool failed"; return 1; }
+    sim=$(apt_pool -s dist-upgrade 2>> "$LOG") || { log "apt-get -s dist-upgrade against the pool failed"; return 1; }
     old=$(printf '%s\n' "$sim" | awk '$1 == "Inst" {printf "%s ", $2}')
     if [ -n "$old" ]; then log "FAILED: still older than the pool after the upgrade: $old"; return 1; fi
     log "every installed package is at the pool version (nothing to upgrade from the pool)"
@@ -140,7 +148,7 @@ fi
 # in-target does not mount the medium, so any apt-get update would fail. d-i comments it
 # later anyway (apt-setup/disable-cdrom-entries); the same idempotent sed runs here first.
 sed -i 's/^\(deb\(-src\)\{0,1\} cdrom:\)/#\1/' /etc/apt/sources.list
-apt-get update >> "$LOG" 2>&1 || { log "apt-get update against the pool failed"; exit 1; }
+apt_pool update >> "$LOG" 2>&1 || { log "apt-get update against the pool failed"; exit 1; }
 
 # What finish-install.d/08hw-detect would have added (removed for #1110957): the guest agent
 # of the detected hypervisor, or the CPU microcode on bare metal. All of them are in the pool
@@ -160,7 +168,7 @@ esac
 log "virtualization: ${virt:-unknown}; hardware extras: ${extras:-none}"
 if [ -n "$extras" ]; then
     # shellcheck disable=SC2086 # one word or none
-    apt-get install -y $extras >> "$LOG" 2>&1 || { log "installing $extras failed"; exit 1; }
+    apt_pool install -y $extras >> "$LOG" 2>&1 || { log "installing $extras failed"; exit 1; }
 fi
 step_pool_current
 

@@ -310,6 +310,17 @@ run_pc "$r"; rc=$?
     grep -q 'every installed package is at the pool version' "$r/root/tlania-install.log" &&
     ok "pool_current: upgrade --with-new-pkgs, then nothing older than the pool (FX-90)" ||
     bad "pool_current: nothing older than the pool (rc=$rc: $(tr '\n' '|' < "$r/apt.calls"))"
+# D34, found on a Proxmox VM with its NIC up: tlania-release has already put its online source
+# (tlania.sources, https://...github.io/tlania-repo) in the target when in-target.sh runs, and an
+# unpublished or unreachable repository (404, proxy, captive portal) made `apt-get update` fail the
+# whole offline install. Every apt call of the script reads only /etc/apt/sources.list (the pool).
+[ -s "$r/apt.calls" ] && [ "$(grep -vc 'Dir::Etc::sourceparts=/nonexistent' "$r/apt.calls")" = 0 ] &&
+    ok "pool_current: every apt call reads the pool only (no sources.list.d), so no network is needed" ||
+    bad "pool_current: apt calls read the online sources too ($(tr '\n' '|' < "$r/apt.calls"))"
+# (quoted log texts are removed first: only a command word counts)
+[ -z "$(sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -v 'apt_pool()')" ] &&
+    ok "in-target.sh: every apt-get goes through apt_pool (update, install and the upgrade check)" ||
+    bad "in-target.sh: an apt-get call bypasses apt_pool: $(sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -v 'apt_pool()' | head -2 | tr '\n' '|')"
 grep -q 'force-confold' "$r/apt.calls" && ! grep -q 'force-confnew' "$r/apt.calls" &&
     ok "pool_current: the upgrade keeps configuration files changed by the install (confold)" ||
     bad "pool_current: confold ($(tr '\n' '|' < "$r/apt.calls"))"
