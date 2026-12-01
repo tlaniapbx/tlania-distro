@@ -27,7 +27,7 @@ fases 0-11) cambia hasta que el usuario elija.
 | Asterisk | 24 LTS, fin de vida 2031 (D-plan), compilado desde el RPM fuente | 23 — ⚠️ **verificar**: versión estándar (no LTS), probablemente ya en su fin de vida o cerca en este periodo; hay que comprobar la versión y las cabeceras del paquete `asterisk` de Debian 13, o compilar desde el código fuente |
 | Pila PHP | AppStream 8.4 / Remi 8.5 (D9) | Paquetes PHP de Debian (verificar la disponibilidad de 8.4/8.5; probablemente el repositorio sury) |
 | Init/seguridad | systemd + SELinux (políticas enforcing en el framework) | systemd + **AppArmor**: el trabajo de políticas SELinux se descarta o se sustituye |
-| Camino de actualización desde Issabel 5 | Migración RPM → RPM (versión puente T7.2 ya construida) | **Roto**: las instalaciones existentes de Issabel son RPM/CentOS-7; un Tlania basado en deb no puede actualizarlas en sitio: solo instalación nueva + migración de datos |
+| Camino de actualización desde Issabel 5 | Migración RPM → RPM (paquete de transición del archivo EL10 T7.2 ya construido) | **Roto**: las instalaciones existentes de Issabel son RPM/CentOS-7; un Tlania basado en deb no puede actualizarlas en sitio: solo instalación nueva + migración de datos |
 | Rutas de archivos/producto | `/etc/tlania.conf`, `/usr/share/tlania`, servicios `tlania-*` | En su mayoría sin cambios (las rutas son neutras respecto a la distribución); ubicaciones de las unidades similares |
 
 ## Qué sobrevive y qué se descarta

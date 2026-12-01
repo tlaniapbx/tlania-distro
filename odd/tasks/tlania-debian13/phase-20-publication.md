@@ -75,7 +75,7 @@ Evidencia:
 #### T20.1c Página de migración (07)
 - [x] Migración desde Issabel con `tlania-export` / `tlania-import` (qué se admite, tiempos y espacio a partir del ensayo, cómo volver atrás); sin actualización en sitio — L73/L82: docs/manual/07-migracion-desde-issabel.md
 - [x] La página entregada por T18.6 queda integrada: el nombre de archivo antiguo desaparece, los enlaces desde `README.md`, las páginas 08, 12, 15 y las notas de la versión actualizados, tabla "Fuentes" presente — L82: links fixed, old name gone from the manual
-- [ ] Verificar: `ls docs/manual/07-*` muestra solo `07-migracion-desde-issabel.md`; `grep -rn 'tlania-migrate-from-issabel\|versión puente\|07-actualizacion' docs/ LEGAL.md README.md` → ninguna coincidencia
+- [x] Verificar: `ls docs/manual/07-*` muestra solo `07-migracion-desde-issabel.md`; `grep -rn 'tlania-migrate-from-issabel\|versión puente\|07-actualizacion' docs/ LEGAL.md README.md` → ninguna coincidencia — L205 (2026-11-30): `ls docs/manual/07-*` → solo `07-migracion-desde-issabel.md`; `grep -rn 'tlania-migrate-from-issabel\|versión puente\|07-actualizacion' docs/ LEGAL.md README.md` → 0 coincidencias tras reformular 4 líneas históricas en `docs/debian13-asterisk23-proposal.md`, `docs/el10-archive.md` (2) y `docs/migration/state-inventory.md` (sentido y cifras intactos; el nombre del script se sustituye por «script de migración del archivo EL10, véase la etiqueta `el10-bridge-final`»)
 Evidencia:
 
 #### T20.1d Trazabilidad y eliminación de la línea EL10
