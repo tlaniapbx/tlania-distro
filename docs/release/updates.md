@@ -26,7 +26,7 @@ Ninguna actualización de Debian se retiene, salvo el núcleo cuando DAHDI está
 | Archivo | Paquete | Contenido |
 |---|---|---|
 | `/etc/apt/apt.conf.d/52tlania-unattended-upgrades` | `tlania-release` | se ordena después de `50unattended-upgrades` (que no se edita): `#clear Unattended-Upgrade::Origins-Pattern;` y un único patrón `origin=Debian,codename=${distro_codename}-security,label=Debian-Security`; `Unattended-Upgrade::Automatic-Reboot "false";`; `APT::Periodic::Update-Package-Lists "1";` y `APT::Periodic::Unattended-Upgrade "1";` |
-| `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` | `tlania-dahdi` (desde `0.1.0~alpha3+1`) | `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` — existe exactamente cuando DAHDI está instalado (D46) |
+| `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` | `tlania-dahdi` (desde `0.1.0~alpha3+1`) | `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` — llega con `tlania-dahdi`; como todo archivo de configuración de un paquete, `apt remove` lo deja y solo `apt purge tlania-dahdi` lo borra (D46) |
 | `/etc/needrestart/conf.d/50-tlania.conf` | `tlania-release` | `needrestart` reinicia servicios sin preguntar, avisos de núcleo y microcódigo no interactivos, `asterisk.service` excluido de los reinicios automáticos |
 | `/etc/apt/preferences.d/tlania` | `tlania-release` | origen `Tlania` con prioridad 600 (sus paquetes ganan a cualquier candidato homónimo); `forky` con -1 hasta que esté soportado |
 
