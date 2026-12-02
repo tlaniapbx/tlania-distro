@@ -1,0 +1,47 @@
+{
+ "id": "12-pjsipsettings",
+ "area": "pbx-m-z",
+ "title": "Configuración PJSIP",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración PJSIP",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=pjsipsettings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"nat\"]) > td:nth-child(2)",
+   "label": "NAT"
+  },
+  {
+   "selector": "tr:has([name=\"nat_mode\"]) > td:nth-child(2)",
+   "label": "Configuración IP"
+  },
+  {
+   "selector": "tr:has([name=\"externip_val\"]) > td:nth-child(2)",
+   "label": "IP Externa"
+  },
+  {
+   "selector": "tr:has([name=\"externhost_val\"]) > td:nth-child(2)",
+   "label": "Host Dinámico"
+  },
+  {
+   "selector": "tr:has([name=\"localnet_0\"]) > td:nth-child(2)",
+   "label": "Redes Locales"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

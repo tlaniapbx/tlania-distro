@@ -1,0 +1,47 @@
+{
+ "id": "07-paging",
+ "area": "pbx-m-z",
+ "title": "Intercom y Voceo",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Intercom y Voceo",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=paging",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"pagenbr\"]) > td:nth-child(2)",
+   "label": "Extensión de Voceo"
+  },
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción del Grupo"
+  },
+  {
+   "selector": "tr:has([name=\"force_page\"]) > td:nth-child(2)",
+   "label": "Extensiones Ocupadas"
+  },
+  {
+   "selector": "tr:has([name=\"duplex\"]) > td:nth-child(2)",
+   "label": "Duplex"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

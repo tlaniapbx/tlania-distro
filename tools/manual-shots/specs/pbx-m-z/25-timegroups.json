@@ -1,0 +1,35 @@
+{
+ "id": "25-timegroups",
+ "area": "pbx-m-z",
+ "title": "Grupos horarios",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Grupos horarios",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=timegroups",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

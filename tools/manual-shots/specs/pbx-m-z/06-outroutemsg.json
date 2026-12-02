@@ -1,0 +1,47 @@
+{
+ "id": "06-outroutemsg",
+ "area": "pbx-m-z",
+ "title": "Mensajes de Ruta Congestionada",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Mensajes de Ruta Congestionada",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=outroutemsg",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"default_msg_id\"]) > td:nth-child(2)",
+   "label": "Mensaje o Tono"
+  },
+  {
+   "selector": "tr:has([name=\"intracompany_msg_id\"]) > td:nth-child(2)",
+   "label": "Mensaje o Tono"
+  },
+  {
+   "selector": "tr:has([name=\"emergency_msg_id\"]) > td:nth-child(2)",
+   "label": "Mensaje o Tono"
+  },
+  {
+   "selector": "tr:has([name=\"unallocated_msg_id\"]) > td:nth-child(2)",
+   "label": "Mensaje o Tono"
+  },
+  {
+   "selector": "tr:has([name=\"no_answer_msg_id\"]) > td:nth-child(2)",
+   "label": "Mensaje o Tono"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

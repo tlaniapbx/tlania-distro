@@ -1,0 +1,47 @@
+{
+ "id": "21-setcid",
+ "area": "pbx-m-z",
+ "title": "Establecer CallerID",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Establecer CallerID",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=setcid",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"cid_name\"]) > td:nth-child(2)",
+   "label": "Nombre de Identificador"
+  },
+  {
+   "selector": "tr:has([name=\"cid_num\"]) > td:nth-child(2)",
+   "label": "Número de Identificador"
+  },
+  {
+   "selector": "tr:has([name=\"variables_custom_key_0\"]) > td:nth-child(2)",
+   "label": "Otras Variables"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

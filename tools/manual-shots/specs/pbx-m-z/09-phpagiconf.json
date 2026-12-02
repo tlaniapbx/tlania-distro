@@ -1,0 +1,47 @@
+{
+ "id": "09-phpagiconf",
+ "area": "pbx-m-z",
+ "title": "Configuración  PHPAGI",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración  PHPAGI",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=phpagiconf",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"debug\"]) > td:nth-child(2)",
+   "label": "Depurar"
+  },
+  {
+   "selector": "tr:has([name=\"error_handler\"]) > td:nth-child(2)",
+   "label": "Manejador de errores"
+  },
+  {
+   "selector": "tr:has([name=\"err_email\"]) > td:nth-child(2)",
+   "label": "Correo de errores a"
+  },
+  {
+   "selector": "tr:has([name=\"hostname\"]) > td:nth-child(2)",
+   "label": "Nombre del server"
+  },
+  {
+   "selector": "tr:has([name=\"tempdir\"]) > td:nth-child(2)",
+   "label": "Directorio temporal"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}
