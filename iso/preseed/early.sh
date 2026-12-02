@@ -3,26 +3,26 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# early.sh STAGE: preseed/early_command of the Tlania ISO (T17.2). Runs in the d-i ramdisk
-# (busybox sh) from the extra initrd, as /tlania-di/early.sh.
+# early.sh STAGE: preseed/early_command de la ISO de Tlania. Se ejecuta en el ramdisk de d-i
+# (busybox sh) desde el initrd adicional, como /tlania-di/early.sh.
 #
-#   boot   right after /preseed.cfg is read (before the first question)
-#   cdrom  after the medium is mounted (file-preseed loads /cdrom/tlania/stage2.cfg)
+#   boot   justo después de leer /preseed.cfg (antes de la primera pregunta)
+#   cdrom  después de montar el medio (file-preseed carga /cdrom/tlania/stage2.cfg)
 #
-# 1. Debian bug #1110957 (S-ISO): finish-install.d/08hw-detect can loop on "insert the media"
-#    once sources.list has no active cdrom entry; it is removed. What it would install (guest
-#    agent, CPU microcode) is installed from the pool by in-target.sh instead.
-# 2. Installs the apt-setup generator 55tlania-pool (copies the signed pools to /target)
-#    before apt-setup's udeb is unpacked; udpkg keeps a file it does not own.
-# 3. Answers medium (product feature, documented in iso/README.md): a volume labelled
-#    TLANIAANS (ISO 9660 or FAT) with tlania-answers.cfg makes the install unattended; its
-#    answers are loaded with debconf-set-selections. Optional files on it: firstboot.answers
-#    and late.sh, kept in the ramdisk for late-di.sh. Without the volume, or without
-#    tlania-answers.cfg on it, nothing changes and the install stays attended.
-#    RISK: any machine booted from this ISO with such a volume attached is erased and
-#    installed without a question.
+# 1. Error #1110957 de Debian: finish-install.d/08hw-detect puede entrar en bucle con "insert the media"
+#    cuando sources.list ya no tiene una entrada cdrom activa; se elimina. Lo que instalaría (agente de
+#    invitado, microcódigo de CPU) lo instala en su lugar in-target.sh desde el pool.
+# 2. Instala el generador de apt-setup 55tlania-pool (copia los pools firmados a /target)
+#    antes de que se desempaquete el udeb de apt-setup; udpkg conserva un archivo que no le pertenece.
+# 3. Medio de respuestas (función del producto, documentada en iso/README.md): un volumen con etiqueta
+#    TLANIAANS (ISO 9660 o FAT) con tlania-answers.cfg hace la instalación desatendida; sus
+#    respuestas se cargan con debconf-set-selections. Archivos opcionales en él: firstboot.answers
+#    y late.sh, conservados en el ramdisk para late-di.sh. Sin el volumen, o sin
+#    tlania-answers.cfg en él, nada cambia y la instalación sigue siendo asistida.
+#    RIESGO: cualquier equipo que arranque desde esta ISO con un volumen así conectado se borra
+#    y se instala sin hacer ninguna pregunta.
 stage=${1:-boot}
-# R: root prefix, empty in d-i; iso/tests/preseed_test.sh runs this script in a scratch tree.
+# R: prefijo de raíz, vacío en d-i; iso/tests/preseed_test.sh ejecuta este script en un árbol temporal.
 R=${TLANIA_DI_ROOT:-}
 LABEL=TLANIAANS
 KEEP=$R/var/lib/tlania-answers
@@ -84,9 +84,9 @@ else
     log "stage $stage: $LABEL on $dev has no tlania-answers.cfg; attended install"
 fi
 umount "$MNT" 2>/dev/null || true
-# An answers disc in a second optical drive would later make apt-setup's `apt-cdrom add`
-# fail ("no package files", it walks every drive; seen in QEMU 2026-11-22): once read, the
-# drive is detached from the kernel for the rest of the install.
+# Un disco de respuestas en una segunda unidad óptica haría después que el `apt-cdrom add` de apt-setup
+# falle ("no package files", recorre cada unidad; visto en QEMU 2026-11-22): una vez leído, la
+# unidad se desconecta del kernel durante el resto de la instalación.
 case $dev in
     */sr[0-9]*)
         if echo 1 > "$R/sys/block/${dev##*/}/device/delete" 2>/dev/null; then
