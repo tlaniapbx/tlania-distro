@@ -3,32 +3,32 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# in-target.sh: the part of the Tlania ISO late_command that runs inside the installed system
-# (T17.2), as root through d-i's in-target. Appends to /root/tlania-install.log.
-# TLANIA_IN_TARGET_STEPS (tests only, iso/tests/preseed_test.sh): runs only the named steps
-# (hostname, pool_current, sources), every file under the scratch root TLANIA_DI_ROOT.
+# in-target.sh: la parte del late_command de la ISO de Tlania que se ejecuta dentro del sistema instalado,
+# como root mediante in-target de d-i. Agrega a /root/tlania-install.log.
+# TLANIA_IN_TARGET_STEPS (solo pruebas, iso/tests/preseed_test.sh): ejecuta solo los pasos nombrados
+# (hostname, pool_current, sources), con todo archivo bajo la raíz temporal TLANIA_DI_ROOT.
 set -eu
 R=${TLANIA_DI_ROOT:-}
 LOG=$R/root/tlania-install.log
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) in-target: $*" >> "$LOG"; }
 
-# D34 (offline install): apt reads ONLY /etc/apt/sources.list, where d-i keeps the pools of the medium,
-# and ignores /etc/apt/sources.list.d. By the time this script runs, the tlania-release package has
-# already put its online source (tlania.sources) in the target, so a plain apt-get would contact
-# the Internet: an unpublished or unreachable repository (404, proxy, captive portal) then failed
-# the whole install on a machine whose NIC was up (Proxmox attended install). Every apt call goes
-# through this function.
+# Instalación sin conexión: apt lee SOLO /etc/apt/sources.list, donde d-i guarda los pools del medio,
+# e ignora /etc/apt/sources.list.d. Cuando se ejecuta este script, el paquete tlania-release ya
+# puso su fuente en línea (tlania.sources) en el sistema destino, de modo que un apt-get simple contactaría
+# Internet: un repositorio no publicado o inalcanzable (404, proxy, portal cautivo) hacía entonces fallar
+# toda la instalación en un equipo con la NIC activa (instalación asistida en Proxmox). Toda llamada a apt
+# pasa por esta función.
 apt_pool() { apt-get -o Dir::Etc::sourceparts=/nonexistent "$@"; }
 export DEBIAN_FRONTEND=noninteractive PAGER=cat
 
-# netcfg writes the host name only when the network step ran; an install without it (the
-# answers medium may disable netcfg, the attended path may accept debootstrap's default) keeps
-# "debian". Whatever the name, /etc/hosts must resolve it: sudo and postfix look it up, and
-# without a NIC d-i leaves "127.0.1.1 debian" there (FX-26: "unable to resolve host tlania").
+# netcfg escribe el nombre de host solo cuando se ejecutó el paso de red; una instalación sin él (el
+# medio de respuestas puede deshabilitar netcfg, la ruta asistida puede aceptar el valor por omisión de debootstrap) conserva
+# "debian". Sea cual sea el nombre, /etc/hosts debe resolverlo: sudo y postfix lo consultan, y
+# sin NIC d-i deja allí "127.0.1.1 debian" ("unable to resolve host tlania").
 step_hostname() {
     if [ "$(cat "$R/etc/hostname" 2>/dev/null || true)" = debian ]; then
         echo tlania > "$R/etc/hostname"
-        # the d-i line keeps its domain: "debian.example debian" -> "tlania.example tlania"
+        # la línea de d-i conserva su dominio: "debian.example debian" -> "tlania.example tlania"
         sed -i '/^127\.0\.1\.1[[:space:]]/ s/\([[:space:]]\)debian\([.[:space:]]\|$\)/\1tlania\2/g' "$R/etc/hosts"
         log "host name set to tlania"
     fi
@@ -44,9 +44,9 @@ step_hostname() {
         fi
         log "/etc/hosts: 127.0.1.1 resolves $h"
     fi
-    # FX-08: without network d-i asks no domain, so `hostname --fqdn` (the first name of the
-    # line) has none and the postfix postinst wrote myhostname = <host>.UNKNOWN. The host gets
-    # <host>.localdomain; a domain netcfg or the administrator gave is kept.
+    # sin red d-i no pregunta el dominio, así que `hostname --fqdn` (el primer nombre de la
+    # línea) no lo tiene y el postinst de postfix escribió myhostname = <host>.UNKNOWN. El host recibe
+    # <host>.localdomain; un dominio dado por netcfg o por el administrador se conserva.
     case $h in
         *.*) ;;
         *)  awk -v h="$h" 'BEGIN { OFS = "\t" }
@@ -63,9 +63,9 @@ step_hostname() {
     esac
 }
 
-# mail_fqdn FQDN: postfix myhostname (and mydestination, which repeats it) and /etc/mailname
-# get FQDN when they have no domain or the postinst's ".UNKNOWN" one; a real domain is kept.
-# Without postfix nothing changes.
+# mail_fqdn FQDN: myhostname de postfix (y mydestination, que lo repite) y /etc/mailname
+# reciben FQDN cuando no tienen dominio o tienen el ".UNKNOWN" del postinst; un dominio real se conserva.
+# Sin postfix no cambia nada.
 mail_fqdn() {
     cf=$R/etc/postfix/main.cf
     [ -f "$cf" ] || return 0
@@ -92,12 +92,12 @@ mail_fqdn() {
     log "/etc/mailname: $1"
 }
 
-# FX-90: d-i installs the base system and the kernel from the netinst, whose versions can be
-# older than the pools' (ISO round 5: krb5 +deb13u1 installed, +deb13u2 in the pool).
-# pkgsel/upgrade safe-upgrade upgraded them before tasksel; this repeats it (a no-op then, and
-# it still holds when an answers medium changed pkgsel/upgrade), keeping configuration files
-# the install changed, then an apt simulation against the pools (the only sources now) must
-# find nothing to upgrade: no installed package stays older than the pool.
+# d-i instala el sistema base y el kernel desde la netinst, cuyas versiones pueden ser
+# más antiguas que las de los pools (krb5 +deb13u1 instalado, +deb13u2 en el pool).
+# pkgsel/upgrade safe-upgrade los actualizó antes de tasksel; esto lo repite (sin efecto entonces, y
+# sigue valiendo cuando un medio de respuestas cambió pkgsel/upgrade), conservando los archivos de configuración
+# que la instalación modificó; luego una simulación de apt contra los pools (las únicas fuentes ahora) debe
+# no encontrar nada que actualizar: ningún paquete instalado queda más antiguo que el del pool.
 step_pool_current() {
     apt_pool -y -q --no-install-recommends -o Dpkg::Options::=--force-confdef \
         -o Dpkg::Options::=--force-confold upgrade --with-new-pkgs >> "$LOG" 2>&1 ||
@@ -108,10 +108,10 @@ step_pool_current() {
     log "every installed package is at the pool version (nothing to upgrade from the pool)"
 }
 
-# Debian mirrors of the installed system (FX-25, plan L58): point releases and security updates
-# once it has network. Written last, after every apt run of this script, so the install never
-# reaches them (D34: it needs no network); the pool of the medium stays in /etc/apt/sources.list
-# next to them. An existing file (a re-run, the answers late.sh) is kept.
+# Espejos de Debian del sistema instalado: versiones puntuales y actualizaciones de seguridad
+# una vez que hay red. Se escribe al final, después de toda ejecución de apt de este script, para que la instalación nunca
+# los alcance (no necesita red); el pool del medio permanece en /etc/apt/sources.list
+# junto a ellos. Un archivo existente (una reejecución, el late.sh de respuestas) se conserva.
 DEBIAN_SOURCES=/etc/apt/sources.list.d/debian.sources
 step_sources() {
     k=/usr/share/keyrings/debian-archive-keyring.pgp
@@ -144,14 +144,14 @@ if [ -n "${TLANIA_IN_TARGET_STEPS:-}" ]; then
     exit 0
 fi
 
-# S-ISO stall 3: while late_command runs, the netinst's `deb cdrom:` line is still active and
-# in-target does not mount the medium, so any apt-get update would fail. d-i comments it
-# later anyway (apt-setup/disable-cdrom-entries); the same idempotent sed runs here first.
+# Mientras corre late_command, la línea `deb cdrom:` de la netinst sigue activa y
+# in-target no monta el medio, así que cualquier apt-get update fallaría. d-i la comenta
+# más tarde de todos modos (apt-setup/disable-cdrom-entries); aquí se ejecuta primero el mismo sed idempotente.
 sed -i 's/^\(deb\(-src\)\{0,1\} cdrom:\)/#\1/' /etc/apt/sources.list
 apt_pool update >> "$LOG" 2>&1 || { log "apt-get update against the pool failed"; exit 1; }
 
-# What finish-install.d/08hw-detect would have added (removed for #1110957): the guest agent
-# of the detected hypervisor, or the CPU microcode on bare metal. All of them are in the pool
+# Lo que habría agregado finish-install.d/08hw-detect (eliminado por #1110957): el agente de invitado
+# del hipervisor detectado, o el microcódigo de la CPU en hardware físico. Todos están en el pool
 # (iso/packages/installer-extras.list).
 extras=
 virt=$(systemd-detect-virt 2>/dev/null || true)
@@ -167,16 +167,16 @@ case $virt in
 esac
 log "virtualization: ${virt:-unknown}; hardware extras: ${extras:-none}"
 if [ -n "$extras" ]; then
-    # shellcheck disable=SC2086 # one word or none
+    # shellcheck disable=SC2086 # una palabra o ninguna
     apt_pool install -y $extras >> "$LOG" 2>&1 || { log "installing $extras failed"; exit 1; }
 fi
 step_pool_current
 
 step_hostname
 
-# First-boot units (tlania-firstboot). A build with a partial component set (no
-# tlania-firstboot yet) is logged, not fatal: the tlania metapackage, when present, pulls it.
-# (A file test, not `systemctl cat`: in the d-i chroot that exits 0 for a missing unit.)
+# Unidades de primer arranque (tlania-firstboot). Una compilación con un conjunto parcial de componentes (aún sin
+# tlania-firstboot) se registra, no es fatal: el metapaquete tlania, cuando está presente, lo instala como dependencia.
+# (Una prueba de archivo, no `systemctl cat`: en el chroot de d-i ese comando sale con 0 para una unidad inexistente.)
 for u in tlania-firstboot.service amportal-reload.service; do
     if [ -e "/usr/lib/systemd/system/$u" ] || [ -e "/etc/systemd/system/$u" ]; then
         systemctl enable "$u" >> "$LOG" 2>&1
@@ -187,13 +187,13 @@ for u in tlania-firstboot.service amportal-reload.service; do
 done
 log "packages from the pool: $(dpkg-query -W -f='${Package}\n' 'tlania*' 2>/dev/null | tr '\n' ' ')"
 
-# Packages the product replaced during this install leave their configuration behind in
-# state "rc" (seen 2026-11-22: exim4-* of tasksel "standard" replaced by postfix,
-# systemd-timesyncd by chrony). The system is new, so that configuration holds no data:
-# purged, so every package of the installed system is in state "ii" (T17.5b).
+# Los paquetes que el producto reemplazó durante esta instalación dejan su configuración en estado
+# "rc" (observado el 2026-11-22: exim4-* de la tarea "standard" de tasksel reemplazado por postfix,
+# systemd-timesyncd por chrony). El sistema es nuevo, así que esa configuración no contiene datos:
+# se purga, de modo que todo paquete del sistema instalado queda en estado "ii".
 rc=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | awk '$1 == "rc" {print $2}')
 if [ -n "$rc" ]; then
-    # shellcheck disable=SC2086 # package names, one word each
+    # shellcheck disable=SC2086 # nombres de paquetes, una palabra cada uno
     dpkg --purge $rc >> "$LOG" 2>&1 || { log "purging the removed packages failed: $rc"; exit 1; }
     log "purged packages replaced during the install: $(echo "$rc" | tr '\n' ' ')"
 fi
