@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+# Ramas de reparación de la interfaz web
+
+Durante la prueba de la interfaz se repararon 14 fallas del [registro](FALLAS.md) (13 completas y una en parte) en **10 ramas** de 7 repositorios, con 15 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. **Ninguna está fusionada a `main` ni subida a GitHub**: hasta que se fusionen, la ISO no las lleva.
+
+Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se da el repositorio, la rama y los commits.
+
+## Resumen
+
+| Repositorio | Rama | Commits | Qué repara | Prueba | Resultado |
+|---|---|---|---|---|---|
+| tlania-framework | `fix/ui-admin-directoryindex` | `c964644` | F-001: Fail2Ban bloqueaba al administrador 12 horas al abrir Configuración PBX | `tests/web_dropins_test.sh` | Pasa (necesita el repositorio hermano `tlania-config_helpers` al lado) |
+| tlania-framework | `fix/ui-filter-button` | `bf0de96`, `c085a7b` | REP-001: el botón *Mostrar Filtro* no hacía nada; REP-004: el panel del filtro salía blanco y casi transparente | `tests/grid_filter_button_test.php` | Pasa |
+| tlania-framework | `fix/ui-theme-modal-content` | `b42da6c`, `ae1de5d` | SEG-001: diálogos de Bootstrap ilegibles; SEG-002 (parte): la capa oscura se tragaba los clics | `tests/theme_modal_test.sh` | Pasa |
+| tlania-framework | `fix/ui-userextension-id` | `9586af0` | MIE-001: el enlace de Mi extensión abría la lista de usuarios | `tests/userlist_userextension_test.php` | Pasa |
+| tlania-security | `fix/ui-sec-rules-modal-top` | `567311c` | SEG-002 (parte): el diálogo de reglas se desplazaba 283 px | `tests/sec_rules_modal_test.sh` | Pasa |
+| tlania-system | `fix/ui-hardware-dark-panels` | `ed4f8aa` | SIS-001: texto ilegible en el Detector de Hardware | `tests/hardware_detector_theme_test.sh` | Pasa |
+| tlania-reports | `fix/ui-cdr-i18n` | `e89837d` | REP-002: botón y aviso del Reporte CDR en inglés | `tests/cdr_toolbar_i18n_test.php` | Pasa |
+| tlania-email_admin | `fix/ui-email-list-message` | `19c208d` | COR-001: el aviso de Listas de Correo nombraba EL10 | `tests/email_list_message_test.php` | Pasa |
+| tlania-email_admin | `fix/ui-vacations-typo` | `d592153` | COR-003: «desabilitado» en el mensaje de Vacaciones | `tests/vacations_message_test.php` | Pasa |
+| tlaniaPBX | `fix/ui-pbx-a-l` | `175f3bbc`, `151ab064`, `a2e2e28e`, `cc52dfd6` | PBA-001: avisos de PHP en DAHDI; PBA-004 (parte a): tilde; PBA-006: un `%s` suelto; PBA-005: el control de flujo con índice 0 no tenía *Eliminar* | `tests/dahdiconfig_analog_view_test.php`, `tests/dahdiconfig_es_catalog_test.php`, `tests/customappsreg_es_catalog_test.php`, `tests/daynight_action_bar_test.php` | Pasan las 4 |
+
+Las pruebas se ejecutaron una vez sobre cada rama. Las 10 ramas son avanzables en rápido desde `official/main` de su repositorio.
+
+## Orden y dependencias
+
+1. **SEG-002 necesita dos ramas a la vez.** `fix/ui-theme-modal-content` de tlania-framework mueve cada diálogo al `body` para que la capa oscura no lo tape, y `fix/ui-sec-rules-modal-top` de tlania-security quita el desplazamiento por `scrollTop`. Con solo la del framework, el diálogo de reglas quedaría fuera de pantalla. Van juntas.
+2. **Las cuatro ramas de tlania-framework** salen todas de `main`, así que solo una puede avanzar en rápido; las otras tres se fusionan con una fusión normal. Se comprobó que se fusionan sin conflictos (`tania.css` se resuelve solo) y que las tres pruebas con código siguen pasando sobre la suma.
+3. **Las ramas de repositorios distintos son independientes** entre sí, salvo el punto 1. Las dos de tlania-email_admin tampoco dependen una de otra.
+4. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
+
+## Lo que no es una rama de reparación
+
+- **Fallas abiertas**: están en [FALLAS.md](FALLAS.md), sección *Para la próxima ISO*, con la propuesta de cada una. Las de gravedad alta son Tlania Meet (EXT-001), la advertencia sobre `tlania-dahdi` en la pantalla de DAHDI (PBA-004, parte b) y las fuentes e iconos que se piden a Internet (PBZ-002).
+- **Archivos copiados a mano en la central de laboratorio**: para comprobar las reparaciones se copiaron archivos corregidos a la central 205, con copia de seguridad de los originales. La fuente de verdad son los commits de estas ramas, no esos archivos.
