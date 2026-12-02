@@ -242,36 +242,36 @@ texto corto que apunta a `/usr/share/common-licenses/`; Expat/BSD: texto complet
 
 ## 3. Nombres, versiones y campos fijos
 
-### 3.1 Paquetes de la fase 15
+### 3.1 Paquetes de los componentes
 
-Versión = `<versión del componente>.<último número de publicación de la versión anterior + 1>`; las siguientes suben solo el último número
-(`5.0.0.31`, …). `tlania-module-sync` traduce la versión Debian a la forma `V-R` de
+Versión = `<versión del componente>.<último número de publicación de la versión anterior + 1>`; las
+siguientes suben solo el último número (`5.0.0.31`, …). `tlania-module-sync` traduce la versión Debian a la forma `V-R` de
 `tlania-dbprocess` cambiando el último punto por un guion (`5.0.0.30` → `5.0.0-30`, `1.0.9` →
 `1.0-9`), así que esta regla no admite otra forma.
 
-| Repositorio | Fuente = binario principal | Versión anterior del proyecto | Primera versión `.deb` | Arquitectura | Escritor |
-|---|---|---|---|---|---|
-| tlania-asterisk | `tlania-asterisk` (+7 binarios desde 24.0.0-6: `-sounds-extra-es`, voz de Tania, T15.7) | 24.0.0-3 | 24.0.0-4 (quilt, D41) | amd64 | hecho (T15.1) |
-| tlania-framework | `tlania-framework`, `tlania-framework-themes-extra` | 5.0.0-29 | 5.0.0.30 | all | piloto (T15.2) |
-| tlania-config_helpers | `tlania-config-helpers` | 5.0.0-4 | ya en 5.0.0.10 | all | W2 |
-| tlaniaPBX | `tlaniapbx` | 2.12.0-26 | 2.12.0.27 | all | W1 |
-| tlania-firstboot | `tlania-firstboot` | 5.0.0-9 | 5.0.0.10 | all | W2 |
-| tlania-pbx | `tlania-pbx` | 5.0.0-19 | 5.0.0.20 | all | W3 |
-| tlania-my_extension | `tlania-my-extension` | 5.0.0-6 | 5.0.0.7 | all | W3 |
-| tlania-extras | `tlania-extras` | 5.0.0-6 | 5.0.0.7 | all | W3 |
-| tlania-control-panel | `tlania-control-panel` | 5.0.0-7 | 5.0.0.8 | all | W3 |
-| tlania-system | `tlania-system` | 5.0.0-28 | 5.0.0.29 | all | W4 |
-| tlania-storage | `tlania-storage` | 4.0.0-7 | 4.0.0.8 | all | W4 |
-| tlania-reports | `tlania-reports` | 5.0.0-13 | 5.0.0.14 | all | W4 |
-| tlania-agenda | `tlania-agenda` | 5.0.0-13 | 5.0.0.14 | all | W4 |
-| tlania-security | `tlania-security` | 5.0.0-20 | 5.0.0.21 | all | W5 |
-| tlania-portknock | `tlania-portknock` | 5.0.0-5 | 5.0.0.6 | amd64 | W5 |
-| tlania-packetbl | `tlania-packetbl` | 1.0-8 | 1.0.9 | amd64 | W5 |
-| tlania-geoip | `tlania-geoip` | 1.6.12-8 | 1.6.12.9 | amd64 | W5 |
-| tlania-email_admin | `tlania-email-admin` | 5.0.0-17 | 5.0.0.18 | all | W6 |
-| tlania-prosody-auth | `tlania-prosody-auth` | 1.0-8 | 1.0.9 | all | W6 |
-| tlania-endpointconfig2 | `tlania-endpointconfig2` | 5.0.0-19 | 5.0.0.20 | all | W6 |
-| tlania-release | `tlania-release` (+3 binarios) | 0.1.0-0.1.alpha1 | 0.1.0~alpha1 | all | T16.1 |
+| Repositorio | Fuente = binario principal | Versión anterior del proyecto | Primera versión `.deb` | Arquitectura |
+|---|---|---|---|---|
+| tlania-asterisk | `tlania-asterisk` (+7 binarios desde 24.0.0-6: `-sounds-extra-es`, voz de Tania) | 24.0.0-3 | 24.0.0-4 (quilt) | amd64 |
+| tlania-framework | `tlania-framework`, `tlania-framework-themes-extra` | 5.0.0-29 | 5.0.0.30 | all |
+| tlania-config_helpers | `tlania-config-helpers` | 5.0.0-4 | ya en 5.0.0.10 | all |
+| tlaniaPBX | `tlaniapbx` | 2.12.0-26 | 2.12.0.27 | all |
+| tlania-firstboot | `tlania-firstboot` | 5.0.0-9 | 5.0.0.10 | all |
+| tlania-pbx | `tlania-pbx` | 5.0.0-19 | 5.0.0.20 | all |
+| tlania-my_extension | `tlania-my-extension` | 5.0.0-6 | 5.0.0.7 | all |
+| tlania-extras | `tlania-extras` | 5.0.0-6 | 5.0.0.7 | all |
+| tlania-control-panel | `tlania-control-panel` | 5.0.0-7 | 5.0.0.8 | all |
+| tlania-system | `tlania-system` | 5.0.0-28 | 5.0.0.29 | all |
+| tlania-storage | `tlania-storage` | 4.0.0-7 | 4.0.0.8 | all |
+| tlania-reports | `tlania-reports` | 5.0.0-13 | 5.0.0.14 | all |
+| tlania-agenda | `tlania-agenda` | 5.0.0-13 | 5.0.0.14 | all |
+| tlania-security | `tlania-security` | 5.0.0-20 | 5.0.0.21 | all |
+| tlania-portknock | `tlania-portknock` | 5.0.0-5 | 5.0.0.6 | amd64 |
+| tlania-packetbl | `tlania-packetbl` | 1.0-8 | 1.0.9 | amd64 |
+| tlania-geoip | `tlania-geoip` | 1.6.12-8 | 1.6.12.9 | amd64 |
+| tlania-email_admin | `tlania-email-admin` | 5.0.0-17 | 5.0.0.18 | all |
+| tlania-prosody-auth | `tlania-prosody-auth` | 1.0-8 | 1.0.9 | all |
+| tlania-endpointconfig2 | `tlania-endpointconfig2` | 5.0.0-19 | 5.0.0.20 | all |
+| tlania-release | `tlania-release` (+3 binarios) | 0.1.0-0.1.alpha1 | 0.1.0~alpha1 | all |
 
 El nombre de la fuente es el del binario principal (sin guion bajo: Debian no lo admite tampoco
 en fuentes). Las versiones anteriores (`versión-publicación`) se leyeron de cada repositorio el
@@ -290,8 +290,8 @@ en fuentes). Las versiones anteriores (`versión-publicación`) se leyeron de ca
 | `Section` | `web` para el framework y los módulos de la interfaz (extras, my-extension, control-panel, reports, agenda); `admin` para ayudantes y módulos del sistema (config-helpers, firstboot, system, storage, security, packetbl, portknock, geoip); `comm` para tlaniapbx, tlania-pbx y endpointconfig2; `mail` para email-admin; `net` para prosody-auth |
 | `Priority` | `optional` |
 | `Architecture` | `all`; `amd64` para los compilados (Tlania solo publica amd64, como tlania-asterisk) |
-| `Depends` | `${misc:Depends}` siempre; `${shlibs:Depends}` en los compilados; `tlania-config-helpers (>= 5.0.0.10)` en todos (D42: capa de plataforma; 5.0.0.10 trae las correcciones del verificador de la fase 14); en todo módulo con directorio `module_installer`, `tlania-framework (>= <versión que trae las funciones de tlania-module-sync que el módulo necesita>)`, hoy `tlania-framework (>= 5.0.0.31)`: es la primera versión con el bloqueo de la pasada en el directorio de estado (`/var/lib/tlania/modules/.lock`), el borrado de los datos de un módulo purgado en la misma ejecución que el framework, las actualizaciones SQL pendientes mientras MariaDB está parada y el enlace simbólico contado como base existente (`tlania-framework/debian/changelog` 5.0.0.31; L37). `5.0.0.30` ya no vale para un módulo nuevo. Una función posterior sube el mínimo a la versión que la trae (R1) |
-| Otras relaciones | las del bloque más las de la versión anterior que el bloque no nombra (sección 1.1) |
+| `Depends` | `${misc:Depends}` siempre; `${shlibs:Depends}` en los compilados; `tlania-config-helpers (>= 5.0.0.10)` en todos (capa de plataforma; 5.0.0.10 trae las correcciones de portabilidad a Debian surgidas de la revisión de esa capa); en todo módulo con directorio `module_installer`, `tlania-framework (>= <versión que trae las funciones de tlania-module-sync que el módulo necesita>)`, hoy `tlania-framework (>= 5.0.0.31)`: es la primera versión con el bloqueo de la pasada en el directorio de estado (`/var/lib/tlania/modules/.lock`), el borrado de los datos de un módulo purgado en la misma ejecución que el framework, las actualizaciones SQL pendientes mientras MariaDB está parada y el enlace simbólico contado como base existente (`tlania-framework/debian/changelog` 5.0.0.31). `5.0.0.30` ya no vale para un módulo nuevo. Una función posterior sube el mínimo a la versión que la trae (R1) |
+| Otras relaciones | las de la especificación más las de la versión anterior que la especificación no nombra (sección 1.1) |
 | `Description` | resumen sin artículo inicial ni el nombre del paquete; cuerpo con sangría de un espacio y ` .` entre párrafos |
 
 ### 3.3 La decisión `php8.4-*` frente a `php-*`
@@ -300,7 +300,7 @@ Se usan los nombres **versionados** `php8.4-<ext>` (medido en el piloto: los dro
 `/etc/php/8.4/` y el pool en `/etc/php/8.4/fpm/pool.d/`, así que el paquete está atado a 8.4)
 **más** `php-cli` sin versión en todo paquete que lleve scripts PHP ejecutables: lintian da el
 error `php-script-but-no-php-cli-dep` si no aparece ese nombre literal, aunque `php8.4-cli`
-tenga `Provides: php-cli` (medido T15.3 con `apt-cache show php8.4-cli`). Las extensiones del
+tenga `Provides: php-cli` (medido con `apt-cache show php8.4-cli`). Las extensiones del
 núcleo (`pdo`, `posix`, `sockets`, `sysvsem`, `ctype`, `fileinfo`, `iconv`, `tokenizer`) vienen
 en `php8.4-common` y no se nombran; `pcntl` está compilada en `php8.4-cli`/`php8.4-fpm`.
 
