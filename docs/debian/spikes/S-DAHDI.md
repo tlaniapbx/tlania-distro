@@ -157,3 +157,83 @@ No ejecutado (necesita la tarjeta en una VM): `lspci`, `dkms status` de `tlania-
 `modprobe wctdm24xxp` con la tarjeta, `dahdi_scan` con 4 puertos, `dahdi_cfg -vv`,
 `asterisk -rx "dahdi show channels"`, `hardware_detector`/`dahdiconfig` en la GUI, cableado,
 actualización del kernel con DKMS. Se reabren cuando el anfitrión se corrija o haya otra máquina.
+
+## Seguimiento de T19.4 (2026-12-02): la tarjeta funciona en una VM
+
+Sustituye al resultado del 2026-11-26. **Resultado de T19.4: "DAHDI experimental, probado con una
+TDM410; ninguna llamada probada".** La ISO publicada de 0.1.0 alpha.3 instala `tlania-dahdi`
+(L220, L221) y el anfitrión del laboratorio ya entrega la tarjeta a una VM (L213, L217).
+
+Qué cambió desde el 2026-11-26:
+- **Anfitrión**: opción del kernel `intel_iommu=on,relax_rmrr` y una unidad que vacía `reset_method`
+  de la tarjeta antes de arrancar invitados (L213); un reinicio normal del anfitrión lo conserva
+  (L217).
+- **Paquetes**: no existe `tlania-dahdi-dkms`. La ISO lleva `dahdi-dkms` de Debian (compila sin red
+  contra el kernel del disco) y el paquete propio `tlania-dahdi` (carga de módulos,
+  `tlania-dahdi.service` antes de asterisk, `chan_dahdi.conf` solo si falta), más
+  `tlania-asterisk-dahdi`.
+
+Salida observada (VM 205 del laboratorio, instalación atendida limpia de la ISO publicada con el
+mapeo `tlania-tdm410`; lectura por el agente del invitado el 2026-12-02; evidencia en
+`<home>/d13/runs/dahdi/t19.4-close/guest-card-check.txt`, y antes en
+`<home>/d13/runs/dahdi/pve-vm205-card/` y `<home>/d13/runs/rc2/dahdi-fxo-check.txt`):
+
+```
+systemctl is-system-running        running, 0 unidades fallidas
+uname -r                           6.12.118+deb13-amd64
+lspci -nn                          06:10.0 ... Digium, Inc. Wildcard TDM410 4-port analog card [d161:8005] (rev 11)
+dkms status                        dahdi/3.1.0+git20230717, 6.12.118+deb13-amd64, x86_64: installed
+lsmod                              wctdm24xxp (4 usos), dahdi
+dahdi_hardware                     pci:0000:06:10.0  wctdm24xxp+  d161:8005 Wildcard TDM410P
+dahdi_scan                         [1] active=yes alarms=OK devicetype=Wildcard TDM410P port=1..4,FXO
+dahdi_cfg                          4 channels to configure (FXS Kewlstart, oslec)
+asterisk -rx "dahdi show status"   1 Wildcard TDM410P  OK
+asterisk -rx "dahdi show channels" canales 1-4, span 1, FXS Kewlstart, contexto from-pstn
+tlania-dahdi.service               active, Result=success
+```
+
+Paquetes: `tlania-dahdi 0.1.0~alpha3`, `dahdi-dkms 1:3.1.0+git20230717~dfsg-10.1`,
+`dahdi 1:3.1.0-2.1`, `tlania-asterisk-dahdi 24.0.0-11`.
+
+**Interfaz web** (prueba de la interfaz sobre la misma VM, rama `docs/manual-ui`):
+`docs/manual/ui/01-sistema.md` "Detector de Hardware" muestra el panel de la Wildcard TDM410P con
+sus cuatro puertos FXO «Detectado por Asterisk» (figura `img/ui/sistema/04-detector-hardware.png`),
+y `docs/manual/ui/05-pbx-modulos-a-l.md` "Config Hardware DAHDi" lista un hardware analógico con
+cuatro puertos. Son los mismos puertos que `dahdi_scan`. Abierto: la ventana de ese módulo ofrece
+**Habilitar** la escritura, que sobrescribiría `chan_dahdi.conf` y `system.conf`, de los que
+depende `tlania-dahdi` (falla PBA-004 parte b de `docs/manual/ui/FALLAS.md`, gravedad alta, sin
+corregir); no se pulsó.
+
+**Cableado tal como se encontró** (según el controlador; nadie inspeccionó la tarjeta a la vista,
+el acceso fue remoto):
+
+| Puerto | Módulo | Línea o teléfono | Probado |
+|---|---|---|---|
+| 1 | FXO | ninguna línea detectada (canal en alarma roja, colgado) | no |
+| 2 | FXO | ninguna línea detectada (canal en alarma roja, colgado) | no |
+| 3 | FXO | ninguna línea detectada (canal en alarma roja, colgado) | no |
+| 4 | FXO | ninguna línea detectada (canal en alarma roja, colgado) | no |
+
+No hay ningún módulo FXS. Ningún puerto se probó con una llamada ni se descolgó hacia una línea
+(`PSTN=0`; una llamada necesita el número y la autorización del usuario). Las tarjetas digitales
+(E1/T1) siguen sin probar.
+
+**Mapeo `tlania-tdm410`** (lectura por la API, 2026-12-02): al empezar, el mapeo estaba en la
+configuración de dos VM del rango 200-249, la 200 (detenida, desde el spike) y la 205 (en marcha),
+contra la regla "una sola VM a la vez". Se quitó `hostpci0` de la VM 200 detenida; ahora solo la
+VM 205 lo tiene (`<home>/d13/runs/dahdi/t19.4-close/mapping-after.txt`). Para devolverlo a la 200:
+`qm set 200 --hostpci0 mapping=tlania-tdm410,pcie=1` con la 205 detenida. Las VM fuera de 200-249
+no se leyeron (regla dura).
+
+**Actualización del kernel** (VM 205, 2026-12-02; `<home>/d13/runs/dahdi/t19.4-close/kernel-dkms-test.txt`):
+DKMS recompila solo cuando llegan las cabeceras de otro kernel. Con el 6.12.118 en ejecución se
+instaló `linux-headers-6.12.117+deb13-amd64` (el otro kernel que deja el instalador): el gancho
+`/etc/kernel/header_postinst.d/dkms` terminó con `Autoinstall on 6.12.117+deb13-amd64 succeeded for
+module(s) dahdi`, y `dkms status` lista el módulo para los dos kernels. No se arrancó el 6.12.117.
+
+Hallazgo: la retención del kernel que describe el manual no estaba en la ISO. `tlania-dahdi`
+0.1.0~alpha3 no trae `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` (`apt-config dump`: 0 entradas
+`Package-Blacklist`), así que una actualización de seguridad del kernel entraría sola; como
+`tlania-dahdi` depende de `linux-headers-amd64`, DKMS recompilaría, pero sin que el administrador
+lo decida. La corrección (el archivo dentro de `tlania-dahdi`) está en
+`odd/tasks/tlania-dahdi-kernel-hold.md`.
