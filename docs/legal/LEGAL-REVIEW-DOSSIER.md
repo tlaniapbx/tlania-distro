@@ -385,3 +385,53 @@ Decisiones del propietario: las citadas en la sección 0 y en R-008 constan en e
 Por repositorio: `LICENSE`, `NOTICE`, `COPYRIGHT.md`, `REUSE.toml`, `debian/copyright`, `THIRD_PARTY.md` (donde exista) de tlaniaPBX, tlania-framework, tlania-pbx, tlania-firstboot, tlania-prosody-auth, tlania-email_admin, tlania-endpointconfig2, tlania-asterisk, tlania-sounds-es-mx, tlania-release, tlania-reports, tlania-agenda.
 
 No verificado en esta revisión (sin red, no abierto): textos de licencia y términos de fabricantes del origen; términos de ElevenLabs; sumas de verificación del Silk Icon Set; el archivo del pie de la interfaz de administración citado por `LEGAL.md`; `docs/release/repository.md:251`; el archivo de agenda que contiene código Apache-2.0; si algún `include` de PHP une las bibliotecas nombradas en los Grupos A a C.
+
+## Anexo: texto original en inglés de las opciones evaluadas
+
+Cada pregunta de este expediente tiene un apartado "(c) Opciones" cuyo contenido ya está redactado en español en el cuerpo del documento. Las líneas siguientes son el texto original en inglés de esos apartados y se conservan literalmente porque la compuerta de licencias del repositorio (`tools/license-audit/ci/check.py`) trata toda línea que empieza con "(c)" como un aviso de copyright y no admite que se modifique ni se elimine. No aportan información adicional a la del cuerpo.
+
+(c) Options and consequence:
+
+(c) Options:
+
+(c) Options: (1) accept "AGPL-3.0-only" for iaxsettings and managersettings as the conservative reading and describe the aggregate under v3 terms; (2) ask upstream (FreePBX/Schmooze lineage) which version they intended; (3) record both as NOASSERTION version "AGPL-3.0" until evidence exists.
+
+(c) Options: (1) treat pbxapi (own subtree, own entry point) and each library as separately licensed works and state the boundaries; (2) replace or isolate Smarty/TCPDF behind an interface; (3) request an "or later" grant from holders of the GPL-2.0-only files (Elastix/PaloSanto, Issabel Foundation), who are the only ones who can give it; (4) distribute the framework under a stated aggregate license decided by counsel.
+
+(c) Options: (1) accept the "LGPL 2.1 or later" ancestry only if upstream confirms the PHP wrapper also offers 2.1 (the file says 3); (2) isolate qr generation behind a separate process or replace with a permissively licensed generator; (3) counsel decides the PHP `include` boundary; (4) remove qr_batch.
+
+(c) Options: (1) separate stanza in `debian/copyright` and a NOTICE sentence stating the file remains GPL-2.0-only; (2) keep as is, if counsel agrees "mere aggregation"; (3) ask the Issabel holders for or-later; (4) rewrite the helper (own work, new header).
+
+(c) Options: (1) counsel confirms GPL-2.0-only; (2) counsel reads it as "GPL v2" generically and recommends asking the holders; (3) keep NOASSERTION version for these files.
+
+(c) Options: (1) keep unmodified with notices as separate files (current state); (2) replace with a GPL-compatible database/XML layer; (3) obtain the PEAR project's view. (d) Recommendation: option 1 and a counsel opinion; replace only if counsel says the include forms one work, since DB.php is the core database layer (large change). (e) Done: files unmodified; text in `debian/copyright`. (f) Unlocks: whether tlaniaPBX needs a split stanza and a statement.
+
+(c) Options: (1) accept as separate browser-side work, keep text and NOTICE; (2) replace the bundle with a font-free or differently licensed build; (3) remove the PDF export from those modules. (d) Recommendation: option 1 plus counsel confirmation; the FSF position that Apache-2.0 is incompatible with GPL-2.0-only concerns one combined work. (e) Done: license text shipped; matrix row. (f) Unlocks: NOTICE wording for three repos.
+
+(c) Options: for sieve-php: (1) keep as GPL (version unspecified), NOASSERTION version; (2) identify the upstream release and its license; (3) replace. For Asterisk: (1) keep the exception text verbatim and list linked libraries; (2) counsel analysis of OpenSSL (Debian 13 package) against GPL-2.0-only with the Asterisk exception. (d) Recommendation: do both "keep" options now; (2) for sieve-php is a quick upstream check by the owner. (e) Done: stanzas preserve the notices; no header added to asterisk files (no file has a header, UL-032). (f) Unlocks: the Asterisk package stanza and Debian archive eligibility questions in Group G.
+
+(c) Options: (1) accept the owner's decisions as documented; (2) counsel advises a different identifier for the new files (for example GPL-3.0-or-later cannot be combined with the GPL-2.0-only work, so the alternatives are GPL-2.0-only or leaving the repository-level license); (3) ask upstream for confirmation of the README grant for inherited files; (4) remove or rewrite files whose origin is only "inherited, no evidence".
+
+(c) Options: (1) keep NOASSERTION with `LicenseRef-Tlania-Unresolved` placeholder (current); (2) per-directory provenance by git history and upstream comparison, as done for S20; (3) accept the repository-level declaration in writing as the owner's statement of grant (his own files only). (d) Recommendation: option 2 for the largest directories, option 1 meanwhile. (e) Done: placeholder `LicenseRef-Tlania-Unresolved` text and incident register. (f) Unlocks: a defensible per-repository publication statement.
+
+(c) Options: (1) S19 header text controls (current practice; the more generous "or later" header wins because it is the holder's grant in the file); (2) obtain holder confirmation; (3) counsel decides per file. (d) Recommendation: option 1 documented, option 3 for the 29. (e) Done: no automatic license. (f) Unlocks: the class M list closes.
+
+(c) Options: (1) owner declares authorship and grants a license (GPL-3.0-or-later like the code; CC-BY-SA-4.0; CC-BY-4.0; or all rights reserved with a permission policy); (2) if generative AI was used, counsel advises on protectability and terms of the tool, then choose the grant accordingly; (3) replace the artwork with documented-origin art; (4) remove it from packages.
+
+(c) Options: publish `TRADEMARK-POLICY-DRAFT.md` as is; edit it; do not publish and rely on GPL terms; register marks (not assumed). (d) Recommendation: counsel reviews the draft, owner approves, then publish in `LEGAL.md` and README. (e) Done: draft written, not in force. (f) Unlocks: R-011 grant choice and derivative-naming rules.
+
+(c) Options: (1) owner supplies dated terms snapshot, plan proof and voice-origin evidence; counsel confirms CC-BY-SA-3.0 is permitted; (2) relicense the audio under a different license the terms allow; (3) re-record or regenerate with documented rights; (4) withdraw the audio from the ISO.
+
+(c) Options: (1) provenance evidence from upstream FreePBX/Issabel; (2) owner declares own recordings; (3) replace with Asterisk CC-BY-SA prompts; (4) remove. (d) Recommendation: option 2 for the three Tlania-named WAV (owner knows), option 1 then 3 for prompts. (e) Done: inventory only. (f) Unlocks: ISO media list.
+
+(c) Options: (1) per-file-set scope text plus LICENSE/CREDITS inside the audio tarballs; (2) rename root license file; (3) counsel review. (d) Recommendation: option 1 with counsel read. (e) Done: scopes documented in `debian/copyright` and README. (f) Unlocks: next audio release credits.
+
+(c) Options: (1) checksum comparison with Silk 1.3 then attribution; (2) accept blanket in writing; (3) replace. (d) Recommendation: option 1 (cheap, offline once the Silk archive is available) then 2 for the rest. (e) Done: inventory. (f) Unlocks: attribution lines in `debian/copyright`/NOTICE.
+
+(c) Options: (1) embed the offer text (English plus Spanish) in the ISO and in `SOURCES.md`; (2) ship a source ISO or per-package source tarball set for the exact versions; (3) both; (4) rely on network access (6(d)) with documented equal access. See `ISO-SOURCE-OFFER-DRAFT.md`.
+
+(c) Options: (1) owner/upstream identifies vendor and terms; dedicated stanza; (2) remove from the package and let the user fetch; (3) replace with generated configs only. (d) Recommendation: option 1; if terms are not found, option 2. Reason: a binary with no source cannot be GPL by label. (e) Done: audit only. (f) Unlocks: endpointconfig2 stanza and ISO inclusion.
+
+(c) Options: inventory firmware licenses from `/usr/share/doc/*/copyright`; add a closure check; ship a notices file. See `ISO-SOURCE-OFFER-DRAFT.md` section 5. (d) Recommendation: inventory plus check, because the data is available at build time. (e) Done: policy text in `SOURCE-DISTRIBUTION-POLICY.md`; no script changed. (f) Unlocks: a real per-release license inventory.
+
+(c) Options: narrow `Files:` globs and split media stanzas to `NOASSERTION`/own license; leave blanket with disclaimer. (d) Recommendation: split stanzas after counsel answers Groups A and B. (e) Done: audit only. (f) Unlocks: Debian-archive-grade copyright files.
