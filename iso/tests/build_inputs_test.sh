@@ -3,20 +3,20 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2015  # ok/bad always return 0
-# build_inputs_test.sh: the netinst input check of iso/build-iso.sh (T17.1a). No network, no
-# root, no docker: throwaway OpenPGP keys made in a scratch GNUPGHOME stand in for the Debian
-# CD key. Needs bash, gpg, gpgv, sha512sum, dpkg-deb.
+# shellcheck disable=SC2015  # ok/bad siempre devuelven 0
+# build_inputs_test.sh: la verificación de la entrada netinst de iso/build-iso.sh. Sin red, sin
+# root, sin docker: llaves OpenPGP desechables creadas en un GNUPGHOME temporal sustituyen a la llave
+# de Debian CD. Necesita bash, gpg, gpgv, sha512sum, dpkg-deb.
 #   bash iso/tests/build_inputs_test.sh
-# 1. verify_netinst (iso/lib/iso-build.sh) with the throwaway key pinned: the good fixture
-#    passes; a tampered SHA512SUMS line, a signature by another key, the ISO name absent from
-#    the sums and a wrong sha512 each fail.
-# 2. build-iso.sh --stage input --no-container on the same fixtures: every one exits non-zero
-#    before any package is downloaded (the real pin rejects the throwaway key, a tampered
-#    file fails the signature first), and names the reason.
-# Optional, when TLANIA_NETINST (official netinst with SHA512SUMS{,.sign} next to it),
-# TLANIA_CD_KEYRING and TLANIA_REPO (a directory of Tlania .debs) are set: --stage input on
-# the real files passes.
+# 1. verify_netinst (iso/lib/iso-build.sh) con la llave desechable fijada: el fixture correcto
+#    pasa; una línea de SHA512SUMS alterada, una firma de otra llave, el nombre de la ISO ausente de
+#    las sumas y un sha512 incorrecto fallan cada uno.
+# 2. build-iso.sh --stage input --no-container sobre los mismos fixtures: todos terminan con error
+#    antes de descargar cualquier paquete (el pin real rechaza la llave desechable, un
+#    archivo alterado falla primero la firma) y nombran el motivo.
+# Opcional, cuando están definidos TLANIA_NETINST (netinst oficial con SHA512SUMS{,.sign} a su lado),
+# TLANIA_CD_KEYRING y TLANIA_REPO (un directorio de .deb de Tlania): --stage input sobre
+# los archivos reales pasa.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -36,7 +36,7 @@ gpg --export "$A" > "$W/cd.gpg"
 gpg --export "$A" "$B" > "$W/both.gpg"
 
 iso=debian-13.9.0-amd64-netinst.iso
-mkfix() { # mkfix NAME SIGNER [mutation]: fixture dir with the ISO, SHA512SUMS, SHA512SUMS.sign
+mkfix() { # mkfix NAME SIGNER [mutation]: directorio de fixture con la ISO, SHA512SUMS, SHA512SUMS.sign
     local f=$W/$1
     mkdir -p "$f"
     head -c 4096 /dev/urandom > "$f/$iso"
@@ -70,9 +70,9 @@ grep -q 'expected one line' "$W/absent.log" && ok "absent: name not in the signe
 grep -q 'sha512 mismatch' "$W/wrongsum.log" && ok "wrongsum: checksum mismatch" || bad "wrongsum: checksum mismatch"
 grep -q 'does not verify' "$W/tampered.log" && ok "tampered: signature fails before the sum is read" || bad "tampered: signature fails before the sum is read"
 
-# --- 2. the script: stage input stops before any download
+# --- 2. el script: la etapa input se detiene antes de cualquier descarga
 mkdir -p "$W/repo"
-PIN=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$d/iso/lib/iso-build.sh")  # a release build takes the rc pin (FX-95)
+PIN=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$d/iso/lib/iso-build.sh")  # una compilación de versión toma el pin de la rc
 for c in good tampered otherkey absent wrongsum; do
     rm -rf "$W/out-$c"
     bash "$d/iso/build-iso.sh" --no-container --stage input --repo "$W/repo" --out "$W/out-$c" \
@@ -89,7 +89,7 @@ grep -q 'not signed by the pinned Debian CD key DF9B9C49EAA9298432589D76DA87E80D
     ok "the script pins the Debian CD key (a throwaway key is refused)" || bad "the script pins the Debian CD key"
 grep -q 'does not verify' "$W/script-tampered.log" && ok "the script checks the signature first" || bad "the script checks the signature first"
 
-# --- optional: the real inputs
+# --- opcional: las entradas reales
 if [ -n "${TLANIA_NETINST:-}" ] && [ -n "${TLANIA_CD_KEYRING:-}" ] && [ -n "${TLANIA_REPO:-}" ]; then
     if bash "$d/iso/build-iso.sh" --no-container --stage input --repo "$TLANIA_REPO" --out "$W/out-real" \
         --netinst "$TLANIA_NETINST" --cd-keyring "$TLANIA_CD_KEYRING" --snapshot "$PIN" \

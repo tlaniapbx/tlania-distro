@@ -3,17 +3,17 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2015  # ok/bad always return 0
-# closure_test.sh: the dependency closure checks of iso/build-iso.sh (T17.1b), on fixtures.
-# No network, no root: tiny .deb files built with dpkg-deb, a local repository, apt in an
-# unprivileged state tree (apt_root_init). Needs bash, apt, dpkg-deb, dpkg-scanpackages.
+# shellcheck disable=SC2015  # ok/bad siempre devuelven 0
+# closure_test.sh: las verificaciones de la cerradura de dependencias de iso/build-iso.sh, sobre fixtures.
+# Sin red, sin root: archivos .deb diminutos creados con dpkg-deb, un repositorio local, apt en un
+# árbol de estado sin privilegios (apt_root_init). Necesita bash, apt, dpkg-deb, dpkg-scanpackages.
 #   bash iso/tests/closure_test.sh
-# 1. resolve_set: the closure of a package includes its dependency; a Tlania package missing
-#    from the repository makes the build die naming it.
-# 2. check_closure: the good list passes and gets its origins; a package from a third origin,
-#    a .deb whose sha256 differs from the signed index and a file with no index entry each
-#    make the build die naming the package.
-# 3. deb_row writes the 6 columns iso/sbom.sh reads (Source with a version in parentheses).
+# 1. resolve_set: la cerradura de un paquete incluye su dependencia; un paquete de Tlania ausente
+#    del repositorio hace que la compilación termine con error nombrándolo.
+# 2. check_closure: la lista correcta pasa y recibe sus orígenes; un paquete de un tercer origen,
+#    un .deb cuyo sha256 difiere del índice firmado y un archivo sin entrada de índice hacen
+#    cada uno que la compilación termine con error nombrando el paquete.
+# 3. deb_row escribe las 6 columnas que lee iso/sbom.sh (Source con una versión entre paréntesis).
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 # shellcheck source=iso/lib/iso-build.sh
@@ -42,7 +42,7 @@ mkdeb "$repo" tlania-fixa 1.0 tlania-fixb
 mkdeb "$repo" tlania-fixb 1:2.0-1 '' 'tlania-fixsrc (2.0-1)'
 (cd "$repo" && dpkg-scanpackages -m . > Packages 2>/dev/null)
 
-# --- 1. resolve_set against the local repository (offline)
+# --- 1. resolve_set contra el repositorio local (sin conexión)
 r=$W/apt
 apt_root_init "$r"
 printf 'Types: deb\nURIs: file:%s\nSuites: ./\nTrusted: yes\n' "$repo" > "$r/etc/apt/sources.list.d/fix.sources"
@@ -84,7 +84,7 @@ if (check_closure "$W/good.uris" "$W/index" "$deb" "$sec" "$tl" "$dl") > "$W/ori
     if [ "$(cut -f1 "$W/origins" | tr '\n' ' ')" = "debian debian-security tlania " ]; then ok "check_closure: good list passes with origins debian, debian-security, tlania"
     else bad "check_closure: origins"; cat "$W/origins"; fi
 else bad "check_closure: good list passes"; cat "$W/c0.log"; fi
-case_fail() { # case_fail NAME EXPECTED-TEXT: the uris in $W/$NAME.uris must die with the text
+case_fail() { # case_fail NAME EXPECTED-TEXT: las uris de $W/$NAME.uris deben fallar con el texto
     if (check_closure "$W/$1.uris" "$W/index" "$deb" "$sec" "$tl" "$dl") > /dev/null 2> "$W/$1.log"; then
         bad "check_closure: $1 kills the build"
     elif grep -q "$2" "$W/$1.log"; then ok "check_closure: $1 kills the build ($(sed 's/^build-iso: ERROR: //' "$W/$1.log"))"
@@ -100,7 +100,7 @@ printf 'four' > "$dl/d_1_all.deb"
 { good; echo "'$deb/pool/main/d/d/d_1_all.deb' d_1_all.deb 4 SHA256:x"; } > "$W/noindex.uris"
 case_fail noindex 'no SHA256 in the signed index for d_1_all.deb'
 
-# --- 3. packages.tsv row
+# --- 3. fila de packages.tsv
 row=$(deb_row tlania "$repo/tlania-fixb_1:2.0-1_all.deb" 2>/dev/null || deb_row tlania "$repo"/tlania-fixb_*_all.deb)
 IFS=$'\t' read -r -a col <<< "$row"
 if [ "${#col[@]}" = 6 ] && [ "${col[0]}" = tlania-fixb ] && [ "${col[1]}" = 1:2.0-1 ] && [ "${col[2]}" = tlania ] &&
@@ -110,8 +110,8 @@ else bad "deb_row: got '$row'"; fi
 printf '%s\n' "$row" > "$W/p.tsv"
 if TLANIA_ISO_NAME=t bash "$d/iso/sbom.sh" "$W/p.tsv" "$W/t.spdx.json" >/dev/null 2>&1; then ok "iso/sbom.sh accepts the row"; else bad "iso/sbom.sh accepts the row"; fi
 
-# --- 4. DKMS closure: the headers of every kernel on the medium, and the build tools
-tsv() { # tsv FILE ROW... (name version): origin and hashes are filler
+# --- 4. cerradura DKMS: los headers de cada kernel del medio y las herramientas de compilación
+tsv() { # tsv FILE ROW... (name version): el origen y los hashes son relleno
     local f=$1 r; shift; : > "$f"
     for r in "$@"; do printf '%s\t%s\tdebian\t%064d\tsrc\t%s\n' "${r% *}" "${r#* }" 0 "${r#* }" >> "$f"; done
 }
