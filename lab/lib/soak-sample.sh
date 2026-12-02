@@ -3,33 +3,33 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# soak-sample.sh: one soak sample of an installed Tlania guest (T19.7), run as root on the guest
-# (bash -s over SSH from lab/soak.sh). Prints exactly one tab-separated row, the columns of
-# SOAK_COLUMNS in lab/lib/soak.sh, in that order:
+# soak-sample.sh: una muestra de soak de un invitado Tlania instalado, ejecutada como root en el invitado
+# (bash -s por SSH desde lab/soak.sh). Imprime exactamente una fila separada por tabuladores, las columnas de
+# SOAK_COLUMNS en lab/lib/soak.sh, en ese orden:
 #   ts epoch asterisk_rss_kb mariadbd_rss_kb phpfpm_rss_kb apache2_rss_kb load1 mem_avail_kb
 #   active_calls ok_calls failed_calls journal_err failed_units nft_hash f2b_banned aa_denials
 #   php_fatal
 #
 #   soak-sample.sh START_EPOCH STAT_CSV PHP_FATAL_BASE
 #
-# START_EPOCH     the soak's start (guest clock): journal_err (priority err and worse) and
-#                 aa_denials (kernel 'apparmor="DENIED"') count journal entries since then
-# STAT_CSV        SIPp's -trace_stat file of the generator: ok_calls and failed_calls are its
-#                 last SuccessfulCall(C) and FailedCall(C) (0 before the first dump)
-# PHP_FATAL_BASE  "PHP Fatal" lines in the web logs at the start: php_fatal is the count now
-#                 minus this base (new fatals during the soak)
-# RSS values are sums in kB over every process of that name (php-fpm*: the pool workers and the
-# master; asterisk: the daemon only, never an "asterisk -r" console). A value the guest cannot
-# give is NA (fail2ban not installed, for example), never empty: the row always has 17 fields.
-# Test hooks: SOAK_PROC (default /proc) for loadavg and meminfo, SOAK_WEBLOGS (a space-separated
-# file list) for the web logs.
+# START_EPOCH     el inicio del soak (reloj del invitado): journal_err (prioridad err y peor) y
+#                 aa_denials (kernel 'apparmor="DENIED"') cuentan las entradas del journal desde entonces
+# STAT_CSV        el archivo -trace_stat de SIPp del generador: ok_calls y failed_calls son su
+#                 último SuccessfulCall(C) y FailedCall(C) (0 antes del primer volcado)
+# PHP_FATAL_BASE  líneas "PHP Fatal" en los registros web al inicio: php_fatal es la cuenta actual
+#                 menos esta base (errores fatales nuevos durante el soak)
+# Los valores de RSS son sumas en kB sobre cada proceso con ese nombre (php-fpm*: los workers del pool y el
+# maestro; asterisk: solo el demonio, nunca una consola "asterisk -r"). Un valor que el invitado no puede
+# dar es NA (fail2ban no instalado, por ejemplo), nunca vacío: la fila siempre tiene 17 campos.
+# Ganchos de prueba: SOAK_PROC (por omisión /proc) para loadavg y meminfo, SOAK_WEBLOGS (una lista de
+# archivos separada por espacios) para los registros web.
 set -u
 start=${1:?START_EPOCH} stat=${2:?STAT_CSV} fbase=${3:-0}
 proc=${SOAK_PROC:-/proc}
-# Debian's web logs, the same list as WEBLOGS in tlaniaPBX tests/real-server/lib.sh
+# los registros web de Debian, la misma lista que WEBLOGS en tests/real-server/lib.sh de tlaniaPBX
 weblogs=${SOAK_WEBLOGS:-"/var/log/tlania-php/error.log $(echo /var/log/php*-fpm.log) /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log"}
 na() { local v; v=$("$@" 2>/dev/null) && [ -n "$v" ] && echo "$v" || echo NA; }
-# each probe fails (NA) when its first command fails: pipefail, and a zero count is not a failure
+# cada sonda falla (NA) cuando falla su primer comando: pipefail, y una cuenta de cero no es un fallo
 active_calls() { set -o pipefail; asterisk -rx 'core show channels count' | awk '/active call/ {print $1; f = 1} END {exit !f}'; }
 journal_err() { set -o pipefail; journalctl -q --no-pager -p err --since "@$start" | wc -l; }
 failed_units() { set -o pipefail; systemctl list-units --state=failed --no-legend --plain | wc -l; }
@@ -43,7 +43,7 @@ f2b_banned() {
 }
 aa_denials() { set -o pipefail; journalctl -q --no-pager -k --since "@$start" | { grep -c 'apparmor="DENIED"' || true; }; }
 
-# process sizes first, before any "asterisk -rx" client exists
+# los tamaños de proceso primero, antes de que exista cualquier cliente "asterisk -rx"
 rss=$(ps -eo comm=,rss=,args= 2>/dev/null | awk '
     $1 == "asterisk" && $0 !~ / -r/ { a += $2 }
     $1 == "mariadbd" { m += $2 }
