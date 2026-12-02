@@ -77,6 +77,15 @@ ese canal. No hay ramas de mantenimiento de versiones anteriores.
 
 ## Idioma
 
+Regla general: los identificadores del código van en inglés; los comentarios del código y toda la
+documentación van en español (es-MX, trato de «usted»); los mensajes de commit y los títulos de
+pull request van en inglés.
+
+Esto incluye los comentarios de scripts, archivos de configuración, empaquetado Debian y
+Makefiles. En los comentarios se traduce la descripción, no las directivas de herramientas
+(`# shellcheck disable=`, `# noqa`, `// phpcs:ignore`) ni las etiquetas de docblock (`@param`,
+`@return`): esas se conservan tal cual.
+
 | Qué | Idioma |
 |---|---|
 | Identificadores del código (nombres de variables, funciones, clases, archivos, claves de configuración) | Inglés |
