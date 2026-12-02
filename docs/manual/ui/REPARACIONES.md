@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Ramas de reparación de la interfaz web
 
-Durante la prueba de la interfaz se repararon 14 fallas del [registro](FALLAS.md) (13 completas y una en parte) en **10 ramas** de 7 repositorios, con 15 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. **Ninguna está fusionada a `main` ni subida a GitHub**: hasta que se fusionen, la ISO no las lleva.
+Durante la prueba de la interfaz se repararon 14 fallas del [registro](FALLAS.md) (13 completas y una en parte) en **10 ramas** de 6 repositorios, con 15 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. **Ninguna está fusionada a `main` ni subida a GitHub**: hasta que se fusionen, la ISO no las lleva.
 
 Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se da el repositorio, la rama y los commits.
 
