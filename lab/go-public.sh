@@ -3,92 +3,92 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# go-public.sh: make the Tlania repositories public (T20.6, U7; Actions purge per L161/FX-82).
+# go-public.sh: hace públicos los repositorios de Tlania (incluye la purga de Actions previa).
 #
-#   lab/go-public.sh --check         --token-file PATH [OPTIONS]   read-only table; exit 1 on a blocker
-#   lab/go-public.sh --plan          --token-file PATH [OPTIONS]   the exact API calls in order (GET only)
+#   lab/go-public.sh --check         --token-file PATH [OPTIONS]   tabla de solo lectura; exit 1 ante un bloqueo
+#   lab/go-public.sh --plan          --token-file PATH [OPTIONS]   las llamadas exactas a la API en orden (solo GET)
 #   lab/go-public.sh --purge-actions --token-file PATH --i-understand [--confirm TEXT] [OPTIONS]
 #   lab/go-public.sh --apply         --token-file PATH --i-understand [--confirm TEXT] [OPTIONS]
 #
-# Repositories: github.com/tlaniapbx/<name> for tlania-distro and every name of
-# repo/components.list. Switch order (T20.6): tlania-framework, tlania-email_admin (the siblings
-# other CI runs read) -> the other components in list order -> tlania-asterisk, tlania-release ->
-# tlania-distro -> tlania-repo (C4: the APT tree, created here when missing). Nothing outside that
-# list, tlania-repo and that owner is ever written (D19).
+# Repositorios: github.com/tlaniapbx/<nombre> para tlania-distro y cada nombre de
+# repo/components.list. Orden de cambio: tlania-framework, tlania-email_admin (los hermanos
+# que leen otras ejecuciones de CI) -> los demás componentes en el orden de la lista -> tlania-asterisk, tlania-release ->
+# tlania-distro -> tlania-repo (el árbol APT, creado aquí cuando falta). Nunca se escribe nada fuera de esa
+# lista, tlania-repo y ese propietario.
 #
-# --check   per repository: visibility, default branch, main branch, branch protection on main,
-#           secret scanning and push protection, Actions default workflow permissions, deploy
-#           keys, Actions secret names (names only, never values), workflow runs and artifacts.
-#           Blockers: repository unreadable or token without admin; token not of tlaniapbx;
-#           default branch not main; no main branch; a private repository that still has
-#           workflow runs or artifacts (run --purge-actions first); TLANIA_REPO_DEPLOY_KEY as a
-#           repository secret of tlania-distro (it must be an environment secret of environment
-#           release only: docs/release/repository.md).
-#           A private repository of a free account has no branch protection and no secret
-#           scanning (the API answers HTTP 403 / security_and_analysis null): both are shown as
-#           n/a and --apply sets them right after that repository's switch, before the next one.
-#           tlania-repo is shown apart: "missing -> will be created" (not a blocker), or its
-#           visibility, main branch, Pages source, protection and both statuses; "PENDING
-#           (Pages/protection)" (not a blocker) while main, Pages or the protection is missing.
-#           Blockers: cannot be read (any HTTP error but 404), not owned by tlaniapbx (owner/name
-#           the API answers), a fork, token without admin, a branch other than main, Pages from
-#           anything but main / or not built from the branch (build_type legacy), content of
-#           main outside the APT tree that repo/publish.sh and release.yml write (.nojekyll
+# --check   por repositorio: visibilidad, rama por omisión, rama main, protección de rama en main,
+#           secret scanning y push protection, permisos por omisión de los workflows de Actions, deploy
+#           keys, nombres de secretos de Actions (solo nombres, nunca valores), ejecuciones de workflows y artefactos.
+#           Bloqueos: repositorio ilegible o token sin administración; token que no es de tlaniapbx;
+#           rama por omisión distinta de main; sin rama main; un repositorio privado que aún tiene
+#           ejecuciones de workflows o artefactos (ejecute primero --purge-actions); TLANIA_REPO_DEPLOY_KEY como
+#           secreto de repositorio de tlania-distro (debe ser un secreto de entorno del entorno
+#           release únicamente: docs/release/repository.md).
+#           Un repositorio privado de una cuenta gratuita no tiene protección de rama ni secret
+#           scanning (la API responde HTTP 403 / security_and_analysis null): ambos se muestran como
+#           n/a y --apply los establece justo después del cambio de ese repositorio, antes del siguiente.
+#           tlania-repo se muestra aparte: "missing -> will be created" (no es un bloqueo), o su
+#           visibilidad, rama main, origen de Pages, protección y ambos estados; "PENDING
+#           (Pages/protection)" (no es un bloqueo) mientras falte main, Pages o la protección.
+#           Bloqueos: no se puede leer (cualquier error HTTP salvo 404), no pertenece a tlaniapbx (propietario/nombre
+#           que responde la API), es un fork, token sin administración, una rama distinta de main, Pages desde
+#           algo que no sea main / o no compilado desde la rama (build_type legacy), contenido de
+#           main fuera del árbol APT que escriben repo/publish.sh y release.yml (.nojekyll
 #           debian index.html manifests release-manifest.txt[.asc]
 #           tlania-archive-keyring.{asc,pgp,pgp.sha256}).
-# --plan    --check, then every write --apply would make, in order (nothing is executed).
-# --purge-actions  gate: --i-understand and the typed text "delete R runs and A artifacts in N
-#           repositories". Lists every run and artifact again (fresh), refuses while a run is not
-#           completed, downloads the ones missing from the archive (run logs, artifacts; an
-#           artifact already expired on GitHub is recorded as expired), then verifies that every
-#           listed id is in MANIFEST.tsv (same repository and kind) and that its file exists, is
-#           not empty and has the recorded size and sha256; "expired" (no file) is accepted only
-#           for an artifact the fresh listing reports expired. An empty download is a failure. Any
-#           id that is not archived refuses the whole purge (nothing deleted). Then DELETE artifacts and
-#           runs, and lists again (new runs since the listing: re-run).
-# --apply   gate: --i-understand and the typed text "make N repositories public" (N counts
-#           tlania-repo: 24). Fresh --check
-#           (any blocker: nothing changed), then:
-#             1. every repository, while private: Actions default workflow permissions read
-#                (contents: read), no approval of pull requests by Actions;
-#             2. in the switch order, per repository: visibility public; secret scanning and
-#                push protection enabled; protection on main (no force push, no deletion,
-#                admins included); read back; any error stops before the next repository;
-#             2b. tlania-repo, after tlania-distro: created when missing (POST user/repos, public,
-#                no initial commit: release.yml's first_release deploy needs it empty) and read
-#                back (owner tlaniapbx, not a fork, public), or switched when private; secret
-#                scanning and push protection enabled right away; once main exists (the first
-#                release deploy pushed it) GitHub Pages from main / and the protection on main,
-#                both read back. Before that deploy both wait: a re-run of --apply sets them, and
-#                the final line says "tlania-repo PENDING (Pages/protection)" instead of "complete".
-#                Its deploy key (the release deploy's write credential) is never deleted;
-#             3. every repository: delete each deploy key and each of the 8 sibling Actions secrets
-#                (GP_SIBLING_SECRETS; never TLANIA_REPO_DEPLOY_KEY or another secret; the CI then
-#                clones the siblings over HTTPS, its fallback when the key is empty); read back;
-#             4. every repository: anonymous `git -c credential.helper= clone --depth 1` (no
-#                credential, no global or system git config) and HTTP 200 without authentication
-#                (tlania-repo included; an empty clone is fine).
-#           Every write is read back (workflow permissions, visibility, both statuses, the
-#           protection body, empty key and secret lists); on any stop it prints
-#           "already public: ...". A re-run resumes: the state is read from the API (a public repository, an enabled
-#           setting, a deleted key count as done).
+# --plan    --check, y luego cada escritura que haría --apply, en orden (no se ejecuta nada).
+# --purge-actions  compuerta: --i-understand y el texto escrito "delete R runs and A artifacts in N
+#           repositories". Lista de nuevo (en fresco) cada ejecución y artefacto, se rehúsa mientras una ejecución no esté
+#           completada, descarga los que faltan en el archivo (registros de ejecución, artefactos; un
+#           artefacto ya caducado en GitHub se registra como caducado), luego verifica que cada
+#           id listado esté en MANIFEST.tsv (mismo repositorio y tipo) y que su archivo exista, no esté
+#           vacío y tenga el tamaño y sha256 registrados; "expired" (sin archivo) se acepta solo para
+#           un artefacto que el listado fresco reporta caducado. Una descarga vacía es un fallo. Cualquier
+#           id no archivado rechaza toda la purga (no se elimina nada). Luego DELETE de artefactos y
+#           ejecuciones, y lista de nuevo (ejecuciones nuevas desde el listado: vuelva a ejecutar).
+# --apply   compuerta: --i-understand y el texto escrito "make N repositories public" (N cuenta
+#           tlania-repo: 24). --check fresco
+#           (ante cualquier bloqueo: no se cambia nada), y luego:
+#             1. cada repositorio, mientras es privado: permisos por omisión de workflows de Actions en lectura
+#                (contents: read), sin aprobación de pull requests por Actions;
+#             2. en el orden de cambio, por repositorio: visibilidad pública; secret scanning y
+#                push protection habilitados; protección en main (sin force push, sin eliminación,
+#                incluidos los administradores); lectura de verificación; cualquier error se detiene antes del siguiente repositorio;
+#             2b. tlania-repo, después de tlania-distro: se crea cuando falta (POST user/repos, público,
+#                sin commit inicial: el despliegue first_release de release.yml lo necesita vacío) y se lee de
+#                nuevo (propietario tlaniapbx, no es un fork, público), o se cambia cuando es privado; secret
+#                scanning y push protection habilitados de inmediato; una vez que existe main (el primer
+#                despliegue de versión la envió) GitHub Pages desde main / y la protección en main,
+#                ambos leídos de nuevo. Antes de ese despliegue ambos esperan: una reejecución de --apply los establece, y
+#                la línea final dice "tlania-repo PENDING (Pages/protection)" en lugar de "complete".
+#                Su deploy key (la credencial de escritura del despliegue de versión) nunca se elimina;
+#             3. cada repositorio: elimina cada deploy key y cada uno de los 8 secretos de Actions hermanos
+#                (GP_SIBLING_SECRETS; nunca TLANIA_REPO_DEPLOY_KEY ni otro secreto; el CI entonces
+#                clona los hermanos por HTTPS, su alternativa cuando la llave está vacía); lectura de verificación;
+#             4. cada repositorio: `git -c credential.helper= clone --depth 1` anónimo (sin
+#                credencial, sin configuración global ni de sistema de git) y HTTP 200 sin autenticación
+#                (incluido tlania-repo; un clon vacío está bien).
+#           Cada escritura se lee de nuevo (permisos de workflows, visibilidad, ambos estados, el
+#           cuerpo de la protección, listas vacías de llaves y secretos); ante cualquier detención imprime
+#           "already public: ...". Una reejecución continúa: el estado se lee de la API (un repositorio público, un
+#           ajuste habilitado, una llave eliminada cuentan como hechos).
 #
-# Options:
-#   --token-file PATH   token of tlaniapbx, mode 0600; read only into GH_TOKEN of each single gh
-#                       command (never in argv, never printed; gh's own stored login is never used).
-#                       Classic token: scope repo. Fine-grained: owner tlaniapbx, "All repositories"
-#                       (creating tlania-repo needs it), Administration, Secrets, Actions and Pages
-#                       read and write, Contents and Metadata read (docs/release/go-public.md)
-#   --components FILE   repository list (default repo/components.list of this tlania-distro); it
-#                       must hold exactly the 22 code repositories this script knows (built in)
-#   --archive DIR       Actions archive (default $HOME/tlania-actions-archive): MANIFEST.tsv
+# Opciones:
+#   --token-file PATH   token de tlaniapbx, modo 0600; se lee solo en GH_TOKEN de cada comando gh individual
+#                       (nunca en argv, nunca se imprime; el inicio de sesión almacenado de gh nunca se usa).
+#                       Token clásico: scope repo. Granular: propietario tlaniapbx, "All repositories"
+#                       (crear tlania-repo lo necesita), Administration, Secrets, Actions y Pages
+#                       lectura y escritura, Contents y Metadata lectura (docs/release/go-public.md)
+#   --components FILE   lista de repositorios (por omisión repo/components.list de este tlania-distro); debe
+#                       contener exactamente los 22 repositorios de código que este script conoce (incorporados)
+#   --archive DIR       archivo de Actions (por omisión $HOME/tlania-actions-archive): MANIFEST.tsv
 #                       "repo kind id name created_at size sha256", SHA256SUMS, <repo>/logs,
 #                       <repo>/artifacts
-#   --confirm TEXT      the typed confirmation (otherwise one line of stdin; an inherited
-#                       GP_CONFIRM variable never answers it)
-# Exit: 0 ok; 1 blocker or failed step; 2 usage or refused gate.
-# Environment: GOPUBLIC_NET_TIMEOUT (seconds per network call, default 120),
-#   GOPUBLIC_CLONE_BASE / GOPUBLIC_WEB_BASE (default https://github.com; tests only).
+#   --confirm TEXT      la confirmación escrita (de lo contrario una línea de stdin; una variable
+#                       GP_CONFIRM heredada nunca la responde)
+# Salida: 0 correcto; 1 bloqueo o paso fallido; 2 uso incorrecto o compuerta rechazada.
+# Entorno: GOPUBLIC_NET_TIMEOUT (segundos por llamada de red, por omisión 120),
+#   GOPUBLIC_CLONE_BASE / GOPUBLIC_WEB_BASE (por omisión https://github.com; solo pruebas).
 set -euo pipefail
 
 GP_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -99,26 +99,26 @@ GP_TIMEOUT=${GOPUBLIC_NET_TIMEOUT:-120}
 GP_CLONE_BASE=${GOPUBLIC_CLONE_BASE:-https://github.com}
 GP_WEB_BASE=${GOPUBLIC_WEB_BASE:-https://github.com}
 GP_TOKEN_FILE=''
-# the only repositories this script may read or write: tlania-distro and the 22 code repositories
-# of repo/components.list (2026-11-23); the --components file must list exactly those 22
+# los únicos repositorios que este script puede leer o escribir: tlania-distro y los 22 repositorios de código
+# de repo/components.list; el archivo --components debe listar exactamente esos 22
 GP_KNOWN="tlania-distro tlania-framework tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx
 tlania-system tlania-security tlania-email_admin tlania-reports tlania-agenda tlania-endpointconfig2
 tlania-my_extension tlania-extras tlania-storage tlania-geoip tlania-packetbl tlania-portknock
 tlania-prosody-auth tlania-control-panel tlania-asterisk tlania-sounds-es-mx tlania-release"
-# the Actions secrets step 3 deletes: exactly the 8 read-only sibling deploy keys of the component CI
+# los secretos de Actions que elimina el paso 3: exactamente las 8 deploy keys hermanas de solo lectura del CI de componentes
 # (deb13.yml; docs/release/u7-go-public.md O8). Never TLANIA_REPO_DEPLOY_KEY (release.yml's deploy
-# writes tlania-repo with it) nor any other secret.
+# escribe tlania-repo con ella) ni ningún otro secreto.
 GP_SIBLING_SECRETS='TLANIA_FRAMEWORK_DEPLOY_KEY TLANIA_EMAIL_ADMIN_DEPLOY_KEY TLANIA_CONFIG_HELPERS_DEPLOY_KEY
 TLANIA_SYSTEM_DEPLOY_KEY TLANIA_TLANIAPBX_DEPLOY_KEY TLANIA_PBX_DEPLOY_KEY TLANIA_REPORTS_DEPLOY_KEY
 TLANIA_AGENDA_DEPLOY_KEY'
-# the APT repository (GitHub Pages, docs/release/repository.md): its own step after tlania-distro (C4)
+# el repositorio APT (GitHub Pages, docs/release/repository.md): su propio paso tras tlania-distro
 GP_SITE=tlania-repo
-# the root of the tree repo/publish.sh writes and release.yml's deploy pushes to its main branch
+# la raíz del árbol que escribe repo/publish.sh y a la que envía el despliegue de release.yml en su rama main
 GP_SITE_ROOT='.nojekyll debian index.html manifests release-manifest.txt release-manifest.txt.asc
 tlania-archive-keyring.asc tlania-archive-keyring.pgp tlania-archive-keyring.pgp.sha256'
-# the confirmation is answered only by --confirm or stdin, never by an inherited variable
+# la confirmación solo se responde con --confirm o stdin, nunca con una variable heredada
 unset GP_CONFIRM
-# only the per-command GH_TOKEN below authenticates gh; no ambient token, no stored login
+# solo el GH_TOKEN por comando de abajo autentica gh; ningún token ambiental, ningún inicio de sesión almacenado
 unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN
 export GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 GIT_TERMINAL_PROMPT=0 NO_COLOR=1
 GP_TMP=$(mktemp -d)
@@ -131,11 +131,11 @@ gp_die2() { printf 'go-public: %s\n' "$*" >&2; exit 2; }
 gp_err() { printf 'go-public: %s\n' "$*" >&2; }
 gp_say() { printf '%s\n' "$*"; }
 
-# gp_api ARGS...: gh api with the token in its environment only
+# gp_api ARGS...: gh api con el token solo en su entorno
 gp_api() { GH_TOKEN="$(cat "$GP_TOKEN_FILE")" timeout "$GP_TIMEOUT" gh api "$@"; }
 
-# gp_get EP: GET; prints the body; on failure prints nothing and records the HTTP code (e.g. 404) for gp_http
-# (the code goes to a file: gp_get usually runs in a command substitution; gp_http reads it)
+# gp_get EP: GET; imprime el cuerpo; ante un fallo no imprime nada y registra el código HTTP (p. ej. 404) para gp_http
+# (el código va a un archivo: gp_get suele ejecutarse en una sustitución de comandos; gp_http lo lee)
 gp_get() {
     local out c
     : > "$GP_TMP/http$GP_SLOT"
@@ -147,10 +147,10 @@ gp_get() {
 gp_http() { cat "$GP_TMP/http$GP_SLOT"; }
 GP_SLOT=
 
-# gp_list EP KEY: every page of a list endpoint as one JSON array of KEY items
+# gp_list EP KEY: cada página de un endpoint de lista como un solo arreglo JSON de elementos KEY
 gp_list() { gp_api --paginate --slurp "$1" 2> "$GP_TMP/err" | jq -c "[.[].$2[]]"; }
 
-# the switch order (T20.6); fails unless the list holds exactly the 22 known code repositories
+# el orden de cambio; falla salvo que la lista contenga exactamente los 22 repositorios de código conocidos
 gp_repos() {
     local all r known
     all=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$GP_COMPONENTS")
@@ -164,18 +164,18 @@ gp_repos() {
     printf '%s\n' tlania-asterisk tlania-release tlania-distro
 }
 
-# gp_write METHOD EP [ARGS...]: the only write path; refuses any endpoint outside the list
+# gp_write METHOD EP [ARGS...]: la única ruta de escritura; rechaza cualquier endpoint fuera de la lista
 gp_write() {
     local m=$1 ep=$2 r; shift 2
     [[ $ep != *..* ]] || { gp_err "refusing $m $ep (..)"; return 1; }
     if [ "$ep" = user/repos ]; then
-        # the only creation: tlania-repo, public, empty
+        # la única creación: tlania-repo, público, vacío
         [ "$m $*" = "POST -f name=$GP_SITE -F private=false -F auto_init=false" ] || { gp_err "refusing $m $ep $* (only the public creation of $GP_SITE)"; return 1; }
     elif [[ $ep =~ ^repos/$GP_OWNER/$GP_SITE(/.*)?$ ]]; then
         case "$m ${BASH_REMATCH[1]}" in
             "PATCH ")
-                # only the switch to public and the security.json body; never private, archived, a
-                # rename, another default branch or any other body
+                # solo el cambio a público y el cuerpo de security.json; nunca privado, archivado, un
+                # renombrado, otra rama por omisión ni ningún otro cuerpo
                 [ "$*" = "-f visibility=public" ] || [ "$*" = "--input $GP_TMP/security.json" ] ||
                     { gp_err "refusing $m $ep $* ($GP_SITE: only -f visibility=public or --input security.json)"; return 1; } ;;
             "POST /pages" | "PUT /branches/main/protection") ;;
@@ -188,9 +188,9 @@ gp_write() {
         grep -qxF -- "$r" <<< "$(tr -s ' \n' '\n' <<< "$GP_KNOWN")" || { gp_err "refusing $m $ep (not a Tlania repository)"; return 1; }
     fi
     gp_say "+ gh api -X $m $ep${*:+ $*}"
-    # GitHub locks a repository for a few seconds after its visibility changes: the security and protection
-    # calls that follow answer HTTP 403 "Repository has been locked". That is transient, so it is retried
-    # (GP_LOCK_TRIES times, GP_LOCK_WAIT seconds apart); any other error stops at once.
+    # GitHub bloquea un repositorio unos segundos tras cambiar su visibilidad: las llamadas de seguridad y protección
+    # que siguen responden HTTP 403 "Repository has been locked". Es transitorio, así que se reintenta
+    # (GP_LOCK_TRIES veces, con GP_LOCK_WAIT segundos de separación); cualquier otro error se detiene de inmediato.
     local try=1 max=${GP_LOCK_TRIES:-12}
     while :; do
         gp_api -X "$m" "$ep" "$@" > /dev/null 2> "$GP_TMP/err" && return 0
@@ -205,20 +205,20 @@ gp_write() {
     done
 }
 
-# gp_prot_ok < GET protection body: "on" when force pushes and deletions are off and admins are
-# included, otherwise "weak"
+# gp_prot_ok < cuerpo de GET protection: "on" cuando los force push y las eliminaciones están desactivados y los administradores
+# están incluidos, de lo contrario "weak"
 gp_prot_ok() {
     jq -r 'if (.allow_force_pushes.enabled == false and .allow_deletions.enabled == false
         and .enforce_admins.enabled == true) then "on" else "weak" end'
 }
-# gp_wf_ok < GET workflow permissions body: "read" only with no PR approval by Actions
+# gp_wf_ok < cuerpo de GET workflow permissions: "read" solo sin aprobación de PR por Actions
 gp_wf_ok() {
     jq -r 'if (.default_workflow_permissions == "read" and .can_approve_pull_request_reviews == false)
         then "read" else (.default_workflow_permissions + (if .can_approve_pull_request_reviews then "+approve" else "" end)) end'
 }
 
 declare -A VIS DEF MAINB PROT SS PP WFP KEYS SECS RUNS ARTS BLOCK
-# gp_scan REPO: fills the arrays for REPO (GET only)
+# gp_scan REPO: llena los arreglos de REPO (solo GET)
 gp_scan() {
     local r=$1 ep=repos/$GP_OWNER/$1 j b='' adm
     VIS[$r]='?' DEF[$r]='?' MAINB[$r]='?' PROT[$r]='?' SS[$r]='?' PP[$r]='?' WFP[$r]='?'
@@ -254,8 +254,8 @@ gp_scan() {
     BLOCK[$r]=${b%; }
 }
 
-# gp_scan_all: gp_scan of every repository, GP_JOBS at a time (each in a subshell with its own
-# error files), results loaded back into the arrays
+# gp_scan_all: gp_scan de cada repositorio, GP_JOBS a la vez (cada uno en un subshell con sus propios
+# archivos de error), resultados cargados de nuevo en los arreglos
 GP_JOBS=${GOPUBLIC_JOBS:-6}
 gp_scan_all() {
     local r i=0 a D=$GP_TMP/scan
@@ -278,7 +278,7 @@ gp_scan_all() {
     done
 }
 
-# gp_scan_site: tlania-repo (GET only): S_STATE missing|present and its settings; S_BLOCK
+# gp_scan_site: tlania-repo (solo GET): S_STATE missing|present y sus ajustes; S_BLOCK
 gp_scan_site() {
     local ep=repos/$GP_OWNER/$GP_SITE j b='' adm owner name fork def x
     S_STATE=missing S_VIS=- S_MAIN=- S_PAGES=- S_PROT=- S_SS=- S_PP=- S_BLOCK=''
@@ -323,17 +323,17 @@ gp_scan_site() {
     S_BLOCK=${b%; }
 }
 
-# gp_site_pending: true while tlania-repo lacks main, Pages from main / or the protection on main
-# (before the first release deploy, a re-run of --apply after it sets Pages and the protection)
+# gp_site_pending: verdadero mientras tlania-repo carezca de main, Pages desde main / o la protección en main
+# (antes del primer despliegue de versión; una reejecución de --apply tras él establece Pages y la protección)
 gp_site_pending() { [ "$S_MAIN" != yes ] || [ "$S_PAGES" != "main /" ] || [ "$S_PROT" != on ]; }
 GP_PENDING='PENDING (Pages/protection)'
 
 gp_count() { [ -n "$1" ] && grep -c . <<< "$1" || echo 0; }
-# gp_dksecs REPO: the sibling secret names REPO has (GP_SIBLING_SECRETS order); gp_sibsecs reads names on stdin
+# gp_dksecs REPO: los nombres de secretos hermanos que tiene REPO (orden de GP_SIBLING_SECRETS); gp_sibsecs lee nombres de stdin
 gp_sibsecs() { grep -xF -f <(tr -s ' \n' '\n' <<< "$GP_SIBLING_SECRETS") || true; }
 gp_dksecs() { local n; for n in $GP_SIBLING_SECRETS; do grep -qxF -- "$n" <<< "${SECS[$1]}" && printf '%s\n' "$n"; done; return 0; }
 
-# gp_check: who the token is, then every repository; prints the table; returns 1 on a blocker
+# gp_check: quién es el token, luego cada repositorio; imprime la tabla; devuelve 1 ante un bloqueo
 gp_check() {
     local r rc=0 login
     login=$(gp_get user | jq -r .login) || { gp_err "cannot read the token's user (HTTP $(gp_http))"; return 1; }
@@ -439,7 +439,7 @@ gp_plan() {
         gp_say "# NOTE: --check reports blockers; --apply would refuse"
 }
 
-# gp_confirm TEXT: the typed confirmation (--confirm or one line of stdin) must equal TEXT
+# gp_confirm TEXT: la confirmación escrita (--confirm o una línea de stdin) debe ser igual a TEXT
 gp_confirm() {
     local got=${GP_CONFIRM-}
     if [ -z "${GP_CONFIRM+x}" ]; then
@@ -449,16 +449,16 @@ gp_confirm() {
     [ "$got" = "$1" ] || gp_die2 "confirmation text does not match; nothing changed"
 }
 
-# --- purge ------------------------------------------------------------------------------------
-gp_safe() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }   # the archive's file-name mapping (adds one _)
+# --- purga ------------------------------------------------------------------------------------
+gp_safe() { tr -c 'A-Za-z0-9._-' '_' <<< "$1"; }   # la correspondencia de nombres de archivo del archivo (agrega un _)
 
-# gp_fetch EP DEST: download into the archive; returns 1 (and leaves nothing) on failure
+# gp_fetch EP DEST: descarga al archivo; devuelve 1 (y no deja nada) ante un fallo
 gp_fetch() {
     if gp_api "$1" > "$2.part" 2> "$GP_TMP/err" && [ -s "$2.part" ]; then mv "$2.part" "$2"; return 0; fi
-    rm -f "$2.part"; return 1   # an error, or an empty body (never archived as a log or artifact)
+    rm -f "$2.part"; return 1   # un error, o un cuerpo vacío (nunca se archiva como registro ni artefacto)
 }
 
-# gp_record REPO KIND ID NAME CREATED FILE|-: appends to MANIFEST.tsv (and SHA256SUMS)
+# gp_record REPO KIND ID NAME CREATED FILE|-: agrega a MANIFEST.tsv (y a SHA256SUMS)
 gp_record() {
     local r=$1 k=$2 id=$3 name=$4 created=$5 f=$6 sz=0 h=expired
     if [ "$f" != - ]; then
@@ -468,9 +468,9 @@ gp_record() {
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$r" "$k" "$id" "$name" "$created" "$sz" "$h" >> "$GP_ARCHIVE/MANIFEST.tsv"
 }
 
-# gp_verify REPO KIND ID FILE EXPIRED: prints why the id is not safely archived (nothing when it
-# is). "expired" (no file) is accepted only for an artifact the fresh listing says is expired;
-# otherwise the file must exist, be non-empty and match the MANIFEST size and sha256 columns.
+# gp_verify REPO KIND ID FILE EXPIRED: imprime por qué el id no está archivado de forma segura (nada cuando lo
+# está). "expired" (sin archivo) se acepta solo para un artefacto que el listado fresco dice caducado;
+# de lo contrario el archivo debe existir, no estar vacío y coincidir con las columnas de tamaño y sha256 de MANIFEST.
 gp_verify() {
     local r=$1 k=$2 id=$3 f=$4 exp=$5 row sz want h
     row=$(awk -F '\t' -v r="$r" -v k="$k" -v i="$id" '$1 == r && $2 == k && $3 == i {print $6 "\t" $7; exit}' "$GP_ARCHIVE/MANIFEST.tsv")
@@ -576,9 +576,9 @@ gp_purge() {
     gp_say "purged $nr runs and $na artifacts; none left"
 }
 
-# --- apply ------------------------------------------------------------------------------------
-# gp_apply: gp_apply_run, and on any stop after the confirmation the list of repositories that
-# are public (known public at the check, or switched by this run)
+# --- aplicar ------------------------------------------------------------------------------------
+# gp_apply: gp_apply_run, y ante cualquier detención tras la confirmación la lista de repositorios que
+# son públicos (conocidos como públicos en la verificación, o cambiados por esta ejecución)
 GP_PUBLIC='' GP_SITE_DONE=0
 gp_apply() {
     local rc=0
@@ -593,7 +593,7 @@ gp_apply() {
 gp_apply_run() {
     local r ep n id t j c
     gp_check || { gp_err "--check has blockers; nothing changed"; return 1; }
-    n=$(( $(wc -w <<< "$GP_ORDER") + 1 ))   # and tlania-repo
+    n=$(( $(wc -w <<< "$GP_ORDER") + 1 ))   # y tlania-repo
     gp_confirm "make $n repositories public"
     GP_CONFIRMED=1
     for r in $GP_ORDER; do [ "${VIS[$r]}" != public ] || GP_PUBLIC+="${GP_PUBLIC:+ }$r"; done
@@ -636,7 +636,7 @@ gp_apply_run() {
             [ -z "$id" ] || gp_write DELETE "$ep/keys/$id" || { gp_err "stopped at $r (deploy key $t)"; return 1; }
         done <<< "${KEYS[$r]}"
         for t in $(gp_dksecs "$r"); do gp_write DELETE "$ep/actions/secrets/$t" || { gp_err "stopped at $r (secret $t)"; return 1; }; done
-        # read back with explicit GETs: a failed GET is a failure, never an empty list
+        # lectura de verificación con GET explícitos: un GET fallido es un fallo, nunca una lista vacía
         j=$(gp_get "$ep/keys?per_page=100") || { gp_err "$r: deploy keys read back failed (HTTP $(gp_http))"; return 1; }
         [ "$(jq length <<< "$j")" = 0 ] || { gp_err "$r: deploy keys remain"; return 1; }
         j=$(gp_get "$ep/actions/secrets?per_page=100") || { gp_err "$r: secret names read back failed (HTTP $(gp_http))"; return 1; }
@@ -663,12 +663,12 @@ gp_apply_run() {
     fi
 }
 
-# gp_site_apply: step 2b (S_* from the fresh --check); every write read back
+# gp_site_apply: paso 2b (S_* del --check fresco); cada escritura se lee de nuevo
 gp_site_apply() {
     local ep=repos/$GP_OWNER/$GP_SITE j c
     if [ "$S_STATE" = missing ]; then
         gp_write POST user/repos -f name="$GP_SITE" -F private=false -F auto_init=false || { gp_err "stopped at $GP_SITE (creation)"; return 1; }
-        # created public (private=false): in the stop summary even when the read back below fails
+        # creado público (private=false): en el resumen de detención aunque falle la lectura de verificación de abajo
         GP_PUBLIC+="${GP_PUBLIC:+ }$GP_SITE"
         j=$(gp_get "$ep") || { gp_err "$GP_SITE: read back after the creation failed (HTTP $(gp_http)); stopped"; return 1; }
         c=$(jq -r '[.owner.login, .name, (.fork | tostring), .visibility] | join(" ")' <<< "$j")
