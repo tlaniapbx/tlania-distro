@@ -1,0 +1,22 @@
+{
+ "id": "16-fail2ban-administrador",
+ "area": "seguridad",
+ "title": "Administrador de Fail2Ban",
+ "url": "/index.php?menu=sec_fb_admin",
+ "menu": "Seguridad > Fail2Ban > Administrador",
+ "boxes": [
+  {
+   "selector": "button:has-text(\"Desactivar fail2ban\")",
+   "label": "Apaga o enciende Fail2Ban"
+  },
+  {
+   "selector": "table thead tr",
+   "label": "Cárcel, intentos fallidos, tiempo de bloqueo, lista blanca y estado"
+  },
+  {
+   "selector": "table tbody tr:first-child a:has-text(\"Ver\")",
+   "label": "Muestra el detalle de la cárcel"
+  }
+ ],
+ "masks": []
+}

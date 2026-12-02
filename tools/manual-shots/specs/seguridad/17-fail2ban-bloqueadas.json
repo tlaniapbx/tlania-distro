@@ -1,0 +1,18 @@
+{
+ "id": "17-fail2ban-bloqueadas",
+ "area": "seguridad",
+ "title": "IPs bloqueadas",
+ "url": "/index.php?menu=sec_fb_banned",
+ "menu": "Seguridad > Fail2Ban > IPs Bloqueadas",
+ "boxes": [
+  {
+   "selector": "button[name=\"delete\"]",
+   "label": "Desbloquea las direcciones marcadas"
+  },
+  {
+   "selector": "#JColResizer0",
+   "label": "Cárcel, dirección y país de cada IP bloqueada"
+  }
+ ],
+ "masks": []
+}
