@@ -15,7 +15,7 @@ sus propios paquetes desde su repositorio (`docs/release/repository.md`).
 | Actualizaciones de seguridad de Debian (`Debian-Security`) | solas, cada día, con `unattended-upgrades` |
 | Resto de actualizaciones de Debian (versiones puntuales) | cuando el administrador ejecuta `apt` |
 | Paquetes de Tlania (origen `Tlania`) | solo cuando el administrador actualiza: página de actualizaciones de la interfaz web (T14.2) o `apt` |
-| Núcleo (`linux-image*`, `linux-headers*`) con `tlania-dahdi-dkms` instalado | nunca de forma automática; a mano, después de comprobar que DAHDI compila para el núcleo nuevo |
+| Núcleo (`linux-image*`, `linux-headers*`) con `tlania-dahdi` instalado | nunca de forma automática; a mano, después de comprobar que DAHDI compila para el núcleo nuevo |
 | Reinicio del equipo | nunca automático |
 | Reinicio de Asterisk | nunca automático: `needrestart -b` lo informa como servicio pendiente de reinicio |
 
@@ -26,7 +26,7 @@ Ninguna actualización de Debian se retiene, salvo el núcleo cuando DAHDI está
 | Archivo | Paquete | Contenido |
 |---|---|---|
 | `/etc/apt/apt.conf.d/52tlania-unattended-upgrades` | `tlania-release` | se ordena después de `50unattended-upgrades` (que no se edita): `#clear Unattended-Upgrade::Origins-Pattern;` y un único patrón `origin=Debian,codename=${distro_codename}-security,label=Debian-Security`; `Unattended-Upgrade::Automatic-Reboot "false";`; `APT::Periodic::Update-Package-Lists "1";` y `APT::Periodic::Unattended-Upgrade "1";` |
-| `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` | `tlania-dahdi-dkms` | `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` — existe exactamente cuando DAHDI está instalado (D46) |
+| `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` | `tlania-dahdi` (desde `0.1.0~alpha3+1`) | `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` — existe exactamente cuando DAHDI está instalado (D46) |
 | `/etc/needrestart/conf.d/50-tlania.conf` | `tlania-release` | `needrestart` reinicia servicios sin preguntar, avisos de núcleo y microcódigo no interactivos, `asterisk.service` excluido de los reinicios automáticos |
 | `/etc/apt/preferences.d/tlania` | `tlania-release` | origen `Tlania` con prioridad 600 (sus paquetes ganan a cualquier candidato homónimo); `forky` con -1 hasta que esté soportado |
 

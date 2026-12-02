@@ -1,0 +1,35 @@
+# tlania-dahdi-kernel-hold: ship the kernel exclusion in tlania-dahdi and republish alpha.3
+Objective: a Tlania system with DAHDI never gets a kernel update unattended, as the manual says; the fixed package reaches the public apt tree and the published ISO.
+Branches: tlania-release `feat/dahdi-kernel-hold`, tlania-distro `release/alpha3-kernel-hold` (both fast-forwards of `official/main`); the user pushes `main`. Delivery: `single-pr` (two repositories, one small unit each). Runner: tlania-release `.github/ci/deb13.sh` in `tlania/ci-deb13:local`; tlania-distro `iso/tests/*.sh`, `tests/release/*.sh`.
+
+## Specs
+
+- S1 The user, 2026-12-02: "agrega la exclusión del kernel al paquete y republica". The package is `tlania-dahdi` (source tlania-release); the exclusion is `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` with `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` (the snippet T16.4 already tested as a fixture and attributed to a `tlania-dahdi-dkms` package that does not exist).
+- S2 The file exists exactly when `tlania-dahdi` is installed; `tlania-release` never ships it (existing check of `tests/deb_test.sh`).
+- S3 "republica": the new package is in the signed public apt tree (`tlania-13-testing`) and on the published ISO of 0.1.0 alpha.3, with sums, signature, SBOM, `packages.tsv` and `SOURCES.md` regenerated. Assumption, from the earlier decision "ISO keeps the alpha.3 name and version" (L3 of `tlania-iso-dahdi.md`): the ISO keeps its name and the tag `v0.1.0-alpha.3` is not moved.
+- S4 Constraint found: the apt pool is append-only and `repo/collect.sh` refuses a published file name with other bytes, so the tlania-release source needs a new version. `0.1.0~alpha3+1` sorts after `0.1.0~alpha3`; the ISO tooling must map it to the same product version `0.1.0-alpha.3` (`product_version` in `iso/lib/iso-build.sh` and `tools/release/version-table.py` refuse it today).
+- S5 Acceptance: on an install of the new ISO, and on VM 205 after `apt upgrade` from the public tree, `apt-config dump` shows the two blacklist entries and `unattended-upgrade --dry-run -d` reports `Initial blacklist: linux-image linux-headers`; the signed sums verify; the layout gate passes; DAHDI still works with the card (span active, 4 FXO ports).
+- S6 Lab rules as in `tlania-iso-dahdi.md` S7 (VMIDs 200-249, PSTN=0, no address or secret in repository files, signing key only in RAM).
+
+## Tasks
+
+- [x] T1 (S1, S2) tlania-release: RED in `tests/dahdi_test.sh` (the .deb ships the snippet, mode 0644, the two entries) then the file in `src/dahdi/`, `debian/rules`, changelog `0.1.0~alpha3+1`; `tests/update_policy_test.sh` reads the shipped file instead of the fixture. Route: inline. — done: tlania-release 36f976e (branch `feat/dahdi-kernel-hold`). RED on the published `tlania-dahdi_0.1.0~alpha3_all.deb`: `dahdi_test.sh` 18 passed, 4 failed (file missing, not a conffile, no blacklist entries, version does not upgrade). GREEN: `.github/ci/deb13.sh` in `tlania/ci-deb13:local`: lintian no errors, no warnings; `tests: pass=4 fail=0 skip=0` (apt_integration, dahdi, deb, update_policy with the real `unattended-upgrade --dry-run`). `debian/rules` strips the `+N` so `/etc/tlania-release` still reads "Tlania 0.1.0 alpha". Against 0.1.0~alpha3 the other four binaries differ only by the SPDX headers of four SVG marks and the copyright file (license metadata already on main); the keyring file is byte-identical (sha256 f2ec378c…).
+- [x] T2 (S4) tlania-distro: RED in `iso/tests/product_version_test.sh` and `tests/release/version_table_test.sh` (`0.1.0~alpha3+1` -> `0.1.0-alpha.3`; `+` without digits refused), then both `product_version` functions. Route: inline. — done: tlania-distro ead5168. RED: `product_version_test.sh` PASS=33 FAIL=9, `version_table_test.sh` 2 new failures; GREEN: `product_version_test.sh` PASS=42 FAIL=0, the new `version_table_test.sh` cases pass (its 3 older "notes:" failures are pre-existing on main and handled in `fix/distro-ci-main`).
+- [x] T3 (S3) New signed apt tree (snapshot with the five rebuilt tlania-release binaries and its source) with `repo/collect.sh` and `repo/publish.sh`. Route: inline. — done: snapshot `rc2-alpha3-dahdi-hold` published with `repo/collect.sh` (7 files collected, 0 already published) and `repo/publish.sh testing` in `tlania/deb-build:13` without network, signing key only in RAM, on a copy of the public tree (its InRelease equal to the public one before the run). Result: InRelease `Good signature` from the release key; the pool only gains the 7 files of tlania-release 0.1.0~alpha3+1; 44 binary entries (39 before: both versions of the five packages stay installable). Tree: `<home>/d13/release-hold/tree`.
+- [ ] T4 (S3, S5) ISO rebuilt from that tree; layout gate, sums, signature, package diff against the published ISO (only the tlania-release binaries change). Route: inline, long build in the background.
+- [ ] T5 (S5) Install proof: local QEMU attended run of the new ISO, then the S5 checks in the guest. Route: inline.
+- [ ] T6 (S3) Publication: tlania-repo branch with the new tree, GitHub release assets replaced, superseded ISO archived; the user pushes the mains. Route: inline.
+- [ ] T7 (S5) VM 205: `apt upgrade` from the public tree, S5 checks, card still working. Route: inline.
+- [ ] T8 Docs: release notes, manual pages 03, 14 and 15, known limits, `SOURCES`, plan Log and boxes (T16.4 wording). Route: inline.
+- [ ] T9 Independent verifier over both diffs and the published artifacts (Risk item 5).
+
+## Risk
+
+Risk: item 5 (delivery: a package of the signed apt tree and the published ISO) and item 3 (the version-to-product-name mapping other tooling consumes, widened, not changed for existing versions).
+
+## Log
+
+- L1 (2026-12-02) User: "agrega la exclusión del kernel al paquete y republica". Context: T19.4 on lab VM 205 showed `apt-config dump` with 0 `Package-Blacklist` entries while `docs/manual/14-actualizaciones.md` says a kernel with DAHDI installed is never updated automatically.
+- L2 (2026-12-02) Version decision (S4): the source version must change because the pool is append-only; `0.1.0~alpha3+1` keeps the product version alpha.3. All five binaries of tlania-release get the new version (same content except tlania-dahdi).
+- L3 (2026-12-02) Evidence that DKMS alone already rebuilds on a kernel change (lab VM 205, `<home>/d13/runs/dahdi/t19.4-close/kernel-dkms-test.txt`): installing the headers of the second installed kernel made the dkms hook build `dahdi` for it. The exclusion is still wanted: it makes the kernel update the administrator's decision, as `docs/manual/14-actualizaciones.md` and `docs/release/updates.md` already said.
+- L4 (2026-12-02) Found while verifying the push of the mains: the GitHub workflow `distro` is red on main 6f03b84 (6 test files: installer docs table, version table notes checks, an address-literal check, the rename gate fixture, ShellCheck twice), regressions of the license-header and DAHDI ISO work that the lab Gitea did not run on that branch. A bounded writer fixes them on `fix/distro-ci-main`; it is merged into this branch before the user pushes main.

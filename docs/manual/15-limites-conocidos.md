@@ -20,20 +20,28 @@ esta versión.
 | Entre compilaciones alpha | No se promete otra ruta de actualización que `apt full-upgrade`; una compilación alpha puede exigir reinstalar ([Actualizaciones](14-actualizaciones.md)) |
 | `apt-get update` antes de publicar el repositorio | Hasta que se publique el repositorio de Tlania con la primera versión (T20.7) no existe ninguna suite en `https://tlaniapbx.github.io/tlania-repo/debian`: `apt-get update` informa que falta el `Release` de `tlania-13-testing` y sale con error. Los paquetes de Debian se actualizan igual. Es lo esperado y se corrige solo al publicar; mientras tanto, la estrofa `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` se puede poner en `Enabled: no` y volver a `Enabled: yes` (o activarla desde **Sistema → Canal Beta**) después de la publicación ([Actualizaciones](14-actualizaciones.md)) |
 
-## Sin DAHDI en 0.1.0 alpha
+## DAHDI en 0.1.0 alpha
 
-- **Ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con puertos reales:** la tarjeta del
-  laboratorio no se pudo asignar a una máquina virtual (problema del equipo anfitrión).
-- DAHDI no forma parte del metapaquete `tlania` y Tlania no distribuye ningún paquete de
-  controladores DAHDI. El `dahdi-dkms` 3.1.0 de Debian 13 compila sobre el núcleo 6.12 y el
-  controlador `wctdm24xxp` carga, pero eso no sustituye una prueba con una tarjeta.
+- **Experimental: una tarjeta probada, ninguna llamada.** La ISO instala `tlania-dahdi`, que trae
+  los controladores DAHDI (se compilan durante la instalación, sin conexión), sus herramientas y
+  el módulo de Asterisk. En el laboratorio, una Digium TDM410 se detectó y sus cuatro puertos FXO
+  quedaron configurados, también después de reiniciar. No se conectó ninguna línea ni se hizo
+  ninguna llamada, y las tarjetas digitales (E1/T1) no se han probado: pruebe su línea con una
+  llamada antes de depender de ella.
+- **No pulse Habilitar en *Config Hardware DAHDi*.** La ventana que abre ese módulo de la interfaz
+  web ofrece habilitar la escritura de la configuración; si se acepta, sobrescribe
+  `chan_dahdi.conf` y `system.conf`, de los que depende `tlania-dahdi`. Deje **Deshabilitar**.
+- **El núcleo no se actualiza solo con DAHDI instalado** ([Actualizaciones](14-actualizaciones.md)).
+  Para actualizarlo: `sudo apt full-upgrade`, compruebe con `sudo dkms status` que `dahdi` figura
+  para el núcleo nuevo y entonces reinicie. Las instalaciones hechas con la primera ISO que traía
+  DAHDI reciben esta exclusión al actualizar `tlania-dahdi` a `0.1.0~alpha3+1`.
 - Los archivos de configuración de DAHDI son de `root`: `/etc/dahdi` (salvo
   `/etc/dahdi/system.conf`), `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe`. Desde `tlaniapbx`
   2.12.0.37 con `tlania-system` 5.0.0.39, la página DAHDI de la interfaz web los escribe a través
   del asistente privilegiado de `tlania-system` (`tlania-helper dahdiconfig`), que valida cada
   valor; desde `tlaniapbx` 2.12.0.41 con `tlania-system` 5.0.0.42 también aplica la configuración
   de los puertos (`dahdi_cfg`) por ese asistente. Si el asistente rechaza un cambio o `dahdi_cfg`
-  falla, la página lo muestra en un aviso. Este camino tampoco se ha probado con una tarjeta.
+  falla, la página lo muestra en un aviso. Este camino de escritura no se ha probado con una tarjeta.
 - Con Secure Boot activo, los módulos DKMS firmados localmente necesitan registrar una clave MOK.
 - Alternativa: pasarelas SIP ([Troncales](12-troncales.md)).
 
@@ -44,12 +52,12 @@ esta versión.
 | Proveedor SIP por Internet | Sin probar |
 | Correo hacia Internet | Sin probar (falta un relay de salida) |
 | Migración desde Issabel 4 (CentOS 7) e Issabel 5 (Rocky Linux 8) | Mejor esfuerzo: la exportación se probó en contenedores; la importación desde esos sistemas no se ha ensayado ([Migración](07-migracion-desde-issabel.md#sistemas-de-origen)) |
-| Tarjetas DAHDI | Sin probar ([Sin DAHDI en 0.1.0 alpha](#sin-dahdi-en-010-alpha)) |
+| Tarjetas DAHDI | Una tarjeta analógica detectada y configurada; llamadas y tarjetas digitales sin probar ([DAHDI en 0.1.0 alpha](#dahdi-en-010-alpha)) |
 | Certificado de Let's Encrypt desde la interfaz web | Sin probar ([WebRTC](13-webrtc.md#certificado)) |
 | Grabación de la ISO en una memoria USB y arranque en un equipo físico | Sin probar; las pruebas de instalación se hicieron en máquinas virtuales |
 | Procesador físico x86-64-v1 | Sin probar: el nivel x86-64-v1 solo se probó con una CPU emulada; el procesador físico x86-64-v2 del laboratorio pasó la instalación y las baterías ([Requisitos](01-requisitos.md#cpu)) |
-| Instalación atendida desde la consola | Todas las instalaciones de prueba de esta versión usaron el disco de respuestas; la instalación atendida solo se probó una vez, con una ISO anterior, en una máquina virtual. Si un diálogo del instalador falla, instale con el disco de respuestas ([Instalación desde la ISO](03-instalacion-iso.md)) |
-| Llamadas a la red telefónica pública | Sin probar (necesitan DAHDI o un proveedor SIP) |
+| Instalación atendida desde la consola | Probada con la ISO de esta versión en máquinas virtuales (arranque UEFI). Si un diálogo del instalador falla, instale con el disco de respuestas ([Instalación desde la ISO](03-instalacion-iso.md)) |
+| Llamadas a la red telefónica pública | Sin probar (por una tarjeta DAHDI o por un proveedor SIP) |
 
 <a id="validación-en-curso-en-el-laboratorio"></a>
 
@@ -70,7 +78,7 @@ las máquinas virtuales, no dentro de un contenedor ([AppArmor](10-apparmor.md))
 | Prueba | Cómo se hizo en esta versión |
 |---|---|
 | Prueba de resistencia de 24 horas | El generador de llamadas SIPp (una llamada corta a la prueba de eco cada 10 segundos) corre en el mismo servidor que se prueba, no en una máquina aparte: su memoria y su CPU cuentan en las mediciones del servidor y las llamadas no pasan por la red entre dos equipos. Resultado en un sistema instalado de rc2 (máquina virtual del laboratorio), 24 horas del 2026-11-29 17:03Z al 2026-11-30 17:03Z, con 289 muestras: 8640 de 8640 llamadas correctas y 0 fallidas; 0 unidades de systemd fallidas, 0 denegaciones de AppArmor y 0 errores fatales de PHP; el conjunto de reglas de nftables no cambió y logrotate se ejecutó. La memoria media de las últimas 6 horas frente a las horas 2 a 8 creció +0,3 % en asterisk, +6,2 % en mariadbd, 0 % en php-fpm y +3,9 % en apache2 (límite +10 % en cada uno); el aumento de mariadbd son páginas del búfer de InnoDB tocadas por los registros de llamadas (unos 4 kB por llamada, sin crecer sin llamadas), no una fuga. Una primera prueba se cortó en la muestra 135 al caer el servidor del laboratorio y no cuenta. |
-| Instalación atendida desde la consola | No se ejecutó con la ISO de esta versión (ver [Sin probar](#sin-probar)) |
+| Instalación atendida desde la consola | Ejecutada con la ISO de esta versión en máquinas virtuales (arranque UEFI) |
 | Integración continua | Con la integración continua de GitHub detenida, no se pudieron hacer la publicación de prueba de los paquetes, la conclusión de la integración continua de los commits de la versión ni la comparación de reproducibilidad con los paquetes construidos por ella; las dos construcciones desde cero las sustituyen para la construcción. No cambia nada en el sistema instalado |
 | Actualización con `apt` contra el repositorio publicado | Se confirma con la publicación del repositorio |
 
