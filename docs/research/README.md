@@ -1,6 +1,6 @@
 # Modernización de Issabel 5 — Investigación y ruta
 
-> Documento histórico: la investigación se hizo sobre Issabel 5 antes del cambio de nombre a Tlania (Fase 6). Los nombres `issabel-*`, `issabelPBX` y las referencias `ruta:línea` son los del código de entonces (tag `pre-rename` de cada repo); hoy los paquetes son `tlania-*` y `tlaniaPBX`.
+> Documento histórico: la investigación se hizo sobre Issabel 5 antes del cambio de nombre a Tlania. Los nombres `issabel-*`, `issabelPBX` y las referencias `ruta:línea` son los del código de entonces (tag `pre-rename` de cada repo); hoy los paquetes son `tlania-*` y `tlaniaPBX`.
 
 Fecha de la investigación: 2026-11-14. Alcance: los 27 repositorios de Issabel clonados en este espacio de trabajo, más fuentes públicas (Asterisk, PHP, Red Hat, Debian, FreePBX, GitHub de Issabel).
 

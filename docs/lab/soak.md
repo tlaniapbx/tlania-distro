@@ -1,6 +1,6 @@
-# Prueba de resistencia y resiliencia en QEMU local (T19.7)
+# Prueba de resistencia y resiliencia en QEMU local
 
-Decisión del usuario L163: QEMU local sustituye al laboratorio Proxmox en la fase 19. Todo lo que
+Por decisión del usuario, QEMU local sustituye al laboratorio Proxmox en estas pruebas. Todo lo que
 no necesita hardware real, incluida la prueba de resistencia de 24 h, corre en invitados QEMU
 instalados con `lab/qemu-iso-install.sh`. Regla del anfitrión: como máximo dos invitados
 `tlania-*` a la vez (`ps -eo args= | grep -E '^(timeout [0-9]+ )?qemu-system[^ ]* .*-name tlania-'`),
@@ -32,8 +32,8 @@ función (`*NN`) o una extensión 79NN: ninguna troncal, ninguna RTPC.
 
 Por qué no en una segunda VM o un contenedor: la NIC en modo usuario de QEMU solo reenvía
 puertos TCP sueltos, no SIP con RTP, y el anfitrión admite dos invitados Tlania (el segundo hace
-falta para el destino de la restauración). Diferencia con T19.7 ("generador en su propia VM/CT"):
-SIPp comparte CPU y memoria con la PBX; su RSS no se cuenta (solo asterisk, mariadbd, php-fpm y
+falta para el destino de la restauración). A diferencia de un generador en su propia VM o
+contenedor, SIPp comparte CPU y memoria con la PBX; su RSS no se cuenta (solo asterisk, mariadbd, php-fpm y
 apache2), y a una llamada cada 10 s su carga es despreciable.
 
 ## soak.tsv
@@ -97,8 +97,8 @@ disco del anfitrión). Simula un corte del invitado, no del anfitrión.
 
 ## Respaldo desde la GUI → restauración en una segunda VM nueva → batería
 
-`lab/backup-restore.sh SRC_RUN_DIR DST_RUN_DIR` cubre la última casilla de T19.7 (usuarios SASL y
-correo después de la restauración, la trampa de email_admin de T10.5). El puerto SSH de cada
+`lab/backup-restore.sh SRC_RUN_DIR DST_RUN_DIR` cubre el caso de respaldo y restauración (usuarios SASL y
+correo después de la restauración, un punto delicado de email_admin). El puerto SSH de cada
 invitado sale de su QEMU en marcha (`hostfwd` en `/proc/PID/cmdline` de `qemu.pid`), o de
 `--src-port`/`--dst-port`. Con la regla de dos invitados, `--phase backup` solo necesita el origen
 encendido y `--phase restore` solo el destino; `all` (por defecto) hace las dos seguidas.
@@ -111,7 +111,7 @@ encendido y `--phase restore` solo el destino; `all` (por defecto) hace las dos 
 | `fresh` | El destino tiene 0 filas en `asterisk.users`; sin SIPp, la etapa `setup 00` de la batería primero | 0 filas (`--allow-used-target` lo omite) |
 | `restore` | `tests/migration/gui_restore_target.sh`: subida y restauración por la GUI | `upload restore A1 A3 A4 A5 R8 R16` en PASS (`restore` = `restore_status` `ok`); A4/A5 = filas por tabla de `menu.db`/`acl.db` iguales a las del respaldo; solo se informan A2 (240 filas de la línea base de Issabel) y R7 (contraseña de admin del respaldo: backupengine conserva las credenciales de admin actuales del destino, `be_admin_credentials_read/write`) |
 | `target` | `backup-restore-guest.sh target` contra `facts.txt` | filas de `users`, `devices`, `ringgroups` y `tlaniapbx_settings` iguales al origen; los usuarios SASL del origen presentes; inicio de sesión IMAPS con la contraseña de la cuenta del origen; el INBOX con los mensajes y asuntos del origen; el admin entra en la GUI con la contraseña propia del destino |
-| `battery` | Etapas `02 03 05 06 11 10` (`--battery`) con `lab/qemu-iso-stages.sh` en una vista `DST/backup-restore-*/view` (llave, root y admin del destino, contraseña de MariaDB leída del `/etc/tlania.conf` del destino) | todas en 0; una etapa 11 cuyos únicos FAIL son `recordings:`/`music:` (HTTP 302 de las subidas, FX-107) se informa `KNOWN FX-107` y no cuenta |
+| `battery` | Etapas `02 03 05 06 11 10` (`--battery`) con `lab/qemu-iso-stages.sh` en una vista `DST/backup-restore-*/view` (llave, root y admin del destino, contraseña de MariaDB leída del `/etc/tlania.conf` del destino) | todas en 0; una etapa 11 cuyos únicos FAIL son `recordings:`/`music:` (HTTP 302 de las subidas) se informa como `KNOWN FX-107` (texto que imprime el script) y no cuenta |
 
 ```bash
 B=~/.cache/<prefijo>; lab/iso-answers.sh $B/src; lab/iso-answers.sh $B/dst
@@ -132,4 +132,4 @@ destino. Las copias del tar y de las contraseñas en los invitados se borran al 
 
 ## Fuera de estos scripts
 
-- La ejecución de 24 h en sí y su evidencia en la fase 19.
+- La ejecución de 24 h en sí y su evidencia no forman parte de estos scripts.
