@@ -3,51 +3,51 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# GUI backup on one Tlania guest, GUI restore on a second, freshly installed guest, then the
-# battery on the restored one (T19.7; local QEMU replaces the Proxmox lab, L163).
+# Respaldo por la GUI en un invitado Tlania, restauración por la GUI en un segundo invitado recién instalado, y luego la
+# batería en el restaurado (el QEMU local sustituye al laboratorio Proxmox).
 #
 #   lab/backup-restore.sh SRC_RUN_DIR DST_RUN_DIR [--phase all|backup|restore]
 #                         [--src-port N] [--dst-port N] [--battery "02 03 05 06 11 10"]
 #                         [--no-battery] [--allow-used-target]
 #
-# Both directories come from lab/iso-answers.sh + lab/qemu-iso-install.sh (id_ed25519, root.pw,
-# admin.pw, media/firstboot.answers, qemu.pid). The SSH port of each guest is read from its
-# running QEMU (hostfwd ...-:22 in /proc/PID/cmdline) unless --src-port/--dst-port give it.
-# Install the source with --stages "checks battery" --battery "setup 00 01" (GUITEST extensions
-# and their secrets; step 0 adds the stage 04 objects), the target with --stages "checks battery" --battery "setup 00".
-# --phase backup needs only the source running, --phase restore only the target (the host runs
-# at most two Tlania guests); the default, all, runs both in turn.
-# Backup phase (SRC_RUN_DIR/backup-restore/, replaced each time; mail.pw is kept):
-#   0 objects when --battery has 05 and the source has no ring group 7910: the battery's stage 04
-#             (GUITEST objects through the GUI) on the source, so the backup carries them
-#   1 source  lab/lib/backup-restore-guest.sh source: a mail account made through the GUI, 2
-#             messages delivered and read over IMAPS, facts.txt (extensions, devices, ring groups,
-#             settings rows, SASL users, INBOX messages and subjects), a full GUI backup (menu
-#             backup_restore, every component, em_mailbox included)
-#   2 copy    the backup tar off the guest (sha256 equal to the guest's), and the battery's
-#             extension secrets (/root/tlania-install/t45/secrets) for the target's battery
-# Restore phase (DST_RUN_DIR/backup-restore-<UTC time>-<pid>/):
-#   3 fresh   the target has 0 asterisk.users rows (no earlier restore; --allow-used-target
-#             skips this); without the battery's tools (t45/sipp) it gets the battery's
-#             "setup 00" first (lab/qemu-iso-stages.sh)
-#   4 restore tests/migration/gui_restore_target.sh: upload and restore through the GUI module
-#             (every component), A1 databases, A3, A4/A5 menu.db/acl.db rows per table = the
-#             backup's (the source's), R8, R16; informational here: A2 (the Issabel baseline's
-#             240 settings rows; step 5 compares the settings rows with the source) and R7 (the
-#             backup's admin password: backupengine keeps the target's current admin
-#             credentials, step 5 checks them). A failed restore still runs steps 5-6
-#   5 target  lab/lib/backup-restore-guest.sh target against facts.txt: extensions, devices, ring
-#             groups and settings rows equal, SASL users present, IMAPS login with the source's mail
-#             account, INBOX messages present, GUI admin login with the target's own password
-#   6 battery lab/qemu-iso-stages.sh --stages battery --battery (default "02 03 05 06 11 10") in
-#             a run view (DST/.../view: the target's key, root and admin passwords, the
-#             target's MariaDB password read from its /etc/tlania.conf) after the
-#             source's t45/secrets is copied to the target (test-only); a stage 11 whose only
-#             FAIL lines are "recordings:"/"music:" (the uploads' HTTP 302, FX-107) is reported
-#             "KNOWN FX-107" and does not fail the run; --no-battery skips the step
-# summary.txt: one line per step with its seconds, then "BACKUP-RESTORE: PASS" or
-# "BACKUP-RESTORE: FAIL (steps)". Exit 0 only on PASS, 1 on a failure, 2 on bad options.
-# The tar holds secrets: it stays in the 0700 run directories and is deleted from the target.
+# Ambos directorios provienen de lab/iso-answers.sh + lab/qemu-iso-install.sh (id_ed25519, root.pw,
+# admin.pw, media/firstboot.answers, qemu.pid). El puerto SSH de cada invitado se lee de su
+# QEMU en ejecución (hostfwd ...-:22 en /proc/PID/cmdline) salvo que --src-port/--dst-port lo den.
+# Instale el origen con --stages "checks battery" --battery "setup 00 01" (extensiones GUITEST
+# y sus secretos; el paso 0 agrega los objetos de la etapa 04), el destino con --stages "checks battery" --battery "setup 00".
+# --phase backup necesita solo el origen en ejecución, --phase restore solo el destino (el host ejecuta
+# como máximo dos invitados Tlania); el valor por omisión, all, ejecuta ambos por turnos.
+# Fase de respaldo (SRC_RUN_DIR/backup-restore/, reemplazado cada vez; mail.pw se conserva):
+#   0 objects cuando --battery tiene 05 y el origen no tiene el grupo de timbrado 7910: la etapa 04 de la batería
+#             (objetos GUITEST mediante la GUI) en el origen, de modo que el respaldo los lleve
+#   1 source  lab/lib/backup-restore-guest.sh source: una cuenta de correo creada mediante la GUI, 2
+#             mensajes entregados y leídos por IMAPS, facts.txt (extensiones, dispositivos, grupos de timbrado,
+#             filas de ajustes, usuarios SASL, mensajes y asuntos de INBOX), un respaldo completo por la GUI (menú
+#             backup_restore, todos los componentes, em_mailbox incluido)
+#   2 copy    el tar del respaldo fuera del invitado (sha256 igual al del invitado), y los
+#             secretos de extensión de la batería (/root/tlania-install/t45/secrets) para la batería del destino
+# Fase de restauración (DST_RUN_DIR/backup-restore-<hora UTC>-<pid>/):
+#   3 fresh   el destino tiene 0 filas en asterisk.users (sin restauración previa; --allow-used-target
+#             lo omite); sin las herramientas de la batería (t45/sipp) primero recibe el
+#             "setup 00" de la batería (lab/qemu-iso-stages.sh)
+#   4 restore tests/migration/gui_restore_target.sh: subida y restauración mediante el módulo de la GUI
+#             (todos los componentes), bases de datos A1, A3, filas por tabla de menu.db/acl.db A4/A5 = las
+#             del respaldo (las del origen), R8, R16; informativos aquí: A2 (las 240 filas de ajustes de la
+#             línea base de Issabel; el paso 5 compara las filas de ajustes con el origen) y R7 (la
+#             contraseña de administrador del respaldo: backupengine conserva las credenciales de administrador
+#             actuales del destino, el paso 5 las verifica). Una restauración fallida aún ejecuta los pasos 5-6
+#   5 target  lab/lib/backup-restore-guest.sh target contra facts.txt: extensiones, dispositivos, grupos de
+#             timbrado y filas de ajustes iguales, usuarios SASL presentes, acceso IMAPS con la cuenta de correo
+#             del origen, mensajes de INBOX presentes, acceso de administrador de la GUI con la contraseña propia del destino
+#   6 battery lab/qemu-iso-stages.sh --stages battery --battery (por omisión "02 03 05 06 11 10") en
+#             una vista de ejecución (DST/.../view: la llave del destino, las contraseñas de root y de administrador, la
+#             contraseña de MariaDB del destino leída de su /etc/tlania.conf) después de
+#             copiar t45/secrets del origen al destino (solo prueba); una etapa 11 cuyas únicas
+#             líneas FAIL son "recordings:"/"music:" (el HTTP 302 de las subidas) se informa como
+#             "KNOWN FX-107" y no hace fallar la ejecución; --no-battery omite el paso
+# summary.txt: una línea por paso con sus segundos, luego "BACKUP-RESTORE: PASS" o
+# "BACKUP-RESTORE: FAIL (steps)". Sale con 0 solo ante PASS, 1 ante un fallo, 2 ante opciones incorrectas.
+# El tar contiene secretos: permanece en los directorios de ejecución 0700 y se elimina del destino.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(dirname "$here")
@@ -107,8 +107,8 @@ backup_phase() {
     br_install_provenance "$src/summary.txt" | tee -a "$S"
     if [ -n "$keep" ]; then printf '%s' "$keep" > "$bk/mail.pw"
     else printf '%s-T1a' "$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)" > "$bk/mail.pw"; fi
-    # the battery's GUITEST objects (stage 04, idempotent) on the source: the backup carries them
-    # and the target's stage 05 runs over them
+    # los objetos GUITEST de la batería (etapa 04, idempotente) en el origen: el respaldo los lleva
+    # y la etapa 05 del destino se ejecuta sobre ellos
     local rg
     rg=$(sshs "MYSQL_PWD=\$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf) mariadb -uroot -N -B -e \"select count(*) from asterisk.ringgroups where grpnum='7910'\"" 2>/dev/null || true)
     if [ "$rg" = 0 ] && [[ " $battery " == *" 05 "* ]]; then
@@ -158,7 +158,7 @@ restore_phase() {
     mkdir -m 700 "$out"; S=$out/summary.txt
     [ ! -r "$bk/summary.txt" ] || sed 's/^/backup phase: /' "$bk/summary.txt" >> "$S"
     br_install_provenance "$dst/summary.txt" | tee -a "$S"
-    # 3 fresh target, the battery's tools
+    # 3 destino nuevo, las herramientas de la batería
     t0=$(date +%s) rc=0
     n=$(sshs "MYSQL_PWD=\$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf) mariadb -uroot -N -B -e 'select count(*) from asterisk.users'" 2>/dev/null || true)
     if [ "$used" = 0 ] && [ "$n" != 0 ]; then rc=1; fi
@@ -169,7 +169,7 @@ restore_phase() {
     fi
     step fresh "$rc" $(( $(date +%s) - t0 )) "(asterisk.users rows ${n:-unreadable}$([ "$used" = 1 ] && echo ", --allow-used-target")$([ -s "$out/setup-run.log" ] && echo "; setup: $(grep -E '^battery' "$out/setup-run.log" | tail -n1)"))"
     [ "$rc" = 0 ] || return 1
-    # 4 GUI upload + restore
+    # 4 subida y restauración por la GUI
     log "target: GUI upload and restore of $name"
     t0=$(date +%s) rc=0
     sshi 'umask 077; rm -rf /root/t197br; mkdir -m 700 /root/t197br; cat > /root/t197br/gp' < "$dst/admin.pw"
@@ -182,8 +182,8 @@ restore_phase() {
     [ -z "$need" ] || rc=1
     step restore "$rc" $(( $(date +%s) - t0 )) "($(grep -c '^PASS' "$out/gui-restore.txt") PASS$([ -z "$need" ] || echo ", not PASS: $need"); informational: $(grep -E '	(A2|R7)	' "$out/gui-restore.txt" | cut -f1-3 | tr '\t\n' ' :'))"
     grep -E '^FAIL' "$out/gui-restore.txt" | cut -c1-300 | sed 's/^/  /' | tee -a "$S" || true
-    # a failed restore still runs steps 5 and 6: what did come back is reported too
-    # 5 counts, SASL users, mail
+    # una restauración fallida aún ejecuta los pasos 5 y 6: también se informa lo que sí regresó
+    # 5 conteos, usuarios SASL, correo
     log "target: counts, SASL users, IMAP, spool"
     t0=$(date +%s) rc=0
     sshi 'umask 077; rm -rf /root/t197br; mkdir -m 700 /root/t197br; cat > /root/t197br/mpw' < "$bk/mail.pw"
@@ -193,7 +193,7 @@ restore_phase() {
         < "$here/lib/backup-restore-guest.sh" > "$out/target-checks.txt" 2>&1 || rc=$?
     sshs 'rm -rf /root/t197br' || true
     step target "$rc" $(( $(date +%s) - t0 )) "($(grep -E '^RESUMEN' "$out/target-checks.txt" || echo "rc $rc")$(grep -E '^FAIL' "$out/target-checks.txt" | head -n3 | sed 's/^/; /' | tr -d '\n'))"
-    # 6 battery on the restored target
+    # 6 batería en el destino restaurado
     [ -n "$battery" ] || return 0
     log "target: battery $battery"
     t0=$(date +%s) rc=0
