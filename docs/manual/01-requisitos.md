@@ -67,6 +67,7 @@ defecto se listan en [Firewall](09-firewall-fail2ban-portknock.md#puertos-defini
 ## Hardware de telefonía
 
 Para conectar líneas analógicas use una pasarela SIP (por ejemplo una Grandstream GXW410x, ver
-[Troncales](12-troncales.md)). Las tarjetas de telefonía (FXO/FXS, E1/T1) con DAHDI
-no forman parte de esta alfa y ninguna se ha probado con puertos reales; ver
-[Límites conocidos](15-limites-conocidos.md#sin-dahdi-en-010-alpha).
+[Troncales](12-troncales.md)). El soporte de tarjetas de telefonía con DAHDI es experimental: una
+tarjeta analógica (Digium TDM410) se detecta y se configura, pero no se ha probado ninguna llamada
+ni ninguna tarjeta digital (E1/T1); ver
+[Límites conocidos](15-limites-conocidos.md#dahdi-en-010-alpha).

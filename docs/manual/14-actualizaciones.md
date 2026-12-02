@@ -22,7 +22,7 @@ Asterisk (ver abajo).
 | Actualizaciones de seguridad de Debian (`Debian-Security`) | Solas, cada día, con `unattended-upgrades` |
 | Resto de actualizaciones de Debian | Cuando el administrador ejecuta `apt` |
 | Paquetes de Tlania (origen `Tlania`) | Solo cuando el administrador actualiza: **Sistema → Actualizaciones → Paquetes** (*System → Updates → Packages*) o `apt` |
-| Núcleo con DAHDI instalado (`tlania-dahdi-dkms`) | Nunca de forma automática |
+| Núcleo con DAHDI instalado (`tlania-dahdi`) | Nunca de forma automática |
 | Reinicio del equipo | Nunca automático |
 | Reinicio de Asterisk | Nunca automático: `needrestart -b` lo informa como servicio pendiente de reinicio |
 

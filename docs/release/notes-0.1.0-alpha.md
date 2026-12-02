@@ -50,8 +50,8 @@ Paquetes de la ISO `tlania-0.1.0-alpha.3-amd64.iso` según `packages.tsv`:
 
 | Componente | Paquete | Versión | Origen |
 |---|---|---|---|
-| Metapaquete de Tlania | `tlania` | `0.1.0~alpha3` | `tlania` |
-| Versión del producto | `tlania-release` | `0.1.0~alpha3` | `tlania` |
+| Metapaquete de Tlania | `tlania` | `0.1.0~alpha3+1` | `tlania` |
+| Versión del producto | `tlania-release` | `0.1.0~alpha3+1` | `tlania` |
 | Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |
 | PHP | `php8.4` | `8.4.28-1~deb13u1` | `debian-security` |
 | PHP-FPM | `php8.4-fpm` | `8.4.28-1~deb13u1` | `debian-security` |
@@ -255,9 +255,9 @@ frente a las horas 2 a 8: asterisk +0,3 %, mariadbd +6,2 %, php-fpm 0 %, apache2
 llamadas (unos 4 kB por llamada, sin cambio sin llamadas); no es una fuga. Una primera prueba se
 cortó en la muestra 135 por una caída del equipo del laboratorio y no cuenta.
 
-El resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
-x86-64-v1, la instalación atendida desde la consola con la ISO de esta versión e instalación
-desde una memoria USB.
+Sin probar: llamadas por una tarjeta DAHDI (la tarjeta se detecta y se configura, pero no se hizo
+ninguna llamada), tarjetas digitales (E1/T1), un procesador físico x86-64-v1 e instalación desde
+una memoria USB. La instalación atendida desde la consola sí se probó con la ISO de esta versión.
 
 ## Migración desde Issabel
 
@@ -331,14 +331,17 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   indemnización la GPL no permite; la siguiente versión los reemplaza por los de CodeIgniter 3.x, bajo MIT),
   quedan como puntos de revisión abiertos (K33). Constan en `THIRD_PARTY.md` y en `debian/copyright`.
 - **Paquetes de Asterisk no reproducibles bit a bit:** dos construcciones de los mismos fuentes dan sumas
-  distintas en 5 paquetes. Además el paquete opcional `tlania-asterisk-dahdi` de la ISO depende de librerías
-  (`libss7`, `libopenr2`) que no están en el disco, así que no se puede instalar sin red desde la ISO (K34). El
-  metapaquete `tlania` no lo instala.
-- **Sin DAHDI en 0.1.0 alpha:** ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con
-  puertos reales; no se distribuye ningún paquete de controladores DAHDI y DAHDI no forma parte del
-  metapaquete `tlania`. La página DAHDI de la interfaz web escribe los archivos de configuración de
-  `root` a través del asistente privilegiado de `tlania-system`, también sin probar con una
-  tarjeta. Use pasarelas SIP.
+  distintas en 5 paquetes. El paquete `tlania-asterisk-dahdi` de la ISO es el que construye la
+  integración continua, que no depende de `libss7` ni de `libopenr2`, y se instala sin red; una construcción
+  desde cero sí depende de ellas (K34).
+- **DAHDI experimental, probado con una tarjeta y sin llamadas:** la ISO instala `tlania-dahdi`
+  (controladores DAHDI compilados con DKMS, herramientas y el módulo de Asterisk) junto al
+  metapaquete `tlania`. Con una Digium TDM410 en el laboratorio, el sistema detecta la tarjeta y
+  configura sus cuatro puertos FXO; no se hizo ninguna llamada ni se conectó una línea, y las
+  tarjetas digitales (E1/T1) no se han probado. Con DAHDI instalado, el núcleo no se actualiza
+  solo (desde `tlania-dahdi` `0.1.0~alpha3+1`). No pulse **Habilitar** en la ventana de
+  *Config Hardware DAHDi* de la interfaz web: sobrescribiría `chan_dahdi.conf` y `system.conf`,
+  de los que depende `tlania-dahdi`. Pruebe su línea con una llamada antes de depender de ella.
 - **Sin probar:** proveedor SIP por Internet, correo hacia Internet, certificado de Let's Encrypt
   desde la interfaz web y la instalación desde una memoria USB en un equipo físico (las pruebas de
   instalación se hicieron en máquinas virtuales).
@@ -383,19 +386,26 @@ de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`]
 
 | Archivo | SHA-256 |
 |---|---|
-| `tlania-0.1.0-alpha.3-amd64.iso` (1 505 886 208 bytes) | `12bfd971184f7f9c165fb8f62498780051e7e97b1e99f3915ebe8f8d64d4d6f6` |
+| `tlania-0.1.0-alpha.3-amd64.iso` (1 505 886 208 bytes) | `aefd8b0a61bf52d98bab2a43d4d61ef1dadbffc9e87f0e47aa3b6a6f4e878256` |
 
 Descarga: `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`. Junto a la ISO se publican `SHA256SUMS` y su firma separada
 `SHA256SUMS.asc`. Repositorio APT: `https://tlaniapbx.github.io/tlania-repo/debian`.
 
-### Esta ISO frente a la primera publicación de la alpha.3
+### Esta ISO frente a las publicaciones anteriores de la alpha.3
 
-La ISO de esta página **sustituye** a la primera que se publicó con la etiqueta `v0.1.0-alpha.3` (suma SHA-256 `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733`, 977 paquetes). Conserva el nombre y la versión; cambia su contenido y, por tanto, su suma. Quien ya haya descargado la anterior debe volver a descargar y a verificar.
+La ISO de esta página es la **tercera** que se publica con la etiqueta `v0.1.0-alpha.3`. Conserva el nombre y la versión; cambia su contenido y, por tanto, su suma. Quien haya descargado una anterior debe volver a descargar y a verificar.
 
-- **DAHDI incluido.** Se instala el paquete `tlania-dahdi` (versión `0.1.0~alpha3`, en el repositorio `tlania-release`), que arrastra `dahdi-dkms`, `dahdi-linux`, `dahdi`, `linux-headers-amd64` y `tlania-asterisk-dahdi`. La ISO lleva `dkms` y las cabeceras del kernel, así que el módulo se compila **sin conexión** durante la instalación. El paquete deja cargados los módulos, una unidad `tlania-dahdi.service` ordenada antes de Asterisk y un `chan_dahdi.conf` mínimo (solo si no existe uno). La unidad termina bien aunque no haya tarjeta. `libss7` y `libopenr2` no hacen falta.
-- **Tamaño y contenido.** 1 505 886 208 bytes y 1006 paquetes (39 de Tlania, 932 de Debian, 35 de seguridad), 29 más que la primera, sin ninguno menos.
+| ISO | SHA-256 | Paquetes | Qué cambió |
+|---|---|---|---|
+| Primera | `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733` | 977 | — |
+| Segunda | `12bfd971184f7f9c165fb8f62498780051e7e97b1e99f3915ebe8f8d64d4d6f6` | 1006 | DAHDI incluido |
+| Esta | `aefd8b0a61bf52d98bab2a43d4d61ef1dadbffc9e87f0e47aa3b6a6f4e878256` | 1006 | El núcleo no se actualiza solo cuando DAHDI está instalado |
+
+- **El núcleo queda fuera de las actualizaciones automáticas.** `tlania-dahdi` `0.1.0~alpha3+1` instala `/etc/apt/apt.conf.d/53tlania-dahdi-kernel`, que excluye `linux-image` y `linux-headers` de `unattended-upgrades`. La segunda ISO no lo traía: una actualización de seguridad del núcleo se instalaba sola (DKMS recompilaba DAHDI, pero sin que el administrador lo decidiera). Los cinco paquetes de `tlania-release` pasan a `0.1.0~alpha3+1`; el `+1` es una revisión de empaquetado y el producto sigue siendo «Tlania 0.1.0 alpha». Ningún otro paquete cambia respecto de la segunda ISO. Quien instaló con la segunda ISO recibe la exclusión con `sudo apt update && sudo apt full-upgrade`.
+- **DAHDI incluido.** Se instala el paquete `tlania-dahdi` (en el repositorio `tlania-release`), que arrastra `dahdi-dkms`, `dahdi-linux`, `dahdi`, `linux-headers-amd64` y `tlania-asterisk-dahdi`. La ISO lleva `dkms` y las cabeceras del kernel, así que el módulo se compila **sin conexión** durante la instalación. El paquete deja cargados los módulos, una unidad `tlania-dahdi.service` ordenada antes de Asterisk y un `chan_dahdi.conf` mínimo (solo si no existe uno). La unidad termina bien aunque no haya tarjeta. `libss7` y `libopenr2` no hacen falta.
+- **Tamaño y contenido.** 1 505 886 208 bytes y 1006 paquetes (39 de Tlania, 932 de Debian, 35 de seguridad), 29 más que la primera, sin ninguno menos. La tercera tiene el mismo tamaño y los mismos 1006 paquetes.
 - **Comprobado con una tarjeta.** Instalación atendida en una VM de Proxmox con una Digium Wildcard TDM410 asignada: sistema `running`, 0 unidades fallidas, `dahdi_scan` con el span 1 activo, alarmas `OK` y 4 puertos FXO, y 4 canales FXS Kewlstart en Asterisk; igual tras reiniciar. No se hizo ninguna llamada ni se descolgó hacia una línea telefónica (K6).
-- **Procedencia.** Esta ISO se construyó con el código de la rama `release/alpha3-dahdi` de `tlania-distro` (commits de la ISO `4da2fbf` y `b64e830`) y con el paquete `tlania-dahdi` de la rama `feat/tlania-dahdi` de `tlania-release` (commit `32404e5`), ambos **posteriores** a la etiqueta `v0.1.0-alpha.3`. La etiqueta **no se movió**: sigue en el commit `fa97c0ac11`. El paquete `tlania-release` `0.1.0~alpha3` tiene ahora bytes distintos de los de la primera publicación, y el árbol APT de `tlania-repo` incluye `tlania-dahdi`. La ISO anterior se conserva aparte como sustituida.
+- **Procedencia.** La segunda ISO se construyó con la rama `release/alpha3-dahdi` de `tlania-distro` y con `tlania-dahdi` `0.1.0~alpha3` (`tlania-release` `32404e5`). Esta se construyó con la rama `release/alpha3-kernel-hold` de `tlania-distro` y con `tlania-release` `0.1.0~alpha3+1` (commit `36f976e`), todo **posterior** a la etiqueta `v0.1.0-alpha.3`, que **no se movió**: sigue en el commit `fa97c0ac11`. El árbol APT de `tlania-repo` conserva las versiones anteriores de los paquetes junto a las nuevas. Las dos ISO anteriores se conservan aparte como sustituidas.
 
 Clave de firma de Tlania (`SHA256SUMS.asc`, paquetes y repositorio):
 
@@ -442,7 +452,7 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | Validación sobre la rc2 (desde cero dos veces, instalación BIOS y UEFI con dos pasadas, sin red, salida de red, actualización con `apt`, migración, reinicios, respaldo y restauración, filas de CPU); instalación atendida sin ejecutar en la rc2 | `odd/tasks/tlania-debian13.md` L192, L193; `docs/installer/results.md` («rc rows (T19.6)»); `docs/baseline/deb13/egress-lab-rc2.md`; `docs/baseline/deb13/battery-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K2, K8, P12, P13 |
 | Prueba de 24 horas de la rc2 con el generador en el mismo sistema; resultado | `odd/tasks/tlania-debian13.md` L191 (D-L191 a), L192; `docs/release/known-limits-0.1.0-alpha.3.md` K30, P3 |
 | Validación pendiente por la integración continua detenida (snapshot de prueba, conclusión de CI, comparación de reproducibilidad) | `odd/tasks/tlania-debian13.md` L189, L191, L192; `docs/release/known-limits-0.1.0-alpha.3.md` P11 |
-| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25; D33; FX-110 |
+| DAHDI experimental: tarjeta TDM410 detectada y configurada, sin llamada a la red telefónica pública; núcleo excluido de las actualizaciones automáticas | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25; D33; FX-110 |
 | Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
 | Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
 | Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
