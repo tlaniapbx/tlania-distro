@@ -67,7 +67,7 @@ def test_render_per_language(lang, rel):
     assert "SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>" in block
     assert "SPDX-License-Identifier: GPL-2.0-or-later" in block
     assert "YYYY" not in block and not re.search(r"\bv?\d+\.\d+\.\d+\b", block)
-    # the rendered block is entirely comment syntax: analyzing it as a header finds the notice
+    # el bloque generado es íntegramente sintaxis de comentario: analizarlo como encabezado encuentra el aviso
     info = H.analyze(("" if lang != "php" else "<?php\n").encode() + block.encode() + b"\n", lang)
     assert info.has_tlania_header
     assert info.license.spdx == "GPL-2.0-or-later"
@@ -131,7 +131,7 @@ def test_terminator_inside_text_refused():
 
 def test_no_comment_formats_use_sidecar():
     assert H.lang_for("data/a.json", b"{}") is None
-    assert H.lang_for("etc/packetbl.conf", b"x=1\n") is None  # unknown .conf: never guess the comment char
+    assert H.lang_for("etc/packetbl.conf", b"x=1\n") is None  # .conf desconocido: nunca se adivina el carácter de comentario
     side = H.render_sidecar("GPL-3.0-or-later", "2026", ("Evert Daniel Romero Garrido", "tlaniapbx@gmail.com"))
     assert side == (b"SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n"
                     b"SPDX-License-Identifier: GPL-3.0-or-later\n")
