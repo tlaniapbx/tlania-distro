@@ -1,0 +1,115 @@
+{
+  "id": "08-parking",
+  "area": "pbx-m-z",
+  "title": "Parqueo",
+  "image": "pbx-m-z/08-parking.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"parkext\"]) > td:nth-child(2)",
+      "label": "Extensión del Lote de Parqueo",
+      "box": [
+        608,
+        466,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"name\"]) > td:nth-child(2)",
+      "label": "Nombre del Lote de Parqueo",
+      "box": [
+        608,
+        514,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"parkpos\"]) > td:nth-child(2)",
+      "label": "Posición Inicial del Lote",
+      "box": [
+        608,
+        562,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"numslots\"]) > td:nth-child(2)",
+      "label": "Número de Posiciones",
+      "box": [
+        608,
+        610,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"parkingtime\"]) > td:nth-child(2)",
+      "label": "Tiempo Máximo de Parqueo (segundos)",
+      "box": [
+        608,
+        658,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Parqueo",
+  "frame_goto": "/admin/config.php?display=parking"
+}

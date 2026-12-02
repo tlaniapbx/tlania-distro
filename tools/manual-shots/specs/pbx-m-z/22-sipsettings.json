@@ -10,5 +10,10 @@
   "selector": "body"
  },
  "boxes": [],
- "masks": []
+ "masks": [],
+ "actions": [
+  {
+   "wait_ms": 6000
+  }
+ ]
 }

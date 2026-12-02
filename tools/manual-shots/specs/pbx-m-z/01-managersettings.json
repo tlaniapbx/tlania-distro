@@ -37,10 +37,6 @@
   {
    "selector": "#mainformreset",
    "label": "Restaurar"
-  },
-  {
-   "selector": "#rnavsearch",
-   "label": "Buscar"
   }
  ],
  "masks": []

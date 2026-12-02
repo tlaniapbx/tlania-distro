@@ -15,10 +15,6 @@
    "label": "Actualización automática"
   },
   {
-   "selector": "#category_Admin",
-   "label": "Categoría de módulos"
-  },
-  {
    "selector": "li#module_backup",
    "label": "Un módulo de la lista"
   }

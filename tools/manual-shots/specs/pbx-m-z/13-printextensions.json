@@ -11,20 +11,12 @@
  },
  "boxes": [
   {
-   "selector": "input#queues",
-   "label": "Incluir colas"
+   "selector": "input[name=search_pattern]",
+   "label": "Buscar"
   },
   {
-   "selector": "input#paging",
-   "label": "Incluir voceo"
-  },
-  {
-   "selector": "input#parking",
-   "label": "Incluir parqueo"
-  },
-  {
-   "selector": "input#featurecodeadmin",
-   "label": "Incluir códigos de función"
+   "selector": "input[value^=\"Versión para imprimir\"], button:has-text(\"Versión para imprimir\"), a:has-text(\"Versión para imprimir\")",
+   "label": "Versión para imprimir"
   }
  ],
  "masks": []

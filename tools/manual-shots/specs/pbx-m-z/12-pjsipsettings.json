@@ -23,10 +23,6 @@
    "label": "IP Externa"
   },
   {
-   "selector": "tr:has([name=\"externhost_val\"]) > td:nth-child(2)",
-   "label": "Host Dinámico"
-  },
-  {
    "selector": "tr:has([name=\"localnet_0\"]) > td:nth-child(2)",
    "label": "Redes Locales"
   },
@@ -37,10 +33,6 @@
   {
    "selector": "#mainformreset",
    "label": "Restaurar"
-  },
-  {
-   "selector": "#rnavsearch",
-   "label": "Buscar"
   }
  ],
  "masks": []

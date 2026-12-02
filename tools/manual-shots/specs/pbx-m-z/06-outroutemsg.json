@@ -23,24 +23,12 @@
    "label": "Mensaje o Tono"
   },
   {
-   "selector": "tr:has([name=\"unallocated_msg_id\"]) > td:nth-child(2)",
-   "label": "Mensaje o Tono"
-  },
-  {
-   "selector": "tr:has([name=\"no_answer_msg_id\"]) > td:nth-child(2)",
-   "label": "Mensaje o Tono"
-  },
-  {
    "selector": "#mainformsubmit",
    "label": "Enviar"
   },
   {
    "selector": "#mainformreset",
    "label": "Restaurar"
-  },
-  {
-   "selector": "#rnavsearch",
-   "label": "Buscar"
   }
  ],
  "masks": []
