@@ -31,6 +31,12 @@ def draw_boxes(img, boxes):
     font = _font(16)
     for number, (x, y, w, h) in enumerate(boxes, start=1):
         x, y, w, h = int(round(x)), int(round(y)), int(round(w)), int(round(h))
+        # a tiny element (a checkbox, an icon) still gets a visible frame: grow the box around its center
+        min_side = 2 * FRAME_WIDTH + 2
+        if w < min_side:
+            x, w = x - (min_side - w) // 2, min_side
+        if h < min_side:
+            y, h = y - (min_side - h) // 2, min_side
         for i in range(FRAME_WIDTH):
             draw.rectangle([x + i, y + i, x + w - 1 - i, y + h - 1 - i], outline=RED)
         text = str(number)
