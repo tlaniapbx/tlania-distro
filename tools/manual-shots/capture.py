@@ -86,12 +86,12 @@ class Session:
         self._pw.stop()
 
     def login(self):
-        secret = self.pw_file.read_text(encoding="utf-8").rstrip("\r\n")
+        typed = self.pw_file.read_text(encoding="utf-8").rstrip("\r\n")
         self.page.goto(self.base + "/", wait_until="load")
         if self.page.locator("#input_user").count() == 0:
             return  # already in
         self.page.fill("#input_user", self.user)
-        self.page.fill("#input_pass", secret)
+        self.page.fill("#input_pass", typed)
         self.page.click("button[name=submit_login]")
         self.page.wait_for_load_state("load")
         if self.page.locator("#input_user").count() > 0:
