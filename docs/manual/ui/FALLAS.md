@@ -143,7 +143,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Entrar como administrador. 2. Abrir Sistema → Detector de Hardware.
 - **Observado:** Los paneles del span y de la leyenda salen con fondo claro y el texto claro del tema no se lee; el panel parece vacío.
 - **Esperado:** Texto legible sobre el tema oscuro.
-- **Evidencia:** `[04-detector-hardware.png](../img/ui/sistema/04-detector-hardware.png)` (con la corrección)
+- **Evidencia:** [04-detector-hardware.png](../img/ui/sistema/04-detector-hardware.png) (con la corrección)
 - **Causa:** `modules/hardware_detector/themes/default/listPorts.tpl` fija `background-color:white` y `#EFEFEF` en línea.
 - **Reparación:** Fondos translúcidos que sirven para el tema claro y el oscuro, y tamaño de letra con unidad.
 - **Estado:** corregida en rama `fix/ui-hardware-dark-panels` de tlania-system (ed4f8aa), con prueba `tests/hardware_detector_theme_test.sh`
@@ -155,7 +155,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la pantalla.
 - **Observado:** El título «Estado de puertos» y el último elemento de la leyenda («Control de Hardware») salen cortados por el borde derecho y el inferior de su panel.
 - **Esperado:** La leyenda completa dentro de su panel.
-- **Evidencia:** `[04-detector-hardware.png](../img/ui/sistema/04-detector-hardware.png)`
+- **Evidencia:** [04-detector-hardware.png](../img/ui/sistema/04-detector-hardware.png)
 - **Causa:** Altura y ancho fijos de la leyenda en `listPorts.tpl` (no investigado a fondo).
 - **Reparación:** Quitar la altura fija o dejar que el panel crezca.
 - **Estado:** abierta
@@ -167,7 +167,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la pantalla.
 - **Observado:** Los botones *Upload* y *Establecer Respaldo Automático* y su lista de frecuencia se superponen en la barra de controles.
 - **Esperado:** Controles alineados y sin tapar.
-- **Evidencia:** `[06-respaldar-restaurar.png](../img/ui/sistema/06-respaldar-restaurar.png)`
+- **Evidencia:** [06-respaldar-restaurar.png](../img/ui/sistema/06-respaldar-restaurar.png)
 - **Causa:** Hoja de estilos del módulo no adaptada al tema (no investigado).
 - **Reparación:** Revisar el CSS de la barra del módulo.
 - **Estado:** abierta
@@ -179,7 +179,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Escribir una dirección y pulsar *Ping*.
 - **Observado:** El resultado aparece en un marco con fondo blanco y letra negra, distinto del tema oscuro.
 - **Esperado:** Resultado con los colores del tema.
-- **Evidencia:** `[28-ping-resultado.png](../img/ui/sistema/28-ping-resultado.png)`
+- **Evidencia:** [28-ping-resultado.png](../img/ui/sistema/28-ping-resultado.png)
 - **Causa:** `modules/ping/generate.php` devuelve una página sin tema (no investigado).
 - **Reparación:** Aplicar los estilos del tema al marco.
 - **Estado:** abierta
@@ -191,7 +191,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la pantalla.
 - **Observado:** Las opciones *Apagar* y *Reiniciar* salen con casillas diminutas dentro de una tabla clara y el botón *Proceder...* aparece encima de las opciones.
 - **Esperado:** Opciones visibles y el botón después.
-- **Evidencia:** `[03-apagar.png](../img/ui/sistema/03-apagar.png)`
+- **Evidencia:** [03-apagar.png](../img/ui/sistema/03-apagar.png)
 - **Causa:** Plantilla heredada (no investigado).
 - **Reparación:** Rediseñar la pantalla con los componentes del tema.
 - **Estado:** abierta
@@ -203,7 +203,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Pulsar *Crear un respaldo...*. 2. Pulsar *Procesar* sin marcar nada.
 - **Observado:** Aparece el aviso «Hecho» y no se crea ningún archivo.
 - **Esperado:** Un aviso de que hay que elegir al menos un componente.
-- **Evidencia:** `[23-respaldo-componentes.png](../img/ui/sistema/23-respaldo-componentes.png)`
+- **Evidencia:** [23-respaldo-componentes.png](../img/ui/sistema/23-respaldo-componentes.png)
 - **Causa:** `process_backup()` en `modules/backup_restore/index.php` no comprueba que haya componentes marcados.
 - **Reparación:** Validar la selección y mostrar «Elija al menos una opción».
 - **Estado:** abierta
@@ -215,7 +215,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Pulsar *Crear un respaldo...*.
 - **Observado:** La lista ofrece componentes de productos que Tlania no incluye: Call Center CE Database, Asterisk Call Center Stats Database, FOP2 User Settings, Base de Datos SugarCRM, Base de Datos VtigerCRM y EOP.
 - **Esperado:** Solo componentes que existen en Tlania.
-- **Evidencia:** `[23-respaldo-componentes.png](../img/ui/sistema/23-respaldo-componentes.png)`
+- **Evidencia:** [23-respaldo-componentes.png](../img/ui/sistema/23-respaldo-componentes.png)
 - **Causa:** Lista heredada de versiones anteriores (`Array_Options()`).
 - **Reparación:** Quitar los componentes que no existen y comprobar que el respaldo no los pida.
 - **Estado:** abierta
@@ -227,7 +227,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la pantalla en un servidor sin unidades externas.
 - **Observado:** La tabla sale vacía con «Ningún registro coincide con el criterio de filtrado seleccionado», que parece un error de filtro.
 - **Esperado:** Un mensaje como «No hay unidades externas conectadas» que explique que solo se listan unidades USB y microSD.
-- **Evidencia:** `[07-almacenamiento.png](../img/ui/sistema/07-almacenamiento.png)`
+- **Evidencia:** [07-almacenamiento.png](../img/ui/sistema/07-almacenamiento.png)
 - **Causa:** El módulo usa el mensaje genérico de la tabla.
 - **Reparación:** Mensaje propio del módulo.
 - **Estado:** abierta
@@ -239,7 +239,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Pulsar *Ayuda* en cualquier pantalla.
 - **Observado:** El índice de la ayuda está en inglés (System, Email, Reports…) aunque la interfaz esté en español, y el texto lleva imágenes de versiones anteriores del producto (por ejemplo de otra marca y otro hardware).
 - **Esperado:** Ayuda en el idioma de la interfaz y con imágenes de Tlania.
-- **Evidencia:** `[31-ayuda.png](../img/ui/sistema/31-ayuda.png)`
+- **Evidencia:** [31-ayuda.png](../img/ui/sistema/31-ayuda.png)
 - **Causa:** Contenido de ayuda heredado de Issabel.
 - **Reparación:** Regenerar la ayuda con capturas nuevas; este manual puede ser la base.
 - **Estado:** abierta
@@ -251,7 +251,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir las pantallas.
 - **Observado:** En el Dashboard se lee «Ultimo acceso» sin acento y el applet *Anuncios* dice «No está instalado el soporte de noticias (SimplePie)» en una instalación nueva. En Permisos de Grupo las casillas de las filas de grupo son cuadrados blancos grandes distintos de las demás.
 - **Esperado:** Texto correcto y estilo uniforme.
-- **Evidencia:** `[01-dashboard.png](../img/ui/sistema/01-dashboard.png)`, `[15-permisos-de-grupo.png](../img/ui/sistema/15-permisos-de-grupo.png)`
+- **Evidencia:** [01-dashboard.png](../img/ui/sistema/01-dashboard.png), [15-permisos-de-grupo.png](../img/ui/sistema/15-permisos-de-grupo.png)
 - **Causa:** Cadenas de idioma y CSS (no investigado).
 - **Reparación:** Corregir la cadena, ocultar o resolver el applet de noticias y unificar el estilo de las casillas.
 - **Estado:** abierta
@@ -265,7 +265,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Entrar con un usuario sin extensión asociada. 2. Abrir Mi extensión → Ajustes. 3. Pulsar el enlace «aquí».
 - **Observado:** La ventana abre la lista de usuarios y no el formulario para asociar una extensión: el servidor responde 302 a `?menu=userlist`.
 - **Esperado:** El formulario de edición del usuario que entró.
-- **Evidencia:** `[01-ajustes.png](../img/ui/mi-extension/01-ajustes.png)`, `[02-formulario-extension.png](../img/ui/mi-extension/02-formulario-extension.png)`
+- **Evidencia:** [01-ajustes.png](../img/ui/mi-extension/01-ajustes.png), [02-formulario-extension.png](../img/ui/mi-extension/02-formulario-extension.png)
 - **Causa:** `editUser_userExtension()` guarda el identificador del usuario como entero y `editUser()` lo valida con `ctype_digit()`, que en PHP 8 es falso para un entero (`framework/html/modules/userlist/index.php`).
 - **Reparación:** Guardar el identificador como cadena de dígitos.
 - **Estado:** corregida en rama `fix/ui-userextension-id` de tlania-framework (9586af0), con prueba `tests/userlist_userextension_test.php`; comprobada en la VM
@@ -277,7 +277,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir el formulario desde el enlace «aquí».
 - **Observado:** La ventana se ve sin el tema de Tlania: fondo blanco, tipografía y controles antiguos.
 - **Esperado:** La ventana con el tema.
-- **Evidencia:** `[02-formulario-extension.png](../img/ui/mi-extension/02-formulario-extension.png)`
+- **Evidencia:** [02-formulario-extension.png](../img/ui/mi-extension/02-formulario-extension.png)
 - **Causa:** La plantilla `edit_userExtension.tpl` no carga la hoja de estilos del tema (no investigado).
 - **Reparación:** Cargar los estilos del tema en esa plantilla.
 - **Estado:** abierta
@@ -291,7 +291,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Pulsar *Iniciar* (aun con la lista de correos vacía).
 - **Observado:** Se abre una ventana nueva en servidores externos de terceros (un dominio de videoconferencias y el MiroTalk público) con una sala nueva. Hace falta Internet y la reunión pasa por ese servicio.
 - **Esperado:** Una sala en un servidor propio, o un aviso claro de que usa un servicio externo y que se puede desactivar.
-- **Evidencia:** `[01-tlania-meet.png](../img/ui/extras/01-tlania-meet.png)`
+- **Evidencia:** [01-tlania-meet.png](../img/ui/extras/01-tlania-meet.png)
 - **Causa:** El módulo apunta a servidores públicos (*Powered by MiroTalk*).
 - **Reparación:** Permitir configurar la dirección de un MiroTalk propio, avisar al usuario y mantenerlo desactivado por defecto en instalaciones sin Internet.
 - **Estado:** abierta
@@ -303,7 +303,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la pantalla.
 - **Observado:** Las etiquetas «Enviar emails de invitación a:» e «Id de Conferencia:» quedan tapadas en parte por sus campos.
 - **Esperado:** Etiquetas completas.
-- **Evidencia:** `[01-tlania-meet.png](../img/ui/extras/01-tlania-meet.png)`
+- **Evidencia:** [01-tlania-meet.png](../img/ui/extras/01-tlania-meet.png)
 - **Causa:** CSS del módulo (no investigado).
 - **Reparación:** Ajustar el diseño del formulario.
 - **Estado:** abierta
@@ -317,7 +317,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir Panel del Operador.
 - **Observado:** Parte del texto aparece en inglés: «Connected», «Extensions Online» y «Extensions Offline».
 - **Esperado:** Toda la pantalla en español, como el resto de la interfaz.
-- **Evidencia:** `[02-panel-del-operador.png](../img/ui/pbx-menu/02-panel-del-operador.png)`.
+- **Evidencia:** [02-panel-del-operador.png](../img/ui/pbx-menu/02-panel-del-operador.png).
 - **Causa:** Cadenas fijas en `tlania-control-panel`, `control_panel/themes/default/panel.tpl` (líneas 11, 17 y 21), sin pasar por el catálogo de idiomas.
 - **Reparación:** Pasar esas cadenas por el sistema de traducción del panel.
 - **Estado:** Abierta (baja). Para la próxima ISO.
@@ -329,7 +329,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir la página y esperar a que cargue.
 - **Observado:** La tabla (aplicación en el navegador) tarda unos segundos en dibujarse y no hay indicador de carga.
 - **Esperado:** Un indicador de carga mientras se construye la tabla.
-- **Evidencia:** `[06-configurador-de-endpoint.png](../img/ui/pbx-menu/06-configurador-de-endpoint.png)`.
+- **Evidencia:** [06-configurador-de-endpoint.png](../img/ui/pbx-menu/06-configurador-de-endpoint.png).
 - **Causa:** No verificada: la tabla se pinta tras cargar la aplicación del cliente.
 - **Reparación:** Añadir un indicador de carga.
 - **Estado:** Abierta (cosmética). Para la próxima ISO.
@@ -355,7 +355,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir el módulo en una central sin extensiones.
 - **Observado:** Solo aparece el título; el cuerpo de la página queda vacío, sin mensaje. Con una extensión creada la tabla aparece.
 - **Esperado:** Un aviso del tipo «No hay extensiones» o la tabla vacía con sus encabezados.
-- **Evidencia:** `[34-extensionsettings.png](../img/ui/pbx-a-l/34-extensionsettings.png)` (vacía) y `38-extensionsettings-con-extensiones.png` (con datos).
+- **Evidencia:** [34-extensionsettings.png](../img/ui/pbx-a-l/34-extensionsettings.png) (vacía) y `38-extensionsettings-con-extensiones.png` (con datos).
 - **Causa:** `extensionsettings/page.extensionsettings.php` construye la tabla dentro del bucle de extensiones del módulo `core`; sin extensiones no escribe nada.
 - **Reparación:** Mostrar un mensaje cuando la lista de extensiones esté vacía.
 - **Estado:** Abierta (baja). Para la próxima ISO.
@@ -367,7 +367,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir un módulo con lista con la ventana a 1366 píxeles de ancho.
 - **Observado:** El panel lateral derecho (Añadir, buscador y lista) se dibuja encima del formulario y tapa la parte derecha de los campos y del título; el botón `»` lo pliega.
 - **Esperado:** Formulario y panel sin superposición; el panel debería abrir plegado en pantallas medianas.
-- **Evidencia:** `[07-blacklist.png](../img/ui/pbx-a-l/07-blacklist.png)`, `37-extensions-edit.png`.
+- **Evidencia:** [07-blacklist.png](../img/ui/pbx-a-l/07-blacklist.png), `37-extensions-edit.png`.
 - **Causa:** No verificada: la hoja de estilos que posiciona `nav.rnav` no se revisó.
 - **Reparación:** Plegar el panel por defecto por debajo de cierto ancho, o reservarle una columna.
 - **Estado:** Abierta (baja, ergonomía). Para la próxima ISO.
@@ -379,7 +379,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir el módulo.
 - **Observado:** (a) La ventana decía «DAHDI esta desactivado» sin tilde. (b) Remite a `dahdi_genconfig`, que Tlania no usa; pulsar **Habilitar** sobrescribiría `chan_dahdi.conf` y `system.conf`, de los que depende el servicio `tlania-dahdi`.
 - **Esperado:** (a) Texto sin errores. (b) Una advertencia que explique la convivencia con `tlania-dahdi`; por defecto el módulo no escribe.
-- **Evidencia:** `[04-dahdi.png](../img/ui/pbx-a-l/04-dahdi.png)`.
+- **Evidencia:** [04-dahdi.png](../img/ui/pbx-a-l/04-dahdi.png).
 - **Causa:** (a) `dahdiconfig/i18n/es_ES/LC_MESSAGES/dahdiconfig.po:373`. (b) Texto de `dahdiconfig/page.dahdi.php:186`, heredado.
 - **Reparación:** (a) Corregir la tilde. (b) Añadir a la ventana la advertencia sobre `tlania-dahdi` y decidir si el módulo debe ofrecer habilitar la escritura en Tlania.
 - **Estado:** (a) Reparada en `tlaniaPBX`, rama `fix/ui-pbx-a-l`, commit `151ab064`, con la prueba `tests/dahdiconfig_es_catalog_test.php`. (b) Abierta (media: riesgo de sobrescribir la configuración al pulsar Habilitar); documentado en el manual.
@@ -417,7 +417,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir el módulo con la ventana a 1366x900.
 - **Observado:** El panel de la derecha (Añadir, Buscar y la lista) queda encima del formulario y tapa la parte derecha de los campos y de las filas.
 - **Esperado:** El formulario se ve entero y el panel queda a su lado, o se pliega.
-- **Evidencia:** `[05-music.png](../img/ui/pbx-m-z/05-music.png)`, `19-ringgroups.png`
+- **Evidencia:** [05-music.png](../img/ui/pbx-m-z/05-music.png), `19-ringgroups.png`
 - **Causa:** `nav.rnav` va pegado a la derecha sobre un contenido que ocupa todo el ancho; el tema no reserva margen.
 - **Reparación:** Reservar margen derecho en el contenido mientras la lista está visible, o plegarla por debajo de 1500 px.
 - **Estado:** abierta
@@ -441,7 +441,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir Administración de módulos.
 - **Observado:** «Online module updates are disabled: modules are updated with apt.» aparece en inglés en una interfaz en español.
 - **Esperado:** Mensaje en español.
-- **Evidencia:** `[04-modules.png](../img/ui/pbx-m-z/04-modules.png)`
+- **Evidencia:** [04-modules.png](../img/ui/pbx-m-z/04-modules.png)
 - **Causa:** `framework/amp_conf/htdocs/admin/page.modules.php:1235`: la cadena no tiene traducción al español en `i18n`; `framework/tests/module_repo_offline_test.php:117` fija la cadena en inglés.
 - **Reparación:** Añadir la traducción en el catálogo español y dejar que el test compare la cadena original.
 - **Estado:** abierta
@@ -477,7 +477,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir y leer los textos de ayuda.
 - **Observado:** Erratas en la ayuda: «via http/https», «on el Epoch».
 - **Esperado:** Texto correcto en español.
-- **Evidencia:** `[01-managersettings.png](../img/ui/pbx-m-z/01-managersettings.png)`
+- **Evidencia:** [01-managersettings.png](../img/ui/pbx-m-z/01-managersettings.png)
 - **Causa:** Catálogos de traducción heredados.
 - **Reparación:** Corregir las cadenas en el catálogo español.
 - **Estado:** abierta
@@ -489,7 +489,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Rellenar solo el nombre de la troncal. 2. Enviar.
 - **Observado:** «Nombre de línea troncal no válido» sin decir qué campo falta: hay dos campos de nombre y el que falla es el nombre interno.
 - **Esperado:** Un aviso que nombre el campo, o que el nombre interno se rellene solo con el de la troncal.
-- **Evidencia:** `[27-trunks.png](../img/ui/pbx-m-z/27-trunks.png)`
+- **Evidencia:** [27-trunks.png](../img/ui/pbx-m-z/27-trunks.png)
 - **Causa:** `core/page.trunks.php:2027` y `:2040`: `warnInvalid(theForm.channelid, msgInvalidTrunkName)` también para PJSIP.
 - **Reparación:** Copiar el nombre al campo interno o mejorar el mensaje.
 - **Estado:** abierta
@@ -503,7 +503,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir la página. 2. Pulsar el botón *Mostrar Filtro*.
 - **Observado:** No pasa nada: el panel de filtro solo se abre con la flechita de al lado.
 - **Esperado:** El botón *Mostrar Filtro* abre y cierra el filtro.
-- **Evidencia:** `[ev-rep-001.png](../img/ui/reportes/ev-rep-001.png)`
+- **Evidencia:** [ev-rep-001.png](../img/ui/reportes/ev-rep-001.png)
 - **Causa:** `framework/html/themes/tania3/_common/_list.tpl`: el manejador de clic estaba solo en `#neo-table-filter-button-arrow`.
 - **Reparación:** Dar id al botón y enlazar ambos controles al mismo manejador (hecho en las cuatro plantillas del tema).
 - **Estado:** **Corregida** en tlania-framework, rama `fix/ui-filter-button`, commit `bf0de96`, con prueba `tests/grid_filter_button_test.php`; comprobada en la VM de pruebas.
@@ -515,7 +515,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir el Reporte CDR con la interfaz en español.
 - **Observado:** El botón rojo de la barra dice *Delete* y el aviso sin filas seleccionadas dice *No row(s) selected*.
 - **Esperado:** Los textos salen en español.
-- **Evidencia:** `[02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png)`
+- **Evidencia:** [02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png)
 - **Causa:** `modules/cdrreport/themes/default/js/javascript.js` línea 51: textos escritos en inglés aunque `lang/es.lang` los traduce.
 - **Reparación:** Pasar los textos desde la plantilla, como ya se hace con el mensaje de confirmación.
 - **Estado:** **Corregida** en tlania-reports, rama `fix/ui-cdr-i18n`, commit `e89837d`, con prueba `tests/cdr_toolbar_i18n_test.php`; comprobada en la VM.
@@ -527,7 +527,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir el Reporte CDR con datos.
 - **Observado:** Las palabras *Mostrar* y *Mostrando registros...* aparecen cortadas por el borde izquierdo (*ostrar*).
 - **Esperado:** Texto completo.
-- **Evidencia:** `[02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png)`
+- **Evidencia:** [02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png)
 - **Causa:** Hoja de estilos de DataTables del módulo (`modules/cdrreport/themes/default/css/1_datatables.min.css`) frente a `tania.css` línea 431: el contenedor recorta su primer carácter.
 - **Reparación:** Revisar el relleno izquierdo de `.dataTables_length` y `.dataTables_info`.
 - **Estado:** Abierta.
@@ -539,7 +539,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir el filtro con la flechita.
 - **Observado:** El panel es una caja blanca casi transparente que tapa la tabla; sus etiquetas claras no se leen y queda cortado por la tarjeta.
 - **Esperado:** Panel con los colores del tema, dentro del flujo de la página.
-- **Evidencia:** `[ev-rep-004.png](../img/ui/reportes/ev-rep-004.png)`
+- **Evidencia:** [ev-rep-004.png](../img/ui/reportes/ev-rep-004.png)
 - **Causa:** `framework/html/themes/tania3/table.css` líneas 94-106: `#neo-table-header-filterrow` es una caja flotante blanca del tema claro (`position: absolute`, `background-color: #fff`, `opacity: 0.94`).
 - **Reparación:** Sobrescribirla en `tania.css` con los colores del tema y `position: static`.
 - **Estado:** **Corregida** en tlania-framework, rama `fix/ui-filter-button`, commit `c085a7b`, con prueba; comprobada en el navegador.
@@ -551,7 +551,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir cualquier filtro de fechas (Reporte CDR, Vacaciones, Reporte Gráfico).
 - **Observado:** Las fechas salen con el mes en inglés: *02 Dec 2026*.
 - **Esperado:** Mes en español: *02 dic 2026*.
-- **Evidencia:** `[12-vacaciones.png](../img/ui/correo/12-vacaciones.png)`
+- **Evidencia:** [12-vacaciones.png](../img/ui/correo/12-vacaciones.png)
 - **Causa:** `framework/html/libs/paloSantoForm.class.php` línea 515: formato `dd M yy` y el selector de fechas no tiene los nombres de mes en español.
 - **Reparación:** Cargar los nombres de mes del selector de fechas desde el idioma activo, o usar un formato numérico.
 - **Estado:** Abierta.
@@ -563,7 +563,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Elegir una extensión con llamadas. 2. Pulsar *Mostrar*.
 - **Observado:** El pastel ocupa todo el ancho de la tarjeta y es más alto que la pantalla.
 - **Esperado:** Gráfica de tamaño acotado.
-- **Evidencia:** `[ev-rep-006.png](../img/ui/reportes/ev-rep-006.png)`
+- **Evidencia:** [ev-rep-006.png](../img/ui/reportes/ev-rep-006.png)
 - **Causa:** El lienzo de la gráfica toma el ancho completo del contenedor sin altura máxima.
 - **Reparación:** Limitar el alto del lienzo (por ejemplo `max-height` o la opción `maintainAspectRatio`).
 - **Estado:** Abierta.
@@ -575,7 +575,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir la página sin troncales habilitadas.
 - **Observado:** El aviso remite a *Reportes > Tarifación > Configuración*.
 - **Esperado:** El aviso nombra el menú real: *Reportes > Facturación > Configuración de Facturación*.
-- **Evidencia:** `[09-reporte-de-facturacion.png](../img/ui/reportes/09-reporte-de-facturacion.png)`
+- **Evidencia:** [09-reporte-de-facturacion.png](../img/ui/reportes/09-reporte-de-facturacion.png)
 - **Causa:** Texto del aviso en el módulo `billing_report` de tlania-reports con el nombre antiguo del menú.
 - **Reparación:** Cambiar el texto del aviso y su traducción.
 - **Estado:** Abierta.
@@ -587,7 +587,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Pulsar *Crear Nueva Tarifa*. 2. Llenar prefijo, tarifa y nombre. 3. Guardar.
 - **Observado:** La lista *Línea Troncal* está vacía y al guardar sale *La troncal no está habilitada para tarifación*.
 - **Esperado:** Un aviso que explique que primero hay que habilitar una troncal para facturar, o la forma de hacerlo desde ahí.
-- **Evidencia:** `[08-tarifas.png](../img/ui/reportes/08-tarifas.png)`
+- **Evidencia:** [08-tarifas.png](../img/ui/reportes/08-tarifas.png)
 - **Causa:** Validación del formulario sin un caso específico para «no hay troncales habilitadas».
 - **Reparación:** Mostrar el motivo cuando la lista de troncales esté vacía y enlazar a *Configuración de Facturación*.
 - **Estado:** Abierta.
@@ -601,7 +601,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir *Agenda > Calendario*. 2. Abrir un evento y pulsar *Eliminar*.
 - **Observado:** Meses, días y botones en inglés (*December 2026*, *MON*, *today*, *month*, *week*, *day*), y el aviso de eliminar dice *Are you sure this event should be removed?*.
 - **Esperado:** Todo en español.
-- **Evidencia:** `[ev-age-001.png](../img/ui/agenda/ev-age-001.png)`
+- **Evidencia:** [ev-age-001.png](../img/ui/agenda/ev-age-001.png)
 - **Causa:** `modules/calendar/themes/default/js/fullcalendar.js` líneas 63-69 (nombres de meses y días fijos en inglés) y `javascript.js` línea 365 (aviso escrito en inglés).
 - **Reparación:** Pasar los nombres de meses y días y los textos de los botones desde el archivo de idioma, y traducir el aviso.
 - **Estado:** Abierta.
@@ -639,7 +639,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir *Correo Electrónico > Listas de Correo*.
 - **Observado:** El aviso dice *Mailman no está empaquetado para EL10*, un sistema que Tlania no usa.
 - **Esperado:** Un aviso que no nombre otro sistema operativo.
-- **Evidencia:** `[10-listas-de-correo.png](../img/ui/correo/10-listas-de-correo.png)`
+- **Evidencia:** [10-listas-de-correo.png](../img/ui/correo/10-listas-de-correo.png)
 - **Causa:** `modules/email_list/index.php` línea 84 y los archivos de idioma.
 - **Reparación:** Quitar el nombre del sistema del aviso.
 - **Estado:** **Corregida** en tlania-email_admin, rama `fix/ui-email-list-message`, commit `19c208d`, con prueba `tests/email_list_message_test.php`. La función sigue sin estar disponible (Mailman no está empaquetado).
@@ -651,7 +651,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir *Correo Electrónico > Vacaciones*.
 - **Observado:** El enlace *Escoger otra cuenta de correo* aparece con el texto recortado y un contorno extraño.
 - **Esperado:** Enlace legible.
-- **Evidencia:** `[12-vacaciones.png](../img/ui/correo/12-vacaciones.png)`
+- **Evidencia:** [12-vacaciones.png](../img/ui/correo/12-vacaciones.png)
 - **Causa:** Estilo del enlace `#getEmails` dentro de la celda del formulario.
 - **Reparación:** Quitar el contorno y el recorte del enlace.
 - **Estado:** Abierta.
@@ -675,7 +675,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Entregar un mensaje a una cuenta. 2. Abrir *Estadísticas*.
 - **Observado:** Las dos gráficas dicen *Nada que mostrar todavía*.
 - **Esperado:** Mostrar el mensaje entregado, o explicar cuándo habrá datos.
-- **Evidencia:** `[11-estadisticas.png](../img/ui/correo/11-estadisticas.png)`
+- **Evidencia:** [11-estadisticas.png](../img/ui/correo/11-estadisticas.png)
 - **Causa:** No investigada: puede que las estadísticas se calculen a partir de un registro que se procesa más tarde.
 - **Reparación:** Investigar de dónde salen los datos y cuándo se actualizan.
 - **Estado:** Abierta (por investigar).
@@ -701,7 +701,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir Reglas del Cortafuegos. 2. Pulsar Nueva Regla.
 - **Observado:** El diálogo tiene fondo blanco y las etiquetas (Tráfico, Interfaz, Dirección Origen…) son crema sobre blanco: casi no se leen.
 - **Esperado:** Diálogo con el tema oscuro y texto legible.
-- **Evidencia:** `[seg-001-dialogo-antes.png](../img/ui/seguridad/fallas/seg-001-dialogo-antes.png)`
+- **Evidencia:** [seg-001-dialogo-antes.png](../img/ui/seguridad/fallas/seg-001-dialogo-antes.png)
 - **Causa:** `bootstrap.css` pinta `.modal-content` de blanco; el tema `tania3` solo cambia el color del texto y no sobrescribe `.modal-content` (sí sobrescribe el `.modal-card-body` de Bulma).
 - **Reparación:** Sobrescribir `.modal-content`, `.modal-header` y `.modal-footer` con los tokens del tema.
 - **Estado:** **reparado en rama** `fix/ui-theme-modal-content` (tlania-framework, b42da6c y ae1de5d), con prueba en `tests/theme_modal_test.sh`
@@ -737,7 +737,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Eliminar un puerto; desbloquear una IP; abrir GeoIP KEY.
 - **Observado:** Las confirmaciones salen en inglés (*Are you sure you wish to delete the port(s).?*, *…unban the record(s).?*). En GeoIP KEY hay texto mezclado (*License Key obtenida de maxmind.com*) y las erratas *obteber* y *aqui*.
 - **Esperado:** Todo en español.
-- **Evidencia:** `[14-geoip-clave.png](../img/ui/seguridad/14-geoip-clave.png)`
+- **Evidencia:** [14-geoip-clave.png](../img/ui/seguridad/14-geoip-clave.png)
 - **Causa:** Cadenas sin traducir o escritas a mano en el módulo.
 - **Reparación:** Añadirlas al archivo de idioma `es` y corregir las erratas.
 - **Estado:** abierta
@@ -749,7 +749,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la lista de cárceles.
 - **Observado:** La lista blanca de fábrica solo tiene `127.0.0.1` y `::1`. La dirección del administrador no está protegida, y por eso F-001 lo bloqueaba.
 - **Esperado:** La dirección de administración debería poder protegerse con facilidad.
-- **Evidencia:** `[16-fail2ban-administrador.png](../img/ui/seguridad/16-fail2ban-administrador.png)`
+- **Evidencia:** [16-fail2ban-administrador.png](../img/ui/seguridad/16-fail2ban-administrador.png)
 - **Causa:** Valor por defecto del módulo.
 - **Reparación:** Documentarlo en el manual y valorar que el primer arranque pida una red de confianza.
 - **Estado:** abierta (decisión de diseño)
@@ -761,7 +761,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir la página sin clave de GeoIP.
 - **Observado:** Panel vacío, sin mapa ni mensaje.
 - **Esperado:** Un mensaje que diga que falta la clave o los datos de GeoIP.
-- **Evidencia:** `[15-geoip-mapa.png](../img/ui/seguridad/15-geoip-mapa.png)`
+- **Evidencia:** [15-geoip-mapa.png](../img/ui/seguridad/15-geoip-mapa.png)
 - **Causa:** La página no comprueba que exista la base de datos de GeoIP.
 - **Reparación:** Mostrar un aviso con el enlace a GeoIP KEY.
 - **Estado:** abierta
@@ -773,7 +773,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** Abrir Nueva Regla.
 - **Observado:** Los desplegables de Chosen (tráfico, interfaz, protocolo, acción) siguen claros sobre el diálogo oscuro. Es solo estético.
 - **Esperado:** Desplegables con el tema oscuro.
-- **Evidencia:** `[06-regla-nueva.png](../img/ui/seguridad/06-regla-nueva.png)`
+- **Evidencia:** [06-regla-nueva.png](../img/ui/seguridad/06-regla-nueva.png)
 - **Causa:** El estilo de Chosen no usa los tokens del tema.
 - **Reparación:** Estilar `.chosen-container` y `.chosen-single` con los tokens.
 - **Estado:** abierta

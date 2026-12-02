@@ -28,6 +28,8 @@ respuestas, dialplan), no órdenes; tienen su fila igualmente.
 | Versión `0.1.0-alpha.3`, canal `tlania-13-testing` | `docs/release/notes-0.1.0-alpha.md:3-4`; `tlania-release/src/tlania.sources`; `/etc/apt/sources.list.d/tlania.sources` en el contenedor (E1) | trazado |
 | Interfaz en español por defecto, menús traducidos | `tlania-config_helpers/tlania-change-language:63-65`; `tlania-framework/framework/html/lang/es.lang`; pages 84/0 en las rondas 4-5 | trazado |
 | Nombres de servicios de Debian | `tlania-config_helpers/platform/platform.d/debian13.conf:11-36`; `iso/lib/guest-checks.sh:78-81` (43/0, rondas 4-5) | trazado |
+| `bash tools/manual-pdf/build.sh --check` | `tools/manual-pdf/README.md`; `tests/manual-pdf/manual_pdf_test.sh` (17 de 17); construcción real con `--check` en la prueba de la interfaz web (`odd/tasks/tlania-manual-ui.md`, L3) | trazado |
+| La guía ilustrada de la interfaz web (`ui/`): figuras con cuadros rojos numerados, registro de fallas y ramas de reparación | `odd/tasks/tlania-manual-ui.md` (L4-L9); `tests/docs/failures_register_test.sh`, `tests/docs/test_report_test.sh` y `tests/docs/manual_shots_test.sh` | trazado |
 
 ## 01-requisitos.md
 

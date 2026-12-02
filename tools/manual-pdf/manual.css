@@ -190,7 +190,9 @@ a.ext[href^="http"]::after {
 hr { border: 0; border-top: .8pt solid var(--border); margin: 6mm 0; }
 
 code, pre, kbd, samp { font-family: 'IBM Plex Mono', 'DejaVu Sans Mono', monospace; font-weight: 500; }
-code { font-size: 8.6pt; background: var(--raised); border: .4pt solid var(--border); border-radius: 1mm; padding: 0 1mm; overflow-wrap: anywhere; }
+code { font-size: 8.6pt; background: var(--raised); border: .4pt solid var(--border); border-radius: 1mm; padding: 0 1mm; overflow-wrap: anywhere; hyphens: none; }
+/* in a table cell the narrowest layout would otherwise break names such as branches letter by letter */
+td code, th code { overflow-wrap: break-word; word-break: normal; }
 pre, .codehilite {
   background: var(--raised);
   border: .5pt solid var(--border);
@@ -208,7 +210,7 @@ th {
   text-align: left; font: 600 8.6pt 'Space Grotesk', 'DejaVu Sans', sans-serif; color: #ffffff;
   background: var(--brand-teal); padding: 2mm 2.6mm; border: .5pt solid var(--brand-teal);
 }
-td { padding: 1.8mm 2.6mm; border: .5pt solid var(--border); vertical-align: top; }
+td { padding: 1.8mm 2.6mm; border: .5pt solid var(--border); vertical-align: top; hyphens: manual; }
 tr { break-inside: avoid; }
 tbody tr:nth-child(even) td { background: #f7faf8; }
 

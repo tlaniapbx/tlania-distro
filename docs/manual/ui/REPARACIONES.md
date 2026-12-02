@@ -10,18 +10,16 @@ Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se
 
 ## Resumen
 
-| Repositorio | Rama | Commits | Qué repara | Prueba | Resultado |
-|---|---|---|---|---|---|
-| tlania-framework | `fix/ui-admin-directoryindex` | `c964644` | F-001: Fail2Ban bloqueaba al administrador 12 horas al abrir Configuración PBX | `tests/web_dropins_test.sh` | Pasa (necesita el repositorio hermano `tlania-config_helpers` al lado) |
-| tlania-framework | `fix/ui-filter-button` | `bf0de96`, `c085a7b` | REP-001: el botón *Mostrar Filtro* no hacía nada; REP-004: el panel del filtro salía blanco y casi transparente | `tests/grid_filter_button_test.php` | Pasa |
-| tlania-framework | `fix/ui-theme-modal-content` | `b42da6c`, `ae1de5d` | SEG-001: diálogos de Bootstrap ilegibles; SEG-002 (parte): la capa oscura se tragaba los clics | `tests/theme_modal_test.sh` | Pasa |
-| tlania-framework | `fix/ui-userextension-id` | `9586af0` | MIE-001: el enlace de Mi extensión abría la lista de usuarios | `tests/userlist_userextension_test.php` | Pasa |
-| tlania-security | `fix/ui-sec-rules-modal-top` | `567311c` | SEG-002 (parte): el diálogo de reglas se desplazaba 283 px | `tests/sec_rules_modal_test.sh` | Pasa |
-| tlania-system | `fix/ui-hardware-dark-panels` | `ed4f8aa` | SIS-001: texto ilegible en el Detector de Hardware | `tests/hardware_detector_theme_test.sh` | Pasa |
-| tlania-reports | `fix/ui-cdr-i18n` | `e89837d` | REP-002: botón y aviso del Reporte CDR en inglés | `tests/cdr_toolbar_i18n_test.php` | Pasa |
-| tlania-email_admin | `fix/ui-email-list-message` | `19c208d` | COR-001: el aviso de Listas de Correo nombraba EL10 | `tests/email_list_message_test.php` | Pasa |
-| tlania-email_admin | `fix/ui-vacations-typo` | `d592153` | COR-003: «desabilitado» en el mensaje de Vacaciones | `tests/vacations_message_test.php` | Pasa |
-| tlaniaPBX | `fix/ui-pbx-a-l` | `175f3bbc`, `151ab064`, `a2e2e28e`, `cc52dfd6` | PBA-001: avisos de PHP en DAHDI; PBA-004 (parte a): tilde; PBA-006: un `%s` suelto; PBA-005: el control de flujo con índice 0 no tenía *Eliminar* | `tests/dahdiconfig_analog_view_test.php`, `tests/dahdiconfig_es_catalog_test.php`, `tests/customappsreg_es_catalog_test.php`, `tests/daynight_action_bar_test.php` | Pasan las 4 |
+- **tlania-framework** · `fix/ui-admin-directoryindex` · commits `c964644`: F-001: Fail2Ban bloqueaba al administrador 12 horas al abrir Configuración PBX. **Prueba:** `tests/web_dropins_test.sh`; pasa; necesita el repositorio hermano `tlania-config_helpers` al lado.
+- **tlania-framework** · `fix/ui-filter-button` · commits `bf0de96`, `c085a7b`: REP-001: el botón *Mostrar Filtro* no hacía nada; REP-004: el panel del filtro salía blanco y casi transparente. **Prueba:** `tests/grid_filter_button_test.php`; pasa.
+- **tlania-framework** · `fix/ui-theme-modal-content` · commits `b42da6c`, `ae1de5d`: SEG-001: diálogos de Bootstrap ilegibles; SEG-002 (parte): la capa oscura se tragaba los clics. **Prueba:** `tests/theme_modal_test.sh`; pasa.
+- **tlania-framework** · `fix/ui-userextension-id` · commits `9586af0`: MIE-001: el enlace de Mi extensión abría la lista de usuarios. **Prueba:** `tests/userlist_userextension_test.php`; pasa.
+- **tlania-security** · `fix/ui-sec-rules-modal-top` · commits `567311c`: SEG-002 (parte): el diálogo de reglas se desplazaba 283 px. **Prueba:** `tests/sec_rules_modal_test.sh`; pasa.
+- **tlania-system** · `fix/ui-hardware-dark-panels` · commits `ed4f8aa`: SIS-001: texto ilegible en el Detector de Hardware. **Prueba:** `tests/hardware_detector_theme_test.sh`; pasa.
+- **tlania-reports** · `fix/ui-cdr-i18n` · commits `e89837d`: REP-002: botón y aviso del Reporte CDR en inglés. **Prueba:** `tests/cdr_toolbar_i18n_test.php`; pasa.
+- **tlania-email_admin** · `fix/ui-email-list-message` · commits `19c208d`: COR-001: el aviso de Listas de Correo nombraba EL10. **Prueba:** `tests/email_list_message_test.php`; pasa.
+- **tlania-email_admin** · `fix/ui-vacations-typo` · commits `d592153`: COR-003: «desabilitado» en el mensaje de Vacaciones. **Prueba:** `tests/vacations_message_test.php`; pasa.
+- **tlaniaPBX** · `fix/ui-pbx-a-l` · commits `175f3bbc`, `151ab064`, `a2e2e28e`, `cc52dfd6`: PBA-001: avisos de PHP en DAHDI; PBA-004 (parte a): tilde; PBA-006: un `%s` suelto; PBA-005: el control de flujo con índice 0 no tenía *Eliminar*. **Prueba:** `tests/dahdiconfig_analog_view_test.php`, `tests/dahdiconfig_es_catalog_test.php`, `tests/customappsreg_es_catalog_test.php`, `tests/daynight_action_bar_test.php`; pasan las 4.
 
 Las pruebas se ejecutaron una vez sobre cada rama. Las 10 ramas son avanzables en rápido desde `official/main` de su repositorio.
 
