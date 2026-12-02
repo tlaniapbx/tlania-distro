@@ -64,7 +64,7 @@ Extensiones problemáticas en PHP reciente:
 | Parámetro opcional antes de uno obligatorio (obsoleto en 8.0) | ~13 | `issabelPBX/ringgroups/functions.inc.php:255` | Obsoleto |
 | `E_STRICT` (obsoleto en 8.4) | 7 | issabelPBX 6, framework 1 | Obsoleto |
 
-A esto se suman los cambios de comportamiento generales de PHP 8 que grep no puede contar (`0 == "foo"`, `count()` sobre null, aritmética con cadenas no numéricas, PDO lanzando excepciones por defecto). Solo aparecen al probar — ver la fase 1 de la ruta.
+A esto se suman los cambios de comportamiento generales de PHP 8 que grep no puede contar (`0 == "foo"`, `count()` sobre null, aritmética con cadenas no numéricas, PDO lanzando excepciones por defecto). Solo aparecen al probar; véase la ruta de migración en [04-roadmap.md](04-roadmap.md).
 
 El issabelPBX original ya tiene varios commits "please PHP 8"; ese trabajo debe incorporarse, no rehacerse.
 
