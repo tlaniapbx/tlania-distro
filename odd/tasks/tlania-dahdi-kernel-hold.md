@@ -1,3 +1,7 @@
+<!--
+SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
 # tlania-dahdi-kernel-hold: ship the kernel exclusion in tlania-dahdi and republish alpha.3
 Objective: a Tlania system with DAHDI never gets a kernel update unattended, as the manual says; the fixed package reaches the public apt tree and the published ISO.
 Branches: tlania-release `feat/dahdi-kernel-hold`, tlania-distro `release/alpha3-kernel-hold` (both fast-forwards of `official/main`); the user pushes `main`. Delivery: `single-pr` (two repositories, one small unit each). Runner: tlania-release `.github/ci/deb13.sh` in `tlania/ci-deb13:local`; tlania-distro `iso/tests/*.sh`, `tests/release/*.sh`.
