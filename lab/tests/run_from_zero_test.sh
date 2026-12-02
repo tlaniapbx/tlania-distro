@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
-# lab/run-from-zero.sh (T19.1b) against fake curl and ssh: the VMID guard refuses before any
-# environment file or network tool; the steps run in order (owner tag, rollback to "clean",
-# start, agent, address, guest run, results, ISO upload with the sha256 checked by Proxmox);
-# the token only travels on the ssh stdin; the guest address is never printed; a failing step
-# exits 1 naming it. Contacts no host.
+# lab/run-from-zero.sh contra curl y ssh falsos: la protección de VMID rechaza antes de cualquier
+# archivo de entorno o herramienta de red; los pasos se ejecutan en orden (etiqueta de propietario, rollback a "clean",
+# inicio, agente, dirección, ejecución en el invitado, resultados, subida de la ISO con el sha256 verificado por Proxmox);
+# el token solo viaja por el stdin de ssh; la dirección del invitado nunca se imprime; un paso fallido
+# sale con 1 nombrándolo. No contacta a ningún host.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -30,23 +30,23 @@ doc4=$(printf '%d.%d.%d.%d' 198 51 100 7)
 export FAKE_ADDR=$doc4
 TOKEN='TOKEN-SECRET-XYZ'
 
-# guest environment of the lab scripts
+# entorno del invitado de los scripts del laboratorio
 touch "$W/key"
 printf 'LAB_SSH_KEY=%s\nLAB_KNOWN_HOSTS=%s\n' "$W/key" "$W/known_hosts" > "$W/guests.env"
 export TLANIA_LAB_GUESTS_ENV=$W/guests.env
 
-# the guest's results directory, served by the fake ssh as a tar stream
+# el directorio de resultados del invitado, servido por el ssh falso como un flujo tar
 G=$W/guest-run
 mkdir -p "$G/iso"
 printf 'stage\tseconds\npreflight\t3\n' > "$G/timings.tsv"
 echo complete > "$G/run.status"
 printf 'iso-bytes\n' > "$W/the.iso"
-ISO=tlania-0.1.0-alpha.3-lab-only-amd64.iso   # from-zero ISOs are LAB ONLY builds (--lab-key)
+ISO=tlania-0.1.0-alpha.3-lab-only-amd64.iso   # las ISO de from-zero son compilaciones LAB ONLY (--lab-key)
 SUM=$(sha256sum < "$W/the.iso" | cut -d' ' -f1)
 printf '%s  %s\n' "$SUM" "$ISO" > "$G/iso/lab-only-SHA256SUMS"
 export G ISO W
 
-# fake curl: answers the Proxmox paths run-from-zero.sh uses
+# curl falso: responde las rutas de Proxmox que usa run-from-zero.sh
 cat > "$bin/curl" <<'EOF'
 #!/bin/bash
 printf 'curl %s\n' "$*" >> "$FAKE_LOG"
@@ -75,7 +75,7 @@ case "$m $u" in
 esac
 case " $* " in *"%{http_code}"*) printf '\n200' ;; esac
 EOF
-# fake ssh: records argv, keeps stdin of every call, serves results and the ISO
+# ssh falso: registra argv, conserva el stdin de cada llamada, sirve los resultados y la ISO
 cat > "$bin/ssh" <<'EOF'
 #!/bin/bash
 printf 'ssh %s\n' "$*" >> "$FAKE_LOG"
@@ -95,7 +95,7 @@ chmod +x "$bin/curl" "$bin/ssh"
 reset() { : > "$FAKE_LOG"; rm -f "$W"/ssh-stdin-*; }
 rfz() { bash "$LAB_TOP/lab/run-from-zero.sh" "$@"; }
 
-# 1. guard before anything
+# 1. protección antes que nada
 for v in 199 250 100 9000 '' 20x; do
     reset
     rfz --vmid "$v" --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o-guard" > "$W/g.out" 2>&1 < /dev/null
@@ -114,7 +114,7 @@ else
     bad "--dry-run"
 fi
 
-# 2. full run with token and ISO upload
+# 2. ejecución completa con token y subida de la ISO
 reset
 printf '%s\n' "$TOKEN" | rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o1" --token-stdin --upload-iso > "$W/1.out" 2>&1
 rc=$?
@@ -140,7 +140,7 @@ grep -q "checksum=$SUM" "$FAKE_LOG" && grep -q 'checksum-algorithm=sha256' "$FAK
 [ -s "$W/o1/$ISO" ] && ok "ISO copied to the output directory" || bad "ISO copied"
 grep -q "$doc4" "$W/1.out" "$W/o1/run-from-zero.log" && bad "guest address printed" || ok "guest address never printed"
 
-# 3. failing rollback task: stops, names the step, no ssh
+# 3. tarea de rollback fallida: se detiene, nombra el paso, sin ssh
 reset
 FAKE_TASK_EXIT='VM is locked' rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o2" > "$W/2.out" 2>&1 < /dev/null
 rc=$?
@@ -148,28 +148,28 @@ rc=$?
     ok "failed rollback task: exit 1, names the step, no guest contact" || bad "rollback failure (rc=$rc)"
 grep -q 'FAILED at step rollback' "$W/o2/run-from-zero.log" && ok "log kept on failure" || bad "log kept"
 
-# 4. failing guest run: exit 1, results still fetched
+# 4. ejecución fallida en el invitado: exit 1, los resultados aun así se descargan
 reset
 FAKE_GUEST_RC=1 rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o3" > "$W/3.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step guest' "$W/3.out" && [ -s "$W/o3/timings.tsv" ] &&
     ok "failed guest run: exit 1, names the step, guest results kept" || bad "guest failure (rc=$rc)"
 
-# 5. a guest without the owner tag is never rolled back
+# 5. un invitado sin la etiqueta de propietario nunca se revierte
 reset
 FAKE_TAGS=other rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o4" > "$W/4.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step guard' "$W/4.out" && ! grep -q rollback "$FAKE_LOG" &&
     ok "missing owner tag: exit 1 at guard, no rollback" || bad "owner tag (rc=$rc)"
 
-# 7. verifier probe B1: a failing upload (HTTP 500) fails the run at step upload
+# 7. una subida fallida (HTTP 500) hace fallar la ejecución en el paso upload
 reset
 printf '%s\n' "$TOKEN" | FAKE_UPLOAD_CODE=500 rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o6" --token-stdin --upload-iso > "$W/6.out" 2>&1
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'FAILED at step upload' "$W/6.out" && ! grep -q 'uploaded, sha256' "$W/6.out" &&
     ok "upload HTTP 500: exit 1, 'FAILED at step upload', no 'verified' claim" || bad "upload 500 (rc=$rc: $(tail -2 "$W/6.out"))"
 
-# 9. verifier probe (lab names): a release-named ISO, or only a release SHA256SUMS, is never uploaded
+# 9. nombres de laboratorio: una ISO con nombre de versión estable, o solo un SHA256SUMS de versión estable, nunca se sube
 reset
 printf '%s  %s\n' "$SUM" tlania-0.1.0-alpha.3-amd64.iso > "$G/iso/SHA256SUMS"
 printf '%s\n' "$TOKEN" | ISO=tlania-0.1.0-alpha.3-amd64.iso rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o18" \
@@ -186,7 +186,7 @@ rm -f "$G/iso/SHA256SUMS"
 [ "$rc" -eq 1 ] && grep -q 'differs from lab-only-SHA256SUMS' "$W/19.out" && ! grep -q 'isostore/upload' "$FAKE_LOG" &&
     ok "no lab-only-SHA256SUMS (only a release SHA256SUMS): exit 1, nothing uploaded" || bad "release sums only (rc=$rc: $(tail -2 "$W/19.out"))"
 
-# 8. verifier probe B3: under bash -x neither the token nor the guest address is shown or logged
+# 8. bajo bash -x ni el token ni la dirección del invitado se muestran ni se registran
 reset
 printf '%s\n' "$TOKEN" | bash -x "$LAB_TOP/lab/run-from-zero.sh" --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o7" \
     --token-stdin --upload-iso > "$W/7.out" 2>&1
@@ -198,7 +198,7 @@ n=$(grep -c "$doc4" "$W/o7/run-from-zero.log")
 [ "$n" -eq 0 ] && ok "bash -x: guest address absent from the log" || bad "bash -x: address in the log $n times"
 grep -q "$doc4" "$W/7.out" && bad "bash -x: guest address in the output" || ok "bash -x: guest address absent from the output"
 
-# 9. ssh error text has the guest address replaced
+# 9. el texto de error de ssh tiene la dirección del invitado reemplazada
 reset
 cat > "$W/ssh-err" <<'EOT'
 #!/bin/bash
@@ -215,7 +215,7 @@ cp "$W/ssh-ok" "$bin/ssh"
 [ "$rc" -eq 1 ] && grep -q 'connect to host <guest>' "$W/o8/run-from-zero.log" && ! grep -q "$doc4" "$W/8.out" "$W/o8/run-from-zero.log" &&
     ok "ssh error: address replaced by <guest> in output and log" || bad "ssh error redaction (rc=$rc: $(grep -h 'connect to' "$W/8.out" | head -1))"
 
-# 6. --token-stdin without a token is a usage error
+# 6. --token-stdin sin un token es un error de uso
 reset
 rfz --tag tlania-0.1.0-alpha.3-rc1 --out "$W/o5" --token-stdin > /dev/null 2>&1 < /dev/null
 [ $? -eq 2 ] && ok "--token-stdin with empty stdin exits 2" || bad "--token-stdin empty"
