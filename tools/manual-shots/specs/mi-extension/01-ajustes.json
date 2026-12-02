@@ -4,6 +4,11 @@
  "title": "Ajustes de Mi extensión",
  "url": "/index.php?menu=myex_config",
  "menu": "Mi extensión > Ajustes",
- "boxes": [],
+ "boxes": [
+  {
+   "selector": "a:has-text(\"aquí\")",
+   "label": "Enlace que abre el formulario para asociar una extensión"
+  }
+ ],
  "masks": []
 }

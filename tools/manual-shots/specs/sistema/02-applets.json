@@ -1,0 +1,23 @@
+{
+ "id": "02-applets",
+ "area": "sistema",
+ "title": "Administrador de Applets",
+ "url": "/index.php?menu=applet_admin",
+ "menu": "Sistema > Dashboard > Administrador de Applets",
+ "boxes": [
+  {
+   "selector": "[name=checkall]",
+   "label": "Selecciona o deselecciona todos los applets"
+  },
+  {
+   "selector": "table.tabForm",
+   "label": "Lista de applets con su casilla de activación"
+  },
+  {
+   "selector": "[name=save_new]",
+   "label": "Guarda los applets elegidos"
+  }
+ ],
+ "masks": [],
+ "full_page": true
+}

@@ -1,0 +1,30 @@
+{
+ "id": "20-menu-usuario",
+ "area": "sistema",
+ "title": "Menú del usuario",
+ "url": "/index.php?menu=sysdash",
+ "menu": "Cabecera > Usuario",
+ "boxes": [
+  {
+   "selector": ".profile-info a.dropdown-toggle",
+   "label": "Abre el menú del usuario"
+  },
+  {
+   "selector": ".profile-info a.setadminpassword",
+   "label": "Cambia la contraseña de la interfaz web"
+  },
+  {
+   "selector": "a[href='index.php?logout=yes']",
+   "label": "Cierra la sesión"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": ".profile-info a.dropdown-toggle"
+  },
+  {
+   "wait_ms": 400
+  }
+ ]
+}

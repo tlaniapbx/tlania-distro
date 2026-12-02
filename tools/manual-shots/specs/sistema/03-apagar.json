@@ -1,0 +1,22 @@
+{
+ "id": "03-apagar",
+ "area": "sistema",
+ "title": "Apagar o reiniciar",
+ "url": "/index.php?menu=shutdown",
+ "menu": "Sistema > Apagar",
+ "boxes": [
+  {
+   "selector": "[name=shutdown_mode] >> nth=0",
+   "label": "Apagar el servidor"
+  },
+  {
+   "selector": "[name=shutdown_mode] >> nth=1",
+   "label": "Reiniciar el servidor"
+  },
+  {
+   "selector": "[name=submit_accept]",
+   "label": "Ejecuta la acción elegida"
+  }
+ ],
+ "masks": []
+}

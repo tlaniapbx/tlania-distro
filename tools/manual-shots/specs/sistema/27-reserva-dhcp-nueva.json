@@ -1,0 +1,34 @@
+{
+ "id": "27-reserva-dhcp-nueva",
+ "area": "sistema",
+ "title": "Nueva reserva de dirección",
+ "url": "/index.php?menu=dhcp_by_mac",
+ "menu": "Sistema > Red > Asignar Dirección IP a Host > Asignar dirección IP",
+ "boxes": [
+  {
+   "selector": "[name=hostname]",
+   "label": "Nombre del equipo"
+  },
+  {
+   "selector": "[name=ipaddress]",
+   "label": "Dirección IP que se reserva"
+  },
+  {
+   "selector": "[name=macaddress]",
+   "label": "Dirección MAC del equipo"
+  },
+  {
+   "selector": "[name=save_dhcp]",
+   "label": "Guarda la reserva"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "[name=new_dhcpconft]"
+  },
+  {
+   "wait_ms": 600
+  }
+ ]
+}

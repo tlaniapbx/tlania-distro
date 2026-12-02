@@ -1,0 +1,37 @@
+{
+  "id": "14-grupos",
+  "area": "sistema",
+  "title": "Grupos de usuarios",
+  "image": "sistema/14-grupos.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=submit_create_group]",
+      "label": "Crea un grupo nuevo",
+      "box": [
+        101,
+        294,
+        169,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "table.tlania-standard-table",
+      "label": "Grupos existentes y su descripción",
+      "box": [
+        98,
+        336,
+        1165,
+        180
+      ]
+    }
+  ],
+  "url": "/index.php?menu=grouplist",
+  "menu": "Sistema > Usuarios > Grupos"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "22-notificaciones",
+  "area": "sistema",
+  "title": "Notificaciones",
+  "image": "sistema/22-notificaciones.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "li:has(#notibell) > a",
+      "label": "Abre las notificaciones",
+      "box": [
+        1233,
+        16,
+        34,
+        34
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "li:has(#notibell) ul.dropdown-menu",
+      "label": "Notificaciones del sistema y del usuario",
+      "box": [
+        949,
+        64,
+        320,
+        126
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash",
+  "menu": "Cabecera > Notificaciones"
+}

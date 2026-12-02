@@ -1,0 +1,35 @@
+{
+ "id": "24-usuario-nuevo",
+ "area": "sistema",
+ "title": "Nuevo usuario",
+ "url": "/index.php?menu=userlist&action=new",
+ "menu": "Sistema > Usuarios > Usuarios > Crear Nuevo Usuario",
+ "boxes": [
+  {
+   "selector": "[name=name]",
+   "label": "Nombre de usuario para entrar a la web"
+  },
+  {
+   "selector": "[name=description]",
+   "label": "Nombre completo"
+  },
+  {
+   "selector": "[name=password1]",
+   "label": "Contraseña"
+  },
+  {
+   "selector": "[name=group]",
+   "label": "Grupo, que define lo que el usuario puede ver"
+  },
+  {
+   "selector": "[name=extension]",
+   "label": "Extensión de la PBX asociada"
+  },
+  {
+   "selector": "[name=save]",
+   "label": "Guarda el usuario"
+  }
+ ],
+ "masks": [],
+ "full_page": true
+}

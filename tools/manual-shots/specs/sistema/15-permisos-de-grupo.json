@@ -1,0 +1,18 @@
+{
+ "id": "15-permisos-de-grupo",
+ "area": "sistema",
+ "title": "Permisos de grupo",
+ "url": "/index.php?menu=group_permission",
+ "menu": "Sistema > Usuarios > Permisos de Grupo",
+ "boxes": [
+  {
+   "selector": "text=Mostrar Filtro",
+   "label": "Filtra por grupo"
+  },
+  {
+   "selector": "table.tlania-standard-table tbody tr >> nth=0",
+   "label": "Primer recurso de la lista y su estado de acceso para el grupo"
+  }
+ ],
+ "masks": []
+}

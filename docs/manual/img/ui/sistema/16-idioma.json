@@ -1,0 +1,37 @@
+{
+  "id": "16-idioma",
+  "area": "sistema",
+  "title": "Idioma",
+  "image": "sistema/16-idioma.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "select[name=language]",
+      "label": "Idioma de la interfaz",
+      "box": [
+        345,
+        356,
+        158,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=save_language]",
+      "label": "Guarda el idioma",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=language",
+  "menu": "Sistema > Preferencias > Idioma"
+}

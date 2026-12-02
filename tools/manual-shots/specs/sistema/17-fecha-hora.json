@@ -1,0 +1,26 @@
+{
+ "id": "17-fecha-hora",
+ "area": "sistema",
+ "title": "Fecha y hora",
+ "url": "/index.php?menu=time_config",
+ "menu": "Sistema > Preferencias > Fecha/Hora",
+ "boxes": [
+  {
+   "selector": "[name=date]",
+   "label": "Fecha nueva"
+  },
+  {
+   "selector": "select[name=ServerDate_Hour]",
+   "label": "Hora nueva"
+  },
+  {
+   "selector": "select[name=TimeZone]",
+   "label": "Zona horaria"
+  },
+  {
+   "selector": "[name=Actualizar]",
+   "label": "Aplica los cambios"
+  }
+ ],
+ "masks": []
+}
