@@ -15,13 +15,14 @@
    "label": "Lista de dispositivos"
   },
   {
-   "selector": "a:has-text(\"Selecciones todos\")",
-   "label": "Seleccionar todos"
-  },
-  {
    "selector": "button:has-text(\"Reiniciar Teléfonos\"), input[value=\"Reiniciar Teléfonos\"], a:has-text(\"Reiniciar Teléfonos\")",
    "label": "Reiniciar Teléfonos"
   }
  ],
- "masks": []
+ "masks": [],
+ "actions": [
+  {
+   "wait_ms": 6000
+  }
+ ]
 }

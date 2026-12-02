@@ -1,0 +1,15 @@
+{
+  "id": "22-sipsettings",
+  "area": "pbx-m-z",
+  "title": "Configuración SIP",
+  "image": "pbx-m-z/22-sipsettings.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Configuración SIP",
+  "frame_goto": "/admin/config.php?display=sipsettings"
+}

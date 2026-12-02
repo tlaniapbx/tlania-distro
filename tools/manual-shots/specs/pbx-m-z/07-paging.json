@@ -19,14 +19,6 @@
    "label": "Descripción del Grupo"
   },
   {
-   "selector": "tr:has([name=\"force_page\"]) > td:nth-child(2)",
-   "label": "Extensiones Ocupadas"
-  },
-  {
-   "selector": "tr:has([name=\"duplex\"]) > td:nth-child(2)",
-   "label": "Duplex"
-  },
-  {
    "selector": "#mainformsubmit",
    "label": "Enviar"
   },

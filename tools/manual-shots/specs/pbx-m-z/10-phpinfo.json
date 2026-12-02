@@ -13,10 +13,6 @@
   {
    "selector": "#phpinfo table:first-of-type",
    "label": "Versión de PHP"
-  },
-  {
-   "selector": "#phpinfo h2:first-of-type",
-   "label": "Sección de configuración"
   }
  ],
  "masks": []
