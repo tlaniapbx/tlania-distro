@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Lifecycle actions on a lab guest created by these scripts.
+# Acciones de ciclo de vida sobre un invitado de laboratorio creado por estos scripts.
 #
 #   lab/pve-guest.sh VMID --force-owned ACTION [ARG]
 #
-#   status              power state, tags, snapshots, IPv4 (read-only)
+#   status              estado de energía, etiquetas, snapshots, IPv4 (solo lectura)
 #   start | shutdown | stop
-#   snapshot NAME       create a snapshot
-#   rollback NAME       return to a snapshot (the guest keeps the snapshot's
-#                       power state: "clean" of a VM is powered off)
-#   exec -- CMD...      run a command through the guest agent (VM only);
-#                       the recovery path when the network of the guest is down
-#   destroy             stop and delete the guest with its disks
+#   snapshot NAME       crea un snapshot
+#   rollback NAME       regresa a un snapshot (el invitado conserva el estado de
+#                       energía del snapshot: el "clean" de una VM está apagado)
+#   exec -- CMD...      ejecuta un comando mediante el agente de invitado (solo VM);
+#                       la vía de recuperación cuando la red del invitado está caída
+#   destroy             detiene y elimina el invitado con sus discos
 #
-# Every action needs --force-owned and the tag "tlania-test" on the guest,
-# so a guest these scripts did not create is never touched.
+# Toda acción necesita --force-owned y la etiqueta "tlania-test" en el invitado,
+# de modo que nunca se toca un invitado que estos scripts no crearon.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"

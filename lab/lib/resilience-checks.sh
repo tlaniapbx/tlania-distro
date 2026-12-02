@@ -4,16 +4,16 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/no always return 0, so "test && ok || no" is an if-then-else
-# resilience-checks.sh: after a reboot or a power cut (T19.7), run as root on the guest (bash -s
-# over SSH from lab/resilience.sh). Prints PASS/FAIL lines and "RESUMEN: PASS=n FAIL=m".
-#   - systemctl is-system-running --wait reaches "running" (not "degraded") within 600 s
-#   - asterisk, mariadb, apache2, every php*-fpm unit, fail2ban and the firewall are active
-#     (tlania-firewall, which loads table inet tlania; nftables.service where it does not exist;
-#     fail2ban only when its unit exists), 0 failed units
-#   - Asterisk answers "core show version" on its console
-#   - mariadb-check --all-databases: every table OK (MariaDB root password from /etc/tlania.conf)
-#   - PRAGMA integrity_check is "ok" for every /var/www/db/*.db (sqlite3, else python3)
-# Exit 0 only when FAIL=0.
+# resilience-checks.sh: tras un reinicio o un corte de energía, se ejecuta como root en el invitado (bash -s
+# por SSH desde lab/resilience.sh). Imprime líneas PASS/FAIL y "RESUMEN: PASS=n FAIL=m".
+#   - systemctl is-system-running --wait llega a "running" (no "degraded") en 600 s
+#   - asterisk, mariadb, apache2, cada unidad php*-fpm, fail2ban y el firewall están activos
+#     (tlania-firewall, que carga la tabla inet tlania; nftables.service donde no existe;
+#     fail2ban solo cuando existe su unidad), 0 unidades fallidas
+#   - Asterisk responde "core show version" en su consola
+#   - mariadb-check --all-databases: cada tabla OK (contraseña root de MariaDB desde /etc/tlania.conf)
+#   - PRAGMA integrity_check es "ok" para cada /var/www/db/*.db (sqlite3, si no python3)
+# Sale con 0 solo cuando FAIL=0.
 set -u
 pass=0 failed=0
 ok() { pass=$((pass + 1)); echo "PASS: $*"; }
@@ -31,7 +31,7 @@ nf=$(systemctl list-units --state=failed --no-legend --plain | wc -l)
 asterisk -rx 'core show version' 2>/dev/null | grep -q '^Asterisk' && ok "asterisk console answers" || no "asterisk console does not answer"
 pw=$(sed -n 's/^mysqlrootpwd=//p' /etc/tlania.conf 2>/dev/null)
 chk=$(MYSQL_PWD=$pw mariadb-check -u root --all-databases 2>&1); crc=$?
-# every table line ends in OK; "note" lines (an engine without CHECK) are not errors
+# cada línea de tabla termina en OK; las líneas "note" (un motor sin CHECK) no son errores
 badt=$(printf '%s\n' "$chk" | grep -vE '[[:space:]]OK$|^note[[:space:]]*:|^$' | grep -vE '^[A-Za-z0-9_$]+\.[A-Za-z0-9_$#@-]+$')
 ntab=$(printf '%s\n' "$chk" | grep -cE '[[:space:]]OK$')
 [ "$crc" = 0 ] && [ -z "$badt" ] && [ "$ntab" -gt 0 ] && ok "mariadb-check --all-databases: $ntab tables OK" ||
