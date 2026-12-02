@@ -3,20 +3,20 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# fetch-ovmf.sh: Secure Boot firmware for the QEMU install tests (T17.5a; used by
+# fetch-ovmf.sh: firmware de Secure Boot para las pruebas de instalación con QEMU (lo usa
 # lab/qemu-iso-install.sh --firmware uefi-sb).
 #
 #   iso/fetch-ovmf.sh OUTDIR
 #
-# Downloads Debian 13's "ovmf" package with apt in the build image tlania/deb-build:13 (DOCKER,
-# default "sudo -n docker"; apt checks the package against the signed Release file) and keeps,
-# from that one package, so code and variables come from the same build:
-#   OVMF_CODE_4M.secboot.fd  code with Secure Boot and SMM (OVMF_CODE_4M.ms.fd is a symlink to it)
-#   OVMF_VARS_4M.ms.fd       variables with the Microsoft keys enrolled and Secure Boot on: the
-#                            Microsoft UEFI CA that signs Debian's shim is trusted, as on real
-#                            hardware
-# plus SOURCE.txt (package file name and its sha256). QEMU needs -machine q35,smm=on and
-# -global driver=cfi.pflash01,property=secure,value=on with this code.
+# Descarga el paquete "ovmf" de Debian 13 con apt en la imagen de compilación tlania/deb-build:13 (DOCKER,
+# por omisión "sudo -n docker"; apt verifica el paquete contra el archivo Release firmado) y conserva,
+# de ese único paquete, para que el código y las variables provengan de la misma compilación:
+#   OVMF_CODE_4M.secboot.fd  código con Secure Boot y SMM (OVMF_CODE_4M.ms.fd es un enlace simbólico a él)
+#   OVMF_VARS_4M.ms.fd       variables con las llaves de Microsoft inscritas y Secure Boot activado: se
+#                            confía en la Microsoft UEFI CA que firma el shim de Debian, como en hardware
+#                            real
+# más SOURCE.txt (nombre de archivo del paquete y su sha256). QEMU necesita -machine q35,smm=on y
+# -global driver=cfi.pflash01,property=secure,value=on con este código.
 set -euo pipefail
 case ${1:-} in -h|--help|'') sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; [ -n "${1:-}" ]; exit $? ;; esac
 out=$(readlink -f "$1")

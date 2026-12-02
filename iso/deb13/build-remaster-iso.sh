@@ -160,7 +160,7 @@ cleanup_gnupg() {
 trap cleanup_gnupg EXIT
 install -d -m 700 "$GNUPGHOME"
 gpg --homedir "$GNUPGHOME" --batch --import "$KEYS/tlania-signing-subkey-secret.asc" 2>&1 | tail -2
-sign_repo() { # sign_repo() { # $1 = repo base, $2 = suite
+sign_repo() { # $1 = repo base, $2 = suite
     local d="$1/dists/$2"
     gpg --homedir "$GNUPGHOME" --batch --pinentry-mode loopback \
         --passphrase-file "$KEYS/passphrase.txt" --digest-algo SHA512 \

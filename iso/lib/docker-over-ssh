@@ -3,10 +3,10 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# docker-over-ssh: stands in for "docker" for the GUI batteries of docker/tests/ (they only use
-# "docker exec [-i] CONTAINER CMD..."), so they run against an installed guest instead of a
-# container: the command runs as root on the host alias tlania-root of the ssh client config
-# next to this file (written by lab/qemu-iso-install.sh). The container name is ignored.
+# docker-over-ssh: sustituye a "docker" para las baterías GUI de docker/tests/ (solo usan
+# "docker exec [-i] CONTAINER CMD..."), de modo que se ejecuten contra un invitado instalado en lugar de un
+# contenedor: el comando se ejecuta como root en el alias de host tlania-root de la configuración del cliente ssh
+# junto a este archivo (la escribe lab/qemu-iso-install.sh). El nombre del contenedor se ignora.
 set -u
 cfg=$(dirname "$(readlink -f "$0")")/../ssh_config
 [ "${1:-}" = exec ] || { echo "docker-over-ssh: only 'exec' is supported" >&2; exit 2; }
@@ -16,6 +16,6 @@ while [ $# -gt 0 ]; do
     case $1 in -i) stdin= ;; -t|-it|-ti) echo "docker-over-ssh: no tty" >&2; exit 2 ;; -*) ;; *) break ;; esac
     shift
 done
-shift # container
+shift # contenedor
 cmd=$(printf '%q ' "$@")
 exec /usr/bin/ssh -F "$cfg" $stdin tlania-root -- "$cmd"

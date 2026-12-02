@@ -3,33 +3,33 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# inventory-check.sh: the package inventory of a system installed from the Tlania ISO, checked
-# against the ISO's two package lists (FX-91, FX-90). Runs anywhere with bash and awk (the lab
-# host, no dpkg needed): lab/qemu-iso-install.sh runs it on the guest's saved dpkg-query.txt.
+# inventory-check.sh: el inventario de paquetes de un sistema instalado desde la ISO de Tlania, verificado
+# contra las dos listas de paquetes de la ISO. Se ejecuta en cualquier lugar con bash y awk (el host del
+# laboratorio, sin necesitar dpkg): lab/qemu-iso-install.sh lo ejecuta sobre el dpkg-query.txt guardado del invitado.
 #
 #   inventory-check.sh DPKG_QUERY PACKAGES_TSV NETINST_TSV
 #
-#   DPKG_QUERY    `dpkg-query -W` of the installed system: "name[:arch]<TAB>version" per line
-#                 (lines starting with # and packages without a version are skipped)
-#   PACKAGES_TSV  packages.tsv of the ISO (iso/build-iso.sh): the packages of its two pools;
-#                 it has no architecture column: the pools are published for amd64 only
-#                 (aptly -architectures=amd64), so every row is an amd64 or an all package
-#   NETINST_TSV   netinst-packages.tsv of the ISO: the binary packages of the netinst it was
-#                 made from, which d-i installs the base system and the kernel from (name,
-#                 version, architecture)
-# Architecture (FX-94): an installed "name:arch" (dpkg-query qualifies foreign and Multi-Arch:
-# same packages) matches a packages.tsv row only for amd64, a netinst row only when that row's
-# architecture is arch or all; an unqualified name is amd64 or all. A "libc6:i386" at the
-# amd64 version therefore fails rule 1: the medium carries no i386 build.
-# Rules:
-#   1 (FX-91) every installed name=version is a row of PACKAGES_TSV or of NETINST_TSV: nothing
-#     on the system comes from anywhere but the medium;
-#   2 (FX-90) every installed package that PACKAGES_TSV carries is at one of its versions: the
-#     pool wins over the netinst (a base package left at the netinst's version while the pool
-#     carries a security update fails here).
-# Prints one PASS/FAIL line per rule, the offending name=version list on FAIL, and
-# "RESUMEN: PASS=n FAIL=m". Exit 0 when both pass, 1 when one fails, 2 on a missing, unreadable
-# or empty input, or one with only comments and blank lines (never a pass).
+#   DPKG_QUERY    `dpkg-query -W` del sistema instalado: "name[:arch]<TAB>version" por línea
+#                 (se omiten las líneas que comienzan con # y los paquetes sin versión)
+#   PACKAGES_TSV  packages.tsv de la ISO (iso/build-iso.sh): los paquetes de sus dos pools;
+#                 no tiene columna de arquitectura: los pools se publican solo para amd64
+#                 (aptly -architectures=amd64), por lo que cada fila es un paquete amd64 o all
+#   NETINST_TSV   netinst-packages.tsv de la ISO: los paquetes binarios de la netinst de la que se
+#                 hizo, desde la cual d-i instala el sistema base y el kernel (nombre,
+#                 versión, arquitectura)
+# Arquitectura: un "name:arch" instalado (dpkg-query califica los paquetes foráneos y Multi-Arch:
+# same) coincide con una fila de packages.tsv solo para amd64, con una fila de netinst solo cuando la
+# arquitectura de esa fila es arch o all; un nombre sin calificar es amd64 o all. Un "libc6:i386" a la
+# versión amd64 falla por tanto la regla 1: el medio no lleva compilación i386.
+# Reglas:
+#   1 todo name=version instalado es una fila de PACKAGES_TSV o de NETINST_TSV: nada
+#     en el sistema proviene de otro lugar que no sea el medio;
+#   2 todo paquete instalado que PACKAGES_TSV lleva está en una de sus versiones: el
+#     pool gana sobre la netinst (un paquete base que queda en la versión de la netinst mientras el pool
+#     lleva una actualización de seguridad falla aquí).
+# Imprime una línea PASS/FAIL por regla, la lista name=version infractora en FAIL, y
+# "RESUMEN: PASS=n FAIL=m". Sale con 0 cuando ambas pasan, 1 cuando una falla, 2 ante una entrada faltante, ilegible
+# o vacía, o con solo comentarios y líneas en blanco (nunca un pase).
 set -u
 [ $# = 3 ] || { sed -n '2,/^set -u/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 2; }
 for f in "$@"; do
