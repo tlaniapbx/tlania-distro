@@ -40,7 +40,7 @@ d-i partman-auto/method string lvm
 d-i partman-auto-lvm/guided_size string max
 d-i partman-auto/choose_recipe select atomic
 tasksel tasksel/first multiselect standard, ssh-server
-d-i pkgsel/include string tlania dahdi-dkms dahdi-linux dahdi linux-headers-amd64 tlania-asterisk-dahdi
+d-i pkgsel/include string tlania tlania-dahdi
 d-i pkgsel/upgrade select safe-upgrade
 popularity-contest popularity-contest/participate boolean false
 d-i apt-setup/use_mirror boolean false
