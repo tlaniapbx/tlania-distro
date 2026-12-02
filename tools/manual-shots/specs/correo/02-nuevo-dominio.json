@@ -1,0 +1,30 @@
+{
+ "id": "02-nuevo-dominio",
+ "area": "correo",
+ "title": "Dominios: crear un dominio",
+ "url": "/index.php?menu=email_domains",
+ "menu": "Correo Electrónico > Dominios > Crear Dominio",
+ "actions": [
+  {
+   "click": "text=Crear Dominio"
+  },
+  {
+   "wait_ms": 800
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "#domain_name",
+   "label": "Nombre del dominio"
+  },
+  {
+   "selector": "input[name=save]",
+   "label": "Guardar"
+  },
+  {
+   "selector": "input[name=cancel]",
+   "label": "Cancelar"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,70 @@
+{
+  "id": "07-llamadas-perdidas",
+  "area": "reportes",
+  "title": "Llamadas perdidas",
+  "image": "reportes/07-llamadas-perdidas.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[name=date_start]",
+      "label": "Fecha de inicio",
+      "box": [
+        194,
+        367,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=date_end]",
+      "label": "Fecha de fin",
+      "box": [
+        194,
+        437,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "select[name=filter_field]",
+      "label": "Campo del filtro",
+      "box": [
+        619,
+        343,
+        92,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "input[name=filter_value]",
+      "label": "Valor",
+      "box": [
+        412,
+        390,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "input[name=show]",
+      "label": "Mostrar",
+      "box": [
+        632,
+        389,
+        85,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=missed_calls",
+  "menu": "Reportes > Llamadas Perdidas"
+}

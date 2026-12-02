@@ -1,0 +1,38 @@
+{
+ "id": "07-llamadas-perdidas",
+ "area": "reportes",
+ "title": "Llamadas perdidas",
+ "url": "/index.php?menu=missed_calls",
+ "menu": "Reportes > Llamadas Perdidas",
+ "actions": [
+  {
+   "click": "#neo-table-filter-button-arrow"
+  },
+  {
+   "wait_ms": 800
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "input[name=date_start]",
+   "label": "Fecha de inicio"
+  },
+  {
+   "selector": "input[name=date_end]",
+   "label": "Fecha de fin"
+  },
+  {
+   "selector": "select[name=filter_field]",
+   "label": "Campo del filtro"
+  },
+  {
+   "selector": "input[name=filter_value]",
+   "label": "Valor"
+  },
+  {
+   "selector": "input[name=show]",
+   "label": "Mostrar"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "07-webmail",
+  "area": "correo",
+  "title": "Webmail",
+  "image": "correo/07-webmail.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "iframe",
+      "label": "Webmail (Roundcube) integrado",
+      "box": [
+        98,
+        283,
+        1165,
+        556
+      ]
+    }
+  ],
+  "url": "/index.php?menu=webmail",
+  "menu": "Correo Electrónico > Webmail"
+}

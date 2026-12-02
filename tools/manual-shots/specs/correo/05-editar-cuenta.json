@@ -1,0 +1,27 @@
+{
+ "id": "05-editar-cuenta",
+ "area": "correo",
+ "title": "Cuentas: editar una cuenta",
+ "url": "/index.php?menu=email_accounts&action=view&username=uitest1%40uitestd.example.test",
+ "menu": "Correo Electrónico > Cuentas > (cuenta)",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "input[name=edit]",
+   "label": "Editar la cuenta"
+  },
+  {
+   "selector": "input[name=delete]",
+   "label": "Elimina la cuenta"
+  },
+  {
+   "selector": "input[name=cancel]",
+   "label": "Cancelar"
+  },
+  {
+   "selector": "#quota",
+   "label": "Cuota en KB"
+  }
+ ],
+ "masks": []
+}

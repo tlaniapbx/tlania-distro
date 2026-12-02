@@ -1,0 +1,37 @@
+{
+  "id": "06-relay",
+  "area": "correo",
+  "title": "Relay",
+  "image": "correo/06-relay.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "textarea[name=redes_relay]",
+      "label": "Redes con permiso de enviar a dominios externos",
+      "box": [
+        591,
+        308,
+        367,
+        140
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=update_relay]",
+      "label": "Aplica los cambios",
+      "box": [
+        591,
+        471,
+        139,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_relay",
+  "menu": "Correo Electrónico > Relay"
+}

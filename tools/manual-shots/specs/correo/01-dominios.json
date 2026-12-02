@@ -1,9 +1,19 @@
 {
  "id": "01-dominios",
  "area": "correo",
- "title": "Dominios de correo",
+ "title": "Dominios",
  "url": "/index.php?menu=email_domains",
  "menu": "Correo Electrónico > Dominios",
- "boxes": [],
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "text=Crear Dominio",
+   "label": "Crea un dominio"
+  },
+  {
+   "selector": "table",
+   "label": "Dominios y número de cuentas"
+  }
+ ],
  "masks": []
 }

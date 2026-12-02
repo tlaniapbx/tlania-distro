@@ -1,0 +1,48 @@
+{
+  "id": "08-antispam",
+  "area": "correo",
+  "title": "Antispam",
+  "image": "correo/08-antispam.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[name=update]",
+      "label": "Guarda los cambios",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#politica",
+      "label": "Política para el correo marcado como spam",
+      "box": [
+        265,
+        454,
+        150,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#header",
+      "label": "Texto que se antepone al asunto",
+      "box": [
+        425,
+        454,
+        217,
+        46
+      ]
+    }
+  ],
+  "url": "/index.php?menu=antispam",
+  "menu": "Correo Electrónico > Antispam"
+}

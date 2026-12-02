@@ -32,6 +32,12 @@ def draw_boxes(img, boxes):
     for number, (x, y, w, h) in enumerate(boxes, start=1):
         x, y, w, h = int(round(x)), int(round(y)), int(round(w)), int(round(h))
         w, h = max(w, 1), max(h, 1)
+        # a tiny element (a checkbox, an icon) still gets a visible frame: grow the box around its center
+        min_side = 2 * FRAME_WIDTH + 2
+        if w < min_side:
+            x, w = x - (min_side - w) // 2, min_side
+        if h < min_side:
+            y, h = y - (min_side - h) // 2, min_side
         for i in range(FRAME_WIDTH):
             # a box thinner than twice the frame (a radio button, a 1 px control) gets a thinner frame, never an error
             if w - 1 - i < i or h - 1 - i < i:
