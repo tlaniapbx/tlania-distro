@@ -69,4 +69,9 @@ bash tools/manual-pdf/build.sh --check                       # PDF del manual
 Las imágenes se vuelven a sacar con `tools/manual-shots/shots.py` (véase su `README.md`).
 
 <!-- pdf:start -->
+## Tamaño del manual y del PDF
+
+- **Texto:** unos 350 KB de Markdown en `docs/manual/` (con las páginas ilustradas) y unos 33 MB de imágenes en `docs/manual/img/ui/`.
+- **PDF** (`docs/manual/Tlania-manual.pdf`, construido con `tools/manual-pdf/build.sh --check`): 276 páginas, 29 capítulos, 384 marcadores, fuentes incrustadas y ninguna dirección privada en el texto. Pesa **unos 36 MB** (35,7), casi todo por las 163 figuras: recomprimir los PNG sin pérdida no ahorra nada, porque ya están al máximo.
+- **Para publicarlo:** al ser reproducible, conviene adjuntarlo a la release en lugar de guardar en git un archivo de 36 MB cada vez que cambie el manual.
 <!-- pdf:end -->
