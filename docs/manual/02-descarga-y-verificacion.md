@@ -7,7 +7,7 @@ no use la imagen.
 ## Ruta rápida
 
 1. Descargue tres archivos de `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`: la ISO
-   `tlania-0.1.0-alpha.3-amd64.iso` (unos 1,4 GB), `SHA256SUMS` y `SHA256SUMS.asc`.
+   `tlania-0.1.0-alpha.3-amd64.iso` (unos 1,5 GB), `SHA256SUMS` y `SHA256SUMS.asc`.
 2. Descargue la clave pública `tlania-archive-keyring.pgp` de
    `https://tlaniapbx.github.io/tlania-repo/tlania-archive-keyring.pgp`.
 3. Compruebe la huella de la clave, la firma y la suma (abajo).

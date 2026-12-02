@@ -43,10 +43,10 @@ Paquetes de la ISO `tlania-0.1.0-alpha.3-amd64.iso` según `packages.tsv`:
 
 | Origen | Paquetes |
 |---|---|
-| `debian` | 908 |
-| `debian-security` | 31 |
-| `tlania` | 38 |
-| Total | 977 |
+| `debian` | 932 |
+| `debian-security` | 35 |
+| `tlania` | 39 |
+| Total | 1006 |
 
 | Componente | Paquete | Versión | Origen |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Paquetes de la ISO `tlania-0.1.0-alpha.3-amd64.iso` según `packages.tsv`:
 | Imagen base de Debian | netinst | `debian-13.8.0-amd64-netinst.iso` | — |
 | Snapshot de Debian | — | snapshot.debian.org 20261123T160000Z, trixie Release Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Release Mon, 23 Nov 2026 15:45:44 UTC | — |
 
-Salidas del sistema instalado (ejecución `qemu-uefi-release-iso-2`):
+Salidas del sistema instalado (ejecución `pve-vm205-card`):
 
 | Comando | Salida |
 |---|---|
@@ -383,10 +383,19 @@ de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`]
 
 | Archivo | SHA-256 |
 |---|---|
-| `tlania-0.1.0-alpha.3-amd64.iso` | `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733` |
+| `tlania-0.1.0-alpha.3-amd64.iso` (1 505 886 208 bytes) | `12bfd971184f7f9c165fb8f62498780051e7e97b1e99f3915ebe8f8d64d4d6f6` |
 
 Descarga: `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`. Junto a la ISO se publican `SHA256SUMS` y su firma separada
 `SHA256SUMS.asc`. Repositorio APT: `https://tlaniapbx.github.io/tlania-repo/debian`.
+
+### Esta ISO frente a la primera publicación de la alpha.3
+
+La ISO de esta página **sustituye** a la primera que se publicó con la etiqueta `v0.1.0-alpha.3` (suma SHA-256 `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733`, 977 paquetes). Conserva el nombre y la versión; cambia su contenido y, por tanto, su suma. Quien ya haya descargado la anterior debe volver a descargar y a verificar.
+
+- **DAHDI incluido.** Se instala el paquete `tlania-dahdi` (versión `0.1.0~alpha3`, en el repositorio `tlania-release`), que arrastra `dahdi-dkms`, `dahdi-linux`, `dahdi`, `linux-headers-amd64` y `tlania-asterisk-dahdi`. La ISO lleva `dkms` y las cabeceras del kernel, así que el módulo se compila **sin conexión** durante la instalación. El paquete deja cargados los módulos, una unidad `tlania-dahdi.service` ordenada antes de Asterisk y un `chan_dahdi.conf` mínimo (solo si no existe uno). La unidad termina bien aunque no haya tarjeta. `libss7` y `libopenr2` no hacen falta.
+- **Tamaño y contenido.** 1 505 886 208 bytes y 1006 paquetes (39 de Tlania, 932 de Debian, 35 de seguridad), 29 más que la primera, sin ninguno menos.
+- **Comprobado con una tarjeta.** Instalación atendida en una VM de Proxmox con una Digium Wildcard TDM410 asignada: sistema `running`, 0 unidades fallidas, `dahdi_scan` con el span 1 activo, alarmas `OK` y 4 puertos FXO, y 4 canales FXS Kewlstart en Asterisk; igual tras reiniciar. No se hizo ninguna llamada ni se descolgó hacia una línea telefónica (K6).
+- **Procedencia.** Esta ISO se construyó con el código de la rama `release/alpha3-dahdi` de `tlania-distro` (commits de la ISO `4da2fbf` y `b64e830`) y con el paquete `tlania-dahdi` de la rama `feat/tlania-dahdi` de `tlania-release` (commit `32404e5`), ambos **posteriores** a la etiqueta `v0.1.0-alpha.3`. La etiqueta **no se movió**: sigue en el commit `fa97c0ac11`. El paquete `tlania-release` `0.1.0~alpha3` tiene ahora bytes distintos de los de la primera publicación, y el árbol APT de `tlania-repo` incluye `tlania-dahdi`. La ISO anterior se conserva aparte como sustituida.
 
 Clave de firma de Tlania (`SHA256SUMS.asc`, paquetes y repositorio):
 
