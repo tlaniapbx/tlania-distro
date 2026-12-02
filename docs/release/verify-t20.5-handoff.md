@@ -2,41 +2,43 @@
 SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
-# T20.5 verifier handoff: final audits before the repositories go public
+# Entrega al verificador: auditorías finales antes de hacer públicos los repositorios
 
-This file is the brief for the independent verifier of T20.5
-(`odd/tasks/tlania-debian13/phase-20-publication.md`, T20.5d, Risk item 2: a missed value cannot be
-taken back once the repositories are public). The orchestrator launches the verifier with the prompt in
-section 1 and nothing else. The verifier is read-only: it never writes to a repository, never
-pushes, never changes a visibility, never deletes a run, and never touches the lab. It works on fresh
-clones made for the verification and reports counts and dispositions, not the audited values.
+Este archivo es la guía de trabajo del verificador independiente de la auditoría previa a la
+publicación (riesgo principal: un valor que se pasa por alto no se puede recuperar una vez que los
+repositorios son públicos). Quien coordina lanza al verificador con el prompt de la sección 1 y nada
+más. El verificador es de solo lectura: nunca escribe en un repositorio, nunca empuja cambios, nunca
+cambia una visibilidad, nunca borra una ejecución y nunca toca el laboratorio. Trabaja sobre clones
+nuevos hechos para la verificación e informa conteos y disposiciones, no los valores
+auditados.
 
-Specs: S4, S11, S14, S16. Source of the commands: `docs/release/audit-0.1.0-alpha.3.md`, section
-"Method (repeatable)". No address, host name, token or personal name appears here; the term and
-allow lists live outside every repository (`$AUDIT_DIR`).
+Origen de los comandos: `docs/release/audit-0.1.0-alpha.3.md`, sección «Método (repetible)». En este
+archivo no aparece ninguna dirección, nombre de host, token ni nombre de persona; las listas de
+términos y de excepciones viven fuera de todo repositorio (`$AUDIT_DIR`).
 
-## 0. What is verified and what is expected to fail today
+## 0. Qué se verifica y qué se espera que falle hoy
 
-| Check | Command family | Expected today |
+| Verificación | Familia de comandos | Resultado esperado hoy |
 |---|---|---|
-| Tips and history of the 23 repositories contain no value from the term list | `tools/audit-personal-data.sh --rev`, `--history`, `--objects` | Fails until the open decisions below are applied |
-| Commit and tag metadata carry only the project identity and upstream authors | `git log --all --format=...`, annotated tags | Waits for decision O1 (the identity that stays public) |
-| Binary and captured content reviewed | `git log --all --diff-filter=A --name-only`, image blob scan | Re-listing needed after the latest commits |
-| Captured directories reviewed file by file | `docs/baseline/**`, `docs/proxmox-lab.md` and the others in the audit report | Dispositions are still proposals |
-| Outside-git side (runs, artifacts, releases, keys, secrets, hooks) | read-only `gh api` counters | 695 runs, 62 artifacts, 1 release, 8 deploy keys and 168 secrets on 2026-11-29 |
-| Three license gates | `tools/legal/coherence.py`, `tools/legal/licenses_table_test.sh`, `rename/gate/no_issabel_test.sh` | Green on the branches that carry the fixes; green on `main` after the merges |
-| Approved reference list equals the remote | `git ls-remote` against the list in `docs/release/u7-go-public.md` | Waits for the per-reference decision |
+| Las puntas y el historial de los 23 repositorios no contienen ningún valor de la lista de términos | `tools/audit-personal-data.sh --rev`, `--history`, `--objects` | Falla hasta que se apliquen las decisiones abiertas de abajo |
+| Los metadatos de commits y etiquetas llevan solo la identidad del proyecto y a los autores originales | `git log --all --format=...`, etiquetas anotadas | Espera la decisión O1 (la identidad que queda pública) |
+| Contenido binario y capturado revisado | `git log --all --diff-filter=A --name-only`, escaneo de blobs de imagen | Hay que volver a listarlo después de los últimos commits |
+| Directorios de capturas revisados archivo por archivo | `docs/baseline/**`, `docs/proxmox-lab.md` y los demás del informe de auditoría | Las disposiciones siguen siendo propuestas |
+| Lado externo a git (ejecuciones, artefactos, publicaciones, claves, secretos, hooks) | contadores `gh api` de solo lectura | 695 ejecuciones, 62 artefactos, 1 publicación, 8 claves de despliegue y 168 secretos el 2026-11-29 |
+| Tres puertas de licencias | `tools/legal/coherence.py`, `tools/legal/licenses_table_test.sh`, `rename/gate/no_issabel_test.sh` | En verde en las ramas que llevan las correcciones; en verde en `main` después de integrarlas |
+| La lista de referencias aprobada es igual al remoto | `git ls-remote` contra la lista de `docs/release/u7-go-public.md` | Espera la decisión por cada referencia |
 
-Open decisions that must be applied before a clean result is possible (all user-owned, see
-`docs/release/u7-go-public.md`): O1 (identity), O4 (allow list, proposal not applied), the lab
-directory name in tlania-distro (12 lines), the disposition of every reference that carries lab values,
-and what of `odd/` is published. A verifier run before they are applied is useful only to confirm
-the counts; it must say so and not report a pass.
+Decisiones abiertas que deben aplicarse antes de que un resultado limpio sea posible (todas
+corresponden al usuario; ver `docs/release/u7-go-public.md`): O1 (identidad), O4 (lista de
+excepciones, propuesta no aplicada), el nombre del directorio del laboratorio en tlania-distro (12
+líneas), la disposición de cada referencia que lleva valores del laboratorio y qué contenido de
+`odd/` se publica. Una ejecución del verificador antes de que se apliquen sirve solo para confirmar
+los conteos; debe decirlo y no informar un resultado aprobado.
 
-## 1. Launch prompt (fill the three `<...>` values)
+## 1. Prompt de lanzamiento (complete los tres valores `<...>`)
 
 ```
-You are the independent verifier of T20.5 for Tlania 0.1.0 alpha.
+You are the independent verifier of the pre-publication personal-data audit for Tlania 0.1.0 alpha.
 Read docs/release/verify-t20.5-handoff.md in <tlania-distro clone> and follow it exactly.
 Working directory for fresh clones: <scratch dir outside every repository>.
 Audit files (terms, allow list): <$AUDIT_DIR>; read them only through the audit script, never print them.
@@ -44,58 +46,66 @@ Return: one verdict per check of section 0 (PASS, FAIL or BLOCKED-BY-DECISION), 
 and the exact command lines you ran. Do not print, quote or summarise any value that matches a term.
 ```
 
-## 2. Rules for the verifier
+El prompt se conserva en inglés, tal como se entrega al verificador.
 
-- Fresh clones of the 23 repositories from the remote under test, made for this run. Do not reuse the
-  orchestrator's clones.
-- GitHub access is read-only `gh api` calls with a read-only credential supplied through the
-  environment for the run. Never print the credential, never put it in an argument, never store it.
-- The audit script prints counts per repository and a finding class; a finding is reviewed by
-  disposition (allowed with a reason, replaced by a placeholder, or kept private), never copied into
-  the report.
-- Nothing in the report may contain a lab address, a host name, a path under a personal directory,
-  a token, a phone number or a person's name. Use the placeholders `<lab-host>`, `<reference-vm>`,
-  `<production-pbx>`, `<gateway>`, `<lab-vm-N>`, `<did>`, `<phone>`, `<home>`.
-- If a command cannot run (missing tool, no access), report BLOCKED with the reason; do not infer a
-  result.
+## 2. Reglas para el verificador
 
-## 3. Probe commands
+- Clones nuevos de los 23 repositorios desde el remoto bajo prueba, hechos para esta ejecución. No se
+  reutilizan los clones de quien coordina.
+- El acceso a GitHub son llamadas `gh api` de solo lectura, con una credencial de solo lectura
+  entregada por el entorno durante la ejecución. Nunca se imprime la credencial, nunca se pone en un
+  argumento y nunca se guarda.
+- El script de auditoría imprime conteos por repositorio y una clase de hallazgo; cada hallazgo se
+  revisa por su disposición (permitido con un motivo, sustituido por un marcador de posición o
+  mantenido en privado) y nunca se copia al informe.
+- Nada del informe puede contener una dirección del laboratorio, un nombre de host, una ruta dentro
+  de un directorio personal, un token, un número de teléfono ni el nombre de una persona. Se usan los
+  marcadores `<lab-host>`, `<reference-vm>`, `<production-pbx>`, `<gateway>`, `<lab-vm-N>`, `<did>`,
+  `<phone>`, `<home>`.
+- Si un comando no puede ejecutarse (falta una herramienta, no hay acceso), se informa BLOCKED con el
+  motivo; no se infiere un resultado.
 
-Run from the workspace root, with `$AUDIT_DIR/audit-terms.txt` and `$AUDIT_DIR/audit-allow.txt`.
+## 3. Comandos de sondeo
 
-1. Refs: `git for-each-ref refs/heads refs/tags refs/remotes/origin` in each fresh clone. Deduplicate
-   the tips by tree.
-2. Tips: `tools/audit-personal-data.sh --rev <repo>/.git <tree> --terms ... --allow ... --label <repo>`
-   for each distinct tree.
-3. History: `tools/audit-personal-data.sh --history <repo>/.git --terms ... --allow ... --label <repo>`
-   (every line added in `git log --all -p`).
-4. Objects: `tools/audit-personal-data.sh --objects <repo>/.git --terms ... --label <repo>`
-   (every stored object). Also write `git log --all --format='COMMIT %h%n%B'` and
-   `git for-each-ref refs/tags --format='%(contents)'` to a scratch directory and scan it with `--tree`.
-5. Without the allow list: repeat 2 and 3 for tlania-distro, tlaniaPBX, tlania-packetbl and
-   tlania-security, to count every private-range address in the directories under review.
-6. Origin: attribute each history finding to the author of the commit that added it; a value is "own"
-   when no upstream commit added it.
-7. Metadata: `git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u` and the tagger of every annotated
-   tag, matched against the terms. Report counts only.
-8. Binaries: `git log --all --diff-filter=A --name-only` filtered by
-   `png|jpg|jpeg|pcap|sql|tar|gz|tgz|db|sqlite|log|wav`, and every image blob in
-   `git rev-list --all --objects` checked for metadata chunks (`tEXt|iTXt|zTXt|eXIf|XMP`), personal
-   directory paths and term matches.
-9. GitHub side (read-only): per repository `repos/{r}` (visibility, wiki, pages, homepage, forks),
-   `actions/runs`, `actions/artifacts`, `issues?state=all`, `pulls?state=all`, `releases`, `keys`,
-   `actions/secrets` (names only), `hooks`, `environments`. Scan the descriptions and the release body.
-10. License gates: `python3 -I tools/legal/coherence.py <workspace>`, `bash tools/legal/licenses_table_test.sh`
-    with `LICENSES_WORKSPACE=<workspace> LICENSES_REF=origin/main LICENSES_REQUIRE=1`, and
+Se ejecutan desde la raíz del espacio de trabajo, con `$AUDIT_DIR/audit-terms.txt` y
+`$AUDIT_DIR/audit-allow.txt`.
+
+1. Referencias: `git for-each-ref refs/heads refs/tags refs/remotes/origin` en cada clon nuevo.
+   Se deduplican las puntas por árbol.
+2. Puntas: `tools/audit-personal-data.sh --rev <repo>/.git <tree> --terms ... --allow ... --label <repo>`
+   para cada árbol distinto.
+3. Historial: `tools/audit-personal-data.sh --history <repo>/.git --terms ... --allow ... --label <repo>`
+   (cada línea agregada en `git log --all -p`).
+4. Objetos: `tools/audit-personal-data.sh --objects <repo>/.git --terms ... --label <repo>`
+   (cada objeto almacenado). Además se escriben `git log --all --format='COMMIT %h%n%B'` y
+   `git for-each-ref refs/tags --format='%(contents)'` en un directorio temporal y se escanean con `--tree`.
+5. Sin la lista de excepciones: se repiten 2 y 3 para tlania-distro, tlaniaPBX, tlania-packetbl y
+   tlania-security, para contar cada dirección de rango privado en los directorios bajo revisión.
+6. Origen: cada hallazgo del historial se atribuye al autor del commit que lo agregó; un valor es
+   «propio» cuando ningún commit original lo agregó.
+7. Metadatos: `git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u` y el autor de cada etiqueta
+   anotada, comparados con los términos. Solo se informan conteos.
+8. Binarios: `git log --all --diff-filter=A --name-only` filtrado por
+   `png|jpg|jpeg|pcap|sql|tar|gz|tgz|db|sqlite|log|wav`, y cada blob de imagen de
+   `git rev-list --all --objects` revisado en busca de bloques de metadatos (`tEXt|iTXt|zTXt|eXIf|XMP`),
+   rutas de directorios personales y coincidencias con los términos.
+9. Lado de GitHub (solo lectura): por repositorio `repos/{r}` (visibilidad, wiki, pages, página
+   principal, bifurcaciones), `actions/runs`, `actions/artifacts`, `issues?state=all`,
+   `pulls?state=all`, `releases`, `keys`, `actions/secrets` (solo nombres), `hooks`, `environments`.
+   Se escanean las descripciones y el cuerpo de la publicación.
+10. Puertas de licencias: `python3 -I tools/legal/coherence.py <workspace>`,
+    `bash tools/legal/licenses_table_test.sh` con
+    `LICENSES_WORKSPACE=<workspace> LICENSES_REF=origin/main LICENSES_REQUIRE=1`, y
     `bash rename/gate/no_issabel_test.sh`.
-11. Approved references: `git ls-remote <remote>` of each repository compared with the approved list in
-    `docs/release/u7-go-public.md`.
+11. Referencias aprobadas: `git ls-remote <remote>` de cada repositorio comparado con la lista aprobada
+    de `docs/release/u7-go-public.md`.
 
-## 4. Verdict and correction
+## 4. Veredicto y corrección
 
-- One verdict per check of section 0, with the commands and counts that support it.
-- Blockers get one correction batch by the orchestrator that fixes every reported blocker, then one
-  recheck limited to those blockers. A new finding after that is reported as a follow-up, not as a new
-  full sweep. Blockers still open become one decision for the user.
-- The probe forms that found something are added as regression tests in the responsible repository
-  (RED first), and the report is attached to the Log of the plan index.
+- Un veredicto por cada verificación de la sección 0, con los comandos y conteos que lo respaldan.
+- Los bloqueos reciben un único lote de correcciones por parte de quien coordina, que corrige todos los
+  bloqueos informados, y después una única revisión limitada a esos bloqueos. Un hallazgo nuevo
+  posterior se informa como seguimiento, no como un nuevo barrido completo. Los bloqueos que sigan
+  abiertos se convierten en una decisión para el usuario.
+- Las formas de sondeo que encontraron algo se agregan como pruebas de regresión en el repositorio
+  responsable (primero en rojo), y el informe se adjunta al registro de decisiones del proyecto.
