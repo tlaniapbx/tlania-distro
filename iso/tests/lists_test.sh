@@ -6,7 +6,8 @@
 # shellcheck disable=SC2015  # ok/bad always return 0
 # lists_test.sh: the installer package lists and names (T17.1a, T17.2).
 #   bash iso/tests/lists_test.sh
-# 1. every name in iso/packages/*.list exists in trixie (main or non-free-firmware, amd64),
+# 1. every name in iso/packages/*.list exists in trixie (main or non-free-firmware, amd64), except the
+#    Tlania packages named in tlania_own (tlania-dahdi),
 #    checked with apt-cache in an unprivileged apt tree (needs network to deb.debian.org;
 #    TLANIA_TEST_OFFLINE=1 skips this part and says so);
 # 2. no component (pre-rename) name in the installer scripts: iso/ and netinstall/, except
@@ -36,8 +37,13 @@ else
     printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' \
         > "$r/etc/apt/sources.list.d/debian.sources"
     if APT_CONFIG=$r/apt.conf apt-get -qq update > "$W/update.log" 2>&1; then
+        # names that Tlania publishes itself (binary packages of the tlania-release source) are
+        # not in Debian: they are listed here one by one, so a mistyped Debian name still fails
+        tlania_own=" tlania-dahdi "
         for n in $names; do
-            if APT_CONFIG=$r/apt.conf apt-cache show --no-all-versions "$n" 2>/dev/null | grep -q "^Package: $n$"; then
+            if [[ $tlania_own == *" $n "* ]]; then
+                ok "Tlania package, not looked up in trixie: $n"
+            elif APT_CONFIG=$r/apt.conf apt-cache show --no-all-versions "$n" 2>/dev/null | grep -q "^Package: $n$"; then
                 ok "in trixie: $n"
             else bad "not in trixie: $n"; fi
         done
