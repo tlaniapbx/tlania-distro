@@ -14,9 +14,7 @@ Menú: **Seguridad ▸ Auditoría**
 
 Registro de los accesos a la interfaz web: quién entró, cuándo y qué páginas visitó. Sirve para detectar accesos que no reconoces.
 
-![Figura 1. Auditoría](img/ui/seguridad/01-auditoria.png)
-
-*Figura 1. Auditoría.*
+![Auditoría](../img/ui/seguridad/01-auditoria.png)
 
 1. **Muestra u oculta el filtro por fecha, tipo y usuario.**
 2. **Descarga el registro de auditoría.**
@@ -33,9 +31,7 @@ Menú: **Seguridad ▸ Claves Débiles**
 
 Revisa las extensiones y los usuarios de la central y señala los que usan una contraseña débil, fácil de adivinar.
 
-![Figura 2. Claves débiles](img/ui/seguridad/02-claves-debiles.png)
-
-*Figura 2. Claves débiles.*
+![Claves débiles](../img/ui/seguridad/02-claves-debiles.png)
 
 1. **Filtra la lista.**
 2. **Descarga la lista de extensiones con clave débil.**
@@ -51,9 +47,7 @@ Menú: **Seguridad ▸ Configuraciones Avanzadas**
 
 Opciones de seguridad que cambian la forma de acceder a la central y la contraseña de la base de datos y de la administración web.
 
-![Figura 3. Configuraciones avanzadas](img/ui/seguridad/03-configuraciones-avanzadas.png)
-
-*Figura 3. Configuraciones avanzadas.*
+![Configuraciones avanzadas](../img/ui/seguridad/03-configuraciones-avanzadas.png)
 
 1. **Guarda los cambios de esta página.**
 2. **Habilita el acceso directo y las llamadas SIP anónimas.**
@@ -70,9 +64,7 @@ Menú: **Seguridad ▸ Certificado HTTPS**
 
 Solicita y renueva el certificado HTTPS de la central con Let's Encrypt.
 
-![Figura 4. Certificado HTTPS (Let's Encrypt)](img/ui/seguridad/04-certificado-https.png)
-
-*Figura 4. Certificado HTTPS (Let's Encrypt).*
+![Certificado HTTPS (Let's Encrypt)](../img/ui/seguridad/04-certificado-https.png)
 
 1. **Aviso: se debe entrar por un nombre de dominio válido, no por la dirección IP.**
 
@@ -86,9 +78,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Reglas del Cortafuegos**
 
 Lista de reglas del cortafuegos que filtran el tráfico de la central: qué se acepta, qué se descarta y desde dónde.
 
-![Figura 5. Reglas del cortafuegos](img/ui/seguridad/05-reglas-cortafuegos.png)
-
-*Figura 5. Reglas del cortafuegos.*
+![Reglas del cortafuegos](../img/ui/seguridad/05-reglas-cortafuegos.png)
 
 1. **Borra las reglas marcadas.**
 2. **Apaga o enciende el cortafuegos completo.**
@@ -107,9 +97,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Reglas del Cortafuegos ▸ Nueva Regla**
 
 Formulario para crear o editar una regla del cortafuegos.
 
-![Figura 6. Nueva regla](img/ui/seguridad/06-regla-nueva.png)
-
-*Figura 6. Nueva regla.*
+![Nueva regla](../img/ui/seguridad/06-regla-nueva.png)
 
 1. **Sentido del tráfico: entrada, salida o a través.**
 2. **Interfaz de entrada.**
@@ -130,9 +118,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Definir Puertos**
 
 Define puertos con nombre (por ejemplo HTTP, SIP o un rango de RTP) para usarlos después en las reglas.
 
-![Figura 7. Definir puertos](img/ui/seguridad/07-definir-puertos.png)
-
-*Figura 7. Definir puertos.*
+![Definir puertos](../img/ui/seguridad/07-definir-puertos.png)
 
 1. **Define un puerto o un rango con nombre.**
 2. **Elimina los puertos marcados.**
@@ -150,9 +136,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Definir Puertos ▸ Definir Puerto**
 
 Formulario para definir un puerto o un rango de puertos.
 
-![Figura 8. Definir un puerto](img/ui/seguridad/08-puerto-nuevo.png)
-
-*Figura 8. Definir un puerto.*
+![Definir un puerto](../img/ui/seguridad/08-puerto-nuevo.png)
 
 1. **Nombre del puerto.**
 2. **Puerto o inicio del rango.**
@@ -171,9 +155,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Lista Blanca**
 
 Direcciones IP que el cortafuegos nunca bloquea.
 
-![Figura 9. Lista blanca](img/ui/seguridad/09-lista-blanca.png)
-
-*Figura 9. Lista blanca.*
+![Lista blanca](../img/ui/seguridad/09-lista-blanca.png)
 
 1. **Agrega una dirección IP que el cortafuegos nunca bloquea.**
 2. **Quita las direcciones marcadas.**
@@ -189,9 +171,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Lista Blanca ▸ Agregar**
 
 Formulario para agregar una dirección a la lista blanca.
 
-![Figura 10. Agregar una dirección a la lista blanca](img/ui/seguridad/10-ip-nueva.png)
-
-*Figura 10. Agregar una dirección a la lista blanca.*
+![Agregar una dirección a la lista blanca](../img/ui/seguridad/10-ip-nueva.png)
 
 1. **Dirección IP que se debe permitir siempre.**
 2. **Nota para recordar el motivo.**
@@ -208,9 +188,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Interfaces Golpeo de Puertos**
 
 El golpeo de puertos (port knocking) oculta un puerto hasta que el usuario toca una secuencia previa. Esta página lista las interfaces donde está activo.
 
-![Figura 11. Interfaces del golpeo de puertos](img/ui/seguridad/11-golpeo-interfaces.png)
-
-*Figura 11. Interfaces del golpeo de puertos.*
+![Interfaces del golpeo de puertos](../img/ui/seguridad/11-golpeo-interfaces.png)
 
 1. **Quita la protección de la interfaz marcada.**
 2. **Interfaz, protección y puerto que se debe tocar.**
@@ -225,9 +203,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Usuarios Golpeo de Puertos**
 
 Usuarios autorizados para abrir puertos mediante golpeo de puertos.
 
-![Figura 12. Usuarios del golpeo de puertos](img/ui/seguridad/12-golpeo-usuarios.png)
-
-*Figura 12. Usuarios del golpeo de puertos.*
+![Usuarios del golpeo de puertos](../img/ui/seguridad/12-golpeo-usuarios.png)
 
 1. **Revoca las autorizaciones marcadas.**
 2. **Autoriza a un usuario nuevo.**
@@ -241,9 +217,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Usuarios Golpeo de Puertos ▸ Autorizar 
 
 Formulario para autorizar a un usuario y elegir los puertos que puede abrir.
 
-![Figura 13. Autorizar un usuario](img/ui/seguridad/13-golpeo-usuario-nuevo.png)
-
-*Figura 13. Autorizar un usuario.*
+![Autorizar un usuario](../img/ui/seguridad/13-golpeo-usuario-nuevo.png)
 
 1. **Marca cada puerto que el usuario puede abrir.**
 2. **Aplica los cambios.**
@@ -258,9 +232,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ GeoIP KEY**
 
 Guarda la clave de licencia de MaxMind que usan las reglas por país y el mapa de GeoIP.
 
-![Figura 14. Clave de GeoIP](img/ui/seguridad/14-geoip-clave.png)
-
-*Figura 14. Clave de GeoIP.*
+![Clave de GeoIP](../img/ui/seguridad/14-geoip-clave.png)
 
 1. **License Key de MaxMind.**
 2. **Guarda la clave.**
@@ -273,9 +245,7 @@ Menú: **Seguridad ▸ Cortafuegos ▸ Mapa GeoIP**
 
 Mapa de los países desde los que llegan conexiones a la central.
 
-![Figura 15. Mapa de GeoIP](img/ui/seguridad/15-geoip-mapa.png)
-
-*Figura 15. Mapa de GeoIP.*
+![Mapa de GeoIP](../img/ui/seguridad/15-geoip-mapa.png)
 
 1. **La página no muestra ningún mapa.**
 
@@ -289,9 +259,7 @@ Menú: **Seguridad ▸ Fail2Ban ▸ Administrador**
 
 Fail2Ban bloquea durante un tiempo las direcciones que fallan demasiadas veces al entrar. Esta página administra sus cárceles (jails).
 
-![Figura 16. Administrador de Fail2Ban](img/ui/seguridad/16-fail2ban-administrador.png)
-
-*Figura 16. Administrador de Fail2Ban.*
+![Administrador de Fail2Ban](../img/ui/seguridad/16-fail2ban-administrador.png)
 
 1. **Apaga o enciende Fail2Ban.**
 2. **Cárcel, intentos fallidos, tiempo de bloqueo, lista blanca y estado.**
@@ -307,9 +275,7 @@ Menú: **Seguridad ▸ Fail2Ban ▸ Administrador ▸ Ver**
 
 Detalle de una cárcel de Fail2Ban.
 
-![Figura 17. Detalle de una cárcel de Fail2Ban](img/ui/seguridad/18-fail2ban-carcel.png)
-
-*Figura 17. Detalle de una cárcel de Fail2Ban.*
+![Detalle de una cárcel de Fail2Ban](../img/ui/seguridad/18-fail2ban-carcel.png)
 
 1. **Número de intentos fallidos antes de bloquear.**
 2. **Horas que dura el bloqueo.**
@@ -327,9 +293,7 @@ Menú: **Seguridad ▸ Fail2Ban ▸ IPs Bloqueadas**
 
 Direcciones que Fail2Ban tiene bloqueadas en este momento.
 
-![Figura 18. IPs bloqueadas](img/ui/seguridad/17-fail2ban-bloqueadas.png)
-
-*Figura 18. IPs bloqueadas.*
+![IPs bloqueadas](../img/ui/seguridad/17-fail2ban-bloqueadas.png)
 
 1. **Desbloquea las direcciones marcadas.**
 2. **Cárcel, dirección y país de cada IP bloqueada.**
