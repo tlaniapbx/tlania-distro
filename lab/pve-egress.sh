@@ -3,39 +3,39 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# DNS egress check of an installed lab guest during the battery (T19.3, the T3.13 check).
+# Verificación de salida DNS de un invitado de laboratorio instalado durante la batería.
 #
 #   lab/pve-egress.sh VMID --run-dir DIR [--suites "battery"]
 #                     [--stages "setup 00 01 02 03 04 05 06 11 10 09"] [--allow FILE]
 #                     [--tests-ref REF]
-#   lab/pve-egress.sh --print-sniffer      the guest program (below), for review
+#   lab/pve-egress.sh --print-sniffer      el programa del invitado (abajo), para revisión
 #
-# DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
-# --snapshot installed). Steps:
-#   1 guard     VMID 200-249 (lab_vmid_ok) and every usage check, before any call
-#   2 work dir  DIR/egress/ (0700, must not exist; DIR/egress.txt must not exist either) gets a
-#               copy of the run directory's inputs, as lab/pve-battery.sh makes a pass directory
-#   3 rollback  owner tag, rollback to `installed`, start, guest agent, guest IPv4 (kept in a
-#               variable, never printed), SSH with the run key
-#   4 capture   on the guest, never on the host bridge (so no other VM's traffic is seen and no
-#               new credential is needed): a python3 AF_PACKET sniffer (root) writes one line
-#               per outgoing DNS query (UDP/TCP port 53, IPv4/IPv6, every interface) in the
-#               `tcpdump -n` text form; the run waits for its `# ready` line, then makes the
-#               control query start.tlania-egress-control.invalid
-#   5 battery   SSH tunnel 127.0.0.1:(28000+VMID), lab/qemu-iso-stages.sh --run-dir DIR/egress
-#               --stages SUITES --battery STAGES with PSTN=0; --tests-ref REF (default
-#               TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the battery at debian13) takes
-#               every suite from that revision (the rc tag)
-#   6 report    control query end.tlania-egress-control.invalid, sniffer stopped, capture
-#               fetched (DIR/egress/dns-capture.txt), names extracted with fz_dns_names
-#               (DIR/egress/dns-names.txt), compared with FILE through fz_egress_check
-#               (default lab/egress-allow-t19.3.txt), VM stopped
-# DIR/egress.txt: `vmid N`, `snapshot installed`, the `tests-ref REF tlania-distro SHA ...` line
-# and the battery lines of DIR/egress/stages.txt, both control queries
-# (seen|missing), `name NAME allowed|own-host|OUTSIDE` per queried name (private reverse
-# lookups are only counted: they carry lab addresses), `outside N`, `result PASS|FAIL`.
-# PASS = both control queries captured and no name outside the list. Exit 0 on PASS with a
-# green battery, 1 otherwise (FAIL, a red battery or a failed lab step), 2 on a usage error.
+# DIR es el directorio de ejecución de la instalación (lab/iso-answers.sh, luego lab/pve-iso-install.sh
+# --snapshot installed). Pasos:
+#   1 guard     VMID 200-249 (lab_vmid_ok) y toda verificación de uso, antes de cualquier llamada
+#   2 work dir  DIR/egress/ (0700, no debe existir; DIR/egress.txt tampoco debe existir) recibe una
+#               copia de las entradas del directorio de ejecución, como lab/pve-battery.sh crea un directorio de pasada
+#   3 rollback  etiqueta de propietario, reversión a `installed`, inicio, agente de invitado, IPv4 del invitado (guardada en una
+#               variable, nunca impresa), SSH con la llave de la ejecución
+#   4 capture   en el invitado, nunca en el puente del host (así no se ve el tráfico de otra VM y no se
+#               necesita ninguna credencial nueva): un sniffer python3 AF_PACKET (root) escribe una línea
+#               por cada consulta DNS saliente (puerto UDP/TCP 53, IPv4/IPv6, todas las interfaces) en la
+#               forma de texto de `tcpdump -n`; la ejecución espera su línea `# ready`, y luego hace la
+#               consulta de control start.tlania-egress-control.invalid
+#   5 battery   túnel SSH 127.0.0.1:(28000+VMID), lab/qemu-iso-stages.sh --run-dir DIR/egress
+#               --stages SUITES --battery STAGES con PSTN=0; --tests-ref REF (por omisión
+#               TLANIA_TESTS_REF; sin definir: las suites GUI en HEAD, la batería en debian13) toma
+#               cada suite de esa revisión (la etiqueta rc)
+#   6 report    consulta de control end.tlania-egress-control.invalid, sniffer detenido, captura
+#               descargada (DIR/egress/dns-capture.txt), nombres extraídos con fz_dns_names
+#               (DIR/egress/dns-names.txt), comparados con FILE mediante fz_egress_check
+#               (por omisión lab/egress-allow-t19.3.txt), VM detenida
+# DIR/egress.txt: `vmid N`, `snapshot installed`, la línea `tests-ref REF tlania-distro SHA ...`
+# y las líneas de batería de DIR/egress/stages.txt, ambas consultas de control
+# (seen|missing), `name NAME allowed|own-host|OUTSIDE` por nombre consultado (las búsquedas inversas
+# privadas solo se cuentan: llevan direcciones del laboratorio), `outside N`, `result PASS|FAIL`.
+# PASS = ambas consultas de control capturadas y ningún nombre fuera de la lista. Sale con 0 ante PASS con una
+# batería en verde, 1 en otro caso (FAIL, una batería en roja o un paso de laboratorio fallido), 2 ante un error de uso.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -213,7 +213,7 @@ trap 'exit 129' HUP
 
 sshkey=(-i "$P/id_ed25519" -o UserKnownHostsFile="$P/known_hosts" -o StrictHostKeyChecking=accept-new
         -o BatchMode=yes -o LogLevel=ERROR)
-# guest CMD: one remote command; ssh's own errors would name the guest address: discarded
+# guest CMD: un comando remoto; los errores propios de ssh nombrarían la dirección del invitado: se descartan
 guest() { ssh "${sshkey[@]}" -o ConnectTimeout=10 "root@$addr" "$1" 2>/dev/null; }
 
 head_lines() {
@@ -223,7 +223,7 @@ head_lines() {
     echo "suites $suites battery-stages $stages"
     echo "allow $(basename "$allow")"
 }
-# red NOTE: a lab step failed before the capture could be judged
+# red NOTE: un paso de laboratorio falló antes de que la captura pudiera juzgarse
 red() {
     log "$1"
     close_tunnel
@@ -251,7 +251,7 @@ until guest true </dev/null >/dev/null; do
     sleep 10; waited=$((waited + 10))
 done
 
-# the capture: started and proven before the battery
+# la captura: iniciada y comprobada antes de la batería
 print_sniffer | guest "umask 077 && mkdir -p $GD && cat > $GD/sniff.py" || red "capture did not start (upload)"
 guest "cd $GD || exit 1; rm -f dns.txt; setsid nohup python3 sniff.py dns.txt > sniff.log 2>&1 < /dev/null & echo \$! > $GD/sniff.pid" </dev/null ||
     red "capture did not start (launch)"
@@ -288,13 +288,13 @@ guest "kill \$(cat $GD/sniff.pid) 2>/dev/null; true" </dev/null || true
 guest "cat $GD/dns.txt" </dev/null > "$P/dns-capture.txt" || red "capture could not be fetched"
 stop_vm || log "stop failed"
 
-# names: fz_dns_names (the from-zero / T3.13 reader) plus query types it does not list
+# nombres: fz_dns_names (el lector de from-zero) más los tipos de consulta que no lista
 { fz_dns_names < "$P/dns-capture.txt" || true
   { grep -oE ' TYPE[0-9]+\? [^ ]+' "$P/dns-capture.txt" || true; } | awk '{print $2}' | sed 's/\.$//' |
       tr '[:upper:]' '[:lower:]'
 } | LC_ALL=C sort -u > "$P/dns-names.txt"
 
-# reverse_local NAME: 0 for a reverse lookup of a loopback, private or link-local address
+# reverse_local NAME: 0 para una búsqueda inversa de una dirección de loopback, privada o link-local
 reverse_local() {
     local n=$1 r k o1 o2='' nib='' i
     local -a L
