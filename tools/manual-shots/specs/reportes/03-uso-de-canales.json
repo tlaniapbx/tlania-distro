@@ -1,0 +1,19 @@
+{
+ "id": "03-uso-de-canales",
+ "area": "reportes",
+ "title": "Uso de canales",
+ "url": "/index.php?menu=channelusage",
+ "menu": "Reportes > Uso de Canales",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "canvas",
+   "label": "Gráfica de canales en uso por tipo (Total, DAHDI, SIP, IAX, H323, Local)"
+  },
+  {
+   "selector": "text=PDF",
+   "label": "Descarga la gráfica en PDF"
+  }
+ ],
+ "masks": []
+}

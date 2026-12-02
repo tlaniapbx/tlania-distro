@@ -1,0 +1,53 @@
+{
+ "id": "02-nuevo-evento",
+ "area": "agenda",
+ "title": "Calendario: nuevo evento",
+ "url": "/index.php?menu=calendar",
+ "menu": "Agenda > Calendario > Crear Nuevo Evento",
+ "actions": [
+  {
+   "wait_ms": 1500
+  },
+  {
+   "click": "text=Crear Nuevo Evento"
+  },
+  {
+   "wait_ms": 1200
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "#event",
+   "label": "Nombre del evento"
+  },
+  {
+   "selector": "#description",
+   "label": "Descripción"
+  },
+  {
+   "selector": "input[name=date]",
+   "label": "Inicio"
+  },
+  {
+   "selector": "input[name=to]",
+   "label": "Fin"
+  },
+  {
+   "selector": "text=Color:",
+   "label": "Color del evento"
+  },
+  {
+   "selector": "text=Configure llamadas de recordatorio",
+   "label": "Recordatorio por llamada"
+  },
+  {
+   "selector": "text=Notificar a Invitados por Correo Electrónico",
+   "label": "Notificación por correo a los invitados"
+  },
+  {
+   "selector": "button:has-text('Guardar')",
+   "label": "Guarda el evento"
+  }
+ ],
+ "masks": []
+}

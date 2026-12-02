@@ -1,0 +1,70 @@
+{
+  "id": "01-calendario",
+  "area": "agenda",
+  "title": "Calendario",
+  "image": "agenda/01-calendario.png",
+  "size": [
+    1366,
+    1482
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#calendar_newevent",
+      "label": "Crea un evento",
+      "box": [
+        136,
+        325,
+        178,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": ".ui-datepicker-calendar",
+      "label": "Calendario pequeño para saltar a un día",
+      "box": [
+        113,
+        486,
+        224,
+        146
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Descargar calendario ical",
+      "label": "Exporta el calendario",
+      "box": [
+        120,
+        675,
+        182,
+        19
+      ]
+    },
+    {
+      "number": 4,
+      "selector": ".fc-header",
+      "label": "Vista: mes, semana o día",
+      "box": [
+        361,
+        325,
+        893,
+        43
+      ]
+    },
+    {
+      "number": 5,
+      "selector": ".fc-border-separate",
+      "label": "Cuadrícula del mes",
+      "box": [
+        361,
+        368,
+        893,
+        662
+      ]
+    }
+  ],
+  "url": "/index.php?menu=calendar",
+  "menu": "Agenda > Calendario"
+}

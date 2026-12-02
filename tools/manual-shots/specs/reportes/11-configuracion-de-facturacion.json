@@ -1,0 +1,27 @@
+{
+ "id": "11-configuracion-de-facturacion",
+ "area": "reportes",
+ "title": "Configuración de facturación",
+ "url": "/index.php?menu=billing_setup",
+ "menu": "Reportes > Facturación > Configuración de Facturación",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "input[name=edit_default]",
+   "label": "Edita los valores por omisión"
+  },
+  {
+   "selector": "input[name=default_rate]",
+   "label": "Tarifa por omisión"
+  },
+  {
+   "selector": "input[name=default_rate_offset]",
+   "label": "Tarifa de conexión por omisión"
+  },
+  {
+   "selector": "text=Habilitar para facturar",
+   "label": "Habilita la facturación en una troncal"
+  }
+ ],
+ "masks": []
+}

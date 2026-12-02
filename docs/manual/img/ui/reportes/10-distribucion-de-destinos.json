@@ -1,0 +1,59 @@
+{
+  "id": "10-distribucion-de-destinos",
+  "area": "reportes",
+  "title": "Distribución de destinos",
+  "image": "reportes/10-distribucion-de-destinos.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "table.tabForm input[type=text] >> nth=0",
+      "label": "Fecha de inicio",
+      "box": [
+        182,
+        319,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "table.tabForm input[type=text] >> nth=1",
+      "label": "Fecha de fin",
+      "box": [
+        454,
+        319,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "select[name=criteria]",
+      "label": "Criterio de distribución",
+      "box": [
+        725,
+        319,
+        286,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "input[name=filter]",
+      "label": "Mostrar la distribución",
+      "box": [
+        1037,
+        318,
+        72,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=dest_distribution",
+  "menu": "Reportes > Facturación > Distribución de Destinos"
+}

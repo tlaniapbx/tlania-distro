@@ -1,0 +1,31 @@
+{
+ "id": "03-cuentas",
+ "area": "correo",
+ "title": "Cuentas",
+ "url": "/index.php?menu=email_accounts&domain=1",
+ "menu": "Correo Electrónico > Cuentas",
+ "actions": [
+  {
+   "wait_ms": 1000
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "#domain",
+   "label": "Dominio cuyas cuentas se muestran"
+  },
+  {
+   "selector": "input[name=submit_create_account]",
+   "label": "Crea una cuenta"
+  },
+  {
+   "selector": "text=Exportar Cuentas",
+   "label": "Exporta las cuentas"
+  },
+  {
+   "selector": "table",
+   "label": "Cuentas, uso y cuota"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,35 @@
+{
+ "id": "09-smtp-remoto",
+ "area": "correo",
+ "title": "SMTP remoto",
+ "url": "/index.php?menu=remote_smtp",
+ "menu": "Correo Electrónico > SMTP Remoto",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "input[name=save]",
+   "label": "Guardar"
+  },
+  {
+   "selector": "#SMTP_Server",
+   "label": "Proveedor predefinido"
+  },
+  {
+   "selector": "#relayhost",
+   "label": "Servidor de salida"
+  },
+  {
+   "selector": "#port",
+   "label": "Puerto"
+  },
+  {
+   "selector": "#user",
+   "label": "Usuario"
+  },
+  {
+   "selector": "input[name=password]",
+   "label": "Contraseña"
+  }
+ ],
+ "masks": []
+}

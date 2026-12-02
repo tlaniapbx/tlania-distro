@@ -1,0 +1,81 @@
+{
+  "id": "05-reporte-grafico",
+  "area": "reportes",
+  "title": "Reporte gráfico",
+  "image": "reportes/05-reporte-grafico.png",
+  "size": [
+    1366,
+    2080
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[name=date_from]",
+      "label": "Fecha de inicio",
+      "box": [
+        450,
+        283,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=date_to]",
+      "label": "Fecha de fin",
+      "box": [
+        450,
+        330,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "select[name=classify_by]",
+      "label": "Clasificar por extensión, troncal u otro criterio",
+      "box": [
+        680,
+        283,
+        171,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "input[name=call_to]",
+      "label": "Valor a buscar",
+      "box": [
+        680,
+        330,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "input[name=show]",
+      "label": "Genera la gráfica",
+      "box": [
+        926,
+        329,
+        85,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "canvas >> nth=0",
+      "label": "Gráfica de llamadas entrantes y salientes",
+      "box": [
+        98,
+        394,
+        1165,
+        1165
+      ]
+    }
+  ],
+  "url": "/index.php?menu=graphic_report",
+  "menu": "Reportes > Reporte Gráfico"
+}

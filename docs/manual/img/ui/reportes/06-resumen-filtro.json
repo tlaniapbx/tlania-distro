@@ -1,0 +1,81 @@
+{
+  "id": "06-resumen-filtro",
+  "area": "reportes",
+  "title": "Resumen por extensión: panel de filtro",
+  "image": "reportes/06-resumen-filtro.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#neo-table-filter-button-arrow",
+      "label": "Flecha que abre el filtro (el botón no lo abre)",
+      "box": [
+        201,
+        293,
+        22,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=date_from]",
+      "label": "Fecha de inicio",
+      "box": [
+        197,
+        357,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "input[name=date_to]",
+      "label": "Fecha de fin",
+      "box": [
+        197,
+        435,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "select[name=option_fil]",
+      "label": "Filtrar por",
+      "box": [
+        432,
+        343,
+        106,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "input[name=value_fil]",
+      "label": "Valor",
+      "box": [
+        432,
+        389,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "input[name=show]",
+      "label": "Mostrar",
+      "box": [
+        675,
+        365,
+        85,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=summary_by_extension",
+  "menu": "Reportes > Resumen"
+}

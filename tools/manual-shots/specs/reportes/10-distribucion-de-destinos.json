@@ -1,0 +1,27 @@
+{
+ "id": "10-distribucion-de-destinos",
+ "area": "reportes",
+ "title": "Distribución de destinos",
+ "url": "/index.php?menu=dest_distribution",
+ "menu": "Reportes > Facturación > Distribución de Destinos",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "table.tabForm input[type=text] >> nth=0",
+   "label": "Fecha de inicio"
+  },
+  {
+   "selector": "table.tabForm input[type=text] >> nth=1",
+   "label": "Fecha de fin"
+  },
+  {
+   "selector": "select[name=criteria]",
+   "label": "Criterio de distribución"
+  },
+  {
+   "selector": "input[name=filter]",
+   "label": "Mostrar la distribución"
+  }
+ ],
+ "masks": []
+}
