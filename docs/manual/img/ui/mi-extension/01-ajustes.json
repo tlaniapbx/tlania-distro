@@ -1,0 +1,26 @@
+{
+  "id": "01-ajustes",
+  "area": "mi-extension",
+  "title": "Ajustes de Mi extensión",
+  "image": "mi-extension/01-ajustes.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "a:has-text(\"aquí\")",
+      "label": "Enlace que abre el formulario para asociar una extensión",
+      "box": [
+        962,
+        311,
+        29,
+        16
+      ]
+    }
+  ],
+  "url": "/index.php?menu=myex_config",
+  "menu": "Mi extensión > Ajustes"
+}

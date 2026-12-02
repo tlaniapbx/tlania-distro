@@ -1,0 +1,18 @@
+{
+ "id": "08-parametros-de-red",
+ "area": "sistema",
+ "title": "Parámetros de red",
+ "url": "/index.php?menu=network_parameters",
+ "menu": "Sistema > Red > Parámetros de Red",
+ "boxes": [
+  {
+   "selector": "[name=edit]",
+   "label": "Abre el formulario para editar los parámetros"
+  },
+  {
+   "selector": "table.tlania-standard-table",
+   "label": "Interfaces de red del servidor"
+  }
+ ],
+ "masks": []
+}

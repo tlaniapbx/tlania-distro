@@ -1,0 +1,26 @@
+{
+ "id": "21-menu-informacion",
+ "area": "sistema",
+ "title": "Menú de información",
+ "url": "/index.php?menu=sysdash",
+ "menu": "Cabecera > Información",
+ "boxes": [
+  {
+   "selector": "li:has(i.fa-info-circle) > a",
+   "label": "Abre el menú de información"
+  },
+  {
+   "selector": "li:has(i.fa-info-circle) ul.dropdown-menu",
+   "label": "Versión, sitio web, documentación y acerca de"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "li:has(i.fa-info-circle) > a"
+  },
+  {
+   "wait_ms": 400
+  }
+ ]
+}

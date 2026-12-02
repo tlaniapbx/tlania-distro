@@ -1,0 +1,37 @@
+{
+  "id": "18-temas",
+  "area": "sistema",
+  "title": "Temas",
+  "image": "sistema/18-temas.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "select[name=themes]",
+      "label": "Tema visual",
+      "box": [
+        248,
+        356,
+        91,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=changeTheme]",
+      "label": "Guarda el tema",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=themes_system",
+  "menu": "Sistema > Preferencias > Temas"
+}

@@ -1,0 +1,26 @@
+{
+ "id": "09-servidor-dhcp",
+ "area": "sistema",
+ "title": "Servidor DHCP",
+ "url": "/index.php?menu=dhcp_server",
+ "menu": "Sistema > Red > Servidor DHCP",
+ "boxes": [
+  {
+   "selector": "[name=in_ip_ini_1]",
+   "label": "Inicio del rango de direcciones"
+  },
+  {
+   "selector": "[name=in_lease_time]",
+   "label": "Tiempo de concesión en segundos"
+  },
+  {
+   "selector": "[name=in_actualizar_conf_red]",
+   "label": "Guarda y actualiza la configuración"
+  },
+  {
+   "selector": "[name=in_iniciar]",
+   "label": "Activa el servidor DHCP"
+  }
+ ],
+ "masks": []
+}

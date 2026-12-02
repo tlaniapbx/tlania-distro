@@ -1,0 +1,14 @@
+{
+ "id": "10-clientes-dhcp",
+ "area": "sistema",
+ "title": "Lista de clientes DHCP",
+ "url": "/index.php?menu=dhcp_clientlist",
+ "menu": "Sistema > Red > Lista de Clientes DHCP",
+ "boxes": [
+  {
+   "selector": "table.tlania-standard-table",
+   "label": "Clientes con dirección asignada"
+  }
+ ],
+ "masks": []
+}

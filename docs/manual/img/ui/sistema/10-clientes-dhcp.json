@@ -1,0 +1,26 @@
+{
+  "id": "10-clientes-dhcp",
+  "area": "sistema",
+  "title": "Lista de clientes DHCP",
+  "image": "sistema/10-clientes-dhcp.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "table.tlania-standard-table",
+      "label": "Clientes con dirección asignada",
+      "box": [
+        98,
+        332,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=dhcp_clientlist",
+  "menu": "Sistema > Red > Lista de Clientes DHCP"
+}

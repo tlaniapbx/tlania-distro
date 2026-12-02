@@ -5,9 +5,9 @@
   "image": "sistema/01-dashboard.png",
   "size": [
     1366,
-    900
+    2361
   ],
-  "redactions": 3,
+  "redactions": 2,
   "boxes": [
     {
       "number": 1,
@@ -18,6 +18,28 @@
         14,
         750,
         40
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#applet_grid",
+      "label": "Cuadrícula de applets: recursos, procesos, discos, rendimiento y actividad",
+      "box": [
+        190,
+        961,
+        982,
+        976
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Obtener reporte de directorios",
+      "label": "Obtiene el reporte de espacio por directorio",
+      "box": [
+        204,
+        1549,
+        188,
+        21
       ]
     }
   ],
