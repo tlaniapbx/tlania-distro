@@ -3,37 +3,37 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# S-ISO spike late script (runs in-target, as root, from preseed
-# late_command). The two signed pool repositories arrive as opaque tars
-# on the media (apt-cdrom walks the whole media and fails on signed
-# dists/ trees, see build-remaster-iso.sh); late_command has already
-# unpacked them to /opt/tlania-iso and copied the public keyring to
-# /root. This script installs the pool sources (file:/opt, Signed-By,
-# D43 two Origins), installs the packages the offline system needs from
-# them, sets the hostname and installs the first-boot oneshot that
-# records the pool verification evidence (apt-get update + reinstall,
-# gpgv on Release.gpg) on the serial console.
+# Script tardío de prueba de concepto (se ejecuta in-target, como root, desde el late_command
+# del preseed). Los dos repositorios de pool firmados llegan como tars opacos
+# en el medio (apt-cdrom recorre todo el medio y falla con árboles
+# dists/ firmados, véase build-remaster-iso.sh); late_command ya los
+# desempaquetó en /opt/tlania-iso y copió el llavero público a
+# /root. Este script instala las fuentes del pool (file:/opt, Signed-By,
+# dos Origins), instala desde ellas los paquetes que el sistema sin conexión necesita, define el nombre de host e instala la
+# unidad oneshot de primer arranque que
+# registra en la consola serial la evidencia de verificación del pool (apt-get update + reinstalación,
+# gpgv sobre Release.gpg).
 set -eu
 
 KEYRING_SRC=/root/tlania-archive-keyring.gpg
 KEYRING=/etc/apt/keyrings/tlania-archive-keyring.gpg
 
-# 1. Trust anchor: the Tlania public key only (S-KEY; signed-by below).
+# 1. Ancla de confianza: solo la llave pública de Tlania (signed-by más abajo).
 mkdir -p /etc/apt/keyrings
 cp "$KEYRING_SRC" "$KEYRING"
 
-# 1b. Hostname: netcfg is disabled (offline install, see preseed.cfg), so
-# nothing wrote /etc/hostname - debootstrap leaves "debian". lab-late.sh
-# (runs after this) overrides with the lab SMBIOS serial when one is set.
+# 1b. Nombre de host: netcfg está deshabilitado (instalación sin conexión, véase preseed.cfg), por lo que
+# nadie escribió /etc/hostname: debootstrap deja "debian". lab-late.sh
+# (se ejecuta después de este) lo sobrescribe con el serial SMBIOS del laboratorio cuando hay uno.
 if [ "$(cat /etc/hostname 2>/dev/null || true)" = debian ]; then
     echo tlania > /etc/hostname
     grep -q '^127\.0\.1\.1' /etc/hosts || printf '127.0.1.1\ttlania\n' >> /etc/hosts
 fi
 
-# 2. The two on-disc repositories (D43: different Origins), unpacked to
-#    /opt/tlania-iso by late_command.
-#    - Tlania (our packages, pinned above 500 by preferences below)
-#    - Tlania-ISO-Debian (frozen Debian 13.8.0 closure, default priority)
+# 2. Los dos repositorios del disco (Origins distintos), desempaquetados en
+#    /opt/tlania-iso por late_command.
+#    - Tlania (nuestros paquetes, fijados por encima de 500 con las preferences de abajo)
+#    - Tlania-ISO-Debian (cerradura congelada de Debian 13.8.0, prioridad por omisión)
 cat > /etc/apt/sources.list.d/tlania-iso.sources <<'SOURCES'
 Types: deb
 URIs: file:/opt/tlania-iso/tlania
@@ -56,31 +56,31 @@ Pin: release o=Tlania
 Pin-Priority: 600
 PIN
 
-# 2b. Attempt-3 root cause (observed 2026-11-21, logs/bios-install.log and
-#     /var/log/installer/syslog of the installed disk): base-installer and
-#     apt-setup leave an ACTIVE `deb cdrom:` line in /etc/apt/sources.list
-#     while late_command runs (finish-install.d/10apt-cdrom-setup comments
-#     it only AFTER 07preseed has run late_command). in-target does not
-#     mount the medium at /media/cdrom, so apt-get update exits 100:
+# 2b. Causa raíz de un intento anterior (observada 2026-11-21, logs/bios-install.log y
+#     /var/log/installer/syslog del disco instalado): base-installer y
+#     apt-setup dejan una línea `deb cdrom:` ACTIVA en /etc/apt/sources.list
+#     mientras corre late_command (finish-install.d/10apt-cdrom-setup la comenta
+#     solo DESPUÉS de que 07preseed haya ejecutado late_command). in-target no
+#     monta el medio en /media/cdrom, así que apt-get update sale con 100:
 #       Err:3 cdrom://[Debian GNU/Linux 13.8.0 ...] trixie Release
 #       E: The repository 'cdrom://[...] trixie Release' does not have a
 #          Release file.
-#     The installed system must not depend on the medium (D34: everything
-#     beyond the base system comes from the signed pool), so the cdrom
-#     entries are commented here, exactly as 10apt-cdrom-setup does later
-#     with apt-setup/disable-cdrom-entries=true (its sed is idempotent).
+#     El sistema instalado no debe depender del medio (todo lo que va más allá
+#     del sistema base proviene del pool firmado), por lo que las entradas cdrom
+#     se comentan aquí, exactamente como lo hará 10apt-cdrom-setup más tarde
+#     con apt-setup/disable-cdrom-entries=true (su sed es idempotente).
 sed -i 's/^\(deb\(-src\)\{0,1\} cdrom:\)/#\1/' /etc/apt/sources.list
 
-# 3. Offline install from the pool. apt verifies Release.gpg/InRelease of
-# both repositories with the keyring above (S-KEY proved apt 3.0/sqv
-# enforces Signed-By even for file: sources).
+# 3. Instalación sin conexión desde el pool. apt verifica Release.gpg/InRelease de
+# ambos repositorios con el llavero anterior (se comprobó que apt 3.0/sqv
+# aplica Signed-By incluso para fuentes file:).
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     openssh-server qemu-guest-agent gpgv tlania-hello
 
-# 4. First-boot oneshot: pool verification evidence on the serial console
-# (the research doc's "first-boot oneshot unit" pattern, here used as the
-# spike's measurement probe).
+# 4. Oneshot de primer arranque: evidencia de verificación del pool en la consola serial
+# (el patrón de "unidad oneshot de primer arranque", usado aquí
+# como sonda de medición de la prueba de concepto).
 mkdir -p /usr/local/lib/tlania-spike
 cat > /usr/local/lib/tlania-spike/iso-pool-verify.sh <<'VERIFY'
 #!/bin/sh
@@ -171,10 +171,10 @@ UNIT
 
 systemctl enable tlania-iso-verify.service
 
-# 5. Serial-console login proof for the boot tests: automatic root login
-# on ttyS0 (lab-late.sh adds console=ttyS0 to the installed kernel
-# command line), so the serial log shows a reachable shell without any
-# typing. Throwaway spike media only.
+# 5. Prueba de inicio de sesión en la consola serial para las pruebas de arranque: inicio de sesión automático de root
+# en ttyS0 (lab-late.sh agrega console=ttyS0 a la línea de comandos del kernel
+# instalado), de modo que el registro serial muestra un shell accesible sin
+# teclear nada. Solo para medios desechables de prueba de concepto.
 mkdir -p /etc/systemd/system/serial-getty@ttyS0.service.d
 cat > /etc/systemd/system/serial-getty@ttyS0.service.d/autologin.conf <<'GETTY'
 [Service]
@@ -182,6 +182,6 @@ ExecStart=
 ExecStart=-/sbin/agetty --autologin root -o '-p -f root' 115200 ttyS0 $TERM
 GETTY
 
-# Marker for the installer log: everything above this line that mentions
-# "Setting up" in this in-target run came from the on-disc pool.
+# Marca para el registro del instalador: todo lo que aparece arriba de esta línea y menciona
+# "Setting up" en esta ejecución in-target proviene del pool del disco.
 echo "S-ISO-LATE-DONE"

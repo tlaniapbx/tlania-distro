@@ -3,40 +3,40 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# S-ISO spike (T13.3): remaster the official Debian 13 netinst into
-# tlania-0.1.0-alpha.1-amd64.iso with a signed on-disc package pool (D34,
-# D43). Prototype for Phase 17; the production builder lives there.
+# Prueba de concepto: remasteriza la netinst oficial de Debian 13 en
+# tlania-0.1.0-alpha.1-amd64.iso con un pool de paquetes firmado en el disco.
+# Prototipo del constructor de producción (iso/build-iso.sh).
 #
 #   iso/deb13/build-remaster-iso.sh
 #
-# Steps (each logged to $LOGS/build.log):
-#   1. verify the netinst checksum and its SHA512SUMS signature (Debian CD
-#      key pinned from lab/build-preseed-iso.sh, taken from debian-keyring
-#      inside the tools container);
-#   2. build the frozen Debian closure from a PRISTINE debian:13 container
-#      (apt-get --download-only of the packages the offline install needs);
-#   3. build the two on-disc repositories (D43 Origins: Tlania and
-#      Tlania-ISO-Debian) with dpkg-scanpackages + apt-ftparchive;
-#   4. sign Release files on the HOST with the existing RSA-4096 key
-#      (S-KEY: SHA-512, clearsign InRelease + detached Release.gpg; the
-#      scratch GNUPGHOME with the imported signing subkey is deleted when
-#      the script exits; no key material ever enters a container or argv);
-#   5. embed preseed.cfg + iso-late.sh + lab-late.sh + the public keyring
-#      into the installer initrd, replace grub.cfg (UEFI) and
-#      isolinux.cfg (BIOS), regenerate md5sum.txt. The two signed pool
-#      repositories ride as OPAQUE TAR FILES (/pool/*-pool.tar): d-i's
-#      apt-cdrom (apt-setup postinst) walks the whole media, and signed
-#      dists/ trees on it make `apt-cdrom add` exit 100 ("Signature
-#      verification failed", observed 2026-11-21, logs/bios-install.attempt2);
-#      late_command extracts the tars to /opt/tlania-iso/ instead;
-#   6. assemble the ISO with xorriso -boot_image any replay (shim, GRUB
-#      and kernel bytes untouched) with the D34 volume id;
-#   7. extract Debian's OVMF firmware (incl. the MS-key varstore) for the
-#      QEMU tests; write packages.tsv (closure note).
+# Pasos (cada uno se registra en $LOGS/build.log):
+#   1. verificar el checksum de la netinst y la firma de su SHA512SUMS (llave de
+#      Debian CD fijada desde lab/build-preseed-iso.sh, tomada de debian-keyring
+#      dentro del contenedor de herramientas);
+#   2. construir la cerradura congelada de Debian desde un contenedor debian:13 PRISTINO
+#      (apt-get --download-only de los paquetes que necesita la instalación sin conexión);
+#   3. construir los dos repositorios del disco (Origins: Tlania y
+#      Tlania-ISO-Debian) con dpkg-scanpackages + apt-ftparchive;
+#   4. firmar los archivos Release en el HOST con la llave RSA-4096 existente
+#      (SHA-512, InRelease con clearsign + Release.gpg separado; el
+#      GNUPGHOME temporal con la subllave de firma importada se elimina cuando
+#      el script termina; ningún material de llave entra jamás en un contenedor ni en argv);
+#   5. incrustar preseed.cfg + iso-late.sh + lab-late.sh + el llavero público
+#      en el initrd del instalador, reemplazar grub.cfg (UEFI) e
+#      isolinux.cfg (BIOS), regenerar md5sum.txt. Los dos repositorios de pool
+#      firmados viajan como ARCHIVOS TAR OPACOS (/pool/*-pool.tar): el
+#      apt-cdrom de d-i (postinst de apt-setup) recorre todo el medio, y los árboles
+#      dists/ firmados en él hacen que `apt-cdrom add` salga con 100 ("Signature
+#      verification failed", observado 2026-11-21, logs/bios-install.attempt2);
+#      late_command extrae los tars a /opt/tlania-iso/ en su lugar;
+#   6. ensamblar la ISO con la reproducción xorriso -boot_image any (shim, GRUB
+#      y bytes del kernel intactos) con el id de volumen definido;
+#   7. extraer el firmware OVMF de Debian (incl. el varstore con llaves de MS) para las
+#      pruebas con QEMU; escribir packages.tsv (nota de la cerradura).
 #
-# Environment (defaults match the spike scratch):
-#   SPIKE=$TLANIA_LAB/d13/iso-spike   scratch {dl,work,out,logs,vm}
-#   KEYS=$TLANIA_LAB/keys/signing     passphrase.txt, subkey secret, pub
+# Entorno (los valores por omisión corresponden al área temporal de la prueba):
+#   SPIKE=$TLANIA_LAB/d13/iso-spike   área temporal {dl,work,out,logs,vm}
+#   KEYS=$TLANIA_LAB/keys/signing     passphrase.txt, secreto de la subllave, pública
 #   DOCKER="sudo -n docker"
 set -euo pipefail
 
@@ -67,17 +67,17 @@ for tool in gpg gpgv cpio gzip sha512sum md5sum isoinfo openssl; do
     command -v "$tool" >/dev/null || die "missing host tool: $tool"
 done
 
-POOLS=$WORK/pools          # closure download area (container A output)
-REPO_T=$WORK/repo-tlania   # on-disc repo: Origin Tlania
-REPO_D=$WORK/repo-debian   # on-disc repo: Origin Tlania-ISO-Debian
-STAGE=$WORK/stage          # initrd staging
+POOLS=$WORK/pools          # área de descarga de la cerradura (salida del contenedor A)
+REPO_T=$WORK/repo-tlania   # repo del disco: Origin Tlania
+REPO_D=$WORK/repo-debian   # repo del disco: Origin Tlania-ISO-Debian
+STAGE=$WORK/stage          # preparación del initrd
 mkdir -p "$POOLS/debs"
 
 ##############################################################################
 log "step 1: verify the netinst source image"
 cd "$DL"
 grep ' debian-13.8.0-amd64-netinst.iso$' SHA512SUMS | sha512sum -c -
-# shellcheck disable=SC2016  # the script is expanded by the container's bash
+# shellcheck disable=SC2016  # el script lo expande el bash del contenedor
 $DOCKER run --rm -u 0:0 -e CD_KEY_FPR="$CD_KEY_FPR" -v "$DL":/dl:ro -v "$WORK":/w:rw "$TOOLS_IMAGE" bash -exc '
     apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends debian-keyring gpgv >/dev/null
     gpg --batch --no-default-keyring --keyring /usr/share/keyrings/debian-role-keys.gpg --export "$CD_KEY_FPR" > /w/cd-key.gpg
@@ -87,9 +87,9 @@ $DOCKER run --rm -u 0:0 -e CD_KEY_FPR="$CD_KEY_FPR" -v "$DL":/dl:ro -v "$WORK":/
 
 ##############################################################################
 log "step 2: frozen Debian closure from a pristine debian:13 container"
-# --download-only downloads exactly what a minimal trixie needs for these
-# packages; the drift against the netinst pool is reported in step 7.
-# shellcheck disable=SC2016  # the script is expanded by the container's bash
+# --download-only descarga exactamente lo que un trixie mínimo necesita para estos
+# paquetes; la desviación respecto del pool de la netinst se informa en el paso 7.
+# shellcheck disable=SC2016  # el script lo expande el bash del contenedor
 $DOCKER run --rm -v "$POOLS":/p:rw debian:13 bash -exc '
     apt-get update -qq
     mkdir -p /p/debs/partial
@@ -103,10 +103,10 @@ grep -c \.deb "$POOLS/resolved.uris" | xargs -I{} echo "closure debs downloaded:
 
 ##############################################################################
 log "step 3: build the two on-disc repositories (indices)"
-# The repo trees are (re)built inside the tools container: previous runs may
-# have left root-owned files there, so the cleanup also runs as root; host
-# ownership is restored at the end.
-# shellcheck disable=SC2016  # the script is expanded by the container's bash
+# Los árboles de repositorio se (re)construyen dentro del contenedor de herramientas: ejecuciones previas pueden
+# haber dejado allí archivos propiedad de root, así que la limpieza también se ejecuta como root; la
+# propiedad del host se restaura al final.
+# shellcheck disable=SC2016  # el script lo expande el bash del contenedor
 $DOCKER run --rm -u 0:0 -e HUID="$(id -u)" -e HGID="$(id -g)" \
     -v "$POOLS":/p:ro -v "$REPO_T":/t:rw -v "$REPO_D":/d:rw \
     -v "$HELLO_DEB":/hello.deb:ro \
@@ -160,7 +160,7 @@ cleanup_gnupg() {
 trap cleanup_gnupg EXIT
 install -d -m 700 "$GNUPGHOME"
 gpg --homedir "$GNUPGHOME" --batch --import "$KEYS/tlania-signing-subkey-secret.asc" 2>&1 | tail -2
-sign_repo() { # $1 = repo base, $2 = suite
+sign_repo() { # sign_repo() { # $1 = repo base, $2 = suite
     local d="$1/dists/$2"
     gpg --homedir "$GNUPGHOME" --batch --pinentry-mode loopback \
         --passphrase-file "$KEYS/passphrase.txt" --digest-algo SHA512 \
@@ -168,7 +168,7 @@ sign_repo() { # $1 = repo base, $2 = suite
     gpg --homedir "$GNUPGHOME" --batch --pinentry-mode loopback \
         --passphrase-file "$KEYS/passphrase.txt" --digest-algo SHA512 \
         --armor --detach-sign -o "$d/Release.gpg" "$d/Release"
-    # self-check before anything is shipped
+    # autoverificación antes de entregar nada
     gpg --homedir "$GNUPGHOME" --verify "$d/InRelease" >/dev/null 2>&1
     gpg --homedir "$GNUPGHOME" --verify "$d/Release.gpg" "$d/Release" >/dev/null 2>&1
 }
@@ -180,8 +180,8 @@ gpg --homedir "$GNUPGHOME" --armor --export "$FINGERPRINT" > "$OUT/tlania-archiv
 
 ##############################################################################
 log "step 5: initrd staging + tree modifications"
-# random one-shot root password: hash only, value never stored anywhere
-# (head first so no writer gets SIGPIPE under pipefail)
+# contraseña de root aleatoria de un solo uso: solo el hash, el valor nunca se guarda en ningún sitio
+# (head primero para que ningún escritor reciba SIGPIPE con pipefail)
 ROOTPW_HASH=$(openssl passwd -6 "$(head -c 24 /dev/urandom | base64 | tr -d '=+/')")
 
 rm -rf "$STAGE"; mkdir -p "$STAGE"
@@ -211,8 +211,8 @@ rm -rf "$WORK/tree/pool/tlania" "$WORK/tree/pool/debian" \
 tar -C "$REPO_T" -cf "$WORK/tree/pool/tlania-pool.tar" .
 tar -C "$REPO_D" -cf "$WORK/tree/pool/debian-pool.tar" .
 cp "$WORK/tlania-archive-keyring.gpg" "$WORK/tree/pool/tlania-archive-keyring.gpg"
-# md5sum.txt regeneration (cdrom integrity check stays usable); keep the
-# original "hash  ./path" format
+# regeneración de md5sum.txt (la verificación de integridad del cdrom sigue siendo utilizable); se conserva el
+# formato original "hash  ./path"
 head -1 "$WORK/tree/md5sum.txt" | grep -q '  \./' && FMT=./ || FMT=
 (cd "$WORK/tree" && find . -type f ! -name md5sum.txt -printf '%P\0' | sort -z |
     xargs -0 md5sum | sed "s|^\\([0-9a-f]*\\)  |\\1  $FMT|" > md5sum.txt.new &&
@@ -242,7 +242,7 @@ $DOCKER run --rm -u 0:0 \
     echo "--- output media check ---"
     xorriso -indev /out/tlania-0.1.0-alpha.1-amd64.iso -report_el_torito as_text | sed -n "1,40p"
 '
-# boot-chain byte comparison runs on the host (isoinfo lives there)
+# la comparación byte a byte de la cadena de arranque se ejecuta en el host (isoinfo vive allí)
 echo "--- boot chain bytes identical to the source ISO ---"
 for f in /install.amd/vmlinuz /boot/grub/efi.img /EFI/boot/bootx64.efi /EFI/boot/grubx64.efi; do
     a=$(isoinfo -R -x "$f" -i "$NETINST" | md5sum | cut -d' ' -f1)
@@ -266,8 +266,8 @@ $DOCKER run --rm -u 0:0 -v "$WORK":/w:rw "$TOOLS_IMAGE" bash -exc '
        ex/usr/share/OVMF/OVMF_VARS_4M.fd ex/usr/share/OVMF/OVMF_VARS_4M.ms.fd /w/ovmf/
     ls -la /w/ovmf/
 '
-# packages.tsv: every pool package+version, marked whether the netinst
-# already ships it (overlap is harmless duplication for safety)
+# packages.tsv: cada paquete+versión del pool, marcado según la netinst
+# ya lo incluya o no (el traslape es una duplicación inofensiva por seguridad)
 isoinfo -R -x /dists/trixie/main/binary-amd64/Packages.gz -i "$NETINST" | gzip -dc |
     awk '/^Package:/{print $2}' | sort -u > "$WORK/netinst-names.txt"
 {
