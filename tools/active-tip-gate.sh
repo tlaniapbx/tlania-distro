@@ -3,25 +3,25 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# active-tip-gate.sh - publication gate over the active tip of each repository (T20.5 probe 1).
+# active-tip-gate.sh - compuerta de publicación sobre la punta activa de cada repositorio.
 #
-# Usage:
+# Uso:
 #   tools/active-tip-gate.sh --terms FILE [--allow FILE] [--ref REF] [--classes "C1 C2..."] GITDIR...
 #
-# Runs `tools/audit-personal-data.sh --rev GITDIR REF` (REF default main) for every GITDIR and
-# fails when any finding of a gate class remains outside the reviewed allow file. Gate classes
-# (default "LAB-IP LAB-HOST PVE HOME"): the lab categories of the terms file plus the generic
-# Proxmox and /home/<user> categories. --terms is required (default $AUDIT_TERMS_FILE): without
-# it the lab categories cannot match and the gate would pass vacuously. Keep the terms and allow
-# files outside every repository.
+# Ejecuta `tools/audit-personal-data.sh --rev GITDIR REF` (REF por omisión main) para cada GITDIR y
+# falla cuando queda algún hallazgo de una clase de compuerta fuera del archivo de permitidos revisado. Clases de compuerta
+# (por omisión "LAB-IP LAB-HOST PVE HOME"): las categorías de laboratorio del archivo de términos más las categorías genéricas
+# de Proxmox y /home/<user>. --terms es obligatorio (por omisión $AUDIT_TERMS_FILE): sin
+# él las categorías de laboratorio no pueden coincidir y la compuerta pasaría en vacío. Mantenga los archivos de términos y de permitidos
+# fuera de todo repositorio.
 #
-# Output: the masked finding lines of the gate classes (values never in clear, see
-# audit-personal-data.sh), then one line per repository
+# Salida: las líneas de hallazgo enmascaradas de las clases de compuerta (valores nunca en claro, vea
+# audit-personal-data.sh), luego una línea por repositorio
 #   PASS|FAIL <label> LAB-IP=n LAB-HOST=n PVE=n HOME=n
-# (label = the repository directory name) and a last line
+# (label = el nombre del directorio del repositorio) y una última línea
 #   GATE PASS|FAIL repos=N failed=M
-# Exit status: 0 all pass, 1 any gate finding, 2 on bad usage, an unreadable terms/allow file, a
-# path that is not a git directory or an unknown REF. Read-only.
+# Estado de salida: 0 todos pasan, 1 cualquier hallazgo de compuerta, 2 por uso incorrecto, un archivo de términos/permitidos ilegible, una
+# ruta que no es un directorio git o una REF desconocida. Solo lectura.
 
 set -u
 here=$(cd "$(dirname "$0")" && pwd)

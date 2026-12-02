@@ -1,7 +1,7 @@
 #!/bin/bash
 # shellcheck disable=SC2015  # ok/ko always return 0
-# Test of tools/legal/header_count.py: one fixture file per header form, skipped directories,
-# usage error. Builds its fixture workspace in a mktemp directory (removed on exit).
+# Prueba de tools/legal/header_count.py: un archivo de fixture por forma de encabezado, directorios omitidos,
+# error de uso. Construye su espacio de trabajo de fixtures en un directorio mktemp (se elimina al salir).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT

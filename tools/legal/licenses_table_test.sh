@@ -4,14 +4,14 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/ko return 0
-# licenses_table_test.sh: per-row comparison of tools/legal/header_count.py with the "Headers
-# (files)" column of docs/baseline/licenses.md (T20.5 verifier probe 4).
+# licenses_table_test.sh: comparación fila por fila de tools/legal/header_count.py con la columna "Headers
+# (files)" de docs/baseline/licenses.md.
 #   bash tools/legal/licenses_table_test.sh
-# Always: the table parses into 22 rows and the comparator reports a planted difference.
-# On the real files: when the 22 repositories sit side by side next to this repository (or under
-# $LICENSES_WORKSPACE), each one's $LICENSES_REF (default official/main, the ref the table was
-# generated from; falls back to main) is exported with git archive into a mktemp directory and
-# counted; every row must match. Without them (CI) that part is reported as SKIP; set
+# Siempre: la tabla se analiza en 22 filas y el comparador reporta una diferencia introducida.
+# Sobre los archivos reales: cuando los 22 repositorios están lado a lado junto a este repositorio (o bajo
+# $LICENSES_WORKSPACE), el $LICENSES_REF de cada uno (por omisión official/main, la ref de la que se generó la tabla; si no existe, main) se exporta con git archive a un directorio mktemp y
+# se cuenta; cada fila debe coincidir. Sin ellos (CI) esa parte se reporta como SKIP; defina
+# LICENSES_REQUIRE=1 para que un repositorio faltante sea un fallo.
 # LICENSES_REQUIRE=1 to make a missing repository a failure.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -24,9 +24,9 @@ fail=0
 ok() { echo "PASS: $1"; }
 ko() { echo "FAIL: $1"; fail=1; }
 
-# compare TABLE HEADER-OUTPUT: prints "DIFF <repo> table=<...> count=<...>" per mismatch and
-# "rows=N compared=M differences=K"; exit 1 on any difference or missing repository line.
-# With HEADER-OUTPUT "-" only the table is parsed: one "ROW <repo> <headers>" line per row.
+# compare TABLE HEADER-OUTPUT: imprime "DIFF <repo> table=<...> count=<...>" por cada discrepancia y
+# "rows=N compared=M differences=K"; sale con 1 ante cualquier diferencia o línea de repositorio faltante.
+# Con HEADER-OUTPUT "-" solo se analiza la tabla: una línea "ROW <repo> <headers>" por fila.
 compare() {
     python3 - "$1" "$2" <<'EOF'
 import re, sys
@@ -73,11 +73,11 @@ EOF
 rows=$(compare "$table" -); rc=$?
 n=$(grep -c '^ROW ' <<<"$rows")
 [ $rc -eq 0 ] && [ "$n" = 22 ] && ok "table parses into 22 rows" || ko "table rows: rc=$rc n=$n"
-# names only: the counts change every time the table is regenerated (the real-file comparison below checks them)
+# solo nombres: los conteos cambian cada vez que se regenera la tabla (la comparación con los archivos reales de abajo los verifica)
 grep -q '^ROW tlania-firstboot files=[0-9]' <<<"$rows" && grep -q '^ROW tlaniaPBX files=[0-9]' <<<"$rows" \
     && grep -q '^ROW tlania-control-panel files=[0-9]' <<<"$rows" && ok "row names map to repository directories" || ko "mapping: $rows"
 
-# comparator self-check: counts equal to the table pass, one planted difference fails
+# autoverificación del comparador: los conteos iguales a la tabla pasan, una diferencia introducida falla
 sed -n 's/^ROW \(\S*\) files=\([0-9]*\) \(.*\)$/\1 files=\2 \3 none=0/p' <<<"$rows" > "$t/same.txt"
 compare "$table" "$t/same.txt" >/dev/null && ok "comparator: equal counts pass" || ko "comparator equal"
 sed '0,/^tlania-framework /s/GPL-3+: 87/GPL-3+: 86/' "$t/same.txt" > "$t/planted.txt"
@@ -88,7 +88,7 @@ grep -v '^tlania-geoip ' "$t/same.txt" > "$t/missing.txt"
 out=$(compare "$table" "$t/missing.txt"); rc=$?
 [ $rc -eq 1 ] && grep -q '^DIFF tlania-geoip .*count=missing' <<<"$out" && ok "comparator: missing repository reported" || ko "missing: $out"
 
-# the real files
+# los archivos reales
 repos=$(sed -n 's/^ROW \(\S*\) .*/\1/p' <<<"$rows")
 mkdir -p "$t/ws"; absent=""
 for r in $repos; do
