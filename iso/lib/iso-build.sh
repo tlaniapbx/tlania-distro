@@ -662,3 +662,24 @@ upgrade_sim() {
     awk '$1 == "Inst" {n = $2; sub(/:.*/, "", n); v = ($3 ~ /^\[/) ? $4 : $3; sub(/^\(/, "", v); print n "\t" v}' \
         "$r/sim.out" >> "$r/inst"
 }
+
+# check_dkms_closure TSV: when the table carries a DKMS driver (a package named *-dkms), the
+# medium must be able to build it offline: dkms, a compiler (gcc) and make are rows of the table,
+# and every kernel image row has a linux-headers row of the same version (a driver built for a
+# kernel without headers is silently skipped by dkms, and the module is then missing after the
+# first boot). Dies naming the first thing missing; a table without a *-dkms row passes.
+check_dkms_closure() {
+    local tsv=$1 p n v hv
+    awk -F'\t' '!/^#/ && $1 ~ /-dkms$/ {f = 1} END {exit !f}' "$tsv" || return 0
+    for p in dkms gcc make; do
+        awk -F'\t' -v n="$p" '!/^#/ && $1 == n {f = 1} END {exit !f}' "$tsv" ||
+            die "the table has a -dkms package but $p is missing (the driver cannot be built offline)"
+    done
+    while IFS=$'\t' read -r n v; do
+        p=linux-headers-${n#linux-image-}
+        hv=$(awk -F'\t' -v n="$p" '!/^#/ && $1 == n {print $2}' "$tsv")
+        [ -n "$hv" ] || die "$p is missing (the kernel $n has no headers, so dkms would skip it)"
+        [ "$hv" = "$v" ] || die "$p: headers $hv differ from the kernel $v"
+    done < <(awk -F'\t' '!/^#/ && $1 ~ /^linux-image-[0-9]/ {print $1 "\t" $2}' "$tsv")
+    note "dkms: $(awk -F'\t' '!/^#/ && $1 ~ /-dkms$/ {printf "%s ", $1}' "$tsv")build offline: headers match every kernel on the medium"
+}

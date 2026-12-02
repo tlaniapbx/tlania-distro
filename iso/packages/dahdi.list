@@ -1,0 +1,9 @@
+# DAHDI on the medium (alpha.3+dahdi). What the install adds to the product (preseed
+# pkgsel/include = "tlania" + these names, in this order); iso/build-iso.sh resolves them in the
+# closure, so dkms, the headers of the kernel, a compiler and the libraries of chan_dahdi come
+# from the pools and nothing is downloaded at install time.
+dahdi-dkms
+dahdi-linux
+dahdi
+linux-headers-amd64
+tlania-asterisk-dahdi

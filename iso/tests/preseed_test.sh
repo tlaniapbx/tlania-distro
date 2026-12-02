@@ -40,7 +40,7 @@ d-i partman-auto/method string lvm
 d-i partman-auto-lvm/guided_size string max
 d-i partman-auto/choose_recipe select atomic
 tasksel tasksel/first multiselect standard, ssh-server
-d-i pkgsel/include string tlania
+d-i pkgsel/include string tlania dahdi-dkms dahdi-linux dahdi linux-headers-amd64 tlania-asterisk-dahdi
 d-i pkgsel/upgrade select safe-upgrade
 popularity-contest popularity-contest/participate boolean false
 d-i apt-setup/use_mirror boolean false
@@ -105,6 +105,16 @@ if check_preseed "$W/noupgrade.cfg" >/dev/null; then bad "check_preseed fails wi
 if check_preseed "$W/twoupgrade.cfg" >/dev/null; then bad "check_preseed fails with a second pkgsel/upgrade answer"; else ok "check_preseed fails with a second pkgsel/upgrade answer"; fi
 if out=$(check_preseed "$P"); then ok "$(basename "$P"): required keys present, forbidden keys absent"
 else bad "$(basename "$P"): required/forbidden keys"; echo "$out"; fi
+
+# DAHDI on the medium (alpha.3+dahdi): iso/packages/dahdi.list is the one list of what the install
+# adds to the product; the preseed asks pkgsel for exactly the product plus that list, and the
+# closure of the build resolves it
+dl=$d/iso/packages/dahdi.list
+if [ -f "$dl" ] && [ -f "$dl.license" ]; then ok "iso/packages/dahdi.list exists with its license sidecar"; else bad "iso/packages/dahdi.list (and .license) missing"; fi
+want="tlania $(sed -e 's/#.*//' "$dl" 2>/dev/null | tr -s ' \n' ' ' | sed -e 's/^ //' -e 's/ $//')"
+got=$(sed -n 's/^d-i pkgsel\/include string //p' "$P")
+if [ "$got" = "$want" ]; then ok "pkgsel/include is the product plus dahdi.list ($got)"; else bad "pkgsel/include '$got' differs from '$want'"; fi
+if grep -q 'dahdi.list' "$d/iso/build-iso.sh"; then ok "build-iso.sh resolves iso/packages/dahdi.list in the closure"; else bad "build-iso.sh does not read dahdi.list"; fi
 
 # --- 2. debconf syntax
 for f in "$P" "$d/iso/preseed/stage2.cfg" "$d/iso/preseed/debconf-product.cfg"; do
