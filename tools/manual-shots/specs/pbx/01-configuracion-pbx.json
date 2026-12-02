@@ -1,0 +1,13 @@
+{
+ "id": "01-configuracion-pbx",
+ "area": "pbx",
+ "title": "Configuración PBX",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX",
+ "boxes": [],
+ "masks": [],
+ "frame": "iframe[name=myframe]",
+ "wait": {
+  "selector": "body"
+ }
+}
