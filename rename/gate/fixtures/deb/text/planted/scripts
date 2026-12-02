@@ -1,5 +1,9 @@
 conffiles: /etc/tlania/gate.conf
 postinst: #!/bin/sh
+postinst: # Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+postinst: #
+postinst: # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+postinst: # SPDX-License-Identifier: GPL-3.0-or-later
 postinst: # postinst of the gate fixture: only text the gate keeps.
 postinst: set -e
 postinst: # switch the old Issabel RBL off on upgraded systems (rbl.issabel.guru)

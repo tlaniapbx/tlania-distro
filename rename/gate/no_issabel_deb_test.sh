@@ -10,6 +10,9 @@
 #                 exempt tool and gate names never hide another old name on the same line) and
 #                 checks that only the planted section reports it; --capture of the built clean and
 #                 fully planted packages must equal the committed captures.
+# The REUSE sidecars (<file>.license) beside the fixture files license those files in the
+# repository; they are neither package content nor captured text, so the package is built
+# without them and the comparison with the committed captures leaves them out.
 # Usage: bash no_issabel_deb_test.sh   (needs dpkg-deb; NO_ISSABEL_DEB_FIXTURE_ONLY=1 runs only the
 #        fixture part, for hosts without dpkg). Exit 0 pass, 1 failure, 2 setup error.
 set -u
@@ -71,6 +74,7 @@ plant() {    # $1 tree, $2 plant name
 build() {    # $1 output .deb, $2... plants
     local deb=$1 t; shift
     t=$work/tree.$$.$RANDOM; cp -a "$fx/pkg" "$t"
+    find "$t" -type f -name '*.license' -delete
     for p in "$@"; do plant "$t" "$p"; done
     chmod 755 "$t/DEBIAN" "$t/DEBIAN/postinst"
     dpkg-deb --root-owner-group -Zgzip --build "$t" "$deb" >/dev/null || { echo "dpkg-deb --build failed" >&2; exit 2; }
@@ -79,8 +83,8 @@ build() {    # $1 output .deb, $2... plants
 build "$work/clean.deb"
 run "$work/clean.deb"; expect "live clean .deb: no hit" 0
 run --capture "$work/clean.deb" "$work/cap-clean"
-if diff -r "$fx/text/clean" "$work/cap-clean" >/dev/null; then ok "capture of the clean .deb equals fixtures/deb/text/clean"
-else bad "capture of the clean .deb differs from fixtures/deb/text/clean"; diff -r "$fx/text/clean" "$work/cap-clean"; fi
+if diff -r -x '*.license' "$fx/text/clean" "$work/cap-clean" >/dev/null; then ok "capture of the clean .deb equals fixtures/deb/text/clean"
+else bad "capture of the clean .deb differs from fixtures/deb/text/clean"; diff -r -x '*.license' "$fx/text/clean" "$work/cap-clean"; fi
 
 for case in name=name=1 path=files=2 gaterest=files=1 script=scripts=1 toolrest=scripts=1 field=header=1 requires=requires=1 provides=provides=1; do
     p=${case%%=*}
@@ -93,8 +97,8 @@ run "$work/clean.deb" "$work/planted.deb"
 expect "live clean + planted together: hits of the planted one only" 1 name=1 files=3 scripts=2 requires=1 provides=1 header=1
 if grep -q '^no_issabel_deb: 9 issabel hit(s) in 2 package(s)$' <<<"$out"; then ok "summary line counts 9 hits in 2 packages"; else bad "summary line: $(tail -1 <<<"$out")"; fi
 run --capture "$work/planted.deb" "$work/cap-planted"
-if diff -r "$fx/text/planted" "$work/cap-planted" >/dev/null; then ok "capture of the planted .deb equals fixtures/deb/text/planted"
-else bad "capture of the planted .deb differs from fixtures/deb/text/planted"; diff -r "$fx/text/planted" "$work/cap-planted"; fi
+if diff -r -x '*.license' "$fx/text/planted" "$work/cap-planted" >/dev/null; then ok "capture of the planted .deb equals fixtures/deb/text/planted"
+else bad "capture of the planted .deb differs from fixtures/deb/text/planted"; diff -r -x '*.license' "$fx/text/planted" "$work/cap-planted"; fi
 
 echo 'not a deb' > "$work/fake.deb"
 run "$work/fake.deb"
