@@ -37,42 +37,43 @@ Visión general (arquitectura, mapa de repositorios, construcción de toda la di
 
 ### 1.1 Cómo se usa
 
-El brief de un escritor es: esta guía + su bloque de T15.4 + las superficies permitidas
-(párrafo "Allowed edit surfaces" de T15.4) + los invariantes D39. El bloque manda sobre la guía
-en lo que nombra (versión, `Depends`, `module.conf`, archivos, casos de los scripts); la guía
-manda en la forma (plantillas, reglas, pruebas, CI). Si el bloque marca un nombre con `?`, el
-nombre válido es el de la tabla R1 de la sección 4.
+Quien empaqueta un componente trabaja con: esta guía, la especificación de empaquetado de ese
+componente, las superficies de edición permitidas para el repositorio y los invariantes de la
+distribución (por ejemplo, que un componente nunca edite un archivo de otro paquete). La
+especificación manda sobre la guía en lo que nombra (versión, `Depends`, `module.conf`, archivos,
+casos de los scripts); la guía manda en la forma (plantillas, reglas, pruebas, CI). Si la
+especificación marca un nombre con `?`, el nombre válido es el de la tabla R1 de la sección 4.
 
-La lista de relaciones del bloque (`Depends`, `Recommends`, `Suggests`) **no es exhaustiva**:
-nombra lo que el bloque decide, no todo lo que el paquete lleva. Regla para las relaciones que
-tenía la versión anterior del paquete y que el bloque no nombra:
+La lista de relaciones de la especificación (`Depends`, `Recommends`, `Suggests`) **no es
+exhaustiva**: nombra lo que la especificación decide, no todo lo que el paquete lleva. Regla para
+las relaciones que tenía la versión anterior del paquete y que la especificación no nombra:
 
 - se conservan con la misma fuerza (una dependencia sigue en `Depends`, una recomendación sigue
   en `Recommends`), con el nombre Debian de la tabla R1 de la sección 4 (`php-pdo` →
   `php8.4-sqlite3`, `php-mbstring` → `php8.4-mbstring`);
-- se quitan solo si el bloque las pone en su lista "dropped", si la tabla R1 dice que el nombre no
-  existe en Debian 13, o si las cubre otra regla (R3: nombres anteriores del producto; §3.3:
-  extensiones que trae `php8.4-common`); cada una quitada así va en el informe;
+- se quitan solo si la especificación las pone en su lista de relaciones eliminadas, si la tabla R1
+  dice que el nombre no existe en Debian 13, o si las cubre otra regla (R3: nombres anteriores del
+  producto; §3.3: extensiones que trae `php8.4-common`); cada una quitada así va en el informe;
 - las restricciones de versión se vuelven a expresar según R1 (sección 2).
 
-Ejemplo real: el bloque de tlania-extras nombra solo `tlania-framework` y `Recommends: postfix`;
-el paquete conserva la dependencia anterior de PDO SQLite como `php8.4-sqlite3` en `Depends` y la
-recomendación de mbstring como `php8.4-mbstring` en `Recommends`
-(`tlania-extras/debian/control:14-19`).
+Ejemplo real: la especificación de tlania-extras nombra solo `tlania-framework` y
+`Recommends: postfix`; el paquete conserva la dependencia anterior de PDO SQLite como
+`php8.4-sqlite3` en `Depends` y la recomendación de mbstring como `php8.4-mbstring` en
+`Recommends` (`tlania-extras/debian/control:14-19`).
 
 Orden de trabajo de cada repositorio:
 
-1. Leer el bloque de T15.4 y las pruebas del repositorio (son la lista de comprobación: archivos
-   instalados, scripts del mantenedor, dependencias).
-2. RED: reescribir la prueba de empaquetado del bloque para que lea `$TLANIA_DEB_DIR`
-   (sección 7.3) y verla fallar porque `debian/` no existe.
+1. Leer la especificación de empaquetado y las pruebas del repositorio (son la lista de
+   comprobación: archivos instalados, scripts del mantenedor, dependencias).
+2. RED: reescribir la prueba de empaquetado para que lea `$TLANIA_DEB_DIR` (sección 7.3) y verla
+   fallar porque `debian/` no existe.
 3. Escribir `debian/` desde las plantillas (sección 5) y, si es un módulo, `module.conf`.
 4. Construir y probar en `debian:13` como lo hace la CI (sección 7.5); lintian sin errores.
 5. Prueba como root del estado instalado y del ciclo de vida (sección 7.4).
 6. `README.md` con los comandos de construcción e instalación de Debian; `debian/copyright` (R10).
-7. Informar al padre. El padre hace los commits, sincroniza el esqueleto, empuja y mira la CI;
-   cuando el job `deb13` está verde, el escritor borra los archivos de empaquetado anteriores a
-   `debian/` (sección 7.6).
+7. Informar a quien integra. Esa persona hace los commits, sincroniza el esqueleto, empuja y
+   revisa la CI; cuando el job `deb13` está verde, quien empaqueta borra los archivos de
+   empaquetado anteriores a `debian/` (sección 7.6).
 
 ### 1.2 Definición de terminado de un paquete de componente
 
@@ -80,7 +81,7 @@ Un componente está terminado cuando se cumplen todas estas condiciones:
 
 - [ ] `debian/` con `source/format` = `3.0 (native)`, `changelog` (sección 3), `control`,
       `rules`, `copyright` DEP-5, un `<paquete>.install` por binario y solo los archivos de
-      mantenedor que el bloque pide.
+      mantenedor que la especificación pide.
 - [ ] `dpkg-buildpackage -us -uc` (fuente + binarios, como el CI) en `debian:13` sin red más
       allá de `apt-get build-dep`.
 - [ ] `lintian --fail-on error` sin errores; cada override con su motivo (sección 8).
@@ -95,54 +96,68 @@ Un componente está terminado cuando se cumplen todas estas condiciones:
       (sección 7.1); `deb13.sh` y `deb13.yml` no se tocan.
 - [ ] `README.md` actualizado; job `deb13` verde en el commit de cabeza; después, los archivos
       de empaquetado y de CI anteriores a `debian/` borrados en su propio commit.
-- [ ] Informe al padre: rutas temporales usadas, desviaciones del bloque con su motivo, huecos
-      fuera de la superficie.
+- [ ] Informe a quien integra: rutas temporales usadas, desviaciones de la especificación con su
+      motivo, huecos fuera de la superficie permitida.
 
 ---
 
 ## 2. Reglas R1-R10 y cómo se cumplen
 
-Cada regla está copiada literalmente del archivo de la fase 15 (líneas 21-30). Debajo, el patrón
-concreto de los pilotos.
+Estas son las diez reglas de empaquetado de los componentes. Cada una se enuncia y, debajo, se
+describe el patrón concreto de los pilotos.
 
-**R1** Names in `Depends` marked `?` below are not verified against trixie (inventory §6 says "verify"; research §2 verified only the unmarked ones): confirm each with `apt-cache policy <name>` in `debian:13` and record the result in the guide table before use. Inter-package constraints are re-expressed against the first `.deb` version of the dependency.
+**R1** Los nombres en `Depends` marcados con `?` más adelante no están verificados contra trixie
+(el inventario de supuestos de EL/RPM dice "verificar"; la investigación de Debian solo verificó
+los que no llevan marca): confirme cada uno con `apt-cache policy <nombre>` en `debian:13` y
+registre el resultado en la tabla de esta guía antes de usarlo. Las restricciones entre paquetes se
+vuelven a expresar contra la primera versión `.deb` de la dependencia.
 
 *Cómo se cumple:* el nombre se toma de la tabla de la sección 4 (confirmada con
 `apt-cache policy` en `debian:13` el 2026-11-22). Un nombre que no está en la tabla se confirma
 igual (`sudo docker run --rm debian:13 sh -c 'apt-get -qq update; apt-cache policy <nombre>'`) y
-se informa al padre para añadirlo. Las restricciones entre paquetes de Tlania usan la primera
-versión `.deb` de la dependencia que trae lo que el paquete necesita, nunca la forma con guion de
-la versión anterior del proyecto (`5.0.0-7`): `tlania-config-helpers (>= 5.0.0.10)`,
+se informa a quien integra para añadirlo. Las restricciones entre paquetes de Tlania usan la
+primera versión `.deb` de la dependencia que trae lo que el paquete necesita, nunca la forma con
+guion de la versión anterior del proyecto (`5.0.0-7`): `tlania-config-helpers (>= 5.0.0.10)`,
 `tlaniapbx (>= 2.12.0.27)`, etc. (sección 3.1). Para `tlania-framework` la regla es **la versión
 del framework que trae las funciones de `tlania-module-sync` que el módulo necesita**; hoy, para
 todo módulo, `tlania-framework (>= 5.0.0.31)` (sección 3.2, donde se dice qué trae esa versión).
 Un paquete que necesita una función añadida después usa la versión que la trae (ejemplo:
 `tlania-system` → `tlania-framework (>= 5.0.0.34)`, la corrección de `paloMenu::deleteMenu` en un
-menú de primer nivel, `tlania-framework/debian/changelog` 5.0.0.34; L30).
+menú de primer nivel, `tlania-framework/debian/changelog` 5.0.0.34).
 
-**R2** `debian/changelog` first version = component version with the next number above the last release number of the project's previous version (framework `5.0.0-29` → `5.0.0.30`, tlaniaPBX `2.12.0-26` → `2.12.0.27`, storage `4.0.0-7` → `4.0.0.8`, geoip `1.6.12-8` → `1.6.12.9`, prosody-auth and packetbl `1.0-8` → `1.0.9`); distribution `tlania-13-testing`.
+**R2** La primera versión de `debian/changelog` es la versión del componente con el número de
+publicación siguiente al último de la versión anterior del proyecto (framework `5.0.0-29` →
+`5.0.0.30`, tlaniaPBX `2.12.0-26` → `2.12.0.27`, storage `4.0.0-7` → `4.0.0.8`, geoip `1.6.12-8` →
+`1.6.12.9`, prosody-auth y packetbl `1.0-8` → `1.0.9`); distribución `tlania-13-testing`.
 
-*Cómo se cumple:* versión = `<versión del componente>.<último número de publicación de la versión anterior + 1>` (sección 3.1). La
-distribución es **`trixie`**, no `tlania-13-testing`: lintian da el error
-`bad-distribution-in-changes-file` sobre el `.changes`, ningún override lo alcanza, y la suite de
-aptly se elige al publicar (fase 16), no por este campo. Así lo hacen los cuatro pilotos
+*Cómo se cumple:* versión = `<versión del componente>.<último número de publicación de la versión
+anterior + 1>` (sección 3.1). La distribución es **`trixie`**, no `tlania-13-testing`: lintian da
+el error `bad-distribution-in-changes-file` sobre el `.changes`, ningún override lo alcanza, y la
+suite de aptly se elige al publicar, no por este campo. Así lo hacen los cuatro pilotos
 (`tlania-asterisk`, `tlania-framework`, `tlania-config-helpers`, `tlania-release`); la prueba de
 empaquetado lo comprueba (`dpkg-parsechangelog -S Distribution` = `trixie`).
 
-**R3** No `Provides`/`Replaces`/`Breaks`/`Conflicts` naming `issabel-*`, `elastix-*` or kernel-module packages (those lines of the previous packaging are dropped, not translated).
+**R3** Ningún `Provides`/`Replaces`/`Breaks`/`Conflicts` nombra paquetes `issabel-*`, `elastix-*` ni
+de módulos del kernel (esas líneas del empaquetado anterior se eliminan, no se traducen).
 
 *Cómo se cumple:* las líneas `Obsoletes:`/`Provides: issabel-*` del empaquetado anterior no pasan a
-`debian/control`. Un componente de la fase 15 no lleva ninguna de esas cuatro relaciones (la única
-excepción es `tlania-asterisk`: `Provides/Conflicts/Replaces: asterisk`, D27). La prueba lo
-afirma sobre `dpkg-deb -f` (patrón de `tlania-framework/tests/deb_package_test.sh`: ninguna relación nombra `issabel`,
-`elastix` ni `kernel-module`). Tampoco se nombran en `debian/changelog` ni en ningún otro archivo
-del repositorio: la puerta de marca `tests/no_issabel_test.sh` cuenta la palabra en todo archivo
-versionado, y la regla `changelog` de `tests/no_issabel/keep.txt` solo exime el historial de un
-`.spec`, no `debian/changelog` (`tlania-distro/rename/tlania-rename:508`, `is_spec`). Las
-relaciones quitadas se describen sin la marca, como en `tlania-extras/debian/changelog` 5.0.0.7:
-"The Obsoletes/Provides of the old package name are dropped (R3)." (sección 5.2).
+`debian/control`. Un componente no lleva ninguna de esas cuatro relaciones (la única excepción es
+`tlania-asterisk`: `Provides/Conflicts/Replaces: asterisk`, que reemplaza al Asterisk de Debian). La
+prueba lo afirma sobre `dpkg-deb -f` (patrón de `tlania-framework/tests/deb_package_test.sh`:
+ninguna relación nombra `issabel`, `elastix` ni `kernel-module`). Tampoco se nombran en
+`debian/changelog` ni en ningún otro archivo del repositorio: la puerta de marca
+`tests/no_issabel_test.sh` cuenta la palabra en todo archivo versionado, y la regla `changelog` de
+`tests/no_issabel/keep.txt` solo exime el historial de un `.spec`, no `debian/changelog`
+(`tlania-distro/rename/tlania-rename:508`, `is_spec`). Las relaciones quitadas se describen sin la
+marca, como en `tlania-extras/debian/changelog` 5.0.0.7: "The Obsoletes/Provides of the old
+package name are dropped (R3)." (sección 5.2).
 
-**R4** Maintainer scripts: `set -e`, POSIX sh, `#DEBHELPER#` kept, every case of `$1` handled (`postinst configure|triggered|abort-*`, `prerm remove|upgrade|deconfigure|failed-upgrade`, `postrm remove|purge|upgrade|abort-*|disappear`); destructive actions only under `remove`/`purge`, never under `upgrade` (the D16 class of hazard); `postrm purge` assumes no dependency is still installed (`command -v` guards).
+**R4** Scripts del mantenedor: `set -e`, POSIX sh, `#DEBHELPER#` conservado, todos los casos de
+`$1` atendidos (`postinst configure|triggered|abort-*`,
+`prerm remove|upgrade|deconfigure|failed-upgrade`, `postrm remove|purge|upgrade|abort-*|disappear`);
+las acciones destructivas solo bajo `remove`/`purge`, nunca bajo `upgrade` (el tipo de riesgo que
+destruía estado al sustituir paquetes); `postrm purge` supone que ninguna dependencia sigue
+instalada (protecciones con `command -v`).
 
 *Cómo se cumple:* esqueletos de la sección 5.9-5.11: `#!/bin/sh`, `set -e`, un `case "$1"` con
 todos los casos y `*) echo "<script> called with unknown argument '$1'" >&2; exit 1`,
@@ -151,7 +166,9 @@ pilotos). En `postinst` se usa la capa de plataforma (`. /usr/share/tlania/platf
 `postrm` no: rutas y unidades literales, y cada herramienta externa con `command -v` o
 `[ -e helper ]`. ShellCheck limpio con `shellcheck -s sh` (la prueba de empaquetado lo ejecuta).
 
-**R5** Modules never call `tlania-menumerge`, `tlania-menuremove`, `tlania-dbprocess` or `installer.php` from their own scripts: they ship the installer directory and the framework trigger does the work (D25).
+**R5** Los módulos nunca llaman a `tlania-menumerge`, `tlania-menuremove`, `tlania-dbprocess` ni a
+`installer.php` desde sus propios scripts: entregan el directorio del instalador y el activador
+del framework hace el trabajo.
 
 *Cómo se cumple:* el módulo instala `/usr/share/tlania/module_installer/<paquete binario>/`
 (sin versión) con `menu.xml`, `module.conf` y, si los tiene, `setup/db` e `setup/installer.php`.
@@ -159,7 +176,10 @@ Su único script relacionado es el `postrm purge` que deja la petición de borra
 `dpkg-trigger` (sección 6). La prueba de empaquetado comprueba que ningún script del `.deb`
 nombra esas herramientas.
 
-**R6** No write to a file owned by another package (D26); every `sed` on a foreign file in a `%post` becomes a drop-in from Phase 14, or is dropped when it only repaired pre-Tlania installs (each drop listed below and pinned by a test "postinst leaves `<file>` byte-identical").
+**R6** Ningún paquete escribe en un archivo que pertenece a otro paquete; cada `sed` sobre un
+archivo ajeno que hacía el `%post` del empaquetado anterior se convierte en un drop-in, o se
+elimina cuando solo reparaba instalaciones anteriores a Tlania (cada eliminación se lista abajo y
+la fija una prueba "postinst deja `<archivo>` idéntico byte a byte").
 
 *Cómo se cumple:* solo drop-ins propios (`/etc/apache2/conf-available/*.conf` + `apache2_invoke
 enconf`, `/etc/php/8.4/mods-available/*.ini` + `php_invoke enmod`, `pool.d`, `jail.d`,
@@ -168,9 +188,12 @@ y la 9 (archivos que son conffiles de otro paquete: `/etc/vsftpd.conf`, `imapd.c
 `cyrus.conf`, `/etc/default/tftpd-hpa`). Cada `sed` eliminado queda fijado por una prueba
 como root: `cmp` del archivo antes y después de `apt-get install`.
 
-**R7** Owners other than `root:root` cannot be recorded in the archive under `Rules-Requires-Root: no` (assumption from dpkg-deb behaviour; confirm in the pilot T15.1): they are set by a `tmpfiles.d` entry or by `postinst`, and the packaging test asserts owner and mode after install.
+**R7** Los dueños distintos de `root:root` no pueden registrarse en el archivo `.deb` con
+`Rules-Requires-Root: no` (supuesto basado en el comportamiento de `dpkg-deb`, confirmado en los
+pilotos): se fijan con una entrada de `tmpfiles.d` o en `postinst`, y la prueba de empaquetado
+afirma dueño y modo después de instalar.
 
-*Cómo se cumple (confirmado en T15.1 y T15.2: todo el `dpkg-deb -c` es `root/root`):*
+*Cómo se cumple (confirmado en los pilotos: todo el `dpkg-deb -c` es `root/root`):*
 - rutas que el paquete trae (directorios o archivos del `.deb`): `dpkg-statoverride --update
   --add` en `postinst configure`, solo si no hay ya un override (el del administrador se
   respeta); dpkg lo vuelve a aplicar en cada desempaquetado posterior, así que una actualización
@@ -182,17 +205,22 @@ como root: `cmp` del archivo antes y después de `apt-get install`.
 El usuario se crea antes del `chown` (sección 5.12). La prueba como root afirma dueño y modo
 (`stat -c '%U:%G %a'`) y que el override existe (`dpkg-statoverride --list`).
 
-**R8** Units go through `dh_installsystemd` (enable/start/stop/try-restart generated); no hand-written `systemctl enable`; presets are not used. A script never starts a service inside a chroot or image build (`policy-rc.d` respected through `deb-systemd-invoke`).
+**R8** Las unidades pasan por `dh_installsystemd` (enable/start/stop/try-restart generados); no se
+escribe a mano `systemctl enable`; no se usan presets. Un script nunca inicia un servicio dentro de
+un chroot ni durante la construcción de una imagen (`policy-rc.d` se respeta mediante
+`deb-systemd-invoke`).
 
 *Cómo se cumple:* las unidades van a `usr/lib/systemd/system/` (con `<paquete>.install` o como
 `debian/<paquete>.<unidad>.service`) y `dh_installsystemd` genera los fragmentos. Variantes en
 `override_dh_installsystemd` (sección 5.6): `--no-start` (primer arranque),
-`--no-stop-on-upgrade` (D46, Asterisk), `--name=<unidad>`. Una recarga o reinicio de un servicio
-de otro paquete se hace con `deb-systemd-invoke try-reload-or-restart <unidad> || true` (el
-envoltorio pasa a `systemctl` toda acción distinta de start/restart/stop; respeta `policy-rc.d`).
-Los archivos `*.preset` de los specs se borran.
+`--no-stop-on-upgrade` (Asterisk: una actualización nunca detiene ni reinicia el servicio),
+`--name=<unidad>`. Una recarga o reinicio de un servicio de otro paquete se hace con
+`deb-systemd-invoke try-reload-or-restart <unidad> || true` (el envoltorio pasa a `systemctl` toda
+acción distinta de start/restart/stop; respeta `policy-rc.d`). Los archivos `*.preset` de los
+specs se borran.
 
-**R9** Nothing under `/usr/local`, `/tftpboot` or `/etc/init.d`; `/usr/libexec/<pkg>` paths stay (inventory §3: they work as is).
+**R9** Nada bajo `/usr/local`, `/tftpboot` ni `/etc/init.d`; las rutas `/usr/libexec/<paquete>` se
+conservan (funcionan tal cual).
 
 *Cómo se cumple:* el destino del archivo cambia en `<paquete>.install` o en
 `execute_after_dh_install`, y los llamadores se actualizan en el código (si están en la
@@ -200,13 +228,15 @@ superficie) o en `debian/rules` (piloto: `sampler.php` → `/usr/share/tlania/`,
 `/usr/lib/tlania-framework/`). `/tftpboot` → la clave `dir.tftp_root` de la capa (`/srv/tftp`).
 La prueba afirma `dpkg-deb -c | grep -E '/usr/local/|/tftpboot|/etc/init.d/'` vacío.
 
-**R10** `debian/copyright` in DEP-5 generated from the repo's `LICENSE`, `NOTICE` and `THIRD_PARTY.md` (license ids of the previous version's license field kept); `README.md` updated to the Debian build and install commands.
+**R10** `debian/copyright` en DEP-5, generado a partir de `LICENSE`, `NOTICE` y `THIRD_PARTY.md` del
+repositorio (se conservan los identificadores de licencia del campo de licencia de la versión
+anterior); `README.md` actualizado con los comandos de construcción e instalación de Debian.
 
 *Cómo se cumple:* plantilla de la sección 5.15. Un párrafo `Files: *` con los titulares del
-`NOTICE` y la licencia que declaraba la versión anterior del proyecto (identificador SPDX); un párrafo por
-componente de `THIRD_PARTY.md` con su ruta, titular y licencia leídos del propio archivo;
-`Comment:` con la frase D23 de `NOTICE`. Licencias comunes: texto corto que apunta a
-`/usr/share/common-licenses/`; Expat/BSD: texto completo.
+`NOTICE` y la licencia que declaraba la versión anterior del proyecto (identificador SPDX); un
+párrafo por componente de `THIRD_PARTY.md` con su ruta, titular y licencia leídos del propio
+archivo; `Comment:` con la frase de `NOTICE` que aclara que Tlania no es Debian ni cuenta con el respaldo del proyecto Debian. Licencias comunes:
+texto corto que apunta a `/usr/share/common-licenses/`; Expat/BSD: texto completo.
 
 ---
 
