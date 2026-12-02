@@ -1,0 +1,55 @@
+{
+ "id": "12-conferences",
+ "area": "pbx-a-l",
+ "title": "Conferencias",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Conferencias",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=conferences",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"account\"])",
+   "label": "Número de conferencia"
+  },
+  {
+   "selector": "tr:has([name=\"name\"])",
+   "label": "Nombre de la conferencia"
+  },
+  {
+   "selector": "tr:has([name=\"userpin\"])",
+   "label": "PIN de usuario"
+  },
+  {
+   "selector": "tr:has([name=\"adminpin\"])",
+   "label": "PIN de administración"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

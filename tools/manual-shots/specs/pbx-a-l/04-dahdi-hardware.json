@@ -1,0 +1,31 @@
+{
+ "id": "04-dahdi-hardware",
+ "area": "pbx-a-l",
+ "title": "Hardware DAHDI",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración de hardware DAHDI",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=dahdi",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2:has-text(\"Hardware\")",
+   "label": "Hardware detectado"
+  },
+  {
+   "selector": "#reloaddahdi",
+   "label": "Recargar módulo"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "button.swal2-deny"
+  },
+  {
+   "wait_ms": 900
+  }
+ ]
+}

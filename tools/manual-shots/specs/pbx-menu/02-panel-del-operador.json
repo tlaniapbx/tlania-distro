@@ -1,0 +1,30 @@
+{
+ "id": "02-panel-del-operador",
+ "area": "pbx-menu",
+ "title": "Panel del Operador",
+ "url": "/index.php?menu=control_panel",
+ "menu": "PBX > Panel del Operador",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": ":text(\"Extensions Online\")",
+   "label": "Extensiones en línea"
+  },
+  {
+   "selector": ":text(\"Extensions Offline\")",
+   "label": "Extensiones fuera de línea"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "wait_ms": 3500
+  }
+ ]
+}

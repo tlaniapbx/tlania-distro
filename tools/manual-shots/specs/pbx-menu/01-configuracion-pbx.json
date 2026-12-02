@@ -1,0 +1,21 @@
+{
+ "id": "01-configuracion-pbx",
+ "area": "pbx-menu",
+ "title": "Configuración PBX",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "iframe[name=myframe]",
+   "label": "Marco de la PBX"
+  }
+ ],
+ "masks": []
+}

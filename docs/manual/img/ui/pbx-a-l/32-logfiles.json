@@ -1,0 +1,60 @@
+{
+  "id": "32-logfiles",
+  "area": "pbx-a-l",
+  "title": "Archivos de registro de Asterisk",
+  "image": "pbx-a-l/32-logfiles.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        108,
+        351,
+        1145,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "select[name=logfile]",
+      "label": "Archivo de registro",
+      "box": [
+        108,
+        399,
+        220,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "input[name=lines]",
+      "label": "Número de líneas",
+      "box": [
+        327,
+        399,
+        226,
+        40
+      ]
+    },
+    {
+      "number": 4,
+      "selector": ":text-is(\"Mostrar\")",
+      "label": "Botón Mostrar",
+      "box": [
+        552,
+        399,
+        93,
+        40
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Archivos de registro de Asterisk",
+  "frame_goto": "/admin/config.php?display=logfiles"
+}

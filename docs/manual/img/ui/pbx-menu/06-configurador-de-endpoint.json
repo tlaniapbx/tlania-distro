@@ -1,0 +1,37 @@
+{
+  "id": "06-configurador-de-endpoint",
+  "area": "pbx-menu",
+  "title": "Configurador de Endpoint",
+  "image": "pbx-menu/06-configurador-de-endpoint.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 1,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        602,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[type=text]:visible",
+      "label": "Buscador de teléfonos",
+      "box": [
+        108,
+        294,
+        142,
+        46
+      ]
+    }
+  ],
+  "url": "/index.php?menu=endpoint_configurator",
+  "menu": "PBX > Configurador de Endpoint"
+}

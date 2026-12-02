@@ -1,0 +1,55 @@
+{
+ "id": "21-disa",
+ "area": "pbx-a-l",
+ "title": "DISA",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > DISA",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=disa",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"displayname\"])",
+   "label": "Nombre de DISA"
+  },
+  {
+   "selector": "tr:has([name=\"pin\"])",
+   "label": "PIN"
+  },
+  {
+   "selector": "tr:has([name=\"resptimeout\"])",
+   "label": "Tiempo de espera para la respuesta"
+  },
+  {
+   "selector": "tr:has([name=\"digittimeout\"])",
+   "label": "Tiempo de espera entre dígitos"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}
