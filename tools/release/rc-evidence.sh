@@ -3,61 +3,61 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# rc-evidence.sh: one line per phase-19 "Verificar" line of the release candidate, read from the
-# run directories the rc rows left behind (T19.8 verifier handoff,
-# docs/release/verify-rc-handoff.md). Reads local files only: no network, no guest, no lab.
+# rc-evidence.sh: una línea por cada línea "Verificar" de la release candidate, leída de los
+# directorios de ejecución que dejaron las filas de la rc (entrega al verificador,
+# docs/release/verify-rc-handoff.md). Lee solo archivos locales: sin red, sin invitado, sin laboratorio.
 #
 #   tools/release/rc-evidence.sh ROOT [--tag TAG]
 #
-# ROOT is the evidence root of the rc (layout in docs/release/verify-rc-handoff.md):
-#   t19.1/verify.tsv, t19.1/rc-commits.tsv      T19.1   22 rows, same tag, rc-commits commit, CI success
-#   t19.1b/run-1/, t19.1b/run-2/                T19.1b  from-zero results: run.status complete,
-#                                                       same sources.tsv and package list,
-#                                                       compare-rc.tsv/compare-rc.rc clean twice
-#   t19.1b/iso-installed.txt                    T19.1b  its "sha256 H" is in the iso/lab-only-SHA256SUMS
-#                                                       of exactly one run (the ISO the rows installed)
-#   t19.2/<vm>/pass-N/ (N = 1, 2, ...)          T19.2a  battery "setup 00 01 02 03 04 05 06 11 10 09" green
-#                                               T19.2   >= 2 VMs; per VM the two highest-numbered pass-N,
-#                                                       consecutive (N-1, N), both: pages, func-a, func-b,
-#                                                       battery PASS with FAIL=0 and the expected counts,
-#                                                       battery.log per stage (02 03 04 05 06 11 10) at
-#                                                       the expected counts and no 09 leftover
-#                                                       (a red attempt kept as red-pass-N-<why>/ is ignored;
-#                                                       every directory but pass-N, install and deferred*
-#                                                       must be named in t19.2/<vm>/NOTE.txt)
-#   t19.2/<vm>/deferred.txt                     T19.2d  box "Verificaciones diferidas heredadas de la Fase 3":
-#                                                       >= 1 summary of lab/pve-deferred-checks.sh, each
-#                                                       "vmid N" (200-249) "snapshot installed", the five
-#                                                       checks PASS, modules = MODULES, "DEFERRED: PASS"
-#   t19.3/offline.txt, egress.txt, upgrade.txt  T19.3   each names "vmid N" (200-249) and "snapshot NAME";
-#                                                       upgrade.txt (lab/pve-apt-upgrade.sh) ends "UPGRADE: PASS"
-#   t19.4/result.txt                            T19.4   "result: ..." and "mapping-vms: 1" (non-gating, D33)
+# ROOT es la raíz de evidencia de la rc (esquema en docs/release/verify-rc-handoff.md):
+#   t19.1/verify.tsv, t19.1/rc-commits.tsv      T19.1   22 filas, misma etiqueta, commit de rc-commits, CI exitoso
+#   t19.1b/run-1/, t19.1b/run-2/                T19.1b  resultados de from-zero: run.status complete,
+#                                                       mismos sources.tsv y lista de paquetes,
+#                                                       compare-rc.tsv/compare-rc.rc limpios dos veces
+#   t19.1b/iso-installed.txt                    T19.1b  su "sha256 H" está en el iso/lab-only-SHA256SUMS
+#                                                       de exactamente una ejecución (la ISO que instalaron las filas)
+#   t19.2/<vm>/pass-N/ (N = 1, 2, ...)          T19.2a  batería "setup 00 01 02 03 04 05 06 11 10 09" en verde
+#                                               T19.2   >= 2 VM; por VM los dos pass-N de mayor número,
+#                                                       consecutivos (N-1, N), ambos: pages, func-a, func-b,
+#                                                       battery PASS con FAIL=0 y las cuentas esperadas,
+#                                                       battery.log por etapa (02 03 04 05 06 11 10) con
+#                                                       las cuentas esperadas y sin restos de 09
+#                                                       (un intento en rojo conservado como red-pass-N-<why>/ se ignora;
+#                                                       todo directorio salvo pass-N, install y deferred*
+#                                                       debe nombrarse en t19.2/<vm>/NOTE.txt)
+#   t19.2/<vm>/deferred.txt                     T19.2d  fila de verificaciones diferidas heredadas de la fase 3 del producto:
+#                                                       >= 1 resumen de lab/pve-deferred-checks.sh, cada
+#                                                       "vmid N" (200-249) "snapshot installed", las cinco
+#                                                       verificaciones PASS, modules = MODULES, "DEFERRED: PASS"
+#   t19.3/offline.txt, egress.txt, upgrade.txt  T19.3   cada uno nombra "vmid N" (200-249) y "snapshot NAME";
+#                                                       upgrade.txt (lab/pve-apt-upgrade.sh) termina en "UPGRADE: PASS"
+#   t19.4/result.txt                            T19.4   "result: ..." y "mapping-vms: 1" (no bloqueante)
 #   t19.5/t195-summary.txt, expected-export-digest.txt
-#                                               T19.5   PASS export-identity with that digest, result GREEN
-#   t19.6/<row>/summary.txt, checks.txt         T19.6   >= 1 lab row ("vmid ..."), >= 1 local QEMU row,
-#                                                       every row GREEN, no two rows with the same checks.txt,
-#                                                       no "invalid opcode" line in a row's files other than
-#                                                       the check's "PASS: no 'invalid opcode' ..." line
-#   t19.7/soak-<UTC>-<pid>/ (the newest)        T19.7   >= 280 samples, rule min_samples >= 280, result.txt
-#                                                       "SOAK: PASS" and soak_eval (lab/lib/soak.sh) re-run PASS;
-#   t19.7/resilience-<UTC>-<pid>/summary.txt,           box evidence, newest directory of each:
+#                                               T19.5   PASS export-identity con ese digest, result GREEN
+#   t19.6/<row>/summary.txt, checks.txt         T19.6   >= 1 fila de laboratorio ("vmid ..."), >= 1 fila QEMU local,
+#                                                       toda fila GREEN, ningún par de filas con el mismo checks.txt,
+#                                                       ninguna línea "invalid opcode" en los archivos de una fila salvo
+#                                                       la línea "PASS: no 'invalid opcode' ..." de la verificación
+#   t19.7/soak-<UTC>-<pid>/ (el más reciente)   T19.7   >= 280 muestras, regla min_samples >= 280, result.txt
+#                                                       "SOAK: PASS" y soak_eval (lab/lib/soak.sh) vuelto a ejecutar PASS;
+#   t19.7/resilience-<UTC>-<pid>/summary.txt,           evidencia de la fila, el directorio más reciente de cada uno:
 #   t19.7/backup-restore-<UTC>-<pid>/summary.txt        "RESILIENCE: PASS", "BACKUP-RESTORE: PASS"
-# Run directories may be copies or symbolic links to the original run directories.
-# Expected counts: ROOT/expected.env may set PAGES, FUNCA, FUNCB (defaults 84, 363, 459, the
-# "Números esperados" table) and MODULES (default 160, the module pages of T3.2); func A is 363 since FX-25/27 and FX-84 (reason in docs/release/verify-rc-handoff.md,
-# "Expected numbers"); any other difference needs its written reason there. The battery.log stage
-# counts are STAGE02=5/0 STAGE03=3/0 STAGE04=2/0 STAGE05=28/0/0 STAGE06=13/0 STAGE11=187/0/1
-# STAGE10=4/0 (PASS/FAIL[/SKIP]; SKIP is judged only when given), also overridable there.
-# ROOT/expected.env may also set TESTS_REF (the rc tag): then every run that took suites from git
-# (t19.2 pass stages.txt, t19.2 deferred.txt, t19.3 egress.txt and upgrade.txt) must carry a
-# "tests-ref TESTS_REF ..." line (lab/qemu-iso-stages.sh --tests-ref, lab/pve-deferred-checks.sh
-# --tests-ref), and each commit it names for tlaniaPBX, tlania-distro or tlania-security must be
-# that repository's commit in t19.1/rc-commits.tsv when that file has a row for it; T19.2a counts
-# only passes that satisfy it. Without TESTS_REF those lines are not judged.
-# Output: "T19.x: PASS|FAIL|MISSING (detail)" per Verify line (and the T19.2d box) in plan order, then
-# "RC-EVIDENCE: PASS" or "RC-EVIDENCE: FAIL (rows)". MISSING = an input file is absent; FAIL =
-# present and wrong. Exit 0 when every gating row is PASS (T19.4 never gates), 1 otherwise,
-# 2 usage.
+# Los directorios de ejecución pueden ser copias o enlaces simbólicos a los directorios de ejecución originales.
+# Cuentas esperadas: ROOT/expected.env puede definir PAGES, FUNCA, FUNCB (por omisión 84, 363, 459, la
+# tabla "Números esperados") y MODULES (por omisión 160, las páginas de módulos); func A es 363 tras la ampliación de esa suite (motivo en docs/release/verify-rc-handoff.md,
+# "Expected numbers"); cualquier otra diferencia necesita su motivo escrito allí. Las cuentas de etapa de battery.log
+# son STAGE02=5/0 STAGE03=3/0 STAGE04=2/0 STAGE05=28/0/0 STAGE06=13/0 STAGE11=187/0/1
+# STAGE10=4/0 (PASS/FAIL[/SKIP]; SKIP se juzga solo cuando se da), también sustituibles allí.
+# ROOT/expected.env también puede definir TESTS_REF (la etiqueta rc): entonces toda ejecución que tomó suites de git
+# (stages.txt de pass de t19.2, deferred.txt de t19.2, egress.txt y upgrade.txt de t19.3) debe llevar una
+# línea "tests-ref TESTS_REF ..." (lab/qemu-iso-stages.sh --tests-ref, lab/pve-deferred-checks.sh
+# --tests-ref), y cada commit que nombra para tlaniaPBX, tlania-distro o tlania-security debe ser
+# el commit de ese repositorio en t19.1/rc-commits.tsv cuando ese archivo tiene una fila para él; T19.2a cuenta
+# solo los pass que lo cumplen. Sin TESTS_REF esas líneas no se juzgan.
+# Salida: "T19.x: PASS|FAIL|MISSING (detalle)" por cada línea Verificar (y la fila T19.2d) en el orden del plan, luego
+# "RC-EVIDENCE: PASS" o "RC-EVIDENCE: FAIL (filas)". MISSING = falta un archivo de entrada; FAIL =
+# presente e incorrecto. Sale con 0 cuando toda fila bloqueante es PASS (T19.4 nunca bloquea), 1 en otro caso,
+# 2 uso incorrecto.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(cd "$here/../.." && pwd)
@@ -92,8 +92,8 @@ if [ -f "$root/expected.env" ]; then
         esac
     done < "$root/expected.env"
 fi
-# tests_ref_bad FILE LABEL: empty when TESTS_REF is unset or FILE's last tests-ref line names it
-# (and, per repository with a row in t19.1/rc-commits.tsv, that row's commit); else the problem
+# tests_ref_bad FILE LABEL: vacío cuando TESTS_REF no está definido o la última línea tests-ref de FILE lo nombra
+# (y, por cada repositorio con fila en t19.1/rc-commits.tsv, el commit de esa fila); si no, el problema
 tests_ref_bad() {
     local l ref repo want got c=$root/t19.1/rc-commits.tsv bad=""
     [ -n "$TESTS_REF" ] || return 0
@@ -106,7 +106,7 @@ tests_ref_bad() {
         want=$(awk -F'\t' -v r="$repo" '$1 == r { print $3; exit }' "$c")
         [ -n "$want" ] || continue
         got=$(awk -v r="$repo" '{ for (i = 3; i < NF; i++) if ($i == r) { print $(i + 1); exit } }' <<<"$l")
-        # a repository the line does not name (deferred.txt names tlania-distro only) is not judged
+        # un repositorio que la línea no nombra (deferred.txt nombra solo tlania-distro) no se juzga
         [ -z "$got" ] || [ "$got" = "$want" ] || bad="$bad$2 $repo ${got:0:12}, rc-commits ${want:0:12}; "
     done
     [ -z "$bad" ] || echo "${bad%; }"
@@ -158,7 +158,7 @@ row_t191b() {
         [ "$(awk 'NR > 1' "$b/$r/compare-rc.tsv" | wc -l)" -gt 0 ] || bad="$bad$r compare-rc.tsv has no package; "
     done
     cmp -s "$b/run-1/sources.tsv" "$b/run-2/sources.tsv" || bad="${bad}sources.tsv differ between runs; "
-    # the ISO the rc rows installed is the ISO of exactly one of the two runs
+    # la ISO que instalaron las filas de la rc es la ISO de exactamente una de las dos ejecuciones
     iso=$(awk '$1 == "sha256" { print $2; exit }' "$b/iso-installed.txt") in=""
     if [ -z "$iso" ]; then bad="${bad}iso-installed.txt names no sha256; "
     else
@@ -174,20 +174,20 @@ row_t191b() {
 }
 
 # --- T19.2 / T19.2a ---------------------------------------------------------------------------
-# suite_line FILE NAME: the stages.txt line of a suite
+# suite_line FILE NAME: la línea de stages.txt de una suite
 suite_line() { grep -aE "^$2: " "$1" | tail -n1; }
-# count LINE: PASS=n of its RESUMEN; fails0 LINE: true when it says FAIL=0 and is a PASS line
+# count LINE: PASS=n de su RESUMEN; fails0 LINE: verdadero cuando dice FAIL=0 y es una línea PASS
 count() { sed -nE 's/.*RESUMEN: PASS=([0-9]+).*/\1/p' <<<"$1"; }
 green() { [[ $1 == *": PASS ("* ]] && [[ $1 == *"FAIL=0"* ]]; }
-battery_ok() { # STAGES_FILE: the full battery in the plan's order, PASS, every stage 0
+battery_ok() { # STAGES_FILE: la batería completa en el orden del plan, PASS, cada etapa 0
     local l
     l=$(grep -aF "battery ($BATTERY): " "$1" | tail -n1)
     [[ $l == "battery ($BATTERY): PASS ("* ]] && ! grep -qE '(setup|[0-9]{2})=[1-9]' <<<"$l"
 }
-# battery_bad BATTERY_LOG [LABEL]: empty when every stage summary of vm.sh's battery.log has the
-# expected counts and 09 left nothing; else the problems. Stages 02 03 04 05 06 10 print
-# "RESUMEN PASS=p FAIL=f SKIP=s" in run order, 11 prints "== T6 RESULT: PASS=p FAIL=f SKIP=s",
-# 09 lists its leftovers after "== leftovers (must be empty):" (only the outrt count "0")
+# battery_bad BATTERY_LOG [LABEL]: vacío cuando cada resumen de etapa del battery.log de vm.sh tiene las
+# cuentas esperadas y 09 no dejó nada; si no, los problemas. Las etapas 02 03 04 05 06 10 imprimen
+# "RESUMEN PASS=p FAIL=f SKIP=s" en orden de ejecución, 11 imprime "== T6 RESULT: PASS=p FAIL=f SKIP=s",
+# 09 lista sus restos tras "== leftovers (must be empty):" (solo cuenta el recuento "0" de outrt)
 battery_bad() {
     local f=$1 L=${2:+$2 } i st w got bad="" left
     local -a sums
@@ -198,7 +198,7 @@ battery_bad() {
         if [ "$st" = 11 ]; then
             got=$(sed -nE 's|^== T6 RESULT: PASS=([0-9]+) FAIL=([0-9]+) SKIP=([0-9]+)$|\1/\2/\3|p' "$f" | tail -n1)
         else got=${sums[$i]:-} i=$((i + 1)); fi
-        # judge SKIP only when the expected value names it
+        # SKIP se juzga solo cuando el valor esperado lo nombra
         [[ $w == */*/* ]] || got=${got%/*}
         if [ -z "$got" ]; then bad="$bad${L}battery $st absent; "
         elif [ "$got" != "$w" ]; then bad="$bad${L}battery $st $got, expected $w; "; fi
@@ -211,7 +211,7 @@ battery_bad() {
     fi
     [ -z "$bad" ] || echo "${bad%; }"
 }
-passes() { # the pass directories under t19.2, one per line
+passes() { # los directorios pass de t19.2, uno por línea
     find -L "$root/t19.2" -mindepth 2 -maxdepth 2 -type d -name 'pass-*' 2>/dev/null | sort
 }
 row_t192a() {
@@ -225,8 +225,8 @@ row_t192a() {
     if [ "$n" -gt 0 ]; then verdict T19.2a PASS "battery '$BATTERY' green in $n pass(es)${TESTS_REF:+ from $TESTS_REF}"
     else verdict T19.2a FAIL "no pass with the battery '$BATTERY' green${TESTS_REF:+ from $TESTS_REF}"; fi
 }
-# last_two VMDIR: "A B", the two highest N of VMDIR/pass-N (N an integer; other names such as
-# red-pass-2-<reason>/ are kept red attempts and ignored), or fewer numbers when there are fewer
+# last_two VMDIR: "A B", los dos N más altos de VMDIR/pass-N (N entero; otros nombres como
+# red-pass-2-<reason>/ son intentos en rojo conservados y se ignoran), o menos números cuando hay menos
 last_two() {
     find -L "$1" -mindepth 1 -maxdepth 1 -type d -name 'pass-*' 2>/dev/null |
         sed -nE 's|.*/pass-([0-9]+)$|\1|p' | sort -n | tail -n2 | tr '\n' ' ' | sed 's/ $//'
@@ -246,7 +246,7 @@ row_t192() {
         done
     done
     [ "$nvm" -gt 0 ] || { verdict T19.2 MISSING "no t19.2/<vm>"; return; }
-    # "dos veces seguidas": per VM the two highest-numbered pass-N, consecutive and both green
+    # "dos veces seguidas": por VM los dos pass-N de mayor número, consecutivos y ambos en verde
     for vm in "$root"/t19.2/*/; do
         v=$(basename "$vm")
         read -r a b <<<"$(last_two "$vm")"
@@ -267,7 +267,7 @@ row_t192() {
             t=$(tests_ref_bad "$f" "$rel"); [ -z "$t" ] || bad="$bad$t; "
         done
     done
-    # a kept attempt (red-pass-N-<why>/ ...) is evidence too: NOTE.txt says why it is not counted
+    # un intento conservado (red-pass-N-<why>/ ...) también es evidencia: NOTE.txt dice por qué no se cuenta
     for vm in "$root"/t19.2/*/; do
         v=$(basename "$vm")
         for p in "$vm"*/; do
@@ -283,7 +283,7 @@ row_t192() {
     else verdict T19.2 PASS "$nvm VMs x 2 consecutive passes ($used): pages $PAGES, func-a $FUNCA, func-b $FUNCB, battery, FAIL=0${TESTS_REF:+, every suite from $TESTS_REF}"; fi
 }
 
-# --- T19.2d: the deferred Phase 3 checks (lab/pve-deferred-checks.sh summary per VM) ------------
+# --- T19.2d: las verificaciones diferidas heredadas del producto (resumen de lab/pve-deferred-checks.sh por VM) ------------
 row_t192d() {
     local f vm v c l t bad="" n=0
     for f in "$root"/t19.2/*/deferred.txt; do
@@ -319,7 +319,7 @@ row_t193() {
         v=$(sed -nE 's/^vmid ([0-9]+)( .*)?$/\1/p' "$root/t19.3/$f.txt" | head -n1)
         if [ -z "$v" ]; then bad="$bad$f.txt names no VMID; "
         elif [ "$v" -lt 200 ] || [ "$v" -gt 249 ]; then bad="$bad$f.txt VMID $v outside 200-249; "; fi
-        # pve-iso-install.sh writes "snapshot skipped (reason)" when it took none
+        # pve-iso-install.sh escribe "snapshot skipped (reason)" cuando no tomó ninguno
         grep -E '^snapshot [A-Za-z0-9_-]+' "$root/t19.3/$f.txt" | grep -qv '^snapshot skipped' ||
             bad="$bad$f.txt names no snapshot; "
     done
@@ -332,7 +332,7 @@ row_t193() {
     else verdict T19.3 PASS "offline.txt, egress.txt, upgrade.txt each name a VMID and a snapshot; UPGRADE: PASS"; fi
 }
 
-# --- T19.4 (non-gating) -----------------------------------------------------------------------
+# --- T19.4 (no bloqueante) -----------------------------------------------------------------------
 row_t194() {
     local f=$root/t19.4/result.txt r m
     [ -f "$f" ] || { verdict T19.4 MISSING "t19.4/result.txt" nongating; return; }
@@ -369,7 +369,7 @@ row_t196() {
         case $first in vmid\ *) lab=$((lab + 1)) ;; local\ qemu\ *) qemu=$((qemu + 1)) ;;
             *) bad="$bad$(basename "$r") neither lab nor local QEMU ($first); " ;; esac
         grep -qx 'result GREEN' "$r/summary.txt" || bad="$bad$(basename "$r") not GREEN; "
-        # a CPU-level trap anywhere in the row; the guest check's own PASS line names it too
+        # un trap de nivel de CPU en cualquier parte de la fila; la propia verificación del invitado también lo nombra con una línea PASS
         op=$(grep -rIh 'invalid opcode' "$r" 2>/dev/null | grep -v "^PASS: no 'invalid opcode'" | head -n1)
         [ -z "$op" ] || bad="$bad$(basename "$r") 'invalid opcode': $(cut -c1-80 <<<"$op"); "
     done
@@ -384,7 +384,7 @@ row_t196() {
 }
 
 # --- T19.7 ------------------------------------------------------------------------------------
-newest() { # DIR PREFIX: the newest DIR/PREFIX-<UTC>[-<pid>] directory (copy or symlink)
+newest() { # DIR PREFIX: el directorio DIR/PREFIX-<UTC>[-<pid>] más reciente (copia o enlace simbólico)
     find -L "$1" -mindepth 1 -maxdepth 1 -type d -name "$2-*" 2>/dev/null | sort | tail -n1
 }
 row_t197() {
@@ -407,7 +407,7 @@ row_t197() {
     # shellcheck source=lab/lib/soak.sh
     ev=$( . "$distro/lab/lib/soak.sh" && soak_eval "$s/rule.txt" "$s/soak.tsv" "$s/facts.txt" 2>&1 | tail -n1)
     [[ $ev == "SOAK: PASS"* ]] || bad="${bad}soak_eval re-run: $ev; "
-    # the last unprefixed verdict line ("backup phase: ..." lines are the copied backup summary)
+    # la última línea de veredicto sin prefijo (las líneas "backup phase: ..." son el resumen de respaldo copiado)
     l=$(grep -a '^RESILIENCE: ' "$rs/summary.txt" | tail -n1)
     [[ $l == "RESILIENCE: PASS"* ]] || bad="$bad$(basename "$rs") ${l:-has no RESILIENCE line}; "
     l=$(grep -a '^BACKUP-RESTORE: ' "$br/summary.txt" | tail -n1)
