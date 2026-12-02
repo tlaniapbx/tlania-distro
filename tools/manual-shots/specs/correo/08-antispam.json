@@ -1,0 +1,23 @@
+{
+ "id": "08-antispam",
+ "area": "correo",
+ "title": "Antispam",
+ "url": "/index.php?menu=antispam",
+ "menu": "Correo Electrónico > Antispam",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "input[name=update]",
+   "label": "Guarda los cambios"
+  },
+  {
+   "selector": "#politica",
+   "label": "Política para el correo marcado como spam"
+  },
+  {
+   "selector": "#header",
+   "label": "Texto que se antepone al asunto"
+  }
+ ],
+ "masks": []
+}

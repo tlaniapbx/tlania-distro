@@ -1,0 +1,92 @@
+{
+  "id": "04-nueva-cuenta",
+  "area": "correo",
+  "title": "Cuentas: nueva cuenta",
+  "image": "correo/04-nueva-cuenta.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#by_account",
+      "label": "Alta de una cuenta",
+      "box": [
+        115,
+        360,
+        13,
+        24
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#upload_file",
+      "label": "Alta desde un archivo",
+      "box": [
+        186,
+        360,
+        13,
+        24
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#address",
+      "label": "Nombre de la cuenta",
+      "box": [
+        327,
+        407,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#quota",
+      "label": "Cuota en KB",
+      "box": [
+        910,
+        407,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "input[name=password1]",
+      "label": "Contraseña",
+      "box": [
+        327,
+        473,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "input[name=password2]",
+      "label": "Repetir la contraseña",
+      "box": [
+        910,
+        473,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "input[name=save]",
+      "label": "Guardar",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_accounts&domain=1",
+  "menu": "Correo Electrónico > Cuentas > Crear una nueva cuenta"
+}

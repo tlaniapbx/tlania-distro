@@ -1,0 +1,27 @@
+{
+ "id": "09-reporte-de-facturacion",
+ "area": "reportes",
+ "title": "Reporte de facturación",
+ "url": "/index.php?menu=billing_report",
+ "menu": "Reportes > Facturación > Reporte de Facturación",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "text=Mostrar Filtro",
+   "label": "Filtro por fecha y destino"
+  },
+  {
+   "selector": "text=Descargar",
+   "label": "Descarga el reporte"
+  },
+  {
+   "selector": "text=Filtro aplicado",
+   "label": "Filtro en uso"
+  },
+  {
+   "selector": "text=RESUMEN DE GASTOS",
+   "label": "Total del costo"
+  }
+ ],
+ "masks": []
+}

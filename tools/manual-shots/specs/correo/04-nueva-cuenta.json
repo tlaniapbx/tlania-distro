@@ -1,0 +1,46 @@
+{
+ "id": "04-nueva-cuenta",
+ "area": "correo",
+ "title": "Cuentas: nueva cuenta",
+ "url": "/index.php?menu=email_accounts&domain=1",
+ "menu": "Correo Electrónico > Cuentas > Crear una nueva cuenta",
+ "actions": [
+  {
+   "click": "input[name=submit_create_account]"
+  },
+  {
+   "wait_ms": 1000
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "#by_account",
+   "label": "Alta de una cuenta"
+  },
+  {
+   "selector": "#upload_file",
+   "label": "Alta desde un archivo"
+  },
+  {
+   "selector": "#address",
+   "label": "Nombre de la cuenta"
+  },
+  {
+   "selector": "#quota",
+   "label": "Cuota en KB"
+  },
+  {
+   "selector": "input[name=password1]",
+   "label": "Contraseña"
+  },
+  {
+   "selector": "input[name=password2]",
+   "label": "Repetir la contraseña"
+  },
+  {
+   "selector": "input[name=save]",
+   "label": "Guardar"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "10-listas-de-correo",
+  "area": "correo",
+  "title": "Listas de correo",
+  "image": "correo/10-listas-de-correo.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Las listas de correo no están disponibles",
+      "label": "Aviso: función no disponible",
+      "box": [
+        196,
+        304,
+        1031,
+        29
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_list",
+  "menu": "Correo Electrónico > Listas de Correo"
+}

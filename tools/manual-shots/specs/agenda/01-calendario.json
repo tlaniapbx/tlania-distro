@@ -4,6 +4,33 @@
  "title": "Calendario",
  "url": "/index.php?menu=calendar",
  "menu": "Agenda > Calendario",
- "boxes": [],
- "masks": []
+ "actions": [
+  {
+   "wait_ms": 1500
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "#calendar_newevent",
+   "label": "Crea un evento"
+  },
+  {
+   "selector": ".ui-datepicker-calendar",
+   "label": "Calendario pequeño para saltar a un día"
+  },
+  {
+   "selector": "text=Descargar calendario ical",
+   "label": "Exporta el calendario"
+  },
+  {
+   "selector": ".fc-header",
+   "label": "Vista: mes, semana o día"
+  },
+  {
+   "selector": ".fc-border-separate",
+   "label": "Cuadrícula del mes"
+  }
+ ],
+ "masks": [],
+ "full_page": true
 }
