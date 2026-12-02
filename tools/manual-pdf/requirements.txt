@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Pinned toolchain of tools/manual-pdf (installed by build.sh into a cache venv, never into the system).
+weasyprint==70.0
+Markdown==3.11.4
+Pygments==2.21.0
+pypdf==7.2.0

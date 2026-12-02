@@ -396,3 +396,35 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# tools/manual-pdf (T2 of odd/tasks/tlania-manual-ui.md): fonts of the Tlania web theme, byte-identical to
+# tlania-framework themes/tania3/fonts/tania/ (SIL Open Font License 1.1, see tools/manual-pdf/THEME.md)
+[[annotations]]
+path = "tools/manual-pdf/assets/fonts/*.woff2"
+precedence = "closest"
+SPDX-FileCopyrightText = ["The Inter Project Authors", "The Space Grotesk Project Authors", "IBM Corp."]
+SPDX-License-Identifier = "OFL-1.1"
+
+# fixture manual of tests/manual-pdf: written for the test, no third-party content
+[[annotations]]
+path = "tests/manual-pdf/fixture/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# docs/manual/Tlania-manual.pdf is built from the pages of docs/manual (their license is not determined, see
+# above) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the wordmark of tlania-branding
+# (GPL-2.0-or-later)
+[[annotations]]
+path = "docs/manual/Tlania-manual.pdf"
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved AND OFL-1.1 AND GPL-2.0-or-later"
+
+# Illustrated manual (T1 of odd/tasks/tlania-manual-ui.md): screenshots of the Tlania web interface made by
+# tools/manual-shots with their JSON records, and the page specs that produce them. Tlania-original work.
+[[annotations]]
+path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "docs/manual/ui/map.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
