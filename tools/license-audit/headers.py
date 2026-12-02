@@ -3,11 +3,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Header detection and rendering.
+"""Detección y generación de encabezados.
 
-Everything works on bytes decoded with ``utf-8``/``surrogateescape`` so any file round-trips byte for
-byte. The only mutation this module can express is a pure insertion of comment lines at the start of
-the file, after the prologue (BOM, shebang, coding line, PHP open tag, XML declaration, ...).
+Todo opera sobre bytes decodificados con ``utf-8``/``surrogateescape``, de modo que cualquier archivo se reconstruye byte por
+byte. La única mutación que este módulo puede expresar es una inserción pura de líneas de comentario al inicio de
+el archivo, después del prólogo (BOM, shebang, línea de codificación, etiqueta de apertura de PHP, declaración XML, ...).
 """
 import fnmatch
 import os
@@ -22,8 +22,8 @@ class HeaderError(ValueError):
     pass
 
 
-# ---------------------------------------------------------------- languages
-# kind: block (open/mid/close) or line (prefix); regions: comment syntaxes recognised at file start.
+# ---------------------------------------------------------------- lenguajes
+# kind: block (open/mid/close) o line (prefix); regions: sintaxis de comentarios reconocidas al inicio del archivo.
 _C = dict(kind="block", open="/*", mid=" * ", close=" */", blocks=[("/*", "*/")], lines=("//",))
 _HASH = dict(kind="line", prefix="# ", blocks=[], lines=("#",))
 _XML = dict(kind="block", open="<!--", mid="  ", close="-->", blocks=[("<!--", "-->")], lines=())
@@ -57,7 +57,7 @@ EXT = {
     ".timer": "systemd", ".socket": "systemd", ".target": "systemd", ".mk": "makefile",
     ".md": "markdown", ".tpl": "smarty", ".po": "po", ".pot": "po", ".nft": "bash",
     ".apache": "apache", ".nginx": "nginx",
-    ".agi": None,  # decided by shebang
+    ".agi": None,  # decidido por el shebang
 }
 DEFAULT_LANGUAGE_GLOBS = {"**/asterisk/**/*.conf": "asterisk", "**/etc/asterisk/*.conf": "asterisk"}
 NAMES = {"Makefile": "makefile", "GNUmakefile": "makefile", "Dockerfile": "dockerfile"}
@@ -93,7 +93,7 @@ def glob_match(path, pat):
 
 
 def lang_for(relpath, data, language_globs=None):
-    """Comment language of a file, or None when no safe comment syntax is known (sidecar)."""
+    """Lenguaje de comentarios de un archivo, o None cuando no se conoce una sintaxis de comentarios segura (sidecar)."""
     for pat, lang in {**(language_globs or {}), **{k: v for k, v in DEFAULT_LANGUAGE_GLOBS.items() if k not in (language_globs or {})}}.items():
         if glob_match(relpath, pat):
             return lang
@@ -118,7 +118,7 @@ def lang_for(relpath, data, language_globs=None):
     return None
 
 
-# ---------------------------------------------------------------- license detection
+# ---------------------------------------------------------------- detección de licencia
 @dataclass
 class LicenseFinding:
     spdx: str = None
@@ -144,8 +144,8 @@ _PERMISSIVE = [
 _SPDX_ID = re.compile(r"SPDX-License-Identifier:\s*([^\r\n]+?)\s*(?:\*/|-->|\*\})?\s*$", re.M)
 
 
-# SPDX identifiers exist only for these versions; anything else (for example "@version 2.6.4" next to
-# an LGPL mention) is a different kind of version number and must not become an identifier.
+# Existen identificadores SPDX solo para estas versiones; cualquier otra (por ejemplo "@version 2.6.4" junto a
+# una mención de LGPL) es otro tipo de número de versión y no debe convertirse en un identificador.
 _VALID_VERSIONS = {"GPL": {"1.0", "2.0", "3.0"}, "LGPL": {"2.0", "2.1", "3.0"}, "AGPL": {"1.0", "3.0"}}
 
 
@@ -159,14 +159,14 @@ def _suffix(version, later):
 
 
 def detect_license(text):
-    """License rule: the text of the header decides. No text, no license."""
+    """Regla de licencia: decide el texto del encabezado. Sin texto, no hay licencia."""
     t = _WS.sub(" ", text)
     m = _SPDX_ID.search(text)
     if m:
         return LicenseFinding(m.group(1).strip(), "decided", "SPDX-License-Identifier tag")
     if _POINTER.search(t):
         return LicenseFinding(None, "pointer", "license is in the module license file")
-    found = []   # (family, spdx or None)
+    found = []   # (familia, spdx o None)
     for fam, rx in _FAMILIES:
         for fm in rx.finditer(t):
             if fam == "GPL" and re.search(r"(?:lesser|library|affero)", t[max(0, fm.start() - 12):fm.start() + 40], re.I):
@@ -178,7 +178,7 @@ def detect_license(text):
                 continue
             v = vers[0]
             if not _valid_version(fam, v):
-                found.append((fam, None, fm.group(0)))     # not a license version: undecidable
+                found.append((fam, None, fm.group(0)))     # no es una versión de licencia: indecidible
                 continue
             later = bool(_LATER.search(window[: _first_end(window, v)]))
             found.append((fam, "%s-%s" % (fam, _suffix(v, later)), window[:60]))
@@ -205,7 +205,7 @@ def detect_license(text):
 
 def _first_end(window, v):
     i = window.lower().find("version " + v.lower())
-    # the clause belongs to this mention: up to the next 'General Public' or 100 chars after the version
+    # la cláusula pertenece a esta mención: hasta el siguiente 'General Public' o 100 caracteres después de la versión
     nxt = re.search(r"general\s+public", window[i + 8:], re.I)
     return min(len(window), i + 8 + (nxt.start() if nxt else 140))
 
@@ -219,36 +219,36 @@ def _different_versions(found):
 
 
 def _covered(unknown, found):
-    # a bare "GPL" mention is fine when the same family also has a decided version elsewhere
+    # una mención desnuda de "GPL" es válida cuando la misma familia también tiene una versión decidida en otra parte
     decided = {f[0] for f in found if f[1]}
     return all(f[0] in decided for f in unknown)
 
 
-# ---------------------------------------------------------------- analysis
+# ---------------------------------------------------------------- análisis
 @dataclass
 class HeaderInfo:
     lang: str = None
     bom: bool = False
     newline: str = "\n"
     text: str = ""
-    prologue_end: int = 0         # offset in text after the prologue
-    insert_at: int = 0            # where a new header block would go (after prologue and blank lines)
-    region: tuple = None          # (start, end) offsets of the leading comment region
+    prologue_end: int = 0         # desplazamiento en el texto después del prólogo
+    insert_at: int = 0            # dónde iría un nuevo bloque de encabezado (después del prólogo y las líneas en blanco)
+    region: tuple = None          # desplazamientos (inicio, fin) de la región de comentarios inicial
     notice_text: str = ""
     holders: list = field(default_factory=list)
     license: LicenseFinding = field(default_factory=LicenseFinding)
     has_spdx: bool = False
     has_tlania_header: bool = False
-    notice_in_head: bool = False  # notice keywords in the first lines, whether or not parsed as a header
+    notice_in_head: bool = False  # palabras clave de aviso en las primeras líneas, se hayan analizado o no como encabezado
     unsupported: str = None
 
 
-# a real notice, not a comment that merely mentions the word "license"
+# un aviso real, no un comentario que solo menciona la palabra "license"
 NOTICE_RX = re.compile(r"copyright\s*(?:\(c\)|\u00a9|:|\d)|\(c\)\s*\d|\u00a9|SPDX-|licensed\s+under|warranty|general\s+public\s+licen|"
                        r"permission\s+is\s+hereby|permission\s+to\s+use|redistribution\s+and\s+use|"
                        r"license\s+file\s+inside|all\s+rights\s+reserved", re.I)
-# "(c)" alone is not a holder marker (it also numbers list items): it needs a year, or a capitalized
-# name with a year within 12 characters, right after it. "Copyright" and the (c) sign need nothing more.
+# "(c)" solo no es un marcador de titular (también numera elementos de lista): necesita un año, o un
+# nombre capitalizado con un año a menos de 12 caracteres, justo después. "Copyright" y el signo (c) no necesitan nada más.
 PAREN_C = r"\(c\)(?=\s*(?:\d{4}|(?-i:[A-Z])[^\d]{0,11}\d{4}))"
 _HOLDER = re.compile(r"^\s*(?:@copyright\s+|copyright\b|" + PAREN_C + r"|\u00a9|the\s+initial\s+developer\s+of\s+the\s+original\s+code\s+is\b)", re.I)
 _HOLDER_NOT = re.compile(r"^\s*copyright\s+(?:notice|holders?|owners?|law|statement|and\s+permission)|^\s*copyright\s*$", re.I)
@@ -273,15 +273,15 @@ def _strip_markers(line):
         if t == s:
             break
         s = t
-    if re.fullmatch(r"\s*\+[-=+ ]*\+?\s*", s):      # box border  +-----+
+    if re.fullmatch(r"\s*\+[-=+ ]*\+?\s*", s):      # borde de recuadro  +-----+
         return ""
-    s = re.sub(r"^\s*\|\s?", "", s)                     # box sides   | text |
+    s = re.sub(r"^\s*\|\s?", "", s)                     # lados de recuadro  | texto |
     s = re.sub(r"\s*\|\s*$", "", s)
     return s.rstrip()
 
 
 def _prologue(lines, lang):
-    """Index of the first line after the prologue, or (None, reason)."""
+    """Índice de la primera línea tras el prólogo, o (None, motivo)."""
     kind = LANGS[lang].get("prologue")
     i = 0
     n = len(lines)
@@ -326,7 +326,7 @@ def _prologue(lines, lang):
 
 
 def _region(lines, start, lang, offsets):
-    """Leading comment region from line index ``start``: list of (first_line, last_line_exclusive)."""
+    """Región de comentarios inicial desde el índice de línea ``start``: lista de (primera_línea, última_línea_exclusiva)."""
     spec = LANGS[lang]
     blocks = spec["blocks"]
     prefixes = spec["lines"]
@@ -445,14 +445,14 @@ def analyze(data, lang, holder_patterns=None, scan_lines=80):
     return info
 
 
-# ---------------------------------------------------------------- rendering
+# ---------------------------------------------------------------- generación
 def _load_template(name):
     with open(os.path.join(TEMPLATE_DIR, name), encoding="utf-8") as f:
         return [l.rstrip("\n") for l in f]
 
 
 def _expand(template, values):
-    """Expand a template: a line with an empty placeholder is dropped; {original_holders} expands to many."""
+    """Expande una plantilla: una línea con un marcador vacío se descarta; {original_holders} se expande a varios."""
     out = []
     for line in template:
         if line == "{original_holders}":
@@ -465,7 +465,7 @@ def _expand(template, values):
         if any(not values.get(n) for n in names):
             continue
         out.append(re.sub(r"\{(\w+)\}", lambda m: values[m.group(1)], line))
-    # collapse blank runs, trim edges
+    # se colapsan las rachas de líneas en blanco, se recortan los bordes
     res = []
     for l in out:
         if l == "" and (not res or res[-1] == ""):
@@ -521,8 +521,8 @@ def _notice_lines(license):
 
 
 def render_decided_original(lang, nl, license, years, identity, issabel_derived=False):
-    """Original-Tlania header for a file unlocked through --decisions (S20): banner, optional Issabel
-    line, copyright, the short notice that matches ``license``, SPDX tags."""
+    """Encabezado de Tlania original para un archivo desbloqueado mediante --decisions: banner, línea de atribución opcional del proyecto base,
+    línea de copyright, el aviso corto que corresponde a ``license``, etiquetas SPDX."""
     values = dict(based_on="Based on Issabel 5" if issabel_derived else None, author_name=identity[0],
                   author_email=identity[1], years=years, license=license, license_notice=_notice_lines(license))
     return _wrap(lang, _expand(_load_template("original_decided.txt"), values), nl)
@@ -534,11 +534,11 @@ def render_sidecar(license, years, identity):
 
 
 def insert_header(data, info, block, newline=None):
-    """Return ``data`` with ``block`` inserted (+ one blank line when no notice follows) at ``info.insert_at`` (pure insertion)."""
+    """Devuelve ``data`` con ``block`` insertado (+ una línea en blanco cuando no sigue ningún aviso) en ``info.insert_at`` (inserción pura)."""
     nl = newline or info.newline
     off = len((BOM if info.bom else b"")) + len(info.text[:info.insert_at].encode("utf-8", "surrogateescape"))
-    # directly adjacent to an existing leading comment (tools that read "the first comment block" must
-    # still see the original notice inside it); a blank line only separates a header from code
+    # directamente adyacente a una región de comentarios inicial existente (las herramientas que leen "el primer bloque de comentarios" deben
+    # seguir viendo el aviso original dentro de él); una línea en blanco solo separa un encabezado del código
     adjacent = bool(info.region and info.region[1] > info.region[0])
     ins = (block + ("" if adjacent else nl)).encode("utf-8", "surrogateescape")
     return data[:off] + ins + data[off:]
