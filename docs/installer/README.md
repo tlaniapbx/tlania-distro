@@ -35,6 +35,7 @@ directories and logs live outside every worktree.
 | `iso/lib/inventory-check.sh` | the inventory rule of an installed system (FX-91, FX-90): every installed name=version in `packages.tsv` or `netinst-packages.tsv`, and at a pool version when the pools carry the package; bash + awk, run on the lab host by `lab/qemu-iso-install.sh` |
 | `iso/packages/installer-extras.list` | packages d-i adds by itself beyond the base system, tasksel and `tlania` (kernel, boot loader chain, LVM, locales, guest agents, microcode); resolved into the closure |
 | `iso/packages/installer-alternatives.list` | packages that conflict with `installer-extras.list` (e.g. `grub-pc`); each resolved on its own with the base system |
+| `iso/packages/dahdi.list` | what the install adds to the product for DAHDI (`tlania-dahdi`): the preseed `pkgsel/include` is `tlania` plus these names, and the build resolves them into the closure so nothing is downloaded at install time |
 | `iso/lists/component-names.conf` | first boot contract names (answers file and keys, markers, firewall table, product files); the only place the tests read them from |
 | `iso/preseed/preseed.cfg` | the preseed, packed as `/preseed.cfg` into the extra initrd `/tlania/preseed.gz` |
 | `iso/preseed/stage2.cfg` | preseed stage 2, loaded from `/cdrom/tlania/stage2.cfg` once the medium is mounted; runs `early.sh cdrom` |
@@ -74,6 +75,11 @@ directories and logs live outside every worktree.
 | `netinstall/tests/test-netinstall.sh` | netinstall end to end on a clean Debian 13 (docker, QEMU, SSH or LXC target) |
 | `netinstall/tests/lib/qemu-preseed.sh` | builds the test-only preseed of the QEMU target from `lab/preseed/trixie-minimal.cfg` (Debian packages from `--snapshot`) |
 | `netinstall/tests/qemu_preseed_test.sh` | that preseed without starting a guest |
+
+A `<file>.license` beside a file of this table (the lists, the preseed files, the boot menus) is
+its REUSE sidecar: copyright and SPDX license of a file whose format takes no header. It is not an
+installer input and has no row of its own; `tests/install/installer_docs_test.sh` covers it through
+the file it stands beside.
 
 The AlmaLinux 10 installer files (its build container, RPM fetcher, answer file, Anaconda
 branding, prototypes, package lists and old QEMU test script) were removed from `main` in
@@ -206,8 +212,8 @@ Without it, the pinned subkey and fingerprint are enforced exactly as before
    `apt-get update` stops the build.
 2. **Resolve.** Every package of priority required, important and standard, plus `tasksel`,
    `tasksel-data`, `task-ssh-server` and `iso/packages/installer-extras.list`, with recommends as
-   d-i installs them. `--install` is resolved on its own on top of that set (as pkgsel installs
-   it on the installed base); each line of `installer-alternatives.list` is resolved with the base
+   d-i installs them. `--install` plus the names of `iso/packages/dahdi.list` are resolved on
+   their own on top of that set (as pkgsel installs them on the installed base); each line of `installer-alternatives.list` is resolved with the base
    set alone.
 3. **Download and check.** Every file is downloaded and compared with the sha256 of the signed
    index; any origin other than `debian`, `debian-security` or `tlania` kills the build.
