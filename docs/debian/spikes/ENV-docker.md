@@ -1,7 +1,7 @@
-# ENV-docker — Entornos docker de Debian 13 (T13.2, parte docker)
+# ENV-docker: entornos Docker de Debian 13
 
 ## Estado
-**HECHO (2026-11-21).** Pasos 1-7 ejecutados en la máquina de desarrollo; todas las salidas observadas están abajo. Los pendientes para las Fases 14-15 quedan al final.
+**HECHO (2026-11-21).** Pasos 1-7 ejecutados en la máquina de desarrollo; todas las salidas observadas están abajo. Los pendientes para el port de la plataforma y el empaquetado quedan al final.
 
 | Elemento | Estado |
 |---|---|
@@ -19,12 +19,12 @@ Comandos (ejecutados desde `tlania-distro/docker`; `OUT=$(mktemp -d); chmod 777 
 4. `sudo docker compose -f base-deb13/compose.yaml up -d`: `tl13-base-1` en marcha, puertos solo en 127.0.0.1:39080/39443
 5. `sudo docker exec tl13-base-1 systemctl is-system-running --wait`: `running`
 6. `sudo docker cp $OUT/tlania-hello_5.0.0.1_all.deb tl13-base-1:/tmp/ && ... apt-get install`: **ver el detalle de abajo; usar `/root/`, no `/tmp/`**
-7. `curl -s http://127.0.0.1:39080/healthz.php`: `ok php=8.4.28 user=asterisk` (antes de S-WEB; después, el `tlania.conf` del framework redirige todo http → https en el **mismo** puerto, así que desde el host hay que usar `curl -sk https://127.0.0.1:39443/healthz.php`, con el mismo cuerpo)
+7. `curl -s http://127.0.0.1:39080/healthz.php`: `ok php=8.4.28 user=asterisk` (antes de la prueba de la pila web, `S-WEB.md`; después, el `tlania.conf` del framework redirige todo http → https en el **mismo** puerto, así que desde el host hay que usar `curl -sk https://127.0.0.1:39443/healthz.php`, con el mismo cuerpo)
 
 **Detalle (docker cp frente a tmpfs):** `docker cp <file> container:/tmp/` informa de éxito, pero el archivo no se ve: `docker cp` escribe en la capa de la imagen y `/tmp` es un montaje tmpfs en este contenedor (compose `tmpfs: [/run, /run/lock, /tmp]`), así que la copia queda oculta. Copiar a `/root/` (o a cualquier ruta que no sea tmpfs) y `apt-get install -y /root/tlania-hello_5.0.0.1_all.deb`.
 
 ## Pregunta
-¿Se pueden construir la cadena de herramientas `.deb` de Tlania y una base de pruebas con systemd usando solo paquetes de Debian 13 sin modificar (D23) y solo drop-ins (D26)?
+¿Se pueden construir la cadena de herramientas `.deb` de Tlania y una base de pruebas con systemd usando solo paquetes de Debian 13 sin modificar (Tlania no reconstruye ni parcha paquetes de Debian) y solo drop-ins (la regla de configurar sin editar conffiles de otros paquetes)?
 
 ## Método
 Los pasos 1-7 listados en Estado, ejecutados en ese orden en la máquina de desarrollo, más las comprobaciones de diseño medidas abajo (policy-rc.d y la fusión del pool repetido de FPM).
@@ -65,7 +65,7 @@ running            (rc=0; systemctl --failed: empty)
 La lista de unidades enmascaradas del Dockerfile (temporizadores de apt/dpkg, getty, console-getty, logind) bastó: ninguna unidad falló y no hubo que enmascarar nada más.
 
 ### policy-rc.d (diseño verificado en ambos sentidos)
-Durante `docker build`, ningún postinst intentó arrancar un servicio (la construcción terminó; mariadb no corre dentro de una capa). En el contenedor en marcha, `systemctl is-active mariadb apache2 php8.4-fpm cron` → todos `active`, y el `.deb` hello se instaló sin problemas (los servicios ya se pueden arrancar). Nota sobre `ls -l /sbin/pidof`: ver la hipótesis 7 de S-DB.
+Durante `docker build`, ningún postinst intentó arrancar un servicio (la construcción terminó; mariadb no corre dentro de una capa). En el contenedor en marcha, `systemctl is-active mariadb apache2 php8.4-fpm cron` → todos `active`, y el `.deb` hello se instaló sin problemas (los servicios ya se pueden arrancar). Nota sobre `ls -l /sbin/pidof`: ver la hipótesis 7 de la prueba de MariaDB (`S-DB.md`).
 
 ### Instalación de hello + healthz (pasos 6-7)
 ```
@@ -105,9 +105,9 @@ NOTICE:  pm.max_children = 1
 **Establecido.** `tlania/deb-build:13` construye un `.deb` sin avisos de lintian; `tlania/base:deb13` arranca systemd en `running` (0 unidades fallidas) con Apache (www-data) + pool de php-fpm `tlania` (asterisk) + MariaDB 11.8; el `.deb` hello se instala y se ejecuta dentro del contenedor base en marcha; healthz responde `ok php=8.4.28 user=asterisk`. Todo procede del archivo propio de Debian, solo con drop-ins.
 
 ## Decisión
-**D26 confirmada** (solo drop-ins bastó para toda la imagen base: pool.d, mods-available, conf-available; no se tocó ningún conffile de otro paquete). **D28 confirmada en parte aquí** (Apache www-data + pool asterisk sirven PHP; la prueba completa a nivel de aplicación es S-WEB). Ninguna decisión cambió.
+**Confirmada la regla de solo drop-ins** (solo drop-ins bastó para toda la imagen base: pool.d, mods-available, conf-available; no se tocó ningún conffile de otro paquete). **Confirmada en parte aquí la pila web** (Apache www-data + pool asterisk sirven PHP; la prueba completa a nivel de aplicación es `S-WEB.md`). Ninguna decisión cambió.
 
-## Pendientes para las Fases 14-15
-- Integrar `docker/deb-build/README.md` en `docker/README.md`; añadir los objetivos `deb-build` / `base-deb13` a `docker/Makefile` (fuera de la superficie de edición de este trabajador).
+## Pendientes para el port de la plataforma y el empaquetado
+- Integrar `docker/deb-build/README.md` en `docker/README.md`; añadir los objetivos `deb-build` / `base-deb13` a `docker/Makefile` (pendiente: esos archivos no se editaron en esta prueba).
 - `packages@tlania.invalid` en el changelog de hello es una dirección de mantenedor provisional; sustituirla por la real del proyecto cuando los paquetes reales la incluyan.
 - Directorios temporales de esta ejecución (fuera del repositorio): `/tmp/gp187EQ9/gasq0ocW/tmp.kHhL1LhIPa` (`.deb` hello), `/tmp/gp187EQ9/gasq0ocW/tmp.qCarwTn1Mq` (copias por rsync), `/tmp/sweb-*` (artefactos de curl).

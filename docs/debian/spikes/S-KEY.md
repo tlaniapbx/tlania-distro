@@ -1,7 +1,7 @@
-# S-KEY — Clave RSA-4096 existente de Tlania frente a apt 3.0/sqv en trixie (D35)
+# Clave de firma: la clave RSA-4096 existente de Tlania frente a apt 3.0/sqv en trixie
 
 ## Estado
-**Hecho (2026-11-21).** D35 confirmada: reutilizar la clave RSA-4096 existente. Las autofirmas y las
+**Hecho (2026-11-21).** Queda confirmada la decisión de reutilizar la clave RSA-4096 existente. Las autofirmas y las
 firmas de `InRelease`/`Release.gpg` son SHA-512 (digest algo 10) y pasan la política por defecto de
 sqv 1.3.0; `apt update` + instalación funcionan sin ningún aviso de algoritmo débil. Evidencia
 temporal: `<home>/d13/key-spike/` (repositorios desechables `apt-repo-full`,
@@ -11,7 +11,7 @@ importadas y debe borrarse cuando ya no haga falta; las claves originales nunca 
 
 ## Pregunta
 ¿Verifica la clave de firma RSA-4096 existente de Tlania un `InRelease` con apt 3.0/sqv en trixie
-(firmas SHA-512, hash de la autofirma), o D35 debe cambiar a una clave nueva (por ejemplo, ed25519)?
+(firmas SHA-512, hash de la autofirma), o debe cambiarse a una clave nueva (por ejemplo, ed25519)?
 
 ## Método
 Solo se inspeccionaron paquetes de clave pública (`gpg --show-keys`, `gpg --list-packets` sobre la
@@ -112,14 +112,14 @@ repositorio firmado sin ningún aviso de algoritmo débil, y un `Release` solo c
 plenamente utilizable.
 
 ## Decisión
-**D35: confirmada; reutilizar la clave RSA-4096 existente** (`A6D2 4829 7AB2 E6CE E70A 5C5E 755F
-C777 9BC9 9E1A`); no hace falta una clave nueva, siempre que T16 siga firmando con SHA-512
+**Decisión confirmada: reutilizar la clave RSA-4096 existente** (`A6D2 4829 7AB2 E6CE E70A 5C5E 755F
+C777 9BC9 9E1A`); no hace falta una clave nueva, siempre que la publicación del repositorio siga firmando con SHA-512
 (`--digest-algo SHA512` / `-gpg-options` de aptly) como se observó aquí.
 
 ## Pendientes
 - La subclave de firma caduca el **2028-11-20** (la primaria el 2031-11-20): extenderla o rotarla
-  con el procedimiento de T8.2 durante la Fase 16, no más adelante como emergencia.
-- Flujo de firma de la Fase 16: mantener `InRelease` (clearsign) + `Release.gpg` (armor separado),
+  con el procedimiento descrito en [key-rotation.md](../../release/key-rotation.md) al montar el repositorio, no más adelante como emergencia.
+- Flujo de firma del repositorio: mantener `InRelease` (clearsign) + `Release.gpg` (armor separado),
   ambos SHA-512; entregar el anillo de claves exactamente como se probó (`gpg --export` binario,
   `Signed-By` en deb822).
 - Nota sobre apt-ftparchive para scripts: `release` calcula los hashes de cualquier archivo `Release`
@@ -127,4 +127,4 @@ C777 9BC9 9E1A`); no hace falta una clave nueva, siempre que T16 siga firmando c
   `/tmp` o en un árbol nuevo. No afecta a producción (aptly), pero hay que evitar la trampa en las
   herramientas desechables.
 - `sqv` 1.3.0 necesita un modo explícito (`--cleartext` / `--signature-file` / `--message`) más
-  `--output` para inline/cleartext; registrarlo en las notas de depuración de T16.
+  `--output` para inline/cleartext; registrarlo en las notas de depuración del repositorio.
