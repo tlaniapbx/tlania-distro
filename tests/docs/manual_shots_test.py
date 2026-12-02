@@ -80,6 +80,16 @@ class AnnotateTests(unittest.TestCase):
         # no room above (box 2 starts at y=5): the badge falls back inside the box
         self.assertTrue(red(out.getpixel((205, 10))), "badge of box 2 should sit inside the top-left corner")
 
+    def test_tiny_boxes_still_get_a_frame_and_a_badge(self):
+        """A checkbox or an icon can be only a few pixels wide: the frame must not make Pillow raise."""
+        img = Image.new("RGB", (300, 200), (30, 40, 50))
+        out = self.a.draw_boxes(img, [(50, 60, 3, 3), (100, 80, 0, 0), (150, 90, 5, 40)])
+        red = self.a.RED
+        for cx, cy in ((51, 61), (100, 80), (152, 110)):
+            near = [out.getpixel((x, y)) for x in range(cx - 6, cx + 7) for y in range(cy - 6, cy + 7)
+                    if 0 <= x < 300 and 0 <= y < 200]
+            self.assertIn(red, near, "a red frame pixel is expected near (%d, %d)" % (cx, cy))
+
     def test_numerals_differ_between_boxes(self):
         img = Image.new("RGB", (400, 300), "white")
         out = self.a.draw_boxes(img, [(10, 40, 100, 50), (10, 140, 100, 50)])
