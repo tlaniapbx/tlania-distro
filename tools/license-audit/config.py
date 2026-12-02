@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Configuration loader: config.yaml via PyYAML when available, else a small YAML-subset parser."""
+"""Cargador de configuración: config.yaml mediante PyYAML cuando está disponible, si no un pequeño analizador de un subconjunto de YAML."""
 import copy
 import os
 import re
@@ -94,7 +94,7 @@ def _split_key(text):
 
 
 def mini_yaml(text):
-    """Parse the YAML subset used by config.yaml: nested maps, block/flow lists, scalars."""
+    """Analiza el subconjunto de YAML que usa config.yaml: mapas anidados, listas de bloque/flujo, escalares."""
     rows = []
     for raw in text.split("\n"):
         line = _strip_comment(raw).rstrip()
@@ -126,7 +126,7 @@ def mini_yaml(text):
 
 
 def load(path=None):
-    """Load the configuration (defaults from the shipped config.yaml, then optional overrides)."""
+    """Carga la configuración (valores por omisión del config.yaml incluido, luego sobrescrituras opcionales)."""
     def read(p):
         text = open(p, encoding="utf-8").read()
         try:
