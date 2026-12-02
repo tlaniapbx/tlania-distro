@@ -4,8 +4,8 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
-# lab/from-zero.sh (T19.1b): --dry-run prints the nine stages in order and exits 0; an unknown
-# stage exits 2; ShellCheck is clean on the T19.1b scripts (when shellcheck is installed).
+# lab/from-zero.sh: --dry-run imprime las nueve etapas en orden y sale con 0; una etapa desconocida
+# sale con 2; ShellCheck no reporta nada sobre los scripts del constructor (cuando shellcheck está instalado).
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
