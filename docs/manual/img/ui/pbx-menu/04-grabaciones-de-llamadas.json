@@ -1,0 +1,48 @@
+{
+  "id": "04-grabaciones-de-llamadas",
+  "area": "pbx-menu",
+  "title": "Grabaciones de llamadas",
+  "image": "pbx-menu/04-grabaciones-de-llamadas.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        290,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#CDRreport_length",
+      "label": "Renglones por página",
+      "box": [
+        93,
+        486,
+        588,
+        51
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#CDRreport",
+      "label": "Tabla de grabaciones",
+      "box": [
+        108,
+        543,
+        1146,
+        52
+      ]
+    }
+  ],
+  "url": "/index.php?menu=monitoring",
+  "menu": "PBX > Grabaciones de llamadas"
+}

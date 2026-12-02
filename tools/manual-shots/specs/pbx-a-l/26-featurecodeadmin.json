@@ -1,0 +1,35 @@
+{
+ "id": "26-featurecodeadmin",
+ "area": "pbx-a-l",
+ "title": "Códigos de función",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Códigos de función",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=featurecodeadmin",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h3:text-is(\"Códigos de función\")",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "tr:has-text(\"Bloquear un número\") input[type=text]",
+   "label": "Código de función"
+  },
+  {
+   "selector": "tr:has-text(\"Bloquear un número\") .switch, tr:has-text(\"Bloquear un número\") label.switch",
+   "label": "Usar por defecto"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,126 @@
+{
+  "id": "21-disa",
+  "area": "pbx-a-l",
+  "title": "DISA",
+  "image": "pbx-a-l/21-disa.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        108,
+        351,
+        157,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "nav.rnav",
+      "label": "Panel lateral de elementos",
+      "box": [
+        988,
+        347,
+        275,
+        200
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#rnavadd",
+      "label": "Botón Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"displayname\"])",
+      "label": "Nombre de DISA",
+      "box": [
+        108,
+        466,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"pin\"])",
+      "label": "PIN",
+      "box": [
+        108,
+        514,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "tr:has([name=\"resptimeout\"])",
+      "label": "Tiempo de espera para la respuesta",
+      "box": [
+        108,
+        562,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "tr:has([name=\"digittimeout\"])",
+      "label": "Tiempo de espera entre dígitos",
+      "box": [
+        108,
+        610,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#mainformsubmit",
+      "label": "Botón Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "#mainformreset",
+      "label": "Botón Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 10,
+      "selector": "input[name=hback]",
+      "label": "Botón Volver",
+      "box": [
+        1193,
+        794,
+        65,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > DISA",
+  "frame_goto": "/admin/config.php?display=disa"
+}

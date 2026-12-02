@@ -1,0 +1,19 @@
+{
+ "id": "27-findmefollow",
+ "area": "pbx-a-l",
+ "title": "Sígueme",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Sígueme",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=findmefollow",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  }
+ ],
+ "masks": []
+}

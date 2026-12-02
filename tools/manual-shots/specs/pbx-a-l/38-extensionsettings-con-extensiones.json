@@ -1,0 +1,28 @@
+{
+ "id": "38-extensionsettings-con-extensiones",
+ "area": "pbx-a-l",
+ "title": "Configuración de extensiones con datos",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración de extensiones con datos",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=extensionsettings",
+ "wait": {
+  "selector": "body"
+ },
+ "actions": [
+  {
+   "wait_ms": 1200
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "#set_table",
+   "label": "Tabla por extensión"
+  }
+ ],
+ "masks": []
+}

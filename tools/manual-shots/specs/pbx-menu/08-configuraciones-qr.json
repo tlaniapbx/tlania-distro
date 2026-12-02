@@ -1,0 +1,29 @@
+{
+ "id": "08-configuraciones-qr",
+ "area": "pbx-menu",
+ "title": "Configuraciones QR",
+ "url": "/index.php?menu=qr_batch",
+ "menu": "PBX > Configuraciones QR",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "select[name=template]",
+   "label": "Modelo de teléfono"
+  },
+  {
+   "selector": "select[name=asteriskip]",
+   "label": "Dirección del servidor"
+  },
+  {
+   "selector": "[name=generate]",
+   "label": "Botón Generar"
+  }
+ ],
+ "masks": []
+}
