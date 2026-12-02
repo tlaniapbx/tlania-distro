@@ -3,60 +3,60 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Deferred Phase 3 checks on an installed lab VM (T19.2 box "Verificaciones diferidas heredadas
-# de la Fase 3": News offline T3.3, module pages T3.2, sipsettings T3.6, GeoIP map offline T3.8,
-# SOAP T3.11).
+# Verificaciones diferidas heredadas sobre una VM de laboratorio instalada: News sin conexión, páginas de módulos,
+# sipsettings, mapa GeoIP sin conexión y SOAP.
+#
 #
 #   lab/pve-deferred-checks.sh VMID --run-dir DIR [--checks "modules news sipsettings geoip soap"]
 #                              [--snapshot installed] [--no-rollback] [--pass N] [--tests-ref REF]
 #   lab/pve-deferred-checks.sh --print-guest     the guest program (below), for review
 #
-# DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
-# --snapshot installed): id_ed25519, known_hosts, admin.pw (or media/firstboot.answers). Steps:
-#   1 guard     VMID 200-249 (lab_vmid_ok) and every usage check, before any call
-#   2 out dir   DIR/deferred-N/ (0700, must not exist; default N: the first free one)
-#   3 rollback  owner tag, rollback to SNAPSHOT, start, guest agent, guest IPv4 (lab/lib/pve.sh;
-#               kept in a variable, never printed). --no-rollback skips rollback, start and stop
-#               (the VM must be running); VM=<address> in the environment (vm.sh style) replaces
-#               the guest agent lookup
-#   4 checks    the guest program (from this script; with --tests-ref REF, default
-#               TLANIA_TESTS_REF, from lab/pve-deferred-checks.sh of tlania-distro at REF, the rc
-#               tag: TLANIA_DISTRO_REPO or this checkout, resolved before any call) goes to
-#               /root/tlania-guitest-deferred/checks.sh and runs as
-#               root with CHECKS; the admin password reaches it on stdin, the database password
-#               is read on the guest (/etc/tlania.conf). PSTN is never used; the program only
-#               reads the configuration (pages, the sipsettings tables before/after, SOAP calls to
-#               an operation that does not exist and to listVoicemail); its changes are the
-#               nftables table inet guitest_offline, present only during news and geoip, and the
-#               admin's ACL extension during the listVoicemail call when it had none (restored)
-#   5 cleanup   program removed, guitest_offline dropped (also from the exit trap), VM stopped
-# Checks (guest side), after the guest's boot settled (systemctl is-system-running --wait, at most
-# GUITEST_SETTLE s, default 300: boot jobs such as amportal-reload.service write log lines that
-# the page check would otherwise blame on the page being loaded):
-#   modules      every menu.db page and every config.php?display= page of the enabled tlaniaPBX
-#                modules: HTTP 200, no login form, no PHP/SQL error text, no new error-log line
-#                ("RESUMEN: PASS=n FAIL=m"; tools/release/rc-evidence.sh compares n with 160)
-#   news         network blocked (a control request to the outside must fail), then the News
-#                applet answers HTTP 200 with JSON status success|error within 10 s (no hang)
-#   sipsettings  display=sipsettings and display=pjsipsettings load clean; the external IP field
-#                is on pjsipsettings (without chan_sip, Asterisk 21+, sipsettings shows only a
-#                notice) and every page showing it shows its table's stored value; the detect
-#                button is disabled (empty NAT_IP_DETECTION_URL); both tables unchanged
-#   geoip        network blocked; the map page and its homecountry lookup load, no external
-#                script and no ipwhois reference
-#   soap         per scenarios/soap.php: ?wsdl has urn:tlania:webservices and no issabel, an
-#                unauthenticated call is refused, an authenticated call of an unknown operation
-#                gets a SOAP fault; then one real read-only operation, voicemail listVoicemail
-#                (startdate/enddate, authenticated as admin), answers listVoicemail_Response with
-#                totalVoicemail and no fault. It needs an ACL extension: an admin without one gets
-#                GUITEST_SOAP_EXT (default 7999) in acl.db for that call only, and acl.db is put
-#                back byte for byte right after it (and from the exit trap) ("RESUMEN: PASS=n FAIL=m")
+# DIR es el directorio de ejecución de la instalación (lab/iso-answers.sh, luego lab/pve-iso-install.sh
+# --snapshot installed): id_ed25519, known_hosts, admin.pw (o media/firstboot.answers). Pasos:
+#   1 guard     VMID 200-249 (lab_vmid_ok) y toda verificación de uso, antes de cualquier llamada
+#   2 out dir   DIR/deferred-N/ (0700, no debe existir; N por omisión: el primero libre)
+#   3 rollback  etiqueta de propietario, reversión a SNAPSHOT, inicio, agente de invitado, IPv4 del invitado (lab/lib/pve.sh;
+#               guardada en una variable, nunca impresa). --no-rollback omite la reversión, el inicio y la detención
+#               (la VM debe estar en ejecución); VM=<dirección> en el entorno (estilo vm.sh) reemplaza
+#               la consulta al agente de invitado
+#   4 checks    el programa del invitado (de este script; con --tests-ref REF, por omisión
+#               TLANIA_TESTS_REF, de lab/pve-deferred-checks.sh de tlania-distro en REF, la etiqueta
+#               rc: TLANIA_DISTRO_REPO o este checkout, resuelto antes de cualquier llamada) va a
+#               /root/tlania-guitest-deferred/checks.sh y se ejecuta como
+#               root con CHECKS; la contraseña de administrador le llega por stdin, la contraseña de la base de datos
+#               se lee en el invitado (/etc/tlania.conf). Nunca se usa PSTN; el programa solo
+#               lee la configuración (páginas, las tablas de sipsettings antes/después, llamadas SOAP a
+#               una operación que no existe y a listVoicemail); sus cambios son
+#               la tabla de nftables inet guitest_offline, presente solo durante news y geoip, y la
+#               extensión ACL del administrador durante la llamada a listVoicemail cuando no tenía ninguna (se restaura)
+#   5 cleanup   programa eliminado, guitest_offline eliminada (también por el trap de salida), VM detenida
+# Verificaciones (lado del invitado), después de que el arranque del invitado se asentó (systemctl is-system-running --wait, como máximo
+# GUITEST_SETTLE s, por omisión 300: trabajos de arranque como amportal-reload.service escriben líneas de registro que
+# la verificación de páginas de otro modo atribuiría a la página que se carga):
+#   modules      cada página de menu.db y cada página config.php?display= de los módulos habilitados de tlaniaPBX:
+#                HTTP 200, sin formulario de acceso, sin texto de error de PHP/SQL, sin línea nueva en el registro de errores
+#                ("RESUMEN: PASS=n FAIL=m"; tools/release/rc-evidence.sh compara n con 160)
+#   news         red bloqueada (una solicitud de control hacia el exterior debe fallar), luego el applet News
+#                responde HTTP 200 con estado JSON success|error en 10 s (sin bloqueo)
+#   sipsettings  display=sipsettings y display=pjsipsettings cargan limpias; el campo de IP externa
+#                está en pjsipsettings (sin chan_sip, Asterisk 21+, sipsettings solo muestra un
+#                aviso) y toda página que lo muestra muestra el valor almacenado de su tabla; el botón
+#                de detección está deshabilitado (NAT_IP_DETECTION_URL vacío); ambas tablas sin cambios
+#   geoip        red bloqueada; la página del mapa y su consulta de homecountry cargan, sin script
+#                externo ni referencia a ipwhois
+#   soap         según scenarios/soap.php: ?wsdl tiene urn:tlania:webservices y no issabel, una
+#                llamada sin autenticar se rechaza, una llamada autenticada de una operación desconocida
+#                recibe un fault de SOAP; luego una operación real de solo lectura, voicemail listVoicemail
+#                (startdate/enddate, autenticada como admin), responde listVoicemail_Response con
+#                totalVoicemail y sin fault. Necesita una extensión ACL: un administrador sin ella recibe
+#                GUITEST_SOAP_EXT (por omisión 7999) en acl.db solo para esa llamada, y acl.db se devuelve
+#                byte por byte justo después (y desde el trap de salida) ("RESUMEN: PASS=n FAIL=m")
 # DIR/deferred-N/summary: "vmid N snapshot S checks ...", "tests-ref REF tlania-distro SHA" (REF
-# "worktree" without --tests-ref: SHA is the checkout's HEAD, "+modified" when this script differs
-# from it, "unknown" outside git), one "NAME: PASS|FAIL (detail)" line per
-# check (a check without a result line is FAIL), "DEFERRED: PASS (n/n)" or "DEFERRED: FAIL (...)";
-# DIR/deferred-N/guest.log: the full guest output. Exit 0 on PASS, 1 on FAIL (a red check or a
-# failed lab step), 2 on a usage error.
+# "worktree" sin --tests-ref: SHA es el HEAD del checkout, "+modified" cuando este script difiere
+# de él, "unknown" fuera de git), una línea "NAME: PASS|FAIL (detail)" por
+# verificación (una verificación sin línea de resultado es FAIL), "DEFERRED: PASS (n/n)" o "DEFERRED: FAIL (...)";
+# DIR/deferred-N/guest.log: la salida completa del invitado. Sale con 0 ante PASS, 1 ante FAIL (una verificación en rojo o un
+# paso de laboratorio fallido), 2 ante un error de uso.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -355,13 +355,13 @@ for w in $checks; do case " $ALL " in *" $w "*) ;; *) die "--checks: unknown che
 read -ra cw <<< "$checks"
 checks="${cw[*]}"
 [[ $snap =~ ^[A-Za-z][A-Za-z0-9_-]{0,39}$ ]] || die "--snapshot: bad name '$snap'"
-# the guest program and its recorded source, settled before any call
+# el programa del invitado y su fuente registrada, asentados antes de cualquier llamada
 distro_repo=${TLANIA_DISTRO_REPO:-$(dirname "$here")}
 if [ -n "$tests_ref_set" ]; then
     lab_ref_ok "$tests_ref" || die "--tests-ref: bad revision"
     src_sha=$(git -C "$distro_repo" rev-parse -q --verify "$tests_ref^{commit}" 2>/dev/null) ||
         die "--tests-ref: tlania-distro has no revision '$tests_ref'"
-    # the heredoc of print_guest in the script at that revision (read, never run)
+    # el heredoc de print_guest en el script de esa revisión (se lee, nunca se ejecuta)
     guest_prog=$(git -C "$distro_repo" show "$src_sha:lab/pve-deferred-checks.sh" 2>/dev/null |
         awk '$0 == "GUEST" { exit } go { print } $0 == "    cat <<'"'GUEST'"'" { go = 1 }') || guest_prog=''
     [ -n "$guest_prog" ] || die "--tests-ref: no guest program in lab/pve-deferred-checks.sh at '$tests_ref'"
@@ -384,7 +384,7 @@ fi
 [[ $pass =~ ^[1-9][0-9]{0,2}$ ]] || die "--pass: a number from 1"
 D=$run/deferred-$pass
 [ ! -e "$D" ] || die "result directory exists: deferred-$pass"
-# jq parses the API answers (rollback, guest agent lookup)
+# jq interpreta las respuestas de la API (reversión, consulta al agente de invitado)
 { [ "$rollback" = 0 ] && [ -n "${VM:-}" ]; } || command -v jq >/dev/null || die "missing tool: jq"
 if [ -r "$run/admin.pw" ]; then adminpw=$(head -n1 "$run/admin.pw")
 else adminpw=$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' "$run/media/firstboot.answers" | head -n1); fi
@@ -415,7 +415,7 @@ trap 'exit 143' TERM
 trap 'exit 130' INT
 trap 'exit 129' HUP
 
-# write_summary VERDICT: header, one line per requested check, verdict
+# write_summary VERDICT: encabezado, una línea por verificación solicitada, veredicto
 write_summary() {
     local c l
     {
