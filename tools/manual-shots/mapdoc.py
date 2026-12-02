@@ -68,9 +68,12 @@ def build(crawl, menu_desc, owners, pbx_desc):
 
 def render(data):
     c = data["counts"]
+    # REUSE-IgnoreStart
+    header = ["<!--", "SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>",
+              "SPDX-License-Identifier: GPL-3.0-or-later", "-->"]
+    # REUSE-IgnoreEnd
     out = [
-        "<!--", "SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>",
-        "SPDX-License-Identifier: GPL-3.0-or-later", "-->",
+        *header,
         "# Mapa de la interfaz web de Tlania", "",
         f"Recorrido del {data['generated']} sobre la ISO con DAHDI: {c['menus']} menús, {c['pages']} páginas de menú y "
         f"{c['pbx_modules']} páginas de módulos de la PBX. Las rutas son relativas al sitio. La descripción es inicial: "

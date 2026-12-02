@@ -132,8 +132,10 @@ def build(rows, gestion):
 
     out = []
     w = out.append
+    # REUSE-IgnoreStart
     w("<!--\nSPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n"
       "SPDX-License-Identifier: GPL-3.0-or-later\n-->")
+    # REUSE-IgnoreEnd
     w("# Registro de fallas de la interfaz web\n")
     w("Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (central de laboratorio 205). "
       "Cada falla lleva los pasos para reproducirla, lo observado, lo esperado, la imagen de evidencia, la causa "
