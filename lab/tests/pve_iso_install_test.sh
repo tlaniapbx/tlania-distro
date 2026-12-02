@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC2317,SC2329  # ok/bad always return 0; literal $run in the sed pattern; stubs called by the cut blocks (SC2317 on shellcheck 0.10, SC2329 on 0.11+)
-# lab/pve-iso-install.sh step 4 summary (found on the lab row of 2026-11-26): the script runs
-# under `set -euo pipefail`, so a summary block whose `grep '^FAIL'` finds nothing (a green
-# run) must not abort the script before "packages N" and "result GREEN" are written. The block
-# is cut out of the script and run with fixture files; a red run still lists its FAIL lines.
-# Runs no network tool.
+# Paso 4 (resumen) de lab/pve-iso-install.sh (encontrado en una ejecución del laboratorio): el script se ejecuta
+# bajo `set -euo pipefail`, así que un bloque de resumen cuyo `grep '^FAIL'` no encuentra nada (una
+# ejecución en verde) no debe abortar el script antes de que se escriban "packages N" y "result GREEN". El bloque
+# se recorta del script y se ejecuta con archivos de fixture; una ejecución en rojo aún lista sus líneas FAIL.
+# No ejecuta ninguna herramienta de red.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -17,11 +17,11 @@ script=$LAB_TOP/lab/pve-iso-install.sh
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 
-# the summary block: from the line that opens the group to "} > "$run/summary.txt""
+# el bloque de resumen: desde la línea que abre el grupo hasta "} > "$run/summary.txt""
 sed -n '/stamp "checks-end/,/} > "\$run\/summary.txt"/p' "$script" | sed 1d > "$W/block.sh"
 if grep -q 'summary.txt' "$W/block.sh"; then ok "summary block found in pve-iso-install.sh"; else bad "summary block found in pve-iso-install.sh"; fi
 
-# run_block CRC CHECKS_TEXT: runs the block in a strict shell; prints its exit code
+# run_block CRC CHECKS_TEXT: ejecuta el bloque en un shell estricto; imprime su código de salida
 run_block() {
     local run=$W/run-$1
     rm -rf "$run"; mkdir -p "$run"
@@ -51,9 +51,9 @@ s=$W/run-1/summary.txt
 grep -qx 'FAIL: b broke' "$s" && ok "red run: summary lists the FAIL line" || bad "red run: summary lists the FAIL line"
 grep -qx 'result RED' "$s" && ok "red run: summary says result RED" || bad "red run: summary says result RED"
 
-# --- no lab detail in what the script prints (lab readiness check, 2026-11-27) ---------------
-# The guest address and the ISO storage volume IDs stay in files of the run directory (DIR/ipv4,
-# 0600); the log lines name only the ISO file names and "the guest".
+# --- ningún detalle del laboratorio en lo que imprime el script (verificación de disponibilidad del laboratorio) ---------------
+# La dirección del invitado y los ID de volumen del almacenamiento de ISO permanecen en archivos del directorio de ejecución (DIR/ipv4,
+# 0600); las líneas del registro nombran solo los nombres de archivo de la ISO y "the guest".
 if grep -nE '^[^#]*(lab_log|lab_die|echo|printf)[^#]*\$(\{)?(iso|answers|ip)([^A-Za-z0-9_#]|$)' "$script" |
     grep -vE '"\$run/(ipv4|summary.txt)"'; then
     bad "no log line prints the guest address or an ISO volume ID"
@@ -65,12 +65,12 @@ grep -qE '^lab_log "VM \$vmid: .*ISO \$\{iso##\*\[:/\]\}, answers \$\{answers##\
 grep -Eq -- '-N -L "127\.0\.0\.1:\$port:127\.0\.0\.1:22" "root@\$ip" < /dev/null > /dev/null 2>&1 &' "$script" &&
     ok "the stages tunnel's own errors (they name the guest) are discarded" || bad "the stages tunnel's own errors are discarded"
 
-# the network block: link up, address, DIR/ipv4, SSH wait; run with stubs and an SSH that fails
+# el bloque de red: enlace arriba, dirección, DIR/ipv4, espera de SSH; se ejecuta con sustitutos y un SSH que falla
 sed -n '/^# network begin/,/^# network end/p' "$script" > "$W/net.sh"
 grep -q 'ipv4' "$W/net.sh" && ok "network block found in pve-iso-install.sh" || bad "network block found in pve-iso-install.sh"
 ADDR=$(printf '%s.%s.%s.%s' 198 51 100 23)
 n=$W/net; mkdir -p "$n/run" "$n/bin"; : > "$n/calls"
-# ssh: always refused, with the message ssh prints (it names the address)
+# ssh: siempre rechazado, con el mensaje que imprime ssh (nombra la dirección)
 printf '#!/bin/sh\necho "ssh $*" >> %q\nfor a; do h=$a; done\necho "ssh: connect to host ${h#root@} port 22: Connection refused" >&2\nexit 255\n' \
     "$n/calls" > "$n/bin/ssh"
 chmod +x "$n/bin/ssh"
