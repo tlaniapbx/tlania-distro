@@ -1,0 +1,9 @@
+{
+ "id": "01-dominios",
+ "area": "correo",
+ "title": "Dominios de correo",
+ "url": "/index.php?menu=email_domains",
+ "menu": "Correo Electrónico > Dominios",
+ "boxes": [],
+ "masks": []
+}

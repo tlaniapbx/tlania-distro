@@ -1,0 +1,26 @@
+{
+  "id": "01-dashboard",
+  "area": "sistema",
+  "title": "Dashboard del sistema",
+  "image": "sistema/01-dashboard.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "nav.tl-nav__nav",
+      "label": "Menú principal con las categorías de la interfaz",
+      "box": [
+        337,
+        14,
+        750,
+        40
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash",
+  "menu": "Sistema > Dashboard"
+}

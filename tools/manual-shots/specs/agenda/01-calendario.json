@@ -1,0 +1,9 @@
+{
+ "id": "01-calendario",
+ "area": "agenda",
+ "title": "Calendario",
+ "url": "/index.php?menu=calendar",
+ "menu": "Agenda > Calendario",
+ "boxes": [],
+ "masks": []
+}

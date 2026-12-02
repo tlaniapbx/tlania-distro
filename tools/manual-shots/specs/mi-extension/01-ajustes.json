@@ -1,0 +1,9 @@
+{
+ "id": "01-ajustes",
+ "area": "mi-extension",
+ "title": "Ajustes de Mi extensión",
+ "url": "/index.php?menu=myex_config",
+ "menu": "Mi extensión > Ajustes",
+ "boxes": [],
+ "masks": []
+}
