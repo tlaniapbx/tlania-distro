@@ -155,7 +155,11 @@ classify none 'Seleccionar e instalar programas 14% Configurando popularity-cont
 classify forbidden:tasksel 'Selección de programas'
 classify fb-language 'Tlania Select PBX language: ( ) English (*) Spanish ( ) Portuguese(BR) ( ) French ( ) Persian <Aceptar > <Cancelar>'
 # the web login check must not depend on the interface language (English before the language dialog, Spanish after it)
-grep -qF "re.search(r'logout'" "$d/lab/qemu-iso-attended.py" && grep -q 're.I) is not None' "$d/lab/qemu-iso-attended.py" && ok "web login marker is case insensitive" || bad "web login marker is case insensitive"
+if grep -qF "re.search(r'logout'" "$d/lab/qemu-iso-attended.py" && grep -q 're.I) is not None' "$d/lab/qemu-iso-attended.py"; then
+    ok "web login marker is case insensitive"
+else
+    bad "web login marker is case insensitive"
+fi
 classify fb-password "Tlania (Screen 1 of 4) Please enter your new MariaDB root password:"
 classify none 'Instalando el sistema base'
 

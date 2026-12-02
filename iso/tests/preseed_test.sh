@@ -328,7 +328,7 @@ run_pc "$r"; rc=$?
     ok "pool_current: every apt call reads the pool only (no sources.list.d), so no network is needed" ||
     bad "pool_current: apt calls read the online sources too ($(tr '\n' '|' < "$r/apt.calls"))"
 # (quoted log texts are removed first: only a command word counts)
-[ -z "$(sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -v 'apt_pool()')" ] &&
+! sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -qv 'apt_pool()' &&
     ok "in-target.sh: every apt-get goes through apt_pool (update, install and the upgrade check)" ||
     bad "in-target.sh: an apt-get call bypasses apt_pool: $(sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -v 'apt_pool()' | head -2 | tr '\n' '|')"
 grep -q 'force-confold' "$r/apt.calls" && ! grep -q 'force-confnew' "$r/apt.calls" &&
