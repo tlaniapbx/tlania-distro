@@ -327,7 +327,8 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   paquetes de esta versión corrieron allí sobre los mismos commits, así que en GitHub no hay historial de ejecuciones
   ni insignias de CI.
 - **Licencias pendientes de revisión:** el código PEAR bajo PHP-3.0 que forma parte de una obra GPL (el FSF
-  considera esa licencia incompatible con la GPL) y los helpers de CodeIgniter, cuyas cabeceras no indican licencia,
+  considera esa licencia incompatible con la GPL) y los helpers de CodeIgniter (su licencia es el *CodeIgniter License Agreement*, cuyo texto se añade en la
+  siguiente versión; su cláusula de indemnización sigue pendiente de revisión legal),
   quedan como puntos de revisión abiertos (K33). Constan en `THIRD_PARTY.md` y en `debian/copyright`.
 - **Paquetes de Asterisk no reproducibles bit a bit:** dos construcciones de los mismos fuentes dan sumas
   distintas en 5 paquetes. Además el paquete opcional `tlania-asterisk-dahdi` de la ISO depende de librerías
