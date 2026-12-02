@@ -1,0 +1,23 @@
+{
+ "id": "28-iaxsettings",
+ "area": "pbx-a-l",
+ "title": "Configuración IAX",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración IAX",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=iaxsettings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  }
+ ],
+ "masks": []
+}

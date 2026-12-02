@@ -1,0 +1,21 @@
+{
+ "id": "03-correo-de-voz",
+ "area": "pbx-menu",
+ "title": "Correo de Voz",
+ "url": "/index.php?menu=voicemail",
+ "menu": "PBX > Correo de Voz",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "table:visible",
+   "label": "Lista de mensajes"
+  }
+ ],
+ "masks": []
+}

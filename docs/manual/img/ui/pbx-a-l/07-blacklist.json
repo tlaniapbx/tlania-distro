@@ -1,0 +1,115 @@
+{
+  "id": "07-blacklist",
+  "area": "pbx-a-l",
+  "title": "Lista de bloqueo",
+  "image": "pbx-a-l/07-blacklist.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        108,
+        351,
+        1145,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "nav.rnav",
+      "label": "Panel lateral de elementos",
+      "box": [
+        988,
+        347,
+        275,
+        200
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#rnavadd",
+      "label": "Botón Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"blocked\"])",
+      "label": "Bloquear CallerID desconocidos",
+      "box": [
+        108,
+        466,
+        1000,
+        40
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"number\"])",
+      "label": "Número/CallerID",
+      "box": [
+        108,
+        574,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "tr:has([name=\"description\"])",
+      "label": "Descripción",
+      "box": [
+        108,
+        622,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformsubmit",
+      "label": "Botón Enviar",
+      "box": [
+        1022,
+        724,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#mainformreset",
+      "label": "Botón Restaurar",
+      "box": [
+        1100,
+        724,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "input[name=hback]",
+      "label": "Botón Volver",
+      "box": [
+        1193,
+        724,
+        65,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Lista de bloqueo",
+  "frame_goto": "/admin/config.php?display=blacklist"
+}

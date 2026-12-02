@@ -31,7 +31,11 @@ def draw_boxes(img, boxes):
     font = _font(16)
     for number, (x, y, w, h) in enumerate(boxes, start=1):
         x, y, w, h = int(round(x)), int(round(y)), int(round(w)), int(round(h))
+        w, h = max(w, 1), max(h, 1)
         for i in range(FRAME_WIDTH):
+            # a box thinner than twice the frame (a radio button, a 1 px control) gets a thinner frame, never an error
+            if w - 1 - i < i or h - 1 - i < i:
+                break
             draw.rectangle([x + i, y + i, x + w - 1 - i, y + h - 1 - i], outline=RED)
         text = str(number)
         left, top, right, bottom = draw.textbbox((0, 0), text, font=font)

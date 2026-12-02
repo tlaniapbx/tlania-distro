@@ -1,0 +1,19 @@
+{
+ "id": "04-dahdi",
+ "area": "pbx-a-l",
+ "title": "Configuración de hardware DAHDI",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración de hardware DAHDI",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=dahdi",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "#swal2-title",
+   "label": "Pregunta de habilitar escrituras"
+  }
+ ],
+ "masks": []
+}

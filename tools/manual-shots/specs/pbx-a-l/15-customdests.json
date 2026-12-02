@@ -1,0 +1,51 @@
+{
+ "id": "15-customdests",
+ "area": "pbx-a-l",
+ "title": "Destinos personalizados",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Destinos personalizados",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=customdests",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"extdisplay\"])",
+   "label": "Destino personalizado"
+  },
+  {
+   "selector": "tr:has([name=\"description\"])",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"notes\"])",
+   "label": "Notas"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

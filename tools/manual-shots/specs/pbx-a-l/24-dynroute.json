@@ -1,0 +1,51 @@
+{
+ "id": "24-dynroute",
+ "area": "pbx-a-l",
+ "title": "Rutas dinámicas",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Rutas dinámicas",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=dynroute",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"displayname\"])",
+   "label": "Nombre"
+  },
+  {
+   "selector": "tr:has([name=\"timeout\"])",
+   "label": "Tiempo a esperar"
+  },
+  {
+   "selector": "tr:has([name=\"chan_var_name\"])",
+   "label": "Variable de entrada"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

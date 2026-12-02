@@ -1,0 +1,27 @@
+{
+ "id": "22-dundicheck",
+ "area": "pbx-a-l",
+ "title": "Búsqueda DUNDi",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Búsqueda DUNDi",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=dundicheck",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "input[name=extdisplay]",
+   "label": "Número a buscar"
+  },
+  {
+   "selector": "button:has-text(\"Buscar\"), input[value=\"Buscar\"]",
+   "label": "Botón Buscar"
+  }
+ ],
+ "masks": []
+}

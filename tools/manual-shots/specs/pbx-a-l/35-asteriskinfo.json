@@ -1,0 +1,23 @@
+{
+ "id": "35-asteriskinfo",
+ "area": "pbx-a-l",
+ "title": "Información sobre Asterisk",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Información sobre Asterisk",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=asteriskinfo",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "input[value=\"Actualizar\"], button:has-text(\"Actualizar\"), a:has-text(\"Actualizar\")",
+   "label": "Botón Actualizar"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,60 @@
+{
+  "id": "29-index",
+  "area": "pbx-a-l",
+  "title": "Estado del sistema de TlaniaPBX",
+  "image": "pbx-a-l/29-index.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        108,
+        351,
+        1145,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "text=Notificaciones de TlaniaPBX",
+      "label": "Notificaciones",
+      "box": [
+        114,
+        403,
+        847,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Estadísticas de TlaniaPBX",
+      "label": "Estadísticas de la PBX",
+      "box": [
+        114,
+        621,
+        847,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "text=Estadísticas del sistema",
+      "label": "Estadísticas del sistema",
+      "box": [
+        1003,
+        403,
+        244,
+        75
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Estado del sistema de TlaniaPBX",
+  "frame_goto": "/admin/config.php?display=index"
+}

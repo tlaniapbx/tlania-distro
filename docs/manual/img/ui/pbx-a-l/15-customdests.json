@@ -1,0 +1,115 @@
+{
+  "id": "15-customdests",
+  "area": "pbx-a-l",
+  "title": "Destinos personalizados",
+  "image": "pbx-a-l/15-customdests.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        108,
+        351,
+        392,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "nav.rnav",
+      "label": "Panel lateral de elementos",
+      "box": [
+        988,
+        347,
+        275,
+        200
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#rnavadd",
+      "label": "Botón Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"extdisplay\"])",
+      "label": "Destino personalizado",
+      "box": [
+        108,
+        466,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"description\"])",
+      "label": "Descripción",
+      "box": [
+        108,
+        556,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "tr:has([name=\"notes\"])",
+      "label": "Notas",
+      "box": [
+        108,
+        604,
+        1000,
+        176
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformsubmit",
+      "label": "Botón Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#mainformreset",
+      "label": "Botón Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "input[name=hback]",
+      "label": "Botón Volver",
+      "box": [
+        1193,
+        794,
+        65,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Destinos personalizados",
+  "frame_goto": "/admin/config.php?display=customdests"
+}

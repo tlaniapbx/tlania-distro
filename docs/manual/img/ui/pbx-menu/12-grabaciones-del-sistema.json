@@ -1,0 +1,59 @@
+{
+  "id": "12-grabaciones-del-sistema",
+  "area": "pbx-menu",
+  "title": "Grabaciones del sistema",
+  "image": "pbx-menu/12-grabaciones-del-sistema.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        290,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#record_by_phone",
+      "label": "Grabar con el teléfono",
+      "box": [
+        109,
+        434,
+        13,
+        24
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#record_by_file",
+      "label": "Subir archivo",
+      "box": [
+        179,
+        434,
+        13,
+        24
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "[name=recording_name]",
+      "label": "Nombre de la grabación",
+      "box": [
+        254,
+        482,
+        299,
+        46
+      ]
+    }
+  ],
+  "url": "/index.php?menu=recordings",
+  "menu": "PBX > Grabaciones del sistema"
+}

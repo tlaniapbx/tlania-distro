@@ -1,0 +1,37 @@
+{
+  "id": "05-conferencia",
+  "area": "pbx-menu",
+  "title": "Conferencia",
+  "image": "pbx-menu/05-conferencia.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        282,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "table:visible",
+      "label": "Salas de conferencia",
+      "box": [
+        98,
+        365,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=conference",
+  "menu": "PBX > Conferencia"
+}
