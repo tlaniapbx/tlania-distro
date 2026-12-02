@@ -4,40 +4,40 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Attended install of the Tlania ISO in a local QEMU/KVM guest, driven at the console (T17.5c).
+"""Instalación asistida de la ISO de Tlania en un invitado local QEMU/KVM, manejada desde la consola.
 
     lab/qemu-iso-attended.py --run-dir DIR --iso FILE [--firmware uefi|bios] [--ssh-port N]
                              [--https-port N] [--tessdata DIR] [--max-minutes N]
     lab/qemu-iso-attended.py --run-dir DIR --pve VMID [--max-minutes N]
-                             (the same install on a lab VM of the Proxmox host, driven through qm; the VM is
-                             created by the caller with the ISO in ide2, boot order ide2;virtio0, a NIC and the
-                             guest agent, and must be stopped)
-    lab/qemu-iso-attended.py --classify TEXTFILE     (prints the rule a screen text matches)
-    lab/qemu-iso-attended.py --attach --run-dir DIR ...  (drive an install this script started,
-                                                         after the driver itself was stopped)
+                             (la misma instalación en una VM de laboratorio del host Proxmox, manejada con qm; la VM la
+                             crea quien llama con la ISO en ide2, orden de arranque ide2;virtio0, una NIC y el
+                             agente de invitado, y debe estar detenida)
+    lab/qemu-iso-attended.py --classify TEXTFILE     (imprime la regla con la que coincide el texto de una pantalla)
+    lab/qemu-iso-attended.py --attach --run-dir DIR ...  (maneja una instalación que inició este script,
+                                                         después de que el propio controlador se detuvo)
 
-Nothing answers the installer but the console: no answers medium, no NIC during the install.
-Every few seconds the screen is read with QMP screendump + tesseract (spa+eng; TESSDATA_PREFIX
-or --tessdata must hold spa.traineddata), and the keys for the screen on display are sent
-with QMP send-key. A screen is recognised by words of its Spanish text; the installer's
-defaults are accepted as shown (Enter), except the passwords (typed) and the yes/no
-partitioning confirmations (Yes chosen, the shown default is No).
+Nada responde al instalador salvo la consola: sin medio de respuestas, sin NIC durante la instalación.
+Cada pocos segundos se lee la pantalla con QMP screendump + tesseract (spa+eng; TESSDATA_PREFIX
+o --tessdata debe contener spa.traineddata), y las teclas de la pantalla mostrada se envían
+con QMP send-key. Una pantalla se reconoce por palabras de su texto en español; los
+valores por omisión del instalador se aceptan tal como se muestran (Enter), excepto las contraseñas (se escriben) y las
+confirmaciones de particionado sí/no (se elige Sí, el valor mostrado por omisión es No).
 
-DIR (created 0700, must not exist) receives the run's random alphanumeric password (pw.txt:
-root, user "usuario", MariaDB and web admin alike; alphanumeric because the keyboard is latam
-by then), every distinct screen (screens/NNN.png + .txt), screens.tsv (seconds, rule, first
-line) and summary.txt with:
-  - the screens recognised, in order, and whether a forbidden one appeared: the questions the
-    ISO preseeds must not be asked, among them apt-setup/no_mirror ("continuar sin una
-    replica en red"), the popularity contest, tasksel and postfix's mail name
-  - the defaults shown (language, country es_MX, keyboard latam, time zone Mexico City) as OCR
-    saw them
-  - seconds: install, first boot (its password dialogs on tty1 answered the same way), and
-    power-on to the first successful web login as admin
-Exit 0 only when the install completed with every required question asked, no forbidden
-question, and the web login worked. The guest is left running (pid DIR/qemu.pid, SSH as
-"usuario" with the password, forwarded to 127.0.0.1:--ssh-port); a stalled install leaves the
-guest up for inspection (never stop it during the install or the first boot).
+DIR (creado 0700, no debe existir) recibe la contraseña alfanumérica aleatoria de la ejecución (pw.txt:
+root, usuario "usuario", MariaDB y administrador web por igual; alfanumérica porque el teclado ya es latam
+en ese momento), cada pantalla distinta (screens/NNN.png + .txt), screens.tsv (segundos, regla, primera
+línea) y summary.txt con:
+  - las pantallas reconocidas, en orden, y si apareció una prohibida: las preguntas que los
+    preseed de la ISO no deben hacer, entre ellas apt-setup/no_mirror ("continuar sin una
+    replica en red"), el concurso de popularidad, tasksel y el nombre de correo de postfix
+  - los valores por omisión mostrados (idioma, país es_MX, teclado latam, zona horaria Ciudad de México) tal como el OCR
+    los vio
+  - segundos: instalación, primer arranque (sus diálogos de contraseña en tty1 se responden igual), y
+    del encendido al primer acceso web correcto como administrador
+Sale con 0 solo cuando la instalación se completó con todas las preguntas requeridas hechas, ninguna pregunta
+prohibida y el acceso web funcionó. El invitado se deja en ejecución (pid DIR/qemu.pid, SSH como
+"usuario" con la contraseña, redirigido a 127.0.0.1:--ssh-port); una instalación detenida deja el
+invitado activo para inspección (nunca lo detenga durante la instalación ni el primer arranque).
 """
 import argparse, json, os, re, secrets, shutil, socket, string, subprocess, sys, time, unicodedata
 
@@ -100,8 +100,8 @@ class QMP:
 
 
 class PVE:
-    """A lab VM of the Proxmox host through qm, with the interface of QMP that drive() uses
-    (cmd screendump, keys, type). Credentials come from the lab environment file (pve_ssh)."""
+    """Una VM de laboratorio del host Proxmox mediante qm, con la interfaz de QMP que usa drive()
+    (cmd screendump, keys, type). Las credenciales vienen del archivo de entorno del laboratorio (pve_ssh)."""
 
     def __init__(self, vmid):
         self.vmid = vmid
@@ -160,7 +160,7 @@ class PVE:
 
 def screen(q, name):
     q.cmd('screendump', filename=f'{run}/cur.ppm')
-    im = ['magick'] if shutil.which('magick') else ['convert']  # ImageMagick 7 or 6
+    im = ['magick'] if shutil.which('magick') else ['convert']  # ImageMagick 7 o 6
     subprocess.run(im + [f'{run}/cur.ppm', '-colorspace', 'gray', '-resize', '200%', f'{run}/cur.png'],
                    check=True)
     env = dict(os.environ, TESSDATA_PREFIX=a.tessdata) if a.tessdata else None
@@ -175,10 +175,10 @@ def flatten(txt):
 
 
 ENTER, YES, TYPE_PW, TYPE_NAME = 'enter', 'yes', 'pw', 'name'
-# (rule, regex on the flattened OCR text, action). First match wins; order matters.
+# (regla, regex sobre el texto OCR aplanado, acción). Gana la primera coincidencia; el orden importa.
 INSTALL_RULES = [
     ('forbidden:no_mirror', r'sin una replica|replica en red|network mirror', YES),
-    # the question, not the progress gauge 'Configurando popularity-contest (amd64)' of pkgsel
+    # la pregunta, no el indicador de progreso 'Configurando popularity-contest (amd64)' de pkgsel
     ('forbidden:popcon', r'encuesta (de|sobre el) uso|participar en la encuesta|package usage survey', ENTER),
     ('forbidden:tasksel', r'seleccion de programas|software selection', ENTER),
     ('forbidden:mailname', r'nombre de sistema de correo|mail name', ENTER),
@@ -186,8 +186,8 @@ INSTALL_RULES = [
     ('language', r'choose the language|elegir idioma|select a language', ENTER),
     ('country', r'seleccionar la ubicacion|seleccione su ubicacion|pais, territorio', ENTER),
     ('keyboard', r'configurar el teclado|mapa de teclado', ENTER),
-    # no NIC at all (-nic none): d-i offers its driver list (the first entry is "no ethernet
-    # card"), asks for a driver medium (No) and says no card was found (Continue)
+    # sin NIC en absoluto (-nic none): d-i ofrece su lista de controladores (la primera entrada es "no ethernet
+    # card"), pide un medio de controladores (No) y dice que no se encontró tarjeta (Continue)
     ('no-nic-driver', r'seleccionar el controlador de la lista|no ethernet card was detected', 'first'),
     ('no-nic', r'ninguna (interfaz|tarjeta) de red|no network interfaces', ENTER),
     ('no-nic-media', r'cargar los controladores que faltan|load missing drivers', 'no'),
@@ -199,8 +199,8 @@ INSTALL_RULES = [
     ('user-name', r'nombre de usuario', ENTER),
     ('user-password', r'contrasena para el nuevo usuario|elija una contrasena', TYPE_PW),
     ('timezone', r'seleccione (su|la) zona horaria|zona horaria.*<', ENTER),
-    # partman-auto/method is preseeded (lvm): the method question must not come
-    # a used disk (a reinstall): the old LVM is removed first; the shown default is No, so Yes is chosen
+    # partman-auto/method está preconfigurado (lvm): la pregunta del método no debe aparecer
+    # un disco usado (una reinstalación): primero se elimina el LVM anterior; el valor mostrado por omisión es No, así que se elige Sí
     ('partman-lvm-remove', r'eliminar todos los datos de los volumenes logicos', YES),
     ('partman-lvm-confirm', r'antes de poder configurar el gestor|configurar (el )?lvm', YES),
     ('partman-overview', r'finalizar el particionado', ENTER),
@@ -212,11 +212,11 @@ INSTALL_RULES = [
     ('grub-device', r'(cargador de arranque grub|dispositivo para la instalacion).*<(si|no|continuar)>', ENTER),
     ('finish', r'instalacion completada|se ha completado|termino la instalacion|ha finalizado', ENTER),
 ]
-# partman-disk is asked only when the machine has more than one disk (one virtio disk here)
+# partman-disk se pregunta solo cuando la máquina tiene más de un disco (aquí un disco virtio)
 REQUIRED = ['language', 'country', 'keyboard', 'hostname', 'root-password', 'user-password',
             'timezone', 'partman-lvm-confirm', 'partman-overview', 'partman-confirm', 'finish']
-# the PBX language dialog comes after the password screens and blocks tlania-firstboot (and with it
-# tlania-module-sync and multi-user.target) until somebody answers it: Spanish is the pre-selected item
+# el diálogo de idioma de la PBX aparece tras las pantallas de contraseña y bloquea tlania-firstboot (y con él
+# tlania-module-sync y multi-user.target) hasta que alguien lo responde: español es el elemento preseleccionado
 REQUIRED_FIRSTBOOT = ['fb-password', 'fb-language']
 FIRSTBOOT_RULES = [
     ('fb-language', r'select pbx language', ENTER),
@@ -228,7 +228,7 @@ DEFAULTS = {'language': r'espanol|spanish', 'country': r'mexico', 'keyboard': r'
             'timezone': r'ciudad de mexico|centro|mexico city|central'}
 
 
-def drive(q, rules, stop, phase, limit):  # stop(seen): True when the phase is over
+def drive(q, rules, stop, phase, limit):  # stop(seen): True cuando la fase terminó
     seen, last, same_since, acted_on, n = [], None, time.time(), None, 0
     while not stop(seen):
         if time.time() - t0 > a.max_minutes * 60 or time.time() - same_since > limit:
@@ -256,7 +256,7 @@ def drive(q, rules, stop, phase, limit):  # stop(seen): True when the phase is o
             seen.append(f'{r}(default not seen by OCR)')
         else:
             seen.append(r)
-        time.sleep(1.5)  # let the dialog settle before typing
+        time.sleep(1.5)  # dejar que el diálogo se asiente antes de escribir
         if act == ENTER:
             q.keys('ret')
         elif act == 'no':
@@ -306,7 +306,7 @@ if a.pve:
     if state != 'stopped' and not a.attach:
         sys.exit(f'lab VM {a.pve} is {state}: an install starts only on a stopped VM that the caller created for it')
     if a.attach:
-        # resume after an install that already finished (the VM is stopped): its screens are the first pass of screens.tsv
+        # reanudar tras una instalación que ya terminó (la VM está detenida): sus pantallas son la primera pasada de screens.tsv
         seen, t_install = [], 0.0
         for line in open(run + '/screens.tsv'):
             f = line.rstrip('\n').split('\t')
@@ -320,8 +320,8 @@ if a.pve:
         log(f'resuming lab VM {a.pve} after an install that finished at {t_install:.0f}s')
     else:
         log(f'attended install on lab VM {a.pve}')
-        # the guest reboots when the installer ends, and the ISO is still the first boot device: reboot=0 makes
-        # the VM stop instead (qemu -no-reboot), so that the disk can be booted next, as lab/pve-iso-install.sh does
+        # el invitado se reinicia cuando termina el instalador, y la ISO sigue siendo el primer dispositivo de arranque: reboot=0 hace que
+        # la VM se detenga en su lugar (qemu -no-reboot), para poder arrancar el disco después, como hace lab/pve-iso-install.sh
         vm.ssh(f'qm set {a.pve} --reboot 0')
         vm.start()
         time.sleep(5)
@@ -333,7 +333,7 @@ if a.pve:
         log(f'install done in {t_install:.0f}s (the VM stopped when the installer rebooted it)')
     t1 = time.time()
     if state == 'stopped':
-        # no installation medium, boot from the disk, reboots allowed again
+        # sin medio de instalación, arranque desde el disco, reinicios permitidos de nuevo
         vm.ssh(f'qm set {a.pve} --ide2 none,media=cdrom --boot order=virtio0 --delete reboot')
         vm.start()
     else:
@@ -383,7 +383,7 @@ if a.firmware == 'uefi':
         subprocess.run(['cp', f'{ovmf}/OVMF_VARS.4m.fd', f'{run}/ovmf-vars.fd'], check=True)
     common += ['-drive', f'if=pflash,format=raw,unit=0,readonly=on,file={ovmf}/OVMF_CODE.4m.fd',
                '-drive', f'if=pflash,format=raw,unit=1,file={run}/ovmf-vars.fd']
-class Pid:  # the install QEMU of an earlier driver (--attach)
+class Pid:  # el QEMU de instalación de un controlador anterior (--attach)
     def __init__(self, pid):
         self.pid = pid
 
@@ -435,12 +435,12 @@ def web_login():
     subprocess.run(c + ['-o', '/dev/null', '--data-urlencode', 'input_user=admin', '--data-urlencode',
                         'input_pass=' + pw, '--data-urlencode', 'submit_login=', base + '/index.php'],
                    capture_output=True)
-    # the interface language follows the answer to the PBX language dialog, so the marker is not case sensitive
+    # el idioma de la interfaz sigue la respuesta al diálogo de idioma de la PBX, por lo que la marca no distingue mayúsculas
     return re.search(r'logout', subprocess.run(c + [base + '/index.php'], capture_output=True, text=True).stdout, re.I) is not None
 
 
-# the web login works while tlania-firstboot still waits for the language dialog, so the first boot is over
-# only when the login works and that dialog has been answered
+# el acceso web funciona mientras tlania-firstboot aún espera el diálogo de idioma, así que el primer arranque termina
+# solo cuando el acceso web funciona y ese diálogo se ha respondido
 fb_seen, stall = drive(q, FIRSTBOOT_RULES, lambda s: 'fb-language' in s and web_login(), 'firstboot', 1500)
 t_web = time.time() - t1
 forbidden = [s for s in seen if s.startswith('forbidden:')]
