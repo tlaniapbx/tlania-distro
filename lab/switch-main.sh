@@ -3,63 +3,63 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# switch-main.sh: atomic switch of `main` to `debian13` and the rc tag (T19.1, D-L136).
+# switch-main.sh: cambio atómico de `main` a `debian13` y la etiqueta rc.
 #
-#   lab/switch-main.sh --check  [OPTIONS]   read-only precheck table; exit 1 on any blocker
-#   lab/switch-main.sh --plan   [OPTIONS]   print the exact command sequence, change nothing
+#   lab/switch-main.sh --check  [OPTIONS]   tabla de verificación previa de solo lectura; exit 1 ante cualquier bloqueo
+#   lab/switch-main.sh --plan   [OPTIONS]   imprime la secuencia exacta de comandos, no cambia nada
 #   lab/switch-main.sh --apply  --i-understand [--confirm TEXT] [OPTIONS]
 #   lab/switch-main.sh --rc-tag --i-understand [--confirm TEXT] [OPTIONS]
 #
-# The repositories are the code repositories of repo/components.list, cloned side by side in
-# the workspace (default: the directory holding tlania-distro), each with the remote `official`.
+# Los repositorios son los repositorios de código de repo/components.list, clonados uno junto al otro en
+# el espacio de trabajo (por omisión: el directorio que contiene tlania-distro), cada uno con el remoto `official`.
 #
-# --check   per repository: local main, official main and debian13 (git ls-remote), local
-#           debian13, fast-forward test (merge-base --is-ancestor main debian13), clean tracked
-#           tree, the rollback tag `main-before-debian13` and the rc tag on the remote. Blockers:
-#           no debian13; its commit not fetched; tracked changes; local debian13 holding commits
-#           the remote lacks; main not an ancestor of debian13; local main not an ancestor of
-#           debian13; a remote rollback tag not exactly at main (stale, or main moved after it was
-#           tagged, e.g. debian13 moved mid-run), or a local one differing from it; main already at
-#           debian13 without a rollback tag; main missing (except tlania-sounds-es-mx, which gets
-#           a new main and never a rollback tag, D-L136).
-# --apply   refuses unless --i-understand is given and the confirmation text is typed (stdin, or
-#           --confirm) as "switch main to debian13 in N repositories". Fetches `official` (no
-#           prune), re-runs --check (fresh ls-remote, mandatory), then:
-#             1. every repository: annotated tag main-before-debian13 on official/main, pushed;
-#                all tags are pushed and read back (tag = main, main and debian13 unmoved since
-#                the check) before any branch moves;
-#             2. every repository: re-read its rollback tag on the remote (must still be at the
-#                checked main), then a compare-and-swap push
+# --check   por repositorio: main local, main y debian13 de official (git ls-remote), debian13
+#           local, prueba de avance rápido (merge-base --is-ancestor main debian13), árbol rastreado
+#           limpio, la etiqueta de reversión `main-before-debian13` y la etiqueta rc en el remoto. Bloqueos:
+#           sin debian13; su commit no se obtuvo; cambios rastreados; debian13 local con commits
+#           que el remoto no tiene; main que no es ancestro de debian13; main local que no es ancestro de
+#           debian13; una etiqueta de reversión remota que no está exactamente en main (obsoleta, o main se movió después de
+#           etiquetarla, p. ej. debian13 se movió durante la ejecución), o una local que difiere de ella; main ya en
+#           debian13 sin etiqueta de reversión; main ausente (excepto tlania-sounds-es-mx, que recibe
+#           un main nuevo y nunca una etiqueta de reversión).
+# --apply   se rehúsa salvo que se dé --i-understand y se escriba el texto de confirmación (stdin, o
+#           --confirm) como "switch main to debian13 in N repositories". Obtiene `official` (sin
+#           prune), vuelve a ejecutar --check (ls-remote fresco, obligatorio), y luego:
+#             1. cada repositorio: etiqueta anotada main-before-debian13 sobre official/main, enviada;
+#                todas las etiquetas se envían y se leen de nuevo (etiqueta = main, main y debian13 sin moverse desde
+#                la verificación) antes de mover cualquier rama;
+#             2. cada repositorio: relee su etiqueta de reversión en el remoto (debe seguir en el
+#                main verificado), y luego un push de comparar e intercambiar
 #                  git push --force-with-lease=refs/heads/main:<checked main> official \
 #                      <debian13 sha>:refs/heads/main
-#                (tlania-sounds-es-mx: `--force-with-lease=refs/heads/main:`, main must not
-#                exist). This is the only use of a lease and of any force: the push applies only
-#                when the remote main is still the checked commit, and the script verifies before
-#                pushing that this commit is an ancestor of debian13, so the update is always a
-#                fast-forward; then the local main follows (fast-forward only);
-#             3. writes the rc commits file (--out, default lab/rc-commits.tsv).
-#           Any error stops before the next repository. A re-run resumes: the state is read from
-#           the remote (a pushed tag or a main already at debian13 counts as done).
-# --rc-tag  same gate ("tag <RC> in N repositories"): annotated <RC> on every repository at the
-#           commit of the rc commits file (official main must still be there), pushed; resumable.
+#                (tlania-sounds-es-mx: `--force-with-lease=refs/heads/main:`, main no debe
+#                existir). Este es el único uso de un lease y de cualquier force: el push se aplica solo
+#                cuando el main remoto sigue siendo el commit verificado, y el script verifica antes de
+#                enviar que este commit es ancestro de debian13, de modo que la actualización es siempre un
+#                avance rápido; luego el main local lo sigue (solo avance rápido);
+#             3. escribe el archivo de commits rc (--out, por omisión lab/rc-commits.tsv).
+#           Cualquier error se detiene antes del siguiente repositorio. Una reejecución continúa: el estado se lee del
+#           remoto (una etiqueta enviada o un main ya en debian13 cuentan como hechos).
+# --rc-tag  misma compuerta ("tag <RC> in N repositories"): <RC> anotada en cada repositorio en el
+#           commit del archivo de commits rc (el main de official debe seguir allí), enviada; reanudable.
 #
-# rc commits file (the format lab/lib/from-zero-stages.sh fz_read_rc reads): header
-# "repo<TAB>tag<TAB>commit", one row per repository, then one comment per repository
+# archivo de commits rc (el formato que lee fz_read_rc de lab/lib/from-zero-stages.sh): encabezado
+# "repo<TAB>tag<TAB>commit", una fila por repositorio, y luego un comentario por repositorio
 # "# version<TAB><repo><TAB><first version of debian/changelog at that commit>".
 #
-# Options:
-#   --workspace DIR     directory holding the repositories
-#   --components FILE   repository list (default repo/components.list of this tlania-distro)
-#   --remote NAME       remote to read and push (default official)
-#   --out FILE          rc commits file (default lab/rc-commits.tsv)
-#   --rc NAME           rc tag (default tlania-0.1.0-alpha.3-rc1)
-#   --token-file PATH   GitHub token file, read only by a one-shot git credential helper
-#                       (never printed, never in argv); without it git uses no credential and
-#                       never prompts
-#   --no-ls-remote      --check/--plan only: read the remote-tracking refs and local tags
-#                       instead of the remote (no network, possibly stale; not for --apply)
-# Exit: 0 ok; 1 blocker or failed step; 2 usage or refused gate.
-# Environment: SWITCH_NET_TIMEOUT (seconds per network git call, default 120).
+# Opciones:
+#   --workspace DIR     directorio que contiene los repositorios
+#   --components FILE   lista de repositorios (por omisión repo/components.list de este tlania-distro)
+#   --remote NAME       remoto que se lee y al que se envía (por omisión official)
+#   --out FILE          archivo de commits rc (por omisión lab/rc-commits.tsv)
+#   --rc NAME           etiqueta rc (por omisión tlania-0.1.0-alpha.3-rc1)
+#   --token-file PATH   archivo de token de GitHub, leído solo por un git credential helper de un solo uso
+#                       (nunca se imprime, nunca en argv); sin él git no usa credencial y
+#                       nunca pregunta
+#   --no-ls-remote      solo --check/--plan: lee las referencias de seguimiento remoto y las etiquetas locales
+#                       en lugar del remoto (sin red, posiblemente obsoleto; no para --apply)
+# Salida: 0 correcto; 1 bloqueo o paso fallido; 2 uso incorrecto o compuerta rechazada.
+# Entorno: SWITCH_NET_TIMEOUT (segundos por llamada de red de git, por omisión 120).
 set -euo pipefail
 
 SM_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -79,11 +79,11 @@ sm_die2() { printf 'switch-main: %s\n' "$*" >&2; exit 2; }
 sm_err() { printf 'switch-main: %s\n' "$*" >&2; }
 sm_say() { printf '%s\n' "$*"; }
 
-# sm_git REPO ARGS...: git in the repository; network calls go through sm_net
+# sm_git REPO ARGS...: git en el repositorio; las llamadas de red pasan por sm_net
 sm_git() { local r=$1; shift; git -C "$SM_WS/$r" "$@"; }
 
-# sm_net REPO ARGS...: git with a timeout and, when --token-file was given, the one-shot
-# credential helper (the helper reads the file; the token never reaches argv, env or output)
+# sm_net REPO ARGS...: git con un timeout y, cuando se dio --token-file, el
+# credential helper de un solo uso (el helper lee el archivo; el token nunca llega a argv, env ni salida)
 sm_net() {
     local r=$1 h='credential.https://github.com.helper'; shift
     if [ -n "${TLANIA_SWITCH_TOKEN_FILE:-}" ]; then
@@ -100,8 +100,8 @@ sm_short() { [ -n "$1" ] && printf '%.10s' "$1" || printf -- '-'; }
 sm_anc() { sm_git "$1" merge-base --is-ancestor "$2" "$3" 2>/dev/null; }
 sm_has() { sm_git "$1" cat-file -e "$2^{commit}" 2>/dev/null; }
 
-# sm_refs REPO: "sha<TAB>ref" lines for the remote's main, debian13 and the two tags (tags as
-# refs/tags/T and, when annotated, the peeled refs/tags/T^{}).
+# sm_refs REPO: líneas "sha<TAB>ref" para el main y debian13 del remoto y las dos etiquetas (etiquetas como
+# refs/tags/T y, cuando son anotadas, las refs/tags/T^{} resueltas).
 sm_refs() {
     local r=$1
     if [ "$SM_LSREMOTE" = 1 ]; then
@@ -116,11 +116,11 @@ sm_refs() {
     fi
 }
 
-# sm_pick REFS REF: commit of REF (the peeled line wins for an annotated tag)
+# sm_pick REFS REF: commit de REF (la línea resuelta gana para una etiqueta anotada)
 sm_pick() { awk -F '\t' -v r="$2" '$2 == r "^{}" {p = $1} $2 == r {s = $1} END {print (p != "" ? p : s)}' <<< "$1"; }
 
 declare -A LMAIN RMAIN RD13 LD13 TAG RCT STATE BLOCK NOTE
-# sm_scan REPO: fills the arrays for REPO; returns 1 when it cannot read the remote
+# sm_scan REPO: llena los arreglos de REPO; devuelve 1 cuando no puede leer el remoto
 sm_scan() {
     local r=$1 refs b='' n='' s
     LMAIN[$r]='' RMAIN[$r]='' RD13[$r]='' LD13[$r]='' TAG[$r]='' RCT[$r]=''
@@ -167,8 +167,8 @@ sm_scan() {
             b+="main commit not fetched (git fetch $SM_REMOTE); "; STATE[$r]=blocked
         elif sm_anc "$r" "$m" "$d"; then
             STATE[$r]=ff
-            # the rollback tag must name the current main exactly: an older tag is stale, and a
-            # main that moved after its tag (debian13 moved mid-run) needs the operator
+            # la etiqueta de reversión debe nombrar exactamente el main actual: una etiqueta más antigua está obsoleta, y un
+            # main que se movió después de su etiqueta (debian13 se movió durante la ejecución) necesita al operador
             if [ -n "$t" ] && [ "$t" != "$m" ]; then
                 b+="$SM_ROLLBACK at $(sm_short "$t") is not main $(sm_short "$m") (stale tag, or main moved after tagging); "
             fi
@@ -185,7 +185,7 @@ sm_scan() {
 
 sm_scan_all() { local r; for r in $(sm_repos); do sm_scan "$r"; done; }
 
-# sm_table: prints the precheck table; returns 1 when any repository has a blocker
+# sm_table: imprime la tabla de verificación previa; devuelve 1 cuando algún repositorio tiene un bloqueo
 sm_table() {
     local r rc=0 tree
     if [ "$SM_LSREMOTE" = 1 ]; then sm_say "source: git ls-remote $SM_REMOTE (fresh)"
@@ -205,7 +205,7 @@ sm_table() {
     return "$rc"
 }
 
-# sm_plan: the command sequence --apply would run (prints only)
+# sm_plan: la secuencia de comandos que ejecutaría --apply (solo imprime)
 sm_plan() {
     local r d m g
     sm_say "# 0. every repository: git -C <ws>/<repo> fetch --no-prune $SM_REMOTE; --check with ls-remote"
@@ -237,7 +237,7 @@ sm_plan() {
         sm_say "# NOTE: --check reports blockers; --apply would refuse"
 }
 
-# sm_confirm TEXT: the typed confirmation (--confirm or one line of stdin) must equal TEXT
+# sm_confirm TEXT: la confirmación escrita (--confirm o una línea de stdin) debe ser igual a TEXT
 sm_confirm() {
     local got=${SM_CONFIRM-}
     if [ -z "${SM_CONFIRM+x}" ]; then
@@ -249,9 +249,9 @@ sm_confirm() {
 
 sm_version() { sm_git "$1" show "$2:debian/changelog" 2> /dev/null | sed -n '1s/^[^ ]* (\([^)]*\)).*/\1/p'; }
 
-# sm_push_main REPO SHA EXPECTED: compare-and-swap update of the remote main from EXPECTED (empty:
-# main must not exist) to SHA; refuses unless EXPECTED is an ancestor of SHA, so the lease (the
-# only force-like push of this script) never rewrites history
+# sm_push_main REPO SHA EXPECTED: actualización de comparar e intercambiar del main remoto desde EXPECTED (vacío:
+# main no debe existir) a SHA; se rehúsa salvo que EXPECTED sea ancestro de SHA, de modo que el lease (el
+# único push de tipo force de este script) nunca reescribe el historial
 sm_push_main() {
     local r=$1 sha=$2 old=${3:-}
     if [ -n "$old" ] && ! sm_anc "$r" "$old" "$sha"; then
@@ -260,14 +260,14 @@ sm_push_main() {
     sm_net "$r" push --no-verify "--force-with-lease=refs/heads/main:$old" "$SM_REMOTE" "$sha:refs/heads/main"
 }
 
-# sm_remote_tag REPO: commit of the rollback tag on the remote now (empty when absent)
+# sm_remote_tag REPO: commit de la etiqueta de reversión en el remoto ahora (vacío cuando no existe)
 sm_remote_tag() {
     local refs
     refs=$(sm_net "$1" ls-remote "$SM_REMOTE" "refs/tags/$SM_ROLLBACK" "refs/tags/$SM_ROLLBACK^{}") || return 1
     sm_pick "$refs" "refs/tags/$SM_ROLLBACK"
 }
 
-# sm_follow REPO SHA: the local main follows SHA, fast-forward only
+# sm_follow REPO SHA: el main local sigue a SHA, solo avance rápido
 sm_follow() {
     local r=$1 sha=$2 cur head
     cur=$(sm_git "$r" rev-parse -q --verify refs/heads/main || true)
@@ -279,7 +279,7 @@ sm_follow() {
     else sm_git "$r" update-ref refs/heads/main "$sha" "$cur"; fi
 }
 
-# sm_tag REPO NAME SHA MESSAGE: annotated local tag (reused when already at SHA), pushed
+# sm_tag REPO NAME SHA MESSAGE: etiqueta local anotada (se reutiliza cuando ya está en SHA), enviada
 sm_tag() {
     local r=$1 t=$2 sha=$3 msg=$4 have
     have=$(sm_git "$r" rev-parse -q --verify "refs/tags/$t^{commit}" || true)
@@ -310,8 +310,8 @@ sm_apply() {
             { sm_err "stopped at $r (rollback tag); re-run --apply to resume"; return 1; }
         sm_say "$r: $SM_ROLLBACK pushed at ${RMAIN[$r]}"
     done
-    # read back: every tag on the remote at the commit tagged, main and debian13 unmoved since the
-    # check (the window includes the typed confirmation)
+    # lectura de verificación: cada etiqueta en el remoto en el commit etiquetado, main y debian13 sin moverse desde la
+    # verificación (la ventana incluye la confirmación escrita)
     for r in $(sm_repos); do
         sm_scan "$r"
         [ "${RMAIN[$r]}" = "${PMAIN[$r]}" ] ||
