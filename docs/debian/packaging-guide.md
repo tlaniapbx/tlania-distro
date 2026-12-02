@@ -1,16 +1,17 @@
-# Guía de empaquetado Debian de los componentes de Tlania (T15.3)
+# Guía de empaquetado Debian de los componentes de Tlania
 
-Contrato de los escritores de T15.4: con esta guía y un bloque de T15.4 (W1-W6 de
-`odd/tasks/tlania-debian13/phase-15-deb-packaging.md`) se empaqueta un componente sin preguntar
-nada al padre. Las decisiones citadas (D24-D48) están en `odd/tasks/tlania-debian13.md`; las
-reglas R1-R10, en el archivo de la fase 15.
+Contrato de quien empaqueta un componente: con esta guía y la especificación de empaquetado de
+ese componente (versión, `Depends`, `module.conf`, archivos y casos de los scripts) se empaqueta
+sin consultar nada más. Las reglas R1-R10 que se citan en todo el documento están definidas en la
+sección 2.
 
-Fuentes medidas (2026-11-22): piloto nativo `tlania-framework` (rama `debian13`, `debian/`,
-`docs/packaging.md` y `tests/deb_*` del árbol de trabajo, aún sin commit), piloto quilt
-`tlania-asterisk` (a2254fa, run 44989408061 verde), paquetes nativos pequeños
+Fuentes medidas (2026-11-22): paquete piloto nativo `tlania-framework` (rama `debian13`, `debian/`,
+`docs/packaging.md` y `tests/deb_*` del árbol de trabajo, aún sin commit), paquete piloto con quilt
+`tlania-asterisk` (a2254fa, ejecución 44989408061 en verde), paquetes nativos pequeños
 `tlania-config_helpers` (5.0.0.10) y `tlania-release` (28c886c), el esqueleto de CI
-`tlania-config_helpers/.github/ci/deb13.sh` + `.github/workflows/deb13.yml` y el registro L13-L30
-del índice. Lo que se midió para esta guía lleva la marca **[medido T15.3]** con el método.
+`tlania-config_helpers/.github/ci/deb13.sh` + `.github/workflows/deb13.yml` y las lecciones
+registradas durante los pilotos. Lo que se midió para esta guía lleva la marca **[medido]** con el
+método.
 
 Visión general (arquitectura, mapa de repositorios, construcción de toda la distribución):
 [guía para desarrolladores](../desarrollo.md).
@@ -27,7 +28,7 @@ Visión general (arquitectura, mapa de repositorios, construcción de toda la di
 8. [Política de lintian y piuparts](#8-política-de-lintian-y-piuparts)
 9. [Errores encontrados por los pilotos](#9-errores-encontrados-por-los-pilotos)
 10. [Scripts del mantenedor: qué va en cada caso](#10-scripts-del-mantenedor-qué-va-en-cada-caso)
-11. [Pendientes del padre (no son del escritor)](#11-pendientes-del-padre-no-son-del-escritor)
+11. [Pendientes de integración (no son de quien empaqueta)](#11-pendientes-de-integración-no-son-de-quien-empaqueta)
 - [Apéndice A. Ensayo: tlania-extras con esta guía](#apéndice-a-ensayo-tlania-extras-con-esta-guía)
 
 ---
