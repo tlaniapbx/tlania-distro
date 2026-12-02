@@ -4,13 +4,13 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in fake scripts
-# lab/run-from-zero-qemu.sh (T19.1b on QEMU, L163) against a stand-in for lab/qemu-builder.sh
-# whose "ssh" runs the guest command on this machine (work tree redirected into a temporary
-# directory): the tag is cloned here and only that clone reaches the guest, where the real
-# lab/from-zero.sh runs fake stages; the steps run in order (clone, revert + start, guest,
-# results, stop); the token only travels on the ssh stdin; --to-stage 2 stops after bootstrap
-# with run.status partial; a failing stage exits 1 naming the step and still fetches the
-# results and stops the builder. No QEMU, no network.
+# lab/run-from-zero-qemu.sh (constructor sobre QEMU) contra un sustituto de lab/qemu-builder.sh
+# cuyo "ssh" ejecuta el comando del invitado en esta máquina (árbol de trabajo redirigido a un
+# directorio temporal): la etiqueta se clona aquí y solo ese clon llega al invitado, donde el
+# lab/from-zero.sh real ejecuta etapas falsas; los pasos se ejecutan en orden (clone, revert + start, guest,
+# results, stop); el token solo viaja por el stdin de ssh; --to-stage 2 se detiene tras el bootstrap
+# con run.status partial; una etapa fallida sale con 1 nombrando el paso y aun así descarga los
+# resultados y detiene el constructor. Sin QEMU, sin red.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -21,7 +21,7 @@ export FAKE_LOG=$W/calls.log W
 TAG=tlania-0.1.0-alpha.3-rc1
 TOKEN='TOKEN-SECRET-XYZ'
 
-# a tlania-distro repository with the real from-zero.sh and fake stages, tagged
+# un repositorio tlania-distro con el from-zero.sh real y etapas falsas, con etiqueta
 R=$W/repo
 mkdir -p "$R/lab/lib"
 cp "$LAB_TOP/lab/from-zero.sh" "$R/lab/from-zero.sh"
@@ -38,7 +38,7 @@ echo later > "$R/later"
 git -C "$R" add later
 git -C "$R" -c user.name=t -c user.email=t@example.invalid commit -q -m after-the-tag
 
-# stand-in builder: records its argv; "ssh" keeps its stdin and runs the command here
+# constructor sustituto: registra su argv; "ssh" conserva su stdin y ejecuta el comando aquí
 cat > "$W/builder.sh" <<'EOF'
 #!/bin/bash
 printf 'builder %s\n' "$*" >> "$FAKE_LOG"
@@ -53,7 +53,7 @@ export TLANIA_FZ_QEMU_BUILDER=$W/builder.sh
 reset() { : > "$FAKE_LOG"; rm -rf "$W"/ssh-stdin-* "$W/srv"; }
 rfq() { bash "$LAB_TOP/lab/run-from-zero-qemu.sh" --repo "$R" "$@"; }
 
-# 1. usage and dry run
+# 1. uso y ejecución en seco
 rfq > /dev/null 2>&1 < /dev/null; [ $? -eq 2 ] && ok "no --tag: exit 2" || bad "no --tag"
 rfq --tag "$TAG" --to-stage 9 > /dev/null 2>&1 < /dev/null; [ $? -eq 2 ] && ok "--to-stage 9: exit 2" || bad "--to-stage 9"
 reset
@@ -62,7 +62,7 @@ rc=$?
 [ "$rc" -eq 0 ] && [ ! -s "$FAKE_LOG" ] && [ "$(sed -n 's/^[0-9] //p' "$W/d.out" | tr '\n' ' ')" = "clone rollback guest results stop " ] &&
     ok "--dry-run: exit 0, steps listed, no builder call" || bad "--dry-run (rc=$rc)"
 
-# 2. full run with the token
+# 2. ejecución completa con el token
 reset
 printf '%s\n' "$TOKEN" | rfq --tag "$TAG" --out "$W/o1" --token-stdin > "$W/1.out" 2>&1
 rc=$?
@@ -81,7 +81,7 @@ rc=$?
 ! grep -q "$TOKEN" "$FAKE_LOG" "$W/o1/run-from-zero.log" "$W/1.out" "$W/o1/from-zero.log" &&
     ok "token in no argv, log or result" || bad "token leaked"
 
-# 3. --to-stage 2: preflight + bootstrap, then a stop that runs nothing
+# 3. --to-stage 2: preflight + bootstrap, luego una parada que no ejecuta nada
 reset
 rfq --tag "$TAG" --out "$W/o2" --to-stage 2 > "$W/2.out" 2>&1 < /dev/null
 rc=$?
@@ -93,7 +93,7 @@ rc=$?
 grep -q 'stopped after stage 2 as asked' "$W/o2/from-zero.log" && ok "from-zero.log says the run stopped after stage 2" || bad "stop note"
 [ ! -e /dev/shm/tlania-fz-to-stage.sh ] && ok "the stage shim is removed" || bad "shim left in /dev/shm"
 
-# 4. a failing stage
+# 4. una etapa fallida
 reset
 FAKE_FAIL=build rfq --tag "$TAG" --out "$W/o3" > "$W/3.out" 2>&1 < /dev/null
 rc=$?
@@ -101,13 +101,13 @@ rc=$?
 [ "$(cat "$W/o3/run.status" 2>/dev/null)" = "failed 5 build" ] && ok "results fetched after the failure (failed 5 build)" || bad "results after failure"
 tail -1 "$FAKE_LOG" | grep -q '^builder stop' && ok "the builder is stopped after a failure" || bad "no stop after failure"
 
-# 5. a tag the repository does not have: no builder call
+# 5. una etiqueta que el repositorio no tiene: sin llamada al constructor
 reset
 rfq --tag tlania-9.9.9-rc9 --out "$W/o4" > "$W/4.out" 2>&1 < /dev/null
 rc=$?
 [ "$rc" -eq 1 ] && [ ! -s "$FAKE_LOG" ] && grep -q 'FAILED at step clone' "$W/4.out" && ok "unknown tag: exit 1 at clone, builder untouched" || bad "unknown tag (rc=$rc)"
 
-# 6. a builder that does not revert: the guest never runs
+# 6. un constructor que no revierte: el invitado nunca se ejecuta
 reset
 FAKE_BUILDER_RC=1 rfq --tag "$TAG" --out "$W/o5" > "$W/5.out" 2>&1 < /dev/null
 rc=$?
