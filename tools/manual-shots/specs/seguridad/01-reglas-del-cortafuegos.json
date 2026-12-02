@@ -1,9 +1,0 @@
-{
- "id": "01-reglas-del-cortafuegos",
- "area": "seguridad",
- "title": "Reglas del cortafuegos",
- "url": "/index.php?menu=sec_firewall",
- "menu": "Seguridad > Cortafuegos > Reglas",
- "boxes": [],
- "masks": []
-}

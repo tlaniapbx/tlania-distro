@@ -1,0 +1,14 @@
+{
+ "id": "15-geoip-mapa",
+ "area": "seguridad",
+ "title": "Mapa de GeoIP",
+ "url": "/index.php?menu=sec_geoip_map",
+ "menu": "Seguridad > Cortafuegos > Mapa GeoIP",
+ "boxes": [
+  {
+   "selector": "h1",
+   "label": "La página no muestra ningún mapa"
+  }
+ ],
+ "masks": []
+}

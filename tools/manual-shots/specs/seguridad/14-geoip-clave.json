@@ -1,0 +1,18 @@
+{
+ "id": "14-geoip-clave",
+ "area": "seguridad",
+ "title": "Clave de GeoIP",
+ "url": "/index.php?menu=sec_geoip_key",
+ "menu": "Seguridad > Cortafuegos > GeoIP KEY",
+ "boxes": [
+  {
+   "selector": ".neo-module-content input[type=\"text\"]",
+   "label": "License Key de MaxMind"
+  },
+  {
+   "selector": "[value=\"Guardar\"]",
+   "label": "Guarda la clave"
+  }
+ ],
+ "masks": []
+}

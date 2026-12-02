@@ -1,0 +1,30 @@
+{
+ "id": "07-definir-puertos",
+ "area": "seguridad",
+ "title": "Definir puertos",
+ "url": "/index.php?menu=sec_ports",
+ "menu": "Seguridad > Cortafuegos > Definir Puertos",
+ "boxes": [
+  {
+   "selector": "button[name=\"new\"]",
+   "label": "Define un puerto o un rango con nombre"
+  },
+  {
+   "selector": "button[name=\"delete\"]",
+   "label": "Elimina los puertos marcados"
+  },
+  {
+   "selector": "button.neo-table-button-filter-left",
+   "label": "Filtra la lista de puertos"
+  },
+  {
+   "selector": "#pageup",
+   "label": "Página de la lista (hay más de una)"
+  },
+  {
+   "selector": "#JColResizer0 tbody tr:first-child a",
+   "label": "Muestra el detalle de este puerto"
+  }
+ ],
+ "masks": []
+}

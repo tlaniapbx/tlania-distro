@@ -1,0 +1,26 @@
+{
+ "id": "01-auditoria",
+ "area": "seguridad",
+ "title": "Auditoría",
+ "url": "/index.php?menu=sec_accessaudit",
+ "menu": "Seguridad > Auditoría",
+ "boxes": [
+  {
+   "selector": "button.neo-table-button-filter-left",
+   "label": "Muestra u oculta el filtro por fecha, tipo y usuario"
+  },
+  {
+   "selector": "#export_button",
+   "label": "Descarga el registro de auditoría"
+  },
+  {
+   "selector": "#pageup",
+   "label": "Número de página que se muestra"
+  },
+  {
+   "selector": "#JColResizer0 thead tr",
+   "label": "Columnas: fecha, tipo, usuario y mensaje"
+  }
+ ],
+ "masks": []
+}

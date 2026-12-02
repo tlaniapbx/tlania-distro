@@ -1,0 +1,37 @@
+{
+  "id": "13-golpeo-usuario-nuevo",
+  "area": "seguridad",
+  "title": "Autorizar un usuario",
+  "image": "seguridad/13-golpeo-usuario-nuevo.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[name=\"auth_port[1]\"]",
+      "label": "Marca cada puerto que el usuario puede abrir",
+      "box": [
+        103,
+        391,
+        13,
+        13
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "button[name=\"apply\"]",
+      "label": "Aplica los cambios",
+      "box": [
+        101,
+        294,
+        156,
+        38
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_portknock_users",
+  "menu": "Seguridad > Cortafuegos > Usuarios Golpeo de Puertos > Autorizar nuevo usuario"
+}

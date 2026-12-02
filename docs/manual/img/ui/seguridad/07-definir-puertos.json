@@ -1,0 +1,70 @@
+{
+  "id": "07-definir-puertos",
+  "area": "seguridad",
+  "title": "Definir puertos",
+  "image": "seguridad/07-definir-puertos.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "button[name=\"new\"]",
+      "label": "Define un puerto o un rango con nombre",
+      "box": [
+        101,
+        294,
+        132,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "button[name=\"delete\"]",
+      "label": "Elimina los puertos marcados",
+      "box": [
+        251,
+        294,
+        97,
+        31
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "button.neo-table-button-filter-left",
+      "label": "Filtra la lista de puertos",
+      "box": [
+        364,
+        293,
+        103,
+        31
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#pageup",
+      "label": "Página de la lista (hay más de una)",
+      "box": [
+        1119,
+        293,
+        69,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#JColResizer0 tbody tr:first-child a",
+      "label": "Muestra el detalle de este puerto",
+      "box": [
+        1066,
+        380,
+        17,
+        12
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_ports",
+  "menu": "Seguridad > Cortafuegos > Definir Puertos"
+}

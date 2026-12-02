@@ -1,0 +1,26 @@
+{
+  "id": "04-certificado-https",
+  "area": "seguridad",
+  "title": "Certificado HTTPS (Let's Encrypt)",
+  "image": "seguridad/04-certificado-https.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": ".neo-module-content",
+      "label": "Aviso: se debe entrar por un nombre de dominio válido, no por la dirección IP",
+      "box": [
+        98,
+        283,
+        1165,
+        103
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_letsencrypt",
+  "menu": "Seguridad > Certificado HTTPS"
+}
