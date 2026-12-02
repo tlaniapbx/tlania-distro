@@ -136,16 +136,26 @@ hasnt "$out" 'Etiqueta' "the lab-only refusal prints no notes"
 out=$(cd "$tmp/lab" && python3 "$gen" lab-only-packages.tsv 2>&1); rc=$?
 [ "$rc" = 0 ] && has "$out" '`tlania-0.1.0-alpha.2-lab-only-amd64.iso`' "the table alone still reads a lab-only packages.tsv" || bad "lab-only table: exit $rc"
 
-# The release notes themselves: every artifact marker is fillable, only hand markers remain.
+# The release notes themselves. They were filled at publication (T20.7), so no marker is left in
+# them: --fill finds nothing to replace and prints them as they are, and the version table they
+# carry is one generated block (never the marker, never hand-written rows outside the block) whose
+# total is the sum of its rows per origin.
+notes=$d/docs/release/notes-0.1.0-alpha.md
 out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso \
-      --fill "$d/docs/release/notes-0.1.0-alpha.md" 2>/dev/null); rc=$?
+      --fill "$notes" 2>/dev/null); rc=$?
 [ "$rc" = 0 ] && ok "notes-0.1.0-alpha.md: --fill exit 0" || bad "notes: --fill exit $rc"
-left=$(grep -o '<<T20\.7: [^>]*>>' <<<"$out" | LC_ALL=C sort -u | tr '\n' ' ')
-[ "$left" = "<<T20.7: URL de descarga>> <<T20.7: fecha de publicación>> <<T20.7: repositorio publicado>> " ] \
-    && ok "notes: only the date, download URL and repository markers remain" || bad "notes: markers left: $left"
-has "$out" '| Total | 9 |' "notes: the version table is generated into the notes"
-grep -q '<<T20.7: tabla de versiones>>' "$d/docs/release/notes-0.1.0-alpha.md" \
-    && ok "notes: the version table is a marker, not hand-written numbers" || bad "notes: no table marker"
+left=$(grep -o '<<T20\.7: [^>]*>>' "$notes" | LC_ALL=C sort -u | tr '\n' ' ')
+[ -z "$left" ] && [ "$out" = "$(cat "$notes")" ] \
+    && ok "notes: published, no marker left and --fill changes nothing" || bad "notes: markers left: ${left:-none, but --fill changed the published notes}"
+block=$(awk '/^<!-- generado por tools\/release\/version-table.py: no editar a mano -->$/ { opened++; on = 1; next }
+             /^<!-- fin de la tabla generada -->$/ { closed++; on = 0; next }
+             on { print }
+             END { print "blocks " opened + 0 " " closed + 0 }' "$notes")
+sum=$(awk -F'|' '/^\| `(debian|debian-security|tlania)` \| [0-9]+ \|$/ { s += $3 } END { print s + 0 }' <<<"$block")
+[ "$sum" -gt 0 ] && has "$block" "| Total | $sum |" "notes: the version table is generated into the notes" \
+    || bad "notes: the version table is generated into the notes: missing the rows per origin"
+[ "$(tail -n 1 <<<"$block")" = "blocks 1 1" ] && [ "$(grep -c '^| Total | ' "$notes")" = 1 ] \
+    && ok "notes: the version table is one generated block, not hand-written numbers" || bad "notes: the generated table block is missing, repeated, not closed, or a Total row sits outside it"
 
 echo "RESUMEN: PASS=$pass FAIL=$failed"
 [ "$failed" = 0 ]
