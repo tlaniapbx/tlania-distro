@@ -1,0 +1,228 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Print stylesheet of the Tlania manual (tools/manual-pdf). Palette and type are the ones of the Tlania
+ * web theme (tania3, "MesoFuturismo Policromatico"): see THEME.md. Light variant for paper, dark
+ * obsidian for the cover.
+ */
+
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; src: url(assets/fonts/inter-latin-6ab57b.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; src: url(assets/fonts/inter-latin-6ab57b.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; src: url(assets/fonts/inter-latin-6ab57b.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; src: url(assets/fonts/inter-latin-6ab57b.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 500; src: url(assets/fonts/space-grotesk-latin-4ecc7e.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 600; src: url(assets/fonts/space-grotesk-latin-4ecc7e.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 700; src: url(assets/fonts/space-grotesk-latin-4ecc7e.woff2) format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; src: url(assets/fonts/ibm-plex-mono-latin-e5509a.woff2) format('woff2'); }
+
+:root {
+  --obsidian: #08131b;
+  --turquoise: #12b8b0;
+  --hematite: #c84032;
+  --terracotta: #ea753a;
+  --ochre: #f2ae49;
+  --violet: #963fca;
+  --ivory: #f7ebdd;
+  --primary: #086f6b;
+  --brand-teal: #12505a;
+  --canvas: #f7f3e9;
+  --raised: #eef3ef;
+  --border: #c9d8d3;
+  --text: #13262a;
+  --text-2: #3f5450;
+  --text-3: #536763;
+  --gold-text: #8a4f12;
+  --danger: #9f2c27;
+  --success: #14613a;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 18mm 24mm 18mm;
+  background: #ffffff;
+  @top-left {
+    content: string(chapter);
+    font: 500 8pt 'Space Grotesk', 'DejaVu Sans', sans-serif;
+    color: var(--text-3);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    border-bottom: .6pt solid var(--border);
+    padding-bottom: 2.5mm;
+    width: 100%;
+  }
+  @top-right { content: none; }
+  @bottom-left {
+    content: string(footer);
+    font: 400 8pt 'Inter', 'DejaVu Sans', sans-serif;
+    color: var(--text-3);
+  }
+  @bottom-right {
+    content: counter(page);
+    font: 600 9pt 'Space Grotesk', 'DejaVu Sans', sans-serif;
+    color: var(--primary);
+  }
+}
+@page cover {
+  margin: 0;
+  background: var(--obsidian);
+  @top-left { content: none; border: 0; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+body {
+  font: 400 10pt/1.55 'Inter', 'DejaVu Sans', sans-serif;
+  color: var(--text);
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* ---------- cover ---------- */
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 297mm;
+  position: relative;
+  color: var(--ivory);
+  background: var(--obsidian);
+  break-after: page;
+}
+.cover .ribbon { position: absolute; left: 0; right: 0; height: 9mm; display: flex; }
+.cover .ribbon.top { top: 0; }
+.cover .ribbon.bottom { bottom: 0; }
+.cover .ribbon span { flex: 1; }
+.cover .ribbon span:nth-child(1) { background: var(--turquoise); }
+.cover .ribbon span:nth-child(2) { background: var(--hematite); }
+.cover .ribbon span:nth-child(3) { background: var(--terracotta); }
+.cover .ribbon span:nth-child(4) { background: var(--ochre); }
+.cover .ribbon span:nth-child(5) { background: var(--violet); }
+.cover .ribbon span:nth-child(6) { background: var(--ivory); }
+.cover .wordmark { position: absolute; left: 24mm; top: 62mm; width: 120mm; }
+.cover .kicker {
+  position: absolute; left: 24mm; top: 104mm; width: 150mm;
+  font: 500 11pt 'Space Grotesk', 'DejaVu Sans', sans-serif;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--turquoise);
+}
+.cover h1 {
+  position: absolute; left: 24mm; top: 114mm; width: 160mm; margin: 0;
+  font: 700 38pt/1.08 'Space Grotesk', 'DejaVu Sans', sans-serif;
+  color: var(--ivory);
+  string-set: chapter "";
+  bookmark-level: none;
+}
+.cover .subtitle {
+  position: absolute; left: 24mm; top: 160mm; width: 150mm;
+  font: 400 13pt/1.5 'Inter', 'DejaVu Sans', sans-serif; color: #c3cfcc;
+}
+.cover .meta {
+  position: absolute; left: 24mm; bottom: 34mm; width: 160mm;
+  font: 500 10.5pt/1.7 'Space Grotesk', 'DejaVu Sans', sans-serif; color: var(--ochre);
+  border-top: .8pt solid #3d636b; padding-top: 5mm;
+}
+.cover .meta .note { display: block; color: #a3b6b2; font: 400 9pt 'Inter', 'DejaVu Sans', sans-serif; margin-top: 2mm; }
+
+/* ---------- table of contents ---------- */
+.toc { break-before: page; string-set: chapter 'Contenido'; }
+.toc h1.toc-title {
+  font: 700 26pt/1.1 'Space Grotesk', 'DejaVu Sans', sans-serif; color: var(--primary);
+  margin: 0 0 8mm; padding-bottom: 3mm; border-bottom: 2.4pt solid var(--turquoise);
+  bookmark-level: 1; bookmark-label: 'Contenido';
+}
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; padding: 0; }
+.toc li.ch { margin-top: 4.2mm; font: 600 10.5pt 'Space Grotesk', 'DejaVu Sans', sans-serif; }
+.toc li.sec { margin-left: 8mm; font: 400 9.2pt 'Inter', 'DejaVu Sans', sans-serif; color: var(--text-2); }
+.toc a { color: inherit; text-decoration: none; display: block; }
+.toc a::after { content: leader('.') target-counter(attr(href), page); color: var(--text-3); font-weight: 500; }
+.toc li.ch a::after { color: var(--primary); }
+.toc .num { display: inline-block; min-width: 8mm; color: var(--primary); font-weight: 700; }
+.toc li.sec .num { min-width: 11mm; color: var(--text-3); font-weight: 500; }
+
+/* ---------- chapters ---------- */
+section.chapter { break-before: page; }
+section.chapter > .opener {
+  margin: 0 0 7mm;
+  padding: 0 0 4mm;
+  border-bottom: 2.4pt solid var(--turquoise);
+  position: relative;
+}
+section.chapter > .opener::before {
+  content: '';
+  display: block;
+  height: 2.2mm;
+  margin-bottom: 5mm;
+  background: linear-gradient(90deg, #12b8b0 0%, #12b8b0 16.66%, #c84032 16.66%, #c84032 33.33%, #ea753a 33.33%, #ea753a 50%, #f2ae49 50%, #f2ae49 66.66%, #963fca 66.66%, #963fca 83.33%, #f7ebdd 83.33%, #f7ebdd 100%);
+}
+section.chapter > .opener .label {
+  display: block;
+  font: 600 9pt 'Space Grotesk', 'DejaVu Sans', sans-serif;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text);
+  margin-bottom: 1.5mm;
+}
+section.chapter h1 {
+  font: 700 24pt/1.12 'Space Grotesk', 'DejaVu Sans', sans-serif; color: var(--primary);
+  margin: 0; string-set: chapter content(); bookmark-level: 1; bookmark-label: content();
+}
+h2 {
+  font: 700 15pt/1.25 'Space Grotesk', 'DejaVu Sans', sans-serif; color: var(--brand-teal);
+  margin: 8mm 0 3mm; padding-bottom: 1.6mm; border-bottom: .8pt solid var(--border);
+  break-after: avoid; bookmark-level: 2; bookmark-label: content();
+}
+h3 {
+  font: 600 11.5pt/1.3 'Space Grotesk', 'DejaVu Sans', sans-serif; color: var(--primary);
+  margin: 6mm 0 2mm; break-after: avoid; bookmark-level: 3; bookmark-label: content();
+}
+h4 {
+  font: 600 10pt/1.3 'Space Grotesk', 'DejaVu Sans', sans-serif; color: var(--text-2);
+  margin: 4mm 0 1.5mm; break-after: avoid; bookmark-level: 4; bookmark-label: content();
+}
+h2 .num { color: var(--turquoise); margin-right: 2mm; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: 0 0 1mm; }
+strong { font-weight: 700; color: var(--text); }
+em { font-style: italic; }
+a { color: var(--primary); text-decoration: none; border-bottom: .5pt solid var(--turquoise); }
+a.ext[href^="http"]::after {
+  content: " (" attr(href) ")"; font-size: 7.5pt; color: var(--text-3); overflow-wrap: anywhere;
+}
+hr { border: 0; border-top: .8pt solid var(--border); margin: 6mm 0; }
+
+code, pre, kbd, samp { font-family: 'IBM Plex Mono', 'DejaVu Sans Mono', monospace; font-weight: 500; }
+code { font-size: 8.6pt; background: var(--raised); border: .4pt solid var(--border); border-radius: 1mm; padding: 0 1mm; overflow-wrap: anywhere; }
+pre, .codehilite {
+  background: var(--raised);
+  border: .5pt solid var(--border);
+  border-left: 2.2mm solid var(--turquoise);
+  border-radius: 1mm;
+  margin: 0 0 4mm;
+}
+pre { padding: 3mm 4mm; font-size: 8pt; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; orphans: 3; widows: 3; }
+.codehilite pre { border: 0; margin: 0; background: transparent; }
+pre code, .codehilite code { background: transparent; border: 0; padding: 0; font-size: inherit; }
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 4.5mm; font-size: 8.8pt; line-height: 1.4; }
+thead { display: table-header-group; }
+th {
+  text-align: left; font: 600 8.6pt 'Space Grotesk', 'DejaVu Sans', sans-serif; color: #ffffff;
+  background: var(--brand-teal); padding: 2mm 2.6mm; border: .5pt solid var(--brand-teal);
+}
+td { padding: 1.8mm 2.6mm; border: .5pt solid var(--border); vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: #f7faf8; }
+
+blockquote {
+  margin: 0 0 4mm; padding: 2.6mm 4mm; border-left: 1.6mm solid var(--turquoise);
+  background: #eef7f6; border-radius: 0 1mm 1mm 0; color: var(--text); break-inside: avoid;
+}
+blockquote p:last-child { margin-bottom: 0; }
+blockquote.warn { border-left-color: var(--ochre); background: #fdf5e6; }
+blockquote.danger { border-left-color: var(--hematite); background: #fbeeec; }
+blockquote.ok { border-left-color: var(--success); background: #eef6f0; }
+
+figure { margin: 0 0 5mm; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; max-height: 190mm; border: .6pt solid var(--border); border-radius: 1mm; }
+figcaption { margin-top: 2mm; font: 500 8.6pt 'Inter', 'DejaVu Sans', sans-serif; color: var(--text-2); text-align: center; }
+figcaption .fig { font-family: 'Space Grotesk', 'DejaVu Sans', sans-serif; font-weight: 700; color: var(--primary); margin-right: 1.5mm; }
+img { max-width: 100%; }
