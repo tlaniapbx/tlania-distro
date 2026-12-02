@@ -302,12 +302,14 @@ deb_field() { dpkg-deb -f "$1" "$2" 2>/dev/null; }
 
 # product_version DEBVER: the product version of a tlania-release Debian version (FX-61), the
 # spelling of the release tags (TAG_RE in .github/workflows/release.yml): 0.1.0~alpha3 ->
-# 0.1.0-alpha.3, ~betaN -> -beta.N, ~rcN -> -rcN; an epoch is dropped. Anything else dies.
+# 0.1.0-alpha.3, ~betaN -> -beta.N, ~rcN -> -rcN; an epoch is dropped. A trailing "+N" is a
+# packaging revision of the same product version (0.1.0~alpha3+1 -> 0.1.0-alpha.3): the apt pool
+# is append-only, so a fixed package needs a new Debian version. Anything else dies.
 product_version() {
     local v=${1#*:}
     [[ $1 == *:* ]] || v=$1
-    [[ $v =~ ^([0-9]+\.[0-9]+\.[0-9]+)(~(alpha|beta)([0-9]+))?(~rc([0-9]+))?$ ]] ||
-        die "tlania-release version '$1' is not x.y.z[~alphaN|~betaN][~rcN]"
+    [[ $v =~ ^([0-9]+\.[0-9]+\.[0-9]+)(~(alpha|beta)([0-9]+))?(~rc([0-9]+))?(\+[0-9]+)?$ ]] ||
+        die "tlania-release version '$1' is not x.y.z[~alphaN|~betaN][~rcN][+N]"
     v=${BASH_REMATCH[1]}
     [ -z "${BASH_REMATCH[2]}" ] || v+="-${BASH_REMATCH[3]}.${BASH_REMATCH[4]}"
     [ -z "${BASH_REMATCH[5]}" ] || v+="-rc${BASH_REMATCH[6]}"

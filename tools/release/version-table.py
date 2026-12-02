@@ -194,10 +194,14 @@ def version_table(headers, rows, counts, run):
 
 
 def product_version(deb_version):
-    """tlania-release's Debian version as the product version: 0.1.0~alpha3 -> 0.1.0-alpha.3."""
-    m = re.fullmatch(r"(\d+\.\d+\.\d+)(?:~(alpha|beta|rc)(\d+))?", deb_version)
+    """tlania-release's Debian version as the product version: 0.1.0~alpha3 -> 0.1.0-alpha.3.
+
+    A trailing "+N" is a packaging revision of the same product version (0.1.0~alpha3+1).
+    """
+    m = re.fullmatch(r"(\d+\.\d+\.\d+)(?:~(alpha|beta|rc)(\d+))?(?:\+\d+)?", deb_version)
     if not m:
-        die("tlania-release version %r is not <x.y.z> or <x.y.z>~<alpha|beta|rc><n>" % deb_version)
+        die("tlania-release version %r is not <x.y.z> or <x.y.z>~<alpha|beta|rc><n>, "
+            "optionally followed by +<n>" % deb_version)
     return m.group(1) + ("-%s.%s" % (m.group(2), m.group(3)) if m.group(2) else "")
 
 
