@@ -1,0 +1,25 @@
+{
+ "id": "10-editor-de-archivos-asterisk",
+ "area": "pbx-menu",
+ "title": "Editor Archivos Asterisk",
+ "url": "/index.php?menu=file_editor",
+ "menu": "PBX > Editor Archivos Asterisk",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": ":text(\"Nuevo Archivo\")",
+   "label": "Nuevo archivo"
+  },
+  {
+   "selector": "th:has-text(\"Nombre de archivo\")",
+   "label": "Lista de archivos"
+  }
+ ],
+ "masks": []
+}

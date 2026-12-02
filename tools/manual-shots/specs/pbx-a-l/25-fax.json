@@ -1,0 +1,35 @@
+{
+ "id": "25-fax",
+ "area": "pbx-a-l",
+ "title": "Opciones de fax",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Opciones de fax",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=fax",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "tr:has([name=\"headerinfo\"])",
+   "label": "Encabezado de fax"
+  },
+  {
+   "selector": "tr:has([name=\"localstationid\"])",
+   "label": "Identificador de estación"
+  },
+  {
+   "selector": "tr:has([name=\"ecm\"])",
+   "label": "Modo de corrección de errores"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  }
+ ],
+ "masks": []
+}

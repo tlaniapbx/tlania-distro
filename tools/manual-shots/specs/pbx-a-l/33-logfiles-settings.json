@@ -1,0 +1,27 @@
+{
+ "id": "33-logfiles-settings",
+ "area": "pbx-a-l",
+ "title": "Configuración de archivos de registro",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración de archivos de registro",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=logfiles_settings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "tr:has-text(\"Formato de Fecha\")",
+   "label": "Formato de fecha"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  }
+ ],
+ "masks": []
+}

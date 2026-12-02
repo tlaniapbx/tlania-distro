@@ -1,0 +1,25 @@
+{
+ "id": "04-grabaciones-de-llamadas",
+ "area": "pbx-menu",
+ "title": "Grabaciones de llamadas",
+ "url": "/index.php?menu=monitoring",
+ "menu": "PBX > Grabaciones de llamadas",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "#CDRreport_length",
+   "label": "Renglones por página"
+  },
+  {
+   "selector": "#CDRreport",
+   "label": "Tabla de grabaciones"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,47 @@
+{
+ "id": "13-customcontexts",
+ "area": "pbx-a-l",
+ "title": "Clases de servicio (contextos)",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Clases de servicio (contextos)",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=customcontexts",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"extdisplay\"])",
+   "label": "Clase"
+  },
+  {
+   "selector": "tr:has([name=\"description\"])",
+   "label": "Descripción"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

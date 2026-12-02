@@ -1,0 +1,48 @@
+{
+  "id": "09-asterisk-cli",
+  "area": "pbx-menu",
+  "title": "Asterisk-Cli",
+  "image": "pbx-menu/09-asterisk-cli.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        262,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=txtCommand]",
+      "label": "Comando",
+      "box": [
+        216,
+        283,
+        629,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "input[type=submit]:visible",
+      "label": "Botón Ejecutar",
+      "box": [
+        216,
+        329,
+        88,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=asterisk_cli",
+  "menu": "PBX > Asterisk-Cli"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "11-festival",
+  "area": "pbx-menu",
+  "title": "Festival",
+  "image": "pbx-menu/11-festival.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        178,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": ":text(\"Festival no está instalado\")",
+      "label": "Aviso",
+      "box": [
+        196,
+        304,
+        1031,
+        29
+      ]
+    }
+  ],
+  "url": "/index.php?menu=festival",
+  "menu": "PBX > Festival"
+}

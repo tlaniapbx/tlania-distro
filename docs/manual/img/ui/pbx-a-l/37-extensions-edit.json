@@ -1,0 +1,93 @@
+{
+  "id": "37-extensions-edit",
+  "area": "pbx-a-l",
+  "title": "Modificar una extensión",
+  "image": "pbx-a-l/37-extensions-edit.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 6,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        116,
+        355,
+        984,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"name\"])",
+      "label": "Nombre para mostrar",
+      "box": [
+        108,
+        512,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"cid_masquerade\"])",
+      "label": "Alias de CallerID numérico",
+      "box": [
+        108,
+        560,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"sipname\"])",
+      "label": "Alias SIP",
+      "box": [
+        108,
+        608,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"outboundcid\"])",
+      "label": "CID saliente",
+      "box": [
+        108,
+        808,
+        1000,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformsubmit",
+      "label": "Botón Enviar",
+      "box": [
+        1030,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformdelete",
+      "label": "Botón Eliminar",
+      "box": [
+        1108,
+        794,
+        75,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Modificar una extensión",
+  "frame_goto": "/admin/config.php?display=extensions"
+}
