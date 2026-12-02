@@ -196,7 +196,7 @@ Evidencia:
 
 ## Condiciones de salida
 - [x] Repositorios públicos, suite testing firmada, ISO descargable y verificable — L212 y comprobado desde fuera el 2026-12-02: 24 repositorios públicos, `InRelease` de `tlania-13-testing` 200 con firma válida, ISO y sumas firmadas en el pre-release
-- [ ] Manual y notas de la versión publicados
+- [x] Manual y notas de la versión publicados — L223 (2026-12-02): en `main` público de tlania-distro, con la redacción de DAHDI y la tabla de las tres ISO corregidas
 - [ ] Nada pendiente salvo el backlog
 
 ## Reversión

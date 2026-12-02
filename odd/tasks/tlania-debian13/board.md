@@ -11,11 +11,11 @@ Done = `grep -cE '^\s*- \[x\]'`, total = `grep -cE '^\s*- \[( |x)\]'` per phase 
 | 16 | [phase-16-apt-repo-release.md](phase-16-apt-repo-release.md) | 5 | 84 | 84 | 100.0 | 0 |
 | 17 | [phase-17-installer.md](phase-17-installer.md) | 6 | 89 | 89 | 100.0 | 0 |
 | 18 | [phase-18-migration.md](phase-18-migration.md) | 6 | 113 | 113 | 100.0 | 0 |
-| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 82 | 87 | 94.3 | 5 |
-| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 45 | 90 | 50.0 | 45 |
-| all | | 55 | 650 | 700 | 92.9 | 50 |
+| 19 | [phase-19-validation.md](phase-19-validation.md) | 10 | 87 | 87 | 100.0 | 0 |
+| 20 | [phase-20-publication.md](phase-20-publication.md) | 8 | 64 | 90 | 71.1 | 26 |
+| all | | 55 | 674 | 700 | 96.3 | 26 |
 
-Totals: 55 tasks, 700 checkboxes, 650 done.
+Totals: 55 tasks, 700 checkboxes, 674 done.
 
 ## Phase 13: 29/29 (100.0%), 0 open
 
@@ -29,29 +29,14 @@ Totals: 55 tasks, 700 checkboxes, 650 done.
 
 ## Phase 18: 113/113 (100.0%), 0 open
 
-## Phase 19: 82/87 (94.3%), 5 open
+## Phase 19: 87/87 (100.0%), 0 open
 
-- VM con el passthrough de la TDM410 (mapeo `tlania-tdm410`): `tlania-dahdi-dkms` 
-- Secuencia de `proxmox/docs/digium-passthrough.md` observada en el invitado: tarj
-- Cableado registrado tal como se encontró (qué puertos tienen módulo/teléfono/lín
-- Actualización del kernel dentro de la VM: DKMS recompila o se aplica la retenció
-- Verificar: la línea de resultado y las salidas de sus comandos están en `docs/de
+## Phase 20: 64/90 (71.1%), 26 open
 
-## Phase 20: 45/90 (50.0%), 45 open
-
-- Condiciones de salida de la Fase 19
 - Respuestas pendientes del usuario: U7 (hacerlo público) en T20.6; comunicación a
-- Entradas presentes: `docs/installer/results.md` reescrito (T17.5, T19.6), `docs/
-- Verificar: `grep -rn '<<' docs/manual` → ninguna coincidencia; cada comando en b
 - AGPL §13: el enlace del pie "Código fuente / Source code" de las páginas de admi
 - Verificar: `grep -n 'AlmaLinux\|dnf\|SELinux\|Remi\|bridge\|puente\|<<' docs/rel
-- Fuera de git pero públicos después del cambio: registros y artefactos de GitHub 
-- Script de análisis `tools/audit-personal-data.sh` (nuevo, de solo lectura; motiv
-- Metadatos de los commits: `git log --all --format='%an <%ae>%n%cn <%ce>' | sort 
-- Contenido binario y capturado listado sobre todo el historial (`git log --all --
-- Revisión archivo por archivo de los directorios capturados de sistemas reales: `
 - Verificar: el script imprime 0 coincidencias sin revisar por repositorio para la
-- Las entradas de la decisión se escriben primero: coincidencias en las puntas fre
 - Verificar: análisis ejecutado de nuevo sobre las puntas → 0 coincidencias fuera 
 - Informe de licencias regenerado; las tres compuertas en verde en `main`; CI en v
 - `docs/baseline/licenses.md` regenerado a partir de `main` (nuevo recuento de cab
@@ -59,19 +44,11 @@ Totals: 55 tasks, 700 checkboxes, 650 done.
 - Evaluación de gentle-ai con `--escalate-item 2` sobre los commits de la auditorí
 - Verificar: informe de auditoría adjunto al log del índice
 - Congelación: ningún push entre los commits auditados y el cambio. El informe de 
-- Presentar el resultado de la auditoría y la lista de repositorios; esperar la au
 - La presentación es una única pregunta bloqueante (U7) con: los 23 repositorios, 
-- Antes del cambio, en todos los repositorios: permisos de Actions `contents: read
-- Cambiar la visibilidad; quitar las claves de despliegue; CI con checkouts normal
-- Orden del cambio: tlania-framework y tlania-email_admin (hermanos que leen otras
-- Pendiente (T20.6/T20.7): `tlaniapbx/tlania-repo` no existe en GitHub (API 404) y
-- CI después del cambio: las claves de despliegue (8 en total) y los secretos `*_D
 - Verificar: el clonado anónimo funciona; CI en verde después del cambio
 - Verificar (exacto): para cada uno de los 23 repositorios, `git -c credential.hel
-- Etiquetas firmadas `v0.1.0-alpha.3` en todos los repositorios (mismos commits qu
 - Prueba de mismo commit: en los 21 repositorios de código `git diff <last rc> mai
 - Orden: etiquetar los 21 repositorios de código → ejecutar el flujo de trabajo de
-- Flujo de trabajo de publicación → publicar en `tlania-13-testing` (D21: ningún c
 - El snapshot publicado es el snapshot de la rc promovido (sin reconstrucción: las
 - Verificar desde fuera de la red del laboratorio: netinstall en un Debian 13 limp
 - Verificar (exacto), en una máquina sin ruta al laboratorio y sin caché ni proxy 
@@ -81,6 +58,4 @@ Totals: 55 tasks, 700 checkboxes, 650 done.
 - Laboratorio: VM de prueba eliminadas o con snapshot; archivos de secretos revisa
 - Detalle del laboratorio: VMID 200-249 listados con su destino; la clave de firma
 - Verificar: `git status --short` limpio en los 22 repositorios; `git ls-files | g
-- Repositorios públicos, suite testing firmada, ISO descargable y verificable
-- Manual y notas de la versión publicados
 - Nada pendiente salvo el backlog
