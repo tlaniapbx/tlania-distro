@@ -1,0 +1,37 @@
+{
+  "id": "28-ping-resultado",
+  "area": "sistema",
+  "title": "Resultado del ping",
+  "image": "sistema/28-ping-resultado.png",
+  "size": [
+    1366,
+    1486
+  ],
+  "redactions": 8,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=ping_hostname]",
+      "label": "Destino del ping",
+      "box": [
+        104,
+        284,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "iframe >> nth=0",
+      "label": "Resultado del comando",
+      "box": [
+        111,
+        534,
+        600,
+        500
+      ]
+    }
+  ],
+  "url": "/index.php?menu=ping",
+  "menu": "Sistema > Red > Ping & Tracepath"
+}

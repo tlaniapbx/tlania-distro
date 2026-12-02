@@ -1,0 +1,37 @@
+{
+  "id": "15-permisos-de-grupo",
+  "area": "sistema",
+  "title": "Permisos de grupo",
+  "image": "sistema/15-permisos-de-grupo.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Mostrar Filtro",
+      "label": "Filtra por grupo",
+      "box": [
+        370,
+        293,
+        103,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "table.tlania-standard-table tbody tr >> nth=0",
+      "label": "Primer recurso de la lista y su estado de acceso para el grupo",
+      "box": [
+        98,
+        396,
+        1165,
+        43
+      ]
+    }
+  ],
+  "url": "/index.php?menu=group_permission",
+  "menu": "Sistema > Usuarios > Permisos de Grupo"
+}

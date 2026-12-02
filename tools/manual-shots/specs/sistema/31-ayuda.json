@@ -1,0 +1,18 @@
+{
+ "id": "31-ayuda",
+ "area": "sistema",
+ "title": "Ventana de ayuda",
+ "url": "/help/?id_nodo=dashboard&name_nodo=Dashboard",
+ "menu": "Cabecera > Ayuda",
+ "boxes": [
+  {
+   "selector": "frame[name=navegacion]",
+   "label": "Índice de la ayuda"
+  },
+  {
+   "selector": "frame[name=contenido]",
+   "label": "Texto de ayuda de la página desde la que se abrió"
+  }
+ ],
+ "masks": []
+}

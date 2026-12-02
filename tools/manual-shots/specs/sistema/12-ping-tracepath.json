@@ -1,0 +1,18 @@
+{
+ "id": "12-ping-tracepath",
+ "area": "sistema",
+ "title": "Ping y Tracepath",
+ "url": "/index.php?menu=ping",
+ "menu": "Sistema > Red > Ping & Tracepath",
+ "boxes": [
+  {
+   "selector": "[name=ping_hostname]",
+   "label": "Destino del ping"
+  },
+  {
+   "selector": "[name=tracert_hostname]",
+   "label": "Destino del tracepath"
+  }
+ ],
+ "masks": []
+}

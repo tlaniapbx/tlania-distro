@@ -1,0 +1,14 @@
+{
+ "id": "05-canal-beta",
+ "area": "sistema",
+ "title": "Canal Beta",
+ "url": "/index.php?menu=betachannel",
+ "menu": "Sistema > Canal Beta",
+ "boxes": [
+  {
+   "selector": "[name=beta_channel_status]",
+   "label": "Activa o desactiva el canal de actualizaciones beta"
+  }
+ ],
+ "masks": []
+}

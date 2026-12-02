@@ -1,0 +1,18 @@
+{
+ "id": "14-grupos",
+ "area": "sistema",
+ "title": "Grupos de usuarios",
+ "url": "/index.php?menu=grouplist",
+ "menu": "Sistema > Usuarios > Grupos",
+ "boxes": [
+  {
+   "selector": "[name=submit_create_group]",
+   "label": "Crea un grupo nuevo"
+  },
+  {
+   "selector": "table.tlania-standard-table",
+   "label": "Grupos existentes y su descripción"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,19 @@
+{
+ "id": "04-detector-hardware",
+ "area": "sistema",
+ "title": "Detector de Hardware",
+ "url": "/index.php?menu=hardware_detector",
+ "menu": "Sistema > Detector de Hardware",
+ "boxes": [
+  {
+   "selector": "[name=submit_harware_detect]",
+   "label": "Detecta tarjetas nuevas"
+  },
+  {
+   "selector": "[name=chkAdvance]",
+   "label": "Muestra las opciones avanzadas"
+  }
+ ],
+ "masks": [],
+ "full_page": true
+}

@@ -1,0 +1,59 @@
+{
+  "id": "09-servidor-dhcp",
+  "area": "sistema",
+  "title": "Servidor DHCP",
+  "image": "sistema/09-servidor-dhcp.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=in_ip_ini_1]",
+      "label": "Inicio del rango de direcciones",
+      "box": [
+        287,
+        390,
+        52,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=in_lease_time]",
+      "label": "Tiempo de concesión en segundos",
+      "box": [
+        287,
+        522,
+        92,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "[name=in_actualizar_conf_red]",
+      "label": "Guarda y actualiza la configuración",
+      "box": [
+        104,
+        283,
+        157,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "[name=in_iniciar]",
+      "label": "Activa el servidor DHCP",
+      "box": [
+        273,
+        283,
+        123,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=dhcp_server",
+  "menu": "Sistema > Red > Servidor DHCP"
+}

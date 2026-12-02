@@ -1,0 +1,30 @@
+{
+ "id": "26-grupo-nuevo",
+ "area": "sistema",
+ "title": "Nuevo grupo",
+ "url": "/index.php?menu=grouplist",
+ "menu": "Sistema > Usuarios > Grupos > Crear Nuevo Grupo",
+ "boxes": [
+  {
+   "selector": "[name=group]",
+   "label": "Nombre del grupo"
+  },
+  {
+   "selector": "[name=description]",
+   "label": "Descripción"
+  },
+  {
+   "selector": "[name=submit_save_group]",
+   "label": "Guarda el grupo"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "[name=submit_create_group]"
+  },
+  {
+   "wait_ms": 600
+  }
+ ]
+}

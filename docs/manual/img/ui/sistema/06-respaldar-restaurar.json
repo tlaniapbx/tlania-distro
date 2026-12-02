@@ -1,0 +1,70 @@
+{
+  "id": "06-respaldar-restaurar",
+  "area": "sistema",
+  "title": "Respaldar y restaurar",
+  "image": "sistema/06-respaldar-restaurar.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 1,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=backup]",
+      "label": "Crea un respaldo ahora",
+      "box": [
+        101,
+        294,
+        172,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "select[name=time]",
+      "label": "Frecuencia del respaldo automático",
+      "box": [
+        644,
+        291,
+        123,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "select[name=deltime]",
+      "label": "Antigüedad a partir de la cual se borran respaldos",
+      "box": [
+        98,
+        355,
+        123,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "[name=upload_backup_file]",
+      "label": "Sube un respaldo para restaurarlo",
+      "box": [
+        557,
+        291,
+        342,
+        26
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "table.tlania-standard-table",
+      "label": "Lista de respaldos disponibles",
+      "box": [
+        98,
+        411,
+        1165,
+        97
+      ]
+    }
+  ],
+  "url": "/index.php?menu=backup_restore",
+  "menu": "Sistema > Respaldar/Restaurar"
+}

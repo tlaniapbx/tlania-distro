@@ -1,0 +1,37 @@
+{
+  "id": "19-moneda",
+  "area": "sistema",
+  "title": "Moneda",
+  "image": "sistema/19-moneda.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "select[name=currency]",
+      "label": "Símbolo de moneda",
+      "box": [
+        178,
+        356,
+        337,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=save]",
+      "label": "Guarda la moneda",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=currency",
+  "menu": "Sistema > Preferencias > Moneda"
+}
