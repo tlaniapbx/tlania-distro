@@ -1,6 +1,6 @@
-# Arnés del ensayo de migración (T18.5)
+# Arnés del ensayo de migración
 
-Scripts del ensayo de la fase 18 (`odd/tasks/tlania-debian13/phase-18-migration.md`, T18.5): un
+Scripts del ensayo de migración: un
 sistema RPM de origen se exporta con `tlania-export`, la exportación se importa con `tlania-import`
 en un Tlania nuevo y se compara el antes y el después. Los contratos son
 `docs/migration/{state-inventory.md,manifest-v1.md,path-map.tsv}`; ningún script los modifica.
@@ -19,13 +19,13 @@ las contraseñas llegan solo por el entorno. Los datos de prueba de los autotest
 | `source_unchanged.sh` | origen, como root | prueba de que la exportación no cambió nada en el origen (R18) |
 | `probe.sh` | origen y destino, como root | hechos para R1-R18 (recuentos, inicio de sesión en la GUI, nft, TLS, unidades) |
 | `assert_import.sh` | máquina de control | R1-R18 a partir de `expected.env` y del directorio de resultados |
-| `t06_to_export.sh` | máquina de control, usuario normal | camino 2 de la fuente (a): respaldos T0.6 → exportación de formato 1 |
-| `gui_restore.sh` | máquina de control | camino 1 de la fuente (a): el tar de backupengine de T0.6 se sube y se restaura con el módulo de respaldos de la GUI en un Tlania nuevo (`gui_restore_target.sh`) y se comprueba contra `docs/baseline/vm-2026-11/` |
-| `gui_restore_target.sh` | destino, como root | subida (`uploadbk`), restauración (`process=Process`, sondeo de `restore_status`) y aserciones: upload, restore, A1 5 bases, A2 `tlaniapbx_settings` 240 (241 = L7), A3 sin `issabelpbx_*`, A4/A5 filas de `menu.db`/`acl.db` iguales a las del respaldo (cada id ausente nombrado), R7, R8, R16 |
+| `t06_to_export.sh` | máquina de control, usuario normal | camino 2 de la fuente (a): respaldos de la VM de referencia → exportación de formato 1 |
+| `gui_restore.sh` | máquina de control | camino 1 de la fuente (a): el tar de backupengine de la VM de referencia se sube y se restaura con el módulo de respaldos de la GUI en un Tlania nuevo (`gui_restore_target.sh`) y se comprueba contra `docs/baseline/vm-2026-11/` |
+| `gui_restore_target.sh` | destino, como root | subida (`uploadbk`), restauración (`process=Process`, sondeo de `restore_status`) y aserciones: upload, restore, A1 5 bases, A2 `tlaniapbx_settings` 240 (241 = límite L7), A3 sin `issabelpbx_*`, A4/A5 filas de `menu.db`/`acl.db` iguales a las del respaldo (cada id ausente nombrado), R7, R8, R16 |
 | `vm_pin.sh` | destino, como root | R11: `*97` con el PIN del origen reproduce un mensaje importado |
-| `stubs/tlania-import` | destino | sustituto de T18.3 con la interfaz de abajo; no cambia nada |
+| `stubs/tlania-import` | destino | sustituto de `tlania-import` con la interfaz de abajo; no cambia nada |
 | `lib.sh` | — | funciones comunes (SSH, sudo, modo de ensayo en seco) |
-| `inventory_check.sh` | máquina de control | coherencia de los contratos de T18.1 (sin cambios) |
+| `inventory_check.sh` | máquina de control | coherencia de los contratos de migración (mapa de rutas, inventario y manifiesto) |
 | `*_test.sh` | cualquier máquina, sin red | autotests |
 
 ## Uso
@@ -36,7 +36,7 @@ Variables (como `tlaniaPBX/tests/real-server/vm.sh`):
 |---|---|
 | `VM`, `VMUSER`, `SSHPASS_FILE` (o `SSHPASS`), `VMPORT`, `VMSSHOPTS` | destino Tlania |
 | `SRC`, `SRCUSER`, `SRC_SSHPASS_FILE` (por defecto `SSHPASS_FILE`), `SRCPORT`, `SRCSSHOPTS` | sistema de origen |
-| `VMID`, `SRC_VMID` | identificadores de invitado asignados por el orquestador; fuera de 200-249 se rechazan (`lab/lib.sh`) |
+| `VMID`, `SRC_VMID` | identificadores de invitado asignados por quien dirige el ensayo; fuera de 200-249 se rechazan (`lab/lib.sh`) |
 | `TLANIA_EXPORT_BIN` | `tlania-export` que se copia al origen (por defecto, el del clon de tlania-framework) |
 | `TLANIA_IMPORT_BIN` | `tlania-import` local que se copia al destino en lugar de `/usr/bin/tlania-import` |
 | `EXPORT_PASSPHRASE_FILE`, `EXPORT_SKIP`, `IMPORT_OPTS` | cifrado, `--skip` de la exportación, opciones de la importación |
@@ -44,9 +44,9 @@ Variables (como `tlaniaPBX/tests/real-server/vm.sh`):
 | `BATTERY`, `TLANIA_INSTALL_DIR` | `vm.sh` de la batería y su directorio de trabajo |
 | `VM_BOX` | buzón de R11 (por defecto 7902, la segunda extensión de la batería); su PIN se lee del `voicemail.conf` del origen y solo viaja en un archivo 0600 |
 | `ROLLBACK_SECRETS` | (etapa `rollback`) archivo 0600 `GUI_ADMIN_PASSWORD=` con la contraseña propia del Tlania nuevo: después de `--rollback` el inicio de sesión en la GUI se comprueba y su veredicto va a `rollback.txt` (SKIP sin la variable) |
-| `ROLLBACK_TCMAINT=1` | (etapa `rollback`) después del fallo inyectado pone en cola un archivo de llamada `tc-maint` (`schedtc.php`, como el plan de marcado de timeconditions) con el estado importado; la cola `/var/spool/asterisk/outgoing` y la cuarentena `rollback-outgoing-*` se listan en `rollback-spool.out` (FX-101) |
+| `ROLLBACK_TCMAINT=1` | (etapa `rollback`) después del fallo inyectado pone en cola un archivo de llamada `tc-maint` (`schedtc.php`, como el plan de marcado de timeconditions) con el estado importado; la cola `/var/spool/asterisk/outgoing` y la cuarentena `rollback-outgoing-*` se listan en `rollback-spool.out` |
 | `GUI_PASS_FILE`, `SOURCE_GUI_PASS_FILE` | (`gui_restore.sh`) contraseña de admin del Tlania nuevo y la del respaldo (R7) |
-| `ALLOW_TZ_MISMATCH=1` | la etapa `check` solo avisa (en lugar de fallar) si la zona horaria del origen y la del destino difieren (límite L12) |
+| `ALLOW_TZ_MISMATCH=1` | la etapa `check` solo avisa (en lugar de fallar) si la zona horaria del origen y la del destino difieren (límite conocido L12) |
 | `SOURCE_TZ` | (`load_source.sh`) zona horaria IANA que se pone en el origen antes de cargarlo, normalmente la del destino |
 
 ```
@@ -62,7 +62,7 @@ El directorio de resultados recibe `timings.tsv` (paso, segundos, bytes: exporta
 transferencias, importación), `unchanged.txt`, `compare.txt`, `rollback.txt`, `assert.txt` y
 `summary.txt`. La copia local de la exportación se borra después de enviarla (contiene secretos)
 salvo con `KEEP_EXPORT=1`; el destino conserva la suya en `/var/tmp/tlania-rehearsal/export` para
-`tlania-import --dry-run` de T18.6.
+`tlania-import --dry-run` en la prueba de la página del manual.
 
 ## Instantánea y comparación
 
@@ -76,8 +76,8 @@ para la prueba de reversión.
 
 Reglas de `compare.sh` (detalle en la cabecera del script):
 - `regenerar` e `informar` → SKIP con el motivo; ítem ausente en el origen → SKIP.
-- MariaDB: mismas tablas (después del renombre de D7), mismas filas (tablas vivas `cdr`, `cel`,
-  `queue_log`: ≥) y la misma suma de cada columna que las sentencias de T18.4 no escriben (columna
+- MariaDB: mismas tablas (después del renombre de tablas `issabelpbx_*` a `tlaniapbx_*`), mismas filas (tablas vivas `cdr`, `cel`,
+  `queue_log`: ≥) y la misma suma de cada columna que las sentencias de renombre no escriben (columna
   `touches` de `statements.tsv`).
 - SQLite: `menu.db`/`acl.db` siguen a `tlania-menumerge`: cada id del origen existe en el destino,
   fue renombrado por Q2a/Q2d o figura en `--removed` (líneas `REMOVED` del informe de importación).
@@ -97,9 +97,9 @@ archivos locales del origen; solo pueden cambiar las rutas de su lista `ALLOWED`
 registros, `/run`, cola de Postfix, `samples.db`), cada una con su motivo. El control negativo (dos
 instantáneas sin exportación) debe pasar en el laboratorio antes de dar por buena R18.
 
-## Interfaces fijadas aquí para T18.3 (`tlania-import`, todavía no escrito)
+## Interfaz que el arnés espera de `tlania-import`
 
-El arnés llama a la herramienta así; `stubs/tlania-import` las implementa sin cambiar nada:
+El arnés llama a la herramienta así (la herramienta real está en tlania-framework); `stubs/tlania-import` implementa la interfaz sin cambiar nada:
 
 ```
 tlania-import [--dry-run] [--passphrase-file FILE] [--keep-admin-password] EXPORT
@@ -111,7 +111,7 @@ tlania-import --rollback
   `/usr/bin/tlania-import` (paquete tlania-framework, igual que `tlania-export`).
 - Códigos de salida: `0` terminado (o `--dry-run` sin rechazos); `1` rechazo o paso fallido, el
   mensaje lo nombra; `2` uso incorrecto o no es root.
-- Pasos, en este orden (D45), nombres válidos para `TLANIA_IMPORT_FAIL_AT=<paso>`:
+- Pasos, en este orden (las sentencias de renombre corren antes del esquema de los módulos), nombres válidos para `TLANIA_IMPORT_FAIL_AT=<paso>`:
   `restore-point mariadb names schema sqlite files mail dialplan firewall services verify`.
 - Informe por la salida estándar, una línea por hecho, separado por tabuladores:
   - `STEP<TAB><paso><TAB><done|failed|skipped|would-run>[<TAB>detalle]`
@@ -122,14 +122,14 @@ tlania-import --rollback
   - `WARNING<TAB><código><TAB><item_id|-><TAB><texto>` por cada advertencia del manifiesto
 - Ningún secreto en el informe.
 
-T18.4 ya fijó su interfaz: `compare.sh` lee `statements.tsv` (renombres y columna `touches`) y
+La migración de nombres fija además su interfaz: `compare.sh` lee `statements.tsv` (renombres y columna `touches`) y
 `probe.sh` ejecuta `/usr/share/tlania/migration/tlania-name-migration --scan` para R8 (salida 0 =
 0 coincidencias sin clasificar).
 
 ## Lo que solo puede hacerse en el laboratorio
 
 - Ejecutar `rehearse.sh` contra las fuentes (b) y (c) y contra los Tlania nuevos (VMID asignados
-  por el orquestador) y registrar tiempos y tamaños.
+  por quien dirige el ensayo) y registrar tiempos y tamaños.
 - `load_source.sh`: la batería crea extensiones, objetos, una llamada con CDR y grabación, un
   mensaje de buzón de voz y entradas de desvío/DND. El buzón de correo con mensajes, la regla de
   firewall y la entrada de lista blanca, el usuario de port-knock, el segundo usuario de la GUI y la
@@ -146,7 +146,7 @@ T18.4 ya fijó su interfaz: `compare.sh` lee `statements.tsv` (renombres y colum
   R18 cuando el servicio termina por inactividad.
 - Los detectores de `probe.sh` para R7 (formulario de inicio de sesión y enlaces `menu=`) y R14
   (formato de `nft list ruleset`) están escritos sin haberse ejecutado contra un Tlania real.
-- `t06_to_export.sh` usa los datos reales de T0.6: el resultado contiene secretos y debe quedar
+- `t06_to_export.sh` usa los datos reales de los respaldos de la VM de referencia: el resultado contiene secretos y debe quedar
   fuera de cualquier repositorio (el script se niega a escribir dentro de este).
 
 ## Autotests (sin red, sin root)
