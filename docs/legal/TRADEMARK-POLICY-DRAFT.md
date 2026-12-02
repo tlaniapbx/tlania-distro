@@ -1,63 +1,63 @@
-# Tlania brand-use policy (DRAFT, not in force)
+# Política de uso de marca de Tlania (BORRADOR, no vigente)
 
-Status: DRAFT prepared on 2026-11-28 for the project owner to approve or edit. It is not in force, has not been reviewed by counsel and must not be published as a rule until the owner approves it. It is not legal advice. Qualified counsel should review it before publication. No trademark registration is assumed: nothing here says the names or the logo are registered, and the policy does not create trademark rights that do not exist; it states how the project asks others to use its names and artwork.
+Estado: BORRADOR preparado el 2026-11-28 para que el titular del proyecto lo apruebe o lo edite. No está vigente, no ha sido revisado por un asesor legal y no debe publicarse como regla hasta que el titular lo apruebe. No es asesoría legal. Un asesor legal calificado debe revisarlo antes de su publicación. No se supone ningún registro de marca: nada de lo aquí escrito dice que los nombres o el logotipo estén registrados, y la política no crea derechos de marca que no existan; indica cómo pide el proyecto que otros usen sus nombres y su arte.
 
-Risk references: R-011 and R-012 in `LEGAL-RISKS.md`; MED-01, MED-02 and MED-10 in `MEDIA-LICENSE-COMPLIANCE.md`.
+Referencias: los riesgos sobre la mascota, la marca y las imágenes están en `LEGAL-RISKS.md` y en `MEDIA-LICENSE-COMPLIANCE.md`.
 
-Fields in square brackets are decisions for the owner.
+Los campos entre corchetes son decisiones del titular.
 
-## 1. What this policy covers
+## 1. Qué cubre esta política
 
-The names and artwork of the project:
+Los nombres y el arte del proyecto:
 
-- the name **Tlania** and the name **Tlania PBX**;
-- **Tania**, the VTuber mascot of the project (her image, avatars, name and, if the owner so decides, her voice);
-- the Tlania **logo**, mark and wordmark (for example the files in `tlania-release/src/branding/`, and the README logo `docs/images/tlania-logo.webp`).
+- el nombre **Tlania** y el nombre **Tlania PBX**;
+- **Tania**, la mascota VTuber del proyecto (su imagen, avatares, nombre y, si el titular así lo decide, su voz);
+- el **logotipo**, la marca y el wordmark de Tlania (por ejemplo, los archivos de `tlania-release/src/branding/` y el logotipo del README `docs/images/tlania-logo.webp`).
 
-## 2. What the open source licenses grant and what they do not
+## 2. Qué conceden las licencias de código abierto y qué no
 
-- The source code is published under the licenses stated in each repository (`LICENSE`, `NOTICE`, file headers). Those licenses (for example the GNU General Public License) grant rights to use, copy, modify and redistribute the code. They do not say that a modified program may be called Tlania.
-- The GNU General Public License text itself says it does not grant trademark rights (GPL-3.0, section 7, "Additional Terms", paragraph on declining to grant rights under trademark law for use of some trade names, trademarks, or service marks; and GPL-2.0 does not license marks either). Counsel should confirm the exact wording to cite.
-- The licenses of the code do not automatically cover the name, the logo or the Tania mascot. Today the repositories contain two statements about the logo files: `tlania-release/debian/copyright:12-15` declares GPL-3.0-or-later for the SVG marks, while `tlania-framework/NOTICE:17-19` says the artwork is under the license of that repository (MED-10). The mascot and the greca art have no recorded provenance or license (MED-01). [Owner decision: the grant for logo, mascot and art is chosen in `ASSET-PROVENANCE-DECLARATION.md`; section 4 below depends on it.]
-- Third-party names are not Tlania's to license: Debian, Asterisk, Issabel, Elastix, FreePBX, PaloSanto and others belong to their holders (`LEGAL.md:100-119`).
+- El código fuente se publica bajo las licencias indicadas en cada repositorio (`LICENSE`, `NOTICE`, cabeceras de los archivos). Esas licencias (por ejemplo, la GNU General Public License) conceden derechos para usar, copiar, modificar y redistribuir el código. No dicen que un programa modificado pueda llamarse Tlania.
+- El propio texto de la GNU General Public License dice que no concede derechos de marca (GPL-3.0, sección 7, "Additional Terms", párrafo sobre negarse a conceder derechos bajo la ley de marcas por el uso de algunos nombres comerciales, marcas o marcas de servicio; y GPL-2.0 tampoco licencia marcas). El asesor legal debe confirmar la redacción exacta que se citará.
+- Las licencias del código no cubren automáticamente el nombre, el logotipo ni la mascota Tania. Hoy los repositorios contienen dos declaraciones sobre los archivos del logotipo: `tlania-release/debian/copyright:12-15` declara GPL-3.0-or-later para las marcas SVG, mientras que `tlania-framework/NOTICE:17-19` dice que el arte está bajo la licencia de ese repositorio. La mascota y el arte de greca no tienen procedencia ni licencia registradas. [Decisión del titular: la concesión para el logotipo, la mascota y el arte se elige en `ASSET-PROVENANCE-DECLARATION.md`; la sección 4 siguiente depende de ella.]
+- Los nombres de terceros no son de Tlania para licenciarlos: Debian, Asterisk, Issabel, Elastix, FreePBX, PaloSanto y otros pertenecen a sus titulares (`LEGAL.md:100-119`).
 
-## 3. Independence statement
+## 3. Declaración de independencia
 
-Tlania PBX is an independent open source project based on Issabel 5. It is not affiliated with, sponsored by or endorsed by Issabel Foundation, PaloSanto Solutions, FreePBX, Sangoma, Debian or the other upstream projects.
+Tlania PBX es un proyecto independiente de código abierto basado en Issabel 5. No está afiliado, patrocinado ni respaldado por Issabel Foundation, PaloSanto Solutions, FreePBX, Sangoma, Debian ni los demás proyectos de upstream.
 
-[Owner decision: whether this sentence replaces or sits next to the current wording in `NOTICE:8-9` of tlania-distro ("Tlania is not Debian and is not endorsed by the Debian project").]
+[Decisión del titular: si esta oración reemplaza o acompaña a la redacción actual de `NOTICE:8-9` de tlania-distro ("Tlania is not Debian and is not endorsed by the Debian project").]
 
-## 4. Permitted uses (no permission needed)
+## 4. Usos permitidos (no se necesita permiso)
 
-Subject to counsel review and to the license chosen for the artwork:
+Sujetos a la revisión del asesor legal y a la licencia que se elija para el arte:
 
-1. Factual references: writing "Tlania PBX" to say that you use, install, support, review or compare the software, in articles, documentation, issues, talks and videos, so long as the text does not suggest official status.
-2. Distributing unmodified packages or the unmodified ISO exactly as the project publishes them, with the original names, notices and licenses kept, and with a statement of where the official release is.
-3. Community mentions: forum posts, social media, user groups and meetups that say they are about Tlania PBX.
-4. Keeping the notices that the licenses require (copyright holders, attribution, the Issabel/Elastix/FreePBX lineage in `NOTICE`). Removing them is not allowed by the licenses regardless of this policy.
-5. Using the logo exactly as published, only to refer to the project, without altering it. [Owner decision: allowed, or only after the artwork license is settled.]
+1. Referencias factuales: escribir "Tlania PBX" para decir que usted usa, instala, da soporte, revisa o compara el software, en artículos, documentación, incidencias, charlas y videos, siempre que el texto no sugiera un carácter oficial.
+2. Distribuir paquetes sin modificar o la ISO sin modificar exactamente como los publica el proyecto, conservando los nombres, avisos y licencias originales, e indicando dónde está la publicación oficial.
+3. Menciones de la comunidad: publicaciones en foros, redes sociales, grupos de usuarios y reuniones que digan que tratan de Tlania PBX.
+4. Conservar los avisos que exigen las licencias (titulares de copyright, atribución, el linaje Issabel/Elastix/FreePBX en `NOTICE`). Las licencias no permiten eliminarlos, con independencia de esta política.
+5. Usar el logotipo exactamente como se publica, solo para referirse al proyecto, sin alterarlo. [Decisión del titular: permitido, o solo después de definir la licencia del arte.]
 
-## 5. Uses that need written permission
+## 5. Usos que requieren permiso por escrito
 
-1. A modified build, fork or derivative distribution that is called Tlania or Tlania PBX, or uses the logo or Tania in a way that could be taken for the project's own release. Unmodified redistribution (section 4.2) is the exception. A modified distribution should be renamed and should remove the logo and the mascot, unless permission is given. [Owner decision.]
-2. Commercial products or services (hosting, support, appliances, resale) whose name, packaging or marketing implies that Tlania, its maintainer or the project sponsors, certifies or endorses them.
-3. Use of Tania (image, name, character or voice) in advertising, merchandise, other characters or other media, or in new voice or audio generated to sound like her. [Owner decision: voice and likeness are separate from the image; see the voice-origin questions in `ASSET-PROVENANCE-DECLARATION.md`.]
-4. Registering or using a domain, account, package name, repository or app-store listing that contains Tlania or Tania in a way that suggests it is the official one.
-5. Any use that suggests an affiliation with Debian, Sangoma/Asterisk, Issabel, PaloSanto or FreePBX.
+1. Una compilación modificada, bifurcación (*fork*) o distribución derivada que se llame Tlania o Tlania PBX, o que use el logotipo o a Tania de una forma que pueda confundirse con una publicación propia del proyecto. La redistribución sin modificar (sección 4.2) es la excepción. Una distribución modificada debe cambiar de nombre y retirar el logotipo y la mascota, salvo que se otorgue un permiso. [Decisión del titular.]
+2. Productos o servicios comerciales (alojamiento, soporte, appliances, reventa) cuyo nombre, empaque o mercadotecnia den a entender que Tlania, su mantenedor o el proyecto los patrocina, certifica o respalda.
+3. Uso de Tania (imagen, nombre, personaje o voz) en publicidad, mercancía, otros personajes u otros medios, o en voz o audio nuevo generado para que suene como ella. [Decisión del titular: la voz y la semejanza son independientes de la imagen; véanse las preguntas sobre el origen de la voz en `ASSET-PROVENANCE-DECLARATION.md`.]
+4. Registrar o usar un dominio, cuenta, nombre de paquete, repositorio o ficha en una tienda de aplicaciones que contenga Tlania o Tania de manera que sugiera que es el oficial.
+5. Cualquier uso que sugiera una afiliación con Debian, Sangoma/Asterisk, Issabel, PaloSanto o FreePBX.
 
-## 6. Conditions that apply to permitted and permitted-by-request uses
+## 6. Condiciones que aplican a los usos permitidos y a los permitidos bajo solicitud
 
-- Do not suggest endorsement or affiliation; use the independence statement of section 3 where the context could confuse readers.
-- Do not use the marks in a way that is misleading, disparaging or unlawful.
-- Modified versions must say clearly that they are modified and must not present themselves as the official release.
-- The project may withdraw a permission in writing. [Owner decision: add a period to correct a violation, and a statement of how disputes are handled; counsel to advise on jurisdiction and wording.]
+- No sugiera respaldo ni afiliación; use la declaración de independencia de la sección 3 donde el contexto pueda confundir a quien lee.
+- No use las marcas de forma engañosa, denigrante o ilícita.
+- Las versiones modificadas deben indicar claramente que están modificadas y no deben presentarse como la publicación oficial.
+- El proyecto puede retirar un permiso por escrito. [Decisión del titular: agregar un plazo para corregir una infracción y una declaración sobre cómo se manejan las disputas; el asesor legal orientará sobre jurisdicción y redacción.]
 
-## 7. How to ask for permission
+## 7. Cómo solicitar permiso
 
-Write to tlaniapbx@gmail.com with: who you are; the product or project name you want to use; how the name, logo or Tania would appear (screenshots or mockups help); the audience and whether it is commercial; the duration. The owner answers in writing; silence is not permission. [Owner decision: response time target, and whether to publish granted permissions.]
+Escriba a tlaniapbx@gmail.com indicando: quién es usted; el nombre del producto o proyecto para el que desea usar el nombre; cómo aparecerían el nombre, el logotipo o Tania (ayudan las capturas de pantalla o las maquetas); el público y si es comercial; la duración. El titular responde por escrito; el silencio no es un permiso. [Decisión del titular: meta de tiempo de respuesta y si se publicarán los permisos otorgados.]
 
-## 8. Changes and review
+## 8. Cambios y revisión
 
-This draft is to be reviewed by counsel before publication. It assumes no registered trademark: if the owner later registers any mark, the policy should be revised and the registration noted. When approved, the text should go to `LEGAL.md` (section "Marcas") and be linked from the README, and the date of approval should be recorded here.
+Este borrador debe ser revisado por un asesor legal antes de su publicación. No supone ninguna marca registrada: si el titular registra alguna marca más adelante, la política debe revisarse y registrarse el hecho. Una vez aprobado, el texto debe pasar a `LEGAL.md` (sección "Marcas") y enlazarse desde el README, y la fecha de aprobación debe registrarse aquí.
 
-Approval record (owner to complete): approved by [name], date [date], version [number].
+Registro de aprobación (a completar por el titular): aprobado por [nombre], fecha [fecha], versión [número].
