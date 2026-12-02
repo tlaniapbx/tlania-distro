@@ -23,7 +23,7 @@
     <exclude-pattern>*/node_modules/*</exclude-pattern>
     <exclude-pattern>*/vendor/*</exclude-pattern>
     <exclude-pattern>*/tools/phpcs/*</exclude-pattern>
-    <!-- bundled third-party libraries (upstream code, not ported here) -->
+    <!-- bibliotecas de terceros incluidas (código upstream, no portado aquí) -->
     <exclude-pattern>*/libs/tcpdf/*</exclude-pattern>
     <exclude-pattern>*/libs/smarty/*</exclude-pattern>
 </ruleset>
