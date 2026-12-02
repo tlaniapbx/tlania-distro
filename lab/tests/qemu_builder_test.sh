@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in fake scripts
-# lab/qemu-builder.sh (T19.1b on QEMU, L163) against stand-ins for qemu-system-x86_64, qemu-img,
-# ps, ssh, gpgv, bsdtar, python3 and curl: create verifies the netinst before any QEMU call and
-# installs with the netinst's kernel+initrd and a url= preseed (md5 pinned) that carries no SSH
-# key, then snapshots "clean"; revert restores "clean"; start hands a fresh per-run key to
-# systemd as ssh.authorized_keys.root and forwards SSH on the loopback only; the host-wide guest
-# limit refuses before QEMU starts; stop removes the run key. Starts no real QEMU.
+# lab/qemu-builder.sh (constructor sobre QEMU) contra sustitutos de qemu-system-x86_64, qemu-img,
+# ps, ssh, gpgv, bsdtar, python3 y curl: create verifica la netinst antes de cualquier llamada a QEMU e
+# instala con el kernel+initrd de la netinst y un preseed url= (md5 fijado) que no lleva llave
+# SSH, luego toma el snapshot "clean"; revert restaura "clean"; start entrega una llave nueva por ejecución a
+# systemd como ssh.authorized_keys.root y redirige SSH solo en el loopback; el límite de invitados
+# de todo el host rechaza antes de que inicie QEMU; stop elimina la llave de la ejecución. No inicia ningún QEMU real.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -29,7 +29,7 @@ export TLANIA_FZ_OVMF_CODE=$W/code.fd TLANIA_FZ_OVMF_VARS=$W/vars-template.fd
 echo code > "$W/code.fd"
 echo vars-template > "$W/vars-template.fd"
 : > "$W/ps.out"
-# address literals built at run time (the T19.1b files carry none, pve_lib_test.sh)
+# direcciones literales construidas en tiempo de ejecución (los archivos del constructor no llevan ninguna, pve_lib_test.sh)
 LO=$(printf "%d.%d.%d.%d" 127 0 0 1) SLIRP_HOST=$(printf "%d.%d.%d.%d" 10 0 2 2)
 FPR=$(sed -n 's/^DEBIAN_CD_FPR=//p' "$LAB_TOP/iso/lib/iso-build.sh")
 export FPR
@@ -89,14 +89,14 @@ cat > "$bin/curl" <<'EOF'
 #!/bin/sh
 printf 'curl %s\n' "$*" >> "$FAKE_LOG"
 EOF
-# ssh-keygen: a stand-in ed25519 pair (-f FILE last), so the test needs no openssh-client
+# ssh-keygen: un par ed25519 sustituto (-f FILE al final), así la prueba no necesita openssh-client
 cat > "$bin/ssh-keygen" <<'EOF'
 #!/bin/sh
 printf 'ssh-keygen %s\n' "$*" >> "$FAKE_LOG"
 for a; do f=$a; done
 echo private > "$f" && printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAKE%s run\n' "$$" > "$f.pub"
 EOF
-# openssl is not a CI dependency: a stand-in sha512-crypt string
+# openssl no es una dependencia de CI: una cadena sha512-crypt sustituta
 cat > "$bin/openssl" <<'EOF'
 #!/bin/sh
 [ "$1 $2" = "passwd -6" ] && echo '$6$fakesalt$fakehash'
@@ -104,7 +104,7 @@ EOF
 chmod +x "$bin"/*
 PATH=$bin:$PATH
 
-# a stand-in netinst next to its SHA512SUMS (+ .sign) and the CD keyring
+# una netinst sustituta junto a su SHA512SUMS (+ .sign) y el llavero de CD
 N=$W/dl
 mkdir -p "$N"
 echo netinst > "$N/debian-13.8.0-amd64-netinst.iso"
@@ -116,12 +116,12 @@ reset() { : > "$FAKE_LOG"; }
 # shellcheck disable=SC2120  # some calls add --force
 create() { qb create --netinst "$N/debian-13.8.0-amd64-netinst.iso" --cd-keyring "$W/cd.gpg" "$@"; }
 
-# 1. usage
+# 1. uso
 qb > /dev/null 2>&1; [ $? -eq 2 ] && ok "no command: exit 2" || bad "no command: exit 2"
 qb frobnicate > /dev/null 2>&1; [ $? -eq 2 ] && ok "unknown command: exit 2" || bad "unknown command: exit 2"
 qb create --cd-keyring "$W/cd.gpg" > /dev/null 2>&1; [ $? -eq 2 ] && ok "create without --netinst: exit 2" || bad "create without --netinst"
 
-# 2. a netinst whose signature does not verify: no QEMU, no disk
+# 2. una netinst cuya firma no verifica: sin QEMU, sin disco
 reset
 FAKE_GPGV_RC=1 create > "$W/2.out" 2>&1
 rc=$?
@@ -131,7 +131,7 @@ else
     bad "unverified netinst (rc=$rc: $(tail -2 "$W/2.out"))"
 fi
 
-# 3. the guest limit refuses before QEMU
+# 3. el límite de invitados rechaza antes de QEMU
 reset
 printf '%s\n' 'qemu-system-x86_64 -name tlania-uefi-host -m 1' 'timeout 900 qemu-system-x86_64 -name tlania-netinst -m 1' > "$W/ps.out"
 create > "$W/3.out" 2>&1
@@ -169,7 +169,7 @@ reset
 create > "$W/4b.out" 2>&1
 [ $? -eq 1 ] && ! grep -q '^qemu-system' "$FAKE_LOG" && ok "an existing builder is not replaced without --force" || bad "create twice"
 
-# 5. start before revert, revert, start
+# 5. start antes de revert, revert, start
 rm -f "$W/q/run/vars.fd"
 reset
 qb start > /dev/null 2>&1; [ $? -eq 1 ] && ! grep -q '^qemu-system' "$FAKE_LOG" && ok "start needs the UEFI variables of a revert" || bad "start without vars"
