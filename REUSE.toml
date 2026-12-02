@@ -424,7 +424,7 @@ SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved AND OFL-1.1 AND GPL-2.0-
 # Illustrated manual (T1 of odd/tasks/tlania-manual-ui.md): screenshots of the Tlania web interface made by
 # tools/manual-shots with their JSON records, and the page specs that produce them. Tlania-original work.
 [[annotations]]
-path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "docs/manual/ui/map.json"]
+path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "tools/manual-shots/menu-descriptions.json", "tools/manual-shots/pbx-descriptions.json", "docs/manual/ui/map.json"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
