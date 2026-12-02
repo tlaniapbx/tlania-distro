@@ -1,0 +1,103 @@
+{
+  "id": "06-regla-nueva",
+  "area": "seguridad",
+  "title": "Nueva regla",
+  "image": "seguridad/06-regla-nueva.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 60,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#id_traffic_chosen",
+      "label": "Sentido del tráfico: entrada, salida o a través",
+      "box": [
+        347,
+        101,
+        200,
+        34
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#interface_in_chosen",
+      "label": "Interfaz de entrada",
+      "box": [
+        347,
+        155,
+        200,
+        34
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#ip_source",
+      "label": "Dirección de origen",
+      "box": [
+        347,
+        209,
+        220,
+        22
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#mask_source",
+      "label": "Máscara de origen",
+      "box": [
+        357,
+        231,
+        26,
+        22
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#id_protocol_chosen",
+      "label": "Protocolo: todos, TCP, UDP, ICMP, IP, estado o GeoIP",
+      "box": [
+        801,
+        101,
+        200,
+        34
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#target_chosen",
+      "label": "Acción: aceptar, descartar o rechazar",
+      "box": [
+        367,
+        436,
+        200,
+        34
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#editRule input[name=\"save\"]",
+      "label": "Guarda la regla",
+      "box": [
+        915,
+        511,
+        87,
+        34
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#editRule input[name=\"cancel\"]",
+      "label": "Cierra el formulario sin guardar",
+      "box": [
+        1010,
+        511,
+        92,
+        34
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_rules",
+  "menu": "Seguridad > Cortafuegos > Reglas del Cortafuegos > Nueva Regla"
+}

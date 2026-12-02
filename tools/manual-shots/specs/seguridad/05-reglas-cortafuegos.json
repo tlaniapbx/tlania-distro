@@ -1,0 +1,34 @@
+{
+ "id": "05-reglas-cortafuegos",
+ "area": "seguridad",
+ "title": "Reglas del cortafuegos",
+ "url": "/index.php?menu=sec_rules",
+ "menu": "Seguridad > Cortafuegos > Reglas del Cortafuegos",
+ "boxes": [
+  {
+   "selector": "button.btn-danger",
+   "label": "Borra las reglas marcadas"
+  },
+  {
+   "selector": "button.btn-default:has-text(\"Desactivar Cortafuegos\")",
+   "label": "Apaga o enciende el cortafuegos completo"
+  },
+  {
+   "selector": "button.btn-default:has-text(\"Nueva Regla\")",
+   "label": "Abre el formulario para crear una regla"
+  },
+  {
+   "selector": "#rulestable thead",
+   "label": "Columnas: tráfico, objetivo, interfaz, origen, destino, protocolo y detalles"
+  },
+  {
+   "selector": "#rulestable tbody tr:first-child img.deactivate",
+   "label": "Activa o desactiva esta regla"
+  },
+  {
+   "selector": "#rulestable tbody tr:first-child img.editrule",
+   "label": "Edita esta regla"
+  }
+ ],
+ "masks": []
+}

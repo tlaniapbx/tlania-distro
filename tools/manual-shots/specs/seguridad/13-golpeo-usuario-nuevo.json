@@ -1,0 +1,26 @@
+{
+ "id": "13-golpeo-usuario-nuevo",
+ "area": "seguridad",
+ "title": "Autorizar un usuario",
+ "url": "/index.php?menu=sec_portknock_users",
+ "menu": "Seguridad > Cortafuegos > Usuarios Golpeo de Puertos > Autorizar nuevo usuario",
+ "boxes": [
+  {
+   "selector": "input[name=\"auth_port[1]\"]",
+   "label": "Marca cada puerto que el usuario puede abrir"
+  },
+  {
+   "selector": "button[name=\"apply\"]",
+   "label": "Aplica los cambios"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "button[name=\"?menu=sec_portknock_users&action=new\"]"
+  },
+  {
+   "wait_ms": 1500
+  }
+ ]
+}

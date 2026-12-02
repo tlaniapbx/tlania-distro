@@ -1,0 +1,48 @@
+{
+  "id": "09-lista-blanca",
+  "area": "seguridad",
+  "title": "Lista blanca",
+  "image": "seguridad/09-lista-blanca.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "button[name=\"new\"]",
+      "label": "Agrega una dirección IP que el cortafuegos nunca bloquea",
+      "box": [
+        101,
+        294,
+        177,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "button[name=\"delete\"]",
+      "label": "Quita las direcciones marcadas",
+      "box": [
+        296,
+        294,
+        97,
+        31
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#JColResizer0",
+      "label": "Direcciones de la lista blanca y su nota",
+      "box": [
+        98,
+        336,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_whitelist",
+  "menu": "Seguridad > Cortafuegos > Lista Blanca"
+}

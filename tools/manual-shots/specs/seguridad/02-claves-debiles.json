@@ -1,0 +1,22 @@
+{
+ "id": "02-claves-debiles",
+ "area": "seguridad",
+ "title": "Claves débiles",
+ "url": "/index.php?menu=sec_weak_keys",
+ "menu": "Seguridad > Claves Débiles",
+ "boxes": [
+  {
+   "selector": "button.neo-table-button-filter-left",
+   "label": "Filtra la lista"
+  },
+  {
+   "selector": "#export_button",
+   "label": "Descarga la lista de extensiones con clave débil"
+  },
+  {
+   "selector": "#JColResizer0",
+   "label": "Extensiones cuya contraseña es débil y su estado"
+  }
+ ],
+ "masks": []
+}

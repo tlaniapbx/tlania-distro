@@ -1,0 +1,48 @@
+{
+  "id": "02-claves-debiles",
+  "area": "seguridad",
+  "title": "Claves débiles",
+  "image": "seguridad/02-claves-debiles.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "button.neo-table-button-filter-left",
+      "label": "Filtra la lista",
+      "box": [
+        98,
+        293,
+        103,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#export_button",
+      "label": "Descarga la lista de extensiones con clave débil",
+      "box": [
+        237,
+        293,
+        87,
+        31
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#JColResizer0",
+      "label": "Extensiones cuya contraseña es débil y su estado",
+      "box": [
+        98,
+        332,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_weak_keys",
+  "menu": "Seguridad > Claves Débiles"
+}
