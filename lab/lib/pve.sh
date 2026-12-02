@@ -3,45 +3,45 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
-# Guarded Proxmox lab helpers for T19.1b (from-zero run). Source it, never run it.
+# Auxiliares protegidos del laboratorio Proxmox para la ejecución from-zero. Cárguelo con source; nunca lo ejecute.
 #
-# Hard lab rules (odd/tasks/tlania-debian13/phase-19-validation.md, docs/proxmox-lab.md):
-#   - only VMIDs 200-249 are ever named: every helper that receives a VMID calls lab_vmid_ok
-#     FIRST, and lab_api only makes the calls of its allowlist (below), checking the VMID or
-#     task UPID in the path, before the environment file is read and before any network call;
-#   - secrets only through the pve_auth_header (API) and pve_ssh (lab_vm_stop) functions of the lab environment file
-#     (TLANIA_PVE_ENV, default $TLANIA_LAB/pve.env, sourced at run time, never printed): the
-#     API token reaches curl through a file descriptor (-H @<(...)), never through argv; xtrace
-#     is switched off inside every helper; curl's own error text (which names the host) is not
-#     shown, only its exit code;
-#   - no address and no secret is written in this file. lab_guest_addr stores the guest address
-#     in LAB_GUEST_ADDR for the caller to use and prints nothing.
+# Reglas estrictas del laboratorio (docs/proxmox-lab.md):
+#   - solo se nombran VMID 200-249: todo auxiliar que recibe un VMID llama a lab_vmid_ok
+#     PRIMERO, y lab_api solo hace las llamadas de su lista de permitidos (abajo), verificando el VMID o
+#     el UPID de la tarea en la ruta, antes de leer el archivo de entorno y antes de cualquier llamada de red;
+#   - secretos solo mediante las funciones pve_auth_header (API) y pve_ssh (lab_vm_stop) del archivo de entorno del laboratorio
+#     (TLANIA_PVE_ENV, por omisión $TLANIA_LAB/pve.env, cargado en tiempo de ejecución, nunca impreso): el
+#     token de la API llega a curl por un descriptor de archivo (-H @<(...)), nunca por argv; xtrace
+#     se desactiva dentro de cada auxiliar; el texto de error propio de curl (que nombra el host) no se
+#     muestra, solo su código de salida;
+#   - no se escribe ninguna dirección ni secreto en este archivo. lab_guest_addr guarda la dirección del invitado
+#     en LAB_GUEST_ADDR para que la use quien llama y no imprime nada.
 #
-# Functions (all return non-zero on refusal or failure; none calls exit):
-#   lab_vmid_ok VMID                 0 for 200..249 written as a plain decimal; else prints the
-#                                    refused value on stderr and returns 1
-#   lab_api METHOD PATH [upload args]  JSON body on stdout; fails unless HTTP 2xx; refuses
-#                                    any call outside the allowlist below
-#   lab_task_wait UPID [timeout]     polls /nodes/<node>/tasks/<UPID>/status with the RAW UPID
-#                                    (percent-encoding it never matches: docs/proxmox-lab.md)
-#   lab_vm_status VMID               power state of a QEMU guest
-#   lab_require_tag VMID             the guest carries the owner tag (LAB_OWNER_TAG) set by the
-#                                    lab scripts at creation
-#   lab_vm_rollback VMID SNAPSHOT    rollback and wait for the task
-#   lab_vm_start VMID                start (when not running) and wait for the task
-#   lab_vm_stop VMID                 hard stop through pve_ssh "qm stop VMID" (status/stop stays
-#                                    off the API allowlist); the host's output is discarded
-#   lab_guest_agent_wait VMID [timeout]  until the guest agent answers a ping
-#   lab_guest_addr VMID              first global IPv4 of the guest (agent) -> LAB_GUEST_ADDR
-#   lab_ref_ok REF                   0 for a git branch, tag or commit name usable as --tests-ref
-#                                    (no option, no "..", no blank or shell character)
-#   lab_iso_upload FILE SHA256 [STORAGE]  upload to the ISO storage (recipe 4); Proxmox checks
-#                                    the sha256 after the transfer (checksum-algorithm=sha256)
-# Tunables: LAB_POLL_INTERVAL (seconds, default 3), LAB_ISO_STORAGE (default: PVE_TEST_STORAGE_ISO
-# from the lab environment file).
+# Funciones (todas devuelven distinto de cero ante rechazo o fallo; ninguna llama a exit):
+#   lab_vmid_ok VMID                 0 para 200..249 escrito como decimal simple; en otro caso imprime el
+#                                    valor rechazado en stderr y devuelve 1
+#   lab_api METHOD PATH [upload args]  cuerpo JSON en stdout; falla salvo que el HTTP sea 2xx; rechaza
+#                                    cualquier llamada fuera de la lista de permitidos de abajo
+#   lab_task_wait UPID [timeout]     consulta /nodes/<node>/tasks/<UPID>/status con el UPID SIN CODIFICAR
+#                                    (codificado con porcentajes nunca coincide: docs/proxmox-lab.md)
+#   lab_vm_status VMID               estado de energía de un invitado QEMU
+#   lab_require_tag VMID             el invitado lleva la etiqueta de propietario (LAB_OWNER_TAG) puesta por los
+#                                    scripts del laboratorio al crearlo
+#   lab_vm_rollback VMID SNAPSHOT    revierte y espera la tarea
+#   lab_vm_start VMID                inicia (cuando no está en ejecución) y espera la tarea
+#   lab_vm_stop VMID                 detención forzada mediante pve_ssh "qm stop VMID" (status/stop se mantiene
+#                                    fuera de la lista de permitidos de la API); se descarta la salida del host
+#   lab_guest_agent_wait VMID [timeout]  hasta que el agente de invitado responde a un ping
+#   lab_guest_addr VMID              primera IPv4 global del invitado (agente) -> LAB_GUEST_ADDR
+#   lab_ref_ok REF                   0 para un nombre de rama, etiqueta o commit de git utilizable como --tests-ref
+#                                    (sin opción, sin "..", sin espacio en blanco ni carácter de shell)
+#   lab_iso_upload FILE SHA256 [STORAGE]  sube al almacenamiento de ISO; Proxmox verifica
+#                                    el sha256 tras la transferencia (checksum-algorithm=sha256)
+# Ajustes: LAB_POLL_INTERVAL (segundos, por omisión 3), LAB_ISO_STORAGE (por omisión: PVE_TEST_STORAGE_ISO
+# del archivo de entorno del laboratorio).
 #
-# lab/lib.sh (older T13.2 helpers) also defines an lab_api, without the VMID guard; a script
-# sources one of the two, never both.
+# lab/lib.sh (auxiliares más antiguos) también define un lab_api, sin la protección de VMID; un script
+# carga uno de los dos, nunca ambos.
 
 LAB_VMID_MIN=200
 LAB_VMID_MAX=249
@@ -64,7 +64,7 @@ lab_ref_ok() {
     return 1
 }
 
-# _lab_upid_ok UPID: well-formed task id; a numeric id field is a VMID and goes through the guard.
+# _lab_upid_ok UPID: id de tarea bien formado; un campo de id numérico es un VMID y pasa por la protección.
 _lab_upid_ok() {
     local u=$1 id
     if ! [[ $u =~ ^UPID:[A-Za-z0-9][A-Za-z0-9.-]*:[0-9A-Fa-f]{8}:[0-9A-Fa-f]{8}:[0-9A-Fa-f]{8}:[A-Za-z0-9_-]+:([^:/?%[:space:]]*):[^:/?%[:space:]]+:$ ]]; then
@@ -75,25 +75,25 @@ _lab_upid_ok() {
     [ -z "$id" ] || [[ ! $id =~ ^[0-9]+$ ]] || lab_vmid_ok "$id"
 }
 
-# lab_api accepts ONLY the calls the T19.1b helpers make (allowlist, checked before the
-# environment file is read):
+# lab_api acepta SOLO las llamadas que hacen estos auxiliares (lista de permitidos, verificada antes de que
+# se lea el archivo de entorno):
 #   GET  /nodes/<node>/qemu/<vmid>/config | status/current | agent/network-get-interfaces
-#   GET  /nodes/<node>/qemu/<vmid>/snapshot          (snapshot list, readiness checks)
-#   GET  /nodes/<node>/storage/<storage>/content[?Q] (volume list, readiness checks); Q holds at
-#        most content=iso|images and vmid=<vmid>, each once, joined by &
+#   GET  /nodes/<node>/qemu/<vmid>/snapshot          (lista de snapshots, verificaciones de preparación)
+#   GET  /nodes/<node>/storage/<storage>/content[?Q] (lista de volúmenes, verificaciones de preparación); Q contiene como
+#        máximo content=iso|images y vmid=<vmid>, cada uno una vez, unidos por &
 #   GET  /nodes/<node>/tasks/<raw UPID>/status
 #   POST /nodes/<node>/qemu/<vmid>/status/start | agent/ping
 #   POST /nodes/<node>/qemu/<vmid>/snapshot/<name>/rollback
-#   POST /nodes/<node>/storage/<storage>/upload   with exactly --form-string content=iso,
-#        --form-string checksum-algorithm=sha256, --form-string checksum=<sha256> and
-#        -F filename=@<absolute .iso path>
-# No other query string, no other method, no other curl argument (no -d, -K, -H, extra URL...).
-# <vmid> goes through lab_vmid_ok, the UPID through _lab_upid_ok; <name> and <storage> hold no
-# digits, so no number reaches the host unchecked. <node> must equal PVE_NODE (checked after load).
+#   POST /nodes/<node>/storage/<storage>/upload   con exactamente --form-string content=iso,
+#        --form-string checksum-algorithm=sha256, --form-string checksum=<sha256> y
+#        -F filename=@<ruta absoluta del .iso>
+# Ninguna otra cadena de consulta, ningún otro método, ningún otro argumento de curl (sin -d, -K, -H, URL adicional...).
+# <vmid> pasa por lab_vmid_ok, el UPID por _lab_upid_ok; <name> y <storage> no contienen
+# dígitos, de modo que ningún número llega al host sin verificar. <node> debe ser igual a PVE_NODE (se verifica tras la carga).
 _LAB_RE_NODE='[A-Za-z][A-Za-z0-9.-]{0,62}'
 _LAB_RE_NAME='[A-Za-z][A-Za-z_-]{0,39}'
 
-# _lab_route_ok METHOD PATH ARGS...: sets _LAB_ROUTE_NODE; non-zero (with a message) otherwise.
+# _lab_route_ok METHOD PATH ARGS...: define _LAB_ROUTE_NODE; distinto de cero (con un mensaje) en otro caso.
 _lab_route_ok() {
     local m=$1 p=$2 n=$_LAB_RE_NODE nm=$_LAB_RE_NAME upload=0
     shift 2
@@ -127,7 +127,7 @@ _lab_route_ok() {
     _lab_upload_args_ok "$@" || { _lab_err "refused upload arguments on $m $p"; return 1; }
 }
 
-# _lab_content_query_ok QUERY: empty, or content=iso|images and vmid=<200-249>, each at most once
+# _lab_content_query_ok QUERY: vacío, o content=iso|images y vmid=<200-249>, cada uno como máximo una vez
 _lab_content_query_ok() {
     local q=$1 kv seen=' ' fields
     [ -n "$q" ] || return 0
@@ -139,11 +139,11 @@ _lab_content_query_ok() {
             *) return 1 ;;
         esac
     done
-    # no empty field (a leading, trailing or doubled &)
+    # ningún campo vacío (un & inicial, final o duplicado)
     [[ $q != '&'* && $q != *'&' && $q != *'&&'* ]]
 }
 
-# _lab_upload_args_ok ARGS...: exactly the four fields of an ISO upload, each once.
+# _lab_upload_args_ok ARGS...: exactamente los cuatro campos de una subida de ISO, cada uno una vez.
 _lab_upload_args_ok() {
     local seen=' '
     [ $# -eq 8 ] || return 1
@@ -161,7 +161,7 @@ _lab_upload_args_ok() {
         esac
         shift 2
     done
-    # four pairs and four distinct required fields: each appears exactly once
+    # cuatro pares y cuatro campos requeridos distintos: cada uno aparece exactamente una vez
     [[ $seen == *" content"* && $seen == *" algo"* && $seen == *" sum"* && $seen == *" file"* ]]
 }
 
@@ -192,8 +192,8 @@ lab_api() {
     _lab_route_ok "$method" "$path" "$@" || return 1
     _lab_env_load || return 1
     [ "$_LAB_ROUTE_NODE" = "$PVE_NODE" ] || { _lab_err "refused node in $path (not PVE_NODE)"; return 1; }
-    # -k: the lab host uses the self-signed Proxmox certificate. -s without -S: curl's error
-    # text names the host, so only its exit code is reported.
+    # -k: el host del laboratorio usa el certificado autofirmado de Proxmox. -s sin -S: el texto de error
+    # de curl nombra el host, así que solo se informa su código de salida.
     body=$(curl -s -k -X "$method" -H @<(pve_auth_header) -w '\n%{http_code}' \
         "https://$PVE_API_HOST:$PVE_API_PORT/api2/json$path" "$@" 2>/dev/null)
     rc=$?
@@ -227,11 +227,11 @@ lab_task_wait() {
     done
 }
 
-# _lab_upid_of JSON: the .data of an asynchronous call.
+# _lab_upid_of JSON: el .data de una llamada asíncrona.
 _lab_upid_of() { jq -r '.data // empty' <<<"$1"; }
 
-# the API answer is captured first: a pipe into jq would hide a failed call (an unknown VMID
-# answers HTTP 500) behind jq's exit status when the caller has no pipefail
+# primero se captura la respuesta de la API: un pipe hacia jq ocultaría una llamada fallida (un VMID desconocido
+# responde HTTP 500) tras el estado de salida de jq cuando quien llama no tiene pipefail
 lab_vm_status() {
     local out
     lab_vmid_ok "${1-}" || return 1
@@ -271,9 +271,9 @@ lab_vm_start() {
     lab_task_wait "$(_lab_upid_of "$out")" "${LAB_TASK_TIMEOUT:-300}"
 }
 
-# lab_vm_stop VMID: the one helper that uses pve_ssh (the lab environment file's SSH helper; no
-# credential handled here). The VMID is checked first; qm stop is synchronous; whatever the
-# host prints (it may name the host) is discarded, only the exit code is reported.
+# lab_vm_stop VMID: el único auxiliar que usa pve_ssh (el auxiliar SSH del archivo de entorno del laboratorio; aquí no se
+# maneja ninguna credencial). El VMID se verifica primero; qm stop es síncrono; lo que
+# imprima el host (puede nombrar al host) se descarta, solo se informa el código de salida.
 lab_vm_stop() {
     local -
     set +x
