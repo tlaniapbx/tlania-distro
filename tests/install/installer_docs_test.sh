@@ -12,7 +12,9 @@
 #    "*" must match at least one file);
 # 2. when the tree is a git checkout, every tracked file under iso/, netinstall/ and
 #    tests/install/ is covered by a "## Files" entry (the same path, a directory entry above
-#    it, or a glob that matches it).
+#    it, or a glob that matches it). A REUSE sidecar (<file>.license, the license of a file that
+#    cannot carry a header) is not an installer input: it is covered by the entry of the tracked
+#    file it stands beside, and an orphan sidecar is reported.
 d=$(cd "$(dirname "$0")/../.." && pwd)
 readme=${1:-$d/docs/installer/README.md}
 P=0 F=0
@@ -61,12 +63,25 @@ covered() { # FILE
 }
 
 if git -C "$d" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
-    n=0
-    while IFS= read -r f; do
+    n=0 sidecars=0
+    mapfile -t tracked < <(git -C "$d" ls-files iso netinstall tests/install)
+    declare -A is_tracked=()
+    for f in "${tracked[@]}"; do is_tracked[$f]=1; done
+    for f in "${tracked[@]}"; do
         n=$((n + 1))
-        covered "$f" || bad "$f is in the tree but not in the Files table"
-    done < <(git -C "$d" ls-files iso netinstall tests/install)
-    ok "coverage checked over $n tracked files under iso/ netinstall/ tests/install/"
+        covered "$f" && continue
+        case "$f" in
+            *.license)
+                sidecars=$((sidecars + 1))
+                if [ -z "${is_tracked[${f%.license}]:-}" ]; then
+                    bad "$f is a license sidecar without the file it licenses"
+                elif ! covered "${f%.license}"; then
+                    bad "$f is in the tree but neither it nor ${f%.license} is in the Files table"
+                fi ;;
+            *) bad "$f is in the tree but not in the Files table" ;;
+        esac
+    done
+    ok "coverage checked over $n tracked files under iso/ netinstall/ tests/install/ ($sidecars license sidecars follow their file)"
 else
     ok "not a git checkout: coverage of the tree skipped"
 fi
