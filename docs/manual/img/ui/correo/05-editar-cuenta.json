@@ -1,0 +1,59 @@
+{
+ "id": "05-editar-cuenta",
+ "area": "correo",
+ "title": "Cuentas: editar una cuenta",
+ "image": "correo/05-editar-cuenta.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=edit]",
+   "label": "Editar la cuenta",
+   "box": [
+    104,
+    283,
+    72,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=delete]",
+   "label": "Elimina la cuenta",
+   "box": [
+    180,
+    283,
+    86,
+    48
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=cancel]",
+   "label": "Cancelar",
+   "box": [
+    270,
+    283,
+    92,
+    48
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "#quota",
+   "label": "Cuota en KB",
+   "box": [
+    826,
+    356,
+    217,
+    46
+   ]
+  }
+ ],
+ "url": "/index.php?menu=email_accounts&action=view&username=uitest1%40uitestd.example.test",
+ "menu": "Correo Electrónico > Cuentas > (cuenta)"
+}

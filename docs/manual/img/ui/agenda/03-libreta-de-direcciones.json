@@ -1,0 +1,48 @@
+{
+  "id": "03-libreta-de-direcciones",
+  "area": "agenda",
+  "title": "Libreta de direcciones",
+  "image": "agenda/03-libreta-de-direcciones.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Nuevo Contacto",
+      "label": "Crea un contacto",
+      "box": [
+        216,
+        367,
+        148,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "text=Mostrar Filtro",
+      "label": "Abre el filtro (con la flecha)",
+      "box": [
+        379,
+        366,
+        103,
+        31
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has-text(\"uitest\") >> nth=-1",
+      "label": "Contactos",
+      "box": [
+        98,
+        469,
+        1165,
+        64
+      ]
+    }
+  ],
+  "url": "/index.php?menu=address_book",
+  "menu": "Agenda > Libreta de Direcciones"
+}

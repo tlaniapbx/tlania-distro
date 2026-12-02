@@ -1,0 +1,39 @@
+{
+ "id": "12-vacaciones",
+ "area": "correo",
+ "title": "Vacaciones",
+ "url": "/index.php?menu=vacations",
+ "menu": "Correo Electrónico > Vacaciones",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "#actionVacation",
+   "label": "Habilita el mensaje de vacaciones"
+  },
+  {
+   "selector": "input[name=ini_date]",
+   "label": "Primer día"
+  },
+  {
+   "selector": "input[name=end_date]",
+   "label": "Último día"
+  },
+  {
+   "selector": "#email",
+   "label": "Cuenta elegida (solo lectura)"
+  },
+  {
+   "selector": "#getEmails",
+   "label": "Elige la cuenta (ventana emergente)"
+  },
+  {
+   "selector": "#subject",
+   "label": "Asunto de la respuesta"
+  },
+  {
+   "selector": "#body",
+   "label": "Texto de la respuesta"
+  }
+ ],
+ "masks": []
+}

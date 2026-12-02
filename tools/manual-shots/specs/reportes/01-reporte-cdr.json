@@ -1,9 +1,0 @@
-{
- "id": "01-reporte-cdr",
- "area": "reportes",
- "title": "Reporte CDR",
- "url": "/index.php?menu=cdrreport",
- "menu": "Reportes > Reporte CDR",
- "boxes": [],
- "masks": []
-}

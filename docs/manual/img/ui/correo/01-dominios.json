@@ -1,0 +1,37 @@
+{
+  "id": "01-dominios",
+  "area": "correo",
+  "title": "Dominios",
+  "image": "correo/01-dominios.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Crear Dominio",
+      "label": "Crea un dominio",
+      "box": [
+        101,
+        294,
+        136,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "table",
+      "label": "Dominios y número de cuentas",
+      "box": [
+        98,
+        336,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_domains",
+  "menu": "Correo Electrónico > Dominios"
+}

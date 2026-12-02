@@ -1,0 +1,59 @@
+{
+  "id": "09-reporte-de-facturacion",
+  "area": "reportes",
+  "title": "Reporte de facturación",
+  "image": "reportes/09-reporte-de-facturacion.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Mostrar Filtro",
+      "label": "Filtro por fecha y destino",
+      "box": [
+        98,
+        366,
+        103,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "text=Descargar",
+      "label": "Descarga el reporte",
+      "box": [
+        237,
+        366,
+        87,
+        31
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Filtro aplicado",
+      "label": "Filtro en uso",
+      "box": [
+        107,
+        405,
+        458,
+        17
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "text=RESUMEN DE GASTOS",
+      "label": "Total del costo",
+      "box": [
+        1076,
+        433,
+        187,
+        32
+      ]
+    }
+  ],
+  "url": "/index.php?menu=billing_report",
+  "menu": "Reportes > Facturación > Reporte de Facturación"
+}

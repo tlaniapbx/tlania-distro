@@ -1,0 +1,19 @@
+{
+ "id": "11-estadisticas",
+ "area": "correo",
+ "title": "Estadísticas",
+ "url": "/index.php?menu=email_stats",
+ "menu": "Correo Electrónico > Estadísticas",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "text=Correo entrante por Dia",
+   "label": "Correo entrante por día"
+  },
+  {
+   "selector": "text=Correo entrante por Mes",
+   "label": "Correo entrante por mes"
+  }
+ ],
+ "masks": []
+}
