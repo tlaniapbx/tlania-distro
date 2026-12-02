@@ -115,7 +115,10 @@ def first_sentence(text, limit=170):
 
 
 def link_evidence(text):
-    return EVIDENCE.sub(lambda m: "[%s](../%s)" % (Path(m.group(1)).name, m.group(1)), text)
+    """Turn each image path into a link; a path written in backticks loses them, so the link is not shown as code."""
+    link = lambda m: "[%s](../%s)" % (Path(m.group(1)).name, m.group(1))
+    text = re.sub(r"`" + EVIDENCE.pattern + r"`", link, text)
+    return EVIDENCE.sub(lambda m: m.group(0) if m.string[max(0, m.start() - 2):m.start()] == "](" else link(m), text)
 
 
 def build(rows, gestion):

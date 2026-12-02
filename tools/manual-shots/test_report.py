@@ -71,10 +71,10 @@ def figure_counts():
 
 def commits_and_branches():
     text = (UI / "REPARACIONES.md").read_text(encoding="utf-8")
-    rows = [l for l in text.splitlines() if re.match(r"^\| tla[A-Za-z_-]+ \| `fix/", l)]
-    commits = sum(len(re.findall(r"`[0-9a-f]{7,8}`", l.split("|")[3])) for l in rows)
-    repos = {l.split("|")[1].strip() for l in rows}
-    return len(rows), commits, len(repos)
+    item = re.compile(r"^- \*\*(tla[\w-]+)\*\* · `(fix/[^`]+)` · commits ((?:`[0-9a-f]{7,8}`(?:, )?)+):", re.M)
+    found = item.findall(text)
+    commits = sum(len(re.findall(r"`[0-9a-f]{7,8}`", c)) for _, _, c in found)
+    return len(found), commits, len({repo for repo, _, _ in found})
 
 
 def build(old_pdf_block):

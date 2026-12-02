@@ -54,6 +54,7 @@ grep -q '| \*\*Total\*\* | \*\*4\*\* | \*\*2\*\* | \*\*0\*\* | \*\*1\*\* | \*\*1
 grep -q '^#### SIS-001 · media · Reparada en rama' "$f" && grep -q '^### tlania-system' "$f" && ok "each failure has its block, and open ones are grouped by repository" || bad "blocks/groups missing"
 grep -q 'regex `a|b`' "$f" && ok "an escaped pipe inside a cell is kept inside the cell" || bad "escaped pipe lost"
 grep -q '\[01-a.png\](../img/ui/sistema/01-a.png)' "$f" && ok "evidence images become links that resolve from docs/manual/ui" || bad "evidence link"
+grep -q '\*\*Evidencia:\*\* \[01-a.png\]' "$f" && ! grep -q '`\[01-a.png\]' "$f" && ok "a path written in backticks becomes a plain link, not a link inside a code span" || bad "evidence link inside code: $(grep -m1 Evidencia "$f")"
 run "$W/a" --verify >/dev/null && ok "--verify passes right after --write" || bad "--verify after write"
 echo "edited" >> "$f"; run "$W/a" --verify >/dev/null; [ $? = 1 ] && ok "--verify fails when FALLAS.md was edited by hand" || bad "--verify did not fail"
 
