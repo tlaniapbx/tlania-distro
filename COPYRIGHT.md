@@ -1,4 +1,4 @@
-# Copyright - tlania-distro
+# Copyright
 
 Este documento no constituye asesoría legal ni una certificación de cumplimiento legal. Los datos
 provienen de `NOTICE`, de `LEGAL.md`, de `docs/legal/PROVENANCE.md`, de `reports/license-audit/` y
