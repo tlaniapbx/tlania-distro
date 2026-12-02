@@ -97,8 +97,10 @@ def build(old_pdf_block):
     all_rows = sum(tot.values())
     out = []
     w = out.append
+    # REUSE-IgnoreStart
     w("<!--\nSPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n"
       "SPDX-License-Identifier: GPL-3.0-or-later\n-->")
+    # REUSE-IgnoreEnd
     w("# Informe de la prueba de la interfaz web\n")
     w("Este informe resume la prueba completa de la interfaz web de Tlania hecha el 2026-12-02 en una central de laboratorio "
       "con la ISO con DAHDI de la versión 0.1.0-alpha.3. Sus cifras se calculan con `tools/manual-shots/test_report.py` "
