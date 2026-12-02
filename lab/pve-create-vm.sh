@@ -3,18 +3,18 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Create a Debian 13 VM in the Tlania Proxmox lab from the unattended install
-# ISO (lab/build-preseed-iso.sh), wait for the install, take snapshot "clean".
+# Crea una VM Debian 13 en el laboratorio Proxmox de Tlania a partir de la ISO de instalación
+# desatendida (lab/build-preseed-iso.sh), espera la instalación y toma el snapshot "clean".
 #
 #   lab/pve-create-vm.sh VMID --name NAME [--cores N] [--memory MB] [--disk GB]
 #                             [--iso VOLID] [--storage NAME] [--cpu TYPE]
 #                             [--secure-boot] [--install-timeout SECONDS]
 #
-# Hardware: q35, OVMF (Secure Boot off unless --secure-boot), virtio-scsi disk
-# in qcow2 (snapshots on a directory storage need it), virtio network on the
-# lab bridge, serial console, guest agent. The disk is first in the boot
-# order: empty, the firmware falls through to the ISO; installed, the ISO is
-# never booted again (it erases the disk without asking).
+# Hardware: q35, OVMF (Secure Boot apagado salvo con --secure-boot), disco virtio-scsi
+# en qcow2 (los snapshots en un almacenamiento de directorio lo necesitan), red virtio en el
+# puente del laboratorio, consola serial, agente de invitado. El disco va primero en el orden
+# de arranque: vacío, el firmware pasa a la ISO; ya instalado, la ISO
+# nunca vuelve a arrancar (borra el disco sin preguntar).
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -55,7 +55,7 @@ if [ -z "$iso" ]; then
 fi
 
 lab_log "creating VM $vmid ($name): $cores vCPU, $memory MB, $disk GB, ISO $iso"
-# Synchronous for an empty-disk VM on some versions, a task on others.
+# Síncrono para una VM de disco vacío en algunas versiones, una tarea en otras.
 created=$(lab_api_data POST "/nodes/$LAB_NODE/qemu" \
     --data-urlencode "vmid=$vmid" \
     --data-urlencode "name=$name" \
@@ -88,7 +88,7 @@ until lab_api GET "/nodes/$LAB_NODE/qemu/$vmid/agent/info" | jq -e '.data.result
 done
 lab_log "installed system is up after ~${waited}s"
 
-# Take the snapshot with the guest powered off and the install ISO detached.
+# Se toma el snapshot con el invitado apagado y la ISO de instalación desconectada.
 lab_task POST "/nodes/$LAB_NODE/qemu/$vmid/status/shutdown" --data-urlencode "timeout=120"
 lab_wait_status "$vmid" qemu stopped 180
 lab_api_data PUT "/nodes/$LAB_NODE/qemu/$vmid/config" \
