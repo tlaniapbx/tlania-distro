@@ -1,12 +1,12 @@
-# Header standard
+# Estándar de cabeceras
 
-Not legal advice. Exact models for comment headers. Only comments change; no code token changes (spec S18). Audit tooling must compare tokens without comments before and after for every touched file and revert any difference.
+No es asesoría legal. Modelos exactos para las cabeceras en comentarios. Solo cambian los comentarios; ningún token de código cambia. Las herramientas de auditoría deben comparar los tokens sin comentarios antes y después en cada archivo tocado y revertir cualquier diferencia.
 
-## 1. Models
+## 1. Modelos
 
-### 1.1 Modified inherited file (category B)
+### 1.1 Archivo heredado modificado (categoría B)
 
-The Tlania block goes first (after shebang/encoding/PHP tag, see rules). The full original notice follows untouched.
+El bloque de Tlania va primero (después del shebang, la línea de codificación o la etiqueta de PHP; véanse las reglas). El aviso original completo sigue sin cambios.
 
 ```
 Tlania PBX
@@ -23,9 +23,9 @@ SPDX-License-Identifier: <identifier decided by LICENSE-POLICY>
 <original notice, unchanged>
 ```
 
-Rules for the block: the original `SPDX-FileCopyrightText` lines repeat the original holders exactly; the SPDX identifier follows the file's own header text; if the license is class L/M, omit the `SPDX-License-Identifier` line and register an incident.
+Reglas del bloque: las líneas `SPDX-FileCopyrightText` originales repiten exactamente a los titulares originales; el identificador SPDX sigue el texto de la cabecera propia del archivo; si la licencia es de clase L/M, omita la línea `SPDX-License-Identifier` y registre un incidente.
 
-### 1.2 Original Tlania file (category C)
+### 1.2 Archivo original de Tlania (categoría C)
 
 ```
 Tlania PBX
@@ -35,18 +35,18 @@ SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 ```
 
-`GPL-3.0-or-later` only when LICENSE-POLICY section 3 allows it; otherwise the compatible identifier.
+`GPL-3.0-or-later` solo cuando la sección 3 de LICENSE-POLICY lo permita; de lo contrario, el identificador compatible.
 
-### 1.3 Sidecar for formats without comments
+### 1.3 Archivo auxiliar (*sidecar*) para formatos sin comentarios
 
-Binary or comment-less files (images, audio, JSON, some fonts) are never edited. Use `<file>.license`:
+Los archivos binarios o sin comentarios (imágenes, audio, JSON, algunas tipografías) nunca se editan. Use `<archivo>.license`:
 
 ```
 SPDX-FileCopyrightText: <holder>
 SPDX-License-Identifier: <identifier>
 ```
 
-or a `REUSE.toml` annotation:
+o una anotación de `REUSE.toml`:
 
 ```toml
 version = 1
@@ -56,11 +56,11 @@ SPDX-FileCopyrightText = "<holder>"
 SPDX-License-Identifier = "<identifier from the source's own license>"
 ```
 
-Never assign a GPL license to media by default.
+Nunca asigne una licencia GPL a archivos multimedia por defecto.
 
-## 2. Examples (modified inherited file, GPL-2.0-or-later)
+## 2. Ejemplos (archivo heredado modificado, GPL-2.0-or-later)
 
-PHP (keep `<?php` first line):
+PHP (conserve `<?php` como primera línea):
 ```php
 <?php
 /*
@@ -90,7 +90,7 @@ JavaScript:
  */
 ```
 
-Python (shebang first, then encoding line, then header):
+Python (primero el shebang, luego la línea de codificación y después la cabecera):
 ```python
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -102,7 +102,7 @@ Python (shebang first, then encoding line, then header):
 # SPDX-License-Identifier: GPL-2.0-or-later
 ```
 
-Bash (shebang first):
+Bash (primero el shebang):
 ```bash
 #!/bin/bash
 # Tlania PBX - https://github.com/tlaniapbx - Based on Issabel 5
@@ -125,7 +125,7 @@ C:
  */
 ```
 
-XML (after the XML declaration, never before it):
+XML (después de la declaración XML, nunca antes):
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
@@ -138,21 +138,21 @@ XML (after the XML declaration, never before it):
 -->
 ```
 
-YAML (after `---` only if the file already starts with it; comments are valid before it):
+YAML (después de `---` solo si el archivo ya empieza con él; los comentarios son válidos antes):
 ```yaml
 # Tlania PBX - https://github.com/tlaniapbx
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 ```
-(this YAML example is an original Tlania file, model 1.2).
+(este ejemplo de YAML es un archivo original de Tlania, modelo 1.2).
 
-## 3. Rules
+## 3. Reglas
 
-- Shebang stays on line 1. An encoding line (PEP 263, `# vim:` modelines near the top, XML declaration) keeps its required position. PHP: `<?php` stays first; the header goes in a comment right after it. Preserve BOM, line endings (LF/CRLF), file mode and symlinks.
-- No `YYYY-MM-DD` placeholders. Years/dates come only from git evidence.
-- No Tlania version number in headers.
-- Idempotent: running the tool twice yields no further change. Detect an existing Tlania block and update it in place only if its facts changed.
-- Only comments change (S18). Verification compares tokens with comments stripped; any difference is reverted.
-- The original notice is never edited, reflowed or reordered; the Tlania block is added next to it.
-- Files with no safe comment syntax, binaries and generated files use a sidecar (section 1.3). Vendored third-party code is not given a Tlania block.
-- Files with class L/M get no SPDX license line; they are listed as incidents.
+- El shebang permanece en la línea 1. Una línea de codificación (PEP 263, líneas `# vim:` cerca del inicio, declaración XML) conserva su posición obligatoria. PHP: `<?php` permanece primero; la cabecera va en un comentario inmediatamente después. Conserve el BOM, los fines de línea (LF/CRLF), el modo del archivo y los enlaces simbólicos.
+- Sin marcadores de posición `YYYY-MM-DD`. Los años y las fechas provienen solo de la evidencia de git.
+- Sin número de versión de Tlania en las cabeceras.
+- Idempotente: ejecutar la herramienta dos veces no produce más cambios. Detecte un bloque de Tlania existente y actualícelo en su lugar solo si sus datos cambiaron.
+- Solo cambian los comentarios. La verificación compara los tokens sin comentarios; cualquier diferencia se revierte.
+- El aviso original nunca se edita, reajusta ni reordena; el bloque de Tlania se agrega junto a él.
+- Los archivos sin una sintaxis de comentarios segura, los binarios y los archivos generados usan un archivo auxiliar (sección 1.3). Al código de terceros incluido (*vendored*) no se le agrega un bloque de Tlania.
+- Los archivos de clase L/M no reciben línea de licencia SPDX; se listan como incidentes.
