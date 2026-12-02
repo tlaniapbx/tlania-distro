@@ -90,6 +90,14 @@ out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-am
 err=$(cat "$tmp/err")
 [ "$rc" = 0 ] && ok "--fill: exit 0" || bad "--fill: exit $rc: $err"
 has "$out" 'Versión: `0.1.0-alpha.2`' "product version from tlania-release 0.1.0~alpha2"
+# a "+N" packaging revision of tlania-release is the same product version; "+" needs digits
+sed 's/^tlania-release\t0\.1\.0~alpha2\t/tlania-release\t0.1.0~alpha2+1\t/' "$tmp/packages.tsv" >"$tmp/packages-rev.tsv"
+outr=$(cd "$tmp" && python3 "$gen" packages-rev.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md 2>&1)
+has "$outr" 'Versión: `0.1.0-alpha.2`' "product version from the packaging revision 0.1.0~alpha2+1"
+has "$outr" 'Etiqueta: `v0.1.0-alpha.2`' "tag from the packaging revision"
+sed 's/^tlania-release\t0\.1\.0~alpha2\t/tlania-release\t0.1.0~alpha2+x\t/' "$tmp/packages.tsv" >"$tmp/packages-bad.tsv"
+if (cd "$tmp" && python3 "$gen" packages-bad.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md) >/dev/null 2>&1; then
+    bad "version 0.1.0~alpha2+x accepted"; else ok "version 0.1.0~alpha2+x refused"; fi
 has "$out" 'Etiqueta: `v0.1.0-alpha.2`' "tag from the product version"
 has "$out" '| `tlania-0.1.0-alpha.2-amd64.iso` | `'"$isosum"'` |' "ISO name and its SHA-256"
 has "$out" '<!-- generado por tools/release/version-table.py: no editar a mano -->' "table block opens"

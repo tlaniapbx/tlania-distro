@@ -45,8 +45,13 @@ done <<'EOF'
 1:0.3.0~alpha10 0.3.0-alpha.10
 0.1.0 0.1.0
 1.2.3 1.2.3
+0.1.0~alpha3+1 0.1.0-alpha.3
+1:0.1.0~alpha3+12 0.1.0-alpha.3
+0.1.0+2 0.1.0
+0.2.0~beta1~rc2+1 0.2.0-beta.1-rc2
 EOF
-for deb in 0.1.0~gamma1 0.1 0.1.0-1 '0.1.0~alpha' '0.1.0 x' ''; do
+# "+N" is a packaging revision of the same product version; it needs digits and comes last
+for deb in 0.1.0~gamma1 0.1 0.1.0-1 '0.1.0~alpha' '0.1.0 x' '' '0.1.0~alpha3+' '0.1.0~alpha3+x' '0.1.0+1~alpha3' '0.1.0~alpha3+1+2'; do
     if (product_version "$deb") >/dev/null 2>&1; then bad "product_version '$deb' accepted"
     else ok "product_version '$deb' refused"; fi
 done
@@ -68,6 +73,12 @@ if out=$( (product_names "$W/epoch" && echo "$ISO_NAME $DEFAULT_TAG") 2>&1) &&
    [ "$out" = "tlania-0.2.0-beta.1-amd64.iso v0.2.0-beta.1" ]; then
     ok "product_names: apt file name with %3a epoch"
 else bad "product_names epoch: '$out'"; fi
+mkdir -p "$W/rev"
+: > "$W/rev/tlania-release_0.1.0~alpha3+1_all.deb"
+if out=$( (product_names "$W/rev" && echo "$PRODUCT_VERSION $ISO_NAME $DEFAULT_TAG") 2>&1) &&
+   [ "$out" = "0.1.0-alpha.3 tlania-0.1.0-alpha.3-amd64.iso v0.1.0-alpha.3" ]; then
+    ok "product_names: packaging revision 0.1.0~alpha3+1 keeps the alpha.3 names"
+else bad "product_names rev: '$out'"; fi
 for c in none two; do
     if out=$( (product_names "$W/$c") 2>&1); then bad "product_names $c accepted: $out"
     elif [[ $out == *tlania-release* ]]; then ok "product_names $c refused, names tlania-release"
