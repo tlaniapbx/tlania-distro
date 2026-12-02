@@ -294,7 +294,7 @@ do_closure() {
     # base package it conflicts with (chrony Conflicts time-daemon = systemd-timesyncd of the
     # standard set), while pkgsel installs it on top of the installed base, where apt does.
     # shellcheck disable=SC2086
-    resolve_set "$r" "$W/closure.uris" $install
+    resolve_set "$r" "$W/closure.uris" $install $(list_names "$here/packages/dahdi.list")
     while read -r alt; do
         # shellcheck disable=SC2086
         resolve_set "$r" "$W/closure.uris" $base "$alt"
@@ -340,6 +340,7 @@ do_closure() {
         for f in "$W"/tlania-in/*.deb; do deb_row tlania "$f"; done | LC_ALL=C sort
     } > "$W/packages.tsv.new"
     mv "$W/packages.tsv.new" "$W/packages.tsv"
+    check_dkms_closure "$W/packages.tsv"
     note "packages.tsv: $(grep -vc '^#' "$W/packages.tsv") rows ($(awk -F'\t' '!/^#/ {c[$3]++} END {for (o in c) printf "%s=%d ", o, c[o]}' "$W/packages.tsv"))"
 }
 
