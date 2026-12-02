@@ -3,39 +3,39 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
-# lab/lib/soak.sh: the soak and resilience helpers of T19.7, sourced by lab/soak.sh,
-# lab/resilience.sh and tests/install/soak_test.sh. No guest, no network here.
+# lab/lib/soak.sh: los auxiliares de soak y resiliencia, cargados por lab/soak.sh,
+# lab/resilience.sh y tests/install/soak_test.sh. Aquí no hay invitado ni red.
 #
-#   soak_rule_write FILE KEY=VALUE...   the approval rule, written BEFORE the run starts
-#   soak_eval RULE TSV [FACTS]          evaluates the rule on soak.tsv; prints one line per rule
-#                                       item and "SOAK: PASS ..." or "SOAK: FAIL (...)"; exit 0 on
-#                                       PASS, 1 on FAIL, 2 on a malformed rule, TSV or facts file
-#   qmp_exec SOCK COMMAND               one QMP command on QEMU's monitor socket (capabilities
-#                                       negotiation first); exit 0 only on a "return" reply
+#   soak_rule_write FILE KEY=VALUE...   la regla de aprobación, escrita ANTES de que inicie la ejecución
+#   soak_eval RULE TSV [FACTS]          evalúa la regla sobre soak.tsv; imprime una línea por elemento de la regla
+#                                       y "SOAK: PASS ..." o "SOAK: FAIL (...)"; sale con 0 ante
+#                                       PASS, 1 ante FAIL, 2 ante una regla, TSV o archivo de hechos mal formados
+#   qmp_exec SOCK COMMAND               un comando QMP en el socket de monitor de QEMU (primero la negociación
+#                                       de capacidades); sale con 0 solo ante una respuesta "return"
 #
-# soak.tsv: a header line with SOAK_COLUMNS, then one row per sample (lab/lib/soak-sample.sh).
-# Rule keys (all required):
-#   min_samples         rows needed (T19.7: >= 280 for the 24 h run, 288 expected at 5 min)
-#   baseline_from/_to   the baseline window, seconds after the first sample (24 h: 7200-28800,
-#                       hours 2-8)
-#   final_window        the final window, the last S seconds of the run (24 h: 21600, 6 h)
-#   rss_tolerance_pct   per process: mean RSS of the final window <= baseline mean * (1 + pct/100)
-#   max_failed_calls    SIPp FailedCall(C): final_failed_calls of FACTS (SIPp's last dump after
-#                       it ended), else the last sample
-#   min_ok_calls        SIPp SuccessfulCall(C), final_ok_calls of FACTS, else the last sample
-#                       (the generator really ran)
-#   max_failed_units    failed systemd units, at every sample
-#   max_aa_denials      AppArmor denials since the start, at the last sample
-#   max_php_fatal       new "PHP Fatal" lines in the web logs, at the last sample
-#   nft_stable          1: the nft ruleset hash is the same at every sample
-#   logrotate_required  1: FACTS must say logrotate_ran=1 (logrotate.service ran during the run)
-# journal_err and f2b_banned are reported, not judged.
+# soak.tsv: una línea de encabezado con SOAK_COLUMNS, luego una fila por muestra (lab/lib/soak-sample.sh).
+# Claves de la regla (todas obligatorias):
+#   min_samples         filas necesarias (>= 280 para la ejecución de 24 h, 288 esperadas a 5 min)
+#   baseline_from/_to   la ventana de línea base, segundos después de la primera muestra (24 h: 7200-28800,
+#                       horas 2-8)
+#   final_window        la ventana final, los últimos S segundos de la ejecución (24 h: 21600, 6 h)
+#   rss_tolerance_pct   por proceso: RSS medio de la ventana final <= media de la línea base * (1 + pct/100)
+#   max_failed_calls    SIPp FailedCall(C): final_failed_calls de FACTS (el último volcado de SIPp tras
+#                       terminar), o si no la última muestra
+#   min_ok_calls        SIPp SuccessfulCall(C), final_ok_calls de FACTS, o si no la última muestra
+#                       (el generador realmente se ejecutó)
+#   max_failed_units    unidades systemd fallidas, en cada muestra
+#   max_aa_denials      denegaciones de AppArmor desde el inicio, en la última muestra
+#   max_php_fatal       líneas nuevas de "PHP Fatal" en los registros web, en la última muestra
+#   nft_stable          1: el hash del conjunto de reglas nft es el mismo en cada muestra
+#   logrotate_required  1: FACTS debe decir logrotate_ran=1 (logrotate.service se ejecutó durante la ejecución)
+# journal_err y f2b_banned se informan, no se juzgan.
 SOAK_COLUMNS="ts epoch asterisk_rss_kb mariadbd_rss_kb phpfpm_rss_kb apache2_rss_kb load1 mem_avail_kb active_calls ok_calls failed_calls journal_err failed_units nft_hash f2b_banned aa_denials php_fatal"
 SOAK_RULE_KEYS="min_samples baseline_from baseline_to final_window rss_tolerance_pct max_failed_calls min_ok_calls max_failed_units max_aa_denials max_php_fatal nft_stable logrotate_required"
 
 soak_header() { echo "$SOAK_COLUMNS" | tr ' ' '\t'; }
 
-soak_rule_write() { # FILE KEY=VALUE...: every key of SOAK_RULE_KEYS, whole numbers only
+soak_rule_write() { # FILE KEY=VALUE...: cada clave de SOAK_RULE_KEYS, solo números enteros
     local f=$1 kv k v; shift
     local -A val=()
     for kv in "$@"; do
@@ -132,13 +132,13 @@ soak_eval() { # RULE TSV [FACTS]
         }' "$rule" "$facts" "$tsv"
 }
 
-qmp_exec() { # SOCK COMMAND: exit 0 only when QEMU answers the command with "return"
+qmp_exec() { # SOCK COMMAND: sale con 0 solo cuando QEMU responde el comando con "return"
     local sock=$1 cmd=$2 reply
     [ -S "$sock" ] || { echo "qmp_exec: no QMP socket at $sock" >&2; return 2; }
     case $cmd in ''|*[!a-z_-]*) echo "qmp_exec: bad command name" >&2; return 2 ;; esac
     reply=$({ printf '{"execute":"qmp_capabilities"}\n{"execute":"%s"}\n' "$cmd"; sleep 1; } |
         timeout 15 socat -t 5 - "UNIX-CONNECT:$sock" 2>&1) || true
-    # the greeting, then one "return" per command; an "error" reply is a failure
+    # el saludo, luego un "return" por comando; una respuesta "error" es un fallo
     if [ "$(grep -o '"return"' <<< "$reply" | wc -l)" -ge 2 ] && ! grep -q '"error"' <<< "$reply"; then
         return 0
     fi
