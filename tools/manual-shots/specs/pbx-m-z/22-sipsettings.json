@@ -1,0 +1,19 @@
+{
+ "id": "22-sipsettings",
+ "area": "pbx-m-z",
+ "title": "Configuración SIP",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración SIP",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=sipsettings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [],
+ "masks": [],
+ "actions": [
+  {
+   "wait_ms": 6000
+  }
+ ]
+}

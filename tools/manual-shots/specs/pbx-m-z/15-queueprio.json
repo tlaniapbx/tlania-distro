@@ -1,0 +1,39 @@
+{
+ "id": "15-queueprio",
+ "area": "pbx-m-z",
+ "title": "Prioridades de Cola",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Prioridades de Cola",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=queueprio",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"queue_priority\"]) > td:nth-child(2)",
+   "label": "Prioridad"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,39 @@
+{
+ "id": "29-ttsadmin",
+ "area": "pbx-m-z",
+ "title": "Motores de texto al habla",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Motores de texto al habla",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=ttsadmin",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"ttsengine_engine\"]) > td:nth-child(2)",
+   "label": "Motor"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

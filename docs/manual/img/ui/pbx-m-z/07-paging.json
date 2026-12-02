@@ -1,0 +1,82 @@
+{
+  "id": "07-paging",
+  "area": "pbx-m-z",
+  "title": "Intercom y Voceo",
+  "image": "pbx-m-z/07-paging.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"pagenbr\"]) > td:nth-child(2)",
+      "label": "Extensión de Voceo",
+      "box": [
+        608,
+        466,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+      "label": "Descripción del Grupo",
+      "box": [
+        608,
+        514,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Intercom y Voceo",
+  "frame_goto": "/admin/config.php?display=paging"
+}

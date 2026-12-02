@@ -1,0 +1,115 @@
+{
+  "id": "23-superfecta",
+  "area": "pbx-m-z",
+  "title": "CID Superfecta",
+  "image": "pbx-m-z/23-superfecta.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 10,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"scheme_name\"]) > td:nth-child(2)",
+      "label": "Scheme Name",
+      "box": [
+        519,
+        466,
+        434,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"Curl_Timeout\"]) > td:nth-child(2)",
+      "label": "Lookup Timeout",
+      "box": [
+        519,
+        514,
+        434,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"processor\"]) > td:nth-child(2)",
+      "label": "Superfecta Processor",
+      "box": [
+        519,
+        562,
+        434,
+        42
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"multifecta_timeout\"]) > td:nth-child(2)",
+      "label": "Multifecta Timeout",
+      "box": [
+        519,
+        604,
+        434,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"Prefix_URL\"]) > td:nth-child(2)",
+      "label": "CID Prefix URL",
+      "box": [
+        519,
+        652,
+        434,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > CID Superfecta",
+  "frame_goto": "/admin/config.php?display=superfecta"
+}
