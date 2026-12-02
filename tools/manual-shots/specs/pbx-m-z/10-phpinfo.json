@@ -1,0 +1,19 @@
+{
+ "id": "10-phpinfo",
+ "area": "pbx-m-z",
+ "title": "Informe PHP",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Informe PHP",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=phpinfo",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "#phpinfo table:first-of-type",
+   "label": "Versión de PHP"
+  }
+ ],
+ "masks": []
+}

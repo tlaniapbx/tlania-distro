@@ -1,0 +1,51 @@
+{
+ "id": "33-writequeuelog",
+ "area": "pbx-m-z",
+ "title": "Escribir en Queue Log",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Escribir en Queue Log",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=writequeuelog",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"qlog_uniqueid\"]) > td:nth-child(2)",
+   "label": "Uniqueid"
+  },
+  {
+   "selector": "tr:has([name=\"qlog_queue\"]) > td:nth-child(2)",
+   "label": "Cola"
+  },
+  {
+   "selector": "tr:has([name=\"qlog_agent\"]) > td:nth-child(2)",
+   "label": "Agente"
+  },
+  {
+   "selector": "tr:has([name=\"qlog_event\"]) > td:nth-child(2)",
+   "label": "Evento"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

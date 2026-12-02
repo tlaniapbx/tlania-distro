@@ -1,0 +1,51 @@
+{
+ "id": "19-ringgroups",
+ "area": "pbx-m-z",
+ "title": "Grupos de extensiones",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Grupos de extensiones",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=ringgroups",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"account\"]) > td:nth-child(2)",
+   "label": "Número del grupo de extensiones"
+  },
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción del grupo de extensiones"
+  },
+  {
+   "selector": "tr:has([name=\"strategy\"]) > td:nth-child(2)",
+   "label": "Estrategia de Timbrado"
+  },
+  {
+   "selector": "tr:has([name=\"grptime\"]) > td:nth-child(2)",
+   "label": "Tiempo Timbre (máximo 300 segundos)"
+  },
+  {
+   "selector": "tr:has([name=\"grplist\"]) > td:nth-child(2)",
+   "label": "Lista de extensiones"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

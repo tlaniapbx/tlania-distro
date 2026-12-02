@@ -1,0 +1,31 @@
+{
+ "id": "17-recordings",
+ "area": "pbx-m-z",
+ "title": "Grabaciones del sistema",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Grabaciones del sistema",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=recordings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "div#tabs",
+   "label": "Origen de la grabación"
+  },
+  {
+   "selector": "#recordButton",
+   "label": "Grabar"
+  },
+  {
+   "selector": "#pauseButton",
+   "label": "Pausar"
+  },
+  {
+   "selector": "#stopButton",
+   "label": "Detener"
+  }
+ ],
+ "masks": []
+}

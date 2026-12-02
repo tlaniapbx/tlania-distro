@@ -1,0 +1,93 @@
+{
+  "id": "09-phpagiconf",
+  "area": "pbx-m-z",
+  "title": "Configuración  PHPAGI",
+  "image": "pbx-m-z/09-phpagiconf.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"debug\"]) > td:nth-child(2)",
+      "label": "Depurar",
+      "box": [
+        608,
+        474,
+        500,
+        42
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"error_handler\"]) > td:nth-child(2)",
+      "label": "Manejador de errores",
+      "box": [
+        608,
+        516,
+        500,
+        42
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"err_email\"]) > td:nth-child(2)",
+      "label": "Correo de errores a",
+      "box": [
+        608,
+        558,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"hostname\"]) > td:nth-child(2)",
+      "label": "Nombre del server",
+      "box": [
+        608,
+        606,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"tempdir\"]) > td:nth-child(2)",
+      "label": "Directorio temporal",
+      "box": [
+        608,
+        654,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Configuración  PHPAGI",
+  "frame_goto": "/admin/config.php?display=phpagiconf"
+}

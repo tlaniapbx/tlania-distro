@@ -1,0 +1,115 @@
+{
+  "id": "26-trunkbalance",
+  "area": "pbx-m-z",
+  "title": "Balanceo de troncal",
+  "image": "pbx-m-z/26-trunkbalance.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"disabled\"]) > td:nth-child(2)",
+      "label": "Balanceo de Troncal",
+      "box": [
+        608,
+        466,
+        500,
+        43
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+      "label": "Descripción de Troncal",
+      "box": [
+        608,
+        510,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"desttrunk_id\"]) > td:nth-child(2)",
+      "label": "Destino de Troncal",
+      "box": [
+        608,
+        558,
+        500,
+        42
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"timegroup_id\"]) > td:nth-child(2)",
+      "label": "Grupo Horario",
+      "box": [
+        608,
+        600,
+        500,
+        42
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"dialpattern\"]) > td:nth-child(2)",
+      "label": "Regla de Coincidencia",
+      "box": [
+        608,
+        642,
+        500,
+        61
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Balanceo de troncal",
+  "frame_goto": "/admin/config.php?display=trunkbalance"
+}
