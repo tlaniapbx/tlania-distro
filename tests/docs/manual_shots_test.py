@@ -80,6 +80,12 @@ class AnnotateTests(unittest.TestCase):
         # no room above (box 2 starts at y=5): the badge falls back inside the box
         self.assertTrue(red(out.getpixel((205, 10))), "badge of box 2 should sit inside the top-left corner")
 
+    def test_a_box_smaller_than_the_frame_does_not_crash(self):
+        # a radio button or a hidden-ish control can be 1 or 2 pixels wide: the frame must shrink, not raise
+        img = Image.new("RGB", (300, 200), (20, 20, 20))
+        out = self.a.draw_boxes(img, [(50, 50, 2, 2), (100, 100, 1, 1), (150, 150, 0, 10)])
+        self.assertEqual(out.size, (300, 200))
+
     def test_numerals_differ_between_boxes(self):
         img = Image.new("RGB", (400, 300), "white")
         out = self.a.draw_boxes(img, [(10, 40, 100, 50), (10, 140, 100, 50)])
