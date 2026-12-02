@@ -1,0 +1,34 @@
+{
+ "id": "10-ip-nueva",
+ "area": "seguridad",
+ "title": "Agregar una dirección a la lista blanca",
+ "url": "/index.php?menu=sec_whitelist",
+ "menu": "Seguridad > Cortafuegos > Lista Blanca > Agregar",
+ "boxes": [
+  {
+   "selector": "input#ip_address",
+   "label": "Dirección IP que se debe permitir siempre"
+  },
+  {
+   "selector": "input#note",
+   "label": "Nota para recordar el motivo"
+  },
+  {
+   "selector": "input[name=\"save\"]",
+   "label": "Guarda la dirección"
+  },
+  {
+   "selector": "input[name=\"cancel\"]",
+   "label": "Vuelve sin guardar"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "button[name=\"new\"]"
+  },
+  {
+   "wait_ms": 1500
+  }
+ ]
+}

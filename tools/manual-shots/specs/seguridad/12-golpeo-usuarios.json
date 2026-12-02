@@ -1,0 +1,22 @@
+{
+ "id": "12-golpeo-usuarios",
+ "area": "seguridad",
+ "title": "Usuarios del golpeo de puertos",
+ "url": "/index.php?menu=sec_portknock_users",
+ "menu": "Seguridad > Cortafuegos > Usuarios Golpeo de Puertos",
+ "boxes": [
+  {
+   "selector": "button[name=\"delete\"]",
+   "label": "Revoca las autorizaciones marcadas"
+  },
+  {
+   "selector": "button[name=\"?menu=sec_portknock_users&action=new\"]",
+   "label": "Autoriza a un usuario nuevo"
+  },
+  {
+   "selector": "#JColResizer0",
+   "label": "Usuarios y puertos que tienen autorizados"
+  }
+ ],
+ "masks": []
+}

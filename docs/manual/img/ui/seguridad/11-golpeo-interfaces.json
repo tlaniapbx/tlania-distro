@@ -1,0 +1,37 @@
+{
+  "id": "11-golpeo-interfaces",
+  "area": "seguridad",
+  "title": "Interfaces del golpeo de puertos",
+  "image": "seguridad/11-golpeo-interfaces.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "button[name=\"unprotect\"]",
+      "label": "Quita la protección de la interfaz marcada",
+      "box": [
+        101,
+        294,
+        181,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#JColResizer0",
+      "label": "Interfaz, protección y puerto que se debe tocar",
+      "box": [
+        98,
+        336,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_portknock_if",
+  "menu": "Seguridad > Cortafuegos > Interfaces Golpeo de Puertos"
+}

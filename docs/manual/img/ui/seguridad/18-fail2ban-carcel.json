@@ -1,0 +1,70 @@
+{
+  "id": "18-fail2ban-carcel",
+  "area": "seguridad",
+  "title": "Detalle de una cárcel de Fail2Ban",
+  "image": "seguridad/18-fail2ban-carcel.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 1,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[type=text] >> nth=1",
+      "label": "Número de intentos fallidos antes de bloquear",
+      "box": [
+        288,
+        356,
+        184,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[type=text] >> nth=2",
+      "label": "Horas que dura el bloqueo",
+      "box": [
+        288,
+        422,
+        184,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "textarea",
+      "label": "Direcciones que esta cárcel nunca bloquea (lista blanca)",
+      "box": [
+        288,
+        554,
+        184,
+        60
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "input[type=checkbox]",
+      "label": "Indica si la cárcel está activada",
+      "box": [
+        288,
+        641,
+        13,
+        13
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "button:has-text(\"Modificar\"), input[value=\"Modificar\"]",
+      "label": "Guarda los cambios de la cárcel",
+      "box": [
+        104,
+        283,
+        97,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sec_fb_admin",
+  "menu": "Seguridad > Fail2Ban > Administrador > Ver"
+}

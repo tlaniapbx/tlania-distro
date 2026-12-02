@@ -1,0 +1,26 @@
+{
+ "id": "03-configuraciones-avanzadas",
+ "area": "seguridad",
+ "title": "Configuraciones avanzadas",
+ "url": "/index.php?menu=sec_advanced_settings",
+ "menu": "Seguridad > Configuraciones Avanzadas",
+ "boxes": [
+  {
+   "selector": "input[name=\"update_advanced_security_settings\"]",
+   "label": "Guarda los cambios de esta página"
+  },
+  {
+   "selector": "table.tabForm",
+   "label": "Habilita el acceso directo y las llamadas SIP anónimas"
+  },
+  {
+   "selector": "input[name=\"ipbx_password\"]",
+   "label": "Nueva contraseña de la base de datos y de la administración web"
+  },
+  {
+   "selector": "input[name=\"ipbx_confirm_passwrod\"]",
+   "label": "Confirmación de la contraseña"
+  }
+ ],
+ "masks": []
+}
