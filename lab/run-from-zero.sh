@@ -3,41 +3,41 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# run-from-zero.sh: drive one from-zero build in the Proxmox lab from the dev machine (T19.1b).
-# Orchestration only: nothing built here and nothing copied to the builder.
+# run-from-zero.sh: maneja una compilación from-zero en el laboratorio Proxmox desde la máquina de desarrollo.
+# Solo orquestación: aquí no se compila nada y no se copia nada al constructor.
 #
 #   lab/run-from-zero.sh --tag TAG [--vmid 220] [--out DIR] [--token-stdin] [--upload-iso]
 #                        [--from-stage N] [--dry-run]
 #
-#   1 guard     lab_vmid_ok VMID (200-249) before anything else; the guest must carry the
-#               owner tag of the lab scripts
-#   2 rollback  VMID back to its snapshot "clean" (recipe 5), then start it
-#   3 agent     wait for the guest agent; its IPv4 address is kept in a variable, never printed
-#   4 guest     over SSH (lab key of lab-guests.env, as lab/bootstrap-builder.sh): git from the
-#               Debian mirror when the clean image lacks it, `git clone --branch TAG` of
-#               tlania-distro and `lab/from-zero.sh --tag TAG`; nothing else reaches the guest
-#   5 results   DIR/run.tar of the guest's results directory (without the ISO), unpacked in DIR
-#   6 upload    with --upload-iso: the ISO copied to DIR, checked against SHA256SUMS, uploaded
-#               to the lab ISO storage with Proxmox verifying the sha256 after the transfer
+#   1 guard     lab_vmid_ok VMID (200-249) antes que cualquier otra cosa; el invitado debe llevar la
+#               etiqueta de propietario de los scripts del laboratorio
+#   2 rollback  VMID de vuelta a su snapshot "clean", luego se inicia
+#   3 agent     espera al agente de invitado; su dirección IPv4 se guarda en una variable, nunca se imprime
+#   4 guest     por SSH (llave del laboratorio de lab-guests.env, como lab/bootstrap-builder.sh): git desde el
+#               espejo de Debian cuando la imagen limpia no lo tiene, `git clone --branch TAG` de
+#               tlania-distro y `lab/from-zero.sh --tag TAG`; nada más llega al invitado
+#   5 results   DIR/run.tar del directorio de resultados del invitado (sin la ISO), desempaquetado en DIR
+#   6 upload    con --upload-iso: la ISO copiada a DIR, verificada contra SHA256SUMS, subida
+#               al almacenamiento de ISO del laboratorio con Proxmox verificando el sha256 tras la transferencia
 #
-#   --tag TAG        rc tag to build (tlania-0.1.0-alpha.3-rc1)
-#   --vmid N         builder VM (default 220; refused outside 200-249)
-#   --out DIR        results on this machine (default $TLANIA_LAB/from-zero/<UTC stamp>-TAG)
-#   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
-#                    repositories. It travels only over the SSH stdin channel and lives in the
-#                    environment of the guest processes until it is unset at the end; never in
-#                    argv or a log. On the guest, tlania-sounds-es-mx's sources/get-orig.sh writes
-#                    it briefly into a 0600 mktemp header file that it deletes (unneeded once the
-#                    repositories are public, T20.6). xtrace is switched off for the whole script,
-#                    so `bash -x` shows neither the token nor the guest address.
-#   --from-stage N   passed to from-zero.sh (debugging; the run is "partial", not evidence)
-#   --dry-run        print the plan and exit 0: no environment file, no network call
+#   --tag TAG        etiqueta rc que se compila (tlania-0.1.0-alpha.3-rc1)
+#   --vmid N         VM constructora (por omisión 220; se rechaza fuera de 200-249)
+#   --out DIR        resultados en esta máquina (por omisión $TLANIA_LAB/from-zero/<marca UTC>-TAG)
+#   --token-stdin    lee UNA línea de stdin: un token de GitHub de solo lectura para los repositorios
+#                    privados. Viaja solo por el canal stdin de SSH y vive en el
+#                    entorno de los procesos del invitado hasta que se elimina al final; nunca en
+#                    argv ni en un registro. En el invitado, el sources/get-orig.sh de tlania-sounds-es-mx lo escribe
+#                    brevemente en un archivo de encabezado 0600 de mktemp que elimina (innecesario una vez que los
+#                    repositorios son públicos). xtrace se desactiva para todo el script,
+#                    de modo que `bash -x` no muestra ni el token ni la dirección del invitado.
+#   --from-stage N   se pasa a from-zero.sh (depuración; la ejecución es "partial", no es evidencia)
+#   --dry-run        imprime el plan y sale con 0: sin archivo de entorno, sin llamadas de red
 #
-# Access: TLANIA_PVE_ENV (default $TLANIA_LAB/pve.env: pve_auth_header) through lab/lib/pve.sh;
-# TLANIA_LAB_GUESTS_ENV (default $TLANIA_LAB/d13/lab-guests.env: LAB_SSH_KEY, LAB_KNOWN_HOSTS).
-# Output: DIR/run-timings.tsv ("step<TAB>seconds"), DIR/run-from-zero.log, the guest results
-# (from-zero.log, timings.tsv, run.status, sources.tsv, ...). Exit 0 when every step passed,
-# 1 when a step failed (named on stderr), 2 usage.
+# Acceso: TLANIA_PVE_ENV (por omisión $TLANIA_LAB/pve.env: pve_auth_header) mediante lab/lib/pve.sh;
+# TLANIA_LAB_GUESTS_ENV (por omisión $TLANIA_LAB/d13/lab-guests.env: LAB_SSH_KEY, LAB_KNOWN_HOSTS).
+# Salida: DIR/run-timings.tsv ("step<TAB>seconds"), DIR/run-from-zero.log, los resultados del invitado
+# (from-zero.log, timings.tsv, run.status, sources.tsv, ...). Sale con 0 cuando cada paso pasó,
+# 1 cuando un paso falló (nombrado en stderr), 2 uso incorrecto.
 # shellcheck disable=SC2317  # the step_* functions are called through "step_$s"
 set +x
 set -uo pipefail
@@ -63,7 +63,7 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
-# the guard comes first: nothing below runs for a VMID outside the lab range
+# la protección va primero: nada de lo que sigue se ejecuta para un VMID fuera del rango del laboratorio
 lab_vmid_ok "$vmid" || exit 1
 [[ $tag =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || uerr "--tag is required (e.g. tlania-0.1.0-alpha.3-rc1)"
 [ -z "$from" ] || [[ $from =~ ^[1-9a-z]+$ ]] || uerr "malformed --from-stage '$from'"
@@ -98,8 +98,8 @@ if [ "$token_stdin" = 1 ]; then
 fi
 
 guests_env=${TLANIA_LAB_GUESTS_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/lab-guests.env}
-# guest_ssh ARGS...: ssh to the builder; its error text has the address replaced by "<guest>",
-# so the address never reaches the terminal or run-from-zero.log.
+# guest_ssh ARGS...: ssh al constructor; en su texto de error la dirección se reemplaza por "<guest>",
+# de modo que la dirección nunca llega a la terminal ni a run-from-zero.log.
 guest_ssh() {
     local -
     set +x
@@ -120,8 +120,8 @@ step_guard() {
 step_rollback() { lab_vm_rollback "$vmid" clean && lab_vm_start "$vmid"; }
 step_agent() { lab_guest_agent_wait "$vmid" 600 && lab_guest_addr "$vmid"; }
 
-# The guest program (not secret) travels base64-encoded in the ssh argument; the token, when
-# there is one, is the first line of the ssh stdin.
+# El programa del invitado (no secreto) viaja codificado en base64 en el argumento de ssh; el token, cuando
+# lo hay, es la primera línea del stdin de ssh.
 step_guest() {
     local payload
     payload=$(base64 -w0 <<'GUEST'
@@ -159,7 +159,7 @@ step_results() {
 
 step_upload() {
     local iso sum
-    # the from-zero ISO is a LAB ONLY build (iso/build-iso.sh --lab-key): its own names only
+    # la ISO de from-zero es una compilación LAB ONLY (iso/build-iso.sh --lab-key): solo sus propios nombres
     iso=$(guest_ssh "cd '$GW/run/iso' && ls tlania-*-lab-only-amd64.iso" | head -1)
     [[ $iso =~ ^tlania-[A-Za-z0-9.+~-]+-lab-only-amd64\.iso$ ]] || { _lab_err "no lab-only ISO in the guest results"; return 1; }
     guest_ssh "cat '$GW/run/iso/$iso'" > "$out/$iso" || return 1
@@ -180,7 +180,7 @@ for s in "${steps[@]}"; do
     printf '%s\t%s\n' "$s" $(($(date +%s) - t0)) >> "$out/run-timings.tsv"
     if [ "$rc" -ne 0 ]; then
         echo "run-from-zero: FAILED at step $s (rc=$rc); logs kept in $out"
-        # what the guest produced up to the failure is still worth keeping
+        # lo que el invitado produjo hasta el fallo aún vale la pena conservarlo
         [ "$s" != guest ] || step_results || true
         break
     fi
