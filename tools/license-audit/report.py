@@ -1,4 +1,4 @@
-"""Reports: JSON, CSV and an SPDX 2.3 inventory. An inventory is not a legal certification."""
+"""Reportes: JSON, CSV e inventario SPDX 2.3. Un inventario no es una certificación legal."""
 import csv
 import datetime
 import hashlib
