@@ -100,7 +100,7 @@ GP_CLONE_BASE=${GOPUBLIC_CLONE_BASE:-https://github.com}
 GP_WEB_BASE=${GOPUBLIC_WEB_BASE:-https://github.com}
 GP_TOKEN_FILE=''
 # los únicos repositorios que este script puede leer o escribir: tlania-distro y los 22 repositorios de código
-# de repo/components.list; el archivo --components debe listar exactamente esos 22
+# de repo/components.list (2026-11-23); el archivo --components debe listar exactamente esos 22
 GP_KNOWN="tlania-distro tlania-framework tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx
 tlania-system tlania-security tlania-email_admin tlania-reports tlania-agenda tlania-endpointconfig2
 tlania-my_extension tlania-extras tlania-storage tlania-geoip tlania-packetbl tlania-portknock

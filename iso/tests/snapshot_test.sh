@@ -193,7 +193,7 @@ grep -qx "build-iso: Debian archive: snapshot.debian.org $PIN" "$W/out-snap/buil
     ok "--snapshot PIN: build.log records snapshot.debian.org $PIN" || { bad "--snapshot recorded in build.log"; tail -3 "$W/snap.log"; }
 grep -q 'input not readable' "$W/snap.log" && ok "--snapshot: the build goes on to the netinst check" ||
     { bad "--snapshot: the build goes on"; tail -2 "$W/snap.log"; }
-# el encabezado de la cerradura, SOURCES.md y el SBOM usan los mismos auxiliares (estático, los pasos necesitan apt)
+# el encabezado del cierre, SOURCES.md y el SBOM usan los mismos auxiliares (estático, los pasos necesitan apt)
 grep -qF 'echo "# debian: $(debian_archive "$snapshot" "$pin_flag"),' "$d/iso/build-iso.sh" &&
     grep -qF 'sources_archive_note "$st/SOURCES.md" "$snapshot" "$pin_flag"' "$d/iso/build-iso.sh" &&
     grep -qF 'sbom_archive_note "$W/${ISO_NAME%.iso}.spdx.json" "$snapshot" "$pin_flag"' "$d/iso/build-iso.sh" &&
