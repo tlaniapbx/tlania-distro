@@ -30,7 +30,7 @@ POOL_DEBIAN_SUITE=trixie-tlania-iso
 # shellcheck disable=SC2034
 POOL_DEBIAN_ORIGIN=Tlania-ISO-Debian
 
-# Archivo de Debian de la cerradura de paquetes. Una compilación de versión lee trixie y trixie-security de
+# Archivo de Debian del cierre de paquetes. Una compilación de versión lee trixie y trixie-security de
 # snapshot.debian.org en una sola marca de tiempo (build-iso.sh --snapshot), de modo que las mismas entradas
 # resuelven los mismos archivos en cualquier día posterior; el deb.debian.org en vivo es solo para compilaciones
 # de desarrollo (--no-snapshot-dev) y para compilaciones de laboratorio. TLANIA_DEBIAN_SNAPSHOT es el snapshot de la
@@ -96,7 +96,7 @@ keyring_from_deb() {
 # snapshot_check STAMP [NOW]: termina con error salvo que STAMP sea una marca de tiempo de snapshot.debian.org
 # (YYYYMMDDTHHMMSSZ) de una hora UTC real no posterior a NOW (segundos epoch, por omisión ahora). Una marca
 # posterior se rechaza: snapshot.debian.org sirve el snapshot más reciente anterior a ella y, mientras esa hora
-# no haya pasado, siguen apareciendo snapshots más nuevos, así que la cerradura aún se movería.
+# no haya pasado, siguen apareciendo snapshots más nuevos, así que el cierre aún se movería.
 snapshot_check() {
     local s=$1 now=${2:-$(date -u +%s)} t
     [[ $s =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "--snapshot must look like 20261121T000000Z (got '$s')"
@@ -125,7 +125,7 @@ debian_uri() {
 }
 
 # debian_sources STAMP: fuentes deb822 de trixie + trixie-security (main, non-free-firmware),
-# confiadas únicamente a través del llavero del archivo de Debian. Con snapshot, Check-Valid-Until: no solo en
+# confiadas únicamente a través del llavero del archivo de Debian. Con snapshot, Check-Valid-Until: no se fija únicamente en
 # trixie-security: su Release caduca 7 días después de su Date, por lo que un snapshot más antiguo está
 # caducado; el Release de trixie no tiene Valid-Until (listas verificadas el 2026-11-23). La firma
 # se sigue verificando.

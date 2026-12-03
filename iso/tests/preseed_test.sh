@@ -108,7 +108,7 @@ else bad "$(basename "$P"): required/forbidden keys"; echo "$out"; fi
 
 # DAHDI en el medio (alpha.3+dahdi): iso/packages/dahdi.list es la lista única de lo que la instalación
 # agrega al producto; el preseed pide a pkgsel exactamente el producto más esa lista, y la
-# cerradura de la compilación la resuelve
+# cierre de la compilación la resuelve
 dl=$d/iso/packages/dahdi.list
 if [ -f "$dl" ] && [ -f "$dl.license" ]; then ok "iso/packages/dahdi.list exists with its license sidecar"; else bad "iso/packages/dahdi.list (and .license) missing"; fi
 want="tlania $(sed -e 's/#.*//' "$dl" 2>/dev/null | tr -s ' \n' ' ' | sed -e 's/^ //' -e 's/ $//')"

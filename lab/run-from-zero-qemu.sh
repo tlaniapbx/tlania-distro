@@ -30,7 +30,7 @@
 #                    línea del stdin de SSH (como lab/run-from-zero.sh); nunca en argv ni en un registro
 #   --from-stage N   se pasa a from-zero.sh (la ejecución es "partial", no es evidencia)
 #   --to-stage N     se detiene tras la etapa N (1-8): las etapas del invitado posteriores a N se reemplazan, mediante
-#                    la costura TLANIA_FZ_STAGES de from-zero.sh, por una parada que no ejecuta nada; el invitado
+#                    el punto de sustitución TLANIA_FZ_STAGES de from-zero.sh, por una parada que no ejecuta nada; el invitado
 #                    entonces registra run.status "partial (to-stage N)" y descarta la fila de tiempos
 #                    de la parada. Para comprobar la ruta (p. ej. --to-stage 2: preflight + bootstrap); no es
 #                    evidencia
@@ -38,7 +38,7 @@
 #
 # Salida: DIR/run-timings.tsv ("step<TAB>seconds"), DIR/run-from-zero.log, los resultados del invitado
 # (from-zero.log, timings.tsv, run.status, ...). Sale con 0 cuando cada paso pasó, 1 cuando un paso falló
-# (nombrado), 2 uso incorrecto. TLANIA_FZ_QEMU_BUILDER reemplaza a lab/qemu-builder.sh (costura de prueba).
+# (nombrado), 2 uso incorrecto. TLANIA_FZ_QEMU_BUILDER reemplaza a lab/qemu-builder.sh (punto de sustitución de prueba).
 set +x
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
