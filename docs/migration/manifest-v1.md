@@ -1,8 +1,8 @@
 # Formato de exportación v1 (`manifest.json`)
 
-Contrato de T18.1b (`odd/tasks/tlania-debian13/phase-18-migration.md`): lo escribe `tlania-export` (T18.2) en el sistema antiguo y lo lee `tlania-import` (T18.3); el arnés de T18.5 y la restauración de backupengine (T18.4) usan los mismos nombres de ítem. Lo edita solo el orquestador (invariante 1 de la fase). Los ítems, rutas, propietarios y manejadores vienen de [`path-map.tsv`](path-map.tsv); su descripción, de [`state-inventory.md`](state-inventory.md).
+Contrato del formato de exportación: lo escribe `tlania-export` en el sistema antiguo y lo lee `tlania-import`; el arnés de ensayo de la migración y la restauración de backupengine usan los mismos nombres de ítem. Los ítems, rutas, propietarios y manejadores vienen de [`path-map.tsv`](path-map.tsv); su descripción, de [`state-inventory.md`](state-inventory.md).
 
-Una exportación es una **entrada no confiable** para la importación (invariante 3): ningún campo de este archivo autoriza a escribir fuera de la ruta de Debian que da el mapa de rutas para el ítem, y el manifiesto nunca contiene un valor secreto.
+Una exportación es una **entrada no confiable** para la importación: ningún campo de este archivo autoriza a escribir fuera de la ruta de Debian que da el mapa de rutas para el ítem, y el manifiesto nunca contiene un valor secreto.
 
 ## 1. Estructura
 
@@ -70,7 +70,7 @@ Tipos: `int` (entero ≥ 0 salvo que se diga otra cosa), `str`, `bool`, `sha256`
 | `os_id` | `str` | `ID` de `/etc/os-release` (`centos`, `rocky`, `almalinux`, …) |
 | `os_version` | `str` | `VERSION_ID` de `/etc/os-release` |
 | `arch` | `str` | `uname -m` |
-| `names` | `str` | `issabel` si existe `/etc/issabel.conf` y no `/etc/tlania.conf`; si no, `tlania`. Con `issabel` la importación aplica las sentencias de D7/D18 (T18.4); con `tlania`, no |
+| `names` | `str` | `issabel` si existe `/etc/issabel.conf` y no `/etc/tlania.conf`; si no, `tlania`. Con `issabel` la importación aplica las sentencias de migración propias de Issabel (descritas en [`state-inventory.md`](state-inventory.md)); con `tlania`, no |
 
 ### `versions`
 
@@ -145,7 +145,7 @@ Tipos: `int` (entero ≥ 0 salvo que se diga otra cosa), `str`, `bool`, `sha256`
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `packages[].name` | `str` | `%{NAME}` |
-| `packages[].version` | `str` | `%{VERSION}-%{RELEASE}`; la importación fija con él `/var/lib/tlania/modules/<pkg>.version` (paso de esquema de T18.3) y rechaza un origen más nuevo que el destino |
+| `packages[].version` | `str` | `%{VERSION}-%{RELEASE}`; la importación fija con él `/var/lib/tlania/modules/<pkg>.version` (paso de esquema de la importación) y rechaza un origen más nuevo que el destino |
 | `warnings[].code` | `str` | código de la sección 4 |
 | `warnings[].item` | `item` o `null` | ítem afectado |
 | `warnings[].text` | `str` | explicación en inglés para el informe; nunca un secreto |
@@ -341,9 +341,9 @@ c8672fe70b89a8c97f53ed2014c8d181ded4d957c950913c7e29cb19f15e1d08  sqlite/acl.db
 979bf8cbd44a1a7bb16dae7d8f2ee7ec11731a14bbae30e62508b45f8db04f09  sqlite/menu.db
 ```
 
-## 7. Decisiones de T18.1 que fija este contrato
+## 7. Decisiones de diseño que fija este contrato
 
-- **T18.1-D1** El mapa de rutas incluye también las bases de datos (pseudo-ruta `mariadb:<db>`), de modo que la importación decide cada ítem desde un solo archivo; el manejador es `copiar`, `regenerar` o `informar` y no hay un cuarto valor.
-- **T18.1-D2** La exportación toma todos los `/var/www/db/*.db` y todas las bases de datos no del sistema, tengan fila o no, **salvo los ítems `regenerar`**, que nunca traen archivo (regla de coherencia 4) y aparecen en `skipped` con `not-applicable`; lo que no tiene fila se informa (`unknown_sqlite`, `unknown_database`) y nunca se instala. (Aclarado 2026-11-21: la versión anterior decía "todos" sin excepción y contradecía la regla 4; T18.2 siguió la regla 4.)
-- **T18.1-D3** La astdb se exporta por defecto como copia `.backup` de `astdb.sqlite3` (formato `sqlite`) y no como `astdb.txt`: la salida de `database show` rellena claves y valores con espacios (`%-50s: %-25s`) y no se puede invertir sin pérdida; el texto queda solo para un Asterisk sin astdb SQLite. Cambia la casilla de T18.2 "astdb: `asterisk -rx 'database show'` a `astdb.txt` …" y la estructura de T18.1b (`astdb.txt` → `astdb/astdb.sqlite3`).
-- **T18.1-D4** Los informes `report/etc-asterisk.txt` y `report/config-leftovers.txt` se añaden a la lista de la fase; `warnings`, `skipped`, `reports`, `item`, `content_bytes`, `source.family`, `versions.gui_package` y `databases[].character_set/collation` se añaden a los campos de la fase.
+- El mapa de rutas incluye también las bases de datos (pseudo-ruta `mariadb:<db>`), de modo que la importación decide cada ítem desde un solo archivo; el manejador es `copiar`, `regenerar` o `informar` y no hay un cuarto valor.
+- La exportación toma todos los `/var/www/db/*.db` y todas las bases de datos no del sistema, tengan fila o no, **salvo los ítems `regenerar`**, que nunca traen archivo (regla de coherencia 4) y aparecen en `skipped` con `not-applicable`; lo que no tiene fila se informa (`unknown_sqlite`, `unknown_database`) y nunca se instala. (Aclarado el 2026-11-21: una versión anterior de este contrato decía "todos" sin excepción y contradecía la regla 4; la exportación sigue la regla 4.)
+- La astdb se exporta por defecto como copia `.backup` de `astdb.sqlite3` (formato `sqlite`) y no como `astdb.txt`: la salida de `database show` rellena claves y valores con espacios (`%-50s: %-25s`) y no se puede invertir sin pérdida; el texto queda solo para un Asterisk sin astdb SQLite. Por eso la estructura usa `astdb/astdb.sqlite3` y no `astdb.txt`.
+- Los informes `report/etc-asterisk.txt` y `report/config-leftovers.txt` forman parte del formato, igual que los campos `warnings`, `skipped`, `reports`, `item`, `content_bytes`, `source.family`, `versions.gui_package` y `databases[].character_set/collation`.

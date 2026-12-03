@@ -1,14 +1,16 @@
-# Auditoría previa a la publicación 0.1.0-alpha (T20.5a y T20.5b)
+# Auditoría previa a la publicación 0.1.0-alpha (secretos, datos personales y del laboratorio)
 
-Tareas T20.5a (secretos) y T20.5b (datos personales y del laboratorio) del plan
-`odd/tasks/tlania-debian13/phase-20-publication.md`. Fecha: 2026-11-23. Alcance: los 23 repositorios
+Auditoría de secretos y de datos personales y del laboratorio previa a la publicación. Fecha: 2026-11-23. Alcance: los 23 repositorios
 de la organización `tlaniapbx` (los 22 de la distribución más `tlania-sounds-es-mx`). Este informe solo
 analiza: no aplica marcadores de posición, no borra referencias y no reescribe el historial; esas
-acciones son de T20.5c, después de la decisión.
+acciones se hacen después de la decisión sobre cada referencia.
 
 Ningún valor aparece en claro. Los secretos se muestran como `REDACTED` (gitleaks `--redact`) o por su
 forma (`<HEX40>`); los datos personales y del laboratorio, como el marcador de posición propuesto o con
 una máscara que conserva los dos primeros y los dos últimos caracteres.
+
+Las rutas `odd/**` que aparecen como ubicación de hallazgos son los documentos de seguimiento del
+proyecto dentro de tlania-distro; se citan por ser el lugar donde está el valor encontrado.
 
 ## Método (repetible)
 
@@ -34,7 +36,7 @@ una máscara que conserva los dos primeros y los dos últimos caracteres.
      archivo de permitidos (`--allow`), uno por valor.
 5. Origen de cada hallazgo: un valor cuya primera aparición en el historial viene de un commit de
    upstream (autor y confirmador ajenos al proyecto) se clasifica como «upstream», ya público en
-   IssabelFoundation; el resto es «propio». Las tablas de T20.5b cuentan solo valores propios.
+   IssabelFoundation; el resto es «propio». Las tablas de datos personales cuentan solo valores propios.
 6. Metadatos de los commits: `git log --all --format='%an <%ae>%n%cn <%ce>' | sort -u`.
 7. Binarios y capturas añadidos en el historial:
    `git log --all --diff-filter=A --name-only` filtrado por
@@ -43,7 +45,7 @@ una máscara que conserva los dos primeros y los dos últimos caracteres.
 ## Inventario de referencias (alcance)
 
 No hay `refs/pull/*` en ningún repositorio (sin pull requests) ni la etiqueta `main-before-debian13`
-que cita T20.5c. Existe además la etiqueta `main-before-rename`, que la lista de T20.5c no nombra.
+que cita la decisión sobre referencias. Existe además la etiqueta `main-before-rename`, que esa decisión no nombra.
 
 | Repositorio | Ramas | Etiquetas | Rama por defecto |
 |---|---|---|---|
@@ -58,7 +60,7 @@ Total: 339 líneas de `ls-remote` (incluidas `HEAD` y las `^{}` de las etiquetas
 por repositorio con su commit están en el directorio de trabajo de la auditoría (fuera de todo
 repositorio) y se pueden regenerar con el paso 1.
 
-## T20.5a Secretos
+## Secretos
 
 ### Resultado de gitleaks por repositorio
 
@@ -111,14 +113,14 @@ Comprobaciones adicionales (solo recuentos, sin imprimir valores):
 - Los valores reales del token de la API de Proxmox, de la contraseña SSH del anfitrión del laboratorio,
   del token de la organización y de los tokens de GitHub del entorno se buscaron literalmente en
   `git log --all -p` de los 23 espejos: 0 apariciones.
-- Marcadores `BEGIN ... PRIVATE KEY` en el historial: tlania-distro (6, texto del plan que menciona la
+- Marcadores `BEGIN ... PRIVATE KEY` en el historial: tlania-distro (6, texto de los documentos de seguimiento que menciona la
   comprobación) y tlania-security (2, `tests/helpers_privileged_test.php`, cuerpos ficticios
   `DEFAULTKEY`/`LEKEY`). Ninguna clave real.
 
 ### Lista de permitidos del `.gitleaks.toml`
 
 Releída entrada por entrada: todas siguen siendo fixtures, ejemplos o código de terceros minificado.
-Cambios necesarios para que T20.5a dé salida 0 en todos los repositorios (los aplica quien mantenga el
+Cambios necesarios para que la comprobación de secretos dé salida 0 en todos los repositorios (los aplica quien mantenga el
 archivo, igual en los 23 repositorios):
 
 1. Añadir la ruta renombrada `setup/usr/share/tlania/endpoint-classes/tpl/` junto a la antigua.
@@ -163,14 +165,14 @@ archivo, igual en los 23 repositorios):
   mismo script sobre los registros descargados.
 - Las descripciones (`Tlania PBX distribution (Debian 13): <repo>` y la de tlania-sounds-es-mx) se leyeron con la API: sin datos personales.
 
-## T20.5b Datos personales y del laboratorio
+## Datos personales y del laboratorio
 
 ### Metadatos de los commits
 
 | Identidad | Uso | Disposición propuesta |
 |---|---|---|
 | `<persona> <taniapbx@gmail.com>` | identidad del proyecto; 14-180 campos por repositorio | Pública: es la identidad prevista |
-| `<persona> <ev***@<dominio-institucional>>` y `Ev***rt <ev***@<dominio-institucional>>` | correo institucional personal en autor/confirmador de 22 repositorios (todos menos tlania-sounds-es-mx): 24-648 campos por repositorio | **Decisión del usuario**: no se puede quitar sin reescribir el historial (A4 lo conserva). Opciones: aceptarlo como público, o mantener privadas las referencias con esos commits (todas salvo `tlania-sounds-es-mx`) |
+| `<persona> <ev***@<dominio-institucional>>` y `Ev***rt <ev***@<dominio-institucional>>` | correo institucional personal en autor/confirmador de 22 repositorios (todos menos tlania-sounds-es-mx): 24-648 campos por repositorio | **Decisión del usuario**: no se puede quitar sin reescribir el historial (la decisión de conservar los 22 repositorios existentes con su historial lo mantiene). Opciones: aceptarlo como público, o mantener privadas las referencias con esos commits (todas salvo `tlania-sounds-es-mx`) |
 | `GitHub <noreply@github.com>` | fusiones de la interfaz web | Permitida |
 | Autores de upstream (IssabelFoundation y colaboradores, 40 identidades, entre ellas `root@<host>` de máquinas de upstream) | historial heredado | Permitida: ya publicada por upstream |
 
@@ -217,7 +219,7 @@ Los 14257 hallazgos de upstream de tlania-framework son casi todos números de
 
 | # | Hallazgo | Dónde (punta / historial) | Disposición propuesta |
 |---|---|---|---|
-| P1 | Dos números de teléfono reales (celulares, lada de México), citados en la evidencia del `git filter-repo --replace-text` que los quitó de tlaniaPBX | tlania-distro `odd/tasks/tlania-distro/phase-01-governance-repos.md:51`: puntas de `main`, `bridge-tests`, `el10-final`, `el10-bridge-final` (3 líneas en el historial). En tlaniaPBX ya no aparecen en ninguna referencia ni en el historial | **Positivo verdadero.** Sustituir por `<phone>` en la punta; como las etiquetas congeladas y el historial lo conservan, decidir en T20.5c: mantener privadas `el10-final` y `el10-bridge-final` de tlania-distro, o aceptar la reescritura (llevar al usuario) |
+| P1 | Dos números de teléfono reales (celulares, lada de México), citados en la evidencia del `git filter-repo --replace-text` que los quitó de tlaniaPBX | tlania-distro `odd/tasks/tlania-distro/phase-01-governance-repos.md:51`: puntas de `main`, `bridge-tests`, `el10-final`, `el10-bridge-final` (3 líneas en el historial). En tlaniaPBX ya no aparecen en ninguna referencia ni en el historial | **Positivo verdadero.** Sustituir por `<phone>` en la punta; como las etiquetas congeladas y el historial lo conservan, decidir en la disposición por referencia: mantener privadas `el10-final` y `el10-bridge-final` de tlania-distro, o aceptar la reescritura (llevar al usuario) |
 | P2 | Nombre completo y correo institucional personal en `debian/changelog` (firma de entradas antiguas), `*.spec` (`%changelog`), `README.md`, `NOTICE`, `LEGAL.md`, `debian/copyright` | puntas de todas las ramas de 22 repositorios (en `debian13` solo `debian/changelog`; en `main` y etiquetas también `README.md` y `.spec`) | El nombre como titular del copyright y mantenedor: permitido (identidad del proyecto). El correo institucional: sustituir por `taniapbx@gmail.com` en las puntas; en `debian/changelog` reescribir las firmas antiguas es aceptable antes de la primera publicación. Historial y etiquetas: mismo caso que los metadatos |
 | P3 | Login personal de GitHub en `git@github.com:<login>/...` (`.github/workflows/el10.yml`), en la UID de la clave de firma (`docs/release/key-rotation.md`, URL del repositorio personal) y en la evidencia de los planes | ramas `issabel-bridge`, `main`, etiquetas EL; tlania-distro `main` | Workflows EL: permitido en referencias congeladas (historia), sustituir en puntas activas. UID de la clave: la clave pública lleva una URL del login personal; para cambiarla hace falta añadir una UID nueva y revocar la antigua (procedimiento de `key-rotation.md`); decisión del usuario |
 | L1 | Direcciones del laboratorio: PBX de producción, pasarela GXW4104, teléfono Grandstream, VM de referencia retirada, VM de laboratorio y dirección NAT de la VPN | tlania-distro puntas (`docs/proxmox-lab.md`, `docs/baseline/**`, `odd/tasks/**`, `lab/README.md`, `docs/debian13-asterisk23-proposal.md`); tlaniaPBX puntas (`docs/modernization/install-el10/**`, `docs/modernization/*.md`, y la dirección de la pasarela como valor de prueba en `framework/tests/pjsip_trunk_port_test.php`); tlania-security en `main`, `issabel-bridge` y las etiquetas EL (`tests/fw_nft_test.php`: la dirección de la VM de referencia usada como valor de prueba; en `debian13` ya no está) | Sustituir en las puntas por `<production-pbx>`, `<gateway>`, `<phone>`, `<reference-vm>`, `<lab-vm-N>`. Historial: son direcciones privadas RFC 1918, no enrutables; propuesta: publicar el historial y las etiquetas con motivo escrito («direcciones privadas de un laboratorio, sin servicio expuesto») salvo que el usuario prefiera mantener privadas las etiquetas EL |
@@ -227,7 +229,7 @@ Los 14257 hallazgos de upstream de tlania-framework son casi todos números de
 | F1 | Teléfonos en fixtures y pruebas (prefijos 555, 123456…, códigos de país con secuencias ficticias, DID `00…` de las baterías SIPp) | tlania-framework, tlania-reports, tlaniaPBX, tlania-system, tlania-security, tlania-geoip, tlania-config_helpers, tlania-prosody-auth, tlania-release, tlania-email_admin | Permitidos (fixture): revisados a mano, ninguno es un número real |
 | F2 | Números largos que no son teléfonos (ID de ejecuciones de GitHub, tamaños en bytes, PID, iteraciones, datos de GeoLite, campos SDP `o=`, hashes cortos) | sobre todo tlania-distro `odd/**`, `docs/**` y tlania-framework | Falsos positivos del patrón de teléfono |
 | F3 | Credenciales literales en fixtures: secreto AMI del stack docker de pruebas (puertos solo en 127.0.0.1), contraseñas de las baterías SIPp y de las pruebas web, valores por defecto de upstream en `ami.py` y `Cisco.py` de endpointconfig2, ejemplo en un comentario de `tlaniaPBX.spec` | tlania-distro `docker/**`, tlaniaPBX `tests/**`, endpointconfig2, tlania-framework `tests/deb_root_safety_test.sh` | Permitidos (fixture o valor por defecto documentado de upstream); ninguno da acceso a un sistema real |
-| F4 | Correos propios no personales: autores de bibliotecas incluidas (Smarty, TCPDF, PEAR, parches de dahdi, `debian/copyright`), direcciones de prueba en tests, el destinatario de una consulta a AlmaLinux en `docs/installer/almalinux-question.md`, la dirección de un `composer.lock` | varios | Permitidos: datos públicos de terceros o direcciones de prueba |
+| F4 | Correos propios no personales: autores de bibliotecas incluidas (Smarty, TCPDF, PEAR, parches de dahdi, `debian/copyright`), direcciones de prueba en tests, el destinatario de una consulta a AlmaLinux en `docs/installer/almalinux-question.md` (archivo eliminado de `main`; se recupera de la etiqueta `el10-final`), la dirección de un `composer.lock` | varios | Permitidos: datos públicos de terceros o direcciones de prueba |
 | F5 | Rutas `/home/ci`, `/home/runner`, rutas de compilación de terceros dentro de parches | `.github/ci/deb13.sh`, parches de dahdi | Permitidas (usuario de CI, terceros); ya excluidas por el script |
 
 ### Binarios y contenido capturado
@@ -240,20 +242,20 @@ Los 14257 hallazgos de upstream de tlania-framework son casi todos números de
   no hubo revisión visual que hacer.
 - El resto (unos 2 000 de los 2 966 archivos listados) son recursos de upstream ya públicos.
 
-### Revisión archivo por archivo pedida por el plan
+### Revisión archivo por archivo de los directorios capturados
 
 | Directorio | Resultado |
 |---|---|
 | tlania-distro `docs/baseline/vm-2026-11/` | Direcciones del laboratorio (L1), identificador de entidad (L4), listas de paquetes y unidades sin datos personales |
 | tlania-distro `docs/baseline/static-analysis/` | Rutas `/home/<usuario>` en `scripts/*.py`/`*.sh` (L3) |
 | tlania-distro `docs/proxmox-lab.md` | L2 y L3 en casi cada línea de la tabla del anfitrión: sustituir el documento entero por marcadores |
-| tlania-distro `docs/installer/almalinux-question.md` | Correo público de un tercero (F4) y rutas locales (L3) |
+| tlania-distro `docs/installer/almalinux-question.md` (eliminado de `main`; se recupera de la etiqueta `el10-final`) | Correo público de un tercero (F4) y rutas locales (L3) |
 | tlania-distro `docs/research/` | Sin hallazgos propios fuera de F2 |
 | tlaniaPBX `docs/modernization/` | L1 (11-troncal-gxw410x.md, 12-pruebas-modulos.md), L3 (README.md, TEST_RESULTS.md), L4 |
 | tlaniaPBX `tests/real-server/` | Valores por defecto con marcadores (`[local_ip]`); números SDP y de lista negra ficticios (F1/F2) |
 | tlania-packetbl, tlania-security | packetbl: sin hallazgos propios. security: la dirección de laboratorio de `tests/fw_nft_test.php` solo en el historial y en las referencias EL (L1); el resto, fixtures |
 
-## Entradas de la decisión T20.5c (valores distintos propios por referencia)
+## Entradas de la decisión por referencia (valores distintos propios por referencia)
 
 `punta` = valores en la punta de la referencia; `solo hist.` = valores alcanzables desde la referencia
 que ya no están en su punta. Solo se listan las categorías que no son F1-F5 (las que piden marcador o
@@ -271,7 +273,7 @@ commit (tabla de identidades) afecta a todas las referencias de 22 repositorios.
 | tlania-security | `main`, `tlania`, `issabel-bridge`, `el10-final`, `el10-bridge-final`, `main-before-rename`, `pre-rename`, `pre-rename-packaged` | P2, L1 1 (valor de prueba) | — | Publicar con motivo o cambiar el valor en las ramas activas |
 | 20 repositorios restantes | todas | P2 (y P3 en `issabel-bridge`/`main` con workflows EL) | P2 (firma antigua) | Sustituir el correo en las puntas activas; las etiquetas congeladas quedan como están si el usuario acepta P2 |
 
-## Pendiente para T20.5c y para el cierre de T20.5a/b
+## Pendiente para la decisión por referencia y para el cierre de la auditoría
 
 1. Decisión del usuario sobre P1 (teléfonos reales en tlania-distro, 4 referencias) y sobre el correo
    institucional en los metadatos de 22 repositorios (P2, sin reescritura no se puede quitar).

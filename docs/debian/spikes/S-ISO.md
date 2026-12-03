@@ -1,10 +1,10 @@
-# S-ISO — Remaster xorriso del netinst oficial con pool firmado en el disco e instalación offline (D34)
+# ISO: remaster xorriso del netinst oficial con pool firmado en el disco e instalación offline
 
 ## Estado
-**Hecho (2026-11-21).** D34 confirmada con un ajuste de implementación (pool como tar opacos).
+**Hecho (2026-11-21).** Queda confirmada la decisión de remasterizar la netinst, con un ajuste de implementación (pool como tar opacos).
 La ISO `tlania-0.1.0-alpha.1-amd64.iso` (remaster `xorriso -boot_image any replay` del netinst
 13.8.0, shim/GRUB/kernel/`efi.img` idénticos byte a byte, pool firmado SHA-512 con la clave
-RSA-4096 de S-KEY, preseed embebida) instala sin red y sin ningún diálogo en QEMU local en los tres
+RSA-4096 de la prueba de la clave de firma (`S-KEY.md`), preseed embebida) instala sin red y sin ningún diálogo en QEMU local en los tres
 modos, BIOS/SeaBIOS, UEFI/OVMF y UEFI + Secure Boot (varstore de Debian con claves de Microsoft),
 y cada sistema arranca hasta un login en serie con la verificación del pool en `rc=0`. Hubo tres
 atascos reales de d-i (netcfg, `apt-cdrom`, `apt-get update` con cdrom activo), todos con causa
@@ -16,7 +16,7 @@ control).
 
 ## Pregunta
 ¿Se puede remasterizar el netinst oficial de Debian 13.8.0 con `xorriso` (shim, GRUB y kernel
-firmados intactos), añadir un pool apt firmado con la clave de Tlania (S-KEY) y una preseed, e
+firmados intactos), añadir un pool apt firmado con la clave de Tlania (ver `S-KEY.md`) y una preseed, e
 instalar **sin red** en QEMU en los tres modos de firmware (BIOS/SeaBIOS, UEFI/OVMF y UEFI con
 Secure Boot), terminando en un sistema arrancado que instala desde el pool del disco? ¿Afecta el
 bug #1110957 de d-i a este flujo y cómo se maneja?
@@ -26,7 +26,7 @@ Todo en el host de desarrollo; evidencia temporal en `<home>/d13/iso-spike/`
 (`dl/`, `work/`, `out/`, `logs/`, `vm/`, `run/`). Nada toca Proxmox ni la VM retirada
 <reference-vm>.
 
-Archivos del spike (en `tlania-distro`, sin commit):
+Archivos de la prueba (en `tlania-distro`, sin commit):
 
 | Archivo | Función |
 |---|---|
@@ -35,7 +35,7 @@ Archivos del spike (en `tlania-distro`, sin commit):
 | `iso/deb13/iso-late.sh` | Script `in-target` del `late_command`: keyring, fuentes del pool, instalación offline, unidad de verificación |
 | `iso/deb13/grub.cfg`, `iso/deb13/isolinux.cfg` | Menús de arranque UEFI y BIOS (solo módulos integrados; consola serie) |
 | `iso/deb13/qemu-install-test.sh` | Driver de instalación/arranque en QEMU local (`bios|uefi|sb` × `install|boot`) |
-| `iso/deb13/packages.tsv` | Nota de clausura: 36 paquetes en el disco |
+| `iso/deb13/packages.tsv` | Nota de cierre: 36 paquetes en el disco |
 | `lab/preseed/lab-late.sh` | Convenciones de laboratorio (consola serie en GRUB, ssh solo con clave) |
 
 Pasos de `build-remaster-iso.sh`:
@@ -43,12 +43,12 @@ Pasos de `build-remaster-iso.sh`:
 1. Verifica el netinst: `sha512sum -c` contra `SHA512SUMS` y `gpgv` de `SHA512SUMS.sign` con la
    clave de CD de Debian `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` (extraída de
    `debian-keyring` dentro del contenedor de herramientas).
-2. Clausura congelada: `apt-get install --download-only` de `openssh-server qemu-guest-agent gpgv`
+2. Cierre congelado: `apt-get install --download-only` de `openssh-server qemu-guest-agent gpgv`
    en un contenedor `debian:13` limpio (35 `.deb`).
-3. Dos repositorios (D43, dos Origins): `Tlania` (suite `tlania-13`, `tlania-hello_5.0.0.1`) y
-   `Tlania-ISO-Debian` (suite `trixie-13.8.0`, la clausura), con `dpkg-scanpackages` +
+3. Dos repositorios (con dos Origins distintos, para poder fijar prioridades por origen): `Tlania` (suite `tlania-13`, `tlania-hello_5.0.0.1`) y
+   `Tlania-ISO-Debian` (suite `trixie-13.8.0`, el cierre), con `dpkg-scanpackages` +
    `apt-ftparchive release`.
-4. Firma en el host con la clave RSA-4096 existente (método S-KEY): `--digest-algo SHA512`,
+4. Firma en el host con la clave RSA-4096 existente (método de `S-KEY.md`): `--digest-algo SHA512`,
    `InRelease` (clearsign) + `Release.gpg` (separada); `GNUPGHOME` temporal borrado al salir;
    ningún material secreto entra en un contenedor ni en argv.
 5. Añade al initrd (cpio concatenado) `preseed.cfg` (con hash aleatorio de contraseña root por
@@ -118,7 +118,7 @@ packages.tsv: 36 entries
 ```
 SHA-512 de la ISO final (806 682 624 bytes):
 `155cd93a2c1cfcdf9dbce1d32966cd1eb623fc78dbad0b3b74f3cd7c0b5967b5167b73462ef74fc3afa0494c0638a0eda8ad2396dc9355427deab81f48c2cf97`.
-La clausura: 1 paquete en `Tlania` y 35 en `Tlania-ISO-Debian`; 32 de ellos ya están en el
+El cierre: 1 paquete en `Tlania` y 35 en `Tlania-ISO-Debian`; 32 de ellos ya están en el
 netinst, 3 no (`libnuma1`, `liburing2`, `qemu-guest-agent`).
 
 ### Atasco 1: netcfg sin interfaces (`logs/bios-install.stall-attempt1.log`)
@@ -134,7 +134,7 @@ Causa raíz: sin dispositivo de red netcfg plantea `netcfg/no_interfaces`, una p
 error que d-i muestra siempre, con cualquier prioridad; `netcfg/dhcp_options` no llega a usarse
 porque solo aplica cuando existe una interfaz. Corrección: `d-i netcfg/enable boolean false`
 (netcfg 1.197). Consecuencia: netcfg ya no escribe `/etc/hostname`; lo pone `iso-late.sh`
-(`tlania`). La red del sistema instalado es asunto de la Fase 17 (D29).
+(`tlania`). La red del sistema instalado la resuelve el instalador de producción (NetworkManager, ver `S-NET.md`).
 
 ### Atasco 2: `apt-setup/cdrom/failed` (`logs/bios-install.attempt2-apt-cdrom-dialog.log`)
 Con los dos repositorios firmados copiados como árboles `dists/` dentro de `/pool/` del medio:
@@ -198,7 +198,7 @@ Corrección en la raíz:
 - `iso-late.sh` comenta las entradas cdrom antes de `apt-get update`, igual que hará
   `10apt-cdrom-setup` con `apt-setup/disable-cdrom-entries=true` (sed idempotente):
   `sed -i 's/^\(deb\(-src\)\{0,1\} cdrom:\)/#\1/' /etc/apt/sources.list`. El sistema instalado no
-  debe depender del medio (D34).
+  debe depender del medio.
 - `late_command` encadena con `&&`: cualquier fallo hace que preseed muestre «Failed to run
   preseeded command», visible en la consola serie, en vez de un disco roto en silencio.
 
@@ -391,7 +391,7 @@ Cómo se maneja: se mantiene la solución del informante en la preseed
 (`d-i preseed/early_command string rm -f /usr/lib/finish-install.d/08hw-detect`, visible en el
 syslog de cada instalación: `preseed: running preseed command preseed/early_command: rm -f
 /usr/lib/finish-install.d/08hw-detect`). El coste se compensa así: `qemu-guest-agent` está en la
-clausura del pool y lo instala `iso-late.sh`; el microcódigo (`intel-microcode`/`amd64-microcode`,
+cierre del pool y lo instala `iso-late.sh`; el microcódigo (`intel-microcode`/`amd64-microcode`,
 non-free-firmware) no está en el pool y queda como pendiente.
 
 ## Resultado
@@ -402,7 +402,7 @@ non-free-firmware) no está en el pool y queda como pendiente.
 - Instalación totalmente offline (`-nic none`) en BIOS, UEFI y UEFI + SB: sistema base desde el
   propio netinst, 18 paquetes adicionales desde el pool firmado del disco (`Need to get 0 B`
   de red), `apt-get update` contra el pool con `Signed-By` correcto en el sistema arrancado,
-  firmas `gpgv` correctas, pin D43 (`600` para `o=Tlania`) efectivo, login en serie alcanzable.
+  firmas `gpgv` correctas, pin de prioridad `600` para `o=Tlania` efectivo, login en serie alcanzable.
 - Un pool firmado **no** puede ir como árbol `dists/` en el medio: `apt-cdrom` de d-i lo recorre y
   falla con `rc=100`. Como tar opaco extraído en `late_command` funciona.
 - Durante `late_command` la entrada `deb cdrom:` sigue activa y `in-target` no monta el medio:
@@ -417,52 +417,51 @@ non-free-firmware) no está en el pool y queda como pendiente.
   reintentos en una instalación); es un problema del entorno de pruebas, no de la ISO.
 
 ## Decisión
-**D34: confirmada.** ISO = remaster `xorriso` del netinst oficial (shim/GRUB/kernel firmados
-intactos) + pool firmado en el disco con la clausura congelada + preseed; primer arranque
+**Decisión confirmada.** ISO = remaster `xorriso` del netinst oficial (shim/GRUB/kernel firmados
+intactos) + pool firmado en el disco con el cierre congelado + preseed; primer arranque
 totalmente offline; una ISO por versión puntual de Debian; nombre `tlania-0.1.0-alpha.1-amd64.iso`,
-etiqueta `TLANIA-0-1-ALPHA-AMD64`. Precisiones de implementación que la Fase 17 debe heredar:
+etiqueta `TLANIA-0-1-ALPHA-AMD64`. Precisiones de implementación que debe heredar el instalador de producción:
 1. el pool viaja como tar opacos (`/pool/*-pool.tar`) extraídos a `/opt/tlania-iso/` en
    `late_command`, no como árbol `dists/` en el medio;
 2. `late_command` comenta las entradas `deb cdrom:` antes de cualquier `apt-get` y encadena con
    `&&`;
 3. la preseed lleva `netcfg/enable=false` y el resto de claves offline listadas en Resultado;
 4. se mantiene `rm -f /usr/lib/finish-install.d/08hw-detect` en `early_command` (#1110957), con
-   `qemu-guest-agent` en la clausura.
+   `qemu-guest-agent` en el cierre.
 
-## Respuestas para la Fase 17
+## Respuestas para el instalador de producción
 
-Las seis preguntas sobre las que se construye la Fase 17 (criterio de entrada de
-`odd/tasks/tlania-debian13/phase-17-installer.md`). Las dos últimas filas de la tabla no se
-midieron en este spike: las añadió la Fase 17 a partir de su propia implementación (T17.1,
-T17.2) y su registro (L32); las rutas `archivo:línea` son del árbol de `tlania-distro`.
+Las seis preguntas sobre las que se construye el instalador de producción. Las dos últimas filas de la tabla no se
+midieron en esta prueba: se añadieron a partir de la implementación del instalador y de su registro de
+ejecución; las rutas `archivo:línea` son del árbol de `tlania-distro`.
 
 | # | Pregunta | Respuesta | Evidencia |
 |---|---|---|---|
-| 1 | Entrega del preseed: archivo en el CD o anexado a ambos `initrd.gz` | Anexado, sin tocar el initrd del netinst: el spike concatenó un cpio al initrd (Método, paso 5); la producción empaqueta `/preseed.cfg`, `debconf-product.cfg` y los scripts de `/tlania-di/` en un initrd adicional `/tlania/preseed.gz` que las entradas de instalación de texto y gráfica cargan después del suyo (`initrd.gz` y `gtk/initrd.gz` quedan idénticos). La segunda etapa sí es un archivo del CD (`preseed/file=/cdrom/tlania/stage2.cfg`), leído cuando el medio ya está montado. | `iso/build-iso.sh:392-398`; `iso/preseed/boot/grub.cfg:44,49`; `iso/preseed/boot/isolinux.cfg:17,21`; `iso/preseed/preseed.cfg:3-7`; `iso/preseed/stage2.cfg:5` |
+| 1 | Entrega del preseed: archivo en el CD o anexado a ambos `initrd.gz` | Anexado, sin tocar el initrd del netinst: la prueba concatenó un cpio al initrd (Método, paso 5); la producción empaqueta `/preseed.cfg`, `debconf-product.cfg` y los scripts de `/tlania-di/` en un initrd adicional `/tlania/preseed.gz` que las entradas de instalación de texto y gráfica cargan después del suyo (`initrd.gz` y `gtk/initrd.gz` quedan idénticos). La segunda etapa sí es un archivo del CD (`preseed/file=/cdrom/tlania/stage2.cfg`), leído cuando el medio ya está montado. | `iso/build-iso.sh:392-398`; `iso/preseed/boot/grub.cfg:44,49`; `iso/preseed/boot/isolinux.cfg:17,21`; `iso/preseed/preseed.cfg:3-7`; `iso/preseed/stage2.cfg:5` |
 | 2 | Cómo se encuentra un volumen por su etiqueta dentro de d-i | `early.sh` busca primero el enlace `/dev/disk/by-label/TLANIAANS` (lo resuelve con `readlink -f`); si no existe, recorre `/dev/sr*`, `vd*`, `sd*`, `hd*`, `nvme*n*` y `mmcblk*` y compara `blkid -o value -s LABEL` con `TLANIAANS`. Antes carga `isofs` y `vfat` y monta el volumen como ISO 9660 o, si falla, como FAT, en solo lectura. Corre en las dos etapas (`boot` y `cdrom`) porque el dispositivo puede aparecer tarde; un volumen ausente o que no se monta deja la instalación atendida. | `iso/preseed/early.sh:38-51` (búsqueda), `:53-61` (módulos y montaje); `iso/preseed/preseed.cfg:93`; `iso/preseed/stage2.cfg:5` |
 | 3 | Forma de URL de `apt-setup/local0/repository` que se resuelve dentro de `/target` | `file:/var/lib/tlania/pool/tlania tlania-13-testing main` (y `local1`: `file:/var/lib/tlania/pool/debian trixie-tlania-iso main`), con `key` en `file:///cdrom/tlania/tlania-archive-keyring.pgp`. La ruta `file:` es del sistema instalado: el generador `55tlania-pool` (orden 55, antes de `60local`) extrae los tar del medio en `$ROOT/var/lib/tlania/pool` antes de que `60local` añada las fuentes y ejecute `apt-get update` en `/target`. Un árbol `dists/` en el medio no sirve (Atasco 2). | `iso/preseed/preseed.cfg:52-57`; `iso/preseed/55tlania-pool:3-8,14-25`; este documento, Atasco 2 y Decisión, punto 1 |
 | 4 | Tratamiento del bug #1110957 | No se reproduce en QEMU con el medio como CD-ROM; por precaución `early.sh` borra `/usr/lib/finish-install.d/08hw-detect` en las dos etapas, y lo que ese paso habría instalado (agente de invitado, microcódigo) lo instala `in-target.sh` desde el pool. | este documento, sección «Bug #1110957» y Decisión, punto 4; `iso/preseed/early.sh:8-10,30`; `iso/preseed/preseed.cfg:89` |
-| 5 | Si d-i impide el arranque de servicios en `/target` | Sí: dentro de `/target` no arranca ningún servicio durante la instalación (registro de la Fase 17, L32, «d-i blocks service starts in /target»). Consecuencias en el árbol: lo que necesita MariaDB se aplaza al primer arranque (`roundcube/dbconfig-install` en `false`; con el valor por omisión la instalación sin red fallaba con `ERROR 2002`, sin socket de MariaDB, y `pkgsel` salía con 100), y `in-target.sh` solo habilita (`systemctl enable`) las unidades del primer arranque, sin arrancarlas. | `odd/tasks/tlania-debian13/phase-17-installer.md`, `## Log`, L32; `iso/preseed/debconf-product.cfg:10-17`; `iso/late/in-target.sh:164-175` |
+| 5 | Si d-i impide el arranque de servicios en `/target` | Sí: dentro de `/target` no arranca ningún servicio durante la instalación (registro de la implementación del instalador: «d-i blocks service starts in /target»). Consecuencias en el árbol: lo que necesita MariaDB se aplaza al primer arranque (`roundcube/dbconfig-install` en `false`; con el valor por omisión la instalación sin red fallaba con `ERROR 2002`, sin socket de MariaDB, y `pkgsel` salía con 100), y `in-target.sh` solo habilita (`systemctl enable`) las unidades del primer arranque, sin arrancarlas. | registro de la implementación del instalador; `iso/preseed/debconf-product.cfg:10-17`; `iso/late/in-target.sh:164-175` |
 | 6 | Cambio de etiqueta del volumen | Se cambia sin efecto en el arranque: `xorriso -volid` pone `TLANIA-0-1-ALPHA-AMD64` (la ISO de laboratorio, `LAB_VOLID`), la cadena firmada queda idéntica y las instalaciones BIOS, UEFI y UEFI + SB pasaron con la etiqueta nueva; el GRUB del netinst localiza el medio por `/.disk/id`, no por la etiqueta. | este documento, Método paso 6 y «Imagen y firmas» (`Volume id: TLANIA-0-1-ALPHA-AMD64`); `iso/build-iso.sh:81,128,427`; `iso/preseed/boot/grub.cfg:3-4` |
 
 ## Pendientes
-- Fase 17: probar la ISO escrita en un pendrive USB y en hardware real (incluido Hyper-V si se
+- Instalador: probar la ISO escrita en un pendrive USB y en hardware real (incluido Hyper-V si se
   soporta): es el caso en el que `load-install-cd` podría no remontar el medio (#1110957); con ese
   resultado decidir si se puede volver a activar `08hw-detect`.
 - Microcódigo: `intel-microcode`/`amd64-microcode` (non-free-firmware) no están en el pool y, sin
-  `08hw-detect`, no se instalan; decidir si entran en la clausura.
+  `08hw-detect`, no se instalan; decidir si entran en el cierre.
 - Las dos líneas `error: prohibited by secure boot policy.` del GRUB instalado bajo Secure Boot:
   identificar qué intenta cargar (probablemente un módulo o fuente de `/boot/grub` que el GRUB
   firmado no puede cargar) y eliminar la causa en la configuración de GRUB.
-- La red del sistema instalado no se configura (netcfg desactivado): la define la Fase 17 (D29).
+- La red del sistema instalado no se configura (netcfg desactivado): la define el primer arranque (NetworkManager, ver `S-NET.md`).
 - El oneshot de verificación, el autologin en ttyS0 y la contraseña root aleatoria son solo de
-  este spike; no pasan a la ISO de producción.
+  esta prueba; no pasan a la ISO de producción.
 - El cuelgue intermitente de OVMF (2025.02-8+deb13u1 y edk2-ovmf 202608-1) con QEMU 11.1.3/KVM
   en este host (kernel 7.3.4) hace que la matriz BIOS/UEFI/SB de CI necesite reintentos en la
   etapa de firmware o un runner distinto; no se investigó la causa más allá de descartar CPU,
   número de vCPU, RAM y el propio medio (una sonda de 420 s siguió sin salida: es un cuelgue, no
   lentitud).
-- La clausura se resolvió contra `debian:13` del día; reconstruir el pool por versión puntual
-  (riesgo ya anotado en la investigación §6).
+- El cierre se resolvió contra `debian:13` del día; reconstruir el pool por versión puntual
+  (riesgo ya anotado en la investigación, sección 6).
 - La traza de `rebuild*` y la ISO de control (`work/ctl/`) quedan en el área temporal; borrarlas
-  cuando la Fase 17 tenga su propio builder.
+  cuando el instalador de producción tenga su propio proceso de construcción.

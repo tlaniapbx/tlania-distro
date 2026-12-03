@@ -112,7 +112,7 @@ Hoy son seis pasos; cada uno tiene su script.
 | 1. Imágenes de construcción | `docker build -t tlania/deb-build:13 docker/deb-build`; `docker build --target clean -t tlania/base:deb13-clean docker/base-deb13` | herramientas de empaquetado (debhelper, lintian, piuparts, aptly, xorriso) y base de pruebas |
 | 2. Asterisk | `.github/ci/deb13.sh` en `tlania-asterisk` (la compilación más larga) | `.deb` de `tlania-asterisk` |
 | 3. El resto de los paquetes | `make -C docker debs DOCKER="sudo docker" ASTERISK_DEBS=<dir>` (`docker/deb/build-debs.sh`: cada repositorio hermano desde su `HEAD` confirmado) | `docker/deb/repo/` con su índice `Packages` |
-| 4. Prueba en contenedor | `make -C docker deb`, `make up` con `PBX_IMAGE=tlania/pbx:deb13` y `make smoke` ([detalle](../docker/README.md#pila-de-pruebas-sobre-los-deb-t155-tlaniapbxdeb13)) | la central completa instalada con un solo `apt-get install` |
+| 4. Prueba en contenedor | `make -C docker deb`, `make up` con `PBX_IMAGE=tlania/pbx:deb13` y `make smoke` ([detalle](../docker/README.md#pila-de-pruebas-sobre-los-deb)) | la central completa instalada con un solo `apt-get install` |
 | 5. ISO | `iso/build-iso.sh --repo <dir> --out <dir> --keys <dir> --netinst <netinst de Debian 13>` ([detalle](../iso/README.md)) | ISO, `SHA256SUMS` firmado, `packages.tsv`, `SOURCES.md`, SBOM |
 | 6. Instalación de prueba | `lab/iso-answers.sh` y `lab/qemu-iso-install.sh --iso <iso> --firmware bios\|uefi\|uefi-sb --stages "checks pages funca funcb battery"` ([detalle](../lab/README.md)) | instalación desatendida en QEMU con sus baterías |
 

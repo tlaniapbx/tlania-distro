@@ -1,9 +1,9 @@
-# S-NET: NetworkManager toma el control de la interfaz principal en una instalación de servidor con d-i (D29)
+# Red: NetworkManager toma el control de la interfaz principal en una instalación de servidor con d-i
 
 ## Estado
 **Ejecutado el 2026-11-21** en la VM de laboratorio 201 (Debian 13.8 netinst, pila por defecto de
 d-i, snapshot `clean`). Todos los pasos de abajo se ejecutaron tal como están escritos, más un paso
-adicional que el spike descubrió que era necesario (`systemctl restart NetworkManager`). Después, la
+adicional que esta prueba descubrió que era necesario (`systemctl restart NetworkManager`). Después, la
 VM 201 se revirtió a `clean` y se reinició; verificado: `network-manager` ausente, stanza de ifupdown
 restaurada.
 
@@ -31,7 +31,7 @@ para que una pérdida del enlace no pudiera cortar la sesión.
 ## Salida observada
 Las direcciones del invitado están enmascaradas (`<ip>`, `<ipv6>`, `<gw>`).
 
-1. Pila por defecto de la instalación con d-i (solo la tarea `ssh-server`):
+1. Pila por defecto de la instalación con d-i (solo el grupo de paquetes `ssh-server` de tasksel):
 
 ```
 $ cat /etc/network/interfaces; ls /etc/network/interfaces.d /etc/netplan 2>&1
@@ -147,7 +147,7 @@ ejecutar el `connection add` de netconfig (o dejar que se ejecute la primera vez
 y reiniciar NetworkManager.
 
 ## Decisión
-D29 **confirmada** (2026-11-21): NetworkManager como capa de red, con la entrada de ifupdown de d-i
+Decisión **confirmada** (2026-11-21): NetworkManager como capa de red, con la entrada de ifupdown de d-i
 de la interfaz principal traspasada en el primer arranque. Ajuste derivado de la observación: el paso
 de traspaso debe reiniciar el servicio NetworkManager (reload/`device set managed` no bastan en
 1.52.1), y se mantiene `[ifupdown] managed=false`.
