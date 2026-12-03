@@ -346,7 +346,7 @@ hit "voicemail: listen popup" "200" "$VM&action=display_record&ext=7902&name=msg
 hit "voicemail: download" "200" "$VM&action=download&ext=7902&name=msg0000&rawmode=yes"
 check "voicemail: download identical" cmp -s $W/p.html /var/spool/asterisk/voicemail/default/7902/INBOX/msg0000.wav
 hit "voicemail: bad message name" "404" "$VM&action=download&ext=7901&name=../../x&rawmode=yes"
-DT=$(date +'%d %b %Y')
+DT=$(LC_ALL=C date +'%d %b %Y')  # the date pickers send English month names; the guest locale is es_MX ("dic")
 hit "voicemail: date filter today" "200" "$VM" --data-urlencode "date_start=$DT" --data-urlencode "date_end=$DT" --data filter=Show; check "voicemail: today shows both" test "$(grep -c 5550100 $W/p.html)" = 2
 hit "voicemail: date filter 2020" "200" "$VM" --data-urlencode "date_start=01 Jan 2020" --data-urlencode "date_end=02 Jan 2020" --data filter=Show; check "voicemail: 2020 shows none" test "$(grep -c 5550100 $W/p.html)" = 0
 J=$UJ
@@ -544,7 +544,7 @@ check "betachannel: repository files unchanged" bash -c "[ -s $W/repos.md5 ] && 
 TC="$base/index.php?menu=time_config"
 hit "time_config: form" "200" "$TC"
 TZ0=$(timedatectl show -p Timezone --value); NTP0=$(timedatectl show -p NTP --value)
-hit "time_config: save current zone, clock untouched" "200" "$TC" --data-urlencode "date=$(date +'%d %b %Y')" --data "ServerDate_Hour=$(date +%H)&ServerDate_Minute=$(date +%M)&ServerDate_Second=$(date +%S)&TimeZone=$TZ0&configurar_hora=0&Actualizar=Apply"
+hit "time_config: save current zone, clock untouched" "200" "$TC" --data-urlencode "date=$(LC_ALL=C date +'%d %b %Y')" --data "ServerDate_Hour=$(date +%H)&ServerDate_Minute=$(date +%M)&ServerDate_Second=$(date +%S)&TimeZone=$TZ0&configurar_hora=0&Actualizar=Apply"
 check "time_config: zone and NTP unchanged" test "$(timedatectl show -p Timezone --value)|$(timedatectl show -p NTP --value)" = "$TZ0|$NTP0"
 hit "time_config: invalid date refused" "200" "$TC" --data "date=99+Foo+2026&ServerDate_Hour=1&ServerDate_Minute=1&ServerDate_Second=1&TimeZone=$TZ0&Actualizar=Apply"; check "time_config: invalid date message" has 'Date not valid'
 CU="$base/index.php?menu=currency"
