@@ -1,20 +1,20 @@
 #!/bin/bash
-# qemu-preseed.sh: the test-only preseed of the QEMU target of netinstall/tests/test-netinstall.sh
-# (sourced; tested by netinstall/tests/qemu_preseed_test.sh).
+# qemu-preseed.sh: el preseed solo de prueba del destino QEMU de netinstall/tests/test-netinstall.sh
+# (se carga con source; probado por netinstall/tests/qemu_preseed_test.sh).
 #
 #   netinst_preseed ROOT_HASH SERVER STAMP < lab/preseed/trixie-minimal.cfg > preseed.cfg
 #
-# The lab preseed with ROOT_HASH in place of @ROOT_PASSWORD_HASH@ and its late command replaced
-# by one that fetches root's authorized_keys and lab-late.sh from SERVER (http://HOST:PORT).
-# STAMP is a snapshot.debian.org timestamp (20261123T160000Z): the mirror (trixie,
-# trixie-updates) becomes snapshot.debian.org/archive/debian/STAMP and the security archive
-# snapshot.debian.org/archive/debian-security/STAMP, so every Debian package the installer
-# downloads comes from that one point in time. apt-setup's 91security always writes
-# http://HOST/debian-security (apt-setup 0.198 has no path setting; a snapshot host there is a
-# 404 and a critical "Cannot access repository" dialog that stops the unattended install), so
-# security is taken out of services-select and added as local0 (60local writes the line as
-# given; Debian's archive keyring signs it). STAMP "live" keeps the lab preseed's mirror.
-# Any other STAMP: exit 2, nothing on stdout.
+# El preseed de laboratorio con ROOT_HASH en lugar de @ROOT_PASSWORD_HASH@ y su late command reemplazado
+# por uno que descarga el authorized_keys de root y lab-late.sh desde SERVER (http://HOST:PORT).
+# STAMP es una marca de tiempo de snapshot.debian.org (20261123T160000Z): el espejo (trixie,
+# trixie-updates) pasa a ser snapshot.debian.org/archive/debian/STAMP y el archivo de seguridad
+# snapshot.debian.org/archive/debian-security/STAMP, de modo que todo paquete de Debian que descarga el instalador
+# proviene de ese único punto en el tiempo. 91security de apt-setup siempre escribe
+# http://HOST/debian-security (apt-setup 0.198 no tiene ajuste de ruta; un host de snapshot allí es un
+# 404 y un diálogo crítico "Cannot access repository" que detiene la instalación desatendida), así que
+# la seguridad se saca de services-select y se agrega como local0 (60local escribe la línea tal
+# cual; el llavero de archivo de Debian la firma). STAMP "live" conserva el espejo del preseed de laboratorio.
+# Cualquier otra STAMP: exit 2, nada en stdout.
 netinst_preseed() {
     local hash=$1 src=$2 stamp=$3
     if [ "$stamp" != live ]; then
