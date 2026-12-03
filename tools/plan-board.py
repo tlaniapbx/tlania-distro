@@ -4,23 +4,23 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Plan board for odd/tasks/tlania-debian13.
+"""Tablero del plan de odd/tasks/tlania-debian13.
 
-Counts the checkboxes of every phase file and writes a Markdown board
-(odd/tasks/tlania-debian13/board.md by default; also printed to stdout).
-Counting matches the closure check of phase 20 exactly:
+Cuenta las casillas de cada archivo de fase y escribe un tablero en Markdown
+(odd/tasks/tlania-debian13/board.md por omisión; también se imprime en stdout).
+El conteo coincide exactamente con la verificación de cierre del plan:
   done  = grep -cE '^\\s*- \\[x\\]'      <phase file>
   total = grep -cE '^\\s*- \\[( |x)\\]'  <phase file>
 
-Usage:
+Uso:
   tools/plan-board.py [--plan-dir DIR] [--out FILE] [--update-index [DROWS_FILE]]
 
---plan-dir      directory holding tlania-debian13.md and tlania-debian13/
-                (default: odd/tasks next to this tool)
---out           board file to write (default: <plan-dir>/tlania-debian13/board.md)
---update-index  also rewrite the board rows and the Totals line of the index
-                tlania-debian13.md (previous behaviour of this tool)
-Python 3 stdlib only; output is deterministic (no dates, sorted input).
+--plan-dir      directorio que contiene tlania-debian13.md y tlania-debian13/
+                                (por omisión: odd/tasks junto a esta herramienta)
+--out           archivo de tablero que se escribe (por omisión: <plan-dir>/tlania-debian13/board.md)
+--update-index  reescribe también las filas del tablero y la línea de Totales del índice
+                                tlania-debian13.md (comportamiento anterior de esta herramienta)
+Solo biblioteca estándar de Python 3; la salida es determinista (sin fechas, entrada ordenada).
 """
 import argparse
 import os
@@ -38,14 +38,14 @@ PHASES = [
     ('20', 'phase-20-publication', 'Manual, legal, audits, go public, release', 'inline + doc writers'),
 ]
 
-# Same patterns as the grep -E closure check (\s = [[:space:]]).
+# Mismos patrones que la verificación de cierre con grep -E (\s = [[:space:]]).
 DONE_RE = re.compile(r'^[ \t\n\r\f\v]*- \[x\]')
 BOX_RE = re.compile(r'^[ \t\n\r\f\v]*- \[( |x)\]')
 OPEN_RE = re.compile(r'^[ \t\n\r\f\v]*- \[ \]\s*(.*)$')
 
 
 def count_file(path):
-    """Return (done, total, tasks, open_texts) for one phase file."""
+    """Devuelve (done, total, tasks, open_texts) para un archivo de fase."""
     with open(path, encoding='utf-8') as fh:
         lines = fh.read().split('\n')
     done = total = tasks = 0
@@ -63,7 +63,7 @@ def count_file(path):
 
 
 def phase_files(plan_dir):
-    """Known phases first, then any other phase-*.md found (sorted)."""
+    """Fases conocidas primero, luego cualquier otro phase-*.md encontrado (ordenado)."""
     sub = os.path.join(plan_dir, 'tlania-debian13')
     known = {f for _, f, _, _ in PHASES}
     out = [(n, f, what, route) for n, f, what, route in PHASES
@@ -108,7 +108,7 @@ def build_board(plan_dir):
 
 
 def update_index(plan_dir, results, totals, drows):
-    """Rewrite the board rows and Totals line of tlania-debian13.md."""
+    """Reescribe las filas del tablero y la línea Totals de tlania-debian13.md."""
     idx = os.path.join(plan_dir, 'tlania-debian13.md')
     with open(idx, encoding='utf-8') as fh:
         s = fh.read()

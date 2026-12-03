@@ -57,7 +57,7 @@ hits=$(cd "$d" && grep -rniE 'issabel' iso netinstall 2>/dev/null |
     grep -vE '^iso/lists/component-names\.conf:|^iso/tests/lists_test\.sh:')
 if [ -z "$hits" ]; then ok "no component (pre-rename) name in iso/ and netinstall/"
 else bad "component names outside iso/lists/component-names.conf:"; echo "$hits"; fi
-# la propia correspondencia contiene los nombres de Debian/Tlania: no queda ningún nombre de Issabel en ella
+# la propia correspondencia contiene los nombres de Debian/Tlania: no queda ningún nombre de la plataforma anterior en ella
 hits=$(grep -niE 'issabel' "$d/iso/lists/component-names.conf" | grep -v '^[0-9]*:#')
 if [ -z "$hits" ]; then ok "iso/lists/component-names.conf holds no Issabel name"
 else bad "Issabel names in iso/lists/component-names.conf:"; echo "$hits"; fi

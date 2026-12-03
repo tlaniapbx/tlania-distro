@@ -9,7 +9,7 @@
 #   br_restore_missing FILE    los ids de aserción de tests/migration/gui_restore_target.sh que necesita una
 #                              restauración de Tlania a Tlania y que FILE no tiene como PASS
 #                              (upload restore A1 A3 A4 A5 R8 R16), separados por espacios, vacío cuando están todos;
-#                              informativos aquí: A2 (las 240 filas de ajustes de la línea base de Issabel) y
+#                              informativos aquí: A2 (las 240 filas de ajustes de la línea base de la plataforma anterior) y
 #                              R7 (la contraseña de administrador del respaldo: backupengine conserva las
 #                              credenciales de administrador actuales del destino, be_admin_credentials_read/write)
 #   br_fx107 STAGES-LINE LOG   0 cuando la línea "== stages ...: 02=0 ... 11=N" de la batería tiene la etapa 11
