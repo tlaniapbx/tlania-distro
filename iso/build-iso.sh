@@ -3,87 +3,87 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# build-iso.sh: builds the offline install ISO of Tlania 0.1.0 alpha on Debian 13 (T17.1, D34).
+# build-iso.sh: construye la ISO de instalación sin conexión de Tlania 0.1.0 alpha sobre Debian 13.
 #
 #   iso/build-iso.sh --repo DIR|URL --out DIR --keys DIR --netinst FILE [options]
 #
-#   --repo DIR|URL     Tlania packages: a directory of .deb files (*-dbgsym_* skipped), a
-#                      published tree with dists/tlania-13-testing (T16.2, aptly), or the URL of
-#                      such a tree (http/https, the "/debian" base). Must hold
-#                      tlania-archive-keyring; its key is checked against the pinned fingerprint.
-#   --out DIR          output: tlania-<version>-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
-#                      packages.tsv, netinst-packages.tsv, SOURCES.md, the SPDX SBOM and
-#                      build.log; <version> is the
-#                      product version of the tlania-release package in --repo (0.1.0~alpha3
-#                      -> 0.1.0-alpha.3, the spelling of the release tags)
-#   --keys DIR         signing subkey: tlania-signing-subkey-secret.asc + passphrase.txt. Read
-#                      on the host only (throwaway GNUPGHOME, shredded on exit); never mounted
-#                      into a container, never on a command line.
-#   --netinst FILE     official debian-13.x.y-amd64-netinst.iso; SHA512SUMS and SHA512SUMS.sign
-#                      are read from the same directory
-#   --cd-keyring FILE  keyring holding the Debian CD signing key (default: taken from the
-#                      debian-keyring package, downloaded through apt and verified by it)
-#   --snapshot STAMP   snapshot.debian.org timestamp (YYYYMMDDTHHMMSSZ, UTC, not in the future)
-#                      for the Debian closure (FX-95). Required for a release build (no
-#                      --lab-key): the release passes TLANIA_DEBIAN_SNAPSHOT of iso/lib/iso-build.sh,
-#                      the stamp its rc tag froze. Recorded in build.log, the packages.tsv header,
-#                      SOURCES.md ("Archivo de Debian") and the SBOM (creationInfo.comment).
+#   --repo DIR|URL     Paquetes de Tlania: un directorio de archivos .deb (se omiten los *-dbgsym_*), un
+#                      árbol publicado con dists/tlania-13-testing (aptly), o la URL de
+#                      tal árbol (http/https, la base "/debian"). Debe contener
+#                      tlania-archive-keyring; su llave se verifica contra la huella fijada.
+#   --out DIR          salida: tlania-<version>-amd64.iso, SHA256SUMS, SHA256SUMS.asc,
+#                      packages.tsv, netinst-packages.tsv, SOURCES.md, el SBOM SPDX y
+#                      build.log; <version> es la
+#                      versión del producto del paquete tlania-release en --repo (0.1.0~alpha3
+#                      -> 0.1.0-alpha.3, la grafía de las etiquetas de versión)
+#   --keys DIR         subllave de firma: tlania-signing-subkey-secret.asc + passphrase.txt. Se lee
+#                      solo en el host (GNUPGHOME desechable, destruido al salir); nunca se monta
+#                      en un contenedor ni se pasa en una línea de comandos.
+#   --netinst FILE     debian-13.x.y-amd64-netinst.iso oficial; SHA512SUMS y SHA512SUMS.sign
+#                      se leen del mismo directorio
+#   --cd-keyring FILE  llavero con la llave de firma de Debian CD (por omisión: tomado del
+#                      paquete debian-keyring, descargado con apt y verificado por este)
+#   --snapshot STAMP   marca de tiempo de snapshot.debian.org (YYYYMMDDTHHMMSSZ, UTC, no futura)
+#                      para la cerradura de paquetes de Debian. Obligatoria en una compilación de versión (sin
+#                      --lab-key): la versión usa TLANIA_DEBIAN_SNAPSHOT de iso/lib/iso-build.sh,
+#                      la marca que congeló su etiqueta rc. Se registra en build.log, el encabezado de packages.tsv,
+#                      SOURCES.md ("Archivo de Debian") y el SBOM (creationInfo.comment).
 #   --snapshot-dev-override
-#                      DEVELOPMENT ONLY: a release-mode --snapshot other than TLANIA_DEBIAN_SNAPSHOT
-#                      (refused without it); build.log, packages.tsv, SOURCES.md and the SBOM say
+#                      SOLO DESARROLLO: un --snapshot de modo versión distinto de TLANIA_DEBIAN_SNAPSHOT
+#                      (se rechaza sin esta opción); build.log, packages.tsv, SOURCES.md y el SBOM dicen
 #                      "differs from the rc pin ...: development build, not a release build".
-#   --no-snapshot-dev  DEVELOPMENT ONLY: a release-mode build from the live deb.debian.org; the
-#                      ISO is not reproducible and every record says so. Refused with --snapshot.
-#                      A lab build (--lab-key) may omit --snapshot without it.
-#   --install "PKG..." what the closure must make installable (default "tlania"); a partial
-#                      component set uses a list of the packages that exist, recorded in the
-#                      packages.tsv header
-#   --stage NAME       stop after input | closure | pool | iso (default iso = everything)
-#   --work DIR         work directory, kept between runs as a download cache
-#                      (default <out>/.work)
-#   --tag TAG          release tag written into SOURCES.md (default v<version>)
-#   --no-container     run every step here (tests and CI, inside tlania/deb-build:13)
-#   --lab-key KEYRING  LAB ONLY (T19.1b stage 8): sign with the throwaway key of a from-zero lab
-#                      run instead of the pinned release subkey. KEYRING is its public keyring;
-#                      every uid must say "LAB ONLY" with exactly one address, in .invalid; the key must
-#                      expire within 31 days and have one signing subkey (--keys holds that
-#                      subkey's secret). The disc carries KEYRING instead of the pinned Tlania
-#                      keyring (the tlania-archive-keyring package in --repo is not used for
-#                      verification); the ISO is tlania-<version>-lab-only-amd64.iso, volume
-#                      TLANIA-LAB-ONLY-AMD64, with /LAB-ONLY.txt (also left in --out); in --out the
-#                      lab outputs are lab-only-SHA256SUMS{,.asc}, lab-only-packages.tsv,
+#   --no-snapshot-dev  SOLO DESARROLLO: una compilación de modo versión desde el deb.debian.org en vivo; la
+#                      ISO no es reproducible y cada registro lo indica. Se rechaza con --snapshot.
+#                      Una compilación de laboratorio (--lab-key) puede omitir --snapshot sin ella.
+#   --install "PKG..." lo que la cerradura debe dejar instalable (por omisión "tlania"); un
+#                      conjunto parcial de componentes usa una lista de los paquetes que existen, registrada en el
+#                      encabezado de packages.tsv
+#   --stage NAME       detenerse tras input | closure | pool | iso (por omisión iso = todo)
+#   --work DIR         directorio de trabajo, conservado entre ejecuciones como caché de descargas
+#                      (por omisión <out>/.work)
+#   --tag TAG          etiqueta de versión escrita en SOURCES.md (por omisión v<version>)
+#   --no-container     ejecuta cada paso aquí (pruebas y CI, dentro de tlania/deb-build:13)
+#   --lab-key KEYRING  SOLO LABORATORIO (etapa 8): firma con la llave desechable de una ejecución
+#                      from-zero de laboratorio en lugar de la subllave de versión fijada. KEYRING es su llavero público;
+#                      cada uid debe decir "LAB ONLY" con exactamente una dirección, en .invalid; la llave debe
+#                      caducar dentro de 31 días y tener una subllave de firma (--keys contiene el secreto de esa
+#                      subllave). El disco lleva KEYRING en lugar del llavero fijado de Tlania
+#                      (el paquete tlania-archive-keyring en --repo no se usa para
+#                      la verificación); la ISO es tlania-<version>-lab-only-amd64.iso, volumen
+#                      TLANIA-LAB-ONLY-AMD64, con /LAB-ONLY.txt (también se deja en --out); en --out las
+#                      salidas de laboratorio son lab-only-SHA256SUMS{,.asc}, lab-only-packages.tsv,
 #                      lab-only-netinst-packages.tsv,
-#                      lab-only-SOURCES.md, lab-only-build.log, tlania-lab-keyring.asc, and an
-#                      --out holding release artifacts is refused (a release build likewise
-#                      refuses an --out holding lab artifacts). A keyring holding a pinned release
-#                      key or subkey is refused. Only this option switches it on (no environment
-#                      variable; an empty value is refused), and it is refused when GITHUB_ACTIONS
-#                      is set or CI=true: no workflow can build a lab ISO, no lab ISO is a release.
+#                      lab-only-SOURCES.md, lab-only-build.log, tlania-lab-keyring.asc, y se rechaza un
+#                      --out que contenga artefactos de versión (una compilación de versión también
+#                      rechaza un --out con artefactos de laboratorio). Se rechaza un llavero que contenga
+#                      una llave o subllave de versión fijada. Solo esta opción la activa (sin variable de
+#                      entorno; se rechaza un valor vacío), y se rechaza cuando GITHUB_ACTIONS
+#                      está definida o CI=true: ningún workflow puede compilar una ISO de laboratorio y ninguna ISO de laboratorio es una versión.
 #
-# By default the steps that need Debian tools run in tlania/deb-build:13 (DOCKER="sudo docker"
-# when docker needs sudo; IMAGE to override) as the calling uid, with every path mounted at the
-# same place; signing runs on the host. Steps:
-#  input   netinst: SHA512SUMS signature by the pinned Debian CD key first, then the ISO's
-#          sha512 from that signed file; netinst-packages.tsv from its binary Packages indexes
-#          (FX-91); Tlania keyring fingerprint; Tlania packages collected.
-#  closure apt (unprivileged, empty system) resolves required + important + standard + tasksel
-#          ssh-server + iso/packages/installer-extras.list + --install, with recommends as d-i;
-#          each file's sha256 checked against the signed index; packages.tsv (6 columns,
-#          iso/sbom.sh); any origin other than debian, debian-security, tlania kills the build.
-#  pool    two aptly publications (D43): Tlania (suite tlania-13-testing, Origin Tlania, every
-#          Tlania binary) and the frozen Debian closure (suite trixie-tlania-iso, Origin
-#          Tlania-ISO-Debian); Release signed with SHA-512 (InRelease + Release.gpg); shipped
-#          as tar files (S-ISO: a signed dists/ tree on the medium breaks apt-cdrom).
-#          FX-90: an apt simulation of the install's safe-upgrade (pkgsel) of the netinst's
-#          packages against the signed pools must upgrade every base package the pools carry
-#          in a newer version (security updates), else the build dies naming it.
-#  iso     xorriso -boot_image any replay of the netinst: adds /tlania/ (pools, keyring,
-#          preseed initrd, stage 2), LICENSE, NOTICE, SOURCES.md, packages.tsv,
-#          netinst-packages.tsv; replaces only
-#          boot/grub/grub.cfg, isolinux/isolinux.cfg and md5sum.txt; volume
-#          TLANIA-0-1-ALPHA-AMD64; iso/tests/iso_layout_test.sh as the gate; SHA256SUMS +
-#          SHA256SUMS.asc verified with the public key only.
-# Nothing is written into the repository. A failed run leaves no ISO and no SHA256SUMS in --out.
+# Por omisión los pasos que necesitan herramientas de Debian se ejecutan en tlania/deb-build:13 (DOCKER="sudo docker"
+# cuando docker requiere sudo; IMAGE para cambiarla) con el uid de quien llama, con cada ruta montada en el
+# mismo lugar; la firma se ejecuta en el host. Pasos:
+#  input   netinst: primero la firma de SHA512SUMS con la llave fijada de Debian CD, luego el sha512
+#          de la ISO tomado de ese archivo firmado; netinst-packages.tsv a partir de sus índices Packages binarios;
+#          huella del llavero de Tlania; paquetes de Tlania recopilados.
+#  closure apt (sin privilegios, sistema vacío) resuelve required + important + standard + tasksel
+#          ssh-server + iso/packages/installer-extras.list + --install, con recomendados como d-i;
+#          el sha256 de cada archivo se verifica contra el índice firmado; packages.tsv (6 columnas,
+#          iso/sbom.sh); cualquier origen distinto de debian, debian-security, tlania aborta la compilación.
+#  pool    dos publicaciones aptly: Tlania (suite tlania-13-testing, Origin Tlania, todos los
+#          binarios de Tlania) y la cerradura congelada de Debian (suite trixie-tlania-iso, Origin
+#          Tlania-ISO-Debian); Release firmado con SHA-512 (InRelease + Release.gpg); entregado
+#          como archivos tar (un árbol dists/ firmado en el medio rompe apt-cdrom).
+#          Una simulación de apt del safe-upgrade (pkgsel) de la instalación sobre los paquetes de la netinst
+#          contra los pools firmados debe actualizar todo paquete base que los pools lleven
+#          en una versión más nueva (actualizaciones de seguridad); de lo contrario la compilación termina con error nombrándolo.
+#  iso     reproducción con xorriso -boot_image any de la netinst: agrega /tlania/ (pools, llavero,
+#          initrd del preseed, etapa 2), LICENSE, NOTICE, SOURCES.md, packages.tsv,
+#          netinst-packages.tsv; reemplaza solo
+#          boot/grub/grub.cfg, isolinux/isolinux.cfg y md5sum.txt; volumen
+#          TLANIA-0-1-ALPHA-AMD64; iso/tests/iso_layout_test.sh como compuerta; SHA256SUMS +
+#          SHA256SUMS.asc verificados solo con la llave pública.
+# Nada se escribe en el repositorio. Una ejecución fallida no deja ISO ni SHA256SUMS en --out.
 set -euo pipefail
 self=$(readlink -f "$0")
 here=$(dirname "$self")
@@ -91,11 +91,11 @@ distro=$(dirname "$here")
 # shellcheck source=iso/lib/iso-build.sh
 . "$here/lib/iso-build.sh"
 
-ISO_NAME=''                 # tlania-<version>-amd64.iso, set by product_names (FX-61)
+ISO_NAME=''                 # tlania-<version>-amd64.iso, definido por product_names
 VOLID=TLANIA-0-1-ALPHA-AMD64
-# TLANIA_SUBKEY (the pinned release signing subkey) and TLANIA_KEY_FPR come from iso/lib/iso-build.sh
-SIGN_SUBKEY=$TLANIA_SUBKEY  # the subkey this build signs with: the pin, or the lab key's (--lab-key)
-OUTP=''                     # prefix of SHA256SUMS{,.asc}, packages.tsv, SOURCES.md, build.log in --out
+# TLANIA_SUBKEY (la subllave de firma de versión fijada) y TLANIA_KEY_FPR provienen de iso/lib/iso-build.sh
+SIGN_SUBKEY=$TLANIA_SUBKEY  # la subllave con la que firma esta compilación: la fijada, o la de la llave de laboratorio (--lab-key)
+OUTP=''                     # prefijo de SHA256SUMS{,.asc}, packages.tsv, SOURCES.md, build.log en --out
 IMAGE=${IMAGE:-tlania/deb-build:13}
 DOCKER=${DOCKER:-docker}
 
@@ -120,7 +120,7 @@ while [ $# -gt 0 ]; do
     shift 2
 done
 case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure, pool or iso" ;; esac
-# shellcheck disable=SC2015  # C must run when either test fails
+# shellcheck disable=SC2015  # C debe ejecutarse cuando falle cualquiera de las dos pruebas
 [ -n "$repo" ] && [ -n "$out" ] && [ -n "$netinst" ] || die "--repo, --out and --netinst are required"
 [ -n "$inner" ] || [ "$stage" = input ] || [ "$stage" = closure ] || [ -n "$keys" ] ||
     die "--keys is required for --stage $stage"
@@ -129,16 +129,16 @@ case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure
 if [ "$snapshot_override" = 1 ] && { [ -z "$snapshot" ] || [ "$snapshot" = "$TLANIA_DEBIAN_SNAPSHOT" ]; }; then
     die "--snapshot-dev-override needs a --snapshot other than the rc pin TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT"
 fi
-# FX-95: a release build freezes the Debian closure at a snapshot; the live mirror only on request
+# una compilación de versión congela la cerradura de Debian en un snapshot; el espejo en vivo solo a petición
 if [ -z "$inner" ] && [ -z "$lab_key" ] && [ -z "$snapshot" ] && [ "$no_snapshot_dev" = 0 ]; then
     die "a release build needs --snapshot STAMP (FX-95: the live mirror is not reproducible; the rc's stamp is TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT in iso/lib/iso-build.sh); --no-snapshot-dev builds from the live mirror for development only"
 fi
-# ... and at the rc's snapshot only; another stamp is a development build, said so in every record
+# ... y solo en el snapshot de la rc; otra marca es una compilación de desarrollo, y así se indica en cada registro
 if [ -z "$inner" ] && [ -z "$lab_key" ] && [ -n "$snapshot" ] && [ "$snapshot" != "$TLANIA_DEBIAN_SNAPSHOT" ] &&
         [ "$snapshot_override" = 0 ]; then
     die "--snapshot $snapshot differs from the rc pin TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT (iso/lib/iso-build.sh): a release build uses the pin; --snapshot-dev-override builds another stamp for development only"
 fi
-pin_flag=''  # the pin, passed to the record helpers only by an override build
+pin_flag=''  # el pin, pasado a los auxiliares de registro solo por una compilación con override
 [ "$snapshot_override" = 0 ] || pin_flag=$TLANIA_DEBIAN_SNAPSHOT
 [[ -z $tag || $tag =~ ^[A-Za-z0-9._+-]+$ ]] || die "invalid --tag"
 for p in $install; do [[ $p =~ ^[a-z0-9][a-z0-9+.-]+$ ]] || die "invalid package name in --install: $p"; done
@@ -162,16 +162,16 @@ if [ -n "$lab_key" ]; then
     OUTP=$LAB_OUT_PREFIX
 fi
 W=$work
-POOL=$W/pool             # aptly publications: $POOL/tlania, $POOL/debian
+POOL=$W/pool             # publicaciones de aptly: $POOL/tlania, $POOL/debian
 PUBRING=$W/tlania-archive-keyring.pgp
 
-stage_ge() { # stage_ge NAME: true when the requested --stage includes step NAME
+stage_ge() { # stage_ge NAME: verdadero cuando el --stage solicitado incluye el paso NAME
     local order="input closure pool iso" s
     for s in $order; do [ "$s" = "$1" ] && return 0; [ "$s" = "$stage" ] && return 1; done
 }
 
 ##############################################################################################
-# container steps (run where the Debian tools are: tlania/deb-build:13 or the CI container)
+# pasos de contenedor (se ejecutan donde están las herramientas de Debian: tlania/deb-build:13 o el contenedor de CI)
 
 do_input() {
     step "input: netinst signature and checksum"
@@ -185,7 +185,7 @@ do_input() {
     fi
     verify_netinst "$keyring" "$DEBIAN_CD_FPR" "$sums" "$sig" "$netinst"
     sha512sum < "$netinst" | cut -d' ' -f1 > "$W/netinst.sha512"
-    # FX-91: what d-i can install from the netinst itself (the base system, the kernel)
+    # lo que d-i puede instalar desde la propia netinst (el sistema base, el kernel)
     netinst_list "$netinst" "$(cat "$W/netinst.sha512")" "$W/netinst-dists" "$W/netinst-packages.tsv"
     note "netinst-packages.tsv: $(grep -vc '^#' "$W/netinst-packages.tsv") packages"
 
@@ -193,8 +193,8 @@ do_input() {
     rm -rf "$W/tlania-in" && mkdir -p "$W/tlania-in"
     local f n=0
     if [ -n "$lab_key" ]; then
-        # lab mode: the stage 6 tree is signed by the lab key; the keyring package in it is the
-        # product's (pinned key) and is shipped, but not used to verify anything here
+        # modo lab: el árbol de la etapa 6 está firmado con la llave de laboratorio; el paquete de llavero que contiene
+        # es el del producto (llave fijada) y se incluye, pero aquí no se usa para verificar nada
         lab_keyring_install "$lab_key" "$PUBRING"
         note "LAB ONLY: keyring $lab_key (key $LAB_KEY_FPR) replaces the pinned Tlania keyring"
     fi
@@ -234,8 +234,8 @@ do_input() {
     note "Tlania packages: $(find "$W/tlania-in" -name '*.deb' | wc -l)"
 }
 
-# fetch_cd_key OUT: Debian CD key from the debian-keyring package (apt verifies the package
-# through the archive signature; the pin is checked on the signature itself later).
+# fetch_cd_key OUT: llave de Debian CD del paquete debian-keyring (apt verifica el paquete
+# mediante la firma del archivo; el pin se verifica después sobre la propia firma).
 fetch_cd_key() {
     local r=$W/apt-cdkey
     apt_root_init "$r"
@@ -249,14 +249,14 @@ fetch_cd_key() {
     [ -s "$1" ] || die "Debian CD key $DEBIAN_CD_FPR not in debian-keyring"
 }
 
-# tlania_tree_debs URI DEST: every binary of the signed Tlania suite, fetched and verified by apt.
+# tlania_tree_debs URI DEST: cada binario de la suite firmada de Tlania, descargado y verificado por apt.
 tlania_tree_debs() {
     local r=$W/apt-tlania
     apt_root_init "$r"
     printf 'Types: deb\nURIs: %s\nSuites: %s\nComponents: main\nSigned-By: %s\n' \
         "$1" "$POOL_TLANIA_SUITE" "$PUBRING" > "$r/etc/apt/sources.list.d/tlania.sources"
     APT_CONFIG=$r/apt.conf apt-get -qq update || die "apt-get update of the Tlania tree failed"
-    # shellcheck disable=SC2046 # one word per package name
+    # shellcheck disable=SC2046 # una palabra por nombre de paquete
     (cd "$2" && APT_CONFIG=$r/apt.conf apt-get -qq download $(APT_CONFIG=$r/apt.conf \
         apt-cache dumpavail | sed -n 's/^Package: //p' | sort -u)) ||
         die "downloading the Tlania suite failed"
@@ -267,9 +267,9 @@ do_closure() {
     local r=$W/apt-closure tl_uri base f
     apt_root_init "$r"
     debian_sources "$snapshot" > "$r/etc/apt/sources.list.d/debian.sources"
-    # Tlania side: a local index of exactly the files input collected (a flat --repo
-    # directory is the builder's own input; a signed tree was already verified by apt when
-    # input fetched it). The ISO pool built from them is signed in the pool step.
+    # Lado de Tlania: un índice local con exactamente los archivos que recopiló input (un --repo
+    # de directorio plano es entrada propia del constructor; un árbol firmado ya lo verificó apt cuando
+    # input lo descargó). El pool de la ISO construido con ellos se firma en el paso pool.
     (cd "$W/tlania-in" && dpkg-scanpackages -m . > Packages 2>/dev/null)
     tl_uri=file:$W/tlania-in
     printf 'Types: deb\nURIs: %s\nSuites: ./\nTrusted: yes\n' "$tl_uri" \
@@ -287,13 +287,13 @@ do_closure() {
     base=$(priority_packages "$r")
     [ -n "$base" ] || die "no required/important/standard packages found in the Debian lists"
     : > "$W/closure.uris"
-    # shellcheck disable=SC2046,SC2086 # word lists on purpose
+    # shellcheck disable=SC2046,SC2086 # listas de palabras a propósito
     resolve_set "$r" "$W/closure.uris" $base tasksel tasksel-data task-ssh-server \
         $(list_names "$here/packages/installer-extras.list")
-    # The product is resolved on its own: in one apt run with the base set it cannot replace a
-    # base package it conflicts with (chrony Conflicts time-daemon = systemd-timesyncd of the
-    # standard set), while pkgsel installs it on top of the installed base, where apt does.
-    # shellcheck disable=SC2086
+    # El producto se resuelve por separado: en una sola ejecución de apt con el conjunto base no puede reemplazar un
+    # paquete base con el que entra en conflicto (chrony Conflicts time-daemon = systemd-timesyncd del
+    # conjunto standard), mientras que pkgsel lo instala sobre la base ya instalada, donde apt sí puede.
+    # shellcheck disable=SC2046,SC2086 # listas de palabras a propósito: los nombres de --install y un nombre por línea de dahdi.list
     resolve_set "$r" "$W/closure.uris" $install $(list_names "$here/packages/dahdi.list")
     while read -r alt; do
         # shellcheck disable=SC2086
@@ -336,7 +336,7 @@ do_closure() {
             [ "$origin" = tlania ] && continue
             deb_row "$origin" "$W/debs/$file"
         done < "$W/closure.origins" | LC_ALL=C sort
-        # every Tlania binary is on the disc, pulled in or not
+        # cada binario de Tlania está en el disco, haya sido arrastrado como dependencia o no
         for f in "$W"/tlania-in/*.deb; do deb_row tlania "$f"; done | LC_ALL=C sort
     } > "$W/packages.tsv.new"
     mv "$W/packages.tsv.new" "$W/packages.tsv"
@@ -460,7 +460,7 @@ do_iso() {
         die "layout gate failed"
 }
 
-# names(): ISO_NAME and the default --tag from the collected tlania-release (after input)
+# names(): ISO_NAME y el --tag por omisión a partir del tlania-release recopilado (después de input)
 names() {
     product_names "$W/tlania-in"
     [ -z "$lab_key" ] || ISO_NAME=$(lab_iso_name "$ISO_NAME")
@@ -478,7 +478,7 @@ if [ -n "$inner" ]; then
 fi
 
 ##############################################################################################
-# host side: orchestration and signing
+# lado del host: orquestación y firma
 
 out_dir_check "$out" "$([ -n "$lab_key" ] && echo lab || echo release)"
 mkdir -p "$W" "$out"
@@ -487,7 +487,7 @@ step "build-iso.sh $(date -u +%Y-%m-%dT%H:%M:%SZ) stage=$stage work=$W"
 note "Debian archive: $(debian_archive "$snapshot" "$pin_flag")"
 [ -z "$lab_key" ] || note "LAB ONLY build, not for distribution: signing subkey $LAB_SUBKEY_FPR of lab key $LAB_KEY_FPR ($lab_key), volume $VOLID"
 
-run() { # run STEP: a container step, here or in the build image
+run() { # run STEP: un paso de contenedor, aquí o en la imagen de compilación
     if [ "$container" = 0 ]; then
         "$self" --inner "$1" "${fwd[@]}"
     else
@@ -497,7 +497,7 @@ run() { # run STEP: a container step, here or in the build image
         [ -z "$cd_keyring" ] || mounts+=(-v "$(dirname "$cd_keyring"):$(dirname "$cd_keyring"):ro")
         [ -z "$lab_key" ] || mounts+=(-v "$(dirname "$lab_key"):$(dirname "$lab_key"):ro")
         [ "$repo_kind" = url ] || mounts+=(-v "$repo:$repo:ro")
-        # shellcheck disable=SC2086 # DOCKER may be "sudo docker"
+        # shellcheck disable=SC2086 # DOCKER puede ser "sudo docker"
         $DOCKER run --rm -u "$(id -u):$(id -g)" -e HOME="$W" "${mounts[@]}" -w "$W" "$IMAGE" \
             bash "$self" --inner "$1" "${fwd[@]}"
     fi
@@ -537,13 +537,13 @@ signing_init() {
         > "$GNUPGHOME/gpg.conf"
     gpg --batch --quiet --import "$keys/tlania-signing-subkey-secret.asc" 2>/dev/null ||
         die "cannot import the signing subkey"
-    # passphrase check before anything is signed: a wrong one fails here
+    # verificación de la frase de contraseña antes de firmar nada: una incorrecta falla aquí
     echo probe | gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt" \
         --local-user "$SIGN_SUBKEY!" --sign -o /dev/null 2>/dev/null ||
         die "signing with subkey $SIGN_SUBKEY failed (wrong or missing passphrase?)"
 }
 
-sign_file() { # sign_file IN: IN.asc (detached, armored) or, with --clear, IN -> OUT clearsigned
+sign_file() { # sign_file IN: IN.asc (separada, con armadura) o, con --clear, IN -> OUT firmado en texto claro
     local g=(gpg --batch --quiet --yes --pinentry-mode loopback --passphrase-file "$keys/passphrase.txt"
              --digest-algo SHA512 --local-user "$SIGN_SUBKEY!")
     if [ "$1" = --clear ]; then "${g[@]}" --clearsign -o "$3" "$2"

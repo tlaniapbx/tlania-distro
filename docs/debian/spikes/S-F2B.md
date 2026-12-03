@@ -1,4 +1,4 @@
-# S-F2B: valores por defecto de fail2ban 1.1 en trixie, backend del journal, acción nftables (D31)
+# fail2ban: valores por defecto de fail2ban 1.1 en trixie, backend del journal, acción nftables
 
 ## Estado
 **Ejecutado el 2026-11-21** en la VM de laboratorio 201 (Debian 13.8, snapshot `clean`). Todos los
@@ -102,7 +102,7 @@ La jail sshd en trixie funciona sobre el **backend del journal de systemd** (`[s
 en `/etc/fail2ban/jail.d/defaults-debian.conf`; journalmatch `_SYSTEMD_UNIT=ssh.service +
 _COMM=sshd`; `get <jail> backend` no es un comando de cliente implementado en 1.1.0). Sin rsyslog,
 `/var/log/auth.log` y `/var/log/mail.log` **no** existen: las estadísticas de correo que leen
-`mail.log` siguen necesitando rsyslog, exactamente como dice D31. Un baneo se queda local en el
+`mail.log` siguen necesitando rsyslog, exactamente como lo prevé la política de logs de la distribución. Un baneo se queda local en el
 invitado: crea `table inet f2b-table` (set `addr-set-sshd`, chain `f2b-chain`, hook input con
 prioridad filter-1, reject tcp/22) dentro del netfilter del propio invitado; el firewall del host
 Proxmox no interviene. La acción nftables funciona en una tabla propia: `banaction =
@@ -112,14 +112,14 @@ baneos persisten tras reiniciar fail2ban (la base de datos sqlite vuelve a banea
 actual: 192.0.2.10 reapareció en `tl13test` después del reinicio).
 
 ## Decisión
-D31 **confirmada** (2026-11-21): fail2ban con los valores por defecto de Debian (backend del journal
+Política de logs **confirmada** (2026-11-21): fail2ban con los valores por defecto de Debian (backend del journal
 para sshd, banaction nftables), jails de Tlania como archivos propios en `jail.d` sobre sus propios
 logs; rsyslog sigue siendo dependencia solo mientras las estadísticas de correo lean `mail.log`, y
-este spike muestra que esa es la condición correcta (sin rsyslog no hay mail.log).
+esta prueba muestra que esa es la condición correcta (sin rsyslog no hay mail.log).
 
 ## Pendientes
 - Probar la acción de producto `nftables-tlania` (tlania-security) contra `table inet tlania`
   cuando exista el paquete (misma forma del parámetro `table=` probada aquí).
-- Los drop-ins de las jails de Tlania van en `jail.d` (regla de drop-ins de D26); tener en cuenta
+- Los drop-ins de las jails de Tlania van en `jail.d` (regla de configurar solo con drop-ins); tener en cuenta
   el comportamiento de reiniciar y esperar al automatizar `fail2ban-client` justo después de
   `systemctl restart fail2ban`.

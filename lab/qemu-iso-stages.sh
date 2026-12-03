@@ -3,36 +3,36 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Run the GUI batteries and the real-server battery against a guest installed from the Tlania
-# ISO (T17.5a stages pages funca funcb battery). Called by lab/qemu-iso-install.sh after its
-# checks; usable by hand against any guest whose run directory came from lab/iso-answers.sh.
+# Ejecuta las baterías GUI y la batería de servidor real contra un invitado instalado desde la ISO de
+# Tlania (etapas pages funca funcb battery). La invoca lab/qemu-iso-install.sh después de sus
+# verificaciones; se puede usar a mano contra cualquier invitado cuyo directorio de ejecución provenga de lab/iso-answers.sh.
 #
 #   lab/qemu-iso-stages.sh --run-dir DIR --ssh-port N [--stages "pages funca funcb battery"]
 #                          [--tests-ref REF | --gui-ref REF --battery-ref REF] [--battery "setup 00 ..."]
 #   lab/qemu-iso-stages.sh --print-sources [--tests-ref REF | --gui-ref REF --battery-ref REF]
 #
-# DIR holds id_ed25519 (root key of the run), root.pw (also the password of user "usuario"),
-# admin.pw, mariadb.pw and media/firstboot.answers. Written there: ssh_config + bin/ssh,
-# bin/scp, bin/docker-over-ssh (shims), battery-src/ (sources from git refs, never from the
-# working trees), one log and one output directory per suite, and one line per suite appended
-# to DIR/stages.txt ("NAME: PASS|FAIL ... [seconds]").
-#   pages    docker/tests/gui_modules_test.sh  \  tlania-distro at --gui-ref (default HEAD),
-#   funca    docker/tests/gui_functional_a.sh   > run through docker-over-ssh ("docker exec"
-#   funcb    docker/tests/gui_functional_b.sh  /  becomes ssh root@guest)
-#   battery  tlaniaPBX tests/real-server/vm.sh at --battery-ref (default debian13), as user
-#            "usuario" with sudo; stages --battery (default: all of vm.sh). Its setup stage
-#            installs build tools with apt-get on the guest: the guest needs a route out. Until the
-#            public Tlania repository is published (T20.7) vm.sh leaves its 404 online source out of
-#            those apt calls only (one INFO line in battery.log; the guest's sources are unchanged).
-# --tests-ref REF (or TLANIA_TESTS_REF; not with --gui-ref/--battery-ref) takes all of them, and
-# the tlania-security port knocking sample, from one revision (the rc tag). The refs are resolved
-# before the guest is contacted and recorded as the first line of the run in DIR/stages.txt:
+# DIR contiene id_ed25519 (llave de root de la ejecución), root.pw (también la contraseña del usuario "usuario"),
+# admin.pw, mariadb.pw y media/firstboot.answers. Se escribe allí: ssh_config + bin/ssh,
+# bin/scp, bin/docker-over-ssh (shims), battery-src/ (fuentes de refs de git, nunca de los
+# árboles de trabajo), un registro y un directorio de salida por suite, y una línea por suite agregada
+# a DIR/stages.txt ("NAME: PASS|FAIL ... [seconds]").
+#   pages    docker/tests/gui_modules_test.sh  \  tlania-distro en --gui-ref (por omisión HEAD),
+#   funca    docker/tests/gui_functional_a.sh   > se ejecutan mediante docker-over-ssh ("docker exec"
+#   funcb    docker/tests/gui_functional_b.sh  /  se convierte en ssh root@guest)
+#   battery  tests/real-server/vm.sh de tlaniaPBX en --battery-ref (por omisión debian13), como usuario
+#            "usuario" con sudo; etapas --battery (por omisión: todas las de vm.sh). Su etapa setup
+#            instala herramientas de compilación con apt-get en el invitado: el invitado necesita una ruta hacia afuera. Hasta que el
+#            repositorio público de Tlania esté publicado vm.sh deja fuera su fuente en línea con 404
+#            solo de esas llamadas de apt (una línea INFO en battery.log; las fuentes del invitado no cambian).
+# --tests-ref REF (o TLANIA_TESTS_REF; no con --gui-ref/--battery-ref) toma todas ellas, y
+# la muestra de port knocking de tlania-security, de una sola revisión (la etiqueta rc). Las refs se resuelven
+# antes de contactar al invitado y se registran como la primera línea de la ejecución en DIR/stages.txt:
 #   tests-ref REF tlania-distro SHA tlaniaPBX SHA tlania-security SHA|none
-# (REF is "gui=A,battery=B" when the two refs differ); --print-sources prints it and stops.
-# Test-only guest changes (listed in stages.txt): /etc/tlania-docker.env (the GUI batteries'
-# environment file, removed at the end), /root/tlania-install (web.sh, credentials.txt,
-# test.env and formpost.py the real-server battery expects), a [test] context in extensions_custom.conf.
-# Exit 0 only when every requested suite passed.
+# (REF es "gui=A,battery=B" cuando las dos refs difieren); --print-sources la imprime y se detiene.
+# Cambios en el invitado solo de prueba (listados en stages.txt): /etc/tlania-docker.env (el archivo de
+# entorno de las baterías GUI, eliminado al final), /root/tlania-install (web.sh, credentials.txt,
+# test.env y formpost.py que espera la batería de servidor real), un contexto [test] en extensions_custom.conf.
+# Sale con 0 solo cuando cada suite solicitada pasó.
 # shellcheck disable=SC2317  # gui and battery are called through run_suite
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -63,7 +63,7 @@ while [ $# -gt 0 ]; do
 done
 die() { echo "qemu-iso-stages: $*" >&2; exit 1; }
 usage_die() { echo "qemu-iso-stages: $*" >&2; exit 2; }
-# ref_ok REF: a branch, tag or commit name (no option, no "..", no blank or shell character)
+# ref_ok REF: un nombre de rama, etiqueta o commit (sin opción, sin "..", sin espacio en blanco ni carácter de shell)
 ref_ok() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]*$ ]] && [[ $1 != *..* ]]; }
 if [ -n "$tests_ref_set" ]; then
     { [ -z "$gui_ref" ] && [ -z "$battery_ref" ]; } || usage_die "--tests-ref (or TLANIA_TESTS_REF) replaces --gui-ref and --battery-ref"
@@ -80,7 +80,7 @@ if [ "$print_sources" = 0 ]; then
         die "--run-dir DIR from lab/iso-answers.sh is required"
 fi
 
-# the source revisions, resolved before the guest is contacted (an unknown ref stops here)
+# las revisiones de las fuentes, resueltas antes de contactar al invitado (una ref desconocida se detiene aquí)
 distro_repo=${TLANIA_DISTRO_REPO:-$distro}
 pbx=${TLANIAPBX_REPO:-$ws/tlaniaPBX}
 security_repo=${TLANIA_SECURITY_REPO:-$ws/tlania-security}
@@ -98,8 +98,8 @@ out=$dir/stages.txt
 note() { echo "$*" | tee -a "$out"; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
 
-# sources from git refs, at the commits resolved above (never from the working trees), before
-# the guest is contacted
+# fuentes de refs de git, en los commits resueltos arriba (nunca de los árboles de trabajo), antes de
+# contactar al invitado
 note "$sources_line"
 bsrc=$dir/battery-src
 rm -rf "$bsrc" "$dir/tlania-security"; mkdir -p "$bsrc" "$dir/tlania-security"
@@ -108,7 +108,7 @@ git -C "$distro_repo" archive "$gui_sha" docker/tests/gui_modules_test.sh docker
 note "GUI battery source: tlania-distro $gui_ref ${gui_sha:0:7}"
 git -C "$pbx" archive "$pbx_sha" tests/real-server tests/web tests/sipp | tar -x -C "$bsrc"
 note "battery source: tlaniaPBX $battery_ref ${pbx_sha:0:7}"
-# vm.sh builds its port knocking client from ../../../tlania-security (from its own directory)
+# vm.sh compila su cliente de port knocking desde ../../../tlania-security (desde su propio directorio)
 { [ "$sec_sha" != none ] && git -C "$security_repo" archive "$sec_sha" setup/usr/src/portknock-client-sample \
     | tar -x -C "$dir/tlania-security" 2>/dev/null; } ||
     note "WARNING: no tlania-security $battery_ref port knocking sample client: the battery cannot knock"
@@ -141,27 +141,27 @@ gssh() { /usr/bin/ssh -F "$dir/ssh_config" tlania-root "$@"; }
 gssh -n true || die "no SSH as root on 127.0.0.1:$port"
 
 
-# test-only provisioning of the guest
+# aprovisionamiento del invitado solo de prueba
 adminpw=$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' "$dir/media/firstboot.answers")
 dbpw=$(sed -n 's/^TLANIA_MARIADB_PASSWORD=//p' "$dir/media/firstboot.answers")
 gssh 'set -e; umask 077; install -d -m 700 /root/tlania-install /root/tlania-install/ipbxweb
       cat > /root/tlania-install/credentials.txt' < "$dir/media/firstboot.answers"
-# the same two keys for the GUI batteries and for stage 11 of the real-server battery (test.env)
+# las mismas dos llaves para las baterías GUI y para la etapa 11 de la batería de servidor real (test.env)
 printf 'TLANIA_MYSQL_PW=%s\nTLANIA_ADMIN_PW=%s\n' "$dbpw" "$adminpw" |
     gssh 'umask 077; tee /etc/tlania-docker.env > /root/tlania-install/test.env'
 gssh 'install -m 700 /dev/stdin /root/tlania-install/web.sh' < "$distro/iso/lib/battery-web.sh"
 gssh 'install -m 600 /dev/stdin /root/tlania-install/ipbxweb/formpost.py' < "$bsrc/tests/web/formpost.py"
-# the [test] context of the docker test stack: the GUI file editor needs a non-empty
-# extensions_custom.conf and the conference check calls Local/600@test
+# el contexto [test] de la pila de pruebas docker: el editor de archivos de la GUI necesita un
+# extensions_custom.conf no vacío y la verificación de conferencia llama a Local/600@test
 gssh -n "grep -q '^\[test\]' /etc/asterisk/extensions_custom.conf 2>/dev/null || {
     printf '%s\n' '[test]' 'exten => 600,1,Answer()' ' same => n,Wait(30)' ' same => n,Hangup()' >> /etc/asterisk/extensions_custom.conf
     asterisk -rx 'dialplan reload' >/dev/null; }"
 note "test-only guest change: /etc/tlania-docker.env (removed at the end), /root/tlania-install, [test] context in extensions_custom.conf"
 
 failed=0
-# a "FAIL:"/"FAIL -" line or a FAIL=N>0 count; not a client's "FAILURE(not-authorized)" line
+# una línea "FAIL:"/"FAIL -" o una cuenta FAIL=N>0; no la línea "FAILURE(not-authorized)" de un cliente
 log_failed() { grep -aqE '^FAIL([^A-Za-z]|$)|FAIL=[1-9]' "$1"; }
-result() { # SUITE RC LOGFILE SECONDS: one line from the RESUMEN/RESULT lines of LOGFILE
+result() { # SUITE RC LOGFILE SECONDS: una línea de las líneas RESUMEN/RESULT de LOGFILE
     local r
     r=$(grep -aE 'RESUMEN|RESULT|== stages' "$3" | awk '!s[$0]++' | tail -3 | tr '\n' ' ' || true)
     if [ "$2" = 0 ] && ! log_failed "$3"; then note "$1: PASS (${r% }) [$4s]"

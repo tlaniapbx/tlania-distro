@@ -1,19 +1,19 @@
 # Imagen de construcción de paquetes `.deb` (`tlania/deb-build:13`)
 
-Sección para integrar en `docker/README.md` (plan Debian 13, T13.2).
+Esta imagen se resume en `docker/README.md`; aquí se documenta en detalle.
 
-Imagen `debian:13` (fijada por digest) con las herramientas de empaquetado de Debian, todas del archivo oficial (D23):
+Imagen `debian:13` (fijada por digest) con las herramientas de empaquetado de Debian, todas del archivo oficial:
 
 | Para qué | Paquetes |
 |---|---|
 | Construir | `build-essential`, `debhelper` 13.24.2 (compat 13), `devscripts`, `dpkg-dev`, `fakeroot`, `equivs`, `dh-php` 5.10 |
 | Revisar | `lintian` 2.122, `piuparts` 1.6.0, `shellcheck` |
-| Repositorio e ISO | `aptly` 1.6.1, `xorriso` 1.5.6, `gnupg`, `debootstrap` (chroot trixie limpio para resolver el cierre de paquetes de la ISO, Fase 17) |
+| Repositorio e ISO | `aptly` 1.6.1, `xorriso` 1.5.6, `gnupg`, `debootstrap` (chroot trixie limpio para resolver la clausura de paquetes de la ISO) |
 | Pruebas de los repos | `php8.4-cli`, `sqlite3`, `git` |
 
 `dh-php` existe en trixie; solo sirve para paquetes de extensiones PECL y ningún componente de Tlania lo usa hoy.
 
-Los builds corren como el usuario `build` (uid 1000, sin privilegios; `Rules-Requires-Root: no`, D24). `sudo` sin contraseña solo para `piuparts`, `debootstrap` y `apt-get` (instalar los `Build-Depends` de un repo). Si el uid del equipo no es 1000: `--build-arg BUILD_UID=$(id -u)`.
+Los builds corren como el usuario `build` (uid 1000, sin privilegios; `Rules-Requires-Root: no`). `sudo` sin contraseña solo para `piuparts`, `debootstrap` y `apt-get` (instalar los `Build-Depends` de un repo). Si el uid del equipo no es 1000: `--build-arg BUILD_UID=$(id -u)`.
 
 ## Uso
 

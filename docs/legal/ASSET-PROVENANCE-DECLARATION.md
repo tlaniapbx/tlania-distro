@@ -1,106 +1,106 @@
-# Asset provenance declaration (to be completed by the owner)
+# Declaración de procedencia de los activos (a completar por el titular)
 
-Status: TEMPLATE prepared on 2026-11-28. Every field is blank on purpose: the facts below can only be given by the owner (Evert Daniel Romero Garrido). Nothing here was invented or inferred. When completed and signed it is evidence for counsel (`LEGAL-REVIEW-DOSSIER.md`, R-011, R-012, R-013) and the basis for choosing the license of each asset. It is not legal advice, and a completed declaration does not by itself establish that the assets are cleared.
+Estado: PLANTILLA preparada el 2026-11-28. Todos los campos están en blanco a propósito: los hechos que siguen solo puede darlos el titular (Evert Daniel Romero Garrido). Nada de lo que contiene se inventó ni se infirió. Una vez completada y firmada, es evidencia para el asesor legal (`LEGAL-REVIEW-DOSSIER.md`) y la base para elegir la licencia de cada activo. No es asesoría legal, y una declaración completada no establece por sí sola que los activos estén liberados de reclamos.
 
-Guidance: answer "unknown" where you do not know; an honest "unknown" is more useful than a guess. Attach or point to evidence (files, receipts, screenshots) where asked. Do not paste credentials, tokens or private account data; give the date and the location where the evidence is stored.
+Indicaciones: responda "desconozco" donde no sepa; un "desconozco" honesto es más útil que una suposición. Adjunte o señale la evidencia (archivos, recibos, capturas de pantalla) donde se solicite. No pegue credenciales, tokens ni datos privados de cuentas; indique la fecha y el lugar donde se guarda la evidencia.
 
-What is known from the repositories (so you do not need to restate it):
+Lo que ya se sabe por los repositorios (para que no tenga que repetirlo):
 
-- The README logo `docs/images/tlania-logo.webp` (SHA-256 `ae5d289f23d2e44ade63734de1ff6013ea76ee1ea92d1e365821e388b980a651`) and the greca band `docs/images/cenefa-greca-escalonada-01.webp` (SHA-256 `74a7097a48e393cc84b8adacfdbd3aa4c3de0bb71c56256c9b8e82f0d65a6925`, full value in `reports/license-audit/media-inventory.csv`) are identical in 23 repositories (`MEDIA-LICENSE-COMPLIANCE.md`, MED-01).
-- Mascot, greca and logo images in the framework themes: `tlania-framework/framework/html/themes/{tania,tania2,tania3}/images/tania/` (for example `tania-avatar.webp`, `tania-hero.webp`, `tania-greca-band.png`, `tania-mark.png`).
-- Vector marks and rasters: `tlania-release/src/branding/` (`tlania-mark.svg`, `tlania-wordmark.svg`, `tlania-wordmark-light.svg`, `tlania-spinner.svg`, `render.sh` and the PNG/ICO it generates), declared GPL-3.0-or-later (`tlania-release/debian/copyright:12-15`, `tlania-release/src/branding-README.md:3-4`); the same SVGs are copied into framework themes where `tlania-framework/NOTICE:17-19` says "license of this repository" (MED-10).
-- The repositories record no author, tool, date, master file or AI-use statement for the mascot and greca art (`tlania-framework/THIRD_PARTY.md:57-62`).
+- El logotipo del README `docs/images/tlania-logo.webp` (SHA-256 `ae5d289f23d2e44ade63734de1ff6013ea76ee1ea92d1e365821e388b980a651`) y la banda de greca `docs/images/cenefa-greca-escalonada-01.webp` (SHA-256 `74a7097a48e393cc84b8adacfdbd3aa4c3de0bb71c56256c9b8e82f0d65a6925`, valor completo en `reports/license-audit/media-inventory.csv`) son idénticos en 23 repositorios (véase `MEDIA-LICENSE-COMPLIANCE.md`).
+- Imágenes de la mascota, de la greca y del logotipo en los temas del framework: `tlania-framework/framework/html/themes/{tania,tania2,tania3}/images/tania/` (por ejemplo `tania-avatar.webp`, `tania-hero.webp`, `tania-greca-band.png`, `tania-mark.png`).
+- Marcas vectoriales y rásteres: `tlania-release/src/branding/` (`tlania-mark.svg`, `tlania-wordmark.svg`, `tlania-wordmark-light.svg`, `tlania-spinner.svg`, `render.sh` y los PNG/ICO que genera), declarados GPL-3.0-or-later (`tlania-release/debian/copyright:12-15`, `tlania-release/src/branding-README.md:3-4`); los mismos SVG se copian en los temas del framework, donde `tlania-framework/NOTICE:17-19` dice "license of this repository".
+- Los repositorios no registran autor, herramienta, fecha, archivo maestro ni declaración sobre el uso de IA para el arte de la mascota y de la greca (`tlania-framework/THIRD_PARTY.md:57-62`).
 
-## Part 1. Visual assets (MED-01, MED-10)
+## Parte 1. Activos visuales
 
-Copy this block once per asset family: (A) Tania mascot images, (B) greca art and dividers, (C) Tlania logo, mark and wordmark, (D) README images, (E) module icons composed by you (the Font Awesome derived icons have their own attribution in `ATTRIBUTION.md`; state only the original parts), (F) other.
+Copie este bloque una vez por familia de activos: (A) imágenes de la mascota Tania, (B) arte y divisores de greca, (C) logotipo, marca y wordmark de Tlania, (D) imágenes del README, (E) iconos de módulos compuestos por usted (los iconos derivados de Font Awesome tienen su propia atribución en `ATTRIBUTION.md`; indique solo las partes originales), (F) otros.
 
-Family: [A / B / C / D / E / F]
+Familia: [A / B / C / D / E / F]
 
-| Question | Answer (owner) | Guidance |
+| Pregunta | Respuesta (titular) | Indicaciones |
 |---|---|---|
-| Files covered (paths or globs) | | List exact paths; the inventory is `reports/license-audit/media-inventory.csv`. |
-| Author or authors (names, or "me") | | Natural persons who created the work. If a commissioned artist or a collaborator took part, give name and the agreement (written? date?). |
-| Is the author the owner, an employee, a freelancer, a community contributor? | | If not the owner, say whether the rights were assigned or licensed to the project, in writing, and where that document is. |
-| Creation date (first version) and later revisions | | Year and month is enough; git commits `ce79b22` and `9df0ecd` only show who committed the files. |
-| Tools used (software, plugins, fonts, stock libraries) | | Name and version where known. |
-| Was generative AI used at any stage (concept, image generation, upscaling, fill, vectorization, text-to-image reference)? | [yes / no / partly / unknown] | If yes: which tool and version, the account plan, the date, the terms of service version at that date, the prompts, and whether you provided reference images of your own. |
-| If AI was used: what do the tool's terms say about ownership and commercial use of the output? | | Quote the clause and give the date you read it, or "not checked". Counsel will advise on what rights exist in AI-assisted output; do not state a legal conclusion here. |
-| Source files (master PSD/AI/SVG/Blender/other) and where they are | | Path or storage location. Without masters, say so. |
-| Third-party elements inside the work (stock images, textures, fonts, icons, reference photos, other characters) | | For each: name, source, license and proof. Font Awesome Free silhouettes are CC-BY-4.0 and recorded in `ATTRIBUTION.md`; say if any other element exists. |
-| Does the work depict or resemble an existing character, person or brand? | | If a real person's face or voice is imitated, say so. |
-| Is any part inherited from Issabel, Elastix or FreePBX artwork? | | If yes, the origin must be kept as it is; say which files. |
-| Evidence available (links, receipts, chat logs, files) | | List with dates; do not attach secrets. |
+| Archivos cubiertos (rutas o patrones glob) | | Liste las rutas exactas; el inventario es `reports/license-audit/media-inventory.csv`. |
+| Autor o autores (nombres, o "yo") | | Personas físicas que crearon la obra. Si participó un artista contratado o un colaborador, indique el nombre y el acuerdo (¿por escrito? ¿fecha?). |
+| ¿El autor es el titular, un empleado, un freelancer, un colaborador de la comunidad? | | Si no es el titular, indique si los derechos se cedieron o se licenciaron al proyecto, por escrito, y dónde está ese documento. |
+| Fecha de creación (primera versión) y revisiones posteriores | | Basta con el año y el mes; los commits de git `ce79b22` y `9df0ecd` solo muestran quién confirmó los archivos. |
+| Herramientas usadas (software, plugins, tipografías, bibliotecas de stock) | | Nombre y versión, si se conocen. |
+| ¿Se usó IA generativa en alguna etapa (concepto, generación de imágenes, escalado, relleno, vectorización, referencia de texto a imagen)? | [sí / no / en parte / desconozco] | Si es así: qué herramienta y versión, el plan de la cuenta, la fecha, la versión de los términos de servicio a esa fecha, los prompts, y si usted aportó imágenes de referencia propias. |
+| Si se usó IA: ¿qué dicen los términos de la herramienta sobre la titularidad y el uso comercial de lo generado? | | Cite la cláusula e indique la fecha en que la leyó, o "no verificado". El asesor legal indicará qué derechos existen sobre un resultado asistido por IA; no consigne aquí una conclusión jurídica. |
+| Archivos fuente (maestros PSD/AI/SVG/Blender/otros) y dónde están | | Ruta o lugar de almacenamiento. Si no hay maestros, indíquelo. |
+| Elementos de terceros dentro de la obra (imágenes de stock, texturas, tipografías, iconos, fotos de referencia, otros personajes) | | Para cada uno: nombre, fuente, licencia y comprobante. Las siluetas de Font Awesome Free son CC-BY-4.0 y están registradas en `ATTRIBUTION.md`; indique si existe algún otro elemento. |
+| ¿La obra representa o se parece a un personaje, persona o marca existente? | | Si se imita el rostro o la voz de una persona real, indíquelo. |
+| ¿Alguna parte se heredó del arte de Issabel, Elastix o FreePBX? | | Si es así, el origen debe conservarse tal cual; indique qué archivos. |
+| Evidencia disponible (enlaces, recibos, registros de chat, archivos) | | Liste con fechas; no adjunte secretos. |
 
-License the owner chooses to grant for this family (tick one; counsel and the brand policy may change the effect):
+Licencia que el titular elige conceder para esta familia (marque una; el asesor legal y la política de marca pueden cambiar el efecto):
 
-- [ ] GPL-3.0-or-later, like the code. Consequence: anyone may copy, modify and redistribute the art under the GPL; the brand policy (`TRADEMARK-POLICY-DRAFT.md`) is then the only control over use of the name and mascot; the GPL grant cannot be limited to non-commercial or to unmodified use.
-- [ ] CC-BY-SA-4.0. Consequence: attribution and share-alike for derivative art; the license is not designed for software; compatibility with the GPL is not assumed.
-- [ ] CC-BY-4.0. Consequence: attribution only; derivatives may be relicensed.
-- [ ] All rights reserved, with permission on request (see `TRADEMARK-POLICY-DRAFT.md`, section 5). Consequence: the art would have to be removed from, or separately marked in, the GPL packages and from the ISO if no permission grant is written; the repositories say "original work under the license of the repository" today, which would change.
-- [ ] Other (describe): ____________________
-- [ ] Not decided; counsel to advise.
+- [ ] GPL-3.0-or-later, como el código. Consecuencia: cualquiera puede copiar, modificar y redistribuir el arte bajo la GPL; la política de marca (`TRADEMARK-POLICY-DRAFT.md`) pasa a ser el único control sobre el uso del nombre y de la mascota; la concesión GPL no puede limitarse a uso no comercial ni a uso sin modificaciones.
+- [ ] CC-BY-SA-4.0. Consecuencia: atribución y compartir igual para el arte derivado; la licencia no está diseñada para software; no se asume su compatibilidad con la GPL.
+- [ ] CC-BY-4.0. Consecuencia: solo atribución; los derivados pueden relicenciarse.
+- [ ] Todos los derechos reservados, con permiso bajo solicitud (véase `TRADEMARK-POLICY-DRAFT.md`, sección 5). Consecuencia: el arte tendría que retirarse de los paquetes GPL y de la ISO, o marcarse por separado en ellos, si no se otorga un permiso por escrito; hoy los repositorios dicen "original work under the license of the repository", lo cual cambiaría.
+- [ ] Otra (descríbala): ____________________
+- [ ] Sin decidir; que el asesor legal oriente.
 
-Statement of authorship (owner to sign if it is true; do not sign something you cannot support): "I declare that the facts above are true to the best of my knowledge. Name: ______ Date: ______ Signature: ______"
+Declaración de autoría (el titular firma si es cierta; no firme algo que no pueda sustentar): "Declaro que los hechos anteriores son ciertos a mi leal saber y entender. Nombre: ______ Fecha: ______ Firma: ______"
 
-Note for the owner: the assets in `tlania-release/src/branding/` and in the framework themes should end up with one license, not two (MED-10); the choice here decides which one.
+Nota para el titular: los activos de `tlania-release/src/branding/` y de los temas del framework deberían terminar con una sola licencia, no con dos; la elección que se haga aquí decide cuál.
 
-## Part 2. Spanish voice set `tlania-sounds-es-mx` (MED-03, MED-04, R-013, F04)
+## Parte 2. Conjunto de voces en español `tlania-sounds-es-mx`
 
-What the repositories already say (for reference, not as proof): `tlania-sounds-es-mx/debian/copyright:11-22` (CC-BY-SA-3.0, ElevenLabs model `eleven_v4`, "paid plan whose terms grant commercial use and redistribution", "confirmed by the project owner, 2026-11-23"); `tlania-sounds-es-mx/README.md:71-75,94-95` ("a partir de una voz propia del proyecto"); `tlania-sounds-es-mx/debian/control:23,39` says "recorded with the voice of Tania" while other files say "generated"; the generator is `~/github/APBX/scripts/generar_voces.py`; the release `v1.0.0` is private (`sources/get-orig.sh:20`).
+Lo que los repositorios ya dicen (como referencia, no como prueba): `tlania-sounds-es-mx/debian/copyright:11-22` (CC-BY-SA-3.0, modelo de ElevenLabs `eleven_v4`, "paid plan whose terms grant commercial use and redistribution", "confirmed by the project owner, 2026-11-23"); `tlania-sounds-es-mx/README.md:71-75,94-95` ("a partir de una voz propia del proyecto"); `tlania-sounds-es-mx/debian/control:23,39` dice "recorded with the voice of Tania" mientras que otros archivos dicen "generated"; el generador es `~/github/APBX/scripts/generar_voces.py`; la publicación `v1.0.0` es privada (`sources/get-orig.sh:20`).
 
-### 2.1 Account and plan
+### 2.1 Cuenta y plan
 
-| Question | Answer (owner) | Guidance |
+| Pregunta | Respuesta (titular) | Indicaciones |
 |---|---|---|
-| Name of the ElevenLabs account holder (person or company) | | The account that generated the audio. |
-| Plan name and tier at generation time | | For example the plan shown on the invoice; "free" plans normally differ in commercial-use terms, so state it exactly. |
-| Subscription start date and end date (if ended) | | From the invoice or account page. |
-| Dates on which the audio was generated | | Range; the inventories are `~/github/APBX/voces-es/inventario-core-24.csv` and `inventario-extra-24.csv`. |
-| Was the plan active on every generation date? | [yes / no / unknown] | A gap matters if terms differ by plan. |
-| Evidence stored (invoice, screenshot of plan page, email) and location | | Store a copy in a private place and name it here. |
+| Nombre del titular de la cuenta de ElevenLabs (persona o empresa) | | La cuenta que generó el audio. |
+| Nombre y nivel del plan al momento de la generación | | Por ejemplo, el plan que aparece en la factura; los planes "free" normalmente difieren en los términos de uso comercial, así que indíquelo con exactitud. |
+| Fecha de inicio y de término de la suscripción (si terminó) | | De la factura o de la página de la cuenta. |
+| Fechas en que se generó el audio | | Rango; los inventarios son `~/github/APBX/voces-es/inventario-core-24.csv` y `inventario-extra-24.csv`. |
+| ¿El plan estaba activo en cada fecha de generación? | [sí / no / desconozco] | Un hueco importa si los términos difieren según el plan. |
+| Evidencia guardada (factura, captura de la página del plan, correo) y su ubicación | | Guarde una copia en un lugar privado e indíquelo aquí. |
 
-### 2.2 Terms in force
+### 2.2 Términos vigentes
 
-| Question | Answer (owner) | Guidance |
+| Pregunta | Respuesta (titular) | Indicaciones |
 |---|---|---|
-| Version or date of the Terms of Service in force at generation | | Save a dated copy (PDF or web archive). The repositories contain none. |
-| Version or date of any separate commercial or content terms or voice-use policy | | |
-| Do those terms allow commercial use of the generated audio? Quote the clause | | |
-| Do they allow redistribution and sublicensing of the audio to third parties? Quote the clause | | |
-| Do they allow licensing the output under CC-BY-SA-3.0, including share-alike and the right of recipients to redistribute and make derivatives? | [yes / no / unclear] | CC-BY-SA lets every recipient copy, adapt and redistribute, even commercially. Say what the terms permit; counsel decides what that means. |
-| Is attribution to the service required, restricted or forbidden? | | |
-| Do the terms limit using the output to train other models, or require a disclosure that the audio is AI-generated? | | |
-| Who is the party that the terms make responsible for the content? | | |
+| Versión o fecha de los Términos de Servicio vigentes al generar | | Guarde una copia con fecha (PDF o archivo web). Los repositorios no contienen ninguna. |
+| Versión o fecha de cualquier término comercial o de contenido por separado, o de la política de uso de voces | | |
+| ¿Esos términos permiten el uso comercial del audio generado? Cite la cláusula | | |
+| ¿Permiten la redistribución y la sublicencia del audio a terceros? Cite la cláusula | | |
+| ¿Permiten licenciar lo generado bajo CC-BY-SA-3.0, incluido compartir igual y el derecho de los destinatarios a redistribuir y crear derivados? | [sí / no / poco claro] | CC-BY-SA permite que cada destinatario copie, adapte y redistribuya, incluso con fines comerciales. Indique qué permiten los términos; el asesor legal decide qué significa eso. |
+| ¿La atribución al servicio es obligatoria, restringida o está prohibida? | | |
+| ¿Los términos limitan el uso de lo generado para entrenar otros modelos, o exigen divulgar que el audio fue generado por IA? | | |
+| ¿Quién es la parte a la que los términos hacen responsable del contenido? | | |
 
-### 2.3 Voice origin and consent
+### 2.3 Origen de la voz y consentimiento
 
-| Question | Answer (owner) | Guidance |
+| Pregunta | Respuesta (titular) | Indicaciones |
 |---|---|---|
-| Voice origin | [stock/library voice, designed voice, instant voice clone, professional voice clone, other] | The voice id used by the generator is recorded in `~/github/APBX/scripts/generar_voces.py`; the origin of that id in the ElevenLabs account is what is asked here. |
-| If a library voice: name of the voice and the license of the voice library entry | | Library voices can carry their own terms. |
-| If a clone: whose voice was cloned? | | Name the person. |
-| If a clone: written consent of that person (date, scope: commercial use, redistribution, open-license release, AI voice) and where it is stored | | Without written consent, say "none". |
-| If a clone: did the person agree that the output may be licensed under CC-BY-SA-3.0 to the public? | | |
-| If a professional clone: verification record of the service (voice captcha, consent recording) | | |
-| Is the voice intended to represent the fictional character Tania, and is any real person identifiable from it? | | |
-| Voice likeness policy: may others use the voice of Tania in new audio? | | Tie to `TRADEMARK-POLICY-DRAFT.md` section 5, item 3. |
+| Origen de la voz | [voz de catálogo o biblioteca, voz diseñada, clon de voz instantáneo, clon de voz profesional, otro] | El identificador de voz que usa el generador está registrado en `~/github/APBX/scripts/generar_voces.py`; aquí se pregunta el origen de ese identificador en la cuenta de ElevenLabs. |
+| Si es una voz de biblioteca: nombre de la voz y licencia de la entrada de la biblioteca de voces | | Las voces de biblioteca pueden tener sus propios términos. |
+| Si es un clon: ¿de quién es la voz clonada? | | Indique el nombre de la persona. |
+| Si es un clon: consentimiento por escrito de esa persona (fecha y alcance: uso comercial, redistribución, publicación con licencia abierta, voz de IA) y dónde se guarda | | Sin consentimiento por escrito, indique "ninguno". |
+| Si es un clon: ¿la persona aceptó que lo generado se licencie al público bajo CC-BY-SA-3.0? | | |
+| Si es un clon profesional: registro de verificación del servicio (captcha de voz, grabación de consentimiento) | | |
+| ¿La voz pretende representar al personaje ficticio Tania, y se puede identificar a alguna persona real a partir de ella? | | |
+| Política de semejanza de la voz: ¿pueden otros usar la voz de Tania en audio nuevo? | | Vincúlelo con `TRADEMARK-POLICY-DRAFT.md`, sección 5, punto 3. |
 
-### 2.4 Text sources
+### 2.4 Fuentes de los textos
 
-| Question | Answer (owner) | Guidance |
+| Pregunta | Respuesta (titular) | Indicaciones |
 |---|---|---|
-| Asterisk core and extra English prompt texts used as the basis (version) | | The repository pins `asterisk-core-sounds-en-gsm-1.6.1` in `tlania-asterisk/sources/tlania-asterisk.sha256`; confirm which texts were adapted. These texts and recordings are CC-BY-SA-3.0 (Sangoma). |
-| Spanish reference text used for 527 core rows (`texto_es_referencia` column) | | Name the source (for example the official Asterisk Spanish prompts), its license, and whether you may adapt it. If it is the upstream Spanish sounds set, record its credits. |
-| Who translated or adapted the remaining texts (you, a contributor, a machine translation tool) | | If a machine tool or AI was used for translation, name it. |
-| Were any recordings of the original Asterisk prompts used as audio (not just text)? | [yes / no] | The 21 tones and silences are copied unchanged from the upstream Spanish core sounds (`debian/copyright:23-30`). |
-| Credit list of original recordists or translators that CC-BY-SA requires you to keep | | Link to the upstream credits files. |
+| Textos en inglés de los prompts *core* y *extra* de Asterisk usados como base (versión) | | El repositorio fija `asterisk-core-sounds-en-gsm-1.6.1` en `tlania-asterisk/sources/tlania-asterisk.sha256`; confirme qué textos se adaptaron. Estos textos y grabaciones son CC-BY-SA-3.0 (Sangoma). |
+| Texto de referencia en español usado para 527 filas *core* (columna `texto_es_referencia`) | | Nombre la fuente (por ejemplo, los prompts oficiales de Asterisk en español), su licencia y si puede adaptarla. Si es el conjunto de sonidos en español de upstream, registre sus créditos. |
+| Quién tradujo o adaptó los demás textos (usted, un colaborador, una herramienta de traducción automática) | | Si se usó una herramienta automática o IA para traducir, nómbrela. |
+| ¿Se usó alguna grabación de los prompts originales de Asterisk como audio (no solo como texto)? | [sí / no] | Los 21 tonos y silencios se copian sin cambios de los sonidos *core* en español de upstream (`debian/copyright:23-30`). |
+| Lista de créditos de los grabadores o traductores originales que CC-BY-SA exige conservar | | Enlace a los archivos de créditos de upstream. |
 
-### 2.5 Delivered audio and hash list
+### 2.5 Audio entregado y lista de hashes
 
-Eight release assets are pinned in `tlania-sounds-es-mx/sources/tlania-sounds-es-mx.sha256` (core and extra, formats gsm, ulaw, alaw, g722). The owner confirms below that the hashes are the audio that was actually generated, and adds hashes of the masters and of any other format that was delivered (for example `sln16` and `wav` tarballs exist in `~/github/APBX/dist/` and are not in the pinned list).
+Ocho activos de publicación están fijados en `tlania-sounds-es-mx/sources/tlania-sounds-es-mx.sha256` (*core* y *extra*, formatos gsm, ulaw, alaw, g722). El titular confirma a continuación que los hashes corresponden al audio que realmente se generó, y agrega los hashes de los maestros y de cualquier otro formato entregado (por ejemplo, existen tarballs `sln16` y `wav` en `~/github/APBX/dist/` que no están en la lista fijada).
 
-| Asset | SHA-256 recorded in the repository | Confirmed by owner (yes/no, date) | Master (mp3/wav) hash and location |
+| Activo | SHA-256 registrado en el repositorio | Confirmado por el titular (sí/no, fecha) | Hash y ubicación del maestro (mp3/wav) |
 |---|---|---|---|
 | apbx-core-sounds-es-gsm-current.tar.gz | e1e3a9fa3fb2abae0ee40ff4de13f2aa488494efa7c89e05841491e073f4cd3e | | |
 | apbx-core-sounds-es-ulaw-current.tar.gz | 3c119761d51f84df704135aac1e09c7421b362648cc89a5d275a34b0372f47a8 | | |
@@ -110,19 +110,19 @@ Eight release assets are pinned in `tlania-sounds-es-mx/sources/tlania-sounds-es
 | apbx-extra-sounds-es-ulaw-current.tar.gz | 196c4189f62a266a2f8484dc07506bd5966148142ed6c4609c70064aae50b10f | | |
 | apbx-extra-sounds-es-alaw-current.tar.gz | f71d395f37c219fa21e229eecb9b6d0feb7cfa80c3efdc41beda25d7a3683166 | | |
 | apbx-extra-sounds-es-g722-current.tar.gz | df51c0c1594ad2a5c956845a5c9dacd9df2ac69446f96441272b0443723d9f06 | | |
-| Per-file hash list (598 core + 1,344 extra prompts, per format) | not in the repository | | Produce with `sha256sum` over the extracted audio and store the list with the evidence. |
+| Lista de hashes por archivo (598 prompts *core* + 1,344 *extra*, por formato) | no está en el repositorio | | Genérela con `sha256sum` sobre el audio extraído y guarde la lista con la evidencia. |
 
-A prior audit compared the local GSM tarballs in `~/github/APBX/dist/` with the pinned core and extra GSM hashes and found them equal (`MEDIA-LICENSE-COMPLIANCE.md` section 5.1); the other six pinned hashes were not compared there.
+Una auditoría previa comparó los tarballs GSM locales de `~/github/APBX/dist/` con los hashes GSM fijados de *core* y *extra* y los encontró iguales (`MEDIA-LICENSE-COMPLIANCE.md`, sección 5.1); los otros seis hashes fijados no se compararon allí.
 
-### 2.6 Owner's license decision for the audio
+### 2.6 Decisión del titular sobre la licencia del audio
 
-- [ ] Keep CC-BY-SA-3.0 as declared (requires 2.2 and 2.3 to support it).
-- [ ] Another license permitted by the service terms: ____________________
-- [ ] Withdraw the set from the ISO until the evidence exists.
-- [ ] Not decided; counsel to advise.
+- [ ] Mantener CC-BY-SA-3.0 como está declarada (requiere que 2.2 y 2.3 la respalden).
+- [ ] Otra licencia permitida por los términos del servicio: ____________________
+- [ ] Retirar el conjunto de la ISO hasta que exista la evidencia.
+- [ ] Sin decidir; que el asesor legal oriente.
 
-Declaration (owner): "The answers in Part 2 are true to the best of my knowledge and the evidence listed exists. Name: ______ Date: ______ Signature: ______"
+Declaración (titular): "Las respuestas de la Parte 2 son ciertas a mi leal saber y entender y la evidencia enumerada existe. Nombre: ______ Fecha: ______ Firma: ______"
 
-## Part 3. Where the answers go
+## Parte 3. Destino de las respuestas
 
-After the declaration is complete and counsel has commented, the parent maintainer of the legal documents records the result in `docs/legal/PROVENANCE.md`, adds `REUSE.toml` entries or `.license` sidecars for the assets (never by editing media bytes, `HEADER-STANDARD.md`), corrects `debian/copyright` of the affected repositories and updates `LEGAL-RISKS.md` (R-011, R-012, R-013).
+Una vez completa la declaración y con los comentarios del asesor legal, el mantenedor responsable de los documentos legales registra el resultado en `docs/legal/PROVENANCE.md`, agrega entradas de `REUSE.toml` o archivos auxiliares `.license` para los activos (nunca editando los bytes de los archivos multimedia; véase `HEADER-STANDARD.md`), corrige el `debian/copyright` de los repositorios afectados y actualiza `LEGAL-RISKS.md`.

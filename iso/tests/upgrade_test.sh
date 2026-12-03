@@ -3,24 +3,24 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# upgrade_test.sh: the netinst package list and the base-system upgrade check of
-# iso/build-iso.sh (FX-90, FX-91), on fixtures. No network, no root: tiny .deb files built with
-# dpkg-deb, flat repositories, apt in an unprivileged state tree (apt_root_init).
-# Needs bash, apt, dpkg, dpkg-deb, dpkg-scanpackages, gzip.
+# upgrade_test.sh: la lista de paquetes de la netinst y la verificación de actualización del sistema base de
+# iso/build-iso.sh, sobre fixtures. Sin red, sin root: archivos .deb diminutos creados con
+# dpkg-deb, repositorios planos, apt en un árbol de estado sin privilegios (apt_root_init).
+# Necesita bash, apt, dpkg, dpkg-deb, dpkg-scanpackages, gzip.
 #   bash iso/tests/upgrade_test.sh
-# 1. packages_rows reads plain and gzip'ed Packages indexes (name, version, architecture);
-#    netinst_indexes finds the binary indexes of an extracted netinst tree, never the udebs of
+# 1. packages_rows lee índices Packages simples y comprimidos con gzip (nombre, versión, arquitectura);
+#    netinst_indexes encuentra los índices binarios de un árbol netinst extraído, nunca los udebs de
 #    debian-installer/;
-# 2. upgrades_due lists every netinst package that packages.tsv carries in a newer version
-#    (the round 5 case: krb5 +deb13u1 -> +deb13u2, linux-image-amd64 6.12.117 -> 6.12.118),
-#    never an equal or older one, nor a netinst package the pool does not carry; a netinst
-#    package the pool carries only in older versions kills the build naming it (FX-94);
-# 3. upgrade_check simulates the install's safe-upgrade (apt-get upgrade --with-new-pkgs
-#    --no-install-recommends, pkgsel) of the netinst's packages against the pools: it passes
-#    when every due package is upgraded to the pool version (a new kernel ABI package is
-#    pulled in; two netinst packages that conflict are simulated one at a time), and kills the
-#    build naming the package when the pool's version cannot be installed by the upgrade (a
-#    missing dependency, a Breaks on a netinst package, a version absent from the pool index).
+# 2. upgrades_due lista cada paquete de la netinst que packages.tsv lleva en una versión más nueva
+#    (el caso krb5 +deb13u1 -> +deb13u2, linux-image-amd64 6.12.117 -> 6.12.118),
+#    nunca uno igual o más antiguo, ni un paquete de la netinst que el pool no lleve; un paquete
+#    de la netinst que el pool lleva solo en versiones más antiguas hace fallar la compilación nombrándolo;
+# 3. upgrade_check simula el safe-upgrade de la instalación (apt-get upgrade --with-new-pkgs
+#    --no-install-recommends, pkgsel) de los paquetes de la netinst contra los pools: pasa
+#    cuando cada paquete pendiente se actualiza a la versión del pool (se
+#    arrastra un nuevo paquete de ABI del kernel; dos paquetes de la netinst en conflicto se simulan de uno en uno), y hace fallar la
+#    compilación nombrando el paquete cuando la actualización no puede instalar la versión del pool (una
+#    dependencia faltante, un Breaks sobre un paquete de la netinst, una versión ausente del índice del pool).
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 # shellcheck source=iso/lib/iso-build.sh
@@ -46,7 +46,7 @@ mkdeb() { # mkdeb DIR NAME VERSION [FIELD: VALUE]...
 }
 index() { (cd "$1" && dpkg-scanpackages -m . > Packages 2>/dev/null); }
 
-# the netinst: base system as debootstrap and base-installer leave it
+# la netinst: sistema base como lo dejan debootstrap y base-installer
 net=$W/net
 mkdeb "$net" base-files 13.8
 mkdeb "$net" libk5crypto3 1.21.3-5+deb13u1
@@ -61,7 +61,7 @@ mkdir -p "$W/tree/dists/trixie/main/binary-amd64" "$W/tree/dists/trixie/main/deb
 gzip -9c "$net/Packages" > "$W/tree/dists/trixie/main/binary-amd64/Packages.gz"
 printf 'Package: di-utils\nVersion: 1.0\nArchitecture: amd64\n' | gzip -9c > "$W/tree/dists/trixie/main/debian-installer/binary-amd64/Packages.gz"
 
-# the pool: security updates of the base, a new kernel, an unchanged package
+# el pool: actualizaciones de seguridad de la base, un kernel nuevo, un paquete sin cambios
 pool=$W/pool
 mkdeb "$pool" base-files 13.8
 mkdeb "$pool" libk5crypto3 1.21.3-5+deb13u2
@@ -70,14 +70,14 @@ mkdeb "$pool" linux-image-6.12.118+deb13-amd64 6.12.118-1
 mkdeb "$pool" linux-image-amd64 6.12.118-1 'Depends: linux-image-6.12.118+deb13-amd64 (= 6.12.118-1)'
 mkdeb "$pool" grub-efi-amd64 2.12-9+deb13u1 'Conflicts: grub-pc'
 index "$pool"
-tsv() { # tsv DIR: packages.tsv rows (name, version, origin, sha256, source, source version)
+tsv() { # tsv DIR: filas de packages.tsv (nombre, versión, origen, sha256, fuente, versión de la fuente)
     local f
     echo '# packages.tsv fixture (upgrade_test.sh)'
     for f in "$1"/*.deb; do deb_row debian "$f"; done | LC_ALL=C sort
 }
 tsv "$pool" > "$W/packages.tsv"
 
-# --- 1. netinst list
+# --- 1. lista de la netinst
 mapfile -t idx < <(netinst_indexes "$W/tree")
 if [ "${#idx[@]}" = 1 ] && [ "${idx[0]}" = "$W/tree/dists/trixie/main/binary-amd64/Packages.gz" ]; then
     ok "netinst_indexes: the binary index only, not debian-installer/"
@@ -96,15 +96,15 @@ want=$(printf '%s\t%s\t%s\n' grub-efi-amd64 2.12-9 2.12-9+deb13u1 libk5crypto3 1
 if [ "$(cat "$W/due")" = "$want" ]; then
     ok "upgrades_due: krb5, linux-image-amd64, grub-efi-amd64 (not base-files, the old kernel ABI package, installation-report)"
 else bad "upgrades_due: got"; cat "$W/due" "$W/due.err"; fi
-# a pool that carries a netinst package only in an older version: the install keeps the
-# netinst's version, which inventory rule 2 rejects (FX-94); the build stops naming it
+# un pool que lleva un paquete de la netinst solo en una versión más antigua: la instalación conserva la
+# versión de la netinst, que la regla 2 del inventario rechaza; la compilación se detiene nombrándolo
 printf 'base-files\t13.7\tdebian\t%064d\tbase-files\t13.7\n' 0 > "$W/older.tsv"
 if (upgrades_due "$W/netinst.tsv" "$W/older.tsv") > "$W/older.out" 2>&1; then
     bad "upgrades_due: a pool older than the netinst kills the build"; cat "$W/older.out"
 elif grep -q 'ERROR: .*base-files 13.8 (pool 13.7)' "$W/older.out"; then
     ok "upgrades_due: a pool older than the netinst kills the build naming base-files ($(grep ERROR "$W/older.out"))"
 else bad "upgrades_due: older pool message"; cat "$W/older.out"; fi
-# an older pool version next to a newer one is fine: the newer one is due
+# una versión más antigua del pool junto a una más nueva está bien: la más nueva es la pendiente
 printf 'base-files\t13.9\tdebian\t%064d\tbase-files\t13.9\n' 0 >> "$W/older.tsv"
 if [ "$(upgrades_due "$W/netinst.tsv" "$W/older.tsv" 2>&1)" = "$(printf 'base-files\t13.8\t13.9')" ]; then
     ok "upgrades_due: an older pool version next to a newer one is not an error, the newer one is due"
@@ -118,7 +118,7 @@ else bad "upgrade_check: good pool"; cat "$W/u1.log"; fi
 if grep -q 'grub' "$W/u1.log"; then ok "upgrade_check: the conflicting grub packages are simulated one at a time"
 else bad "upgrade_check: conflict handling not reported"; cat "$W/u1.log"; fi
 
-# a pool whose new krb5 needs a package nobody carries: the upgrade keeps it back
+# un pool cuyo nuevo krb5 necesita un paquete que nadie lleva: la actualización lo retiene
 bad_pool=$W/badpool
 cp -r "$pool" "$bad_pool"
 rm -f "$bad_pool"/libkrb5-3_*
@@ -130,8 +130,8 @@ if (upgrade_check "$W/apt2" "$W/due" "$W/bad.list" "$net/Packages") > "$W/u2.log
 elif grep -q 'libkrb5-3 1.21.3-5+deb13u1 -> 1.21.3-5+deb13u2' "$W/u2.log"; then
     ok "upgrade_check: kills the build naming libkrb5-3 ($(grep ERROR "$W/u2.log" | head -1))"
 else bad "upgrade_check: message"; cat "$W/u2.log"; fi
-# a pool whose new krb5 Breaks a netinst package the pool has no newer version of: the
-# upgrade keeps krb5 back (it never removes a package)
+# un pool cuyo nuevo krb5 Breaks un paquete de la netinst del que el pool no tiene versión más nueva: la
+# actualización retiene krb5 (nunca elimina un paquete)
 br_pool=$W/brpool
 cp -r "$pool" "$br_pool"
 rm -f "$br_pool"/libkrb5-3_*
@@ -143,8 +143,8 @@ if (upgrade_check "$W/apt4" "$W/due" "$W/br.list" "$net/Packages") > "$W/u4.log"
 elif grep -q 'ERROR: .*libkrb5-3 1.21.3-5+deb13u1 -> 1.21.3-5+deb13u2' "$W/u4.log"; then
     ok "upgrade_check: Breaks keep-back kills the build naming libkrb5-3"
 else bad "upgrade_check: Breaks message"; cat "$W/u4.log"; fi
-# a version packages.tsv lists but the pool index does not carry (the due list says
-# linux-image-amd64 6.12.118-1, the pool has no such stanza): never reached by the upgrade
+# una versión que packages.tsv lista pero el índice del pool no lleva (la lista pendiente dice
+# linux-image-amd64 6.12.118-1, el pool no tiene tal estrofa): la actualización nunca la alcanza
 nk_pool=$W/nkpool
 cp -r "$pool" "$nk_pool"
 rm -f "$nk_pool"/linux-image-amd64_*
@@ -155,7 +155,7 @@ if (upgrade_check "$W/apt5" "$W/due" "$W/nk.list" "$net/Packages") > "$W/u5.log"
 elif grep -q 'ERROR: .*linux-image-amd64 6.12.117-1 -> 6.12.118-1' "$W/u5.log"; then
     ok "upgrade_check: a due version missing from the pool index kills the build naming linux-image-amd64"
 else bad "upgrade_check: missing index message"; cat "$W/u5.log"; fi
-# nothing due: passes without simulating
+# nada pendiente: pasa sin simular
 : > "$W/none"
 if (upgrade_check "$W/apt3" "$W/none" "$W/sources.list" "$net/Packages") > /dev/null 2>&1; then ok "upgrade_check: nothing due passes"
 else bad "upgrade_check: nothing due"; fi

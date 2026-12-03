@@ -1,9 +1,8 @@
 # Clave de firma de Tlania: custodia y rotación
 
-Decisión D11 del plan anterior (`odd/tasks/tlania-distro.md`, tarea T8.2), confirmada para Debian 13 por
-D35 y el ensayo S-KEY (`docs/debian/spikes/S-KEY.md`); tarea T16.3 del plan
-`odd/tasks/tlania-debian13.md`. La versión para dnf/rpm de este documento sigue legible en la etiqueta
-`el10-final`.
+Este documento describe la custodia y la rotación de la clave que firma los repositorios APT de Tlania,
+validadas para Debian 13 con un ensayo de apt y sqv (`docs/debian/spikes/S-KEY.md`). La versión para
+dnf/rpm de este documento sigue legible en la etiqueta `el10-final`.
 
 ## Clave actual
 
@@ -17,7 +16,7 @@ D35 y el ensayo S-KEY (`docs/debian/spikes/S-KEY.md`); tarea T16.3 del plan
 | Preferencias | hash SHA-512, SHA-384, SHA-256; autofirmas y firmas de vinculación SHA-512 (ningún SHA-1: sqv 1.3.0 de trixie lo rechaza, igual que rpm-sequoia en EL10) |
 | Clave pública | `tlania-release/src/tlania-archive-keyring.asc` (mismos bytes que el antiguo `RPM-GPG-KEY-Tlania`), instalada desarmada por `tlania-archive-keyring` como `/usr/share/keyrings/tlania-archive-keyring.pgp`; también `tlania-archive-keyring.asc`, `.pgp` y `.pgp.sha256` en la raíz del sitio del repositorio |
 
-Comprobado en S-KEY (2026-11-21): apt 3.0.4 verifica con sqv 1.3.0 un `InRelease` firmado por la
+Comprobado en el ensayo de apt y sqv (2026-11-21): apt 3.0.4 verifica con sqv 1.3.0 un `InRelease` firmado por la
 subclave con SHA-512, sin avisos.
 
 ### Dónde está fijada la huella
@@ -30,7 +29,7 @@ Al rotar o sustituir la clave se actualiza en el mismo cambio:
 | `tlania-release/src/tlania.sources` | comentario de cabecera con la huella |
 | `tlania-release/README.md` | bloque de la clave |
 | `tlania-distro/.github/workflows/release.yml` | `SIGNING_SUBKEY` (subclave) y `PRIMARY_KEY` (primaria) |
-| netinstall (T17.4) | suma de `tlania-archive-keyring.pgp` (`.pgp.sha256` del sitio) |
+| netinstall | suma de `tlania-archive-keyring.pgp` (`.pgp.sha256` del sitio) |
 | este documento y `docs/release/repository.md` | tablas de la clave |
 
 ## Custodia
@@ -48,10 +47,10 @@ Al rotar o sustituir la clave se actualiza en el mismo cambio:
   - `RPM-GPG-KEY-Tlania.pub.asc`: copia de la clave pública.
 - El usuario lleva la exportación de la primaria, el certificado de revocación y una copia de la frase de
   paso a almacenamiento sin conexión (dos copias, por ejemplo dos memorias USB cifradas guardadas por
-  separado) y las borra del equipo de desarrollo (U5). En línea solo quedan la exportación de la subclave
+  separado) y las borra del equipo de desarrollo. En línea solo quedan la exportación de la subclave
   y la frase de paso, como secretos de GitHub Actions `TLANIA_SIGNING_KEY` y `TLANIA_SIGNING_PASSPHRASE`
   del entorno `release` de tlania-distro, creados por el mantenedor, no por scripts. El revisor obligatorio
-  de ese entorno no está disponible con repositorios privados en el plan gratuito; se añade en T20.6.
+  de ese entorno no está disponible con repositorios privados en el plan gratuito; se añade al hacer públicos los repositorios (véase `docs/release/go-public.md`).
 
 ## Uso de la subclave (CI o una máquina de publicación)
 
@@ -141,5 +140,4 @@ los pasos 4 y 5. Extender conserva la huella, así que los sistemas instalados s
 
 ## Comprobaciones hechas en la generación (2026-11-21)
 
-Ver la evidencia de T8.2 en `odd/tasks/tlania-distro/phase-08-repo-signing-release.md` y, para apt/sqv en
-trixie, `docs/debian/spikes/S-KEY.md`.
+La evidencia de apt y sqv en trixie está en `docs/debian/spikes/S-KEY.md`.

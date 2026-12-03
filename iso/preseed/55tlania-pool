@@ -3,16 +3,16 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# 55tlania-pool: apt-setup generator of the Tlania ISO (T17.2), installed into the d-i
-# ramdisk by early.sh. apt-setup runs its generators in name order; this one runs after
-# 50mirror and before 60local, which adds apt-setup/local0 and local1 (the two pools, D43)
-# and verifies them with `apt-get update` in /target. So the pools must be on the target
-# disk first: they travel as opaque tar files (S-ISO stall 2, a signed dists/ tree on the
-# medium makes apt-cdrom fail) and are unpacked here to /var/lib/tlania/pool, where the
-# installed system keeps using them offline (D34).
+# 55tlania-pool: generador de apt-setup de la ISO de Tlania, instalado en el ramdisk de d-i
+# por early.sh. apt-setup ejecuta sus generadores en orden de nombre; este se ejecuta después de
+# 50mirror y antes de 60local, que agrega apt-setup/local0 y local1 (los dos pools)
+# y los verifica con `apt-get update` en /target. Por lo tanto los pools deben estar primero en el disco
+# destino: viajan como archivos tar opacos (un árbol dists/ firmado en el
+# medio hace fallar apt-cdrom) y aquí se desempaquetan en /var/lib/tlania/pool, donde el
+# sistema instalado sigue usándolos sin conexión.
 #
-# Writes no sources line itself ($1 stays empty): 60local does, with Signed-By the key file
-# named in apt-setup/localN/key.
+# No escribe ninguna línea de fuentes ($1 queda vacío): lo hace 60local, con Signed-By del archivo de llave
+# nombrado en apt-setup/localN/key.
 set -e
 MEDIA=/cdrom/tlania
 POOL=$ROOT/var/lib/tlania/pool

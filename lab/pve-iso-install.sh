@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Install the Tlania ISO unattended on a new lab VM and check the result (T17.5c, lab row).
+# Instala la ISO de Tlania de forma desatendida en una VM de laboratorio nueva y verifica el resultado.
 #
 #   lab/pve-iso-install.sh VMID --run-dir DIR --iso VOLID --answers VOLID
 #                          [--firmware bios|uefi|uefi-sb] [--cpu TYPE] [--memory MB]
@@ -11,32 +11,32 @@
 #                          [--stages "pages funca funcb battery"] [--snapshot NAME]
 #                          [--offline-apt "PKG ..."] [--tests-ref REF]
 #
-# DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519, ...);
-# the ISO and the answers medium (ISO 9660 labelled TLANIAANS) are already on the lab ISO
-# storage. Steps, each timed into DIR/timings.txt:
-#   1 install   new VM (virtio disk = /dev/vda, NIC with the link down: no network at
-#               all), boots the ISO; d-i powers the guest off at the end
-#   2 firstboot both CDs removed, boot from the disk with the link still down; the guest
-#               agent (virtio-serial, no network) reports when every first-boot marker is gone
-#   2b offline  (--offline-apt) still with the link down: iso/lib/guest-checks.sh through the
-#               guest agent (the script and the admin password go in as stdin, never in a
-#               command line) into DIR/checks-offline.txt, a "no default route" proof, then
-#               `apt-get install -y PKG` for each PKG from the medium's pools (T19.3);
-#               results in DIR/offline.txt, repeated in summary.txt; red skips 5 and 6
-#   3 network   link up, IPv4 from the agent, kept in DIR/ipv4 (0600); never printed, and the
-#               log names the ISO and answers media by file name only (no storage volume ID)
-#   4 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
-#               (dpkg-query -W, enabled units) saved in DIR; summary.txt
-#   5 stages    (--stages) lab/qemu-iso-stages.sh through an SSH tunnel on 127.0.0.1 (port
-#               28000+VMID; that script only connects to the loopback); only after green checks;
-#               --tests-ref REF (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the
-#               battery at debian13) takes the suites from that revision, recorded in summary.txt
-#               as its "tests-ref REF tlania-distro SHA ..." line
-#   6 snapshot  (--snapshot) guest shut down, snapshot NAME taken powered off; skipped, with
-#               the guest left running for inspection, when the checks or a suite are red
-# The CPU row of the guest checks follows --cpu (qemu64/kvm64 v1, Nehalem* v2, other host).
-# Without --snapshot the VM is left running for more suites; lab/pve-guest.sh VMID
-# --force-owned destroy removes it. Never stop the guest while steps 1-2 run.
+# DIR es un directorio de ejecución creado por lab/iso-answers.sh (0700: admin.pw, id_ed25519, ...);
+# la ISO y el medio de respuestas (ISO 9660 con etiqueta TLANIAANS) ya están en el almacenamiento de ISO
+# del laboratorio. Pasos, cada uno cronometrado en DIR/timings.txt:
+#   1 install   VM nueva (disco virtio = /dev/vda, NIC con el enlace caído: sin red en
+#               absoluto), arranca la ISO; d-i apaga el invitado al final
+#   2 firstboot ambos CD retirados, arranque desde el disco con el enlace aún caído; el agente
+#               de invitado (virtio-serial, sin red) informa cuando desaparece cada marca de primer arranque
+#   2b offline  (--offline-apt) aún con el enlace caído: iso/lib/guest-checks.sh mediante el
+#               agente de invitado (el script y la contraseña de administrador entran por stdin, nunca en una
+#               línea de comandos) hacia DIR/checks-offline.txt, una prueba de "no default route", luego
+#               `apt-get install -y PKG` para cada PKG de los pools del medio;
+#               resultados en DIR/offline.txt, repetidos en summary.txt; en rojo se omiten 5 y 6
+#   3 network   enlace arriba, IPv4 desde el agente, guardada en DIR/ipv4 (0600); nunca se imprime, y el
+#               registro nombra la ISO y los medios de respuestas solo por nombre de archivo (sin ID de volumen de almacenamiento)
+#   4 checks    iso/lib/guest-checks.sh por SSH (llave de root de la ejecución), inventario
+#               (dpkg-query -W, unidades habilitadas) guardado en DIR; summary.txt
+#   5 stages    (--stages) lab/qemu-iso-stages.sh mediante un túnel SSH en 127.0.0.1 (puerto
+#               28000+VMID; ese script solo se conecta al loopback); solo tras verificaciones en verde;
+#               --tests-ref REF (por omisión TLANIA_TESTS_REF; sin definir: las suites GUI en HEAD, la
+#               batería en debian13) toma las suites de esa revisión, registrada en summary.txt
+#               como su línea "tests-ref REF tlania-distro SHA ..."
+#   6 snapshot  (--snapshot) invitado apagado, snapshot NAME tomado con el invitado apagado; se omite, dejando
+#               el invitado en ejecución para inspección, cuando las verificaciones o una suite están en rojo
+# La fila de CPU de las verificaciones del invitado sigue --cpu (qemu64/kvm64 v1, Nehalem* v2, otro host).
+# Sin --snapshot la VM queda en ejecución para más suites; lab/pve-guest.sh VMID
+# --force-owned destroy la elimina. Nunca detenga el invitado mientras se ejecutan los pasos 1-2.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -93,14 +93,14 @@ lab_init
 lab_require_vmid "$vmid"
 lab_require_absent "$vmid"
 storage=${PVE_TEST_STORAGE_DISK:?PVE_TEST_STORAGE_DISK is not set (lab environment file)}
-# the EFI disk goes to the same storage, known only once the lab environment file is read
+# el disco EFI va al mismo almacenamiento, conocido solo una vez que se lee el archivo de entorno del laboratorio
 fwargs=("${fwargs[@]//@STORAGE@/$storage}")
 base=/nodes/$LAB_NODE/qemu/$vmid
 T=$run/timings.txt
 stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }
-# agent_sh CMD [STDIN_FILE]: run "sh -c CMD" through the guest agent, STDIN_FILE (if given) as
-# its stdin (curl reads the file: its content never reaches a command line); prints stdout,
-# the guest's stderr on stderr, returns its exit code
+# agent_sh CMD [STDIN_FILE]: ejecuta "sh -c CMD" mediante el agente de invitado, con STDIN_FILE (si se da) como
+# su stdin (curl lee el archivo: su contenido nunca llega a una línea de comandos); imprime stdout,
+# el stderr del invitado en stderr, devuelve su código de salida
 agent_sh() {
     local pid result
     pid=$(lab_api_data POST "$base/agent/exec" --data-urlencode "command=sh" \
@@ -160,7 +160,7 @@ agent_sh 'systemctl show -p ActiveState,Result,ExecMainStatus tlania-firstboot.s
 lab_log "first boot complete (offline)"
 case $cpu in qemu64|kvm64) row=v1 ;; Nehalem*) row=v2 ;; *) row=host ;; esac
 
-# offline begin: --offline-apt, through the guest agent while the link is still down
+# offline begin: --offline-apt, mediante el agente de invitado mientras el enlace sigue caído
 ocrc=0
 if [ -n "$offline_pkgs" ]; then
     : > "$run/offline.txt"
@@ -185,7 +185,7 @@ if [ -n "$offline_pkgs" ]; then
 fi
 # offline end
 
-# network begin: the guest address goes to DIR/ipv4 (0600) only, never to the log or timings
+# network begin: la dirección del invitado va solo a DIR/ipv4 (0600), nunca al registro ni a los tiempos
 lab_api_data PUT "$base/config" \
     --data-urlencode "net0=$(lab_api_data GET "$base/config" | jq -r '.net0' | sed 's/,link_down=1//')" >/dev/null
 ip=$(lab_wait_ipv4 "$vmid" qemu 300)
@@ -213,14 +213,14 @@ stamp "checks-end rc=$crc"
     echo "vmid $vmid firmware $fw cpu $cpu"
     awk 'NR>1{print $3, $2-p} {p=$2}' "$T" | sed 's/^/seconds since previous step: /'
     grep -E '^RESUMEN' "$run/checks.txt"
-    grep -E '^FAIL' "$run/checks.txt" || true  # none on a green run: must not trip set -e
+    grep -E '^FAIL' "$run/checks.txt" || true  # ninguno en una ejecución en verde: no debe activar set -e
     echo "packages $(wc -l < "$run/dpkg-query.txt")"
     [ ! -s "$run/offline.txt" ] || cat "$run/offline.txt"
     if [ "$crc" = 0 ] && [ "${ocrc:-0}" = 0 ]; then echo "result GREEN"; else echo "result RED"; fi
 } > "$run/summary.txt"
-# post-checks begin: --stages through a loopback SSH tunnel, then --snapshot powered off
-# summary_set KEY LINE: LINE replaces every earlier "KEY ..." line of summary.txt (a resumed or
-# retried stage, or its snapshot, never leaves the earlier attempt's line behind)
+# post-checks begin: --stages mediante un túnel SSH de loopback, luego --snapshot con el invitado apagado
+# summary_set KEY LINE: LINE reemplaza toda línea "KEY ..." anterior de summary.txt (una etapa reanudada o
+# reintentada, o su snapshot, nunca deja la línea del intento anterior)
 summary_set() {
     { grep -v "^$1 " "$run/summary.txt" || true; printf '%s\n' "$2"; } > "$run/summary.txt.new"
     mv -f "$run/summary.txt.new" "$run/summary.txt"

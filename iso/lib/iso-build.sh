@@ -3,24 +3,24 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# iso-build.sh: functions shared by iso/build-iso.sh and its tests (T17.1). Sourced, never run.
+# iso-build.sh: funciones compartidas por iso/build-iso.sh y sus pruebas. Se carga con source; nunca se ejecuta.
 #
-# Every function here is pure shell + coreutils + gpgv/gpg + python3, so the tests can drive
-# it in the tlania/deb-build:13 image without network, docker or root.
+# Toda función de este archivo es shell puro + coreutils + gpgv/gpg + python3, de modo que las pruebas
+# pueden ejecutarla en la imagen tlania/deb-build:13 sin red, sin docker y sin root.
 
-# Debian CD signing key, "Debian CD signing key <debian-cd@lists.debian.org>", rsa4096
-# 2011-01-05. Confirmed on 2026-11-21 against https://www.debian.org/CD/verify (the key that
-# signs SHA512SUMS of the current releases; the 2009 key 1046 0DAD ... is not used for 13.x).
-# shellcheck disable=SC2034 # constants for the scripts that source this file
+# Llave de firma de Debian CD, "Debian CD signing key <debian-cd@lists.debian.org>", rsa4096
+# 2011-01-05. Confirmada el 2026-11-21 contra https://www.debian.org/CD/verify (la llave que
+# firma SHA512SUMS de las versiones vigentes; la llave de 2009 1046 0DAD ... no se usa para 13.x).
+# shellcheck disable=SC2034 # constantes para los scripts que cargan este archivo con source
 DEBIAN_CD_FPR=DF9B9C49EAA9298432589D76DA87E80D6294BE9B
-# Tlania archive key (primary, certify-only; signing subkey F6122142 67D887A1 4FCB03FA
-# 8FB57350 DD0CF4F7), the S-KEY outcome (D35). Same value as tlania-release's tests.
+# Llave del archivo de Tlania (primaria, solo certifica; subllave de firma F6122142 67D887A1 4FCB03FA
+# 8FB57350 DD0CF4F7), resultado de la verificación de llaves. Mismo valor que las pruebas de tlania-release.
 TLANIA_KEY_FPR=A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
-# its release signing subkey: the only key build-iso.sh signs with outside the lab mode
+# su subllave de firma de versiones: la única llave con la que build-iso.sh firma fuera del modo lab
 TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7
 
-# Pool layout (D43): two repositories with different Origins, shipped as opaque tar files
-# (S-ISO stall 2: d-i's apt-cdrom walks the whole medium and fails on signed dists/ trees).
+# Estructura de los pools: dos repositorios con distinto Origin, entregados como archivos tar opacos
+# (el apt-cdrom de d-i recorre todo el medio y falla con árboles dists/ firmados).
 # shellcheck disable=SC2034
 POOL_TLANIA_SUITE=tlania-13-testing
 # shellcheck disable=SC2034
@@ -30,15 +30,15 @@ POOL_DEBIAN_SUITE=trixie-tlania-iso
 # shellcheck disable=SC2034
 POOL_DEBIAN_ORIGIN=Tlania-ISO-Debian
 
-# Debian archive of the closure (FX-95). A release build reads trixie and trixie-security from
-# snapshot.debian.org at one timestamp (build-iso.sh --snapshot), so the same inputs resolve the
-# same files on any later day; the live deb.debian.org is for development builds only
-# (--no-snapshot-dev) and for lab builds. TLANIA_DEBIAN_SNAPSHOT is the snapshot of the release
-# being prepared: the rc tag freezes it, the release build passes it as --snapshot and from-zero
-# stage 8 builds with it. 20261123T160000Z (checked 2026-11-23): trixie Version 13.8, Release
+# Archivo de Debian de la cerradura de paquetes. Una compilación de versión lee trixie y trixie-security de
+# snapshot.debian.org en una sola marca de tiempo (build-iso.sh --snapshot), de modo que las mismas entradas
+# resuelven los mismos archivos en cualquier día posterior; el deb.debian.org en vivo es solo para compilaciones
+# de desarrollo (--no-snapshot-dev) y para compilaciones de laboratorio. TLANIA_DEBIAN_SNAPSHOT es el snapshot de la
+# versión en preparación: la etiqueta rc lo congela, la compilación de versión lo recibe como --snapshot y la
+# etapa 8 de from-zero compila con él. 20261123T160000Z (verificado 2026-11-23): trixie Version 13.8, Release
 # Date Sat, 21 Nov 2026 09:15:44 UTC; trixie-security Date Mon, 23 Nov 2026 14:12:46 UTC (kernel
-# 6.12.118, krb5 +deb13u2). It must be later than the point release of the --netinst (the FX-90
-# gate refuses an older pool) and later than every security update the ISO must carry.
+# 6.12.118, krb5 +deb13u2). Debe ser posterior a la versión puntual del --netinst (la verificación
+# correspondiente rechaza un pool más antiguo) y posterior a toda actualización de seguridad que la ISO deba incluir.
 # shellcheck disable=SC2034
 TLANIA_DEBIAN_SNAPSHOT=20261123T160000Z
 
@@ -46,15 +46,15 @@ die()  { printf 'build-iso: ERROR: %s\n' "$*" >&2; exit 1; }
 step() { printf '\n[%s] == %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 note() { printf 'build-iso: %s\n' "$*"; }
 
-# primary_fpr KEYRING: fingerprint of the first primary key in a binary or armored keyring.
+# primary_fpr KEYRING: huella de la primera llave primaria en un llavero binario o con armadura.
 primary_fpr() {
     gpg --batch --no-default-keyring --with-colons --show-keys "$1" 2>/dev/null |
         awk -F: '$1 == "pub" {p = 1; next} p && $1 == "fpr" {print $10; exit}'
 }
 
 # verify_netinst KEYRING PINNED_FPR SUMS SIG ISO
-# Signature first: SUMS must carry a VALIDSIG whose primary key is PINNED_FPR; only then is the
-# line for basename(ISO) read from SUMS and compared with the ISO's own sha512.
+# Primero la firma: SUMS debe llevar un VALIDSIG cuya llave primaria sea PINNED_FPR; solo entonces se lee la
+# línea de basename(ISO) en SUMS y se compara con el sha512 de la propia ISO.
 verify_netinst() {
     local keyring=$1 pinned=$2 sums=$3 sig=$4 iso=$5 status name want got n
     for f in "$keyring" "$sums" "$sig" "$iso"; do [ -r "$f" ] || die "input not readable: $f"; done
@@ -75,8 +75,8 @@ verify_netinst() {
     note "netinst verified: $name sha512 $got (signed by $pinned)"
 }
 
-# keyring_from_deb DEB OUT: extract /usr/share/keyrings/tlania-archive-keyring.pgp from the
-# tlania-archive-keyring package and check its primary fingerprint against the pin.
+# keyring_from_deb DEB OUT: extrae /usr/share/keyrings/tlania-archive-keyring.pgp del paquete
+# tlania-archive-keyring y verifica su huella primaria contra la fijada.
 keyring_from_deb() {
     local deb=$1 out=$2 x fpr
     x=$(mktemp -d)
@@ -91,12 +91,12 @@ keyring_from_deb() {
     note "Tlania keyring verified: primary $fpr"
 }
 
-# --- Debian archive: snapshot.debian.org or the live mirror (FX-95) ---------------------------
+# --- Archivo de Debian: snapshot.debian.org o el espejo en vivo ---------------------------------
 
-# snapshot_check STAMP [NOW]: dies unless STAMP is a snapshot.debian.org timestamp
-# (YYYYMMDDTHHMMSSZ) of a real UTC time not later than NOW (epoch seconds, default now). A later
-# stamp is refused: snapshot.debian.org serves the newest snapshot before it, and until that time
-# has passed newer snapshots still appear, so the closure would still move.
+# snapshot_check STAMP [NOW]: termina con error salvo que STAMP sea una marca de tiempo de snapshot.debian.org
+# (YYYYMMDDTHHMMSSZ) de una hora UTC real no posterior a NOW (segundos epoch, por omisión ahora). Una marca
+# posterior se rechaza: snapshot.debian.org sirve el snapshot más reciente anterior a ella y, mientras esa hora
+# no haya pasado, siguen apareciendo snapshots más nuevos, así que la cerradura aún se movería.
 snapshot_check() {
     local s=$1 now=${2:-$(date -u +%s)} t
     [[ $s =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || die "--snapshot must look like 20261121T000000Z (got '$s')"
@@ -108,9 +108,9 @@ snapshot_check() {
         die "--snapshot $s is in the future: snapshot.debian.org would serve whatever is newest until then, the closure would still move"
 }
 
-# debian_archive STAMP [PIN]: where the Debian packages come from, one line (build.log,
-# packages.tsv, SOURCES.md, SBOM). An empty STAMP is the live mirror; a PIN (given only by a
-# --snapshot-dev-override build) flags a STAMP other than the rc pin as not a release build.
+# debian_archive STAMP [PIN]: de dónde provienen los paquetes de Debian, en una línea (build.log,
+# packages.tsv, SOURCES.md, SBOM). Un STAMP vacío es el espejo en vivo; un PIN (que solo entrega una compilación
+# con --snapshot-dev-override) marca un STAMP distinto del pin de la rc como compilación que no es de versión.
 debian_archive() {
     if [ -z "$1" ]; then echo "deb.debian.org live mirror, no snapshot (development build, not reproducible)"
     elif [ -n "${2:-}" ] && [ "$2" != "$1" ]; then
@@ -118,17 +118,17 @@ debian_archive() {
     else echo "snapshot.debian.org $1"; fi
 }
 
-# debian_uri ARCHIVE STAMP: base URI of ARCHIVE (debian | debian-security) at STAMP, or live.
+# debian_uri ARCHIVE STAMP: URI base de ARCHIVE (debian | debian-security) en STAMP, o el espejo en vivo.
 debian_uri() {
     if [ -n "$2" ]; then echo "https://snapshot.debian.org/archive/$1/$2"
     else echo "http://deb.debian.org/$1"; fi
 }
 
-# debian_sources STAMP: deb822 sources of trixie + trixie-security (main, non-free-firmware),
-# trusted through the Debian archive keyring only. With a snapshot, Check-Valid-Until: no on
-# trixie-security alone: its Release expires 7 days after its Date, so an older snapshot is
-# expired; trixie's Release has no Valid-Until (round 4/5 lists, 2026-11-23). The signature is
-# still checked.
+# debian_sources STAMP: fuentes deb822 de trixie + trixie-security (main, non-free-firmware),
+# confiadas únicamente a través del llavero del archivo de Debian. Con snapshot, Check-Valid-Until: no solo en
+# trixie-security: su Release caduca 7 días después de su Date, por lo que un snapshot más antiguo está
+# caducado; el Release de trixie no tiene Valid-Until (listas verificadas el 2026-11-23). La firma
+# se sigue verificando.
 debian_sources() {
     local extra=''
     [ -z "$1" ] || extra=$'\nCheck-Valid-Until: no'
@@ -138,8 +138,8 @@ debian_sources() {
         "$(debian_uri debian-security "$1")" "$extra"
 }
 
-# sources_archive_note SOURCES_MD STAMP [PIN]: inserts the "Archivo de Debian" section (SOURCES.md is
-# Spanish) before "## Paquetes": the snapshot the Debian rows were taken from, or the live mirror.
+# sources_archive_note SOURCES_MD STAMP [PIN]: inserta la sección "Archivo de Debian" (SOURCES.md está en
+# español) antes de "## Paquetes": el snapshot del que se tomaron las filas de Debian, o el espejo en vivo.
 sources_archive_note() {
     local f=$1 text
     if [ -n "$2" ]; then
@@ -155,9 +155,9 @@ sources_archive_note() {
         "$f" > "$f.new" && mv "$f.new" "$f"
 }
 
-# sbom_archive_note SPDX_JSON STAMP [PIN]: creationInfo.comment naming the Debian archive (iso/sbom.sh
-# writes one "created" line; the comment goes right after it). STAMP is checked by snapshot_check,
-# so the value needs no JSON escaping.
+# sbom_archive_note SPDX_JSON STAMP [PIN]: creationInfo.comment que nombra el archivo de Debian (iso/sbom.sh
+# escribe una línea "created"; el comentario va justo después). STAMP lo verifica snapshot_check,
+# de modo que el valor no necesita escape JSON.
 sbom_archive_note() {
     local f=$1 c
     c="Debian packages: $(debian_archive "$2" "${3:-}")"
@@ -167,30 +167,30 @@ sbom_archive_note() {
         mv "$f.new" "$f"
 }
 
-# --- lab mode (build-iso.sh --lab-key KEYRING, T19.1b stage 8) --------------------------------
-# A from-zero lab run signs its repository with a throwaway key made on the builder (stage 6 of
-# lab/from-zero.sh). Only for that build, build-iso.sh signs with that key's subkey instead of
-# the pinned TLANIA_SUBKEY, ships that keyring on the disc instead of the pinned one, and marks
-# the ISO LAB ONLY (volume id, file name, /LAB-ONLY.txt). The pins above never change.
+# --- modo lab (build-iso.sh --lab-key KEYRING, etapa 8) ---------------------------------------
+# Una ejecución from-zero de laboratorio firma su repositorio con una llave desechable creada en el constructor (etapa 6 de
+# lab/from-zero.sh). Solo para esa compilación, build-iso.sh firma con la subllave de esa llave en lugar de
+# la TLANIA_SUBKEY fijada, incluye ese llavero en el disco en lugar del fijado y marca
+# la ISO como LAB ONLY (id de volumen, nombre de archivo, /LAB-ONLY.txt). Los pines anteriores nunca cambian.
 # shellcheck disable=SC2034
 LAB_VOLID=TLANIA-LAB-ONLY-AMD64
-# The public Tlania archive keyring (the /usr/share/keyrings/tlania-archive-keyring.pgp of
-# tlania-archive-keyring 0.1.0~alpha3, sha256 f2ec378c...1b73b34e; single tlaniapbx UID, FX-44): primary TLANIA_KEY_FPR,
-# subkey TLANIA_SUBKEY. lab_key_load reads the release keygrips from it (fail closed when its
-# fingerprints are not the pins), so release key material rebound under a new fingerprint is
-# refused too.
+# El llavero público del archivo de Tlania (el /usr/share/keyrings/tlania-archive-keyring.pgp de
+# tlania-archive-keyring 0.1.0~alpha3, sha256 f2ec378c...1b73b34e; un solo UID tlaniapbx): primaria TLANIA_KEY_FPR,
+# subllave TLANIA_SUBKEY. lab_key_load lee de él los keygrips de versión (falla cerrado cuando sus
+# huellas no son los pines), de modo que también se rechaza material de llave de versión
+# reenlazado bajo una nueva huella.
 TLANIA_RELEASE_KEYRING=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/tlania-archive-keyring.pgp
 LAB_MAX_DAYS=31
 
-# lab_key_load KEYRING: accepts KEYRING (binary or armored public keyring) only when it is a
-# lab key: exactly one primary key; no primary key or subkey whose fingerprint is a pinned release
-# one (TLANIA_KEY_FPR, TLANIA_SUBKEY) or whose keygrip (the key material, whatever the creation
-# time) is one of the keys of TLANIA_RELEASE_KEYRING: a lab key bound to release key material is
-# refused;
-# every uid carries "LAB ONLY" and exactly one e-mail address <...>, in the reserved .invalid
-# domain; the primary key expires within
-# LAB_MAX_DAYS days and has not expired; exactly one usable signing subkey. Sets LAB_KEY_FPR
-# and LAB_SUBKEY_FPR; dies otherwise. gpg runs in a scratch home (no trust database touched).
+# lab_key_load KEYRING: acepta KEYRING (llavero público binario o con armadura) solo cuando es una llave
+# de laboratorio: exactamente una llave primaria; ninguna llave primaria ni subllave cuya huella sea una de las
+# de versión fijadas (TLANIA_KEY_FPR, TLANIA_SUBKEY) o cuyo keygrip (el material de la llave, sea cual sea la hora de
+# creación) sea una de las llaves de TLANIA_RELEASE_KEYRING: una llave de laboratorio ligada a material de llave de versión se
+# rechaza;
+# cada uid lleva "LAB ONLY" y exactamente una dirección de correo <...>, en el dominio reservado .invalid;
+# la llave primaria caduca dentro de
+# LAB_MAX_DAYS días y no ha caducado; exactamente una subllave de firma utilizable. Define LAB_KEY_FPR
+# y LAB_SUBKEY_FPR; termina con error en cualquier otro caso. gpg se ejecuta en un directorio temporal (no se toca ninguna base de confianza).
 lab_key_load() {
     local kr=$1 h cols rel res grips
     if [ ! -r "$kr" ] || [ ! -s "$kr" ]; then die "lab keyring not readable: $kr"; fi
@@ -202,7 +202,7 @@ lab_key_load() {
         --fixed-list-mode --show-keys "$TLANIA_RELEASE_KEYRING" 2>/dev/null)
     gpgconf --homedir "$h" --kill all 2>/dev/null || true
     rm -rf "$h"
-    # the release keyring must be the pinned key (primary + subkey), else nothing is trusted
+    # la llave de versión debe ser la fijada (primaria + subllave); de lo contrario no se confía en nada
     if ! printf '%s\n' "$rel" | awk -F: -v p="$TLANIA_KEY_FPR" '$1 == "pub" {c = 1; next} c && $1 == "fpr" {ok = $10 == p; exit} END {exit !ok}' ||
         ! printf '%s\n' "$rel" | grep -q "^fpr:*:$TLANIA_SUBKEY:"; then
         die "release keyring $TLANIA_RELEASE_KEYRING does not hold the pinned $TLANIA_KEY_FPR / $TLANIA_SUBKEY"
@@ -241,7 +241,7 @@ lab_key_load() {
     esac
 }
 
-# lab_keyring_install KEYRING OUT: the lab keyring as a binary keyring (gpgv needs one).
+# lab_keyring_install KEYRING OUT: el llavero de laboratorio como llavero binario (gpgv necesita uno).
 lab_keyring_install() {
     if head -c 64 "$1" | grep -q -- '-----BEGIN PGP'; then
         gpg --batch --yes --dearmor -o "$2" "$1" || die "cannot dearmor $1"
@@ -250,15 +250,15 @@ lab_keyring_install() {
     fi
 }
 
-# Names of the lab outputs in --out (never the release names SHA256SUMS, packages.tsv, ...)
+# Nombres de las salidas de laboratorio en --out (nunca los nombres de versión SHA256SUMS, packages.tsv, ...)
 # shellcheck disable=SC2034
 LAB_OUT_PREFIX=lab-only-
-# Release artifacts a lab build refuses to share an --out with, and the reverse.
+# Artefactos de versión con los que una compilación de laboratorio se niega a compartir un --out, y a la inversa.
 RELEASE_OUT_FILES="SHA256SUMS SHA256SUMS.asc packages.tsv netinst-packages.tsv SOURCES.md tlania-archive-keyring.asc"
 LAB_OUT_FILES="LAB-ONLY.txt lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv lab-only-netinst-packages.tsv lab-only-SOURCES.md tlania-lab-keyring.asc"
 
-# out_dir_check OUT MODE: MODE lab refuses an OUT holding release artifacts (a release ISO or a
-# RELEASE_OUT_FILES name); MODE release refuses one holding lab artifacts.
+# out_dir_check OUT MODE: el modo lab rechaza un OUT que contenga artefactos de versión (una ISO de versión o un
+# nombre de RELEASE_OUT_FILES); el modo release rechaza uno que contenga artefactos de laboratorio.
 out_dir_check() {
     local out=$1 f
     [ -d "$out" ] || return 0
@@ -283,7 +283,7 @@ out_dir_check() {
 # lab_iso_name NAME: tlania-<v>-amd64.iso -> tlania-<v>-lab-only-amd64.iso
 lab_iso_name() { echo "${1%-amd64.iso}-lab-only-amd64.iso"; }
 
-# lab_marker_text KEY_FPR SUBKEY_FPR: /LAB-ONLY.txt of a lab ISO (also left next to it).
+# lab_marker_text KEY_FPR SUBKEY_FPR: /LAB-ONLY.txt de una ISO de laboratorio (también se deja junto a ella).
 lab_marker_text() {
     cat <<EOF
 TLANIA LAB ONLY - NOT FOR DISTRIBUTION
@@ -300,23 +300,25 @@ EOF
 # deb_field DEB FIELD
 deb_field() { dpkg-deb -f "$1" "$2" 2>/dev/null; }
 
-# product_version DEBVER: the product version of a tlania-release Debian version (FX-61), the
-# spelling of the release tags (TAG_RE in .github/workflows/release.yml): 0.1.0~alpha3 ->
-# 0.1.0-alpha.3, ~betaN -> -beta.N, ~rcN -> -rcN; an epoch is dropped. Anything else dies.
+# product_version DEBVER: la versión del producto de una versión Debian de tlania-release, la
+# grafía de las etiquetas de versión (TAG_RE en .github/workflows/release.yml): 0.1.0~alpha3 ->
+# 0.1.0-alpha.3, ~betaN -> -beta.N, ~rcN -> -rcN; se descarta una época. Un "+N" final es una
+# revisión de empaquetado de la misma versión del producto (0.1.0~alpha3+1 -> 0.1.0-alpha.3): el pool de apt
+# es de solo anexar, así que un paquete corregido necesita una nueva versión Debian. Cualquier otra forma termina con error.
 product_version() {
     local v=${1#*:}
     [[ $1 == *:* ]] || v=$1
-    [[ $v =~ ^([0-9]+\.[0-9]+\.[0-9]+)(~(alpha|beta)([0-9]+))?(~rc([0-9]+))?$ ]] ||
-        die "tlania-release version '$1' is not x.y.z[~alphaN|~betaN][~rcN]"
+    [[ $v =~ ^([0-9]+\.[0-9]+\.[0-9]+)(~(alpha|beta)([0-9]+))?(~rc([0-9]+))?(\+[0-9]+)?$ ]] ||
+        die "tlania-release version '$1' is not x.y.z[~alphaN|~betaN][~rcN][+N]"
     v=${BASH_REMATCH[1]}
     [ -z "${BASH_REMATCH[2]}" ] || v+="-${BASH_REMATCH[3]}.${BASH_REMATCH[4]}"
     [ -z "${BASH_REMATCH[5]}" ] || v+="-rc${BASH_REMATCH[6]}"
     echo "$v"
 }
 
-# product_names DIR: PRODUCT_VERSION, ISO_NAME and DEFAULT_TAG from the one tlania-release
-# package among the .deb files of DIR (its file name: dpkg's name_version_arch.deb, or apt's
-# with the epoch as %3a), so no dpkg-deb is needed on the host.
+# product_names DIR: PRODUCT_VERSION, ISO_NAME y DEFAULT_TAG del único paquete
+# tlania-release entre los archivos .deb de DIR (su nombre de archivo: name_version_arch.deb de dpkg, o el de apt
+# con la época como %3a), de modo que no se necesita dpkg-deb en el host.
 product_names() {
     local f files=() v
     for f in "$1"/tlania-release_*_all.deb; do [ -e "$f" ] && files+=("$f"); done
@@ -327,15 +329,15 @@ product_names() {
     v=${v//%3a/:}
     v=${v//%3A/:}
     PRODUCT_VERSION=$(product_version "$v") || exit 1
-    # shellcheck disable=SC2034 # used by the scripts that source this file
+    # shellcheck disable=SC2034 # usado por los scripts que cargan este archivo con source
     ISO_NAME=tlania-$PRODUCT_VERSION-amd64.iso DEFAULT_TAG=v$PRODUCT_VERSION
 }
 
-# deb_row ORIGIN DEB: one packages.tsv row (6 columns, see iso/sbom.sh) for a .deb file.
+# deb_row ORIGIN DEB: una fila de packages.tsv (6 columnas, véase iso/sbom.sh) para un archivo .deb.
 deb_row() {
     local origin=$1 deb=$2 name ver src srcver sum
     name=$(deb_field "$deb" Package) ver=$(deb_field "$deb" Version) src=$(deb_field "$deb" Source)
-    # shellcheck disable=SC2015  # C must run when either test fails
+    # shellcheck disable=SC2015  # C debe ejecutarse cuando falle cualquiera de las dos pruebas
     [ -n "$name" ] && [ -n "$ver" ] || die "not a .deb: $deb"
     srcver=$ver
     if [ -z "$src" ]; then src=$name
@@ -345,8 +347,8 @@ deb_row() {
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$ver" "$origin" "$sum" "$src" "$srcver"
 }
 
-# sha256_index PACKAGES...: "name_version_arch.deb<TAB>sha256" for every stanza of the given
-# Packages files (apt's archive file name: the epoch colon written as %3a).
+# sha256_index PACKAGES...: "name_version_arch.deb<TAB>sha256" para cada estrofa de los archivos
+# Packages dados (nombre de archivo de apt: los dos puntos de la época escritos como %3a).
 sha256_index() {
     awk 'BEGIN {RS = ""; FS = "\n"}
          {p = v = a = h = ""
@@ -361,10 +363,10 @@ sha256_index() {
 }
 
 # check_closure URIS INDEX DEBIAN_URI SECURITY_URI TLANIA_URI DIR
-# URIS is apt-get --print-uris output ('URI' file size hash); INDEX is sha256_index of the
-# Packages files apt verified (Debian: through the signed InRelease). Every URI must start
-# with one of the three source URIs (else: third origin, the build dies naming the package),
-# every file must be in DIR with the sha256 of the index. Prints "origin<TAB>file" per entry.
+# URIS es la salida de apt-get --print-uris ('URI' archivo tamaño hash); INDEX es sha256_index de los
+# archivos Packages que apt verificó (Debian: mediante el InRelease firmado). Toda URI debe comenzar
+# con una de las tres URI de origen (de lo contrario: tercer origen, la compilación termina con error nombrando el paquete),
+# todo archivo debe estar en DIR con el sha256 del índice. Imprime "origin<TAB>file" por entrada.
 check_closure() {
     local uris=$1 idx=$2 deb_uri=$3 sec_uri=$4 tl_uri=$5 dir=$6 uri file size hash origin want got
     while read -r uri file size hash; do
@@ -375,8 +377,8 @@ check_closure() {
             "$tl_uri"/*)  origin=tlania ;;
             *) die "package $file comes from a third origin: $uri" ;;
         esac
-        # apt prints no hash at all for an index without MD5Sum fields (trixie-security, seen
-        # 2026-11-22); the hash that counts is the SHA256 of the signed index, checked below
+        # apt no imprime ningún hash para un índice sin campos MD5Sum (trixie-security, observado
+        # 2026-11-22); el hash que cuenta es el SHA256 del índice firmado, verificado abajo
         [[ $size =~ ^[0-9]+$ ]] || die "malformed --print-uris line for $file"
         : "${hash:=}"
         want=$(awk -F'\t' -v f="$file" '$1 == f {print $2; exit}' "$idx")
@@ -388,8 +390,8 @@ check_closure() {
     done < <(grep "^'" "$uris")
 }
 
-# write_cpio_newc OUT.gz ROOTDIR: gzip'ed newc cpio of ROOTDIR (files owned by 0:0), for the
-# extra initrd that carries the preseed. python3 because the build image has no cpio.
+# write_cpio_newc OUT.gz ROOTDIR: cpio newc comprimido con gzip de ROOTDIR (archivos propiedad de 0:0), para el
+# initrd adicional que lleva el preseed. Se usa python3 porque la imagen de compilación no tiene cpio.
 write_cpio_newc() {
     python3 -I - "$1" "$2" <<'PY'
 import gzip, os, stat, sys
@@ -426,11 +428,11 @@ with gzip.GzipFile(out, "wb", 9, mtime=0) as z:
 PY
 }
 
-# md5sum_update ORIG_MD5 STAGE OUT: md5sum.txt of the final tree in the netinst's
-# "hash  ./path" format (what d-i's cdrom-checker reads). STAGE holds every file the remaster
-# adds or replaces, at its ISO path; all other files are the netinst's own bytes, so their
-# lines are kept. Debian's exclusions stay as they are (isolinux/, the firmware/ links,
-# .disk/mkisofs, md5sum.txt itself): a staged file under isolinux/ gets no line either.
+# md5sum_update ORIG_MD5 STAGE OUT: md5sum.txt del árbol final en el formato
+# "hash  ./path" de la netinst (lo que lee el cdrom-checker de d-i). STAGE contiene cada archivo que el remaster
+# agrega o reemplaza, en su ruta de la ISO; todos los demás archivos son bytes propios de la netinst, así que sus
+# líneas se conservan. Las exclusiones de Debian se mantienen (isolinux/, los enlaces de firmware/,
+# .disk/mkisofs, el propio md5sum.txt): un archivo preparado bajo isolinux/ tampoco recibe línea.
 md5sum_update() {
     local orig=$1 stage=$2 out=$3 staged
     staged=$(mktemp)
@@ -446,8 +448,8 @@ md5sum_update() {
     rm -f "$staged"
 }
 
-# apt_root_init R: an unprivileged apt state tree under R (no chroot, no root): empty dpkg
-# status, own lists, caches and sources. Callers use: APT_CONFIG=R/apt.conf apt-get ...
+# apt_root_init R: un árbol de estado de apt sin privilegios bajo R (sin chroot, sin root): dpkg status
+# vacío, listas, cachés y fuentes propios. Los llamadores usan: APT_CONFIG=R/apt.conf apt-get ...
 apt_root_init() {
     local r=$1
     rm -rf "$r"
@@ -470,8 +472,8 @@ Debug::NoLocking "true";
 CONF
 }
 
-# resolve_set R OUT PKG...: apt-get --print-uris install of PKG... against an empty system;
-# appends the URI lines to OUT. A package apt cannot find makes the build die naming it.
+# resolve_set R OUT PKG...: apt-get --print-uris install de PKG... contra un sistema vacío;
+# agrega las líneas URI a OUT. Un paquete que apt no encuentra hace que la compilación termine con error nombrándolo.
 resolve_set() {
     local r=$1 out=$2 log missing
     shift 2
@@ -487,9 +489,9 @@ resolve_set() {
     rm -f "$log" "$log.uris"
 }
 
-# priority_packages R: names of every amd64/all package with Priority required, important or
-# standard in the Debian lists of R = what debootstrap's default variant plus tasksel's
-# "standard" task install on a d-i system.
+# priority_packages R: nombres de todo paquete amd64/all con Priority required, important o
+# standard en las listas de Debian de R = lo que instalan la variante predeterminada de debootstrap más la
+# tarea "standard" de tasksel en un sistema d-i.
 priority_packages() {
     local f
     for f in "$1"/var/lib/apt/lists/*debian*_dists_trixie_main_binary-amd64_Packages; do
@@ -504,20 +506,20 @@ priority_packages() {
     done | LC_ALL=C sort -u
 }
 
-# list_names FILE...: package names of iso/packages/*.list files (comments and blanks out).
+# list_names FILE...: nombres de paquetes de los archivos iso/packages/*.list (sin comentarios ni líneas en blanco).
 list_names() { sed -e 's/#.*//' -e 's/[[:space:]]//g' "$@" | grep -v '^$'; }
 
-# --- the netinst's own packages and the upgrade of the base system (FX-90, FX-91) ------------
-# d-i installs the base system from the netinst (debootstrap, the kernel), not from the pools:
-# those packages keep the netinst's versions unless the install upgrades them. The netinst's
-# binary package list is kept next to packages.tsv (netinst-packages.tsv): an installed
-# name=version is either a row of packages.tsv or of that list (lab/qemu-iso-install.sh checks
-# it with iso/lib/inventory-check.sh). pkgsel/upgrade safe-upgrade (iso/preseed/preseed.cfg)
-# upgrades every base package the pools carry in a newer version; upgrade_check proves at build
-# time that the pools let it.
+# --- los paquetes propios de la netinst y la actualización del sistema base ---------------------
+# d-i instala el sistema base desde la netinst (debootstrap, el kernel), no desde los pools:
+# esos paquetes conservan las versiones de la netinst a menos que la instalación los actualice. La
+# lista de paquetes binarios de la netinst se guarda junto a packages.tsv (netinst-packages.tsv): un
+# name=version instalado es una fila de packages.tsv o de esa lista (lab/qemu-iso-install.sh lo verifica
+# con iso/lib/inventory-check.sh). pkgsel/upgrade safe-upgrade (iso/preseed/preseed.cfg)
+# actualiza todo paquete base que los pools llevan en una versión más nueva; upgrade_check demuestra en el momento de
+# la compilación que los pools lo permiten.
 
-# packages_rows FILE...: "name<TAB>version<TAB>architecture" for every stanza of the given
-# Packages indexes (gzip'ed when the name ends in .gz), sorted, duplicates once.
+# packages_rows FILE...: "name<TAB>version<TAB>architecture" para cada estrofa de los índices
+# Packages dados (comprimidos con gzip cuando el nombre termina en .gz), ordenados, sin duplicados.
 packages_rows() {
     local f
     for f in "$@"; do
@@ -533,17 +535,17 @@ packages_rows() {
          if (p != "" && v != "") print p "\t" v "\t" a}' | LC_ALL=C sort -u
 }
 
-# netinst_indexes DIR: the binary Packages indexes of a netinst tree extracted to DIR
-# (DIR/dists/<suite>/<component>/binary-<arch>/Packages.gz); the installer's own udebs
-# (debian-installer/) never reach the installed system.
+# netinst_indexes DIR: los índices Packages binarios de un árbol netinst extraído en DIR
+# (DIR/dists/<suite>/<component>/binary-<arch>/Packages.gz); los udebs propios del instalador
+# (debian-installer/) nunca llegan al sistema instalado.
 netinst_indexes() {
     find "$1/dists" -type d -name debian-installer -prune -o \
         -type f -path '*/binary-*/Packages.gz' -print | LC_ALL=C sort
 }
 
-# netinst_list ISO SHA512 DIR OUT: extracts /dists of the verified netinst ISO into DIR and
-# writes OUT (netinst-packages.tsv): a header naming the netinst, then one row per binary
-# package of its indexes (name, version, architecture).
+# netinst_list ISO SHA512 DIR OUT: extrae /dists de la ISO netinst verificada en DIR y
+# escribe OUT (netinst-packages.tsv): un encabezado que nombra la netinst y luego una fila por cada paquete
+# binario de sus índices (nombre, versión, arquitectura).
 netinst_list() {
     local iso=$1 sha=$2 dir=$3 out=$4 idx
     rm -rf "$dir"
@@ -563,11 +565,11 @@ netinst_list() {
     mv "$out.new" "$out"
 }
 
-# upgrades_due NETINST_TSV PACKAGES_TSV: "name<TAB>netinst version<TAB>pool version" for every
-# netinst package that packages.tsv carries in a newer version (the newest pool version), sorted.
-# Dies naming every netinst package that packages.tsv carries only in older versions (FX-94):
-# safe-upgrade never downgrades, the install keeps the netinst's version and inventory rule 2
-# (iso/lib/inventory-check.sh: a package the pools carry is at a pool version) fails.
+# upgrades_due NETINST_TSV PACKAGES_TSV: "name<TAB>netinst version<TAB>pool version" para cada
+# paquete de la netinst que packages.tsv lleva en una versión más nueva (la versión más nueva del pool), ordenado.
+# Termina con error nombrando cada paquete de la netinst que packages.tsv lleva solo en versiones más antiguas:
+# safe-upgrade nunca baja de versión, la instalación conserva la versión de la netinst y falla la regla 2 del inventario
+# (iso/lib/inventory-check.sh: un paquete que llevan los pools está en una versión del pool).
 upgrades_due() {
     local name nv pv best=() older=() n
     local -A newest=() covered=() pools=()
@@ -597,14 +599,14 @@ upgrades_due() {
     [ "${#best[@]}" = 0 ] || printf '%s\n' "${best[@]}" | LC_ALL=C sort
 }
 
-# upgrade_check R DUE SOURCES INDEX...: simulates the install's upgrade of the base system:
-# every package of the netinst indexes INDEX... installed (dpkg status in the apt tree R, see
-# apt_root_init), SOURCES (sources.list lines: the pools as the installed system sees them)
-# as the only source, then pkgsel's "apt-get --no-install-recommends upgrade --with-new-pkgs".
-# Netinst packages that cannot be installed together (grub-pc and grub-efi-amd64 conflict)
-# are left out one at a time until the status is consistent; each one left out that is due is
-# simulated again in its own run. Dies unless every DUE row (upgrades_due) is upgraded to its
-# pool version.
+# upgrade_check R DUE SOURCES INDEX...: simula la actualización del sistema base que hace la instalación:
+# cada paquete de los índices INDEX... de la netinst instalado (dpkg status en el árbol apt R, véase
+# apt_root_init), con SOURCES (líneas de sources.list: los pools como los ve el sistema instalado)
+# como única fuente, y luego el "apt-get --no-install-recommends upgrade --with-new-pkgs" de pkgsel.
+# Los paquetes de la netinst que no se pueden instalar juntos (grub-pc y grub-efi-amd64 entran en conflicto)
+# se dejan fuera de uno en uno hasta que el estado es consistente; cada uno dejado fuera que tenga actualización pendiente se
+# simula de nuevo en su propia ejecución. Termina con error salvo que cada fila DUE (upgrades_due) se actualice a su
+# versión del pool.
 upgrade_check() {
     local r=$1 due=$2 src=$3 name nv pv k missing=() keep
     shift 3
@@ -613,13 +615,13 @@ upgrade_check() {
     cp "$src" "$r/etc/apt/sources.list"
     APT_CONFIG=$r/apt.conf apt-get -qq update > "$r/update.log" 2>&1 ||
         { sed 's/^/  apt: /' "$r/update.log" >&2; die "apt-get update of the pools (upgrade check) failed"; }
-    # the netinst's stanzas as installed packages (Filename, Size and the hashes do no harm)
+    # las estrofas de la netinst como paquetes instalados (Filename, Size y los hashes no estorban)
     local f
     for f in "$@"; do case $f in *.gz) gzip -dc "$f" ;; *) cat "$f" ;; esac; echo; done |
         awk 'BEGIN {RS = ""; FS = "\n"} {print $0; print "Status: install ok installed"; print ""}' > "$r/status.all"
     : > "$r/inst"
     upgrade_sim "$r" ""
-    # the left-out packages that are due, each in its own run
+    # los paquetes dejados fuera que tienen actualización pendiente, cada uno en su propia ejecución
     while read -r k; do
         [ -n "$k" ] || continue
         if awk -F'\t' -v n="$k" '$1 == n {f = 1} END {exit !f}' "$due"; then
@@ -638,10 +640,10 @@ upgrade_check() {
     note "base upgrade: $(grep -c . "$due") netinst package(s) upgraded to the pool version by safe-upgrade"
 }
 
-# upgrade_sim R KEEP: one simulation for upgrade_check. Drops from the status, one per round,
-# the first package (other than KEEP) apt reports with unmet dependencies; appends
-# "name<TAB>new version" of every Inst line to R/inst; R/left-out.0 lists what the first run
-# (KEEP empty) left out.
+# upgrade_sim R KEEP: una simulación para upgrade_check. Quita del estado, uno por ronda,
+# el primer paquete (distinto de KEEP) que apt reporta con dependencias sin cumplir; agrega
+# "name<TAB>new version" de cada línea Inst a R/inst; R/left-out.0 lista lo que la primera ejecución
+# (KEEP vacío) dejó fuera.
 upgrade_sim() {
     local r=$1 keep=$2 drop=() n round=0 rc
     while :; do
@@ -663,11 +665,11 @@ upgrade_sim() {
         "$r/sim.out" >> "$r/inst"
 }
 
-# check_dkms_closure TSV: when the table carries a DKMS driver (a package named *-dkms), the
-# medium must be able to build it offline: dkms, a compiler (gcc) and make are rows of the table,
-# and every kernel image row has a linux-headers row of the same version (a driver built for a
-# kernel without headers is silently skipped by dkms, and the module is then missing after the
-# first boot). Dies naming the first thing missing; a table without a *-dkms row passes.
+# check_dkms_closure TSV: cuando la tabla incluye un controlador DKMS (un paquete llamado *-dkms), el
+# medio debe poder compilarlo sin conexión: dkms, un compilador (gcc) y make son filas de la tabla,
+# y toda imagen de kernel tiene una fila linux-headers de la misma versión (un controlador compilado para un
+# kernel sin headers lo omite dkms en silencio, y el módulo falta tras el
+# primer arranque). Termina con error nombrando lo primero que falta; una tabla sin fila *-dkms pasa.
 check_dkms_closure() {
     local tsv=$1 p n v hv
     awk -F'\t' '!/^#/ && $1 ~ /-dkms$/ {f = 1} END {exit !f}' "$tsv" || return 0

@@ -3,22 +3,22 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in preseed and postfix fixtures
-# preseed_test.sh [PRESEED]: the ISO preseed (T17.2) and its answers-medium hook.
-#   bash iso/tests/preseed_test.sh            # checks iso/preseed/preseed.cfg
-# 1. check_preseed on the real file passes; on an empty file, a copy with a forbidden key and a
-#    copy without a required key it fails (the checker itself is tested);
-# 2. debconf-set-selections --checkonly accepts the preseed, stage2.cfg and debconf-product.cfg;
-#    debconf-product.cfg answers the package questions of REQUIRED_PRODUCT;
-# 3. early.sh in a scratch root with stubbed blkid/mount/debconf-set-selections: no TLANIAANS
-#    volume -> nothing loaded; TLANIAANS without tlania-answers.cfg -> attended (nothing
-#    loaded, firstboot.answers not kept); with it -> answers loaded, firstboot.answers and
-#    late.sh kept 0600; 08hw-detect removed and the apt-setup generator installed every time;
-# 4. late/in-target.sh steps in a scratch root (TLANIA_IN_TARGET_STEPS): /etc/hosts resolves the
-#    host name (FX-26) with a domain (<host>.localdomain when it has none) that postfix and
-#    /etc/mailname follow (FX-08), the Debian trixie/trixie-updates/trixie-security deb822
-#    sources are written after every apt run of the install (FX-25).
-# Needs bash, debconf-set-selections (debconf), sh. No root, no network.
+# shellcheck disable=SC2015,SC2016  # ok/bad siempre devuelven 0; $ literal en los fixtures de preseed y postfix
+# preseed_test.sh [PRESEED]: el preseed de la ISO y su hook del medio de respuestas.
+#   bash iso/tests/preseed_test.sh            # verifica iso/preseed/preseed.cfg
+# 1. check_preseed sobre el archivo real pasa; sobre un archivo vacío, una copia con una clave prohibida y una
+#    copia sin una clave requerida falla (se prueba el propio verificador);
+# 2. debconf-set-selections --checkonly acepta el preseed, stage2.cfg y debconf-product.cfg;
+#    debconf-product.cfg responde las preguntas de paquetes de REQUIRED_PRODUCT;
+# 3. early.sh en una raíz temporal con blkid/mount/debconf-set-selections simulados: sin volumen TLANIAANS
+#    -> no se carga nada; TLANIAANS sin tlania-answers.cfg -> asistida (no se carga
+#    nada, firstboot.answers no se conserva); con él -> se cargan las respuestas, firstboot.answers y
+#    late.sh se conservan con 0600; 08hw-detect se elimina y el generador de apt-setup se instala siempre;
+# 4. pasos de late/in-target.sh en una raíz temporal (TLANIA_IN_TARGET_STEPS): /etc/hosts resuelve el
+#    nombre de host con un dominio (<host>.localdomain cuando no tiene) que postfix y
+#    /etc/mailname siguen, y las fuentes deb822 de Debian trixie/trixie-updates/trixie-security
+#    se escriben después de cada ejecución de apt de la instalación.
+# Necesita bash, debconf-set-selections (debconf), sh. Sin root, sin red.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 P=${1:-$d/iso/preseed/preseed.cfg}
@@ -54,20 +54,20 @@ d-i preseed/include string debconf-product.cfg
 postfix postfix/mailname string ==default==
 d-i preseed/early_command string sh /tlania-di/early.sh boot
 d-i preseed/late_command string sh /tlania-di/late-di.sh'
-# package answers the offline install needs in /target, where services cannot start (T17.5
-# D1, D3): debconf-product.cfg, shared with the netinstall
+# respuestas de paquetes que la instalación sin conexión necesita en /target, donde los servicios no pueden
+# arrancar: debconf-product.cfg, compartido con el netinstall
 REQUIRED_PRODUCT='
 postfix postfix/main_mailer_type select Internet Site
 roundcube-core roundcube/dbconfig-install boolean false
 cyrus-common cyrus-common/removespools boolean false'
-# asked on the attended path, so never answered here
+# se preguntan en la ruta asistida, por lo que nunca se responden aquí
 FORBIDDEN='netcfg/get_hostname passwd/root-password passwd/root-password-again
 passwd/root-password-crypted passwd/user-password passwd/user-password-again
 passwd/user-password-crypted partman-auto/disk partman/confirm partman/confirm_nooverwrite
 partman-lvm/confirm partman-lvm/confirm_nooverwrite partman/choose_partition'
 
-# check_preseed FILE: 0 when every REQUIRED line is present (whitespace-normalised) and no
-# FORBIDDEN key nor any passwd/*password* key appears; prints the reason otherwise.
+# check_preseed FILE: 0 cuando cada línea REQUIRED está presente (normalizando espacios) y no
+# aparece ninguna clave FORBIDDEN ni ninguna clave passwd/*password*; en otro caso imprime el motivo.
 check_preseed() {
     local f=$1 norm line k rc=0
     norm=$(sed -e 's/#.*//' -e 's/[[:space:]]\{1,\}/ /g' -e 's/^ //' -e 's/ $//' "$f" | grep -v '^$')
@@ -79,7 +79,7 @@ check_preseed() {
         if awk -v k="$k" '$2 == k' <<< "$norm" | grep -q .; then echo "  forbidden key: $k"; rc=1; fi
     done
     if awk '$2 ~ /^passwd\/.*password/' <<< "$norm" | grep -q .; then echo "  a passwd/*password* key is set"; rc=1; fi
-    # FX-90: one pkgsel/upgrade answer (a later "none" would undo safe-upgrade)
+    # una sola respuesta pkgsel/upgrade (un "none" posterior desharía safe-upgrade)
     if [ "$(awk '$2 == "pkgsel/upgrade"' <<< "$norm" | wc -l)" != 1 ]; then echo "  pkgsel/upgrade answered more than once"; rc=1; fi
     [ -n "$norm" ] || { echo "  empty preseed"; rc=1; }
     return $rc
@@ -88,7 +88,7 @@ check_preseed() {
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 
-# --- 1. the checker, then the real file
+# --- 1. el verificador, luego el archivo real
 : > "$W/empty.cfg"
 if check_preseed "$W/empty.cfg" >/dev/null; then bad "check_preseed fails on an empty file"; else ok "check_preseed fails on an empty file"; fi
 { cat "$P"; echo 'd-i passwd/root-password-crypted password $6$x$y'; } > "$W/forbidden.cfg"
@@ -97,8 +97,8 @@ if check_preseed "$W/forbidden.cfg" >/dev/null; then bad "check_preseed fails wi
 if check_preseed "$W/disk.cfg" >/dev/null; then bad "check_preseed fails with partman-auto/disk"; else ok "check_preseed fails with partman-auto/disk"; fi
 grep -v 'pkgsel/include' "$P" > "$W/noinclude.cfg"
 if check_preseed "$W/noinclude.cfg" >/dev/null; then bad "check_preseed fails without pkgsel/include"; else ok "check_preseed fails without pkgsel/include"; fi
-# FX-90: the base system from the netinst is upgraded to the pool versions (krb5 +deb13u1 stayed
-# installed under "none" in ISO round 5 while the pool carried +deb13u2)
+# el sistema base de la netinst se actualiza a las versiones del pool (krb5 +deb13u1 se quedó
+# instalado con "none" mientras el pool llevaba +deb13u2)
 sed 's#^d-i pkgsel/upgrade select .*#d-i pkgsel/upgrade select none#' "$P" > "$W/noupgrade.cfg"
 if check_preseed "$W/noupgrade.cfg" >/dev/null; then bad "check_preseed fails with pkgsel/upgrade none"; else ok "check_preseed fails with pkgsel/upgrade none"; fi
 { cat "$P"; echo 'd-i pkgsel/upgrade select none'; } > "$W/twoupgrade.cfg"
@@ -106,9 +106,9 @@ if check_preseed "$W/twoupgrade.cfg" >/dev/null; then bad "check_preseed fails w
 if out=$(check_preseed "$P"); then ok "$(basename "$P"): required keys present, forbidden keys absent"
 else bad "$(basename "$P"): required/forbidden keys"; echo "$out"; fi
 
-# DAHDI on the medium (alpha.3+dahdi): iso/packages/dahdi.list is the one list of what the install
-# adds to the product; the preseed asks pkgsel for exactly the product plus that list, and the
-# closure of the build resolves it
+# DAHDI en el medio (alpha.3+dahdi): iso/packages/dahdi.list es la lista única de lo que la instalación
+# agrega al producto; el preseed pide a pkgsel exactamente el producto más esa lista, y la
+# cerradura de la compilación la resuelve
 dl=$d/iso/packages/dahdi.list
 if [ -f "$dl" ] && [ -f "$dl.license" ]; then ok "iso/packages/dahdi.list exists with its license sidecar"; else bad "iso/packages/dahdi.list (and .license) missing"; fi
 want="tlania $(sed -e 's/#.*//' "$dl" 2>/dev/null | tr -s ' \n' ' ' | sed -e 's/^ //' -e 's/ $//')"
@@ -116,22 +116,22 @@ got=$(sed -n 's/^d-i pkgsel\/include string //p' "$P")
 if [ "$got" = "$want" ]; then ok "pkgsel/include is the product plus dahdi.list ($got)"; else bad "pkgsel/include '$got' differs from '$want'"; fi
 if grep -q 'dahdi.list' "$d/iso/build-iso.sh"; then ok "build-iso.sh resolves iso/packages/dahdi.list in the closure"; else bad "build-iso.sh does not read dahdi.list"; fi
 
-# --- 2. debconf syntax
+# --- 2. sintaxis de debconf
 for f in "$P" "$d/iso/preseed/stage2.cfg" "$d/iso/preseed/debconf-product.cfg"; do
     if out=$(DEBCONF_SYSTEMRC=/etc/debconf.conf debconf-set-selections --checkonly "$f" 2>&1) && [ -z "$out" ]; then ok "debconf-set-selections --checkonly $(basename "$f")"
     else bad "debconf-set-selections --checkonly $(basename "$f")"; echo "$out"; fi
 done
 if DEBCONF_SYSTEMRC=/etc/debconf.conf debconf-set-selections --checkonly <<< 'd-i foo' >/dev/null 2>&1; then bad "--checkonly rejects a malformed line"; else ok "--checkonly rejects a malformed line"; fi
-# the package answers, each present once in debconf-product.cfg
+# las respuestas de paquetes, cada una presente una vez en debconf-product.cfg
 dp=$(sed -e 's/#.*//' -e 's/[[:space:]]\{1,\}/ /g' -e 's/^ //' -e 's/ $//' "$d/iso/preseed/debconf-product.cfg" | grep -v '^$')
 while IFS= read -r line; do
     [ -n "$line" ] || continue
     if [ "$(grep -cxF "$line" <<< "$dp")" = 1 ]; then ok "debconf-product.cfg: $line"; else bad "debconf-product.cfg: $line"; fi
 done <<< "$REQUIRED_PRODUCT"
-# the preseed includes the one debconf-product.cfg (the netinstall applies the same file)
+# el preseed incluye el único debconf-product.cfg (el netinstall aplica el mismo archivo)
 if grep -qE '^d-i preseed/include string debconf-product.cfg$' "$P"; then ok "preseed includes debconf-product.cfg"; else bad "preseed includes debconf-product.cfg"; fi
 
-# --- 3. early.sh in a scratch root
+# --- 3. early.sh en una raíz temporal
 stubs=$W/bin
 mkdir -p "$stubs"
 cat > "$stubs/blkid" <<'EOF'
@@ -157,7 +157,7 @@ printf '#!/bin/sh\nexit 0\n' > "$stubs/logger"
 printf '#!/bin/sh\nexit 0\n' > "$stubs/modprobe"
 chmod 755 "$stubs"/*
 
-mkroot() { # mkroot NAME: a fake d-i root with the files early.sh touches
+mkroot() { # mkroot NAME: una raíz falsa de d-i con los archivos que early.sh toca
     local r=$W/$1
     mkdir -p "$r/tlania-di" "$r/usr/lib/finish-install.d" "$r/dev" "$r/var/run" "$r/media"
     cp "$d/iso/preseed/55tlania-pool" "$r/tlania-di/"
@@ -209,7 +209,7 @@ done
 run_early "$r" cdrom
 [ "$(grep -c 'netcfg/enable' "$r/loaded.txt")" = 1 ] && ok "second stage does not load the answers again" || bad "second stage does not load the answers again"
 
-# --- 4. late/in-target.sh steps in a scratch root
+# --- 4. pasos de late/in-target.sh en una raíz temporal
 IT=$d/iso/late/in-target.sh
 itroot() { # itroot NAME HOSTNAME HOSTS-CONTENT
     local r=$W/it-$1
@@ -243,8 +243,8 @@ r=$(itroot netcfg pbx '127.0.0.1\tlocalhost\n127.0.1.1\tpbx.lan\tpbx\n')
 cp "$r/etc/hosts" "$W/hosts.netcfg"; run_it "$r" hostname
 cmp -s "$r/etc/hosts" "$W/hosts.netcfg" && [ "$(cat "$r/etc/hostname")" = pbx ] &&
     ok "a name netcfg already wrote to /etc/hosts: nothing changes" || bad "a name netcfg already wrote to /etc/hosts: nothing changes"
-# FX-08: without network the host name has no domain and the postfix postinst wrote
-# myhostname = <host>.UNKNOWN; the host gets <host>.localdomain and postfix follows it
+# sin red el nombre de host no tiene dominio y el postinst de postfix escribió
+# myhostname = <host>.UNKNOWN; el host recibe <host>.localdomain y postfix lo sigue
 mkcf() { # mkcf ROOT MYHOSTNAME
     mkdir -p "$1/etc/postfix"
     printf 'smtpd_banner = $myhostname ESMTP\nmyhostname = %s\nalias_maps = hash:/etc/aliases\nmyorigin = $myhostname\nmydestination = $myhostname, %s, localhost.localdomain, , localhost\n' "$2" "$2" > "$1/etc/postfix/main.cf"
@@ -300,8 +300,8 @@ if command -v apt-get >/dev/null 2>&1; then
     [ "$out" = 'http://deb.debian.org/debian trixie|http://deb.debian.org/debian trixie-updates|http://security.debian.org/debian-security trixie-security|' ] &&
         ok "apt reads the three suites from the deb822 file" || bad "apt reads the three suites from the deb822 file (got '$out')"
 fi
-# FX-90: pool_current upgrades against the pools, then fails when an apt simulation still finds
-# a package to upgrade (apt-get stub: the calls go to apt.calls, "-s dist-upgrade" prints SIM)
+# pool_current actualiza contra los pools y luego falla cuando una simulación de apt aún encuentra
+# un paquete por actualizar (apt-get simulado: las llamadas van a apt.calls, "-s dist-upgrade" imprime SIM)
 mkdir -p "$W/aptstub"
 cat > "$W/aptstub/apt-get" <<'EOF'
 #!/bin/sh
@@ -320,15 +320,15 @@ run_pc "$r"; rc=$?
     grep -q 'every installed package is at the pool version' "$r/root/tlania-install.log" &&
     ok "pool_current: upgrade --with-new-pkgs, then nothing older than the pool (FX-90)" ||
     bad "pool_current: nothing older than the pool (rc=$rc: $(tr '\n' '|' < "$r/apt.calls"))"
-# D34, found on a Proxmox VM with its NIC up: tlania-release has already put its online source
-# (tlania.sources, https://...github.io/tlania-repo) in the target when in-target.sh runs, and an
-# unpublished or unreachable repository (404, proxy, captive portal) made `apt-get update` fail the
-# whole offline install. Every apt call of the script reads only /etc/apt/sources.list (the pool).
+# Hallado en una VM de Proxmox con su NIC activa: tlania-release ya puso su fuente en línea
+# (tlania.sources, https://...github.io/tlania-repo) en el sistema destino cuando se ejecuta in-target.sh, y un
+# repositorio no publicado o inalcanzable (404, proxy, portal cautivo) hacía que `apt-get update` fallara en toda la
+# instalación sin conexión. Toda llamada a apt del script lee solo /etc/apt/sources.list (el pool).
 [ -s "$r/apt.calls" ] && [ "$(grep -vc 'Dir::Etc::sourceparts=/nonexistent' "$r/apt.calls")" = 0 ] &&
     ok "pool_current: every apt call reads the pool only (no sources.list.d), so no network is needed" ||
     bad "pool_current: apt calls read the online sources too ($(tr '\n' '|' < "$r/apt.calls"))"
-# (quoted log texts are removed first: only a command word counts)
-[ -z "$(sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -v 'apt_pool()')" ] &&
+# (primero se eliminan los textos de registro entre comillas: solo cuenta una palabra de comando)
+! sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -qv 'apt_pool()' &&
     ok "in-target.sh: every apt-get goes through apt_pool (update, install and the upgrade check)" ||
     bad "in-target.sh: an apt-get call bypasses apt_pool: $(sed -E 's/"[^"]*"//g' "$IT" | grep -nE '^[^#]*\bapt-get\b' | grep -v 'apt_pool()' | head -2 | tr '\n' '|')"
 grep -q 'force-confold' "$r/apt.calls" && ! grep -q 'force-confnew' "$r/apt.calls" &&
@@ -349,8 +349,8 @@ echo '# local' > "$S"; run_it "$r" sources
 [ "$(cat "$S")" = '# local' ] && ok "an existing debian.sources is kept" || bad "an existing debian.sources is kept"
 r=$(itroot nokey tlania '127.0.1.1\ttlania\n'); rm -f "$r/usr/share/keyrings/debian-archive-keyring.pgp"
 if run_it "$r" sources 2>/dev/null; then bad "without the Debian archive keyring the step fails"; else ok "without the Debian archive keyring the step fails"; fi
-# offline install (D34): nothing in in-target.sh reaches the Debian mirrors: the sources are
-# written by the last command, after every apt run; late-di.sh runs no apt after in-target.sh
+# instalación sin conexión: nada en in-target.sh alcanza los espejos de Debian: las fuentes las
+# escribe el último comando, después de cada ejecución de apt; late-di.sh no ejecuta apt después de in-target.sh
 last_apt=$(grep -nE '^[^#]*\bapt-get\b' "$IT" | tail -1 | cut -d: -f1)
 last_call=$(grep -n '^step_sources$' "$IT" | tail -1 | cut -d: -f1)
 [ -n "$last_call" ] && [ "$last_call" -gt "$last_apt" ] && [ "$(grep -vE '^[[:space:]]*(#|$)' "$IT" | tail -1)" = step_sources ] &&

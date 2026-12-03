@@ -1,6 +1,6 @@
 # Actualizaciones de un sistema Tlania instalado
 
-Política de la tarea T16.4 (decisiones D21, D26, D33 y D46 de `odd/tasks/tlania-debian13.md`). Los
+Política de actualizaciones del sistema instalado. Los
 archivos que la aplican los instala `tlania-release` (repositorio tlania-release); este documento explica
 qué hacen y qué puede esperar el administrador.
 
@@ -14,8 +14,8 @@ sus propios paquetes desde su repositorio (`docs/release/repository.md`).
 |---|---|
 | Actualizaciones de seguridad de Debian (`Debian-Security`) | solas, cada día, con `unattended-upgrades` |
 | Resto de actualizaciones de Debian (versiones puntuales) | cuando el administrador ejecuta `apt` |
-| Paquetes de Tlania (origen `Tlania`) | solo cuando el administrador actualiza: página de actualizaciones de la interfaz web (T14.2) o `apt` |
-| Núcleo (`linux-image*`, `linux-headers*`) con `tlania-dahdi-dkms` instalado | nunca de forma automática; a mano, después de comprobar que DAHDI compila para el núcleo nuevo |
+| Paquetes de Tlania (origen `Tlania`) | solo cuando el administrador actualiza: página de actualizaciones de la interfaz web o `apt` |
+| Núcleo (`linux-image*`, `linux-headers*`) con `tlania-dahdi` instalado | nunca de forma automática; a mano, después de comprobar que DAHDI compila para el núcleo nuevo |
 | Reinicio del equipo | nunca automático |
 | Reinicio de Asterisk | nunca automático: `needrestart -b` lo informa como servicio pendiente de reinicio |
 
@@ -26,11 +26,11 @@ Ninguna actualización de Debian se retiene, salvo el núcleo cuando DAHDI está
 | Archivo | Paquete | Contenido |
 |---|---|---|
 | `/etc/apt/apt.conf.d/52tlania-unattended-upgrades` | `tlania-release` | se ordena después de `50unattended-upgrades` (que no se edita): `#clear Unattended-Upgrade::Origins-Pattern;` y un único patrón `origin=Debian,codename=${distro_codename}-security,label=Debian-Security`; `Unattended-Upgrade::Automatic-Reboot "false";`; `APT::Periodic::Update-Package-Lists "1";` y `APT::Periodic::Unattended-Upgrade "1";` |
-| `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` | `tlania-dahdi-dkms` | `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` — existe exactamente cuando DAHDI está instalado (D46) |
+| `/etc/apt/apt.conf.d/53tlania-dahdi-kernel` | `tlania-dahdi` (desde `0.1.0~alpha3+1`) | `Unattended-Upgrade::Package-Blacklist { "linux-image"; "linux-headers"; };` — llega con `tlania-dahdi`; como todo archivo de configuración de un paquete, `apt remove` lo deja y solo `apt purge tlania-dahdi` lo borra |
 | `/etc/needrestart/conf.d/50-tlania.conf` | `tlania-release` | `needrestart` reinicia servicios sin preguntar, avisos de núcleo y microcódigo no interactivos, `asterisk.service` excluido de los reinicios automáticos |
 | `/etc/apt/preferences.d/tlania` | `tlania-release` | origen `Tlania` con prioridad 600 (sus paquetes ganan a cualquier candidato homónimo); `forky` con -1 hasta que esté soportado |
 
-Todos son archivos propios (drop-ins): ningún conffile de otro paquete se edita (D26), de modo que las
+Todos son archivos propios (drop-ins): ningún conffile de otro paquete se edita, de modo que las
 actualizaciones de Debian no hacen preguntas. `unattended-upgrades` y `needrestart` son dependencias del
 metapaquete `tlania`, así que la política existe en toda instalación, también la de red.
 
@@ -47,34 +47,34 @@ sudo unattended-upgrade --dry-run -d               # el registro nombra solo el 
 | Suite | Estado en `tlania.sources` | Contenido |
 |---|---|---|
 | `tlania-13-testing` | habilitada | todas las versiones publicadas; durante la alpha es el único canal con paquetes |
-| `tlania-13` | `Enabled: no` | vacía durante la alpha (D21); recibirá la primera versión no alpha por promoción |
+| `tlania-13` | `Enabled: no` | vacía durante la alpha; recibirá la primera versión no alpha por promoción |
 | `tlania-13-testing` (`deb-src`) | `Enabled: no` | paquetes fuente |
 
 El cambio de canal está en `repository.md` («Cambio de canal»).
 
-### Antes de la publicación (decisión T15.5 D4)
+### Antes de la publicación
 
-Hasta que T20.7 publique el repositorio, ninguna suite existe en
+Hasta que se publique el repositorio, ninguna suite existe en
 `https://tlaniapbx.github.io/tlania-repo/debian` (404), así que en un sistema instalado antes de la
-publicación (costura de T15.5, ensayos de la fase 19 en el laboratorio) `apt-get update` sale con 100 por
+publicación (la prueba de instalación conjunta de los paquetes, los ensayos de validación en el laboratorio) `apt-get update` sale con 100 por
 la estrofa `tlania-13-testing`.
 
 Decisión: el valor por defecto que distribuye `tlania-release` **no cambia**: `tlania-13-testing`
 habilitada, `tlania-13` y `deb-src` desactivadas. Motivos, con su fuente:
 
-- La primera suite que crea la publicación es `tlania-13-testing` (`repo/publish.sh testing`, T16.2) y la
-  alfa se publica solo ahí (D21; T20.7: «publicar en `tlania-13-testing`», «`tlania-13` existe y está
-  vacía»). Con `tlania-13` habilitada un sistema publicado no recibiría ninguna actualización.
-- T20.7 publica el snapshot de la rc **sin reconstruir**: el `tlania-release` de la versión es el mismo
-  que se valida antes de publicar. Un valor por defecto desactivado «hasta T20.7» quedaría desactivado en
+- La primera suite que crea la publicación es `tlania-13-testing` (`repo/publish.sh testing`) y la
+  alfa se publica solo ahí (la publicación consiste en publicar en `tlania-13-testing` y dejar `tlania-13` creada y
+  vacía). Con `tlania-13` habilitada un sistema publicado no recibiría ninguna actualización.
+- La publicación usa el snapshot de la candidata **sin reconstruir**: el `tlania-release` de la versión es el mismo
+  que se valida antes de publicar. Un valor por defecto desactivado «hasta publicar» quedaría desactivado en
   la versión publicada y dejaría cada alfa instalada sin canal de actualizaciones.
-- La ISO, el netinstall y el repositorio se publican en el mismo paso de T20.7 (y el netinstall necesita
+- La ISO, el netinstall y el repositorio se publican en el mismo paso de la publicación (y el netinstall necesita
   el repositorio publicado): ningún sistema de un usuario existe antes de la publicación.
 - apt no tiene ninguna opción de deb822 para ignorar una suite inexistente (un `Release` ausente es
-  siempre un error), y `tlania-release` no consulta la red al instalarse (D12).
+  siempre un error), y `tlania-release` no consulta la red al instalarse (el producto no contacta servicios en línea por su cuenta).
 
 Por eso el ajuste es del entorno previo a la publicación, no del paquete: un sistema de prueba
-instalado antes de T20.7 desactiva la estrofa con una línea (ucf conserva el cambio en las
+instalado antes de la publicación desactiva la estrofa con una línea (ucf conserva el cambio en las
 actualizaciones de `tlania-release`):
 
 ```bash

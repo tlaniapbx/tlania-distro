@@ -3,30 +3,30 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2016  # the bash -c bodies below expand on the guest, in the child shell
-# guest-checks.sh: checks of an installed Tlania system (Debian 13), run as root on the guest
-# after the first boot (bash -s over SSH, from lab/qemu-iso-install.sh or by hand: T17.5b). Prints
-# PASS/FAIL/INFO lines and ends with "RESUMEN: PASS=n FAIL=m".
+# shellcheck disable=SC2016  # los cuerpos de bash -c de abajo se expanden en el invitado, en el shell hijo
+# guest-checks.sh: verificaciones de un sistema Tlania instalado (Debian 13), ejecutadas como root en el invitado
+# después del primer arranque (bash -s por SSH, desde lab/qemu-iso-install.sh o a mano). Imprime
+# líneas PASS/FAIL/INFO y termina con "RESUMEN: PASS=n FAIL=m".
 #
 #   guest-checks.sh PWFILE [CPU_ROW] [FIRMWARE_ROW]
 #
-#   PWFILE        0600 file with the admin password of the answers medium (web login check)
-#   CPU_ROW       host | Nehalem | qemu64 | v1 | v2 (default host): the x86-64 level the row
-#                 demands, proved from inside the guest with ld.so --help
-#   FIRMWARE_ROW  bios | uefi | uefi-sb (default: not checked): uefi-sb makes SecureBoot=1 a
-#                 FAIL condition instead of an INFO line
-# TLANIA_CHECKS_CONTAINER=1: the system is the seam install container of T17.5b (systemd
-# container from tlania/base:deb13-clean, `apt-get install tlania`, first boot run by hand). The
-# rows a container cannot show become INFO lines with the reason: the host kernel's AppArmor and
-# kernel log, the image's own policy-rc.d, ssh when openssh-server is absent (the installer's
-# tasksel task brings it), chrony when its CAP_SYS_TIME condition is unmet, and failed units
-# that exited 217/USER (sandboxing without CAP_SYS_ADMIN); every other check is unchanged. It is honoured
-# only where `systemd-detect-virt --container` names a container: elsewhere it is a FAIL, so a
-# real guest is never checked this way.
-# TLANIA_GUEST_CHECKS=pool|container (tests only, tests/install/qemu_harness_test.sh and
-# tests/install/guest_checks_container_test.sh) runs only the pool check or only the
-# container-sensitive rows (policy-rc.d, ssh, chrony, failed units, AppArmor, kernel log), with
-# the files they read under the scratch root TLANIA_GUEST_ROOT.
+#   PWFILE        archivo 0600 con la contraseña de administrador del medio de respuestas (verificación de acceso web)
+#   CPU_ROW       host | Nehalem | qemu64 | v1 | v2 (por omisión host): el nivel x86-64 que exige
+#                 la fila, comprobado desde dentro del invitado con ld.so --help
+#   FIRMWARE_ROW  bios | uefi | uefi-sb (por omisión: no se verifica): uefi-sb hace que SecureBoot=1 sea una
+#                 condición de FAIL en lugar de una línea INFO
+# TLANIA_CHECKS_CONTAINER=1: el sistema es el contenedor de instalación de costura (contenedor systemd
+# de tlania/base:deb13-clean, `apt-get install tlania`, primer arranque ejecutado a mano). Las
+# filas que un contenedor no puede mostrar pasan a líneas INFO con el motivo: el AppArmor y el
+# registro del kernel del host, el policy-rc.d propio de la imagen, ssh cuando falta openssh-server (la
+# tarea tasksel del instalador lo trae), chrony cuando no se cumple su condición CAP_SYS_TIME, y las unidades fallidas
+# que salieron con 217/USER (sandboxing sin CAP_SYS_ADMIN); toda otra verificación no cambia. Solo se
+# acepta donde `systemd-detect-virt --container` nombra un contenedor: en otro lugar es un FAIL, de modo que un
+# invitado real nunca se verifica de esta forma.
+# TLANIA_GUEST_CHECKS=pool|container (solo pruebas, tests/install/qemu_harness_test.sh y
+# tests/install/guest_checks_container_test.sh) ejecuta solo la verificación del pool o solo las
+# filas sensibles al contenedor (policy-rc.d, ssh, chrony, unidades fallidas, AppArmor, registro del kernel), con
+# los archivos que leen bajo la raíz temporal TLANIA_GUEST_ROOT.
 set -u
 pwfile=$1 cpu_row=${2:-host} fw_row=${3:-}
 P=0; F=0
@@ -35,11 +35,11 @@ ko() { echo "FAIL: $1"; F=$((F+1)); }
 check() { local l=$1; shift; if "$@" >/dev/null 2>&1; then ok "$l"; else ko "$l"; fi; }
 export PAGER=cat SYSTEMD_PAGER=cat LC_ALL=C
 
-# FX-90: nothing installed is older than the medium's pools (the netinst's base packages are
-# upgraded to the pool versions by the install). The equivalent of `apt list --upgradable`
-# against the pool sources alone (the deb file:/var/lib/tlania/pool/... lines the install
-# wrote): own sources, lists and cache in a scratch directory, so the guest's APT state and its
-# online sources (unreachable offline) are not involved; apt-get -s is its stable interface.
+# nada instalado es más antiguo que los pools del medio (los paquetes base de la netinst se
+# actualizan a las versiones del pool durante la instalación). El equivalente de `apt list --upgradable`
+# solo contra las fuentes del pool (las líneas deb file:/var/lib/tlania/pool/... que la instalación
+# escribió): fuentes, listas y caché propias en un directorio temporal, de modo que el estado APT del invitado y sus
+# fuentes en línea (inalcanzables sin conexión) no intervienen; apt-get -s es su interfaz estable.
 pool_check() {
     local etc=${TLANIA_GUEST_ROOT:-}/etc/apt t sim up ao
     t=$(mktemp -d)
@@ -47,8 +47,8 @@ pool_check() {
         2>/dev/null > "$t/sources.list"
     local what="the medium's pools" parts=$t/parts
     if [ ! -s "$t/sources.list" ]; then
-        # netinstall (T17.4): no medium, the system's own enabled sources (the Tlania repository
-        # of tlania-netinstall.sources or tlania.sources, and Debian's) take the pools' place
+        # netinstall: sin medio, las fuentes habilitadas del propio sistema (el repositorio de Tlania
+        # de tlania-netinstall.sources o tlania.sources, y el de Debian) ocupan el lugar de los pools
         if [ -e "$etc/sources.list.d/tlania-netinstall.sources" ] || [ -e "$etc/sources.list.d/tlania.sources" ]; then
             what="the enabled APT sources (netinstall, no medium)"; parts=$etc/sources.list.d
             cp "$etc/sources.list" "$t/sources.list" 2>/dev/null || : > "$t/sources.list"
@@ -69,7 +69,7 @@ pool_check() {
     rm -rf "$t"
 }
 
-# container mode (see the header): ctr is the container type, empty on a real guest
+# modo contenedor (véase el encabezado): ctr es el tipo de contenedor, vacío en un invitado real
 R=${TLANIA_GUEST_ROOT:-}
 ctr=
 if [ "${TLANIA_CHECKS_CONTAINER:-}" = 1 ]; then
@@ -81,7 +81,7 @@ if [ "${TLANIA_CHECKS_CONTAINER:-}" = 1 ]; then
 fi
 na() { echo "INFO: not checked in a container ($ctr): $1"; }
 
-# no leftover policy-rc.d of d-i (a container image brings its own and d-i never ran there)
+# sin policy-rc.d sobrante de d-i (una imagen de contenedor trae el suyo y d-i nunca se ejecutó allí)
 policy_row() {
     if [ -n "$ctr" ]; then
         na "no /usr/sbin/policy-rc.d left (d-i never ran; the image's own policy-rc.d is $(test -e "$R/usr/sbin/policy-rc.d" && echo present || echo absent))"
@@ -90,7 +90,7 @@ policy_row() {
     fi
 }
 
-# AppArmor instead of SELinux, and the kernel log: the host's kernel in a container
+# AppArmor en lugar de SELinux, y el registro del kernel: el del host en un contenedor
 kernel_rows() {
     local aa den inv
     aa=$(cat "$R/sys/module/apparmor/parameters/enabled" 2>/dev/null)
@@ -109,7 +109,7 @@ kernel_rows() {
     check "no 'invalid opcode' trap in the kernel log" test "${inv:-0}" = 0
 }
 
-# a service of the product: two have container-inherent reasons not to run
+# un servicio del producto: dos tienen motivos propios del contenedor para no ejecutarse
 svc_row() {
     local u=$1
     if [ -n "$ctr" ]; then
@@ -125,8 +125,8 @@ svc_row() {
     check "service $u active" systemctl is-active --quiet "$u"
 }
 
-# no failed unit; in a container a unit that failed at step USER (exit 217) is one whose
-# sandboxing (Protect*/Private*) needs CAP_SYS_ADMIN, which the container does not grant
+# sin unidades fallidas; en un contenedor una unidad que falló en el paso USER (salida 217) es una cuyo
+# sandboxing (Protect*/Private*) necesita CAP_SYS_ADMIN, que el contenedor no concede
 failed_row() {
     local failed keep='' u
     failed=$(systemctl --failed --no-legend --plain | awk '{print $1}' | xargs)
@@ -155,17 +155,17 @@ fi
 echo "INFO: os $(. /etc/os-release; echo "$PRETTY_NAME"), kernel $(uname -r), $(dpkg-query -W | wc -l) packages"
 echo "INFO: tlania-release $(cat /etc/tlania-release 2>/dev/null)"
 
-# D23: still Debian underneath, with the Tlania release file
+# sigue siendo Debian por debajo, con el archivo de versión de Tlania
 check "os-release ID=debian" bash -c '. /etc/os-release; [ "$ID" = debian ] && [ "$VERSION_ID" = 13 ]'
 check "/etc/tlania-release present" test -s /etc/tlania-release
 
-# first boot finished: every marker gone, answers file removed
+# primer arranque terminado: todas las marcas eliminadas, archivo de respuestas eliminado
 for m in /var/lib/tlania-firstboot/pending /var/lib/tlania-firstboot/firewall-pending /installamp; do
     check "first boot done: no $m" test ! -e "$m"
 done
 check "answers file removed by the first boot" test ! -e /etc/tlania-firstboot.answers
 
-# packages: dpkg healthy, everything in ii, no leftover policy-rc.d of d-i
+# paquetes: dpkg sano, todo en ii, sin policy-rc.d sobrante de d-i
 check "dpkg --audit empty" bash -c '[ -z "$(dpkg --audit 2>&1)" ]'
 notii=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' | grep -v '^ii ' | awk '{print $2}' | xargs)
 if [ -z "$notii" ]; then ok "every package in state ii"; else ko "packages not ii: $notii"; fi
@@ -174,7 +174,7 @@ check "apt-get check clean" apt-get check -qq
 check "firewalld not installed" bash -c '! dpkg-query -W -f="\${db:Status-Abbrev}" firewalld 2>/dev/null | grep -q "^ii"'
 pool_check
 
-# services
+# servicios
 for u in apache2 php8.4-fpm ssh chrony cron asterisk mariadb postfix prosody cyrus-imapd fail2ban \
          NetworkManager; do
     svc_row "$u"
@@ -182,11 +182,11 @@ done
 for u in tlania-firstboot amportal-reload; do check "unit $u enabled" systemctl is-enabled --quiet "$u"; done
 failed_row
 
-# firewall: the product nftables table (first boot)
+# cortafuegos: la tabla nftables del producto (primer arranque)
 check "nft table inet tlania loaded" nft list table inet tlania
 check "firewall: ssh allowed" bash -c "nft list table inet tlania | grep -qE 'tcp dport (22|ssh) .*accept|tcp dport \\{[^}]*(22|ssh)[^}]*\\} .*accept'"
 
-# versions
+# versiones
 check "PHP 8.4" bash -c 'php -v | head -1 | grep -q "^PHP 8\.4\."'
 check "Asterisk 24" bash -c 'asterisk -rx "core show version" | grep -q "^Asterisk 24\."'
 check "MariaDB 11.8" bash -c 'mariadb --version | grep -q "11\.8\."'
@@ -194,13 +194,13 @@ check "php-fpm pool tlania runs as asterisk (D28)" bash -c 'ps -o user= -C php-f
 
 kernel_rows
 
-# certificate under /etc/ssl/tlania, key not world readable
+# certificado bajo /etc/ssl/tlania, llave no legible por todos
 crtfile=$(find /etc/ssl/tlania -maxdepth 1 \( -name '*.crt' -o -name '*.pem' \) 2>/dev/null | head -1)
 keyfile=$(find /etc/ssl/tlania -maxdepth 1 -name '*.key' 2>/dev/null | head -1)
 check "certificate under /etc/ssl/tlania" test -n "$crtfile"
 check "certificate key not world readable" bash -c "[ -n '$keyfile' ] && [ \$(( \$(stat -c %a '$keyfile') % 10 )) = 0 ]"
 
-# web: HTTPS, Tlania login page, admin login with the answers password, wrong password refused
+# web: HTTPS, página de acceso de Tlania, acceso de administrador con la contraseña de respuestas, contraseña incorrecta rechazada
 crt=$(openssl s_client -connect 127.0.0.1:443 </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256 2>/dev/null)
 if [ -n "$crt" ]; then ok "HTTPS certificate: $crt"; else ko "no HTTPS certificate"; fi
 w=$(mktemp -d); j=$w/jar
@@ -220,7 +220,7 @@ curl -sk -b "$j2" -o "$w/home2.html" https://127.0.0.1/index.php
 check "wrong admin password refused" bash -c "! grep -q logout=yes '$w/home2.html'"
 rm -rf "$w"
 
-# CPU row, proved from inside the guest (glibc's own view of the x86-64 levels)
+# fila de CPU, comprobada desde dentro del invitado (la vista propia de glibc de los niveles x86-64)
 lv=$(/lib64/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -E 'x86-64-v[234] \(supported')
 echo "INFO: ld.so levels: $(echo "$lv" | awk '{print $1}' | xargs)"
 case $cpu_row in
@@ -229,7 +229,7 @@ qemu64|v1)  check "CPU row v1: no level above the baseline" test -z "$lv" ;;
 *) : ;;
 esac
 
-# firmware row
+# fila de firmware
 if [ -d /sys/firmware/efi ]; then mode=UEFI; else mode=BIOS; fi
 sb=$(for v in /sys/firmware/efi/efivars/SecureBoot-*; do [ -e "$v" ] && od -An -tu1 "$v" | awk '{print $NF}'; done)
 echo "INFO: boot mode $mode, SecureBoot=${sb:-n/a}"

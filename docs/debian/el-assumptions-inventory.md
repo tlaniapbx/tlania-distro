@@ -1,6 +1,6 @@
 # Inventario de supuestos EL/RPM en los repositorios de Tlania (2026-11-21)
 
-Fuente: exploración de solo lectura sobre los 22 repositorios en la rama `tlania` (entrada del plan v3, D22). Las rutas son relativas a la raíz del espacio de trabajo.
+Fuente: exploración de solo lectura sobre los 22 repositorios en la rama `tlania`. Las rutas son relativas a la raíz del espacio de trabajo.
 
 Exclusiones: `.git`, los árboles heredados `build/2.5|4.0|5.0|6.0`, pear, Smarty, `*/vendor/`, jquery, los archivos `.lang/.po` y `%changelog`.
 
@@ -160,7 +160,7 @@ Requires distintos que necesitan nombres de Debian (* = solo Recommends):
 | httpd, mod_ssl | apache2 (mod_ssl forma parte de él) |
 | php, php-fpm, php-cli, php-pdo, php-mysqlnd, php-xml, php-gd, php-mbstring, php-soap, php-process, php-curl* | nombres php8.4-*; `php-process` no tiene paquete, está integrado en php8.4-cli/fpm |
 | php-pear | php-pear |
-| php-pecl-imap* | sin equivalente: `php8.4-imap` no existe en Debian (verificado en research §2); los llamadores dejan de usar `imap_*` (T14.4) |
+| php-pecl-imap* | sin equivalente: `php8.4-imap` no existe en Debian (verificado en la investigación de Debian); los llamadores dejan de usar `imap_*` |
 | php-pecl-geoip* | ninguno |
 | php-simplepie* | php-simplepie |
 | mariadb-server(-any), mariadb-any, `/usr/bin/mysql` | mariadb-server, mariadb-client |

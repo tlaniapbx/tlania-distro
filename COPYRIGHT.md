@@ -1,14 +1,40 @@
 # Copyright
 
-Not legal advice and not a legal certification. Facts are taken from `NOTICE`, `LEGAL.md`, `docs/legal/PROVENANCE.md`, `reports/license-audit/` and the file headers. Unknown values are `NOASSERTION`.
+Este documento no constituye asesoría legal ni una certificación de cumplimiento legal. Los datos
+provienen de `NOTICE`, de `LEGAL.md`, de `docs/legal/PROVENANCE.md`, de `reports/license-audit/` y
+de las cabeceras de los archivos; los valores desconocidos se escriben `NOASSERTION`.
 
-| Component | Where | Holder | License | Origin |
+Tlania PBX es un proyecto independiente de código abierto basado en Issabel 5. Los avisos de
+copyright originales se conservan sin cambios en cada archivo (el origen de este repositorio está
+descrito en `docs/legal/PROVENANCE.md`). El titular del crédito de Tlania es Evert Daniel Romero
+Garrido <tlaniapbx@gmail.com>; se registra solo para modificaciones propias verificadas o para
+archivos originales, nunca para código de origen externo (*upstream*).
+
+## Titulares por componente
+
+| Componente | Dónde | Titular | Licencia | Origen |
 |---|---|---|---|---|
-| Files with a Tlania SPDX header (tooling, tests, workflows, scripts) | this repository | 2026 Evert Daniel Romero Garrido | GPL-3.0-or-later (per file header) | Tlania original |
-| `docker/tests/browser/vendor/jquery-migrate-3.6.0.js` | this repository | OpenJS Foundation and other contributors | MIT (own notice; `LICENSE-jquery-migrate.txt`) | Vendored test asset, unmodified |
-| `docs/images/` art and icons | this repository | Evert Daniel Romero Garrido (declared owner); Fonticons, Inc. for the Font Awesome derived icons (`docs/images/icons/ATTRIBUTION.md`, CC-BY-4.0) | not determined (`LicenseRef-Tlania-Unresolved`) | NOASSERTION (incident MED-01, MED-11) |
-| Documentation, inventories, fixtures, CI metadata without a header | this repository | not asserted per file | not determined (`LicenseRef-Tlania-Unresolved`) | NOASSERTION (incident UL-047) |
+| Archivos con cabecera SPDX de Tlania (herramientas, pruebas, flujos de trabajo, scripts) | este repositorio | 2026 Evert Daniel Romero Garrido | GPL-3.0-or-later (según la cabecera de cada archivo) | Original de Tlania |
+| `docker/tests/browser/vendor/jquery-migrate-3.6.0.js` | este repositorio | OpenJS Foundation and other contributors | MIT (aviso propio; `LICENSE-jquery-migrate.txt`) | Recurso de prueba de terceros, sin modificar |
+| Arte e iconos de `docs/images/` | este repositorio | Evert Daniel Romero Garrido (titular declarado); Fonticons, Inc. para los iconos derivados de Font Awesome (`docs/images/icons/ATTRIBUTION.md`, CC-BY-4.0) | no determinada (`LicenseRef-Tlania-Unresolved`) | NOASSERTION |
+| Documentación, inventarios, datos de prueba y metadatos de CI sin cabecera | este repositorio | no se afirma por archivo | no determinada (`LicenseRef-Tlania-Unresolved`) | NOASSERTION |
 
-`REUSE.toml` maps only files that carry no SPDX tag; a tag inside a file always wins. No license is assigned to a file only because of the repository-level `LICENSE`, `NOTICE` or `LEGAL.md`. `LicenseRef-Tlania-Unresolved` means the license is not determined and no license is granted or implied by it.
+## Original y trabajo de Tlania
 
-The Tlania distribution derives from Issabel (Issabel Foundation and contributors), which derives from Elastix (PaloSanto Solutions S.A.); issabelPBX derives from FreePBX 2.x. The lineage and the third-party inventory are in `NOTICE`, `LEGAL.md` and `docs/legal/PROVENANCE.md`. The Tlania name and logo as a trademark are not licensed by the copyright grant.
+- **Original:** los archivos con cabecera SPDX de Tlania son trabajo original de Tlania; el recurso de prueba de jQuery Migrate es de terceros y está sin modificar.
+- `REUSE.toml` asigna solo los archivos que no llevan etiqueta SPDX; una etiqueta dentro de un archivo siempre prevalece. No se asigna ninguna licencia a un archivo solo por el `LICENSE`, el `NOTICE` o el `LEGAL.md` del repositorio.
+- Los avisos de copyright, los autores, los titulares y los avisos de licencia originales se conservan sin cambios; no se quitó ni se reemplazó ninguno.
+- El crédito de Tlania se añade solo para modificaciones verificadas o archivos originales, nunca para código heredado.
+- El texto de la cabecera de cada archivo determina su licencia; las etiquetas de `LICENSE`, `NOTICE`, `README.md` y `debian/copyright` no la sustituyen.
+- Los componentes de terceros conservan sus propios titulares y licencias (ver `THIRD_PARTY.md`).
+
+## Archivos sin licencia determinada
+
+`LicenseRef-Tlania-Unresolved` significa que la licencia no está determinada y que no concede ni implica ninguna licencia. El registro de casos pendientes está en `reports/license-audit/unresolved-licenses.csv`.
+
+La distribución Tlania deriva de Issabel (Issabel Foundation and contributors), que a su vez deriva
+de Elastix (PaloSanto Solutions S.A.); issabelPBX deriva de FreePBX 2.x. El linaje se conserva en
+`NOTICE`. El nombre y el logotipo de Tlania, como marca, no están licenciados por la concesión de
+derechos de autor.
+
+El linaje y el inventario de terceros están en `NOTICE`, `LEGAL.md` y `docs/legal/PROVENANCE.md`.
