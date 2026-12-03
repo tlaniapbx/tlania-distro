@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+# tlania-alpha4: rebuild the ISO as 0.1.0 alpha.4 from main, test everything in the lab, illustrated PBX manual
+Objective: an alpha.4 ISO built from main of the 22 repositories plus the web interface repairs, installed and fully tested on lab VM 205 (TDM410 with a real line), and a detailed illustrated training manual in PDF, PBX first.
+Branches: `release/alpha4` in the 22 code repositories (lab clones) and in tlania-distro; manual on tlania-distro `docs/manual-alpha4`. Delivery: the user authorized pushing fixes ("súbelos al repositorio"). Runner: `.github/ci/deb13.sh` per repository, tlania-distro `lab/tests/*.sh`, `tests/**`.
+
+## Specs
+
+- S1 User, 2026-12-02: "revisa los repositorios e actualizaro ahora quiero que con eso regeneres la iso alpha 4 y la prueves en el laboratorio".
+- S2 User, 2026-12-03: "cuando acabe la pruevas instalndola en la vm 205 ya tiene tarjeta con linea para pruevas marca al <number given in chat>". The number stays out of every repository file.
+- S3 User: "prueva todos los modulos documenta tomando imagenes y poniendo recuadros rojos numerados explicando todo el funcionaiento si hay fallos reparalos y suvelos al repositorio prueva todo a detalle y genera un manual super detallado con imgenes y crea lo en pdf con un buen formato"; "prueva todo lo del sistema en especial el pbx".
+- S4 User: "corre todas las pruevas de todo si encuentras errores corrige y suve al repositorio y mientras corres pruevas ve tomando capturas y has un manual super detallado principalmente del pbx de todas sus obciones señala con recuadro rojo las opciones y ponles numero para abajoponer la explicacion relacionada con esos numeros el manual generaen pdf conservando graficos de tlamia y con todas las capturas usa un estilo de capacitacion para usuarios no demaciado tecnico".
+- S5 User: "si pasa nien la instalacion reinstala y empiesa el manual desde la instalacion para tambien tener capturas de la instalacion se puede hacer desde el web de proxmox"; "mejora el plan y ejecutalo sin preguntar".
+- S6 Constraint found: the apt pool is append-only, so every source package gets a new version (native: last component +1; Debian revision +1; tlania-release `0.1.0~alpha4`).
+
+## Tasks
+
+- [x] T1 (S1, S6) Clone the 22 repositories at official/main, bump versions, build with deb13.sh. Route: inline. — 22/22 green after giving each build a copy of every sibling, `--privileged` (unshare test) and the sounds release assets.
+- [x] T2 (S3) Merge the 10 web interface repair branches (6 repositories), rebuild those packages (+1 version). Route: inline. — one conflict (translated CSS comment) resolved; email_admin `e3_modules_test.php` expected the old EL10 notice: updated.
+- [x] T3 (S1) Signed local apt tree `rc2-alpha4` and ISO `tlania-0.1.0-alpha.4-amd64.iso` (sha256 d2f4f4e6…3a46, signed sums). Route: inline.
+- [x] T4 (S5) Why the first install "failed": the attended driver ran without Spanish OCR data and stalled silently. Fix with test (`lab/tests/qemu_iso_attended_ocr_test.sh`, RED then GREEN); color copy of every screen for the manual. Route: inline.
+- [ ] T5 (S1, S3, S4) Attended install on VM 205 (install3), then all suites (pages, funca, funcb, battery), card checks; fix failures with tests. Route: inline.
+- [ ] T6 (S2) PSTN call through the FXO line of the TDM410 to the number given by the user. Route: inline.
+- [ ] T7 (S5) Clean reinstall of VM 205; installer and first boot screens in color.
+- [ ] T8 (S3, S4) Capture every web option (PBX first) with numbered red boxes on the clean system.
+- [ ] T9 (S4) Training-style manual, PDF with the Tlania theme and every capture.
+- [ ] T10 Push the fixes and the branches; record evidence.
+
+## Risk
+
+Risk: item 5 (release artifacts) and item 6 for the manual tooling; the release is not published (lab only) unless the user asks.
+
+## Log
+
+- L1 (2026-12-02) User: "revisa los repositorios e actualizaro ahora quiero que con eso regeneres la iso alpha 4 y la prueves en el laboratorio".
+- L2 (2026-12-03) Plan improved (S5): tests run on install3 first; a second clean install gives the installer screenshots (the driver's console capture is what the Proxmox web console shows) and a clean system for the web captures, so test data never appears in the manual.
