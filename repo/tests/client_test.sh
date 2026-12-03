@@ -76,11 +76,11 @@ set -u
 export DEBIAN_FRONTEND=noninteractive
 base=http://127.0.0.1:$PORT
 mkdir -p /etc/apt/keyrings
-# apt-get no puede descargar el llavero antes de confiar en algo: el arranque usa el método http
-# auxiliar que se entrega con apt
+# apt-get cannot fetch the keyring before it trusts anything: the bootstrap uses the http method
+# helper that ships with apt
 /usr/lib/apt/apt-helper download-file "$base/keyring.pgp" /etc/apt/keyrings/test.pgp >/dev/null 2>&1
 /usr/lib/apt/apt-helper download-file "$base/other-keyring.pgp" /etc/apt/keyrings/other.pgp >/dev/null 2>&1
-src() { # <variante> <llavero>
+src() { # <variant> <keyring>
     rm -f /etc/apt/sources.list.d/*.sources /etc/apt/sources.list
     rm -rf /var/lib/apt/lists/*
     cat > /etc/apt/sources.list.d/tlania.sources <<S
