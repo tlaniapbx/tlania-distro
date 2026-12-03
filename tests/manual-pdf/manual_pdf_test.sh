@@ -49,6 +49,18 @@ pages=$(pdfinfo "$out" | awk '/^Pages:/ {print $2}')
 pdfinfo "$out" | grep -q '^Title:.*Manual' && ok "the PDF title is set" || bad "no PDF title"
 pdfinfo "$out" | grep -qi '^Producer:' && ok "producer present" || bad "no producer"
 
+# --title, --kicker, --subtitle and --footer change the cover, the PDF title and the footer
+out2=$W/cover.pdf
+"$build" --manual-dir "$W/m" --out "$out2" --version 0.0.1-test --date 2026-01-02 --title "Guía de prueba" \
+    --kicker "Capacitación" --subtitle "Subtítulo de prueba" --footer "Guía" > "$W/build2.log" 2>&1
+pdfinfo "$out2" | grep -q '^Title:.*Guía de prueba' && ok "--title sets the PDF title" || bad "--title: $(pdfinfo "$out2" 2>&1 | grep Title)"
+t1=$(pdftotext -f 1 -l 1 "$out2" - 2> /dev/null | tr '\n' ' ')
+case $t1 in *"Guía de prueba"*"Subtítulo de prueba"*) ok "the cover shows the title and the subtitle" ;; *) bad "cover text: $t1" ;; esac
+# the kicker is letter-spaced on the cover: compare without spaces
+case $(printf '%s' "$t1" | tr -d ' ' | tr '[:lower:]' '[:upper:]') in *"CAPACITACIÓN"*|*"CAPACITACION"*) ok "the cover shows the kicker" ;; *) bad "no kicker on the cover" ;; esac
+pdftotext -f 3 -l 3 "$out2" - 2> /dev/null | grep -q "Guía" && ok "--footer changes the running footer" || bad "footer word missing"
+pdftotext -f 1 -l 1 "$out" - 2> /dev/null | grep -q "Manual de Tlania" && ok "without the options the cover is unchanged" || bad "default cover changed"
+
 n=$("$py" -I - "$out" << 'PY'
 import sys
 from pypdf import PdfReader

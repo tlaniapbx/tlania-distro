@@ -237,7 +237,13 @@ def number_headings(body: str, chap_no: int, nums: dict) -> str:
     return re.sub(r'<h2 id="([^"]+)">(.*?)</h2>', h2, body, flags=re.S)
 
 
-def build_html(manual: Path, pages: list[Path], version: str, date: str, repo: Path):
+COVER_DEFAULT = {"kicker": "Manual de usuario", "title": "Manual de Tlania", "footer": "Manual",
+                 "subtitle": "Central telefónica IP de software libre, en español, con Asterisk 24 LTS sobre Debian 13."}
+
+
+def build_html(manual: Path, pages: list[Path], version: str, date: str, repo: Path,
+               cover_text: dict | None = None):
+    cover_text = {**COVER_DEFAULT, **(cover_text or {})}
     ctx = {"pages": pages, "chap_id": {}, "ids": {}, "titles": {}, "fig": 0,
            "stats": {"unresolved": 0, "unlinked": 0, "images": set()}}
     for i, p in enumerate(pages):
@@ -281,21 +287,21 @@ def build_html(manual: Path, pages: list[Path], version: str, date: str, repo: P
 <section class="cover">
   <div class="ribbon top"><span></span><span></span><span></span><span></span><span></span><span></span></div>
   <img class="wordmark" alt="Tlania" src="{(HERE / 'assets/brand/tlania-wordmark-light.svg').as_uri()}"/>
-  <div class="kicker">Manual de usuario</div>
-  <h1>Manual de Tlania</h1>
-  <div class="subtitle">Central telefónica IP de software libre, en español, con Asterisk 24 LTS sobre Debian 13.</div>
+  <div class="kicker">{html.escape(cover_text["kicker"])}</div>
+  <h1>{html.escape(cover_text["title"])}</h1>
+  <div class="subtitle">{html.escape(cover_text["subtitle"])}</div>
   <div class="meta">Versión {html.escape(version)} &middot; {html.escape(date)}
     {'<span class="note">Versión alfa: prueba de concepto, no apta para producción.</span>' if alfa else ''}
   </div>
   <div class="ribbon bottom"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 </section>"""
     toc_html = f'<section class="toc"><h1 class="toc-title">Contenido</h1><ol>{"".join(toc)}</ol></section>'
-    style = f'body {{ string-set: footer "Tlania {version} \\00B7  Manual"; }}'
+    style = f'body {{ string-set: footer "Tlania {version} \\00B7  {cover_text["footer"]}"; }}'
     fmt = HtmlFormatter(style=TlaniaLight, cssclass="codehilite")
     doc = (f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"/>'
-           f'<title>Manual de Tlania {html.escape(version)}</title>'
+           f'<title>{html.escape(cover_text["title"])} {html.escape(version)}</title>'
            f'<meta name="author" content="Tlania"/>'
-           f'<meta name="description" content="Manual de usuario de Tlania {html.escape(version)}"/>'
+           f'<meta name="description" content="{html.escape(cover_text["kicker"])} de Tlania {html.escape(version)}"/>'
            f'<meta name="generator" content="tools/manual-pdf"/>'
            f'<meta name="dcterms.created" content="{date}T00:00:00+00:00"/>'
            f'<meta name="dcterms.modified" content="{date}T00:00:00+00:00"/>'
@@ -324,7 +330,9 @@ def build(args) -> Path:
     pages = discover(manual)
     version = args.version or default_version(manual)
     date = args.date or default_date(Path(args.repo))
-    doc, ctx = build_html(manual, pages, version, date, Path(args.repo))
+    cover_text = {k: getattr(args, k) for k in ("title", "kicker", "subtitle", "footer")
+                  if getattr(args, k, None)}
+    doc, ctx = build_html(manual, pages, version, date, Path(args.repo), cover_text)
     out = Path(args.out) if args.out else manual / "Tlania-manual.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     ident = hashlib.sha256(doc.encode("utf-8")).digest()[:16]
@@ -456,6 +464,10 @@ def main() -> int:
     ap.add_argument("--out", default=None, help="PDF to write (default MANUAL_DIR/Tlania-manual.pdf)")
     ap.add_argument("--version", default=None, help="version on the cover (default from README.md)")
     ap.add_argument("--date", default=None, help="date on the cover, YYYY-MM-DD (default: date of HEAD)")
+    ap.add_argument("--title", default=None, help="cover title (default: Manual de Tlania)")
+    ap.add_argument("--kicker", default=None, help="line above the cover title (default: Manual de usuario)")
+    ap.add_argument("--subtitle", default=None, help="line under the cover title")
+    ap.add_argument("--footer", default=None, help="word in the running footer (default: Manual)")
     ap.add_argument("--check", action="store_true", help="verify the PDF after the build")
     ap.add_argument("--check-only", metavar="FILE", help="verify an existing PDF and exit")
     ap.add_argument("--audit-dir", default=None, help="directory with audit-terms.txt and audit-allow.txt")

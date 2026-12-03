@@ -13,7 +13,16 @@ bash tools/manual-pdf/build.sh --check-only docs/manual/Tlania-manual.pdf
 bash tests/manual-pdf/manual_pdf_test.sh      # pruebas de la herramienta
 ```
 
-Opciones: `--manual-dir DIR`, `--out FILE`, `--version V`, `--date AAAA-MM-DD`, `--audit-dir DIR`.
+Opciones: `--manual-dir DIR`, `--out FILE`, `--version V`, `--date AAAA-MM-DD`, `--audit-dir DIR`, y para
+otra portada `--title`, `--kicker` (la línea sobre el título), `--subtitle` y `--footer` (la palabra del pie de
+página). Sin ellas la portada es la del manual. La guía de capacitación se construye así:
+
+```sh
+bash tools/manual-pdf/build.sh --manual-dir docs/capacitacion --out docs/capacitacion/Tlania-capacitacion.pdf \
+    --title "Guía de capacitación de Tlania" --kicker "Capacitación para usuarios" \
+    --subtitle "Instalación y administración de la central telefónica, paso a paso y con imágenes." \
+    --footer "Guía de capacitación" --check
+```
 
 ## Qué páginas entran y en qué orden
 
