@@ -23,9 +23,9 @@ Branches: `release/alpha4` in the 22 code repositories (lab clones) and in tlani
 - [x] T4 (S5) Why the first install "failed": the attended driver ran without Spanish OCR data and stalled silently. Fix with test (`lab/tests/qemu_iso_attended_ocr_test.sh`, RED then GREEN); color copy of every screen for the manual. Route: inline.
 - [x] T5 (S1, S3, S4) Attended install on VM 205 (install3), then all suites (pages, funca, funcb, battery), card checks; fix failures with tests. Route: inline. — install GREEN (2013 s, web login 552 s, no forbidden question). pages 84/0; func-a 361/2 then, after 739cfa1 (test dates in the C locale: 'dic' is not read by strtotime), 356/0 with 1 intended skip; func-b 459/0; real-server battery 187/0/1, all 11 stages 0. Card: TDM410P detected, 4 FXO modules, span OK; IRQ shared with the USB tablet gave 'unable to service card' errors: gone with `--tablet 0` (and 4 cores).
 - [ ] T6 (S2) PSTN call through the FXO line of the TDM410 to the number given by the user. Route: inline. — blocked: all four FXO ports report no line voltage (RED alarm, `/proc/dahdi/1`), so chan_dahdi refuses to dial; needs the line cable on a port of the card.
-- [ ] T7 (S5) Clean reinstall of VM 205; installer and first boot screens in color.
-- [ ] T8 (S3, S4) Capture every web option (PBX first) with numbered red boxes on the clean system.
-- [ ] T9 (S4) Training-style manual, PDF with the Tlania theme and every capture.
+- [x] T7 (S5) Clean reinstall of VM 205; installer and first boot screens in color. — install4 GREEN, 105 color screens (driver c9ab532); UI language es on the clean system (the GUI suites set en while they run and restore it).
+- [x] T8 (S3, S4) Capture every web option (PBX first) with numbered red boxes on the clean system. — form_tour.py: 75 PBX pages, 804 numbered fields with the product's help text, Tlania theme; console_boxes.py for 16 installer and 6 first boot screens; 159/164 reference figures recaptured (5 need test data and keep their alpha.3 picture). Demo extension 101 «Recepción» created on the lab VM to show Aplicar cambios.
+- [x] T9 (S4) Training-style manual, PDF with the Tlania theme and every capture. — docs/capacitacion (13 chapters; PBX chapters written by five parallel writers from the capture records, each list checked against its picture), Tlania-capacitacion.pdf 173 pages, 145 figures, fonts embedded, no addresses; tools/manual-pdf cover options with tests (22/22); license gate 0 new violations.
 - [ ] T10 Push the fixes and the branches; record evidence.
 
 ## Risk
@@ -36,3 +36,5 @@ Risk: item 5 (release artifacts) and item 6 for the manual tooling; the release 
 
 - L1 (2026-12-02) User: "revisa los repositorios e actualizaro ahora quiero que con eso regeneres la iso alpha 4 y la prueves en el laboratorio".
 - L2 (2026-12-03) Plan improved (S5): tests run on install3 first; a second clean install gives the installer screenshots (the driver's console capture is what the Proxmox web console shows) and a clean system for the web captures, so test data never appears in the manual.
+- L3 (2026-12-03) Findings for the next ISO (not fixed here): the first boot password dialogs are in English; the installer boot splash shows the Debian 13 artwork, not Tlania's; the four FXO ports of the lab card have no line voltage (cable), so the PSTN call stays pending.
+- L4 (2026-12-03) main of tlania-distro moved by 54 documentation commits during the work; merged without conflicts. ShellCheck flagged intended `ok || bad` patterns in the new OCR test and in three manual tests that had never run in GitHub CI; directives added like the other tests.
