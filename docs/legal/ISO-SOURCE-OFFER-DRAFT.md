@@ -8,8 +8,8 @@ Los hechos que siguen provienen de archivos abiertos el 2026-11-28 en `~/github/
 
 | Elemento | Evidencia |
 |---|---|
-| Oferta escrita (en español) solo en el repositorio | `LEGAL.md:121-145`, texto de la oferta en `LEGAL.md:135-145`: vigente "at least three years" desde la última distribución, "at a cost not exceeding the cost of physically performing the distribution", solicitud mediante el gestor de incidencias de `https://github.com/tlaniapbx/tlania-distro` y una referencia a los lugares listados en `SOURCES.md` |
-| Archivos en el nivel superior de la ISO | `iso/build-iso.sh:425`: `/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv /netinst-packages.tsv` (más `/LAB-ONLY.txt` en las construcciones de laboratorio); copias en `iso/build-iso.sh:422-424` |
+| Oferta escrita (en español) solo en el repositorio | `LEGAL.md` (sección «Oferta de código fuente»; el texto de la oferta está en esa sección): vigente "at least three years" desde la última distribución, "at a cost not exceeding the cost of physically performing the distribution", solicitud mediante el gestor de incidencias de `https://github.com/tlaniapbx/tlania-distro` y una referencia a los lugares listados en `SOURCES.md` |
+| Archivos en el nivel superior de la ISO | `iso/build-iso.sh` (función `do_iso()`, arreglo `top`): `/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv /netinst-packages.tsv` (más `/LAB-ONLY.txt` en las construcciones de laboratorio); las copias están en la misma función |
 | Generador de `SOURCES.md` | `iso/sources-list.sh` (comentario de cabecera `:9-15`: la oferta escrita "is not part of this file"); las filas de Debian enlazan a sources.debian.org y snapshot.debian.org (`:50-60`); texto solo en español |
 | Nota del snapshot del archivo en `SOURCES.md` | `sources_archive_note()` en `iso/lib/iso-build.sh:143-159` |
 | Columnas de `packages.tsv` | nombre, versión, origen (`debian`, `debian-security`, `tlania`), sha256 del `.deb`, paquete fuente, versión del paquete fuente (`iso/sbom.sh:6-8`; las produce `deb_row()` en `iso/lib/iso-build.sh:335-345`, que lee el campo `Source:` de cada `.deb`) |
@@ -35,7 +35,7 @@ Los elementos entre corchetes son decisiones del titular o del asesor legal. El 
 >
 > Tlania is not Debian and is not endorsed by the Debian project. Licenses of each program are in `/usr/share/doc/<package>/copyright` of the installed system and in the packages on this disc.
 
-Contraparte en español: reutilice el texto de `LEGAL.md:135-145`, alineado con los mismos hechos, y muéstrelo bajo el texto en inglés en cada ubicación de la sección 3.
+Contraparte en español: reutilice el texto de `LEGAL.md` (sección «Oferta de código fuente»), alineado con los mismos hechos, y muéstrelo bajo el texto en inglés en cada ubicación de la sección 3.
 
 ## 3. Dónde debe estar el texto de la oferta (propuesto)
 
@@ -44,7 +44,7 @@ Contraparte en español: reutilice el texto de `LEGAL.md:135-145`, alineado con 
 | `/LEGAL/WRITTEN-OFFER.txt` en la ISO (inglés y español) | La oferta viaja con los binarios | Archivo nuevo preparado en `do_iso()` de `iso/build-iso.sh` y agregado a `top=(...)` (`:425`) |
 | Copia de `/LEGAL/SOURCES.md` o una sección dentro de `/SOURCES.md` | Un solo lugar para el mapeo y la oferta | Bloque END de `iso/sources-list.sh`, nuevo encabezado antes de "## Paquetes" |
 | Instalador | Quien instala ve dónde está la oferta | Opción A: un mensaje en el texto del instalador del preseed (`iso/preseed/preseed.cfg` e `iso/preseed/debconf-product.cfg` son los archivos que llevan respuestas; aquí no se verificó si d-i puede mostrar un aviso de texto libre); opción B: la ruta del archivo impresa en el texto del menú de arranque (`iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg`) |
-| Sistema instalado | Quien recibe el sistema instalado conserva la oferta | Instalar `WRITTEN-OFFER.txt` en `/usr/share/doc/tlania-release/` mediante el paquete `tlania-release` (el paquete que instala `/etc/tlania-release` y el mensaje de inicio de sesión, `LEGAL.md:100-119`), o desde `iso/late/in-target.sh` |
+| Sistema instalado | Quien recibe el sistema instalado conserva la oferta | Instalar `WRITTEN-OFFER.txt` en `/usr/share/doc/tlania-release/` mediante el paquete `tlania-release` (el paquete que instala `/etc/tlania-release` y el mensaje de inicio de sesión, `LEGAL.md` (sección «Marcas»)), o desde `iso/late/in-target.sh` |
 | Repositorio y página de publicación | Copia pública | Sección "Oferta de código fuente" de `LEGAL.md` (existe), notas de la publicación |
 
 ## 4. Mapeo de código fuente por paquete (a lo que apunta la oferta)
@@ -53,9 +53,9 @@ Entrada: `packages.tsv` (una fila por binario: nombre, versión, origen, sha256,
 
 | Origen | Archivos del paquete fuente de `<src>` en `<srcver>` | Dónde | Notas |
 |---|---|---|---|
-| `debian` | `<src>_<srcver>.dsc`, `.orig.tar.*`, `.debian.tar.*` (o `.diff.gz`) | snapshot.debian.org en la marca de tiempo de la construcción: `https://snapshot.debian.org/archive/debian/<stamp>/pool/main/<prefix>/<src>/` (el esquema de rutas es la estructura del pool de Debian; verifíquelo con acceso a la red antes de confiar en él); `apt-get source <src>=<srcver>` con una línea `deb-src` del mismo snapshot | `iso/sources-list.sh:56-58` ya enlaza sources.debian.org y snapshot.debian.org por paquete |
+| `debian` | `<src>_<srcver>.dsc`, `.orig.tar.*`, `.debian.tar.*` (o `.diff.gz`) | snapshot.debian.org en la marca de tiempo de la construcción: `https://snapshot.debian.org/archive/debian/<stamp>/pool/main/<prefix>/<src>/` (el esquema de rutas es la estructura del pool de Debian; verifíquelo con acceso a la red antes de confiar en él); `apt-get source <src>=<srcver>` con una línea `deb-src` del mismo snapshot | `iso/sources-list.sh` (rama `debian` del programa awk) ya enlaza sources.debian.org y snapshot.debian.org por paquete |
 | `debian-security` | igual, archivo de seguridad | `https://snapshot.debian.org/archive/debian-security/<stamp>/pool/updates/main/<prefix>/<src>/` (verificar) | `debian_uri()` construye las URI de binarios de `debian-security` en la marca de tiempo |
-| `tlania` | `.dsc` y tarballs | suite `tlania-13-testing` (`deb-src` en `Enabled: no` por defecto, `docs/release/repository.md:251` según la auditoría) y etiqueta git `TLANIA_TAG` por repositorio | `iso/sources-list.sh:50-52` |
+| `tlania` | `.dsc` y tarballs | suite `tlania-13-testing` (`deb-src` en `Enabled: no` por defecto, `docs/release/repository.md:251` según la auditoría) y etiqueta git `TLANIA_TAG` por repositorio | `iso/sources-list.sh` (rama `tlania` del programa awk) |
 | contenido netinst (`/firmware`, udebs) | igual que las filas de Debian | requiere la columna de fuente en `netinst-packages.tsv` (brecha 4) | la netinst es la imagen oficial de Debian, verificada contra `SHA512SUMS.sign` (`verify_netinst()`, `iso/lib/iso-build.sh:58`) |
 
 Versiones exactas: las cadenas de versión son las del manifiesto de construcción fijado `packages.tsv`, generado al construir. En el repositorio no se guarda un `packages.tsv` real de ninguna publicación (brecha 8; solo la prueba exploratoria de 36 filas `iso/deb13/packages.tsv`), por lo que aquí no puede producirse una tabla de versiones por paquete: por proporcionar por el titular tras una construcción de publicación. Las fuentes fijadas de Asterisk 24 sí se conocen: `asterisk-24.0.0.tar.gz`, `pjproject-2.17.tar.bz2`, `asterisk-core-sounds-en-gsm-1.6.1.tar.gz`, `asterisk-moh-opsound-wav-2.03.tar.gz`, con su SHA-256 en `tlania-asterisk/sources/tlania-asterisk.sha256`.
