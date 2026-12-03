@@ -1,0 +1,128 @@
+{
+ "slug": "inventorydb",
+ "chapter": "07-ajustes-avanzados",
+ "query": "inventorydb",
+ "title": "Inventario",
+ "page_title": "Añadir inventario",
+ "strips": [
+  {
+   "image": "inventorydb-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Añadir inventario",
+     "label": "N.º de empleado",
+     "help": "Número de empleado"
+    },
+    {
+     "number": 2,
+     "section": "Añadir inventario",
+     "label": "Nombre del empleado",
+     "help": "El nombre del empleado"
+    },
+    {
+     "number": 3,
+     "section": "Añadir inventario",
+     "label": "Edificio",
+     "help": "Edificio en el que se encuentra el teléfono"
+    },
+    {
+     "number": 4,
+     "section": "Añadir inventario",
+     "label": "N.º de planta",
+     "help": "N.º de la planta en la que está el teléfono"
+    },
+    {
+     "number": 5,
+     "section": "Añadir inventario",
+     "label": "N.º de sala",
+     "help": "Sala en la que está el teléfono"
+    },
+    {
+     "number": 6,
+     "section": "Añadir inventario",
+     "label": "N.º de sección de la planta",
+     "help": "N.º de la sección de la planta en la que está el teléfono"
+    },
+    {
+     "number": 7,
+     "section": "Añadir inventario",
+     "label": "N.º de cubículo",
+     "help": "Cubículo en el que está el teléfono"
+    },
+    {
+     "number": 8,
+     "section": "Añadir inventario",
+     "label": "N.º de escritorio",
+     "help": "Número del escritorio en el que está el teléfono"
+    },
+    {
+     "number": 9,
+     "section": "Añadir inventario",
+     "label": "N.º de extensión",
+     "help": "Extensión asignada al teléfono"
+    },
+    {
+     "number": 10,
+     "section": "Añadir inventario",
+     "label": "Usuario del teléfono",
+     "help": "Usuario administrador del teléfono"
+    },
+    {
+     "number": 11,
+     "section": "Añadir inventario",
+     "label": "Contraseña del teléfono",
+     "help": "Contraseña de administrador del teléfono"
+    },
+    {
+     "number": 12,
+     "section": "Añadir inventario",
+     "label": "Dirección MAC",
+     "help": "Dirección MAC del teléfono"
+    },
+    {
+     "number": 13,
+     "section": "Añadir inventario",
+     "label": "N.º de serie",
+     "help": "Número de serie del teléfono"
+    },
+    {
+     "number": 14,
+     "section": "Añadir inventario",
+     "label": "Teléfono/dispositivo",
+     "help": "Dispositivo, por ejemplo... Linksys PAP-2, Sipura"
+    },
+    {
+     "number": 15,
+     "section": "Añadir inventario",
+     "label": "Fecha de entrega",
+     "help": "Fecha de entrega"
+    },
+    {
+     "number": 16,
+     "section": "Añadir inventario",
+     "label": "Dirección IP",
+     "help": "Dirección IP asignada si no se usa DHCP"
+    },
+    {
+     "number": 17,
+     "section": "Añadir inventario",
+     "label": "Nombre del equipo PBX",
+     "help": "Nombre del equipo PBX"
+    },
+    {
+     "number": 18,
+     "section": "Añadir inventario",
+     "label": "Información adicional",
+     "help": "Información adicional"
+    },
+    {
+     "number": 19,
+     "section": "Añadir inventario",
+     "label": "",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

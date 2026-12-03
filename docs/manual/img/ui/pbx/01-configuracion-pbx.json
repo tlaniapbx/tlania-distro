@@ -1,0 +1,14 @@
+{
+  "id": "01-configuracion-pbx",
+  "area": "pbx",
+  "title": "Configuración PBX",
+  "image": "pbx/01-configuracion-pbx.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX"
+}

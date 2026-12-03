@@ -37,7 +37,7 @@
       "label": "Subir archivo",
       "box": [
         179,
-        434,
+        433,
         13,
         24
       ]
@@ -48,7 +48,7 @@
       "label": "Nombre de la grabación",
       "box": [
         254,
-        482,
+        481,
         299,
         46
       ]

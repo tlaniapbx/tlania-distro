@@ -1,0 +1,359 @@
+{
+ "slug": "queues",
+ "chapter": "03-llamadas-entrantes",
+ "query": "queues",
+ "title": "Colas",
+ "page_title": "Añadir cola",
+ "strips": [
+  {
+   "image": "queues-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones Generales de Cola",
+     "label": "Número de cola",
+     "help": "Use este número para llamar a la cola, o transferir llamantes a este número para ponerlos en cola.Los agentes marcarán este número seguido del símbolo '*' para iniciar sesión en la cola, y el mismo número pero seguido de dos símbolos '*' ('**') para cerrar sesión en la cola.Por ejemplo, si el número de la cola es 123:123* -> Para iniciar sesión en la cola.123** -> Para cerrar sesión en la cola."
+    },
+    {
+     "number": 2,
+     "section": "Opciones Generales de Cola",
+     "label": "Nombre de la cola",
+     "help": "Asigne a esta cola un breve nombre para ayudarle a identificarla."
+    },
+    {
+     "number": 3,
+     "section": "Opciones Generales de Cola",
+     "label": "Contraseña de la cola",
+     "help": "Puede pedir a los agentes que introduzcan una contraseña antes de que puedan iniciar sesión en esta cola.Este parámetro es opcional.La contraseña sólo es utilizada cuando se ingresa con el código heredado nrodecola*. Si utiliza los códigos de alternar, debe usar Restricción de Agentes Dinámicos en conjunto con Miembros Dinámicos para controlar el acceso."
+    },
+    {
+     "number": 4,
+     "section": "Opciones Generales de Cola",
+     "label": "Generar Hints de Dispositivo",
+     "help": "Si se marca esta opción, se crearán hints individuales para cada dispositivo SIP o IAX que pueda ser miembro de esta cola. Esto es útil para usar en teléfonos que soporten suscripciones de estado (BLF) y permitan programar botones para agregarse o quitarse de una cola. El formato del hint es *45ddd*qqqdonde *45 es el código de función definido para alternar membresía de cola, ddd es el número de dispositivo, y qqq el número de cola."
+    },
+    {
+     "number": 5,
+     "section": "Opciones Generales de Cola",
+     "label": "Confirmar Llamada",
+     "help": "Si se selecciona, cualquier miembro de cola que esté en un número telefónico externo, o cualquier extensión que tenga Sígueme o Desvío habilitado será forzado a usar confirmación de llamada, dónde el miembro debe aceptar la llamada antes de que la misma le sea conectada."
+    },
+    {
+     "number": 6,
+     "section": "Opciones Generales de Cola",
+     "label": "Anuncio de Confirmación de Llamada",
+     "help": "Anuncio reproducido a miembros de cola anunciando que tienen una llamada y solicitando confirmación de la misma antes de atenderla. Si se configura en default, se reproducirá el mensaje estandar de confirmación a menos que el miembro de cola haya sido contactado mediante Sígueme y hubiera un mensaje alternativo definido allí. Este mensaje tendrá prioridad sobre cualquier otro especificado.Si quiere añadir grabaciones adicionales, puede hacerlo desde el menú \"Grabaciones del Sistema\""
+    },
+    {
+     "number": 7,
+     "section": "Opciones Generales de Cola",
+     "label": "Prefijo del nombre del CID",
+     "help": "Opcionalmente puede añadir un prefijo al identificador de nombre a quienes llaman a la cola. Ej: si pone \"Ventas\" en este casillero, una llamada de Juan Pérez se verá como \"Ventas: Juan Perez\" en los teléfonos que reciban esa llamada."
+    },
+    {
+     "number": 8,
+     "section": "Opciones Generales de Cola",
+     "label": "Prefijo de tiempo de espera",
+     "help": "Cuando se active esta opción, al nombre del llamante se le añadirá el tiempo total que el usuario ha estado en la cola, de tal forma que el agente que responda la llamada pueda saber cuánto tiempo ha estado esperando el usuario. Este tiempo será redondeado al minuto más cercano, de la forma, Mnn, donde nn es el número de minutos.Si la llamada se transfiere posteriormente, el tiempo de espera reflejará el tiempo transcurrido desde que ingresó por primera vez a la cola o se restablecerá si la llamada se transfiere a otra cola con esta opción activa"
+    },
+    {
+     "number": 9,
+     "section": "Opciones Generales de Cola",
+     "label": "Información de alerta",
+     "help": "Se enviará un encabezado ALERT_INFO para indicar ring distintivo en dispositivos SIP."
+    },
+    {
+     "number": 10,
+     "section": "Opciones Generales de Cola",
+     "label": "Restringir Agentes Dinámicos",
+     "help": "Restringe inicios de sesión de miembros dinámicos exclusivamente a los listados en la lista de miembros de arriba. Si se activa, los intentos de inicio de sesión de extensiones que no estén en dicha lista serán denegados."
+    },
+    {
+     "number": 11,
+     "section": "Opciones Generales de Cola",
+     "label": "Restricciones de Agente",
+     "help": "Cuando se establece en 'Llamar como se ha marcado', la cola llamará a una extensión como si la cola fuera otro usuario. Cualquier estado Sígueme o Desvío de llamada activo en la extensión dará como resultado que la llamada en cola siga estas rutas de llamada. Este comportamiento ha sido el comportamiento de cola estándar en versiones anteriores de TlaniaPBX."
+    },
+    {
+     "number": 12,
+     "section": "Opciones Generales de Cola",
+     "label": "Estrategia de Timbrado",
+     "help": "Sonar todos: Hacer sonar todos los agentes disponibles hasta que uno conteste (opción por defecto). Agente con última llamada más antigua: Hacer sonar el agente que menos recientemente contestó una llamada de esta cola. Agente con menos llamadas: Hacer sonar el agente que menos llamadas haya completado de esta cola. Aleatorio: Hacer sonar un agente aleatoriamente. Con memoria: Todos contra todos ('roundrobin') con memoria; recuerda donde se dejó la última llamada. Con memoria ordenado: Igual que 'Con memoria', excepto que el orden de miembros de cola en la configuración es respetado Lineal: Hacer sonar agentes en el orden especificado, si son miembros dinámicos en el orden que hayan iniciado sesión Aleatorio con Peso: aleatorio usando la penalidad del miembro como factor de peso, vea la documentación de Asterisk para más detalles"
+    },
+    {
+     "number": 13,
+     "section": "Opciones Generales de Cola",
+     "label": "Autorelleno",
+     "help": "A partir de Asterisk 1.4, si se marca esta opción y hay varios agentes disponibles, Asterisk enviará una llamada a cada agente en espera (según la estrategia de llamada). De lo contrario, retendrá todas las llamadas mientras intenta encontrar un agente para la llamada principal en la cola haciendo que otras llamadas esperen. Este fue el comportamiento en Asterisk 1.2 y no tiene ningún efecto en 1.2. Consulte la documentación de Asterisk para obtener más detalles sobre esta función."
+    },
+    {
+     "number": 14,
+     "section": "Opciones Generales de Cola",
+     "label": "Saltear Agentes Ocupados",
+     "help": "Cuando se establece en 'Sí', los agentes que están en un teléfono ocupado se omitirán como si la línea hubiera devuelto ocupado. Esto significa que los teléfonos con llamada en espera o de varias líneas no recibirán la llamada y el siguiente agente será intentando de acuerdo a la estrategia de timbrado elegida.Cuando se establece en 'Sí + (ringinuse = no)', el indicador de configuración de la cola 'ringinuse = no' se establece para esta cola además del estado del dispositivo del teléfono que se está monitoreando. Esto da como resultado que la cola rastree agentes remotos (agentes que son un teléfono PSTN remoto, llamados a través de Sígueme y otros medios), así como agentes conectados a PBX, por lo que la cola no intentará enviar otra llamada si ya están ocupados en cualquier cola.Cuando se establece en 'Solo llamadas en cola (ringinuse = no)', el indicador de configuración de la cola 'ringinuse = no' también se establece para esta cola, pero no se monitorea el estado del dispositivo de los agentes conectados localmente. El comportamiento consiste en limitar a un agente que pertenece a una o más colas a una única llamada en cola. Si están ocupados por otras llamadas, como las llamadas salientes que iniciaron, la cola las considerará disponibles y las hará sonar ya que el estado del dispositivo no se monitorea con esta opción.ADVERTENCIA: Cuando se utilizan las configuraciones que establecen el indicador 'ringinuse = no', hay un efecto secundario NEGATIVO. Un agente que transfiera una llamada en cola no estará disponible en ninguna cola hasta que esa llamada se termine, ya que la llamada aún aparece como 'en uso' en la cola A MENOS QUE 'Restricciones del agente' esté configurado como 'Solo extensiones'."
+    },
+    {
+     "number": 15,
+     "section": "Opciones Generales de Cola",
+     "label": "Peso de Cola",
+     "help": "Le da a las colas una opción de 'peso', para garantizar que las llamadas en espera en una cola de mayor prioridad entregarán sus llamadas primero si hay agentes comunes a ambas colas"
+    },
+    {
+     "number": 16,
+     "section": "Opciones Generales de Cola",
+     "label": "Clase de música en espera",
+     "help": "Música (o comercial) ha reproducir al llamante mientras espera en la fila por un agente disponible. Elija \"Anterior\" si desea que la clase de música en espera sea la elegida previamente, por ejemplo en Rutas Entrantes. 'Timbrado de Agente' hará que la música se detenga cuando el teléfono de un agente esté timbrando. Si no contestan, volverán a escuchar música. 'Sólo Timbrado' hará que los llamantes solamente escuchen timbrar en lugar de música, ignorando la clase que hubiera seleccionada y salteando cualquier anuncio periǿdico. Esta música puede establecerse en el menú \"Música en Espera\""
+    },
+    {
+     "number": 17,
+     "section": "Opciones Generales de Cola",
+     "label": "Anuncio de entrada",
+     "help": "Anuncio reproducido a las personas antes de unirse a la cola. Este anuncio no se reproducirá si existen agentes inmediatamente disponibles para atender la llamada. Para agregar grabaciones adicionales, use el MENÚ \"Grabaciones del sistema\""
+    },
+    {
+     "number": 18,
+     "section": "Opciones Generales de Cola",
+     "label": "Grabación de llamadas",
+     "help": "Las llamadas entrantes a los agentes pueden ser grabadas (guardadas en el directorio /var/spool/asterisk/monitor)."
+    },
+    {
+     "number": 19,
+     "section": "Opciones Generales de Cola",
+     "label": "Modo de Grabación",
+     "help": "Elija 'Incluir tiempo de espera' en la grabación para que comience tan pronto como ingresen a la cola, o posponer la grabación hasta 'Después de contestar' y la llamada se haya conectado con un miembro de la cola."
+    },
+    {
+     "number": 20,
+     "section": "Opciones Generales de Cola",
+     "label": "Ajuste de Volúmen Llamante",
+     "help": "Ajusta el volúmen de quien llama"
+    }
+   ]
+  },
+  {
+   "image": "queues-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones Generales de Cola",
+     "label": "Ajuste de Volúmen Agente",
+     "help": "Ajusta el volúmen del miembro de cola (Agente)."
+    },
+    {
+     "number": 2,
+     "section": "Opciones Generales de Cola",
+     "label": "Marcar llamada como atendida en otro sitio",
+     "help": "Al habilitar esta opción, todas las llamadas se marcan como 'respondidas en otro lugar' cuando se cancelan. El efecto es que las llamadas en cola perdidas * no * se muestran en el teléfono (si el teléfono lo admite)"
+    },
+    {
+     "number": 3,
+     "section": "Miembros de Cola",
+     "label": "Agentes fijos",
+     "help": "Los agentes fijos son extensiones que se asume están siempre disponibles en una cola. Estos agentes no necesitan iniciar ni cerrar sesión en la cola, pues están siempre disponibles.Lista las extensiones que desee reciban llamados de esta cola siempre, una por línea.Puede incluir extensiones de sistemas remotos o números externos (debe existir una ruta saliente válida para esos números externos). Puede colocar una penalidad luego del número de agente agregando una \",\" seguida del número de penalidad.También puede usar el modo avanzado de miembros prefijando el número de extensión con la letra S, P, X, Z, D o A. Esto forzará a que el miembro de cola sea marcado a su dispositivo como esté definido en Asterisk: SIP, PJSIP, IAX2, ZAP, DAHDI o Agent. Este modo es para usuarios avanzados y estará pasando por alto el plan de marcado estandar de Tlania. Si las restricciones de agente no están configuradas a 'Extensiones Solamente' tendrá probelmas con las transferencias a voicemail. Tenga en cuenta también que el canal Agent ha sido deprecado en Asterisk 11 y no existe más en Asterisk 13 o superior."
+    },
+    {
+     "number": 4,
+     "section": "Miembros de Cola",
+     "label": "Captura rápida de extensión",
+     "help": "Seleccione una extensión para añadir al final de la lista de agentes fijos anterior."
+    },
+    {
+     "number": 5,
+     "section": "Miembros de Cola",
+     "label": "Miembros Dinámicos",
+     "help": "Los miembros dinámicos son extensiones o números de callback que pueden iniciar y cerrar sesión en la cola. Cuando un miembro inicia sesión, lo hará con la penalidad indicada aquí (especificada luego del número de extensión, separado por coma). Las extensiones que agregue aquí NO iniciarán sesión en la cola de forma automática."
+    },
+    {
+     "number": 6,
+     "section": "Miembros de Cola",
+     "label": "Captura rápida de extensión",
+     "help": "Elilja una extensión a agregar al final de la lista de miembros dinámicos arriba."
+    },
+    {
+     "number": 7,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Tiempo máximo de espera",
+     "help": "El tiempo máximo en segundos que un llamante en la cola esperará antes de ser eliminado (el valor 0 indica que nunca lo será)."
+    },
+    {
+     "number": 8,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Modo de Tiempo máximo",
+     "help": "Asterisk: timeoutpriority. En el modo 'Estricto', cuando una persona que llama alcanza el 'Tiempo de espera máximo' se saldrá de la cola inmediatamente. En el modo 'Tolerante', si un miembro de la cola está timbrando y el tiempo máximo es alcanzado, se esperará a que el teléfono del agente deje de sonar o éste rechace la llamada antes de sacarlo de la cola. Esto significa que el 'Tiempo de espera máximo' podría ser tan largo como el 'Tiempo de espera máximo' + 'Tiempo de espera del agente' combinado."
+    },
+    {
+     "number": 9,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Tiempo de espera de agente",
+     "help": "El número de segundos que se esperará a que un agente conteste una llamada. Un valor distinto o sin límite puede ser especificado también por extensión."
+    },
+    {
+     "number": 10,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Reinicio de Tiempo de Espera de Agente",
+     "help": "Asterisk: timeoutrestart. Si se establece en 'Si', entonces el tiempo de espera para que un agente responda se restablece si se recibe un mensaje OCUPADO o CONGESTIÓN. Esto puede ser útil si los agentes cancelan una llamada con rechazo o similar."
+    },
+    {
+     "number": 11,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Reintentar",
+     "help": "El número de segundos que se esperará antes de intentar llamar a todos los agentes de nuevo. Seleccionando la opción 'No reintentar', se saldrá de cola e ira a la opción especificada en el apartado en el 'Destino en caso de fallo' en cuanto se alcance el tiempo de espera de un agente; no se intentará contactar con otros agentes."
+    },
+    {
+     "number": 12,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Tiempo Wrap-up",
+     "help": "Después de una llamada exitosa, cuántos segundos esperar antes de enviar otra llamada a un agente potencialmente libre (el valor predeterminado es 0, es decir sin demora) Si usa Asterisk 1.6+, también puede establecer la configuración 'Respetar Tiempo Wrapup entre Colas' (Asterisk: shared_lastcall ) en el menú 'Configuraciónes Avanzadas' para que se cumpla para miembros que inicial sesión en varias colas."
+    },
+    {
+     "number": 13,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Demora Miembro",
+     "help": "Si desea que haya una demora antes de que se conecte una llamada con un agente (o antes de que el agente escuche algún anuncio), establezca aquí el número de segundos para dicha demora."
+    },
+    {
+     "number": 14,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Anuncio de agente",
+     "help": "Anuncio reproducido para el agente antes del puente en la persona que llama Ejemplo: \"la siguiente llamada es de la cola de ventas\" o \"esta llamada es de la cola de soporte técnico\". Para agregar grabaciones adicionales, utilice el menú \"Grabaciones del sistema\". Las grabaciones compuestas por 2 o más archivos de sonido no se muestran como opciones ya que esta función no puede aceptar tales grabaciones."
+    },
+    {
+     "number": 15,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Reportar Tiempo de Espera",
+     "help": "Establezca este valor en 'Si' si desea anunciar el tiempo que la persona que llamó esperó en la cola antes de conectar la llamada con el agente."
+    },
+    {
+     "number": 16,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Pausa Automática",
+     "help": "Pausar a un agente automáticamente en esta cola (o en todas las colas de la que es miembro) si no contestan una llamada. El comportamiento específico puede ser modificado por las configuraciones 'Demora Pausa Automática' y 'Pausa Automática Ocupado / No disponible' si es compatible con su versión de Asterisk."
+    },
+    {
+     "number": 17,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Pausa Automática cuando Ocupado",
+     "help": "Cuando se establece en Sí, los dispositivos de los agentes que informan que están ocupados en un intento de llamada se considerarán como una llamada perdida y se pausarán automáticamente inmediatamente o después del retraso de la pausa automática si estuviera configurada"
+    }
+   ]
+  },
+  {
+   "image": "queues-03.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Pausa Automática cuando No disponible",
+     "help": "Cuando se establece en Sí, los dispositivos de agentes que informan congestión en un intento de llamada se considerarán como una llamada perdida y se pausarán automáticamente inmediatamente o después del retraso de la pausa automática si estuviera configurada"
+    },
+    {
+     "number": 2,
+     "section": "Opciones de Agente y Duraciones",
+     "label": "Demora Pausa Automática",
+     "help": "Esta configuración retrasará la pausa automática de un agente durante el valor especificado aquí expresado en segundos desde la última vez que recibió una llamada. Por ejemplo, si se estableció en 120 segundos y se presenta una nueva llamada al agente 90 segundos después de la última vez que recibió una llamada, no se pausará automáticamente si no responde la llamada. Si recibe una llamada 120 segundos o más después de responder la última llamada, se pausará automáticamente. Si no han recibido llamadas, esto no tendrá ningún efecto."
+    },
+    {
+     "number": 3,
+     "section": "Opciones de Capacidad",
+     "label": "Llamantes máximos",
+     "help": "Número máximo de usuarios que pueden estar esperando en la cola (indique 0 para no poner un límite)."
+    },
+    {
+     "number": 4,
+     "section": "Opciones de Capacidad",
+     "label": "Entrar si la cola está vacía",
+     "help": "Determina si se admitirán nuevas llamadas en la cola; de lo contrario, se buscará inmediatamente el destino alternativo por fallo. Las opciones incluyen:Sí Siempre permite que el llamante se una a la Cola.Estricto Igual que 'Si' pero más estricto. Simplemente hablando, si ningún agente puede contestar el teléfono, entonces no se admite. Si los agentes están en uso o llamando a otra persona, la persona que llama será admitida.Ultra Estricto Lo mismo que 'Estricto' con la adición de que un agente debe poder atender inmediatamente para ser admitido a la cola. Simplmenete hablando, cualquier agente 'disponible' que pudiera responder pero esté actualmente al teléfono o timbrando en nombre de otra persona que llama, será considerado no disponible.No Las personas que llaman no serán admitidas si todos los agentes están en pausa o en un estado inválido, o tienen penalidad inferior a QUEUE_MAX_PENALTYTolerante Lo mismo que 'No' con la excpeción que las personas que llaman serán admitidas si hay agentes pausados que podrían hacerse disponibles."
+    },
+    {
+     "number": 5,
+     "section": "Opciones de Capacidad",
+     "label": "Salir si la cola está vacía",
+     "help": "Determina si las personas que llaman pueden salirse prematuramente de la cola en situaciones donde parezca no haber nadie disponible para resonder la llamada. Las opciones incluyen: Sí Las personas que llaman se saldrán de la cola si todos los agentes están en pausa, muestran un estado no válido para su dispositivo o tienen valores de penalización menores que QUEUE_MAX_PENALTY (no establecido actualmente en el plan de marcación TlaniaPBX).Estricto Igual que 'Si' pero más estricto. En pocas palabras, si ningún agente puede contestar el teléfono, se saldrán de la cola. Si los agentes están en uso o llamando a otra persona, la persona que llama se mantendrá en espera.Ultra Estricto Igual que 'Estricto', sumado a que un miembro de la cola debe poder contestar el teléfono inmediatamente para dejarlos permanecer. En pocas palabras, cualquier agente \"disponible\" que pueda responder pero que actualmente esté hablando por teléfono o sonando en nombre de otra persona que llama se considerará no disponibleTolerante Igual que 'Si' excepto que las personas que llaman permanecerán en la cola si hay agentes en pausa que pudieran hacerse disponibles.No Nunca sacar a personas de la cola antes de que se cumpla el tiempo máximo de espera."
+    },
+    {
+     "number": 6,
+     "section": "Opciones de Capacidad",
+     "label": "Límite de Penalidad de Miembros",
+     "help": "Asterisk: penaltymemberlimit. Se puede establecer un límite para ignorar las configuraciones de penalización, permitiendo que todos los miembros sean juzgados cuando la cola tiene muy pocos miembros. No se sopesará ninguna penalización si solo hay X o menos miembros de la cola."
+    },
+    {
+     "number": 7,
+     "section": "Anuncios de Posición",
+     "label": "Frecuencia",
+     "help": "La frecuencia con la que se anunciará la posición en la cola y el tiempo de espera estimado (indique el valor 0 para deshabilitar esta opción)."
+    },
+    {
+     "number": 8,
+     "section": "Anuncios de Posición",
+     "label": "Anunciar posición",
+     "help": "Indica si se debe anunciar la posición del llamante en la cola."
+    },
+    {
+     "number": 9,
+     "section": "Anuncios de Posición",
+     "label": "Anunciar tiempo de espera estimado",
+     "help": "Indica si se debe anunciar al llamante el tiempo de espera aproximado. Seleccione 'Sí', 'No', o 'Sólo una vez'; el tiempo de espera no será anunciado si este es menor de 1 minuto."
+    },
+    {
+     "number": 10,
+     "section": "Anuncios Periódicos",
+     "label": "Menú de salida IVR",
+     "help": "Opcionalmente, puede presentar un IVR existente como un menú de 'salida'.Este IVR solo debe contener opciones de un solo dígito. La grabación configurada para el IVR se reproducirá a los intervalos especificados en 'Frecuencia de repetición', a continuación."
+    },
+    {
+     "number": 11,
+     "section": "Anuncios Periódicos",
+     "label": "Frecuencia de repetición",
+     "help": "Indica la frecuencia con la que se anunciará un menú de voz al llamante (indique el valor 0 para deshabilitar los anuncios)."
+    },
+    {
+     "number": 12,
+     "section": "Eventos, Estadísticas y Avanzadas",
+     "label": "Eventos al Llamar",
+     "help": "Cuando se activa se generarán los siguientes eventos de manager: AgentCalled, AgentDump, AgentConnect y AgentComplete."
+    },
+    {
+     "number": 13,
+     "section": "Eventos, Estadísticas y Avanzadas",
+     "label": "Eventos de Miembro de Cola",
+     "help": "Cuando se activa se generarán los siguientes eventos de manager: 'QueueMemberStatus'"
+    },
+    {
+     "number": 14,
+     "section": "Eventos, Estadísticas y Avanzadas",
+     "label": "Nivel de Servicio",
+     "help": "Usado para calcular estadísticas de nivel de servicio (llamadas atendidas dentro del nivel de servicio)"
+    }
+   ]
+  },
+  {
+   "image": "queues-04.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Eventos, Estadísticas y Avanzadas",
+     "label": "Filtro Regex de Agente",
+     "help": "Proporciona una expresión regular opcional que se aplicará al número de devolución de llamada del agente. Si el número de devolución de llamada no pasa el filtro de expresiones regulares, se tratará como no válido. Esto se puede usar para restringir a los agentes a extensiones dentro de un rango, no permitir devoluciones de llamada que incluyan * o cualquier otro uso que pueda ser apropiado. Una entrada de ejemplo podría ser^([2-4][0-9]{3})$Esto restringiría el acceso a extensiones en el rango 2000-4999. O ^([0-9]+)$ permitiría cualquier número de cualquier longitud, pero restringiría el uso del asterisco. ADVERTENCIA: asegúrese de saber lo que está haciendo, de otro modo deje este casillero en blanco!"
+    },
+    {
+     "number": 2,
+     "section": "Destino en caso de fallo",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Destino de continuación de Cola",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Resetear Estadísticas de Cola",
+     "label": "Ejecución Nunca Cada hora Diariamente Semanalmente Mensualmente Anualmente Cada reinicio Personalizado Nunca Aleatorizar Minutos 00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 Hora 00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 Día de la Semana Domingo Lunes Martes Miércoles Jueves Viernes Sábado maxW=0; $('.cron_dow').each(function () { var x = $(this).width(); if (x > maxW) { maxW = x; } }); $('.cron_dow').css('width', maxW + 'px'); Mes Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre maxW=0; $('.cron_month').each(function () { var x = $(this).width(); if (x > maxW) { maxW = x; } }); $('.cron_month').css('width', maxW + 'px'); Día del Mes 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31",
+     "help": "Seleccione con qué frecuencia restablecer las estadísticas de la cola. Se seguirá el siguiente cronograma para todos menos los personalizados: Cada hora: una vez por hora, al comienzo de la horaDiariamente: una vez al día, a la medianocheSemanalmente: una vez a la semana, a la medianoche los domingosMensualmente: Ejecutar una vez al mes, medianoche, primero de mesAnualmente: Ejecutar una vez al año, medianoche, 1 de eneroCada Reinicio: Ejecutar al inicio del servidor o del cron deamon (es decir, después de cada service cron restart ) Si se selecciona Aleatorizar, se seguirá una frecuencia similar, solo se aleatorizarán las horas exactas (evitando las horas pico, cuando sea posible). Tenga en cuenta: los horarios aleatorios se reprogramarán (aleatoriamente) cada vez que se guarde CUALQUIER copia de seguridad. Nunca, nunca se restablecerán las estadísticas de la cola automáticamente Si se selecciona una programación personalizada, cualquier sección no especificada se considerará \"cualquiera\" (también conocido como comodín). Es decir. si el día del mes se establece en 12 y el día de la semana no se establece, las estadísticas de la cola se restablecerán en CUALQUIER 12 del mes, independientemente del día de la semana. Si el día de la semana se establece en, digamos, lunes, las estadísticas de la cola se restablecerán SOLO un lunes y SOLO si es el día 12 del mes."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "slug": "blacklist",
+ "chapter": "03-llamadas-entrantes",
+ "query": "blacklist",
+ "title": "Lista de bloqueo",
+ "page_title": "Añadir a Lista de bloqueo",
+ "strips": [
+  {
+   "image": "blacklist-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Bloquear Caller ID Desconocidos",
+     "help": "Marque esta opción para incluir números con Caller ID Bloqueado o desconocido."
+    },
+    {
+     "number": 2,
+     "section": "Añadir a Lista de bloqueo",
+     "label": "Número/CallerID",
+     "help": "Ingrese un número/CallerID que desee bloquear"
+    },
+    {
+     "number": 3,
+     "section": "Añadir a Lista de bloqueo",
+     "label": "Descripción",
+     "help": "Ingrese una descripción para el número que desea bloquear"
+    }
+   ]
+  }
+ ]
+}

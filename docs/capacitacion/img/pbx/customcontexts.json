@@ -1,0 +1,26 @@
+{
+ "slug": "customcontexts",
+ "chapter": "04-llamadas-salientes",
+ "query": "customcontexts",
+ "title": "Clases de servicio",
+ "page_title": "Añadir Clase",
+ "strips": [
+  {
+   "image": "customcontexts-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Clase",
+     "label": "Clase",
+     "help": "Nombre de la Clase de Servicio. Se hará disponible en el plan de marcado. Las clases de servicio pueden usarse como un contexto para dispositivo/extensión y otorgar acceso limitado al plan de marcado."
+    },
+    {
+     "number": 2,
+     "section": "Clase",
+     "label": "Descripción",
+     "help": "Ingrese una descripción para esta clase de servicio."
+    }
+   ]
+  }
+ ]
+}

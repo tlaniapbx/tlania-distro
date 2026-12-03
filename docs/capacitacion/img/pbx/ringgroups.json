@@ -1,0 +1,139 @@
+{
+ "slug": "ringgroups",
+ "chapter": "03-llamadas-entrantes",
+ "query": "ringgroups",
+ "title": "Grupos de timbrado",
+ "page_title": "Añadir grupo de extensiones",
+ "strips": [
+  {
+   "image": "ringgroups-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Añadir grupo de extensiones",
+     "label": "Número del grupo de extensiones",
+     "help": "El número al que los usuarios deberán llamar para contactar con este grupo de extensiones."
+    },
+    {
+     "number": 2,
+     "section": "Añadir grupo de extensiones",
+     "label": "Descripción del grupo de extensiones",
+     "help": "Indique una descripción para este grupo de extensiones."
+    },
+    {
+     "number": 3,
+     "section": "Añadir grupo de extensiones",
+     "label": "Estrategia de Timbrado",
+     "help": "Sonar todos: Hacer sonar todos los canales disponibles hasta que alguien conteste (opción por defecto). hunt: Take turns ringing each available extension memoryhunt: Hace sonar la primera extensión de la lista, luego la primera y la segunda, luego la primera, la segunda y la tercera, etc. *-prim: Estos modos actúan como se han descrito anteriormente. Aún así, si la primera extensión (la primera de la lista) está ocupada, las otras extensiones no sonarán. Si la primera extensión está en modo 'No molestar' (DND), no sonará. Si la primera extensión está en modo 'Desvío de llamada incondicional', entonces sonarán todas. Primero disponible: Sólo hace sonar el primer canal activo. Primero que no esté al teléfono: Hace sonar el primer canal que no esté al teléfono, ignorando la opción de llamada en espera."
+    },
+    {
+     "number": 4,
+     "section": "Añadir grupo de extensiones",
+     "label": "Tiempo Timbre (máximo 300 segundos)",
+     "help": "Tiempo en segundos que sonarán los teléfonos. Este es el tiempo entre cada iteración de llamada a teléfonos, para todas las estrategias"
+    },
+    {
+     "number": 5,
+     "section": "Añadir grupo de extensiones",
+     "label": "Lista de extensiones",
+     "help": "Lista de extensiones que sonarán, una por línea, o use el 'Selector rápido de extensiones' de más abajo.Puede incluir una extensión en un sistema remoto, o un número externo añadiendo el sufijo '#', por ejemplo, 2448089# marcaría el teléfono 2448089 por la línea troncal apropiada (vea la sección 'Rutas salientes').Las extensiones (sin el símbolo '#') no llamarán a los números de búsqueda (Follow Me) de esta extensión. Para llamar a números de búsqueda (Follow Me), colas, y otros números que no sean extensiones, ponga el símbolo '#' al final."
+    },
+    {
+     "number": 6,
+     "section": "Añadir grupo de extensiones",
+     "label": "Selector rápido de extensiones",
+     "help": "Seleccione una extensión para añadirla al final de la lista de extensiones anterior."
+    },
+    {
+     "number": 7,
+     "section": "Añadir grupo de extensiones",
+     "label": "Anuncio",
+     "help": "Mensaje que se reproducirá al llamante antes de llamar a este grupo.Para añadir más grabaciones, use la opción 'Grabaciones del sistema' del menú de la izquierda."
+    },
+    {
+     "number": 8,
+     "section": "Añadir grupo de extensiones",
+     "label": "¿Reproducir música en espera",
+     "help": "Si ha seleccionado reproducir música en espera en lugar de sonar, el llamante escuchará esa música en espera en lugar de los tonos de llamada mientras espera a que alguien conteste a su llamada."
+    },
+    {
+     "number": 9,
+     "section": "Añadir grupo de extensiones",
+     "label": "Prefijo de Identificador de Nombre",
+     "help": "Opcionalmente, puede agregar un prefijo al nombre del identificador de llamadas cuando llame a las extensiones de este grupo. es decir: si agrega el prefijo \"Ventas:\", una llamada de Juan Pérez se mostraría como \"Ventas:Juan Pérez\" en las extensiones que suenan."
+    },
+    {
+     "number": 10,
+     "section": "Añadir grupo de extensiones",
+     "label": "Información de alerta",
+     "help": "ALERT_INFO puede ser utilizado para generar un timbrado distintivo en dispositivos SIP"
+    },
+    {
+     "number": 11,
+     "section": "Añadir grupo de extensiones",
+     "label": "Ignorar Desvíos",
+     "help": "Cuando esté marcada esta opción, los agentes que tengan activado el desvío de llamada, serán ignorados. Esto se aplicará cuando esté activado el desvío de llamada incondicional, el desvío de llamada si ocupado y el desvío de llamada si no contesta. Las extensiones a las que se les haya añadido el símbolo '#' al final, para acceder por ejemplo a los números de búsqueda (Follow Me) puede que no tengan en cuenta esta opción."
+    },
+    {
+     "number": 12,
+     "section": "Añadir grupo de extensiones",
+     "label": "Ignorar agentes ocupados",
+     "help": "Cuando esté marcada esta opción, se ignorarán los agentes que estén ocupados como si la extensión estuviera ocupada. Esto significa que la en teléfonos con llamada en espera o multilínea no recibirán la llamada en varias de las estrategias de timbrado y se intentará con el siguiente agente."
+    },
+    {
+     "number": 13,
+     "section": "Añadir grupo de extensiones",
+     "label": "Habilitar Captura de Llamada",
+     "help": "Marcar esto permitirá que las llamadas al grupo de timbrado se respondan con la función de captura de llamadas dirigida usando el número de grupo. Cuando no está marcada, las extensiones individuales que forman parte del grupo aún se pueden capturar haciendo una captura de llamada dirigida a la extensión que suena, lo que funciona ya sea que esté marcada o no."
+    },
+    {
+     "number": 14,
+     "section": "Añadir grupo de extensiones",
+     "label": "Confirmar llamadas",
+     "help": "Active esta opción si está llamando a números externos que necesitan confirmación, por ejemplo, un teléfono mil que puede ir a su buzón de voz que contestará la llamada. Habilitando esta opción hará que el destino pulse la tecla 1 en su teléfono antes de pasarle la llamada. Esta opción sólo funciona con la estrategia 'Sonar todos'."
+    },
+    {
+     "number": 15,
+     "section": "Añadir grupo de extensiones",
+     "label": "Anuncio remoto",
+     "help": "Mensaje que se reproducirá a la persona que reciba la llamada, si el parámetro 'Confirmar llamadas' está habilitado.Para añadir más grabaciones, use la opción 'Grabaciones del sistema' del menú de la izquierda."
+    },
+    {
+     "number": 16,
+     "section": "Añadir grupo de extensiones",
+     "label": "Anuncio Demasiado Tarde",
+     "help": "Mensaje que se reproducirá a la persona que reciba la llamada, si la llamada ha sido aceptada pulsando la tecla 1.Para añadir más grabaciones, use la opción 'Grabaciones del sistema' del menú de la izquierda."
+    },
+    {
+     "number": 17,
+     "section": "Cambio de Identificador Externo",
+     "label": "Modo",
+     "help": "Por defecto: Transmitir el Identificador de quien llame si lo permite el troncal. Valor de Identificador Fijo: Siempre transmitir el Identificador fijo definido más abajo. Valor fijo de Identificador de llamadas externas: Transmite el valor CID fijo a continuación en las llamadas que provengan del exterior únicamente. Las llamadas internas de extensión a extensión seguirán funcionando en el modo predeterminado. Usar Número Marcado: Transmite el número que se marcó como CID para llamadas provenientes del exterior. Las llamadas internas de extensión a extensión seguirán funcionando en el modo predeterminado. Debe haber un DID en la ruta de entrada para esto. Esto se BLOQUEARÁ en los troncales que bloquean el CallerID externo Forzar Número Marcado: Transmite el número que se marcó como CID para llamadas provenientes del exterior. Las llamadas internas de extensión a extensión seguirán funcionando en el modo predeterminado. Debe haber un DID en la ruta de entrada para esto. Esto se transmitirá en troncales que bloquean el identificador de llamadas externo"
+    },
+    {
+     "number": 18,
+     "section": "Cambio de Identificador Externo",
+     "label": "Valor de Identificador Fijo",
+     "help": "Valor fijo para reemplazar el CID con el que se usa con algunos de los modos anteriores. Debe tener un formato de dígitos solo con una opción de formato E164 con un \"+\" inicial"
+    }
+   ]
+  },
+  {
+   "image": "ringgroups-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Grabación de llamadas",
+     "label": "Grabar llamadas",
+     "help": "Siempre puede grabar las llamadas que entran en este grupo de extensiones, nunca grabarlas o permitir que la extensión que responde haga una grabación a pedido. Si se deniega la grabación, se bloqueará la grabación a pedido con un solo toque."
+    },
+    {
+     "number": 2,
+     "section": "Destino si no hay respuesta",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

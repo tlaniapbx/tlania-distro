@@ -1,0 +1,32 @@
+{
+ "slug": "ttsadmin",
+ "chapter": "05-funciones",
+ "query": "ttsadmin",
+ "title": "Motores de texto a voz",
+ "page_title": "Añadir motor de texto al habla",
+ "strips": [
+  {
+   "image": "ttsadmin-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Nombre descriptivo para este motor de texto al habla, por ejemplo \"nuevo nombre\""
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Motor",
+     "help": "El motor de texto al habla a usar para este registro"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "xxxxxxxxxx3 1{2 \"language\": \"es-ES\"3}",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

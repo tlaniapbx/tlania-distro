@@ -1,0 +1,86 @@
+{
+ "slug": "routing",
+ "chapter": "04-llamadas-salientes",
+ "query": "routing",
+ "title": "Rutas salientes",
+ "page_title": "Añadir ruta saliente",
+ "strips": [
+  {
+   "image": "routing-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre de Ruta",
+     "help": "Nombre de esta ruta. Debería ser usado para describir qué tipo de llamadas permite esta ruta (por ejemplo, 'locales' o 'larga-distancia')"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Identificador CID de Ruta",
+     "help": "CallerID opcional de la ruta. Si se configura, este valor sobreescribirá cualquier otro CID especificado excepto:CID de EMERGENCIA de extensión/dispositivo si la ruta se marca como EMERGENCIACID del troncal si el torncal se configura para forzar su propio CIDCID de llamada desviada (Desvío, Sígueme, Grupos de Timbrado, etc)CID de Extensión/Usuario si se marca"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Contraseña de la ruta",
+     "help": "Opcional: una ruta puede solicitar a los usuarios una contraseña antes de permitir el progreso de las llamadas. Esto es útil para restringir llamadas a destinos internacionales o números 1-900.Se puede usar una contraseña numérica o la ruta a un archivo de contraseña de autenticación.Deje este campo en blanco para no solicitar para contraseña."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Tipo de Ruta",
+     "help": "Opcional: Si marca Emergencia se utilizará el identificador de emergencia (si estuviera configurado). Marque esta opción en caso que la ruta sea utilizada para llamadas de emergencia (ej: 911)Opcional: Marcando Intra-Compañía tratará esta ruta como una conexión propia, preservando el CallerID de la extensión en lugar del que se configure en el CID saliente ya sea de la extensión o del troncal."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "¿Música en espera",
+     "help": "Puede elegir la clase de música en espera a usar. Por ejemplo, elija una clase apropiada para el país de destino que pueda contener anuncios en el idioma que corresponda."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Grupo Horario",
+     "help": "Si esta ruta debe estar disponible solo en cietos horarios, elija el Grupo Horario correspondiente. La ruta será ignorada fuera de los horarios especificados en ese grupo. Si se deja sin configurar o como ruta permamnente, entonces estará disponible en cualquier horario."
+    },
+    {
+     "number": 7,
+     "section": "Opciones generales",
+     "label": "Posición",
+     "help": "En que posición insertar esta ruta o reubicarla relativa a otras rutas."
+    },
+    {
+     "number": 8,
+     "section": "Configuraciones Adicionales",
+     "label": "Grabación de LLamadas",
+     "help": "Inicia o anula la grabación para llamados que ingresen en este DID. Permitir va a honrar las configuraciones de grabación subsiguientes. Grabar al atender comenzará la grabación cuando el llamado sea atendido ignorando otras configuraciones que puedan contradecirlo. Grabar inmediatamente comenzará la grabación inmediatamente, capturando sonidos de progreso, ring, música en espera, anunciones, etc. Nunca va a no permitir grabaciones no importa que otras configuraciones de grabación continúen en el flujo descendente."
+    },
+    {
+     "number": 9,
+     "section": "Configuraciones Adicionales",
+     "label": "Conjunto de PIN",
+     "help": "Opcional: Elija un PIN a utilizar. Si utiliza esta opción, deje el campo Password de Ruta en blanco"
+    },
+    {
+     "number": 10,
+     "section": "Patrones de marcación a usar en esta Ruta? Un patrón de marcación es un conjunto único de dígitos que seleccionará esta ruta y enviará la llamada a las troncales designadas. Si un patrón marcado coincide con esta ruta, no se intentará ninguna ruta posterior. Si los Grupos de tiempo están habilitados, las rutas subsiguientes se verificarán en busca de coincidencias fuera de los tiempos designados.Reglas X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones especificados por las columnas subsiguientes, se antepondrá antes de enviarlo a las troncales. prefijo: Prefijo para eliminar en una coincidencia exitosa. El número marcado se compara con esta columna y las subsiguientes para una coincidencia. Tras una coincidencia, este prefijo se elimina del número marcado antes de enviarlo a las troncales. patrón de coincidencia: El número marcado se comparará con el prefijo + este patrón de coincidencia. Tras una coincidencia, la parte del patrón de coincidencia del número marcado se enviará a las troncales Identificador de llamada: Si se proporciona CallerID, el número marcado solo coincidirá con el prefijo + patrón de coincidencia si el CallerID que se transmite coincide con este. Cuando las extensiones hacen llamadas salientes, el CallerID será su número de extensión y NO su CID saliente. Las secuencias de coincidencia especiales anteriores se pueden usar para la coincidencia de CallerID similar a otras coincidencias de números.",
+     "label": "() + | [ / ]",
+     "help": ""
+    },
+    {
+     "number": 11,
+     "section": "Patrones de marcación a usar en esta Ruta? Un patrón de marcación es un conjunto único de dígitos que seleccionará esta ruta y enviará la llamada a las troncales designadas. Si un patrón marcado coincide con esta ruta, no se intentará ninguna ruta posterior. Si los Grupos de tiempo están habilitados, las rutas subsiguientes se verificarán en busca de coincidencias fuera de los tiempos designados.Reglas X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones especificados por las columnas subsiguientes, se antepondrá antes de enviarlo a las troncales. prefijo: Prefijo para eliminar en una coincidencia exitosa. El número marcado se compara con esta columna y las subsiguientes para una coincidencia. Tras una coincidencia, este prefijo se elimina del número marcado antes de enviarlo a las troncales. patrón de coincidencia: El número marcado se comparará con el prefijo + este patrón de coincidencia. Tras una coincidencia, la parte del patrón de coincidencia del número marcado se enviará a las troncales Identificador de llamada: Si se proporciona CallerID, el número marcado solo coincidirá con el prefijo + patrón de coincidencia si el CallerID que se transmite coincide con este. Cuando las extensiones hacen llamadas salientes, el CallerID será su número de extensión y NO su CID saliente. Las secuencias de coincidencia especiales anteriores se pueden usar para la coincidencia de CallerID similar a otras coincidencias de números.",
+     "label": "Asistente de reglas de marcación function populateLookup() { //var npanxx = prompt(\"What is your areacode + prefix (NPA-NXX)?\", document.getElementById('areacode').value); do { var npanxx = prompt(\"¿Cuál es su código de área + prefijo (NPA-NXX)?\\n\\n(Nota: esta base de datos contiene solo números de Norteamérica y no se garantiza que sea totalmente precisa. Podrá modificar los resultados.)\\n\\nEsto puede tardar unos segundos.\"); if (npanxx == null) return; } while (!npanxx.match(\"^[2-9][0-9][0-9][-]?[2-9][0-9][0-9]$\") && !alert(\"NPA-NXX no válido. Debe tener el formato \\'NXX-NXX\\'\")); document.getElementById('npanxx').value = npanxx; document.getElementById('mainform').action.value = \"populatenpanxx\"; clearPatterns(); document.getElementById('mainform').submit(); } function insertCode() { // ocultar el cuadro de archivo si no se estableció nada if ($('#pattern_file').val() == '') { $('#pattern_file').hide(); } code = document.getElementById('inscode').value; insert = ''; switch(code) { case \"local\": insert = 'NXXXXXX'; break; case \"local10\": insert = 'NXXXXXX,NXXNXXXXXX'; break; case 'tollfree': insert = '1800NXXXXXX,1888NXXXXXX,1877NXXXXXX,1866NXXXXXX,1855NXXXXXX,1844NXXXXXX'; break; case \"ld\": insert = '1NXXNXXXXXX'; break; case \"int\": insert = '011.'; break; case 'info': insert = '411,311'; break; case 'emerg': insert = '911'; break; case 'lookup': populateLookup(); insert = ''; break; case 'csv': $('#pattern_file').show().trigger('click'); return true; break; } patterns = insert.split(',') for (var i in patterns) { addCustomField(\"\",\"\",patterns[i],\"\"); } // reset element document.getElementById('inscode').value = ''; } -->",
+     "help": "Estas opciones permiten de manera rápida añadir reglas de marcación salientes. Siga los siguientes pasos. Buscar prefijos locales Esto busca su número en la web www.localcallingguide.com (sólo Norteamérica), y configura su centralita para que pueda marcar 7, 10 u 11 dígitos (5551234, ##########, ##########) para acceder a esta ruta. Subir desde CSV Cargue patrones desde un archivo CSV reemplazando las entradas existentes. Si no hay encabezados, el archivo debe tener 4 columnas de patrones en el mismo orden que en la GUI. También puede proporcionar encabezados: prepend, prefix, match pattern y callerid en la primera fila. Si hay menos de 4 encabezados reconocidos, las columnas restantes estarán en blanco"
+    },
+    {
+     "number": 12,
+     "section": "Destino opcional en caso de Congestión?Si todos los troncales fallan con 'CONGESTION' puede enrutar la llamada a otro destino como ser un anuncion en particular o cualquier otro sitio. Este destino NO será buscado si el troncal reporta ocupado, número inválido o cualquier otro motivo que implique que el troncal logró hacer algún tipo de enrutamiento para el número marcado. El comportamiento regular de 'Congestión Normal' es reproducir el mensaje de 'Todas las líneas están ocupadas' u otro mensaje diferente si se configura en el módulo de Mensajes de Congestión.",
+     "label": "Congestión NormalAnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada Congestión Normal Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

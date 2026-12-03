@@ -1,0 +1,20 @@
+{
+ "slug": "dundicheck",
+ "chapter": "07-ajustes-avanzados",
+ "query": "dundicheck",
+ "title": "Búsqueda DUNDi",
+ "page_title": "Búsqueda DUNDi",
+ "strips": [
+  {
+   "image": "dundicheck-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "",
+     "label": "Número a buscar",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

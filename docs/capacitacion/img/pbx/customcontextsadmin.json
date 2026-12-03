@@ -1,0 +1,26 @@
+{
+ "slug": "customcontextsadmin",
+ "chapter": "04-llamadas-salientes",
+ "query": "customcontextsadmin",
+ "title": "Administrar clases de servicio",
+ "page_title": "Añadir Clase",
+ "strips": [
+  {
+   "image": "customcontextsadmin-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Clase",
+     "label": "Clase",
+     "help": "El contexto que contenga las inclusiones que desee hacer disponibles en la Class of Service. Cualquier contexto que ingrese aquí será revisado por inclusiones, y luego podrá incluirlas individualmente en su Class of Service. Eliminarlas de aquí NO elimina el contexto, solo lo hace inalcanzable para su Class of Service."
+    },
+    {
+     "number": 2,
+     "section": "Clase",
+     "label": "Descripción",
+     "help": "Se mostará este nombre como encabezado en la lista de contextos a incluir en la página Clase de servicio"
+    }
+   ]
+  }
+ ]
+}

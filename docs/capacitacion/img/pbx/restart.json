@@ -1,0 +1,13 @@
+{
+ "slug": "restart",
+ "chapter": "02-extensiones",
+ "query": "restart",
+ "title": "Reinicio de teléfonos",
+ "page_title": "Reiniciar Teléfonos",
+ "strips": [
+  {
+   "image": "restart-01.png",
+   "items": []
+  }
+ ]
+}

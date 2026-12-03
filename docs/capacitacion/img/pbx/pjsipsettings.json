@@ -1,0 +1,114 @@
+{
+ "slug": "pjsipsettings",
+ "chapter": "07-ajustes-avanzados",
+ "query": "pjsipsettings",
+ "title": "Configuración PJSIP",
+ "page_title": "Configuración PJSIP",
+ "strips": [
+  {
+   "image": "pjsipsettings-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuración NAT",
+     "label": "Sí No",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Configuración NAT",
+     "label": "IP Pública IP Estática IP Dinámica",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Configuración NAT",
+     "label": "IP Externa",
+     "help": "Dirección IP Externa estática o FQDN como se ve del lado WAN del router. (asterisk: externip)"
+    },
+    {
+     "number": 4,
+     "section": "Configuración NAT",
+     "label": "Redes Locales",
+     "help": "Configuración de Redes Locales (Asterisk: localnet) en el formato IP/MASCARA como ser x.x.x.x/x.x.x.x. Para redes con más de una subred, use el botón Agregar Red Local para añadir las que necesite. Los valores en blanco serán eliminados al enviar los cambios."
+    },
+    {
+     "number": 5,
+     "section": "Configuración NAT",
+     "label": "",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Transporte TCP/UDP",
+     "label": "Dirección IP de Enlace",
+     "help": "Asterisk: bindaddr. La dirección IP en la que Asterisk enlazará para escuchar conexiones SIP. Si se configura en x.x.x.x entonces se enlazará con todas las direcciones disponibles en el servidor. Se recomienda que deje este campo en blanco."
+    },
+    {
+     "number": 7,
+     "section": "Transporte TCP/UDP",
+     "label": "Puerto de Enalce",
+     "help": "Asterisk: bindport. Puerto UDP local en el que Asterisk enlazará para escuchar mensajes SIP. El estandar es 5060 y en la mayoría de los casos no debe modificarlo. Se recomienda dejar en blanco."
+    },
+    {
+     "number": 8,
+     "section": "Transporte TLS",
+     "label": "Dirección IP de Enlace",
+     "help": "Asterisk: bindaddr. La dirección IP en la que Asterisk enlazará para escuchar conexiones SIP. Si se configura en x.x.x.x entonces se enlazará con todas las direcciones disponibles en el servidor. Se recomienda que deje este campo en blanco."
+    },
+    {
+     "number": 9,
+     "section": "Transporte TLS",
+     "label": "Puerto de Enalce",
+     "help": "Asterisk: bindport. Puerto entrante local en el que Asterisk enlazará para escuchar mensajes PJSIP. Debe ser distinto al puerto regular UDP/TCP"
+    },
+    {
+     "number": 10,
+     "section": "Transporte TLS",
+     "label": "Certificado",
+     "help": "Archivo de certificado a utilizar para TLS"
+    },
+    {
+     "number": 11,
+     "section": "Transporte TLS",
+     "label": "Método",
+     "help": "Método para el transporte SSL"
+    }
+   ]
+  },
+  {
+   "image": "pjsipsettings-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Codecs de Audio",
+     "label": "Códecs",
+     "help": "Marque los codecs deseados, todos los demás serán deshabilitados a menos que los habilite expresamente en la configuración de un teléfono o troncal. Arrastre y suelte para reordenar."
+    }
+   ]
+  },
+  {
+   "image": "pjsipsettings-03.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuración Avanzada",
+     "label": "Permitir Invitados SIP",
+     "help": "Asterisk: allowguest. Cuando se active, Asterisk aceptará conexiones SIP desconocidas y las enviará al contexto SIP por defecto. Si desactiva esta opción Asterisk rechazará las llamadas SIP anónimas. Sin embargo, el permitir llamadas anónimas desde la configuración general no funcionará. Si permite las conexiones SIP anónimas aquí le permitirá ver y depurar intentos de llamada que puedan estar llegando como anónimas por una mala configuración del troncal."
+    },
+    {
+     "number": 2,
+     "section": "Configuración Avanzada",
+     "label": "Permitir llamadas entrantes SIP anónimas",
+     "help": "Permitir llamadas SIP anónimas entrantes significa que permitirá que cualquier llamada que provenga de una fuente IP desconocida se dirija al contexto 'from-pstn' de su plan de marcado. Aquí es donde entran las llamadas entrantes. Aunque TlaniaPBX restringe severamente el acceso al plan de marcado interno, permitir llamadas SIP anónimas introduce riesgos de seguridad adicionales. Si permite la marcación SIP URI a su PBX o utiliza servicios como ENUM, se le pedirá que lo configure en Sí para que funcione el tráfico entrante. Esta NO es una configuración de Asterisk sip.conf, se usa en el plan de marcación junto con el contexto predeterminado. Si ese contexto se cambia anteriormente a algo personalizado, esta configuración puede volverse inútil, así como si 'Permitir Invitados SIP' está configurado en no."
+    },
+    {
+     "number": 3,
+     "section": "Configuración Avanzada",
+     "label": "Idioma",
+     "help": "Idioma por defecto (Asterisk: language)"
+    }
+   ]
+  }
+ ]
+}

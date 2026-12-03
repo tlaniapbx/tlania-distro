@@ -1,0 +1,44 @@
+{
+ "slug": "paging",
+ "chapter": "05-funciones",
+ "query": "paging",
+ "title": "Intercom y voceo",
+ "page_title": "Añadir Grupo de Voceo ?",
+ "strips": [
+  {
+   "image": "paging-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Extensión de Voceo",
+     "help": "El número que los usuarios marcarán para vocear en este grupo"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción del Grupo",
+     "help": "Provea un nombre descriptivo para este Grupo de Voceo"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Extensiones Ocupadas",
+     "help": "\"Saltear\" no contactará a dispositivos ocupados. Los demás dispositivos serán voceados normalmente \"Forzar\" no verificará si los dispositivos están en uso antes de intentar contactarlos. Esto significa que pueden interrumpirse conversaciones por el voceo (dependiendo en cómo lo maneje cada dispositivo). Esto es útil para grupos de voceo de \"emergencia\". \"Susurro\" intentará utilizar la funcionalidad whisper de ChanSpy en canales SIP. Como resultado el voceo será susurrado al usuario pero no escuchado por la otra pata. Si ChanSpy no está soportado en el dispositivo o falla por algún motivo, entonces no se realizará ningún voceo. No tiene sentido activar esta opcion si marca la opción Duplex"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Duplex",
+     "help": "El voceo es tipicamente un anuncio de una sóla via. Marcando esta opción hará posible una comunicación en duplex, permitiendo a los teléfonos del grupo hablar y ser escuchados por todo el grupo. Sería algo así como una \"conferencia instantánea\""
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Grupo de Voceo por defecto",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

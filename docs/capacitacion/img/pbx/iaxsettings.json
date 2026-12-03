@@ -1,0 +1,91 @@
+{
+ "slug": "iaxsettings",
+ "chapter": "07-ajustes-avanzados",
+ "query": "iaxsettings",
+ "title": "Configuración IAX",
+ "page_title": "Configuración IAX",
+ "strips": [
+  {
+   "image": "iaxsettings-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Codecs de Audio",
+     "label": "Códecs",
+     "help": "Marque los codecs necesarios, todos los demás serán inhabilitados a menos que los habilite explícitamente en la configuración del dispositivo o troncal. Arrastre y suelte para reordenar."
+    },
+    {
+     "number": 2,
+     "section": "Codecs de Audio",
+     "label": "host caller disabled regonly",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Codecs de Audio",
+     "label": "bajo medio alto no definido",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Codecs de Video",
+     "label": "Habilitado Deshabilitado",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Configuraciones de Registro",
+     "label": "Tiempos de Registro",
+     "help": "Asterisk: minregexpire, maxregexpire. Mínima y máxima duración en los que un peer IAX puede solicitar intervalos de registro (en segundos)."
+    }
+   ]
+  },
+  {
+   "image": "iaxsettings-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuraciones Jitter Buffer",
+     "label": "Habilitado Deshabilitado",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Configuraciones Generales Avanzadas",
+     "label": "Idioma",
+     "help": "Idioma por defecto en un canal."
+    },
+    {
+     "number": 3,
+     "section": "Configuraciones Generales Avanzadas",
+     "label": "Dirección IP de Enlace",
+     "help": "Asterisk: bindaddr. La dirección IP a enlazar para escuchar por llamadas en el puerto definido en Puerto. Si se configura en x.x.x.x Asterisk escuchará en todas las direcciones IP disponibles en el servidor. Si desea enumerar varias direcciones pero no todas, agregue campos bindaddr=x.x.x.x:4555 en Otras Configuraciones IAX. Se recomienda dejar este campo en blanco."
+    },
+    {
+     "number": 4,
+     "section": "Configuraciones Generales Avanzadas",
+     "label": "Puerto de Enalce",
+     "help": "Asterisk: bindport. Puerto a utilizar para conexiones IAX entrantes. El puerto IAX estandar es el 4569. No lo cambie a menos que sepa lo que está haciendo."
+    },
+    {
+     "number": 5,
+     "section": "Configuraciones Generales Avanzadas",
+     "label": "Activar Desactivar",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Configuraciones Generales Avanzadas",
+     "label": "Otras Configuraciones IAX",
+     "help": "Puede agregar otras configuraciones IAX no presentadas en este formulario que sean válidas dentro de la sección General de iax.conf. No se hará control de errores por lo que debe tener cuidado al añadirlas. Deben agregarse como: [configuracion] = [valor]en los casilleros de abajo. Pulse el botón Agregar Campo para añadir tantas como sean necesarias. Las configuraciones con valor en blanco serán eliminadas al Enviar los cambios."
+    },
+    {
+     "number": 7,
+     "section": "Configuraciones Generales Avanzadas",
+     "label": "",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "slug": "superfecta",
+ "chapter": "03-llamadas-entrantes",
+ "query": "superfecta",
+ "title": "CID Superfecta",
+ "page_title": "Agregar esquema Superfecta",
+ "strips": [
+  {
+   "image": "superfecta-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "General Settings",
+     "label": "Scheme Name",
+     "help": "Choose a name for this scheme. Duplicate names are not allowed."
+    },
+    {
+     "number": 2,
+     "section": "General Settings",
+     "label": "Lookup Timeout",
+     "help": "Specify a timeout in seconds for each source. If the source fails to return a result within the alloted time, the script will move on."
+    },
+    {
+     "number": 3,
+     "section": "General Settings",
+     "label": "Superfecta Processor",
+     "help": "These are the types of Superfecta Processors:MULTI: Multifecta, runs all sources at the same timeSINGLE: Runs all sources in specified order, like old superfecta"
+    },
+    {
+     "number": 4,
+     "section": "General Settings",
+     "label": "Multifecta Timeout",
+     "help": "Specify a timeout in seconds defining how long multifecta will obey the source priority. After this timeout, the first source to respond with a CNAM will be taken, until 'Lookup Timeout' is reached."
+    },
+    {
+     "number": 5,
+     "section": "General Settings",
+     "label": "CID Prefix URL",
+     "help": "If you wish to prefix information on the caller id you can specify a url here where that prefix can be retrieved.The data will not be parsed in any way, and will be truncated to the first 10 characters.Example URL: http://www.example.com/GetCID.php?phone_number=[thenumber][thenumber] will be replaced with the full 10 digit phone number when the URL is called."
+    }
+   ]
+  },
+  {
+   "image": "superfecta-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Sources",
+     "label": "Abandon lookup Disabled Enabled Asteridex?Searches an AsteriDex mySQL Database - local or remote. Disabled Enabled Asterisk Phonebook?Searches the built in Asterisk Phonebook for caller ID information. This is a very fast source of information.If you are caching to the phonebook, this should be the first lookup source. Disabled Enabled BulkCNAM?http://www.bulkcnam.com - This module provides lookups from the AsteriskCNAM.com lookup service. Disabled Enabled CNAM RF?This module provides lookups from CNAM RF system and 2GIS directory. It works only in the Russian Federation. For more information and registration visit site: http://cnamrf.ru Disabled Enabled CallWithUs?http://callwithus.com This data source is not free, but provides pretty accurate information. Disabled Enabled CallerID Service?http://calleridservice.com/ This data source returns CNAM data for NANPA phone numbers. Disabled Enabled Can411?http://www.411.ca - These listings include business and residential data for Canada. Disabled Enabled CidnameCom?https://www.cidname.com Formats accepted by the API are: ########## ########## +########## +########## Disabled Enabled ConnectWise?Look up data in local or remote ConnectWise CRM. Disabled Enabled DeTeMedien DE?http://www.detemedien.de/ Disabled Enabled EnumQuery?http://www.enumquery.com This data source returns the user provided extended CNAM data listed in their ENUM (e164) registrations. Registrants must have specified CNAM data in one of the supported e164 registries for this data source to return a value.See www.enumquery.com for list of supported registries. Disabled Enabled FOP2 Phonebook?Look up First Name, Last Name, Company Name in the FOP2 visual address book MySQL table Disabled Enabled GevondenCC NL?http://www.gevonden.cc - This source includes business and residential data for The Netherlands Disabled Enabled GlipMe?Your GlipMe (www.glipme.com) private company address book Disabled Enabled Herold Austria?http://www.herold.at/ - These listings include data for Austria. Disabled Enabled Infobel?http://www.infobel.com - This source includes business and residential data for Belgium, Luxembourg, Denmark, Austria, Italy. Users may be subject to limits as imposed on by the Infobel terms of service. Use of this lookup source requires users to agree and conform with the TOS. Disabled Enabled Klicktel DE?http://www.klicktel.de - Usage of this module requires acceptance of Klicktel terms of service Disabled Enabled LDAP?This source will search an LDAP Server and return the Common Name (cn) for a telephone number.Attempts are made to match telephoneNumber, mobile and homeTelephoneNumber.Note: php-ldap is required to be installed for this to work. Disabled Enabled LocalTel CH?http://local.ch - These listings include business and residential data for Switzerland. Disabled Enabled NextCaller?http://nextcaller.com This source is free for up to 250 lookups/month, but you do need an account. Returns CID for any NANPA number without +1. Disabled Enabled Open79XX?Open 79XX XML MySQL Directory lookup. Disabled Enabled OpenCNAM?https://www.opencnam.com This data source returns CNAM data for any NANPA phone number (any number that starts with +1). Disabled Enabled OpenEMR?Searches a MySQL OpenEMR Database - see http://www.open-emr.org/ Disabled Enabled Paginasblancas AR?Searches Argentina http://www.paginasblancas.com.ar/ Disabled Enabled PhoneSpamFilter?http://www.phonespamfilter.com - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service. Disabled Enabled PhoneSpamFilter UK?http://www.phonespamfilter.co.uk - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service. Disabled Enabled Regular Expressions 1?Regular Expression Website Parser. Use http://regexpal.com/ to generate your own regular expressionsThe Regular Expression Textbox can contain multiple expressions to match, separated by a new line. THe first to match from top to bottom will be returned as the answer Disabled Enabled ReverseAustralia AU?http://www.reverseaustralia.com - Phone listings for Australia Disabled Enabled ReversePhoneBooks UK?http://www.reversephonebooks.co.uk - A datasource devoted to identifying telemarketers. These listings are provided by other users of this service. Disabled Enabled Reversephones AU?http://reversephones.com.au - These listings include residential data for AU. Disabled Enabled SE 118100 HE?http://www.118100.se - This listing include data from the Swedish 118100.se directory. Disabled Enabled SE 118700 HE?http://www.118700.se - This listing include data from the Swedish 118700.se directory. Disabled Enabled SE clearsearch HE?http://www.clearsearch.se - This listing include data from the Swedish Clearsearch directory. Disabled Enabled SE eniro HE?http://www.eniro.se - Only corporate info avail at the moment... Disabled Enabled SE missatsamtal HE?http://missatsamtal.se - A datasource identifying telemarketers in Sweden. Disabled Enabled SE vemringde HE?http://www.vemrinde.se - A datasource identifying telemarketers. Disabled Enabled SFDatabase?Searches any supported PDO databseExample PDO Query: 'SELECT `name` FROM `users` WHERE `outboundcid` = :thenumber' Disabled Enabled Say No To 0870 UK?http://www.saynoto0870.com - These listings include Non-Geographical Alternative Business Telephone Numbers for the UK. Disabled Enabled Send to Dreambox?This source will send the number and the Caller ID to a dreambox.Enter the URL to the destination dreambox in the format `http://url:port`.This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run. Disabled Enabled Send to Growl?This source will send the number and the Caller ID to multiple Growl clients. Disabled Enabled Send to MythTV?This source will send the Caller ID name and number to a Mythtv mythmessage service for external processing.The message will be sent as a Call notification Disabled Enabled Send to NeutrinoHD?This source will send the number and the Caller ID to a NeutrinoHD STB.This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run. Disabled Enabled Send to NotifyMyAndroid?This source will send the CID number and the CID name to Notify My Android. You must register at notifymyandroid.com and get an API then install the ap and login on your Android device. Disabled Enabled Send to PushBullet?Sends Caller ID Name and Number as a PushBullet notice Disabled Enabled Send to Soundbridge?This source will send the number and the Caller ID to a Roku Soundbridge.This data source requires Superfecta Module version 2.11 or higher. Disabled Enabled Send to Squeezebox Server?This source will send the number and the Caller ID to Squeezebox server.Enter the URL to the destination Squeezebox server in the format `http://url:port`.This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run. Disabled Enabled Send to URL?This source will send the CID number and the CID name to an URL for external processing. The URL you enter will be sent with the actual values substitued for [NAME] and [NUMBER] but otherwise UNMODIFIED. Disabled Enabled Send to Winunciator?This send-only source sends the number and the CNAM to the companion Windows Winunciator program.You may configure up to 5 Winunciator installations at once.This datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run. Disabled Enabled Send to XBMC?This source will send the CallerID number and CallerID name to XBMC hosts. Disabled Enabled Send to YAC?This source will send the number and the Caller ID to a YAC (Yet Another Caller ID Program) service for external processing.The message will be sent as a Call notificationThis datasource should be one of the last data sources on your list, as it does not provide any data of its own, and can only send what information has been collected before it is run.This data source requires Superfecta Module version 2.11 or higher. Disabled Enabled Send to email?This module will send a notification email for all inbound calls to the user supplied email addresses. Disabled Enabled SugarCRM?Searches Sugar CRM databse Disabled Enabled Superfecta Cache?Searches the built in Superfecta Cache for caller ID information. This is a very fast source of information.This source is generally faster than the Asterisk Phonebook, and more efficient with larger caches.Module version 2.2.4 or higher, for CID Rules. Disabled Enabled TAB Reloaded?Searches The Address Book Reloaded http://sourceforge.net/projects/tab-2/ for appearances of the number and returns the last name and first name, if present, from the contact table. Disabled Enabled Telco Data?http://www.telcodata.com - These listings are generally only return the geographic location of the caller, not a name. Disabled Enabled Telepest UK?http://www.telepest.co.uk - A datasource devoted to identifying telemarketers. All information on this site is submitted by users. The operators of Telepest make no claims whatsoever regarding its accuracy or reliability. Disabled Enabled Theaddressbook?Searches The Address Book http://sourceforge.net/projects/theaddressbook/ for appearances of the number and returns the last name and first name, if present, from the contact table. Disabled Enabled TlaniaPBX User Mgr?Look up name from the TlaniaPBX User Management module Disabled Enabled Trunk Provided?Locates the Caller ID Name provided by the trunk, and then decides based on a list of key words if the provided name should be used. Disabled Enabled UKPhoneInfo UK?http://www.ukphoneinfo.com - The UK Telephone Code Locator will return the exchange or service area location. No names are returned by this source.Because the data provided is less specific than other sources, this data source is usually configured near the bottom of the list of active data sources. Disabled Enabled UK 0870 me?http://www.0870.me - UK Premium rate lookups Disabled Enabled VoIPCNAM?http://www.voipcnam.com - This module provides lookups from the VoIPCNAM.com lookup service. Disabled Enabled Who Called?http://whocalled.us - Caller ID Name and SPAM report listings as provided by registered users of the whocalled service. This service requires authentication which is configured by clicking on this datasource. Disabled Enabled iAddressBook?Performs search of iAddressBook database Disabled Enabled",
+     "help": "Artificially sets the CNAM to a user defined value so that no further lookups will be performed"
+    }
+   ]
+  },
+  {
+   "image": "superfecta-03.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Matching rules",
+     "label": "DID Rules",
+     "help": "Define the expected DID Number if your trunk passes DID on incoming calls. Leave this blank to match calls with any or no DID info.This rule trys both absolute and pattern matching, eg '_2[345]X', to match a range of numbers. The underscore is optional."
+    },
+    {
+     "number": 2,
+     "section": "Matching rules",
+     "label": "CID Rules",
+     "help": "Incoming calls with CID matching the patterns specified here will use this CID Scheme. If this is left blank, this scheme will be used for any CID. It can be used to add or remove prefixes.Many sources require a specific number of digits in the phone number. It is recommended that you use the patterns to remove excess country code data from incoming CID to increase the effectiveness of this module.Note that a pattern without a + or | (to add or remove a prefix) will not make any changes but will create a match. Only the first matched pattern will be executed and the remaining rules will not be acted on.Rules:X matches any digit from 0-9Z matches any digit from 1-9N matches any digit from 2-9[1237-9] matches any digit or letter in the brackets (in this example, 1,2,3,7,8,9). wildcard, matches one or more characters (not allowed before a | or +)| removes a dialing prefix from the number (for example, 613|NXXXXXX would match when some one dialed '##########' but would only pass '5551234' to the Superfecta look up.)+ adds a dialing prefix to the number (for example, 1613+NXXXXXX would match when someone dialed '5551234' and would pass '##########' to the Superfecta look up.)You can also use both + and |, for example: 01+0|1ZXXXXXXXXX would match '##########' and dial it as '##########' Note that the order does not matter, eg. 0|01+1ZXXXXXXXXX does the same thing."
+    },
+    {
+     "number": 3,
+     "section": "Matching rules",
+     "label": "SPAM Text",
+     "help": "This text will be prepended to Caller ID information to help you identify calls as SPAM calls."
+    },
+    {
+     "number": 4,
+     "section": "Matching rules",
+     "label": "SPAM Text Substituted",
+     "help": "When enabled, the text entered in 'SPAM Text' (above) will replace the CID completely rather than pre-pending the CID value."
+    },
+    {
+     "number": 5,
+     "section": "Matching rules",
+     "label": "Enable SPAM Interception",
+     "help": "When enabled, Spam calls can be diverted or terminated."
+    },
+    {
+     "number": 6,
+     "section": "Phone number lookup test",
+     "label": "Phone Number",
+     "help": "Phone number to test this scheme against."
+    },
+    {
+     "number": 7,
+     "section": "Phone number lookup test",
+     "label": "Test all CID schemes",
+     "help": "When enabled, the debug function will test the number entered against all of the configured CID schemes.When disabled, debug only checks up to the first scheme that provides positive results."
+    },
+    {
+     "number": 8,
+     "section": "Phone number lookup test",
+     "label": "Debug Level",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

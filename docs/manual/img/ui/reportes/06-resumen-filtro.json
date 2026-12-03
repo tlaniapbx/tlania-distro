@@ -25,8 +25,8 @@
       "selector": "input[name=date_from]",
       "label": "Fecha de inicio",
       "box": [
-        197,
-        357,
+        200,
+        363,
         157,
         46
       ]
@@ -36,8 +36,8 @@
       "selector": "input[name=date_to]",
       "label": "Fecha de fin",
       "box": [
-        197,
-        435,
+        200,
+        441,
         157,
         46
       ]
@@ -47,8 +47,8 @@
       "selector": "select[name=option_fil]",
       "label": "Filtrar por",
       "box": [
-        432,
-        343,
+        437,
+        349,
         106,
         46
       ]
@@ -58,8 +58,8 @@
       "selector": "input[name=value_fil]",
       "label": "Valor",
       "box": [
-        432,
-        389,
+        437,
+        395,
         217,
         46
       ]
@@ -69,8 +69,8 @@
       "selector": "input[name=show]",
       "label": "Mostrar",
       "box": [
-        675,
-        365,
+        689,
+        371,
         85,
         48
       ]
