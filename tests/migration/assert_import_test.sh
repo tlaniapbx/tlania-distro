@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
-# assert_import_test.sh: offline self-test of assert_import.sh (R1-R18 of T18.5) on synthetic
-# inputs: complete and equal facts give PASS for every R except R11 (SKIP, no scenario yet);
-# each planted difference fails exactly its assertion. Needs bash, awk, sed, python3 (R4, R12).
+# assert_import_test.sh: autoprueba sin conexión de assert_import.sh (R1-R18) sobre entradas
+# sintéticas: hechos completos e iguales dan PASS en todo R excepto R11 (SKIP, aún sin escenario);
+# cada diferencia plantada falla exactamente su aserción. Necesita bash, awk, sed, python3 (R4, R12).
 set -u
 LC_ALL=C; export LC_ALL
 H=$(cd "$(dirname "$0")" && pwd)
@@ -106,8 +106,8 @@ plant "AppArmor denial" R16 "set_fact apparmor_denied 2"
 plant "network identity not reported" R17 "sed -i '/network-identity/d' '$W/t/import.out'"
 plant "network configuration changed" R17 "set_fact network_sha bbbb"
 plant "source changed by the export" R18 "printf -- '- /etc/x: added\nsource_unchanged: FAIL (1 difference(s))\n' > '$W/t/unchanged.txt'"
-# known L7 (docs/migration/known-limits.md): install_amp adds a missing key to tlaniapbx_settings
-# (source (a): 240 -> 241); accepted in R4 and R8 only with the import report line saying so
+# límite conocido L7 (docs/migration/known-limits.md): install_amp agrega una llave faltante a tlaniapbx_settings
+# (origen (a): 240 -> 241); se acepta en R4 y R8 solo con la línea del reporte de importación que lo declara
 l7() { # rows report-line
     mkbase; set_fact settings_rows "$1"
     sed -i "s/tlaniapbx_settings\t#rows\t240/tlaniapbx_settings\t#rows\t$1/" "$W/t/snap-dst/mariadb.tsv"

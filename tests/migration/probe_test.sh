@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # check strings are eval'd: their $ expands there
-# probe_test.sh: offline self-test of the name-migration fact of probe.sh (R8 of T18.5) on a
-# synthetic root (--root). meet.db is created by the meet module on first use, so a fresh target
-# and an EL10 source without meetings have none: the probe scans only the SQLite files that exist
-# (FX-32: passing the absent meet.db made tlania-name-migration exit 2, "not a regular SQLite
-# file") and still fails the fact when the scan itself finds something. Needs bash, sed.
+# probe_test.sh: autoprueba sin conexión del hecho de migración de nombres de probe.sh (R8) sobre una
+# raíz sintética (--root). meet.db lo crea el módulo meet en su primer uso, así que un destino limpio
+# y un origen EL10 sin reuniones no lo tienen: la sonda escanea solo los archivos SQLite que existen
+# (pasar el meet.db ausente hacía que tlania-name-migration saliera con 2, "not a regular SQLite
+# file") y aun así hace fallar el hecho cuando el escaneo mismo encuentra algo. Necesita bash, sed.
 set -u
 LC_ALL=C; export LC_ALL
 H=$(cd "$(dirname "$0")" && pwd)
@@ -21,8 +21,8 @@ R=$W/root
 mkdir -p "$R/etc" "$R/var/www/db" "$R/usr/share/tlania/migration"
 printf 'mysqlrootpwd=x\n' > "$R/etc/tlania.conf"
 for f in settings.db menu.db acl.db; do : > "$R/var/www/db/$f"; done
-# stand-in for tlania-name-migration: like the real tool, a --sqlite path that is not a regular
-# file is a setup error (exit 2); SCAN_RC is the scan result otherwise
+# sustituto de tlania-name-migration: como la herramienta real, una ruta --sqlite que no es un archivo
+# regular es un error de configuración (exit 2); SCAN_RC es el resultado del escaneo en otro caso
 cat > "$R/usr/share/tlania/migration/tlania-name-migration" << 'EOF'
 #!/bin/bash
 printf '%s\n' "$*" > "$ARGS_LOG"

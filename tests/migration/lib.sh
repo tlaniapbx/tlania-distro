@@ -3,29 +3,29 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
-# lib.sh: helpers shared by the controller-side scripts of the T18.5 rehearsal harness
-# (rehearse.sh, load_source.sh). Source it, do not run it.
+# lib.sh: auxiliares compartidos por los scripts del lado controlador del arnés de ensayo de migración
+# (rehearse.sh, load_source.sh). Cárguelo con source, no lo ejecute.
 #
-# Two remote hosts, both reached over SSH with a password that comes from the environment only
-# (never argv, never the repository), as tlaniaPBX/tests/real-server/vm.sh does:
-#   target: VM, VMUSER, SSHPASS_FILE (or SSHPASS), VMPORT, VMSSHOPTS
-#   source: SRC, SRCUSER, SRC_SSHPASS_FILE (default: SSHPASS_FILE), SRCPORT, SRCSSHOPTS
-# Root commands run through sudo -S; the password reaches sudo on stdin. With DRY_RUN=1 every
-# remote or local action is printed ("DRY ...") and nothing runs; no network is used.
+# Dos hosts remotos, ambos alcanzados por SSH con una contraseña que viene solo del entorno
+# (nunca argv, nunca el repositorio), como lo hace tlaniaPBX/tests/real-server/vm.sh:
+#   destino: VM, VMUSER, SSHPASS_FILE (o SSHPASS), VMPORT, VMSSHOPTS
+#   origen: SRC, SRCUSER, SRC_SSHPASS_FILE (por omisión: SSHPASS_FILE), SRCPORT, SRCSSHOPTS
+# Los comandos de root se ejecutan con sudo -S; la contraseña llega a sudo por stdin. Con DRY_RUN=1 toda acción
+# remota o local se imprime ("DRY ...") y nada se ejecuta; no se usa red.
 
 MIG_HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 MIG_REPO=$(cd "$MIG_HERE/../.." && pwd)
 # shellcheck disable=SC2034  # used by the scripts that source this file
 MIG_WS=$(dirname "$MIG_REPO")
 DRY_RUN=${DRY_RUN:-0}
-# remote working directory on both hosts (root, 0700); source_unchanged.sh excludes it
+# directorio de trabajo remoto en ambos hosts (root, 0700); source_unchanged.sh lo excluye
 RWORK=${RWORK:-/var/tmp/tlania-rehearsal}
 
 mig_die() { printf 'ERROR: %s\n' "$*" >&2; exit 2; }
 mig_log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
 mig_q() { printf '%q' "$1"; }
 
-# mig_host_init SIDE: reads and checks the environment of one side (target|source).
+# mig_host_init SIDE: lee y verifica el entorno de un lado (target|source).
 mig_host_init() {
     local side=$1 pwf
     case $side in
@@ -55,8 +55,8 @@ mig_host_init() {
     esac
 }
 
-# optional guest ids assigned by the orchestrator: checked against the lab range with the
-# read-only helper of lab/lib.sh (no API call)
+# ids de invitado opcionales asignados por el orquestador: se verifican contra el rango del laboratorio con el
+# auxiliar de solo lectura de lab/lib.sh (sin llamada a la API)
 mig_check_vmids() {
     local v
     for v in ${VMID:+"$VMID"} ${SRC_VMID:+"$SRC_VMID"}; do
@@ -65,7 +65,7 @@ mig_check_vmids() {
     done
 }
 
-# mig_ssh SIDE REMOTE_COMMAND: run as the login user; stdin is passed through.
+# mig_ssh SIDE REMOTE_COMMAND: se ejecuta como el usuario de inicio de sesión; stdin se pasa a través.
 mig_ssh() {
     local side=$1 cmd=$2 host user port opts pass
     if [ "$side" = target ]; then host=$MIG_T_HOST user=$MIG_T_USER port=$MIG_T_PORT opts=$MIG_T_OPTS pass=$MIG_T_PASS
@@ -79,14 +79,14 @@ mig_ssh() {
 
 mig_pass() { if [ "$1" = target ]; then printf '%s\n' "$MIG_T_PASS"; else printf '%s\n' "$MIG_S_PASS"; fi; }
 
-# mig_root SIDE DESCRIPTION COMMAND: COMMAND runs as root (bash -c) on SIDE; stdin is not used.
+# mig_root SIDE DESCRIPTION COMMAND: COMMAND se ejecuta como root (bash -c) en SIDE; stdin no se usa.
 mig_root() {
     local side=$1 what=$2 cmd=$3
     if [ "$DRY_RUN" = 1 ]; then printf 'DRY [%s as root] %s: %s\n' "$side" "$what" "$cmd"; return 0; fi
     mig_pass "$side" | mig_ssh "$side" "sudo -S -p '' bash -c $(mig_q "$cmd")"
 }
 
-# mig_put SIDE LOCAL_DIR REMOTE_DIR: copies the content of LOCAL_DIR into REMOTE_DIR (root, 0700)
+# mig_put SIDE LOCAL_DIR REMOTE_DIR: copia el contenido de LOCAL_DIR en REMOTE_DIR (root, 0700)
 mig_put() {
     local side=$1 src=$2 dst=$3
     if [ "$DRY_RUN" = 1 ]; then printf 'DRY [%s as root] copy %s/ -> %s/ (tar over ssh, root 0700)\n' "$side" "$src" "$dst"; return 0; fi
@@ -94,7 +94,7 @@ mig_put() {
         mig_ssh "$side" "sudo -S -p '' sh -c $(mig_q "umask 077; mkdir -p $(mig_q "$dst") && tar --no-same-owner -C $(mig_q "$dst") -xf - && chown -R root:root $(mig_q "$dst")")"
 }
 
-# mig_get SIDE REMOTE_DIR LOCAL_DIR: copies the content of REMOTE_DIR into LOCAL_DIR
+# mig_get SIDE REMOTE_DIR LOCAL_DIR: copia el contenido de REMOTE_DIR en LOCAL_DIR
 mig_get() {
     local side=$1 src=$2 dst=$3
     if [ "$DRY_RUN" = 1 ]; then printf 'DRY [%s as root] copy %s/ -> local %s/ (tar over ssh)\n' "$side" "$src" "$dst"; return 0; fi
@@ -102,28 +102,28 @@ mig_get() {
     mig_pass "$side" | mig_ssh "$side" "sudo -S -p '' tar -C $(mig_q "$src") -cf - ." | tar -C "$dst" -xf -
 }
 
-# mig_local DESCRIPTION CMD...: a local action, printed in dry-run mode
+# mig_local DESCRIPTION CMD...: una acción local, impresa en modo dry-run
 mig_local() {
     local what=$1; shift
     if [ "$DRY_RUN" = 1 ]; then printf 'DRY [local] %s: %s\n' "$what" "$*"; return 0; fi
     "$@"
 }
 
-# value of KEY in a KEY=VALUE file, without sourcing it
+# valor de KEY en un archivo KEY=VALUE, sin cargarlo con source
 mig_get_kv() { sed -n "s/^$1=//p" "$2" 2> /dev/null | tail -n1; }
 
-# shell command printing the host's timezone (IANA name), for mig_root. It reads /etc/localtime
-# (or /etc/timezone) and never calls timedatectl: that starts systemd-timedated over D-Bus, whose
-# PrivateTmp directories (/tmp and /var/tmp/systemd-private-*-systemd-timedated.service-*) vanish
-# when it exits idle about 30 s later, inside the export window of R18 (source_unchanged.sh FAIL
-# seen in the 2026-11-23 rehearsal).
+# comando de shell que imprime la zona horaria del host (nombre IANA), para mig_root. Lee /etc/localtime
+# (o /etc/timezone) y nunca llama timedatectl: eso inicia systemd-timedated por D-Bus, cuyos
+# directorios PrivateTmp (/tmp y /var/tmp/systemd-private-*-systemd-timedated.service-*) desaparecen
+# cuando termina por inactividad unos 30 s después, dentro de la ventana de exportación de R18 (FAIL de source_unchanged.sh
+# visto en el ensayo del 2026-11-23).
 # shellcheck disable=SC2034,SC2016  # used by rehearse.sh, which sources this file; run by the remote shell
 MIG_TZ_CMD='tz=$(readlink -f /etc/localtime 2>/dev/null | sed -n "s#.*/zoneinfo/##p"); [ -n "$tz" ] || tz=$(head -n1 /etc/timezone 2>/dev/null); echo "$tz"'
 
-# mig_tz_check SOURCE_TZ TARGET_TZ: CDR rows keep the source's local time in calldate (text, no
-# zone) and nothing migrates the timezone, so with different zones the imported rows sort around
-# the target's new calls and the battery call check (03, R9) reads a source row (T18.5 FX-33).
-# Prints the reason and returns 1 when the zones differ or one is unknown.
+# mig_tz_check SOURCE_TZ TARGET_TZ: las filas CDR conservan la hora local del origen en calldate (texto, sin
+# zona) y nada migra la zona horaria, así que con zonas distintas las filas importadas se ordenan alrededor
+# de las llamadas nuevas del destino y la verificación de llamada de la batería (03, R9) lee una fila de origen.
+# Imprime el motivo y devuelve 1 cuando las zonas difieren o una es desconocida.
 mig_tz_check() {
     if [ -z "$1" ] || [ -z "$2" ]; then echo "timezone unknown (source '${1:-?}', target '${2:-?}')"; return 1; fi
     [ "$1" = "$2" ] && return 0

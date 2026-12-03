@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
-# source_unchanged_test.sh: offline self-test of source_unchanged.sh on a synthetic fake root.
-# Negative control (two snapshots, nothing changed) passes; each change outside the allowed list
-# fails with its path; changes on allowed paths and inside an excluded directory pass.
+# source_unchanged_test.sh: autoprueba sin conexión de source_unchanged.sh sobre una raíz falsa sintética.
+# El control negativo (dos snapshots, nada cambió) pasa; cada cambio fuera de la lista de permitidos
+# falla con su ruta; los cambios en rutas permitidas y dentro de un directorio excluido pasan.
 set -u
 LC_ALL=C; export LC_ALL
 H=$(cd "$(dirname "$0")" && pwd)
@@ -34,7 +34,7 @@ check "negative control: two snapshots without a change PASS (rc=$r)" "[ $r = 0 
 check "snapshot paths are relative to the root, excluded directory absent" "grep -q '^/etc/asterisk/extensions_custom.conf	f	' '$W/a.tsv' && ! grep -q tlania-rehearsal '$W/a.tsv'"
 check "symlink recorded with its target" "grep -q '^/usr/bin/link	l	.*	tool\$' '$W/a.tsv'"
 
-# output of the export, logs, MariaDB files and samples.db may change
+# la salida de la exportación, registros, archivos de MariaDB y samples.db pueden cambiar
 mkdir -p "$X/export"; echo secret > "$X/export/manifest.json"
 echo more >> "$R/var/log/messages"; echo page >> "$R/var/lib/mysql/ibdata1"; echo s2 >> "$R/var/www/db/samples.db"
 snap "$W/c.tsv"

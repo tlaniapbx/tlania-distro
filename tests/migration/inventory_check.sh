@@ -3,24 +3,24 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# inventory_check.sh: consistency check of the T18.1 migration contracts (docs/migration/).
+# inventory_check.sh: verificación de consistencia de los contratos de migración (docs/migration/).
 #
-#   1. docs/migration/path-map.tsv: header, 11 columns, unique item ids, handler/owner/mode syntax;
-#      every row with a layer key matches the platform data: the Debian column equals the value
-#      of the key in debian13.conf (or lies under it) and the el10-tlania column the value in the
-#      EL10 fixture test-el10.conf; no Debian column holds an EL-only layer value.
-#   2. Every item id of the path map is described in docs/migration/state-inventory.md.
-#   3. Coverage (T18.1 Verify): every P7 row of rename/map.tsv, every path of ETC_PATHS of the
-#      bridge tool (tlania-framework tag el10-bridge-final) and every component of the
-#      backupengine plan has a row in the "Cobertura" table of state-inventory.md classified as
-#      migrado, regenerado, informado or no migrado. 0 unclassified.
-#   4. The worked example of docs/migration/manifest-v1.md is valid JSON, has format 1, and
-#      names only items of the path map.
+#   1. docs/migration/path-map.tsv: encabezado, 11 columnas, ids de elemento únicos, sintaxis de handler/owner/mode;
+#      toda fila con una llave de capa coincide con los datos de la plataforma: la columna Debian es igual al valor
+#      de la llave en debian13.conf (o está bajo él) y la columna el10-tlania al valor en el
+#      fixture EL10 test-el10.conf; ninguna columna Debian contiene un valor de capa exclusivo de EL.
+#   2. Todo id de elemento del mapa de rutas está descrito en docs/migration/state-inventory.md.
+#   3. Cobertura: toda fila P7 de rename/map.tsv, toda ruta de ETC_PATHS de la
+#      herramienta puente (etiqueta el10-bridge-final de tlania-framework) y todo componente del
+#      plan de backupengine tiene una fila en la tabla "Cobertura" de state-inventory.md clasificada como
+#      migrado, regenerado, informado o no migrado. 0 sin clasificar.
+#   4. El ejemplo desarrollado de docs/migration/manifest-v1.md es JSON válido, tiene formato 1, y
+#      nombra solo elementos del mapa de rutas.
 #
-# Sibling clones are found next to tlania-distro (the Tlania/ workspace) or through the
-# variables below. A missing source is reported as SKIP; STRICT=1 turns every SKIP into a FAIL.
-# Exit 0 when nothing failed. Needs bash, awk, grep, sed; git for the bridge tool; python3 or
-# php for the JSON check.
+# Los clones hermanos se buscan junto a tlania-distro (el espacio de trabajo Tlania/) o mediante las
+# variables de abajo. Una fuente faltante se reporta como SKIP; STRICT=1 convierte todo SKIP en FAIL.
+# Exit 0 cuando nada falló. Necesita bash, awk, grep, sed; git para la herramienta puente; python3 o
+# php para la verificación de JSON.
 set -u
 LC_ALL=C; export LC_ALL
 
@@ -51,7 +51,7 @@ for f in "$PM" "$INV" "$MAN" "$MAP"; do
     [ -f "$f" ] || { echo "FAIL: missing $f"; exit 1; }
 done
 
-# --- 1. path map syntax ---------------------------------------------------------------
+# --- 1. sintaxis del mapa de rutas ---------------------------------------------------------
 if [ "$(head -n1 "$PM")" = "$HEADER" ]; then pass "path-map header"; else fail "path-map header differs from: $HEADER"; fi
 bad=$(awk -F'\t' 'NR > 1 {
     w = "";
@@ -70,7 +70,7 @@ bad=$(awk -F'\t' 'NR > 1 {
 }' "$PM")
 if [ -z "$bad" ]; then pass "path-map rows ($(($(wc -l < "$PM") - 1)) rows)"; else fail "path-map rows:"; echo "$bad"; fi
 
-# --- 1b. layer keys --------------------------------------------------------------------
+# --- 1b. llaves de capa --------------------------------------------------------------------
 if [ -f "$LAYER_DEB" ] && [ -f "$LAYER_EL" ]; then
     bad=$(awk -F'\t' '
         FNR == 1 { file++ }
@@ -101,21 +101,21 @@ else
     skip "layer files not found ($LAYER_DEB, $LAYER_EL)"
 fi
 
-# --- 2. every item of the path map is in the inventory ---------------------------------
+# --- 2. todo elemento del mapa de rutas está en el inventario ---------------------------------
 missing=$(awk -F'\t' 'NR > 1 { print $1 }' "$PM" | while read -r id; do
     grep -qF "\`$id\`" "$INV" || echo "  $id"; done)
 if [ -z "$missing" ]; then pass "every path-map item is described in state-inventory.md"
 else fail "path-map items missing in state-inventory.md:"; echo "$missing"; fi
 
-# --- 3. coverage -----------------------------------------------------------------------
-# rows of the coverage table: | <source> | `<entry>` | <class> | <item or reason> |
+# --- 3. cobertura -----------------------------------------------------------------------
+# filas de la tabla de cobertura: | <source> | `<entry>` | <class> | <item or reason> |
 awk -F' \\| ' '/^\| (P7|ETC_PATHS|backupengine) \| `/ {
     src = substr($1, 3); e = $2; sub(/^`/, "", e); sub(/`$/, "", e)
     print src "\t" e "\t" $3 }' "$INV" > "$tmp/covered"
 badclass=$(awk -F'\t' '$3 !~ /^(migrado|regenerado|informado|no migrado)$/ { print "  " $1 " " $2 ": " $3 }' "$tmp/covered")
 [ -z "$badclass" ] || { fail "coverage rows with an unknown class:"; echo "$badclass"; }
 
-check_cover() {   # source label, file with one expected entry per line
+check_cover() {   # source label, archivo con una entrada esperada por línea
     local src=$1 list=$2 n missing
     n=$(grep -c . "$list")
     missing=$(awk -F'\t' -v s="$src" 'FNR == NR { if ($1 == s) have[$2] = 1; next }
@@ -143,7 +143,7 @@ else
     skip "backupengine not found ($BE)"
 fi
 
-# --- 4. worked example of the manifest -------------------------------------------------
+# --- 4. ejemplo desarrollado del manifiesto -------------------------------------------------
 awk '/^<!-- example-begin -->/ { on = 1; next } /^<!-- example-end -->/ { on = 0 }
     on && !/^```/ { print }' "$MAN" > "$tmp/example.json"
 if [ ! -s "$tmp/example.json" ]; then

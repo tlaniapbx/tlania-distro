@@ -3,29 +3,29 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# guitest_guard.sh: read-only check, as root on a Tlania target after tlania-import, that no
-# GUITEST name the batteries create or delete belongs to imported foreign data (T19.5: "los
-# objetos GUITEST nunca chocan con los datos importados"). The rules are those of the guard of
-# docker/tests/gui_functional_a.sh, plus the objects of tlaniaPBX tests/real-server (extensions
-# 7901-7903 and 7905-7907, the GUITEST9 port of stage 11). Imported battery objects (labelled
-# GUITEST on the source) are not collisions.
+# guitest_guard.sh: verificación de solo lectura, como root en un destino Tlania tras tlania-import, de que ningún
+# nombre GUITEST que las baterías crean o eliminan pertenece a datos ajenos importados ("los
+# objetos GUITEST nunca chocan con los datos importados"). Las reglas son las de la guardia de
+# docker/tests/gui_functional_a.sh, más los objetos de tests/real-server de tlaniaPBX (extensiones
+# 7901-7903 y 7905-7907, el puerto GUITEST9 de la etapa 11). Los objetos de batería importados (etiquetados
+# GUITEST en el origen) no son colisiones.
 #
-#   guitest_guard.sh [ROOT]      ROOT (default /) prefixes the SQLite and config paths (tests)
-# MariaDB is reached as root with mysqlrootpwd of ROOT/etc/tlania.conf (MYSQL_PWD, never argv);
-# MARIADB (default mariadb) names the client. Prints "foreign: WHAT VALUES" per collision and
-# "guitest-guard: N". Exit 0 when N is 0, 1 on a collision, 2 when a query cannot run.
+#   guitest_guard.sh [ROOT]      ROOT (por omisión /) antepone el prefijo a las rutas SQLite y de configuración (pruebas)
+# MariaDB se alcanza como root con mysqlrootpwd de ROOT/etc/tlania.conf (MYSQL_PWD, nunca argv);
+# MARIADB (por omisión mariadb) nombra el cliente. Imprime "foreign: WHAT VALUES" por colisión y
+# "guitest-guard: N". Exit 0 cuando N es 0, 1 ante una colisión, 2 cuando una consulta no puede ejecutarse.
 set -u
 LC_ALL=C; export LC_ALL
 R=${1:-/}; R=${R%/}
 pw=$(sed -n 's/^mysqlrootpwd=//p' "$R/etc/tlania.conf" 2> /dev/null | tail -n1)
 n=0
-# the queries run in command substitutions (subshells): a failure is recorded in a file
+# las consultas se ejecutan en sustituciones de comandos (subshells): un fallo se registra en un archivo
 errf=$(mktemp); trap 'rm -f "$errf"' EXIT
 my() { # DB SQL
     local out e
     e=$(mktemp)
     if ! out=$(MYSQL_PWD=$pw "${MARIADB:-mariadb}" -uroot -N -B "$1" -e "$2" 2> "$e"); then
-        # a database the source never had is not a collision
+        # una base de datos que el origen nunca tuvo no es una colisión
         if ! grep -q 'Unknown database' "$e"; then echo "error: $1: $(head -n1 "$e")" >&2; echo 1 > "$errf"; fi
         rm -f "$e"; return 0
     fi
@@ -50,7 +50,7 @@ hit "DHCP" "$(lite /var/www/db/network.db "SELECT hostname FROM dhcp_conf WHERE 
 hit "port" "$(lite /var/www/db/iptables.db "SELECT name FROM port WHERE name LIKE 'GUITEST%' AND IFNULL(comment,'') NOT LIKE 'GUITEST%'")"
 f=$R/etc/asterisk/guitest_gui.conf
 [ ! -f "$f" ] || grep -q '^; GUITEST' "$f" || hit "file" /etc/asterisk/guitest_gui.conf
-# a query that could not run proves nothing: no count line, so no caller can read it as 0
+# una consulta que no pudo ejecutarse no prueba nada: sin línea de conteo, para que ningún llamante la lea como 0
 if [ -s "$errf" ]; then echo "guitest-guard: error (a query could not run)"; exit 2; fi
 echo "guitest-guard: $n"
 [ "$n" = 0 ]
