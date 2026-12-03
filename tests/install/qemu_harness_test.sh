@@ -116,7 +116,7 @@ expect_accepted "install: uefi takes Debian's OVMF from OVMF_SB_DIR (iso/fetch-o
 expect_accepted "install: uefi takes Debian's OVMF from OVMF_DIR" OVMF_DIR="$t/deb"
 expect_accepted "install: OVMF_CODE and OVMF_VARS override the files" \
     OVMF_CODE="$t/arch/OVMF_CODE.4m.fd" OVMF_VARS="$t/arch/OVMF_VARS.4m.fd"
-if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE and OVMF_VARS'; then ok "install usage names the OVMF override"
+if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE y OVMF_VARS'; then ok "install usage names the OVMF override"
 else bad "install usage names the OVMF override"; fi
 
 # 3. stages refusals
