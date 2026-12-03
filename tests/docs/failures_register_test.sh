@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns and counts in the checks
 # failures_register_test.sh: tools/manual-shots/failures_register.py builds docs/manual/ui/FALLAS.md from
 # docs/manual/ui/fallas/*.md and refuses a register with a repeated id, a missing severity or owner, or an
 # evidence image that does not exist. Runs on a small fixture tree and on the real files.

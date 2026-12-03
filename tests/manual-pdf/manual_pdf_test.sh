@@ -3,6 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck disable=SC2015  # ok/bad always return 0; literal patterns and counts in the checks
 # manual_pdf_test.sh: tools/manual-pdf/build.sh builds a themed PDF from a manual (T2 of
 # odd/tasks/tlania-manual-ui.md).
 #   bash tests/manual-pdf/manual_pdf_test.sh
