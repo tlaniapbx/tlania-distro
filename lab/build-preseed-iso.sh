@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Build the unattended lab install ISO from the official Debian 13 netinst.
+# Construye la ISO de instalación desatendida de laboratorio a partir de la netinst oficial de Debian 13.
 #
 #   lab/build-preseed-iso.sh --pubkey FILE --root-hash-file FILE --out DIR
 #                            [--version X.Y.Z] [--mirror URL]
 #
-# Steps: download the netinst and SHA512SUMS{,.sign}; verify the signature
-# with the Debian CD signing key (fingerprint pinned below) and the ISO
-# checksum; append preseed.cfg, the SSH public key and lab-late.sh to the
-# installer initrd; replace the UEFI GRUB menu; keep the original boot
-# records (xorriso "replay"). The result boots only through UEFI into the
-# unattended install and ERASES THE FIRST DISK of the machine it boots.
+# Pasos: descarga la netinst y SHA512SUMS{,.sign}; verifica la firma
+# con la llave de firma de Debian CD (huella fijada abajo) y el checksum de la
+# ISO; agrega preseed.cfg, la llave pública SSH y lab-late.sh al
+# initrd del instalador; reemplaza el menú UEFI de GRUB; conserva los registros
+# de arranque originales (xorriso "replay"). El resultado arranca solo por UEFI hacia la
+# instalación desatendida y BORRA EL PRIMER DISCO de la máquina que arranca.
 #
-# Runs on any Debian 13 system with: xorriso cpio gzip gpgv wget
-# debian-keyring. It needs no Proxmox access and no secret: the root
-# password arrives as a crypt(3) hash in a file.
+# Se ejecuta en cualquier sistema Debian 13 con: xorriso cpio gzip gpgv wget
+# debian-keyring. No necesita acceso a Proxmox ni ningún secreto: la contraseña
+# de root llega como un hash crypt(3) en un archivo.
 set -euo pipefail
 
 CD_KEY_FPR=DF9B9C49EAA9298432589D76DA87E80D6294BE9B
@@ -59,7 +59,7 @@ cd "$out"
 wget -q -O SHA512SUMS "$base/SHA512SUMS"
 wget -q -O SHA512SUMS.sign "$base/SHA512SUMS.sign"
 
-# Trust only the pinned Debian CD signing key, taken from debian-keyring.
+# Se confía solo en la llave de firma fijada de Debian CD, tomada de debian-keyring.
 keyring=$(mktemp)
 trap 'rm -f "$keyring"' EXIT
 gpg --batch --no-default-keyring --keyring "$ROLE_KEYRING" --export "$CD_KEY_FPR" > "$keyring"
@@ -80,7 +80,7 @@ grep -q '@ROOT_PASSWORD_HASH@' "$work/extra/preseed.cfg" && die "placeholder lef
 cp "$pubkey" "$work/extra/lab-authorized_keys"
 cp "$here/preseed/lab-late.sh" "$work/extra/lab-late.sh"
 
-# The kernel unpacks concatenated initramfs archives in order.
+# El kernel desempaqueta en orden los archivos initramfs concatenados.
 xorriso -osirrox on -indev "$iso" -extract /install.amd/initrd.gz "$work/initrd.gz" 2>/dev/null
 chmod u+w "$work/initrd.gz"
 (cd "$work/extra" && find . -type f | cpio --quiet -o -H newc -R 0:0 | gzip -9) >> "$work/initrd.gz"

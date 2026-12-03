@@ -4,11 +4,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
 # shellcheck disable=SC2016,SC2034  # fake scripts expand at run time; LAB_TOP is for the tests
-# Shared helpers of the lab/ tests (sourced, never executed).
+# Auxiliares compartidos de las pruebas de lab/ (se cargan con source, nunca se ejecutan).
 #
-# The lab tests never contact the Proxmox lab or any network host: every network tool
-# (curl, ssh, scp, qm, pct, pvesh, sshpass, ping) is replaced by a fake on PATH that only
-# records its arguments in $FAKE_LOG, and the lab environment file is a fake written here.
+# Las pruebas del laboratorio nunca contactan al laboratorio Proxmox ni a ningún host de red: cada herramienta de red
+# (curl, ssh, scp, qm, pct, pvesh, sshpass, ping) se reemplaza por un falso en PATH que solo
+# registra sus argumentos en $FAKE_LOG, y el archivo de entorno del laboratorio es un falso escrito aquí.
 
 pass=0
 failed=0
@@ -22,9 +22,9 @@ summary() {
 
 LAB_TOP=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 
-# fake_bin DIR: fake network tools in DIR/bin, each appends "<tool> <args>" to $FAKE_LOG.
-# curl answers from $FAKE_CURL_BODY (default {"data":null}) with HTTP $FAKE_CURL_CODE
-# (default 200) appended the way `-w '\n%{http_code}'` does.
+# fake_bin DIR: herramientas de red falsas en DIR/bin, cada una agrega "<tool> <args>" a $FAKE_LOG.
+# curl responde desde $FAKE_CURL_BODY (por omisión {"data":null}) con HTTP $FAKE_CURL_CODE
+# (por omisión 200) agregado como lo hace `-w '\n%{http_code}'`.
 fake_bin() {
     local d=$1/bin t
     mkdir -p "$d"
@@ -42,8 +42,8 @@ EOF
     printf '%s\n' "$d"
 }
 
-# fake_env FILE: a lab environment file with the same contract as $TLANIA_LAB/pve.env,
-# pointing at a reserved, never-resolvable name, a fake node and fake storage names.
+# fake_env FILE: un archivo de entorno del laboratorio con el mismo contrato que $TLANIA_LAB/pve.env,
+# que apunta a un nombre reservado que nunca se resuelve, un nodo falso y nombres de almacenamiento falsos.
 FAKE_NODE=testnode
 export FAKE_NODE
 fake_env() {

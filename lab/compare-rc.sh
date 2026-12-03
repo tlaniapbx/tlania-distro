@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# compare-rc.sh: reproducibility check of a from-zero build against the CI-built rc (T19.1b).
+# compare-rc.sh: verificación de reproducibilidad de una compilación from-zero contra la rc compilada en CI.
 #
 #   lab/compare-rc.sh FROM_ZERO_DIR RC_DIR [EXPLAINED_MD]
 #
-# FROM_ZERO_DIR and RC_DIR are trees holding .deb files (searched recursively; e.g. the
-# from-zero artifacts or published pool, and the pool of the rc staging snapshot). Each .deb is
-# identified by Package + Architecture from its control file (dpkg-deb -f).
-# Prints one TSV row per package (header first):
+# FROM_ZERO_DIR y RC_DIR son árboles que contienen archivos .deb (se buscan recursivamente; p. ej. los
+# artefactos de from-zero o el pool publicado, y el pool del snapshot de staging de la rc). Cada .deb se
+# identifica por Package + Architecture de su archivo control (dpkg-deb -f).
+# Imprime una fila TSV por paquete (encabezado primero):
 #   package  arch  version_from_zero  version_rc  result
-# result: same (equal sha256) | differs | explained (differs, listed in EXPLAINED_MD) |
-#         version (versions differ) | only-from-zero | only-rc
-# EXPLAINED_MD (docs/release/from-zero-rc1.md) explains byte differences: a package counts as
-# explained when a line starts with "- `<package>`" or "| `<package>`" (Markdown list or table).
-# Exit: 0 when both sides hold the same package names, architectures and versions and every
-# sha256 difference is explained; 1 otherwise (the rows say which); 2 usage or unreadable input.
+# result: same (sha256 igual) | differs | explained (difiere, listado en EXPLAINED_MD) |
+#         version (las versiones difieren) | only-from-zero | only-rc
+# EXPLAINED_MD (docs/release/from-zero-rc1.md) explica las diferencias de bytes: un paquete cuenta como
+# explicado cuando una línea comienza con "- `<package>`" o "| `<package>`" (lista o tabla de Markdown).
+# Salida: 0 cuando ambos lados contienen los mismos nombres de paquete, arquitecturas y versiones y cada
+# diferencia de sha256 está explicada; 1 en otro caso (las filas dicen cuál); 2 uso incorrecto o entrada ilegible.
 set -euo pipefail
 
 usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
@@ -29,7 +29,7 @@ for d in "$fz" "$rc"; do [ -d "$d" ] || die2 "not a directory: $d"; done
 [ -z "$explained" ] || [ -r "$explained" ] || die2 "not readable: $explained"
 command -v dpkg-deb >/dev/null || die2 "needs dpkg-deb (Debian, or the tlania/ci-deb13 image)"
 
-# index DIR: "package<TAB>arch<TAB>version<TAB>sha256", sorted; a package/arch twice is an error
+# index DIR: "package<TAB>arch<TAB>version<TAB>sha256", ordenado; un package/arch repetido es un error
 index() {
     local f p a v
     find "$1" -type f -name '*.deb' -print0 | while IFS= read -r -d '' f; do
