@@ -3,19 +3,19 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Shared helpers for the Tlania Proxmox lab scripts. Source it, do not run it.
+# Auxiliares compartidos de los scripts del laboratorio Proxmox de Tlania. Cárguelo con source; no lo ejecute.
 #
-# Access data comes from an environment file outside every repository
-# (default $TLANIA_LAB/pve.env) that defines PVE_API_HOST, PVE_API_PORT,
-# PVE_NODE and the function pve_auth_header. No secret is stored here and
-# the API token never reaches a process argument list: curl reads the
-# header from a file descriptor.
+# Los datos de acceso provienen de un archivo de entorno fuera de todo repositorio
+# (por omisión $TLANIA_LAB/pve.env) que define PVE_API_HOST, PVE_API_PORT,
+# PVE_NODE y la función pve_auth_header. Aquí no se guarda ningún secreto y
+# el token de la API nunca llega a la lista de argumentos de un proceso: curl lee el
+# encabezado desde un descriptor de archivo.
 
 LAB_VMID_MIN=200
 LAB_VMID_MAX=249
 LAB_OWNER_TAG=tlania-test
-# resolved by lab_init, not at source time: the read-only helpers (lab_require_vmid, used by
-# tests/migration) need no lab directory
+# se resuelve en lab_init, no al cargar con source: los auxiliares de solo lectura (lab_require_vmid, usado por
+# tests/migration) no necesitan directorio de laboratorio
 LAB_ENV_FILE="${TLANIA_PVE_ENV:-${TLANIA_LAB:+$TLANIA_LAB/pve.env}}"
 
 lab_die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
@@ -35,15 +35,15 @@ lab_init() {
     LAB_NODE="$PVE_NODE"
 }
 
-# lab_api METHOD PATH [curl options...]  -> JSON body on stdout.
-# -k: the lab host uses the self-signed Proxmox certificate.
+# lab_api METHOD PATH [curl options...]  -> cuerpo JSON en stdout.
+# -k: el host del laboratorio usa el certificado autofirmado de Proxmox.
 lab_api() {
     local method=$1 path=$2
     shift 2
     curl -sS -k -X "$method" -H @<(pve_auth_header) "$LAB_API$path" "$@"
 }
 
-# lab_api_data METHOD PATH [curl options...] -> .data; fails unless HTTP 2xx.
+# lab_api_data METHOD PATH [curl options...] -> .data; falla salvo que el HTTP sea 2xx.
 lab_api_data() {
     local body code
     body=$(lab_api "$@" -w '\n%{http_code}') || lab_die "API call failed: $1 $2"
@@ -53,7 +53,7 @@ lab_api_data() {
     jq '.data' <<<"$body"
 }
 
-# lab_wait_task UPID [timeout seconds]. The UPID goes raw in the URL.
+# lab_wait_task UPID [timeout seconds]. El UPID va sin codificar en la URL.
 lab_wait_task() {
     local upid=$1 timeout=${2:-600} waited=0 status
     [[ $upid == UPID:* ]] || lab_die "not a task id: $upid"
@@ -69,7 +69,7 @@ lab_wait_task() {
     done
 }
 
-# lab_task METHOD PATH [curl options...]: run an asynchronous call and wait.
+# lab_task METHOD PATH [curl options...]: ejecuta una llamada asíncrona y espera.
 lab_task() {
     local upid
     upid=$(lab_api_data "$@" | jq -r '.') || exit 1
@@ -84,7 +84,7 @@ lab_require_vmid() {
     fi
 }
 
-# Prints "qemu", "lxc" or nothing when the VMID does not exist.
+# Imprime "qemu", "lxc" o nada cuando el VMID no existe.
 lab_guest_type() {
     lab_api_data GET "/cluster/resources?type=vm" |
         jq -r --argjson id "$1" '.[] | select(.vmid == $id) | .type'
@@ -96,8 +96,8 @@ lab_require_absent() {
     [ -z "$kind" ] || lab_die "VMID $1 already exists ($kind); these scripts never reuse a guest"
 }
 
-# lab_require_owned VMID FORCE(0|1): an existing guest is touched only with
-# --force-owned and only when it carries the owner tag set at creation.
+# lab_require_owned VMID FORCE(0|1): un invitado existente solo se toca con
+# --force-owned y solo cuando lleva la etiqueta de propietario puesta al crearlo.
 lab_require_owned() {
     local vmid=$1 force=$2 kind tags
     lab_require_vmid "$vmid"
@@ -112,7 +112,7 @@ lab_require_owned() {
     printf '%s\n' "$kind"
 }
 
-# First global IPv4 address reported by the guest (agent for VMs).
+# Primera dirección IPv4 global que reporta el invitado (agente para las VM).
 lab_guest_ipv4() {
     local vmid=$1 kind=$2
     if [ "$kind" = qemu ]; then
@@ -125,7 +125,7 @@ lab_guest_ipv4() {
     fi
 }
 
-# lab_wait_ipv4 VMID KIND [timeout] -> address on stdout.
+# lab_wait_ipv4 VMID KIND [timeout] -> dirección en stdout.
 lab_wait_ipv4() {
     local vmid=$1 kind=$2 timeout=${3:-300} waited=0 ip
     while :; do
@@ -150,8 +150,8 @@ lab_wait_status() {
     done
 }
 
-# Snapshots need a storage that supports them (qcow2 on a directory storage
-# for VMs; a thin-provisioned or copy-on-write storage for containers).
+# Los snapshots necesitan un almacenamiento que los admita (qcow2 en un almacenamiento de directorio
+# para VM; un almacenamiento de aprovisionamiento ligero o copy-on-write para contenedores).
 lab_require_snapshot_feature() {
     local vmid=$1 kind=$2
     [ "$(lab_api GET "/nodes/$LAB_NODE/$kind/$vmid/feature?feature=snapshot" | jq -r '.data.hasFeature')" = 1 ] ||

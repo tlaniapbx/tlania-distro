@@ -3,15 +3,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Create a Debian LXC container in the Tlania Proxmox lab, start it and take
-# the snapshot "clean".
+# Crea un contenedor LXC Debian en el laboratorio Proxmox de Tlania, lo inicia y toma
+# el snapshot "clean".
 #
 #   lab/pve-create-ct.sh VMID --pubkey FILE [--hostname NAME] [--template FILE]
 #                             [--storage NAME] [--cores N] [--memory MB] [--disk GB]
 #                             [--privileged]
 #
-# The container is unprivileged with nesting=1: Debian 13 ships systemd 257,
-# which does not boot in an unprivileged container without it.
+# El contenedor no es privilegiado y usa nesting=1: Debian 13 incluye systemd 257,
+# que sin ello no arranca en un contenedor no privilegiado.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"

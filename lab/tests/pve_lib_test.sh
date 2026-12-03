@@ -4,10 +4,10 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
-# lab/lib/pve.sh (T19.1b) with fake network tools: every helper refuses a VMID outside 200-249
-# before the environment file is read and before any network tool runs; the token never
-# reaches an argv; the task UPID goes raw into the URL; lab_guest_addr prints nothing; no
-# address literal in the T19.1b files. Contacts no host.
+# lab/lib/pve.sh con herramientas de red falsas: todo auxiliar rechaza un VMID fuera de 200-249
+# antes de leer el archivo de entorno y antes de ejecutar cualquier herramienta de red; el token nunca
+# llega a un argv; el UPID de la tarea va sin codificar en la URL; lab_guest_addr no imprime nada; ninguna
+# dirección literal en los archivos del constructor. No contacta a ningún host.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -22,7 +22,7 @@ trap 'rm -rf "$W"' EXIT
 export FAKE_LOG=$W/calls.log
 PATH=$(fake_bin "$W"):$PATH
 fake_env "$W/pve.env"
-# sourcing the environment file is recorded too: a refusal must happen before it
+# cargar el archivo de entorno con source también se registra: un rechazo debe ocurrir antes
 printf 'printf "env-sourced\\n" >> "$FAKE_LOG"\n' >> "$W/pve.env"
 export TLANIA_PVE_ENV=$W/pve.env LAB_POLL_INTERVAL=0
 # shellcheck source=lab/lib/pve.sh
@@ -31,7 +31,7 @@ export TLANIA_PVE_ENV=$W/pve.env LAB_POLL_INTERVAL=0
 calls() { [ -s "$FAKE_LOG" ] && cat "$FAKE_LOG"; }
 reset() { : > "$FAKE_LOG"; unset _LAB_ENV_LOADED; }
 
-# refused NAME CMD...: non-zero, nothing recorded (no env sourcing, no network tool)
+# refused NAME CMD...: distinto de cero, nada registrado (sin carga del entorno, sin herramienta de red)
 refused() {
     local d=$1; shift
     reset
@@ -63,8 +63,8 @@ refused "lab_task_wait UPID of VMID 199" lab_task_wait "$UP"
 refused "lab_task_wait not a UPID" lab_task_wait 'pve:12:qmstart'
 refused "lab_task_wait UPID in a path of VMID 120" lab_api GET "/nodes/$FAKE_NODE/tasks/${UP/:199:/:120:}/status"
 
-# verifier probes (T19.1b correction, B2): VMIDs in bodies, extra curl arguments, host-wide and
-# storage/HA/replication/pool endpoints: all outside the allowlist, refused before any call
+# sondas de regresión: VMIDs en cuerpos, argumentos extra de curl, endpoints de todo el host y de
+# almacenamiento/HA/replicación/pool: todos fuera de la lista permitida, rechazados antes de cualquier llamada
 refused "body -d vmid=150" lab_api POST /nodes/$FAKE_NODE/qemu -d vmid=150
 refused "body -d 'name=x&vmid=150'" lab_api POST /nodes/$FAKE_NODE/qemu -d 'name=x&vmid=150'
 refused "body -dvmid=150" lab_api POST /nodes/$FAKE_NODE/qemu -dvmid=150
@@ -96,12 +96,12 @@ refused "upload file with ;type=" lab_api POST /nodes/$FAKE_NODE/storage/isostor
 refused "upload field twice" lab_api POST /nodes/$FAKE_NODE/storage/isostore/upload --form-string content=iso \
     --form-string content=iso --form-string checksum-algorithm=sha256 -F filename=@/x/a.iso
 
-# a node other than PVE_NODE is refused after the environment is read, still before curl
+# un nodo distinto de PVE_NODE se rechaza después de leer el entorno, aún antes de curl
 : > "$FAKE_LOG"; unset _LAB_ENV_LOADED
 lab_api GET /nodes/other-$FAKE_NODE/qemu/220/config >/dev/null 2>&1 && bad "foreign node refused" ||
     { grep -q '^curl' "$FAKE_LOG" && bad "foreign node refused before curl" || ok "foreign node refused before curl"; }
 
-# every allowlisted call is accepted (one curl call each)
+# toda llamada de la lista permitida se acepta (una llamada de curl cada una)
 UP220=${UP/:199:/:220:}
 SUM0=$(printf '0%.0s' {1..64})
 export FAKE_CURL_BODY='{"data":null}'
@@ -118,7 +118,7 @@ if lab_api POST /nodes/$FAKE_NODE/storage/isostore/upload --form-string content=
     --form-string "checksum=$SUM0" -F filename=@/x/a.iso >/dev/null 2>&1; then ok "allowed: ISO upload with its four fields"
 else bad "allowed: ISO upload with its four fields"; fi
 
-# curl's own error text (it names the host) is not shown
+# el texto de error propio de curl (nombra el host) no se muestra
 reset
 cat > "$W/bin/curl" <<'EOT'
 #!/bin/sh
@@ -129,7 +129,7 @@ lab_api GET /nodes/$FAKE_NODE/qemu/220/config 2> "$W/e2" >/dev/null
 grep -q 'pve.invalid' "$W/e2" && bad "curl error text hidden" || ok "curl error text (host name) hidden"
 fake_bin "$W" >/dev/null
 
-# accepted calls: the token travels by file descriptor, never in argv
+# llamadas aceptadas: el token viaja por descriptor de archivo, nunca en argv
 reset
 export FAKE_CURL_BODY='{"data":{"status":"stopped","exitstatus":"OK"}}'
 if lab_task_wait "${UP/:199:/:220:}" 5 >/dev/null 2>&1; then ok "lab_task_wait on a VMID 220 task"; else bad "lab_task_wait on a VMID 220 task"; fi
@@ -147,7 +147,7 @@ export FAKE_CURL_CODE=500 FAKE_CURL_BODY='{"data":null}'
 lab_api GET /nodes/$FAKE_NODE/qemu/220/config >/dev/null 2>&1 && bad "HTTP 500 returns non-zero" || ok "HTTP 500 returns non-zero"
 unset FAKE_CURL_CODE
 
-# --- an API error is never an empty success (lab readiness check, 2026-11-27) ---------------
+# --- un error de API nunca es un éxito vacío (verificación de disponibilidad del laboratorio) ---------------
 reset
 out=$(FAKE_CURL_CODE=500 lab_vm_status 249 2>/dev/null); rc=$?
 [ "$rc" != 0 ] && [ -z "$out" ] && ok "lab_vm_status: an API error (missing VMID) returns non-zero, prints nothing" ||
@@ -163,8 +163,8 @@ err=$( (set +o pipefail; FAKE_CURL_CODE=500 lab_require_tag 249) 2>&1 >/dev/null
 [ "$rc" != 0 ] && grep -q 'API error 500' <<<"$err" && ! grep -q 'has no' <<<"$err" &&
     ok "lab_require_tag: an API error is reported as such, not as a missing tag" || bad "lab_require_tag on an API error (rc $rc: $err)"
 
-# --- the read-only readiness GETs: snapshot list and storage content -------------------------
-# allowed: curl is reached with GET and the exact path
+# --- los GET de disponibilidad de solo lectura: lista de snapshots y contenido del almacenamiento -------------------------
+# permitido: se alcanza curl con GET y la ruta exacta
 allowed() { # NAME PATH
     reset
     if lab_api GET "$2" >/dev/null 2>&1 && grep -q "^curl .*-X GET .*/api2/json$2 " <(calls | sed 's/$/ /'); then ok "$1: allowed"
@@ -193,7 +193,7 @@ refused "GET storage content ?refused "GET storage content with a curl argument"
 unset FAKE_CURL_BODY
 
 reset
-# addresses built at run time: the T19.1b files carry no address literal (checked below)
+# direcciones construidas en tiempo de ejecución: los archivos del constructor no llevan direcciones literales (se verifica abajo)
 lo4=$(printf '%d.%d.%d.%d' 127 0 0 1)
 doc4=$(printf '%d.%d.%d.%d' 198 51 100 7)
 export FAKE_CURL_BODY='{"data":{"result":[{"name":"lo","ip-addresses":[{"ip-address-type":"ipv4","ip-address":"'$lo4'"}]},{"name":"eth0","ip-addresses":[{"ip-address-type":"ipv6","ip-address":"fe80::1"},{"ip-address-type":"ipv4","ip-address":"'$doc4'"}]}]}}'
@@ -210,10 +210,10 @@ lab_api GET /nodes/$FAKE_NODE/qemu/220/config > "$W/x.out" 2> "$W/x.err"
 set +x
 grep -q 'FAKE-SECRET-VALUE' "$W/x.err" && bad "xtrace shows the token" || ok "xtrace never shows the token"
 
-# no address literal in the T19.1b files (the box's grep, on the files this task owns); the test
-# files of lab/tests/ may name what is no lab address, the classes lab/tests/address_literals_test.sh
-# allows under lab/: loopback, the QEMU user network and the RFC 5737 documentation ranges.
-# Offenders are reported as file:line, never the address.
+# ninguna dirección literal en los archivos del constructor (el grep de la verificación, sobre los archivos de esta tarea); los archivos
+# de prueba de lab/tests/ pueden nombrar lo que no es una dirección de laboratorio, las clases que lab/tests/address_literals_test.sh
+# permite bajo lab/: loopback, la red de usuario de QEMU y los rangos de documentación RFC 5737.
+# Se reportan los infractores como archivo:línea, nunca la dirección.
 lit='([0-9]{1,3}\.){3}[0-9]{1,3}'
 nolab='^(127[.][0-9]+[.][0-9]+|10[.]0[.]2|192[.]0[.]2|198[.]51[.]100|203[.]0[.]113)[.][0-9]+$'
 hits=$({

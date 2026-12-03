@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# Stages 6 (repo) and 7 (seam) of lab/lib/from-zero-stages.sh run again on the work tree of an
-# earlier attempt (from-zero.sh --from-stage repo|seam after a failure): the published tree, the
-# aptly database and the chroots of that attempt are replaced, never built upon. Found by the
-# local stage 6-8 rehearsal: publish.sh refused TLANIA_FIRST_RELEASE=true on the old tree and
-# debootstrap failed ("tar failed") on the old chroot. debootstrap, chroot, mount, umount and
-# the repo/ scripts are fakes here; no network, no root.
+# Las etapas 6 (repo) y 7 (seam) de lab/lib/from-zero-stages.sh se ejecutan de nuevo sobre el árbol de trabajo de un
+# intento anterior (from-zero.sh --from-stage repo|seam tras un fallo): el árbol publicado, la
+# base de datos de aptly y los chroots de ese intento se reemplazan, nunca se construye sobre ellos. Se encontró en el
+# ensayo local de las etapas 6-8: publish.sh rechazó TLANIA_FIRST_RELEASE=true sobre el árbol antiguo y
+# debootstrap falló ("tar failed") sobre el chroot antiguo. debootstrap, chroot, mount, umount y
+# los scripts de repo/ son falsos aquí; sin red, sin root.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -20,12 +20,12 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 export FZ_WORK=$W/work FZ_SRC=$W/work/src FZ_RUN=$W/work/run FZ_DISTRO=$W/distro FZ_TAG=t1
 mkdir -p "$FZ_SRC/tlania-x/ci-out" "$FZ_RUN" "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$FZ_DISTRO/iso/lib" "$FZ_DISTRO/iso/preseed" "$W/bin"
-# the chroots read the rc snapshot pin and debian_sources from the real library
+# los chroots leen el pin del snapshot rc y debian_sources de la biblioteca real
 cp "$LAB_TOP/iso/lib/iso-build.sh" "$FZ_DISTRO/iso/lib/iso-build.sh"
 cp "$LAB_TOP/iso/preseed/debconf-product.cfg" "$FZ_DISTRO/iso/preseed/debconf-product.cfg"
 printf 'tlania-x\tt1\t%s\n' "$(printf 'a%.0s' {1..40})" > "$FZ_DISTRO/lab/rc-commits.tsv"
 echo tlania-x > "$FZ_DISTRO/repo/components.list"
-# the fakes keep the two refusals the real tools have on a used work tree
+# los falsos conservan los dos rechazos que tienen las herramientas reales sobre un árbol de trabajo usado
 cat > "$FZ_DISTRO/repo/collect.sh" <<'EOF'
 [ ! -e "$1" ] || [ -z "$(ls -A "$1")" ] || { echo "collect.sh: output directory is not empty" >&2; exit 1; }
 mkdir -p "$1" && touch "$1/tlania-x_1_all.deb"
@@ -41,7 +41,7 @@ t=$3
 [ ! -e "$t" ] || [ -z "$(ls -A "$t")" ] || { echo "E: Tried to extract package, but tar failed. Exit..."; exit 1; }
 mkdir -p "$t/etc/apt/sources.list.d" "$t/usr/sbin" "$t/proc" && touch "$t/etc/apt/sources.list"
 EOF
-# the install leaves the module pass of a chroot: SQL of FZ_SEAM_QUEUED queued for the first boot
+# la instalación deja la pasada de módulos de un chroot: SQL de FZ_SEAM_QUEUED en cola para el primer arranque
 cat > "$W/bin/chroot" <<'EOF'
 #!/bin/sh
 c=$1
@@ -61,7 +61,7 @@ printf '#!/bin/sh\nexit 0\n' > "$W/bin/mount"
 cp "$W/bin/mount" "$W/bin/umount"
 chmod +x "$W/bin"/*
 PATH=$W/bin:$PATH
-fz_lab_key() { # the real one makes an RSA key with gpg; the stages only read these files
+fz_lab_key() { # la real crea una llave RSA con gpg; las etapas solo leen estos archivos
     export GNUPGHOME=$W/gnupg
     mkdir -p "$GNUPGHOME"
     printf 'B%.0s' {1..40} > "$GNUPGHOME/subkey.fpr"
@@ -69,7 +69,7 @@ fz_lab_key() { # the real one makes an RSA key with gpg; the stages only read th
     echo key > "$FZ_RUN/lab-keyring.pgp"
 }
 
-# as from-zero.sh runs a stage: errexit only holds when the subshell is not tested by && or ||
+# como from-zero.sh ejecuta una etapa: errexit solo rige cuando el subshell no se prueba con && o ||
 run_stage() { (set -e; "fz_stage_$1") > "$W/$1.$2.log" 2>&1; }
 for stage in repo seam; do
     run_stage "$stage" 1; rc=$?
@@ -85,7 +85,7 @@ done
     ok "the second attempt starts from a new published tree and a new chroot" ||
     bad "files of the earlier attempt survived"
 
-# the reset never leaves the work tree
+# el reinicio nunca deja el árbol de trabajo
 mkdir -p "$W/outside"
 out=$(fz_fresh_dir "$W/outside" 2>&1); rc=$?
 [ "$rc" -ne 0 ] && [ -d "$W/outside" ] && [[ $out == *refusing* ]] && ok "fz_fresh_dir refuses a path outside FZ_WORK" ||

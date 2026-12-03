@@ -4,15 +4,15 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# lab/qemu-iso-stages.sh --tests-ref REF (T19.2/T19.3 readiness): the GUI suites (tlania-distro),
-# the real-server battery (tlaniaPBX) and the port knocking sample (tlania-security) can all be
-# taken from one explicit revision (the rc tag), given as --tests-ref or TLANIA_TESTS_REF; the
-# default stays the GUI suites at HEAD and the battery at debian13. Every run records one line
+# lab/qemu-iso-stages.sh --tests-ref REF (preparación de la batería): las suites GUI (tlania-distro),
+# la batería de servidor real (tlaniaPBX) y la muestra de port knocking (tlania-security) pueden tomarse todas
+# de una sola revisión explícita (la etiqueta rc), dada como --tests-ref o TLANIA_TESTS_REF; el
+# valor por omisión sigue siendo las suites GUI en HEAD y la batería en debian13. Cada ejecución registra una línea
 #   tests-ref REF tlania-distro SHA tlaniaPBX SHA tlania-security SHA|none
-# in DIR/stages.txt (REF is "gui=A,battery=B" when the two refs differ), written before the
-# guest is contacted; --print-sources prints that line and stops. Refs are resolved before any
-# guest contact: an unknown ref fails, a malformed one is a usage error. Uses three scratch git
-# repositories; the run-directory case uses --ssh-port 0, which ssh refuses without connecting.
+# en DIR/stages.txt (REF es "gui=A,battery=B" cuando las dos refs difieren), escrita antes de
+# contactar al invitado; --print-sources imprime esa línea y se detiene. Las refs se resuelven antes de cualquier
+# contacto con el invitado: una ref desconocida falla, una mal formada es un error de uso. Usa tres repositorios git
+# temporales; el caso del directorio de ejecución usa --ssh-port 0, que ssh rechaza sin conectarse.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -29,8 +29,8 @@ TAG=tlania-0.1.0-alpha.3-rc1
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
-# mkrepo DIR FILE...: a repository whose files say "rc" at TAG (annotated) and "head" afterwards;
-# a debian13 branch points at the tagged commit plus one more ("branch")
+# mkrepo DIR FILE...: un repositorio cuyos archivos dicen "rc" en TAG (anotada) y "head" después;
+# una rama debian13 apunta al commit etiquetado más uno más ("branch")
 mkrepo() {
     local r=$1 f; shift
     git init -q -b main "$r"
@@ -82,12 +82,12 @@ out=$(bash "$S" --print-sources --tests-ref "$TAG" --gui-ref HEAD 2>&1); rc=$?
 out=$(TLANIA_TESTS_REF=$TAG bash "$S" --print-sources --battery-ref debian13 2>&1); rc=$?
 [ "$rc" = 2 ] && ok "TLANIA_TESTS_REF with --battery-ref: usage error" || bad "TLANIA_TESTS_REF with --battery-ref (rc $rc: '$out')"
 bash "$S" --help 2>&1 | grep -q -- '--tests-ref' && ok "--help documents --tests-ref" || bad "--help documents --tests-ref"
-# the usage checks keep coming first: a copy outside any git repository still names the bad stage
+# las verificaciones de uso siguen yendo primero: una copia fuera de todo repositorio git aun así nombra la etapa incorrecta
 mkdir -p "$W/nogit"; cp "$S" "$W/nogit/s.sh"
 out=$(env -u TLANIA_DISTRO_REPO -u TLANIAPBX_REPO -u TLANIA_SECURITY_REPO bash "$W/nogit/s.sh" --stages bogus --ssh-port 1 --run-dir "$W/none" 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'unknown stage bogus' <<<"$out" && ok "usage checks run before the revisions are resolved" || bad "usage checks first (rc $rc: $out)"
 
-# --- a run directory: the sources and the line land before the guest is contacted ---------
+# --- un directorio de ejecución: las fuentes y la línea llegan antes de contactar al invitado ---------
 R=$W/run
 mkdir -p "$R/media"
 for f in id_ed25519 root.pw admin.pw mariadb.pw; do echo "x-$f" > "$R/$f"; done
