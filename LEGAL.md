@@ -1,31 +1,5 @@
 # Aviso legal de Tlania
 
-## English summary
-
-- **What Tlania is:** a free software PBX distribution derived from Issabel (itself derived from
-  Elastix), built on Debian 13. Modernization and Tlania distribution: Evert Daniel Romero Garrido.
-- **Licenses:** every component keeps its original license; nothing was relicensed. Issabel/Elastix
-  code is GPL-2.0-only and GPL-3.0-or-later (per file header), tlaniaPBX is GPL-2.0-or-later and
-  GPL-3.0-or-later (FreePBX 2.x lineage) with five AGPL-3.0 modules (callforward, sipsettings,
-  userman, iaxsettings, managersettings), Asterisk is GPL-2.0-only with the Asterisk linking and
-  protocols exception, new Tlania code is GPL-3.0-or-later. The license text of each repository is
-  in its `LICENSE`/`COPYING` file; every package states its licenses in `debian/copyright`.
-- **Removed before publication:** third-party code without a license that allows redistribution
-  with source (the Neon admin theme, the IRANSans font, GSAP, amCharts 4, jqueryTooltip.js) was
-  removed or replaced by free alternatives; the three FreePlay Music on-hold tracks, licensed for
-  use with Asterisk only, were removed.
-- **Trademarks:** Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
-  endorsed by the Debian project. Debian is a registered United States trademark of Software in the
-  Public Interest, Inc. Asterisk is a trademark of Sangoma US Inc. Issabel and Elastix belong to
-  their respective owners. Tlania is not affiliated with any of them.
-- **Source code:** every Tlania binary package has its source package (`.dsc` and tarballs) in the
-  same signed APT suite (`apt-get source <package>`), and the source of every Tlania component is in
-  its public Git repository. Debian packages keep Debian's own source offer; for the Debian binaries
-  included in the ISO, Tlania makes the written offer below.
-- **No warranty:** Tlania is provided "as is", without any warranty, as stated in the GNU GPL.
-
-El texto en español que sigue es el aviso completo.
-
 ## Qué es Tlania
 
 Tlania es una distribución de central telefónica (PBX) de software libre basada en Issabel, que a
