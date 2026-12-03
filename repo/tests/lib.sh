@@ -3,23 +3,23 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck shell=bash
-# Shared helpers of the repo/ tests (sourced, never executed).
+# Auxiliares compartidos de las pruebas de repo/ (se cargan con source, nunca se ejecutan).
 #
-# Every key made here is a throwaway key inside a mktemp -d GNUPGHOME outside the worktree;
-# the real Tlania key never takes part in a test (only its fingerprint is pinned elsewhere).
+# Toda llave creada aquí es una llave desechable dentro de un GNUPGHOME de mktemp -d fuera del worktree;
+# la llave real de Tlania nunca participa en una prueba (solo su huella está fijada en otro lugar).
 
 pass=0
 failed=0
 ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
 bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
 
-# check <description> <command...>: ok when the command exits 0
+# check <description> <command...>: ok cuando el comando sale con 0
 check() {
     local d=$1; shift
     if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d"; fi
 }
 
-# refuse <description> <command...>: ok when the command exits non-zero
+# refuse <description> <command...>: ok cuando el comando sale con código distinto de cero
 refuse() {
     local d=$1; shift
     if "$@" >/dev/null 2>&1; then bad "$d (exit 0)"; else ok "$d"; fi
@@ -30,19 +30,19 @@ summary() {
     [ "$failed" -eq 0 ]
 }
 
-# tree_sum <dir>: one checksum over every file (path + content) of a tree
+# tree_sum <dir>: una suma de verificación sobre cada archivo (ruta + contenido) de un árbol
 tree_sum() {
     (cd "$1" && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum) | sha256sum | cut -d' ' -f1
 }
 
-# The digest lines of docs/release/key-rotation.md: without them GnuPG signs with SHA-256.
+# Las líneas de digest de docs/release/key-rotation.md: sin ellas GnuPG firma con SHA-256.
 gpg_conf() {
     printf 'digest-algo SHA512\npersonal-digest-preferences SHA512\ncert-digest-algo SHA512\n' > "$1/gpg.conf"
 }
 
 # gen_key <gnupghome> <passfile> [subkey-expiry] [faked-epoch]
-# Throwaway RSA-4096 key shaped like the Tlania key: certify-only primary + signing subkey,
-# passphrase protected. Prints "<primary-fpr> <subkey-fpr>".
+# Llave RSA-4096 desechable con la forma de la llave de Tlania: primaria solo de certificación + subllave de firma,
+# protegida con frase de contraseña. Imprime "<primary-fpr> <subkey-fpr>".
 gen_key() {
     local home=$1 pass=$2 exp=${3:-2y} at=${4:-} faked=() pri sub
     install -d -m 700 "$home"
@@ -61,8 +61,8 @@ gen_key() {
 }
 
 # subkey_home <full-home> <passfile> <subkey-fpr> <new-home>
-# New GNUPGHOME holding only the secret signing subkey (primary is a stub, "sec#"), which is
-# what CI receives (export-secret-subkeys, docs/release/key-rotation.md).
+# Nuevo GNUPGHOME que contiene solo la subllave secreta de firma (la primaria es un stub, "sec#"), que es
+# lo que recibe CI (export-secret-subkeys, docs/release/key-rotation.md).
 subkey_home() {
     local full=$1 pass=$2 sub=$3 new=$4
     install -d -m 700 "$new"
@@ -72,8 +72,8 @@ subkey_home() {
         GNUPGHOME=$new gpg --batch -q --pinentry-mode loopback --passphrase-file "$pass" --import 2>/dev/null
 }
 
-# mk_fixture <outdir> <name> <version>: tiny native source package (Architecture: all),
-# built with dpkg-buildpackage (.deb, .dsc, .tar.xz, .buildinfo, .changes into <outdir>)
+# mk_fixture <outdir> <name> <version>: paquete fuente nativo diminuto (Architecture: all),
+# construido con dpkg-buildpackage (.deb, .dsc, .tar.xz, .buildinfo, .changes en <outdir>)
 mk_fixture() {
     local out=$1 name=$2 ver=$3 b
     b=$(mktemp -d)
@@ -107,8 +107,8 @@ EOF
 }
 
 # apt_env <dir> <uri> <keyring> [suite] [deb-src: yes|no]
-# Private apt state (no root): writes <dir>/apt.conf and <dir>/sources.list.d/tlania.sources;
-# run apt with APT_CONFIG=<dir>/apt.conf afterwards.
+# Estado privado de apt (sin root): escribe <dir>/apt.conf y <dir>/sources.list.d/tlania.sources;
+# después ejecute apt con APT_CONFIG=<dir>/apt.conf.
 apt_env() {
     local d=$1 uri=$2 key=$3 suite=${4:-tlania-13-testing} src=${5:-no}
     mkdir -p "$d/lists/partial" "$d/cache/archives/partial" "$d/sources.list.d" "$d/empty"
@@ -143,8 +143,8 @@ Signed-By: $key
 EOF
 }
 
-# apt_update <dir>: apt-get update in the private state; output in <dir>/update.log.
-# Exit 0 only when apt exits 0 and prints no W:/E: line.
+# apt_update <dir>: apt-get update en el estado privado; salida en <dir>/update.log.
+# Sale con 0 solo cuando apt sale con 0 y no imprime ninguna línea W:/E:.
 apt_update() {
     rm -rf "$1/lists" && mkdir -p "$1/lists/partial"
     APT_CONFIG=$1/apt.conf apt-get update > "$1/update.log" 2>&1 || return 1
@@ -152,10 +152,10 @@ apt_update() {
 }
 
 # tree_checks <tree> <keyring> <primary-fpr> <testing-snapshot> [other-keyring]
-# Checks of a published tree that hold for any release (publish_test.sh on its fixture tree,
-# tree_check.sh on the tree of a release run): Release fields, SHA-512 signatures accepted by
-# gpgv/sqv with the public keyring only (and refused with another key), every binary with its
-# source at the same version, the signed tlania-13 suite, the root files and the manifests.
+# Verificaciones de un árbol publicado válidas para cualquier release (publish_test.sh sobre su árbol de fixture,
+# tree_check.sh sobre el árbol de una ejecución de release): campos de Release, firmas SHA-512 aceptadas por
+# gpgv/sqv solo con el llavero público (y rechazadas con otra llave), cada binario con su
+# fuente en la misma versión, la suite tlania-13 firmada, los archivos raíz y los manifiestos.
 tree_checks() {
     local R=$1 key=$2 pri=$3 snap=$4 other=${5:-} T S13 l f algos orph fp
     T=$R/debian/dists/tlania-13-testing
@@ -164,12 +164,12 @@ tree_checks() {
              'Components: main' 'Architectures: amd64' 'SHA512:'; do
         check "testing Release has '$l'" grep -qx "$l" "$T/Release"
     done
-    # aptly 1.6.1 lists Architecture: all packages inside binary-amd64/Packages (no binary-all)
+    # aptly 1.6.1 lista los paquetes Architecture: all dentro de binary-amd64/Packages (sin binary-all)
     check "Architecture: all packages are listed in binary-amd64/Packages" grep -qx 'Architecture: all' "$T/main/binary-amd64/Packages"
     if [ ! -e "$T/main/binary-all" ]; then ok "no separate binary-all index"; else bad "no separate binary-all index"; fi
     for f in InRelease Release.gpg; do
         check "$f exists" test -s "$T/$f"
-        # clearsigned input: list the packets of the signature block only
+        # entrada con firma en claro: se listan solo los paquetes del bloque de firma
         algos=$(sed -n '/^-----BEGIN PGP SIGNATURE-----$/,/^-----END PGP SIGNATURE-----$/p' "$T/$f" |
                 gpg --list-packets 2>/dev/null | grep -o 'digest algo [0-9]*' | sort -u)
         if [ "$algos" = "digest algo 10" ]; then ok "$f signature is SHA-512 (digest algo 10)"
@@ -181,7 +181,7 @@ tree_checks() {
     f=$(mktemp)
     rm -f "$f"
     check "sqv accepts InRelease" sqv --keyring "$key" --cleartext --output "$f" "$T/InRelease"
-    # the newline that ends the cleartext is not part of the signed text
+    # el salto de línea que termina el texto en claro no forma parte del texto firmado
     check "InRelease signs exactly Release" cmp -s <(cat "$f"; echo) "$T/Release"
     rm -f "$f"
     check "sqv accepts Release.gpg" sqv --keyring "$key" --signature-file "$T/Release.gpg" "$T/Release"
@@ -191,7 +191,7 @@ tree_checks() {
     fi
     check "Sources lists at least one .dsc" grep -qE '\.dsc$' "$T/main/source/Sources"
 
-    # every binary has its source at the same version (port of "SRPM for every binary", T16.5)
+    # cada binario tiene su fuente en la misma versión (equivalente a "SRPM por cada binario")
     orph=0
     while IFS=$'\t' read -r src ver; do
         awk -v p="$src" -v v="$ver" 'BEGIN{RS=""} index($0, "\nVersion: " v "\n") && index($0, "Package: " p "\n") == 1 {f=1} END{exit !f}' \
@@ -199,13 +199,13 @@ tree_checks() {
     done < <(awk 'BEGIN{RS=""; FS="\n"} {p=""; v=""; s=""; for (i=1;i<=NF;i++) {if ($i ~ /^Package: /) p=substr($i,10); if ($i ~ /^Version: /) v=substr($i,10); if ($i ~ /^Source: /) s=substr($i,9)} if (s == "") s=p; split(s, a, " "); if (a[2] != "") v=substr(a[2],2,length(a[2])-2); print a[1] "\t" v}' "$T/main/binary-amd64/Packages")
     if [ "$orph" -eq 0 ]; then ok "every binary in Packages has its source in Sources (0 orphans)"; else bad "$orph binaries without source"; fi
 
-    # tlania-13 (stable) exists as a signed suite, so the disabled stanza is valid
+    # tlania-13 (estable) existe como suite firmada, de modo que el stanza deshabilitado es válido
     check "tlania-13 is published" test -s "$S13/InRelease"
     check "tlania-13 Release has 'Suite: tlania-13'" grep -qx 'Suite: tlania-13' "$S13/Release"
     check "tlania-13 Release has 'Origin: Tlania'" grep -qx 'Origin: Tlania' "$S13/Release"
     check "tlania-13 InRelease verifies" gpgv --keyring "$key" "$S13/InRelease"
 
-    # files at the root of the published tree
+    # archivos en la raíz del árbol publicado
     check "index.html exists" test -s "$R/index.html"
     fp=$(echo "$pri" | sed -E 's/(.{4})/\1 /g; s/ $//')
     check "index.html shows the primary fingerprint" grep -qF "$fp" "$R/index.html"

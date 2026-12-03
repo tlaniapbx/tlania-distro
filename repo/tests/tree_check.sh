@@ -3,10 +3,10 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# tree_check.sh: the tree-level checks of publish_test.sh (lib.sh: tree_checks) on a published
-# tree made elsewhere, e.g. the "tlania-repo-tree" artifact of a release run (T16.3 Verify).
+# tree_check.sh: las verificaciones a nivel de árbol de publish_test.sh (lib.sh: tree_checks) sobre un árbol
+# publicado hecho en otro lugar, p. ej. el artefacto "tlania-repo-tree" de una ejecución de release.
 #   bash repo/tests/tree_check.sh <tree> <public-keyring> <primary-fpr> <testing-snapshot> [other-keyring]
-# Needs gpg, gpgv and sqv (tlania/deb-build:13).
+# Necesita gpg, gpgv y sqv (tlania/deb-build:13).
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=repo/tests/lib.sh
