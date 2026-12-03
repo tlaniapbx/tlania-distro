@@ -3,18 +3,18 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Test of the .deb package gate no_issabel_deb.sh (T15.6).
-#   fixture mode: the committed captures fixtures/deb/text/{clean,planted} (no dpkg-deb needed)
-#   live mode:    builds fixtures/deb/pkg into a .deb at test time, then plants one old name at a
-#                 time (package name, path, maintainer script, control field, relation fields; the
-#                 exempt tool and gate names never hide another old name on the same line) and
-#                 checks that only the planted section reports it; --capture of the built clean and
-#                 fully planted packages must equal the committed captures.
-# The REUSE sidecars (<file>.license) beside the fixture files license those files in the
-# repository; they are neither package content nor captured text, so the package is built
-# without them and the comparison with the committed captures leaves them out.
-# Usage: bash no_issabel_deb_test.sh   (needs dpkg-deb; NO_ISSABEL_DEB_FIXTURE_ONLY=1 runs only the
-#        fixture part, for hosts without dpkg). Exit 0 pass, 1 failure, 2 setup error.
+# Prueba de la compuerta de paquetes .deb no_issabel_deb.sh.
+#   modo fixture: las capturas versionadas fixtures/deb/text/{clean,planted} (no necesita dpkg-deb)
+#   modo en vivo: construye fixtures/deb/pkg en un .deb al momento de la prueba, luego introduce un nombre antiguo a la
+#                 vez (nombre de paquete, ruta, script de mantenedor, campo de control, campos de relación;
+#                 los nombres exentos de herramienta y de compuerta nunca ocultan otro nombre antiguo en la misma línea) y
+#                 verifica que solo la sección introducida lo reporte; --capture de los paquetes construidos limpio y
+#                 totalmente alterado debe ser igual a las capturas versionadas.
+# Los sidecars REUSE (<file>.license) junto a los archivos de fixture licencian esos archivos en el
+# repositorio; no son contenido del paquete ni texto capturado, así que el paquete se construye
+# sin ellos y la comparación con las capturas versionadas los deja fuera.
+# Uso: bash no_issabel_deb_test.sh   (necesita dpkg-deb; NO_ISSABEL_DEB_FIXTURE_ONLY=1 ejecuta solo la
+#        parte de fixture, para hosts sin dpkg). Sale con 0 si pasa, 1 ante un fallo, 2 ante un error de preparación.
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 gate=$here/no_issabel_deb.sh
@@ -22,13 +22,13 @@ fx=$here/fixtures/deb
 fail=0
 ok()  { echo "ok   $*"; }
 bad() { echo "FAIL $*"; fail=1; }
-old=issa; old=${old}bel    # the word the gate forbids, planted at test time only
+old=issa; old=${old}bel    # la palabra que la compuerta prohíbe, introducida solo al momento de la prueba
 work=$(mktemp -d) || exit 2
 trap 'rm -rf "$work"' EXIT
 
 run() { out=$(NO_ISSABEL_SHOW=50 bash "$gate" "$@" 2>&1); rc=$?; }
-hits() { grep -c "\\[$1\\]" <<<"$out"; }    # report lines of one section
-expect() {    # $1 label, $2 rc, then section=count...; any section not named must have 0 hits
+hits() { grep -c "\\[$1\\]" <<<"$out"; }    # líneas de reporte de una sección
+expect() {    # $1 etiqueta, $2 rc, luego section=cuenta...; toda sección no nombrada debe tener 0 hallazgos
     local label=$1 want_rc=$2 s n w; shift 2
     [ "$rc" = "$want_rc" ] || { bad "$label: exit $rc, want $want_rc"; printf '%s\n' "$out"; return; }
     for s in name files scripts requires provides header; do
@@ -39,7 +39,7 @@ expect() {    # $1 label, $2 rc, then section=count...; any section not named mu
     ok "$label"
 }
 
-# --- fixture mode ---
+# --- modo fixture ---
 run --fixture "$fx/text/clean"; expect "fixture clean: old names the gate keeps give no hit" 0
 run --fixture "$fx/text/planted"
 expect "fixture planted: every planted section reports" 1 name=1 files=3 scripts=2 requires=1 provides=1 header=1
@@ -56,8 +56,8 @@ if [ "${NO_ISSABEL_DEB_FIXTURE_ONLY:-}" = 1 ]; then
 fi
 command -v dpkg-deb >/dev/null || { echo "no_issabel_deb_test: dpkg-deb not found (set NO_ISSABEL_DEB_FIXTURE_ONLY=1 to run the fixture part only)" >&2; exit 2; }
 
-# --- live mode: build the fixture package, plant one old name at a time ---
-plant() {    # $1 tree, $2 plant name
+# --- modo en vivo: se construye el paquete de fixture, se introduce un nombre antiguo a la vez ---
+plant() {    # $1 árbol, $2 nombre introducido
     local t=$1 c
     c=$t/DEBIAN/control
     case $2 in
@@ -71,7 +71,7 @@ plant() {    # $1 tree, $2 plant name
         provides) sed -i "s/^Provides: \(.*\)/Provides: \1, tlania-$old-compat/" "$c" ;;
     esac
 }
-build() {    # $1 output .deb, $2... plants
+build() {    # $1 .deb de salida, $2... nombres introducidos
     local deb=$1 t; shift
     t=$work/tree.$$.$RANDOM; cp -a "$fx/pkg" "$t"
     find "$t" -type f -name '*.license' -delete
