@@ -4,8 +4,8 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # bash -c programs expand their own arguments; literal $ in fixtures
-# Self-test of lab/qemu-migrate.sh, lab/lib/migrate.sh and tests/migration/guitest_guard.sh
-# (T19.5): local files only, no guest, no network, no QEMU.
+# Autoprueba de lab/qemu-migrate.sh, lab/lib/migrate.sh y tests/migration/guitest_guard.sh:
+# solo archivos locales, sin invitado, sin red, sin QEMU.
 set -u
 LC_ALL=C; export LC_ALL
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +18,7 @@ ok() { echo "PASS: $1"; pass=$((pass + 1)); }
 ko() { echo "FAIL: $1"; fail=$((fail + 1)); }
 t() { local n=$1; shift; if "$@"; then ok "$n"; else ko "$n"; fi; }
 
-# a synthetic format-1 export
+# una exportación sintética de formato 1
 mkexp() { # DIR
     mkdir -p "$1/mariadb" "$1/files" "$1/sqlite"
     cat > "$1/mariadb/asterisk.sql" << 'EOF'
@@ -63,15 +63,15 @@ t "guard_verdict: 0 collisions PASS" bash -c '. "$1"; t195_guard_verdict "$2" 0 
 t "guard_verdict: a collision FAILs and names it" bash -c '. "$1"; t195_guard_verdict "$2" 1 | grep -q "^FAIL guitest-guard: 1 .*extensions 7901"' _ "$repo/lab/lib/migrate.sh" "$W/g1"
 t "guard_verdict: guard not run FAILs" bash -c '. "$1"; t195_guard_verdict /nonexistent 0 | grep -q "^FAIL guitest-guard: not run"' _ "$repo/lab/lib/migrate.sh"
 
-# the R9-R16 battery runs: 05:ivr must filter stage 05 to the IVR scenario (T05=ivr), mail and
-# portknock filter stage 11 (T11); rehearse.sh's "*:*:*" case swallowed "05:ivr:" (full stage 05)
+# las baterías R9-R16 se ejecutan: 05:ivr debe filtrar la etapa 05 al escenario IVR (T05=ivr), mail y
+# portknock filtran la etapa 11 (T11); el caso "*:*:*" de rehearse.sh absorbía "05:ivr:" (etapa 05 completa)
 t "battery_runs: 05:ivr is stage 05 with T05=ivr" test "$(t195_battery_runs | grep '^05:ivr ')" = "05:ivr 05 ivr -"
 t "battery_runs: mail is stage 11 with T11=mail" test "$(t195_battery_runs | grep '^mail ')" = "mail 11 - mail"
 t "battery_runs: portknock is stage 11 with T11=xmpp_pk" test "$(t195_battery_runs | grep '^portknock ')" = "portknock 11 - xmpp_pk"
 t "battery_runs: 02 03 11 unfiltered, in order" test "$(t195_battery_runs | awk '{print $1}' | tr '\n' ' ')" = "02 03 05:ivr mail portknock 11 "
 
-# the SIPp stop between the two batteries: kills a battery SIPp and nothing else, and its own
-# shell (whose command line holds the pattern) survives to report rc 0
+# la detención de SIPp entre las dos baterías: mata el SIPp de una batería y nada más, y su propio
+# shell (cuya línea de comandos contiene el patrón) sobrevive para reportar rc 0
 SD=$W/t45; mkdir -p "$SD"
 bash -c 'exec -a "$0/sipp-3.7.3/sipp -aa -sf uas_media.xml -p 27020" sleep 300' "$SD" &
 spid=$!
@@ -83,7 +83,7 @@ t "sipp_stop: the battery SIPp is stopped" sh -c '! kill -0 "$1" 2>/dev/null' _ 
 t "sipp_stop: another process is left alone" kill -0 "$opid"
 kill "$opid" "$spid" 2> /dev/null; wait 2> /dev/null
 
-# guitest_guard.sh on a fake root (sqlite3 real, MariaDB client stubbed)
+# guitest_guard.sh sobre una raíz falsa (sqlite3 real, cliente MariaDB sustituto)
 if command -v sqlite3 > /dev/null; then
     R=$W/root; mkdir -p "$R/var/www/db" "$R/etc/asterisk"
     printf 'mysqlrootpwd=s3cret\n' > "$R/etc/tlania.conf"
@@ -91,7 +91,7 @@ if command -v sqlite3 > /dev/null; then
     sqlite3 "$R/var/www/db/iptables.db" "CREATE TABLE port(name,comment); INSERT INTO port VALUES('GUITEST9','GUITEST')"
     cat > "$W/mariadb" << 'EOF'
 #!/bin/bash
-# stub: argv must not carry the password; answers from STUB_<db> files
+# sustituto: argv no debe llevar la contraseña; responde desde archivos STUB_<db>
 [ "$MYSQL_PWD" = s3cret ] || { echo "no password" >&2; exit 1; }
 case "$*" in *s3cret*) echo "password in argv" >&2; exit 1 ;; esac
 tbl=$(printf '%s' "$6" | sed -n 's/.* FROM \([a-z_]*\).*/\1/p'); f=$STUB_DIR/$4.$tbl; [ -f "$f" ] && cat "$f"; exit 0
@@ -119,7 +119,7 @@ else
     echo "SKIP: guitest_guard.sh tests (no sqlite3)"
 fi
 
-# the runner: usage and the dry run (no ssh, no QEMU)
+# el ejecutor: uso y la ejecución en seco (sin ssh, sin QEMU)
 Q=$repo/lab/qemu-migrate.sh
 REH=$W/reh; mkdir -p "$REH/snap-src"; cp -a "$E" "$REH/export"
 printf 'IVR_SOUND=migtest-ivr\n' > "$REH/expected.env"; printf 'GUI_ADMIN_PASSWORD=x\n' > "$REH/secrets.env"; echo 'source_unchanged: PASS' > "$REH/unchanged.txt"
@@ -132,12 +132,12 @@ out=$(PATH="$W/bin:$PATH" "$Q" --dry-run --run-dir "$W/run" --iso /dev/null --re
 t "runner: --dry-run rc 0" test "$rc" = 0
 t "runner: --dry-run lists every step" sh -c 'for w in "check the identity" "qemu-iso-install.sh" "snapshot -c installed" "rehearse.sh" "guitest_guard.sh" "02 03 05 06 11 10" "t195-summary.txt"; do printf "%s\n" "$1" | grep -qF "$w" || exit 1; done' _ "$out"
 t "runner: --dry-run runs the import stages of rehearse.sh only on the target" sh -c 'printf "%s\n" "$1" | grep -q "^DRY \[target as root\] tlania-import --dry-run" && ! printf "%s\n" "$1" | grep -q "^DRY \[source"' _ "$out"
-# the T19.5 battery is its own step and starts only after every SIPp the rehearsal battery left
-# running is stopped (uas_start UAS keep 2702x-2707x bound for 1200 s: stage 02 REG rc 254)
+# la batería GUITEST es un paso propio y comienza solo después de detener todo SIPp que la batería del ensayo dejó
+# en ejecución (los UAS de uas_start 2702x-2707x siguen enlazados 1200 s: etapa 02 REG rc 254)
 t "runner: t195-battery is a default step after battery" sh -c 'printf "%s\n" "$1" | grep -n "step " | awk "{print \$NF}" | tr "\n" " " | grep -q "battery t195-battery report"' _ "$out"
 t "runner: the battery SIPp are stopped before the T19.5 battery" sh -c 'a=$(printf "%s\n" "$1" | grep -n "stop every SIPp of the battery" | cut -d: -f1 | head -n1); b=$(printf "%s\n" "$1" | grep -n "02 03 05 06 11 10" | cut -d: -f1 | tail -n1); [ -n "$a" ] && [ -n "$b" ] && [ "$a" -le "$b" ]' _ "$out"
-# stage 10 counts AppArmor denials and failed units since the stage 00 start mark: without 00 it
-# fails with "no start mark ... run stage 00 first"
+# la etapa 10 cuenta denegaciones de AppArmor y unidades fallidas desde la marca de inicio de la etapa 00: sin 00
+# falla con "no start mark ... run stage 00 first"
 t "runner: the T19.5 battery starts with stage 00 (window of stage 10)" sh -c 'printf "%s\n" "$1" | grep -qF -- "--battery '"'"'00 02 03 05 06 11 10'"'"'"' _ "$out"
 t "runner: --dry-run starts no ssh, sshpass or QEMU" test ! -e "$W/called"
 t "runner: --dry-run writes nothing" test ! -e "$W/run"

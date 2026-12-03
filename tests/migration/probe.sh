@@ -3,22 +3,22 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# probe.sh: facts for the R1-R18 assertions of T18.5, collected on one host as root. On the
-# source (after load_source.sh) its output becomes expected.env; on the target (after the
-# import) it becomes facts.env; assert_import.sh compares them. Read-only: it writes only OUT.
+# probe.sh: hechos para las aserciones R1-R18 de la validación de la importación, recopilados en un host como root. En el
+# origen (tras load_source.sh) su salida se convierte en expected.env; en el destino (tras la
+# importación) se convierte en facts.env; assert_import.sh los compara. Solo lectura: escribe únicamente OUT.
 #
 #   probe.sh --out OUT.env [--params PARAMS.env] [--secrets SECRETS.env] [--root R]
-#     --params   non-secret parameters (expected.env of load_source.sh): FW_RULE_PORT,
+#     --params   parámetros no secretos (expected.env de load_source.sh): FW_RULE_PORT,
 #                FW_WHITELIST_IP, F2B_IGNOREIP, GUI_USER2, GUI_USER2_ALLOWED_MENU,
 #                GUI_USER2_FORBIDDEN_MENU
-#     --secrets  0600 file: GUI_ADMIN_PASSWORD, GUI_USER2_PASSWORD (used for the GUI logins of R7;
-#                never printed; the probe writes them only to 0600 files under a mktemp directory)
+#     --secrets  archivo 0600: GUI_ADMIN_PASSWORD, GUI_USER2_PASSWORD (usados para los inicios de sesión de la GUI de R7;
+#                nunca se imprimen; la sonda los escribe solo en archivos 0600 bajo un directorio mktemp)
 #
-# Facts (KEY=VALUE, one per line, no secret): users devices trunks queues queue_members ivrs
+# Hechos (KEY=VALUE, uno por línea, sin secretos): users devices trunks queues queue_members ivrs
 # announcements incoming cdr_rows cdr_min cdr_max settings_table settings_rows astdb_keys
 # failed_units apparmor_denied network_sha tls_served_sha256 tls_file_sha256 nft_rule_port
 # nft_whitelist f2b_ignoreip name_scan_rc gui_admin_login gui_user2_login gui_user2_menus.
-# A fact that cannot be read is written as "unknown".
+# Un hecho que no puede leerse se escribe como "unknown".
 set -u
 LC_ALL=C; export LC_ALL
 umask 077
@@ -52,7 +52,7 @@ cnf_text() {
     printf '[client]\nuser=root\n'
     [ -z "$DBPW" ] || printf 'password="%s"\n' "$p"
 }
-q() { # db sql -> first value or empty
+q() { # db sql -> primer valor o vacío
     [ -n "$DBCLIENT" ] || return 1
     printf '%s\n' "$2" | "$DBCLIENT" --defaults-extra-file=/dev/fd/3 -N -B "$1" 3< <(cnf_text) 2> /dev/null | head -1
 }
@@ -71,7 +71,7 @@ st=$(q asterisk "SELECT table_name FROM information_schema.tables WHERE table_sc
 fact settings_table "$st"
 fact settings_rows "$([ -n "$st" ] && q asterisk "SELECT COUNT(*) FROM \`$st\`")"
 
-# ---------------------------------------------------------------- astdb, units, network ----
+# ---------------------------------------------------------------- astdb, unidades, red ----
 ad=$R/var/lib/asterisk/astdb.sqlite3
 fact astdb_keys "$([ -f "$ad" ] && command -v sqlite3 > /dev/null && sqlite3 "$ad" 'select count(*) from astdb;' 2> /dev/null)"
 fact failed_units "$(command -v systemctl > /dev/null && systemctl --failed --no-legend --plain 2> /dev/null | grep -c .)"
@@ -114,12 +114,12 @@ else
     fact f2b_ignoreip
 fi
 
-# ---------------------------------------------------------------- name migration (T18.4) ---
+# ---------------------------------------------------------------- migración de nombres ---
 nm=$R/usr/share/tlania/migration/tlania-name-migration
 if [ -x "$nm" ] && [ -n "$DBPW" ]; then
     printf '%s\n' "$DBPW" > "$tmp/dbpw"
-    # only the files that exist: meet.db appears on first use of the meet module, and a missing
-    # --sqlite file is a setup error (exit 2) of the tool, not a scan result (FX-32)
+    # solo los archivos que existen: meet.db aparece en el primer uso del módulo meet, y un
+    # --sqlite faltante es un error de configuración (exit 2) de la herramienta, no un resultado del escaneo
     sq=()
     for f in settings.db menu.db acl.db meet.db; do [ -f "$R/var/www/db/$f" ] && sq+=(--sqlite "$R/var/www/db/$f"); done
     "$nm" --scan --mariadb asterisk --password-file "$tmp/dbpw" "${sq[@]}" > "$tmp/scan" 2>&1
@@ -128,7 +128,7 @@ else
     fact name_scan_rc
 fi
 
-# ---------------------------------------------------------------- GUI logins (R7) ----------
+# ---------------------------------------------------------------- inicios de sesión de la GUI (R7) ----------
 login() { # user password_file jar -> ok|fail
     curl -sk -c "$3" -b "$3" -o /dev/null https://127.0.0.1/index.php || { echo fail; return; }
     curl -sk -c "$3" -b "$3" -o "$3.html" --data-urlencode "input_user=$1" --data-urlencode "input_pass@$2" \
