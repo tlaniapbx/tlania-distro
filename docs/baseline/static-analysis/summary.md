@@ -1,34 +1,29 @@
-# Static analysis baseline (pre-rename, T4.10)
+# Línea base del análisis estático (antes del renombre)
 
-Taken 2026-11-21 on the 19 component repos at their `main` HEAD (`raw/heads.txt`), as the pre-rename
-baseline T6.9 compares against. Each repo was snapshotted with `git archive HEAD` into a scratch
-directory outside every repo; the scripts that produced everything here are in `scripts/`
-(`prep.sh` snapshot and file lists, `in-container.sh` php -l and ShellCheck, `aggregate.py` counts).
+Tomada el 2026-11-21 sobre los 19 repositorios de componentes en su `main` HEAD (`raw/heads.txt`), como línea base previa al renombre con la que se compara después. Cada repositorio se copió con `git archive HEAD` a un directorio temporal fuera de todos los repositorios; los scripts que produjeron todo lo de aquí están en `scripts/` (`prep.sh`, copia y listas de archivos; `in-container.sh`, php -l y ShellCheck; `aggregate.py`, conteos).
 
-## Tools and scope
+## Herramientas y alcance
 
-| Check | How | Scope |
+| Verificación | Cómo | Alcance |
 |---|---|---|
-| `php -l` 8.3 | `almalinux:10`, AppStream `php-cli` = PHP 8.3.36, `php -n -l` per file | every tracked `*.php` |
-| `php -l` 8.5 | `almalinux:10` + Remi `php:remi-8.5` = PHP 8.5.13 | same files |
-| PHPCompatibility | `PBX/tools/phpcs` (PHPCompatibility 10.0.0-alpha2), `--standard=phpcs.xml --report=summary`, testVersion 8.3-8.4 (the xml) and `--runtime-set testVersion 8.3-8.5` | whole repo snapshot, the xml's excludes (`build/2.5`, `build/4.0`, `vendor`, `libs/smarty`, `libs/tcpdf`) |
-| ShellCheck | 0.10.0 from EPEL 10, `-f json1 -S style` | tracked `*.sh` and files whose shebang is `sh`/`bash` |
-| gitleaks | 8.30.1, `gitleaks git <repo> --config <repo>/.gitleaks.toml --redact` | full git history of each repo |
-| PHPStan | **not run**: not installed on the machine nor in the images, and composer packages are not installed globally for this task | — |
+| `php -l` 8.3 | `almalinux:10`, `php-cli` de AppStream = PHP 8.3.36, `php -n -l` por archivo | cada `*.php` versionado |
+| `php -l` 8.5 | `almalinux:10` + Remi `php:remi-8.5` = PHP 8.5.13 | los mismos archivos |
+| PHPCompatibility | `PBX/tools/phpcs` (PHPCompatibility 10.0.0-alpha2), `--standard=phpcs.xml --report=summary`, testVersion 8.3-8.4 (el xml) y `--runtime-set testVersion 8.3-8.5` | copia completa del repositorio, con las exclusiones del xml (`build/2.5`, `build/4.0`, `vendor`, `libs/smarty`, `libs/tcpdf`) |
+| ShellCheck | 0.10.0 de EPEL 10, `-f json1 -S style` | los `*.sh` versionados y los archivos cuyo shebang es `sh`/`bash` |
+| gitleaks | 8.30.1, `gitleaks git <repo> --config <repo>/.gitleaks.toml --redact` | historial completo de git de cada repositorio |
+| PHPStan | **no se ejecutó**: no está instalado en la máquina ni en las imágenes, y los paquetes de composer no se instalan globalmente para esta tarea | — |
 
-Excluded from `php -l` and ShellCheck: `build/` (legacy spec trees) and vendored third-party code
-(`vendor/`, `node_modules/`, `pear/`, `tcpdf/`, `smarty/`, `phpqrcode/`). File counts: `raw/file-counts.txt`.
+Se excluyen de `php -l` y de ShellCheck: `build/` (árboles de specs heredados) y el código de terceros incluido (`vendor/`, `node_modules/`, `pear/`, `tcpdf/`, `smarty/`, `phpqrcode/`). Conteos de archivos: `raw/file-counts.txt`.
 
-## Results
+## Resultados
 
-Columns: PHP files linted; php -l errors (8.3, 8.5); PHPCompatibility errors / warnings for 8.3-8.4
-and 8.3-8.5; shell files; ShellCheck findings by severity; gitleaks exit code (0 = no leak).
+Columnas: archivos PHP revisados; errores de php -l (8.3, 8.5); errores / advertencias de PHPCompatibility para 8.3-8.4 y 8.3-8.5; archivos de shell; hallazgos de ShellCheck por severidad; código de salida de gitleaks (0 = sin fugas).
 
-| Repo | HEAD | PHP | lint 8.3 | lint 8.5 | PHPCompat 8.3-8.4 E / W | PHPCompat 8.3-8.5 E / W | sh | SC error | SC warning | SC info | SC style | gitleaks |
+| Repositorio | HEAD | PHP | lint 8.3 | lint 8.5 | PHPCompat 8.3-8.4 E / A | PHPCompat 8.3-8.5 E / A | sh | SC error | SC warning | SC info | SC style | gitleaks |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | tlania-framework | `25b4a85c7` | 168 | 0 | 0 | 31 / 22 | 31 / 32 | 18 | 2 | 21 | 64 | 37 | 0 |
 | tlania-firstboot | `7d85b565a` | 1 | 0 | 0 | 0 / 0 | 0 / 0 | 8 | 0 | 5 | 81 | 3 | 0 |
-| tlania-config_helpers | `15f000fba` | 0 | 0 | 0 | 0 / 0 (no PHP) | 0 / 0 | 5 | 2 | 4 | 24 | 1 | 0 |
+| tlania-config_helpers | `15f000fba` | 0 | 0 | 0 | 0 / 0 (sin PHP) | 0 / 0 | 5 | 2 | 4 | 24 | 1 | 0 |
 | tlaniaPBX | `f07905d75` | 610 | 0 | 0 | 1 / 20 | 1 / 22 | 44 | 4 | 190 | 738 | 29 | 0 |
 | tlania-pbx | `9f6c63490` | 41 | 0 | 0 | 0 / 5 | 0 / 11 | 4 | 0 | 0 | 4 | 0 | 0 |
 | tlania-system | `f11038102` | 68 | 0 | 0 | 0 / 0 | 0 / 0 | 8 | 5 | 48 | 148 | 0 | 0 |
@@ -40,55 +35,52 @@ and 8.3-8.5; shell files; ShellCheck findings by severity; gitleaks exit code (0
 | tlania-my_extension | `75c63454f` | 9 | 0 | 0 | 0 / 0 | 0 / 0 | 3 | 0 | 1 | 9 | 0 | 0 |
 | tlania-extras | `3d73adef1` | 6 | 0 | 0 | 0 / 0 | 0 / 0 | 3 | 0 | 1 | 7 | 0 | 0 |
 | tlania-storage | `92373ec35` | 4 | 0 | 0 | 0 / 0 | 0 / 0 | 6 | 0 | 6 | 31 | 0 | 0 |
-| tlania-geoip | `f6ac3df51` | 0 | 0 | 0 | 0 / 0 (no PHP) | 0 / 0 | 9 | 0 | 5 | 11 | 3 | 0 |
-| tlania-packetbl | `f4cc1618e` | 0 | 0 | 0 | 0 / 0 (no PHP) | 0 / 0 | 10 | 1 | 284 | 436 | 243 | 0 |
-| tlania-portknock | `a94f07c8d` | 0 | 0 | 0 | 0 / 0 (no PHP) | 0 / 0 | 4 | 0 | 0 | 7 | 0 | 0 |
+| tlania-geoip | `f6ac3df51` | 0 | 0 | 0 | 0 / 0 (sin PHP) | 0 / 0 | 9 | 0 | 5 | 11 | 3 | 0 |
+| tlania-packetbl | `f4cc1618e` | 0 | 0 | 0 | 0 / 0 (sin PHP) | 0 / 0 | 10 | 1 | 284 | 436 | 243 | 0 |
+| tlania-portknock | `a94f07c8d` | 0 | 0 | 0 | 0 / 0 (sin PHP) | 0 / 0 | 4 | 0 | 0 | 7 | 0 | 0 |
 | tlania-prosody-auth | `fc3efc563` | 1 | 0 | 0 | 0 / 0 | 0 / 0 | 3 | 0 | 0 | 5 | 0 | 0 |
 | tlania-control-panel | `5f7a91de4` | 20 | 0 | 0 | 0 / 0 | 0 / 0 | 4 | 0 | 1 | 9 | 0 | 0 |
-| **total** | | 1137 | 0 | 0 | 32 / 47 | 32 / 65 | 151 | 14 | 575 | 1632 | 317 | 0 in all |
+| **total** | | 1137 | 0 | 0 | 32 / 47 | 32 / 65 | 151 | 14 | 575 | 1632 | 317 | 0 en todos |
 
-Raw: `raw/php-lint/` (counts, versions, error output: empty), `raw/phpcompat/<repo>-8.3-8.4.summary.txt`,
-`<repo>-8.3-8.5.summary.txt` and the JSON reports (`-84.json`, `-85.json`, every message with line),
-`raw/shellcheck/<repo>.json` (json1, every comment), `raw/gitleaks/` (exit codes and redacted reports:
-all empty). "(no PHP)": phpcs exits 16, "No files were checked".
-tlania-packetbl's ShellCheck numbers come almost all from `configure` (GNU Autoconf output, not hand code).
-Moving from 8.3-8.4 to 8.3-8.5 adds only warnings (deprecations in 8.5), no error.
+En bruto: `raw/php-lint/` (conteos, versiones, salida de errores: vacía), `raw/phpcompat/<repo>-8.3-8.4.summary.txt`, `<repo>-8.3-8.5.summary.txt` y los informes JSON (`-84.json`, `-85.json`, cada mensaje con su línea), `raw/shellcheck/<repo>.json` (json1, cada comentario), `raw/gitleaks/` (códigos de salida e informes redactados: todos vacíos). "(sin PHP)": phpcs sale con 16, "No files were checked".
+Casi todos los números de ShellCheck de tlania-packetbl vienen de `configure` (salida de GNU Autoconf, no código escrito a mano).
+Pasar de 8.3-8.4 a 8.3-8.5 solo agrega advertencias (obsolescencias de 8.5), ningún error.
 
-## Every ERROR-level finding, with its note
+## Cada hallazgo de nivel ERROR, con su nota
 
-php -l: **0 errors** in 8.3 and in 8.5 (1137 files each).
+php -l: **0 errores** en 8.3 y en 8.5 (1137 archivos cada uno).
 
-### PHPCompatibility (the same 32 errors in 8.3-8.4 and 8.3-8.5)
+### PHPCompatibility (los mismos 32 errores en 8.3-8.4 y en 8.3-8.5)
 
-| # | Repo | Finding | Note |
+| # | Repositorio | Hallazgo | Nota |
 |---|---|---|---|
-| P1 | tlania-framework | `additionals/usr/share/pear/DB/sqlite3.php` lines 73, 91, 110, 132, 134, 249, 266, 280, 346: `RemovedExtensions.sqliteRemoved` (9) | False positive for the product: vendored PEAR DB sqlite3 driver that the spec does not ship (its install line is commented out, `issabel-framework.spec:160`, `%files` :482). Dead file; follow-up F1. |
-| P2 | tlania-framework | `framework/html/pbxapi/lib/base.php:408, 418, 1478`, `lib/test.php:71`, `lib/web.php:442, 534`, `lib/web/pingback.php:46`, `lib/db/sql.php:415, 511`, `lib/db/sql/mapper.php:266`: `ForbiddenBreakContinueOutsideLoop.FatalError` (10) | False positive: vendored Fat-Free Framework; `break` outside a loop is a compile-time fatal error and `php -l` 8.3 and 8.5 compile these files without error. The sniff misreads brace-less `if/else` inside loops. |
-| P3 | tlania-framework | `pbxapi/lib/base.php:1100` `money_formatDeprecatedRemoved` | False positive: guarded by `function_exists('money_format') && version_compare(PHP_VERSION,'7.4.0')<0`. |
-| P4 | tlania-framework | `pbxapi/lib/base.php:2468, 2469` `magic_quotes_gpc`, `register_globals` removed | False positive: `@ini_set(...,0)` on removed directives is a silent no-op. |
-| P5 | tlania-framework | `pbxapi/lib/web/pingback.php:85, 120, 143, 147, 150, 153, 156` `xmlrpc_*Removed` (7) | Not reachable: F3's optional `Web\Pingback` plugin, used by nothing in pbxapi (no reference outside the file); ext-xmlrpc is PECL since PHP 8.0. Follow-up F2 (drop the unused plugin). |
-| P6 | tlania-framework | `pbxapi/lib/db/sql.php:550`, `pbxapi/index.php:52` `NewClasses.pdo_mysqlFound` (2) | False positive: `\Pdo\Mysql` is used only behind `version_compare(PHP_VERSION,'8.5.0')<0 ... else` and `class_exists('Pdo\Mysql')` (the PHP 8.5 deprecation fix). |
-| P7 | tlaniaPBX | `framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php:909` `ArgumentFunctionsReportCurrentValue.Changed` | False positive: vendored PEAR 1.10.18 (upstream code); informational about `func_get_args()` semantics since PHP 7.0, no behaviour change on 8.x. |
+| P1 | tlania-framework | `additionals/usr/share/pear/DB/sqlite3.php` líneas 73, 91, 110, 132, 134, 249, 266, 280, 346: `RemovedExtensions.sqliteRemoved` (9) | Falso positivo para el producto: es el controlador sqlite3 de PEAR DB incluido, que la spec no distribuye (su línea de instalación está comentada, `issabel-framework.spec:160`, `%files` :482). Archivo muerto; seguimiento F1. |
+| P2 | tlania-framework | `framework/html/pbxapi/lib/base.php:408, 418, 1478`, `lib/test.php:71`, `lib/web.php:442, 534`, `lib/web/pingback.php:46`, `lib/db/sql.php:415, 511`, `lib/db/sql/mapper.php:266`: `ForbiddenBreakContinueOutsideLoop.FatalError` (10) | Falso positivo: es el Fat-Free Framework incluido; un `break` fuera de un bucle es un error fatal en tiempo de compilación y `php -l` 8.3 y 8.5 compilan estos archivos sin error. La regla interpreta mal los `if/else` sin llaves dentro de bucles. |
+| P3 | tlania-framework | `pbxapi/lib/base.php:1100` `money_formatDeprecatedRemoved` | Falso positivo: está protegido por `function_exists('money_format') && version_compare(PHP_VERSION,'7.4.0')<0`. |
+| P4 | tlania-framework | `pbxapi/lib/base.php:2468, 2469` `magic_quotes_gpc`, `register_globals` eliminados | Falso positivo: `@ini_set(...,0)` sobre directivas eliminadas no hace nada y no avisa. |
+| P5 | tlania-framework | `pbxapi/lib/web/pingback.php:85, 120, 143, 147, 150, 153, 156` `xmlrpc_*Removed` (7) | Inalcanzable: es el complemento opcional `Web\Pingback` de Fat-Free, que nada usa en pbxapi (sin referencias fuera del archivo); ext-xmlrpc es PECL desde PHP 8.0. Seguimiento F2 (quitar el complemento sin uso). |
+| P6 | tlania-framework | `pbxapi/lib/db/sql.php:550`, `pbxapi/index.php:52` `NewClasses.pdo_mysqlFound` (2) | Falso positivo: `\Pdo\Mysql` solo se usa tras `version_compare(PHP_VERSION,'8.5.0')<0 ... else` y `class_exists('Pdo\Mysql')` (la corrección de la obsolescencia de PHP 8.5). |
+| P7 | tlaniaPBX | `framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php:909` `ArgumentFunctionsReportCurrentValue.Changed` | Falso positivo: es PEAR 1.10.18 incluido (código del origen); es informativo sobre la semántica de `func_get_args()` desde PHP 7.0, sin cambio de comportamiento en 8.x. |
 
-### ShellCheck (14 error-level comments)
+### ShellCheck (14 comentarios de nivel error)
 
-| # | Repo | Finding | Note |
+| # | Repositorio | Hallazgo | Nota |
 |---|---|---|---|
-| S1 | tlania-framework | `additionals/usr/local/sbin/motd.sh:52` SC1087 `[ "$IPADDR[@]" = "" ]` | **Real defect**: expands to `$IPADDR` followed by the text `[@]`, never empty, so the "no IP / DHCP" message is never shown. Follow-up F3. |
-| S2 | tlania-framework | `motd.sh:56` SC2068 unquoted `${IPADDR[@]}` | False positive: word splitting is intended (`echo ... | tr " " "\n"` one IP per line). |
-| S3 | tlania-config_helpers | `issabel-change-sip:52`, `issabel-change-language:185` SC1102 `$((dialog ...` (2) | Works in bash (it re-parses a failed `$((` arithmetic as a command substitution of a subshell) but fragile; follow-up F4 (`$( (dialog ...`). |
-| S4 | tlaniaPBX | `tests/real-server/lib.sh:1` SC2148 no shebang | False positive: a library sourced by `vm.sh` (bash); test-only. |
-| S5 | tlaniaPBX | `tests/real-server/11_services.sh:392`, `09_cleanup.sh:46, 48` SC1087 (3) | False positive: `$TRUNK[^{}]`, `$PHONE_EXT[/ ]` are a scalar followed by a regex bracket expression, intended; test-only. |
-| S6 | tlania-system | `setup/usr/sbin/issabel_migration_fpbx.sh:121, 388`, `issabel_migration.sh:149, 166, 323` SC2045 `for i in $(ls ...)` (5) | **Real, low**: breaks on file names with spaces (backup/config names under the migration data dir, normally without spaces). Follow-up F5 (globs). Migration code is on the S9 allowlist, the fix keeps its behaviour. |
-| S7 | tlania-packetbl | `configure:24` SC2142 alias with positional parameters | False positive: generated by GNU Autoconf (zsh compatibility block), not hand code. |
+| S1 | tlania-framework | `additionals/usr/local/sbin/motd.sh:52` SC1087 `[ "$IPADDR[@]" = "" ]` | **Defecto real**: se expande a `$IPADDR` seguido del texto `[@]`, que nunca está vacío, así que el mensaje de "sin IP / DHCP" nunca se muestra. Seguimiento F3. |
+| S2 | tlania-framework | `motd.sh:56` SC2068 `${IPADDR[@]}` sin comillas | Falso positivo: la división en palabras es intencional (`echo ... \| tr " " "\n"`, una IP por línea). |
+| S3 | tlania-config_helpers | `issabel-change-sip:52`, `issabel-change-language:185` SC1102 `$((dialog ...` (2) | Funciona en bash (vuelve a interpretar como sustitución de comando de un subshell una aritmética `$((` fallida) pero es frágil; seguimiento F4 (`$( (dialog ...`). |
+| S4 | tlaniaPBX | `tests/real-server/lib.sh:1` SC2148 sin shebang | Falso positivo: es una biblioteca que carga `vm.sh` (bash); solo de pruebas. |
+| S5 | tlaniaPBX | `tests/real-server/11_services.sh:392`, `09_cleanup.sh:46, 48` SC1087 (3) | Falso positivo: `$TRUNK[^{}]`, `$PHONE_EXT[/ ]` son un escalar seguido de una expresión de corchetes de regex, como se pretende; solo de pruebas. |
+| S6 | tlania-system | `setup/usr/sbin/issabel_migration_fpbx.sh:121, 388`, `issabel_migration.sh:149, 166, 323` SC2045 `for i in $(ls ...)` (5) | **Real, bajo**: falla con nombres de archivo con espacios (nombres de respaldos y configuraciones en el directorio de datos de la migración, normalmente sin espacios). Seguimiento F5 (globs). El código de migración está en la lista de excepciones del renombre, y la corrección conserva su comportamiento. |
+| S7 | tlania-packetbl | `configure:24` SC2142 alias con parámetros posicionales | Falso positivo: lo genera GNU Autoconf (bloque de compatibilidad con zsh), no es código escrito a mano. |
 
-gitleaks: exit 0 and 0 findings in all 19 repos. PHPStan: not run (see Tools).
+gitleaks: salida 0 y 0 hallazgos en los 19 repositorios. PHPStan: no se ejecutó (véase Herramientas).
 
-## Follow-ups (filed here; none blocks the rename)
+## Seguimientos (se registran aquí; ninguno bloquea el renombre)
 
-- F1 tlania-framework: delete the unshipped `additionals/usr/share/pear/DB/sqlite3.php` (or keep it excluded in the phpcs config) so the baseline has no vendored noise.
-- F2 tlania-framework: drop F3's unused `pbxapi/lib/web/pingback.php` (needs ext-xmlrpc, removed from PHP 8.0 core).
-- F3 tlania-framework: `motd.sh:52` test `${#IPADDR[@]} -eq 0` so the no-IP message can appear.
-- F4 tlania-config_helpers: `$( (dialog` in `issabel-change-sip:52` and `issabel-change-language:185`.
-- F5 tlania-system: replace `for i in $(ls …)` with globs in `issabel_migration.sh` and `issabel_migration_fpbx.sh`.
-- F6 PHPStan baseline: add PHPStan to `tlania-distro/tools/` (project-local composer, like phpcs) and take its baseline before T6.9.
+- F1 tlania-framework: borrar `additionals/usr/share/pear/DB/sqlite3.php`, que no se distribuye (o mantenerlo excluido en la configuración de phpcs), para que la línea base no tenga ruido de código incluido.
+- F2 tlania-framework: quitar `pbxapi/lib/web/pingback.php` de Fat-Free, que no se usa (necesita ext-xmlrpc, que salió del núcleo de PHP en 8.0).
+- F3 tlania-framework: en `motd.sh:52` probar `${#IPADDR[@]} -eq 0` para que pueda aparecer el mensaje de "sin IP".
+- F4 tlania-config_helpers: `$( (dialog` en `issabel-change-sip:52` y `issabel-change-language:185`.
+- F5 tlania-system: reemplazar `for i in $(ls …)` por globs en `issabel_migration.sh` y `issabel_migration_fpbx.sh`.
+- F6 línea base de PHPStan: agregar PHPStan a `tlania-distro/tools/` (composer local del proyecto, como phpcs) y tomar su línea base antes de comparar contra esta.
