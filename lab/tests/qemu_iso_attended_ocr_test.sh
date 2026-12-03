@@ -3,6 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
+# shellcheck disable=SC2015,SC2016  # check() runs its condition with eval: literal patterns on purpose
 # lab/qemu-iso-attended.py must stop before any install when tesseract has no Spanish or English
 # data: without them every screen reads as empty text and the install stalls with no message.
 set -u
