@@ -35,7 +35,7 @@ Archivos de la prueba (en `tlania-distro`, sin commit):
 | `iso/deb13/iso-late.sh` | Script `in-target` del `late_command`: keyring, fuentes del pool, instalación offline, unidad de verificación |
 | `iso/deb13/grub.cfg`, `iso/deb13/isolinux.cfg` | Menús de arranque UEFI y BIOS (solo módulos integrados; consola serie) |
 | `iso/deb13/qemu-install-test.sh` | Driver de instalación/arranque en QEMU local (`bios|uefi|sb` × `install|boot`) |
-| `iso/deb13/packages.tsv` | Nota de clausura: 36 paquetes en el disco |
+| `iso/deb13/packages.tsv` | Nota de cierre: 36 paquetes en el disco |
 | `lab/preseed/lab-late.sh` | Convenciones de laboratorio (consola serie en GRUB, ssh solo con clave) |
 
 Pasos de `build-remaster-iso.sh`:
@@ -43,10 +43,10 @@ Pasos de `build-remaster-iso.sh`:
 1. Verifica el netinst: `sha512sum -c` contra `SHA512SUMS` y `gpgv` de `SHA512SUMS.sign` con la
    clave de CD de Debian `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` (extraída de
    `debian-keyring` dentro del contenedor de herramientas).
-2. Clausura congelada: `apt-get install --download-only` de `openssh-server qemu-guest-agent gpgv`
+2. Cierre congelado: `apt-get install --download-only` de `openssh-server qemu-guest-agent gpgv`
    en un contenedor `debian:13` limpio (35 `.deb`).
 3. Dos repositorios (con dos Origins distintos, para poder fijar prioridades por origen): `Tlania` (suite `tlania-13`, `tlania-hello_5.0.0.1`) y
-   `Tlania-ISO-Debian` (suite `trixie-13.8.0`, la clausura), con `dpkg-scanpackages` +
+   `Tlania-ISO-Debian` (suite `trixie-13.8.0`, el cierre), con `dpkg-scanpackages` +
    `apt-ftparchive release`.
 4. Firma en el host con la clave RSA-4096 existente (método de `S-KEY.md`): `--digest-algo SHA512`,
    `InRelease` (clearsign) + `Release.gpg` (separada); `GNUPGHOME` temporal borrado al salir;
@@ -118,7 +118,7 @@ packages.tsv: 36 entries
 ```
 SHA-512 de la ISO final (806 682 624 bytes):
 `155cd93a2c1cfcdf9dbce1d32966cd1eb623fc78dbad0b3b74f3cd7c0b5967b5167b73462ef74fc3afa0494c0638a0eda8ad2396dc9355427deab81f48c2cf97`.
-La clausura: 1 paquete en `Tlania` y 35 en `Tlania-ISO-Debian`; 32 de ellos ya están en el
+El cierre: 1 paquete en `Tlania` y 35 en `Tlania-ISO-Debian`; 32 de ellos ya están en el
 netinst, 3 no (`libnuma1`, `liburing2`, `qemu-guest-agent`).
 
 ### Atasco 1: netcfg sin interfaces (`logs/bios-install.stall-attempt1.log`)
@@ -391,7 +391,7 @@ Cómo se maneja: se mantiene la solución del informante en la preseed
 (`d-i preseed/early_command string rm -f /usr/lib/finish-install.d/08hw-detect`, visible en el
 syslog de cada instalación: `preseed: running preseed command preseed/early_command: rm -f
 /usr/lib/finish-install.d/08hw-detect`). El coste se compensa así: `qemu-guest-agent` está en la
-clausura del pool y lo instala `iso-late.sh`; el microcódigo (`intel-microcode`/`amd64-microcode`,
+cierre del pool y lo instala `iso-late.sh`; el microcódigo (`intel-microcode`/`amd64-microcode`,
 non-free-firmware) no está en el pool y queda como pendiente.
 
 ## Resultado
@@ -418,7 +418,7 @@ non-free-firmware) no está en el pool y queda como pendiente.
 
 ## Decisión
 **Decisión confirmada.** ISO = remaster `xorriso` del netinst oficial (shim/GRUB/kernel firmados
-intactos) + pool firmado en el disco con la clausura congelada + preseed; primer arranque
+intactos) + pool firmado en el disco con el cierre congelado + preseed; primer arranque
 totalmente offline; una ISO por versión puntual de Debian; nombre `tlania-0.1.0-alpha.1-amd64.iso`,
 etiqueta `TLANIA-0-1-ALPHA-AMD64`. Precisiones de implementación que debe heredar el instalador de producción:
 1. el pool viaja como tar opacos (`/pool/*-pool.tar`) extraídos a `/opt/tlania-iso/` en
@@ -427,7 +427,7 @@ etiqueta `TLANIA-0-1-ALPHA-AMD64`. Precisiones de implementación que debe hered
    `&&`;
 3. la preseed lleva `netcfg/enable=false` y el resto de claves offline listadas en Resultado;
 4. se mantiene `rm -f /usr/lib/finish-install.d/08hw-detect` en `early_command` (#1110957), con
-   `qemu-guest-agent` en la clausura.
+   `qemu-guest-agent` en el cierre.
 
 ## Respuestas para el instalador de producción
 
@@ -449,7 +449,7 @@ ejecución; las rutas `archivo:línea` son del árbol de `tlania-distro`.
   soporta): es el caso en el que `load-install-cd` podría no remontar el medio (#1110957); con ese
   resultado decidir si se puede volver a activar `08hw-detect`.
 - Microcódigo: `intel-microcode`/`amd64-microcode` (non-free-firmware) no están en el pool y, sin
-  `08hw-detect`, no se instalan; decidir si entran en la clausura.
+  `08hw-detect`, no se instalan; decidir si entran en el cierre.
 - Las dos líneas `error: prohibited by secure boot policy.` del GRUB instalado bajo Secure Boot:
   identificar qué intenta cargar (probablemente un módulo o fuente de `/boot/grub` que el GRUB
   firmado no puede cargar) y eliminar la causa en la configuración de GRUB.
@@ -461,7 +461,7 @@ ejecución; las rutas `archivo:línea` son del árbol de `tlania-distro`.
   etapa de firmware o un runner distinto; no se investigó la causa más allá de descartar CPU,
   número de vCPU, RAM y el propio medio (una sonda de 420 s siguió sin salida: es un cuelgue, no
   lentitud).
-- La clausura se resolvió contra `debian:13` del día; reconstruir el pool por versión puntual
+- El cierre se resolvió contra `debian:13` del día; reconstruir el pool por versión puntual
   (riesgo ya anotado en la investigación, sección 6).
 - La traza de `rebuild*` y la ISO de control (`work/ctl/`) quedan en el área temporal; borrarlas
   cuando el instalador de producción tenga su propio proceso de construcción.

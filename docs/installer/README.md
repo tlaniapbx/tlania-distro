@@ -34,12 +34,12 @@ todo árbol de trabajo.
 |---|---|
 | `iso/README.md` | el detalle interno de la ISO (estructura, etapas, preseed) |
 | `iso/build-iso.sh` | la construcción de la ISO: etapas `input`, `closure`, `pool`, `iso`; `--help` imprime su uso |
-| `iso/lib/iso-build.sh` | funciones compartidas por la construcción y sus pruebas (huellas fijadas, verificación del netinst, verificaciones de la clausura, filas de `packages.tsv`, `md5sum.txt`, versión del producto, `netinst-packages.tsv`, verificación de actualización del sistema base) |
+| `iso/lib/iso-build.sh` | funciones compartidas por la construcción y sus pruebas (huellas fijadas, verificación del netinst, verificaciones del cierre, filas de `packages.tsv`, `md5sum.txt`, versión del producto, `netinst-packages.tsv`, verificación de actualización del sistema base) |
 | `iso/lib/tlania-archive-keyring.pgp` | llavero público de `tlania-archive-keyring` (llave de publicación fijada `A6D2…9E1A`); es la referencia contra la que comparan las verificaciones de `--lab-key` (keygrips) |
 | `iso/lib/inventory-check.sh` | la regla de inventario de un sistema instalado: cada nombre=versión instalado está en `packages.tsv` o en `netinst-packages.tsv`, y en la versión del pool cuando el pool incluye el paquete; bash + awk, lo ejecuta `lab/qemu-iso-install.sh` en el host del laboratorio |
-| `iso/packages/installer-extras.list` | paquetes que d-i agrega por sí mismo además del sistema base, tasksel y `tlania` (kernel, cadena del cargador de arranque, LVM, locales, agentes de invitado, microcódigo); se resuelven dentro de la clausura |
+| `iso/packages/installer-extras.list` | paquetes que d-i agrega por sí mismo además del sistema base, tasksel y `tlania` (kernel, cadena del cargador de arranque, LVM, locales, agentes de invitado, microcódigo); se resuelven dentro del cierre |
 | `iso/packages/installer-alternatives.list` | paquetes que entran en conflicto con `installer-extras.list` (por ejemplo `grub-pc`); cada uno se resuelve por separado con el sistema base |
-| `iso/packages/dahdi.list` | lo que la instalación agrega al producto para DAHDI (`tlania-dahdi`): el `pkgsel/include` del preseed es `tlania` más estos nombres, y la construcción los resuelve dentro de la clausura para que nada se descargue durante la instalación |
+| `iso/packages/dahdi.list` | lo que la instalación agrega al producto para DAHDI (`tlania-dahdi`): el `pkgsel/include` del preseed es `tlania` más estos nombres, y la construcción los resuelve dentro del cierre para que nada se descargue durante la instalación |
 | `iso/lists/component-names.conf` | nombres del contrato del primer arranque (archivo de respuestas y sus llaves, marcadores, tabla del firewall, archivos del producto); es el único lugar del que las pruebas los leen |
 | `iso/preseed/preseed.cfg` | el preseed, empaquetado como `/preseed.cfg` en el initrd adicional `/tlania/preseed.gz` |
 | `iso/preseed/stage2.cfg` | segunda etapa del preseed, cargada desde `/cdrom/tlania/stage2.cfg` una vez montado el medio; ejecuta `early.sh cdrom` |
@@ -210,7 +210,7 @@ esa opción, solo para esa construcción:
   `SHA256SUMS.asc`, `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`,
   `tlania-archive-keyring.asc`, una ISO de publicación); una construcción de publicación rechaza uno
   que contenga un artefacto de laboratorio.
-- La fijación de la llave de los CD de Debian, las verificaciones de la clausura y la verificación
+- La fijación de la llave de los CD de Debian, las verificaciones del cierre y la verificación
   de estructura no cambian.
 
 Solo la opción activa este modo (no hay variable de entorno; `--lab-key ''` es un error, no el modo
@@ -220,7 +220,7 @@ combinación de mayúsculas): ningún flujo de trabajo puede construir una ISO d
 exactamente como antes (`iso/tests/lab_key_test.sh`). Una ISO de laboratorio nunca es un artefacto
 de publicación.
 
-## Cómo se congela la clausura
+## Cómo se congela el cierre de dependencias
 
 1. **Fuentes.** Una raíz de apt sin privilegios con `trixie` y `trixie-security` (`main`,
    `non-free-firmware`) desde snapshot.debian.org en `--snapshot` (deb.debian.org solo para
@@ -242,7 +242,7 @@ de publicación.
    `--repo`, el conjunto de instalación y los nombres de los snapshots de aptly. Todo binario de
    Tlania está en el disco, haya sido necesario o no.
 5. **Publicación.** Dos publicaciones de aptly: `Origin: Tlania`, suite `tlania-13-testing` (todos
-   los binarios de Tlania) y `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso` (la clausura de
+   los binarios de Tlania) y `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso` (el cierre de
    Debian). `InRelease` y `Release.gpg` se firman en el host (SHA-512) y se verifican con la llave
    pública; el pool debe contener exactamente tantos archivos `.deb` como filas tiene
    `packages.tsv`. Se entregan como `/tlania/tlania-pool.tar` y `/tlania/debian-pool.tar` (un árbol
@@ -286,7 +286,7 @@ kernel 6.12.117 / 6.12.118), la instalación debe terminar en la del pool:
   (`libc6:i386`) nunca coincide, y una lista con solo comentarios y líneas en blanco es un error,
   nunca un resultado aprobado.
 
-La clausura es una fotografía de trixie en un momento dado: el mismo `--snapshot` resuelve los
+El cierre es una fotografía de trixie en un momento dado: el mismo `--snapshot` resuelve los
 mismos archivos en cualquier día posterior, mientras que una construcción sin él resuelve otras
 versiones (de ahí la regla del snapshot anterior). Se construye una ISO por cada versión puntual de
 Debian, a partir del netinst de esa versión y de un snapshot tomado después de ella.
@@ -365,7 +365,7 @@ bash netinstall/tests/preconditions_test.sh
 | Prueba | Qué verifica |
 |---|---|
 | `iso/tests/build_inputs_test.sh` | firma de `SHA512SUMS` antes de la suma; la manipulación, otra llave, un nombre ausente y un sha512 incorrecto fallan antes de descargar cualquier paquete |
-| `iso/tests/closure_test.sh` | clausura de apt sin privilegios; un paquete ausente, un tercer origen y un sha256 incorrecto detienen la construcción y nombran el paquete |
+| `iso/tests/closure_test.sh` | cierre de apt sin privilegios; un paquete ausente, un tercer origen y un sha256 incorrecto detienen la construcción y nombran el paquete |
 | `iso/tests/lab_key_test.sh` | `--lab-key`: se acepta la forma de la llave de la etapa 6; se rechazan los llaveros que no son de laboratorio (uid, una dirección `.invalid`, expiración, subllave, dos llaves, una subllave o llave primaria de publicación de prueba incorporada en una llave de laboratorio, el mismo material incorporado bajo una huella nueva); un llavero de publicación ausente o que no sea la llave fijada rechaza toda llave de laboratorio; sin la opción se exige la subllave fijada y ninguna variable de entorno activa el modo de laboratorio; se rechazan un valor vacío, `GITHUB_ACTIONS` y `CI=true`; las salidas de laboratorio y de publicación nunca comparten nombres ni un `--out` |
 | `iso/tests/snapshot_test.sh` | una construcción de publicación sin `--snapshot` se rechaza para cada `--stage` antes de escribir `--out`; `--no-snapshot-dev` pasa y se registra como no reproducible; se rechazan `--snapshot` con `--no-snapshot-dev` (en cualquier orden), una marca futura y una fecha imposible (`20260229T000000Z`, `20261122T235960Z`); se rechaza un `--snapshot` de publicación distinto del fijado, y `--snapshot-dev-override` lo deja pasar marcado en `build.log`, `SOURCES.md` y el SBOM; `TLANIA_DEBIAN_SNAPSHOT` en el entorno no mueve la fijación; forma de la URL del snapshot, `Check-Valid-Until: no` solo en `trixie-security`, solo el llavero del archivo de Debian; la marca en `build.log`, `SOURCES.md` y el SBOM; el `TLANIA_DEBIAN_SNAPSHOT` fijado es una marca pasada válida |
 | `tests/release/snapshot_guard_test.sh` | ningún flujo de trabajo pasa `--no-snapshot-dev` ni `--snapshot-dev-override` ni ejecuta `build-iso.sh` sin `--snapshot`; existen el rechazo y la fijación única; la etapa 8 del laboratorio desde cero pasa la fijación |

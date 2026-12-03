@@ -16,7 +16,7 @@ describe los scripts.
 | `lab/qemu-builder.sh` | máquina de desarrollo | El constructor como invitado QEMU local (QEMU sustituye al laboratorio Proxmox para esta validación). `create`: `verify_netinst` del netinst oficial (firma de la clave de CD de Debian fijada), instalación con el `vmlinuz`/`initrd.gz` del propio netinst y `url=` al preseed servido por esta máquina (md5 fijado; el mismo método de la base QEMU de netinstall), preseed `lab/preseed/trixie-minimal.cfg` + `lab-late.sh` sin ninguna clave SSH; el disco nunca arrancado queda como snapshot `clean` (`qemu-img snapshot -c clean`) con sus variables UEFI. `revert` (`qemu-img snapshot -a clean`), `start` (clave ed25519 nueva por ejecución entregada a systemd como credencial `ssh.authorized_keys.root` por SMBIOS tipo 11; espera SSH y el reloj NTP), `ssh`, `stop`, `status`. Nombre QEMU `tlania-fz-builder`, KVM, red de usuario con SSH solo en 127.0.0.1; se niega si ya corren 2 invitados `tlania-*`. |
 | `lab/run-from-zero-qemu.sh` | máquina de desarrollo | El equivalente de `run-from-zero.sh` contra ese constructor: clon de la etiqueta aquí (`--repo`, comprobado que HEAD es la etiqueta) → `revert` + `start` → por SSH, solo ese clon (flujo tar) y su `lab/from-zero.sh` → resultados → (`--fetch-iso`) ISO comprobada contra `lab-only-SHA256SUMS` → `stop` (también tras un fallo). `--to-stage N` para después de la etapa N (las siguientes se sustituyen, por la costura `TLANIA_FZ_STAGES`, por una parada que no ejecuta nada; `run.status` = `partial (to-stage N)`, no es evidencia). La guarda de VMID de la ruta Proxmox no cambia. |
 | `lab/egress-allow.txt` | constructor | Nombres DNS permitidos; la etapa 9 falla con cualquier otro. |
-| `lab/compare-rc.sh` | cualquier Debian | Compara los `.deb` de la ejecución desde cero con los de la rc de CI: nombres y versiones iguales; cada diferencia de sha256 debe estar explicada en `docs/release/from-zero-rc1.md` (línea `- \`paquete\``). |
+| `lab/compare-rc.sh` | cualquier Debian | Compara los `.deb` de la ejecución desde cero con los de la rc de CI: nombres y versiones iguales; cada diferencia de sha256 debe estar explicada en `docs/release/from-zero-rc2.md` (línea `- \`paquete\``). |
 
 ## Uso
 
@@ -24,7 +24,7 @@ describe los scripts.
 lab/run-from-zero.sh --tag tlania-0.1.0-alpha.3-rc1 --dry-run            # plan, sin red
 printf '%s\n' "$GITHUB_API_KEY" |
   lab/run-from-zero.sh --tag tlania-0.1.0-alpha.3-rc1 --token-stdin --upload-iso
-lab/compare-rc.sh <dir-desde-cero> <dir-rc> docs/release/from-zero-rc1.md
+lab/compare-rc.sh <dir-desde-cero> <dir-rc> docs/release/from-zero-rc2.md
 
 # constructor QEMU local
 lab/qemu-builder.sh create --netinst <dl>/debian-13.8.0-amd64-netinst.iso \
