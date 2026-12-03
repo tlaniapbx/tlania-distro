@@ -3,49 +3,49 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Runs the tests/deb_lifecycle_test.sh of a Tlania component repository in a throwaway systemd
-# container (FX-104). The test installs, upgrades, removes and purges the package with systemd as
-# PID 1, which the CI container does not have, so every CI lists it in .github/ci/skip.
+# Ejecuta el tests/deb_lifecycle_test.sh de un repositorio de componente de Tlania en un contenedor
+# systemd desechable. La prueba instala, actualiza, elimina y purga el paquete con systemd como
+# PID 1, que el contenedor de CI no tiene, así que cada CI lo lista en .github/ci/skip.
 #
 #   run-lifecycle.sh <repo-path> [--deb-dir DIR] [--upgrade-from DEB]
 #
-# 1. The test tree is the committed HEAD of <repo-path> (git archive), never its working tree.
-# 2. Without --deb-dir the repository's .deb packages are built from that tree in
-#    tlania/deb-build:13 (apt-get build-dep + dpkg-buildpackage -b, nocheck). With --deb-dir the
-#    *.deb found there are the packages under test (TLANIA_DEB_DIR of the test).
-# 3. A uniquely named container is started from tlania/base:deb13-clean with the settings of
-#    compose.yaml (systemd as PID 1). Inside it lifecycle/inner.sh prepares what the test needs and
-#    runs it as root (dpkg-dev for dpkg-parsechangelog, always --no-install-recommends).
-# 4. A "RESUMEN:" line closes the output; the container is removed in every case (trap).
+# 1. El árbol de prueba es el HEAD versionado de <repo-path> (git archive), nunca su árbol de trabajo.
+# 2. Sin --deb-dir los paquetes .deb del repositorio se compilan a partir de ese árbol en
+#    tlania/deb-build:13 (apt-get build-dep + dpkg-buildpackage -b, nocheck). Con --deb-dir los
+#    *.deb que se encuentren allí son los paquetes bajo prueba (TLANIA_DEB_DIR de la prueba).
+# 3. Se inicia un contenedor con nombre único desde tlania/base:deb13-clean con los ajustes de
+#    compose.yaml (systemd como PID 1). Dentro, lifecycle/inner.sh prepara lo que la prueba necesita y
+#    la ejecuta como root (dpkg-dev para dpkg-parsechangelog, siempre --no-install-recommends).
+# 4. Una línea "RESUMEN:" cierra la salida; el contenedor se elimina en todos los casos (trap).
 #
-# What the test needs:
-# - "siblings" mode (the test reads $TLANIA_DEB_DIR/siblings/<package>_*.deb): the sibling packages
-#   the test names are copied from the local repository docker/deb/repo ("make debs") into the
-#   siblings directory; the test installs them itself.
-# - "preinstall" mode (any other test): the packages under test are installed with apt-get
-#   (--no-install-recommends) before the test, their Tlania dependencies resolved from
-#   docker/deb/repo, as the deb13 CI installs the package before running it.
-# docker/deb/repo is used through a copy whose Packages index leaves out the packages under test,
-# so apt never picks the repository's (older) build of them. Recommends stay off: those of
-# tlaniapbx would pull stale module packages from docker/deb/repo.
-# --upgrade-from DEB installs that older build of the package first (dependencies from
-# docker/deb/repo); the package under test then upgrades it (preinstall mode before the test,
-# siblings mode by the test's own apt-get install).
+# Lo que necesita la prueba:
+# - modo "siblings" (la prueba lee $TLANIA_DEB_DIR/siblings/<package>_*.deb): los paquetes hermanos
+#   que nombra la prueba se copian del repositorio local docker/deb/repo ("make debs") al
+#   directorio siblings; la prueba los instala por sí misma.
+# - modo "preinstall" (cualquier otra prueba): los paquetes bajo prueba se instalan con apt-get
+#   (--no-install-recommends) antes de la prueba, con sus dependencias de Tlania resueltas desde
+#   docker/deb/repo, como el CI deb13 instala el paquete antes de ejecutarlo.
+# docker/deb/repo se usa mediante una copia cuyo índice Packages omite los paquetes bajo prueba,
+# de modo que apt nunca elija la compilación (más antigua) del repositorio. Recommends se mantiene apagado: los de
+# tlaniapbx traerían paquetes de módulos obsoletos de docker/deb/repo.
+# --upgrade-from DEB instala primero esa compilación anterior del paquete (dependencias desde
+# docker/deb/repo); el paquete bajo prueba entonces la actualiza (modo preinstall antes de la prueba,
+# modo siblings por el propio apt-get install de la prueba).
 #
-# Optional per-repository settings: docker/lifecycle/<repo directory name>.conf (shell variables;
-# LIFECYCLE_CONF_DIR names another directory):
-#   DOCKER_ARGS  extra "docker run" arguments (e.g. --cap-add NET_ADMIN for nftables)
-#   MODE         siblings | preinstall (default: detected from the test)
-#   SIBLINGS     packages copied from docker/deb/repo to the siblings directory besides the ones
-#                the test names
-#   EXTRA_DEBS   packages copied from docker/deb/repo next to the packages under test
-#   INSTALL      packages installed from docker/deb/repo before the test
+# Ajustes opcionales por repositorio: docker/lifecycle/<nombre del directorio del repositorio>.conf (variables de shell;
+# LIFECYCLE_CONF_DIR nombra otro directorio):
+#   DOCKER_ARGS  argumentos extra de "docker run" (p. ej. --cap-add NET_ADMIN para nftables)
+#   MODE         siblings | preinstall (por omisión: detectado a partir de la prueba)
+#   SIBLINGS     paquetes copiados de docker/deb/repo al directorio siblings además de los que
+#                nombra la prueba
+#   EXTRA_DEBS   paquetes copiados de docker/deb/repo junto a los paquetes bajo prueba
+#   INSTALL      paquetes instalados desde docker/deb/repo antes de la prueba
 #
-# Environment: DOCKER (default "docker"; "sudo docker" when the user is not in the docker group),
-# LIFECYCLE_WORK (default ~/.cache/tlania-lifecycle: one directory per run, kept for its logs and
-# built packages), LIFECYCLE_IMAGE (tlania/base:deb13-clean), LIFECYCLE_BUILD_IMAGE
+# Entorno: DOCKER (por omisión "docker"; "sudo docker" cuando el usuario no está en el grupo docker),
+# LIFECYCLE_WORK (por omisión ~/.cache/tlania-lifecycle: un directorio por ejecución, conservado por sus registros y
+# paquetes compilados), LIFECYCLE_IMAGE (tlania/base:deb13-clean), LIFECYCLE_BUILD_IMAGE
 # (tlania/deb-build:13), LIFECYCLE_REPO (docker/deb/repo).
-# Exit: the test's exit status; 2 for a usage error, 3 when the build or the container fails.
+# Salida: el estado de salida de la prueba; 2 por error de uso, 3 cuando falla la compilación o el contenedor.
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 DOCKER=${DOCKER:-docker}
@@ -87,7 +87,7 @@ conf=${LIFECYCLE_CONF_DIR:-$here}/$name.conf
 # shellcheck source=/dev/null
 [ ! -f "$conf" ] || . "$conf"
 
-debs_in() { # <dir>: the .deb file names in <dir>, on one line
+debs_in() { # <dir>: los nombres de archivo .deb en <dir>, en una línea
     local f out=""
     for f in "$1"/*.deb; do [ -f "$f" ] && out="$out ${f##*/}"; done
     echo "${out# }"
@@ -112,11 +112,11 @@ trap 'exit 130' INT TERM
 git -C "$repo" archive HEAD | tar -x -C "$W/src/$name" || die "git archive HEAD of $repo" 3
 echo "run-lifecycle: tree $(git -C "$repo" rev-parse --short HEAD)"
 
-# dpkg unpacks without fsync in these throwaway containers (the host disks are slow)
+# dpkg desempaqueta sin fsync en estos contenedores desechables (los discos del host son lentos)
 echo force-unsafe-io > "$W/02-unsafe-io"
 unsafe=(-v "$W/02-unsafe-io:/etc/dpkg/dpkg.cfg.d/02-unsafe-io:ro")
 
-# --- packages under test ---
+# --- paquetes bajo prueba ---
 if [ -z "$debdir" ]; then
     echo "run-lifecycle: building $name in $BUILD_IMAGE (log $W/log/build.log)"
     mkdir -p "$W/out"
@@ -139,8 +139,8 @@ ls "$W"/deb/*.deb >/dev/null 2>&1 || die "no package under test in $debdir" 3
 under=$(for f in "$W"/deb/*.deb; do b=${f##*/}; echo "${b%%_*}"; done | sort -u | xargs)
 echo "run-lifecycle: packages under test: $(debs_in "$W/deb")"
 
-# --- the local repository without the packages under test (hard links: a later "make debs",
-# which recreates deb/repo, does not change a running test) ---
+# --- el repositorio local sin los paquetes bajo prueba (enlaces duros: un "make debs" posterior,
+# que recrea deb/repo, no cambia una prueba en ejecución) ---
 [ -f "$LREPO/Packages" ] || die "$LREPO/Packages not found (make debs)" 3
 awk -v skip=" $under " 'BEGIN { RS = ""; ORS = "\n\n" }
     { p = $0; sub(/^Package: /, "", p); sub(/\n.*/, "", p); if (index(skip, " " p " ") == 0) print }' \
@@ -149,7 +149,7 @@ grep -o '^Filename: .*' "$W/repo/Packages" | sed 's|^Filename: \(\./\)\{0,1\}||'
     ln "$LREPO/$f" "$W/repo/$f" 2>/dev/null || cp "$LREPO/$f" "$W/repo/$f"
 done
 
-pick() { # <package> <dest dir>: newest build of <package> in the copy of the local repository
+pick() { # <package> <dest dir>: la compilación más nueva de <package> en la copia del repositorio local
     local f
     f=$(printf '%s\n' "$W/repo/$1"_*.deb | sort -V | tail -1)
     [ -f "$f" ] || f=""
@@ -173,7 +173,7 @@ for p in $EXTRA_DEBS; do pick "$p" "$W/deb"; done
 chmod -R a+rX "$W"
 echo "run-lifecycle: mode $MODE; siblings: $(debs_in "$W/deb/siblings")"
 
-# --- the systemd container (compose.yaml) ---
+# --- el contenedor systemd (compose.yaml) ---
 # shellcheck disable=SC2086  # DOCKER_ARGS holds several arguments
 $DOCKER run -d --name "$ctr" --cgroupns=host --tmpfs /run --tmpfs /run/lock --tmpfs /tmp \
     -v /sys/fs/cgroup:/sys/fs/cgroup:rw --stop-signal SIGRTMIN+3 $DOCKER_ARGS "${unsafe[@]}" \
@@ -183,8 +183,8 @@ $DOCKER exec -e TMPDIR=/var/tmp/vt -e LC_TREE="/w/src/$name" -e LC_MODE="$MODE" 
     -e LC_INSTALL="$INSTALL" -e LC_UNDER="$under" -e LC_UPGRADE="${upfrom:+/w/up/${upfrom##*/}}" \
     "$ctr" bash /lc/inner.sh 2>&1 | tee "$W/log/lifecycle.log"
 rc=${PIPESTATUS[0]}
-# the last "<label>: pass=N fail=M" line of the test ("tests:" in most repositories,
-# "deb_lifecycle_test:" in tlania-asterisk)
+# la última línea "<label>: pass=N fail=M" de la prueba ("tests:" en la mayoría de los repositorios,
+# "deb_lifecycle_test:" en tlania-asterisk)
 counts=$(grep -oE '^[A-Za-z0-9_.-]+: pass=[0-9]+ fail=[0-9]+' "$W/log/lifecycle.log" | tail -1)
 pass=$(printf '%s' "$counts" | sed -n 's/.*pass=\([0-9]*\).*/\1/p')
 fail=$(printf '%s' "$counts" | sed -n 's/.*fail=\([0-9]*\).*/\1/p')
