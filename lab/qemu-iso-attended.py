@@ -57,6 +57,27 @@ if not a.classify and not (a.run_dir and (a.iso or a.pve)):
     p.error('--run-dir and --iso (or --pve VMID) are required')
 
 
+def ocr_languages():
+    """Idiomas que tesseract ve con --tessdata (o TESSDATA_PREFIX); vacío si no responde."""
+    env = dict(os.environ, TESSDATA_PREFIX=a.tessdata) if a.tessdata else None
+    try:
+        out = subprocess.run(['tesseract', '--list-langs'], env=env, capture_output=True, text=True,
+                             timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {ln.strip() for ln in out.splitlines()[1:] if ln.strip()}
+
+
+# Sin los datos de spa y eng cada pantalla se lee como texto vacío y la instalación se detiene
+# sin decir por qué: se comprueba antes de crear el directorio o tocar una VM.
+if not a.classify:
+    missing = sorted({'spa', 'eng'} - ocr_languages())
+    if missing:
+        print(f'tesseract has no {"+".join(missing)} data: pass --tessdata DIR (or set TESSDATA_PREFIX) '
+              f'with {", ".join(m + ".traineddata" for m in missing)}', file=sys.stderr)
+        sys.exit(2)
+
+
 def log(msg):
     print(f'[{time.strftime("%T")}] {msg}', flush=True)
 
