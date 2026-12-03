@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# vm_pin_test.sh: self-test of vm_pin.sh (R11) with a stub Asterisk CLI, a fake voicemail spool
-# and a fake full log; no Asterisk, no network, no root.
+# vm_pin_test.sh: autoprueba de vm_pin.sh (R11) con una CLI de Asterisk sustituta, un spool de buzón de voz falso
+# y un registro completo falso; sin Asterisk, sin red, sin root.
 set -u
 LC_ALL=C; export LC_ALL
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,7 +17,7 @@ SP=$T/spool; LOG=$T/full
 mkdir -p "$SP/default/7902/Old" "$SP/default/7902/INBOX" "$T/bin"
 : > "$SP/default/7902/Old/msg0000.txt"; : > "$SP/default/7902/Old/msg0000.gsm"
 printf '79022\n' > "$T/pin"; chmod 600 "$T/pin"
-# stub: records its argv; PLAY selects what the "call" writes to the log
+# sustituto: registra su argv; PLAY selecciona lo que la "llamada" escribe en el registro
 cat > "$T/bin/asterisk" <<'EOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$STUB_ARGS"

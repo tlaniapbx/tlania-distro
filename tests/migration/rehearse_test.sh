@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034  # check strings are eval'd: the variables they name are used there
-# rehearse_test.sh: offline self-test of the rehearsal drivers (rehearse.sh, load_source.sh,
-# t06_to_export.sh) in --dry-run mode against a fake target, and of the tlania-import stub.
-# No network: ssh, sshpass and scp are stubs that record any call, and none may happen.
+# rehearse_test.sh: autoprueba sin conexión de los controladores del ensayo (rehearse.sh, load_source.sh,
+# t06_to_export.sh) en modo --dry-run contra un destino falso, y del sustituto de tlania-import.
+# Sin red: ssh, sshpass y scp son sustitutos que registran toda llamada, y ninguna debe ocurrir.
 set -u
 LC_ALL=C; export LC_ALL
 H=$(cd "$(dirname "$0")" && pwd)
@@ -20,7 +20,7 @@ for t in ssh sshpass scp; do printf '#!/bin/sh\necho "%s $*" >> "%s/net.log"\nex
 chmod +x "$W/bin"/*
 printf 'Synthetic-Pass-7\n' > "$W/pw"; chmod 600 "$W/pw"
 : > "$W/fake-export"; : > "$W/fake-export-test"
-# a clean environment: only what the harness reads
+# un entorno limpio: solo lo que lee el arnés
 E=(env -i PATH="$W/bin:$PATH" HOME="$W" TMPDIR="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/pw"
    SRC=source.invalid SRCUSER=tester TLANIA_EXPORT_BIN="$W/fake-export" TLANIA_EXPORT_TEST="$W/fake-export-test")
 
