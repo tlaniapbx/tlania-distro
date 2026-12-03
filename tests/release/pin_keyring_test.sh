@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad return 0; literal $(id) payloads the tool must refuse
-# pin_keyring_test.sh: tools/release/pin-keyring.sh (FX-52, T20.7) against fixture .debs built
-# here with dpkg-deb -b. The right-key fixture carries the real public keyring
-# iso/lib/tlania-archive-keyring.pgp; the wrong keys are throwaway keys made in a temporary
-# GNUPGHOME. Every run rewrites a temporary copy of netinstall/tlania-netinstall.sh, never the
-# real one. Needs bash, dpkg-deb, gpg and sha256sum (e.g. the tlania/ci-deb13:local image):
+# pin_keyring_test.sh: tools/release/pin-keyring.sh contra .deb de fixture construidos
+# aquí con dpkg-deb -b. El fixture de la llave correcta lleva el llavero público real
+# iso/lib/tlania-archive-keyring.pgp; las llaves incorrectas son llaves desechables hechas en un
+# GNUPGHOME temporal. Cada ejecución reescribe una copia temporal de netinstall/tlania-netinstall.sh, nunca la
+# real. Necesita bash, dpkg-deb, gpg y sha256sum (p. ej. la imagen tlania/ci-deb13:local):
 #   bash tests/release/pin_keyring_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -29,7 +29,7 @@ mkdir -m 700 "$GNUPGHOME"
 real_before=$(sha256sum "$NI" | cut -d' ' -f1)
 
 # --- fixtures -----------------------------------------------------------------------------
-mkdeb() { # OUT PACKAGE VERSION KEYRING|- [EXTRA_PATH]: a tiny keyring package
+mkdeb() { # OUT PACKAGE VERSION KEYRING|- [EXTRA_PATH]: un paquete de llavero diminuto
     local out=$1 pkg=$2 ver=$3 key=$4 extra=${5:-} r
     r=$(mktemp -d "$W/pkg.XXXXXX")
     mkdir -p "$r/DEBIAN" "$r/usr/share/keyrings"
@@ -58,7 +58,7 @@ good2_sha=$(sha256sum "$W/good2.deb" | cut -d' ' -f1)
 
 fresh() { cp "$NI" "$W/ni.sh"; chmod 755 "$W/ni.sh"; sha256sum "$W/ni.sh" | cut -d' ' -f1; }
 pin() { sed -n "s/^$1=//p" "$W/ni.sh"; }
-refused() { # NAME ARGS...: exit != 0, says why, copy untouched
+refused() { # NAME ARGS...: exit != 0, explica por qué, la copia queda intacta
     local name=$1 before out rc; shift
     before=$(fresh)
     out=$(bash "$F" --script "$W/ni.sh" "$@" 2>&1); rc=$?; last_rc=$rc
@@ -66,13 +66,13 @@ refused() { # NAME ARGS...: exit != 0, says why, copy untouched
     grep -q '^pin-keyring: ' <<<"$out" && ok "$name: says why ($(head -n 1 <<<"$out"))" || bad "$name: no pin-keyring: message: $out"
     [ "$(sha256sum "$W/ni.sh" | cut -d' ' -f1)" = "$before" ] && ok "$name: script untouched" || bad "$name: script changed"
 }
-refused1() { # NAME ARGS...: as refused, and the exit status is exactly 1 (package refused, not usage)
+refused1() { # NAME ARGS...: como refused, y el estado de salida es exactamente 1 (paquete rechazado, no uso)
     local name=$1
     refused "$@"
     [ "$last_rc" = 1 ] && ok "$name: exit 1" || bad "$name: exit $last_rc, want 1"
 }
 
-# --- the right package ------------------------------------------------------------------
+# --- el paquete correcto ------------------------------------------------------------------
 fresh >/dev/null
 out=$(bash "$F" "$W/good.deb" --script "$W/ni.sh" 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "right package: exit 0" || bad "right package: exit $rc: $out"
@@ -86,14 +86,14 @@ bash -n "$W/ni.sh" && ok "rewritten script parses" || bad "rewritten script does
 grep -qF "9.9.9~alpha9" <<<"$out" && grep -qF "$good_sha" <<<"$out" && ok "reports version and sha256" || bad "report: $out"
 grep -qF 'A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A' <<<"$out" && ok "reports the primary fingerprint" || bad "no fingerprint in report: $out"
 
-# idempotent: the same package again changes nothing
+# idempotente: el mismo paquete otra vez no cambia nada
 before=$(sha256sum "$W/ni.sh" | cut -d' ' -f1)
 out=$(bash "$F" "$W/good.deb" --script "$W/ni.sh" 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "second run: exit 0" || bad "second run: exit $rc: $out"
 [ "$(sha256sum "$W/ni.sh" | cut -d' ' -f1)" = "$before" ] && ok "second run: byte-identical" || bad "second run changed the script"
 grep -qi 'unchanged' <<<"$out" && ok "second run says unchanged" || bad "second run output: $out"
 
-# a newer package replaces the pins of the previous one
+# un paquete más nuevo reemplaza los pins del anterior
 out=$(bash "$F" --script "$W/ni.sh" "$W/good2.deb" 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(pin KEYRING_VERSION)" = 9.9.9~alpha10 ] && [ "$(pin KEYRING_SHA256)" = "$good2_sha" ] &&
     ok "newer package replaces both pins" || bad "newer package: exit $rc, $(pin KEYRING_VERSION) $(pin KEYRING_SHA256): $out"
@@ -106,7 +106,7 @@ out=$(bash "$F" "$W/good.deb" --repo-url https://example.github.io/tlania-repo/d
 n=$(diff "$NI" "$W/ni.sh" | grep -c '^>')
 [ "$n" = 3 ] && ok "--repo-url: only the three pin lines differ" || bad "--repo-url: $n lines differ"
 
-# --- refusals ---------------------------------------------------------------------------
+# --- rechazos ---------------------------------------------------------------------------
 refused "wrong package name" "$W/wrongpkg.deb"
 refused "wrong key (throwaway)" "$W/wrongkey.deb"
 refused "Tlania key plus a lab key" "$W/extrakey.deb"
@@ -123,9 +123,9 @@ refused "--repo-url with a trailing slash" "$W/good.deb" --repo-url https://exam
 refused "--repo-url with shell characters" "$W/good.deb" --repo-url 'https://example.github.io/$(id)'
 refused "--repo-url empty" "$W/good.deb" --repo-url ''
 
-# --- control area, payload allowlist, canonical keyring (verifier blockers B1/B2) -------------
-# skel [VERSION]: a package tree shaped like the real tlania-archive-keyring (all the control fields
-# of the published 0.1.0~alpha3, doc files, md5sums); callers add the trick, then bld it.
+# --- área de control, lista de permitidos del payload, llavero canónico ------------------------
+# skel [VERSION]: un árbol de paquete con la forma del tlania-archive-keyring real (todos los campos de control
+# del 0.1.0~alpha3 publicado, archivos de documentación, md5sums); quien llama agrega el truco y luego lo compila con bld.
 # shellcheck disable=SC2120  # VERSION is optional; every caller so far takes the default
 skel() {
     local r; r=$(mktemp -d "$W/skel.XXXXXX")
@@ -148,7 +148,7 @@ out=$(bash "$F" "$W/reallike.deb" --script "$W/ni.sh" 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(pin KEYRING_SHA256)" = "$(sha256sum "$W/reallike.deb" | cut -d' ' -f1)" ] &&
     ok "package shaped like the real one (doc files, md5sums, its control fields): accepted" || bad "real-shaped package: exit $rc: $out"
 
-# B1: maintainer scripts, triggers, conffiles and relation fields
+# scripts de mantenedor, triggers, conffiles y campos de relación
 for m in postinst preinst prerm postrm config; do r=$(skel); script_in "$r" "$m"; bld "$r" "ctl-$m"; refused1 "control member $m" "$W/ctl-$m.deb"; done
 r=$(skel); printf 'interest-noawait /usr/share/keyrings\n' > "$r/DEBIAN/triggers"; bld "$r" ctl-triggers
 refused1 "control member triggers" "$W/ctl-triggers.deb"
@@ -159,7 +159,7 @@ for f in 'Depends: evil-pkg' 'Pre-Depends: evil' 'Conflicts: apparmor' 'Breaks: 
 done
 r=$(skel); r2=$(mktemp -d "$W/hand.XXXXXX")
 printf 'Package: tlania-archive-keyring\nPackage: evil\nVersion: 1\nArchitecture: all\nMaintainer: T <t@e.invalid>\nDescription: k\n k\n' > "$r2/control"
-handdeb() { # OUT CONTROL_DIR DATA_ROOT: a .deb assembled with ar, bypassing dpkg-deb -b checks
+handdeb() { # OUT CONTROL_DIR DATA_ROOT: un .deb ensamblado con ar, sin las verificaciones de dpkg-deb -b
     local out=$1 c=$2 root=$3 t; t=$(mktemp -d "$W/ar.XXXXXX")
     (cd "$c" && tar --owner=0 --group=0 -czf "$t/control.tar.gz" ./control)
     (cd "$root" && tar --owner=0 --group=0 -cJf "$t/data.tar.xz" ./usr)
@@ -172,7 +172,7 @@ for v in '1$(id)' '1;id'; do
     rm -f "$W/badver.deb"; handdeb "$W/badver.deb" "$r2" "$r"; refused1 "malformed control (Version '$v')" "$W/badver.deb"
 done
 
-# B2: payload allowlist
+# lista de permitidos del payload
 gpg --batch --quiet --passphrase '' --quick-gen-key 'Evil <evil@example.invalid>' ed25519 sign never 2>/dev/null
 gpg --batch --export evil@example.invalid > "$W/evil.bin"
 r=$(skel); mkdir -p "$r/etc/apt/sources.list.d"
@@ -199,7 +199,7 @@ refused1 "payload: subdirectory in the doc directory" "$W/pl-docsub.deb"
 r=$(skel); rm "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; ln -s ../doc/tlania-archive-keyring/copyright "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; bld "$r" pl-keylink
 refused1 "payload: the keyring is a symlink" "$W/pl-keylink.deb"
 
-# keyring bytes must be the canonical gpg export of the Tlania key
+# los bytes del llavero deben ser la exportación canónica de gpg de la llave de Tlania
 r=$(skel); gpg --batch --quiet --import "$REAL" 2>/dev/null
 gpg --batch --armor --export A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A > "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; bld "$r" kr-armored
 refused1 "keyring: armored" "$W/kr-armored.deb"
@@ -211,7 +211,7 @@ b0=$(head -c 1 "$W/evil.bin" | od -An -tu1 | tr -d ' ')
 r=$(skel); cat "$W/evilsub.bin" >> "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; bld "$r" kr-sub
 refused1 "keyring: foreign key spliced in as an unbound subkey packet" "$W/kr-sub.deb"
 
-# --repo-url: DNS-label host, no dot segments
+# --repo-url: host de etiqueta DNS, sin segmentos de punto
 refused "--repo-url host only dots" "$W/good.deb" --repo-url 'https://...'
 refused "--repo-url host '-'" "$W/good.deb" --repo-url 'https://-'
 refused "--repo-url empty label" "$W/good.deb" --repo-url 'https://a..example/debian'
@@ -219,14 +219,14 @@ refused "--repo-url label ending in '-'" "$W/good.deb" --repo-url 'https://a-.ex
 refused "--repo-url with a '..' segment" "$W/good.deb" --repo-url 'https://a.example/../x'
 refused "--repo-url with a '.' segment" "$W/good.deb" --repo-url 'https://a.example/./x'
 
-# --script must not be a symlink
+# --script no debe ser un symlink
 fresh >/dev/null; ln -sf "$W/ni.sh" "$W/link.sh"; before=$(sha256sum "$W/ni.sh" | cut -d' ' -f1)
 out=$(bash "$F" "$W/good.deb" --script "$W/link.sh" 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q '^pin-keyring: ' <<<"$out" && [ -L "$W/link.sh" ] && [ "$(sha256sum "$W/ni.sh" | cut -d' ' -f1)" = "$before" ] &&
     ok "--script symlink: exit 1, says why, link and target untouched" || bad "--script symlink: exit $rc, link=$([ -L "$W/link.sh" ] && echo yes || echo no): $out"
 
-# TOCTOU: the package is swapped (atomic rename) between a good and an evil one while pinning;
-# only the bytes that were validated may be hashed, so the evil sum is never pinned
+# TOCTOU: el paquete se intercambia (renombrado atómico) entre uno bueno y uno malo mientras se fija;
+# solo los bytes que se validaron pueden calcularse en hash, así que la suma mala nunca se fija
 r=$(skel); mkdir -p "$r/etc/apt/trusted.gpg.d"; cp "$W/evil.bin" "$r/etc/apt/trusted.gpg.d/evil.gpg"; bld "$r" race-evil
 evil_sha=$(sha256sum "$W/race-evil.deb" | cut -d' ' -f1); cp "$W/good.deb" "$W/race.deb"
 ( while :; do cp "$W/race-evil.deb" "$W/race.tmp" && mv -f "$W/race.tmp" "$W/race.deb"; cp "$W/good.deb" "$W/race.tmp" && mv -f "$W/race.tmp" "$W/race.deb"; done ) &
@@ -237,7 +237,7 @@ done
 kill "$racer" 2>/dev/null; wait "$racer" 2>/dev/null
 [ "$hits" = 0 ] && ok "TOCTOU: a swapped package is never pinned (30 runs)" || bad "TOCTOU: the evil package's sum was pinned in $hits/30 runs"
 
-# a script whose pins are missing or duplicated is not rewritten
+# un script cuyos pins faltan o están duplicados no se reescribe
 fresh >/dev/null
 sed -i '/^KEYRING_SHA256=/d' "$W/ni.sh"; before=$(sha256sum "$W/ni.sh" | cut -d' ' -f1)
 out=$(bash "$F" "$W/good.deb" --script "$W/ni.sh" 2>&1); rc=$?
