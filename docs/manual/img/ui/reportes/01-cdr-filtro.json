@@ -1,0 +1,81 @@
+{
+  "id": "01-cdr-filtro",
+  "area": "reportes",
+  "title": "Reporte CDR: panel de filtro",
+  "image": "reportes/01-cdr-filtro.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[name=date_start]",
+      "label": "Fecha de inicio",
+      "box": [
+        270,
+        422,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=date_end]",
+      "label": "Fecha de fin",
+      "box": [
+        270,
+        469,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#field_name",
+      "label": "Campo por el que se busca",
+      "box": [
+        572,
+        422,
+        160,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#field_pattern",
+      "label": "Texto a buscar",
+      "box": [
+        735,
+        422,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#status",
+      "label": "Estado de la llamada",
+      "box": [
+        572,
+        469,
+        160,
+        46
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "input[name=filter]",
+      "label": "Aplicar el filtro",
+      "box": [
+        952,
+        421,
+        72,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=cdrreport",
+  "menu": "Reportes > Reporte CDR"
+}

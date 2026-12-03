@@ -1,0 +1,19 @@
+{
+ "id": "07-webmail",
+ "area": "correo",
+ "title": "Webmail",
+ "url": "/index.php?menu=webmail",
+ "menu": "Correo Electrónico > Webmail",
+ "actions": [
+  {
+   "wait_ms": 2000
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "iframe",
+   "label": "Webmail (Roundcube) integrado"
+  }
+ ],
+ "masks": []
+}

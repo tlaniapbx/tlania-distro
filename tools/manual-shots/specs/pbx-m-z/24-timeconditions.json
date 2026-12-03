@@ -1,0 +1,39 @@
+{
+ "id": "24-timeconditions",
+ "area": "pbx-m-z",
+ "title": "Condiciones horarias",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Condiciones horarias",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=timeconditions",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"displayname\"]) > td:nth-child(2)",
+   "label": "Nombre de la condición horaria"
+  },
+  {
+   "selector": "tr:has([name=\"time\"]) > td:nth-child(2)",
+   "label": "Grupo horario"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

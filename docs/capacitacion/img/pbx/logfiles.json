@@ -1,0 +1,13 @@
+{
+ "slug": "logfiles",
+ "chapter": "08-diagnostico",
+ "query": "logfiles",
+ "title": "Registros de Asterisk",
+ "page_title": "Archivos de registro de Asterisk",
+ "strips": [
+  {
+   "image": "logfiles-01.png",
+   "items": []
+  }
+ ]
+}

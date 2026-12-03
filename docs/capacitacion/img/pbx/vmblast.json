@@ -1,0 +1,50 @@
+{
+ "slug": "vmblast",
+ "chapter": "02-extensiones",
+ "query": "vmblast",
+ "title": "Correo de voz masivo",
+ "page_title": "Añadir Grupo de Correo de Voz Masivo",
+ "strips": [
+  {
+   "image": "vmblast-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Número",
+     "help": "El número que los usuarios marcarán para enviar correo de voz masivo a este grupo"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Porvea un título descriptivo para este grupo de correo de voz"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Etiqueta de Audio",
+     "help": "Anunciar este mensaje al llamador para confirmar el grupo."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Clave opcional",
+     "help": "Opcionalmente puede utilizar una clave de autenticación antes de dar acceso a este grupo."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Lista de buzones de voz",
+     "help": "Elija buzones de voz a agregar a este grupo."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Grupo predeterminado",
+     "help": "Puede haber un sólo grupo predeterminado. Si se especifica, extensiones pueden ser agregadas o quitadas automáticamente de este grupo predeterminado directamente desde la configuración de Extensión."
+    }
+   ]
+  }
+ ]
+}

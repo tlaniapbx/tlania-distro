@@ -1,0 +1,23 @@
+{
+ "id": "29-hardware-avanzado",
+ "area": "sistema",
+ "title": "Detector de hardware: opciones avanzadas",
+ "url": "/index.php?menu=hardware_detector",
+ "menu": "Sistema > Detector de Hardware",
+ "boxes": [
+  {
+   "selector": "[name=chkAdvance]",
+   "label": "Muestra u oculta las opciones avanzadas"
+  }
+ ],
+ "masks": [],
+ "full_page": true,
+ "actions": [
+  {
+   "click": "[name=chkAdvance]"
+  },
+  {
+   "wait_ms": 700
+  }
+ ]
+}

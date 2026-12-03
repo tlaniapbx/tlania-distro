@@ -1,0 +1,59 @@
+{
+  "id": "30-red-editar",
+  "area": "sistema",
+  "title": "Editar parámetros de red",
+  "image": "sistema/30-red-editar.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 5,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=host]",
+      "label": "Nombre del equipo",
+      "box": [
+        288,
+        356,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=dns1]",
+      "label": "DNS primario",
+      "box": [
+        922,
+        356,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "[name=gateway]",
+      "label": "Puerta de enlace",
+      "box": [
+        288,
+        422,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "[name=dns2]",
+      "label": "DNS secundario",
+      "box": [
+        922,
+        422,
+        217,
+        46
+      ]
+    }
+  ],
+  "url": "/index.php?menu=network_parameters",
+  "menu": "Sistema > Red > Parámetros de Red"
+}

@@ -1,0 +1,410 @@
+{
+ "slug": "featurecodeadmin",
+ "chapter": "05-funciones",
+ "query": "featurecodeadmin",
+ "title": "Códigos de función",
+ "page_title": "TlaniaPBX",
+ "strips": [
+  {
+   "image": "featurecodeadmin-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Lista de bloqueo",
+     "label": "Bloquear un número",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Lista de bloqueo",
+     "label": "Añadir a la lista de bloqueo el último número llamado",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Lista de bloqueo",
+     "label": "Eliminar un número de la lista de bloqueo",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Jefe Secretaria",
+     "label": "Desactivar Jefe Secretaria",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Jefe Secretaria",
+     "label": "Activar Jefe Secretaria",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Jefe Secretaria",
+     "label": "Alternar Jefe Secretaria",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Desvío de llamada",
+     "label": "Activar todos los desvíos de llamada",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Desvío de llamada",
+     "label": "Desactivar todos los desvíos de llamada",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Desvío de llamada",
+     "label": "Activar las instrucciones de desvío de llamada siempre",
+     "help": ""
+    },
+    {
+     "number": 10,
+     "section": "Desvío de llamada",
+     "label": "Desactivar las instrucciones de desvío de llamada siempre",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "featurecodeadmin-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Desvío de llamada",
+     "label": "Activar desvío de llamadas cuando está ocupado",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Desvío de llamada",
+     "label": "Desactivar desvío de llamadas cuando está ocupado",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Desvío de llamada",
+     "label": "Activar las instrucciones de desvío de llamada cuando ocupado",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Desvío de llamada",
+     "label": "Desactivar las instrucciones de desvío de llamada cuando ocupado",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Desvío de llamada",
+     "label": "Activar desvío de llamadas cuando no disponible",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Desvío de llamada",
+     "label": "Desactivar desvío de llamadas cuando no disponible",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Desvío de llamada",
+     "label": "Activar las indicaciones de desvío de llamada cuando no disponible",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Desvío de llamada",
+     "label": "Alternar desvío de llamada",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Llamada en espera",
+     "label": "Activar llamada en espera",
+     "help": ""
+    },
+    {
+     "number": 10,
+     "section": "Llamada en espera",
+     "label": "Desactivar llamada en espera",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "featurecodeadmin-03.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Conferencias",
+     "label": "Estado de Conferencia",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Núcleo",
+     "label": "Captura de llamada general de Asterisk",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Núcleo",
+     "label": "ChanSpy",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Núcleo",
+     "label": "Captura de llamada directa",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Núcleo",
+     "label": "Transferencia Asistida Asterisk",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Núcleo",
+     "label": "Transferencia Ciega Asterisk",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Núcleo",
+     "label": "Desconectar Llamada Asterisk",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Núcleo",
+     "label": "Alternar Grabación Asterisk",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Núcleo",
+     "label": "Simular llamada entrante",
+     "help": ""
+    },
+    {
+     "number": 10,
+     "section": "Núcleo",
+     "label": "Egreso de Usuario",
+     "help": ""
+    },
+    {
+     "number": 11,
+     "section": "Núcleo",
+     "label": "Ingreso de Usuario",
+     "help": ""
+    },
+    {
+     "number": 12,
+     "section": "Núcleo",
+     "label": "Irrupción Zap",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "featurecodeadmin-04.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Control de flujo de llamadas",
+     "label": "Todos: Alternar Flujo de Llamada",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Dictado",
+     "label": "Enviar dictado por correo",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Dictado",
+     "label": "Realizar dictado",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "No molestar (DND, Do Not Disturb)",
+     "label": "Activar no molestar",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "No molestar (DND, Do Not Disturb)",
+     "label": "Desactivar no molestar",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "No molestar (DND, Do Not Disturb)",
+     "label": "Cambiar no molestar",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Configuración de Fax",
+     "label": "Marcar Fax del Sistema",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Sígueme",
+     "label": "Alternar Sígueme",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "featurecodeadmin-05.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Despertador de hotel",
+     "label": "Despertador de hotel",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Servicios de información",
+     "label": "Traza de la llamada",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Servicios de información",
+     "label": "Prueba de eco",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Servicios de información",
+     "label": "Decir número de extensión",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Servicios de información",
+     "label": "Decir fecha y hora",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Intercom y Voceo",
+     "label": "Prefijo Intercomunicador",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Intercom y Voceo",
+     "label": "Permitir Intercomunicador a Usuario",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Intercom y Voceo",
+     "label": "Denegar Intercomunicador a Usuario",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Lote de Parqueo",
+     "label": "Prefijo Captura Llamada Aparcada",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "featurecodeadmin-06.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Directorio Telefónico",
+     "label": "Directorio discado-por-nombre",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Colas",
+     "label": "Llamadas en Cola",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Colas",
+     "label": "Alternar Pausa en Cola",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Colas",
+     "label": "Alternar Cola",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Grabaciones",
+     "label": "Comprobar grabación",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Grabaciones",
+     "label": "Guardar grabación",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Funciones de marcación rápida",
+     "label": "Establecer marcación rápida de usuario",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Funciones de marcación rápida",
+     "label": "Prefijo de marcación rápida",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "featurecodeadmin-07.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Condiciones horarias",
+     "label": "Todas: Ignorar condiciones horarias",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Buzón de voz",
+     "label": "Llamar al buzón de voz",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Buzón de voz",
+     "label": "Prefijo de Marcado Directo",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Buzón de voz",
+     "label": "Mi buzón de voz",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

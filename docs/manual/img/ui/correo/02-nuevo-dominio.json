@@ -1,0 +1,48 @@
+{
+  "id": "02-nuevo-dominio",
+  "area": "correo",
+  "title": "Dominios: crear un dominio",
+  "image": "correo/02-nuevo-dominio.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#domain_name",
+      "label": "Nombre del dominio",
+      "box": [
+        329,
+        356,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=save]",
+      "label": "Guardar",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "input[name=cancel]",
+      "label": "Cancelar",
+      "box": [
+        194,
+        283,
+        92,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_domains",
+  "menu": "Correo Electrónico > Dominios > Crear Dominio"
+}

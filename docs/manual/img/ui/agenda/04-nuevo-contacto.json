@@ -1,0 +1,92 @@
+{
+  "id": "04-nuevo-contacto",
+  "area": "agenda",
+  "title": "Libreta: nuevo contacto",
+  "image": "agenda/04-nuevo-contacto.png",
+  "size": [
+    1366,
+    1993
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#new_contact",
+      "label": "Alta de un contacto",
+      "box": [
+        115,
+        360,
+        13,
+        24
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#address_from_csv",
+      "label": "Alta desde un archivo CSV",
+      "box": [
+        234,
+        360,
+        13,
+        24
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#name",
+      "label": "Nombre",
+      "box": [
+        593,
+        417,
+        322,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#last_name",
+      "label": "Apellido",
+      "box": [
+        593,
+        483,
+        322,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#work_phone",
+      "label": "Teléfono de trabajo",
+      "box": [
+        593,
+        549,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#email",
+      "label": "Correo electrónico",
+      "box": [
+        593,
+        879,
+        322,
+        46
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "input[name=save]",
+      "label": "Guardar",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=address_book",
+  "menu": "Agenda > Libreta de Direcciones > Nuevo Contacto"
+}

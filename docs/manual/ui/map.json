@@ -1,0 +1,1900 @@
+{
+ "generated": "2026-12-02",
+ "menus": [
+  {
+   "name": "Sistema",
+   "head": "index.php?menu=sysdash",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "shutdown",
+       "name": "Apagar",
+       "href": "index.php?menu=shutdown",
+       "owner": "tlania-system",
+       "description": "Apaga o reinicia el servidor de forma controlada desde la web.",
+       "heading": "Apagar",
+       "forms": 2,
+       "tables": 3,
+       "ms": 739,
+       "check": []
+      },
+      {
+       "menu": "hardware_detector",
+       "name": "Detector de Hardware",
+       "href": "index.php?menu=hardware_detector",
+       "owner": "tlania-system",
+       "description": "Detecta y lista las tarjetas de telefonía (DAHDI/TDM410) y otros dispositivos del servidor.",
+       "heading": "Detector de Hardware",
+       "forms": 1,
+       "tables": 11,
+       "ms": 1140,
+       "check": []
+      },
+      {
+       "menu": "betachannel",
+       "name": "Canal Beta",
+       "href": "index.php?menu=betachannel",
+       "owner": "tlania-system",
+       "description": "Activa o desactiva el canal de actualizaciones beta de Tlania.",
+       "heading": "Canal Beta",
+       "forms": 1,
+       "tables": 2,
+       "ms": 1411,
+       "check": []
+      },
+      {
+       "menu": "backup_restore",
+       "name": "Respaldar/Restaurar",
+       "href": "index.php?menu=backup_restore",
+       "owner": "tlania-system",
+       "description": "Crea, descarga, programa y restaura respaldos de la configuración de la central.",
+       "heading": "Respaldar/Restaurar",
+       "forms": 2,
+       "tables": 2,
+       "ms": 947,
+       "check": []
+      },
+      {
+       "menu": "storage",
+       "name": "Almacenamiento",
+       "href": "index.php?menu=storage",
+       "owner": "tlania-storage",
+       "description": "Estado y administración del almacenamiento: discos, particiones, espacio usado y ubicación de grabaciones.",
+       "heading": "Almacenamiento",
+       "forms": 5,
+       "tables": 1,
+       "ms": 1268,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Dashboard",
+     "pages": [
+      {
+       "menu": "sysdash",
+       "name": "Dashboard",
+       "href": "index.php?menu=sysdash",
+       "owner": "tlania-system",
+       "description": "Panel principal del sistema: estado de la central, recursos del servidor, servicios y accesos rápidos.",
+       "heading": "Dashboard",
+       "forms": 1,
+       "tables": 2,
+       "ms": 2338,
+       "check": []
+      },
+      {
+       "menu": "dashboard",
+       "name": "Dashboard",
+       "href": "index.php?menu=dashboard",
+       "owner": "tlania-system",
+       "description": "Panel de resumen con applets configurables (CPU, memoria, discos, llamadas, últimos eventos).",
+       "heading": "Dashboard",
+       "forms": 1,
+       "tables": 2,
+       "ms": 2169,
+       "check": []
+      },
+      {
+       "menu": "applet_admin",
+       "name": "Administrador de Applets",
+       "href": "index.php?menu=applet_admin",
+       "owner": "tlania-system",
+       "description": "Elige y ordena los applets que se muestran en el panel principal por usuario.",
+       "heading": "Administrador de Applets",
+       "forms": 2,
+       "tables": 2,
+       "ms": 943,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Red",
+     "pages": [
+      {
+       "menu": "network",
+       "name": "Red",
+       "href": "index.php?menu=network",
+       "owner": "tlania-system",
+       "description": "Acceso al grupo de páginas de red del servidor.",
+       "heading": "Parámetros de Red",
+       "forms": 3,
+       "tables": 4,
+       "ms": 1214,
+       "check": []
+      },
+      {
+       "menu": "network_parameters",
+       "name": "Parámetros de Red",
+       "href": "index.php?menu=network_parameters",
+       "owner": "tlania-system",
+       "description": "Configura nombre del equipo, DNS, puerta de enlace y las interfaces de red.",
+       "heading": "Parámetros de Red",
+       "forms": 3,
+       "tables": 4,
+       "ms": 1163,
+       "check": []
+      },
+      {
+       "menu": "dhcp_server",
+       "name": "Servidor DHCP",
+       "href": "index.php?menu=dhcp_server",
+       "owner": "tlania-system",
+       "description": "Configura el servidor DHCP interno: rangos, puerta de enlace y opciones para teléfonos.",
+       "heading": "Servidor DHCP",
+       "forms": 2,
+       "tables": 3,
+       "ms": 1412,
+       "check": []
+      },
+      {
+       "menu": "dhcp_clientlist",
+       "name": "Lista de Clientes DHCP",
+       "href": "index.php?menu=dhcp_clientlist",
+       "owner": "tlania-system",
+       "description": "Lista los clientes que tienen una dirección asignada por el servidor DHCP.",
+       "heading": "Lista de Clientes DHCP",
+       "forms": 2,
+       "tables": 1,
+       "ms": 1413,
+       "check": []
+      },
+      {
+       "menu": "dhcp_by_mac",
+       "name": "Asignar Dirección IP a Host",
+       "href": "index.php?menu=dhcp_by_mac",
+       "owner": "tlania-system",
+       "description": "Reserva una dirección IP fija para un equipo según su dirección MAC.",
+       "heading": "Asignar Dirección IP a Host",
+       "forms": 2,
+       "tables": 2,
+       "ms": 936,
+       "check": []
+      },
+      {
+       "menu": "ping",
+       "name": "Ping & Tracepath",
+       "href": "index.php?menu=ping",
+       "owner": "tlania-system",
+       "description": "Herramientas de diagnóstico de red: ping y tracepath hacia un destino.",
+       "heading": "Ping & Tracepath",
+       "forms": 2,
+       "tables": 1,
+       "ms": 947,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Usuarios",
+     "pages": [
+      {
+       "menu": "usermgr",
+       "name": "Usuarios",
+       "href": "index.php?menu=usermgr",
+       "owner": "tlania-system",
+       "description": "Acceso al grupo de páginas de usuarios de la interfaz web.",
+       "heading": "Usuarios",
+       "forms": 2,
+       "tables": 1,
+       "ms": 944,
+       "check": []
+      },
+      {
+       "menu": "userlist",
+       "name": "Usuarios",
+       "href": "index.php?menu=userlist",
+       "owner": "tlania-email_admin, tlania-framework, tlania-pbx, tlania-system",
+       "description": "Crea, edita y elimina los usuarios de la interfaz web y asigna su grupo.",
+       "heading": "Usuarios",
+       "forms": 2,
+       "tables": 1,
+       "ms": 923,
+       "check": []
+      },
+      {
+       "menu": "grouplist",
+       "name": "Grupos",
+       "href": "index.php?menu=grouplist",
+       "owner": "tlania-framework",
+       "description": "Crea y administra los grupos de usuarios de la interfaz.",
+       "heading": "Grupos",
+       "forms": 2,
+       "tables": 1,
+       "ms": 953,
+       "check": []
+      },
+      {
+       "menu": "group_permission",
+       "name": "Permisos de Grupo",
+       "href": "index.php?menu=group_permission",
+       "owner": "tlania-framework",
+       "description": "Define a qué menús y páginas puede entrar cada grupo.",
+       "heading": "Permisos de Grupo",
+       "forms": 2,
+       "tables": 2,
+       "ms": 1024,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Preferencias",
+     "pages": [
+      {
+       "menu": "preferences",
+       "name": "Preferencias",
+       "href": "index.php?menu=preferences",
+       "owner": "tlania-system",
+       "description": "Acceso al grupo de preferencias del sistema.",
+       "heading": "Idioma",
+       "forms": 2,
+       "tables": 2,
+       "ms": 977,
+       "check": []
+      },
+      {
+       "menu": "language",
+       "name": "Idioma",
+       "href": "index.php?menu=language",
+       "owner": "tlania-framework",
+       "description": "Cambia el idioma de la interfaz web.",
+       "heading": "Idioma",
+       "forms": 2,
+       "tables": 2,
+       "ms": 926,
+       "check": []
+      },
+      {
+       "menu": "time_config",
+       "name": "Fecha/Hora",
+       "href": "index.php?menu=time_config",
+       "owner": "tlania-system",
+       "description": "Configura fecha, hora, zona horaria y servidor de hora (NTP).",
+       "heading": "Fecha/Hora",
+       "forms": 2,
+       "tables": 3,
+       "ms": 980,
+       "check": []
+      },
+      {
+       "menu": "themes_system",
+       "name": "Temas",
+       "href": "index.php?menu=themes_system",
+       "owner": "tlania-framework",
+       "description": "Elige el tema visual de la interfaz.",
+       "heading": "Temas",
+       "forms": 2,
+       "tables": 2,
+       "ms": 993,
+       "check": []
+      },
+      {
+       "menu": "currency",
+       "name": "Moneda",
+       "href": "index.php?menu=currency",
+       "owner": "tlania-system",
+       "description": "Define el símbolo de moneda que usan los reportes de facturación.",
+       "heading": "Moneda",
+       "forms": 2,
+       "tables": 2,
+       "ms": 941,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Agenda",
+   "head": "index.php?menu=calendar",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "calendar",
+       "name": "Calendario",
+       "href": "index.php?menu=calendar",
+       "owner": "tlania-agenda",
+       "description": "Calendario de eventos del usuario con avisos y recordatorios por llamada.",
+       "heading": "Calendario",
+       "forms": 2,
+       "tables": 17,
+       "ms": 1027,
+       "check": []
+      },
+      {
+       "menu": "address_book",
+       "name": "Libreta de Direcciones",
+       "href": "index.php?menu=address_book",
+       "owner": "tlania-agenda",
+       "description": "Libreta de direcciones interna y externa, con marcación rápida desde la web.",
+       "heading": "Libreta de Direcciones",
+       "forms": 2,
+       "tables": 2,
+       "ms": 956,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Correo Electrónico",
+   "head": "index.php?menu=email_domains",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "email_domains",
+       "name": "Dominios",
+       "href": "index.php?menu=email_domains",
+       "owner": "tlania-email_admin",
+       "description": "Alta y administración de los dominios de correo que atiende el servidor.",
+       "heading": "Dominios",
+       "forms": 2,
+       "tables": 1,
+       "ms": 921,
+       "check": []
+      },
+      {
+       "menu": "email_accounts",
+       "name": "Cuentas",
+       "href": "index.php?menu=email_accounts",
+       "owner": "tlania-email_admin",
+       "description": "Crea y administra las cuentas de correo de cada dominio y su cuota.",
+       "heading": "Cuentas",
+       "forms": 2,
+       "tables": 1,
+       "ms": 924,
+       "check": []
+      },
+      {
+       "menu": "email_relay",
+       "name": "Relay",
+       "href": "index.php?menu=email_relay",
+       "owner": "tlania-email_admin",
+       "description": "Configura a qué servidores se permite retransmitir correo.",
+       "heading": "Relay",
+       "forms": 2,
+       "tables": 1,
+       "ms": 946,
+       "check": []
+      },
+      {
+       "menu": "webmail",
+       "name": "Webmail",
+       "href": "index.php?menu=webmail",
+       "owner": "tlania-email_admin",
+       "description": "Acceso al correo web integrado para leer y enviar mensajes.",
+       "heading": "Webmail",
+       "forms": 1,
+       "tables": 0,
+       "ms": 1113,
+       "check": []
+      },
+      {
+       "menu": "antispam",
+       "name": "Antispam",
+       "href": "index.php?menu=antispam",
+       "owner": "tlania-email_admin",
+       "description": "Configura el filtro antispam del servidor de correo.",
+       "heading": "Antispam",
+       "forms": 2,
+       "tables": 2,
+       "ms": 1425,
+       "check": []
+      },
+      {
+       "menu": "remote_smtp",
+       "name": "SMTP Remoto",
+       "href": "index.php?menu=remote_smtp",
+       "owner": "tlania-email_admin",
+       "description": "Configura un servidor SMTP remoto (relé externo) para enviar el correo saliente.",
+       "heading": "SMTP Remoto",
+       "forms": 2,
+       "tables": 2,
+       "ms": 974,
+       "check": []
+      },
+      {
+       "menu": "email_list",
+       "name": "Listas de Correo",
+       "href": "index.php?menu=email_list",
+       "owner": "tlania-email_admin",
+       "description": "Crea y administra listas de distribución de correo.",
+       "heading": "Listas de Correo",
+       "forms": 2,
+       "tables": 1,
+       "ms": 955,
+       "check": []
+      },
+      {
+       "menu": "email_stats",
+       "name": "Estadísticas",
+       "href": "index.php?menu=email_stats",
+       "owner": "tlania-email_admin",
+       "description": "Estadísticas de uso del servidor de correo: mensajes, tamaño y cuentas.",
+       "heading": "Estadísticas",
+       "forms": 1,
+       "tables": 1,
+       "ms": 957,
+       "check": []
+      },
+      {
+       "menu": "vacations",
+       "name": "Vacaciones",
+       "href": "index.php?menu=vacations",
+       "owner": "tlania-email_admin",
+       "description": "Configura respuestas automáticas de vacaciones por cuenta.",
+       "heading": "Vacaciones",
+       "forms": 2,
+       "tables": 2,
+       "ms": 949,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "PBX",
+   "head": "index.php?menu=pbxadmin",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "pbxadmin",
+       "name": "Configuración PBX",
+       "href": "index.php?menu=pbxadmin",
+       "owner": "tlania-pbx",
+       "description": "Configuración de la central telefónica: extensiones, troncales, rutas, IVR, colas y demás módulos (se abre en un marco interno).",
+       "heading": "Configuración PBX",
+       "forms": 1,
+       "tables": 0,
+       "ms": 2638,
+       "check": []
+      },
+      {
+       "menu": "control_panel",
+       "name": "Panel del Operador",
+       "href": "index.php?menu=control_panel",
+       "owner": "tlania-control-panel, tlania-pbx",
+       "description": "Panel del operador: estado en vivo de extensiones, troncales y llamadas, con acciones de transferencia y captura.",
+       "heading": "Panel del Operador",
+       "forms": 1,
+       "tables": 0,
+       "ms": 1500,
+       "check": []
+      },
+      {
+       "menu": "voicemail",
+       "name": "Correo de Voz",
+       "href": "index.php?menu=voicemail",
+       "owner": "tlania-pbx",
+       "description": "Escucha y administra los mensajes del correo de voz de las extensiones.",
+       "heading": "Correo de Voz",
+       "forms": 2,
+       "tables": 2,
+       "ms": 1079,
+       "check": []
+      },
+      {
+       "menu": "monitoring",
+       "name": "Grabaciones",
+       "href": "index.php?menu=monitoring",
+       "owner": "tlania-pbx",
+       "description": "Busca, escucha, descarga y elimina las grabaciones de llamadas.",
+       "heading": "Grabaciones",
+       "forms": 2,
+       "tables": 2,
+       "ms": 1510,
+       "check": []
+      },
+      {
+       "menu": "conference",
+       "name": "Conferencia",
+       "href": "index.php?menu=conference",
+       "owner": "tlania-pbx",
+       "description": "Crea y supervisa salas de conferencia: participantes, silencio y expulsión.",
+       "heading": "Conferencia",
+       "forms": 2,
+       "tables": 2,
+       "ms": 923,
+       "check": []
+      },
+      {
+       "menu": "endpoint_configurator",
+       "name": "Configurador de Endpoint",
+       "href": "index.php?menu=endpoint_configurator",
+       "owner": "tlania-endpointconfig2, tlania-pbx",
+       "description": "Descubre y provisiona teléfonos IP con plantillas por marca y modelo.",
+       "heading": "Configurador de Endpoint",
+       "forms": 1,
+       "tables": 1,
+       "ms": 1621,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Configuración por Lotes",
+     "pages": [
+      {
+       "menu": "endpoints",
+       "name": "Configuración por Lotes",
+       "href": "index.php?menu=endpoints",
+       "owner": "tlania-pbx",
+       "description": "Acceso al grupo de configuración por lotes de teléfonos y extensiones.",
+       "heading": "Lote de Extensiones",
+       "forms": 2,
+       "tables": 2,
+       "ms": 930,
+       "check": []
+      },
+      {
+       "menu": "extensions_batch",
+       "name": "Lote de Extensiones",
+       "href": "index.php?menu=extensions_batch",
+       "owner": "tlania-pbx",
+       "description": "Alta y modificación de extensiones por lotes desde un archivo.",
+       "heading": "Lote de Extensiones",
+       "forms": 2,
+       "tables": 2,
+       "ms": 903,
+       "check": []
+      },
+      {
+       "menu": "qr_batch",
+       "name": "Configuraciones QR",
+       "href": "index.php?menu=qr_batch",
+       "owner": "tlania-pbx",
+       "description": "Genera códigos QR de configuración para clientes softphone.",
+       "heading": "Configuraciones QR",
+       "forms": 2,
+       "tables": 0,
+       "ms": 970,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Herramientas",
+     "pages": [
+      {
+       "menu": "tools",
+       "name": "Herramientas",
+       "href": "index.php?menu=tools",
+       "owner": "tlania-pbx",
+       "description": "Acceso al grupo de herramientas de administración de Asterisk.",
+       "heading": "Asterisk-Cli",
+       "forms": 2,
+       "tables": 1,
+       "ms": 919,
+       "check": []
+      },
+      {
+       "menu": "asterisk_cli",
+       "name": "Asterisk-Cli",
+       "href": "index.php?menu=asterisk_cli",
+       "owner": "tlania-pbx",
+       "description": "Consola de comandos de Asterisk dentro de la web.",
+       "heading": "Asterisk-Cli",
+       "forms": 2,
+       "tables": 1,
+       "ms": 889,
+       "check": []
+      },
+      {
+       "menu": "file_editor",
+       "name": "Editor Archivos Asterisk",
+       "href": "index.php?menu=file_editor",
+       "owner": "tlania-pbx",
+       "description": "Edita los archivos de configuración de Asterisk desde la web.",
+       "heading": "Editor Archivos Asterisk",
+       "forms": 2,
+       "tables": 2,
+       "ms": 952,
+       "check": []
+      },
+      {
+       "menu": "festival",
+       "name": "Festival",
+       "href": "index.php?menu=festival",
+       "owner": "tlania-pbx",
+       "description": "Configura la síntesis de voz Festival para mensajes hablados.",
+       "heading": "Festival",
+       "forms": 1,
+       "tables": 0,
+       "ms": 948,
+       "check": []
+      },
+      {
+       "menu": "recordings",
+       "name": "Grabaciones",
+       "href": "index.php?menu=recordings",
+       "owner": "tlania-pbx",
+       "description": "Administra las grabaciones de sistema (avisos y mensajes) en formato de audio.",
+       "heading": "Grabaciones",
+       "forms": 2,
+       "tables": 3,
+       "ms": 927,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Reportes",
+   "head": "index.php?menu=cdrreport",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "cdrreport",
+       "name": "Reporte CDR",
+       "href": "index.php?menu=cdrreport",
+       "owner": "tlania-reports",
+       "description": "Reporte de registros de llamadas (CDR) con filtros por fecha, origen, destino y duración.",
+       "heading": "Reporte CDR",
+       "forms": 2,
+       "tables": 2,
+       "ms": 1470,
+       "check": []
+      },
+      {
+       "menu": "channelusage",
+       "name": "Uso de Canales",
+       "href": "index.php?menu=channelusage",
+       "owner": "tlania-reports",
+       "description": "Uso de canales por troncal y por período.",
+       "heading": "Uso de Canales",
+       "forms": 1,
+       "tables": 0,
+       "ms": 1237,
+       "check": []
+      },
+      {
+       "menu": "asterisk_log",
+       "name": "Logs de Asterisk",
+       "href": "index.php?menu=asterisk_log",
+       "owner": "tlania-reports",
+       "description": "Muestra el registro de Asterisk con filtros y búsqueda.",
+       "heading": "Logs de Asterisk",
+       "forms": 2,
+       "tables": 1,
+       "ms": 927,
+       "check": []
+      },
+      {
+       "menu": "graphic_report",
+       "name": "Reporte Gráfico",
+       "href": "index.php?menu=graphic_report",
+       "owner": "tlania-reports",
+       "description": "Reportes gráficos de llamadas por hora, día y destino.",
+       "heading": "Reporte Gráfico",
+       "forms": 2,
+       "tables": 1,
+       "ms": 1182,
+       "check": []
+      },
+      {
+       "menu": "summary_by_extension",
+       "name": "Resumen",
+       "href": "index.php?menu=summary_by_extension",
+       "owner": "tlania-reports",
+       "description": "Resumen de llamadas entrantes y salientes por extensión.",
+       "heading": "Resumen",
+       "forms": 2,
+       "tables": 2,
+       "ms": 961,
+       "check": []
+      },
+      {
+       "menu": "missed_calls",
+       "name": "Llamadas Perdidas",
+       "href": "index.php?menu=missed_calls",
+       "owner": "tlania-reports",
+       "description": "Lista las llamadas perdidas por extensión y período.",
+       "heading": "Llamadas Perdidas",
+       "forms": 2,
+       "tables": 2,
+       "ms": 990,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Facturación",
+     "pages": [
+      {
+       "menu": "billing",
+       "name": "Facturación",
+       "href": "index.php?menu=billing",
+       "owner": "tlania-reports",
+       "description": "Acceso al grupo de páginas de facturación.",
+       "heading": "Tarifas",
+       "forms": 2,
+       "tables": 1,
+       "ms": 936,
+       "check": []
+      },
+      {
+       "menu": "billing_rates",
+       "name": "Tarifas",
+       "href": "index.php?menu=billing_rates",
+       "owner": "tlania-reports",
+       "description": "Administra las tarifas por destino y prefijo.",
+       "heading": "Tarifas",
+       "forms": 2,
+       "tables": 1,
+       "ms": 891,
+       "check": []
+      },
+      {
+       "menu": "billing_report",
+       "name": "Reporte de Facturación",
+       "href": "index.php?menu=billing_report",
+       "owner": "tlania-reports",
+       "description": "Reporte de costo de llamadas según las tarifas definidas.",
+       "heading": "Reporte de Facturación",
+       "forms": 2,
+       "tables": 2,
+       "ms": 968,
+       "check": []
+      },
+      {
+       "menu": "dest_distribution",
+       "name": "Distribución de Destinos",
+       "href": "index.php?menu=dest_distribution",
+       "owner": "tlania-reports",
+       "description": "Distribución de llamadas y costo por destino.",
+       "heading": "Distribución de Destinos",
+       "forms": 2,
+       "tables": 3,
+       "ms": 966,
+       "check": []
+      },
+      {
+       "menu": "billing_setup",
+       "name": "Configuración de Facturación",
+       "href": "index.php?menu=billing_setup",
+       "owner": "tlania-reports",
+       "description": "Configura los parámetros generales de la facturación.",
+       "heading": "Configuración de Facturación",
+       "forms": 3,
+       "tables": 4,
+       "ms": 973,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Extras",
+   "head": "index.php?menu=meet",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "meet",
+       "name": "Tlania Meet",
+       "href": "index.php?menu=meet",
+       "owner": "tlania-extras",
+       "description": "Tlania Meet: videoconferencia integrada y su configuración.",
+       "heading": "Tlania Meet",
+       "forms": 3,
+       "tables": 0,
+       "ms": 934,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mi extensión",
+   "head": "index.php?menu=myex_config",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "myex_config",
+       "name": "Ajustes",
+       "href": "index.php?menu=myex_config",
+       "owner": "tlania-my_extension",
+       "description": "Ajustes personales de la extensión del usuario: desvíos, no molestar y contraseña de voz.",
+       "heading": "Ajustes",
+       "forms": 1,
+       "tables": 0,
+       "ms": 949,
+       "check": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Seguridad",
+   "head": "index.php?menu=sec_firewall",
+   "groups": [
+    {
+     "eyebrow": null,
+     "pages": [
+      {
+       "menu": "sec_accessaudit",
+       "name": "Auditoría",
+       "href": "index.php?menu=sec_accessaudit",
+       "owner": "tlania-security",
+       "description": "Auditoría de accesos a la interfaz web y a la central.",
+       "heading": "Auditoría",
+       "forms": 2,
+       "tables": 2,
+       "ms": 960,
+       "check": []
+      },
+      {
+       "menu": "sec_weak_keys",
+       "name": "Claves Débiles",
+       "href": "index.php?menu=sec_weak_keys",
+       "owner": "tlania-security",
+       "description": "Detecta extensiones y usuarios con contraseñas débiles.",
+       "heading": "Claves Débiles",
+       "forms": 2,
+       "tables": 2,
+       "ms": 958,
+       "check": []
+      },
+      {
+       "menu": "sec_advanced_settings",
+       "name": "Configuraciones Avanzadas",
+       "href": "index.php?menu=sec_advanced_settings",
+       "owner": "tlania-security",
+       "description": "Opciones avanzadas de seguridad de la central.",
+       "heading": "Configuraciones Avanzadas",
+       "forms": 2,
+       "tables": 4,
+       "ms": 952,
+       "check": []
+      },
+      {
+       "menu": "sec_letsencrypt",
+       "name": "Certificado HTTPS (Let's Encrypt)",
+       "href": "index.php?menu=sec_letsencrypt",
+       "owner": "tlania-security",
+       "description": "Solicita y renueva el certificado HTTPS con Let's Encrypt.",
+       "heading": "Certificado HTTPS (Let's Encrypt)",
+       "forms": 1,
+       "tables": 0,
+       "ms": 967,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Cortafuegos",
+     "pages": [
+      {
+       "menu": "sec_firewall",
+       "name": "Cortafuegos",
+       "href": "index.php?menu=sec_firewall",
+       "owner": "tlania-security",
+       "description": "Acceso al grupo de páginas del cortafuegos.",
+       "heading": "Reglas del Cortafuegos",
+       "forms": 1,
+       "tables": 2,
+       "ms": 3405,
+       "check": []
+      },
+      {
+       "menu": "sec_rules",
+       "name": "Reglas del Cortafuegos",
+       "href": "index.php?menu=sec_rules",
+       "owner": "tlania-security",
+       "description": "Reglas del cortafuegos: permitir o bloquear por puerto, protocolo y origen.",
+       "heading": "Reglas del Cortafuegos",
+       "forms": 1,
+       "tables": 2,
+       "ms": 3348,
+       "check": []
+      },
+      {
+       "menu": "sec_ports",
+       "name": "Definir Puertos",
+       "href": "index.php?menu=sec_ports",
+       "owner": "tlania-security",
+       "description": "Define los puertos y servicios con nombre que usan las reglas.",
+       "heading": "Definir Puertos",
+       "forms": 2,
+       "tables": 2,
+       "ms": 952,
+       "check": []
+      },
+      {
+       "menu": "sec_portknock_if",
+       "name": "Interfaces Golpeo de Puertos",
+       "href": "index.php?menu=sec_portknock_if",
+       "owner": "tlania-security",
+       "description": "Interfaces en las que se habilita el golpeo de puertos (port knocking).",
+       "heading": "Interfaces Golpeo de Puertos",
+       "forms": 2,
+       "tables": 1,
+       "ms": 1061,
+       "check": []
+      },
+      {
+       "menu": "sec_portknock_users",
+       "name": "Usuarios Golpeo de Puertos",
+       "href": "index.php?menu=sec_portknock_users",
+       "owner": "tlania-security",
+       "description": "Usuarios y secuencias del golpeo de puertos.",
+       "heading": "Usuarios Golpeo de Puertos",
+       "forms": 2,
+       "tables": 1,
+       "ms": 967,
+       "check": []
+      },
+      {
+       "menu": "sec_whitelist",
+       "name": "Lista Blanca",
+       "href": "index.php?menu=sec_whitelist",
+       "owner": "tlania-security",
+       "description": "Lista blanca de direcciones que el cortafuegos nunca bloquea.",
+       "heading": "Lista Blanca",
+       "forms": 2,
+       "tables": 1,
+       "ms": 967,
+       "check": []
+      },
+      {
+       "menu": "sec_geoip_key",
+       "name": "GeoIP KEY",
+       "href": "index.php?menu=sec_geoip_key",
+       "owner": "tlania-security",
+       "description": "Clave del servicio de geolocalización por IP.",
+       "heading": "GeoIP KEY",
+       "forms": 2,
+       "tables": 2,
+       "ms": 1393,
+       "check": []
+      },
+      {
+       "menu": "sec_geoip_map",
+       "name": "Mapa GeoIP",
+       "href": "index.php?menu=sec_geoip_map",
+       "owner": "tlania-security",
+       "description": "Mapa de países desde los que llegan conexiones a la central.",
+       "heading": "Mapa GeoIP",
+       "forms": 1,
+       "tables": 0,
+       "ms": 6961,
+       "check": []
+      }
+     ]
+    },
+    {
+     "eyebrow": "Fail2Ban",
+     "pages": [
+      {
+       "menu": "fail2ban",
+       "name": "Fail2Ban",
+       "href": "index.php?menu=fail2ban",
+       "owner": "tlania-security",
+       "description": "Acceso al grupo de páginas de Fail2Ban.",
+       "heading": "Administrador",
+       "forms": 2,
+       "tables": 1,
+       "ms": 9662,
+       "check": []
+      },
+      {
+       "menu": "sec_fb_admin",
+       "name": "Administrador",
+       "href": "index.php?menu=sec_fb_admin",
+       "owner": "tlania-security",
+       "description": "Administra las cárceles de Fail2Ban, tiempos y umbrales.",
+       "heading": "Administrador",
+       "forms": 2,
+       "tables": 1,
+       "ms": 1378,
+       "check": []
+      },
+      {
+       "menu": "sec_fb_banned",
+       "name": "IPs Bloqueadas",
+       "href": "index.php?menu=sec_fb_banned",
+       "owner": "tlania-security",
+       "description": "Lista y desbloquea las direcciones bloqueadas por Fail2Ban.",
+       "heading": "IPs Bloqueadas",
+       "forms": 2,
+       "tables": 1,
+       "ms": 4662,
+       "check": []
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "pbx_modules": [
+  {
+   "display": "modules",
+   "name": "Administración de módulos",
+   "href": "admin/config.php?display=modules",
+   "owner": "tlaniaPBX/framework",
+   "description": "Administración de módulos: instala, actualiza, habilita y desinstala módulos de la PBX.",
+   "heading": "Administración de módulos",
+   "forms": 1,
+   "tables": 0,
+   "ms": 595,
+   "check": []
+  },
+  {
+   "display": "customcontextsadmin",
+   "name": "Administrar clases de servicio",
+   "href": "admin/config.php?display=customcontextsadmin",
+   "owner": "tlaniaPBX/customcontexts",
+   "description": "Crea y edita las clases de servicio.",
+   "heading": "Añadir Clase",
+   "forms": 1,
+   "tables": 1,
+   "ms": 374,
+   "check": []
+  },
+  {
+   "display": "dundicheck",
+   "name": "Búsqueda DUNDi",
+   "href": "admin/config.php?display=dundicheck",
+   "owner": "tlaniaPBX/dundicheck",
+   "description": "Búsqueda DUNDi: consulta números en la red de directorios distribuidos.",
+   "heading": "Búsqueda DUNDi",
+   "forms": 1,
+   "tables": 1,
+   "ms": 318,
+   "check": []
+  },
+  {
+   "display": "superfecta",
+   "name": "CID Superfecta",
+   "href": "admin/config.php?display=superfecta",
+   "owner": "tlaniaPBX/superfecta",
+   "description": "CID Superfecta: esquemas de consulta de nombre por número con varias fuentes.",
+   "heading": "Agregar esquema Superfecta",
+   "forms": 2,
+   "tables": 2,
+   "ms": 763,
+   "check": []
+  },
+  {
+   "display": "featurecodeadmin",
+   "name": "Códigos de función",
+   "href": "admin/config.php?display=featurecodeadmin",
+   "owner": "tlaniaPBX/featurecodeadmin",
+   "description": "Códigos de función (marcación con *) y su activación.",
+   "heading": "",
+   "forms": 1,
+   "tables": 1,
+   "ms": 562,
+   "check": [
+    "sin encabezado"
+   ]
+  },
+  {
+   "display": "customdests",
+   "name": "Destinos personalizados",
+   "href": "admin/config.php?display=customdests",
+   "owner": "tlaniaPBX/customappsreg",
+   "description": "Destinos personalizados que se pueden elegir en cualquier lista de destinos.",
+   "heading": "Añadir destino personalizado",
+   "forms": 1,
+   "tables": 1,
+   "ms": 397,
+   "check": []
+  },
+  {
+   "display": "customextens",
+   "name": "Extensiones personalizadas",
+   "href": "admin/config.php?display=customextens",
+   "owner": "tlaniaPBX/customappsreg",
+   "description": "Extensiones personalizadas que apuntan a un dispositivo o marcación externa.",
+   "heading": "Añadir extensión personalizada",
+   "forms": 1,
+   "tables": 1,
+   "ms": 330,
+   "check": []
+  },
+  {
+   "display": "cidlookup",
+   "name": "Fuentes de CallerID",
+   "href": "admin/config.php?display=cidlookup",
+   "owner": "tlaniaPBX/cidlookup",
+   "description": "Fuentes de CallerID: consulta nombres por número en bases propias o externas.",
+   "heading": "Añadir fuente",
+   "forms": 1,
+   "tables": 6,
+   "ms": 373,
+   "check": []
+  },
+  {
+   "display": "recordings",
+   "name": "Grabaciones del sistema",
+   "href": "admin/config.php?display=recordings",
+   "owner": "tlaniaPBX/recordings",
+   "description": "Grabaciones del sistema: sube o graba mensajes propios para avisos y menús.",
+   "heading": "Añadir grabación de sistema",
+   "forms": 4,
+   "tables": 1,
+   "ms": 370,
+   "check": []
+  },
+  {
+   "display": "blacklist",
+   "name": "Lista de bloqueo",
+   "href": "admin/config.php?display=blacklist",
+   "owner": "tlaniaPBX/blacklist",
+   "description": "Lista de bloqueo: números cuyas llamadas se rechazan.",
+   "heading": "Añadir a Lista de bloqueo",
+   "forms": 1,
+   "tables": 1,
+   "ms": 336,
+   "check": []
+  },
+  {
+   "display": "ttsadmin",
+   "name": "Motores de texto al habla",
+   "href": "admin/config.php?display=ttsadmin",
+   "owner": "tlaniaPBX/tts",
+   "description": "Motores de texto a voz y sus claves.",
+   "heading": "Añadir motor de texto al habla",
+   "forms": 1,
+   "tables": 1,
+   "ms": 513,
+   "check": []
+  },
+  {
+   "display": "restart",
+   "name": "Reinicio de Teléfonos",
+   "href": "admin/config.php?display=restart",
+   "owner": "tlaniaPBX/restart",
+   "description": "Reinicia teléfonos de la lista mediante una notificación SIP.",
+   "heading": "Reiniciar Teléfonos",
+   "forms": 1,
+   "tables": 1,
+   "ms": 327,
+   "check": []
+  },
+  {
+   "display": "announcement",
+   "name": "Anuncios",
+   "href": "admin/config.php?display=announcement",
+   "owner": "tlaniaPBX/announcement",
+   "description": "Anuncios: reproduce una grabación y continúa a un destino.",
+   "heading": "Añadir anuncio",
+   "forms": 1,
+   "tables": 1,
+   "ms": 420,
+   "check": []
+  },
+  {
+   "display": "miscapps",
+   "name": "Aplicaciones varias",
+   "href": "admin/config.php?display=miscapps",
+   "owner": "tlaniaPBX/miscapps",
+   "description": "Aplicaciones varias: un código de función que lleva a un destino.",
+   "heading": "Añadir aplicación",
+   "forms": 1,
+   "tables": 1,
+   "ms": 409,
+   "check": []
+  },
+  {
+   "display": "queues",
+   "name": "Colas",
+   "href": "admin/config.php?display=queues",
+   "owner": "tlaniaPBX/queues",
+   "description": "Colas de llamadas con agentes, estrategia de timbrado, mensajes y límites.",
+   "heading": "Añadir cola",
+   "forms": 1,
+   "tables": 1,
+   "ms": 720,
+   "check": []
+  },
+  {
+   "display": "timeconditions",
+   "name": "Condiciones horarias",
+   "href": "admin/config.php?display=timeconditions",
+   "owner": "tlaniaPBX/timeconditions",
+   "description": "Condiciones horarias: dirigen la llamada según la hora, el día o la fecha.",
+   "heading": "Añadir condición horaria",
+   "forms": 1,
+   "tables": 1,
+   "ms": 452,
+   "check": []
+  },
+  {
+   "display": "conferences",
+   "name": "Conferencias",
+   "href": "admin/config.php?display=conferences",
+   "owner": "tlaniaPBX/conferences",
+   "description": "Salas de conferencia con PIN, opciones de moderador y música.",
+   "heading": "Añadir conferencia",
+   "forms": 1,
+   "tables": 1,
+   "ms": 368,
+   "check": []
+  },
+  {
+   "display": "daynight",
+   "name": "Control de flujo de llamadas",
+   "href": "admin/config.php?display=daynight",
+   "owner": "tlaniaPBX/daynight",
+   "description": "Control de flujo de llamadas: interruptor manual día/noche con código de función.",
+   "heading": "Añadir control de flujo",
+   "forms": 1,
+   "tables": 3,
+   "ms": 498,
+   "check": []
+  },
+  {
+   "display": "vmblast",
+   "name": "Correo de Voz Masivo",
+   "href": "admin/config.php?display=vmblast",
+   "owner": "tlaniaPBX/vmblast",
+   "description": "Grupos de difusión de correo de voz: un mensaje a varios buzones.",
+   "heading": "Añadir Grupo de Correo de Voz Masivo",
+   "forms": 1,
+   "tables": 1,
+   "ms": 364,
+   "check": []
+  },
+  {
+   "display": "disa",
+   "name": "DISA",
+   "href": "admin/config.php?display=disa",
+   "owner": "tlaniaPBX/disa",
+   "description": "DISA: acceso directo al sistema para marcar saliente desde fuera con clave.",
+   "heading": "Añadir DISA",
+   "forms": 1,
+   "tables": 1,
+   "ms": 357,
+   "check": []
+  },
+  {
+   "display": "miscdests",
+   "name": "Destinos varios",
+   "href": "admin/config.php?display=miscdests",
+   "owner": "tlaniaPBX/miscdests",
+   "description": "Destinos varios: un número que se puede usar como destino.",
+   "heading": "Añadir destino",
+   "forms": 1,
+   "tables": 1,
+   "ms": 328,
+   "check": []
+  },
+  {
+   "display": "callback",
+   "name": "Devolución de llamada",
+   "href": "admin/config.php?display=callback",
+   "owner": "tlaniaPBX/callback",
+   "description": "Devolución de llamada: la central llama al cliente y lo conecta con un destino.",
+   "heading": "Añadir devolución de llamada",
+   "forms": 1,
+   "tables": 1,
+   "ms": 405,
+   "check": []
+  },
+  {
+   "display": "directory",
+   "name": "Directorio",
+   "href": "admin/config.php?display=directory",
+   "owner": "tlaniaPBX/directory",
+   "description": "Directorio telefónico por nombre para quien llama.",
+   "heading": "Añadir Directorio",
+   "forms": 1,
+   "tables": 2,
+   "ms": 436,
+   "check": []
+  },
+  {
+   "display": "writequeuelog",
+   "name": "Escribir en Queue Log",
+   "href": "admin/config.php?display=writequeuelog",
+   "owner": "tlaniaPBX/writequeuelog",
+   "description": "Escribe eventos personalizados en el registro de colas.",
+   "heading": "Añadir Escribir en Queue Log",
+   "forms": 1,
+   "tables": 1,
+   "ms": 423,
+   "check": []
+  },
+  {
+   "display": "setcid",
+   "name": "Establecer CallerID",
+   "href": "admin/config.php?display=setcid",
+   "owner": "tlaniaPBX/setcid",
+   "description": "Establece o cambia el CallerID de una llamada en un punto de la ruta.",
+   "heading": "Añadir CallerID",
+   "forms": 1,
+   "tables": 1,
+   "ms": 401,
+   "check": []
+  },
+  {
+   "display": "extensions",
+   "name": "Extensiones",
+   "href": "admin/config.php?display=extensions",
+   "owner": "tlaniaPBX/core",
+   "description": "Alta, edición y baja de extensiones (usuarios y dispositivos) con su contraseña, buzón y opciones.",
+   "heading": "Añadir una extensión",
+   "forms": 1,
+   "tables": 1,
+   "ms": 350,
+   "check": []
+  },
+  {
+   "display": "dynamicfeatures",
+   "name": "Funcionalidades dinámicas",
+   "href": "admin/config.php?display=dynamicfeatures",
+   "owner": "tlaniaPBX/dynamicfeatures",
+   "description": "Funcionalidades dinámicas: activa o desactiva funciones de Asterisk por código.",
+   "heading": "Añadir funcionalidad dinámica",
+   "forms": 1,
+   "tables": 1,
+   "ms": 341,
+   "check": []
+  },
+  {
+   "display": "callrecording",
+   "name": "Grabación de LLamadas",
+   "href": "admin/config.php?display=callrecording",
+   "owner": "tlaniaPBX/callrecording",
+   "description": "Reglas de grabación de llamadas por extensión, cola o ruta.",
+   "heading": "Añadir grabación",
+   "forms": 1,
+   "tables": 1,
+   "ms": 409,
+   "check": []
+  },
+  {
+   "display": "ringgroups",
+   "name": "Grupos de extensiones",
+   "href": "admin/config.php?display=ringgroups",
+   "owner": "tlaniaPBX/ringgroups",
+   "description": "Grupos de extensiones que suenan juntas o en secuencia, con tiempo y destino de falla.",
+   "heading": "Añadir grupo de extensiones",
+   "forms": 1,
+   "tables": 1,
+   "ms": 443,
+   "check": []
+  },
+  {
+   "display": "timegroups",
+   "name": "Grupos horarios",
+   "href": "admin/config.php?display=timegroups",
+   "owner": "tlaniaPBX/timeconditions",
+   "description": "Grupos horarios reutilizables por las condiciones horarias.",
+   "heading": "Añadir grupo horario",
+   "forms": 1,
+   "tables": 2,
+   "ms": 371,
+   "check": []
+  },
+  {
+   "display": "ivr",
+   "name": "IVR",
+   "href": "admin/config.php?display=ivr",
+   "owner": "tlaniaPBX/ivr",
+   "description": "Menús interactivos de voz (IVR) con opciones por tecla y destinos.",
+   "heading": "Añadir IVR",
+   "forms": 1,
+   "tables": 2,
+   "ms": 558,
+   "check": []
+  },
+  {
+   "display": "languages",
+   "name": "Idiomas",
+   "href": "admin/config.php?display=languages",
+   "owner": "tlaniaPBX/languages",
+   "description": "Idiomas: cambia el idioma de los mensajes del sistema en un punto de la ruta.",
+   "heading": "Añadir idioma",
+   "forms": 1,
+   "tables": 1,
+   "ms": 402,
+   "check": []
+  },
+  {
+   "display": "paging",
+   "name": "Intercom y Voceo",
+   "href": "admin/config.php?display=paging",
+   "owner": "tlaniaPBX/paging",
+   "description": "Intercom y voceo: llamadas a grupos de teléfonos por altavoz.",
+   "heading": "Añadir Grupo de Voceo?Este módulo permite configurar grupos de voceo e intercomunicador para dispositivos que soporten d",
+   "forms": 1,
+   "tables": 1,
+   "ms": 376,
+   "check": []
+  },
+  {
+   "display": "bosssecretary",
+   "name": "Jefe Secretaria",
+   "href": "admin/config.php?display=bosssecretary",
+   "owner": "tlaniaPBX/bosssecretary",
+   "description": "Grupos jefe-secretaria con filtrado de llamadas.",
+   "heading": "Añadir Grupo Jefe Secretaria",
+   "forms": 1,
+   "tables": 1,
+   "ms": 347,
+   "check": []
+  },
+  {
+   "display": "parking",
+   "name": "Parqueo",
+   "href": "admin/config.php?display=parking",
+   "owner": "tlaniaPBX/parking",
+   "description": "Lotes de parqueo de llamadas con rangos, tiempos y destino de retorno.",
+   "heading": "Añadir Lote de Parqueo",
+   "forms": 1,
+   "tables": 1,
+   "ms": 451,
+   "check": []
+  },
+  {
+   "display": "queueprio",
+   "name": "Prioridades de Cola",
+   "href": "admin/config.php?display=queueprio",
+   "owner": "tlaniaPBX/queueprio",
+   "description": "Prioridades de cola: asigna prioridad a una llamada antes de entrar a la cola.",
+   "heading": "Añadir Prioridad de Cola",
+   "forms": 1,
+   "tables": 1,
+   "ms": 403,
+   "check": []
+  },
+  {
+   "display": "findmefollow",
+   "name": "Sígueme",
+   "href": "admin/config.php?display=findmefollow",
+   "owner": "tlaniaPBX/findmefollow",
+   "description": "Sígueme: lista de números a los que se redirige la llamada de una extensión.",
+   "heading": "Sígueme",
+   "forms": 0,
+   "tables": 0,
+   "ms": 337,
+   "check": [
+    "sin formularios ni tablas"
+   ]
+  },
+  {
+   "display": "tts",
+   "name": "Texto al habla",
+   "href": "admin/config.php?display=tts",
+   "owner": "tlaniaPBX/tts",
+   "description": "Texto a voz: genera mensajes hablados a partir de un texto.",
+   "heading": "Añadir texto al habla",
+   "forms": 1,
+   "tables": 1,
+   "ms": 465,
+   "check": []
+  },
+  {
+   "display": "customcontexts",
+   "name": "Clase de servicio",
+   "href": "admin/config.php?display=customcontexts",
+   "owner": "tlaniaPBX/customcontexts",
+   "description": "Clases de servicio: restringe qué rutas y destinos puede usar cada extensión.",
+   "heading": "Añadir Clase",
+   "forms": 1,
+   "tables": 1,
+   "ms": 341,
+   "check": []
+  },
+  {
+   "display": "dahdi",
+   "name": "Config Hardware DAHDi",
+   "href": "admin/config.php?display=dahdi",
+   "owner": "tlaniaPBX/dahdiconfig",
+   "description": "Configuración del hardware DAHDI: tarjetas, puertos FXO/FXS y señalización.",
+   "heading": "Análogo FXO Ports",
+   "forms": 8,
+   "tables": 4,
+   "ms": 486,
+   "check": []
+  },
+  {
+   "display": "dahdichandids",
+   "name": "DIDs de canales DAHDI",
+   "href": "admin/config.php?display=dahdichandids",
+   "owner": "tlaniaPBX/core",
+   "description": "DIDs de canales DAHDI: asigna un número de entrada a cada canal físico.",
+   "heading": "Añadir Canal DAHDI",
+   "forms": 1,
+   "tables": 1,
+   "ms": 334,
+   "check": []
+  },
+  {
+   "display": "trunks",
+   "name": "Líneas troncales",
+   "href": "admin/config.php?display=trunks",
+   "owner": "tlaniaPBX/core",
+   "description": "Líneas troncales hacia proveedores y otras centrales (PJSIP, IAX, DAHDI, personalizadas).",
+   "heading": "Añadir línea troncal",
+   "forms": 0,
+   "tables": 0,
+   "ms": 370,
+   "check": [
+    "sin formularios ni tablas"
+   ]
+  },
+  {
+   "display": "did",
+   "name": "Rutas entrantes",
+   "href": "admin/config.php?display=did",
+   "owner": "tlaniaPBX/core",
+   "description": "Rutas entrantes: qué hace la central con cada número de entrada (DID) o con cada línea.",
+   "heading": "Añadir ruta entrante",
+   "forms": 1,
+   "tables": 1,
+   "ms": 499,
+   "check": []
+  },
+  {
+   "display": "routing",
+   "name": "Rutas salientes",
+   "href": "admin/config.php?display=routing",
+   "owner": "tlaniaPBX/core",
+   "description": "Rutas salientes: qué patrones de marcado salen por qué troncal y con qué prefijos.",
+   "heading": "Añadir ruta saliente",
+   "forms": 1,
+   "tables": 2,
+   "ms": 494,
+   "check": []
+  },
+  {
+   "display": "logfiles",
+   "name": "Archivos de registro de Asterisk",
+   "href": "admin/config.php?display=logfiles",
+   "owner": "tlaniaPBX/logfiles",
+   "description": "Archivos de registro de Asterisk: lista, descarga y consulta.",
+   "heading": "Archivos de registro de Asterisk",
+   "forms": 0,
+   "tables": 0,
+   "ms": 346,
+   "check": [
+    "sin formularios ni tablas"
+   ]
+  },
+  {
+   "display": "extensionsettings",
+   "name": "Configuración de extensiones",
+   "href": "admin/config.php?display=extensionsettings",
+   "owner": "tlaniaPBX/extensionsettings",
+   "description": "Configuración global de las extensiones de Tlania.",
+   "heading": "Configuración de Extensiones de TlaniaPBX",
+   "forms": 0,
+   "tables": 0,
+   "ms": 475,
+   "check": [
+    "sin formularios ni tablas"
+   ]
+  },
+  {
+   "display": "weakpasswords",
+   "name": "Detección de contraseñas débiles",
+   "href": "admin/config.php?display=weakpasswords",
+   "owner": "tlaniaPBX/weakpasswords",
+   "description": "Detecta extensiones con contraseñas débiles.",
+   "heading": "Detección de contraseñas débiles",
+   "forms": 0,
+   "tables": 1,
+   "ms": 327,
+   "check": []
+  },
+  {
+   "display": "index",
+   "name": "Estado del sistema de TlaniaPBX",
+   "href": "admin/config.php?display=index",
+   "owner": "tlaniaPBX/framework",
+   "description": "Estado del sistema de la PBX: versión, servicios y avisos de configuración pendiente.",
+   "heading": "Estado del sistema de TlaniaPBX",
+   "forms": 0,
+   "tables": 1,
+   "ms": 1465,
+   "check": []
+  },
+  {
+   "display": "printextensions",
+   "name": "Imprimir extensiones",
+   "href": "admin/config.php?display=printextensions",
+   "owner": "tlaniaPBX/printextensions",
+   "description": "Imprime la distribución de extensiones de la central.",
+   "heading": "Distribución de extensiones de la centralita",
+   "forms": 2,
+   "tables": 3,
+   "ms": 379,
+   "check": []
+  },
+  {
+   "display": "asteriskinfo",
+   "name": "Información sobre Asterisk",
+   "href": "admin/config.php?display=asteriskinfo",
+   "owner": "tlaniaPBX/asteriskinfo",
+   "description": "Información sobre Asterisk: versión, canales, módulos y configuración cargada.",
+   "heading": "Asterisk (Versión24.0.0): Resumen",
+   "forms": 1,
+   "tables": 0,
+   "ms": 408,
+   "check": []
+  },
+  {
+   "display": "phpinfo",
+   "name": "Informe PHP",
+   "href": "admin/config.php?display=phpinfo",
+   "owner": "tlaniaPBX/phpinfo",
+   "description": "Informe de PHP: versión, módulos y valores de configuración.",
+   "heading": "PHP Version 8.4.28",
+   "forms": 0,
+   "tables": 97,
+   "ms": 569,
+   "check": []
+  },
+  {
+   "display": "voicemail",
+   "name": "Administración de Buzones de Voz",
+   "href": "admin/config.php?display=voicemail",
+   "owner": "tlaniaPBX/voicemail",
+   "description": "Administración global del correo de voz: zonas horarias, límites y correo de aviso.",
+   "heading": "Administración de buzón de voz",
+   "forms": 1,
+   "tables": 1,
+   "ms": 382,
+   "check": []
+  },
+  {
+   "display": "phpagiconf",
+   "name": "Configuración  PHPAGI",
+   "href": "admin/config.php?display=phpagiconf",
+   "owner": "tlaniaPBX/phpagiconf",
+   "description": "Configuración de PHPAGI para los scripts AGI.",
+   "heading": "Configuración  PHPAGI",
+   "forms": 1,
+   "tables": 1,
+   "ms": 352,
+   "check": []
+  },
+  {
+   "display": "managersettings",
+   "name": "Configuración Asterisk Manager",
+   "href": "admin/config.php?display=managersettings",
+   "owner": "tlaniaPBX/managersettings",
+   "description": "Configuración de Asterisk Manager (AMI): usuarios y permisos.",
+   "heading": "Configuración Asterisk Manager",
+   "forms": 1,
+   "tables": 1,
+   "ms": 344,
+   "check": []
+  },
+  {
+   "display": "iaxsettings",
+   "name": "Configuración IAX",
+   "href": "admin/config.php?display=iaxsettings",
+   "owner": "tlaniaPBX/iaxsettings",
+   "description": "Configuración global de IAX.",
+   "heading": "Configuración IAX",
+   "forms": 1,
+   "tables": 8,
+   "ms": 364,
+   "check": []
+  },
+  {
+   "display": "pjsipsettings",
+   "name": "Configuración PJSIP",
+   "href": "admin/config.php?display=pjsipsettings",
+   "owner": "tlaniaPBX/sipsettings",
+   "description": "Configuración global de PJSIP: transportes, NAT y códecs.",
+   "heading": "Configuración PJSIP",
+   "forms": 1,
+   "tables": 3,
+   "ms": 402,
+   "check": []
+  },
+  {
+   "display": "sipsettings",
+   "name": "Configuración SIP",
+   "href": "admin/config.php?display=sipsettings",
+   "owner": "tlaniaPBX/sipsettings",
+   "description": "Configuración de chan_sip (solo si el módulo está disponible).",
+   "heading": "",
+   "forms": 0,
+   "tables": 0,
+   "ms": 308,
+   "check": [
+    "sin encabezado",
+    "sin formularios ni tablas"
+   ]
+  },
+  {
+   "display": "advancedsettings",
+   "name": "Configuración avanzada",
+   "href": "admin/config.php?display=advancedsettings",
+   "owner": "tlaniaPBX/core",
+   "description": "Configuración avanzada de la PBX: opciones globales con aviso de riesgo.",
+   "heading": "Configuración Avanzada de TlaniaPBX",
+   "forms": 0,
+   "tables": 0,
+   "ms": 770,
+   "check": [
+    "sin formularios ni tablas"
+   ]
+  },
+  {
+   "display": "fax",
+   "name": "Configuración de Fax",
+   "href": "admin/config.php?display=fax",
+   "owner": "tlaniaPBX/fax",
+   "description": "Opciones de fax: detección, módem y destino de los faxes.",
+   "heading": "Opciones de fax",
+   "forms": 1,
+   "tables": 1,
+   "ms": 358,
+   "check": []
+  },
+  {
+   "display": "logfiles_settings",
+   "name": "Configuración de archivos de registro",
+   "href": "admin/config.php?display=logfiles_settings",
+   "owner": "tlaniaPBX/logfiles",
+   "description": "Configuración de los archivos de registro de Asterisk y su rotación.",
+   "heading": "Configuración de registro de Asterisk",
+   "forms": 1,
+   "tables": 2,
+   "ms": 439,
+   "check": []
+  },
+  {
+   "display": "pinsets",
+   "name": "Conjunto de PIN",
+   "href": "admin/config.php?display=pinsets",
+   "owner": "tlaniaPBX/pinsets",
+   "description": "Conjuntos de PIN que protegen rutas salientes.",
+   "heading": "Añadir Conjunto de PIN",
+   "forms": 1,
+   "tables": 1,
+   "ms": 340,
+   "check": []
+  },
+  {
+   "display": "outroutemsg",
+   "name": "Mensajes de Ruta Congestionada",
+   "href": "admin/config.php?display=outroutemsg",
+   "owner": "tlaniaPBX/outroutemsg",
+   "description": "Mensajes que escucha quien llama cuando una ruta saliente está congestionada.",
+   "heading": "Mensajes de Ruta Congestionada",
+   "forms": 1,
+   "tables": 1,
+   "ms": 338,
+   "check": []
+  },
+  {
+   "display": "music",
+   "name": "Música en espera",
+   "href": "admin/config.php?display=music",
+   "owner": "tlaniaPBX/music",
+   "description": "Categorías de música en espera y sus archivos.",
+   "heading": "Añadir categoría de música en espera",
+   "forms": 1,
+   "tables": 1,
+   "ms": 326,
+   "check": []
+  },
+  {
+   "display": "queuemetrics",
+   "name": "QueueMetrics",
+   "href": "admin/config.php?display=queuemetrics",
+   "owner": "tlaniaPBX/queuemetrics",
+   "description": "Integración con QueueMetrics para estadísticas de colas.",
+   "heading": "QueueMetrics",
+   "forms": 1,
+   "tables": 1,
+   "ms": 311,
+   "check": []
+  },
+  {
+   "display": "customerdb",
+   "name": "BBDD de clientes",
+   "href": "admin/config.php?display=customerdb",
+   "owner": "tlaniaPBX/customerdb",
+   "description": "Base de datos de clientes asociada a los números de llamada.",
+   "heading": "Añadir cliente",
+   "forms": 1,
+   "tables": 1,
+   "ms": 353,
+   "check": []
+  },
+  {
+   "display": "trunkbalance",
+   "name": "Balanceo de troncal",
+   "href": "admin/config.php?display=trunkbalance",
+   "owner": "tlaniaPBX/trunkbalance",
+   "description": "Balanceo de troncales: reparte las llamadas salientes entre varias líneas.",
+   "heading": "Añadir Balanceo de Troncal",
+   "forms": 1,
+   "tables": 1,
+   "ms": 355,
+   "check": []
+  },
+  {
+   "display": "inventorydb",
+   "name": "Inventory",
+   "href": "admin/config.php?display=inventorydb",
+   "owner": "tlaniaPBX/inventorydb",
+   "description": "Inventario de equipos asociados a la central.",
+   "heading": "Añadir inventario",
+   "forms": 1,
+   "tables": 1,
+   "ms": 321,
+   "check": []
+  },
+  {
+   "display": "dialplaninjection",
+   "name": "Inyección de dialplan",
+   "href": "admin/config.php?display=dialplaninjection",
+   "owner": "tlaniaPBX/dialplaninjection",
+   "description": "Inyección de dialplan: ejecuta código de dialplan propio en un punto de la ruta.",
+   "heading": "Añadir Inyección",
+   "forms": 1,
+   "tables": 1,
+   "ms": 421,
+   "check": []
+  },
+  {
+   "display": "dynroute",
+   "name": "Rutas Dinámicas",
+   "href": "admin/config.php?display=dynroute",
+   "owner": "tlaniaPBX/dynroute",
+   "description": "Rutas dinámicas: decide el destino según una consulta o entrada del llamante.",
+   "heading": "Añadir ruta dinámica",
+   "forms": 1,
+   "tables": 11,
+   "ms": 485,
+   "check": []
+  }
+ ],
+ "counts": {
+  "menus": 8,
+  "pages": 76,
+  "pbx_modules": 69
+ }
+}

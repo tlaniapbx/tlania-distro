@@ -1,0 +1,37 @@
+{
+  "id": "12-ping-tracepath",
+  "area": "sistema",
+  "title": "Ping y Tracepath",
+  "image": "sistema/12-ping-tracepath.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=ping_hostname]",
+      "label": "Destino del ping",
+      "box": [
+        104,
+        284,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=tracert_hostname]",
+      "label": "Destino del tracepath",
+      "box": [
+        104,
+        349,
+        217,
+        46
+      ]
+    }
+  ],
+  "url": "/index.php?menu=ping",
+  "menu": "Sistema > Red > Ping & Tracepath"
+}

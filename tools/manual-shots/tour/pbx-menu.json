@@ -1,0 +1,308 @@
+[
+ {
+  "cat": "Administración",
+  "items": [
+   {
+    "text": "Administración de módulos",
+    "href": "config.php?display=modules"
+   },
+   {
+    "text": "Administrar clases de servicio",
+    "href": "config.php?display=customcontextsadmin"
+   },
+   {
+    "text": "Búsqueda DUNDi",
+    "href": "config.php?display=dundicheck"
+   },
+   {
+    "text": "CID Superfecta",
+    "href": "config.php?display=superfecta"
+   },
+   {
+    "text": "Códigos de función",
+    "href": "config.php?display=featurecodeadmin"
+   },
+   {
+    "text": "Destinos personalizados",
+    "href": "config.php?display=customdests"
+   },
+   {
+    "text": "Extensiones personalizadas",
+    "href": "config.php?display=customextens"
+   },
+   {
+    "text": "Fuentes de CallerID",
+    "href": "config.php?display=cidlookup"
+   },
+   {
+    "text": "Grabaciones del sistema",
+    "href": "config.php?display=recordings"
+   },
+   {
+    "text": "Lista de bloqueo",
+    "href": "config.php?display=blacklist"
+   },
+   {
+    "text": "Motores de texto al habla",
+    "href": "config.php?display=ttsadmin"
+   },
+   {
+    "text": "Reinicio de Teléfonos",
+    "href": "config.php?display=restart"
+   }
+  ]
+ },
+ {
+  "cat": "Aplicaciones",
+  "items": [
+   {
+    "text": "Anuncios",
+    "href": "config.php?display=announcement"
+   },
+   {
+    "text": "Aplicaciones varias",
+    "href": "config.php?display=miscapps"
+   },
+   {
+    "text": "Colas",
+    "href": "config.php?display=queues"
+   },
+   {
+    "text": "Condiciones horarias",
+    "href": "config.php?display=timeconditions"
+   },
+   {
+    "text": "Conferencias",
+    "href": "config.php?display=conferences"
+   },
+   {
+    "text": "Control de flujo de llamadas",
+    "href": "config.php?display=daynight"
+   },
+   {
+    "text": "Correo de Voz Masivo",
+    "href": "config.php?display=vmblast"
+   },
+   {
+    "text": "DISA",
+    "href": "config.php?display=disa"
+   },
+   {
+    "text": "Destinos varios",
+    "href": "config.php?display=miscdests"
+   },
+   {
+    "text": "Devolución de llamada",
+    "href": "config.php?display=callback"
+   },
+   {
+    "text": "Directorio",
+    "href": "config.php?display=directory"
+   },
+   {
+    "text": "Escribir en Queue Log",
+    "href": "config.php?display=writequeuelog"
+   },
+   {
+    "text": "Establecer CallerID",
+    "href": "config.php?display=setcid"
+   },
+   {
+    "text": "Extensiones",
+    "href": "config.php?display=extensions"
+   },
+   {
+    "text": "Funcionalidades dinámicas",
+    "href": "config.php?display=dynamicfeatures"
+   },
+   {
+    "text": "Grabación de LLamadas",
+    "href": "config.php?display=callrecording"
+   },
+   {
+    "text": "Grupos de extensiones",
+    "href": "config.php?display=ringgroups"
+   },
+   {
+    "text": "Grupos horarios",
+    "href": "config.php?display=timegroups"
+   },
+   {
+    "text": "IVR",
+    "href": "config.php?display=ivr"
+   },
+   {
+    "text": "Idiomas",
+    "href": "config.php?display=languages"
+   },
+   {
+    "text": "Intercom y Voceo",
+    "href": "config.php?display=paging"
+   },
+   {
+    "text": "Jefe Secretaria",
+    "href": "config.php?display=bosssecretary"
+   },
+   {
+    "text": "Parqueo",
+    "href": "config.php?display=parking"
+   },
+   {
+    "text": "Prioridades de Cola",
+    "href": "config.php?display=queueprio"
+   },
+   {
+    "text": "Sígueme",
+    "href": "config.php?display=findmefollow"
+   },
+   {
+    "text": "Texto al habla",
+    "href": "config.php?display=tts"
+   }
+  ]
+ },
+ {
+  "cat": "Conectividad",
+  "items": [
+   {
+    "text": "Clase de servicio",
+    "href": "config.php?display=customcontexts"
+   },
+   {
+    "text": "Config Hardware DAHDi",
+    "href": "config.php?display=dahdi"
+   },
+   {
+    "text": "DIDs de canales DAHDI",
+    "href": "config.php?display=dahdichandids"
+   },
+   {
+    "text": "Líneas troncales",
+    "href": "config.php?display=trunks"
+   },
+   {
+    "text": "Rutas entrantes",
+    "href": "config.php?display=did"
+   },
+   {
+    "text": "Rutas salientes",
+    "href": "config.php?display=routing"
+   }
+  ]
+ },
+ {
+  "cat": "Informes",
+  "items": [
+   {
+    "text": "Archivos de registro de Asterisk",
+    "href": "config.php?display=logfiles"
+   },
+   {
+    "text": "Configuración de extensiones",
+    "href": "config.php?display=extensionsettings"
+   },
+   {
+    "text": "Detección de contraseñas débiles",
+    "href": "config.php?display=weakpasswords"
+   },
+   {
+    "text": "Estado del sistema de TlaniaPBX",
+    "href": "config.php?display=index"
+   },
+   {
+    "text": "Imprimir extensiones",
+    "href": "config.php?display=printextensions"
+   },
+   {
+    "text": "Información sobre Asterisk",
+    "href": "config.php?display=asteriskinfo"
+   },
+   {
+    "text": "Informe PHP",
+    "href": "config.php?display=phpinfo"
+   }
+  ]
+ },
+ {
+  "cat": "Configuración",
+  "items": [
+   {
+    "text": "Administración de Buzones de Voz",
+    "href": "config.php?display=voicemail"
+   },
+   {
+    "text": "Configuración  PHPAGI",
+    "href": "config.php?display=phpagiconf"
+   },
+   {
+    "text": "Configuración Asterisk Manager",
+    "href": "config.php?display=managersettings"
+   },
+   {
+    "text": "Configuración IAX",
+    "href": "config.php?display=iaxsettings"
+   },
+   {
+    "text": "Configuración PJSIP",
+    "href": "config.php?display=pjsipsettings"
+   },
+   {
+    "text": "Configuración SIP",
+    "href": "config.php?display=sipsettings"
+   },
+   {
+    "text": "Configuración avanzada",
+    "href": "config.php?display=advancedsettings"
+   },
+   {
+    "text": "Configuración de Fax",
+    "href": "config.php?display=fax"
+   },
+   {
+    "text": "Configuración de archivos de registro",
+    "href": "config.php?display=logfiles_settings"
+   },
+   {
+    "text": "Conjunto de PIN",
+    "href": "config.php?display=pinsets"
+   },
+   {
+    "text": "Mensajes de Ruta Congestionada",
+    "href": "config.php?display=outroutemsg"
+   },
+   {
+    "text": "Música en espera",
+    "href": "config.php?display=music"
+   },
+   {
+    "text": "QueueMetrics",
+    "href": "config.php?display=queuemetrics"
+   }
+  ]
+ },
+ {
+  "cat": "Otros",
+  "items": [
+   {
+    "text": "BBDD de clientes",
+    "href": "config.php?display=customerdb"
+   },
+   {
+    "text": "Balanceo de troncal",
+    "href": "config.php?display=trunkbalance"
+   },
+   {
+    "text": "Inventory",
+    "href": "config.php?display=inventorydb"
+   },
+   {
+    "text": "Inyección de dialplan",
+    "href": "config.php?display=dialplaninjection"
+   },
+   {
+    "text": "Rutas Dinámicas",
+    "href": "config.php?display=dynroute"
+   }
+  ]
+ }
+]

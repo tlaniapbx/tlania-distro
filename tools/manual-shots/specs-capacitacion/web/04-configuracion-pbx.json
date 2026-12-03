@@ -1,0 +1,29 @@
+{
+ "id": "04-configuracion-pbx",
+ "area": "web",
+ "title": "Configuración PBX",
+ "url": "/index.php?menu=pbxadmin",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=extensions&extdisplay=101",
+ "wait": {
+  "selector": "#mainnavbar"
+ },
+ "boxes": [
+  {
+   "selector": "#button_reload",
+   "label": "Aplicar cambios"
+  },
+  {
+   "selector": "#mainnavbar",
+   "label": "Menú interno de la PBX"
+  },
+  {
+   "selector": "h2",
+   "label": "Elemento abierto"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Lista de elementos creados"
+  }
+ ]
+}

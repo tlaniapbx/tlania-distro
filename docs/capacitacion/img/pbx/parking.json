@@ -1,0 +1,121 @@
+{
+ "slug": "parking",
+ "chapter": "05-funciones",
+ "query": "parking",
+ "title": "Parqueo de llamadas",
+ "page_title": "Añadir Lote de Parqueo",
+ "strips": [
+  {
+   "image": "parking-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Extensión del Lote de Parqueo",
+     "help": "Esta es la extensión que usará para transferir llamadas a este lote y aparcarla"
+    },
+    {
+     "number": 2,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Nombre del Lote de Parqueo",
+     "help": "Provea un nombre descriptivo para este Lote de Parqueo"
+    },
+    {
+     "number": 3,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Posición Inicial del Lote",
+     "help": "La posición inicial disponible para este Lote de Parqueo"
+    },
+    {
+     "number": 4,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Número de Posiciones",
+     "help": "Cantidad total de posiciones disponibles para aparcar llamadas. Por ejemplo, si la extensión de parqueo es 70 e indica 8 lotes, las posiciones disponibles serán de la 71 a 78"
+    },
+    {
+     "number": 5,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Tiempo Máximo de Parqueo (segundos)",
+     "help": "El tiempo máximo que una llamada puede estar aparcada antes de ser devueltaa quien la hubiera aparcado originalmente"
+    },
+    {
+     "number": 6,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Clase de Música en Espera",
+     "help": "Indica la clase de música en espera que se ejecutará a loas personas que hayan sido aparcadas en este lote, a menos que previamente se haya configurado una clase distinta desde otra aplicación, como ser un grupo de timbrado o una cola."
+    },
+    {
+     "number": 7,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Capacidad BLF",
+     "help": "Active esta opción para generar 'hints' que pueden ser monitoreados por BLF en dispositivos que lo soporten."
+    },
+    {
+     "number": 8,
+     "section": "Opciones del Lote de Parqueo",
+     "label": "Encontrar Posición",
+     "help": "Siguiente: Si desea que se busque la siguiente posición secuencial relativa al último llamado aparcado. Primera: Usar la primera posición disponible."
+    },
+    {
+     "number": 9,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Tono de Cortesía al Captura",
+     "help": "A quién reproducir el tono de cortesía cuando una llamada es recuperada."
+    },
+    {
+     "number": 10,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Capacidad de Transferencia",
+     "help": "Asterisk: parkedcalltransfers. Habilita o no la posibilidad de transferir usando DTMF luego de recuperar una llamada aparcada."
+    },
+    {
+     "number": 11,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Capacidad para Re-Aparca",
+     "help": "Asterisk: parkedcallreparking. Habilita o no el parqueo usando DTMF cuando se recupera una llamada aparcada."
+    },
+    {
+     "number": 12,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Alert-Info en Parque",
+     "help": "Encablezado Alert-Info a agregar antes de enviar la llamada al parqueador original o a su destino alternativo."
+    },
+    {
+     "number": 13,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Anteponer CallerID",
+     "help": "Cadena a anteponer al Caller ID asociado a la llamada aparcada antes de enviarla de reotrno al parqueador original o a su destino alternativo."
+    },
+    {
+     "number": 14,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Anteponer CallerID Automático",
+     "help": "Estas opciones se antepondrán al CallerID luego de la anteposición previa si existe. Si no aparecerán primero. Las opciones automáticas son las siguientes:Nada: No se antepone nada automáticamentePosición: La posición dónde fueron aparcadosExtensión: El número de extensión que aparcó la llamadaNombre: El usuario que aparcó la llamada"
+    },
+    {
+     "number": 15,
+     "section": "Comportamiento de Devolución de Llamada",
+     "label": "Anuncio",
+     "help": "Mensaje opcional a reproducir antes de enviarla de retonro al aparcador o al destino alternativo."
+    },
+    {
+     "number": 16,
+     "section": "Destino Alternativo",
+     "label": "Retornar al Origen",
+     "help": "A dónde enviar una llamada aparcada cuando alcanza el tiempo máximo. Si se pone en 'si' entonces la llamada será enviada a quien la haya aparcado originalmente. Si este origen está ocupado entonces será enviada al destino seleccionado abajo. Si se pone en 'no' entonces se enviará directamente al destino especificado abajo."
+    }
+   ]
+  },
+  {
+   "image": "parking-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Destino Alternativo",
+     "label": "Destino",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

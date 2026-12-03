@@ -1,0 +1,37 @@
+{
+  "id": "11-estadisticas",
+  "area": "correo",
+  "title": "Estadísticas",
+  "image": "correo/11-estadisticas.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Correo entrante por Dia",
+      "label": "Correo entrante por día",
+      "box": [
+        109,
+        366,
+        143,
+        14
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "text=Correo entrante por Mes",
+      "label": "Correo entrante por mes",
+      "box": [
+        109,
+        414,
+        143,
+        14
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_stats",
+  "menu": "Correo Electrónico > Estadísticas"
+}

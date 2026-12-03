@@ -1,0 +1,37 @@
+{
+  "id": "31-ayuda",
+  "area": "sistema",
+  "title": "Ventana de ayuda",
+  "image": "sistema/31-ayuda.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "frame[name=navegacion]",
+      "label": "Índice de la ayuda",
+      "box": [
+        0,
+        0,
+        327,
+        900
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "frame[name=contenido]",
+      "label": "Texto de ayuda de la página desde la que se abrió",
+      "box": [
+        327,
+        0,
+        1039,
+        900
+      ]
+    }
+  ],
+  "url": "/help/?id_nodo=dashboard&name_nodo=Dashboard",
+  "menu": "Cabecera > Ayuda"
+}

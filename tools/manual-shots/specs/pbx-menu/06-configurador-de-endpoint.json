@@ -1,0 +1,26 @@
+{
+ "id": "06-configurador-de-endpoint",
+ "area": "pbx-menu",
+ "title": "Configurador de Endpoint",
+ "url": "/index.php?menu=endpoint_configurator",
+ "menu": "PBX > Configurador de Endpoint",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "input[type=text]:visible",
+   "label": "Buscador de teléfonos"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "wait_ms": 3500
+  }
+ ]
+}

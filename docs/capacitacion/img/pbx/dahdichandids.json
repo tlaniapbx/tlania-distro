@@ -1,0 +1,32 @@
+{
+ "slug": "dahdichandids",
+ "chapter": "06-tarjetas-analogicas",
+ "query": "dahdichandids",
+ "title": "DID por canal DAHDI",
+ "page_title": "Añadir Canal DAHDI",
+ "strips": [
+  {
+   "image": "dahdichandids-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Canal",
+     "help": "El número de canal DAHDI para mapear a este DID"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Una descripción para este canal"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "DID",
+     "help": "El DID asignado a este canal. La llamada entrante en este canal será tratado como si ingresara desde dicho DID y podrá ser administrado mediante Rutas Entrantes de manera regular"
+    }
+   ]
+  }
+ ]
+}

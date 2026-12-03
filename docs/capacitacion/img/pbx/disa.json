@@ -1,0 +1,68 @@
+{
+ "slug": "disa",
+ "chapter": "04-llamadas-salientes",
+ "query": "disa",
+ "title": "DISA",
+ "page_title": "Añadir DISA",
+ "strips": [
+  {
+   "image": "disa-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre de DISA",
+     "help": "Asigne un breve nombre a este DISA que le ayude a identificarlo."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "PIN",
+     "help": "Se solicitará al usuario este PIN para acceder al DISA. Si desea tener varios PIN, sepárelos con comas."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Tiempo de espera para la respuesta",
+     "help": "El tiempo máximo que se esperará abtes de colgar si el usuario ha marcado un número incompleto o no válido. Su valor por defecto es de 10 segundos."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Tiempo de espera de marcado",
+     "help": "El tiempo máximo que se esperará entre pulsaciones de números cuando el usuario esté llamando a una extensión. Su valor por defecto es de 5 segundos."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Pedir confirmación",
+     "help": "Pide una confirmación ants de solicitar la contraeña. Puede ser útil cuando la conexión a la RTC contesta la llamada de inmediato."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Identificador de llamante",
+     "help": "Opcional. Cuando se esté usando este DISA, el identificador de llamante del usuario se establecerá a este valor. El formato que se debe usar es el siguiente: \"Nombre del usuario\" <5551234>."
+    },
+    {
+     "number": 7,
+     "section": "Opciones generales",
+     "label": "Contexto",
+     "help": "Sólo para expertos. Establece el contexto desde el cual se generarán las llamadas. Deje este campo a su valor por defecto a menos que sea consciente de lo que está haciendo."
+    },
+    {
+     "number": 8,
+     "section": "Opciones generales",
+     "label": "Permitir colgar",
+     "help": "Permite que la llamada actual sea desconectada y se presente un tono de marcado para realizar una nueva llamada, pulsando el código de característica de colgado ** mientras se está en una llamada."
+    },
+    {
+     "number": 9,
+     "section": "Opciones generales",
+     "label": "Anulación de CallerID",
+     "help": "Determina si mantenemos el identificador de llamadas que se presenta o si lo anulamos. El valor predeterminado es Activado"
+    }
+   ]
+  }
+ ]
+}

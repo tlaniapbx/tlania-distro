@@ -1,0 +1,38 @@
+{
+ "slug": "callback",
+ "chapter": "04-llamadas-salientes",
+ "query": "callback",
+ "title": "Devolución de llamada",
+ "page_title": "Añadir devolución de llamada",
+ "strips": [
+  {
+   "image": "callback-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Añadir devolución de llamada",
+     "label": "Descripción de la devolución de llamada",
+     "help": "Introduzca una descripción para esta devolución de llamada."
+    },
+    {
+     "number": 2,
+     "section": "Añadir devolución de llamada",
+     "label": "Número al que devolver la llamada",
+     "help": "Opcional: Ingrese el número a marcar para la devolución de llamada. Deje el campo en blanco para simplemente marcar al número de identificación de llamadas entrante"
+    },
+    {
+     "number": 3,
+     "section": "Añadir devolución de llamada",
+     "label": "Retardo antes de devolver la llamada",
+     "help": "Opcional. Introduzca el número de segundos que el sistema debe esperar antes de devolver la llamada."
+    },
+    {
+     "number": 4,
+     "section": "Destino después de devolver la llamada",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

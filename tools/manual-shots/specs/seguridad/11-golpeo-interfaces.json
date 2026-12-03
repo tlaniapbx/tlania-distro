@@ -1,0 +1,18 @@
+{
+ "id": "11-golpeo-interfaces",
+ "area": "seguridad",
+ "title": "Interfaces del golpeo de puertos",
+ "url": "/index.php?menu=sec_portknock_if",
+ "menu": "Seguridad > Cortafuegos > Interfaces Golpeo de Puertos",
+ "boxes": [
+  {
+   "selector": "button[name=\"unprotect\"]",
+   "label": "Quita la protección de la interfaz marcada"
+  },
+  {
+   "selector": "#JColResizer0",
+   "label": "Interfaz, protección y puerto que se debe tocar"
+  }
+ ],
+ "masks": []
+}

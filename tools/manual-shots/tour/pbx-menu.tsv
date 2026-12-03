@@ -1,0 +1,69 @@
+modules	Administración	Administración de módulos
+customcontextsadmin	Administración	Administrar clases de servicio
+dundicheck	Administración	Búsqueda DUNDi
+superfecta	Administración	CID Superfecta
+featurecodeadmin	Administración	Códigos de función
+customdests	Administración	Destinos personalizados
+customextens	Administración	Extensiones personalizadas
+cidlookup	Administración	Fuentes de CallerID
+recordings	Administración	Grabaciones del sistema
+blacklist	Administración	Lista de bloqueo
+ttsadmin	Administración	Motores de texto al habla
+restart	Administración	Reinicio de Teléfonos
+announcement	Aplicaciones	Anuncios
+miscapps	Aplicaciones	Aplicaciones varias
+queues	Aplicaciones	Colas
+timeconditions	Aplicaciones	Condiciones horarias
+conferences	Aplicaciones	Conferencias
+daynight	Aplicaciones	Control de flujo de llamadas
+vmblast	Aplicaciones	Correo de Voz Masivo
+disa	Aplicaciones	DISA
+miscdests	Aplicaciones	Destinos varios
+callback	Aplicaciones	Devolución de llamada
+directory	Aplicaciones	Directorio
+writequeuelog	Aplicaciones	Escribir en Queue Log
+setcid	Aplicaciones	Establecer CallerID
+extensions	Aplicaciones	Extensiones
+dynamicfeatures	Aplicaciones	Funcionalidades dinámicas
+callrecording	Aplicaciones	Grabación de LLamadas
+ringgroups	Aplicaciones	Grupos de extensiones
+timegroups	Aplicaciones	Grupos horarios
+ivr	Aplicaciones	IVR
+languages	Aplicaciones	Idiomas
+paging	Aplicaciones	Intercom y Voceo
+bosssecretary	Aplicaciones	Jefe Secretaria
+parking	Aplicaciones	Parqueo
+queueprio	Aplicaciones	Prioridades de Cola
+findmefollow	Aplicaciones	Sígueme
+tts	Aplicaciones	Texto al habla
+customcontexts	Conectividad	Clase de servicio
+dahdi	Conectividad	Config Hardware DAHDi
+dahdichandids	Conectividad	DIDs de canales DAHDI
+trunks	Conectividad	Líneas troncales
+did	Conectividad	Rutas entrantes
+routing	Conectividad	Rutas salientes
+logfiles	Informes	Archivos de registro de Asterisk
+extensionsettings	Informes	Configuración de extensiones
+weakpasswords	Informes	Detección de contraseñas débiles
+index	Informes	Estado del sistema de TlaniaPBX
+printextensions	Informes	Imprimir extensiones
+asteriskinfo	Informes	Información sobre Asterisk
+phpinfo	Informes	Informe PHP
+voicemail	Configuración	Administración de Buzones de Voz
+phpagiconf	Configuración	Configuración  PHPAGI
+managersettings	Configuración	Configuración Asterisk Manager
+iaxsettings	Configuración	Configuración IAX
+pjsipsettings	Configuración	Configuración PJSIP
+sipsettings	Configuración	Configuración SIP
+advancedsettings	Configuración	Configuración avanzada
+fax	Configuración	Configuración de Fax
+logfiles_settings	Configuración	Configuración de archivos de registro
+pinsets	Configuración	Conjunto de PIN
+outroutemsg	Configuración	Mensajes de Ruta Congestionada
+music	Configuración	Música en espera
+queuemetrics	Configuración	QueueMetrics
+customerdb	Otros	BBDD de clientes
+trunkbalance	Otros	Balanceo de troncal
+inventorydb	Otros	Inventory
+dialplaninjection	Otros	Inyección de dialplan
+dynroute	Otros	Rutas Dinámicas

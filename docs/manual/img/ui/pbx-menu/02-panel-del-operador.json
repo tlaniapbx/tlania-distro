@@ -1,0 +1,48 @@
+{
+  "id": "02-panel-del-operador",
+  "area": "pbx-menu",
+  "title": "Panel del Operador",
+  "image": "pbx-menu/02-panel-del-operador.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        438,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": ":text(\"Extensions Online\")",
+      "label": "Extensiones en línea",
+      "box": [
+        528,
+        333,
+        132,
+        19
+      ]
+    },
+    {
+      "number": 3,
+      "selector": ":text(\"Extensions Offline\")",
+      "label": "Extensiones fuera de línea",
+      "box": [
+        701,
+        333,
+        134,
+        19
+      ]
+    }
+  ],
+  "url": "/index.php?menu=control_panel",
+  "menu": "PBX > Panel del Operador"
+}

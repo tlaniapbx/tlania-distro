@@ -1,0 +1,30 @@
+{
+ "id": "06-respaldar-restaurar",
+ "area": "sistema",
+ "title": "Respaldar y restaurar",
+ "url": "/index.php?menu=backup_restore",
+ "menu": "Sistema > Respaldar/Restaurar",
+ "boxes": [
+  {
+   "selector": "[name=backup]",
+   "label": "Crea un respaldo ahora"
+  },
+  {
+   "selector": "select[name=time]",
+   "label": "Frecuencia del respaldo automático"
+  },
+  {
+   "selector": "select[name=deltime]",
+   "label": "Antigüedad a partir de la cual se borran respaldos"
+  },
+  {
+   "selector": "[name=upload_backup_file]",
+   "label": "Sube un respaldo para restaurarlo"
+  },
+  {
+   "selector": "table.tlania-standard-table",
+   "label": "Lista de respaldos disponibles"
+  }
+ ],
+ "masks": []
+}

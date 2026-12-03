@@ -1,0 +1,50 @@
+{
+ "slug": "dynamicfeatures",
+ "chapter": "05-funciones",
+ "query": "dynamicfeatures",
+ "title": "Funciones dinámicas",
+ "page_title": "Añadir funcionalidad dinámica",
+ "strips": [
+  {
+   "image": "dynamicfeatures-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre",
+     "help": "Nombre descriptivo para esta funcionalidad dinámica. Por ejemplo: \"reglas_de_reproduccion\""
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "DTMF",
+     "help": "Secuencia DTMF para disparar la funcionalidad dinámica"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Activar En",
+     "help": "En que pata de la llamada ejecutar la aplicación, puede ser 'self' o 'peer'"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Aplicación",
+     "help": "La aplicación a ejecutar"
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Argumentos",
+     "help": "Argumentos a pasar a la aplicación"
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Música en Espera",
+     "help": "Clase de música en espera a reproducir mientras se ejecuta la aplicación"
+    }
+   ]
+  }
+ ]
+}

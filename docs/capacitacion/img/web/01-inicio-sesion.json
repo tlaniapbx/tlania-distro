@@ -1,0 +1,47 @@
+{
+  "id": "01-inicio-sesion",
+  "area": "web",
+  "title": "Inicio de sesión",
+  "image": "web/01-inicio-sesion.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#input_user",
+      "label": "Usuario",
+      "box": [
+        841,
+        404,
+        394,
+        44
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#input_pass",
+      "label": "Contraseña",
+      "box": [
+        841,
+        487,
+        394,
+        44
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "button[name=submit_login]",
+      "label": "Entrar",
+      "box": [
+        841,
+        552,
+        394,
+        44
+      ]
+    }
+  ],
+  "url": "/index.php?logout=yes"
+}

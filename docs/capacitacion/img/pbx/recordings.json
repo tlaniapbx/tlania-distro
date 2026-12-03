@@ -1,0 +1,13 @@
+{
+ "slug": "recordings",
+ "chapter": "03-llamadas-entrantes",
+ "query": "recordings",
+ "title": "Grabaciones del sistema",
+ "page_title": "Añadir grabación de sistema",
+ "strips": [
+  {
+   "image": "recordings-01.png",
+   "items": []
+  }
+ ]
+}

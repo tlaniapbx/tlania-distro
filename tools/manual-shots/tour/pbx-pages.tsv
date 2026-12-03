@@ -1,0 +1,77 @@
+# PBX module pages of the training manual, in the order they are taught. Read by form_tour.py --pages.
+# slug	query (config.php?display=...)	title	chapter
+index	index	Estado del sistema	01-primeros-pasos
+extensions-pjsip	extensions&tech_hardware=pjsip_generic	Nueva extensión PJSIP	02-extensiones
+extensions-webrtc	extensions&tech_hardware=webrtcpjsip_generic	Nueva extensión WebRTC	02-extensiones
+extensions-dahdi	extensions&tech_hardware=dahdi_generic	Nueva extensión analógica (DAHDI)	02-extensiones
+extensions-virtual	extensions&tech_hardware=virtual	Nueva extensión virtual	02-extensiones
+extensionsettings	extensionsettings	Configuración de extensiones	02-extensiones
+findmefollow	findmefollow	Sígueme	02-extensiones
+voicemail	voicemail	Buzones de voz	02-extensiones
+vmblast	vmblast	Correo de voz masivo	02-extensiones
+printextensions	printextensions	Imprimir extensiones	02-extensiones
+weakpasswords	weakpasswords	Contraseñas débiles	02-extensiones
+restart	restart	Reinicio de teléfonos	02-extensiones
+did	did	Rutas entrantes	03-llamadas-entrantes
+ivr	ivr	IVR (menú de voz)	03-llamadas-entrantes
+announcement	announcement	Anuncios	03-llamadas-entrantes
+recordings	recordings	Grabaciones del sistema	03-llamadas-entrantes
+music	music	Música en espera	03-llamadas-entrantes
+timegroups	timegroups	Grupos horarios	03-llamadas-entrantes
+timeconditions	timeconditions	Condiciones horarias	03-llamadas-entrantes
+daynight	daynight	Control de flujo de llamadas (día/noche)	03-llamadas-entrantes
+ringgroups	ringgroups	Grupos de timbrado	03-llamadas-entrantes
+queues	queues	Colas	03-llamadas-entrantes
+queueprio	queueprio	Prioridades de cola	03-llamadas-entrantes
+directory	directory	Directorio	03-llamadas-entrantes
+dynroute	dynroute	Rutas dinámicas	03-llamadas-entrantes
+languages	languages	Idiomas	03-llamadas-entrantes
+blacklist	blacklist	Lista de bloqueo	03-llamadas-entrantes
+cidlookup	cidlookup	Fuentes de identificador de llamante	03-llamadas-entrantes
+superfecta	superfecta	CID Superfecta	03-llamadas-entrantes
+setcid	setcid	Establecer identificador de llamante	03-llamadas-entrantes
+trunks-pjsip	trunks&tech=PJSIP	Troncal PJSIP (proveedor por Internet)	04-llamadas-salientes
+trunks-dahdi	trunks&tech=DAHDI	Troncal DAHDI (línea analógica)	04-llamadas-salientes
+trunks-iax2	trunks&tech=IAX2	Troncal IAX2	04-llamadas-salientes
+trunks-custom	trunks&tech=CUSTOM	Troncal personalizada	04-llamadas-salientes
+routing	routing	Rutas salientes	04-llamadas-salientes
+pinsets	pinsets	Conjuntos de PIN	04-llamadas-salientes
+outroutemsg	outroutemsg	Mensajes de ruta congestionada	04-llamadas-salientes
+trunkbalance	trunkbalance	Balanceo de troncales	04-llamadas-salientes
+customcontexts	customcontexts	Clases de servicio	04-llamadas-salientes
+customcontextsadmin	customcontextsadmin	Administrar clases de servicio	04-llamadas-salientes
+disa	disa	DISA	04-llamadas-salientes
+callback	callback	Devolución de llamada	04-llamadas-salientes
+featurecodeadmin	featurecodeadmin	Códigos de función	05-funciones
+parking	parking	Parqueo de llamadas	05-funciones
+paging	paging	Intercom y voceo	05-funciones
+conferences	conferences	Conferencias	05-funciones
+bosssecretary	bosssecretary	Jefe y secretaria	05-funciones
+callrecording	callrecording	Grabación de llamadas	05-funciones
+fax	fax	Fax	05-funciones
+tts	tts	Texto a voz	05-funciones
+ttsadmin	ttsadmin	Motores de texto a voz	05-funciones
+miscapps	miscapps	Aplicaciones varias	05-funciones
+miscdests	miscdests	Destinos varios	05-funciones
+customdests	customdests	Destinos personalizados	05-funciones
+customextens	customextens	Extensiones personalizadas	05-funciones
+dynamicfeatures	dynamicfeatures	Funciones dinámicas	05-funciones
+dahdi	dahdi	Tarjetas analógicas (DAHDI)	06-tarjetas-analogicas
+dahdichandids	dahdichandids	DID por canal DAHDI	06-tarjetas-analogicas
+advancedsettings	advancedsettings	Configuración avanzada	07-ajustes-avanzados
+pjsipsettings	pjsipsettings	Configuración PJSIP	07-ajustes-avanzados
+sipsettings	sipsettings	Configuración SIP	07-ajustes-avanzados
+iaxsettings	iaxsettings	Configuración IAX	07-ajustes-avanzados
+managersettings	managersettings	Asterisk Manager	07-ajustes-avanzados
+logfiles-settings	logfiles_settings	Configuración de registros	07-ajustes-avanzados
+phpagiconf	phpagiconf	Configuración PHPAGI	07-ajustes-avanzados
+dialplaninjection	dialplaninjection	Inyección de plan de marcado	07-ajustes-avanzados
+dundicheck	dundicheck	Búsqueda DUNDi	07-ajustes-avanzados
+queuemetrics	queuemetrics	QueueMetrics	07-ajustes-avanzados
+writequeuelog	writequeuelog	Escribir en el registro de colas	07-ajustes-avanzados
+customerdb	customerdb	Base de datos de clientes	07-ajustes-avanzados
+inventorydb	inventorydb	Inventario	07-ajustes-avanzados
+modules	modules	Administración de módulos	07-ajustes-avanzados
+asteriskinfo	asteriskinfo	Información de Asterisk	08-diagnostico
+logfiles	logfiles	Registros de Asterisk	08-diagnostico
+phpinfo	phpinfo	Informe PHP	08-diagnostico

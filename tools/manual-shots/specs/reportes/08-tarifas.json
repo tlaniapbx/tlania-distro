@@ -1,0 +1,27 @@
+{
+ "id": "08-tarifas",
+ "area": "reportes",
+ "title": "Tarifas",
+ "url": "/index.php?menu=billing_rates",
+ "menu": "Reportes > Facturación > Tarifas",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "text=Crear Nueva Tarifa",
+   "label": "Crea una tarifa por prefijo"
+  },
+  {
+   "selector": "text=Importar Archivo",
+   "label": "Importa tarifas desde un archivo"
+  },
+  {
+   "selector": "table",
+   "label": "Tarifas definidas"
+  },
+  {
+   "selector": "a[href*=\"action=view\"]",
+   "label": "Abre la tarifa"
+  }
+ ],
+ "masks": []
+}

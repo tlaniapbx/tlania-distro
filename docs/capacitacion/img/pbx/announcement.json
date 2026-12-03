@@ -1,0 +1,68 @@
+{
+ "slug": "announcement",
+ "chapter": "03-llamadas-entrantes",
+ "query": "announcement",
+ "title": "Anuncios",
+ "page_title": "Añadir anuncio",
+ "strips": [
+  {
+   "image": "announcement-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "El nombre de este anuncio"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Grabación",
+     "help": "El mensaje que será reproducido.Para añadir más grabaciones, use el menú de \"Grabaciones del sistema\" a la izquierda"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Repetir",
+     "help": "Tecla que se debe presionar para repetir el mensaje. Si se selecciona esta opción, se insertará un pequeño retraso tras la reproducción del mensaje. Si se necesita un retardo mayor, se debería incorporar directamente al mensaje grabado."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Permitir saltar",
+     "help": "Indica si el llamante puede presionar una tecla para saltarse el mensaje."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Volver al IVR",
+     "help": "Si este anuncio llega desde un IVR y esta casilla está marcada, el siguiente destino será ignorando y en su lugar se volverá al IVR. De lo contrario, el destino siguiente se tomará. No marque esta casilla si no utiliza en este modo.El punto de regreso del IVR será el último IVR en la cadena de llamadas que llamó, así que tenga cuidado de marcar sólamente cuando sea necesario. Por ejemplo, si un IVR dirige una llamada a otro destino que ocasionalmente llama a este anuncio y esta casilla está activada, regresará a ese IVR, lo que puede provocar un comportamiento inesperado."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "No contestar canal",
+     "help": "Marque esta opción para evitar que el canal sea contestado. Cuando esté marcada, el mensaje se reproducirá y si el canal no ha sido ya contestado, será atendido tan pronto como hayas medios y el canal lo soporte. Cuando no esté marcada, el canal será contestado, seguido de un retardo de 1 segundo. Cuando se use un anuncio desde un IVR u otros orígenes que ya hayan contestado el canal, ese segundo de retardo puede que no sea adecuado."
+    },
+    {
+     "number": 7,
+     "section": "Texto a Voz",
+     "label": "Idioma",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Texto a Voz",
+     "label": "Texto",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Destino tras la reproducción",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

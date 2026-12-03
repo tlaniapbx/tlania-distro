@@ -1,0 +1,33 @@
+{
+ "id": "28-ping-resultado",
+ "area": "sistema",
+ "title": "Resultado del ping",
+ "url": "/index.php?menu=ping",
+ "menu": "Sistema > Red > Ping & Tracepath",
+ "boxes": [
+  {
+   "selector": "[name=ping_hostname]",
+   "label": "Destino del ping"
+  },
+  {
+   "selector": "iframe >> nth=0",
+   "label": "Resultado del comando"
+  }
+ ],
+ "masks": [],
+ "full_page": true,
+ "actions": [
+  {
+   "fill": [
+    "[name=ping_hostname]",
+    "127.0.0.1"
+   ]
+  },
+  {
+   "click": "input[type=submit] >> nth=0"
+  },
+  {
+   "wait_ms": 4500
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "03-cuentas",
+  "area": "correo",
+  "title": "Cuentas",
+  "image": "correo/03-cuentas.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#domain",
+      "label": "Dominio cuyas cuentas se muestran",
+      "box": [
+        98,
+        291,
+        221,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "input[name=submit_create_account]",
+      "label": "Crea una cuenta",
+      "box": [
+        323,
+        291,
+        190,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Exportar Cuentas",
+      "label": "Exporta las cuentas",
+      "box": [
+        527,
+        294,
+        135,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "table",
+      "label": "Cuentas, uso y cuota",
+      "box": [
+        98,
+        347,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=email_accounts&domain=1",
+  "menu": "Correo Electrónico > Cuentas"
+}

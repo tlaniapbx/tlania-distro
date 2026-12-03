@@ -1,0 +1,60 @@
+{
+  "id": "36-advancedsettings",
+  "area": "pbx-a-l",
+  "title": "Configuración avanzada",
+  "image": "pbx-a-l/36-advancedsettings.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 9,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        108,
+        351,
+        1145,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#pagesearch",
+      "label": "Buscador",
+      "box": [
+        108,
+        589,
+        1145,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "div.columns:has-text(\"Mostrar nombre amistoso\")",
+      "label": "Una opción",
+      "box": [
+        96,
+        727,
+        1169,
+        57
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "div.columns:has-text(\"Mostrar configuraciones de sólo lectura\")",
+      "label": "Opciones de sólo lectura",
+      "box": [
+        96,
+        784,
+        1169,
+        57
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Configuración avanzada",
+  "frame_goto": "/admin/config.php?display=advancedsettings"
+}

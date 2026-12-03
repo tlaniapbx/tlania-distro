@@ -1,0 +1,22 @@
+{
+ "id": "09-lista-blanca",
+ "area": "seguridad",
+ "title": "Lista blanca",
+ "url": "/index.php?menu=sec_whitelist",
+ "menu": "Seguridad > Cortafuegos > Lista Blanca",
+ "boxes": [
+  {
+   "selector": "button[name=\"new\"]",
+   "label": "Agrega una dirección IP que el cortafuegos nunca bloquea"
+  },
+  {
+   "selector": "button[name=\"delete\"]",
+   "label": "Quita las direcciones marcadas"
+  },
+  {
+   "selector": "#JColResizer0",
+   "label": "Direcciones de la lista blanca y su nota"
+  }
+ ],
+ "masks": []
+}

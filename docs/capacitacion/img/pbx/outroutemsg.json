@@ -1,0 +1,50 @@
+{
+ "slug": "outroutemsg",
+ "chapter": "04-llamadas-salientes",
+ "query": "outroutemsg",
+ "title": "Mensajes de ruta congestionada",
+ "page_title": "Mensajes de Ruta Congestionada",
+ "strips": [
+  {
+   "image": "outroutemsg-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Rutas Estándar",
+     "label": "Mensaje o Tono",
+     "help": "Mensaje o Tono a reproducir si no hay troncales disponibles."
+    },
+    {
+     "number": 2,
+     "section": "Rutas Intra-Compañía",
+     "label": "Mensaje o Tono",
+     "help": "Mensaje o tono a reproducir si no hay troncales disponibles. Usado solo en rutas marcadas como intra compañía"
+    },
+    {
+     "number": 3,
+     "section": "Rutas de Emergencia",
+     "label": "Mensaje o Tono",
+     "help": "Message or tone to be played if no trunks are available. Used on all emergency routes. Consider a message instructing callers to find an alternative means of calling emergency services such as a cell phone or alarm system panel."
+    },
+    {
+     "number": 4,
+     "section": "Números no asignados",
+     "label": "Mensaje o Tono",
+     "help": "Message or tone to be played if destination number is unallocated/does not exists."
+    },
+    {
+     "number": 5,
+     "section": "Sin Respuesta",
+     "label": "Mensaje o Tono",
+     "help": "Message or tone to be played if there was no answer. Default message is:\"The number is not answering.\" Hangupcause is 18 or 19"
+    },
+    {
+     "number": 6,
+     "section": "Número o Dirección Incompletos",
+     "label": "Mensaje o Tono",
+     "help": "Message or tone to be played if trunk reports Number or Address Incomplete. Usually this means that the number you have dialed is to short. Default message is:\"The number you have dialed is not in service. Please check the number and try again.\"Hangupcause is 28"
+    }
+   ]
+  }
+ ]
+}

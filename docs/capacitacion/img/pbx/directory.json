@@ -1,0 +1,92 @@
+{
+ "slug": "directory",
+ "chapter": "03-llamadas-entrantes",
+ "query": "directory",
+ "title": "Directorio",
+ "page_title": "Añadir Directorio",
+ "strips": [
+  {
+   "image": "directory-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre",
+     "help": "Nombre de este directorio."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Descripción de este directorio."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Prefijo de CallerID",
+     "help": "Prefijo que se agregará al nombre del identificador de llamadas actual."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Alert Info",
+     "help": "ALERT_INFO que se enviará cuando se llame desde este directorio. Puede usarse para timbre distintivo para dispositivos SIP."
+    },
+    {
+     "number": 5,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Anuncio",
+     "help": "Saludo que se reproducirá al entrar en el directorio."
+    },
+    {
+     "number": 6,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Reintentos opción inválida",
+     "help": "Número de veces que se debe volver a intentar cuando se recibe una respuesta no válida/no coincidente de la persona que llama"
+    },
+    {
+     "number": 7,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Grabación reintento opción inválida",
+     "help": "Aviso que se reproducirá cuando se reciba una respuesta no válida o no coincidente, antes de pedirle a la persona que llama que lo intente de nuevo"
+    },
+    {
+     "number": 8,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Grabación opción inválida",
+     "help": "Aviso que se reproducirá antes de enviar a la persona que llama a un destino alternativo debido a que la persona que llama presiona 0 o recibe la cantidad máxima de respuestas no válidas/no coincidentes (según lo determinado por Reintentos opción inválida)"
+    },
+    {
+     "number": 9,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Destino opción inválida",
+     "help": "Destino al que enviar la llamada después de que se reproduzca Grabación no válida."
+    },
+    {
+     "number": 10,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Retornar al IVR",
+     "help": "Cuando se selecciona, si la llamada pasó a través de un IVR que tenía seleccionado \"Volver a IVR\", la llamada se devolverá allí en lugar del destino Inválido."
+    },
+    {
+     "number": 11,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Anunciar extensión",
+     "help": "Cuando se marca, el número de extensión al que se transfiere se anunciará antes de la transferencia"
+    },
+    {
+     "number": 12,
+     "section": "Opciones de Directorio (DTMF)",
+     "label": "Directorio por defecto",
+     "help": "Cuando está marcado, se convierte en el directorio predeterminado y reemplaza a cualquier otro directorio como directorio predeterminado. Esto tiene el efecto de exponer entradas para este directorio en la página Extensión/Usuario"
+    },
+    {
+     "number": 13,
+     "section": "Entradas de Directorio",
+     "label": "Añadir nueva entrada",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "05-conferencia",
+ "area": "pbx-menu",
+ "title": "Conferencia",
+ "url": "/index.php?menu=conference",
+ "menu": "PBX > Conferencia",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "table:visible",
+   "label": "Salas de conferencia"
+  }
+ ],
+ "masks": []
+}

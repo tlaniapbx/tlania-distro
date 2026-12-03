@@ -1,0 +1,29 @@
+{
+ "id": "07-lote-de-extensiones",
+ "area": "pbx-menu",
+ "title": "Lote de Extensiones",
+ "url": "/index.php?menu=extensions_batch",
+ "menu": "PBX > Lote de Extensiones",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "input[name=csvfile]",
+   "label": "Archivo a cargar"
+  },
+  {
+   "selector": "[name=csvupload]",
+   "label": "Botón Cargar"
+  },
+  {
+   "selector": "[name=delete_all]",
+   "label": "Eliminar todas"
+  }
+ ],
+ "masks": []
+}

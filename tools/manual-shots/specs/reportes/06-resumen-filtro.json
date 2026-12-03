@@ -1,0 +1,42 @@
+{
+ "id": "06-resumen-filtro",
+ "area": "reportes",
+ "title": "Resumen por extensión: panel de filtro",
+ "url": "/index.php?menu=summary_by_extension",
+ "menu": "Reportes > Resumen",
+ "actions": [
+  {
+   "click": "#neo-table-filter-button-arrow"
+  },
+  {
+   "wait_ms": 800
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "#neo-table-filter-button-arrow",
+   "label": "Flecha que abre el filtro (el botón no lo abre)"
+  },
+  {
+   "selector": "input[name=date_from]",
+   "label": "Fecha de inicio"
+  },
+  {
+   "selector": "input[name=date_to]",
+   "label": "Fecha de fin"
+  },
+  {
+   "selector": "select[name=option_fil]",
+   "label": "Filtrar por"
+  },
+  {
+   "selector": "input[name=value_fil]",
+   "label": "Valor"
+  },
+  {
+   "selector": "input[name=show]",
+   "label": "Mostrar"
+  }
+ ],
+ "masks": []
+}

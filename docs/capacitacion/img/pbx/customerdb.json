@@ -1,0 +1,110 @@
+{
+ "slug": "customerdb",
+ "chapter": "07-ajustes-avanzados",
+ "query": "customerdb",
+ "title": "Base de datos de clientes",
+ "page_title": "Añadir cliente",
+ "strips": [
+  {
+   "image": "customerdb-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Añadir cliente",
+     "label": "Nombre",
+     "help": "Nombre de la empresa o la persona (REQUERIDO)"
+    },
+    {
+     "number": 2,
+     "section": "Añadir cliente",
+     "label": "Dirección 1",
+     "help": "Dirección línea 1 (REQUERIDO)"
+    },
+    {
+     "number": 3,
+     "section": "Añadir cliente",
+     "label": "Dirección 2",
+     "help": "Dirección línea 2"
+    },
+    {
+     "number": 4,
+     "section": "Añadir cliente",
+     "label": "Ciudad",
+     "help": "Ciudad (REQUERIDO)"
+    },
+    {
+     "number": 5,
+     "section": "Añadir cliente",
+     "label": "Provincia",
+     "help": "Provincia (REQUERIDO)"
+    },
+    {
+     "number": 6,
+     "section": "Añadir cliente",
+     "label": "CP",
+     "help": "CP (REQUERIDO)"
+    },
+    {
+     "number": 7,
+     "section": "Añadir cliente",
+     "label": "Cuenta SIP",
+     "help": "Cuenta SIP (debe tener éste o un DID asociado a la cuenta)"
+    },
+    {
+     "number": 8,
+     "section": "Añadir cliente",
+     "label": "Número DID",
+     "help": "Número DID (debe tener éste o la cuenta)"
+    },
+    {
+     "number": 9,
+     "section": "Añadir cliente",
+     "label": "Dispositivo",
+     "help": "Dispositivo (ejemplo: Linksys PAP-2, Sipura...)"
+    },
+    {
+     "number": 10,
+     "section": "Añadir cliente",
+     "label": "Número de serie",
+     "help": "Número de serie"
+    },
+    {
+     "number": 11,
+     "section": "Añadir cliente",
+     "label": "Dirección IP",
+     "help": "Dirección IP"
+    },
+    {
+     "number": 12,
+     "section": "Añadir cliente",
+     "label": "Cuenta",
+     "help": "Número de cuenta (uso interno)"
+    },
+    {
+     "number": 13,
+     "section": "Añadir cliente",
+     "label": "e-mail",
+     "help": "Dirección e-mail"
+    },
+    {
+     "number": 14,
+     "section": "Añadir cliente",
+     "label": "Nombre de usuario",
+     "help": "Nombre de usuario para el dispositivo"
+    },
+    {
+     "number": 15,
+     "section": "Añadir cliente",
+     "label": "Contraseña",
+     "help": "Contraseña para el dispositivo"
+    },
+    {
+     "number": 16,
+     "section": "Añadir cliente",
+     "label": "",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

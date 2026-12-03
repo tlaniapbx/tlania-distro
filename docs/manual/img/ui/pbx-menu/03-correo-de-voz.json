@@ -1,0 +1,37 @@
+{
+  "id": "03-correo-de-voz",
+  "area": "pbx-menu",
+  "title": "Correo de Voz",
+  "image": "pbx-menu/03-correo-de-voz.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        320,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "table:visible",
+      "label": "Lista de mensajes",
+      "box": [
+        98,
+        437,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=voicemail",
+  "menu": "PBX > Correo de Voz"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "01-configuracion-pbx",
+  "area": "pbx-menu",
+  "title": "Configuración PBX",
+  "image": "pbx-menu/01-configuracion-pbx.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        431,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "iframe[name=myframe]",
+      "label": "Marco de la PBX",
+      "box": [
+        98,
+        283,
+        1165,
+        557
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX"
+}

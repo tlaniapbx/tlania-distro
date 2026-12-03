@@ -1,0 +1,37 @@
+{
+  "id": "25-usuario-error",
+  "area": "sistema",
+  "title": "Error de validación al crear un usuario",
+  "image": "sistema/25-usuario-error.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#message_error",
+      "label": "Mensaje con los campos que faltan",
+      "box": [
+        103,
+        291,
+        1155,
+        72
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=save]",
+      "label": "Guardar sin completar el formulario muestra el error",
+      "box": [
+        104,
+        373,
+        102,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=userlist&action=new",
+  "menu": "Sistema > Usuarios > Usuarios > Crear Nuevo Usuario"
+}

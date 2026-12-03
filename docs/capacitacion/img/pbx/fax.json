@@ -1,0 +1,62 @@
+{
+ "slug": "fax",
+ "chapter": "05-funciones",
+ "query": "fax",
+ "title": "Fax",
+ "page_title": "Opciones de fax",
+ "strips": [
+  {
+   "image": "fax-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones de presentación de fax",
+     "label": "Encabezado de fax predeterminado",
+     "help": "Información de encabezado que se pasa al lado remoto de la transmisión de fax y se imprime en la parte superior de cada página. Por lo general, contiene el nombre de la persona o entidad que envía el fax."
+    },
+    {
+     "number": 2,
+     "section": "Opciones de presentación de fax",
+     "label": "Identificador de estación local predeterminado",
+     "help": "El identificador de la máquina de fax saliente. Este suele ser su número de fax."
+    },
+    {
+     "number": 3,
+     "section": "Opciones de presentación de fax",
+     "label": "Dirección de correo electrónico saliente",
+     "help": "Dirección de correo electrónico de la que parecen provenir los faxes si se ha elegido 'predeterminado del sistema' como la extensión de fax predeterminada."
+    },
+    {
+     "number": 4,
+     "section": "Opciones de código de función de fax",
+     "label": "Dirección de correo electrónico",
+     "help": "Dirección de correo electrónico a la que se envían los faxes cuando se usa el código de función \"Marcar fax del sistema\". Este también es el correo electrónico predeterminado para la detección de fax en el modo heredado, si todavía hay rutas en ejecución en este modo que no tienen direcciones de correo electrónico especificado."
+    },
+    {
+     "number": 5,
+     "section": "Opciones de transporte de fax",
+     "label": "Modo de corrección de errores",
+     "help": "La opción Modo de corrección de errores (ECM) se usa para especificar si usar el modo ecm o no."
+    },
+    {
+     "number": 6,
+     "section": "Opciones de transporte de fax",
+     "label": "Tasa de transferencia máxima",
+     "help": "Velocidad de transferencia máxima utilizada durante la negociación de la tasa de fax."
+    },
+    {
+     "number": 7,
+     "section": "Opciones de transporte de fax",
+     "label": "Tasa de transferencia mínima",
+     "help": "Velocidad de transferencia mínima utilizada durante la negociación de la tasa de fax."
+    },
+    {
+     "number": 8,
+     "section": "Opciones del módulo de fax",
+     "label": "Permitir siempre el modo heredado",
+     "help": "En versiones anteriores, era posible proporcionar una dirección de correo electrónico con la detección de FAX entrante para enrutar los faxes que estaban siendo manejados por la detección de fax a correo electrónico. Esto ha quedado obsoleto a favor de los destinos de FAX de extensión/usuario donde una dirección de correo electrónico se puede proporcionar. Durante la migración, la dirección de correo electrónico anterior permanece presente para las rutas configuradas de esta manera, pero desaparece una vez que se configura 'correctamente'. Esta opción obliga al modo heredado a estar siempre presente como una opción."
+    }
+   ]
+  }
+ ]
+}

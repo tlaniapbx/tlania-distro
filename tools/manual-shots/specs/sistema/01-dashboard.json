@@ -1,0 +1,23 @@
+{
+ "id": "01-dashboard",
+ "area": "sistema",
+ "title": "Dashboard del sistema",
+ "url": "/index.php?menu=sysdash",
+ "menu": "Sistema > Dashboard",
+ "boxes": [
+  {
+   "selector": "nav.tl-nav__nav",
+   "label": "Menú principal con las categorías de la interfaz"
+  },
+  {
+   "selector": "#applet_grid",
+   "label": "Cuadrícula de applets: recursos, procesos, discos, rendimiento y actividad"
+  },
+  {
+   "selector": "text=Obtener reporte de directorios",
+   "label": "Obtiene el reporte de espacio por directorio"
+  }
+ ],
+ "masks": [],
+ "full_page": true
+}

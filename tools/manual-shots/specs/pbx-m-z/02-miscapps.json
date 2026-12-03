@@ -1,0 +1,43 @@
+{
+ "id": "02-miscapps",
+ "area": "pbx-m-z",
+ "title": "Aplicaciones varias",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Aplicaciones varias",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=miscapps",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"description\"]) > td:nth-child(2)",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"ext\"]) > td:nth-child(2)",
+   "label": "Código de función"
+  },
+  {
+   "selector": "tr:has([name=\"enabled\"]) > td:nth-child(2)",
+   "label": "Estado de función"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "#rnavsearch",
+   "label": "Buscar"
+  }
+ ],
+ "masks": []
+}

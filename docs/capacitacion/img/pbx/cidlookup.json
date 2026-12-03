@@ -1,0 +1,38 @@
+{
+ "slug": "cidlookup",
+ "chapter": "03-llamadas-entrantes",
+ "query": "cidlookup",
+ "title": "Fuentes de identificador de llamante",
+ "page_title": "Añadir fuente",
+ "strips": [
+  {
+   "image": "cidlookup-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Descripción de la fuente",
+     "help": "Introduzca una descripción para este origen."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Tipo de fuente",
+     "help": "Elija el tipo de fuente entre las siguientes opciones: OpenCNAM: Usar OpenCNAM [https://www.opencnam.com/] Internal: usar la agenda interna de Tlania mediante ASTDB ENUM: Usar DNS para buscar nombres usando zonas ENUM configuradas in enum.conf HTTP: Ejecuta una solicitud GET de HTTP pasando el número para obtener el nombre MySQL: Consulta una base de datos MySQL para obtener el nombre"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Variable a definir",
+     "help": "Seleccione qué variable quiere definir, entre CallerID Name o el campo de usuario de CDR (userfield)"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Cachear resultados",
+     "help": "Decide si se ponen los resultados de astDB en cache o no; sobrescribira los valores actuales. No afecta el comportamiento de la fuente interna."
+    }
+   ]
+  }
+ ]
+}

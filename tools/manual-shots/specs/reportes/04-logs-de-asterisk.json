@@ -1,0 +1,24 @@
+{
+ "id": "04-logs-de-asterisk",
+ "area": "reportes",
+ "title": "Logs de Asterisk",
+ "url": "/index.php?menu=asterisk_log",
+ "menu": "Reportes > Logs de Asterisk",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "text=Mostrar Filtro",
+   "label": "Filtro por fecha y texto"
+  },
+  {
+   "selector": "text=Filtro aplicado",
+   "label": "Filtro en uso"
+  },
+  {
+   "selector": "#log_view",
+   "label": "Líneas del registro de Asterisk"
+  }
+ ],
+ "masks": [],
+ "full_page": true
+}

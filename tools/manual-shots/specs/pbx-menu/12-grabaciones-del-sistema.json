@@ -1,0 +1,29 @@
+{
+ "id": "12-grabaciones-del-sistema",
+ "area": "pbx-menu",
+ "title": "Grabaciones del sistema",
+ "url": "/index.php?menu=recordings",
+ "menu": "PBX > Grabaciones del sistema",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "#record_by_phone",
+   "label": "Grabar con el teléfono"
+  },
+  {
+   "selector": "#record_by_file",
+   "label": "Subir archivo"
+  },
+  {
+   "selector": "[name=recording_name]",
+   "label": "Nombre de la grabación"
+  }
+ ],
+ "masks": []
+}

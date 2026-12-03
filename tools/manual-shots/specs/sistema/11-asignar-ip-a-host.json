@@ -1,0 +1,22 @@
+{
+ "id": "11-asignar-ip-a-host",
+ "area": "sistema",
+ "title": "Asignar dirección IP a host",
+ "url": "/index.php?menu=dhcp_by_mac",
+ "menu": "Sistema > Red > Asignar Dirección IP a Host",
+ "boxes": [
+  {
+   "selector": "[name=new_dhcpconft]",
+   "label": "Crea una reserva de dirección"
+  },
+  {
+   "selector": "[name=delete_dhcpConf]",
+   "label": "Elimina las reservas marcadas"
+  },
+  {
+   "selector": "table.tlania-standard-table",
+   "label": "Reservas existentes"
+  }
+ ],
+ "masks": []
+}

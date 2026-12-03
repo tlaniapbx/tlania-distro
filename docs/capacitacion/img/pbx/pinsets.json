@@ -1,0 +1,32 @@
+{
+ "slug": "pinsets",
+ "chapter": "04-llamadas-salientes",
+ "query": "pinsets",
+ "title": "Conjuntos de PIN",
+ "page_title": "Añadir Conjunto de PIN",
+ "strips": [
+  {
+   "image": "pinsets-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": ""
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Registrar en CDR?",
+     "help": "Marque el casillero si desea registrarel PIN en el CDR"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Lista de PIN",
+     "help": "Ingrese una lista de uno o más PINes. Uno por línea."
+    }
+   ]
+  }
+ ]
+}

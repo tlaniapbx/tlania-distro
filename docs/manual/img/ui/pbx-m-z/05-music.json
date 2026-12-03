@@ -1,0 +1,71 @@
+{
+  "id": "05-music",
+  "area": "pbx-m-z",
+  "title": "Música en espera",
+  "image": "pbx-m-z/05-music.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"extdisplay\"]) > td:nth-child(2)",
+      "label": "Nombre de la categoría",
+      "box": [
+        608,
+        466,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1030,
+        724,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#mainformdelete",
+      "label": "Eliminar",
+      "box": [
+        1108,
+        724,
+        75,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Música en espera",
+  "frame_goto": "/admin/config.php?display=music"
+}

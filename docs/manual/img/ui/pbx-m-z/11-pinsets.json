@@ -1,0 +1,82 @@
+{
+  "id": "11-pinsets",
+  "area": "pbx-m-z",
+  "title": "Conjunto de PIN",
+  "image": "pbx-m-z/11-pinsets.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"addtocdr\"]) > td:nth-child(2)",
+      "label": "Registrar en CDR?:",
+      "box": [
+        608,
+        514,
+        500,
+        54
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"passwords\"]) > td:nth-child(2)",
+      "label": "Lista de PIN:",
+      "box": [
+        608,
+        568,
+        500,
+        136
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        724,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        724,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Conjunto de PIN",
+  "frame_goto": "/admin/config.php?display=pinsets"
+}

@@ -1,0 +1,19 @@
+{
+ "id": "06-relay",
+ "area": "correo",
+ "title": "Relay",
+ "url": "/index.php?menu=email_relay",
+ "menu": "Correo Electrónico > Relay",
+ "actions": [],
+ "boxes": [
+  {
+   "selector": "textarea[name=redes_relay]",
+   "label": "Redes con permiso de enviar a dominios externos"
+  },
+  {
+   "selector": "input[name=update_relay]",
+   "label": "Aplica los cambios"
+  }
+ ],
+ "masks": []
+}
