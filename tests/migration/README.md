@@ -76,7 +76,7 @@ para la prueba de reversión.
 
 Reglas de `compare.sh` (detalle en la cabecera del script):
 - `regenerar` e `informar` → SKIP con el motivo; ítem ausente en el origen → SKIP.
-- MariaDB: mismas tablas (después del renombre de tablas `issabelpbx_*` a `tlaniapbx_*`), mismas filas (tablas vivas `cdr`, `cel`,
+- MariaDB: mismas tablas (después del renombre de las tablas del prefijo original al prefijo `tlaniapbx_*`), mismas filas (tablas vivas `cdr`, `cel`,
   `queue_log`: ≥) y la misma suma de cada columna que las sentencias de renombre no escriben (columna
   `touches` de `statements.tsv`).
 - SQLite: `menu.db`/`acl.db` siguen a `tlania-menumerge`: cada id del origen existe en el destino,

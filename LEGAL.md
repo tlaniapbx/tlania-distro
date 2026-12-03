@@ -1,31 +1,5 @@
 # Aviso legal de Tlania
 
-## English summary
-
-- **What Tlania is:** a free software PBX distribution derived from Issabel (itself derived from
-  Elastix), built on Debian 13. Modernization and Tlania distribution: Evert Daniel Romero Garrido.
-- **Licenses:** every component keeps its original license; nothing was relicensed. Issabel/Elastix
-  code is GPL-2.0-only and GPL-3.0-or-later (per file header), tlaniaPBX is GPL-2.0-or-later and
-  GPL-3.0-or-later (FreePBX 2.x lineage) with five AGPL-3.0 modules (callforward, sipsettings,
-  userman, iaxsettings, managersettings), Asterisk is GPL-2.0-only with the Asterisk linking and
-  protocols exception, new Tlania code is GPL-3.0-or-later. The license text of each repository is
-  in its `LICENSE`/`COPYING` file; every package states its licenses in `debian/copyright`.
-- **Removed before publication:** third-party code without a license that allows redistribution
-  with source (the Neon admin theme, the IRANSans font, GSAP, amCharts 4, jqueryTooltip.js) was
-  removed or replaced by free alternatives; the three FreePlay Music on-hold tracks, licensed for
-  use with Asterisk only, were removed.
-- **Trademarks:** Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not
-  endorsed by the Debian project. Debian is a registered United States trademark of Software in the
-  Public Interest, Inc. Asterisk is a trademark of Sangoma US Inc. Issabel and Elastix belong to
-  their respective owners. Tlania is not affiliated with any of them.
-- **Source code:** every Tlania binary package has its source package (`.dsc` and tarballs) in the
-  same signed APT suite (`apt-get source <package>`), and the source of every Tlania component is in
-  its public Git repository. Debian packages keep Debian's own source offer; for the Debian binaries
-  included in the ISO, Tlania makes the written offer below.
-- **No warranty:** Tlania is provided "as is", without any warranty, as stated in the GNU GPL.
-
-El texto en español que sigue es el aviso completo.
-
 ## Qué es Tlania
 
 Tlania es una distribución de central telefónica (PBX) de software libre basada en Issabel, que a
@@ -188,7 +162,7 @@ General Public License.
 | Anillo de claves propio | `tlania-release/debian/control:29,36` |
 | Instalador sin modificar, marca solo en el menú de arranque | decisión del proyecto de conservar el instalador de Debian sin cambios; `docs/installer/README.md:13-18,19,283-293`; `iso/tests/iso_layout_test.sh`; `iso/preseed/boot/isolinux.cfg:8,14,19,23`; `iso/preseed/boot/grub.cfg:41,46,51` |
 | Pantallas registradas en la instalación atendida | registro de la instalación atendida de la ISO en `docs/installer/README.md:19-21` |
-| Logotipos de Tlania | decisión del proyecto de reemplazar los logotipos de Issabel por los de Tlania |
+| Logotipos de Tlania | decisión del proyecto de reemplazar los logotipos heredados por los de Tlania |
 | Lista de excepciones del nombre Issabel | criterio del renombrado: el nombre solo permanece en créditos, avisos, historiales y código de migración |
 | Suites, URL del repositorio APT | `docs/release/repository.md:12,15` |
 | Paquetes fuente en la suite, `apt-get source`, `SOURCES.md`, `packages.tsv` | `docs/release/repository.md:274-289` |
@@ -199,4 +173,4 @@ General Public License.
 | Pistas de FreePlay Music eliminadas | `docs/baseline/licenses.md:27`; `tlania-pbx/debian/changelog:3-4` |
 | URL de los repositorios Git | campo `Source:` de `debian/copyright` de cada repositorio de componente; tlania-asterisk y tlania-distro (cuyo `Source:` no es su repositorio o que no tienen `debian/copyright`): `README.md:144-170`; URL del repositorio APT: `docs/release/repository.md:15` |
 | Prueba de concepto | decisión del proyecto de publicar 0.1.0 alpha como prueba de concepto no apta para producción |
-| Sin llamadas a Issabel | eliminación de todas las conexiones externas a servidores de Issabel (registro en la nube, actualizador de módulos, noticias); ver "Privacidad" |
+| Sin llamadas a Issabel | eliminación de todas las conexiones externas a servidores del proyecto original (registro en la nube, actualizador de módulos, noticias); ver "Privacidad" |
