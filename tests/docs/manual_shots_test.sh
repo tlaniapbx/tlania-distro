@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# manual_shots_test.sh: tests of tools/manual-shots (T1 of odd/tasks/tlania-manual-ui.md).
+# manual_shots_test.sh: tests of tools/manual-shots.
 #   bash tests/docs/manual_shots_test.sh
 # MANUAL_SHOTS_PYTHON names a Python with Pillow, PyYAML and Playwright (default: the lab venv, then
 # python3). Without Playwright or Chromium the browser tests are skipped, the image tests still run;

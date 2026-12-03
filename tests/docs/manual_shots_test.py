@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""manual_shots_test.py: tools/manual-shots (T1 of odd/tasks/tlania-manual-ui.md).
+"""manual_shots_test.py: tools/manual-shots.
 
 The pure image tests (boxes, masks, metadata) need Pillow only. The capture tests drive Chromium with
 Playwright against a static fixture served on 127.0.0.1; they are skipped, with a message, when
