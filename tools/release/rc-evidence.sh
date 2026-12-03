@@ -25,7 +25,7 @@
 #                                                       (un intento en rojo conservado como red-pass-N-<why>/ se ignora;
 #                                                       todo directorio salvo pass-N, install y deferred*
 #                                                       debe nombrarse en t19.2/<vm>/NOTE.txt)
-#   t19.2/<vm>/deferred.txt                     T19.2d  fila de verificaciones diferidas heredadas de la fase 3 del producto:
+#   t19.2/<vm>/deferred.txt                     T19.2d  fila de verificaciones diferidas heredadas del producto:
 #                                                       >= 1 resumen de lab/pve-deferred-checks.sh, cada
 #                                                       "vmid N" (200-249) "snapshot installed", las cinco
 #                                                       verificaciones PASS, modules = MODULES, "DEFERRED: PASS"

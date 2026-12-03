@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns in fixtures
-# lab/pve-deferred-checks.sh (verificaciones diferidas heredadas de la fase 3 del producto) con
+# lab/pve-deferred-checks.sh (verificaciones diferidas heredadas del producto) con
 # herramientas de red falsas, en dos partes:
 #   A  el lado del laboratorio: una copia del script y de lab/lib/pve.sh en un árbol temporal; curl responde
 #      por ruta de API, ssh registra sus argumentos y hace de invitado desde un archivo de salida predefinido,
