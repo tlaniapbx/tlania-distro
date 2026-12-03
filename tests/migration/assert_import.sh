@@ -3,18 +3,18 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# assert_import.sh: the R1-R18 assertions of T18.5, one PASS/FAIL/SKIP line each.
+# assert_import.sh: las aserciones R1-R18 de la validación de la importación, una línea PASS/FAIL/SKIP cada una.
 #
 #   assert_import.sh EXPECTED TARGET
-#     EXPECTED  expected.env written by load_source.sh on the source (facts of probe.sh plus the
-#               parameters of the loaded data)
-#     TARGET    the result directory of rehearse.sh for the Tlania target, holding:
-#               facts.env (probe.sh after the import), facts-pre.env (before it), compare.txt,
-#               battery.tsv (exit codes of the battery stages and probes run on the target),
-#               import.out (report of tlania-import), unchanged.txt (source_unchanged.sh),
-#               manifest.json (of the export), snap-dst/mariadb.tsv (snapshot.sh of the target)
-# Evaluation is local and offline; a missing input makes its assertion FAIL (R11 is SKIP while
-# no automated scenario exists). Exit 0 when no assertion failed, 1 otherwise, 2 usage.
+#     EXPECTED  expected.env escrito por load_source.sh en el origen (hechos de probe.sh más los
+#               parámetros de los datos cargados)
+#     TARGET    el directorio de resultado de rehearse.sh para el destino Tlania, que contiene:
+#               facts.env (probe.sh tras la importación), facts-pre.env (antes de ella), compare.txt,
+#               battery.tsv (códigos de salida de las etapas de batería y sondas ejecutadas en el destino),
+#               import.out (reporte de tlania-import), unchanged.txt (source_unchanged.sh),
+#               manifest.json (de la exportación), snap-dst/mariadb.tsv (snapshot.sh del destino)
+# La evaluación es local y sin conexión; una entrada faltante hace FAIL su aserción (R11 es SKIP mientras
+# no exista un escenario automatizado). Exit 0 cuando ninguna aserción falló, 1 en otro caso, 2 por uso.
 set -u
 LC_ALL=C; export LC_ALL
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -33,7 +33,7 @@ fa() { kv "$1" "$T/facts.env"; }
 bat() { awk -F'\t' -v k="$1" '$1 == k { v = $2 } END { print v }' "$T/battery.tsv" 2> /dev/null; }
 verdict() { sed -n "s/^\(PASS\|FAIL\|SKIP\) $1: .*/\1/p" "$T/compare.txt" 2> /dev/null | tail -n1; }
 
-# eq R KEY...: each fact equals the expected value (and is known)
+# eq R KEY...: cada hecho es igual al valor esperado (y es conocido)
 eq() {
     local r=$1 k bad="" ok=""
     shift
@@ -45,7 +45,7 @@ eq() {
     done
     if [ -z "$bad" ]; then res "$r" PASS "${ok# }"; else res "$r" FAIL "${bad# }"; fi
 }
-# cmpv R ITEM...: compare.sh verdicts must be PASS (or SKIP for items listed after "--")
+# cmpv R ITEM...: los veredictos de compare.sh deben ser PASS (o SKIP para los elementos listados tras "--")
 cmpv() {
     local r=$1 k v bad="" ok="" opt=0
     shift
@@ -58,16 +58,16 @@ cmpv() {
     echo "compare.sh:${bad}"; return 1
 }
 batok() { [ "$(bat "$1")" = 0 ]; }
-# known L7 (docs/migration/known-limits.md): install_amp adds the one tlaniapbx_settings key the
-# source lacked; accepted only as the import report states it ("N rows (imported N-1)")
+# límite conocido L7 (docs/migration/known-limits.md): install_amp agrega la única llave de tlaniapbx_settings que
+# faltaba en el origen; se acepta solo cuando el reporte de importación lo declara ("N rows (imported N-1)")
 l7=$(sed -n 's/.*tlaniapbx_settings: \([0-9][0-9]*\) rows (imported \([0-9][0-9]*\)).*/\1 \2/p' "$T/import.out" 2> /dev/null | tail -n1)
 l7ok() { [ -n "$l7" ] && [ "$l7" = "$1 $2" ] && [ "$1" = $(($2 + 1)) ]; }
 
-# R1, R2: object counts
+# R1, R2: conteos de objetos
 eq R1 users devices
 eq R2 trunks queues queue_members ivrs announcements incoming
 
-# R3: CDR rows >= expected, oldest and newest calldate equal
+# R3: filas de CDR >= esperadas, calldate más antigua y más reciente iguales
 e=$(ex cdr_rows) f=$(fa cdr_rows)
 if [ -n "$e" ] && [ "$e" != unknown ] && [ "${f:-x}" != unknown ] && [ "${f:-0}" -ge "$e" ] 2> /dev/null &&
     [ "$(fa cdr_min)" = "$(ex cdr_min)" ] && [ "$(fa cdr_max)" = "$(ex cdr_max)" ] && [ -n "$(ex cdr_min)" ]; then
@@ -76,7 +76,7 @@ else
     res R3 FAIL "cdr rows ${f:-?} (expected >= ${e:-?}), min $(fa cdr_min) (expected $(ex cdr_min)), max $(fa cdr_max) (expected $(ex cdr_max))"
 fi
 
-# R4: rows per table of every imported database = manifest (live tables >=)
+# R4: filas por tabla de cada base de datos importada = manifiesto (tablas vivas >=)
 if [ -r "$T/manifest.json" ] && [ -r "$T/snap-dst/mariadb.tsv" ] && command -v python3 > /dev/null; then
     out=$(python3 -I - "$T/manifest.json" "$T/snap-dst/mariadb.tsv" "$MAP" "${l7:-}" << 'EOF'
 import json, sys
@@ -111,19 +111,19 @@ else
     res R4 FAIL "manifest.json, snap-dst/mariadb.tsv or python3 missing"
 fi
 
-# R5: voicemail files and bytes per box, owner asterisk (compare.sh item asterisk-voicemail)
+# R5: archivos de buzón de voz y bytes por buzón, propietario asterisk (elemento asterisk-voicemail de compare.sh)
 if t=$(cmpv R5 asterisk-voicemail); then res R5 PASS "$t"; else res R5 FAIL "$t"; fi
-# R6: custom recordings and MOH, list and sha256
+# R6: grabaciones personalizadas y MOH, lista y sha256
 if t=$(cmpv R6 asterisk-sounds-custom -- asterisk-moh asterisk-mohmp3); then res R6 PASS "$t"; else res R6 FAIL "$t"; fi
 
-# R7: GUI logins
+# R7: inicios de sesión de la GUI
 if [ "$(fa gui_admin_login)" = ok ] && [ "$(fa gui_user2_login)" = ok ] && [ "$(fa gui_user2_menus)" = ok ]; then
     res R7 PASS "admin with the source password; $(ex GUI_USER2) sees only its menus"
 else
     res R7 FAIL "admin login $(fa gui_admin_login), second user login $(fa gui_user2_login), its menus $(fa gui_user2_menus)"
 fi
 
-# R8: tlaniapbx_settings rows = source; 0 unclassified issabel matches (T18.4 --scan)
+# R8: filas de tlaniapbx_settings = origen; 0 coincidencias sin clasificar de la plataforma anterior (--scan de la migración de nombres)
 if [ "$(fa settings_table)" = tlaniapbx_settings ] && [ -n "$(ex settings_rows)" ] && [ "$(fa settings_rows)" = "$(ex settings_rows)" ] && [ "$(fa name_scan_rc)" = 0 ]; then
     res R8 PASS "tlaniapbx_settings $(fa settings_rows) rows; name scan clean"
 elif [ "$(fa settings_table)" = tlaniapbx_settings ] && [ -n "$(ex settings_rows)" ] && l7ok "$(fa settings_rows)" "$(ex settings_rows)" && [ "$(fa name_scan_rc)" = 0 ]; then
@@ -132,52 +132,52 @@ else
     res R8 FAIL "settings table $(fa settings_table) rows $(fa settings_rows) (expected $(ex settings_rows)); tlania-name-migration --scan rc $(fa name_scan_rc)"
 fi
 
-# R9: registration with the source secrets and an answered call with CDR + recording
+# R9: registro con los secretos del origen y una llamada contestada con CDR + grabación
 if batok 02 && batok 03; then res R9 PASS "battery 02 (register) and 03 (call, CDR, recording) passed"
 else res R9 FAIL "battery 02 rc $(bat 02), 03 rc $(bat 03)"; fi
-# R10: IVR plays the imported custom recording
+# R10: el IVR reproduce la grabación personalizada importada
 if batok 05:ivr && [ "$(bat ivr_sound_played)" -ge 1 ] 2> /dev/null; then res R10 PASS "IVR call passed, custom recording opened $(bat ivr_sound_played) time(s)"
 else res R10 FAIL "battery 05 ivr rc $(bat 05:ivr), custom recording opened $(bat ivr_sound_played)"; fi
-# R11: voicemail retrieval with the source PIN
+# R11: recuperación de buzón de voz con el PIN del origen
 if [ -n "$(bat vm_pin)" ]; then
     if batok vm_pin; then res R11 PASS "voicemail reached with the source PIN"; else res R11 FAIL "voicemail retrieval rc $(bat vm_pin)"; fi
 else
     res R11 SKIP "no automated scenario yet (dial the voicemail with the source PIN by hand in the lab)"
 fi
-# R12: astdb key count = manifest, every key and value equal (compare.sh item astdb)
+# R12: conteo de llaves astdb = manifiesto, cada llave y valor iguales (elemento astdb de compare.sh)
 mk=""
 [ -r "$T/manifest.json" ] && command -v python3 > /dev/null &&
     mk=$(python3 -I -c 'import json,sys; a=json.load(open(sys.argv[1]))["astdb"]; print(a["keys"] if a else "")' "$T/manifest.json" 2> /dev/null)
-# /registrar/ contacts that expired between the export and the import are dropped by Asterisk
-# (compare.sh treats the family as volatile): the count may differ by exactly those keys
+# los contactos de /registrar/ que vencieron entre la exportación y la importación los elimina Asterisk
+# (compare.sh trata la familia como volátil): el conteo puede diferir exactamente por esas llaves
 reg() { if [ -r "$1" ]; then awk -F'\t' '$1 ~ /^\/registrar\// { n++ } END { print n + 0 }' "$1"; else echo 0; fi; }
 mkr=""; [ -z "$mk" ] || mkr=$((mk - $(reg "$T/snap-src/astdb.tsv") + $(reg "$T/snap-dst/astdb.tsv")))
 if t=$(cmpv R12 astdb) && [ -n "$mk" ] && [ "$(fa astdb_keys)" = "$mk" ]; then res R12 PASS "$(fa astdb_keys) keys = manifest; $t"
 elif t=$(cmpv R12 astdb) && [ -n "$mk" ] && [ "$mk" != "$mkr" ] && [ "$(fa astdb_keys)" = "$mkr" ]; then
     res R12 PASS "$(fa astdb_keys) keys = manifest $mk without the expired /registrar/ contacts; $t"
 else res R12 FAIL "astdb keys $(fa astdb_keys) (manifest ${mk:-?}); $t"; fi
-# R13: IMAP login with the source password, same messages and bodies; a new message delivered
+# R13: inicio de sesión IMAP con la contraseña del origen, mismos mensajes y cuerpos; un mensaje nuevo entregado
 if t=$(cmpv R13 mail-spool mail-sasldb) && batok mail; then res R13 PASS "$t; new message delivered and read"
 else res R13 FAIL "$t; new message rc $(bat mail)"; fi
-# R14: firewall rule and whitelist entry active, port-knock opens, fail2ban ignoreip kept
+# R14: regla de firewall y entrada de whitelist activas, port-knock abre, ignoreip de fail2ban conservado
 if t=$(cmpv R14 sqlite-iptables fail2ban-ignoreip) && [ "$(fa nft_rule_port)" = yes ] && [ "$(fa nft_whitelist)" = yes ] &&
     [ "$(fa f2b_ignoreip)" = yes ] && batok portknock; then
     res R14 PASS "nft rule and whitelist present, ignoreip kept, port-knock opened; $t"
 else
     res R14 FAIL "nft rule $(fa nft_rule_port), whitelist $(fa nft_whitelist), ignoreip $(fa f2b_ignoreip), port-knock rc $(bat portknock); $t"
 fi
-# R15: Apache serves the imported certificate
+# R15: Apache sirve el certificado importado
 if t=$(cmpv R15 tls-cert tls-key) && [ -n "$(fa tls_served_sha256)" ] && [ "$(fa tls_served_sha256)" = "$(fa tls_file_sha256)" ] &&
     [ "$(fa tls_served_sha256)" = "$(ex tls_served_sha256)" ]; then
     res R15 PASS "served fingerprint = imported certificate = source"
 else
     res R15 FAIL "served $(fa tls_served_sha256), file $(fa tls_file_sha256), source $(ex tls_served_sha256); $t"
 fi
-# R16: no failed unit, no AppArmor denial, services stage green
+# R16: sin unidades fallidas, sin denegaciones de AppArmor, etapa de servicios en verde
 ad=$(fa apparmor_denied)
 if [ "$(fa failed_units)" = 0 ] && { [ "$ad" = 0 ] || [ "$ad" = n/a ]; } && batok 11; then res R16 PASS "0 failed units, AppArmor denials $ad, battery 11 passed"
 else res R16 FAIL "failed units $(fa failed_units), AppArmor denials $ad, battery 11 rc $(bat 11)"; fi
-# R17: network identity and cron jobs reported, target network unchanged
+# R17: identidad de red y tareas cron reportadas, red del destino sin cambios
 if [ -r "$T/import.out" ] && grep -qE '^ITEM[[:space:]]+network-identity[[:space:]]+report' "$T/import.out" &&
     grep -qE '^ITEM[[:space:]]+crontabs[[:space:]]+report' "$T/import.out" &&
     [ -n "$(fa network_sha)" ] && [ "$(fa network_sha)" = "$(kv network_sha "$T/facts-pre.env")" ]; then
@@ -185,7 +185,7 @@ if [ -r "$T/import.out" ] && grep -qE '^ITEM[[:space:]]+network-identity[[:space
 else
     res R17 FAIL "import report lines or network digest differ (before $(kv network_sha "$T/facts-pre.env"), after $(fa network_sha))"
 fi
-# R18: source unchanged around the export
+# R18: origen sin cambios alrededor de la exportación
 if [ -r "$T/unchanged.txt" ] && tail -n1 "$T/unchanged.txt" | grep -q '^source_unchanged: PASS'; then res R18 PASS "$(tail -n1 "$T/unchanged.txt")"
 else res R18 FAIL "$(tail -n1 "$T/unchanged.txt" 2> /dev/null || echo 'unchanged.txt missing')"; fi
 
