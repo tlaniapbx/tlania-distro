@@ -65,6 +65,22 @@ def test_rule_b_copyright_line_removed(base):
     assert code == 1 and "b" in rules(out) and "a" not in rules(out), out
 
 
+def test_rule_b_ignores_a_deleted_file(base):
+    # Un archivo borrado por completo deja de distribuirse: sus avisos no cuentan como eliminados.
+    os.remove(os.path.join(base.path, "b.py"))
+    base.commit("delete b.py", TLANIA, "2026-11-21")
+    code, out = run(base)
+    assert code == 0 and "b" not in rules(out), out
+
+
+def test_rule_b_still_flags_a_kept_file_next_to_a_deleted_one(base):
+    os.remove(os.path.join(base.path, "b.py"))
+    base.write("a.py", "# SPDX-License-Identifier: GPL-2.0-only\nx = 1\n")
+    base.commit("delete b.py, edit a.py", TLANIA, "2026-11-21")
+    code, out = run(base)
+    assert code == 1 and "VIOLATION b a.py" in out and "b.py" not in out, out
+
+
 def test_rule_c_identifier_changed(base):
     change(base, "a.py", GPL2.replace("GPL-2.0-only", "MIT") + "x = 1\n")
     code, out = run(base)

@@ -222,6 +222,7 @@ def diff_violations(repo, base):
     v = {}
     mb = git(repo, "merge-base", base, "HEAD").decode().strip()
     ns = git(repo, "diff", "-M", "--name-status", "-z", mb, "HEAD").decode(errors="surrogateescape").split("\0")
+    deleted = set()  # archivos borrados por completo: ya no se distribuyen, la regla b no aplica
     i = 0
     while i < len(ns) and ns[i]:
         st = ns[i][0]
@@ -230,6 +231,8 @@ def diff_violations(repo, base):
         else:
             old = new = ns[i + 1]
             i += 2
+        if st == "D":
+            deleted.add(old)
         if st in "MRC" and not exempt(new):
             try:
                 before = leading_ids(git(repo, "cat-file", "blob", "%s:%s" % (mb, old)))
@@ -243,6 +246,8 @@ def diff_violations(repo, base):
                     ", ".join(sorted(before - after)), ", ".join(sorted(after - before)) or "(none)")
     patch = _text(git(repo, "diff", "-U0", "-M", "--no-color", "--no-ext-diff", mb, "HEAD"))
     for path, removed, added in parse_patch(patch):
+        if path in deleted:
+            continue
         kept = set(l.strip() for l in added)
         for l in removed:
             if NOTICE.match(l) and l.strip() not in kept:
