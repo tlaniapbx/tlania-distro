@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# iso/lib/guest-checks.sh: an unknown TLANIA_GUEST_CHECKS value must never pass with zero checks
-# (verifier B1 on df5eea3: any value used to skip every check and exit 0).
+# iso/lib/guest-checks.sh: un valor desconocido de TLANIA_GUEST_CHECKS nunca debe pasar con cero verificaciones
+# (antes cualquier valor omitía toda verificación y salía con 0).
 d=$(cd "$(dirname "$0")/../.." && pwd)
 P=0 F=0
 for v in bogus all ' '; do

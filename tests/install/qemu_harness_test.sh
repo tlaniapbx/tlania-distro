@@ -3,62 +3,62 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# qemu_harness_test.sh: the local QEMU install harness of T17.5 without starting a guest.
+# qemu_harness_test.sh: el arnés local de instalación QEMU sin iniciar un invitado.
 #   bash tests/install/qemu_harness_test.sh
-# 1. lab/qemu-iso-install.sh, lab/qemu-iso-stages.sh, lab/qemu-iso-attended.py and
-#    iso/fetch-ovmf.sh print their usage with --help (exit 0);
-# 2. qemu-iso-install.sh refuses an unknown stage, an unknown firmware, uefi-sb without the
-#    OVMF_SB_DIR of iso/fetch-ovmf.sh and uefi without Debian's OVMF (OVMF_DIR or OVMF_SB_DIR,
-#    never Arch's /usr/share/edk2/x64 by default: FX-28), each before any disk or QEMU process
-#    is made; uefi takes Debian's file names from OVMF_SB_DIR or OVMF_DIR, and OVMF_CODE plus
-#    OVMF_VARS select other files (a qemu-img stand-in that fails shows the firmware was accepted);
-# 3. qemu-iso-stages.sh refuses an unknown stage and a missing --ssh-port;
-# 4. the attended driver recognises the installer screens by their Spanish text: the required
-#    questions, and the preseeded ones that must never be asked (no_mirror first of all);
-# 5. lab/guest-online-sources.sh (run on the guest before the stages) disables only the
-#    sources whose URIs point at Tlania (never the medium's pool, never Debian's sources whose
-#    comments mention Tlania) and adds a Debian mirror only when no enabled one exists;
-# 6. summary.txt flattens guest text with oneline() from qemu-iso-install.sh: a quote in it
-#    ("This system doesn't support Secure Boot", mokutil on uefi) is kept whole (xargs cut it).
-# 7. a suite log counts as failed on a "FAIL:"/"FAIL -" line or a FAIL=N>0 count, never on
-#    a client's own "FAILURE(not-authorized)" printed by an expected refusal (the
-#    battery's xmpp refusals turned rc=0 with FAIL=0 into "FAIL" in ISO round 3).
-# 8. iso/lib/inventory-check.sh on the guest inventory (fixtures from ISO round 5 under
-#    tests/install/fixtures/inventory): every installed name=version is in packages.tsv or in
-#    netinst-packages.tsv (FX-91: the 7 round 5 lines outside packages.tsv, kernel 6.12.117,
-#    krb5 +deb13u1 and installation-report, are the netinst's own), and every installed
-#    package the pools carry is at a pool version (FX-90: round 5 fails on krb5 and
-#    linux-image-amd64; the inventory after the fix passes); a version in neither list fails
-#    naming it; an installed foreign-architecture row (":i386") at a pool or netinst version
-#    fails, the pools and the netinst carry amd64 and all only (FX-94); a missing or empty
-#    input, or one with only comments and blank lines, is an error (exit 2), never a pass;
-# 9. qemu-iso-install.sh refuses, before any disk or QEMU process, an ISO without
-#    packages.tsv and netinst-packages.tsv next to it (or in --inventory DIR) and runs the
-#    inventory check on the saved dpkg-query.txt;
-# 10. guest-checks.sh, pool section only (TLANIA_GUEST_CHECKS=pool, apt-get stub): PASS when an
-#    apt simulation against the medium's pool sources alone finds nothing to upgrade, FAIL
-#    naming the package when it finds one, FAIL without a pool source.
-# 11. F8 (FX-97) with qemu-img and qemu-system-x86_64 stand-ins first in PATH (never a real
-#    disk or guest; the stand-in QEMU fails every disk boot after the install): the firmware's
-#    serial text ("Unexpected return from initial read: Device Error", "Failed to load image
-#    \EFI\BOOT\grubx64.efi", "BdsDxe: No bootable option") or a disk not written within
-#    --f8-window ends that attempt at once and retries it (--f8-retries, default 2); after the
-#    last one the run fails with exit 3, "F8: firmware could not read the installer from the
-#    DVD" and "result RED" classed as harness/firmware in summary.txt; F8 then a normal boot
-#    installs; a normal boot is never retried; a written disk that stalls is a plain install
-#    timeout (exit 1), never F8.
-# 12. --cdrom-bus (FX-97 experiment), with the same stand-ins recording QEMU's arguments: the
-#    default (and ahci) attaches the ISO and the answers disc as ide-cd on ide.0/ide.1 with no
-#    virtio-scsi controller; scsi attaches both on one virtio-scsi-pci controller as scsi-cd
-#    (ISO scsi-id 0 with bootindex 0, answers disc scsi-id 1) and no ide-cd; summary.txt names a
-#    non-default bus; an unknown bus is refused before any disk or QEMU process; ahci keeps
-#    "-boot order=dc", scsi orders the boot with bootindex alone (no -boot: QEMU says not to
-#    combine them).
-# 13. --f8-window below 60 s (0, 59) is refused before any disk or QEMU process (the stand-in
-#    runs above lower that floor with QEMU_ISO_F8_MIN=1); SIGTERM to the harness during an
-#    install attempt stops the stand-in QEMU (no recorded pid left alive), exits 143, keeps
-#    disk.qcow2 and stamps install-interrupted in timings.txt.
-# Needs bash, python3. No root, no network, no KVM.
+# 1. lab/qemu-iso-install.sh, lab/qemu-iso-stages.sh, lab/qemu-iso-attended.py e
+#    iso/fetch-ovmf.sh imprimen su uso con --help (exit 0);
+# 2. qemu-iso-install.sh rechaza una etapa desconocida, un firmware desconocido, uefi-sb sin el
+#    OVMF_SB_DIR de iso/fetch-ovmf.sh y uefi sin el OVMF de Debian (OVMF_DIR o OVMF_SB_DIR,
+#    nunca el /usr/share/edk2/x64 de Arch por omisión), todo antes de crear algún disco o proceso QEMU;
+#    uefi toma los nombres de archivo de Debian de OVMF_SB_DIR o OVMF_DIR, y OVMF_CODE más
+#    OVMF_VARS seleccionan otros archivos (un sustituto de qemu-img que falla muestra que el firmware se aceptó);
+# 3. qemu-iso-stages.sh rechaza una etapa desconocida y un --ssh-port faltante;
+# 4. el controlador atendido reconoce las pantallas del instalador por su texto en español: las
+#    preguntas requeridas, y las preconfiguradas que nunca deben preguntarse (no_mirror ante todo);
+# 5. lab/guest-online-sources.sh (se ejecuta en el invitado antes de las etapas) deshabilita solo las
+#    fuentes cuyos URI apuntan a Tlania (nunca el pool del medio, nunca las fuentes de Debian cuyos
+#    comentarios mencionan Tlania) y agrega un espejo de Debian solo cuando no existe uno habilitado;
+# 6. summary.txt aplana el texto del invitado con oneline() de qemu-iso-install.sh: una comilla en él
+#    ("This system doesn't support Secure Boot", mokutil en uefi) se conserva completa (xargs la cortaba).
+# 7. un registro de suite cuenta como fallido con una línea "FAIL:"/"FAIL -" o un conteo FAIL=N>0, nunca por
+#    el "FAILURE(not-authorized)" propio de un cliente que imprime un rechazo esperado (los
+#    rechazos xmpp de la batería convertían rc=0 con FAIL=0 en "FAIL" en la ronda 3 de la ISO).
+# 8. iso/lib/inventory-check.sh sobre el inventario del invitado (fixtures de la ronda 5 de la ISO bajo
+#    tests/install/fixtures/inventory): todo name=version instalado está en packages.tsv o en
+#    netinst-packages.tsv (las 7 líneas de la ronda 5 fuera de packages.tsv, kernel 6.12.117,
+#    krb5 +deb13u1 e installation-report, son propias de la netinst), y todo paquete
+#    instalado que llevan los pools está en una versión del pool (la ronda 5 falla en krb5 y
+#    linux-image-amd64; el inventario tras la corrección pasa); una versión en ninguna lista falla
+#    nombrándola; una fila instalada de arquitectura foránea (":i386") en una versión del pool o la netinst
+#    falla, los pools y la netinst llevan solo amd64 y all; una
+#    entrada faltante o vacía, o con solo comentarios y líneas en blanco, es un error (exit 2), nunca un pase;
+# 9. qemu-iso-install.sh rechaza, antes de cualquier disco o proceso QEMU, una ISO sin
+#    packages.tsv y netinst-packages.tsv junto a ella (o en --inventory DIR) y ejecuta la
+#    verificación de inventario sobre el dpkg-query.txt guardado;
+# 10. guest-checks.sh, solo la sección de pool (TLANIA_GUEST_CHECKS=pool, sustituto de apt-get): PASS cuando una
+#    simulación de apt contra las fuentes del pool del medio solamente no encuentra nada que actualizar, FAIL
+#    nombrando el paquete cuando encuentra uno, FAIL sin fuente de pool.
+# 11. F8 con sustitutos de qemu-img y qemu-system-x86_64 al inicio del PATH (nunca un
+#    disco o invitado real; el QEMU sustituto falla todo arranque de disco tras la instalación): el
+#    texto serial del firmware ("Unexpected return from initial read: Device Error", "Failed to load image
+#    \EFI\BOOT\grubx64.efi", "BdsDxe: No bootable option") o un disco no escrito dentro de
+#    --f8-window termina ese intento de inmediato y lo reintenta (--f8-retries, por omisión 2); tras el
+#    último la ejecución falla con exit 3, "F8: firmware could not read the installer from the
+#    DVD" y "result RED" clasificado como arnés/firmware en summary.txt; F8 y luego un arranque normal
+#    instala; un arranque normal nunca se reintenta; un disco escrito que se estanca es un simple
+#    timeout de instalación (exit 1), nunca F8.
+# 12. --cdrom-bus, con los mismos sustitutos que registran los argumentos de QEMU: el
+#    valor por omisión (y ahci) conecta la ISO y el disco de respuestas como ide-cd en ide.0/ide.1 sin
+#    controlador virtio-scsi; scsi conecta ambos en un controlador virtio-scsi-pci como scsi-cd
+#    (ISO scsi-id 0 con bootindex 0, disco de respuestas scsi-id 1) y sin ide-cd; summary.txt nombra un
+#    bus no predeterminado; un bus desconocido se rechaza antes de cualquier disco o proceso QEMU; ahci conserva
+#    "-boot order=dc", scsi ordena el arranque solo con bootindex (sin -boot: QEMU indica no
+#    combinarlos).
+# 13. --f8-window menor de 60 s (0, 59) se rechaza antes de cualquier disco o proceso QEMU (los sustitutos
+#    de arriba bajan ese mínimo con QEMU_ISO_F8_MIN=1); SIGTERM al arnés durante un
+#    intento de instalación detiene el QEMU sustituto (ningún pid registrado queda vivo), sale con 143, conserva
+#    disk.qcow2 y registra install-interrupted en timings.txt.
+# Necesita bash, python3. Sin root, sin red, sin KVM.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -66,7 +66,7 @@ ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
 bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 
-# 1. usage
+# 1. uso
 for s in lab/qemu-iso-install.sh lab/qemu-iso-stages.sh iso/fetch-ovmf.sh; do
     if out=$(bash "$d/$s" --help 2>&1) && [ -n "$out" ]; then ok "$s --help"; else bad "$s --help"; fi
 done
@@ -75,9 +75,9 @@ else bad "qemu-iso-attended.py --help"; fi
 if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'bios|uefi|uefi-sb'; then ok "install usage names uefi-sb"
 else bad "install usage names uefi-sb"; fi
 
-# 2. install refusals (fake run directory: the checks come before qemu-img and QEMU)
+# 2. rechazos de instalación (directorio de ejecución falso: las verificaciones van antes de qemu-img y QEMU)
 mkdir -m 700 "$t/run"; : > "$t/run/admin.pw"; : > "$t/run/id_ed25519"; : > "$t/run/answers.iso"; : > "$t/iso"
-# the ISO's inventory lists next to it (build-iso.sh --out)
+# las listas de inventario de la ISO junto a ella (build-iso.sh --out)
 echo '# packages.tsv' > "$t/packages.tsv"; echo '# netinst-packages.tsv' > "$t/netinst-packages.tsv"
 expect_refusal() { # LABEL PATTERN cmd...
     local l=$1 pat=$2 out rc; shift 2
@@ -95,7 +95,7 @@ mkdir "$t/sb"; : > "$t/sb/OVMF_CODE_4M.secboot.fd"
 expect_refusal "install: uefi-sb with an incomplete OVMF_SB_DIR" "OVMF_SB_DIR" \
     env OVMF_SB_DIR="$t/sb" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi-sb
 
-# uefi: Debian's OVMF by default, OVMF_CODE/OVMF_VARS override (FX-28)
+# uefi: el OVMF de Debian por omisión, OVMF_CODE/OVMF_VARS lo sobrescriben
 expect_refusal "install: uefi without Debian's OVMF" "OVMF_DIR or OVMF_SB_DIR" \
     env -u OVMF_DIR -u OVMF_SB_DIR -u OVMF_CODE -u OVMF_VARS \
     bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi
@@ -105,7 +105,7 @@ expect_refusal "install: uefi refuses a directory with Arch's file names only" "
     bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi
 mkdir "$t/bin" "$t/deb"; : > "$t/deb/OVMF_CODE_4M.fd"; : > "$t/deb/OVMF_VARS_4M.fd"
 printf '#!/bin/sh\necho "qemu-img stand-in $*"\nexit 1\n' > "$t/bin/qemu-img"; chmod +x "$t/bin/qemu-img"
-expect_accepted() { # LABEL env-assignments...: firmware accepted, stopped at the qemu-img stand-in
+expect_accepted() { # LABEL env-assignments...: firmware aceptado, detenido en el sustituto de qemu-img
     local l=$1 out rc; shift
     out=$(env -u OVMF_DIR -u OVMF_SB_DIR -u OVMF_CODE -u OVMF_VARS PATH="$t/bin:$PATH" "$@" \
         bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --firmware uefi 2>&1); rc=$?
@@ -116,17 +116,17 @@ expect_accepted "install: uefi takes Debian's OVMF from OVMF_SB_DIR (iso/fetch-o
 expect_accepted "install: uefi takes Debian's OVMF from OVMF_DIR" OVMF_DIR="$t/deb"
 expect_accepted "install: OVMF_CODE and OVMF_VARS override the files" \
     OVMF_CODE="$t/arch/OVMF_CODE.4m.fd" OVMF_VARS="$t/arch/OVMF_VARS.4m.fd"
-if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE and OVMF_VARS'; then ok "install usage names the OVMF override"
+if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE y OVMF_VARS'; then ok "install usage names the OVMF override"
 else bad "install usage names the OVMF override"; fi
 
-# 3. stages refusals
+# 3. rechazos de etapas
 mkdir -p "$t/run/media"; : > "$t/run/root.pw"; : > "$t/run/media/firstboot.answers"
 expect_refusal "stages: unknown stage" "unknown stage checks" \
     bash "$d/lab/qemu-iso-stages.sh" --run-dir "$t/run" --ssh-port 1 --stages "pages checks"
 expect_refusal "stages: --ssh-port required" "ssh-port" \
     bash "$d/lab/qemu-iso-stages.sh" --run-dir "$t/run" --stages pages
 
-# 4. attended screen rules (texts as the installer shows them, accents included)
+# 4. reglas de pantalla atendida (textos como los muestra el instalador, acentos incluidos)
 classify() { printf '%s\n' "$2" > "$t/screen.txt"
     local got; got=$(python3 -B "$d/lab/qemu-iso-attended.py" --classify "$t/screen.txt")
     if [ "$got" = "$1" ]; then ok "screen -> $1"; else bad "screen -> $1 (got $got): $2"; fi; }
@@ -140,7 +140,7 @@ classify user-fullname 'Se creará una cuenta de usuario para que la use en vez 
 classify user-name 'Seleccione un nombre de usuario para la nueva cuenta.'
 classify timezone 'Configurar el reloj. Seleccione su zona horaria: Centro <Continuar>'
 classify partman-disk 'Particionado de discos. Seleccione el disco a particionar:'
-# reinstalling on a used disk: the installer asks first whether to remove the old LVM (default No)
+# reinstalar en un disco usado: el instalador pregunta primero si eliminar el LVM anterior (por omisión No)
 classify partman-lvm-remove 'El dispositivo que ha seleccionado contiene los siguientes volúmenes lógicos LVM, grupos de volúmenes y volúmenes físicos que se van a eliminar: Volumen/es lógico/s a eliminar: root, swap_1. ¿Eliminar todos los datos de los volúmenes lógicos? <Retroceder> <Sí> <No>'
 classify partman-lvm-confirm 'Debe guardarse el esquema de particionado actual en el disco antes de poder configurar el gestor de volúmenes lógicos (LVM).'
 classify forbidden:partman-method 'Si elige la partición guiada en un disco completo, se le preguntará qué disco desea utilizar. Método de particionado:'
@@ -150,11 +150,11 @@ classify finish 'Terminó la instalación. La instalación se ha completado.'
 classify forbidden:no_mirror '¿Desea continuar sin una réplica en red?'
 classify forbidden:popcon '¿Desea participar en la encuesta de uso de paquetes?'
 classify forbidden:popcon 'Configurando popularity-contest. ¿Desea participar en la encuesta sobre el uso de los paquetes? <Sí> <No>'
-# a progress gauge naming the package is not the question (round 6 attended run, 296 s)
+# un indicador de progreso que nombra el paquete no es la pregunta (ejecución atendida de la ronda 6, 296 s)
 classify none 'Seleccionar e instalar programas 14% Configurando popularity-contest (amd64)'
 classify forbidden:tasksel 'Selección de programas'
 classify fb-language 'Tlania Select PBX language: ( ) English (*) Spanish ( ) Portuguese(BR) ( ) French ( ) Persian <Aceptar > <Cancelar>'
-# the web login check must not depend on the interface language (English before the language dialog, Spanish after it)
+# la verificación de inicio de sesión web no debe depender del idioma de la interfaz (inglés antes del diálogo de idioma, español después)
 if grep -qF "re.search(r'logout'" "$d/lab/qemu-iso-attended.py" && grep -q 're.I) is not None' "$d/lab/qemu-iso-attended.py"; then
     ok "web login marker is case insensitive"
 else
@@ -163,7 +163,7 @@ fi
 classify fb-password "Tlania (Screen 1 of 4) Please enter your new MariaDB root password:"
 classify none 'Instalando el sistema base'
 
-# 5. online sources before the stages (fixture = what the ISO install writes)
+# 5. fuentes en línea antes de las etapas (fixture = lo que escribe la instalación de la ISO)
 src=$t/src; mkdir "$src"
 printf '%s\n' '# Debian sources of this Tlania system; Tlania packages come from tlania.sources.' 'Types: deb' \
     'URIs: http://deb.debian.org/debian' 'Suites: trixie trixie-updates' 'Components: main' > "$src/debian.sources"
@@ -185,14 +185,14 @@ if [ "$rc" = 0 ] && grep -q '^URIs: http://deb.debian.org/debian-security' "$src
     grep -qx "added $src/t175-debian.sources" <<< "$out"; then ok "sources: Debian mirror added when none is enabled"
 else bad "sources: Debian mirror added when none is enabled (rc $rc: $out)"; fi
 
-# 6. guest text in summary.txt
+# 6. texto del invitado en summary.txt
 def=$(grep -E '^oneline\(\) ' "$d/lab/qemu-iso-install.sh")
 printf '%s\n' "This system doesn't support Secure Boot" 64 > "$t/firmware.txt"
 got=$(eval "$def"; oneline < "$t/firmware.txt" 2>&1)
 if [ -n "$def" ] && [ "$got" = "This system doesn't support Secure Boot 64" ]; then ok "summary: guest text with a quote kept whole"
 else bad "summary: guest text with a quote kept whole (got: $got)"; fi
 
-# 7. suite failure lines
+# 7. líneas de fallo de suite
 def=$(grep -E '^log_failed\(\) ' "$d/lab/qemu-iso-stages.sh")
 [ -n "$def" ] || bad "lab/qemu-iso-stages.sh has no one-line log_failed()"
 while IFS='|' read -r want text; do
@@ -210,7 +210,7 @@ failed|RESUMEN: PASS=83 FAIL=1
 failed|== T6 RESULT: PASS=185 FAIL=1 SKIP=1
 EOF7
 
-# 8. inventory rule (FX-91) and pool versions (FX-90)
+# 8. regla de inventario y versiones del pool
 fx=$d/tests/install/fixtures/inventory
 inv() { bash "$d/iso/lib/inventory-check.sh" "$@" 2>&1; }
 out=$(inv "$fx/round5-dpkg-query.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
@@ -251,8 +251,8 @@ for args in "$t/fixed.txt $fx/packages.tsv $t/none.tsv" "$t/empty $fx/packages.t
     else bad "inventory: missing or empty input (rc $rc: $out)"; fi
 done
 
-# 9. harness: inventory lists required before the install, check run on dpkg-query.txt (the
-#    failing qemu-img stand-in first in PATH: never a real disk or QEMU, even when RED)
+# 9. arnés: listas de inventario requeridas antes de la instalación, verificación ejecutada sobre dpkg-query.txt (el
+#    sustituto de qemu-img que falla va primero en el PATH: nunca un disco o QEMU reales, aun en RED)
 mkdir "$t/bare"; : > "$t/bare/x.iso"
 expect_refusal "install: an ISO without packages.tsv/netinst-packages.tsv next to it" "netinst-packages.tsv" \
     env PATH="$t/bin:$PATH" bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/bare/x.iso" --firmware bios
@@ -266,14 +266,14 @@ else bad "install: --inventory DIR accepted (rc $rc: $out)"; fi
 if grep -qE 'inventory-check\.sh"? "\$run/dpkg-query\.txt"' "$d/lab/qemu-iso-install.sh"; then ok "install: inventory-check.sh runs on dpkg-query.txt"
 else bad "install: inventory-check.sh runs on dpkg-query.txt"; fi
 
-# 10. guest-checks.sh pool section (FX-90)
+# 10. sección de pool de guest-checks.sh
 gr=$t/guest; mkdir -p "$gr/etc/apt/sources.list.d" "$t/gbin"
 printf '%s\n' '#deb cdrom:[Debian GNU/Linux 13.8.0]/ trixie main' \
     'deb file:/var/lib/tlania/pool/tlania tlania-13-testing main' \
     'deb file:/var/lib/tlania/pool/debian trixie-tlania-iso main' > "$gr/etc/apt/sources.list"
 cat > "$t/gbin/apt-get" <<'EOF'
 #!/bin/sh
-# records the sources it was given; "-s dist-upgrade" prints $GUEST_SIM
+# registra las fuentes recibidas; "-s dist-upgrade" imprime $GUEST_SIM
 for a; do case $a in Dir::Etc::SourceList=*) cp "${a#*=}" "$TLANIA_GUEST_ROOT/used.list" ;; esac; done
 case " $* " in *" -s dist-upgrade "*) cat "$GUEST_SIM" ;; esac
 exit 0
@@ -295,7 +295,7 @@ else bad "guest pool check: FAIL case (rc $rc: $out)"; fi
 out=$(gc "$t/sim0"); rc=$?
 if [ "$rc" != 0 ] && grep -q '^FAIL: .*pool' <<< "$out"; then ok "guest pool check: no pool source fails"
 else bad "guest pool check: no pool source (rc $rc: $out)"; fi
-# netinstall guest (T17.4): no pool source, a Tlania netinstall source -> the enabled sources are checked
+# invitado netinstall: sin fuente de pool, una fuente netinstall de Tlania -> se verifican las fuentes habilitadas
 printf 'deb http://deb.debian.org/debian trixie main\n' > "$gr/etc/apt/sources.list"
 : > "$gr/etc/apt/sources.list.d/tlania-netinstall.sources"
 out=$(gc "$t/sim0"); rc=$?
@@ -307,11 +307,11 @@ if [ "$rc" != 0 ] && grep -q '^FAIL: .*older than the enabled APT sources.*libkr
 else bad "guest pool check: netinstall FAIL case (rc $rc: $out)"; fi
 rm -f "$gr/etc/apt/sources.list.d/tlania-netinstall.sources"
 
-# 11. F8 detection and retries (FX-97); stand-ins only, QEMU_ISO_POLL=1 for one-second polls
+# 11. detección y reintentos de F8; solo sustitutos, QEMU_ISO_POLL=1 para sondeos de un segundo
 fb=$t/f8bin; mkdir "$fb"
 cat > "$fb/qemu-img" <<'EOF'
 #!/bin/sh
-# create -q -f qcow2 FILE SIZE: a small file stands in for the empty qcow2
+# create -q -f qcow2 FILE SIZE: un archivo pequeño sustituye al qcow2 vacío
 [ "$1" = create ] || exit 1
 f="" prev=""
 for a; do f=$prev; prev=$a; done
@@ -319,17 +319,17 @@ printf 'QFI\373' > "$f"
 EOF
 cat > "$fb/qemu-system-x86_64" <<'EOF'
 #!/bin/bash
-# install attempts counted in $FAKE_COUNT, each one's mode from $FAKE_MODES ("f8 normal" ...);
-# any -daemonize boot (after the install) fails: the harness stops there
+# intentos de instalación contados en $FAKE_COUNT, el modo de cada uno de $FAKE_MODES ("f8 normal" ...);
+# todo arranque -daemonize (tras la instalación) falla: el arnés se detiene ahí
 serial="" disk=""
 for a; do
     case $a in -daemonize) echo "qemu stand-in: no disk boot" >&2; exit 1 ;;
                file:*) serial=${a#file:} ;;
                file=*disk.qcow2,*) disk=${a#file=}; disk=${disk%%,*} ;; esac
 done
-# the install attempts' pids (exec keeps them), for the interrupt test
+# los pids de los intentos de instalación (exec los conserva), para la prueba de interrupción
 [ -z "${FAKE_PIDS:-}" ] || echo "$$" >> "$FAKE_PIDS"
-# the install call's arguments, one per line (the -daemonize disk boot ended above)
+# los argumentos de la llamada de instalación, uno por línea (el arranque de disco -daemonize terminó arriba)
 [ -z "${FAKE_ARGS:-}" ] || printf '%s\n' "$@" > "$FAKE_ARGS"
 n=$(($(cat "$FAKE_COUNT" 2>/dev/null || echo 0) + 1)); echo "$n" > "$FAKE_COUNT"
 read -ra modes <<< "$FAKE_MODES"; mode=${modes[n - 1]:-${modes[-1]}}
@@ -354,11 +354,11 @@ case $mode in
 esac
 EOF
 chmod +x "$fb/qemu-img" "$fb/qemu-system-x86_64"
-f8run() { # NAME MODES [harness options...]: one bios install in $t/f8-NAME with the stand-ins
+f8run() { # NAME MODES [harness options...]: una instalación bios en $t/f8-NAME con los sustitutos
     local n=$1 modes=$2; shift 2
     rm -rf "$t/f8-$n"; mkdir -m 700 "$t/f8-$n"
     cp "$t/run/admin.pw" "$t/run/id_ed25519" "$t/run/answers.iso" "$t/f8-$n/"
-    # output to a file, not a pipe: a stand-in left running must not hold the test up
+    # salida a un archivo, no a una tubería: un sustituto que queda en ejecución no debe retener la prueba
     (cd "$t" && env PATH="$fb:$PATH" QEMU_ISO_POLL=1 QEMU_ISO_F8_MIN=1 FAKE_MODES="$modes" FAKE_COUNT="$t/f8-$n.count" \
         timeout 45 bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/f8-$n" --iso "$t/iso" --firmware bios \
         --ssh-port 1 --firstboot-timeout 1 --install-timeout 50 "$@" > "$t/f8-$n.out" 2>&1); rc=$?
@@ -415,8 +415,8 @@ expect_refusal "install: --f8-retries must be a number" "f8-retries" \
     bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --f8-retries x
 
 
-# 12. --cdrom-bus: QEMU's install arguments (FAKE_ARGS, one per line)
-busrun() { # NAME [harness options...]: one normal install, its QEMU arguments in $t/bus-NAME.args
+# 12. --cdrom-bus: argumentos de instalación de QEMU (FAKE_ARGS, uno por línea)
+busrun() { # NAME [harness options...]: una instalación normal, sus argumentos de QEMU en $t/bus-NAME.args
     local n=$1; shift
     FAKE_ARGS="$t/bus-$n.args"; export FAKE_ARGS
     f8run "bus-$n" normal "$@"
@@ -453,7 +453,7 @@ expect_refusal "install: unknown --cdrom-bus" "cdrom-bus ahci|scsi" \
 if bash "$d/lab/qemu-iso-install.sh" --help | grep -q -- '--cdrom-bus ahci|scsi'; then ok "install usage names --cdrom-bus"
 else bad "install usage names --cdrom-bus"; fi
 
-# 13. --f8-window floor; SIGTERM during an install attempt
+# 13. mínimo de --f8-window; SIGTERM durante un intento de instalación
 for w in 0 59; do
     expect_refusal "install: --f8-window $w refused (at least 60)" "f8-window S must be at least 60" \
         env -u QEMU_ISO_F8_MIN bash "$d/lab/qemu-iso-install.sh" --run-dir "$t/run" --iso "$t/iso" --f8-window "$w"

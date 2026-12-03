@@ -4,30 +4,30 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# backup_restore_test.sh: the GUI backup -> restore harness of T19.7 (lab/backup-restore.sh,
-# lab/lib/backup-restore.sh, lab/lib/backup-restore-guest.sh) with stand-ins, without a guest.
+# backup_restore_test.sh: el arnés de respaldo -> restauración por la GUI (lab/backup-restore.sh,
+# lab/lib/backup-restore.sh, lab/lib/backup-restore-guest.sh) con sustitutos, sin invitado.
 #   bash tests/install/backup_restore_test.sh
-# 1. backup-restore.sh prints its usage with --help and refuses (exit 2, before any SSH) a missing
-#    run directory, the same directory twice, an unknown --phase and a --battery stage that is
-#    not a battery stage number;
-# 2. helpers: br_guest_port reads the SSH port from the running QEMU's hostfwd (a process whose
-#    argv carries it) and fails without qemu.pid; br_restore_missing names the gui_restore_target
-#    ids that are not PASS and ignores A2 and R7; br_fx107 accepts a stage 11 failing only on
-#    "recordings:"/"music:" lines and refuses another failed stage or another FAIL line;
-# 3. guest script, source mode, with stand-in curl (the GUI), mariadb, sendmail, mailq, IMAP and
-#    sasldblistusers2: the domain and account are created through the GUI requests, 2 messages
-#    delivered, facts printed (extensions, devices, ringgroups, settings, sasl_users, inbox=2, 2 subjects)
-#    and the backup request (em_mailbox among the components) leaves backup_file and its sha256;
-#    an existing account is not created again;
-# 4. guest script, target mode: the source's facts and the target's admin login PASS (RESUMEN
-#    FAIL=0, exit 0); a different extensions count, a missing SASL user, a refused IMAP login, a
-#    missing message and a refused admin login each FAIL naming what differs (exit 1);
-# 5. backup-restore.sh --phase backup end to end with a stand-in ssh that runs the guest side
-#    locally: the port comes from the stand-in QEMU process, facts.txt, the tar (same sha256 as
-#    the guest's), the battery secrets and "BACKUP-RESTORE: PASS"; --phase restore against a
-#    target with extensions is refused as not fresh ("fresh: FAIL", exit 1) and without a backup
-#    exits 1 naming --phase backup.
-# Needs bash, sqlite3, python3. No root, no network, no QEMU.
+# 1. backup-restore.sh imprime su uso con --help y rechaza (exit 2, antes de cualquier SSH) un
+#    directorio de ejecución faltante, el mismo directorio dos veces, un --phase desconocido y una etapa --battery que
+#    no es un número de etapa de batería;
+# 2. auxiliares: br_guest_port lee el puerto SSH del hostfwd del QEMU en ejecución (un proceso cuyo
+#    argv lo lleva) y falla sin qemu.pid; br_restore_missing nombra los ids de gui_restore_target
+#    que no son PASS e ignora A2 y R7; br_fx107 acepta una etapa 11 que falla solo en
+#    líneas "recordings:"/"music:" y rechaza otra etapa fallida u otra línea FAIL;
+# 3. script del invitado, modo source, con sustitutos de curl (la GUI), mariadb, sendmail, mailq, IMAP y
+#    sasldblistusers2: el dominio y la cuenta se crean mediante las solicitudes de la GUI, 2 mensajes
+#    entregados, hechos impresos (extensions, devices, ringgroups, settings, sasl_users, inbox=2, 2 subjects)
+#    y la solicitud de respaldo (em_mailbox entre los componentes) deja backup_file y su sha256;
+#    una cuenta existente no se crea de nuevo;
+# 4. script del invitado, modo target: los hechos de origen y el inicio de sesión de admin del destino PASS (RESUMEN
+#    FAIL=0, exit 0); un conteo distinto de extensions, un usuario SASL faltante, un inicio de sesión IMAP rechazado, un
+#    mensaje faltante y un inicio de sesión de admin rechazado hacen FAIL cada uno, nombrando lo que difiere (exit 1);
+# 5. backup-restore.sh --phase backup de extremo a extremo con un ssh sustituto que ejecuta el lado del invitado
+#    localmente: el puerto viene del proceso QEMU sustituto, facts.txt, el tar (mismo sha256 que
+#    el del invitado), los secretos de la batería y "BACKUP-RESTORE: PASS"; --phase restore contra un
+#    destino con extensions se rechaza por no estar limpio ("fresh: FAIL", exit 1) y sin respaldo
+#    sale con 1 nombrando --phase backup.
+# Necesita bash, sqlite3, python3. Sin root, sin red, sin QEMU.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -39,7 +39,7 @@ trap '[ -z "$bgpid" ] || kill "$bgpid" 2>/dev/null; rm -rf "$t"' EXIT
 . "$d/lab/lib/backup-restore.sh"
 G=$d/lab/lib/backup-restore-guest.sh
 
-# 1. usage and refusals
+# 1. uso y rechazos
 if out=$(bash "$d/lab/backup-restore.sh" --help 2>&1) && grep -q 'BACKUP-RESTORE: PASS' <<< "$out"; then ok "--help"; else bad "--help"; fi
 mkrun() { mkdir -m 700 "$1" "$1/media"; for f in id_ed25519 root.pw admin.pw; do printf 'x' > "$1/$f"; done
           printf 'TLANIA_ADMIN_PASSWORD=x\nTLANIA_MARIADB_PASSWORD=y\n' > "$1/media/firstboot.answers"; }
@@ -57,7 +57,7 @@ refuse "same directory twice" "two guests" "$t/src" "$t/src/"
 refuse "unknown phase" "--phase" "$t/src" "$t/dst" --phase verify
 refuse "battery stage that is not a number" "--battery" "$t/src" "$t/dst" --battery "11 rec"
 
-# 2. helpers
+# 2. auxiliares
 python3 -c 'import time; time.sleep(60)' -nic 'user,hostfwd=tcp:127.0.0.1:22999-:22,hostfwd=tcp:127.0.0.1:22998-:443' &
 bgpid=$!
 mkdir -p "$t/q"; echo "$bgpid" > "$t/q/qemu.pid"
@@ -76,12 +76,12 @@ br_fx107 "$L 02=0 03=0 05=0 06=0 11=1 10=0" "$t/b-other" && bad "br_fx107 accept
 br_fx107 "$L 02=1 03=0 05=0 06=0 11=1 10=0" "$t/b-fx" && bad "br_fx107 accepted a failed stage 02" || ok "br_fx107: another failed stage is not FX-107"
 br_fx107 "$L 02=0 11=0 10=0" "$t/b-fx" && bad "br_fx107 accepted a passing stage 11" || ok "br_fx107: stage 11 passed is not FX-107"
 
-# 3. guest script, source mode
+# 3. script del invitado, modo source
 st=$t/stubs R=$t/groot; mkdir -p "$st" "$R/var/www/db" "$R/var/www/backup" "$R/etc" "$t/spool"
 sqlite3 "$R/var/www/db/email.db" 'create table domain(id integer primary key, domain_name text); create table accountuser(username text)'
 printf 'mysqlrootpwd=dbpw\n' > "$R/etc/tlania.conf"
 printf 'Mb0x-pw-T1a' > "$t/mpw"; printf 'admin-pw' > "$t/apw"
-# GUI: the login form only before a login, the requests logged; the domain/account saves and the backup act
+# GUI: el formulario de inicio de sesión solo antes de iniciar sesión, las solicitudes registradas; los guardados de dominio/cuenta y el respaldo actúan
 cat > "$st/curl" <<EOF
 #!/bin/bash
 o=/dev/null args="\$*"; while [ \$# -gt 0 ]; do case \$1 in -o) o=\$2; shift 2 ;; *) shift ;; esac; done
@@ -135,7 +135,7 @@ bash "$G" source "$t/apw" "$t/mpw" > "$t/source2.txt" 2>&1; rc=$?
     ok "second source run: existing account kept, 2 more messages" || bad "second source run rc $rc: $(tr '\n' ' ' < "$t/source2.txt")"
 grep -E '^[a-z_]+=' "$t/source.txt" | grep -vE '^backup_' > "$t/facts"
 
-# 4. guest script, target mode
+# 4. script del invitado, modo target
 bash "$G" target "$t/mpw" "$t/facts" "$t/apw" > "$t/target.txt" 2>&1; rc=$?
 { [ "$rc" = 0 ] && grep -q 'RESUMEN: PASS=9 FAIL=0' "$t/target.txt"; } && ok "target mode: source facts PASS" || bad "target mode rc $rc: $(cat "$t/target.txt")"
 tfail() { # LABEL PATTERN
@@ -152,13 +152,13 @@ head -n1 "$t/spool/INBOX" > "$t/spool/INBOX.x"; mv "$t/spool/INBOX.x" "$t/spool/
 tfail "target: missing message FAILs" "FAIL: spool: INBOX 1 messages, the source had 2"
 unset BR_CURL BR_MYSQL BR_SENDMAIL BR_MAILQ BR_IMAP BR_SASLLIST BR_ROOT BR_WAIT
 
-# 5. backup-restore.sh end to end with a stand-in ssh running the guest side here
+# 5. backup-restore.sh de extremo a extremo con un ssh sustituto que ejecuta aquí el lado del invitado
 rm -f "$t/spool/INBOX" "$t/sasl" "$t/logged" "$R/var/www/backup/"*; sqlite3 "$R/var/www/db/email.db" 'delete from domain; delete from accountuser'
 mkdir -p "$t/gr/root/tlania-install/t45" "$t/sshbin"; echo '7903=secret' > "$t/gr/root/tlania-install/t45/secrets"
 cp "$t/q/qemu.pid" "$t/src/qemu.pid"
 cat > "$t/sshbin/ssh" <<EOF
 #!/bin/bash
-# stand-in ssh: drops the options, runs the remote command here with /root and /var/www under the test root
+# ssh sustituto: descarta las opciones, ejecuta aquí el comando remoto con /root y /var/www bajo la raíz de prueba
 echo "\$*" >> $t/ssh-args.log
 while [ \$# -gt 0 ]; do case \$1 in root@*) shift; break ;; *) shift ;; esac; done
 echo "\$*" >> $t/ssh.log

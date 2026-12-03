@@ -4,25 +4,25 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2016  # the stand-ins' bodies expand when they run, not here
-# guest_checks_container_test.sh: the container mode of iso/lib/guest-checks.sh (T17.5b), through
-# its test hook TLANIA_GUEST_CHECKS=container (only the container-sensitive rows: no leftover
-# policy-rc.d, service ssh, service chrony, no failed units, AppArmor enabled, AppArmor DENIED and
-# 'invalid opcode' in the kernel log), with a scratch root (TLANIA_GUEST_ROOT) and
-# systemd-detect-virt / journalctl / systemctl / dpkg-query stand-ins first in PATH.
+# guest_checks_container_test.sh: el modo contenedor de iso/lib/guest-checks.sh, mediante
+# su gancho de prueba TLANIA_GUEST_CHECKS=container (solo las filas sensibles al contenedor: sin policy-rc.d
+# residual, service ssh, service chrony, sin unidades fallidas, AppArmor habilitado, AppArmor DENIED e
+# 'invalid opcode' en el registro del kernel), con una raíz de trabajo (TLANIA_GUEST_ROOT) y
+# sustitutos de systemd-detect-virt / journalctl / systemctl / dpkg-query al inicio del PATH.
 #   bash tests/install/guest_checks_container_test.sh
-# 1. real guest (no TLANIA_CHECKS_CONTAINER): AppArmor Y, no policy-rc.d, ssh and chrony active,
-#    no failed unit, clean kernel log -> 7 PASS, FAIL=0;
-# 2. real guest: policy-rc.d present, openssh-server absent, chrony's condition unmet, two
-#    failed units (one exit 217), AppArmor N, a DENIED line and an 'invalid opcode' trap -> each
-#    of the 7 rows FAILs (the container mode never weakens a real guest);
-# 3. TLANIA_CHECKS_CONTAINER=1 where systemd-detect-virt --container says docker: the same bad
-#    system gives INFO lines naming the container and the reason, and still FAILs the failed
-#    unit that did not exit 217 (only it): PASS=0 FAIL=1;
-# 4. container mode with openssh-server installed but ssh inactive, and chrony's condition met
-#    but chrony inactive: both FAIL (only the container reasons turn a row into INFO);
-# 5. TLANIA_CHECKS_CONTAINER=1 where systemd-detect-virt --container says none: FAIL "outside a
-#    container" and the rows are checked as on a real guest.
-# Needs bash. No root, no network, no container.
+# 1. invitado real (sin TLANIA_CHECKS_CONTAINER): AppArmor Y, sin policy-rc.d, ssh y chrony activos,
+#    sin unidades fallidas, registro del kernel limpio -> 7 PASS, FAIL=0;
+# 2. invitado real: policy-rc.d presente, openssh-server ausente, condición de chrony no cumplida, dos
+#    unidades fallidas (una con exit 217), AppArmor N, una línea DENIED y un trap 'invalid opcode' -> cada
+#    una de las 7 filas hace FAIL (el modo contenedor nunca debilita un invitado real);
+# 3. TLANIA_CHECKS_CONTAINER=1 donde systemd-detect-virt --container dice docker: el mismo sistema
+#    malo da líneas INFO que nombran el contenedor y el motivo, y aun así hace FAIL la unidad
+#    fallida que no salió con 217 (solo ella): PASS=0 FAIL=1;
+# 4. modo contenedor con openssh-server instalado pero ssh inactivo, y la condición de chrony cumplida
+#    pero chrony inactivo: ambos FAIL (solo los motivos de contenedor convierten una fila en INFO);
+# 5. TLANIA_CHECKS_CONTAINER=1 donde systemd-detect-virt --container dice none: FAIL "outside a
+#    container" y las filas se verifican como en un invitado real.
+# Necesita bash. Sin root, sin red, sin contenedor.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -37,9 +37,9 @@ printf '#!/bin/sh\nexit 101\n' > "$t/bad/usr/sbin/policy-rc.d"
 : > "$t/good/kernel.log"
 printf '%s\n' 'audit: type=1400 apparmor="DENIED" operation="open" profile="php-fpm" comm="php-fpm8.4"' \
     'traps: asterisk[123] trap invalid opcode ip:7f0 sp:7ff error:0' > "$t/bad/kernel.log"
-# journalctl prints the root's kernel.log; systemd-detect-virt prints $VIRT (exit 1 for none);
-# systemctl: is-active true for $ACTIVE, --failed lists $FAILED, ConditionResult of chrony is
-# $CHRONY_COND, ExecMainStatus is 217 for $U217; dpkg-query prints $SSH_ST (openssh-server)
+# journalctl imprime el kernel.log de la raíz; systemd-detect-virt imprime $VIRT (exit 1 para none);
+# systemctl: is-active es true para $ACTIVE, --failed lista $FAILED, ConditionResult de chrony es
+# $CHRONY_COND, ExecMainStatus es 217 para $U217; dpkg-query imprime $SSH_ST (openssh-server)
 printf '%s\n' '#!/bin/sh' 'cat "$TLANIA_GUEST_ROOT/kernel.log"' > "$t/bin/journalctl"
 printf '%s\n' '#!/bin/sh' 'echo "$VIRT"; [ "$VIRT" != none ]' > "$t/bin/systemd-detect-virt"
 printf '%s\n' '#!/bin/sh' 'printf "%s" "$SSH_ST"' > "$t/bin/dpkg-query"
@@ -59,13 +59,13 @@ gc() { # ROOT VIRT CONTAINER_MODE VAR=VALUE...
 }
 has() { grep -q -- "$1" <<< "$out"; }
 
-# 1. real guest, healthy
+# 1. invitado real, sano
 out=$(gc good none '' "${healthy[@]}"); rc=$?
 if [ "$rc" = 0 ] && has '^RESUMEN: PASS=7 FAIL=0$' && ! has '^INFO: not checked'; then
     ok "real guest, healthy: 7 PASS, no container INFO"
 else bad "real guest, healthy (rc $rc: $out)"; fi
 
-# 2. real guest, every row bad
+# 2. invitado real, toda fila mala
 out=$(gc bad none '' "${broken[@]}"); rc=$?
 if [ "$rc" != 0 ] && has '^RESUMEN: PASS=0 FAIL=7$' && has '^FAIL: no /usr/sbin/policy-rc.d left' &&
     has '^FAIL: service ssh active' && has '^FAIL: service chrony active' &&
@@ -74,7 +74,7 @@ if [ "$rc" != 0 ] && has '^RESUMEN: PASS=0 FAIL=7$' && has '^FAIL: no /usr/sbin/
     ok "real guest, bad rows: each of the 7 FAILs"
 else bad "real guest, bad rows (rc $rc: $out)"; fi
 
-# 3. container mode inside a container: INFO with the reason; a non-217 failed unit still fails
+# 3. modo contenedor dentro de un contenedor: INFO con el motivo; una unidad fallida distinta de 217 aun así falla
 out=$(gc bad docker 1 "${broken[@]}"); rc=$?
 if [ "$rc" != 0 ] && has '^RESUMEN: PASS=0 FAIL=1$' && has '^FAIL: failed units: broken.service$' &&
     has '^INFO: container mode (TLANIA_CHECKS_CONTAINER=1, systemd-detect-virt: docker)' &&
@@ -87,14 +87,14 @@ if [ "$rc" != 0 ] && has '^RESUMEN: PASS=0 FAIL=1$' && has '^FAIL: failed units:
     ok "container mode in a container: INFO lines with the reason, only broken.service FAILs"
 else bad "container mode in a container (rc $rc: $out)"; fi
 
-# 4. container mode: ssh installed but inactive, chrony's condition met but inactive
+# 4. modo contenedor: ssh instalado pero inactivo, condición de chrony cumplida pero inactivo
 out=$(gc good docker 1 ACTIVE= FAILED= CHRONY_COND=yes U217= SSH_ST="ii "); rc=$?
 if [ "$rc" != 0 ] && has '^RESUMEN: PASS=1 FAIL=2$' && has '^FAIL: service ssh active' &&
     has '^FAIL: service chrony active' && has '^PASS: no failed units'; then
     ok "container mode: ssh and chrony without their container reason still FAIL"
 else bad "container mode without the container reasons (rc $rc: $out)"; fi
 
-# 5. container mode requested outside a container
+# 5. modo contenedor solicitado fuera de un contenedor
 out=$(gc bad none 1 "${broken[@]}"); rc=$?
 if [ "$rc" != 0 ] && has '^FAIL: TLANIA_CHECKS_CONTAINER=1 outside a container' &&
     has '^RESUMEN: PASS=0 FAIL=8$' && ! has '^INFO: not checked'; then
