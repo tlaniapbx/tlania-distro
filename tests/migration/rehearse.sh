@@ -3,67 +3,67 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# rehearse.sh: the T18.5 rehearsal as scriptable stages: source -> tlania-export -> transfer ->
-# tlania-import on a fresh Tlania -> before/after comparison -> R1-R18 assertions.
+# rehearse.sh: el ensayo de migración como etapas con scripts: origen -> tlania-export -> transferencia ->
+# tlania-import en un Tlania limpio -> comparación antes/después -> aserciones R1-R18.
 #
 #   rehearse.sh [--dry-run] [--out DIR] [STAGE...]
 #
-# Target and credentials come from the environment only (as tlaniaPBX/tests/real-server/vm.sh):
-#   VM, VMUSER, SSHPASS_FILE (or SSHPASS), VMPORT, VMSSHOPTS          the Tlania target
-#   SRC, SRCUSER, SRC_SSHPASS_FILE (default SSHPASS_FILE), SRCPORT, SRCSSHOPTS   the source
-#   VMID, SRC_VMID          optional lab guest ids; refused outside the lab range (lab/lib.sh)
-# Optional:
-#   TLANIA_EXPORT_BIN       tlania-export pushed to the source (default: the tlania-framework
-#                           clone next to this repository), as the separate download would be
-#   TLANIA_IMPORT_BIN       a local tlania-import pushed to the target and used instead of the
-#                           installed /usr/bin/tlania-import (e.g. tests/migration/stubs/tlania-import)
-#   EXPORT_PASSPHRASE_FILE  encrypt the export (--passphrase-file on both sides)
-#   EXPORT_SKIP             items passed to tlania-export --skip (space separated)
-#   IMPORT_OPTS             extra tlania-import options (e.g. --keep-admin-password)
-#   EXPECTED, SECRETS       expected.env and secrets.env of load_source.sh (default: DIR/)
-#   IMAP_ACCOUNTS           0600 file "address<TAB>password" for the IMAP login of the snapshots
-#   BATTERY                 tlaniaPBX/tests/real-server/vm.sh (default: the clone next to this one)
-#   TLANIA_INSTALL_DIR      battery working directory on both hosts (default /root/tlania-install)
-#   ROLLBACK_SECRETS        (rollback) 0600 file GUI_ADMIN_PASSWORD=<the fresh target's own>: the
-#                           GUI login after --rollback joins rollback.txt (SKIP when unset)
-#   ROLLBACK_TCMAINT=1      (rollback) queue a tc-maint call file (schedtc.php) after the injected
-#                           failure; the outgoing spool and the rollback-outgoing-* quarantine
-#                           are listed in DIR/rollback-spool.out (FX-101)
-#   VM_BOX                  mailbox of R11 (default 7902, the battery's second extension): its
-#                           source PIN is read from the source's voicemail.conf (vm_pin.sh)
-#   KEEP_EXPORT=1           keep the local copy of the export (it holds secrets; default: deleted
-#                           after the push; the target keeps its copy for tlania-import --dry-run)
+# El destino y las credenciales vienen solo del entorno (como tlaniaPBX/tests/real-server/vm.sh):
+#   VM, VMUSER, SSHPASS_FILE (o SSHPASS), VMPORT, VMSSHOPTS          el destino Tlania
+#   SRC, SRCUSER, SRC_SSHPASS_FILE (por omisión SSHPASS_FILE), SRCPORT, SRCSSHOPTS   el origen
+#   VMID, SRC_VMID          ids de invitado de laboratorio opcionales; se rechazan fuera del rango del laboratorio (lab/lib.sh)
+# Opcional:
+#   TLANIA_EXPORT_BIN       tlania-export enviado al origen (por omisión: el clon de tlania-framework
+#                           junto a este repositorio), como lo sería la descarga separada
+#   TLANIA_IMPORT_BIN       un tlania-import local enviado al destino y usado en lugar del
+#                           /usr/bin/tlania-import instalado (p. ej. tests/migration/stubs/tlania-import)
+#   EXPORT_PASSPHRASE_FILE  cifra la exportación (--passphrase-file en ambos lados)
+#   EXPORT_SKIP             elementos pasados a tlania-export --skip (separados por espacios)
+#   IMPORT_OPTS             opciones extra de tlania-import (p. ej. --keep-admin-password)
+#   EXPECTED, SECRETS       expected.env y secrets.env de load_source.sh (por omisión: DIR/)
+#   IMAP_ACCOUNTS           archivo 0600 "address<TAB>password" para el inicio de sesión IMAP de los snapshots
+#   BATTERY                 tlaniaPBX/tests/real-server/vm.sh (por omisión: el clon junto a este)
+#   TLANIA_INSTALL_DIR      directorio de trabajo de la batería en ambos hosts (por omisión /root/tlania-install)
+#   ROLLBACK_SECRETS        (rollback) archivo 0600 GUI_ADMIN_PASSWORD=<el propio del destino limpio>: el
+#                           inicio de sesión de la GUI tras --rollback se une a rollback.txt (SKIP si no está definido)
+#   ROLLBACK_TCMAINT=1      (rollback) encola un archivo de llamada tc-maint (schedtc.php) tras el fallo
+#                           inyectado; el spool saliente y la cuarentena rollback-outgoing-*
+#                           se listan en DIR/rollback-spool.out
+#   VM_BOX                  buzón de R11 (por omisión 7902, la segunda extensión de la batería): su
+#                           PIN de origen se lee del voicemail.conf del origen (vm_pin.sh)
+#   KEEP_EXPORT=1           conserva la copia local de la exportación (contiene secretos; por omisión: se elimina
+#                           tras el envío; el destino conserva su copia para tlania-import --dry-run)
 #
-# Stages (default: all but load and rollback, in this order):
-#   check            local tools, environment, both hosts reachable, source != target, same
-#                    timezone on both (CDR calldate is local time; ALLOW_TZ_MISMATCH=1 warns only)
-#   tools            push snapshot.sh, source_unchanged.sh, probe.sh, path-map.tsv (and
-#                    tlania-export to the source, TLANIA_IMPORT_BIN to the target)
-#   snap-src         snapshot.sh on the source -> DIR/snap-src (before the R18 window: its IMAP
-#                    login may update Cyrus state)
-#   unchanged-before source_unchanged.sh snapshot of the source (working directory excluded)
-#   export           tlania-export --output on the source (timed), sha256sum -c
-#   unchanged-after  second snapshot, comparison -> DIR/unchanged.txt (R18)
-#   fetch            export and snapshots to DIR (timed); export validated with
+# Etapas (por omisión: todas salvo load y rollback, en este orden):
+#   check            herramientas locales, entorno, ambos hosts alcanzables, origen != destino, misma
+#                    zona horaria en ambos (calldate del CDR es hora local; ALLOW_TZ_MISMATCH=1 solo advierte)
+#   tools            envía snapshot.sh, source_unchanged.sh, probe.sh, path-map.tsv (y
+#                    tlania-export al origen, TLANIA_IMPORT_BIN al destino)
+#   snap-src         snapshot.sh en el origen -> DIR/snap-src (antes de la ventana de R18: su inicio de sesión
+#                    IMAP puede actualizar el estado de Cyrus)
+#   unchanged-before snapshot de source_unchanged.sh del origen (directorio de trabajo excluido)
+#   export           tlania-export --output en el origen (cronometrado), sha256sum -c
+#   unchanged-after  segundo snapshot, comparación -> DIR/unchanged.txt (R18)
+#   fetch            exportación y snapshots a DIR (cronometrado); exportación validada con
 #                    tlania-framework tests/tlania_export_test.sh --validate
-#   push             export to the target (timed), sha256sum -c there
-#   snap-pre         snapshot.sh --system + probe.sh on the target before the import
+#   push             exportación al destino (cronometrado), sha256sum -c allí
+#   snap-pre         snapshot.sh --system + probe.sh en el destino antes de la importación
 #   import-dry       tlania-import --dry-run -> DIR/import-dry.out
-#   import           tlania-import (timed) -> DIR/import.out
-#   rollback         instead of import: TLANIA_IMPORT_FAIL_AT=sqlite, --rollback, snapshot,
-#                    compare --exact with snap-pre and the fresh target's GUI login
-#                    (ROLLBACK_SECRETS) -> DIR/rollback.txt, then a full import
-#   snap-dst         snapshot.sh --system on the target -> DIR/snap-dst
+#   import           tlania-import (cronometrado) -> DIR/import.out
+#   rollback         en lugar de import: TLANIA_IMPORT_FAIL_AT=sqlite, --rollback, snapshot,
+#                    compare --exact con snap-pre y el inicio de sesión de la GUI del destino limpio
+#                    (ROLLBACK_SECRETS) -> DIR/rollback.txt, luego una importación completa
+#   snap-dst         snapshot.sh --system en el destino -> DIR/snap-dst
 #   compare          compare.sh snap-src snap-dst -> DIR/compare.txt
-#   probe            probe.sh on the target -> DIR/facts.env
-#   battery          R11 (vm_pin.sh: *97 with the source PIN plays an imported message), then
-#                    the tlaniaPBX battery stages on the target -> DIR/battery.tsv
+#   probe            probe.sh en el destino -> DIR/facts.env
+#   battery          R11 (vm_pin.sh: *97 con el PIN de origen reproduce un mensaje importado), luego
+#                    las etapas de la batería tlaniaPBX en el destino -> DIR/battery.tsv
 #   assert           assert_import.sh EXPECTED DIR -> DIR/assert.txt
-#   report           DIR/summary.txt: timings and sizes per step, verdict lines
-#   load             (explicit) load_source.sh on the source: data + expected.env
-# --dry-run prints every action ("DRY ...") without running anything remote or local; no network.
-# Exit: 0 every stage ran and every verdict passed; 1 a stage failed (named) or a verdict file
-# (unchanged.txt, compare.txt, rollback.txt, assert.txt) holds a FAIL; 2 usage or environment error.
+#   report           DIR/summary.txt: tiempos y tamaños por paso, líneas de veredicto
+#   load             (explícito) load_source.sh en el origen: datos + expected.env
+# --dry-run imprime cada acción ("DRY ...") sin ejecutar nada remoto ni local; sin red.
+# Exit: 0 toda etapa se ejecutó y todo veredicto pasó; 1 una etapa falló (nombrada) o un archivo de veredicto
+# (unchanged.txt, compare.txt, rollback.txt, assert.txt) contiene un FAIL; 2 error de uso o de entorno.
 # shellcheck disable=SC2317  # the st_* functions (and the helpers only they call) run through "st_${s//-/_}"
 set -u
 LC_ALL=C; export LC_ALL
@@ -117,7 +117,7 @@ timed_end() { # step bytes
     [ "$DRY_RUN" = 1 ] && return 0
     printf '%s\t%s\t%s\n' "$1" "$(($(date +%s) - T0))" "${2:--}" >> "$OUT/timings.tsv"
 }
-# remote KV probe results land in local files; in dry-run they are only printed
+# los resultados de sondas KV remotas llegan a archivos locales; en dry-run solo se imprimen
 capture() { # side description command localfile
     if [ "$DRY_RUN" = 1 ]; then mig_root "$1" "$2" "$3"; echo "DRY [local] save output to $4"; return 0; fi
     mig_root "$1" "$2" "$3" > "$4"
@@ -216,21 +216,21 @@ st_push() {
     [ "${KEEP_EXPORT:-0}" = 1 ] || mig_local "delete the local copy of the export (secrets)" rm -rf "$OUT/export"
 }
 
-secrets_push() { # put expected.env and secrets.env next to probe.sh on the target
+secrets_push() { # envía expected.env y secrets.env junto a probe.sh en el destino
     mig_local "stage probe inputs" mkdir -p "$OUT/.probe"
     if [ -r "$EXPECTED" ] || [ "$DRY_RUN" = 1 ]; then mig_local "stage expected.env" cp "$EXPECTED" "$OUT/.probe/params.env"; fi
     if [ -r "$SECRETS" ] || [ "$DRY_RUN" = 1 ]; then mig_local "stage secrets.env" cp "$SECRETS" "$OUT/.probe/secrets.env"; fi
     mig_put target "$OUT/.probe" "$RWORK/probe-in"
     mig_local "clean stage" rm -rf "$OUT/.probe"
 }
-probe_target() { # local output file
+probe_target() { # archivo local de salida
     secrets_push
     capture target "probe.sh facts" "touch $RWORK/probe-in/params.env $RWORK/probe-in/secrets.env; $RWORK/probe.sh --out $RWORK/facts.env --params $RWORK/probe-in/params.env --secrets $RWORK/probe-in/secrets.env > /dev/null; rm -rf $RWORK/probe-in; cat $RWORK/facts.env" "$1"
 }
 
 snap_target() { # name
     local imap=""
-    # the same IMAP logins as the source snapshot, so mail-spool compares the message counts
+    # los mismos inicios de sesión IMAP que el snapshot de origen, para que mail-spool compare los conteos de mensajes
     if [ -n "${IMAP_ACCOUNTS:-}" ]; then
         mig_local "stage IMAP accounts" mkdir -p "$OUT/.imap"; mig_local "stage IMAP accounts" cp "$IMAP_ACCOUNTS" "$OUT/.imap/accounts"
         mig_put target "$OUT/.imap" "$RWORK/imap"; mig_local "clean stage" rm -rf "$OUT/.imap"; imap="--imap-accounts $RWORK/imap/accounts"
@@ -239,14 +239,14 @@ snap_target() { # name
     mig_get target "$RWORK/$1" "$OUT/$1"
 }
 
-import_src() { # path given to tlania-import
+import_src() { # ruta pasada a tlania-import
     if [ -n "$PASSF" ]; then echo "--passphrase-file $RWORK/pass/p $EXP/tlania-export-*.tar.gpg"; else echo "$EXP"; fi
 }
 pass_target() { [ -z "$PASSF" ] || { mig_local "stage passphrase" mkdir -p "$OUT/.pass"; mig_local "stage passphrase" cp "$PASSF" "$OUT/.pass/p"; mig_put target "$OUT/.pass" "$RWORK/pass"; }; }
 
 st_snap_dst() { snap_target snap-dst; }
-# probe first: its GUI login writes acl.db (acl_user_shortcut history), which would otherwise differ
-# between snap-pre and snap-rollback (compare --exact) whenever the target accepts the password
+# primero la sonda: su inicio de sesión en la GUI escribe acl.db (historial acl_user_shortcut), que de otro modo diferiría
+# entre snap-pre y snap-rollback (compare --exact) siempre que el destino acepte la contraseña
 st_snap_pre() { probe_target "$OUT/facts-pre.env"; snap_target snap-pre; }
 st_import_dry() {
     pass_target
@@ -260,8 +260,8 @@ st_import() {
     timed_end import "$(cat "$OUT/.export-bytes" 2> /dev/null)"
     return "$rc"
 }
-# after --rollback the target is the fresh system again: its own admin password (ROLLBACK_SECRETS,
-# GUI_ADMIN_PASSWORD of the fresh target, 0600) must open the GUI; the verdict joins rollback.txt
+# tras --rollback el destino vuelve a ser el sistema limpio: su propia contraseña de admin (ROLLBACK_SECRETS,
+# GUI_ADMIN_PASSWORD del destino limpio, 0600) debe abrir la GUI; el veredicto se une a rollback.txt
 rollback_login() {
     local f=$OUT/facts-rollback.env v
     if [ -z "${ROLLBACK_SECRETS:-}" ]; then
@@ -285,8 +285,8 @@ st_rollback() {
     if [ "$DRY_RUN" != 1 ] && grep -q '^rc=0$' "$OUT/import-fail.out"; then
         echo "rollback: the injected failure did not fail the import" >&2; return 1
     fi
-    # FX-101: a tc-maint call file queued from the imported state must not survive the rollback;
-    # ROLLBACK_TCMAINT=1 queues one (schedtc.php, as the timeconditions dialplan does) before it
+    # un archivo de llamada tc-maint encolado desde el estado importado no debe sobrevivir al rollback;
+    # ROLLBACK_TCMAINT=1 encola uno (schedtc.php, como lo hace el dialplan de timeconditions) antes de él
     if [ "${ROLLBACK_TCMAINT:-0}" = 1 ]; then
         capture target "queue a tc-maint call file from the imported state" "runuser -u asterisk -- /var/lib/asterisk/bin/schedtc.php 60 /var/spool/asterisk/outgoing 0; echo \"schedtc rc=\$?\"; ls -l /var/spool/asterisk/outgoing" "$OUT/rollback-spool.out" || return 1
     fi
@@ -307,8 +307,8 @@ st_compare() {
 
 st_probe() { probe_target "$OUT/facts.env"; }
 
-# bat_run STAGE T05 T11: vm.sh of the battery against the target; the password reaches it in
-# the environment (SSHPASS), never in argv; SSHPASS_FILE is cleared so vm.sh cannot pick another
+# bat_run STAGE T05 T11: vm.sh de la batería contra el destino; la contraseña le llega por
+# el entorno (SSHPASS), nunca por argv; SSHPASS_FILE se limpia para que vm.sh no tome otra
 bat_run() {
     VM=$MIG_T_HOST VMUSER=$MIG_T_USER VMPORT=$MIG_T_PORT VMSSHOPTS=$MIG_T_OPTS SSHPASS=$MIG_T_PASS SSHPASS_FILE='' \
         TLANIA_INSTALL_DIR=$TID T05=$2 T11=$3 "$BATTERY" "$1"
@@ -317,14 +317,14 @@ bat_run() {
 st_battery() {
     local run name stage t05 t11 rc
     [ -x "$BATTERY" ] || [ "$DRY_RUN" = 1 ] || mig_die "battery not found: $BATTERY (set BATTERY)"
-    # the imported admin password and extension secrets are the source's: the battery on the target
-    # uses the source's credentials.txt and t45/secrets (copied, the target's kept as *.pre-import)
-    # and stage 11 reads TLANIA_ADMIN_PW from test.env: set to the source's admin password (the
-    # rest of test.env, the target's MariaDB password, is kept; original in test.env.pre-import)
+    # la contraseña de admin importada y los secretos de extensiones son los del origen: la batería en el destino
+    # usa el credentials.txt y t45/secrets del origen (copiados, los del destino se conservan como *.pre-import)
+    # y la etapa 11 lee TLANIA_ADMIN_PW de test.env: se fija a la contraseña de admin del origen (el
+    # resto de test.env, la contraseña de MariaDB del destino, se conserva; original en test.env.pre-import)
     mig_local "stage battery credentials" mkdir -p "$OUT/.bat"
     capture source "battery extension secrets of the source" "cat $TID/t45/secrets" "$OUT/.bat/secrets" || return 1
     capture source "battery GUI credentials of the source" "cat $TID/credentials.txt" "$OUT/.bat/credentials.txt" || return 1
-    # R11: the source's voicemail PIN of VM_BOX (voicemail.conf), only ever in a 0600 file
+    # R11: el PIN de buzón de voz de origen de VM_BOX (voicemail.conf), solo en un archivo 0600
     capture source "voicemail PIN of mailbox $VM_BOX (source)" "sed -n 's/^$VM_BOX *=> *\\([0-9]*\\),.*/\\1/p' /etc/asterisk/voicemail.conf | head -n1" "$OUT/.bat/vmpin" || return 1
     mig_local "stage vm_pin.sh" cp "$MIG_HERE/vm_pin.sh" "$OUT/.bat/vm_pin.sh"
     if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] battery setup on the target (vm.sh setup; password in the environment, never in argv)"
@@ -333,7 +333,7 @@ st_battery() {
     mig_local "clean" rm -rf "$OUT/.bat"
     mig_root target "install the source battery credentials" "set -e; for f in $TID/credentials.txt $TID/t45/secrets; do [ ! -f \$f ] || [ -f \$f.pre-import ] || cp -p \$f \$f.pre-import; done; install -m600 $RWORK/bat/credentials.txt $TID/credentials.txt; install -m600 $RWORK/bat/secrets $TID/t45/secrets; if [ -f $TID/test.env ]; then [ -f $TID/test.env.pre-import ] || cp -p $TID/test.env $TID/test.env.pre-import; A=\$(sed -n 's/^TLANIA_ADMIN_PASSWORD=//p' $TID/credentials.txt) awk '/^TLANIA_ADMIN_PW=/ { print \"TLANIA_ADMIN_PW=\" ENVIRON[\"A\"]; next } { print }' $TID/test.env.pre-import > $TID/test.env; fi; mkdir -p -m700 $RWORK/vm_pin; install -m600 $RWORK/bat/vmpin $RWORK/bat/vm_pin.sh $RWORK/vm_pin/; rm -rf $RWORK/bat"
     [ "$DRY_RUN" = 1 ] || : > "$OUT/battery.tsv"
-    # R11 first, while the mailbox holds only the imported messages (stage 05 leaves new ones)
+    # R11 primero, mientras el buzón contiene solo los mensajes importados (la etapa 05 deja nuevos)
     if [ "$DRY_RUN" = 1 ]; then
         mig_root target "R11 voicemail with the source PIN" "bash $RWORK/vm_pin/vm_pin.sh $VM_BOX $RWORK/vm_pin/vmpin"
         echo "DRY [local] battery.tsv vm_pin <rc>; detail -> log/vm_pin.log"
@@ -341,7 +341,7 @@ st_battery() {
         mig_root target "R11 voicemail with the source PIN" "bash $RWORK/vm_pin/vm_pin.sh $VM_BOX $RWORK/vm_pin/vmpin; rc=\$?; rm -rf $RWORK/vm_pin; exit \$rc" > "$OUT/log/vm_pin.log" 2>&1
         printf 'vm_pin\t%s\n' "$?" >> "$OUT/battery.tsv"
     fi
-    # fixed fields STAGE:T05:T11 (the old "*:*:*" match took "05:ivr:" for a T11 run: full stage 05)
+    # campos fijos STAGE:T05:T11 (el antiguo "*:*:*" tomaba "05:ivr:" por una ejecución T11: etapa 05 completa)
     for run in 02=02 03=03 05:ivr=05:ivr mail=11::mail portknock=11::xmpp_pk 11=11; do
         name=${run%%=*}
         IFS=: read -r stage t05 t11 <<< "${run#*=}"

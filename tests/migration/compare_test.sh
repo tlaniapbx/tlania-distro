@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2034,SC2317  # check and setup strings are eval'd: the variables and functions they name are used there
-# compare_test.sh: offline self-test of snapshot.sh + compare.sh (T18.5 harness).
-# Two synthetic fake roots (an el10-issabel source and the Debian target an import would leave)
-# are snapshotted (no MariaDB: its rows are written by hand into the snapshots); equal data must
-# give no FAIL, and each planted difference must give a FAIL for exactly the right item.
-# Synthetic data only; runs as a plain user; scratch in mktemp -d, removed on exit.
-# Needs bash, coreutils, findutils, awk, sqlite3 (SKIP without it).
+# compare_test.sh: autoprueba sin conexión de snapshot.sh + compare.sh (arnés de ensayo de migración).
+# Dos raíces falsas sintéticas (un origen el10 de la plataforma anterior y el destino Debian que dejaría una importación)
+# se capturan en snapshot (sin MariaDB: sus filas se escriben a mano en los snapshots); datos iguales no deben
+# dar FAIL, y cada diferencia plantada debe dar un FAIL exactamente en el elemento correcto.
+# Solo datos sintéticos; se ejecuta como usuario normal; el espacio temporal en mktemp -d, se elimina al salir.
+# Necesita bash, coreutils, findutils, awk, sqlite3 (SKIP sin él).
 set -u
 LC_ALL=C; export LC_ALL
 H=$(cd "$(dirname "$0")" && pwd)
@@ -21,9 +21,9 @@ fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
 ME=$(id -un):$(id -gn)
 
-# path map with the owners replaced by the test user (files cannot be chowned without root)
+# mapa de rutas con los propietarios reemplazados por el usuario de la prueba (los archivos no pueden cambiar de propietario sin root)
 awk -F'\t' -v me="$ME" 'BEGIN { OFS = "\t" } NR > 1 && $8 != "-" { $8 = me } { print }' "$REPO/docs/migration/path-map.tsv" > "$W/map.tsv"
-# statements in the shape of tlania-framework statements.tsv (T18.4): one rename, touched columns
+# sentencias con la forma de statements.tsv de tlania-framework: un renombre, columnas tocadas
 {
     printf 'id\tengine\tdatabase\ttable\tfile\tsource\tguard\tconflict\tverify\ttouches\n'
     printf 'M1\tmariadb\tasterisk\tissabelpbx_settings>tlaniapbx_settings\tf\ts\tg\t-\tv\t-\n'
@@ -32,7 +32,7 @@ awk -F'\t' -v me="$ME" 'BEGIN { OFS = "\t" } NR > 1 && $8 != "-" { $8 = me } { p
 } > "$W/statements.tsv"
 
 mk() { mkdir -p "$(dirname "$1")"; printf '%b' "$2" > "$1"; }
-# ---------------------------------------------------------------- source root -------------
+# ---------------------------------------------------------------- raíz de origen -------------
 S=$W/src
 mk "$S/etc/os-release" 'ID="almalinux"\nVERSION_ID="10.1"\n'
 mk "$S/etc/issabel.conf" 'mysqlrootpwd=synthetic\n'
@@ -73,8 +73,8 @@ mk "$S/etc/pki/tls/private/localhost.key" 'KEY-synthetic\n'
 find "$S/var/spool/imap" -type d -exec chmod 0700 {} +; find "$S/var/spool/imap" -type f -exec chmod 0600 {} +
 chmod 0640 "$S/etc/sasl2/sasldb2" "$S/etc/pki/tls/private/localhost.key"; chmod 0600 "$S/etc/postfix/sasl/passwd"
 
-# ---------------------------------------------------------------- target root -------------
-# what tlania-import should leave: Debian paths, renamed names, path-map modes, package extras
+# ---------------------------------------------------------------- raíz de destino -------------
+# lo que tlania-import debería dejar: rutas de Debian, nombres renombrados, modos del mapa de rutas, extras de paquetes
 T=$W/dst
 mkdir -p "$T/var/www/db" "$T/var/lib/asterisk" "$T/var/spool/asterisk" "$T/etc/asterisk" "$T/srv/tftp"
 sqlite3 "$T/var/www/db/settings.db" "create table settings(key text, value text); insert into settings values('tlania_version_release','5.0.0-26'),('theme','tenant');"
@@ -121,11 +121,11 @@ snap() { # side root out [args]
     local side=$1 root=$2 o=$3; shift 3
     bash "$H/snapshot.sh" --side "$side" --map "$W/map.tsv" --root "$root" --out "$o" --no-mariadb "$@" > /dev/null || return 1
     if [ "$side" = source ]; then printf '%b' "$MARIA_SRC" > "$o/mariadb.tsv"; else printf '%b' "$MARIA_DST" > "$o/mariadb.tsv"; fi
-    # sasldblistusers2 cannot read these synthetic files: the count is set like a real run would
+    # sasldblistusers2 no puede leer estos archivos sintéticos: el conteo se fija como lo haría una ejecución real
     awk -F'\t' 'BEGIN { OFS = "\t" } $1 == "mail-sasldb" && $2 == "users" { $3 = 2 } { print }' "$o/counts.tsv" > "$o/c" && mv "$o/c" "$o/counts.tsv"
     printf 'mail-spool\timap:alice@example.test\tok:2\n' >> "$o/counts.tsv"; sort -o "$o/counts.tsv" "$o/counts.tsv"
 }
-# oldmod: a module not installed on Tlania, removed by the import and named in its report
+# oldmod: un módulo no instalado en Tlania, eliminado por la importación y nombrado en su reporte
 printf 'oldmod\n' > "$W/removed.txt"
 cmp0() { bash "$H/compare.sh" --map "$W/map.tsv" --statements "$W/statements.tsv" "$@"; }
 cmp() { cmp0 --removed "$W/removed.txt" "$@"; }
@@ -141,7 +141,7 @@ check "regenerar file (samples.db) is in sqlite.tsv but its item is not compared
 check "absent copiar item recorded (geoip-key)" "grep -qx 'geoip-key	#present	no' '$W/s1/counts.tsv'"
 check "astdb values are digests, never the value" "! grep -q 'sip:a' '$W/s1/astdb.tsv' && [ \"\$(wc -l < '$W/s1/astdb.tsv')\" = 3 ]"
 check "no secret content in the snapshot (synthetic password, key)" "! grep -rqE 'user:synthetic|KEY-synthetic|mysqlrootpwd' '$W/s1'"
-# a relative --out (as typed by hand on a target) must give the same files.tsv as an absolute one
+# un --out relativo (como lo escribiría una persona en un destino) debe dar el mismo files.tsv que uno absoluto
 (cd "$W" && bash "$H/snapshot.sh" --side source --map "$W/map.tsv" --root "$S" --out s1rel --no-mariadb > /dev/null 2> "$W/s1rel.err"); rc=$?
 check "relative --out: rc 0, no error, files.tsv = the absolute run's (rc=$rc)" "[ $rc = 0 ] && [ ! -s '$W/s1rel.err' ] && diff -q '$W/s1/files.tsv' '$W/s1rel/files.tsv' > /dev/null"
 snap target "$T" "$W/d1"; rc=$?
@@ -158,7 +158,7 @@ check "SKIP: regenerar, informar, absent on the source" "printf '%s\n' \"\$out\"
 check "rename reported, touched column skipped, live table >=" "printf '%s\n' \"\$out\" | grep -q 'note: table issabelpbx_settings renamed to tlaniapbx_settings'"
 check "agi-bin and moh: package files on the target are allowed" "printf '%s\n' \"\$out\" | grep -q 'more entries on the target (package files)'"
 
-# plant NAME ITEM SETUP: SETUP edits the copy \$P of the target snapshot; exactly ITEM must FAIL
+# plant NAME ITEM SETUP: SETUP edita la copia \$P del snapshot del destino; exactamente ITEM debe dar FAIL
 plant() {
     local name=$1 item=$2 setup=$3 o r f
     P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"
@@ -168,14 +168,14 @@ plant() {
     f=$(printf '%s\n' "$o" | grep '^FAIL' | cut -d: -f1 | paste -sd' ')
     check "$name -> FAIL $item (rc=$r; got: ${f:-none})" "[ $r = 1 ] && [ '$f' = 'FAIL $item' ]"
 }
-resnap() { # edit the target root copy \$R2 with CMD, snapshot it into \$P
+resnap() { # edita la copia de la raíz del destino \$R2 con CMD, la captura en \$P
     rm -rf "$W/r2" "$P"; cp -a "$T" "$W/r2"; R2=$W/r2; eval "$1"; snap target "$R2" "$P"
 }
-tsv() { # file awk-program: rewrite a snapshot TSV of \$P
+tsv() { # file awk-program: reescribe un TSV de snapshot de \$P
     awk -F'\t' 'BEGIN { OFS = "\t" } '"$2" "$P/$1" > "$P/$1.n" && mv "$P/$1.n" "$P/$1"
 }
 
-# edits of SQLite files in the target root copy (single quotes are SQL string literals)
+# ediciones de archivos SQLite en la copia de la raíz del destino (las comillas simples son literales de cadena SQL)
 ed_astdb() { sqlite3 "$R2/var/lib/asterisk/astdb.sqlite3" "update astdb set value = '7904' where key = '/CF/7902'"; }
 ed_registrar() { sqlite3 "$R2/var/lib/asterisk/astdb.sqlite3" "update astdb set value = 'sip:x' where key like '/registrar/%'"; }
 ed_settings() { sqlite3 "$R2/var/www/db/settings.db" "update settings set value = 'x' where key = 'theme'"; }
@@ -222,7 +222,7 @@ o=$(cmp --removed "$W/removed.txt" "$W/s1" "$P")
 check "volatile astdb family (registrar) ignored" "printf '%s\n' \"\$o\" | grep -q '^PASS astdb'"
 
 echo "# compare.sh: known limits (docs/migration/known-limits.md), only where they apply"
-# kq SRC_DIGEST DST_DIGEST FILE: a mail-cyrus-domain file in copies KS (source) and P (target)
+# kq SRC_DIGEST DST_DIGEST FILE: un archivo mail-cyrus-domain en las copias KS (origen) y P (destino)
 kq() {
     KS=$W/ks; rm -rf "$KS" "$P"; cp -a "$W/s1" "$KS"; cp -a "$W/d1" "$P"
     for d in "$KS" "$P"; do grep -v '^mail-cyrus-domain	' "$d/counts.tsv" > "$d/c"; printf 'mail-cyrus-domain\t#present\tyes\n' >> "$d/c"; mv "$d/c" "$d/counts.tsv"; done
@@ -249,8 +249,8 @@ check "L7: settings descriptions of the installed TlaniaPBX: PASS mariadb-asteri
 printf 'asterisk\tdevices\tdescription\t2:1\n' >> "$KS/mariadb.tsv"; printf 'asterisk\tdevices\tdescription\t2:2\n' >> "$P/mariadb.tsv"
 o=$(cmp "$KS" "$P")
 check "L7 covers only tlaniapbx_settings.description: devices.description changed is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s) (known limits: L7)\$'"
-# L13 ampusers.password_sha1 (the import applies the AMI secret of the target to admin) and
-# L14 module_xml.time (time of the module cache): expected in the asterisk database only
+# L13 ampusers.password_sha1 (la importación aplica el secreto AMI del destino a admin) y
+# L14 module_xml.time (hora de la caché de módulos): esperados solo en la base de datos asterisk
 P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
 printf 'asterisk\tampusers\t#rows\t1\nasterisk\tampusers\tpassword_sha1\t1:11\nasterisk\tmodule_xml\t#rows\t2\nasterisk\tmodule_xml\ttime\t2:21\n' >> "$KS/mariadb.tsv"
 printf 'asterisk\tampusers\t#rows\t1\nasterisk\tampusers\tpassword_sha1\t1:12\nasterisk\tmodule_xml\t#rows\t2\nasterisk\tmodule_xml\ttime\t2:22\n' >> "$P/mariadb.tsv"
@@ -268,7 +268,7 @@ printf 'asteriskcdrdb\tampusers\t#rows\t1\nasteriskcdrdb\tampusers\tpassword_sha
 o=$(cmp "$KS" "$P")
 check "L13 applies to the asterisk database only: another database's ampusers.password_sha1 is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asteriskcdrdb: 1 difference(s)\$'"
 
-# FX-34: the import clears need_reload (snapshot.sh "@need_reload"); other admin rows still compared
+# la importación limpia need_reload (snapshot.sh "@need_reload"); las demás filas de admin se siguen comparando
 P=$W/p; rm -rf "$P"; cp -a "$W/d1" "$P"; KS=$W/ks; rm -rf "$KS"; cp -a "$W/s1" "$KS"
 printf 'asterisk\tadmin\t#rows\t3\nasterisk\tadmin\tvalue\t2:51\nasterisk\tadmin\t@need_reload\ttrue\n' >> "$KS/mariadb.tsv"
 printf 'asterisk\tadmin\t#rows\t3\nasterisk\tadmin\tvalue\t2:51\nasterisk\tadmin\t@need_reload\tfalse\n' >> "$P/mariadb.tsv"
@@ -278,7 +278,7 @@ sed -i 's/^asterisk\tadmin\tvalue\t2:51$/asterisk\tadmin\tvalue\t2:52/' "$P/mari
 o=$(cmp "$KS" "$P")
 check "FX34 covers only the need_reload row: another admin value changed is a FAIL" "printf '%s\n' \"\$o\" | grep -q '^FAIL mariadb-asterisk: 1 difference(s) (known limits: FX34)\$' && printf '%s\n' \"\$o\" | grep -q '^  - table admin: column value changed'"
 echo "# compare.sh --exact (rollback)"
-# the system part of --system reads systemctl, nft, ip and hostname: stubs keep it hermetic
+# la parte de sistema de --system lee systemctl, nft, ip y hostname: los sustitutos la mantienen hermética
 mkdir -p "$W/sysbin"
 printf '#!/bin/sh\necho "asterisk.service enabled"\n' > "$W/sysbin/systemctl"
 printf '#!/bin/sh\necho "table inet tlania { }"\n' > "$W/sysbin/nft"
@@ -305,7 +305,7 @@ if [ -n "$MDB" ] && [ -n "$MDI" ] && [ -n "$CLI" ]; then
     "$MDB" --no-defaults --datadir="$L/data" --socket="$SOCK" --skip-networking --pid-file="$L/pid" --log-error="$L/err.log" & LPID=$!
     trap 'kill "$LPID" 2> /dev/null; wait "$LPID" 2> /dev/null; chmod -R u+rwx "$W" 2> /dev/null; rm -rf "$W"' EXIT
     for _ in $(seq 100); do [ -S "$SOCK" ] && break; sleep 0.2; done
-    PW='te"st\pw'   # synthetic password with a quote and a backslash
+    PW='te"st\pw'   # contraseña sintética con una comilla y una barra invertida
     sq() { "$CLI" --no-defaults -S "$SOCK" -uroot -p"$PW" "$@"; }
     "$CLI" --no-defaults -S "$SOCK" -uroot -e "ALTER USER root@localhost IDENTIFIED BY 'te\"st\\\\pw'; DROP DATABASE IF EXISTS test"
     sq -e "CREATE DATABASE asterisk; CREATE TABLE asterisk.issabelpbx_settings (keyword varchar(50), value text, \`odd name\` int);
@@ -317,7 +317,7 @@ CREATE TABLE asterisk.devices (id int); INSERT INTO asterisk.devices VALUES (1),
     lsnap source "$W/ls"; rc=$?
     check "live: source snapshot reads MariaDB with the configured password (rc=$rc)" "[ $rc = 0 ] && grep -qx 'asterisk	issabelpbx_settings	#rows	2' '$W/ls/mariadb.tsv' && grep -q '^asterisk	issabelpbx_settings	odd name	1:' '$W/ls/mariadb.tsv'"
     check "live: views are not listed, the password is not in the snapshot" "! grep -q '	v	' '$W/ls/mariadb.tsv' && ! grep -rqF 'te\"st' '$W/ls'"
-    # what T18.4 does: M1 rename, then M5a rewrites the keyword (a touched column)
+    # lo que hace la migración de nombres: renombre M1, luego M5a reescribe la palabra clave (una columna tocada)
     sq -e "RENAME TABLE asterisk.issabelpbx_settings TO asterisk.tlaniapbx_settings; UPDATE asterisk.tlaniapbx_settings SET keyword = 'DIE_TLANIAPBX_VERBOSE' WHERE keyword = 'DIE_ISSABELPBX_VERBOSE'"
     mv "$LR/etc/issabel.conf" "$LR/etc/tlania.conf"
     lsnap target "$W/ld"

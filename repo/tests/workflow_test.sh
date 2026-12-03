@@ -201,7 +201,7 @@ SHA_T=2222222222222222222222222222222222222222
 mkdir -p "$W/stub"
 cat > "$W/stub/gh" <<'EOF'
 #!/bin/bash
-# relleno de gh: las respuestas de la API de GitHub de un conjunto de repositorios; imprime lo que seleccionaría --jq
+# stub of gh: the GitHub API answers of one repository set; prints what --jq would select
 echo "gh $*" >> "$STUB_LOG"
 case "$1 $2" in
     "api repos/$STUB_OWNER/"*)
@@ -223,8 +223,8 @@ esac
 EOF
 cat > "$W/stub/git" <<'EOF'
 #!/bin/bash
-# relleno de git: ls-remote/clone del árbol publicado; registra argv y verifica que el token
-# llega a git solo mediante el credential helper del entorno
+# stub of git: ls-remote/clone of the published tree; records argv and checks that the token
+# reaches git only through the credential helper of the environment
 echo "git $*" >> "$STUB_LOG"
 case $1 in
     ls-remote)
@@ -344,7 +344,7 @@ step_script "Push the tree to $OWNER/tlania-repo (the only step with write acces
 if [ -s "$s" ]; then ok "deploy push step exists"; else bad "deploy push step exists"; fi
 cat > "$W/stub/gitd" <<'EOF'
 #!/bin/bash
-# relleno de git para el paso deploy: el repositorio del sitio es un repositorio bare local
+# stub of git for the deploy step: the site repository is a local bare repository
 a=()
 for x in "$@"; do [ "$x" = "git@github.com:$STUB_OWNER/tlania-repo.git" ] && x=file://$STUB_REMOTE; a+=("$x"); done
 echo "git ${a[*]}" >> "$STUB_LOG"

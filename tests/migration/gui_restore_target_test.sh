@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# gui_restore_target_test.sh: offline self-test of gui_restore_target.sh (source (a) camino 1)
-# with a stub GUI (curl), a stub MariaDB client and a fake root; synthetic data only.
+# gui_restore_target_test.sh: autoprueba sin conexión de gui_restore_target.sh (origen (a) camino 1)
+# con una GUI sustituta (curl), un cliente MariaDB sustituto y una raíz falsa; solo datos sintéticos.
 set -u
 LC_ALL=C; export LC_ALL
 H=$(cd "$(dirname "$0")" && pwd)
@@ -14,7 +14,7 @@ fail=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
 
 R=$W/root; mkdir -p "$R/var/www/backup" "$R/var/www/db" "$R/usr/share/tlania/migration" "$W/bin" "$W/src/backup"
-mk() { # dir: menu.db with ids $2, acl.db with resources $3
+mk() { # dir: menu.db con ids $2, acl.db con recursos $3
     sqlite3 "$1/menu.db" "create table menu(id text, Name text);"
     for i in $2; do sqlite3 "$1/menu.db" "insert into menu values('$i','$i')"; done
     sqlite3 "$1/acl.db" "create table acl_resource(id integer primary key, name text); create table acl_user(id integer primary key, name text);"
@@ -24,13 +24,13 @@ mk() { # dir: menu.db with ids $2, acl.db with resources $3
 mk "$W/src/backup" "sysinfo pbxconfig faxmaster" "sysinfo pbxconfig faxmaster"
 tar -C "$W/src" -cf "$W/issabelbackup-20261120235100-t0.tar" backup
 printf 'Synthetic-Fresh-1\n' > "$W/gp"; printf 'Synthetic-Old-2\n' > "$W/sgp"; chmod 600 "$W/gp" "$W/sgp"
-# stub scan: records its argv (the real tool exits 2 on a usage error such as a bare --scan)
+# scan sustituto: registra su argv (la herramienta real sale con 2 ante un error de uso como un --scan sin argumento)
 # shellcheck disable=SC2016  # the stub's body expands when it runs
 printf '#!/bin/sh\necho "$*" > "%s/scan.args"\nexit ${SCAN_RC:-0}\n' "$W" > "$R/usr/share/tlania/migration/tlania-name-migration"
 mkdir -p "$R/etc"; printf 'mysqlrootpwd=Synthetic-Db-4\n' > "$R/etc/tlania.conf"
 chmod 755 "$R/usr/share/tlania/migration/tlania-name-migration"
-# stub GUI: the login works for the password in GOOD_PW; the upload stores the file; the restore
-# "restores" by copying the target dbs from RESTORED_DIR and answers state STATE
+# GUI sustituta: el inicio de sesión funciona con la contraseña de GOOD_PW; la subida guarda el archivo; la restauración
+# "restaura" copiando las bases de destino desde RESTORED_DIR y responde el estado STATE
 cat > "$W/bin/curl" <<'EOF'
 #!/bin/bash
 o=/dev/null; args="$*"; prev=""
@@ -102,7 +102,7 @@ check "fresh target's password refused: FAIL upload, rc 1" "[ $r = 1 ] && grep -
 bash "$H/gui_restore_target.sh" --tar "$W/none" --gui-pass "$W/gp" > /dev/null 2>&1; r=$?
 check "unreadable tar: usage rc 2" "[ $r = 2 ]"
 
-# the control-side driver in --dry-run: no network, script and passwords pushed, nothing printed
+# el controlador del lado de control en --dry-run: sin red, script y contraseñas enviados, nada impreso
 mkdir -p "$W/nbin"; for t in ssh sshpass; do printf '#!/bin/sh\necho "%s $*" >> "%s/net.log"\nexit 99\n' "$t" "$W" > "$W/nbin/$t"; done; chmod 755 "$W/nbin"/*
 printf 'Synthetic-Ssh-3\n' > "$W/ssh.pw"; chmod 600 "$W/ssh.pw"
 o=$(env -i PATH="$W/nbin:$PATH" HOME="$W" VM=target.invalid VMUSER=tester SSHPASS_FILE="$W/ssh.pw" GUI_PASS_FILE="$W/gp" SOURCE_GUI_PASS_FILE="$W/sgp" \

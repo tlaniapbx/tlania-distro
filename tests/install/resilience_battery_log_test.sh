@@ -25,7 +25,7 @@ cp "$d/lab/lib/soak.sh" "$d/lab/lib/resilience-checks.sh" "$t/tree/lab/lib/"
 cp "$d/iso/lib/guest-checks.sh" "$t/tree/iso/lib/"
 cat > "$t/tree/lab/qemu-iso-stages.sh" <<'EOF'
 #!/bin/bash
-# sustituto: --run-dir DIR ...; escribe DIR/battery.log como el ejecutor real, un marcador por llamada
+# stand-in: --run-dir DIR ...; writes DIR/battery.log like the real runner, one marker per call
 while [ $# -gt 0 ]; do [ "$1" = --run-dir ] && dir=$2; shift; done
 n=$(( $(cat "$dir/battery-calls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$dir/battery-calls"
 printf 'PASS: something\nFAIL: marker call %s\n' "$n" > "$dir/battery.log"

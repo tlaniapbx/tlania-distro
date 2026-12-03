@@ -158,7 +158,7 @@ mkdir -p "$t/gr/root/tlania-install/t45" "$t/sshbin"; echo '7903=secret' > "$t/g
 cp "$t/q/qemu.pid" "$t/src/qemu.pid"
 cat > "$t/sshbin/ssh" <<EOF
 #!/bin/bash
-# ssh sustituto: descarta las opciones, ejecuta aquí el comando remoto con /root y /var/www bajo la raíz de prueba
+# stand-in ssh: drops the options, runs the remote command here with /root and /var/www under the test root
 echo "\$*" >> $t/ssh-args.log
 while [ \$# -gt 0 ]; do case \$1 in root@*) shift; break ;; *) shift ;; esac; done
 echo "\$*" >> $t/ssh.log

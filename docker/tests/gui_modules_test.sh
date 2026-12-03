@@ -35,7 +35,7 @@ w=$(mktemp -d); jar=$w/jar
 logs=(/var/log/tlania-php/error.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 logpat='PHP (Fatal|Parse|Warning|Notice|Deprecated)|\[(PHP-[A-Z]+|ERROR|FATAL|CRITICAL)\]|Uncaught|SQLSTATE'
 count_logs() { for f in "${logs[@]}"; do [ -f "$f" ] && wc -l < "$f" || echo 0; done | paste -sd' '; }
-new_log_lines() { # $1 = conteos antes
+new_log_lines() { # $1 = counts before
     local i=0 f n; read -ra before <<< "$1"
     for f in "${logs[@]}"; do
         n=${before[$i]:-0}; i=$((i+1))
@@ -46,7 +46,7 @@ new_log_lines() { # $1 = conteos antes
 curl -sk -c $jar -b $jar -o /dev/null $base/
 curl -sk -c $jar -b $jar -o /dev/null --data-urlencode input_user=admin \
      --data-urlencode "input_pass=$TLANIA_ADMIN_PW" --data-urlencode submit_login= $base/index.php
-# sin "curl | grep -q" bajo pipefail: si grep termina antes, curl falla (SIGPIPE)
+# no "curl | grep -q" under pipefail: grep exiting early makes curl fail (SIGPIPE)
 curl -sk -b $jar -o $w/home.html $base/index.php
 if ! grep -q logout=yes $w/home.html; then echo "FATAL: admin login failed"; exit 2; fi
 

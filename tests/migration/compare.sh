@@ -3,57 +3,57 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# compare.sh: before/after comparison of the T18.5 rehearsal, one verdict per path-map item.
+# compare.sh: comparación antes/después del ensayo de migración, un veredicto por elemento del mapa de rutas.
 #
 #   compare.sh [options] SRC_SNAPSHOT DST_SNAPSHOT
-#     --map FILE          path-map.tsv (default: docs/migration/path-map.tsv of this repository)
-#     --statements FILE   statements.tsv of the name migration (T18.4); default: the tlania-framework
-#                         clone next to this repository. It gives the table renames
-#                         (issabelpbx_* -> tlaniapbx_*) and the columns each statement writes.
-#     --removed FILE      resource ids that tlania-import removed from menu.db/acl.db because their
-#                         module is not installed on Tlania (one per line; rehearse.sh takes them
-#                         from the "REMOVED" lines of the import report)
-#     --exact             rollback check: both snapshots of the same host must be identical
-#                         (every table, file, key and count), no rename, no subset rule
+#     --map FILE          path-map.tsv (por omisión: docs/migration/path-map.tsv de este repositorio)
+#     --statements FILE   statements.tsv de la migración de nombres; por omisión: el clon de tlania-framework
+#                         junto a este repositorio. Da los renombres de tablas
+#                         (issabelpbx_* -> tlaniapbx_*) y las columnas que escribe cada sentencia.
+#     --removed FILE      ids de recursos que tlania-import eliminó de menu.db/acl.db porque su
+#                         módulo no está instalado en Tlania (uno por línea; rehearse.sh los toma
+#                         de las líneas "REMOVED" del reporte de importación)
+#     --exact             verificación de rollback: ambos snapshots del mismo host deben ser idénticos
+#                         (toda tabla, archivo, llave y conteo), sin renombre, sin regla de subconjunto
 #
-# Snapshots come from snapshot.sh (SRC: --side source; DST: --side target). Rules per handler:
-#   copiar   compared (below); regenerar and informar: SKIP with the reason.
-#   mariadb  every source table exists on the target (after the D7 rename), same row count
-#            (live tables asteriskcdrdb.cdr, asteriskcdrdb.cel, asterisk.queue_log: target >=),
-#            same COUNT:SUM(CRC32) of every column the statements do not write.
-#   sqlite   integrity ok; same rows and column digests except the columns the statements
-#            write; menu.db/menu and acl.db/acl_resource: every source id is on the target or
-#            named in --removed; the permission tables follow them and are only reported.
-#   astdb    the same keys with the same values (volatile families excepted, see ASTDB_VOLATILE).
-#   files    every source file exists on the target with the same content, the owner of the
-#            path map and the mode of the path map (tree "0DDD/0FFF": source mode masked by it;
-#            single file "0NNN": exactly it); extra target files (package defaults) are allowed;
-#            every count of the item (users, mailboxes, messages, IMAP login, voicemail per box,
-#            line sets, ignoreip entries) is equal.
-# Known limits (docs/migration/known-limits.md) are expected differences, never a FAIL, and only
-# where the limit applies; each is printed as "  known L<n>: ..." and named in the verdict line:
-#   L5  mail-cyrus-domain: content of a quota file (quota/...) when the source and target
-#       families differ (another Cyrus version writes another quota format)
-#   L7  mariadb tlaniapbx_settings (issabelpbx_settings on the source): column description
-#       (install_amp writes the texts of the installed version)
-#   L13 mariadb asterisk.ampusers: column password_sha1 (tlania-import sets admin to the AMI/ARI
-#       secret of the target, /etc/tlania.conf amiadminpwd, as a GUI restore does)
-#   L14 mariadb asterisk.module_xml: column time (when the module list was cached)
-#   FX34 mariadb asterisk.admin: the row need_reload (snapshot.sh "@need_reload"): the import's
-#       dialplan step applies the configuration and clears it (fixes.md FX-34); other admin rows
-#       stay compared through the column sums, which leave that row out
-# Output: detail lines ("  - " difference, "  note: " information) followed by one line
-# "PASS|FAIL|SKIP <item>: ..." per item, and a closing "compare: ..." line.
-# Exit: 0 no FAIL; 1 at least one FAIL; 2 usage error.
+# Los snapshots vienen de snapshot.sh (SRC: --side source; DST: --side target). Reglas por manejador:
+#   copiar   se compara (abajo); regenerar e informar: SKIP con el motivo.
+#   mariadb  toda tabla de origen existe en el destino (tras el renombre), mismo conteo de filas
+#            (tablas vivas asteriskcdrdb.cdr, asteriskcdrdb.cel, asterisk.queue_log: destino >=),
+#            mismo COUNT:SUM(CRC32) de cada columna que las sentencias no escriben.
+#   sqlite   integridad ok; mismas filas y resúmenes de columnas salvo las columnas que las sentencias
+#            escriben; menu.db/menu y acl.db/acl_resource: todo id de origen está en el destino o
+#            nombrado en --removed; las tablas de permisos los siguen y solo se reportan.
+#   astdb    las mismas llaves con los mismos valores (familias volátiles exceptuadas, véase ASTDB_VOLATILE).
+#   files    todo archivo de origen existe en el destino con el mismo contenido, el propietario del
+#            mapa de rutas y el modo del mapa de rutas (árbol "0DDD/0FFF": modo de origen enmascarado por él;
+#            archivo único "0NNN": exactamente ese); se permiten archivos extra en el destino (valores por omisión de paquetes);
+#            todo conteo del elemento (usuarios, buzones, mensajes, inicio de sesión IMAP, buzón de voz por
+#            casilla, conjuntos de líneas, entradas ignoreip) es igual.
+# Los límites conocidos (docs/migration/known-limits.md) son diferencias esperadas, nunca un FAIL, y solo
+# donde el límite aplica; cada uno se imprime como "  known L<n>: ..." y se nombra en la línea de veredicto:
+#   L5  mail-cyrus-domain: contenido de un archivo de cuota (quota/...) cuando las familias de origen y destino
+#       difieren (otra versión de Cyrus escribe otro formato de cuota)
+#   L7  mariadb tlaniapbx_settings (issabelpbx_settings en el origen): columna description
+#       (install_amp escribe los textos de la versión instalada)
+#   L13 mariadb asterisk.ampusers: columna password_sha1 (tlania-import fija admin al secreto
+#       AMI/ARI del destino, /etc/tlania.conf amiadminpwd, como lo hace una restauración por la GUI)
+#   L14 mariadb asterisk.module_xml: columna time (cuándo se almacenó en caché la lista de módulos)
+#   FX34 mariadb asterisk.admin: la fila need_reload (snapshot.sh "@need_reload"): el paso de
+#       dialplan de la importación aplica la configuración y la limpia; las demás filas de admin
+#       se siguen comparando mediante las sumas de columnas, que dejan fuera esa fila
+# Salida: líneas de detalle ("  - " diferencia, "  note: " información) seguidas de una línea
+# "PASS|FAIL|SKIP <item>: ..." por elemento, y una línea final "compare: ...".
+# Exit: 0 sin FAIL; 1 al menos un FAIL; 2 error de uso.
 set -u
 LC_ALL=C; export LC_ALL
 here=$(cd "$(dirname "$0")/../.." && pwd)
 map=${TLANIA_PATH_MAP:-$here/docs/migration/path-map.tsv}
 stm=${TLANIA_STATEMENTS:-$(dirname "$here")/tlania-framework/additionals/usr/share/tlania/migration/statements.tsv}
 removed="" exact=0
-# menu ids / ACL resource names renamed by the D18 statements (statements.tsv Q2a, Q2d)
+# ids de menú / nombres de recursos ACL renombrados por las sentencias de nombres (statements.tsv Q2a, Q2d)
 KEY_RENAMES='_issabelutils=_tlaniautils _issabelpanel=_tlaniapanel'
-# astdb families that change while the PBX runs (registrations); not part of the migrated data
+# familias astdb que cambian mientras la PBX funciona (registros); no son parte de los datos migrados
 ASTDB_VOLATILE=${ASTDB_VOLATILE:-'^/(registrar|SIP/Registry|IAX/Registry)/'}
 
 usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
@@ -80,7 +80,7 @@ if [ ! -r "$stm" ]; then
 fi
 [ -z "$removed" ] || [ -r "$removed" ] || { echo "compare.sh: --removed file not readable" >&2; exit 2; }
 
-# ---------------------------------------------------------------- exact (rollback) ---------
+# ---------------------------------------------------------------- exacto (rollback) ---------
 if [ "$exact" = 1 ]; then
     fails=0 passes=0
     for f in mariadb sqlite keys astdb files counts; do
@@ -105,7 +105,7 @@ if [ "$exact" = 1 ]; then
     [ "$fails" = 0 ]; exit $?
 fi
 
-# ---------------------------------------------------------------- source vs target --------
+# ---------------------------------------------------------------- origen vs destino --------
 # shellcheck disable=SC2016  # awk program
 prog='
 function oct(s,   i, n) { n = 0; for (i = 1; i <= length(s); i++) n = n * 8 + substr(s, i, 1); return n }
@@ -277,7 +277,7 @@ END {
 }'
 no_sm=0
 [ -s "$S/mariadb.tsv" ] || no_sm=1
-# regular expressions go through the environment: awk -v would process their backslashes
+# las expresiones regulares pasan por el entorno: awk -v procesaría sus barras invertidas
 VOL=$ASTDB_VOLATILE awk -F'\t' -v no_sm="$no_sm" -v keyrenames="$KEY_RENAMES" "$prog" \
     part=map "$map" part=st "$stm" part=rm "${removed:-/dev/null}" part=smeta "$S/meta.tsv" part=dmeta "$D/meta.tsv" \
     part=sm "$S/mariadb.tsv" part=dm "$D/mariadb.tsv" part=ss "$S/sqlite.tsv" part=ds "$D/sqlite.tsv" \
