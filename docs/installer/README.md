@@ -28,7 +28,7 @@ todo árbol de trabajo.
   (laboratorio Proxmox) instalan la ISO con un medio de respuestas y ejecutan las verificaciones y
   baterías en el invitado.
 
-## Files
+## Archivos
 
 | Ruta | Qué es |
 |---|---|
@@ -54,7 +54,7 @@ todo árbol de trabajo.
 | `iso/fetch-ovmf.sh` | OVMF de Debian para las pruebas con QEMU (con y sin Secure Boot, con las llaves de Microsoft inscritas) |
 | `iso/lib/guest-checks.sh` | verificaciones que se ejecutan como root en un invitado instalado después del primer arranque; termina con `RESUMEN: PASS=n FAIL=m` |
 | `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | adaptadores para que las baterías de la interfaz gráfica y la batería del servidor real se ejecuten contra un invitado |
-| `iso/tests/*.sh` | pruebas de la construcción; véase [Test](#test) |
+| `iso/tests/*.sh` | pruebas de la construcción; véase [Pruebas](#pruebas) |
 | `iso/deb13/` | registro de un estudio previo de la ISO; no se usa para construir |
 | `lab/iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba |
 | `lab/qemu-iso-install.sh` | instalación desatendida en QEMU/KVM local, primer arranque, verificaciones y etapas opcionales |
@@ -347,7 +347,7 @@ escribe un medio de prueba.
 borra y se instala sin hacer preguntas. Limite esos medios a invitados de prueba desechables o a un
 destino aislado.
 
-## Test
+## Pruebas
 
 No existe un `test-install.sh`: su función la cumplen `lab/qemu-iso-install.sh` (QEMU/KVM local) y, para la fila de laboratorio, `lab/pve-iso-install.sh`. Cada línea de comandos siguiente es la sinopsis que imprime el `--help` del script,
 excepto `netinstall/tests/test-netinstall.sh`, cuyo uso es el comentario de su encabezado (responde

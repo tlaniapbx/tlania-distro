@@ -7,11 +7,11 @@
 # installer_docs_test.sh: the file tables of docs/installer/README.md match the tree (T17.6).
 #   bash tests/install/installer_docs_test.sh [README]
 # README defaults to docs/installer/README.md; paths are resolved against the repository root.
-# 1. every repository path named in the first column of the "## Files" table and of the test
-#    table under "## Test" exists (an entry ending in "/" must be a directory; an entry with
+# 1. every repository path named in the first column of the "## Archivos" table and of the test
+#    table under "## Pruebas" exists (an entry ending in "/" must be a directory; an entry with
 #    "*" must match at least one file);
 # 2. when the tree is a git checkout, every tracked file under iso/, netinstall/ and
-#    tests/install/ is covered by a "## Files" entry (the same path, a directory entry above
+#    tests/install/ is covered by a "## Archivos" entry (the same path, a directory entry above
 #    it, or a glob that matches it). A REUSE sidecar (<file>.license, the license of a file that
 #    cannot carry a header) is not an installer input: it is covered by the entry of the tracked
 #    file it stands beside, and an orphan sidecar is reported.
@@ -36,10 +36,10 @@ section_entries() { # SECTION_TITLE
         }' "$readme"
 }
 
-mapfile -t files < <(section_entries Files)
-mapfile -t tests < <(section_entries Test)
-[ "${#files[@]}" -gt 0 ] && ok "the Files table names ${#files[@]} paths" ||
-    bad "no paths found in the Files table of $readme"
+mapfile -t files < <(section_entries Archivos)
+mapfile -t tests < <(section_entries Pruebas)
+[ "${#files[@]}" -gt 0 ] && ok "the Archivos table names ${#files[@]} paths" ||
+    bad "no paths found in the Archivos table of $readme"
 
 for e in "${files[@]}" "${tests[@]}"; do
     case "$e" in
@@ -76,9 +76,9 @@ if git -C "$d" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
                 if [ -z "${is_tracked[${f%.license}]:-}" ]; then
                     bad "$f is a license sidecar without the file it licenses"
                 elif ! covered "${f%.license}"; then
-                    bad "$f is in the tree but neither it nor ${f%.license} is in the Files table"
+                    bad "$f is in the tree but neither it nor ${f%.license} is in the Archivos table"
                 fi ;;
-            *) bad "$f is in the tree but not in the Files table" ;;
+            *) bad "$f is in the tree but not in the Archivos table" ;;
         esac
     done
     ok "coverage checked over $n tracked files under iso/ netinstall/ tests/install/ ($sidecars license sidecars follow their file)"
