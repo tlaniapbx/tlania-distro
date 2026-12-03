@@ -1,0 +1,59 @@
+{
+  "id": "04-configuracion-pbx",
+  "area": "web",
+  "title": "Configuración PBX",
+  "image": "web/04-configuracion-pbx.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 6,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "#button_reload",
+      "label": "Aplicar cambios",
+      "box": [
+        155,
+        285,
+        176,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#mainnavbar",
+      "label": "Menú interno de la PBX",
+      "box": [
+        322,
+        283,
+        1014,
+        58
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "h2",
+      "label": "Elemento abierto",
+      "box": [
+        116,
+        355,
+        984,
+        32
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "nav.rnav",
+      "label": "Lista de elementos creados",
+      "box": [
+        988,
+        347,
+        275,
+        200
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "frame_goto": "/admin/config.php?display=extensions&extdisplay=101"
+}

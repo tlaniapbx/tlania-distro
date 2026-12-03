@@ -44,6 +44,13 @@ proyecto Debian.
 
 No hay página 5: los números se conservan para que los enlaces no cambien.
 
+## Guía de capacitación
+
+Para quien administra la central sin ser técnico hay una guía aparte, paso a paso y con una
+imagen por pantalla, que empieza en la instalación y explica cada opción de la PBX: la
+[Guía de capacitación](../capacitacion/README.md), también en PDF
+([`Tlania-capacitacion.pdf`](../capacitacion/Tlania-capacitacion.pdf)).
+
 ## Guía ilustrada de la interfaz web
 
 Recorrido por cada pantalla de la interfaz web, con una imagen por pantalla. En las imágenes, los

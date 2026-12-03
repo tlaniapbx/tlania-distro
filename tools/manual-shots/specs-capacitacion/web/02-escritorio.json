@@ -1,0 +1,36 @@
+{
+ "id": "02-escritorio",
+ "area": "web",
+ "title": "Escritorio",
+ "url": "/index.php?menu=sysdash",
+ "wait": {
+  "selector": "#applet_grid"
+ },
+ "boxes": [
+  {
+   "selector": "a.tl-nav__brand",
+   "label": "Logotipo: vuelve al inicio"
+  },
+  {
+   "selector": "nav.tl-nav__nav",
+   "label": "Menú principal"
+  },
+  {
+   "selector": ".tl-pill--search",
+   "label": "Buscar módulo"
+  },
+  {
+   "selector": "a.tl-theme-toggle",
+   "label": "Tema claro u oscuro"
+  },
+  {
+   "selector": "#header_registration_info",
+   "label": "Menú del usuario"
+  },
+  {
+   "selector": "#applet_grid",
+   "label": "Paneles del escritorio"
+  }
+ ],
+ "full_page": true
+}

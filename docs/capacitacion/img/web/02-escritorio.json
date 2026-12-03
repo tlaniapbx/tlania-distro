@@ -1,0 +1,80 @@
+{
+  "id": "02-escritorio",
+  "area": "web",
+  "title": "Escritorio",
+  "image": "web/02-escritorio.png",
+  "size": [
+    1366,
+    2361
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "a.tl-nav__brand",
+      "label": "Logotipo: vuelve al inicio",
+      "box": [
+        55,
+        16,
+        140,
+        34
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "nav.tl-nav__nav",
+      "label": "Menú principal",
+      "box": [
+        337,
+        14,
+        750,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "selector": ".tl-pill--search",
+      "label": "Buscar módulo",
+      "box": [
+        1097,
+        16,
+        36,
+        36
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "a.tl-theme-toggle",
+      "label": "Tema claro u oscuro",
+      "box": [
+        1145,
+        16,
+        34,
+        34
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#header_registration_info",
+      "label": "Menú del usuario",
+      "box": [
+        1189,
+        16,
+        36,
+        34
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#applet_grid",
+      "label": "Paneles del escritorio",
+      "box": [
+        190,
+        961,
+        982,
+        976
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash"
+}
