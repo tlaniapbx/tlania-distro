@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# act_release_test.sh: static checks of repo/act-release.py, the local stand-in for a dry run of
-# .github/workflows/release.yml (T16.3). No docker, no network: python3 with PyYAML.
+# act_release_test.sh: verificaciones estáticas de repo/act-release.py, el sustituto local de una ejecución de prueba de
+# .github/workflows/release.yml. Sin docker, sin red: python3 con PyYAML.
 #   bash repo/tests/act_release_test.sh
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,7 +22,7 @@ trap 'rm -rf "$W"' EXIT
 # shellcheck disable=SC2120  # extra flags are optional; most calls pass none
 plan() { python3 "$act" --plan --tag v0 --artifacts "$W/none" --work "$W/work" --log "$W/log" "$@"; }
 
-# the real workflow: every construct known, exactly the one network step substituted
+# el workflow real: toda construcción conocida, exactamente el único paso de red sustituido
 # shellcheck disable=SC2119  # plan takes no script arguments
 if plan > "$W/plan" 2> "$W/plan.err"; then ok "--plan of release.yml exits 0"
 else bad "--plan of release.yml exits 0"; cat "$W/plan.err"; fi
@@ -36,7 +36,7 @@ check "the key-handling steps run as written in the job container" \
 check "the clean-container check runs on the host (docker shim)" grep -qP '^verify\t\d+\tRUN on host\t' "$W/plan"
 nrun=$(grep -c $'\tRUN ' "$W/plan")
 nwf=$(grep -cE '^\s+run: ' "$wf")
-# run: steps of the deploy job (skipped in a dry run)
+# pasos run: del job de despliegue (se omiten en una ejecución de prueba)
 ndep=$(awk '/^  [A-Za-z0-9_-]+:[ ]*$/ {job = $1} job == "deploy:" && /^\s+run: / {n++} END {print n + 0}' "$wf")
 if [ "$nrun" = $((nwf - 1 - ndep)) ]; then ok "every other run: step of the jobs that run is run ($nrun of $nwf, $ndep in deploy)"
 else bad "every other run: step of the jobs that run is run ($nrun, workflow has $nwf, $ndep in deploy)"; fi
@@ -44,7 +44,7 @@ else bad "every other run: step of the jobs that run is run ($nrun, workflow has
 check "--plan with --first-release true and a tag ref exits 0 (inputs.first_release, github.ref)" \
     plan --first-release true --ref refs/tags/v0.1.0-alpha.1
 
-# refusals
+# rechazos
 refuse "--dry-run false is refused (the deploy job never runs here)" plan --dry-run false
 refuse "--first-release takes only true or false" plan --first-release yes
 refuse "a work directory inside the worktree is refused" \

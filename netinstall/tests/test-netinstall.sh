@@ -4,71 +4,71 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC2029,SC2317  # ok/bad always return 0; guest-side $ on purpose; remote commands built here; cleanup runs from the trap
-# test-netinstall.sh: runs netinstall/tlania-netinstall.sh on a clean Debian 13 and checks the
-# result (T17.4), on one of four targets:
+# test-netinstall.sh: ejecuta netinstall/tlania-netinstall.sh en un Debian 13 limpio y verifica el
+# resultado, en uno de cuatro destinos:
 #
 #   netinstall/tests/test-netinstall.sh --debs DIR [--target docker|qemu|ssh|lxc] [options]
 #
-#   --debs DIR       a flat directory with the Tlania .deb files of one build (the T15.5 seam set)
-#   --dir WORK       work directory (default ~/.cache/tlania-netinstall-test), outside the worktree
-#   --prefix NAME    prefix of every container, network, image tag and guest name (default tlania-netinst)
-#   --keep           leave the installed target running at the end
-#   --target T       docker (default): a throwaway systemd container from debian:13, plus the
-#                      three failure cases;
-#                    qemu: a local KVM guest, overlay of a Debian 13 base installed by the
-#                      official netinst's own kernel and initrd with a test-only preseed served
-#                      by this machine (url=), see --netinst;
-#                    ssh: an existing clean Debian 13 reachable as root@--host (a lab VM made by
-#                      lab/pve-create-vm.sh, reverted to its snapshot "clean");
-#                    lxc: a privileged Debian 13 CT created in the Proxmox lab with
-#                      tests/deb/lxc-seam.sh create --vmid (destroyed at the end unless --keep)
-#   --netinst ISO    qemu: the unmodified official Debian 13 netinst, next to its SHA512SUMS and
-#                    SHA512SUMS.sign; without it they are downloaded into WORK/qemu/dl from
-#                    NETINST_URL (default https://cdimage.debian.org/debian-cd/13.8.0/amd64/iso-cd;
-#                    an ISO already in WORK/qemu/dl is reused). The signature must verify with the
-#                    pinned Debian CD key and the ISO with the signed sha512 (iso/lib/iso-build.sh
-#                    verify_netinst). The base WORK/qemu/base.qcow2 is installed once: QEMU boots
-#                    install.amd/vmlinuz + initrd.gz of the ISO with -kernel/-initrd and
-#                    "auto=true priority=critical url=http://10.0.2.2:PORT/preseed.cfg" (its md5
-#                    pinned by preseed/url/checksum), the ISO attached as the installer's CD and
-#                    -no-reboot (QEMU exits at the installer's reboot); WORK/qemu/base.method
-#                    records how a base was made, and only a base made this way is reused
-#   --snapshot S     qemu: the snapshot.debian.org timestamp every Debian package of the base
-#                    install comes from (mirror and security archive, netinstall/tests/lib/
-#                    qemu-preseed.sh); default the rc pin TLANIA_DEBIAN_SNAPSHOT of
-#                    iso/lib/iso-build.sh; "live" uses deb.debian.org. The stamp is part of
-#                    base.method: a base made from another stamp is rebuilt
-#   --cd-keyring F   qemu: keyring with the Debian CD signing key (default WORK/qemu/debian-cd-key.gpg,
-#                    exported once from the debian-keyring package, which apt verifies)
-#   --host ADDR      ssh: the guest address
-#   --vmid N         lxc: the CT id (200-249, the lab rule)
-#   --serve-ip IP    ssh/lxc: the address of this machine on the lab network; the test tree is
-#                    served at http://IP:PORT (qemu: 127.0.0.1, seen by the guest as 10.0.2.2)
-#   --port PORT      HTTP port of the test tree (default 18174)
+#   --debs DIR       un directorio plano con los archivos .deb de Tlania de una compilación (el conjunto del seam)
+#   --dir WORK       directorio de trabajo (por omisión ~/.cache/tlania-netinstall-test), fuera del worktree
+#   --prefix NAME    prefijo de cada contenedor, red, etiqueta de imagen y nombre de invitado (por omisión tlania-netinst)
+#   --keep           deja el destino instalado en ejecución al final
+#   --target T       docker (por omisión): un contenedor systemd desechable de debian:13, más los
+#                      tres casos de fallo;
+#                    qemu: un invitado KVM local, overlay de una base Debian 13 instalada con el
+#                      kernel e initrd propios de la netinst oficial con un preseed solo de prueba servido
+#                      por esta máquina (url=), véase --netinst;
+#                    ssh: un Debian 13 limpio existente alcanzable como root@--host (una VM de laboratorio creada por
+#                      lab/pve-create-vm.sh, revertida a su snapshot "clean");
+#                    lxc: un CT Debian 13 privilegiado creado en el laboratorio Proxmox con
+#                      tests/deb/lxc-seam.sh create --vmid (destruido al final salvo con --keep)
+#   --netinst ISO    qemu: la netinst oficial de Debian 13 sin modificar, junto a su SHA512SUMS y
+#                    SHA512SUMS.sign; sin ella se descargan en WORK/qemu/dl desde
+#                    NETINST_URL (por omisión https://cdimage.debian.org/debian-cd/13.8.0/amd64/iso-cd;
+#                    una ISO que ya esté en WORK/qemu/dl se reutiliza). La firma debe verificar con la
+#                    llave fijada de Debian CD y la ISO con el sha512 firmado (verify_netinst de
+#                    iso/lib/iso-build.sh). La base WORK/qemu/base.qcow2 se instala una vez: QEMU arranca
+#                    install.amd/vmlinuz + initrd.gz de la ISO con -kernel/-initrd y
+#                    "auto=true priority=critical url=http://10.0.2.2:PORT/preseed.cfg" (su md5
+#                    fijado por preseed/url/checksum), la ISO conectada como el CD del instalador y
+#                    -no-reboot (QEMU termina en el reinicio del instalador); WORK/qemu/base.method
+#                    registra cómo se hizo una base, y solo se reutiliza una base hecha así
+#   --snapshot S     qemu: la marca de tiempo de snapshot.debian.org de la que proviene cada paquete de Debian de la
+#                    instalación base (espejo y archivo de seguridad, netinstall/tests/lib/
+#                    qemu-preseed.sh); por omisión el pin de la rc TLANIA_DEBIAN_SNAPSHOT de
+#                    iso/lib/iso-build.sh; "live" usa deb.debian.org. La marca forma parte de
+#                    base.method: una base hecha con otra marca se reconstruye
+#   --cd-keyring F   qemu: llavero con la llave de firma de Debian CD (por omisión WORK/qemu/debian-cd-key.gpg,
+#                    exportado una vez del paquete debian-keyring, que apt verifica)
+#   --host ADDR      ssh: la dirección del invitado
+#   --vmid N         lxc: el id del CT (200-249, la regla del laboratorio)
+#   --serve-ip IP    ssh/lxc: la dirección de esta máquina en la red del laboratorio; el árbol de prueba se
+#                    sirve en http://IP:PORT (qemu: 127.0.0.1, visto por el invitado como 10.0.2.2)
+#   --port PORT      puerto HTTP del árbol de prueba (por omisión 18174)
 #
-# Environment: DOCKER (default "docker"; e.g. "sudo -n docker"), TOOLS_IMAGE (an image with gpg,
-# apt-ftparchive, dpkg-deb, python3; default tlania/ci-deb13:local), DPKG_UNSAFE_IO (a dpkg.cfg
-# file mounted into the docker target, only to speed dpkg on slow disks), TLANIA_COMPONENT_NAMES
-# (the first boot names, default iso/lists/component-names.conf), GUEST_CHECKS (default
-# iso/lib/guest-checks.sh; qemu/ssh/lxc run it after the first boot), SSH_KEY (qemu/ssh: the
-# private key whose public half is root's authorized key in the guest; default LAB_SSH_KEY of
-# $TLANIA_LAB/d13/lab-guests.env), PVE_ENV (lxc: the lab pve.env with pve_ssh),
-# QEMU_SMP/QEMU_MEM (default 4 / 6144).
+# Entorno: DOCKER (por omisión "docker"; p. ej. "sudo -n docker"), TOOLS_IMAGE (una imagen con gpg,
+# apt-ftparchive, dpkg-deb, python3; por omisión tlania/ci-deb13:local), DPKG_UNSAFE_IO (un dpkg.cfg
+# montado en el destino docker, solo para acelerar dpkg en discos lentos), TLANIA_COMPONENT_NAMES
+# (los nombres del primer arranque, por omisión iso/lists/component-names.conf), GUEST_CHECKS (por omisión
+# iso/lib/guest-checks.sh; qemu/ssh/lxc lo ejecutan tras el primer arranque), SSH_KEY (qemu/ssh: la
+# llave privada cuya mitad pública es la authorized key de root en el invitado; por omisión LAB_SSH_KEY de
+# $TLANIA_LAB/d13/lab-guests.env), PVE_ENV (lxc: el pve.env del laboratorio con pve_ssh),
+# QEMU_SMP/QEMU_MEM (por omisión 4 / 6144).
 #
-# 1. Test repository: the .deb set in an APT tree like the published one (dists/tlania-13-testing,
-#    pool/main), signed with a throwaway key generated here (InRelease + Release.gpg, SHA-512).
-#    tlania-archive-keyring is rebuilt with that key in place of the release key, so the script's
-#    real trust path (keyring .deb + sha256 + Signed-By) is exercised; nothing is trusted blindly.
-#    docker: served by python3 -m http.server in a container on a private docker network;
-#    qemu/ssh/lxc: by python3 -m http.server on this machine.
-# 2. docker only: failure cases on a clean container: repository unreachable, wrong keyring
-#    sha256, a keyring whose key did not sign the repository (the production keyring against the
-#    test tree); each must exit 1 with a message naming the cause and install no Tlania package.
-# 3. Run 1 on the clean target (timed, package count), run 2 must exit 0 and leave
-#    `dpkg-query -W` and the /etc/apt tree identical; first boot answers file, restart (= reboot),
-#    the first boot must finish with nothing pending, then tests/deb/seam.sh gui (admin login,
-#    every menu page 200, /admin/config.php without a second login); qemu/ssh/lxc also run
-#    GUEST_CHECKS (must end FAIL=0). Timings go to WORK/out/timings.txt.
+# 1. Repositorio de prueba: el conjunto de .deb en un árbol APT como el publicado (dists/tlania-13-testing,
+#    pool/main), firmado con una llave desechable generada aquí (InRelease + Release.gpg, SHA-512).
+#    tlania-archive-keyring se reconstruye con esa llave en lugar de la llave de release, de modo que la
+#    ruta de confianza real del script (.deb del llavero + sha256 + Signed-By) se ejercita; nada se confía a ciegas.
+#    docker: servido por python3 -m http.server en un contenedor en una red docker privada;
+#    qemu/ssh/lxc: por python3 -m http.server en esta máquina.
+# 2. solo docker: casos de fallo sobre un contenedor limpio: repositorio inalcanzable, sha256 de llavero
+#    incorrecto, un llavero cuya llave no firmó el repositorio (el llavero de producción contra el
+#    árbol de prueba); cada uno debe salir con 1 con un mensaje que nombre la causa y no instalar ningún paquete de Tlania.
+# 3. Ejecución 1 sobre el destino limpio (cronometrada, cuenta de paquetes), la ejecución 2 debe salir con 0 y dejar
+#    `dpkg-query -W` y el árbol /etc/apt idénticos; archivo de respuestas del primer arranque, reinicio (= reboot),
+#    el primer arranque debe terminar sin nada pendiente, luego tests/deb/seam.sh gui (inicio de sesión de administrador,
+#    cada página de menú 200, /admin/config.php sin un segundo inicio de sesión); qemu/ssh/lxc también ejecutan
+#    GUEST_CHECKS (debe terminar con FAIL=0). Los tiempos van a WORK/out/timings.txt.
 set -uo pipefail
 here=$(dirname "$(readlink -f "$0")")
 distro=$(dirname "$(dirname "$here")")
@@ -110,7 +110,7 @@ IMG=$prefix/deb13-systemd:local
 NET=$prefix-net HTTP=$prefix-http SUITE=tlania-13-testing
 mkdir -p "$work"; work=$(readlink -f "$work"); out=$work/out
 rm -rf "$out" "$work/www"; mkdir -p "$out" "$work/www"
-# guest checks: a snapshot taken now (the file may be edited while a long run goes on)
+# guest checks: un snapshot tomado ahora (el archivo puede editarse mientras sigue una ejecución larga)
 gchecks=${GUEST_CHECKS:-$distro/iso/lib/guest-checks.sh}
 [ "$target" = docker ] || cp "$gchecks" "$out/guest-checks.sh" || { echo "test-netinstall: GUEST_CHECKS $gchecks missing" >&2; exit 2; }
 pass=0 fail=0
@@ -135,7 +135,7 @@ cleanup() {
 trap cleanup EXIT
 finish() { log "tests: pass=$pass fail=$fail"; [ "$fail" = 0 ]; exit $?; }
 
-# ------------------------------------------------------------------ guest access (qemu/ssh/lxc)
+# ------------------------------------------------------------------ acceso al invitado (qemu/ssh/lxc)
 QDIR=$work/qemu SSHP=22
 [ "$target" = qemu ] && host=127.0.0.1 SSHP=$((port + 1))
 if [ "$target" = qemu ] || [ "$target" = ssh ]; then
@@ -154,7 +154,7 @@ rssh() {
     ssh -i "$SSH_KEY" -F none -p "$SSHP" -o UserKnownHostsFile="$work/known_hosts" -o StrictHostKeyChecking=no \
         -o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=30 -o ServerAliveCountMax=20 -o LogLevel=ERROR "root@$host" "$@"
 }
-gx() { # NAME CMD...: run CMD (argv) on the target as root
+gx() { # NAME CMD...: ejecuta CMD (argv) en el destino como root
     local n=$1 q; shift
     case $target in
         docker) $D exec -e TMPDIR=/var/tmp/vt "$n" "$@" ;;
@@ -173,7 +173,7 @@ wait_ssh() { # SECONDS
     local w=0
     until rssh true 2> /dev/null; do [ $w -lt "$1" ] || return 1; sleep 5; w=$((w + 5)); done
 }
-qemu_run() { # DISK [extra args]: KVM guest, UEFI, virtio-scsi disk = /dev/sda, user network
+qemu_run() { # DISK [extra args]: invitado KVM, UEFI, disco virtio-scsi = /dev/sda, red de usuario
     local d=$1; shift
     qemu-system-x86_64 -name "$prefix" -machine q35,accel=kvm -cpu host -smp "${QEMU_SMP:-4}" -m "${QEMU_MEM:-6144}" \
         -display none -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
@@ -181,7 +181,7 @@ qemu_run() { # DISK [extra args]: KVM guest, UEFI, virtio-scsi disk = /dev/sda, 
         -drive "file=$d,if=none,id=hd,format=qcow2,cache=unsafe,discard=unmap" -device scsi-hd,drive=hd,bootindex=1 \
         -device virtio-net-pci,netdev=n0 "$@"
 }
-qemu_stop() { # QEMU deletes its pidfile when it exits: read the pid once
+qemu_stop() { # QEMU elimina su pidfile al terminar: se lee el pid una sola vez
     local pid
     pid=$(cat "$QDIR/run.pid" 2> /dev/null) && kill -0 "$pid" 2> /dev/null || { rm -f "$QDIR/run.qcow2"; return 0; }
     rssh 'systemctl poweroff' > /dev/null 2>&1
@@ -189,7 +189,7 @@ qemu_stop() { # QEMU deletes its pidfile when it exits: read the pid once
     kill "$pid" 2> /dev/null; rm -f "$QDIR/run.pid" "$QDIR/run.qcow2"
 }
 boot_id() { gx "$S" cat /proc/sys/kernel/random/boot_id 2> /dev/null; }
-reboot_target() { # waits for a new boot id; NAME
+reboot_target() { # espera un nuevo id de arranque; NAME
     local b w=0 n
     b=$(boot_id)
     case $target in
@@ -208,7 +208,7 @@ isolib=$distro/iso/lib/iso-build.sh
 . "$here/lib/qemu-preseed.sh"
 [ -n "$snapshot" ] || snapshot=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$isolib")
 BASE_METHOD="netinst-kernel-initrd-url-preseed;snapshot=$snapshot"
-qemu_base() { # the unmodified netinst booted by its own kernel and initrd, preseed over HTTP (url=)
+qemu_base() { # la netinst sin modificar arrancada con su propio kernel e initrd, preseed por HTTP (url=)
     local dl iso sums keys www pk md5 hpid tb rc
     tb=$(date +%s)
     if [ -n "$netinst" ]; then
@@ -235,7 +235,7 @@ qemu_base() { # the unmodified netinst booted by its own kernel and initrd, pres
             chown '"$(id -u):$(id -g)"' /k/'"${keys##*/}" > "$QDIR/cd-key.log" 2>&1 && [ -s "$keys" ] \
             || { bad "Debian CD key (see cd-key.log)"; return 1; }
     fi
-    # verify_netinst: VALIDSIG by the pinned Debian CD key first, then the ISO's signed sha512
+    # verify_netinst: primero VALIDSIG con la llave fijada de Debian CD, luego el sha512 firmado de la ISO
     bash -c '. "$1"; verify_netinst "$2" "$DEBIAN_CD_FPR" "$3" "$3.sign" "$4"' _ "$isolib" "$keys" "$sums" "$iso" > "$QDIR/verify.log" 2>&1 \
         && ok "$(tail -n 1 "$QDIR/verify.log" | sed 's/^build-iso: //')" || { bad "netinst verification: $(tail -n 1 "$QDIR/verify.log")"; return 1; }
     rm -rf "${QDIR:?}/boot"; mkdir -p "$QDIR/boot"
@@ -243,8 +243,8 @@ qemu_base() { # the unmodified netinst booted by its own kernel and initrd, pres
     else xorriso -osirrox on -indev "$iso" -extract /install.amd "$QDIR/boot/install.amd" 2> /dev/null; fi
     [ -s "$QDIR/boot/install.amd/vmlinuz" ] && [ -s "$QDIR/boot/install.amd/initrd.gz" ] \
         || { bad "extract install.amd/vmlinuz, initrd.gz from ${iso##*/} (bsdtar or xorriso)"; return 1; }
-    # test-only preseed: the lab one (lab/preseed) with a throwaway root password, the late
-    # command fetching root's SSH key and lab-late.sh from this server instead of the initrd
+    # preseed solo de prueba: el de laboratorio (lab/preseed) con una contraseña de root desechable, el late
+    # command descarga la llave SSH de root y lab-late.sh desde este servidor en lugar del initrd
     www=$QDIR/preseed-www; rm -rf "$www"; mkdir -p "$www"
     pk=$(ssh-keygen -y -f "$SSH_KEY") || { bad "public half of SSH_KEY"; return 1; }
     printf '%s\n' "$pk" > "$www/authorized_keys"
@@ -262,7 +262,7 @@ qemu_base() { # the unmodified netinst booted by its own kernel and initrd, pres
     log "QEMU base: unattended Debian 13 install, ${iso##*/} kernel+initrd, url=$src/preseed.cfg, Debian archive snapshot=$snapshot (once; QEMU exits at the installer's reboot)"
     cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$QDIR/vars.fd"
     rm -f "$QDIR/base.part.qcow2"; qemu-img create -q -f qcow2 "$QDIR/base.part.qcow2" 24G
-    # hostname/domain on the command line: with url= netcfg asks them before the preseed is read
+    # nombre de host/dominio en la línea de comandos: con url= netcfg los pregunta antes de leer el preseed
     qemu_run "$QDIR/base.part.qcow2" -no-reboot -serial "file:$QDIR/base-console.log" \
         -kernel "$QDIR/boot/install.amd/vmlinuz" -initrd "$QDIR/boot/install.amd/initrd.gz" \
         -append "auto=true priority=critical url=$src/preseed.cfg preseed/url/checksum=$md5 hostname=tlania-lab domain= console=ttyS0,115200n8 --- quiet" \
@@ -272,21 +272,21 @@ qemu_base() { # the unmodified netinst booted by its own kernel and initrd, pres
     [ $rc = 0 ] || { bad "QEMU base install exit $rc (see base-qemu.log)"; return 1; }
     grep -q 'GET /lab-late.sh' "$QDIR/preseed-httpd.log" || { bad "the installer never ran the late command (see base-console.log)"; return 1; }
     mv "$QDIR/base.part.qcow2" "$QDIR/base.qcow2"; cp "$QDIR/vars.fd" "$QDIR/base-vars.fd"
-    rm -f "$work/known_hosts" # a new base has new host keys
+    rm -f "$work/known_hosts" # una base nueva tiene llaves de host nuevas
     printf '%s %s %s\n' "$BASE_METHOD" "${iso##*/}" "$(sha512sum < "$iso" | cut -d' ' -f1)" > "$QDIR/base.method"
     ok "QEMU base installed in $(( $(date +%s) - tb ))s ($(grep -c 'GET /' "$QDIR/preseed-httpd.log") files served: $(grep -o 'GET /[^ ]*' "$QDIR/preseed-httpd.log" | cut -c5- | sort -u | xargs))"
     timing "base-install $(( $(date +%s) - tb ))s"
 }
 if [ "$target" = qemu ]; then
     mkdir -p "$QDIR"
-    # a base made another way (the former lab preseed ISO) is not reused
+    # una base hecha de otra manera (la antigua ISO de preseed del laboratorio) no se reutiliza
     read -r m _ 2> /dev/null < "$QDIR/base.method" || m=''
     [ -f "$QDIR/base.qcow2" ] && [ "$m" != "$BASE_METHOD" ] && { log "QEMU base without base.method $BASE_METHOD: rebuilt"; rm -f "$QDIR/base.qcow2"; }
     if [ -f "$QDIR/base.qcow2" ]; then log "QEMU base reused: $(cat "$QDIR/base.method")"
     else qemu_base || finish; fi
 fi
 
-# ------------------------------------------------------------------ images
+# ------------------------------------------------------------------ imágenes
 [ "$target" = docker ] && {
 log "image $IMG: debian:13 + systemd as PID 1, nothing else (no policy-rc.d, as on a real system)"
 mkdir -p "$work/img"
@@ -301,7 +301,7 @@ EOF
 $D build -q -t "$IMG" "$work/img" > "$out/image.log" 2>&1 || { bad "image build (see image.log)"; finish; }
 }
 
-# ------------------------------------------------------------------ 1. signed test repository
+# ------------------------------------------------------------------ 1. repositorio de prueba firmado
 log "test repository from $debs"
 $D run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$debs:/debs:ro" -v "$work/www:/w" "$TOOLS" bash -euc '
     export GNUPGHOME=$(mktemp -d)
@@ -347,7 +347,7 @@ else
 fi
 KURL=$REPO/pool/main/$kname
 
-start() { # NAME: a clean systemd container on the test network, systemd up
+start() { # NAME: un contenedor systemd limpio en la red de prueba, systemd activo
     local n=$1 s=''
     $D rm -f "$n" > /dev/null 2>&1
     local extra=()
@@ -373,7 +373,7 @@ fail_case() { # NAME EXPECTED-REGEX -- options
     else bad "$name: exit $rc, output: $(tail -n 3 <<< "$o")"; fi
 }
 
-# ------------------------------------------------------------------ 2. failure cases
+# ------------------------------------------------------------------ 2. casos de fallo
 if [ "$target" = docker ]; then
 log "failure cases on a clean container"
 start "$prefix-fail" || { bad "failure container"; finish; }
@@ -389,13 +389,13 @@ fail_case "keyring of another key" 'apt-get update failed .*(NO_PUBKEY|signature
 o=$(gx "$prefix-fail" dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'tlania*' 2> /dev/null | awk '$1 == "ii" {print $2}' | xargs)
 [ "$o" = tlania-archive-keyring ] && ok "keyring of another key: only the (verified) keyring package installed, no tlania-release/tlania" \
     || bad "keyring of another key: installed: '$o'"
-# Debian's own debian-archive-*.asc live in trusted.gpg.d; nothing of Tlania may
+# los debian-archive-*.asc propios de Debian viven en trusted.gpg.d; nada de Tlania puede
 gx "$prefix-fail" sh -c 'ls /etc/apt/trusted.gpg.d/ 2>/dev/null | grep -i tlania; grep -rl "trusted=yes" /etc/apt 2>/dev/null' > "$out/fail-trust.txt"
 [ -s "$out/fail-trust.txt" ] && bad "Tlania key in trusted.gpg.d / trusted=yes: $(xargs < "$out/fail-trust.txt")" || ok "no Tlania key in trusted.gpg.d, no trusted=yes"
 $D rm -f "$prefix-fail" > /dev/null 2>&1
 fi
 
-# ------------------------------------------------------------------ 3. run 1, run 2
+# ------------------------------------------------------------------ 3. ejecución 1, ejecución 2
 S=$prefix-sys
 case $target in
     docker) start "$S" || { bad "target container"; finish; } ;;
@@ -405,7 +405,7 @@ case $target in
         qemu_run "$QDIR/run.qcow2" -daemonize -pidfile "$QDIR/run.pid" -serial "file:$out/console.log" \
             -netdev "user,id=n0,hostfwd=tcp:127.0.0.1:$SSHP-:22" > "$out/qemu.log" 2>&1 || { bad "QEMU guest start"; finish; }
         wait_ssh 300 || { bad "QEMU guest: no ssh"; finish; }
-        # every enabled Debian source of the base is at the snapshot (d-i's apt-setup wrote them)
+        # toda fuente de Debian habilitada de la base está en el snapshot (apt-setup de d-i las escribió)
         gx "$S" sh -c 'grep -hE "^deb(-src)? " /etc/apt/sources.list /etc/apt/sources.list.d/*.list 2>/dev/null; grep -hE "^URIs:" /etc/apt/sources.list.d/*.sources 2>/dev/null' > "$out/base-sources.txt"
         if [ "$snapshot" = live ]; then ok "Debian sources of the base at snapshot: none (live): $(grep -oE 'https?://[^ ]+' "$out/base-sources.txt" | sort -u | xargs)"
         elif [ -s "$out/base-sources.txt" ] && ! grep -vqE "https?://snapshot\.debian\.org/archive/debian(-security)?/$snapshot/?( |$)" "$out/base-sources.txt"; then
@@ -453,11 +453,11 @@ gx "$S" sh -c 'cat /etc/apt/sources.list.d/tlania-netinstall.sources; grep -E "^
 grep -q '^Signed-By: /usr/share/keyrings/tlania-archive-keyring.pgp$' "$out/sources.txt" && ! grep -q '^Enabled: yes' "$out/sources.txt" \
     && ok "tlania-netinstall.sources with Signed-By kept, official entries disabled" || bad "sources: $(xargs < "$out/sources.txt")"
 
-# ------------------------------------------------------------------ 4. first boot, GUI
-# tools of the GUI check (tests/deb/seam.sh gui), installed after the idempotency snapshots
+# ------------------------------------------------------------------ 4. primer arranque, GUI
+# herramientas de la verificación de GUI (tests/deb/seam.sh gui), instaladas después de los snapshots de idempotencia
 gx "$S" sh -c 'DEBIAN_FRONTEND=noninteractive apt-get install -y curl sqlite3' > "$out/test-tools.log" 2>&1 || bad "curl/sqlite3 for the GUI check"
 gx "$S" sh -c "umask 077; printf '%s=%s\n%s=%s\n' $FIRSTBOOT_KEY_DB NetinstRoot.2026 $FIRSTBOOT_KEY_ADMIN NetinstAdmin.2026 > $FIRSTBOOT_ANSWERS"
-# a container has no tty1: the first boot console goes to the journal (test-only drop-in)
+# un contenedor no tiene tty1: la consola del primer arranque va al journal (drop-in solo de prueba)
 [ "$target" = docker ] || [ "$target" = lxc ] && gx "$S" sh -c "mkdir -p /etc/systemd/system/$FIRSTBOOT_UNIT.d && printf '[Service]\nStandardInput=null\nStandardOutput=journal\nStandardError=journal\nTTYReset=no\nTTYVHangup=no\n' > /etc/systemd/system/$FIRSTBOOT_UNIT.d/test-no-tty.conf"
 log "restart (reboot) with the answers file"
 reboot_target "$S" || { bad "restart"; finish; }

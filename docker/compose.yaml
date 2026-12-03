@@ -9,37 +9,37 @@ networks:
   pbxnet:
     ipam:
       config:
-        # PBX_SUBNET/PBX_IP/SIPPTEST_IP let a second stack (another
-        # COMPOSE_PROJECT_NAME) run beside this one; keep the IPs inside the subnet.
+        # PBX_SUBNET/PBX_IP/SIPPTEST_IP permiten que una segunda pila (otro
+        # COMPOSE_PROJECT_NAME) se ejecute junto a esta; mantenga las IP dentro de la subred.
         - subnet: ${PBX_SUBNET:-172.30.0.0/24}
 
 services:
-  # Runtime container: tlania/pbx:deb13 ("make deb"); PBX_IMAGE selects another tag.
-  # The first boot loads nftables: add -f compose.security.yaml (NET_ADMIN).
+  # Contenedor de ejecución: tlania/pbx:deb13 ("make deb"); PBX_IMAGE selecciona otra etiqueta.
+  # El primer arranque carga nftables: agregue -f compose.security.yaml (NET_ADMIN).
   pbx:
     image: ${PBX_IMAGE:-tlania/pbx:deb13}
     hostname: tlania-dev
-    # systemd as PID 1
+    # systemd como PID 1
     cgroup: host
     tmpfs: [/run, /run/lock, /tmp]
     volumes:
       - /sys/fs/cgroup:/sys/fs/cgroup:rw
-      - ../..:/workspace:ro       # Tlania/ workspace repos, read-only, for porting and linting
+      - ../..:/workspace:ro       # repositorios del espacio de trabajo de Tlania/, solo lectura, para portar y analizar
     stop_signal: SIGRTMIN+3
-    # Read by asterisk.service (tlania-pbxnet-identify): the anonymous sipp
-    # identify of pjsip_custom.conf follows the network subnet.
+    # Lo lee asterisk.service (tlania-pbxnet-identify): el identify anónimo de sipp
+    # de pjsip_custom.conf sigue la subred de la red.
     environment:
       PBX_SUBNET: ${PBX_SUBNET:-172.30.0.0/24}
     networks:
       pbxnet:
         ipv4_address: ${PBX_IP:-172.30.0.10}
-    # Published on localhost only: never expose a test PBX to the network.
+    # Publicado solo en localhost: nunca exponga una PBX de prueba a la red.
     ports:
       - "127.0.0.1:${PBX_HTTP_PORT:-18080}:80"
       - "127.0.0.1:${PBX_HTTPS_PORT:-18443}:443"
       - "127.0.0.1:${PBX_SIP_PORT:-15060}:5060/udp"
-      # tlaniaPBX binds its PJSIP transport-udp to 5060 without chan_sip
-      # (Asterisk 21+, published above); 5066 only where chan_sip is loaded.
+      # tlaniaPBX enlaza su transport-udp de PJSIP al 5060 sin chan_sip
+      # (Asterisk 21+, publicado arriba); 5066 solo donde se carga chan_sip.
       - "127.0.0.1:${PBX_PJSIP_PORT:-15066}:5066/udp"
 
   sipp:
@@ -48,14 +48,14 @@ services:
       context: .
       dockerfile: sipp/Dockerfile
     profiles: ["test"]
-    # No fixed IP: back-to-back "compose run" containers would collide on it.
-    # Asterisk identifies the whole PBX_SUBNET as the sipp endpoint.
+    # Sin IP fija: contenedores "compose run" consecutivos chocarían en ella.
+    # Asterisk identifica toda la PBX_SUBNET como el endpoint sipp.
     networks: [pbxnet]
 
-  # Fixed-IP sipp for the auth/registration tests (tests/sipp/register_auth.sh):
-  # the pbx identifies SIPPTEST_IP/32 (default 172.30.0.50) with the authenticated endpoint 700
-  # (/32 beats the /24 anonymous identify by longest-prefix), so REGISTER
-  # flows are deterministic. Ephemeral sipp containers keep using other IPs.
+  # sipp con IP fija para las pruebas de autenticación/registro (tests/sipp/register_auth.sh):
+  # la pbx identifica SIPPTEST_IP/32 (por omisión 172.30.0.50) con el endpoint autenticado 700
+  # (/32 gana al identify anónimo /24 por prefijo más largo), de modo que los flujos
+  # REGISTER son deterministas. Los contenedores sipp efímeros siguen usando otras IP.
   sipptest:
     image: tlania/sipp:${SIPP_VERSION:-v3.8.0}
     profiles: ["test"]

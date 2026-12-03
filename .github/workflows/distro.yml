@@ -1,7 +1,7 @@
-# Offline CI of tlania-distro: every test suite that needs no network, no QEMU/KVM, no Docker and
-# no built ISO, plus ShellCheck (.github/ci/distro-tests.sh; skipped suites and their reasons in
-# .github/ci/distro-skip). No secret, no write permission: it only reads the checkout.
-# tests/release/distro_ci_guard_test.sh keeps it that way.
+# CI sin conexión de tlania-distro: cada suite de pruebas que no necesita red, QEMU/KVM, Docker ni
+# ISO compilada, más ShellCheck (.github/ci/distro-tests.sh; suites omitidas y sus motivos en
+# .github/ci/distro-skip). Sin secreto, sin permiso de escritura: solo lee el checkout.
+# tests/release/distro_ci_guard_test.sh lo mantiene así.
 name: distro
 
 on:
@@ -21,7 +21,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     container:
-      # same digest as release.yml and docker/deb-build/Dockerfile (debian 13.7 amd64)
+      # mismo digest que release.yml y docker/deb-build/Dockerfile (debian 13.7 amd64)
       image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
     timeout-minutes: 60
     env:

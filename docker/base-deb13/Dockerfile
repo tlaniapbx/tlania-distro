@@ -2,26 +2,26 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Tlania Debian 13 test base: debian:13 + systemd as PID 1 + the web/DB runtime
-# (apache2 as www-data, php8.4-fpm pool "tlania" as asterisk, MariaDB 11.8).
-# Every deb13 layer builds FROM this one.
-# Only packages from Debian's own archive (D23), only drop-ins (D26).
+# Base de pruebas Tlania Debian 13: debian:13 + systemd como PID 1 + el entorno de ejecución web/BD
+# (apache2 como www-data, pool php8.4-fpm "tlania" como asterisk, MariaDB 11.8).
+# Toda capa deb13 se construye FROM esta.
+# Solo paquetes del archivo propio de Debian, solo drop-ins.
 #
-# Two targets share the "runtime" stage:
-#   default (last stage)  tlania/base:deb13        dev/spike base: also carries hand-made
-#     copies of the tlania-framework drop-ins (pool, ini, apache conf) and default-ssl enabled.
+# Dos destinos comparten la etapa "runtime":
+#   default (última etapa)  tlania/base:deb13        base de desarrollo/prototipos: también lleva copias
+#     hechas a mano de los drop-ins de tlania-framework (pool, ini, conf de apache) y default-ssl habilitado.
 #     sudo docker build -t tlania/base:deb13 base-deb13
-#   --target clean        tlania/base:deb13-clean  the same stack with no file any Tlania
-#     package ships and Debian's stock sites, for .deb install/upgrade/purge lifecycle tests
-#     (a pre-existing copy of a conffile makes dpkg stop at a conffile prompt).
+#   --target clean        tlania/base:deb13-clean  la misma pila sin ningún archivo que entregue un
+#     paquete de Tlania y con los sitios originales de Debian, para pruebas de ciclo de vida de instalación/actualización/purga de .deb
+#     (una copia preexistente de un conffile hace que dpkg se detenga en una pregunta de conffile).
 #     sudo docker build --target clean -t tlania/base:deb13-clean base-deb13
 FROM docker.io/library/debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6 AS runtime
 
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 container=docker
 
-# Service starts during package installation: the official debian image already
-# ships /usr/sbin/policy-rc.d = "exit 101" (deny all). It is replaced by one
-# that denies only while there is no running systemd, see files/policy-rc.d.
+# Inicio de servicios durante la instalación de paquetes: la imagen oficial de debian ya
+# incluye /usr/sbin/policy-rc.d = "exit 101" (denegar todo). Se reemplaza por uno
+# que deniega solo mientras no hay un systemd en ejecución, véase files/policy-rc.d.
 COPY files/policy-rc.d /usr/sbin/policy-rc.d
 
 RUN chmod 755 /usr/sbin/policy-rc.d \
@@ -36,8 +36,8 @@ RUN chmod 755 /usr/sbin/policy-rc.d \
       sudo cron logrotate procps iproute2 less curl ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 
-# The asterisk account as a dynamic system user (no fixed uid: Debian policy
-# 9.2.2); bash shell and home as tlania-framework's %pre creates it.
+# La cuenta asterisk como usuario de sistema dinámico (sin uid fijo: política de Debian
+# 9.2.2); shell bash y home como los crea el %pre de tlania-framework.
 RUN groupadd -r asterisk \
  && useradd -r -g asterisk -c "Asterisk PBX" -d /var/lib/asterisk -s /bin/bash asterisk \
  && install -d -o asterisk -g asterisk -m 0755 /var/lib/asterisk /var/www/db \
@@ -47,7 +47,7 @@ RUN groupadd -r asterisk \
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]
 
-# Lifecycle-test base: services enabled as in the default target, nothing Tlania ships.
+# Base de pruebas de ciclo de vida: servicios habilitados como en el destino por omisión, nada que entregue Tlania.
 FROM runtime AS clean
 RUN systemctl enable apache2 php8.4-fpm mariadb cron \
  && systemctl mask apt-daily.timer apt-daily-upgrade.timer dpkg-db-backup.timer \
@@ -55,16 +55,16 @@ RUN systemctl enable apache2 php8.4-fpm mariadb cron \
  && systemctl set-default multi-user.target
 EXPOSE 80 443
 
-# Dev/spike base (default target, unchanged contents).
+# Base de desarrollo/prototipos (destino por omisión, contenido sin cambios).
 FROM runtime AS dev
 
-# Drop-ins only; no conffile of apache2, php8.4-fpm or mariadb-server is edited.
+# Solo drop-ins; no se edita ningún conffile de apache2, php8.4-fpm ni mariadb-server.
 COPY files/pool-tlania.conf            /etc/php/8.4/fpm/pool.d/tlania.conf
 COPY files/pool-zz-tlania-www-off.conf /etc/php/8.4/fpm/pool.d/zz-tlania-www-off.conf
 COPY files/php-tlania.ini              /etc/php/8.4/mods-available/tlania.ini
 COPY files/apache-tlania-php-fpm.conf  /etc/apache2/conf-available/tlania-php-fpm.conf
 
-# mpm_event is Debian's default MPM when mod_php is not installed.
+# mpm_event es el MPM por omisión de Debian cuando mod_php no está instalado.
 RUN phpenmod -v 8.4 tlania \
  && a2enmod -q proxy_fcgi setenvif rewrite ssl headers \
  && a2enconf -q tlania-php-fpm \

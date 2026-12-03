@@ -2,22 +2,22 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Tlania .deb build image: Debian 13 "trixie" + the Debian packaging toolchain.
-# Used to build and check the Tlania packages (dpkg-buildpackage, lintian,
-# piuparts), the APT repository (aptly) and the ISO remaster (xorriso).
-# Nothing here comes from outside Debian's own archive (D23).
-# Pinned to the amd64 manifest of debian:13 (13.7 on 2026-11-21); bump the
-# digest on purpose, with a rebuild of both deb13 images.
+# Imagen de compilación de .deb de Tlania: Debian 13 "trixie" + la cadena de herramientas de empaquetado de Debian.
+# Se usa para compilar y verificar los paquetes de Tlania (dpkg-buildpackage, lintian,
+# piuparts), el repositorio APT (aptly) y el remaster de la ISO (xorriso).
+# Nada aquí proviene de fuera del archivo propio de Debian.
+# Fijada al manifiesto amd64 de debian:13 (13.7); actualice el
+# digest a propósito, con una reconstrucción de ambas imágenes deb13.
 FROM docker.io/library/debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
 
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 
-# dh-php exists in trixie (5.10) but is only a helper for PECL extension
-# packages; it is installed so a future extension build needs no new image.
-# php8.4-cli runs `php -l` and the repos' *_test.php; sqlite3 and shellcheck
-# serve the repo tests. debootstrap creates the clean trixie chroot in which
-# the ISO package closure is resolved (Phase 17). sudo is for piuparts and
-# debootstrap, which must run as root.
+# dh-php existe en trixie (5.10) pero es solo un auxiliar para paquetes de
+# extensiones PECL; se instala para que una futura compilación de extensión no necesite una imagen nueva.
+# php8.4-cli ejecuta `php -l` y los *_test.php de los repositorios; sqlite3 y shellcheck
+# sirven a las pruebas de los repositorios. debootstrap crea el chroot trixie limpio en el que
+# se resuelve la clausura de paquetes de la ISO. sudo es para piuparts y
+# debootstrap, que deben ejecutarse como root.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       build-essential debhelper devscripts dh-php lintian piuparts aptly xorriso \
@@ -25,9 +25,9 @@ RUN apt-get update \
       php8.4-cli sqlite3 git shellcheck sudo \
  && rm -rf /var/lib/apt/lists/*
 
-# Builds run as a plain user (Rules-Requires-Root: no, D24). uid 1000 matches
-# the usual first user of a dev machine, so a bind-mounted tree stays writable;
-# override with --build-arg BUILD_UID=$(id -u) when it does not.
+# Las compilaciones se ejecutan como usuario normal (Rules-Requires-Root: no). El uid 1000 coincide con
+# el primer usuario habitual de una máquina de desarrollo, de modo que un árbol montado por bind sigue siendo escribible;
+# sobrescríbalo con --build-arg BUILD_UID=$(id -u) cuando no sea así.
 ARG BUILD_UID=1000
 RUN useradd -m -u "$BUILD_UID" -s /bin/bash build \
  && printf '%s\n' 'build ALL=(root) NOPASSWD: /usr/sbin/piuparts, /usr/sbin/debootstrap, /usr/bin/apt-get' > /etc/sudoers.d/build \
