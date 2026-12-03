@@ -1,4 +1,4 @@
-# S-APPARMOR: estado de AppArmor de serie en trixie con el conjunto de servicios de Tlania (D32)
+# AppArmor: estado de AppArmor de serie en trixie con el conjunto de servicios de Tlania
 
 ## Estado
 **Ejecutado el 2026-11-21** en la VM de laboratorio 201 (Debian 13.8, snapshot `clean`). Todos los
@@ -68,7 +68,7 @@ $ journalctl -k -b | grep -i "apparmor.*DENIED"
 (none; grep -ci denied on the kernel journal = 0)
 ```
 
-Un servicio falló por un motivo ajeno a AppArmor; se registra como entrada para S-MAIL:
+Un servicio falló por un motivo ajeno a AppArmor; se registra como entrada para la prueba de correo (`S-MAIL.md`):
 `cyrus/master: cannot find executable for service 'pop3'` → exit 78/CONFIG (el `cyrus.conf`
 por defecto hace referencia a pop3; `cyrus-pop3d` es un paquete aparte en trixie).
 
@@ -85,7 +85,7 @@ kernel de ese arranque. Nada del estado de serie confina ni bloquea la pila de T
 una compilación propia, no empaquetada por Debian, así que tampoco tiene perfil de serie).
 
 ## Decisión
-D32 **confirmada** (2026-11-21): AppArmor se queda como lo entrega Debian; Tlania no entrega ningún
+Decisión **confirmada** (2026-11-21): AppArmor se queda como lo entrega Debian; Tlania no entrega ningún
 perfil en modo enforce en la alfa (un perfil en modo complain para Asterisk sigue siendo un dato
 opcional para más adelante); las opciones de endurecimiento de systemd se aplican donde los
 helpers lo permiten.
@@ -93,6 +93,6 @@ helpers lo permiten.
 ## Pendientes
 - Hecho aquí: etiquetas registradas para apache2, php-fpm8.4, mariadbd, master (postfix) (prosody: no registrada, ver Resultado),
   todas `unconfined` (el master de cyrus falló por configuración, no por AppArmor; ver la entrada
-  para S-MAIL arriba).
+  para la prueba de correo arriba).
 - Cuando exista el paquete tlania-asterisk, repetir `ps -eZ` + la búsqueda de DENIED en el journal
-  sobre la pila completa (la validación de T19 lo hace como parte de A6: "0 AppArmor denials caused by Tlania").
+  sobre la pila completa (la validación del candidato de publicación lo hace como parte del criterio de aceptación "0 AppArmor denials caused by Tlania").

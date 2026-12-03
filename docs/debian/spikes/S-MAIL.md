@@ -1,4 +1,4 @@
-# S-MAIL: Cyrus IMAP 3.10 + sasl2-bin + postfix-lmdb en trixie (D30)
+# Correo: Cyrus IMAP 3.10 + sasl2-bin + postfix-lmdb en trixie
 
 ## Estado
 **Hecho (2026-11-21, CT 211, LXC de Debian 13).** Dos intentos anteriores fallaron (evidencia:
@@ -11,7 +11,7 @@ Las contraseñas de prueba eran desechables y aquí están ocultas.
 ¿Funciona la pila de correo de Tlania en trixie (Cyrus IMAP 3.10 con las cuentas en la base de datos
 SASL, entrega desde el postfix local por LMTP y un webmail que lee `localhost:143`) con las rutas del
 inventario §3 (`/etc/sasldb2`, `/var/spool/cyrus`, `/var/lib/cyrus`)? ¿Qué se rompe, qué configuración
-necesita la migración y se mantiene D30 (Cyrus se queda; sin cambio a Dovecot)?
+necesita la migración, y se mantiene la decisión de conservar Cyrus (sin cambio a Dovecot)?
 
 ## Método
 Comportamiento del producto leído del código (rama `debian13`, tlania-email_admin):
@@ -120,7 +120,7 @@ Hecho sobre los logs: no hay rsyslog en trixie (`dpkg-query: no packages found m
 (`journalctl -u cyrus-imapd`, etiquetas `cyrus/imap`, … mediante `syslog_prefix: cyrus`) registran
 solo en el journal. `tlania-email_admin/setup/usr/share/tlania/email/postfix_stats.php` (cron horario
 del módulo email_stats) analiza `/var/log/maillog` y sus rotaciones; en trixie ese archivo nunca
-existe, así que contaría 0 conexiones (entrada para S-F2B/D31: la fuente debe pasar a ser el journal).
+existe, así que contaría 0 conexiones (entrada para la prueba de fail2ban y la política de logs: la fuente debe pasar a ser el journal).
 
 Paquete de webmail en trixie: `roundcube` / `roundcube-core` / `roundcube-mysql`
 **1.6.21+dfsg-0+deb13u1**. Rutas de Debian según el listado del paquete: configuración
@@ -139,7 +139,7 @@ destinos de EPEL del script son otros: `/usr/share/roundcubemail`, `/etc/roundcu
   buzón creado con `cyradm`, entregado por postfix mediante `lmtp:unix:/run/cyrus/socket/lmtp`
   (la ruta del socket que el producto ya configura; aquí el valor por defecto de Debian coincide con
   el de EL10) y leído por IMAP como user@domain con PLAIN.
-- Diferencias de migración que hay que llevar a T14/T15 (todas de configuración):
+- Diferencias de migración que hay que llevar al port a Debian y al empaquetado (todas de configuración):
   1. paquetes: `cyrus-imapd` + `cyrus-pop3d` (+ nntpd/caldav o editar los servicios) + `cyrus-admin`
      + `sasl2-bin` + `postfix-lmdb` + `roundcube` (+ `roundcube-mysql`);
   2. `master.cf` de postfix: el servicio `lmtp` de Debian está en chroot (`y`); debe ejecutarse sin
@@ -155,26 +155,26 @@ destinos de EPEL del script son otros: `/usr/share/roundcubemail`, `/etc/roundcu
      `RC_DIR=/usr/share/roundcube`, `RC_ETC=/etc/roundcube`, `RC_LOG=/var/log/roundcube`), el grupo
      `www-data` en lugar de `apache` y un alias `/mail/` en `apache2/conf-available` (la conf propia
      de Debian define el alias `/roundcube`);
-  6. las fuentes de las estadísticas de correo y de fail2ban pasan a ser el journal (ver S-F2B, D31).
+  6. las fuentes de las estadísticas de correo y de fail2ban pasan a ser el journal (ver la prueba de fail2ban, `S-F2B.md`, y su política de logs).
 - POP3: el demonio escucha en el 110 después de instalar `cyrus-pop3d`; solo se probó de extremo a
   extremo el camino IMAP (que es el que usa el webmail).
 - Nota de laboratorio: las listas de apt del snapshot del CT quedan obsoletas frente al mirror (todas
-  las descargas dan 404 hasta `apt-get update`); los spikes que parten de `clean` deben actualizar primero.
+  las descargas dan 404 hasta `apt-get update`); las pruebas que parten de `clean` deben actualizar primero.
 
 ## Decisión
-**D30 confirmada.** El correo sigue siendo Cyrus IMAP (3.10 en trixie) + Postfix + sasl2-bin para la
+**Decisión confirmada.** El correo sigue siendo Cyrus IMAP (3.10 en trixie) + Postfix + sasl2-bin para la
 alfa; no hace falta migrar a Dovecot. Se confirma que la extensión IMAP de PHP no es necesaria
 (webmail = Roundcube 1.6.21 de Debian, IMAP por localhost:143). Las seis diferencias de migración
-anteriores son trabajo de configuración para T14, no motivos para cambiar la pila.
+anteriores son trabajo de configuración del port a Debian, no motivos para cambiar la pila.
 
 ## Pendientes
-- T14 (rutas de correo): implementar las diferencias 2–6 (chroot de master.cf + grupo mail, elección
+- Rutas de correo: implementar las diferencias 2–6 (chroot de master.cf + grupo mail, elección
   de la ruta de sasldb, rutas uuid del spool en `backupengine`, rutas/grupo/alias de roundcube,
   fuentes de log en el journal).
 - Decidir si Tlania entrega o depende de `cyrus-nntpd` y `cyrus-caldav`, o si comenta esos servicios
   en `/etc/cyrus.conf` (los http ya lo están, por el conflicto de puerto con Apache).
-- S-F2B/D31: definir el sustituto de las estadísticas de correo (consulta al journal de las líneas
+- Logs: definir el sustituto de las estadísticas de correo (consulta al journal de las líneas
   connect de `postfix/smtpd`) y los backends de las jails de fail2ban sobre el journal.
-- `postfix_stats.php` lee `/var/log/maillog`: redirigirlo o eliminarlo según la decisión de D31 sobre rsyslog.
+- `postfix_stats.php` lee `/var/log/maillog`: redirigirlo o eliminarlo según la política de logs sobre rsyslog.
 - Repetir este ciclo completo dentro de la instalación empaquetada (instalación de integración de
-  T15.2); el spike se ejecutó con configuración aplicada a mano en un CT desechable.
+  los paquetes); esta prueba se ejecutó con configuración aplicada a mano en un CT desechable.
