@@ -1,40 +1,40 @@
-# Release workflow of the Tlania APT repository (T16.3, D35).
+# Workflow de release del repositorio APT de Tlania.
 #
-# Started by hand only (workflow_dispatch), and only from main or a release tag of tlania-distro
-# (FX-38). Jobs, in order:
-#   collect  no signing secret. For each repository of repo/components.list: resolve the tag
-#            through git/ref/tags (never a branch or a SHA; an annotated tag is peeled to its
-#            commit), require a successful deb13 run on that exact commit, download its artifact,
-#            then repo/collect.sh checks every checksum. Also fetches the currently published tree,
-#            failing closed (FX-37): an error of git ls-remote stops the run, and an empty published
-#            tree is accepted only with first_release: true. The HEAD commit of the published tree it
-#            saw is the job output site_head (empty for an empty tlania-repo), checked by deploy.
-#            Credential: TLANIA_ARTIFACTS_TOKEN (fine-grained, read-only: Actions + Contents on the
-#            22 repositories of repo/components.list, tlania-sounds-es-mx included, and tlania-repo;
-#            not needed once they are public, T20.6). gh reads it from GH_TOKEN and git from a
-#            credential helper in the environment: never in a URL, a command line or .git/config
-#            (FX-40). It never reaches another job.
-#   publish  environment release. The signing subkey is imported from the secret through stdin
-#            into a throwaway GNUPGHOME on /dev/shm (SHA-512 gpg.conf), gated by
-#            repo/check-key.sh, then repo/publish.sh signs the new snapshot. The last step always
-#            kills the agent and shreds the home. tlania/deb-build:13 is a local image with no
-#            registry copy, so the job runs in the same debian:13 digest and installs the signing
-#            tools at the exact versions of that image (FX-39).
-#   verify   clean debian:13 container: only tlania-archive-keyring + tlania-release of this run,
-#            the tree served on 127.0.0.1, apt-get update (sqv) with no W:/E:, install tlania-branding.
-#   deploy   only when dry_run is false: pushes the tree to the host. It applies the same ref
-#            check as collect (main or a TAG_RE tag of tlania-distro) and refuses to push when the
-#            host's HEAD is no longer the site_head collect saw: a push made in between is never
-#            overwritten (FX-53); start a new run then. Its last step alone holds
-#            the write credential (TLANIA_REPO_DEPLOY_KEY, deploy key with write access to
-#            tlaniapbx/tlania-repo) and trusts only GitHub's published host keys. The host follows
-#            D36 (docs/release/repository.md).
+# Se inicia solo a mano (workflow_dispatch), y solo desde main o una etiqueta de release de tlania-distro.
+# Jobs, en orden:
+#   collect  sin secreto de firma. Para cada repositorio de repo/components.list: resuelve la etiqueta
+#            mediante git/ref/tags (nunca una rama ni un SHA; una etiqueta anotada se resuelve a su
+#            commit), exige una ejecución deb13 exitosa sobre ese commit exacto, descarga su artefacto,
+#            luego repo/collect.sh verifica cada checksum. También obtiene el árbol publicado actualmente,
+#            con falla cerrada: un error de git ls-remote detiene la ejecución, y un árbol publicado
+#            vacío se acepta solo con first_release: true. El commit HEAD del árbol publicado que
+#            vio es la salida del job site_head (vacía para un tlania-repo vacío), verificada por deploy.
+#            Credencial: TLANIA_ARTIFACTS_TOKEN (de grano fino, solo lectura: Actions + Contents sobre los
+#            22 repositorios de repo/components.list, tlania-sounds-es-mx incluido, y tlania-repo;
+#            innecesaria una vez que sean públicos). gh la lee de GH_TOKEN y git de un credential
+#            helper en el entorno: nunca en una URL, una línea de comandos ni .git/config.
+#            Nunca llega a otro job.
+#   publish  entorno release. La subllave de firma se importa del secreto por stdin
+#            a un GNUPGHOME desechable en /dev/shm (gpg.conf SHA-512), condicionada por
+#            repo/check-key.sh, luego repo/publish.sh firma el nuevo snapshot. El último paso siempre
+#            mata el agente y destruye el home. tlania/deb-build:13 es una imagen local sin
+#            copia en un registro, así que el job se ejecuta con el mismo digest de debian:13 e instala las herramientas
+#            de firma en las versiones exactas de esa imagen.
+#   verify   contenedor debian:13 limpio: solo tlania-archive-keyring + tlania-release de esta ejecución,
+#            el árbol servido en 127.0.0.1, apt-get update (sqv) sin W:/E:, instalación de tlania-branding.
+#   deploy   solo cuando dry_run es false: sube el árbol al host. Aplica la misma verificación de ref
+#            que collect (main o una etiqueta TAG_RE de tlania-distro) y se niega a subir cuando el
+#            HEAD del host ya no es el site_head que vio collect: un push hecho entretanto nunca se
+#            sobrescribe; inicie entonces una nueva ejecución. Solo su último paso contiene
+#            la credencial de escritura (TLANIA_REPO_DEPLOY_KEY, deploy key con acceso de escritura a
+#            tlaniapbx/tlania-repo) y confía solo en las llaves de host publicadas por GitHub. El host sigue
+#            lo descrito en docs/release/repository.md.
 #
-# A dry run (the default) stops after verify; the signed tree is the artifact "tlania-repo-tree".
-# first_release: true is for the very first publication only (empty tlania-repo); every later run
-# must find and extend the published tree.
-# Until the repositories are public there is no required reviewer on environment release: every
-# non-dry run is started by the user or with the user's explicit OK.
+# Una ejecución de prueba (la predeterminada) se detiene tras verify; el árbol firmado es el artefacto "tlania-repo-tree".
+# first_release: true es solo para la primerísima publicación (tlania-repo vacío); toda ejecución posterior
+# debe encontrar y ampliar el árbol publicado.
+# Hasta que los repositorios sean públicos no hay revisor obligatorio en el entorno release: toda
+# ejecución real la inicia el usuario o con su OK explícito.
 name: Release (APT repository)
 
 on:
@@ -69,16 +69,16 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # GitHub owner of the code repositories and of tlania-repo (FX-41)
+  # propietario de GitHub de los repositorios de código y de tlania-repo
   OWNER: tlaniapbx
-  # release tags only (FX-38): v<x.y.z>[-alpha.N|-beta.N][-rcN] or tlania-<same>; never a branch
-  # name or a SHA
+  # solo etiquetas de release: v<x.y.z>[-alpha.N|-beta.N][-rcN] o tlania-<igual>; nunca un nombre de rama
+  # ni un SHA
   TAG_RE: '^(v|tlania-)[0-9]+[.][0-9]+[.][0-9]+(-(alpha|beta)[.][0-9]+)?(-rc[0-9]+)?$'
-  # signing subkey of the Tlania key (primary A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A),
-  # docs/release/key-rotation.md; update both here on rotation
+  # subllave de firma de la llave de Tlania (primaria A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A),
+  # docs/release/key-rotation.md; actualice ambas aquí al rotar
   SIGNING_SUBKEY: F612214267D887A14FCB03FA8FB57350DD0CF4F7
   PRIMARY_KEY: A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A
-  # same digest as docker/deb-build/Dockerfile (debian 13.7 amd64)
+  # mismo digest que docker/deb-build/Dockerfile (debian 13.7 amd64)
   DEBIAN_IMAGE: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
 
 jobs:
@@ -90,7 +90,7 @@ jobs:
       image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
     timeout-minutes: 60
     outputs:
-      # HEAD of tlaniapbx/tlania-repo when collect read it (FX-53); empty for an empty repository
+      # HEAD de tlaniapbx/tlania-repo cuando collect lo leyó; vacío para un repositorio vacío
       site_head: ${{ steps.download.outputs.site_head }}
     env:
       TAG: ${{ inputs.tag }}
@@ -110,7 +110,7 @@ jobs:
           RUN_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          # the workflow file and scripts that run are those of main or of a release tag (FX-38)
+          # el archivo del workflow y los scripts que se ejecutan son los de main o los de una etiqueta de release
           case $RUN_REF in
             refs/heads/main) ;;
             refs/tags/*) [[ ${RUN_REF#refs/tags/} =~ $TAG_RE ]] || { echo "::error::$RUN_REF is not a release tag of tlania-distro"; exit 1; } ;;
@@ -129,13 +129,13 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/artifacts"
           grep -vE '^\s*(#|$)' tlania-distro/repo/components.list | while read -r repo; do
-            # refs/tags/<tag> only: git/ref/tags never resolves a branch or a SHA (FX-38)
+            # solo refs/tags/<tag>: git/ref/tags nunca resuelve una rama ni un SHA
             ref=$(gh api "repos/$OWNER/$repo/git/ref/tags/$TAG" --jq '[.ref, .object.type, .object.sha] | @tsv') \
               || { echo "::error::$repo: tag $TAG not found"; exit 1; }
             IFS=$'\t' read -r name type sha <<< "$ref"
             [ "$name" = "refs/tags/$TAG" ] || { echo "::error::$repo: $TAG resolved to '$name'"; exit 1; }
             if [ "$type" = tag ]; then
-              # annotated tag: peel it to the tagged object
+              # etiqueta anotada: se resuelve al objeto etiquetado
               ref=$(gh api "repos/$OWNER/$repo/git/tags/$sha" --jq '[.object.type, .object.sha] | @tsv') \
                 || { echo "::error::$repo: cannot read the annotated tag $TAG"; exit 1; }
               IFS=$'\t' read -r type sha <<< "$ref"
@@ -147,17 +147,17 @@ jobs:
             gh run download "$run" -R "$OWNER/$repo" -n "debs-$repo-$sha" -D "$RUNNER_TEMP/artifacts/$repo"
             echo "$repo $TAG $sha run $run"
           done
-          # the currently published tree: pool for the version check, signed manifests for publish.sh.
-          # git takes the token from this credential helper (environment only, FX-40)
+          # el árbol publicado actualmente: pool para la verificación de versión, manifiestos firmados para publish.sh.
+          # git toma el token de este credential helper (solo entorno)
           export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=credential.https://github.com.helper
           export GIT_CONFIG_VALUE_0='!f() { test "$1" = get && printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f'
           url=https://github.com/$OWNER/tlania-repo.git
           mkdir -p "$RUNNER_TEMP/tree-before"
-          # fail closed (FX-37): an error (token, permissions, network) stops the run; an empty
-          # repository exits 0 with no output, and the next step decides with first_release
+          # falla cerrada: un error (token, permisos, red) detiene la ejecución; un repositorio
+          # vacío sale con 0 sin salida, y el siguiente paso decide con first_release
           refs=$(git ls-remote "$url") || { echo "::error::git ls-remote $url failed: refusing to treat it as a first release"; exit 1; }
           if [ -n "$refs" ]; then
-            # the commit deploy must still find there (FX-53)
+            # el commit que deploy aún debe encontrar allí
             head=$(echo "$refs" | awk -F'\t' '$2 == "HEAD" {print $1; exit}')
             [[ $head =~ ^[0-9a-f]{40}$ ]] || { echo "::error::git ls-remote $url gave no HEAD commit"; exit 1; }
             git clone -q --depth 1 "$url" "$RUNNER_TEMP/tree-before"
@@ -189,8 +189,8 @@ jobs:
         run: |
           set -euo pipefail
           bash tlania-distro/repo/collect.sh "$RUNNER_TEMP/collected" "$RUNNER_TEMP/tree-before/debian/pool" "$RUNNER_TEMP"/artifacts/*
-          # trust anchor of this release, even when identical files were already published (and
-          # therefore skipped by collect.sh); checksums were verified by collect.sh above
+          # ancla de confianza de este release, aun cuando archivos idénticos ya estuvieran publicados (y
+          # por tanto omitidos por collect.sh); los checksums los verificó collect.sh arriba
           mkdir -p "$RUNNER_TEMP/trust"
           cp "$RUNNER_TEMP"/artifacts/tlania-release/tlania-archive-keyring_*.deb "$RUNNER_TEMP"/artifacts/tlania-release/tlania-release_*.deb "$RUNNER_TEMP/trust/"
           ver=$(dpkg-deb -f "$(ls "$RUNNER_TEMP"/trust/tlania-release_*.deb | head -1)" Version)
@@ -231,10 +231,10 @@ jobs:
       CHANNEL: ${{ inputs.channel }}
       DEBIAN_FRONTEND: noninteractive
     steps:
-      # tlania/deb-build:13 exists only as a local image (docker/deb-build), so it cannot be pulled
-      # here: same debian:13 digest, and the signing tools at the exact versions of that image
-      # (FX-39). A Debian point release that drops one of them fails this step: bump the versions
-      # here together with a rebuild of tlania/deb-build:13.
+      # tlania/deb-build:13 existe solo como imagen local (docker/deb-build), así que no se puede descargar
+      # aquí: mismo digest de debian:13, y las herramientas de firma en las versiones exactas de esa imagen.
+      # Un punto de versión de Debian que elimine alguna de ellas hace fallar este paso: actualice las versiones
+      # aquí junto con una reconstrucción de tlania/deb-build:13.
       - name: Tools (the aptly/gnupg subset of tlania/deb-build:13, pinned versions)
         run: |
           apt-get -qq update
@@ -274,19 +274,19 @@ jobs:
         run: |
           set +x
           set -euo pipefail
-          # key and passphrase only in memory: /dev/shm (tmpfs in every container); fallback, with a
-          # warning, to /tmp when it is missing or not a writable tmpfs (FX-39)
+          # llave y frase de contraseña solo en memoria: /dev/shm (tmpfs en todo contenedor); si falta o no es un tmpfs escribible,
+          # se recurre a /tmp con una advertencia
           if [ -d /dev/shm ] && [ -w /dev/shm ] && [ "$(stat -f -c %T /dev/shm)" = tmpfs ]; then base=/dev/shm
           else base=/tmp; echo "::warning::/dev/shm is not a writable tmpfs: GNUPGHOME falls back to /tmp (disk)"; fi
           home=$(mktemp -d "$base/tlania-gnupg.XXXXXX")
           chmod 700 "$home"
           echo "TLANIA_GNUPGHOME=$home" >> "$GITHUB_ENV"
           export GNUPGHOME=$home
-          # without these lines GnuPG signs with SHA-256 (docs/release/key-rotation.md)
+          # sin estas líneas GnuPG firma con SHA-256 (docs/release/key-rotation.md)
           printf 'digest-algo SHA512\npersonal-digest-preferences SHA512\ncert-digest-algo SHA512\n' > "$home/gpg.conf"
           printf '%s\n' "$TLANIA_SIGNING_KEY" | gpg --batch --quiet --import 2>/dev/null
           (umask 077; printf '%s' "$TLANIA_SIGNING_PASSPHRASE" > "$home/passphrase")
-          # fails unless: primary is sec# (absent), the subkey is the pinned one, >= 90 days left
+          # falla salvo que: la primaria sea sec# (ausente), la subllave sea la fijada, queden >= 90 días
           bash tlania-distro/repo/check-key.sh "$SIGNING_SUBKEY" 90
       - name: Publish and sign (repo/publish.sh)
         shell: bash
@@ -294,7 +294,7 @@ jobs:
           FIRST_RELEASE: ${{ inputs.first_release }}
         run: |
           set -euo pipefail
-          # publish.sh refuses an empty tree unless this is the first release (FX-37)
+          # publish.sh rechaza un árbol vacío salvo que sea el primer release
           export TLANIA_FIRST_RELEASE=$FIRST_RELEASE
           export GNUPGHOME=$TLANIA_GNUPGHOME TLANIA_PASSPHRASE_FILE=$TLANIA_GNUPGHOME/passphrase
           export TLANIA_SIGNING_KEY_FPR=$SIGNING_SUBKEY TLANIA_KEYRING=$RUNNER_TEMP/keyring.pgp
@@ -350,12 +350,12 @@ jobs:
           docker run --rm -i --network host -e PORT="$port" -v "$RUNNER_TEMP/debs:/debs:ro" "$DEBIAN_IMAGE" bash -s <<'EOF'
           set -euo pipefail
           export DEBIAN_FRONTEND=noninteractive
-          # through apt, as docs/release/repository.md tells admins: tlania-release Depends on ucf,
-          # which a clean debian:13 lacks (dpkg -i would leave it unconfigured); only Debian
-          # sources are configured at this point
+          # mediante apt, como indica docs/release/repository.md a los administradores: tlania-release depende de ucf,
+          # que un debian:13 limpio no tiene (dpkg -i lo dejaría sin configurar); en este punto solo
+          # están configuradas las fuentes de Debian
           apt-get update -qq
           apt-get install -y /debs/tlania-archive-keyring_*.deb /debs/tlania-release_*.deb
-          # same sources file as installed, pointed at the local copy of the tree
+          # el mismo archivo de fuentes que el instalado, apuntado a la copia local del árbol
           sed -i "s|^URIs: .*|URIs: http://127.0.0.1:$PORT/debian|" /etc/apt/sources.list.d/tlania.sources
           apt-get update 2>&1 | tee /tmp/update.log
           if grep -qE '^(W: |E: |Err:)' /tmp/update.log; then echo "apt-get update printed a warning or error"; exit 1; fi
@@ -387,7 +387,7 @@ jobs:
           SITE_HEAD: ${{ needs.collect.outputs.site_head }}
         run: |
           set -euo pipefail
-          # same check as collect (FX-38, FX-53)
+          # la misma verificación que collect
           case $RUN_REF in
             refs/heads/main) ;;
             refs/tags/*) [[ ${RUN_REF#refs/tags/} =~ $TAG_RE ]] || { echo "::error::$RUN_REF is not a release tag of tlania-distro"; exit 1; } ;;
@@ -396,7 +396,7 @@ jobs:
           k=$(mktemp -d)
           trap 'rm -rf "$k"' EXIT
           (umask 077; printf '%s\n' "$TLANIA_REPO_DEPLOY_KEY" > "$k/key")
-          # github.com host keys as published by GitHub (docs.github.com "GitHub's SSH key
+          # llaves de host de github.com tal como las publica GitHub (docs.github.com "GitHub's SSH key
           # fingerprints", api.github.com/meta; SHA256 +DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU,
           # p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM, uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s)
           cat > "$k/known_hosts" <<'EOF'
@@ -405,10 +405,10 @@ jobs:
           github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
           EOF
           export GIT_SSH_COMMAND="ssh -i $k/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$k/known_hosts -o GlobalKnownHostsFile=/dev/null"
-          # fail closed (FX-37): no clone, no deploy; an empty repository only on the first release
+          # falla cerrada: sin clon, sin deploy; un repositorio vacío solo en el primer release
           git clone -q --depth 1 "git@github.com:$OWNER/tlania-repo.git" "$k/site"
-          # the tree was built on top of the site collect saw: a push made since then is never
-          # overwritten (FX-53)
+          # el árbol se construyó sobre el sitio que vio collect: un push hecho desde entonces nunca se
+          # sobrescribe
           now=$(git -C "$k/site" rev-parse -q --verify HEAD || true)
           if [ "$now" != "$SITE_HEAD" ]; then
             echo "::error::$OWNER/tlania-repo moved since collect (collect saw '${SITE_HEAD:-empty}', now '${now:-empty}'): refusing to overwrite it; start a new release run"
