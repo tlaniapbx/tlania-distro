@@ -31,10 +31,8 @@ En las imágenes de este capítulo, el **recuadro 1** marca siempre la ventana d
 
 ## 1. Arranque del equipo
 
-Encienda el equipo desde la memoria USB (o desde la ISO en la máquina virtual). Aparece un fondo
-azul mientras se carga el instalador. No hace falta pulsar nada.
-
-![Arranque del instalador](img/instalacion/01-arranque.png)
+Encienda el equipo desde la memoria USB (o desde la ISO en la máquina virtual). Durante unos segundos
+aparece un fondo azul mientras se carga el instalador; no hace falta pulsar nada.
 
 ## 2. Idioma de la instalación
 

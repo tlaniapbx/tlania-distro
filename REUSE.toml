@@ -428,3 +428,29 @@ path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "tools/manual-sh
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Training guide (odd/tasks/tlania-alpha4.md, T8-T9): screenshots of the Tlania web interface and form tours
+# made by tools/manual-shots (form_tour.py, console_boxes.py), their JSON records and the specs and page
+# lists that produce them. Tlania-original work.
+[[annotations]]
+path = ["docs/capacitacion/img/pbx/**", "docs/capacitacion/img/web/**", "docs/capacitacion/img/primer-arranque/**", "tools/manual-shots/specs-capacitacion/**", "tools/manual-shots/tour/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Screenshots of the Debian installer (debian-installer, GPL-2.0-or-later) during a Tlania install, with
+# the numbered boxes of tools/manual-shots/console_boxes.py.
+[[annotations]]
+path = "docs/capacitacion/img/instalacion/**"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND GPL-2.0-or-later"
+
+# docs/capacitacion/Tlania-capacitacion.pdf is built from the pages of docs/capacitacion and the figures above
+# (and figures of docs/manual/img/ui) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the
+# wordmark of tlania-branding (GPL-2.0-or-later).
+[[annotations]]
+path = "docs/capacitacion/Tlania-capacitacion.pdf"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND OFL-1.1 AND GPL-2.0-or-later"
