@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # manual-shots
 
-Screenshots of the Tlania web interface for the illustrated manual: one spec per page, red numbered boxes over the elements the text explains, masks, and a JSON record next to each picture. It belongs to T1 of `odd/tasks/tlania-manual-ui.md`.
+Screenshots of the Tlania web interface for the illustrated manual: one spec per page, red numbered boxes over the elements the text explains, masks, and a JSON record next to each picture.
 
 ## Browser choice
 

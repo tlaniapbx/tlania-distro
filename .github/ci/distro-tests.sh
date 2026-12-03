@@ -10,7 +10,7 @@
 #   docker run --rm -v "$PWD:/w:ro" -w /w debian:13 bash .github/ci/distro-tests.sh --install
 #
 # Suites: iso/tests, tests/install, tests/release, tests/migration, lab/tests, repo/tests
-# (*_test.sh), docker/tests/lifecycle_runner_test.sh, tests/plan_board_test.sh,
+# (*_test.sh), docker/tests/lifecycle_runner_test.sh,
 # tools/legal/*_test.sh, netinstall/tests, rename/gate/*_test.sh, rename/tests/test_*.py,
 # tests/lint/*_test.sh (ShellCheck con su nivel por omisión sobre lab/ tools/ iso/ repo/ tests/ .github/ci/).
 # Cada una se ejecuta desde la raíz del repositorio con TLANIA_TEST_OFFLINE=1 y un límite de tiempo de
@@ -116,7 +116,7 @@ done < .github/ci/distro-skip
 
 shopt -s nullglob
 suites=(iso/tests/*_test.sh tests/install/*_test.sh tests/release/*_test.sh tests/migration/*_test.sh
-    lab/tests/*_test.sh docker/tests/lifecycle_runner_test.sh tests/plan_board_test.sh
+    lab/tests/*_test.sh docker/tests/lifecycle_runner_test.sh
     tools/legal/*_test.sh netinstall/tests/*_test.sh netinstall/tests/test-*.sh repo/tests/*_test.sh
     tests/docs/*_test.sh rename/gate/*_test.sh rename/tests/test_*.py tests/lint/*_test.sh)
 shopt -u nullglob
