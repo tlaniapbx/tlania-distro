@@ -350,12 +350,12 @@ jobs:
           docker run --rm -i --network host -e PORT="$port" -v "$RUNNER_TEMP/debs:/debs:ro" "$DEBIAN_IMAGE" bash -s <<'EOF'
           set -euo pipefail
           export DEBIAN_FRONTEND=noninteractive
-          # mediante apt, como indica docs/release/repository.md a los administradores: tlania-release depende de ucf,
-          # que un debian:13 limpio no tiene (dpkg -i lo dejaría sin configurar); en este punto solo
-          # están configuradas las fuentes de Debian
+          # through apt, as docs/release/repository.md tells admins: tlania-release Depends on ucf,
+          # which a clean debian:13 lacks (dpkg -i would leave it unconfigured); only Debian
+          # sources are configured at this point
           apt-get update -qq
           apt-get install -y /debs/tlania-archive-keyring_*.deb /debs/tlania-release_*.deb
-          # el mismo archivo de fuentes que el instalado, apuntado a la copia local del árbol
+          # same sources file as installed, pointed at the local copy of the tree
           sed -i "s|^URIs: .*|URIs: http://127.0.0.1:$PORT/debian|" /etc/apt/sources.list.d/tlania.sources
           apt-get update 2>&1 | tee /tmp/update.log
           if grep -qE '^(W: |E: |Err:)' /tmp/update.log; then echo "apt-get update printed a warning or error"; exit 1; fi

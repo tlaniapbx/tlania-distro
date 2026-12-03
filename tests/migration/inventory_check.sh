@@ -56,7 +56,7 @@ if [ "$(head -n1 "$PM")" = "$HEADER" ]; then pass "path-map header"; else fail "
 bad=$(awk -F'\t' 'NR > 1 {
     w = "";
     if (NF != 11) w = w " columns=" NF;
-    # los ids van en minúsculas excepto sqlite-<nombre de archivo> (FTP.db -> sqlite-FTP)
+    # ids are lower case except sqlite-<file name> (FTP.db -> sqlite-FTP)
     if ($1 !~ /^[a-z0-9][a-z0-9_-]*$/ && $1 !~ /^sqlite-[A-Za-z0-9_]+$/) w = w " bad-id";
     if (seen[$1]++) w = w " duplicate-id";
     if ($10 !~ /^(copiar|regenerar|informar)$/) w = w " handler=" $10;
@@ -91,7 +91,7 @@ if [ -f "$LAYER_DEB" ] && [ -f "$LAYER_EL" ]; then
                 if (!under($6, deb[key])) print "  " id ": debian_path " $6 " is not " key " = " deb[key]
                 if ($5 != "-" && $5 != "?" && !under($5, el[key])) print "  " id ": src_el10_tlania " $5 " is not " key " = " el[key]
             }
-            # una columna Debian nunca contiene una ruta exclusiva de EL de la capa
+            # a Debian column never holds an EL-only path of the layer
             for (k in el) if ((k ~ /^(dir|file)\./) && (k in deb) && el[k] != deb[k] && el[k] ~ /^\// && $6 != "-" && under($6, el[k]))
                 print "  " id ": debian_path " $6 " is the EL value of " k
         }' "$LAYER_DEB" "$LAYER_EL" "$PM")

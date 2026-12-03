@@ -40,7 +40,7 @@ echo "dpkg stub: unexpected call $*" >> "$STUB_DIR/calls"; exit 1
 EOF
 cat > "$t/bin/dpkg-query" <<'EOF'
 #!/bin/sh
-# no se instala nada
+# nothing is installed
 exit 1
 EOF
 chmod +x "$t/bin/"*
@@ -100,9 +100,9 @@ want=$(grep -vE '^\s*(#|$)' "$src")
 [ -n "$want" ] && [ "$emb" = "$want" ] && ok "embedded debconf answers = iso/preseed/debconf-product.cfg" \
     || bad "embedded debconf answers differ from iso/preseed/debconf-product.cfg"
 
-# el repositorio oficial es el que entrega tlania-release: OFFICIAL_REPO = cada línea URIs
-# de src/tlania.sources en el HEAD versionado del repositorio hermano (TLANIA_RELEASE_DIR,
-# por omisión ../tlania-release), bajo la organización tlaniapbx, sin cuenta personal
+# the official repository is the one tlania-release ships (FX-52): OFFICIAL_REPO = every URIs line
+# of src/tlania.sources at the committed HEAD of the sibling repository (TLANIA_RELEASE_DIR,
+# default ../tlania-release), under the tlaniapbx organisation, no personal account
 official=$(sed -n 's/^OFFICIAL_REPO=//p' "$script")
 case $official in
     https://tlaniapbx.github.io/*) ok "OFFICIAL_REPO is under tlaniapbx.github.io: $official" ;;
@@ -118,7 +118,7 @@ else
     echo "SKIP: no tlania-release git checkout at $rel (set TLANIA_RELEASE_DIR): OFFICIAL_REPO not compared with tlania.sources"
 fi
 
-# lógica de EL10 que no tiene lugar en Debian, y ninguna confianza debilitada
+# EL10 logic that has no place on Debian, and no weakened trust
 for w in firewall-cmd firewalld epel crb getenforce selinux 'dnf ' 'rpm ' 'trusted=yes' 'trusted.gpg.d' 'excludepkgs'; do
     grep -qiF -- "$w" "$script" && bad "script still mentions '$w'"
 done

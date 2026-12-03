@@ -37,7 +37,7 @@ done
 for p in "${!best[@]}"; do
     dpkg-deb -c "${best[$p]}" | awk -v pkg="$p" '{
         t = substr($1, 1, 1); path = $0
-        sub(/^([^ ]+ +){5}/, "", path)          # descarta modo, propietario, tamaño, fecha, hora
+        sub(/^([^ ]+ +){5}/, "", path)          # drop mode, owner, size, date, time
         if (t == "l") sub(/ -> .*$/, "", path)
         sub(/^\.\//, "/", path); sub(/\/$/, "", path)
         if (path != "" && path != ".") print pkg "\t" t "\t" path

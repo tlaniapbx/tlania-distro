@@ -91,7 +91,7 @@ if command -v sqlite3 > /dev/null; then
     sqlite3 "$R/var/www/db/iptables.db" "CREATE TABLE port(name,comment); INSERT INTO port VALUES('GUITEST9','GUITEST')"
     cat > "$W/mariadb" << 'EOF'
 #!/bin/bash
-# sustituto: argv no debe llevar la contraseña; responde desde archivos STUB_<db>
+# stub: argv must not carry the password; answers from STUB_<db> files
 [ "$MYSQL_PWD" = s3cret ] || { echo "no password" >&2; exit 1; }
 case "$*" in *s3cret*) echo "password in argv" >&2; exit 1 ;; esac
 tbl=$(printf '%s' "$6" | sed -n 's/.* FROM \([a-z_]*\).*/\1/p'); f=$STUB_DIR/$4.$tbl; [ -f "$f" ] && cat "$f"; exit 0
