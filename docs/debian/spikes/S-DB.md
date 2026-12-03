@@ -1,7 +1,7 @@
-# S-DB — Valores por defecto de MariaDB 11.8 en trixie frente al bootstrap de Tlania; DSN de odbc-mariadb
+# MariaDB 11.8 en trixie: valores por defecto frente al bootstrap de Tlania; DSN de odbc-mariadb
 
 ## Estado
-**HECHO (2026-11-21).** Todas las hipótesis se midieron en `tl13-base-1` después de los pasos 1-5 de ENV-docker. Salida observada abajo; los objetos temporales se eliminaron después y root volvió a la autenticación por socket antes de que S-WEB reutilizara el contenedor.
+**HECHO (2026-11-21).** Todas las hipótesis se midieron en `tl13-base-1` después de los pasos 1-5 de ENV-docker. Salida observada abajo; los objetos temporales se eliminaron después y root volvió a la autenticación por socket antes de que la prueba de la pila web (`S-WEB.md`) reutilizara el contenedor.
 
 Ejecutado (en `tl13-base-1`):
 ```
@@ -51,7 +51,7 @@ socket auth works
 $ MYSQL_PWD=sp1keRoot mariadb -e 'SELECT "password auth works";'
 password auth works
 ```
-Confirmado en la práctica: el `tlania-admin-passwords --cli init` real de S-WEB ejecutó la forma antigua `GRANT USAGE` y dejó a root solo con contraseña (conexión por socket denegada): el mismo modo de fallo.
+Confirmado en la práctica: el `tlania-admin-passwords --cli init` real de la prueba de la pila web ejecutó la forma antigua `GRANT USAGE` y dejó a root solo con contraseña (conexión por socket denegada): el mismo modo de fallo.
 
 ### H2 — creación implícita de usuario con `GRANT ... IDENTIFIED BY` (funciona)
 ```
@@ -78,7 +78,7 @@ CREATE DATABASE spike_h4 → default_character_set_name=utf8mb4, default_collati
 CREATE TABLE spike_h4.t (...) DEFAULT CHARSET=utf8mb4 → table_collation=utf8mb4_uca1400_ai_ci
 join-mismatch-check: same_collation=1
 ```
-En 11.8 la collation por defecto de utf8mb4 **es** `uca1400_ai_ci`, así que las bases de datos con los valores por defecto del servidor y el `CHARSET=utf8mb4` explícito de las tablas coinciden; no hay discrepancia de collation en los joins entre tablas de `asterisk`/`asteriskcdrdb`. (Las tablas antiguas importadas que lleven `utf8mb4_general_ci` de forma explícita son problema de la Fase 18, no del bootstrap.)
+En 11.8 la collation por defecto de utf8mb4 **es** `uca1400_ai_ci`, así que las bases de datos con los valores por defecto del servidor y el `CHARSET=utf8mb4` explícito de las tablas coinciden; no hay discrepancia de collation en los joins entre tablas de `asterisk`/`asteriskcdrdb`. (Las tablas antiguas importadas que lleven `utf8mb4_general_ci` de forma explícita son problema de la migración de datos, no del bootstrap.)
 
 ### H5 — modo estricto idéntico al de la línea alma10
 ```
@@ -126,8 +126,8 @@ Ninguna de las rutas que prueba `install_odbc_ini()` existe en trixie y su **nom
 **Establecido.** Valores por defecto: root = `mysql_native_password USING 'invalid' OR unix_socket`, `sql_mode` con strict + `NO_AUTO_CREATE_USER` (inofensivo aquí: todo `GRANT` del producto que crea un usuario lleva `IDENTIFIED BY`), utf8mb4/`uca1400_ai_ci`, InnoDB strict activado, socket `/run/mysqld/mysqld.sock`. Comportamiento del bootstrap: H2, H3, H4 y H6 pasan sin cambios; se encontraron dos defectos reales, H1 (la sentencia de root anula la autenticación por socket) y H7 (ruta `/sbin/pidof`), más la alternativa de nombre del driver ODBC. El modo estricto y el charset son idénticos a los de la línea alma10, que ya funciona (H5).
 
 ## Decisión
-Ninguna decisión D propia cambia por este spike; D22/D23/D30 no se ven afectadas. **Dos puntos de plataforma para T14.1** (fallos confirmados con corrección): (1) `tlania-admin-passwords:514` debe usar `ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('<pw>')` en lugar de `GRANT USAGE ... IDENTIFIED BY` (ambos caminos de autenticación probados); (2) `tlania-dbprocess:549` debe usar `pidof` en lugar de `/sbin/pidof`. Tercer punto: `install_odbc_ini()` debe probar `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` y usar el nombre de driver `MariaDB Unicode` (un DSN funcional sobre `/run/mysqld/mysqld.sock` está probado con `isql`). No hace falta ninguna sustitución en `mariadb.conf.d` (H3/H4 pasan con los valores por defecto de serie).
+Esta prueba no cambia ninguna decisión de diseño; no afecta a la elección de Debian 13, al uso de paquetes de Debian sin modificar ni a la pila de correo. **Dos puntos de plataforma para el port a Debian** (fallos confirmados con corrección): (1) `tlania-admin-passwords:514` debe usar `ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('<pw>')` en lugar de `GRANT USAGE ... IDENTIFIED BY` (ambos caminos de autenticación probados); (2) `tlania-dbprocess:549` debe usar `pidof` en lugar de `/sbin/pidof`. Tercer punto: `install_odbc_ini()` debe probar `/usr/lib/x86_64-linux-gnu/odbc/libmaodbc.so` y usar el nombre de driver `MariaDB Unicode` (un DSN funcional sobre `/run/mysqld/mysqld.sock` está probado con `isql`). No hace falta ninguna sustitución en `mariadb.conf.d` (H3/H4 pasan con los valores por defecto de serie).
 
-## Pendientes para las Fases 14-15
-- T14.1: las tres correcciones anteriores (sentencia de root, ruta de pidof, ruta/nombre del driver ODBC); además, el orden de sockets de `install_odbc_ini()` es correcto (que falte `/var/lib/mysql/mysql.sock` en trixie es inofensivo porque `/run/mysqld/mysqld.sock` es la segunda opción probada).
-- Fase 15: ningún valor por defecto medido exige un `mariadb.conf.d/90-tlania.cnf`; revisarlo solo si la batería del laboratorio encuentra un insert de la PBX que el modo estricto rechace (H5 indica que fallaría igual en alma10, y no falla).
+## Pendientes
+- Port a Debian: las tres correcciones anteriores (sentencia de root, ruta de pidof, ruta/nombre del driver ODBC); además, el orden de sockets de `install_odbc_ini()` es correcto (que falte `/var/lib/mysql/mysql.sock` en trixie es inofensivo porque `/run/mysqld/mysqld.sock` es la segunda opción probada).
+- Empaquetado: ningún valor por defecto medido exige un `mariadb.conf.d/90-tlania.cnf`; revisarlo solo si la batería del laboratorio encuentra un insert de la PBX que el modo estricto rechace (la hipótesis 5 indica que fallaría igual en AlmaLinux 10, y no falla).
