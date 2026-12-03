@@ -3,19 +3,19 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds the Tlania .deb set for the docker stack into docker/deb/repo (with a Packages index).
-#   docker/deb/build-debs.sh                 every sibling repository with a debian/ directory,
-#                                            from its committed HEAD (git archive), built in
-#                                            tlania/deb-build:13; tlania-asterisk (a long compile)
-#                                            is taken from ASTERISK_DEBS (a directory of its .debs)
-#                                            and tlania-sounds-es-mx (its orig tarballs come from a
-#                                            private release: sources/get-orig.sh) from SOUNDS_DEBS
-#   DEBS_FROM=<dir> docker/deb/build-debs.sh copy a prebuilt set (e.g. a seam repository)
-# DOCKER (default docker) as in the Makefile; WORK (default ~/.cache/tlania-debs) holds the
-# sources and logs (many files: not on /tmp).
+# Compila el conjunto de .deb de Tlania para la pila docker en docker/deb/repo (con un índice Packages).
+#   docker/deb/build-debs.sh                 cada repositorio hermano con un directorio debian/,
+#                                            desde su HEAD versionado (git archive), compilado en
+#                                            tlania/deb-build:13; tlania-asterisk (una compilación larga)
+#                                            se toma de ASTERISK_DEBS (un directorio con sus .deb)
+#                                            y tlania-sounds-es-mx (sus tarballs orig provienen de un
+#                                            release privado: sources/get-orig.sh) de SOUNDS_DEBS
+#   DEBS_FROM=<dir> docker/deb/build-debs.sh copia un conjunto ya compilado (p. ej. un repositorio seam)
+# DOCKER (por omisión docker) como en el Makefile; WORK (por omisión ~/.cache/tlania-debs) contiene las
+# fuentes y los registros (muchos archivos: no en /tmp).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-ws=$(cd "$here/../../.." && pwd)            # Tlania/ workspace
+ws=$(cd "$here/../../.." && pwd)            # espacio de trabajo Tlania/
 repo=$here/repo
 DOCKER=${DOCKER:-docker}
 WORK=${WORK:-$HOME/.cache/tlania-debs}
@@ -25,7 +25,7 @@ if [ -n "${DEBS_FROM:-}" ]; then
 else
     : "${ASTERISK_DEBS:?set ASTERISK_DEBS to a directory with the tlania-asterisk .debs, or DEBS_FROM}"
     : "${SOUNDS_DEBS:?set SOUNDS_DEBS to a directory with the tlania-sounds-es-mx .debs (tlania-asterisk-sounds-*-es), or DEBS_FROM}"
-    # Asterisk's own sounds-core-es is replaced by the tlania-sounds-es-mx one: not copied.
+    # el sounds-core-es propio de Asterisk se reemplaza por el de tlania-sounds-es-mx: no se copia.
     for f in "$ASTERISK_DEBS"/tlania-asterisk*.deb; do
         case ${f##*/} in tlania-asterisk-sounds-*-es_*|*-dbgsym_*) continue ;; esac
         cp "$f" "$repo/"
@@ -39,8 +39,8 @@ else
         mkdir -p "$WORK/src/$r"; git -C "$d" archive HEAD | tar -x -C "$WORK/src/$r"
         git -C "$d" rev-parse --short HEAD | sed "s|^|$r |" >> "$WORK/heads.txt"
     done
-    # The image runs as user build by default: apt (build-dep) and /b need root (-u 0). The
-    # outputs are handed back to the invoking user at the end (HOST_UID/HOST_GID).
+    # La imagen se ejecuta por omisión como el usuario build: apt (build-dep) y /b necesitan root (-u 0). Las
+    # salidas se devuelven al usuario que invoca al final (HOST_UID/HOST_GID).
     # shellcheck disable=SC2016  # expanded inside the build container
     $DOCKER run --rm -u 0 -v "$WORK:/w" --tmpfs /var/tmp/vt -e TMPDIR=/var/tmp/vt \
         -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" tlania/deb-build:13 bash -c '
