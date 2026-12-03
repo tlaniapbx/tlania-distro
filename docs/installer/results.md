@@ -43,9 +43,9 @@ deb.debian.org, live + Tlania)").
 | Salida | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `iso-out/build.log` "build-iso: ISO" |
 | Tamaño | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | `iso-out/build.log` "build-iso: ISO … bytes" |
 | sha256 | `772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b` | `6d91ecc8884295392da28da86aefe8e8bc75de8cd900d46be9207e394027008c` | `b5548886d60c1a96bce52b81648a109778f8fa5dcd14ed48a79ba9579eac6a46` | `iso-out/SHA256SUMS` |
-| Subllave de firma del pool | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | igual | igual |
+| Subllave de firma del pool | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | igual | igual | `iso-out/build.log` "pool: signing Release files" |
 | Inventario del netinst | — | — | 495 paquetes | `iso-out/build.log` "netinst-packages.tsv: 495 packages" |
-| Verificación de actualización del sistema base | — | — | "7 netinst package(s) upgraded to the pool version by safe-upgrade"; la simulación dejó fuera `grub-efi-amd64 grub-efi grub-efi-ia32` (paquetes del netinst en conflicto) | `iso-out/build.log` "pool: the install's safe-upgrade" stage | `iso-out/build.log` "pool: signing Release files" |
+| Verificación de actualización del sistema base | — | — | "7 netinst package(s) upgraded to the pool version by safe-upgrade"; la simulación dejó fuera `grub-efi-amd64 grub-efi grub-efi-ia32` (paquetes del netinst en conflicto) | `iso-out/build.log` "pool: the install's safe-upgrade" stage |
 
 Las dos primeras ISO difieren en tlania-distro (`3f2b67c` → `4331e58`) y en tlania-email-admin
 (5.0.0.28 → 5.0.0.29); mismo tamaño, distinto sha256 (`heads.txt`, `iso-out/SHA256SUMS`).
