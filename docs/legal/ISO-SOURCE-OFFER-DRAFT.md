@@ -1,27 +1,27 @@
-# ISO written source offer and source-gap plan (DRAFT for counsel review)
+# Oferta escrita de código fuente de la ISO y plan para cerrar las brechas de código fuente (BORRADOR para revisión legal)
 
-Status: DRAFT prepared on 2026-11-28. It is not in force, has not been reviewed by counsel and is not legal advice. It proposes text and an engineering plan to close the gaps G1..G8 of `ISO-LICENSE-COMPLIANCE.md` (risks R-015 and R-026 of `LEGAL-RISKS.md`). No build script, test or ISO was changed or built for this draft; section 6 lists the changes that would be needed, with file and function, so the owner can authorize them.
+Estado: BORRADOR preparado el 2026-11-28. No está en vigor, no ha sido revisado por un asesor legal y no es asesoría legal. Propone un texto y un plan de ingeniería para cerrar las brechas 1 a 8 de `ISO-LICENSE-COMPLIANCE.md` (sección 7) y los riesgos de `LEGAL-RISKS.md` sobre la oferta de código fuente y el firmware no libre. Para este borrador no se modificó ni se construyó ningún script de construcción, prueba ni ISO; la sección 6 lista los cambios necesarios, con archivo y función, para que el titular pueda autorizarlos.
 
-Facts below come from files opened on 2026-11-28 in `~/github/Tlania/tlania-distro/` (paths are relative to that directory). Anything not derivable from the repositories is `NOASSERTION` or "to be provided by the owner".
+Los hechos que siguen provienen de archivos abiertos el 2026-11-28 en `~/github/Tlania/tlania-distro/` (las rutas son relativas a ese directorio). Todo lo que no se pueda derivar de los repositorios es `NOASSERTION` o "por proporcionar por el titular".
 
-## 1. What exists today
+## 1. Lo que existe hoy
 
-| Item | Evidence |
+| Elemento | Evidencia |
 |---|---|
-| Written offer (Spanish) in the repository only | `LEGAL.md:121-145`, offer text at `LEGAL.md:135-145`: valid "at least three years" from the last distribution, "at a cost not exceeding the cost of physically performing the distribution", request through the issue tracker of `https://github.com/tlaniapbx/tlania-distro`, and a pointer to the places listed in `SOURCES.md` |
-| Files at the top level of the ISO | `iso/build-iso.sh:425`: `/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv /netinst-packages.tsv` (plus `/LAB-ONLY.txt` for lab builds); copies at `iso/build-iso.sh:422-424` |
-| `SOURCES.md` generator | `iso/sources-list.sh` (header comment `:9-15`: the written offer "is not part of this file"); Debian rows link to sources.debian.org and snapshot.debian.org (`:50-60`); text in Spanish only |
-| Archive snapshot note in `SOURCES.md` | `sources_archive_note()` in `iso/lib/iso-build.sh:143-159` |
-| `packages.tsv` columns | name, version, origin (`debian`, `debian-security`, `tlania`), sha256 of the `.deb`, source package, source version (`iso/sbom.sh:6-8`; produced by `deb_row()` in `iso/lib/iso-build.sh:335-345`, which reads the `Source:` field of each `.deb`) |
-| `netinst-packages.tsv` columns | name, version, architecture only (`packages_rows()` `iso/lib/iso-build.sh:521-537`, `netinst_list()` `:547-563`) |
-| Debian sources of the build | trixie and trixie-security, components `main non-free-firmware`, from snapshot.debian.org at the build stamp (`debian_sources()` `iso/lib/iso-build.sh:132-141`, `debian_uri()` `:122-125`) |
-| SBOM licenses | `licenseConcluded`, `licenseDeclared`, `copyrightText` all NOASSERTION (`iso/sbom.sh:74-76`) |
-| Non-free-firmware on the ISO | netinst carries `/firmware`; microcode listed explicitly at `iso/packages/installer-extras.list:38-39`, rationale at `:9-10` |
-| Tests that pin the layout | `iso/tests/iso_layout_test.sh:58-61` (list of added files), `iso/tests/sbom_test.sh`, `iso/tests/closure_test.sh` |
+| Oferta escrita (en español) solo en el repositorio | `LEGAL.md:121-145`, texto de la oferta en `LEGAL.md:135-145`: vigente "at least three years" desde la última distribución, "at a cost not exceeding the cost of physically performing the distribution", solicitud mediante el gestor de incidencias de `https://github.com/tlaniapbx/tlania-distro` y una referencia a los lugares listados en `SOURCES.md` |
+| Archivos en el nivel superior de la ISO | `iso/build-iso.sh:425`: `/tlania /LICENSE /NOTICE /SOURCES.md /packages.tsv /netinst-packages.tsv` (más `/LAB-ONLY.txt` en las construcciones de laboratorio); copias en `iso/build-iso.sh:422-424` |
+| Generador de `SOURCES.md` | `iso/sources-list.sh` (comentario de cabecera `:9-15`: la oferta escrita "is not part of this file"); las filas de Debian enlazan a sources.debian.org y snapshot.debian.org (`:50-60`); texto solo en español |
+| Nota del snapshot del archivo en `SOURCES.md` | `sources_archive_note()` en `iso/lib/iso-build.sh:143-159` |
+| Columnas de `packages.tsv` | nombre, versión, origen (`debian`, `debian-security`, `tlania`), sha256 del `.deb`, paquete fuente, versión del paquete fuente (`iso/sbom.sh:6-8`; las produce `deb_row()` en `iso/lib/iso-build.sh:335-345`, que lee el campo `Source:` de cada `.deb`) |
+| Columnas de `netinst-packages.tsv` | solo nombre, versión, arquitectura (`packages_rows()` `iso/lib/iso-build.sh:521-537`, `netinst_list()` `:547-563`) |
+| Fuentes de Debian de la construcción | trixie y trixie-security, componentes `main non-free-firmware`, desde snapshot.debian.org en la marca de tiempo de la construcción (`debian_sources()` `iso/lib/iso-build.sh:132-141`, `debian_uri()` `:122-125`) |
+| Licencias del SBOM | `licenseConcluded`, `licenseDeclared` y `copyrightText` todos en NOASSERTION (`iso/sbom.sh:74-76`) |
+| Non-free-firmware en la ISO | la netinst trae `/firmware`; el microcódigo se lista de forma explícita en `iso/packages/installer-extras.list:38-39`, con su justificación en `:9-10` |
+| Pruebas que fijan la estructura | `iso/tests/iso_layout_test.sh:58-61` (lista de archivos agregados), `iso/tests/sbom_test.sh`, `iso/tests/closure_test.sh` |
 
-## 2. Draft written-offer text (English, to be paired with the existing Spanish text)
+## 2. Texto borrador de la oferta escrita (en inglés, para acompañar al texto existente en español)
 
-Bracketed items are decisions for the owner or counsel. Counsel should confirm that this wording satisfies GPLv2 section 3 and GPLv3 section 6 for the way the ISO is distributed (download, physical media, commercial or not), and whether a single offer can cover both.
+Los elementos entre corchetes son decisiones del titular o del asesor legal. El asesor legal debe confirmar que esta redacción satisface la sección 3 de la GPLv2 y la sección 6 de la GPLv3 para la forma en que se distribuye la ISO (descarga, medio físico, comercial o no), y si una sola oferta puede cubrir ambas. El texto propuesto de la oferta se conserva en inglés, tal como se publicaría junto con el texto en español.
 
 > **Written offer of source code**
 >
@@ -35,90 +35,90 @@ Bracketed items are decisions for the owner or counsel. Counsel should confirm t
 >
 > Tlania is not Debian and is not endorsed by the Debian project. Licenses of each program are in `/usr/share/doc/<package>/copyright` of the installed system and in the packages on this disc.
 
-Spanish counterpart: reuse the text of `LEGAL.md:135-145`, aligned to the same facts, shown under the English text in every location of section 3.
+Contraparte en español: reutilice el texto de `LEGAL.md:135-145`, alineado con los mismos hechos, y muéstrelo bajo el texto en inglés en cada ubicación de la sección 3.
 
-## 3. Where the offer text must live (proposed)
+## 3. Dónde debe estar el texto de la oferta (propuesto)
 
-| Location | Purpose | How |
+| Ubicación | Propósito | Cómo |
 |---|---|---|
-| `/LEGAL/WRITTEN-OFFER.txt` on the ISO (English plus Spanish) | Offer travels with the binaries | New file staged in `do_iso()` of `iso/build-iso.sh` and added to `top=(...)` (`:425`) |
-| `/LEGAL/SOURCES.md` copy or section inside `/SOURCES.md` | One place for the mapping and the offer | `iso/sources-list.sh` END block, new heading before "## Paquetes" |
-| Installer | The person installing sees where the offer is | Option A: a message in the installer text of the preseed (`iso/preseed/preseed.cfg`, `iso/preseed/debconf-product.cfg` are the files that carry answers; whether d-i can show a free-text notice is not verified here); option B: the file path printed on the boot menu text (`iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg`) |
-| Installed system | Recipient of the installed system keeps the offer | Install `WRITTEN-OFFER.txt` under `/usr/share/doc/tlania-release/` through the `tlania-release` package (the package that installs `/etc/tlania-release` and the login message, `LEGAL.md:100-119`), or from `iso/late/in-target.sh` |
-| Repository and release page | Public copy | `LEGAL.md` section "Oferta de código fuente" (exists), release notes |
+| `/LEGAL/WRITTEN-OFFER.txt` en la ISO (inglés y español) | La oferta viaja con los binarios | Archivo nuevo preparado en `do_iso()` de `iso/build-iso.sh` y agregado a `top=(...)` (`:425`) |
+| Copia de `/LEGAL/SOURCES.md` o una sección dentro de `/SOURCES.md` | Un solo lugar para el mapeo y la oferta | Bloque END de `iso/sources-list.sh`, nuevo encabezado antes de "## Paquetes" |
+| Instalador | Quien instala ve dónde está la oferta | Opción A: un mensaje en el texto del instalador del preseed (`iso/preseed/preseed.cfg` e `iso/preseed/debconf-product.cfg` son los archivos que llevan respuestas; aquí no se verificó si d-i puede mostrar un aviso de texto libre); opción B: la ruta del archivo impresa en el texto del menú de arranque (`iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg`) |
+| Sistema instalado | Quien recibe el sistema instalado conserva la oferta | Instalar `WRITTEN-OFFER.txt` en `/usr/share/doc/tlania-release/` mediante el paquete `tlania-release` (el paquete que instala `/etc/tlania-release` y el mensaje de inicio de sesión, `LEGAL.md:100-119`), o desde `iso/late/in-target.sh` |
+| Repositorio y página de publicación | Copia pública | Sección "Oferta de código fuente" de `LEGAL.md` (existe), notas de la publicación |
 
-## 4. Source mapping per package (what the offer points to)
+## 4. Mapeo de código fuente por paquete (a lo que apunta la oferta)
 
-Input: `packages.tsv` (one row per binary: name, version, origin, sha256, source, source version) and `netinst-packages.tsv`. Output rows (extend `SOURCES.md`):
+Entrada: `packages.tsv` (una fila por binario: nombre, versión, origen, sha256, fuente, versión de la fuente) y `netinst-packages.tsv`. Filas de salida (para ampliar `SOURCES.md`):
 
-| Origin | Source package files for `<src>` at `<srcver>` | Where | Notes |
+| Origen | Archivos del paquete fuente de `<src>` en `<srcver>` | Dónde | Notas |
 |---|---|---|---|
-| `debian` | `<src>_<srcver>.dsc`, `.orig.tar.*`, `.debian.tar.*` (or `.diff.gz`) | snapshot.debian.org at the build stamp: `https://snapshot.debian.org/archive/debian/<stamp>/pool/main/<prefix>/<src>/` (path scheme is the Debian pool layout; verify with network before relying on it); `apt-get source <src>=<srcver>` with a `deb-src` line for the same snapshot | `iso/sources-list.sh:56-58` already links sources.debian.org and snapshot.debian.org per package |
-| `debian-security` | same, security archive | `https://snapshot.debian.org/archive/debian-security/<stamp>/pool/updates/main/<prefix>/<src>/` (verify) | `debian_uri()` builds the binary URIs for `debian-security` at the stamp |
-| `tlania` | `.dsc` and tarballs | suite `tlania-13-testing` (`deb-src` in `Enabled: no` by default, `docs/release/repository.md:251` per the audit) and git tag `TLANIA_TAG` per repository | `iso/sources-list.sh:50-52` |
-| netinst content (`/firmware`, udebs) | same as Debian rows | needs the source column in `netinst-packages.tsv` (gap G4) | the netinst is Debian's official image, verified against `SHA512SUMS.sign` (`verify_netinst()`, `iso/lib/iso-build.sh:58`) |
+| `debian` | `<src>_<srcver>.dsc`, `.orig.tar.*`, `.debian.tar.*` (o `.diff.gz`) | snapshot.debian.org en la marca de tiempo de la construcción: `https://snapshot.debian.org/archive/debian/<stamp>/pool/main/<prefix>/<src>/` (el esquema de rutas es la estructura del pool de Debian; verifíquelo con acceso a la red antes de confiar en él); `apt-get source <src>=<srcver>` con una línea `deb-src` del mismo snapshot | `iso/sources-list.sh:56-58` ya enlaza sources.debian.org y snapshot.debian.org por paquete |
+| `debian-security` | igual, archivo de seguridad | `https://snapshot.debian.org/archive/debian-security/<stamp>/pool/updates/main/<prefix>/<src>/` (verificar) | `debian_uri()` construye las URI de binarios de `debian-security` en la marca de tiempo |
+| `tlania` | `.dsc` y tarballs | suite `tlania-13-testing` (`deb-src` en `Enabled: no` por defecto, `docs/release/repository.md:251` según la auditoría) y etiqueta git `TLANIA_TAG` por repositorio | `iso/sources-list.sh:50-52` |
+| contenido netinst (`/firmware`, udebs) | igual que las filas de Debian | requiere la columna de fuente en `netinst-packages.tsv` (brecha 4) | la netinst es la imagen oficial de Debian, verificada contra `SHA512SUMS.sign` (`verify_netinst()`, `iso/lib/iso-build.sh:58`) |
 
-Exact versions: the version strings are those of the pinned build manifest `packages.tsv` generated at build time. No real release `packages.tsv` is stored in the repository (gap G8; only the 36-row spike `iso/deb13/packages.tsv`), so no per-package version table can be produced here: to be provided by the owner after a release build. The Asterisk 24 pinned sources are known: `asterisk-24.0.0.tar.gz`, `pjproject-2.17.tar.bz2`, `asterisk-core-sounds-en-gsm-1.6.1.tar.gz`, `asterisk-moh-opsound-wav-2.03.tar.gz` with SHA-256 in `tlania-asterisk/sources/tlania-asterisk.sha256`.
+Versiones exactas: las cadenas de versión son las del manifiesto de construcción fijado `packages.tsv`, generado al construir. En el repositorio no se guarda un `packages.tsv` real de ninguna publicación (brecha 8; solo la prueba exploratoria de 36 filas `iso/deb13/packages.tsv`), por lo que aquí no puede producirse una tabla de versiones por paquete: por proporcionar por el titular tras una construcción de publicación. Las fuentes fijadas de Asterisk 24 sí se conocen: `asterisk-24.0.0.tar.gz`, `pjproject-2.17.tar.bz2`, `asterisk-core-sounds-en-gsm-1.6.1.tar.gz`, `asterisk-moh-opsound-wav-2.03.tar.gz`, con su SHA-256 en `tlania-asterisk/sources/tlania-asterisk.sha256`.
 
-### 4.1 What a source ISO or source tarball set would contain
+### 4.1 Qué contendría una ISO de código fuente o un conjunto de tarballs de código fuente
 
-Per release, retained for at least the offer period:
+Por cada publicación, conservado al menos durante el período de la oferta:
 
-1. For every distinct (`source`, `source version`) of `packages.tsv` and `netinst-packages.tsv` with a Debian origin: the `.dsc` file and every file it lists (orig and debian tarballs), downloaded from the same snapshot stamp and checked against the `.dsc` hashes, which are signed through the archive's Sources index.
-2. For Tlania sources: the `.dsc` and tarballs from the suite, plus `git archive` tarballs of each repository at `TLANIA_TAG`.
-3. The `Sources` index entries (or `Sources.xz`) used, and the snapshot stamp, so that the set can be verified later.
-4. `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`, the SPDX SBOM, `build.log`, and `WRITTEN-OFFER.txt`.
-5. A manifest `SHA256SUMS` of all of the above, signed with the release key.
-6. Optionally a second ISO (source ISO) holding items 1 to 5, so physical-media recipients can get it; or a download area with the same tree.
+1. Para cada par distinto (`source`, `source version`) de `packages.tsv` y `netinst-packages.tsv` con origen Debian: el archivo `.dsc` y cada archivo que lista (tarballs orig y debian), descargados de la misma marca de tiempo del snapshot y verificados contra los hashes del `.dsc`, que están firmados mediante el índice Sources del archivo.
+2. Para las fuentes de Tlania: el `.dsc` y los tarballs de la suite, más tarballs de `git archive` de cada repositorio en `TLANIA_TAG`.
+3. Las entradas del índice `Sources` (o `Sources.xz`) usadas y la marca de tiempo del snapshot, para que el conjunto pueda verificarse más adelante.
+4. `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`, el SBOM SPDX, `build.log` y `WRITTEN-OFFER.txt`.
+5. Un manifiesto `SHA256SUMS` de todo lo anterior, firmado con la clave de publicación.
+6. Opcionalmente, una segunda ISO (ISO de código fuente) con los puntos 1 a 5, para que quienes reciban medios físicos puedan obtenerla; o un área de descargas con el mismo árbol.
 
-Size and hosting of this set are not estimated here (no build): to be provided by the owner after a release build.
+El tamaño y el alojamiento de este conjunto no se estiman aquí (no hay construcción): por proporcionar por el titular tras una construcción de publicación.
 
-## 5. Inventory of non-free-firmware and notices (R-026, G5, G6, G7)
+## 5. Inventario de non-free-firmware y de avisos (brechas 5, 6 y 7)
 
-Fields to collect per package at build time (rows for `non-free-firmware` packages named in `packages.tsv`, `installer-extras.list` and the netinst `/firmware` tree):
+Campos que se recopilan por paquete al construir (filas para los paquetes `non-free-firmware` nombrados en `packages.tsv`, `installer-extras.list` y el árbol `/firmware` de netinst):
 
-| Field | Source |
+| Campo | Fuente |
 |---|---|
-| package, version, architecture | `packages.tsv` / `netinst-packages.tsv` |
-| component (`main`, `non-free-firmware`) | Packages index `Section` or archive path |
-| source package and version | `Source:` field |
-| license(s) as stated | `/usr/share/doc/<package>/copyright` inside the `.deb` (DEP-5 `License:` lines); copy the text, do not paraphrase |
-| redistribution terms | quoted from that copyright file (for example conditions on redistribution in binary form, no modification, notice retention); counsel reads the quoted text |
-| copyright file present and unmodified (yes/no) | closure check of section 6 |
-| firmware file list | `dpkg-deb -c` of the `.deb` (the blobs have no corresponding source; say so) |
-| notes | microcode (`intel-microcode`, `amd64-microcode`) are named in `iso/packages/installer-extras.list:38-39`; other firmware packages: NOASSERTION until a build exists |
+| paquete, versión, arquitectura | `packages.tsv` / `netinst-packages.tsv` |
+| componente (`main`, `non-free-firmware`) | `Section` del índice Packages o ruta en el archivo |
+| paquete fuente y versión | campo `Source:` |
+| licencia(s) según su declaración | `/usr/share/doc/<package>/copyright` dentro del `.deb` (líneas `License:` de DEP-5); copie el texto, no lo parafrasee |
+| términos de redistribución | citados de ese archivo de copyright (por ejemplo, condiciones de redistribución en forma binaria, sin modificación, conservación del aviso); el asesor legal lee el texto citado |
+| archivo de copyright presente y sin modificar (sí/no) | verificación de clausura de la sección 6 |
+| lista de archivos de firmware | `dpkg-deb -c` del `.deb` (los blobs no tienen código fuente correspondiente; indíquelo) |
+| notas | el microcódigo (`intel-microcode`, `amd64-microcode`) se nombra en `iso/packages/installer-extras.list:38-39`; otros paquetes de firmware: NOASSERTION hasta que exista una construcción |
 
-Result: a file `/LEGAL/NONFREE-FIRMWARE.txt` (generated), referenced from the written offer and from `LEGAL.md`. Whether `contrib` or `non-free` packages enter by Recommends cannot be excluded without a built `packages.tsv`: NOASSERTION (`ISO-LICENSE-COMPLIANCE.md` section 2); the same inventory should record the `component` of every row to settle it.
+Resultado: un archivo `/LEGAL/NONFREE-FIRMWARE.txt` (generado), referenciado desde la oferta escrita y desde `LEGAL.md`. No se puede descartar, sin un `packages.tsv` construido, que entren paquetes de `contrib` o `non-free` por Recommends: NOASSERTION (`ISO-LICENSE-COMPLIANCE.md`, sección 2); el mismo inventario debería registrar el `component` de cada fila para resolverlo.
 
-## 6. Changes needed in `iso/` (not made)
+## 6. Cambios necesarios en `iso/` (no realizados)
 
-| # | File and function | Change | Closes |
+| # | Archivo y función | Cambio | Cierra la brecha |
 |---|---|---|---|
-| 1 | `iso/build-iso.sh`, `do_iso()` (`:405-`) | stage `LEGAL/WRITTEN-OFFER.txt` (from a new source file in `iso/` or generated from a template with version, ISO name, SHA, stamp) into `$st`; add `/LEGAL` to `top=(...)` at `:425` | G2 |
-| 2 | `iso/build-iso.sh`, header comment (`:81-82`) and the final copy block (`:571-575`) | document and copy the new files to the output directory next to `SOURCES.md` | G2 |
-| 3 | `iso/sources-list.sh`, END block (`:36-70`) | add a section "Oferta escrita / Written offer" and a pointer to `/LEGAL/WRITTEN-OFFER.txt`; add English headings next to Spanish (G9); update the header comment (`:14-15`) that says the offer is not part of the file | G2, G9 |
-| 4 | `iso/lib/iso-build.sh`, `packages_rows()` (`:521-537`) and `netinst_list()` (`:547-563`) | emit the `Source:` and source version columns for netinst packages (parse `Source:` in the awk block; default to the package name) | G4 |
-| 5 | `iso/sources-list.sh` | accept `netinst-packages.tsv` rows with the new columns and emit them (separate section "netinst / firmware") | G4 |
-| 6 | new function in `iso/lib/iso-build.sh` (for example `source_set()`), called from `do_pool_check`/`do_iso` in `iso/build-iso.sh` | download the `.dsc` and files for every distinct source of `packages.tsv` from the snapshot stamp, verify, and write the manifest of section 4.1; optional `--no-source-set` flag for development builds | G1, G3 |
-| 7 | new function in `iso/lib/iso-build.sh` (for example `firmware_inventory()`) | read `/usr/share/doc/*/copyright` from the `.deb`s in the closure and write `/LEGAL/NONFREE-FIRMWARE.txt` per section 5 | G5 |
-| 8 | `iso/lib/iso-build.sh`, near `check_closure()` (`:363-391`) | new check: every `.deb` of the closure ships `usr/share/doc/<pkg>/copyright`; fail naming the package; also confirm no `dpkg.cfg` `path-exclude` removes documentation in the installed target (`iso/late/in-target.sh`, `iso/preseed/preseed.cfg`) | G7 |
-| 9 | `iso/sbom.sh` (`:74-76`) | fill `licenseDeclared` and `copyrightText` from the copyright files only where machine-readable and unambiguous; otherwise keep NOASSERTION; `iso/tests/sbom_test.sh` expects the current output and would need updating | G6 |
-| 10 | `iso/tests/iso_layout_test.sh` (`:58-61`) | add `LEGAL/WRITTEN-OFFER.txt` (and any other new file) to the list of added files; add a content check that the offer names the ISO | G2 |
-| 11 | new test under `iso/tests/` | pin the source-set manifest and the copyright-file check | G1, G3, G7 |
-| 12 | `iso/late/in-target.sh` or the `tlania-release` package (`../tlania-release/debian/`) | install the offer under `/usr/share/doc/tlania-release/` in the installed system | G2 |
-| 13 | `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` or installer text | mention the offer file in the boot menu text; any installer-visible text must be verified in d-i first | G2 |
+| 1 | `iso/build-iso.sh`, `do_iso()` (`:405-`) | preparar `LEGAL/WRITTEN-OFFER.txt` (desde un archivo fuente nuevo en `iso/` o generado desde una plantilla con versión, nombre de la ISO, SHA y marca de tiempo) en `$st`; agregar `/LEGAL` a `top=(...)` en `:425` | 2 |
+| 2 | `iso/build-iso.sh`, comentario de cabecera (`:81-82`) y bloque final de copia (`:571-575`) | documentar y copiar los archivos nuevos al directorio de salida junto a `SOURCES.md` | 2 |
+| 3 | `iso/sources-list.sh`, bloque END (`:36-70`) | agregar una sección "Oferta escrita / Written offer" y una referencia a `/LEGAL/WRITTEN-OFFER.txt`; agregar encabezados en inglés junto a los de español (brecha 9); actualizar el comentario de cabecera (`:14-15`) que dice que la oferta no forma parte del archivo | 2, 9 |
+| 4 | `iso/lib/iso-build.sh`, `packages_rows()` (`:521-537`) y `netinst_list()` (`:547-563`) | emitir las columnas `Source:` y versión de la fuente para los paquetes de netinst (analizar `Source:` en el bloque awk; por defecto, el nombre del paquete) | 4 |
+| 5 | `iso/sources-list.sh` | aceptar las filas de `netinst-packages.tsv` con las columnas nuevas y emitirlas (sección aparte "netinst / firmware") | 4 |
+| 6 | función nueva en `iso/lib/iso-build.sh` (por ejemplo, `source_set()`), invocada desde `do_pool_check`/`do_iso` en `iso/build-iso.sh` | descargar el `.dsc` y los archivos de cada fuente distinta de `packages.tsv` desde la marca de tiempo del snapshot, verificarlos y escribir el manifiesto de la sección 4.1; indicador opcional `--no-source-set` para construcciones de desarrollo | 1, 3 |
+| 7 | función nueva en `iso/lib/iso-build.sh` (por ejemplo, `firmware_inventory()`) | leer `/usr/share/doc/*/copyright` de los `.deb` de la clausura y escribir `/LEGAL/NONFREE-FIRMWARE.txt` según la sección 5 | 5 |
+| 8 | `iso/lib/iso-build.sh`, cerca de `check_closure()` (`:363-391`) | verificación nueva: cada `.deb` de la clausura entrega `usr/share/doc/<pkg>/copyright`; falla nombrando el paquete; además, confirmar que ningún `path-exclude` de `dpkg.cfg` elimina la documentación en el destino instalado (`iso/late/in-target.sh`, `iso/preseed/preseed.cfg`) | 7 |
+| 9 | `iso/sbom.sh` (`:74-76`) | completar `licenseDeclared` y `copyrightText` desde los archivos de copyright solo donde sean legibles por máquina y no ambiguos; en los demás casos, conservar NOASSERTION; `iso/tests/sbom_test.sh` espera la salida actual y tendría que actualizarse | 6 |
+| 10 | `iso/tests/iso_layout_test.sh` (`:58-61`) | agregar `LEGAL/WRITTEN-OFFER.txt` (y cualquier otro archivo nuevo) a la lista de archivos agregados; agregar una verificación de contenido de que la oferta nombre la ISO | 2 |
+| 11 | prueba nueva en `iso/tests/` | fijar el manifiesto del conjunto de código fuente y la verificación de archivos de copyright | 1, 3, 7 |
+| 12 | `iso/late/in-target.sh` o el paquete `tlania-release` (`../tlania-release/debian/`) | instalar la oferta en `/usr/share/doc/tlania-release/` del sistema instalado | 2 |
+| 13 | `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` o el texto del instalador | mencionar el archivo de la oferta en el texto del menú de arranque; cualquier texto visible en el instalador debe verificarse primero en d-i | 2 |
 
-Not an `iso/` change but needed: repository policy items of `SOURCE-DISTRIBUTION-POLICY.md` section 4 (retention for three years, `deb-src` default for the Tlania suite) and the English text of `LEGAL.md`.
+No es un cambio en `iso/` pero se necesita: los puntos de la política de repositorio de la sección 4 de `SOURCE-DISTRIBUTION-POLICY.md` (conservación durante tres años, `deb-src` por defecto para la suite de Tlania) y el texto en inglés de `LEGAL.md`.
 
-Constraints when these changes are made (so that the ISO remains the one the audit describes): the netinst boot chain and files stay byte-identical except the three replaced files (`iso/build-iso.sh`, `iso/tests/iso_layout_test.sh:50-52` pins this); adding a top-level directory changes `md5sum.txt` only through the existing `md5sum_update` step.
+Restricciones al hacer estos cambios (para que la ISO siga siendo la que describe la auditoría): la cadena de arranque de la netinst y sus archivos permanecen idénticos byte a byte, salvo los tres archivos reemplazados (`iso/build-iso.sh`; `iso/tests/iso_layout_test.sh:50-52` lo fija); agregar un directorio de nivel superior cambia `md5sum.txt` solo mediante el paso existente `md5sum_update`.
 
-## 7. Questions this draft leaves to counsel and the owner
+## 7. Preguntas que este borrador deja al asesor legal y al titular
 
-1. Is an offer plus links to a third-party archive (snapshot.debian.org) enough, or must the project retain the source itself (section 4.1)?
-2. Duration and wording of the offer; GPLv2 3(c) and GPLv3 6(b) differences; commercial distribution.
-3. Does equivalent network access (GPLv3 6(d)) apply to the download of the ISO, and what must the directions say?
-4. Redistribution terms of the firmware packages once inventoried (section 5), and the `/firmware` tree of the netinst.
-5. LGPL relinking information for libraries in the closure.
-6. Language: Spanish plus English text, and which text prevails.
-7. The wording of the independence statement against Debian (`NOTICE:8-9`) versus the statement proposed in `TRADEMARK-POLICY-DRAFT.md`.
-8. Owner inputs: contact address, postal address if any, retention location and cost, who signs the offer.
+1. ¿Basta una oferta más enlaces a un archivo de terceros (snapshot.debian.org), o el proyecto debe conservar él mismo el código fuente (sección 4.1)?
+2. Duración y redacción de la oferta; diferencias entre GPLv2 3(c) y GPLv3 6(b); distribución comercial.
+3. ¿Aplica el acceso equivalente por red (GPLv3 6(d)) a la descarga de la ISO, y qué deben decir las indicaciones?
+4. Términos de redistribución de los paquetes de firmware una vez inventariados (sección 5) y del árbol `/firmware` de la netinst.
+5. Información de reenlazado LGPL para las bibliotecas de la clausura.
+6. Idioma: texto en español más inglés, y cuál prevalece.
+7. La redacción de la declaración de independencia respecto de Debian (`NOTICE:8-9`) frente a la declaración propuesta en `TRADEMARK-POLICY-DRAFT.md`.
+8. Aportaciones del titular: dirección de contacto, dirección postal si la hay, lugar y costo de conservación, y quién firma la oferta.
