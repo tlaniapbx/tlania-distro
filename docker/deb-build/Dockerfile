@@ -16,7 +16,7 @@ ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 # extensiones PECL; se instala para que una futura compilación de extensión no necesite una imagen nueva.
 # php8.4-cli ejecuta `php -l` y los *_test.php de los repositorios; sqlite3 y shellcheck
 # sirven a las pruebas de los repositorios. debootstrap crea el chroot trixie limpio en el que
-# se resuelve la clausura de paquetes de la ISO. sudo es para piuparts y
+# se resuelve el cierre de paquetes de la ISO. sudo es para piuparts y
 # debootstrap, que deben ejecutarse como root.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \

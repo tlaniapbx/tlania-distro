@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# Los chroots de las etapas 6 (repo) y 7 (seam) de from-zero se resuelven contra la clausura de Debian que
+# Los chroots de las etapas 6 (repo) y 7 (punto de sustitución) de from-zero se resuelven contra el cierre de Debian que
 # incluye la ISO: debootstrap y las fuentes apt del chroot leen snapshot.debian.org en el
 # TLANIA_DEBIAN_SNAPSHOT de la rc (iso/lib/iso-build.sh, la fuente única de la marca), trixie y
 # trixie-security exactamente como los escribe debian_sources para build-iso.sh, nunca el
