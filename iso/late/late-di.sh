@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# late-di.sh: preseed/late_command of the Tlania ISO (T17.2). Runs in the d-i ramdisk (busybox
-# sh) from the extra initrd as /tlania-di/late-di.sh, with the installed system at /target.
-# Every step must succeed: a non-zero exit makes d-i show "Failed to run preseeded command"
-# instead of finishing with a half-configured disk (S-ISO stall 3).
+# late-di.sh: preseed/late_command de la ISO de Tlania. Se ejecuta en el ramdisk de d-i (busybox
+# sh) desde el initrd adicional como /tlania-di/late-di.sh, con el sistema instalado en /target.
+# Todo paso debe tener éxito: una salida distinta de cero hace que d-i muestre "Failed to run preseeded command"
+# en lugar de terminar con un disco a medio configurar.
 #
-#   1. the offline APT source: the two pools unpacked by 55tlania-pool and their apt-setup
-#      entries are present (fails otherwise);
-#   2. in-target.sh: cdrom entries commented, hardware extras from the pool, every installed
-#      package at the pool version when the pool has a newer one (FX-90), host name (and
-#      /etc/hosts resolving it), the first-boot units enabled, the configuration of packages
-#      replaced during the install (state rc) purged, then the Debian deb822 sources (never
-#      used during the install);
-#   3. answers medium handover: firstboot.answers -> /target/etc/tlania-firstboot.answers
-#      (root 0600), then the medium's late.sh in the target;
-#   4. /target/root/tlania-install.log (0600): what was done, never an answer value.
+#   1. la fuente APT sin conexión: los dos pools desempaquetados por 55tlania-pool y sus entradas
+#      de apt-setup están presentes (falla en caso contrario);
+#   2. in-target.sh: entradas cdrom comentadas, extras de hardware desde el pool, cada
+#      paquete instalado a la versión del pool cuando el pool tiene una más nueva, nombre de host (y
+#      /etc/hosts que lo resuelve), unidades de primer arranque habilitadas, purga de la configuración de los paquetes
+#      reemplazados durante la instalación (estado rc), y luego las fuentes deb822 de Debian (que nunca se
+#      usan durante la instalación);
+#   3. entrega del medio de respuestas: firstboot.answers -> /target/etc/tlania-firstboot.answers
+#      (root 0600), y luego el late.sh del medio en el sistema destino;
+#   4. /target/root/tlania-install.log (0600): lo que se hizo, nunca el valor de una respuesta.
 set -e
 T=/target
 LOG=$T/root/tlania-install.log

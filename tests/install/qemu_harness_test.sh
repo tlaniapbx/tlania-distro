@@ -116,7 +116,7 @@ expect_accepted "install: uefi takes Debian's OVMF from OVMF_SB_DIR (iso/fetch-o
 expect_accepted "install: uefi takes Debian's OVMF from OVMF_DIR" OVMF_DIR="$t/deb"
 expect_accepted "install: OVMF_CODE and OVMF_VARS override the files" \
     OVMF_CODE="$t/arch/OVMF_CODE.4m.fd" OVMF_VARS="$t/arch/OVMF_VARS.4m.fd"
-if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE and OVMF_VARS'; then ok "install usage names the OVMF override"
+if bash "$d/lab/qemu-iso-install.sh" --help | grep -q 'OVMF_CODE y OVMF_VARS'; then ok "install usage names the OVMF override"
 else bad "install usage names the OVMF override"; fi
 
 # 3. stages refusals
@@ -155,7 +155,11 @@ classify none 'Seleccionar e instalar programas 14% Configurando popularity-cont
 classify forbidden:tasksel 'Selección de programas'
 classify fb-language 'Tlania Select PBX language: ( ) English (*) Spanish ( ) Portuguese(BR) ( ) French ( ) Persian <Aceptar > <Cancelar>'
 # the web login check must not depend on the interface language (English before the language dialog, Spanish after it)
-grep -qF "re.search(r'logout'" "$d/lab/qemu-iso-attended.py" && grep -q 're.I) is not None' "$d/lab/qemu-iso-attended.py" && ok "web login marker is case insensitive" || bad "web login marker is case insensitive"
+if grep -qF "re.search(r'logout'" "$d/lab/qemu-iso-attended.py" && grep -q 're.I) is not None' "$d/lab/qemu-iso-attended.py"; then
+    ok "web login marker is case insensitive"
+else
+    bad "web login marker is case insensitive"
+fi
 classify fb-password "Tlania (Screen 1 of 4) Please enter your new MariaDB root password:"
 classify none 'Instalando el sistema base'
 

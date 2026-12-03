@@ -3,34 +3,34 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Local headless QEMU recipe for Debian 13 guests, proving the D22 hardware
-# claim on this machine: the official Debian 13 genericcloud image boots and
-# runs with -cpu Nehalem (x86-64-v2) and with -cpu qemu64 (x86-64-v1, the
-# Debian amd64 baseline the ISO must install on).
+# Receta local de QEMU sin interfaz gráfica para invitados Debian 13, que comprueba en esta máquina la
+# compatibilidad de hardware: la imagen genericcloud oficial de Debian 13 arranca y
+# se ejecuta con -cpu Nehalem (x86-64-v2) y con -cpu qemu64 (x86-64-v1, la
+# línea base amd64 de Debian en la que debe instalarse la ISO).
 #
-#   lab/qemu-deb13.sh download            fetch + verify the image, build the
-#                                         cloud-init seed ISOs
-#   lab/qemu-deb13.sh run v1|v2           boot a fresh throwaway guest
-#   lab/qemu-deb13.sh status              running guests of this script
-#   lab/qemu-deb13.sh cpu v1|v2           guest CPU model + v1/v2 flag proof
-#   lab/qemu-deb13.sh hello v1|v2 FILE    install a .deb in the guest, run it
-#   lab/qemu-deb13.sh stop v1|v2          clean shutdown, overlay removed
+#   lab/qemu-deb13.sh download            descarga + verifica la imagen, construye las
+#                                         ISO semilla de cloud-init
+#   lab/qemu-deb13.sh run v1|v2           arranca un invitado desechable nuevo
+#   lab/qemu-deb13.sh status              invitados en ejecución de este script
+#   lab/qemu-deb13.sh cpu v1|v2           modelo de CPU del invitado + prueba de las banderas v1/v2
+#   lab/qemu-deb13.sh hello v1|v2 FILE    instala un .deb en el invitado y lo ejecuta
+#   lab/qemu-deb13.sh stop v1|v2          apagado limpio, overlay eliminado
 #
-# v1 = -cpu qemu64, v2 = -cpu Nehalem. Guests run under TCG by default:
-# with KVM the masked CPUID only hides flags, the host CPU still executes
-# newer instructions (a static popcnt/crc32 probe exits 0 under
-# -accel kvm -cpu qemu64 and dies with SIGILL under -accel tcg), so only TCG
-# proves that a binary runs on that level. TLANIA_QEMU_ACCEL=kvm boots faster
-# for work that needs no CPU-level proof. Everything lives under TLANIA_QEMU_DIR
-# (default $TLANIA_LAB/d13/qemu-spike), never inside a
-# repository: the pristine image, the seed ISOs and one throwaway overlay
-# per guest. The seed creates one throwaway user ("spike") with the lab SSH
-# key and passwordless sudo; root stays locked and no password exists.
-# Guests run modest (1 vCPU, 768 MB RAM; other workers share this host) with
-# user-mode networking bound to 127.0.0.1 only (ssh 127.0.0.1:22022 v1,
-# 22023 v2) - never bridged to the lab network. "stop" powers the guest off
-# through ssh and, as a last resort, signals only the qemu pid recorded in
-# this script's own pidfile; it never touches any other process.
+# v1 = -cpu qemu64, v2 = -cpu Nehalem. Los invitados se ejecutan bajo TCG por omisión:
+# con KVM el CPUID enmascarado solo oculta banderas, la CPU del host sigue ejecutando
+# instrucciones más nuevas (una sonda estática de popcnt/crc32 sale con 0 bajo
+# -accel kvm -cpu qemu64 y muere con SIGILL bajo -accel tcg), por lo que solo TCG
+# demuestra que un binario se ejecuta en ese nivel. TLANIA_QEMU_ACCEL=kvm arranca más rápido
+# para trabajo que no necesita prueba de nivel de CPU. Todo vive bajo TLANIA_QEMU_DIR
+# (por omisión $TLANIA_LAB/d13/qemu-spike), nunca dentro de un
+# repositorio: la imagen original, las ISO semilla y un overlay desechable
+# por invitado. La semilla crea un usuario desechable ("spike") con la llave
+# SSH del laboratorio y sudo sin contraseña; root permanece bloqueado y no existe ninguna contraseña.
+# Los invitados son modestos (1 vCPU, 768 MB de RAM; otros procesos comparten este host) con
+# red en modo usuario enlazada solo a 127.0.0.1 (ssh 127.0.0.1:22022 v1,
+# 22023 v2): nunca en puente con la red del laboratorio. "stop" apaga el invitado
+# por ssh y, como último recurso, envía señal solo al pid de qemu registrado en el
+# pidfile propio de este script; nunca toca ningún otro proceso.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -66,7 +66,7 @@ guest_ssh() {
 }
 pid_alive() { [ -r "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }
 
-make_seed() {  # make_seed GUEST: writes $QEMU_DIR/seed-$1.iso from user-data + meta-data
+make_seed() {  # make_seed GUEST: escribe $QEMU_DIR/seed-$1.iso a partir de user-data + meta-data
     local g=$1 pubkey
     pubkey=$(cat "$pubkey_file")
     mkdir -p "$QEMU_DIR"
@@ -96,9 +96,9 @@ case $action in
         for f in "$IMAGE" SHA512SUMS; do
             [ -f "$f" ] || wget -q "$CLOUD_URL/$f" -O "$f"
         done
-        # cloud.debian.org publishes no detached signature for the genericcloud
-        # images (unlike the cdimage netinst ISOs), so the chain is: HTTPS from
-        # cloud.debian.org + the SHA512SUMS checksum of the image.
+        # cloud.debian.org no publica una firma separada para las imágenes genericcloud
+        # (a diferencia de las ISO netinst de cdimage), así que la cadena es: HTTPS desde
+        # cloud.debian.org + la suma de verificación SHA512SUMS de la imagen.
         grep " $IMAGE\$" SHA512SUMS | sha512sum -c -
         qemu-img info "$IMAGE" | sed -n '1,4p'
         make_seed v1
@@ -117,18 +117,18 @@ case $action in
         [ -f "$QEMU_DIR/seed-$g.iso" ] || make_seed "$g"
         rm -f "$QEMU_DIR/run/disk-$g.qcow2" "$QEMU_DIR/run/console-$g.log"
         qemu-img create -q -f qcow2 -F qcow2 -b "$QEMU_DIR/$IMAGE" "$QEMU_DIR/run/disk-$g.qcow2"
-        # TCG by default: only TCG enforces the CPU model (see header).
+        # TCG por omisión: solo TCG hace cumplir el modelo de CPU (véase el encabezado).
         accel=${TLANIA_QEMU_ACCEL:-tcg}
         case $accel in tcg|kvm) ;; *) lab_die "TLANIA_QEMU_ACCEL must be tcg or kvm (got $accel)" ;; esac
         [ "$accel" = tcg ] || [ -w /dev/kvm ] || lab_die "TLANIA_QEMU_ACCEL=kvm but /dev/kvm is not writable"
         printf '%s\n' "$accel" > "$QEMU_DIR/run/accel-$g"
-        # Each guest is throwaway with fresh host keys: forget the previous
-        # guest's key on this port, or ssh refuses every boot after the first.
+        # Cada invitado es desechable con llaves de host nuevas: se olvida la llave del invitado
+        # anterior en este puerto, o ssh rechaza cada arranque después del primero.
         if [ -f "$QEMU_DIR/known_hosts" ]; then
             ssh-keygen -q -R "[127.0.0.1]:$port" -f "$QEMU_DIR/known_hosts" >/dev/null 2>&1 || true
             rm -f "$QEMU_DIR/known_hosts.old"
         fi
-        # TCG emulates every instruction: allow a slower first boot.
+        # TCG emula cada instrucción: se permite un primer arranque más lento.
         boot_limit=300
         [ "$accel" = tcg ] && boot_limit=900
         lab_log "booting guest $g: -cpu $(cpu_of "$g") ($accel), 1 vCPU, 768 MB, ssh 127.0.0.1:$port"

@@ -210,11 +210,20 @@ lab_api GET /nodes/$FAKE_NODE/qemu/220/config > "$W/x.out" 2> "$W/x.err"
 set +x
 grep -q 'FAKE-SECRET-VALUE' "$W/x.err" && bad "xtrace shows the token" || ok "xtrace never shows the token"
 
-# no address literal in the T19.1b files (the box's grep, on the files this task owns)
-if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$LAB_TOP"/lab/lib/pve.sh "$LAB_TOP"/lab/lib/from-zero-stages.sh \
-    "$LAB_TOP"/lab/egress-allow.txt "$LAB_TOP"/lab/run-from-zero.sh "$LAB_TOP"/lab/from-zero.sh \
-    "$LAB_TOP"/lab/compare-rc.sh "$LAB_TOP"/lab/tests/*.sh; then
-    bad "address literal in a T19.1b file"
+# no address literal in the T19.1b files (the box's grep, on the files this task owns); the test
+# files of lab/tests/ may name what is no lab address, the classes lab/tests/address_literals_test.sh
+# allows under lab/: loopback, the QEMU user network and the RFC 5737 documentation ranges.
+# Offenders are reported as file:line, never the address.
+lit='([0-9]{1,3}\.){3}[0-9]{1,3}'
+nolab='^(127[.][0-9]+[.][0-9]+|10[.]0[.]2|192[.]0[.]2|198[.]51[.]100|203[.]0[.]113)[.][0-9]+$'
+hits=$({
+    grep -nE "$lit" "$LAB_TOP"/lab/lib/pve.sh "$LAB_TOP"/lab/lib/from-zero-stages.sh \
+        "$LAB_TOP"/lab/egress-allow.txt "$LAB_TOP"/lab/run-from-zero.sh "$LAB_TOP"/lab/from-zero.sh \
+        "$LAB_TOP"/lab/compare-rc.sh | cut -d: -f1,2
+    grep -noE "$lit" "$LAB_TOP"/lab/tests/*.sh | awk -F: -v ok="$nolab" '$NF !~ ok { print $1 ":" $2 }'
+} | sed "s#^$LAB_TOP/##" | sort -u | tr '\n' ' ')
+if [ -n "$hits" ]; then
+    bad "address literal in a T19.1b file: $hits"
 else
     ok "no address literal in the T19.1b files"
 fi

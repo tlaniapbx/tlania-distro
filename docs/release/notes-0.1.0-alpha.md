@@ -50,8 +50,8 @@ Paquetes de la ISO `tlania-0.1.0-alpha.3-amd64.iso` según `packages.tsv`:
 
 | Componente | Paquete | Versión | Origen |
 |---|---|---|---|
-| Metapaquete de Tlania | `tlania` | `0.1.0~alpha3` | `tlania` |
-| Versión del producto | `tlania-release` | `0.1.0~alpha3` | `tlania` |
+| Metapaquete de Tlania | `tlania` | `0.1.0~alpha3+1` | `tlania` |
+| Versión del producto | `tlania-release` | `0.1.0~alpha3+1` | `tlania` |
 | Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |
 | PHP | `php8.4` | `8.4.28-1~deb13u1` | `debian-security` |
 | PHP-FPM | `php8.4-fpm` | `8.4.28-1~deb13u1` | `debian-security` |
@@ -218,7 +218,7 @@ Secure Boot; CPU `qemu64`, `Nehalem` y la del anfitrión), el netinstall sobre u
 instalado, las baterías de pruebas del sistema instalado, la migración desde Issabel, respaldo y
 restauración entre dos sistemas, reinicios y una prueba de funcionamiento continuo con llamadas.
 
-En el laboratorio (D-L181): las mismas pruebas de validación en las máquinas virtuales del
+En el laboratorio: las mismas pruebas de validación en las máquinas virtuales del
 laboratorio, en paralelo con QEMU, incluida una fila en un procesador físico x86-64-v2. Antes
 de la versión candidata se hicieron ensayos generales con una ISO solo para el laboratorio,
 construida con el código actual; no cuentan como resultado de la versión:
@@ -255,9 +255,9 @@ frente a las horas 2 a 8: asterisk +0,3 %, mariadbd +6,2 %, php-fpm 0 %, apache2
 llamadas (unos 4 kB por llamada, sin cambio sin llamadas); no es una fuga. Una primera prueba se
 cortó en la muestra 135 por una caída del equipo del laboratorio y no cuenta.
 
-El resultado final se escribe al publicar. Sin probar: tarjetas DAHDI, un procesador físico
-x86-64-v1, la instalación atendida desde la consola con la ISO de esta versión e instalación
-desde una memoria USB.
+Sin probar: llamadas por una tarjeta DAHDI (la tarjeta se detecta y se configura, pero no se hizo
+ninguna llamada), tarjetas digitales (E1/T1), un procesador físico x86-64-v1 e instalación desde
+una memoria USB. La instalación atendida desde la consola sí se probó con la ISO de esta versión.
 
 ## Migración desde Issabel
 
@@ -331,14 +331,17 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   indemnización la GPL no permite; la siguiente versión los reemplaza por los de CodeIgniter 3.x, bajo MIT),
   quedan como puntos de revisión abiertos (K33). Constan en `THIRD_PARTY.md` y en `debian/copyright`.
 - **Paquetes de Asterisk no reproducibles bit a bit:** dos construcciones de los mismos fuentes dan sumas
-  distintas en 5 paquetes. Además el paquete opcional `tlania-asterisk-dahdi` de la ISO depende de librerías
-  (`libss7`, `libopenr2`) que no están en el disco, así que no se puede instalar sin red desde la ISO (K34). El
-  metapaquete `tlania` no lo instala.
-- **Sin DAHDI en 0.1.0 alpha:** ninguna tarjeta telefónica (FXO/FXS, E1/T1) se ha probado con
-  puertos reales; no se distribuye ningún paquete de controladores DAHDI y DAHDI no forma parte del
-  metapaquete `tlania`. La página DAHDI de la interfaz web escribe los archivos de configuración de
-  `root` a través del asistente privilegiado de `tlania-system`, también sin probar con una
-  tarjeta. Use pasarelas SIP.
+  distintas en 5 paquetes. El paquete `tlania-asterisk-dahdi` de la ISO es el que construye la
+  integración continua, que no depende de `libss7` ni de `libopenr2`, y se instala sin red; una construcción
+  desde cero sí depende de ellas (K34).
+- **DAHDI experimental, probado con una tarjeta y sin llamadas:** la ISO instala `tlania-dahdi`
+  (controladores DAHDI compilados con DKMS, herramientas y el módulo de Asterisk) junto al
+  metapaquete `tlania`. Con una Digium TDM410 en el laboratorio, el sistema detecta la tarjeta y
+  configura sus cuatro puertos FXO; no se hizo ninguna llamada ni se conectó una línea, y las
+  tarjetas digitales (E1/T1) no se han probado. Con DAHDI instalado, el núcleo no se actualiza
+  solo (desde `tlania-dahdi` `0.1.0~alpha3+1`). No pulse **Habilitar** en la ventana de
+  *Config Hardware DAHDi* de la interfaz web: sobrescribiría `chan_dahdi.conf` y `system.conf`,
+  de los que depende `tlania-dahdi`. Pruebe su línea con una llamada antes de depender de ella.
 - **Sin probar:** proveedor SIP por Internet, correo hacia Internet, certificado de Let's Encrypt
   desde la interfaz web y la instalación desde una memoria USB en un equipo físico (las pruebas de
   instalación se hicieron en máquinas virtuales).
@@ -383,19 +386,26 @@ de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`]
 
 | Archivo | SHA-256 |
 |---|---|
-| `tlania-0.1.0-alpha.3-amd64.iso` (1 505 886 208 bytes) | `12bfd971184f7f9c165fb8f62498780051e7e97b1e99f3915ebe8f8d64d4d6f6` |
+| `tlania-0.1.0-alpha.3-amd64.iso` (1 505 886 208 bytes) | `aefd8b0a61bf52d98bab2a43d4d61ef1dadbffc9e87f0e47aa3b6a6f4e878256` |
 
 Descarga: `https://github.com/tlaniapbx/tlania-distro/releases/tag/v0.1.0-alpha.3`. Junto a la ISO se publican `SHA256SUMS` y su firma separada
 `SHA256SUMS.asc`. Repositorio APT: `https://tlaniapbx.github.io/tlania-repo/debian`.
 
-### Esta ISO frente a la primera publicación de la alpha.3
+### Esta ISO frente a las publicaciones anteriores de la alpha.3
 
-La ISO de esta página **sustituye** a la primera que se publicó con la etiqueta `v0.1.0-alpha.3` (suma SHA-256 `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733`, 977 paquetes). Conserva el nombre y la versión; cambia su contenido y, por tanto, su suma. Quien ya haya descargado la anterior debe volver a descargar y a verificar.
+La ISO de esta página es la **tercera** que se publica con la etiqueta `v0.1.0-alpha.3`. Conserva el nombre y la versión; cambia su contenido y, por tanto, su suma. Quien haya descargado una anterior debe volver a descargar y a verificar.
 
-- **DAHDI incluido.** Se instala el paquete `tlania-dahdi` (versión `0.1.0~alpha3`, en el repositorio `tlania-release`), que arrastra `dahdi-dkms`, `dahdi-linux`, `dahdi`, `linux-headers-amd64` y `tlania-asterisk-dahdi`. La ISO lleva `dkms` y las cabeceras del kernel, así que el módulo se compila **sin conexión** durante la instalación. El paquete deja cargados los módulos, una unidad `tlania-dahdi.service` ordenada antes de Asterisk y un `chan_dahdi.conf` mínimo (solo si no existe uno). La unidad termina bien aunque no haya tarjeta. `libss7` y `libopenr2` no hacen falta.
-- **Tamaño y contenido.** 1 505 886 208 bytes y 1006 paquetes (39 de Tlania, 932 de Debian, 35 de seguridad), 29 más que la primera, sin ninguno menos.
+| ISO | SHA-256 | Paquetes | Qué cambió |
+|---|---|---|---|
+| Primera | `56ceea9477e614d805a77382c60b9e8e851423405ae457bd38e436191904b733` | 977 | — |
+| Segunda | `12bfd971184f7f9c165fb8f62498780051e7e97b1e99f3915ebe8f8d64d4d6f6` | 1006 | DAHDI incluido |
+| Esta | `aefd8b0a61bf52d98bab2a43d4d61ef1dadbffc9e87f0e47aa3b6a6f4e878256` | 1006 | El núcleo no se actualiza solo cuando DAHDI está instalado |
+
+- **El núcleo queda fuera de las actualizaciones automáticas.** `tlania-dahdi` `0.1.0~alpha3+1` instala `/etc/apt/apt.conf.d/53tlania-dahdi-kernel`, que excluye `linux-image` y `linux-headers` de `unattended-upgrades`. La segunda ISO no lo traía: una actualización de seguridad del núcleo se habría instalado sola (DKMS recompila DAHDI, pero sin que el administrador lo decida). Si se desinstala `tlania-dahdi`, la exclusión solo desaparece con `sudo apt purge tlania-dahdi`. Los cinco paquetes de `tlania-release` pasan a `0.1.0~alpha3+1`; el `+1` es una revisión de empaquetado y el producto sigue siendo «Tlania 0.1.0 alpha». Ningún otro paquete cambia respecto de la segunda ISO. Quien instaló con la segunda ISO recibe la exclusión con `sudo apt update && sudo apt full-upgrade`.
+- **DAHDI incluido.** Se instala el paquete `tlania-dahdi` (en el repositorio `tlania-release`), que arrastra `dahdi-dkms`, `dahdi-linux`, `dahdi`, `linux-headers-amd64` y `tlania-asterisk-dahdi`. La ISO lleva `dkms` y las cabeceras del kernel, así que el módulo se compila **sin conexión** durante la instalación. El paquete deja cargados los módulos, una unidad `tlania-dahdi.service` ordenada antes de Asterisk y un `chan_dahdi.conf` mínimo (solo si no existe uno). La unidad termina bien aunque no haya tarjeta. `libss7` y `libopenr2` no hacen falta.
+- **Tamaño y contenido.** 1 505 886 208 bytes y 1006 paquetes (39 de Tlania, 932 de Debian, 35 de seguridad), 29 más que la primera, sin ninguno menos. La tercera tiene el mismo tamaño y los mismos 1006 paquetes.
 - **Comprobado con una tarjeta.** Instalación atendida en una VM de Proxmox con una Digium Wildcard TDM410 asignada: sistema `running`, 0 unidades fallidas, `dahdi_scan` con el span 1 activo, alarmas `OK` y 4 puertos FXO, y 4 canales FXS Kewlstart en Asterisk; igual tras reiniciar. No se hizo ninguna llamada ni se descolgó hacia una línea telefónica (K6).
-- **Procedencia.** Esta ISO se construyó con el código de la rama `release/alpha3-dahdi` de `tlania-distro` (commits de la ISO `4da2fbf` y `b64e830`) y con el paquete `tlania-dahdi` de la rama `feat/tlania-dahdi` de `tlania-release` (commit `32404e5`), ambos **posteriores** a la etiqueta `v0.1.0-alpha.3`. La etiqueta **no se movió**: sigue en el commit `fa97c0ac11`. El paquete `tlania-release` `0.1.0~alpha3` tiene ahora bytes distintos de los de la primera publicación, y el árbol APT de `tlania-repo` incluye `tlania-dahdi`. La ISO anterior se conserva aparte como sustituida.
+- **Procedencia.** La segunda ISO se construyó con la rama `release/alpha3-dahdi` de `tlania-distro` y con `tlania-dahdi` `0.1.0~alpha3` (`tlania-release` `32404e5`). Esta se construyó con la rama `release/alpha3-kernel-hold` de `tlania-distro` y con `tlania-release` `0.1.0~alpha3+1` (commit `36f976e`), todo **posterior** a la etiqueta `v0.1.0-alpha.3`, que **no se movió**: sigue en el commit `fa97c0ac11`. El árbol APT de `tlania-repo` conserva las versiones anteriores de los paquetes junto a las nuevas. Las dos ISO anteriores se conservan aparte como sustituidas.
 
 Clave de firma de Tlania (`SHA256SUMS.asc`, paquetes y repositorio):
 
@@ -425,41 +435,41 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 | MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
 | Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación de esta versión | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
 | Tabla de versiones (recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian, salidas del sistema instalado), versión del producto, etiqueta, nombre y SHA-256 de la ISO | `tools/release/version-table.py --fill` sobre el `packages.tsv` y la ISO publicados (`--run` con las salidas de un sistema instalado desde ella); la versión del producto es la del paquete `tlania-release`; `tests/release/version_table_test.sh` |
-| Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` (D28) |
-| NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (spike S-NET, D29) |
-| CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | `odd/tasks/tlania-debian13.md` L84 (matriz de la ISO en QEMU local); [`01-requisitos.md`](../manual/01-requisitos.md) |
-| Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | `odd/tasks/tlania-debian13/fixes.md` FX-07 (abierto), FX-08 (corregido: `iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
+| Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` |
+| NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (investigación sobre NetworkManager) |
+| CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | registro de pruebas de la matriz de la ISO en QEMU local; [`01-requisitos.md`](../manual/01-requisitos.md) |
+| Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | registro de correcciones: el arranque UEFI con `Device Error` sigue abierto; el nombre `<equipo>.localdomain` sin red está corregido (`iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
 | Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
-| Sesión de 24 minutos sin actividad | `odd/tasks/tlania-debian13.md` L172 (D-L172); `docs/release/known-limits-0.1.0-alpha.3.md` K12 |
-| `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | `odd/tasks/tlania-debian13/fixes.md` FX-109; `tlaniaPBX/debian/changelog` (2.12.0.35, 2.12.0.36, 2.12.0.37) |
-| La página DAHDI escribe los archivos de `root` con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza; `dahdi_cfg` por el asistente (`tlaniapbx` 2.12.0.41, `tlania-system` 5.0.0.42); módulos, comentarios y repetidos (`tlania-system` 5.0.0.40, 5.0.0.41; `tlaniapbx` 2.12.0.38, 2.12.0.39); opciones de modprobe no válidas omitidas con aviso (2.12.0.38); avisos en español (2.12.0.42) | `odd/tasks/tlania-debian13/fixes.md` FX-110; `odd/tasks/tlania-debian13.md` L183, L184, L186; `tlaniaPBX/debian/changelog` (2.12.0.37 a 2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39 a 5.0.0.42); `docs/release/known-limits-0.1.0-alpha.3.md` K25 |
-| Filtro antispam: pruebas de red apagadas (`dns_available no`, `skip_rbl_checks 1`), puntuación local activa, cómo encenderlas, menor detección (`tlania-email-admin` 5.0.0.32) | `odd/tasks/tlania-debian13/fixes.md` FX-112; `odd/tasks/tlania-debian13.md` L187; `tlania-email_admin/debian/changelog` (5.0.0.32); [`11-correo.md`](../manual/11-correo.md#filtro-antispam-spamassassin); `docs/release/known-limits-0.1.0-alpha.3.md` K27 |
-| `apt-listchanges` sin red (`no_network=true`), registros de cambios locales al actualizar (`tlania-release` 0.1.0~alpha3) | `odd/tasks/tlania-debian13/fixes.md` FX-113; `odd/tasks/tlania-debian13.md` L187; `tlania-release/debian/changelog` (0.1.0~alpha3) |
+| Sesión de 24 minutos sin actividad | registro de desarrollo; `docs/release/known-limits-0.1.0-alpha.3.md` K12 |
+| `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | registro de correcciones; `tlaniaPBX/debian/changelog` (2.12.0.35, 2.12.0.36, 2.12.0.37) |
+| La página DAHDI escribe los archivos de `root` con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza; `dahdi_cfg` por el asistente (`tlaniapbx` 2.12.0.41, `tlania-system` 5.0.0.42); módulos, comentarios y repetidos (`tlania-system` 5.0.0.40, 5.0.0.41; `tlaniapbx` 2.12.0.38, 2.12.0.39); opciones de modprobe no válidas omitidas con aviso (2.12.0.38); avisos en español (2.12.0.42) | registro de correcciones y de desarrollo; `tlaniaPBX/debian/changelog` (2.12.0.37 a 2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39 a 5.0.0.42); `docs/release/known-limits-0.1.0-alpha.3.md` K25 |
+| Filtro antispam: pruebas de red apagadas (`dns_available no`, `skip_rbl_checks 1`), puntuación local activa, cómo encenderlas, menor detección (`tlania-email-admin` 5.0.0.32) | registro de correcciones y de desarrollo; `tlania-email_admin/debian/changelog` (5.0.0.32); [`11-correo.md`](../manual/11-correo.md#filtro-antispam-spamassassin); `docs/release/known-limits-0.1.0-alpha.3.md` K27 |
+| `apt-listchanges` sin red (`no_network=true`), registros de cambios locales al actualizar (`tlania-release` 0.1.0~alpha3) | registro de correcciones y de desarrollo; `tlania-release/debian/changelog` (0.1.0~alpha3) |
 | Menús de los teléfonos en el idioma del sistema, inglés de respaldo (`tlania-endpointconfig2` 5.0.0.23, 5.0.0.24) | `tlania-endpointconfig2/debian/changelog` (5.0.0.23, 5.0.0.24); `tlania-endpointconfig2/tests/web_phonesrv_lang_test.php` |
-| SQL de módulos que da permisos a `asteriskuser` en cola hasta que existe la cuenta; antes `tlania-pbx` (meetme) se deshacía y `tlania-control-panel` quedaba pendiente (`tlania-framework` 5.0.0.49) | `odd/tasks/tlania-debian13.md` L185, L187; `tlania-framework/debian/changelog` (5.0.0.49) |
-| Páginas traducidas al español y versiones de cada paquete; quedan textos en inglés | `tlania-framework/debian/changelog` (5.0.0.50); `tlania-system/debian/changelog` (5.0.0.43); `tlania-pbx/debian/changelog` (5.0.0.24); `tlaniaPBX/debian/changelog` (2.12.0.43 a 2.12.0.46); `tlania-email_admin/debian/changelog` (5.0.0.31); `tlania-security/debian/changelog` (5.0.0.25); `tlania-agenda/debian/changelog` (5.0.0.16); `tlania-endpointconfig2/debian/changelog` (5.0.0.23); `odd/tasks/tlania-debian13.md` L187 (cobertura del español del 84 % al 87 %) |
-| Primer arranque: reintentos sin límite (solo `install_amp` tras 3 intentos), firewall sin activar y archivo de respuestas en el disco mientras fallen las contraseñas; a medias con `tlania-firstboot` 5.0.0.16 o anterior, `sudo change-passwords`; la rc2 lleva 5.0.0.19 | `docs/release/known-limits-0.1.0-alpha.3.md` K28, K29; `odd/tasks/tlania-debian13/fixes.md` FX-116, FX-118; `tlania-firstboot/debian/changelog` (5.0.0.15 a 5.0.0.19); `lab/rc-commits.tsv` (a43b0f7) |
-| Validación sobre la rc2 (desde cero dos veces, instalación BIOS y UEFI con dos pasadas, sin red, salida de red, actualización con `apt`, migración, reinicios, respaldo y restauración, filas de CPU); instalación atendida sin ejecutar en la rc2 | `odd/tasks/tlania-debian13.md` L192, L193; `docs/installer/results.md` («rc rows (T19.6)»); `docs/baseline/deb13/egress-lab-rc2.md`; `docs/baseline/deb13/battery-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K2, K8, P12, P13 |
-| Prueba de 24 horas de la rc2 con el generador en el mismo sistema; resultado | `odd/tasks/tlania-debian13.md` L191 (D-L191 a), L192; `docs/release/known-limits-0.1.0-alpha.3.md` K30, P3 |
-| Validación pendiente por la integración continua detenida (snapshot de prueba, conclusión de CI, comparación de reproducibilidad) | `odd/tasks/tlania-debian13.md` L189, L191, L192; `docs/release/known-limits-0.1.0-alpha.3.md` P11 |
-| Sin DAHDI en 0.1.0 alpha, sin paquete de controladores, sin llamada a la red telefónica pública | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25; D33; FX-110 |
-| Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | `odd/tasks/tlania-debian13/fixes.md` FX-96; `tlania-email_admin/debian/changelog` (5.0.0.30) |
-| Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | `odd/tasks/tlania-debian13/fixes.md` FX-88, FX-89; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
-| Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | `odd/tasks/tlania-debian13/fixes.md` FX-106; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
-| Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | `odd/tasks/tlania-debian13/fixes.md` FX-108; `odd/tasks/tlania-debian13.md` L175 (D-L175); `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
-| Prosody arranca sin `/etc/resolv.conf` y resuelve con los servidores raíz hasta reiniciarse (`tlania-prosody-auth` 1.0.12); solo consultas de servidor a servidor | `odd/tasks/tlania-debian13/fixes.md` FX-111; `odd/tasks/tlania-debian13.md` L184; `tlania-prosody-auth/debian/changelog` (1.0.12); `docs/release/known-limits-0.1.0-alpha.3.md` K26 |
-| Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | `odd/tasks/tlania-debian13.md` L169, L171, L176, L177 |
-| Pruebas en el laboratorio, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final en T20.7, desde `docs/installer/results.md`) | `odd/tasks/tlania-debian13.md` L181 (D-L181, sustituye a D-L163); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
-| Ensayos generales en el laboratorio con la ISO solo para el laboratorio (no son resultado de la versión): respaldo y restauración, migración, reinicios, instalación UEFI con la CPU del anfitrión, instalación sin red | `odd/tasks/tlania-debian13.md` L184 (respaldo y restauración: comprobaciones 9/0, batería verde), L185 (migración: importación 11/11, comparación 0 FAIL, páginas 84/0; reinicios: 3 reinicios y 1 corte, 28/0; VM 204 UEFI/anfitrión 44/0 y páginas 84/0; VM 203 sin red), D-L181 (L181) |
-| Ensayo de salida de red: 0 consultas a `issabel.*`, dos nombres de terceros corregidos; repetido con la rc2 sin consultas a terceros | `odd/tasks/tlania-debian13.md` L187 (`lab/pve-egress.sh`, VM 204), L192; `odd/tasks/tlania-debian13/fixes.md` FX-112, FX-113; `docs/baseline/deb13/egress-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` P10 |
-| Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | `odd/tasks/tlania-debian13.md` L84, L144, L164, L170, L175; `docs/installer/README.md` (matriz QEMU del netinstall) |
-| Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7, FX-29); `tlania-asterisk/tests/deb_metadata_test.sh` |
+| SQL de módulos que da permisos a `asteriskuser` en cola hasta que existe la cuenta; antes `tlania-pbx` (meetme) se deshacía y `tlania-control-panel` quedaba pendiente (`tlania-framework` 5.0.0.49) | registro de desarrollo; `tlania-framework/debian/changelog` (5.0.0.49) |
+| Páginas traducidas al español y versiones de cada paquete; quedan textos en inglés | `tlania-framework/debian/changelog` (5.0.0.50); `tlania-system/debian/changelog` (5.0.0.43); `tlania-pbx/debian/changelog` (5.0.0.24); `tlaniaPBX/debian/changelog` (2.12.0.43 a 2.12.0.46); `tlania-email_admin/debian/changelog` (5.0.0.31); `tlania-security/debian/changelog` (5.0.0.25); `tlania-agenda/debian/changelog` (5.0.0.16); `tlania-endpointconfig2/debian/changelog` (5.0.0.23); registro de desarrollo (cobertura del español del 84 % al 87 %) |
+| Primer arranque: reintentos sin límite (solo `install_amp` tras 3 intentos), firewall sin activar y archivo de respuestas en el disco mientras fallen las contraseñas; a medias con `tlania-firstboot` 5.0.0.16 o anterior, `sudo change-passwords`; la rc2 lleva 5.0.0.19 | `docs/release/known-limits-0.1.0-alpha.3.md` K28, K29; registro de correcciones; `tlania-firstboot/debian/changelog` (5.0.0.15 a 5.0.0.19); `lab/rc-commits.tsv` (a43b0f7) |
+| Validación sobre la rc2 (desde cero dos veces, instalación BIOS y UEFI con dos pasadas, sin red, salida de red, actualización con `apt`, migración, reinicios, respaldo y restauración, filas de CPU); instalación atendida sin ejecutar en la rc2 | registro de desarrollo; `docs/installer/results.md` («rc rows (T19.6)»); `docs/baseline/deb13/egress-lab-rc2.md`; `docs/baseline/deb13/battery-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K2, K8, P12, P13 |
+| Prueba de 24 horas de la rc2 con el generador en el mismo sistema; resultado | registro de desarrollo; `docs/release/known-limits-0.1.0-alpha.3.md` K30, P3 |
+| Validación pendiente por la integración continua detenida (snapshot de prueba, conclusión de CI, comparación de reproducibilidad) | registro de desarrollo; `docs/release/known-limits-0.1.0-alpha.3.md` P11 |
+| DAHDI experimental: tarjeta TDM410 detectada y configurada, sin llamada a la red telefónica pública; núcleo excluido de las actualizaciones automáticas | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25 |
+| Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | registro de correcciones; `tlania-email_admin/debian/changelog` (5.0.0.30) |
+| Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | registro de correcciones; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
+| Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | registro de correcciones; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
+| Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | registro de correcciones y de desarrollo; `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
+| Prosody arranca sin `/etc/resolv.conf` y resuelve con los servidores raíz hasta reiniciarse (`tlania-prosody-auth` 1.0.12); solo consultas de servidor a servidor | registro de correcciones y de desarrollo; `tlania-prosody-auth/debian/changelog` (1.0.12); `docs/release/known-limits-0.1.0-alpha.3.md` K26 |
+| Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | registro de desarrollo |
+| Pruebas en el laboratorio, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final al publicar, desde `docs/installer/results.md`) | registro de desarrollo (esta decisión sustituye a la de pruebas en una sola máquina); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
+| Ensayos generales en el laboratorio con la ISO solo para el laboratorio (no son resultado de la versión): respaldo y restauración, migración, reinicios, instalación UEFI con la CPU del anfitrión, instalación sin red | registro de desarrollo (respaldo y restauración: comprobaciones 9/0, batería verde; migración: importación 11/11, comparación 0 FAIL, páginas 84/0; reinicios: 3 reinicios y 1 corte, 28/0; VM 204 UEFI/anfitrión 44/0 y páginas 84/0; VM 203 sin red) |
+| Ensayo de salida de red: 0 consultas a `issabel.*`, dos nombres de terceros corregidos; repetido con la rc2 sin consultas a terceros | registro de desarrollo (`lab/pve-egress.sh`, VM 204); registro de correcciones; `docs/baseline/deb13/egress-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` P10 |
+| Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | registro de desarrollo; `docs/installer/README.md` (matriz QEMU del netinstall) |
+| Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7); `tlania-asterisk/tests/deb_metadata_test.sh` |
 | Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
 | Firewall nftables, fail2ban, portknock | [`09-firewall-fail2ban-portknock.md`](../manual/09-firewall-fail2ban-portknock.md) |
 | AppArmor sin perfiles propios | [`10-apparmor.md`](../manual/10-apparmor.md); [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
 | Tabla de nombres, cookie, AGI, contexto, agenda | `rename/map.tsv` (líneas 36-87) |
-| SOAP, MODULE_REPO, registro, hardware, RBL, NAT, noticias, emisor TOTP | `odd/tasks/tlania-distro/phase-03-external-endpoints.md` T3.1-T3.11 |
-| Temas sin Neon, Vazirmatn, GSAP, jQuery UI, jsVectorMap, pie "Código fuente / Source code" | `docs/baseline/licenses.md`; `odd/tasks/tlania-distro/phase-06-rename-execution.md` T6.6, T6.11 |
+| SOAP, MODULE_REPO, registro, hardware, RBL, NAT, noticias, emisor TOTP | registro de desarrollo (eliminación de endpoints externos) |
+| Temas sin Neon, Vazirmatn, GSAP, jQuery UI, jsVectorMap, pie "Código fuente / Source code" | `docs/baseline/licenses.md`; registro de desarrollo (reemplazo de temas y bibliotecas) |
 | `chan_sip` | [`12-troncales.md`](../manual/12-troncales.md#equivalencias-chan_sip--pjsip) |
 | Clave de firma | `docs/release/key-rotation.md` |
 | `packages.tsv`, `SOURCES.md`, `SHA256SUMS`, `SHA256SUMS.asc` | `iso/build-iso.sh`; [`02-descarga-y-verificacion.md`](../manual/02-descarga-y-verificacion.md) |
@@ -469,5 +479,5 @@ marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
 
 | Marcador | Lo completa |
 |---|---|
-| Los marcadores T20.7 «tabla de versiones», «versión del producto», «etiqueta», «nombre de la ISO» y «suma SHA-256 de la ISO» | T20.7, sin escribirlos a mano: `python3 tools/release/version-table.py packages.tsv --iso <ISO publicada> --run <directorio de la ejecución> --fill docs/release/notes-0.1.0-alpha.md` imprime las notas completadas (falla si la ISO no es la que nombra `packages.tsv` o si no coincide con su `SHA256SUMS`); después esta sección queda en «Ninguno» |
-| Los marcadores T20.7 «fecha de publicación», «URL de descarga» y «repositorio publicado» | T20.7, a mano, al publicar (no salen de ningún artefacto) |
+| Los marcadores «tabla de versiones», «versión del producto», «etiqueta», «nombre de la ISO» y «suma SHA-256 de la ISO» | Al publicar, sin escribirlos a mano: `python3 tools/release/version-table.py packages.tsv --iso <ISO publicada> --run <directorio de la ejecución> --fill docs/release/notes-0.1.0-alpha.md` imprime las notas completadas (falla si la ISO no es la que nombra `packages.tsv` o si no coincide con su `SHA256SUMS`); después esta sección queda en «Ninguno» |
+| Los marcadores «fecha de publicación», «URL de descarga» y «repositorio publicado» | A mano, al publicar (no salen de ningún artefacto) |

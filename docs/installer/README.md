@@ -1,99 +1,110 @@
-# Tlania installer: ISO, preseed, netinstall, install test
+# Instalador de Tlania: ISO, preseed, netinstall y prueba de instalación
 
-Developer guide to the Debian 13 installer of Tlania 0.1.0 alpha. Plan:
-`odd/tasks/tlania-debian13/phase-17-installer.md` (T17.1-T17.6). Results of the runs:
-[results.md](results.md). The ISO internals (layout, stages, preseed) are also described in
-Spanish in [../../iso/README.md](../../iso/README.md).
+Guía para desarrolladores del instalador de Debian 13 de Tlania 0.1.0 alpha. Los resultados de las
+corridas están en [results.md](results.md). Los detalles internos de la ISO (estructura, etapas,
+preseed) también se describen en [../../iso/README.md](../../iso/README.md).
 
-Large files never go into a repository: the netinst, the ISO, the work cache, VM disks, run
-directories and logs live outside every worktree.
+Los archivos grandes nunca se guardan en un repositorio: el netinst, la ISO, la caché de trabajo,
+los discos de las máquinas virtuales, los directorios de ejecución y los registros viven fuera de
+todo árbol de trabajo.
 
-## Overview
+## Resumen
 
-- **ISO** (`iso/build-iso.sh`): the official `debian-13.x.y-amd64-netinst.iso` replayed with
-  `xorriso -boot_image any replay`. Shim, GRUB, the kernel, `efi.img` and the netinst's initrds
-  stay byte-identical, so Secure Boot keeps working. Added: `/tlania/` (two signed pools as tar
-  files, the Tlania keyring, an extra preseed initrd, preseed stage 2), `LICENSE`, `NOTICE`,
-  `SOURCES.md`, `packages.tsv`, `netinst-packages.tsv`. Replaced: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg`,
-  `md5sum.txt`. Volume label `TLANIA-0-1-ALPHA-AMD64`. The install needs no network.
-- **Install** (`iso/preseed/`, `iso/late/`): debian-installer runs unmodified. The default path is
-  attended (es_MX / latam / America/Mexico_City preselected; host name, passwords, disk and every
-  partitioning confirmation asked). An answers medium (`TLANIAANS`) makes it unattended.
-- **Netinstall** (`netinstall/tlania-netinstall.sh`): turns a clean, running Debian 13 amd64
-  into Tlania over the network with the same package set (`apt-get install tlania`).
-- **Install test**: `lab/qemu-iso-install.sh` (local QEMU/KVM) and `lab/pve-iso-install.sh`
-  (Proxmox lab) install the ISO with an answers medium and run the guest checks and batteries.
+- **ISO** (`iso/build-iso.sh`): el `debian-13.x.y-amd64-netinst.iso` oficial se reproduce con
+  `xorriso -boot_image any replay`. Shim, GRUB, el kernel, `efi.img` y los initrds del netinst se
+  conservan idénticos byte a byte, de modo que Secure Boot sigue funcionando. Se agregan: `/tlania/`
+  (dos repositorios firmados como archivos tar, el llavero de Tlania, un initrd adicional con el
+  preseed y la segunda etapa del preseed), `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv` y
+  `netinst-packages.tsv`. Se reemplazan: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y
+  `md5sum.txt`. Etiqueta de volumen: `TLANIA-0-1-ALPHA-AMD64`. La instalación no necesita red.
+- **Instalación** (`iso/preseed/`, `iso/late/`): debian-installer se ejecuta sin modificaciones. La
+  ruta predeterminada es atendida (es_MX / latam / America/Mexico_City preseleccionados; se
+  preguntan nombre de host, contraseñas, disco y cada confirmación de particionado). Un medio de
+  respuestas (`TLANIAANS`) la vuelve desatendida.
+- **Netinstall** (`netinstall/tlania-netinstall.sh`): convierte un Debian 13 amd64 limpio y en
+  ejecución en Tlania a través de la red, con el mismo conjunto de paquetes
+  (`apt-get install tlania`).
+- **Prueba de instalación**: `lab/qemu-iso-install.sh` (QEMU/KVM local) y `lab/pve-iso-install.sh`
+  (laboratorio Proxmox) instalan la ISO con un medio de respuestas y ejecutan las verificaciones y
+  baterías en el invitado.
 
-## Files
+## Archivos
 
-| Path | What |
+| Ruta | Qué es |
 |---|---|
-| `iso/README.md` | the ISO internals (layout, stages, preseed) in Spanish |
-| `iso/build-iso.sh` | the ISO build: stages `input`, `closure`, `pool`, `iso`; `--help` prints its usage |
-| `iso/lib/iso-build.sh` | functions shared by the build and its tests (pinned fingerprints, netinst verification, closure checks, `packages.tsv` rows, `md5sum.txt`, product version, `netinst-packages.tsv`, the base-system upgrade check) |
-| `iso/lib/tlania-archive-keyring.pgp` | public keyring of `tlania-archive-keyring` (pinned release key `A6D2…9E1A`); the reference the `--lab-key` checks compare against (keygrips) |
-| `iso/lib/inventory-check.sh` | the inventory rule of an installed system (FX-91, FX-90): every installed name=version in `packages.tsv` or `netinst-packages.tsv`, and at a pool version when the pools carry the package; bash + awk, run on the lab host by `lab/qemu-iso-install.sh` |
-| `iso/packages/installer-extras.list` | packages d-i adds by itself beyond the base system, tasksel and `tlania` (kernel, boot loader chain, LVM, locales, guest agents, microcode); resolved into the closure |
-| `iso/packages/installer-alternatives.list` | packages that conflict with `installer-extras.list` (e.g. `grub-pc`); each resolved on its own with the base system |
-| `iso/lists/component-names.conf` | first boot contract names (answers file and keys, markers, firewall table, product files); the only place the tests read them from |
-| `iso/preseed/preseed.cfg` | the preseed, packed as `/preseed.cfg` into the extra initrd `/tlania/preseed.gz` |
-| `iso/preseed/stage2.cfg` | preseed stage 2, loaded from `/cdrom/tlania/stage2.cfg` once the medium is mounted; runs `early.sh cdrom` |
-| `iso/preseed/early.sh` | `preseed/early_command`: answers medium lookup, apt-setup generator install, workaround for Debian bug #1110957 |
-| `iso/preseed/55tlania-pool` | apt-setup generator: copies the two pools from the medium to `/var/lib/tlania/pool` on the target |
-| `iso/preseed/debconf-product.cfg` | package debconf answers; included by the preseed and embedded in the netinstall |
-| `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` | UEFI and BIOS boot menus of the ISO |
-| `iso/late/late-di.sh` | `preseed/late_command` in the d-i ramdisk: answers medium handover, then `in-target.sh` |
-| `iso/late/in-target.sh` | the part of `late_command` that runs inside the installed system; fails the install when a package is still older than the pools (FX-90) |
-| `iso/sbom.sh` | SPDX 2.3 JSON SBOM from `packages.tsv` |
-| `iso/sources-list.sh` | `SOURCES.md` from `packages.tsv` |
-| `iso/fetch-ovmf.sh` | Debian's OVMF for the QEMU tests (with and without Secure Boot, Microsoft keys enrolled) |
-| `iso/lib/guest-checks.sh` | checks run as root on an installed guest after the first boot; ends with `RESUMEN: PASS=n FAIL=m` |
-| `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | adapters so the GUI batteries and the real-server battery run against a guest |
-| `iso/tests/*.sh` | build tests, see [Test](#test) |
-| `iso/deb13/` | record of the S-ISO spike (T13.3); not used to build |
-| `lab/iso-answers.sh` | run directory and `TLANIAANS` answers medium for one test install |
-| `lab/qemu-iso-install.sh` | unattended install in local QEMU/KVM, first boot, checks, optional stages |
-| `lab/qemu-iso-stages.sh` | GUI batteries and the real-server battery against an installed guest |
-| `lab/guest-online-sources.sh` | test-only APT source changes on the guest before the online stages |
-| `lab/qemu-iso-attended.py` | attended install driven at the console (QMP screendump + tesseract) |
-| `lab/pve-iso-install.sh` | unattended install on a new Proxmox lab VM (lab row of the matrix) |
-| `lab/preseed/trixie-minimal.cfg` | test-only preseed of a plain Debian 13 lab install (whole first disk erased); `netinstall/tests/test-netinstall.sh` serves it over HTTP to the QEMU target with a throwaway root hash and its own `late_command`; `lab/build-preseed-iso.sh` embeds it in a lab netinst |
-| `lab/preseed/lab-late.sh` | lab conveniences run `in-target` at the end of that install (host name from the SMBIOS serial, key-only SSH, serial console); nothing Tlania-specific |
-| `lab/preseed/grub.cfg` | UEFI boot menu of the lab netinst built by `lab/build-preseed-iso.sh` |
-| `lab/build-preseed-iso.sh` | test-only: the official netinst with `lab/preseed/trixie-minimal.cfg`, an SSH key and `lab-late.sh` appended to the initrd (UEFI only; erases the first disk) |
-| `tests/install/qemu_harness_test.sh` | the QEMU harness without starting a guest (usage, refusals, screen rules, summary parsing, the inventory check on ISO round 5 fixtures, the guest pool check with an apt-get stub) |
-| `tests/install/fixtures/inventory/*` | ISO round 5 `packages.tsv`, `netinst-packages.tsv` and a guest's `dpkg-query -W` output, read by `qemu_harness_test.sh` |
-| `tests/install/guest_checks_mode_test.sh` | `iso/lib/guest-checks.sh` refuses an unknown `TLANIA_GUEST_CHECKS` value (rc 2, no `RESUMEN`) |
-| `tests/install/guest_checks_container_test.sh` | the container mode of `iso/lib/guest-checks.sh` (T17.5b) with a scratch root and stand-ins |
-| `tests/install/battery_web_test.sh` | `iso/lib/battery-web.sh` logs in again after an expired session's empty 302 (FX-107) |
-| `tests/install/resilience_battery_log_test.sh` | `lab/resilience.sh` keeps each event's battery log and names the first FAIL lines of a failing battery |
-| `tests/install/backup_restore_test.sh`, `tests/install/soak_test.sh` | Phase 19 harnesses (`lab/backup-restore.sh`, `lab/soak.sh`, `lab/resilience.sh`) with stand-ins; they live here, they are not installer files |
-| `tests/install/installer_docs_test.sh` | this file's tables against the tree: every path in them exists, every tracked file under `iso/`, `netinstall/` and `tests/install/` has a row |
-| `netinstall/tlania-netinstall.sh` | network install on an existing Debian 13 |
-| `netinstall/tests/preconditions_test.sh` | the netinstall's refusals and its embedded `debconf-product.cfg` copy, with stubs |
-| `netinstall/tests/test-netinstall.sh` | netinstall end to end on a clean Debian 13 (docker, QEMU, SSH or LXC target) |
-| `netinstall/tests/lib/qemu-preseed.sh` | builds the test-only preseed of the QEMU target from `lab/preseed/trixie-minimal.cfg` (Debian packages from `--snapshot`) |
-| `netinstall/tests/qemu_preseed_test.sh` | that preseed without starting a guest |
+| `iso/README.md` | el detalle interno de la ISO (estructura, etapas, preseed) |
+| `iso/build-iso.sh` | la construcción de la ISO: etapas `input`, `closure`, `pool`, `iso`; `--help` imprime su uso |
+| `iso/lib/iso-build.sh` | funciones compartidas por la construcción y sus pruebas (huellas fijadas, verificación del netinst, verificaciones de la clausura, filas de `packages.tsv`, `md5sum.txt`, versión del producto, `netinst-packages.tsv`, verificación de actualización del sistema base) |
+| `iso/lib/tlania-archive-keyring.pgp` | llavero público de `tlania-archive-keyring` (llave de publicación fijada `A6D2…9E1A`); es la referencia contra la que comparan las verificaciones de `--lab-key` (keygrips) |
+| `iso/lib/inventory-check.sh` | la regla de inventario de un sistema instalado: cada nombre=versión instalado está en `packages.tsv` o en `netinst-packages.tsv`, y en la versión del pool cuando el pool incluye el paquete; bash + awk, lo ejecuta `lab/qemu-iso-install.sh` en el host del laboratorio |
+| `iso/packages/installer-extras.list` | paquetes que d-i agrega por sí mismo además del sistema base, tasksel y `tlania` (kernel, cadena del cargador de arranque, LVM, locales, agentes de invitado, microcódigo); se resuelven dentro de la clausura |
+| `iso/packages/installer-alternatives.list` | paquetes que entran en conflicto con `installer-extras.list` (por ejemplo `grub-pc`); cada uno se resuelve por separado con el sistema base |
+| `iso/packages/dahdi.list` | lo que la instalación agrega al producto para DAHDI (`tlania-dahdi`): el `pkgsel/include` del preseed es `tlania` más estos nombres, y la construcción los resuelve dentro de la clausura para que nada se descargue durante la instalación |
+| `iso/lists/component-names.conf` | nombres del contrato del primer arranque (archivo de respuestas y sus llaves, marcadores, tabla del firewall, archivos del producto); es el único lugar del que las pruebas los leen |
+| `iso/preseed/preseed.cfg` | el preseed, empaquetado como `/preseed.cfg` en el initrd adicional `/tlania/preseed.gz` |
+| `iso/preseed/stage2.cfg` | segunda etapa del preseed, cargada desde `/cdrom/tlania/stage2.cfg` una vez montado el medio; ejecuta `early.sh cdrom` |
+| `iso/preseed/early.sh` | `preseed/early_command`: búsqueda del medio de respuestas, instalación del generador de apt-setup, solución provisional del error #1110957 de Debian |
+| `iso/preseed/55tlania-pool` | generador de apt-setup: copia los dos pools del medio a `/var/lib/tlania/pool` en el destino |
+| `iso/preseed/debconf-product.cfg` | respuestas de debconf de los paquetes; las incluye el preseed y se incrusta en el netinstall |
+| `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` | menús de arranque UEFI y BIOS de la ISO |
+| `iso/late/late-di.sh` | `preseed/late_command` en el ramdisk de d-i: entrega del medio de respuestas y después `in-target.sh` |
+| `iso/late/in-target.sh` | la parte de `late_command` que se ejecuta dentro del sistema instalado; hace fallar la instalación cuando algún paquete sigue siendo más antiguo que los pools |
+| `iso/sbom.sh` | SBOM SPDX 2.3 en JSON a partir de `packages.tsv` |
+| `iso/sources-list.sh` | `SOURCES.md` a partir de `packages.tsv` |
+| `iso/fetch-ovmf.sh` | OVMF de Debian para las pruebas con QEMU (con y sin Secure Boot, con las llaves de Microsoft inscritas) |
+| `iso/lib/guest-checks.sh` | verificaciones que se ejecutan como root en un invitado instalado después del primer arranque; termina con `RESUMEN: PASS=n FAIL=m` |
+| `iso/lib/docker-over-ssh`, `iso/lib/battery-web.sh` | adaptadores para que las baterías de la interfaz gráfica y la batería del servidor real se ejecuten contra un invitado |
+| `iso/tests/*.sh` | pruebas de la construcción; véase [Pruebas](#pruebas) |
+| `iso/deb13/` | registro de un estudio previo de la ISO; no se usa para construir |
+| `lab/iso-answers.sh` | directorio de ejecución y medio de respuestas `TLANIAANS` para una instalación de prueba |
+| `lab/qemu-iso-install.sh` | instalación desatendida en QEMU/KVM local, primer arranque, verificaciones y etapas opcionales |
+| `lab/qemu-iso-stages.sh` | baterías de la interfaz gráfica y del servidor real contra un invitado instalado |
+| `lab/guest-online-sources.sh` | cambios a las fuentes APT del invitado, solo para pruebas, antes de las etapas con red |
+| `lab/qemu-iso-attended.py` | instalación atendida conducida desde la consola (captura de pantalla por QMP + tesseract) |
+| `lab/pve-iso-install.sh` | instalación desatendida en una máquina virtual nueva del laboratorio Proxmox (fila de laboratorio de la matriz) |
+| `lab/preseed/trixie-minimal.cfg` | preseed, solo para pruebas, de una instalación mínima de Debian 13 en el laboratorio (se borra todo el primer disco); `netinstall/tests/test-netinstall.sh` lo sirve por HTTP al destino QEMU con un hash de root desechable y su propio `late_command`; `lab/build-preseed-iso.sh` lo incrusta en un netinst de laboratorio |
+| `lab/preseed/lab-late.sh` | comodidades de laboratorio que se ejecutan con `in-target` al final de esa instalación (nombre de host tomado del número de serie SMBIOS, SSH solo con llave, consola serie); nada específico de Tlania |
+| `lab/preseed/grub.cfg` | menú de arranque UEFI del netinst de laboratorio construido por `lab/build-preseed-iso.sh` |
+| `lab/build-preseed-iso.sh` | solo para pruebas: el netinst oficial con `lab/preseed/trixie-minimal.cfg`, una llave SSH y `lab-late.sh` agregados al initrd (solo UEFI; borra el primer disco) |
+| `tests/install/qemu_harness_test.sh` | el arnés de QEMU sin iniciar un invitado (uso, rechazos, reglas de pantalla, análisis del resumen, la verificación de inventario sobre los fixtures de la ronda 5 de la ISO, la verificación de pool del invitado con un stub de apt-get) |
+| `tests/install/fixtures/inventory/*` | `packages.tsv` y `netinst-packages.tsv` de la ronda 5 de la ISO y la salida de `dpkg-query -W` de un invitado, que lee `qemu_harness_test.sh` |
+| `tests/install/guest_checks_mode_test.sh` | `iso/lib/guest-checks.sh` rechaza un valor desconocido de `TLANIA_GUEST_CHECKS` (rc 2, sin `RESUMEN`) |
+| `tests/install/guest_checks_container_test.sh` | el modo contenedor de `iso/lib/guest-checks.sh` con una raíz temporal y sustitutos |
+| `tests/install/battery_web_test.sh` | `iso/lib/battery-web.sh` vuelve a iniciar sesión tras el 302 vacío de una sesión expirada |
+| `tests/install/resilience_battery_log_test.sh` | `lab/resilience.sh` conserva el registro de la batería de cada evento y nombra las primeras líneas FAIL de una batería que falla |
+| `tests/install/backup_restore_test.sh`, `tests/install/soak_test.sh` | arneses de validación (`lab/backup-restore.sh`, `lab/soak.sh`, `lab/resilience.sh`) con sustitutos; viven aquí pero no son archivos del instalador |
+| `tests/install/installer_docs_test.sh` | las tablas de este archivo contra el árbol: cada ruta existe y cada archivo versionado bajo `iso/`, `netinstall/` y `tests/install/` tiene una fila |
+| `netinstall/tlania-netinstall.sh` | instalación por red sobre un Debian 13 existente |
+| `netinstall/tests/preconditions_test.sh` | los rechazos del netinstall y su copia incrustada de `debconf-product.cfg`, con stubs |
+| `netinstall/tests/test-netinstall.sh` | netinstall de extremo a extremo sobre un Debian 13 limpio (destino docker, QEMU, SSH o LXC) |
+| `netinstall/tests/lib/qemu-preseed.sh` | construye el preseed de prueba del destino QEMU a partir de `lab/preseed/trixie-minimal.cfg` (paquetes de Debian desde `--snapshot`) |
+| `netinstall/tests/qemu_preseed_test.sh` | ese preseed sin iniciar un invitado |
 
-The AlmaLinux 10 installer files (its build container, RPM fetcher, answer file, Anaconda
-branding, prototypes, package lists and old QEMU test script) were removed from `main` in
-Phase 17; they stay at the tag `el10-final` (`docs/el10-archive.md`). `iso/deb13/` is the S-ISO
-spike (T13.3), kept as the quick local QEMU check.
+Un `<archivo>.license` junto a un archivo de esta tabla (las listas, los archivos del preseed, los
+menús de arranque) es su archivo auxiliar de REUSE: contiene el copyright y la licencia SPDX de un
+archivo cuyo formato no admite encabezado. No es una entrada del instalador y no tiene fila propia;
+`tests/install/installer_docs_test.sh` lo cubre a través del archivo junto al que está.
 
-## Build inputs
+Los archivos del instalador de AlmaLinux 10 (su contenedor de construcción, el descargador de RPM,
+el archivo de respuestas, la marca de Anaconda, los prototipos, las listas de paquetes y el antiguo
+script de prueba con QEMU) se retiraron de `main`; permanecen en la etiqueta `el10-final`
+(`docs/el10-archive.md`). `iso/deb13/` es el registro de un estudio previo de la ISO y se conserva
+como verificación local rápida con QEMU.
 
-| Input | Option | How it is trusted |
+## Entradas de la construcción
+
+| Entrada | Opción | Cómo se establece la confianza |
 |---|---|---|
-| Debian netinst | `--netinst debian-13.x.y-amd64-netinst.iso` with `SHA512SUMS` and `SHA512SUMS.sign` in the same directory | the signature of `SHA512SUMS` is checked first against the pinned Debian CD key `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` (from `--cd-keyring`, or the `debian-keyring` package fetched through apt); the ISO's sha512 is then read only from that signed file |
-| Tlania packages | `--repo DIR\|URL`: a directory of `.deb` files (`*-dbgsym_*` skipped), a published aptly tree with `dists/tlania-13-testing`, or its URL | must contain `tlania-archive-keyring`, whose primary key must be `A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`; a tree is fetched and verified by apt; any package not named `tlania*`/`tlaniapbx*` kills the build |
-| Debian archive | `--snapshot YYYYMMDDTHHMMSSZ` (snapshot.debian.org; required for a release build, see [Debian snapshot rule](#debian-snapshot-rule-fx-95)); `--no-snapshot-dev` or a lab build: deb.debian.org now | apt verifies the signed `InRelease` against `debian-archive-keyring` (`Check-Valid-Until: no` on the `trixie-security` snapshot source only); every downloaded file is checked against the sha256 of the signed index |
-| Signing key | `--keys DIR` with `tlania-signing-subkey-secret.asc` and `passphrase.txt` | read on the host only, into a throwaway `GNUPGHOME` (SHA-512 preferences) shredded on exit; never mounted into a container, never on a command line; subkey `F612214267D887A14FCB03FA8FB57350DD0CF4F7` |
-| Product set | `--install "PKG..."` (default `tlania`) | package names validated; recorded in the `packages.tsv` header |
+| netinst de Debian | `--netinst debian-13.x.y-amd64-netinst.iso` con `SHA512SUMS` y `SHA512SUMS.sign` en el mismo directorio | primero se verifica la firma de `SHA512SUMS` contra la llave fijada de los CD de Debian `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` (de `--cd-keyring`, o del paquete `debian-keyring` obtenido con apt); el sha512 de la ISO se lee solo de ese archivo firmado |
+| Paquetes de Tlania | `--repo DIR\|URL`: un directorio de archivos `.deb` (se omiten `*-dbgsym_*`), un árbol aptly publicado con `dists/tlania-13-testing`, o su URL | debe contener `tlania-archive-keyring`, cuya llave primaria debe ser `A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`; apt obtiene y verifica un árbol; cualquier paquete cuyo nombre no sea `tlania*`/`tlaniapbx*` detiene la construcción |
+| Archivo de Debian | `--snapshot YYYYMMDDTHHMMSSZ` (snapshot.debian.org; obligatorio para una construcción de publicación, véase [Regla del snapshot de Debian](#regla-del-snapshot-de-debian)); `--no-snapshot-dev` o una construcción de laboratorio: deb.debian.org en el momento | apt verifica el `InRelease` firmado contra `debian-archive-keyring` (`Check-Valid-Until: no` solo en la fuente del snapshot de `trixie-security`); cada archivo descargado se compara con el sha256 del índice firmado |
+| Llave de firma | `--keys DIR` con `tlania-signing-subkey-secret.asc` y `passphrase.txt` | se lee solo en el host, dentro de un `GNUPGHOME` desechable (preferencias SHA-512) que se destruye al salir; nunca se monta en un contenedor ni aparece en una línea de comandos; subllave `F612214267D887A14FCB03FA8FB57350DD0CF4F7` |
+| Conjunto del producto | `--install "PKG..."` (predeterminado `tlania`) | se validan los nombres de paquete; se registra en el encabezado de `packages.tsv` |
 
-The product version comes from the `tlania-release` package in `--repo`: `0.1.0~alpha3` gives
-`tlania-0.1.0-alpha.3-amd64.iso` and the default `--tag v0.1.0-alpha.3`.
+La versión del producto proviene del paquete `tlania-release` de `--repo`: `0.1.0~alpha3` produce
+`tlania-0.1.0-alpha.3-amd64.iso` y el `--tag v0.1.0-alpha.3` predeterminado.
 
-## Build the ISO
+## Construcción de la ISO
 
 ```sh
 DOCKER="sudo docker" iso/build-iso.sh \
@@ -105,224 +116,244 @@ DOCKER="sudo docker" iso/build-iso.sh \
     [--lab-key KEYRING]
 ```
 
-The options are those of `iso/build-iso.sh --help` (its synopsis:
+Las opciones son las de `iso/build-iso.sh --help` (su sinopsis:
 `iso/build-iso.sh --repo DIR|URL --out DIR --keys DIR --netinst FILE [options]`).
 
-The steps that need Debian tools run in `tlania/deb-build:13` (no privileges, the caller's uid,
-every path mounted at the same place; `IMAGE` overrides the image); signing runs on the host.
-`--no-container` runs everything where it is called (tests and CI inside that image).
-`--stage input` and `--stage closure` need no `--keys`. `--work` (default `<out>/.work`) is kept
-between runs as a download cache.
+Los pasos que necesitan herramientas de Debian se ejecutan en `tlania/deb-build:13` (sin
+privilegios, con el uid de quien invoca y cada ruta montada en el mismo lugar; `IMAGE` reemplaza la
+imagen); la firma se ejecuta en el host. `--no-container` ejecuta todo donde se invoque (pruebas y CI
+dentro de esa imagen). `--stage input` y `--stage closure` no necesitan `--keys`. `--work`
+(predeterminado `<out>/.work`) se conserva entre ejecuciones como caché de descargas.
 
-Outputs in `--out`: `tlania-<version>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (detached,
-SHA-512, verified with the public key only), `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`,
-`tlania-<version>-amd64.spdx.json`, `tlania-archive-keyring.asc`, `build.log`. A failed run leaves
-no ISO and no `SHA256SUMS` in `--out`.
+Salidas en `--out`: `tlania-<version>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (separada, SHA-512,
+verificada solo con la llave pública), `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`,
+`tlania-<version>-amd64.spdx.json`, `tlania-archive-keyring.asc`, `build.log`. Una ejecución fallida
+no deja ISO ni `SHA256SUMS` en `--out`.
 
-### Debian snapshot rule (FX-95)
+### Regla del snapshot de Debian
 
-A release build (no `--lab-key`) is refused without `--snapshot`, for every `--stage`, before
-anything is written: the live mirror changes every day, so an ISO built from it cannot be built
-again (rounds 4 and 5 in [results.md](results.md) were). The release passes the stamp pinned in
-`iso/lib/iso-build.sh`:
+Una construcción de publicación (sin `--lab-key`) se rechaza sin `--snapshot`, para cualquier
+`--stage` y antes de escribir nada: el espejo vivo cambia todos los días, de modo que una ISO
+construida desde él no puede reconstruirse (las rondas 4 y 5 de [results.md](results.md) sí
+lo fueron). La publicación usa la marca fijada en `iso/lib/iso-build.sh`:
 
 ```sh
 iso/build-iso.sh ... --snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' iso/lib/iso-build.sh)"
 ```
 
-`TLANIA_DEBIAN_SNAPSHOT` is changed by a commit before the rc is tagged, so the rc tag freezes it;
-`lab/from-zero.sh` stage 8 reads the same line (`fz_rc_snapshot`) and builds the lab ISO with it.
-`--no-snapshot-dev` builds a release-mode ISO from deb.debian.org for development only; it cannot
-be combined with `--snapshot`, and no workflow may pass it (`tests/release/snapshot_guard_test.sh`).
-A release build also refuses a `--snapshot` other than the pin (the environment cannot change
-the pin: `iso/lib/iso-build.sh` assigns it). `--snapshot-dev-override` builds another stamp for
-development; it is refused without `--snapshot` or with the pin itself, no workflow may pass it,
-and every record then says "differs from the rc pin PIN: development build, not a release
-build". A lab build (`--lab-key`) may still omit `--snapshot` or use another stamp.
+`TLANIA_DEBIAN_SNAPSHOT` se cambia con un commit antes de etiquetar el release candidate, de modo
+que la etiqueta lo congela; la etapa 8 de `lab/from-zero.sh` lee la misma línea
+(`fz_rc_snapshot`) y construye con ella la ISO del laboratorio. `--no-snapshot-dev` construye una
+ISO en modo de publicación desde deb.debian.org solo para desarrollo; no puede combinarse con
+`--snapshot` y ningún flujo de trabajo puede pasarlo (`tests/release/snapshot_guard_test.sh`).
+Una construcción de publicación también rechaza un `--snapshot` distinto del fijado (el entorno no
+puede cambiar la marca fijada: `iso/lib/iso-build.sh` la asigna). `--snapshot-dev-override`
+construye con otra marca para desarrollo; se rechaza sin `--snapshot` o con la marca fijada misma,
+ningún flujo de trabajo puede pasarlo, y cada registro dice entonces «differs from the rc pin PIN:
+development build, not a release build». Una construcción de laboratorio (`--lab-key`) puede seguir
+omitiendo `--snapshot` o usar otra marca.
 
-Picking the stamp:
+Elección de la marca:
 
-1. Take a time after the point release of the `--netinst` (and after any security update the ISO
-   must carry), in UTC, `YYYYMMDDTHHMMSSZ`. A stamp in the future, or one that is not a real time
-   (`20261131T000000Z`), is refused: until that time has passed snapshot.debian.org would still
-   serve newer snapshots.
-2. Check what it resolves to (snapshot.debian.org serves the newest snapshot at or before the
-   stamp):
+1. Tome una hora posterior a la versión puntual del `--netinst` (y posterior a cualquier
+   actualización de seguridad que la ISO deba incluir), en UTC, con formato `YYYYMMDDTHHMMSSZ`.
+   Se rechaza una marca en el futuro o una que no sea una hora real (`20261131T000000Z`): hasta
+   que esa hora haya pasado, snapshot.debian.org aún serviría snapshots más recientes.
+2. Compruebe a qué se resuelve (snapshot.debian.org sirve el snapshot más reciente igual o anterior
+   a la marca):
    `curl -fsS https://snapshot.debian.org/archive/debian/STAMP/dists/trixie/InRelease | grep -E '^(Version|Date):'`
-   must show the netinst's point release (`Version: 13.8` for `debian-13.8.0`), and
-   `.../archive/debian-security/STAMP/dists/trixie-security/InRelease` the security date wanted.
-   A stamp older than the netinst fails the build at the FX-90 upgrade gate.
-3. Record both `Date:` lines in the comment above `TLANIA_DEBIAN_SNAPSHOT`, commit, tag the rc.
+   debe mostrar la versión puntual del netinst (`Version: 13.8` para `debian-13.8.0`), y
+   `.../archive/debian-security/STAMP/dists/trixie-security/InRelease` la fecha de seguridad
+   deseada. Una marca anterior al netinst hace fallar la construcción en la verificación de
+   actualización del sistema base.
+3. Anote ambas líneas `Date:` en el comentario sobre `TLANIA_DEBIAN_SNAPSHOT`, haga el commit y
+   etiquete el release candidate.
 
-The stamp is recorded in `build.log` (`build-iso: Debian archive: snapshot.debian.org STAMP`), the
-`# debian:` header line of `packages.tsv`, the "Archivo de Debian" section of `SOURCES.md` and the
-`creationInfo.comment` of the SPDX SBOM; a `--no-snapshot-dev` build says "no snapshot
-(development build, not reproducible)" in the same four places. Snapshots older than a week carry
-an expired `Valid-Until` in `trixie-security`: its snapshot source sets `Check-Valid-Until: no`
-(the `trixie` Release has no `Valid-Until`, so its source keeps apt's default); the signature is still verified against `debian-archive-keyring`. The `--work` cache is reused only
-for files whose sha256 matches the signed index of the snapshot.
+La marca queda registrada en `build.log` (`build-iso: Debian archive: snapshot.debian.org STAMP`),
+en la línea de encabezado `# debian:` de `packages.tsv`, en la sección «Archivo de Debian» de
+`SOURCES.md` y en el `creationInfo.comment` del SBOM SPDX; una construcción con `--no-snapshot-dev`
+dice «no snapshot (development build, not reproducible)» en esos mismos cuatro lugares. Los
+snapshots con más de una semana de antigüedad traen un `Valid-Until` vencido en `trixie-security`:
+su fuente de snapshot establece `Check-Valid-Until: no` (el `Release` de `trixie` no tiene
+`Valid-Until`, así que su fuente conserva el valor predeterminado de apt); la firma se sigue
+verificando contra `debian-archive-keyring`. La caché de `--work` se reutiliza solo para archivos
+cuyo sha256 coincide con el índice firmado del snapshot.
 
-### Lab-only ISO (`--lab-key`)
+### ISO solo de laboratorio (`--lab-key`)
 
-`--lab-key KEYRING` exists only for the from-zero lab run (T19.1b stage 8, see
-[../lab/from-zero.md](../lab/from-zero.md)): the repository of that run is signed by a throwaway
-key made on the builder, which the pinned release subkey cannot replace. With it, for that build
-only:
+`--lab-key KEYRING` existe únicamente para la corrida del laboratorio desde cero (etapa 8, véase
+[../lab/from-zero.md](../lab/from-zero.md)): el repositorio de esa corrida se firma con una llave
+desechable creada en el constructor, que la subllave de publicación fijada no puede reemplazar. Con
+esa opción, solo para esa construcción:
 
-- KEYRING (the public keyring of the lab key) must hold one key in which no primary key or
-  subkey is a pinned release one (`A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`, subkey
-  `F612214267D887A14FCB03FA8FB57350DD0CF4F7`, both pinned in `iso/lib/iso-build.sh`) and no key
-  has the keygrip of a key in `iso/lib/tlania-archive-keyring.pgp` (the public keyring of
-  `tlania-archive-keyring` 0.1.0~alpha1, checked against both pins; missing or different, every lab
-  key is refused): release key material bound into a lab key is refused under any fingerprint, whose every uid says `LAB ONLY` with exactly one
-  address `<...>`, in `.invalid` (stage 6 uses `Tlania LAB ONLY from-zero key, never for release
-  <lab-only@tlania.invalid>`), that expires within 31 days and has exactly one signing subkey;
-  otherwise the build stops before anything is signed or read.
-- The pools and `SHA256SUMS` are signed with that subkey (its secret comes from `--keys` as
-  usual), and the disc carries KEYRING as `/tlania/tlania-archive-keyring.pgp`; the
-  `tlania-archive-keyring` package in `--repo` is shipped but not used for verification.
-- The ISO is marked: file `tlania-<version>-lab-only-amd64.iso`, volume `TLANIA-LAB-ONLY-AMD64`,
-  `/LAB-ONLY.txt` (also in `--out`, with both fingerprints); the layout gate is run with the same
-  `--lab-key`.
-- The lab outputs in `--out` never use a release name: `lab-only-SHA256SUMS`,
-  `lab-only-SHA256SUMS.asc`, `lab-only-packages.tsv`, `lab-only-netinst-packages.tsv`, `lab-only-SOURCES.md`,
-  `lab-only-build.log`, `tlania-lab-keyring.asc`. A lab build refuses an `--out` that holds a
-  release artifact (`SHA256SUMS`, `SHA256SUMS.asc`, `packages.tsv`, `netinst-packages.tsv`,
-  `SOURCES.md`, `tlania-archive-keyring.asc`, a release ISO); a release build refuses one that holds a lab
-  artifact.
-- The Debian CD key pin, the closure checks and the layout gate are unchanged.
+- KEYRING (el llavero público de la llave de laboratorio) debe contener una sola llave en la que
+  ninguna llave primaria ni subllave sea una de publicación fijada (`A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`,
+  subllave `F612214267D887A14FCB03FA8FB57350DD0CF4F7`, ambas fijadas en `iso/lib/iso-build.sh`) y
+  ninguna llave tenga el keygrip de una llave de `iso/lib/tlania-archive-keyring.pgp` (el llavero
+  público de `tlania-archive-keyring` 0.1.0~alpha1, verificado contra ambas fijaciones; si falta o
+  es distinto, se rechaza toda llave de laboratorio): el material de una llave de publicación
+  incorporado a una llave de laboratorio se rechaza bajo cualquier huella. Todos los uid de la
+  llave deben decir `LAB ONLY` con exactamente una dirección `<...>` en `.invalid` (la etapa 6 usa
+  `Tlania LAB ONLY from-zero key, never for release <lab-only@tlania.invalid>`), la llave debe
+  expirar en un máximo de 31 días y tener exactamente una subllave de firma; de lo contrario la
+  construcción se detiene antes de firmar o leer algo.
+- Los pools y `SHA256SUMS` se firman con esa subllave (su secreto proviene de `--keys` como de
+  costumbre) y el disco incluye KEYRING como `/tlania/tlania-archive-keyring.pgp`; el paquete
+  `tlania-archive-keyring` de `--repo` se incluye pero no se usa para la verificación.
+- La ISO queda marcada: archivo `tlania-<version>-lab-only-amd64.iso`, volumen
+  `TLANIA-LAB-ONLY-AMD64`, `/LAB-ONLY.txt` (también en `--out`, con ambas huellas); la verificación
+  de estructura se ejecuta con el mismo `--lab-key`.
+- Las salidas de laboratorio en `--out` nunca usan un nombre de publicación: `lab-only-SHA256SUMS`,
+  `lab-only-SHA256SUMS.asc`, `lab-only-packages.tsv`, `lab-only-netinst-packages.tsv`,
+  `lab-only-SOURCES.md`, `lab-only-build.log`, `tlania-lab-keyring.asc`. Una construcción de
+  laboratorio rechaza un `--out` que contenga un artefacto de publicación (`SHA256SUMS`,
+  `SHA256SUMS.asc`, `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`,
+  `tlania-archive-keyring.asc`, una ISO de publicación); una construcción de publicación rechaza uno
+  que contenga un artefacto de laboratorio.
+- La fijación de la llave de los CD de Debian, las verificaciones de la clausura y la verificación
+  de estructura no cambian.
 
-Only the option switches it on (no environment variable; `--lab-key ''` is an error, not the
-release mode), and it is refused when `GITHUB_ACTIONS` is set or `CI=true` (any case): no workflow can build a lab ISO (`tests/release/lab_key_guard_test.sh`).
-Without it, the pinned subkey and fingerprint are enforced exactly as before
-(`iso/tests/lab_key_test.sh`). A lab ISO is never a release artifact.
+Solo la opción activa este modo (no hay variable de entorno; `--lab-key ''` es un error, no el modo
+de publicación), y se rechaza cuando `GITHUB_ACTIONS` está definida o `CI=true` (en cualquier
+combinación de mayúsculas): ningún flujo de trabajo puede construir una ISO de laboratorio
+(`tests/release/lab_key_guard_test.sh`). Sin la opción, la subllave y la huella fijadas se exigen
+exactamente como antes (`iso/tests/lab_key_test.sh`). Una ISO de laboratorio nunca es un artefacto
+de publicación.
 
-## How the closure is frozen
+## Cómo se congela la clausura
 
-1. **Sources.** An unprivileged apt root with `trixie` and `trixie-security` (`main`,
-   `non-free-firmware`) from snapshot.debian.org at `--snapshot` (deb.debian.org only for
-   `--no-snapshot-dev` or a lab build without `--snapshot`), plus a local
-   index of exactly the Tlania `.deb` files collected by `input`. Any warning from
-   `apt-get update` stops the build.
-2. **Resolve.** Every package of priority required, important and standard, plus `tasksel`,
-   `tasksel-data`, `task-ssh-server` and `iso/packages/installer-extras.list`, with recommends as
-   d-i installs them. `--install` is resolved on its own on top of that set (as pkgsel installs
-   it on the installed base); each line of `installer-alternatives.list` is resolved with the base
-   set alone.
-3. **Download and check.** Every file is downloaded and compared with the sha256 of the signed
-   index; any origin other than `debian`, `debian-security` or `tlania` kills the build.
-4. **Record.** `packages.tsv`: one row per `.deb` on the disc, tab-separated: name, version,
-   origin, sha256, source package, source version. Its header records the netinst file and
-   sha512, the snapshot stamp and the `Date:` of both `Release` files, `--repo`, the install set
-   and the aptly snapshot names. Every Tlania binary is on the disc, pulled in or not.
-5. **Publish.** Two aptly publications: `Origin: Tlania`, suite `tlania-13-testing` (every Tlania
-   binary) and `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso` (the Debian closure).
-   `InRelease` and `Release.gpg` are signed on the host (SHA-512) and verified with the public
-   key; the pool must hold exactly as many `.deb` files as `packages.tsv` has rows. They are
-   shipped as `/tlania/tlania-pool.tar` and `/tlania/debian-pool.tar` (a signed `dists/` tree on
-   the medium breaks `apt-cdrom`).
+1. **Fuentes.** Una raíz de apt sin privilegios con `trixie` y `trixie-security` (`main`,
+   `non-free-firmware`) desde snapshot.debian.org en `--snapshot` (deb.debian.org solo para
+   `--no-snapshot-dev` o una construcción de laboratorio sin `--snapshot`), más un índice local con
+   exactamente los archivos `.deb` de Tlania reunidos por `input`. Cualquier advertencia de
+   `apt-get update` detiene la construcción.
+2. **Resolución.** Cada paquete de prioridad required, important y standard, más `tasksel`,
+   `tasksel-data`, `task-ssh-server` y `iso/packages/installer-extras.list`, con las
+   recomendaciones tal como las instala d-i. `--install` más los nombres de
+   `iso/packages/dahdi.list` se resuelven por separado sobre ese conjunto (como los instala pkgsel
+   sobre la base instalada); cada línea de `installer-alternatives.list` se resuelve solo con el
+   conjunto base.
+3. **Descarga y verificación.** Cada archivo se descarga y se compara con el sha256 del índice
+   firmado; cualquier origen distinto de `debian`, `debian-security` o `tlania` detiene la
+   construcción.
+4. **Registro.** `packages.tsv`: una fila por cada `.deb` del disco, separada por tabuladores:
+   nombre, versión, origen, sha256, paquete fuente, versión fuente. Su encabezado registra el
+   archivo netinst y su sha512, la marca del snapshot y el `Date:` de ambos archivos `Release`,
+   `--repo`, el conjunto de instalación y los nombres de los snapshots de aptly. Todo binario de
+   Tlania está en el disco, haya sido necesario o no.
+5. **Publicación.** Dos publicaciones de aptly: `Origin: Tlania`, suite `tlania-13-testing` (todos
+   los binarios de Tlania) y `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso` (la clausura de
+   Debian). `InRelease` y `Release.gpg` se firman en el host (SHA-512) y se verifican con la llave
+   pública; el pool debe contener exactamente tantos archivos `.deb` como filas tiene
+   `packages.tsv`. Se entregan como `/tlania/tlania-pool.tar` y `/tlania/debian-pool.tar` (un árbol
+   `dists/` firmado en el medio rompe `apt-cdrom`).
 
-On the installed system the two pools stay as local, signed APT sources under
-`/var/lib/tlania/pool`; the `cdrom` entry is commented out.
+En el sistema instalado, los dos pools permanecen como fuentes APT locales y firmadas en
+`/var/lib/tlania/pool`; la entrada `cdrom` queda comentada.
 
-### The base system and the pools (FX-90, FX-91)
+### El sistema base y los pools
 
-d-i installs the base system and the kernel from the netinst itself (debootstrap,
-base-installer), not from the pools, so those packages arrive at the netinst's versions. When
-the pools carry a newer version (a security update published after the point release: in ISO
-round 5 krb5 `1.21.3-5+deb13u1` on the netinst, `+deb13u2` in the pool; the kernel 6.12.117 /
-6.12.118) the install must end at the pool's:
+d-i instala el sistema base y el kernel desde el propio netinst (debootstrap, base-installer), no
+desde los pools, de modo que esos paquetes llegan en las versiones del netinst. Cuando los pools
+incluyen una versión más reciente (una actualización de seguridad publicada después de la versión
+puntual: en la ronda 5 de la ISO, krb5 `1.21.3-5+deb13u1` en el netinst y `+deb13u2` en el pool; el
+kernel 6.12.117 / 6.12.118), la instalación debe terminar en la del pool:
 
-- `input` writes `netinst-packages.tsv` from the netinst's binary `Packages` indexes (name,
-  version, architecture; udebs excluded). It ships next to `packages.tsv`, on the ISO and in
-  `--out`.
-- The preseed answers `pkgsel/upgrade select safe-upgrade`: pkgsel runs
-  `apt-get --no-install-recommends upgrade --with-new-pkgs` against the medium's sources before
-  tasksel (no network; a new kernel ABI package is installed next to the netinst's).
-- `pool` simulates that upgrade (`upgrade_check`): every netinst package installed, the signed
-  pools as the only sources. Every netinst package that `packages.tsv` carries in a newer version
-  must be upgraded to it, else the build stops naming it (`name old -> new`). Netinst packages
-  that conflict with each other (`grub-pc`, `grub-efi-*`) are simulated one at a time. A
-  netinst package that `packages.tsv` carries only in older versions also stops the build,
-  naming it (`name netinst-version (pool versions)`): safe-upgrade never downgrades, so the
-  installed system would keep the netinst's version and fail the inventory rule below.
-- `late/in-target.sh` repeats the upgrade (a no-op after pkgsel; it keeps configuration files
-  the install changed) and fails the install when `apt-get -s dist-upgrade` against the pools
-  still finds a package.
-- On the installed system, `iso/lib/guest-checks.sh` runs the same simulation against the pool
-  sources alone (scratch lists and cache) and `lab/qemu-iso-install.sh` checks the inventory with
-  `iso/lib/inventory-check.sh`: every installed name=version is a row of `packages.tsv` or of
-  `netinst-packages.tsv` (the netinst's old kernel ABI package and `installation-report` are
-  the netinst's own), and every package the pools carry is at a pool version. The pools and the
-  netinst are amd64 only: a foreign-architecture row (`libc6:i386`) never matches, and a list
-  with only comments and blank lines is an error, never a pass.
+- `input` escribe `netinst-packages.tsv` a partir de los índices `Packages` de binarios del netinst
+  (nombre, versión, arquitectura; se excluyen los udeb). Se entrega junto a `packages.tsv`, en la
+  ISO y en `--out`.
+- El preseed responde `pkgsel/upgrade select safe-upgrade`: pkgsel ejecuta
+  `apt-get --no-install-recommends upgrade --with-new-pkgs` contra las fuentes del medio antes de
+  tasksel (sin red; un paquete de ABI de kernel nuevo se instala junto al del netinst).
+- `pool` simula esa actualización (`upgrade_check`): todos los paquetes del netinst instalados y los
+  pools firmados como únicas fuentes. Todo paquete del netinst que `packages.tsv` incluya en una
+  versión más reciente debe actualizarse a ella; de lo contrario la construcción se detiene y lo
+  nombra (`name old -> new`). Los paquetes del netinst que entran en conflicto entre sí (`grub-pc`,
+  `grub-efi-*`) se simulan uno a la vez. Un paquete del netinst que `packages.tsv` incluye solo en
+  versiones más antiguas también detiene la construcción y lo nombra
+  (`name netinst-version (pool versions)`): safe-upgrade nunca baja de versión, de modo que el
+  sistema instalado conservaría la versión del netinst e incumpliría la regla de inventario que se
+  describe más adelante.
+- `late/in-target.sh` repite la actualización (no hace nada después de pkgsel; conserva los archivos
+  de configuración que la instalación cambió) y hace fallar la instalación cuando
+  `apt-get -s dist-upgrade` contra los pools todavía encuentra algún paquete.
+- En el sistema instalado, `iso/lib/guest-checks.sh` ejecuta la misma simulación solo contra las
+  fuentes de los pools (listas y caché temporales) y `lab/qemu-iso-install.sh` verifica el
+  inventario con `iso/lib/inventory-check.sh`: cada nombre=versión instalado es una fila de
+  `packages.tsv` o de `netinst-packages.tsv` (el paquete de ABI de kernel antiguo del netinst e
+  `installation-report` son propios del netinst), y todo paquete que los pools incluyen está en la
+  versión del pool. Los pools y el netinst son solo amd64: una fila de otra arquitectura
+  (`libc6:i386`) nunca coincide, y una lista con solo comentarios y líneas en blanco es un error,
+  nunca un resultado aprobado.
 
-The closure is a picture of trixie at one moment: the same `--snapshot` resolves the same files on
-any later day, a build without it resolves other versions (hence the snapshot rule above). One ISO
-is built per Debian point release, from that release's netinst and a snapshot taken after it.
+La clausura es una fotografía de trixie en un momento dado: el mismo `--snapshot` resuelve los
+mismos archivos en cualquier día posterior, mientras que una construcción sin él resuelve otras
+versiones (de ahí la regla del snapshot anterior). Se construye una ISO por cada versión puntual de
+Debian, a partir del netinst de esa versión y de un snapshot tomado después de ella.
 
-## Rebuild for a Debian point release
+## Reconstrucción para una versión puntual de Debian
 
-1. Download the new `debian-13.x.y-amd64-netinst.iso` with its `SHA512SUMS` and
-   `SHA512SUMS.sign` from `https://cdimage.debian.org/debian-cd/13.x.y/amd64/iso-cd/` into one
-   directory outside the worktree. Nothing is checked by hand: `input` verifies the signature and
-   the sha512.
-2. Pick a new `--snapshot` stamp (`YYYYMMDDTHHMMSSZ`) on snapshot.debian.org later than the point
-   release, so `trixie` and `trixie-security` include it (steps in
-   [Debian snapshot rule](#debian-snapshot-rule-fx-95)), and commit it as `TLANIA_DEBIAN_SNAPSHOT` in
-   `iso/lib/iso-build.sh` before the rc tag.
-3. Rebuild into a new `--out` with the new `--netinst` and `--snapshot` (the same `--repo`, or the
-   Tlania tree of the release being built). `--stage closure` first is a cheap way to see the
-   resolved set before signing anything.
-4. Review the `packages.tsv` difference against the previous build, e.g.
+1. Descargue el nuevo `debian-13.x.y-amd64-netinst.iso` con sus `SHA512SUMS` y `SHA512SUMS.sign`
+   desde `https://cdimage.debian.org/debian-cd/13.x.y/amd64/iso-cd/` a un directorio fuera del
+   árbol de trabajo. No se verifica nada a mano: `input` verifica la firma y el sha512.
+2. Elija una nueva marca de `--snapshot` (`YYYYMMDDTHHMMSSZ`) en snapshot.debian.org posterior a la
+   versión puntual, de modo que `trixie` y `trixie-security` la incluyan (pasos en
+   [Regla del snapshot de Debian](#regla-del-snapshot-de-debian)), y regístrela con un commit como
+   `TLANIA_DEBIAN_SNAPSHOT` en `iso/lib/iso-build.sh` antes de etiquetar el release candidate.
+3. Reconstruya en un `--out` nuevo con el nuevo `--netinst` y `--snapshot` (el mismo `--repo`, o el
+   árbol de Tlania de la versión que se construye). Ejecutar primero `--stage closure` es una forma
+   económica de ver el conjunto resuelto antes de firmar nada.
+4. Revise la diferencia de `packages.tsv` contra la construcción anterior, por ejemplo
    `diff <(grep -v '^#' OLD/packages.tsv | cut -f1-3) <(grep -v '^#' NEW/packages.tsv | cut -f1-3)`:
-   every added, removed or changed package needs a reason (point release update, security update,
-   new kernel ABI, Tlania change). A change nobody can explain stops the release.
-5. Run the install matrix (below) and require two GREEN runs in a row on every row before the
-   ISO is published; record the numbers in [results.md](results.md).
+   cada paquete agregado, eliminado o modificado necesita una razón (actualización de la versión
+   puntual, actualización de seguridad, nueva ABI de kernel, cambio de Tlania). Un cambio que nadie
+   pueda explicar detiene la publicación.
+5. Ejecute la matriz de instalación (más adelante) y exija dos corridas VERDES consecutivas en cada
+   fila antes de publicar la ISO; registre los números en [results.md](results.md).
 
-## Boot menu
+## Menú de arranque
 
-Both menus (`iso/preseed/boot/grub.cfg` for UEFI, `iso/preseed/boot/isolinux.cfg` for BIOS) keep
-the netinst's kernel arguments. Timeout 10 s; the first entry is the default.
+Ambos menús (`iso/preseed/boot/grub.cfg` para UEFI, `iso/preseed/boot/isolinux.cfg` para BIOS)
+conservan los argumentos del kernel del netinst. Tiempo de espera de 10 s; la primera entrada es la
+predeterminada.
 
-| # | Entry | Kernel / initrd | Arguments added to the netinst's |
+| # | Entrada | Kernel / initrd | Argumentos agregados a los del netinst |
 |---|---|---|---|
-| 1 (default) | Install Tlania 0.1.0 alpha | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 1 (predeterminada) | Install Tlania 0.1.0 alpha | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
 | 2 | Install Tlania 0.1.0 alpha (graphical) | `/install.amd/vmlinuz`, initrds `/install.amd/gtk/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
-| 3 | Rescue | `/install.amd/vmlinuz`, initrd `/install.amd/initrd.gz` | `rescue/enable=true` (no Tlania preseed) |
+| 3 | Rescue | `/install.amd/vmlinuz`, initrd `/install.amd/initrd.gz` | `rescue/enable=true` (sin preseed de Tlania) |
 
-GRUB finds the medium by `/.disk/id` (the netinst's `EFI/debian/grub.cfg`), not by the volume
-label.
+GRUB encuentra el medio por `/.disk/id` (el `EFI/debian/grub.cfg` del netinst), no por la etiqueta
+del volumen.
 
-## Answers medium (unattended install)
+## Medio de respuestas (instalación desatendida)
 
-A volume labelled `TLANIAANS` (ISO 9660 or FAT) attached at boot. `early.sh` looks for it right
-after `/preseed.cfg` is read and again once the installation medium is mounted (stage 2), so a
-device that appears late is still found.
+Un volumen con la etiqueta `TLANIAANS` (ISO 9660 o FAT) conectado durante el arranque. `early.sh` lo
+busca justo después de leer `/preseed.cfg` y otra vez cuando el medio de instalación ya está
+montado (segunda etapa), de modo que un dispositivo que aparece tarde también se encuentra.
 
-| File on the volume | Effect |
+| Archivo en el volumen | Efecto |
 |---|---|
-| `tlania-answers.cfg` (required) | loaded with `debconf-set-selections`; holds what the attended path asks: host name, root and user passwords (crypted), disk, partitioning confirmations, power-off at the end |
-| `firstboot.answers` (optional) | installed as `/etc/tlania-firstboot.answers` (root, 0600); keys `TLANIA_MARIADB_PASSWORD`, `TLANIA_ADMIN_PASSWORD` |
-| `late.sh` (optional) | run inside the installed system at the end of `late_command` |
+| `tlania-answers.cfg` (obligatorio) | se carga con `debconf-set-selections`; contiene lo que pregunta la ruta atendida: nombre de host, contraseñas de root y del usuario (cifradas), disco, confirmaciones de particionado y apagado al final |
+| `firstboot.answers` (opcional) | se instala como `/etc/tlania-firstboot.answers` (root, 0600); llaves `TLANIA_MARIADB_PASSWORD`, `TLANIA_ADMIN_PASSWORD` |
+| `late.sh` (opcional) | se ejecuta dentro del sistema instalado al final de `late_command` |
 
-Without the volume, without `tlania-answers.cfg` on it, or when the file does not load, nothing
-changes and the install stays attended. An answers disc in an optical drive is detached from
-the kernel after it is read (apt-setup's `apt-cdrom add` would walk it). `lab/iso-answers.sh`
-writes a test medium.
+Sin el volumen, sin `tlania-answers.cfg` en él, o cuando el archivo no se carga, no cambia nada y la
+instalación sigue siendo atendida. Un disco de respuestas en una unidad óptica se desconecta del
+kernel después de leerse (el `apt-cdrom add` de apt-setup lo recorrería). `lab/iso-answers.sh`
+escribe un medio de prueba.
 
-**Risk:** any machine booted from the Tlania ISO with a `TLANIAANS` volume attached is erased and
-installed without a question. Keep such media to throwaway test guests or an isolated target.
+**Riesgo:** toda máquina que arranque desde la ISO de Tlania con un volumen `TLANIAANS` conectado se
+borra y se instala sin hacer preguntas. Limite esos medios a invitados de prueba desechables o a un
+destino aislado.
 
-## Test
+## Pruebas
 
-The plan's `test-install.sh` is `lab/qemu-iso-install.sh` (local QEMU/KVM) and, for the lab
-row, `lab/pve-iso-install.sh`; no file of that name exists. Every command line below is the
-synopsis printed by the script's `--help`, except `netinstall/tests/test-netinstall.sh`, whose
-usage is its header comment (it answers `--help` with `unknown option`).
+No existe un `test-install.sh`: su función la cumplen `lab/qemu-iso-install.sh` (QEMU/KVM local) y, para la fila de laboratorio, `lab/pve-iso-install.sh`. Cada línea de comandos siguiente es la sinopsis que imprime el `--help` del script,
+excepto `netinstall/tests/test-netinstall.sh`, cuyo uso es el comentario de su encabezado (responde
+a `--help` con `unknown option`).
 
-### Build and harness tests (no guest)
+### Pruebas de construcción y del arnés (sin invitado)
 
 ```sh
 sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<test>.sh
@@ -331,22 +362,22 @@ bash tests/install/installer_docs_test.sh
 bash netinstall/tests/preconditions_test.sh
 ```
 
-| Test | Checks |
+| Prueba | Qué verifica |
 |---|---|
-| `iso/tests/build_inputs_test.sh` | signature of `SHA512SUMS` before the sum; tampering, another key, a missing name and a wrong sha512 fail before any package is downloaded |
-| `iso/tests/closure_test.sh` | unprivileged apt closure; a missing package, a third origin and a wrong sha256 stop the build naming the package |
-| `iso/tests/lab_key_test.sh` | `--lab-key`: the stage 6 key shape accepted, non-lab keyrings (uid, one `.invalid` address, expiry, subkey, two keys, a stand-in release subkey or primary bound into a lab key, the same material bound under a new fingerprint) refused; a release keyring that is missing or not the pinned key refuses every lab key; without the option the pinned subkey is required and no environment variable enables the lab mode; an empty value, `GITHUB_ACTIONS` and `CI=true` are refused; lab and release outputs never share names or an `--out` |
-| `iso/tests/snapshot_test.sh` | FX-95: a release build without `--snapshot` is refused for every `--stage` before `--out` is written; `--no-snapshot-dev` passes and is recorded as not reproducible; `--snapshot` with `--no-snapshot-dev` (either order), a future stamp and an impossible date (`20260229T000000Z`, `20261122T235960Z`) are refused; a release `--snapshot` other than the pin is refused, `--snapshot-dev-override` lets it through flagged in `build.log`, `SOURCES.md` and the SBOM; `TLANIA_DEBIAN_SNAPSHOT` in the environment does not move the pin; snapshot URL form, `Check-Valid-Until: no` on `trixie-security` only, Debian archive keyring only; the stamp in `build.log`, `SOURCES.md` and the SBOM; the pinned `TLANIA_DEBIAN_SNAPSHOT` is a valid past stamp |
-| `tests/release/snapshot_guard_test.sh` | no workflow passes `--no-snapshot-dev` or `--snapshot-dev-override` or runs `build-iso.sh` without `--snapshot`; the refusal and the single pin exist; from-zero stage 8 passes the pin |
-| `tests/release/lab_key_guard_test.sh` | no workflow names the lab mode; `build-iso.sh` sets it only from `--lab-key` and never reassigns the pins |
-| `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | boot chain identical to the netinst, only menus and `md5sum.txt` changed, titles and preseed in the menus, label, `md5sum -c`, both pool signatures, `/netinst-packages.tsv` equal to the netinst's indexes, nothing secret on the disc (also the build's last gate); release ISO: pinned keyring, no `/LAB-ONLY.txt`; with `--lab-key`: lab volume, marker and keyring |
-| `iso/tests/preseed_test.sh` | required and forbidden preseed keys (one `pkgsel/upgrade`, `safe-upgrade`), `debconf-set-selections --checkonly`, `early.sh` with and without an answers medium, the `in-target.sh` steps (pool upgrade check with an apt-get stub) |
-| `iso/tests/upgrade_test.sh` | `netinst-packages.tsv` rows from `Packages(.gz)`; `upgrades_due` (krb5, kernel); `upgrade_check` on fixture repositories: passes when the upgrade reaches every pool version, kills the build naming a package the upgrade keeps back (missing dependency, `Breaks`, a version absent from the pool index) and a pool that carries a netinst package only in an older version |
-| `iso/tests/lists_test.sh` | names of `iso/packages/*.list` exist in trixie (network), no pre-rename component name in the installer scripts, one copy of the debconf answers |
-| `iso/tests/product_version_test.sh` | ISO file name and default tag from the `tlania-release` version |
-| `iso/tests/sbom_test.sh` | `iso/sbom.sh` and `iso/sources-list.sh` output |
+| `iso/tests/build_inputs_test.sh` | firma de `SHA512SUMS` antes de la suma; la manipulación, otra llave, un nombre ausente y un sha512 incorrecto fallan antes de descargar cualquier paquete |
+| `iso/tests/closure_test.sh` | clausura de apt sin privilegios; un paquete ausente, un tercer origen y un sha256 incorrecto detienen la construcción y nombran el paquete |
+| `iso/tests/lab_key_test.sh` | `--lab-key`: se acepta la forma de la llave de la etapa 6; se rechazan los llaveros que no son de laboratorio (uid, una dirección `.invalid`, expiración, subllave, dos llaves, una subllave o llave primaria de publicación de prueba incorporada en una llave de laboratorio, el mismo material incorporado bajo una huella nueva); un llavero de publicación ausente o que no sea la llave fijada rechaza toda llave de laboratorio; sin la opción se exige la subllave fijada y ninguna variable de entorno activa el modo de laboratorio; se rechazan un valor vacío, `GITHUB_ACTIONS` y `CI=true`; las salidas de laboratorio y de publicación nunca comparten nombres ni un `--out` |
+| `iso/tests/snapshot_test.sh` | una construcción de publicación sin `--snapshot` se rechaza para cada `--stage` antes de escribir `--out`; `--no-snapshot-dev` pasa y se registra como no reproducible; se rechazan `--snapshot` con `--no-snapshot-dev` (en cualquier orden), una marca futura y una fecha imposible (`20260229T000000Z`, `20261122T235960Z`); se rechaza un `--snapshot` de publicación distinto del fijado, y `--snapshot-dev-override` lo deja pasar marcado en `build.log`, `SOURCES.md` y el SBOM; `TLANIA_DEBIAN_SNAPSHOT` en el entorno no mueve la fijación; forma de la URL del snapshot, `Check-Valid-Until: no` solo en `trixie-security`, solo el llavero del archivo de Debian; la marca en `build.log`, `SOURCES.md` y el SBOM; el `TLANIA_DEBIAN_SNAPSHOT` fijado es una marca pasada válida |
+| `tests/release/snapshot_guard_test.sh` | ningún flujo de trabajo pasa `--no-snapshot-dev` ni `--snapshot-dev-override` ni ejecuta `build-iso.sh` sin `--snapshot`; existen el rechazo y la fijación única; la etapa 8 del laboratorio desde cero pasa la fijación |
+| `tests/release/lab_key_guard_test.sh` | ningún flujo de trabajo nombra el modo de laboratorio; `build-iso.sh` lo establece solo desde `--lab-key` y nunca reasigna las fijaciones |
+| `iso/tests/iso_layout_test.sh ISO NETINST [--lab-key KEYRING]` | cadena de arranque idéntica a la del netinst, solo cambian los menús y `md5sum.txt`, títulos y preseed en los menús, etiqueta, `md5sum -c`, firmas de ambos pools, `/netinst-packages.tsv` igual a los índices del netinst, nada secreto en el disco (también es la última verificación de la construcción); ISO de publicación: llavero fijado, sin `/LAB-ONLY.txt`; con `--lab-key`: volumen, marcador y llavero de laboratorio |
+| `iso/tests/preseed_test.sh` | llaves del preseed obligatorias y prohibidas (un solo `pkgsel/upgrade`, `safe-upgrade`), `debconf-set-selections --checkonly`, `early.sh` con y sin medio de respuestas, los pasos de `in-target.sh` (verificación de actualización del pool con un stub de apt-get) |
+| `iso/tests/upgrade_test.sh` | filas de `netinst-packages.tsv` a partir de `Packages(.gz)`; `upgrades_due` (krb5, kernel); `upgrade_check` sobre repositorios de prueba: pasa cuando la actualización alcanza cada versión del pool, detiene la construcción nombrando un paquete que la actualización retiene (dependencia ausente, `Breaks`, una versión ausente del índice del pool) y un pool que incluye un paquete del netinst solo en una versión más antigua |
+| `iso/tests/lists_test.sh` | los nombres de `iso/packages/*.list` existen en trixie (red), ningún nombre de componente anterior al cambio de nombre en los scripts del instalador, una sola copia de las respuestas de debconf |
+| `iso/tests/product_version_test.sh` | nombre del archivo ISO y etiqueta predeterminada a partir de la versión de `tlania-release` |
+| `iso/tests/sbom_test.sh` | salida de `iso/sbom.sh` y de `iso/sources-list.sh` |
 
-### Install matrix (QEMU/KVM)
+### Matriz de instalación (QEMU/KVM)
 
 ```sh
 iso/fetch-ovmf.sh OVMF_DIR                     # once: Debian's OVMF, with and without Secure Boot
@@ -358,71 +389,76 @@ OVMF_SB_DIR=OVMF_DIR lab/qemu-iso-install.sh --run-dir RUN_DIR --iso tlania-<ver
     [--f8-retries N] [--f8-window S] [--cdrom-bus ahci|scsi]
 ```
 
-One run directory per install. `qemu-iso-install.sh` installs with no NIC at all, boots the
-disk with a user-mode NIC restricted to the host (SSH and HTTPS forwarded to `127.0.0.1`), waits
-for the first boot, runs `iso/lib/guest-checks.sh` and saves the inventory (`dpkg-query -W`,
-enabled units), then checks it with `iso/lib/inventory-check.sh` against the ISO's
-`packages.tsv` and `netinst-packages.tsv` (`RUN_DIR/inventory.txt`; read from `--inventory DIR`,
-by default the ISO's directory, `lab-only-*` for a lab ISO; without them nothing starts). When `--stages` names `pages`, `funca`, `funcb` or `battery`, the guest is booted
-again with an unrestricted NIC and `lab/qemu-iso-stages.sh` runs them. Result:
-`RUN_DIR/summary.txt`, one line per suite and `result GREEN` or `result RED`; exit 0 only when
-everything passed. The guest is left running; stop it with
-`ssh -F none -i RUN_DIR/id_ed25519 -p PORT root@127.0.0.1 poweroff`. Defaults: `--firmware uefi`,
-`--cpu host`, `--stages checks`; `--cpu qemu64` is the x86-64-v1 row and `--cpu Nehalem` the v2
-row. Run at most two guests at a time.
+Un directorio de ejecución por cada instalación. `qemu-iso-install.sh` instala sin ninguna NIC,
+arranca el disco con una NIC en modo usuario restringida al host (SSH y HTTPS redirigidos a
+`127.0.0.1`), espera el primer arranque, ejecuta `iso/lib/guest-checks.sh` y guarda el inventario
+(`dpkg-query -W`, unidades habilitadas); después lo verifica con `iso/lib/inventory-check.sh` contra
+el `packages.tsv` y el `netinst-packages.tsv` de la ISO (`RUN_DIR/inventory.txt`; se leen de
+`--inventory DIR`, por omisión el directorio de la ISO, `lab-only-*` para una ISO de laboratorio;
+sin ellos no inicia nada). Cuando `--stages` nombra `pages`, `funca`, `funcb` o `battery`, el
+invitado se arranca de nuevo con una NIC sin restricciones y `lab/qemu-iso-stages.sh` las ejecuta.
+Resultado: `RUN_DIR/summary.txt`, una línea por suite y `result GREEN` o `result RED`; sale con 0
+solo cuando todo pasó. El invitado queda en ejecución; deténgalo con
+`ssh -F none -i RUN_DIR/id_ed25519 -p PORT root@127.0.0.1 poweroff`. Valores predeterminados:
+`--firmware uefi`, `--cpu host`, `--stages checks`; `--cpu qemu64` es la fila x86-64-v1 y
+`--cpu Nehalem` la v2. Ejecute como máximo dos invitados a la vez.
 
-F8 (FX-97): the firmware sometimes never starts the installer from the AHCI DVD (OVMF/shim on
-the serial port: `Unexpected return from initial read: Device Error, buffersize 0`,
-`Failed to load image \EFI\BOOT\grubx64.efi: Device Error`, then
-`BdsDxe: No bootable option or device was found`). Each install attempt showing that text, or
-whose `disk.qcow2` is still unwritten after `--f8-window` seconds (default 300; values below 60
-are refused), is stopped at once, its serial log kept as `RUN_DIR/serial-install-f8-N.log`, and retried up to
-`--f8-retries` times (default 2). After the last one `summary.txt` reads
-`F8: firmware could not read the installer from the DVD`,
-`failure class: harness/firmware (F8), not a product failure` and `result RED`, and the exit
-code is 3 (1 for every other failure): rerun the row, it says nothing about the ISO. A disk
-that was written and then stalls is an install failure, never F8. Ctrl-C (SIGINT), SIGTERM or
-SIGHUP during the install stops that attempt's QEMU, keeps `disk.qcow2` and the serial log,
-stamps `install-interrupted` in `timings.txt` and exits 128+signal.
+Falla F8: el firmware a veces nunca inicia el instalador desde el DVD AHCI (OVMF/shim en el puerto
+serie: `Unexpected return from initial read: Device Error, buffersize 0`,
+`Failed to load image \EFI\BOOT\grubx64.efi: Device Error`, y luego
+`BdsDxe: No bootable option or device was found`). Cada intento de instalación que muestre ese
+texto, o cuyo `disk.qcow2` siga sin escribirse tras `--f8-window` segundos (300 por omisión; se
+rechazan valores menores de 60), se detiene de inmediato, su registro serie se conserva como
+`RUN_DIR/serial-install-f8-N.log` y se reintenta hasta `--f8-retries` veces (2 por omisión). Tras
+el último, `summary.txt` dice `F8: firmware could not read the installer from the DVD`,
+`failure class: harness/firmware (F8), not a product failure` y `result RED`, y el código de salida
+es 3 (1 para cualquier otra falla): repita la fila, no dice nada sobre la ISO. Un disco que se
+escribió y luego se detiene es una falla de instalación, nunca F8. Ctrl-C (SIGINT), SIGTERM o SIGHUP
+durante la instalación detienen el QEMU de ese intento, conservan `disk.qcow2` y el registro serie,
+anotan `install-interrupted` en `timings.txt` y salen con 128+señal.
 
-`--cdrom-bus scsi` attaches the ISO and the answers disc to one virtio-scsi controller
-(`scsi-cd`, the ISO at SCSI id 0 with `bootindex=0` and no `-boot order`, the answers disc at
-id 1) (the default since round 7b: AHCI gave 19/100 firmware F8 failures on UEFI, virtio-scsi 0/100 plus 0/18 in round 7b on BIOS, UEFI and UEFI-SB); `--cdrom-bus ahci` keeps the old AHCI ports with `-boot order=dc`; `summary.txt` names a non-default bus. It is
-the FX-97 experiment: OVMF reads the DVD through VirtioScsiDxe there instead of the AHCI driver
-whose command timeout ends in F8.
+`--cdrom-bus scsi` conecta la ISO y el disco de respuestas a un controlador virtio-scsi (`scsi-cd`,
+la ISO en el id SCSI 0 con `bootindex=0` y sin `-boot order`, el disco de respuestas en el id 1).
+Es el valor predeterminado desde la ronda 7b: AHCI produjo 19 de 100 fallas F8 de firmware en UEFI,
+mientras que virtio-scsi produjo 0 de 100 más 0 de 18 en la ronda 7b en BIOS, UEFI y UEFI-SB.
+`--cdrom-bus ahci` conserva los puertos AHCI anteriores con `-boot order=dc`; `summary.txt` nombra
+un bus que no sea el predeterminado. Con virtio-scsi, OVMF lee el DVD mediante VirtioScsiDxe en
+lugar del controlador AHCI, cuyo tiempo de espera de comandos termina en F8.
 
-The stages by hand against an installed guest:
+Las etapas a mano contra un invitado instalado:
 
 ```sh
 lab/qemu-iso-stages.sh --run-dir RUN_DIR --ssh-port N [--stages "pages funca funcb battery"] \
     [--gui-ref REF] [--battery-ref REF] [--battery "setup 00 ..."]
 ```
 
-Test sources come from git refs, never from the working trees: the GUI batteries from this
-repository at `--gui-ref` (default `HEAD`), the real-server battery from tlaniaPBX at
-`--battery-ref` (default `debian13`). Test-only changes to the guest are listed in
-`RUN_DIR/stages.txt`.
+Las fuentes de prueba provienen de referencias de git, nunca de los árboles de trabajo: las baterías
+de la interfaz gráfica, de este repositorio en `--gui-ref` (por omisión `HEAD`); la batería del
+servidor real, de tlaniaPBX en `--battery-ref` (por omisión `debian13`). Los cambios al invitado
+hechos solo para pruebas se listan en `RUN_DIR/stages.txt`.
 
-Matrix rows, as run and recorded in [results.md](results.md) (run directories
-`runs/<firmware>-<cpu>-<n>/`, `uefisb` for `uefi-sb`; two GREEN runs in a row per row):
+Filas de la matriz, tal como se ejecutaron y se registraron en [results.md](results.md) (directorios
+de ejecución `runs/<firmware>-<cpu>-<n>/`, `uefisb` para `uefi-sb`; dos corridas VERDES consecutivas
+por fila):
 
-| Row | `--firmware` | `--cpu` | CPU level proven in the guest | `--stages` |
+| Fila | `--firmware` | `--cpu` | Nivel de CPU comprobado en el invitado | `--stages` |
 |---|---|---|---|---|
-| 1 | `bios` | `host` | build host's | `checks pages funca funcb battery` |
+| 1 | `bios` | `host` | el del host de construcción | `checks pages funca funcb battery` |
 | 2 | `bios` | `Nehalem` | x86-64-v2 (`CPU row v2`) | `checks` |
 | 3 | `bios` | `qemu64` | x86-64-v1 (`CPU row v1`) | `checks` |
-| 4 | `uefi` | `host` | build host's | `checks pages funca funcb battery` |
+| 4 | `uefi` | `host` | el del host de construcción | `checks pages funca funcb battery` |
 | 5 | `uefi` | `Nehalem` | x86-64-v2 | `checks` |
 | 6 | `uefi` | `qemu64` | x86-64-v1 | `checks` |
-| 7 | `uefi-sb` | `host` | build host's; `SecureBoot enabled` | `checks pages funca funcb battery` |
+| 7 | `uefi-sb` | `host` | el del host de construcción; `SecureBoot enabled` | `checks pages funca funcb battery` |
 | 8 | `uefi-sb` | `Nehalem` | x86-64-v2; `SecureBoot enabled` | `checks` |
 | 9 | `uefi-sb` | `qemu64` | x86-64-v1; `SecureBoot enabled` | `checks` |
 
-The emulated-CPU rows run the install and the guest checks only (decision D-L127 of the plan);
-`checks` there counts one more than on `host` (the CPU row check). The tenth row, a Proxmox lab
-VM on real x86-64-v2 hardware, has not been run: the Proxmox host is unavailable and QEMU
-replaces the lab for the 0.1.0 alpha (D-L144, D-L163), so it is a known limit of the release.
-Its command, for when the lab returns:
+Las filas con CPU emulada ejecutan solo la instalación y las verificaciones del invitado; allí
+`checks` cuenta una verificación más que en `host` (la verificación de la fila de CPU). La décima
+fila, una máquina virtual del laboratorio Proxmox sobre hardware x86-64-v2 real, no se ha ejecutado:
+el host Proxmox no está disponible y QEMU sustituye al laboratorio en la versión 0.1.0 alpha, por
+lo que es una limitación conocida de la versión. Su comando, para cuando el laboratorio vuelva a
+estar disponible:
 
 ```sh
 lab/pve-iso-install.sh VMID --run-dir RUN_DIR --iso VOLID --answers VOLID \
@@ -430,8 +466,9 @@ lab/pve-iso-install.sh VMID --run-dir RUN_DIR --iso VOLID --answers VOLID \
     [--install-timeout S] [--firstboot-timeout S]
 ```
 
-Attended install, once per release on a UEFI row (defaults shown, disk and LVM confirmations and
-root password asked, time to the web login measured):
+Instalación atendida, una vez por versión en una fila UEFI (valores predeterminados, se preguntan el
+disco, las confirmaciones de LVM y la contraseña de root, y se mide el tiempo hasta el inicio de
+sesión web):
 
 ```sh
 lab/qemu-iso-attended.py --run-dir DIR --iso FILE [--firmware uefi|bios] [--ssh-port N] \
@@ -448,15 +485,15 @@ bash tlania-netinstall.sh --yes --reboot
 bash tlania-netinstall.sh [--yes] [--reboot] [--repo URL] [--keyring-url URL --keyring-sha256 SUM]
 ```
 
-As root on a clean Debian 13 amd64. It checks the system before writing anything, downloads
-`tlania-archive-keyring` and installs it only when its sha256 matches the pinned value, adds the
-Tlania source (deb822, `Signed-By` that keyring), installs `tlania-release`, applies the copy of
-`iso/preseed/debconf-product.cfg` and runs `apt-get install tlania`. There is no way to skip the
-signature check: a test repository is passed with its own keyring package and sum. A second run
-changes no package and no file under `/etc/apt`. The first boot runs after the reboot. Log:
-`/var/log/tlania-netinstall.log` (0600).
+Como root sobre un Debian 13 amd64 limpio. Verifica el sistema antes de escribir nada, descarga
+`tlania-archive-keyring` y lo instala solo cuando su sha256 coincide con el valor fijado, agrega la
+fuente de Tlania (deb822, `Signed-By` ese llavero), instala `tlania-release`, aplica la copia de
+`iso/preseed/debconf-product.cfg` y ejecuta `apt-get install tlania`. No hay forma de omitir la
+verificación de firma: un repositorio de prueba se pasa con su propio paquete de llavero y su suma.
+Una segunda ejecución no cambia ningún paquete ni ningún archivo bajo `/etc/apt`. El primer arranque
+se ejecuta después del reinicio. Registro: `/var/log/tlania-netinstall.log` (0600).
 
-End-to-end test (no `--help`; the usage is the script's header):
+Prueba de extremo a extremo (sin `--help`; el uso es el encabezado del script):
 
 ```sh
 netinstall/tests/test-netinstall.sh --debs DIR [--target docker|qemu|ssh|lxc] \
@@ -464,8 +501,9 @@ netinstall/tests/test-netinstall.sh --debs DIR [--target docker|qemu|ssh|lxc] \
     [--host ADDR] [--vmid N] [--serve-ip IP] [--port PORT]
 ```
 
-It builds a test APT tree from `--debs`, signed with a throwaway key (the keyring package is
-rebuilt with it, so the real trust path is exercised), runs the netinstall twice on a clean
-target (the second run must change nothing), completes the first boot and checks the web GUI;
-the `docker` target also runs three failure cases (repository unreachable, wrong keyring sha256,
-keyring that did not sign the repository).
+Construye un árbol APT de prueba a partir de `--debs`, firmado con una llave desechable (el paquete
+del llavero se reconstruye con ella, de modo que se ejercita la ruta de confianza real), ejecuta el
+netinstall dos veces sobre un destino limpio (la segunda ejecución no debe cambiar nada), completa
+el primer arranque y verifica la interfaz web; el destino `docker` también ejecuta tres casos de
+falla (repositorio inalcanzable, sha256 del llavero incorrecto, llavero que no firmó el
+repositorio).

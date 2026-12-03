@@ -1,50 +1,50 @@
-# License policy
+# Política de licencias
 
-Not legal advice. Operational rule for assigning and preserving licenses.
+No es asesoría legal. Regla operativa para asignar y conservar licencias.
 
-## 1. Decision rule (decision S19)
+## 1. Regla de decisión
 
-Confirmed decision S19 (the maintainer delegated the choice: "decide cual es lo mas adecuado para cabecera"). Rationale: the per-file notice is the grant (GPL section 9 and the REUSE convention); a repository-level label cannot widen or narrow a grant the copyright holder wrote in the file. The text of each file's own header decides that file's license. LICENSE, NOTICE, README and
-`debian/copyright` labels never override a header.
+Decisión confirmada: el mantenedor delegó la elección ("decide cual es lo mas adecuado para cabecera"). Fundamento: el aviso de cada archivo es la concesión (sección 9 de la GPL y la convención REUSE); una etiqueta a nivel de repositorio no puede ampliar ni restringir una concesión que el titular de los derechos escribió en el archivo. El texto de la cabecera propia de cada archivo decide la licencia de ese archivo. Las etiquetas de LICENSE, NOTICE, README y
+`debian/copyright` nunca prevalecen sobre una cabecera.
 
-| File header says | SPDX to record | Class |
+| La cabecera dice | SPDX a registrar | Clase |
 |---|---|---|
-| "version 2 ... or (at your option) any later version" | `GPL-2.0-or-later` | B/C by origin |
-| "version 2" with no later clause (e.g. Issabel "GPL Version 2 ... may not use this file except in compliance") | `GPL-2.0-only` | B |
+| "version 2 ... or (at your option) any later version" | `GPL-2.0-or-later` | B/C según el origen |
+| "version 2" sin cláusula de versión posterior (por ejemplo, Issabel "GPL Version 2 ... may not use this file except in compliance") | `GPL-2.0-only` | B |
 | "version 3 ... or later" | `GPL-3.0-or-later` | B/C |
-| Other explicit license (LGPL, AGPL, MIT, BSD, OFL, CC) | that license, verbatim identifier | per file |
-| No header or no license statement | none assigned | L (unknown) |
-| Header contradicts LICENSE/NOTICE/README or another header in the same unit | none assigned | M (incident) |
+| Otra licencia explícita (LGPL, AGPL, MIT, BSD, OFL, CC) | esa licencia, con su identificador literal | por archivo |
+| Sin cabecera o sin declaración de licencia | ninguna asignada | L (desconocida) |
+| La cabecera contradice a LICENSE/NOTICE/README u otra cabecera de la misma unidad | ninguna asignada | M (incidente) |
 
-Notes:
-- Class L and M files get no automatic license. They go to the incident register with evidence (path:line).
-- A repository-level label (for example NOTICE "GPL-2.0-only") is evidence for the register, not for the header.
-- Media files (images, audio, fonts) never receive a GPL license automatically; use the license stated by their source or record an incident.
+Notas:
+- Los archivos de clase L y M no reciben licencia automática. Pasan al registro de incidentes con su evidencia (ruta:línea).
+- Una etiqueta a nivel de repositorio (por ejemplo, NOTICE "GPL-2.0-only") es evidencia para el registro, no para la cabecera.
+- Los archivos multimedia (imágenes, audio, tipografías) nunca reciben una licencia GPL de forma automática; se usa la licencia que indique su fuente o se registra un incidente.
 
-## 2. Never
+## 2. Nunca
 
-- Convert a license (GPL-2.0-only to GPL-3.0-only, `-only` to `-or-later`, or any original license to another) without authorization and a documented legal basis.
-- Invent a license or an SPDX identifier for text that does not state one.
-- Strip license exceptions (for example the Asterisk linking/protocols exception).
-- Use a README/NOTICE label to rewrite a header.
+- Convertir una licencia (GPL-2.0-only a GPL-3.0-only, `-only` a `-or-later`, o cualquier licencia original a otra) sin autorización y fundamento legal documentado.
+- Inventar una licencia o un identificador SPDX para un texto que no declara ninguno.
+- Eliminar excepciones de licencia (por ejemplo, la excepción de enlazado/protocolos de Asterisk).
+- Usar una etiqueta de README/NOTICE para reescribir una cabecera.
 
-## 3. New Tlania files and GPL-3.0-or-later
+## 3. Archivos nuevos de Tlania y GPL-3.0-or-later
 
-New independent Tlania files (category C) may carry `GPL-3.0-or-later` only when all hold:
-- the file is original work, not derived from an existing file;
-- it is not part of, and does not link into, a combined work whose governing license is `GPL-2.0-only` (GPL-2.0-only is not compatible with GPL-3.0-or-later inside one combined work);
-- the decision is recorded in the compatibility matrix.
+Los archivos nuevos e independientes de Tlania (categoría C) pueden llevar `GPL-3.0-or-later` solo cuando se cumplan todas estas condiciones:
+- el archivo es obra original, no derivada de un archivo existente;
+- no forma parte de una obra combinada cuya licencia rectora sea `GPL-2.0-only`, ni se enlaza con ella (GPL-2.0-only no es compatible con GPL-3.0-or-later dentro de una misma obra combinada);
+- la decisión queda registrada en la matriz de compatibilidad.
 
-Otherwise use a license compatible with the combined work and document the decision. In a `GPL-2.0-only` combined work, new files stay `GPL-2.0-only` (or `GPL-2.0-or-later` where the surrounding files allow it).
+En caso contrario, se usa una licencia compatible con la obra combinada y se documenta la decisión. En una obra combinada `GPL-2.0-only`, los archivos nuevos permanecen `GPL-2.0-only` (o `GPL-2.0-or-later` cuando los archivos circundantes lo permitan).
 
-## 4. Preservation duties
+## 4. Obligaciones de conservación
 
-- Keep every repository's `LICENSE`/`COPYING`, `NOTICE`, `THIRD_PARTY.md` and `debian/copyright`; reconcile them, never recreate or replace them.
-- Keep the full original header block in every inherited file, including warranty disclaimers.
-- Keep per-module LICENSE files (for example the AGPL modules in tlaniaPBX).
-- Keep license texts of vendored third-party code with that code.
-- When distributing binaries (packages, ISO), the corresponding source and license texts must be available; see the distribution audit.
+- Conserve el `LICENSE`/`COPYING`, el `NOTICE`, el `THIRD_PARTY.md` y el `debian/copyright` de cada repositorio; concílielos, nunca los recree ni los reemplace.
+- Conserve el bloque de cabecera original completo en cada archivo heredado, incluidos los descargos de garantía.
+- Conserve los archivos LICENSE por módulo (por ejemplo, los módulos AGPL de tlaniaPBX).
+- Conserve los textos de licencia del código de terceros incluido (*vendored*) junto con ese código.
+- Al distribuir binarios (paquetes, ISO), el código fuente correspondiente y los textos de licencia deben estar disponibles; véase la auditoría de distribución.
 
-## 5. Incidents
+## 5. Incidentes
 
-Contradictions, unknown licenses and missing texts are recorded, not fixed silently. Each entry: repository, path:line, evidence, classes involved, proposed action, decision owner.
+Las contradicciones, las licencias desconocidas y los textos faltantes se registran; no se corrigen en silencio. Cada entrada incluye: repositorio, ruta:línea, evidencia, clases involucradas, acción propuesta y responsable de la decisión.

@@ -3,33 +3,33 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# backup-restore-guest.sh: the guest side of lab/backup-restore.sh (T19.7), run as root on a
-# Tlania guest (bash -s over SSH). Two modes:
+# backup-restore-guest.sh: el lado del invitado de lab/backup-restore.sh, ejecutado como root en un
+# invitado Tlania (bash -s por SSH). Dos modos:
 #
 #   source ADMIN_PW_FILE MAIL_PW_FILE
-#       1 mail     a mail domain and account (BR_ACCOUNT, default t197br@t197br.invalid) made
-#                  through the GUI (email_domains, email_accounts: the battery's requests, stage 11
-#                  "mail"), unless they exist; BR_MESSAGES (default 2) messages delivered to it with
-#                  sendmail(1); read back over IMAPS 993 with the account's password
-#       2 facts    the values the target is compared with, one KEY=VALUE line each: extensions
-#                  (asterisk.users rows), devices (asterisk.devices rows), ringgroups
-#                  (asterisk.ringgroups rows), settings (asterisk.tlaniapbx_settings rows), sasl_users (sasldblistusers2, sorted, space
-#                  separated), mail_account, inbox (INBOX messages), subject (one line per message)
-#       3 backup   a full backup through the GUI module (menu backup_restore, the battery's request
-#                  with every component, em_mailbox included); "Backup Complete!" on the page and a
-#                  new file in /var/www/backup: backup_file=NAME, backup_sha256=HEX (the last lines)
-#       Exit 0 when every step worked, 1 otherwise (an "ERROR: ..." line says which).
+#       1 mail     un dominio y una cuenta de correo (BR_ACCOUNT, por omisión t197br@t197br.invalid) creados
+#                  mediante la GUI (email_domains, email_accounts: las solicitudes de la batería, etapa 11
+#                  "mail"), salvo que existan; BR_MESSAGES (por omisión 2) mensajes entregados con
+#                  sendmail(1); leídos de vuelta por IMAPS 993 con la contraseña de la cuenta
+#       2 facts    los valores con los que se compara el destino, una línea CLAVE=VALOR cada uno: extensions
+#                  (filas de asterisk.users), devices (filas de asterisk.devices), ringgroups
+#                  (filas de asterisk.ringgroups), settings (filas de asterisk.tlaniapbx_settings), sasl_users (sasldblistusers2, ordenados, separados
+#                  por espacios), mail_account, inbox (mensajes de INBOX), subject (una línea por mensaje)
+#       3 backup   un respaldo completo mediante el módulo de la GUI (menú backup_restore, la solicitud de la batería
+#                  con todos los componentes, em_mailbox incluido); "Backup Complete!" en la página y un
+#                  archivo nuevo en /var/www/backup: backup_file=NAME, backup_sha256=HEX (las últimas líneas)
+#       Sale con 0 cuando cada paso funcionó, 1 en otro caso (una línea "ERROR: ..." dice cuál).
 #   target MAIL_PW_FILE FACTS_FILE ADMIN_PW_FILE
-#       After the restore, against the source's facts: extensions, devices, ringgroups and settings
-#       rows equal; every SASL user of the source present; IMAPS login with the source's account
-#       password; INBOX holds at least the source's messages and every source subject; the GUI
-#       admin logs in with ADMIN_PW_FILE, the target's own password (backupengine keeps the
-#       current admin credentials through a restore).
-#       Prints "PASS|FAIL: ..." lines and "RESUMEN: PASS=n FAIL=m"; exit 0 only when FAIL=0.
-# The passwords are read from 0600 files, never from argv. Self-test overrides: BR_CURL,
-# BR_MYSQL (a command reading SQL from -e), BR_SENDMAIL, BR_MAILQ, BR_IMAP (a command
-# "IMAP ACCOUNT PWFILE" printing "LOGIN-OK count=N" and "SUBJECT: ..." lines), BR_SASLLIST,
-# BR_ROOT (file prefix), BR_WAIT (seconds to wait for delivery, default 60).
+#       Tras la restauración, contra los hechos del origen: filas de extensions, devices, ringgroups y settings
+#       iguales; cada usuario SASL del origen presente; acceso IMAPS con la contraseña de la cuenta del
+#       origen; INBOX contiene al menos los mensajes del origen y cada asunto del origen; el administrador
+#       de la GUI inicia sesión con ADMIN_PW_FILE, la contraseña propia del destino (backupengine conserva las
+#       credenciales de administrador actuales a través de una restauración).
+#       Imprime líneas "PASS|FAIL: ..." y "RESUMEN: PASS=n FAIL=m"; sale con 0 solo cuando FAIL=0.
+# Las contraseñas se leen de archivos 0600, nunca de argv. Sustituciones para autopruebas: BR_CURL,
+# BR_MYSQL (un comando que lee SQL de -e), BR_SENDMAIL, BR_MAILQ, BR_IMAP (un comando
+# "IMAP ACCOUNT PWFILE" que imprime "LOGIN-OK count=N" y líneas "SUBJECT: ..."), BR_SASLLIST,
+# BR_ROOT (prefijo de archivos), BR_WAIT (segundos de espera para la entrega, por omisión 60).
 set -u
 LC_ALL=C; export LC_ALL
 umask 077
@@ -43,13 +43,13 @@ wait_s=${BR_WAIT:-60}
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 jar=$W/jar
 
-sql() { # SQL: rows, tab separated, no header (MariaDB root password from /etc/tlania.conf)
+sql() { # SQL: filas, separadas por tabulador, sin encabezado (contraseña root de MariaDB desde /etc/tlania.conf)
     if [ -n "${BR_MYSQL:-}" ]; then $BR_MYSQL -e "$1"; return; fi
     local pw; pw=$(sed -n 's/^mysqlrootpwd=//p' "$R/etc/tlania.conf" 2>/dev/null | head -n1)
     MYSQL_PWD=$pw mariadb -uroot -N -B -e "$1"
 }
 c() { ${BR_CURL:-curl} -sk -b "$jar" -c "$jar" --max-time 120 "$@"; }
-login() { # PWFILE: 0 when the dashboard (no login form) comes back
+login() { # PWFILE: 0 cuando regresa el tablero (sin formulario de acceso)
     rm -f "$jar"; c -o /dev/null "$base/index.php" || return 1
     c -o "$W/page" --data-urlencode input_user=admin --data-urlencode "input_pass@$1" \
         --data-urlencode submit_login=Submit "$base/index.php" || return 1
@@ -58,7 +58,7 @@ login() { # PWFILE: 0 when the dashboard (no login form) comes back
 }
 U() { echo "$base/index.php?menu=$1${2:+&$2}"; }
 etok() { grep -aoE "name=['\"]email_csrf['\"][^>]*value=['\"][a-f0-9]+" "$W/page" | grep -oE '[a-f0-9]{32,}' | head -n1; }
-imap() { # PWFILE: "LOGIN-OK count=N" and "SUBJECT: ..." lines, or "LOGIN-FAIL ..." (exit 1)
+imap() { # PWFILE: líneas "LOGIN-OK count=N" y "SUBJECT: ...", o "LOGIN-FAIL ..." (exit 1)
     if [ -n "${BR_IMAP:-}" ]; then $BR_IMAP "$account" "$1"; return; fi
     python3 -I -c '
 import imaplib, ssl, sys, email
@@ -78,7 +78,7 @@ if n:
             print("SUBJECT: %s" % s.strip())
 c.logout()' "$account" "$1"
 }
-sasl_users() { # sorted user@realm names in sasldb2, space separated
+sasl_users() { # nombres user@realm ordenados en sasldb2, separados por espacios
     if [ -n "${BR_SASLLIST:-}" ]; then $BR_SASLLIST; else
         local f; for f in "$R/etc/sasldb2" "$R/etc/sasl2/sasldb2"; do [ -e "$f" ] && break; done
         sasldblistusers2 -f "$f" 2>/dev/null
@@ -92,7 +92,7 @@ source_mode() {
     [ -r "$apw" ] && [ -r "$mpw" ] || { echo "ERROR: ADMIN_PW_FILE and MAIL_PW_FILE must be readable"; return 1; }
     tr -d '\n' < "$apw" > "$W/apw"
     login "$W/apw" || { echo "ERROR: admin login failed"; return 1; }
-    # 1 mail domain and account through the GUI (11_services.sh s_mail)
+    # 1 dominio y cuenta de correo mediante la GUI (s_mail de 11_services.sh)
     did=$(sqlite3 "$R/var/www/db/email.db" "select id from domain where domain_name='$domain'" 2>/dev/null)
     if [ -z "$did" ]; then
         c -o "$W/page" "$(U email_domains)" -d submit_create_domain=1
@@ -132,7 +132,7 @@ source_mode() {
     echo "mail_account=$account"
     echo "inbox=$n"
     sed -n 's/^SUBJECT: /subject=/p' "$W/imap" | grep '^subject=T197-BR-'
-    # 3 full backup through the GUI module (11_services.sh s_backup, every component)
+    # 3 respaldo completo mediante el módulo de la GUI (s_backup de 11_services.sh, todos los componentes)
     local comp="" k
     for k in as_config_files as_db as_monitor as_voicemail as_sounds em_db em_mailbox ep_db ep_config_files \
              menus_permissions calendar_db address_db conference_db eop_db fx_db fx_pdf; do comp="$comp&$k=on"; done

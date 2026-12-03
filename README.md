@@ -10,7 +10,7 @@
   <strong>Versión 0.1.0-alpha.3 (alfa)</strong>
 </p>
 
-> **Versión alfa.** Tlania está en su primera etapa de pruebas: ya funciona de punta a
+> **Versión alfa.** Tlania está en su primera etapa pública de pruebas: ya funciona de punta a
 > punta, pero todavía puede cambiar y tener errores. Recomendamos probarla en equipos de prueba
 > y no en una central que esté dando servicio. Los comentarios y reportes de errores son
 > bienvenidos.
@@ -175,8 +175,7 @@ Todo el proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx):
 
 **Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md) y la documentación técnica en [docs/](docs/).
 
-Licencia
-----
+## Licencia
 
 Tlania es software libre. El código propio de este repositorio se distribuye bajo la GNU
 General Public License versión 3 o posterior (`LICENSE`). Cada componente conserva su propia
@@ -185,17 +184,15 @@ licencia y sus avisos; consulte `NOTICE` y `LEGAL.md`.
 Tlania se distribuye con paquetes de Debian 13; Tlania no es Debian ni está respaldada por el
 proyecto Debian.
 
-Aviso sobre terceros
-----
+## Aviso sobre terceros
 
 Todos los nombres de productos y empresas son marcas comerciales™ o marcas registradas® de sus
-respectivos titulares; su uso no implica afiliación ni respaldo. Debian es una marca registrada en
-los Estados Unidos de Software in the Public Interest, Inc.; Asterisk es una marca de Sangoma US
-Inc.; Issabel y Elastix pertenecen a sus respectivos titulares. Tlania no está afiliada a ninguno de
-ellos. El detalle y sus fuentes están en `LEGAL.md` (sección "Marcas").
+respectivos titulares; su uso no implica afiliación ni respaldo. Debian es una marca registrada de
+Software in the Public Interest, Inc. en los Estados Unidos; Asterisk es una marca de Sangoma US
+Inc.; Issabel y Elastix pertenecen a sus respectivos titulares. Tlania no está afiliada a ninguno
+de ellos. El detalle y sus fuentes están en `LEGAL.md` (sección "Marcas").
 
-Créditos
-----
+## Créditos
 
 Tlania está basada en [Issabel 5](https://www.issabel.org/) y es software de código abierto.
 Este repositorio conserva las licencias y los avisos de copyright del software original.

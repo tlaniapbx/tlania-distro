@@ -1,19 +1,19 @@
 # ISO de instalación de Tlania (Debian 13)
 
-Nota para desarrolladores de las tareas T17.1 (construcción de la ISO) y T17.2 (preseed) de la
-Fase 17. La guía completa del instalador (procedimiento por versión puntual, matriz de pruebas,
-resultados) es `docs/installer/README.md` (T17.6).
+Notas para desarrolladores sobre la construcción de la ISO y el preseed. La guía completa del
+instalador (procedimiento por versión puntual, matriz de pruebas, resultados) está en
+`docs/installer/README.md`.
 
 ## Qué produce
 
 `iso/build-iso.sh` remasteriza el netinst oficial de Debian 13 con `xorriso -boot_image any
-replay` (D34): shim, GRUB, kernel, `efi.img` y los initrd del netinst quedan idénticos byte a
+replay`: shim, GRUB, kernel, `efi.img` y los initrd del netinst quedan idénticos byte a
 byte, así que Secure Boot se conserva. Se añaden:
 
 | Ruta en la ISO | Contenido |
 |---|---|
 | `/tlania/tlania-pool.tar` | repositorio firmado `Origin: Tlania`, suite `tlania-13-testing`: todos los binarios Tlania de `--repo` |
-| `/tlania/debian-pool.tar` | repositorio firmado `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso`: la clausura congelada de Debian (D43) |
+| `/tlania/debian-pool.tar` | repositorio firmado `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso`: la clausura congelada de Debian |
 | `/tlania/tlania-archive-keyring.pgp` | clave pública de Tlania (la del paquete `tlania-archive-keyring`, huella fijada) |
 | `/tlania/preseed.gz` | initrd adicional: `/preseed.cfg`, `/debconf-product.cfg` y los scripts `/tlania-di/*` |
 | `/tlania/stage2.cfg` | segunda etapa de la preseed (se carga cuando el medio ya está montado) |
@@ -21,14 +21,14 @@ byte, así que Secure Boot se conserva. Se añaden:
 
 Se reemplazan solo `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`. Etiqueta de
 volumen `TLANIA-0-1-ALPHA-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
-recorre todo el medio y falla con árboles `dists/` firmados (S-ISO, atasco 2).
+recorre todo el medio y falla con árboles `dists/` firmados.
 
 Salida en `--out`: `tlania-<versión>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (firma
 separada, SHA-512), `packages.tsv`, `SOURCES.md`, `tlania-<versión>-amd64.spdx.json`,
 `tlania-archive-keyring.asc` y `build.log`. Si algo falla no queda ISO ni `SHA256SUMS`.
 `<versión>` es la versión del producto que lleva el paquete `tlania-release` de `--repo`, escrita
 como las etiquetas de publicación (`0.1.0~alpha3` → `tlania-0.1.0-alpha.3-amd64.iso`; la
-etiqueta por defecto de `--tag` es `v0.1.0-alpha.3`); FX-61, `iso/tests/product_version_test.sh`.
+etiqueta por defecto de `--tag` es `v0.1.0-alpha.3`); lo comprueba `iso/tests/product_version_test.sh`.
 
 ## Uso
 
@@ -54,14 +54,15 @@ DOCKER="sudo docker" iso/build-iso.sh \
 - `--snapshot`: marca de tiempo de snapshot.debian.org para congelar la clausura. Sin ella se
   usa deb.debian.org y las fechas de sus `Release` quedan en la cabecera de `packages.tsv`.
 - `--install`: lo que la clausura debe poder instalar sin red; por omisión `tlania`. Mientras
-  falten componentes (Fase 15) se pasa la lista de paquetes que existen.
+  falten componentes se pasa la lista de paquetes que existen.
 - Las etapas que usan herramientas de Debian corren en `tlania/deb-build:13` con el uid del
   usuario y las rutas montadas en el mismo lugar; la firma corre en el host. Con
   `--no-container` todo corre donde se invoca (pruebas y CI dentro de esa imagen).
 
 Etapas: `input` (netinst y claves) → `closure` (apt resuelve required + important + standard,
-tasksel `ssh-server`, `iso/packages/installer-extras.list`, `installer-alternatives.list` y
-`--install`, con recomendados como d-i; cada `.deb` se compara con el sha256 del índice
+tasksel `ssh-server`, `iso/packages/installer-extras.list`, `installer-alternatives.list`,
+`--install` y los nombres de `iso/packages/dahdi.list` (lo que la instalación agrega para
+DAHDI), con recomendados como d-i; cada `.deb` se compara con el sha256 del índice
 firmado; cualquier origen distinto de `debian`, `debian-security` o `tlania` detiene la
 construcción) → `pool` (dos publicaciones aptly, firma SHA-512 de `InRelease` y `Release.gpg`) →
 `iso` (remaster y `iso/tests/iso_layout_test.sh` como compuerta). `--work` (por omisión
@@ -69,7 +70,7 @@ construcción) → `pool` (dos publicaciones aptly, firma SHA-512 de `InRelease`
 
 `packages.tsv`: una fila por `.deb` del disco, separadas por tabulador: nombre, versión, origen
 (`debian`, `debian-security`, `tlania`), sha256, paquete fuente, versión fuente. Lo leen
-`iso/sbom.sh` e `iso/sources-list.sh` (Fase 16).
+`iso/sbom.sh` e `iso/sources-list.sh`.
 
 ## Instalación desde la ISO
 
@@ -118,6 +119,6 @@ sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<p
 
 Prueba local en QEMU: `iso/deb13/qemu-install-test.sh` con `SPIKE=<scratch>`,
 `ANSWERS=<answers.iso>` e `INSTALL_MARKER`/`END_MARKER`/`OK_MARKER` (ver su cabecera). La matriz
-automatizada es `lab/qemu-iso-install.sh` (T17.5, ver `docs/installer/README.md`).
+automatizada es `lab/qemu-iso-install.sh` (ver `docs/installer/README.md`).
 
-`iso/deb13/` es el registro del spike S-ISO (T13.3) y no se usa para construir.
+`iso/deb13/` es el registro de un estudio previo de la ISO y no se usa para construir.

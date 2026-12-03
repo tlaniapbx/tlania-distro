@@ -3,31 +3,31 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Input of lab/pve-apt-upgrade.sh --local-repo (T19.3 box "apt upgrade desde la suite testing de
-# staging en la VM instalada (un paquete reconstruido con una versión mayor)"): one package of the
-# rc rebuilt with a higher version into a local apt repository signed by a throwaway lab key.
-# Offline: no network, no guest, no lab; no root (dpkg-deb --root-owner-group).
+# Entrada de lab/pve-apt-upgrade.sh --local-repo: un paquete de la
+# rc reconstruido con una versión mayor en un repositorio apt local firmado con una
+# llave de laboratorio desechable.
+# Sin conexión: sin red, sin invitado, sin laboratorio; sin root (dpkg-deb --root-owner-group).
 #
 #   lab/make-upgrade-repo.sh --out DIR (--deb FILE | --pool DIR) [--package tlania-agenda]
 #                            [--suite tlania-13-testing] [--component main] [--suffix +rc1.upg]
 #
-# The input is a built .deb of the rc: FILE, or the highest version of PKG_*_all.deb found under
-# the pool DIR (the rc's repository or the ISO's pool). It must be Architecture: all. The default
-# package, tlania-agenda, is a small arch-all Tlania module whose files are under /var/www/html,
-# so the upgrade activates the tlania-framework trigger the T19.3 check counts (D25).
-# The rebuilt package keeps every file, owner, mode and maintainer script; only its version and
-# the top of /usr/share/doc/PKG/changelog.Debian.gz (one entry, as `dch -l SUFFIX` writes it:
-# VERSION+SUFFIX1, or SUFFIXn+1 when the version already ends in SUFFIXn) change, and
-# DEBIAN/md5sums follows. Written in DIR (0700, must not exist):
+# La entrada es un .deb compilado de la rc: FILE, o la versión más alta de PKG_*_all.deb que se encuentre bajo
+# el pool DIR (el repositorio de la rc o el pool de la ISO). Debe ser Architecture: all. El paquete
+# por omisión, tlania-agenda, es un módulo pequeño de Tlania arch-all cuyos archivos están en /var/www/html,
+# de modo que la actualización activa el trigger de tlania-framework que cuenta la verificación de actualización.
+# El paquete reconstruido conserva cada archivo, propietario, modo y script de mantenedor; solo cambian su versión y
+# el inicio de /usr/share/doc/PKG/changelog.Debian.gz (una entrada, como la escribe `dch -l SUFFIX`:
+# VERSION+SUFFIX1, o SUFFIXn+1 cuando la versión ya termina en SUFFIXn), y
+# DEBIAN/md5sums lo acompaña. Se escribe en DIR (0700, no debe existir):
 #   repo/pool/COMPONENT/PKG_NEWVERSION_all.deb
 #   repo/dists/SUITE/{Release,InRelease,Release.gpg}, COMPONENT/binary-amd64/Packages{,.gz};
-#                    the Release says Origin: Tlania, the origin the product's apt pin raises
-#   keyring.pgp      the public half of the throwaway key (the private half is deleted at the end)
-#   source.txt       input file name, its sha256 and version, the new version
-#   upgrade-args.txt the arguments of lab/pve-apt-upgrade.sh, also the last line printed:
+#                    el Release dice Origin: Tlania, el origen que eleva el pin de apt del producto
+#   keyring.pgp      la mitad pública de la llave desechable (la mitad privada se elimina al final)
+#   source.txt       nombre del archivo de entrada, su sha256 y versión, la nueva versión
+#   upgrade-args.txt los argumentos de lab/pve-apt-upgrade.sh, también la última línea impresa:
 #                    --local-repo DIR/repo --keyring DIR/keyring.pgp --package PKG --version NEW
-# (add --suite SUITE when it is not tlania-13-testing). Needs dpkg-deb, dpkg, gpg, gzip.
-# Exit 0 on success, 1 on a failed step, 2 on a usage error.
+# (agregue --suite SUITE cuando no sea tlania-13-testing). Necesita dpkg-deb, dpkg, gpg, gzip.
+# Sale con 0 si tiene éxito, 1 ante un paso fallido, 2 ante un error de uso.
 set -euo pipefail
 usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 die() { printf 'make-upgrade-repo: %s\n' "$*" >&2; exit 2; }
@@ -77,11 +77,11 @@ pkg=$(dpkg-deb -f "$deb" Package 2>/dev/null) || die "--deb: not a Debian packag
 old=$(dpkg-deb -f "$deb" Version)
 [ "$(dpkg-deb -f "$deb" Architecture)" = all ] || die "--deb: $pkg is Architecture: $(dpkg-deb -f "$deb" Architecture), not all"
 
-# the version, as dch -l SUFFIX computes it
+# la versión, como la calcula dch -l SUFFIX
 if [[ $old =~ ^(.*)"$suffix"([0-9]+)$ ]]; then new=${BASH_REMATCH[1]}$suffix$((BASH_REMATCH[2] + 1))
 else new=$old${suffix}1; fi
 dpkg --compare-versions "$new" gt "$old" || fail "$new is not higher than $old"
-fver=${new#*:}  # file names carry no epoch
+fver=${new#*:}  # los nombres de archivo no llevan época
 
 umask 077
 mkdir -p "$out"
@@ -94,7 +94,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# --- rebuild --------------------------------------------------------------------------------
+# --- reconstrucción -------------------------------------------------------------------------
 x=$work/pkg
 dpkg-deb -R "$deb" "$x"
 sed -i "s/^Version: .*/Version: $new/" "$x/DEBIAN/control"
@@ -117,16 +117,16 @@ rel=pool/$comp/${pkg}_${fver}_all.deb
 dpkg-deb --root-owner-group -Zxz -b "$x" "$repo/$rel" >/dev/null
 [ "$(dpkg-deb -f "$repo/$rel" Version)" = "$new" ] || fail "rebuilt package does not carry $new"
 
-# --- index ----------------------------------------------------------------------------------
+# --- índice ----------------------------------------------------------------------------------
 P=$repo/dists/$suite/$comp/binary-amd64/Packages
 { dpkg-deb -f "$repo/$rel"
   printf 'Filename: %s\nSize: %s\nMD5sum: %s\nSHA256: %s\n\n' "$rel" "$(stat -c %s "$repo/$rel")" \
       "$(md5sum < "$repo/$rel" | cut -d' ' -f1)" "$(sha256sum < "$repo/$rel" | cut -d' ' -f1)"; } > "$P"
 gzip -9nk "$P"
 R=$repo/dists/$suite/Release
-# Origin Tlania, as the staging suite: the product pin (o=Tlania, priority 600) raises the
-# installed version from the ISO's pool, and a rebuild of any other origin (priority 500) would
-# never become the candidate
+# Origin Tlania, como la suite de staging: el pin del producto (o=Tlania, prioridad 600) eleva la
+# versión instalada desde el pool de la ISO, y una reconstrucción de cualquier otro origen (prioridad 500) nunca
+# llegaría a ser el candidato
 { printf 'Origin: Tlania\nLabel: Tlania lab upgrade test\nSuite: %s\nCodename: %s\n' "$suite" "$suite"
   printf 'Date: %s\nArchitectures: amd64\nComponents: %s\n' "$(LC_ALL=C date -Ru)" "$comp"
   printf 'Description: throwaway lab repository for the T19.3 apt upgrade test\n'
@@ -138,7 +138,7 @@ R=$repo/dists/$suite/Release
       done
   done; } > "$R"
 
-# --- throwaway key: generated here, used for this repository, private half deleted -----------
+# --- llave desechable: generada aquí, usada para este repositorio, mitad privada eliminada -----------
 g() { gpg --homedir "$gh" --batch --quiet --no-tty --pinentry-mode loopback --passphrase '' "$@"; }
 g --quick-generate-key "Tlania lab upgrade test, throwaway <lab@tlania.invalid>" ed25519 sign 7d 2>/dev/null ||
     fail "gpg could not make the throwaway key"

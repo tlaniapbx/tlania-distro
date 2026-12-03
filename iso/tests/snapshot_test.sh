@@ -3,20 +3,20 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in greps
-# snapshot_test.sh: the Debian snapshot rule of iso/build-iso.sh (FX-95). No network, no root, no
-# docker, no OpenPGP key. Needs bash, coreutils (GNU date), awk, python3 (JSON check only).
+# shellcheck disable=SC2015,SC2016  # ok/bad siempre devuelven 0; $ literal en los greps
+# snapshot_test.sh: la regla del snapshot de Debian de iso/build-iso.sh. Sin red, sin root, sin
+# docker, sin llave OpenPGP. Necesita bash, coreutils (GNU date), awk, python3 (solo verificación de JSON).
 #   bash iso/tests/snapshot_test.sh
-# 1. Helpers of iso/lib/iso-build.sh: snapshot_check (format, a real UTC time, not in the
-#    future), debian_archive, debian_uri/debian_sources (snapshot.debian.org URL form,
-#    Check-Valid-Until: no only with a snapshot, Debian archive keyring as the only trust),
-#    sources_archive_note (SOURCES.md) and sbom_archive_note (SPDX creationInfo.comment); the
-#    pinned TLANIA_DEBIAN_SNAPSHOT passes snapshot_check.
-# 2. build-iso.sh: a release build (no --lab-key) without --snapshot is refused for every
-#    --stage before anything is written, naming --snapshot and the pin; --no-snapshot-dev lets
-#    it through and build.log says the build is not reproducible; --snapshot is recorded in
-#    build.log; --snapshot with --no-snapshot-dev, a future stamp and an impossible date are
-#    refused. The lab mode without --snapshot is covered by iso/tests/lab_key_test.sh.
+# 1. Auxiliares de iso/lib/iso-build.sh: snapshot_check (formato, una hora UTC real, no
+#    futura), debian_archive, debian_uri/debian_sources (forma de URL de snapshot.debian.org,
+#    Check-Valid-Until: no solo con snapshot, el llavero del archivo de Debian como única confianza),
+#    sources_archive_note (SOURCES.md) y sbom_archive_note (SPDX creationInfo.comment); el
+#    TLANIA_DEBIAN_SNAPSHOT fijado pasa snapshot_check.
+# 2. build-iso.sh: una compilación de versión (sin --lab-key) sin --snapshot se rechaza para todo
+#    --stage antes de escribir nada, nombrando --snapshot y el pin; --no-snapshot-dev la
+#    deja pasar y build.log dice que la compilación no es reproducible; --snapshot se registra en
+#    build.log; --snapshot con --no-snapshot-dev, una marca futura y una fecha imposible se
+#    rechazan. El modo laboratorio sin --snapshot lo cubre iso/tests/lab_key_test.sh.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -30,7 +30,7 @@ unset GITHUB_ACTIONS CI
 STAMP=20261122T000000Z
 EPOCH=$(date -u -d '2026-11-22 00:00:00' +%s)
 
-# --- 1. helpers --------------------------------------------------------------------------------
+# --- 1. auxiliares ----------------------------------------------------------------------------
 (snapshot_check "$STAMP" "$EPOCH") 2>/dev/null && ok "snapshot_check: $STAMP accepted at that very time" ||
     bad "snapshot_check: $STAMP accepted at that very time"
 o=$( (snapshot_check "$STAMP" "$((EPOCH - 1))") 2>&1) && bad "snapshot_check: a stamp one second in the future is refused" ||
@@ -67,7 +67,7 @@ want=$(printf '%s\n' "https://snapshot.debian.org/archive/debian/$STAMP" "https:
     { bad "debian_sources STAMP: snapshot URI form"; cat "$W/snap.sources"; }
 [ "$(sed -n 's/^Suites: //p' "$W/snap.sources" | tr '\n' ' ')" = "trixie trixie-security " ] &&
     ok "debian_sources STAMP: suites trixie and trixie-security" || bad "debian_sources STAMP: suites"
-# trixie's Release has no Valid-Until (round 4/5 lists: Date only); trixie-security's expires in 7 days
+# el Release de trixie no tiene Valid-Until (listas de las rondas 4 y 5: solo Date); el de trixie-security caduca en 7 días
 [ "$(grep -c '^Check-Valid-Until: no$' "$W/snap.sources")" -eq 1 ] &&
     awk '/^Suites: trixie-security$/ {s = 1} /^$/ {s = 0} /^Check-Valid-Until: no$/ && s {f = 1} END {exit !f}' "$W/snap.sources" &&
     ok "debian_sources STAMP: Check-Valid-Until: no on the trixie-security stanza only (its Valid-Until passes after a week)" ||
@@ -134,7 +134,7 @@ python3 -I -c 'import json,sys; c = json.load(open(sys.argv[1]))["creationInfo"]
 # --- 2. build-iso.sh ---------------------------------------------------------------------------
 mkdir -p "$W/repo" "$W/net"
 : > "$W/net/debian-13.8.0-amd64-netinst.iso"
-bi() { # bi NAME [args...]: build-iso.sh on the empty fixtures (it dies at the netinst at the latest)
+bi() { # bi NAME [args...]: build-iso.sh sobre los fixtures vacíos (termina con error a más tardar en la netinst)
     local n=$1; shift
     bash "$d/iso/build-iso.sh" --no-container --repo "$W/repo" --out "$W/out-$n" \
         --netinst "$W/net/debian-13.8.0-amd64-netinst.iso" --cd-keyring "$W/none.gpg" "$@" > "$W/$n.log" 2>&1
@@ -153,7 +153,7 @@ bi both --stage input --snapshot "$PIN" --no-snapshot-dev && bad "--snapshot wit
 bi both2 --stage input --no-snapshot-dev --snapshot "$PIN" && bad "--no-snapshot-dev with --snapshot (other order) refused" ||
     { grep -q 'contradict' "$W/both2.log" && [ ! -e "$W/out-both2" ] && ok "--no-snapshot-dev before --snapshot refused too" ||
         { bad "--no-snapshot-dev with --snapshot (other order) refused"; tail -2 "$W/both2.log"; }; }
-# a release build takes only the rc pin; another stamp needs the explicit development override
+# una compilación de versión toma solo el pin de la rc; otra marca necesita el override explícito de desarrollo
 OTHER=20261001T000000Z
 bi other --stage input --snapshot "$OTHER" && bad "release --snapshot other than the pin refused" ||
     { grep -q "differs from the rc pin TLANIA_DEBIAN_SNAPSHOT=$PIN" "$W/other.log" && [ ! -e "$W/out-other" ] &&
@@ -193,7 +193,7 @@ grep -qx "build-iso: Debian archive: snapshot.debian.org $PIN" "$W/out-snap/buil
     ok "--snapshot PIN: build.log records snapshot.debian.org $PIN" || { bad "--snapshot recorded in build.log"; tail -3 "$W/snap.log"; }
 grep -q 'input not readable' "$W/snap.log" && ok "--snapshot: the build goes on to the netinst check" ||
     { bad "--snapshot: the build goes on"; tail -2 "$W/snap.log"; }
-# the closure header, SOURCES.md and the SBOM use the same helpers (static, the steps need apt)
+# el encabezado de la cerradura, SOURCES.md y el SBOM usan los mismos auxiliares (estático, los pasos necesitan apt)
 grep -qF 'echo "# debian: $(debian_archive "$snapshot" "$pin_flag"),' "$d/iso/build-iso.sh" &&
     grep -qF 'sources_archive_note "$st/SOURCES.md" "$snapshot" "$pin_flag"' "$d/iso/build-iso.sh" &&
     grep -qF 'sbom_archive_note "$W/${ISO_NAME%.iso}.spdx.json" "$snapshot" "$pin_flag"' "$d/iso/build-iso.sh" &&

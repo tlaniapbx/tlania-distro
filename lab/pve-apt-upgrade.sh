@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# apt upgrade of an installed lab VM from the staging testing suite (T19.3 box "apt upgrade desde
-# la suite testing de staging en la VM instalada (un paquete reconstruido con una versión mayor)").
+# Actualización con apt de una VM de laboratorio instalada desde la suite testing de staging (un paquete
+# reconstruido con una versión mayor se actualiza en la VM instalada).
 #
 #   lab/pve-apt-upgrade.sh VMID --run-dir DIR --package PKG --version VERSION
 #                          (--suite-url URL | --local-repo REPO) [--suite tlania-13-testing]
@@ -12,59 +12,59 @@
 #                          [--quick "pages battery"] [--battery "setup 00 01 02 03"] [--tests-ref REF]
 #   lab/pve-apt-upgrade.sh --print-guest     the guest program (below), for review
 #
-# DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
-# --snapshot installed). PKG is the rebuilt package, VERSION the higher version it carries.
-# The source is either the staging suite URL or REPO, a local lab repository (a published tree
-# with dists/SUITE/) served from this machine on 127.0.0.1:(29000+VMID) only and reached by the
-# guest through an SSH reverse forward to its own loopback. --keyring FILE (local) is pushed to the
-# guest for that source as /run/tlania-guitest-upgrade.pgp (outside /root: apt checks the signature
-# as the user _apt, which cannot read /root; a key there gives "is not signed"), removed with the
-# guest program; without it the installed tlania-archive-keyring signs it. Steps:
-#   1 guard     VMID 200-249 (lab_vmid_ok) and every usage check, before any call
-#   2 work dir  DIR/upgrade-VMID-SNAPSHOT/ (0700, must not exist; DIR/upgrade-VMID-SNAPSHOT.txt
-#               must not exist either) gets a copy of the run directory's inputs, as
-#               lab/pve-battery.sh makes a pass directory
-#   3 rollback  owner tag, rollback to SNAPSHOT, start, guest agent, guest IPv4 (kept in a
-#               variable, never printed), SSH with the run key; tunnel 127.0.0.1:(28000+VMID) ->
-#               guest port 22 (plus the reverse forward for REPO)
-#   4 upgrade   the guest program (/root/tlania-guitest-upgrade/upgrade.sh, as root) never writes
-#               /etc/apt: apt reads a temporary source directory (-o Dir::Etc::SourceParts) with
-#               copies of the guest's sources (the unpublished online Tlania source left out, as
-#               tlaniaPBX tests/real-server/vm.sh does) plus the staging source, removed on exit.
-#               apt and dpkg run in the C locale (the installed guest is es_MX), so the checks read
-#               their English messages. The guest's logs (update, upgrade, second, state-*,
-#               failed-*) are copied back to DIR/upgrade-VMID-SNAPSHOT/guest-logs/ (0700).
-#               Checks, one line each:
-#                 version         apt-get update && apt-get -y upgrade (no --force-conf option,
-#                                 stdin closed) installs PKG at VERSION, higher than before;
-#                                 a failed upgrade names the packages dpkg failed on
-#                 conffile        no conffile prompt in the upgrade output
-#                 trigger         the tlania-framework trigger ran exactly once (D25)
-#                 services        asterisk, apache2, mariadb, php*-fpm active; no new failed unit
-#                 data            sha256 before/after: MariaDB dump of the Tlania databases, one
-#                                 per table (a change names mariadb:DB.TABLE), sqlite3 .dump of
-#                                 each /var/www/db/*.db, /etc/asterisk/*_custom.conf; not compared
-#                                 (named in the detail): samples.db (tlania-framework sampler.php
-#                                 writes it every minute, tests/migration/source_unchanged.sh) and
-#                                 asterisk.module_xml (tlaniaPBX caches stamped with time(), rewritten
-#                                 by every framework reload)
-#                 second-upgrade  a second apt-get -y upgrade has nothing to do
-#                 source-removed  the staging source is gone (no file under /etc/apt names it,
-#                                 apt-cache policy does not list it)
-#               The database password is read on the guest (/etc/tlania.conf). Before the first
-#               state the program waits for the boot (systemctl is-system-running --wait) and for
-#               MariaDB to answer; a database that never answers is a red data check.
-#   5 quick     guest program removed, then lab/qemu-iso-stages.sh --stages QUICK --battery
-#               BATTERY with PSTN=0 through the tunnel (pages + stages 02 03 by default, after
-#               setup, 00 and 01: stage 01 creates the GUITEST extensions 02 and 03 register and call);
-#               --tests-ref REF (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the
-#               battery at debian13) takes them from that revision (the rc tag)
-#   6 stop      tunnel and local server stopped (also by the exit trap), VM stopped
+# DIR es el directorio de ejecución de la instalación (lab/iso-answers.sh, luego lab/pve-iso-install.sh
+# --snapshot installed). PKG es el paquete reconstruido, VERSION la versión mayor que lleva.
+# La fuente es la URL de la suite de staging o REPO, un repositorio local de laboratorio (un árbol publicado
+# con dists/SUITE/) servido desde esta máquina solo en 127.0.0.1:(29000+VMID) y alcanzado por el
+# invitado mediante un reenvío SSH inverso a su propio loopback. --keyring FILE (local) se envía al
+# invitado para esa fuente como /run/tlania-guitest-upgrade.pgp (fuera de /root: apt verifica la firma
+# como el usuario _apt, que no puede leer /root; una llave allí produce "is not signed"), y se elimina junto con el
+# programa del invitado; sin él la firma la da el tlania-archive-keyring instalado. Pasos:
+#   1 guard     VMID 200-249 (lab_vmid_ok) y toda verificación de uso, antes de cualquier llamada
+#   2 work dir  DIR/upgrade-VMID-SNAPSHOT/ (0700, no debe existir; DIR/upgrade-VMID-SNAPSHOT.txt
+#               tampoco debe existir) recibe una copia de las entradas del directorio de ejecución, como
+#               lab/pve-battery.sh crea un directorio de pasada
+#   3 rollback  etiqueta de propietario, reversión a SNAPSHOT, inicio, agente de invitado, IPv4 del invitado (guardada en una
+#               variable, nunca impresa), SSH con la llave de la ejecución; túnel 127.0.0.1:(28000+VMID) ->
+#               puerto 22 del invitado (más el reenvío inverso para REPO)
+#   4 upgrade   el programa del invitado (/root/tlania-guitest-upgrade/upgrade.sh, como root) nunca escribe
+#               /etc/apt: apt lee un directorio temporal de fuentes (-o Dir::Etc::SourceParts) con
+#               copias de las fuentes del invitado (sin la fuente en línea de Tlania, aún no publicada, como lo hace
+#               vm.sh de tests/real-server de tlaniaPBX) más la fuente de staging, eliminado al salir.
+#               apt y dpkg se ejecutan con el locale C (el invitado instalado es es_MX), de modo que las verificaciones leen
+#               sus mensajes en inglés. Los registros del invitado (update, upgrade, second, state-*,
+#               failed-*) se copian de vuelta a DIR/upgrade-VMID-SNAPSHOT/guest-logs/ (0700).
+#               Verificaciones, una línea cada una:
+#                 version         apt-get update && apt-get -y upgrade (sin opción --force-conf,
+#                                 stdin cerrado) instala PKG en VERSION, mayor que antes;
+#                                 una actualización fallida nombra los paquetes en los que dpkg falló
+#                 conffile        sin solicitud de conffile en la salida de la actualización
+#                 trigger         el trigger de tlania-framework se ejecutó exactamente una vez
+#                 services        asterisk, apache2, mariadb, php*-fpm activos; ninguna unidad fallida nueva
+#                 data            sha256 antes/después: volcado de MariaDB de las bases de datos de Tlania, uno
+#                                 por tabla (un cambio nombra mariadb:DB.TABLE), sqlite3 .dump de
+#                                 cada /var/www/db/*.db, /etc/asterisk/*_custom.conf; no se comparan
+#                                 (se nombran en el detalle): samples.db (sampler.php de tlania-framework
+#                                 lo escribe cada minuto, tests/migration/source_unchanged.sh) y
+#                                 asterisk.module_xml (cachés de tlaniaPBX marcados con time(), reescritos
+#                                 en cada recarga del framework)
+#                 second-upgrade  un segundo apt-get -y upgrade no tiene nada que hacer
+#                 source-removed  la fuente de staging ya no existe (ningún archivo bajo /etc/apt la nombra,
+#                                 apt-cache policy no la lista)
+#               La contraseña de la base de datos se lee en el invitado (/etc/tlania.conf). Antes del primer
+#               estado el programa espera el arranque (systemctl is-system-running --wait) y a que
+#               MariaDB responda; una base de datos que nunca responde es una verificación de datos en rojo.
+#   5 quick     programa del invitado eliminado, luego lab/qemu-iso-stages.sh --stages QUICK --battery
+#               BATTERY con PSTN=0 a través del túnel (pages + etapas 02 03 por omisión, después de
+#               setup, 00 y 01: la etapa 01 crea las extensiones GUITEST que 02 y 03 registran y llaman);
+#               --tests-ref REF (por omisión TLANIA_TESTS_REF; sin definir: las suites GUI en HEAD, la
+#               batería en debian13) las toma de esa revisión (la etiqueta rc)
+#   6 stop      túnel y servidor local detenidos (también por el trap de salida), VM detenida
 # DIR/upgrade-VMID-SNAPSHOT.txt: "vmid N", "snapshot NAME", "source staging|local suite SUITE
-# package PKG VERSION" (never the URL), the "tests-ref REF tlania-distro SHA ..." line of the quick
-# subset, one "NAME: PASS|FAIL (detail)" line per check (a check
-# without a result line is FAIL), the quick suite lines, then "UPGRADE: PASS" or
-# "UPGRADE: FAIL (...)". Exit 0 on PASS, 1 on FAIL (also a failed lab step), 2 on a usage error.
+# package PKG VERSION" (nunca la URL), la línea "tests-ref REF tlania-distro SHA ..." del subconjunto
+# quick, una línea "NAME: PASS|FAIL (detail)" por verificación (una verificación
+# sin línea de resultado es FAIL), las líneas de la suite quick, y luego "UPGRADE: PASS" o
+# "UPGRADE: FAIL (...)". Sale con 0 ante PASS, 1 ante FAIL (también un paso de laboratorio fallido), 2 ante un error de uso.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -255,7 +255,7 @@ if [ -e "$P" ] || [ -e "$RES" ]; then die "result exists: upgrade-$vmid-$snap (e
 command -v jq >/dev/null || die "missing tool: jq"
 [ -z "$repo" ] || command -v python3 >/dev/null || die "missing tool: python3 (serves --local-repo)"
 
-# the work directory: a copy of the run directory's inputs (lab/pve-battery.sh does the same)
+# el directorio de trabajo: una copia de las entradas del directorio de ejecución (lab/pve-battery.sh hace lo mismo)
 (umask 077 && mkdir "$P")
 for f in id_ed25519 id_ed25519.pub root.pw admin.pw mariadb.pw known_hosts; do
     [ ! -e "$run/$f" ] || cp -p "$run/$f" "$P/$f"
@@ -294,7 +294,7 @@ trap 'exit 130' INT
 trap 'exit 129' HUP
 
 CHECKS="version conffile trigger services data second-upgrade source-removed"
-# write_result VERDICT: the result file, printed too
+# write_result VERDICT: el archivo de resultado, también se imprime
 write_result() {
     local c l
     {
@@ -331,14 +331,14 @@ until ssh "${sshopt[@]}" -o ConnectTimeout=10 "root@$LAB_GUEST_ADDR" true </dev/
 done
 addr=$LAB_GUEST_ADDR
 
-# the local repository: loopback only on both ends
+# el repositorio local: solo loopback en ambos extremos
 fwd=(-L "127.0.0.1:$port:127.0.0.1:22")
 if [ -n "$repo" ]; then
     python3 -m http.server --bind 127.0.0.1 --directory "$repo" "$rport" </dev/null >/dev/null 2>&1 &
     httpd=$!
     fwd+=(-R "127.0.0.1:$rport:127.0.0.1:$rport")
 fi
-# its errors would name the guest address, so they are discarded
+# sus errores nombrarían la dirección del invitado, así que se descartan
 ssh "${sshopt[@]}" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -N "${fwd[@]}" "root@$addr" </dev/null >/dev/null 2>&1 &
 tunnel=$!
 sleep "${LAB_TUNNEL_SETTLE:-3}"
@@ -356,7 +356,7 @@ gssh "PKG='$pkg' VER='$ver' URI='$guri' SUITE='$suite' COMPONENT='$comp' KEYRING
     </dev/null > "$P/guest.log" 2>&1
 grc=$?
 set -e
-# the guest's logs, as evidence of the result lines (the guest program itself is left out)
+# los registros del invitado, como evidencia de las líneas de resultado (el programa del invitado en sí se omite)
 (umask 077 && mkdir "$P/guest-logs")
 if ! gssh 'tar -C /root/tlania-guitest-upgrade -cf - --exclude=*.sh .' </dev/null 2>/dev/null |
         tar -C "$P/guest-logs" -xf - 2>/dev/null; then
@@ -376,7 +376,7 @@ close_tunnel
 stop_vm || log "stop failed"
 write_result PASS > /dev/null
 bad=$(sed -n '4,$p' "$RES" | grep -aE '^[^:]+: FAIL' | cut -d: -f1 | paste -sd'|' | sed 's/|/, /g' || true)
-# every requested quick suite needs its line (qemu-iso-stages.sh names func-a/func-b with a dash)
+# cada suite quick solicitada necesita su línea (qemu-iso-stages.sh nombra func-a/func-b con guion)
 for w in $quick; do
     case $w in funca) n=func-a ;; funcb) n=func-b ;; battery) n="battery ($stages)" ;; *) n=$w ;; esac
     grep -aqF "$n: " "$RES" || bad="${bad:+$bad, }$n (no line)"

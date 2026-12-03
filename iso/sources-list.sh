@@ -3,17 +3,17 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# sources-list.sh: SOURCES.md for the ISO from the package list (T16.5): where the source of every
-# binary on the disc is, at that exact version.
+# sources-list.sh: SOURCES.md de la ISO a partir de la lista de paquetes: dónde está el código fuente de cada
+# binario del disco, en esa versión exacta.
 #
-#   TLANIA_TAG=<release tag> sources-list.sh <packages.tsv> > SOURCES.md
+#   TLANIA_TAG=<etiqueta de versión> sources-list.sh <packages.tsv> > SOURCES.md
 #
-# packages.tsv: see iso/sbom.sh (name, version, origin, sha256, source, source version).
-# Debian rows point at sources.debian.org and snapshot.debian.org for the exact source version;
-# Tlania rows point at the tlania-13-testing suite (deb-src) and at the source repository at
-# TLANIA_TAG (the tag the release workflow published, present on every repository of
-# repo/components.list). A Tlania source package that matches no repository is an error, never a
-# guess. The written offer (GPLv2 section 3) is not part of this file: it goes into LEGAL.md (T20.3).
+# packages.tsv: véase iso/sbom.sh (name, version, origin, sha256, source, source version).
+# Las filas de Debian apuntan a sources.debian.org y snapshot.debian.org para la versión exacta de la fuente;
+# las filas de Tlania apuntan a la suite tlania-13-testing (deb-src) y al repositorio de código fuente en
+# TLANIA_TAG (la etiqueta que publicó el workflow de versión, presente en cada repositorio de
+# repo/components.list). Un paquete fuente de Tlania que no coincide con ningún repositorio es un error, nunca una
+# suposición. La oferta escrita (sección 3 de GPLv2) no forma parte de este archivo: va en LEGAL.md.
 set -euo pipefail
 die() { echo "sources-list.sh: $*" >&2; exit 1; }
 [ $# -eq 1 ] || die "usage: TLANIA_TAG=<tag> sources-list.sh <packages.tsv>"
