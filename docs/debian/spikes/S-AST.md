@@ -145,7 +145,7 @@ Waiting for inactivity to perform halt...
 Asterisk cleanly ending (0).
 Executing last minute cleanups
 ```
-Ningún `SIGILL`/instrucción ilegal/segfault en todo el log de consola. Ronda como demonio:
+Ningún `SIGILL`/instrucción ilegal/segfault en todo el log de consola. Ejecución como demonio:
 ```
 $ asterisk -rx "core show version"
 Asterisk 24.0.0 built by root @ fa743d19672c on a x86_64 running Linux on 2026-11-21 23:52:19 UTC
