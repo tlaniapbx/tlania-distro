@@ -12,7 +12,7 @@ each number from the product's own help.
 
 MANUAL_SHOTS_URL and MANUAL_SHOTS_PW_FILE as for shots.py. A page is "display" or "display&extra=1"
 (an extra query, e.g. a form that only shows after choosing a device type). --pages reads one per line
-("slug<TAB>query<TAB>title"). Only GET navigation: nothing is submitted, nothing changes on the system.
+("slug<TAB>query<TAB>title<TAB>chapter"). Only GET navigation: nothing is submitted, nothing changes on the system.
 """
 import argparse
 import io
@@ -117,7 +117,7 @@ THEME_JS = r"""(base) => new Promise((done) => {
 })"""
 
 
-def tour(sess, slug, query, title, out):
+def tour(sess, slug, query, title, out, chapter=""):
     """Open the module page alone (the whole form in one page), give it the Tlania theme the shell gives
     the PBX iframe, and capture it full height."""
     base = sess.base
@@ -134,7 +134,7 @@ def tour(sess, slug, query, title, out):
     info = frame.evaluate(ROWS_JS)
     rows = sorted(info["rows"], key=lambda r: (r["box"][1], r["box"][0]))
     shot = Image.open(io.BytesIO(page.screenshot(full_page=True, type="png"))).convert("RGB")
-    record = {"slug": slug, "query": query, "title": title or info["title"], "page_title": info["title"],
+    record = {"slug": slug, "chapter": chapter, "query": query, "title": title or info["title"], "page_title": info["title"],
               "strips": []}
     if not rows:  # a page without a form (a report, a status page): one picture of the top
         img = shot.crop((0, 0, shot.width, min(shot.height, STRIP_MAX + 40)))
@@ -167,8 +167,8 @@ def main(argv=None):
         for ln in Path(a.pages).read_text(encoding="utf-8").splitlines():
             if ln.strip() and not ln.startswith("#"):
                 parts = ln.split("\t")
-                pages.append((parts[0], parts[1], parts[2] if len(parts) > 2 else ""))
-    pages += [(d.split("&")[0], d, "") for d in a.display]
+                pages.append((parts[0], parts[1], parts[2] if len(parts) > 2 else "", parts[3] if len(parts) > 3 else ""))
+    pages += [(d.split("&")[0], d, "", "") for d in a.display]
     base, pw = os.environ.get("MANUAL_SHOTS_URL"), os.environ.get("MANUAL_SHOTS_PW_FILE")
     if not base or not pw:
         p.error("MANUAL_SHOTS_URL and MANUAL_SHOTS_PW_FILE are required")
@@ -176,9 +176,9 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     failed = 0
     with Session(base, os.environ.get("MANUAL_SHOTS_USER", "admin"), pw) as sess:
-        for slug, query, title in pages:
+        for slug, query, title, chapter in pages:
             try:
-                rec = tour(sess, slug, query, title, out)
+                rec = tour(sess, slug, query, title, out, chapter)
                 n = sum(len(s["items"]) for s in rec["strips"])
                 print(f"ok {slug}: {len(rec['strips'])} strip(s), {n} field(s) — {rec['page_title']}")
             except Exception as exc:  # noqa: BLE001  report and go on with the other pages
