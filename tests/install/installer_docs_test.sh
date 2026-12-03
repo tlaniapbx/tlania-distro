@@ -4,17 +4,17 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# installer_docs_test.sh: the file tables of docs/installer/README.md match the tree (T17.6).
+# installer_docs_test.sh: las tablas de archivos de docs/installer/README.md coinciden con el árbol.
 #   bash tests/install/installer_docs_test.sh [README]
-# README defaults to docs/installer/README.md; paths are resolved against the repository root.
-# 1. every repository path named in the first column of the "## Files" table and of the test
-#    table under "## Test" exists (an entry ending in "/" must be a directory; an entry with
-#    "*" must match at least one file);
-# 2. when the tree is a git checkout, every tracked file under iso/, netinstall/ and
-#    tests/install/ is covered by a "## Files" entry (the same path, a directory entry above
-#    it, or a glob that matches it). A REUSE sidecar (<file>.license, the license of a file that
-#    cannot carry a header) is not an installer input: it is covered by the entry of the tracked
-#    file it stands beside, and an orphan sidecar is reported.
+# README por omisión es docs/installer/README.md; las rutas se resuelven contra la raíz del repositorio.
+# 1. toda ruta del repositorio nombrada en la primera columna de la tabla "## Files" y de la tabla
+#    de pruebas bajo "## Test" existe (una entrada que termina en "/" debe ser un directorio; una entrada con
+#    "*" debe coincidir con al menos un archivo);
+# 2. cuando el árbol es un checkout de git, todo archivo versionado bajo iso/, netinstall/ y
+#    tests/install/ está cubierto por una entrada de "## Files" (la misma ruta, una entrada de directorio
+#    superior, o un glob que lo coincide). Un archivo auxiliar REUSE (<file>.license, la licencia de un archivo que
+#    no puede llevar encabezado) no es una entrada del instalador: lo cubre la entrada del archivo
+#    versionado junto al que está, y un auxiliar huérfano se reporta.
 d=$(cd "$(dirname "$0")/../.." && pwd)
 readme=${1:-$d/docs/installer/README.md}
 P=0 F=0
@@ -23,7 +23,7 @@ bad() { echo "FAIL - $*"; F=$((F + 1)); }
 
 [ -r "$readme" ] || { echo "installer_docs_test: cannot read $readme" >&2; exit 2; }
 
-# first-column entries of the table rows of one "## " section: every `...` span, first word
+# entradas de la primera columna de las filas de tabla de una sección "## ": cada tramo `...`, primera palabra
 section_entries() { # SECTION_TITLE
     awk -v want="## $1" '
         /^## / { on = ($0 == want) ; next }
