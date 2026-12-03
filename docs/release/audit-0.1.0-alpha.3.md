@@ -221,7 +221,7 @@ revisión a mano); `MAC` = MAC tras las reglas de excepción integradas.
 | `docs/baseline/static-analysis/` | las 5 referencias | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 0 |
 | `docs/proxmox-lab.md` | `main`, `deb13-packaged` | 0 | 3 | 4 | 1 | 1 | 1 | 0 | 0 |
 | | `el10-final` | 0 | 4 | 4 | 1 | 1 | 1 | 0 | 0 |
-| `docs/installer/` (`almalinux-question.md` solo en las referencias EL) | `main` | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| `docs/installer/` (`almalinux-question.md`, eliminado de `main`, solo aparece en las referencias EL) | `main` | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
 | | `deb13-packaged`, referencias EL | 1 | 0 | 0 | 0 | 1 | 1 | 3 | 0 |
 | `docs/research/` | las 5 referencias | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | `docs/debian/` (spikes) | `main`, `deb13-packaged` | 0 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
