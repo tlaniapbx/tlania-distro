@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016,SC1090,SC2034,SC2086,SC2030,SC2031  # ok/bad return 0; literal fake gh bodies; the sourced script reads GP_* set here; $ORDER and $SIB8 are word lists; each subshell exports its own FAKEGH_DIR
-# go_public_test.sh: lab/go-public.sh (T20.6) against a fake `gh` on PATH that serves a small
-# state tree, a fake `curl`, and local bare repositories for the anonymous clone; no network,
-# no real repository or account is touched.
+# go_public_test.sh: lab/go-public.sh contra un `gh` falso en PATH que sirve un pequeño
+# árbol de estado, un `curl` falso y repositorios bare locales para el clon anónimo; sin red,
+# no se toca ningún repositorio ni cuenta reales.
 #   bash tests/release/go_public_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -24,7 +24,7 @@ git config --global init.defaultBranch main
 TOKEN=ghp_FAKEtokenNEVERprinted0123456789
 printf '%s\n' "$TOKEN" > "$W/token"
 chmod 600 "$W/token"
-# the real list (the script accepts only the 23 Tlania repositories) and its switch order
+# la lista real (el script acepta solo los 23 repositorios de Tlania) y su orden de cambio
 cp "$d/repo/components.list" "$W/components.list"
 ORDER="tlania-framework tlania-email_admin tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx tlania-system
 tlania-security tlania-reports tlania-agenda tlania-endpointconfig2 tlania-my_extension tlania-extras tlania-storage
@@ -32,26 +32,26 @@ tlania-geoip tlania-packetbl tlania-portknock tlania-prosody-auth tlania-control
 tlania-asterisk tlania-release tlania-distro"
 ORDER=$(tr '\n' ' ' <<< "$ORDER" | sed 's/ $//')
 git init -q "$W/seed" && git -C "$W/seed" commit -q --allow-empty -m init && git clone -q --bare "$W/seed" "$W/seed.git"
-git init -q --bare "$W/empty.git"   # tlania-repo before the first release deploy
+git init -q --bare "$W/empty.git"   # tlania-repo antes del primer deploy de release
 mkdir -p "$W/bin"
 
-# --- fake gh: state in $FAKE/state/<repo>/; every call logged (argv) to $FAKE/calls.log; the
-# token it received compared with $FAKE/expected-token (result in $FAKE/token.log)
+# --- gh falso: estado en $FAKE/state/<repo>/; cada llamada registrada (argv) en $FAKE/calls.log; el
+# token que recibió se compara con $FAKE/expected-token (resultado en $FAKE/token.log)
 cat > "$W/bin/gh" <<'EOF'
 #!/bin/bash
 F=$FAKEGH_DIR
 printf '%s\n' "$*" >> "$F/calls.log"
 if [ "${GH_TOKEN:-}" = "$(cat "$F/expected-token")" ]; then echo ok >> "$F/token.log"; else echo BAD >> "$F/token.log"; fi
-# fault injection (a regex on argv): hook.re runs $F/hook once; noop.re answers 0 doing
-# nothing; fail.re fails with HTTP 500 after fail.after matching calls
+# inyección de fallos (una regex sobre argv): hook.re ejecuta $F/hook una vez; noop.re responde 0 sin hacer
+# nada; fail.re falla con HTTP 500 tras fail.after llamadas coincidentes
 if [ -e "$F/hook" ] && grep -qE -- "$(cat "$F/hook.re")" <<< "$*"; then bash "$F/hook"; rm -f "$F/hook"; fi
 if [ -e "$F/noop.re" ] && grep -qE -- "$(cat "$F/noop.re")" <<< "$*"; then echo "$* (NOOP)" >> "$F/calls.log"; exit 0; fi
 if [ -e "$F/fail.re" ] && grep -qE -- "$(cat "$F/fail.re")" <<< "$*"; then
     n=$(( $(cat "$F/fail.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/fail.n"
     if [ "$n" -gt "$(cat "$F/fail.after" 2>/dev/null || echo 0)" ]; then echo "$* (FAILED)" >> "$F/calls.log"; echo "gh: boom (HTTP 500)" >&2; exit 1; fi
 fi
-# GitHub locks a repository for a few seconds after its visibility changes: lock.re answers HTTP 403
-# "Repository has been locked" to the first lock.times matching calls, then lets them through
+# GitHub bloquea un repositorio unos segundos tras cambiar su visibilidad: lock.re responde HTTP 403
+# "Repository has been locked" a las primeras lock.times llamadas coincidentes, luego las deja pasar
 if [ -e "$F/lock.re" ] && grep -qE -- "$(cat "$F/lock.re")" <<< "$*"; then
     n=$(( $(cat "$F/lock.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/lock.n"
     if [ "$n" -le "$(cat "$F/lock.times" 2>/dev/null || echo 0)" ]; then echo "$* (LOCKED)" >> "$F/calls.log"; echo "gh: Repository has been locked. (HTTP 403)" >&2; exit 1; fi
@@ -131,9 +131,9 @@ EOF
 chmod +x "$W/bin/gh" "$W/bin/curl"
 export PATH=$W/bin:$PATH
 
-# setup NAME: state tree $W/NAME/state (every repository private, default main, one deploy key,
-# two deploy-key secrets plus OTHER_SECRET, no runs or artifacts), archive $W/NAME/archive with
-# a MANIFEST header, bare repositories $W/NAME/remotes/tlaniapbx/<repo> for the clone check
+# setup NAME: árbol de estado $W/NAME/state (todo repositorio privado, main por omisión, una deploy key,
+# dos secretos de deploy key más OTHER_SECRET, sin ejecuciones ni artefactos), archivo $W/NAME/archive con
+# un encabezado MANIFEST, repositorios bare $W/NAME/remotes/tlaniapbx/<repo> para la verificación del clon
 setup() {
     local F=$W/$1 r D
     rm -rf "$F"; mkdir -p "$F/state" "$F/remotes/tlaniapbx" "$F/archive"
@@ -153,10 +153,10 @@ setup() {
         echo '{"total_count":0,"artifacts":[]}' > "$D/arts.json"
         ln -s "$W/seed.git" "$F/remotes/tlaniapbx/$r"
     done
-    ln -s "$W/empty.git" "$F/remotes/tlaniapbx/tlania-repo"   # tlania-repo itself is missing (C4)
+    ln -s "$W/empty.git" "$F/remotes/tlaniapbx/tlania-repo"   # falta el propio tlania-repo
 }
-# site NAME VIS: an existing tlania-repo (no main yet); sitetree NAME: the first release deploy
-# pushed the APT tree to main; sitedone NAME: Pages from main / and main protected
+# site NAME VIS: un tlania-repo existente (aún sin main); sitetree NAME: el primer deploy de release
+# subió el árbol APT a main; sitedone NAME: Pages desde main / y main protegido
 site() { local D=$W/$1/state/tlania-repo sa=null
     [ "$2" = public ] && sa='{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}'
     mkdir -p "$D"
@@ -168,12 +168,12 @@ sitetree() { local D=$W/$1/state/tlania-repo; touch "$D/main"
 sitedone() { local D=$W/$1/state/tlania-repo
     echo '{"build_type":"legacy","source":{"branch":"main","path":"/"}}' > "$D/pages.json"
     echo '{"allow_force_pushes":false,"allow_deletions":false,"enforce_admins":true}' > "$D/protection"; }
-# runs REPO ID...: completed runs; arts REPO ID...: artifacts named a-ID
+# runs REPO ID...: ejecuciones completadas; arts REPO ID...: artefactos llamados a-ID
 runs() { local F=$W/$1 r=$2 id; shift 2; for id in "$@"; do
     jq -c ".workflow_runs += [{\"id\":$id,\"name\":\"ci\",\"run_number\":$id,\"created_at\":\"2026-11-23T00:00:00Z\",\"status\":\"completed\"}] | .total_count = (.workflow_runs|length)" "$F/state/$r/runs.json" > "$F/x" && mv "$F/x" "$F/state/$r/runs.json"; done; }
 arts() { local F=$W/$1 r=$2 id; shift 2; for id in "$@"; do
     jq -c ".artifacts += [{\"id\":$id,\"name\":\"a-$id\",\"created_at\":\"2026-11-23T00:00:00Z\",\"expired\":false}] | .total_count = (.artifacts|length)" "$F/state/$r/arts.json" > "$F/x" && mv "$F/x" "$F/state/$r/arts.json"; done; }
-# archived NAME REPO KIND ID FILE-CONTENT: an archive entry as the archive script wrote it
+# archived NAME REPO KIND ID FILE-CONTENT: una entrada de archivo como la escribió el script de archivo
 archived() {
     local A=$W/$1/archive f h
     if [ "$3" = run-log ]; then f=$2/logs/run-$4.zip; else f=$2/artifacts/artifact-$4-a-$4_.zip; fi
@@ -184,7 +184,7 @@ gp() { local n=$1; shift; FAKEGH_DIR=$W/$n GOPUBLIC_CLONE_BASE=file://$W/$n/remo
     "$S" --components "$W/components.list" --archive "$W/$n/archive" --token-file "$W/token" "$@"; }
 writes() { grep -cE -- '-X (PATCH|PUT|DELETE|POST)' "$W/$1/calls.log" || true; }
 
-# --- gates
+# --- compuertas
 setup g
 out=$(gp g --apply 2>&1); rc=$?
 [ "$rc" = 2 ] && grep -q 'add --i-understand' <<< "$out" && [ "$(writes g)" = 0 ] && [ ! -s "$W/g/calls.log" ] &&
@@ -202,7 +202,7 @@ printf '%s\n' tlania-firstboot > "$W/short.list"
 out=$(FAKEGH_DIR=$W/g "$S" --check --components "$W/short.list" --token-file "$W/token" 2>&1); rc=$?
 [ "$rc" = 2 ] && grep -q 'exactly the 22 Tlania code repositories' <<< "$out" && ok "a list without the 22 code repositories refuses" || bad "short list rc=$rc: $out"
 
-# --- --check: blockers and the table
+# --- --check: bloqueadores y la tabla
 setup c
 jq -c '.default_branch = "debian13"' "$W/c/state/tlania-firstboot/repo.json" > "$W/c/x" && mv "$W/c/x" "$W/c/state/tlania-firstboot/repo.json"
 rm "$W/c/state/tlania-config_helpers/main"
@@ -218,7 +218,7 @@ grep -q '^1 .*tlania-framework .*private .*main .*yes .*n/a .*n/a .*n/a .*write+
     ok "--check table: visibility, protection n/a while private, key and secret counts, secret names" || bad "--check table: $out"
 [ "$(writes c)" = 0 ] && ! grep -q -- ' -X ' "$W/c/calls.log" && ok "--check makes GET calls only" || bad "--check wrote: $(cat "$W/c/calls.log")"
 
-# --- --plan: exact calls, order, nothing executed
+# --- --plan: llamadas exactas, orden, nada se ejecuta
 setup p
 : > "$W/p/calls.log"
 out=$(gp p --plan 2>&1); rc=$?
@@ -284,7 +284,7 @@ n_v1=$(grep -n -- '-f visibility=public' "$L" | head -1 | cut -d: -f1)
 n_vN=$(grep -n -- '-f visibility=public' "$L" | tail -1 | cut -d: -f1)
 n_d1=$(grep -n -- '-X DELETE' "$L" | head -1 | cut -d: -f1)
 [ "$n_wf" -lt "$n_v1" ] && [ "$n_d1" -gt "$n_vN" ] && ok "--apply: permissions while private, keys removed only after every switch" || bad "--apply phases: $(cat "$L")"
-# per repository: visibility, then security, then protection, before the next repository's visibility
+# por repositorio: visibilidad, luego seguridad, luego protección, antes de la visibilidad del siguiente repositorio
 seq=$(grep -E -- '-X (PATCH|PUT) repos/tlaniapbx/tlania-(framework|email_admin)( |/branches)' "$L" | awk '{print $3 $4 $5}' | tr '\n' ' ')
 [ "$seq" = "PATCHrepos/tlaniapbx/tlania-framework-f PATCHrepos/tlaniapbx/tlania-framework--input PUTrepos/tlaniapbx/tlania-framework/branches/main/protection--input PATCHrepos/tlaniapbx/tlania-email_admin-f PATCHrepos/tlaniapbx/tlania-email_admin--input PUTrepos/tlaniapbx/tlania-email_admin/branches/main/protection--input " ] &&
     ok "--apply: secret scanning and protection set right after each switch" || bad "--apply per-repo seq: $seq"
@@ -304,7 +304,7 @@ setup e
 rm -rf "$W/e/remotes/tlaniapbx/tlania-config_helpers"
 out=$(gp e --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-config_helpers: anonymous clone FAIL' <<< "$out" && ok "--apply reports a failing anonymous clone" || bad "--apply clone fail rc=$rc: $out"
-# GitHub locks a repository right after the switch to public: the protection call is retried, not fatal
+# GitHub bloquea un repositorio justo tras el cambio a público: la llamada de protección se reintenta, no es fatal
 setup lk; echo '^api -X PUT repos/tlaniapbx/tlania-framework/branches/main/protection' > "$W/lk/lock.re"; echo 2 > "$W/lk/lock.times"
 out=$(GP_LOCK_WAIT=0 gp lk --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(grep -c '(LOCKED)' "$W/lk/calls.log")" = 2 ] && grep -q 'locked by GitHub.*retry 2 of' <<< "$out" &&
@@ -316,7 +316,7 @@ out=$(GP_LOCK_WAIT=0 GP_LOCK_TRIES=3 gp lk2 --apply --i-understand --confirm 'ma
     ok "--apply: a repository that stays locked stops the run after the retries, naming the error" || bad "--apply lock exhausted rc=$rc: $out"
 
 
-# --- verifier probes (correction batch 1)
+# --- pruebas del verificador (primer lote de correcciones)
 C24='make 24 repositories public'
 man() { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$2" "$3" "$4" x 2026-11-23T00:00:00Z "$5" "$6" >> "$W/$1/archive/MANIFEST.tsv"; }
 dels() { grep -- '-X DELETE' "$W/$1/calls.log" | grep -v NOOP | awk '{print $4}' | tr '\n' ' '; }
@@ -415,7 +415,7 @@ chmod 600 "$W/token"
 [ "$rc" = 2 ] && grep -q 'mode 0600' <<< "$out" && ok "a token file not 0600 refuses" || bad "token mode rc=$rc: $out"
 grep -q '^curl -q ' "$W/a/calls.log" && ok "the anonymous curl ignores any .curlrc (-q)" || bad "curl -q: $(grep curl "$W/a/calls.log" | head -1)"
 
-# --- tlania-repo (C4): created public after tlania-distro; Pages from main /; protections
+# --- tlania-repo: creado público tras tlania-distro; Pages desde main /; protecciones
 SR=repos/tlaniapbx/tlania-repo
 setup s1
 out=$(gp s1 --check 2>&1); rc=$?
@@ -506,13 +506,13 @@ gr=$( (
     g PUT $SR/branches/main/protection --input /dev/null ) )
 [ "$gr" = "P R R R R R R R P P " ] && ok "C4 guard: only the tlania-repo creation and its PATCH/Pages/protection writes pass" || bad "C4 guard: $gr"
 
-# --- verifier probes (correction batch 2): TLANIA_REPO_DEPLOY_KEY, pending marker, guard, Pages build type
+# --- pruebas del verificador (segundo lote de correcciones): TLANIA_REPO_DEPLOY_KEY, marcador pendiente, guardia, tipo de compilación de Pages
 SIB8='TLANIA_FRAMEWORK_DEPLOY_KEY TLANIA_EMAIL_ADMIN_DEPLOY_KEY TLANIA_CONFIG_HELPERS_DEPLOY_KEY TLANIA_SYSTEM_DEPLOY_KEY TLANIA_TLANIAPBX_DEPLOY_KEY TLANIA_PBX_DEPLOY_KEY TLANIA_REPORTS_DEPLOY_KEY TLANIA_AGENDA_DEPLOY_KEY'
-# addsec NAME REPO SECRET...: repository-level Actions secrets
+# addsec NAME REPO SECRET...: secretos de Actions a nivel de repositorio
 addsec() { local F=$W/$1 r=$2 s; shift 2; for s in "$@"; do
     jq -c ". + [{\"name\":\"$s\"}]" "$F/state/$r/secrets.json" > "$F/x" && mv "$F/x" "$F/state/$r/secrets.json"; done; }
-# A2: realistic order: apply #1 creates tlania-repo; the maintainer adds the write key and (wrongly) a
-# repository secret on tlania-distro; the first deploy; apply #2 must refuse, never delete it
+# A2: orden realista: apply #1 crea tlania-repo; el mantenedor agrega la llave de escritura y (por error) un
+# secreto de repositorio en tlania-distro; el primer deploy; apply #2 debe negarse, nunca eliminarlo
 setup a2
 out=$(gp a2 --apply --i-understand --confirm "$C24" 2>&1); rc=$?
 addsec a2 tlania-distro TLANIA_REPO_DEPLOY_KEY
@@ -535,19 +535,19 @@ gr=$( ( export FAKEGH_DIR=$W/a3; . "$S"; set +e
     # shellcheck disable=SC2154  # SECS is an associative array of the sourced script: x is a key
     SECS[x]=$(printf '%s\n' $SIB8 TLANIA_REPO_DEPLOY_KEY TLANIA_OTHER_DEPLOY_KEY OTHER_SECRET); gp_dksecs x | tr '\n' ' ' ) )
 [ "$gr" = "$SIB8 " ] && ok "A2: gp_dksecs selects only the 8 sibling names" || bad "A2 gp_dksecs: $gr"
-# B: tlania-repo created (public) but its read back fails: the stop summary lists it as public
+# B: tlania-repo creado (público) pero falla su lectura posterior: el resumen de detención lo lista como público
 setup bb; echo "^api $SR\$" > "$W/bb/fail.re"; echo 1 > "$W/bb/fail.after"
 out=$(gp bb --apply --i-understand --confirm "$C24" 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q '^already public: .*tlania-distro tlania-repo$' <<< "$out" &&
     ok "B: a tlania-repo created public whose read back fails is in the already-public summary" || bad "B rc=$rc: $out"
-# H: a read error other than 404 is a blocker, never "missing → will be created"
+# H: un error de lectura distinto de 404 es un bloqueador, nunca "falta → se creará"
 setup hh; echo "^api $SR\$" > "$W/hh/fail.re"
 out=$(gp hh --check 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q '^  tlania-repo: BLOCKER: cannot read tlania-repo (HTTP 500)$' <<< "$out" && ! grep -q 'will be created' <<< "$out" &&
     ok "H: tlania-repo unreadable (HTTP 500) is reported as a blocker, not as missing" || bad "H rc=$rc: $out"
 out=$(gp hh --plan 2>&1)
 ! grep -q 'user/repos' <<< "$out" && ok "H: --plan lists no creation for an unreadable tlania-repo" || bad "H plan: $out"
-# I: the guard lets through only the visibility=public and security.json PATCHes of tlania-repo
+# I: la guardia deja pasar solo los PATCH de visibility=public y security.json de tlania-repo
 setup ii
 gr=$( (
     export FAKEGH_DIR=$W/ii
@@ -563,7 +563,7 @@ gr=$( (
     g PATCH $SR -f visibility=public
     printf '%s\n' "$GP_SA_JSON" > "$GP_TMP/security.json"; g PATCH $SR --input "$GP_TMP/security.json" ) )
 [ "$gr" = "R R R R R R P P " ] && ok "I: tlania-repo PATCH only with -f visibility=public or --input security.json" || bad "I guard: $gr"
-# pending marker: until main, Pages and protection exist, --check and --apply say PENDING, not complete
+# marcador pendiente: hasta que existan main, Pages y la protección, --check y --apply dicen PENDING, no completo
 setup pe
 out=$(gp pe --apply --i-understand --confirm "$C24" 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q '^public: 24 repositories; .*tlania-repo PENDING (Pages/protection)' <<< "$out" && ! grep -q 'complete' <<< "$(tail -1 <<< "$out")" &&
@@ -579,7 +579,7 @@ out=$(gp pe --check 2>&1); rc=$?
 out=$(gp pe --apply --i-understand --confirm "$C24" 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q '^public: 24 repositories; .*tlania-repo complete$' <<< "$(tail -1 <<< "$out")" &&
     ok "pending: --apply after the first deploy ends with tlania-repo complete" || bad "pending done rc=$rc: $out"
-# K: Pages built by a workflow (not from the branch) is a blocker
+# K: Pages compilado por un workflow (no desde la rama) es un bloqueador
 setup kk; site kk public; sitetree kk; sitedone kk; jq -c '.build_type = "workflow"' "$W/kk/state/tlania-repo/pages.json" > "$W/kk/x" && mv "$W/kk/x" "$W/kk/state/tlania-repo/pages.json"
 out=$(gp kk --check 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-repo: .*BLOCKER: .*Pages build_type workflow, expected legacy' <<< "$out" &&
@@ -587,7 +587,7 @@ out=$(gp kk --check 2>&1); rc=$?
 setup kl; site kl public; sitetree kl; sitedone kl
 out=$(gp kl --check 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q '^  tlania-repo: public, main yes, Pages main /, protection on, secret scanning enabled, push protection enabled$' <<< "$out" && ok "K: Pages legacy from main / is accepted" || bad "K ok rc=$rc: $out"
-# L: --apply creates Pages as a branch build and checks the build type it reads back
+# L: --apply crea Pages como compilación de rama y verifica el tipo de compilación que lee de vuelta
 setup ll; site ll public; sitetree ll
 out=$(gp ll --apply --i-understand --confirm "$C24" 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(jq -r .build_type "$W/ll/state/tlania-repo/pages.json")" = legacy ] && ok "L: --apply creates Pages with build_type legacy" || bad "L rc=$rc: $out"
@@ -598,7 +598,7 @@ out=$(gp lm --apply --i-understand --confirm "$C24" 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q "tlania-repo: Pages read back 'workflow main /', expected 'legacy main /'" <<< "$out" &&
     ok "L: Pages read back as a workflow build stops --apply" || bad "L readback rc=$rc: $out"
 
-# --- the token: only in gh's environment, never in argv or output
+# --- el token: solo en el entorno de gh, nunca en argv ni en la salida
 all=$(cat "$W"/*/calls.log)
 ! grep -qF "$TOKEN" <<< "$all" && ok "the token never appears in any gh/curl argv" || bad "token in argv"
 ! grep -q BAD "$W"/*/token.log && [ "$(cat "$W"/*/token.log | grep -c ok)" -gt 50 ] && ok "every gh call received the token in GH_TOKEN" || bad "token env: $(sort "$W"/*/token.log | uniq -c)"
