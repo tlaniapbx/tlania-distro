@@ -3,15 +3,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# check-key.sh: gate run by the release workflow after importing the signing key and before
-# signing anything (T16.3).
+# check-key.sh: compuerta que ejecuta el workflow de release tras importar la llave de firma y antes de
+# firmar cualquier cosa.
 #   check-key.sh <subkey-fingerprint> [min-days]      (GNUPGHOME = the throwaway signing home)
-# Fails when:
-#   - the primary secret key is present (it must be a stub, "sec#": only the subkey goes to CI);
-#   - no secret signing subkey with exactly that fingerprint is present;
-#   - that subkey expires in fewer than <min-days> days (default 90, the rotation lead time of
-#     docs/release/key-rotation.md) or is expired or revoked.
-# Prints only fingerprints and dates, never key material.
+# Falla cuando:
+#   - la llave secreta primaria está presente (debe ser un stub, "sec#": solo la subllave va a CI);
+#   - no hay ninguna subllave secreta de firma con exactamente esa huella;
+#   - esa subllave expira en menos de <min-days> días (por omisión 90, el plazo de rotación de
+#     docs/release/key-rotation.md) o está expirada o revocada.
+# Imprime solo huellas y fechas, nunca material de llaves.
 set -euo pipefail
 die() { echo "check-key.sh: $*" >&2; exit 1; }
 [ $# -eq 1 ] || [ $# -eq 2 ] || die "usage: check-key.sh <subkey-fingerprint> [min-days]"
@@ -22,7 +22,7 @@ days=${2:-90}
 [ -n "${GNUPGHOME:-}" ] || die "GNUPGHOME is not set"
 
 list=$(gpg --batch --with-colons --fixed-list-mode --list-secret-keys 2>/dev/null) || die "no secret keys in GNUPGHOME"
-# colon format: field 2 validity, 7 expiry (epoch), 12 capabilities, 15 "#" for a stub
+# formato de dos puntos: campo 2 validez, 7 expiración (epoch), 12 capacidades, 15 "#" para un stub
 full=$(echo "$list" | awk -F: '$1 == "sec" && $15 != "#" {print "x"}')
 [ -z "$full" ] || die "the primary secret key is present (expected sec#: export only the signing subkey)"
 row=$(echo "$list" | awk -F: -v w="$want" '
