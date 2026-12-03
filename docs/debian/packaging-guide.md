@@ -6,7 +6,7 @@ sin consultar nada más. Las reglas R1-R10 que se citan en todo el documento est
 sección 2.
 
 Fuentes medidas (2026-11-22): paquete piloto nativo `tlania-framework` (rama `debian13`, `debian/`,
-`docs/packaging.md` y `tests/deb_*` del árbol de trabajo, aún sin commit), paquete piloto con quilt
+`docs/packaging.md` de `tlania-framework` y `tests/deb_*` del árbol de trabajo, aún sin commit), paquete piloto con quilt
 `tlania-asterisk` (a2254fa, ejecución 44989408061 en verde), paquetes nativos pequeños
 `tlania-config_helpers` (5.0.0.10) y `tlania-release` (28c886c), el esqueleto de CI
 `tlania-config_helpers/.github/ci/deb13.sh` + `.github/workflows/deb13.yml` y las lecciones

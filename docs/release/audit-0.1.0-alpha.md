@@ -229,7 +229,7 @@ Los 14257 hallazgos de upstream de tlania-framework son casi todos números de
 | F1 | Teléfonos en fixtures y pruebas (prefijos 555, 123456…, códigos de país con secuencias ficticias, DID `00…` de las baterías SIPp) | tlania-framework, tlania-reports, tlaniaPBX, tlania-system, tlania-security, tlania-geoip, tlania-config_helpers, tlania-prosody-auth, tlania-release, tlania-email_admin | Permitidos (fixture): revisados a mano, ninguno es un número real |
 | F2 | Números largos que no son teléfonos (ID de ejecuciones de GitHub, tamaños en bytes, PID, iteraciones, datos de GeoLite, campos SDP `o=`, hashes cortos) | sobre todo tlania-distro `odd/**`, `docs/**` y tlania-framework | Falsos positivos del patrón de teléfono |
 | F3 | Credenciales literales en fixtures: secreto AMI del stack docker de pruebas (puertos solo en 127.0.0.1), contraseñas de las baterías SIPp y de las pruebas web, valores por defecto de upstream en `ami.py` y `Cisco.py` de endpointconfig2, ejemplo en un comentario de `tlaniaPBX.spec` | tlania-distro `docker/**`, tlaniaPBX `tests/**`, endpointconfig2, tlania-framework `tests/deb_root_safety_test.sh` | Permitidos (fixture o valor por defecto documentado de upstream); ninguno da acceso a un sistema real |
-| F4 | Correos propios no personales: autores de bibliotecas incluidas (Smarty, TCPDF, PEAR, parches de dahdi, `debian/copyright`), direcciones de prueba en tests, el destinatario de una consulta a AlmaLinux en `docs/installer/almalinux-question.md`, la dirección de un `composer.lock` | varios | Permitidos: datos públicos de terceros o direcciones de prueba |
+| F4 | Correos propios no personales: autores de bibliotecas incluidas (Smarty, TCPDF, PEAR, parches de dahdi, `debian/copyright`), direcciones de prueba en tests, el destinatario de una consulta a AlmaLinux en `docs/installer/almalinux-question.md` (archivo eliminado de `main`; se recupera de la etiqueta `el10-final`), la dirección de un `composer.lock` | varios | Permitidos: datos públicos de terceros o direcciones de prueba |
 | F5 | Rutas `/home/ci`, `/home/runner`, rutas de compilación de terceros dentro de parches | `.github/ci/deb13.sh`, parches de dahdi | Permitidas (usuario de CI, terceros); ya excluidas por el script |
 
 ### Binarios y contenido capturado
@@ -249,7 +249,7 @@ Los 14257 hallazgos de upstream de tlania-framework son casi todos números de
 | tlania-distro `docs/baseline/vm-2026-11/` | Direcciones del laboratorio (L1), identificador de entidad (L4), listas de paquetes y unidades sin datos personales |
 | tlania-distro `docs/baseline/static-analysis/` | Rutas `/home/<usuario>` en `scripts/*.py`/`*.sh` (L3) |
 | tlania-distro `docs/proxmox-lab.md` | L2 y L3 en casi cada línea de la tabla del anfitrión: sustituir el documento entero por marcadores |
-| tlania-distro `docs/installer/almalinux-question.md` | Correo público de un tercero (F4) y rutas locales (L3) |
+| tlania-distro `docs/installer/almalinux-question.md` (eliminado de `main`; se recupera de la etiqueta `el10-final`) | Correo público de un tercero (F4) y rutas locales (L3) |
 | tlania-distro `docs/research/` | Sin hallazgos propios fuera de F2 |
 | tlaniaPBX `docs/modernization/` | L1 (11-troncal-gxw410x.md, 12-pruebas-modulos.md), L3 (README.md, TEST_RESULTS.md), L4 |
 | tlaniaPBX `tests/real-server/` | Valores por defecto con marcadores (`[local_ip]`); números SDP y de lista negra ficticios (F1/F2) |

@@ -194,13 +194,13 @@ tlania-dahdi.service               active, Result=success
 Paquetes: `tlania-dahdi 0.1.0~alpha3`, `dahdi-dkms 1:3.1.0+git20230717~dfsg-10.1`,
 `dahdi 1:3.1.0-2.1`, `tlania-asterisk-dahdi 24.0.0-11`.
 
-**Interfaz web** (prueba de la interfaz sobre la misma VM, rama `docs/manual-ui`):
-`docs/manual/ui/01-sistema.md` "Detector de Hardware" muestra el panel de la Wildcard TDM410P con
+**Interfaz web** (prueba de la interfaz sobre la misma VM; el manual de la interfaz está en la rama
+`docs/manual-ui`, que no forma parte de este repositorio): la página «Sistema», "Detector de Hardware", muestra el panel de la Wildcard TDM410P con
 sus cuatro puertos FXO «Detectado por Asterisk» (figura `img/ui/sistema/04-detector-hardware.png`),
-y `docs/manual/ui/05-pbx-modulos-a-l.md` "Config Hardware DAHDi" lista un hardware analógico con
+y la página de módulos de PBX (A a L), "Config Hardware DAHDi", lista un hardware analógico con
 cuatro puertos. Son los mismos puertos que `dahdi_scan`. Abierto: la ventana de ese módulo ofrece
 **Habilitar** la escritura, que sobrescribiría `chan_dahdi.conf` y `system.conf`, de los que
-depende `tlania-dahdi` (falla PBA-004 parte b de `docs/manual/ui/FALLAS.md`, gravedad alta, sin
+depende `tlania-dahdi` (falla PBA-004 parte b de la lista de fallas de ese manual, gravedad alta, sin
 corregir); no se pulsó.
 
 **Cableado tal como se encontró** (según el controlador; nadie inspeccionó la tarjeta a la vista,
