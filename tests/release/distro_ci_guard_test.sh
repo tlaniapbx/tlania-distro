@@ -4,15 +4,15 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in greps
-# distro_ci_guard_test.sh: the offline CI of tlania-distro (.github/workflows/distro.yml and
-# .github/ci/distro-tests.sh) holds no credential and never reaches a release-only mode.
-# Static checks only, no network:
-# 1. distro.yml exists, runs on push and pull_request to main only, and reads no secret
-#    (no "secrets." expression, no GITHUB_TOKEN, no token/key/password input);
-# 2. its permissions are read-only (contents: read, nothing with write);
-# 3. every action is pinned to a full commit SHA, like release.yml;
-# 4. distro.yml never names the lab signing mode of build-iso.sh or its development snapshot
-#    options, the CI scripts never pass them, and neither runs build-iso.sh at all.
+# distro_ci_guard_test.sh: el CI sin conexión de tlania-distro (.github/workflows/distro.yml y
+# .github/ci/distro-tests.sh) no contiene credenciales y nunca alcanza un modo exclusivo de release.
+# Solo verificaciones estáticas, sin red:
+# 1. distro.yml existe, se ejecuta solo en push y pull_request hacia main, y no lee ningún secreto
+#    (sin expresión "secrets.", sin GITHUB_TOKEN, sin entrada de token/llave/contraseña);
+# 2. sus permisos son de solo lectura (contents: read, nada con escritura);
+# 3. toda acción está fijada a un SHA de commit completo, como release.yml;
+# 4. distro.yml nunca nombra el modo de firma de laboratorio de build-iso.sh ni sus opciones de
+#    snapshot de desarrollo, los scripts de CI nunca las pasan, y ninguno ejecuta build-iso.sh.
 #   bash tests/release/distro_ci_guard_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -28,7 +28,7 @@ for f in "$wf" "$ci" "$skip"; do
 done
 [ -f "$wf" ] || { echo "$pass passed, $failed failed"; exit 1; }
 
-# 1. triggers and secrets
+# 1. disparadores y secretos
 on=$(sed -n '/^on:/,/^[a-z]/p' "$wf")
 grep -qE '^  push:' <<<"$on" && grep -qE '^  pull_request:' <<<"$on" &&
     ok "distro.yml runs on push and pull_request" || bad "distro.yml triggers: $on"
@@ -43,13 +43,13 @@ hits=$(grep -niE '^[[:space:]]*(token|ssh-key|password|[a-z_-]*_key|[a-z_-]*_tok
 grep -qE '^[[:space:]]+persist-credentials: false$' "$wf" &&
     ok "checkout does not persist the job token" || bad "checkout without persist-credentials: false"
 
-# 2. permissions
+# 2. permisos
 grep -qE '^permissions:$' "$wf" && grep -qE '^  contents: read$' "$wf" &&
     ok "top-level permissions: contents: read" || bad "top-level permissions are not contents: read"
 hits=$(grep -nE ':[[:space:]]*write\b|write-all' "$wf")
 [ -z "$hits" ] && ok "no write permission" || bad "write permission in distro.yml: $hits"
 
-# 3. pinned actions
+# 3. acciones fijadas
 uses=$(grep -E '^[[:space:]-]*uses:' "$wf")
 [ -n "$uses" ] && ok "distro.yml uses actions" || bad "no action in distro.yml"
 unpinned=$(grep -vE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v[0-9]' <<<"$uses")
@@ -57,8 +57,8 @@ unpinned=$(grep -vE 'uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v[0-9
 grep -qE '^      image: debian:13@sha256:[0-9a-f]{64}$' "$wf" &&
     ok "the job runs in a debian:13 container pinned by digest" || bad "debian:13 container by digest"
 
-# 4. no release-only mode: the workflow never names it in any spelling; the CI scripts never
-#    pass its options (a skip entry may name a test file such as iso/tests/lab_key_test.sh)
+# 4. sin modo exclusivo de release: el workflow nunca lo nombra en ninguna grafía; los scripts de CI nunca
+#    pasan sus opciones (una entrada de omisión puede nombrar un archivo de prueba como iso/tests/lab_key_test.sh)
 hits=$(grep -niE 'lab[-_ ]?key|lab-only' "$wf")
 [ -z "$hits" ] && ok "distro.yml never names the lab signing mode" || bad "distro.yml names the lab signing mode: $hits"
 hits=$(grep -nE 'snapshot-dev|snapshot_dev|snapshot_override' "$wf")
