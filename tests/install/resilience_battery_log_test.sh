@@ -4,13 +4,13 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2012  # ok/bad always return 0; ls lists only run directories the harness names
-# resilience_battery_log_test.sh: lab/resilience.sh keeps each event's battery evidence (T19.7).
-# lab/qemu-iso-stages.sh writes DIR/battery.log again on every run, so without a copy the detail
-# of an earlier event's battery failure is lost by the next event. Checked with stand-ins for
-# ssh and qemu-iso-stages.sh (two reboots, no guest):
-#   1. each event directory holds its own battery.log (reboot-1's is not reboot-2's)
-#   2. a failing battery's summary line names its first FAIL lines from that log
-# Needs bash. No root, no network, no QEMU.
+# resilience_battery_log_test.sh: lab/resilience.sh conserva la evidencia de batería de cada evento.
+# lab/qemu-iso-stages.sh vuelve a escribir DIR/battery.log en cada ejecución, así que sin una copia el detalle
+# del fallo de batería de un evento anterior se pierde con el siguiente evento. Se verifica con sustitutos de
+# ssh y qemu-iso-stages.sh (dos reinicios, sin invitado):
+#   1. cada directorio de evento contiene su propio battery.log (el de reboot-1 no es el de reboot-2)
+#   2. la línea de resumen de una batería fallida nombra sus primeras líneas FAIL de ese registro
+# Necesita bash. Sin root, sin red, sin QEMU.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -18,14 +18,14 @@ ok()  { pass=$((pass + 1)); echo "ok   - $*"; }
 bad() { failed=$((failed + 1)); echo "FAIL - $*"; }
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 
-# a copy of the harness, with a stand-in for the battery runner next to resilience.sh
+# una copia del arnés, con un sustituto del ejecutor de batería junto a resilience.sh
 mkdir -p "$t/tree/lab/lib" "$t/tree/iso/lib" "$t/fake"
 cp "$d/lab/resilience.sh" "$t/tree/lab/"
 cp "$d/lab/lib/soak.sh" "$d/lab/lib/resilience-checks.sh" "$t/tree/lab/lib/"
 cp "$d/iso/lib/guest-checks.sh" "$t/tree/iso/lib/"
 cat > "$t/tree/lab/qemu-iso-stages.sh" <<'EOF'
 #!/bin/bash
-# stand-in: --run-dir DIR ...; writes DIR/battery.log like the real runner, one marker per call
+# sustituto: --run-dir DIR ...; escribe DIR/battery.log como el ejecutor real, un marcador por llamada
 while [ $# -gt 0 ]; do [ "$1" = --run-dir ] && dir=$2; shift; done
 n=$(( $(cat "$dir/battery-calls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$dir/battery-calls"
 printf 'PASS: something\nFAIL: marker call %s\n' "$n" > "$dir/battery.log"
@@ -59,13 +59,13 @@ res=$(ls -d "$t/run"/resilience-* 2>/dev/null | head -1)
 [ "$rc" = 1 ] && grep -q '^RESILIENCE: FAIL (reboot-1/battery-11 reboot-2/battery-11)' <<< "$out" &&
     ok "two failing battery runs: RESILIENCE: FAIL" || bad "rc $rc: $out"
 
-# 1. each event keeps its own battery.log
+# 1. cada evento conserva su propio battery.log
 if [ -n "$res" ] && grep -qx 'FAIL: marker call 1' "$res/reboot-1/battery.log" 2>/dev/null &&
    grep -qx 'FAIL: marker call 2' "$res/reboot-2/battery.log" 2>/dev/null; then
     ok "each event directory keeps its own battery.log"
 else bad "battery.log per event: $(ls "$res"/reboot-* 2>&1 | tr '\n' ' ')"; fi
 
-# 2. the summary names the failing battery lines
+# 2. el resumen nombra las líneas de batería que fallan
 if grep -q '^reboot-1 battery-11: FAIL .*FAIL: marker call 1' "$res/summary.txt" 2>/dev/null &&
    grep -q '^reboot-2 battery-11: FAIL .*FAIL: marker call 2' "$res/summary.txt" 2>/dev/null; then
     ok "summary names each event's first battery FAIL lines"

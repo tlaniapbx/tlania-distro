@@ -4,28 +4,28 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2029  # remote commands are built on purpose
-# Seam install of every Tlania .deb in a Proxmox LXC (T15.5 unit B): what a docker container
-# cannot prove (the first boot firewall step and the nftables table need CAP_NET_ADMIN).
-# Runs tests/deb/seam.sh phases unchanged inside the container; adds the `nftmatch` check.
+# Instalación seam de cada .deb de Tlania en un LXC de Proxmox: lo que un contenedor docker
+# no puede probar (el paso de firewall del primer arranque y la tabla nftables necesitan CAP_NET_ADMIN).
+# Ejecuta las fases de tests/deb/seam.sh sin cambios dentro del contenedor; agrega la verificación `nftmatch`.
 #
-# Host side (dev machine; needs `source $TLANIA_LAB/pve.env` for pve_ssh; VMID inside 200-249):
-#   tests/deb/lxc-seam.sh create VMID           privileged Debian 13 CT (nesting=1), DHCP on vmbr0
-#   tests/deb/lxc-seam.sh push VMID REPO        REPO (dir with the .deb set + Packages) -> /repo1,
-#                                               seam.sh and this script -> /t
-#   tests/deb/lxc-seam.sh start VMID PHASE...   runs `seam.sh PHASE[:ARG]` (or `nftmatch`) in order
-#                                               inside the CT as transient unit seamb-run;
-#                                               log /out/run.log, ends with "LXC-SEAM-DONE"
-#   tests/deb/lxc-seam.sh poll VMID             tail of /out/run.log and the PASS/FAIL lines
-#   tests/deb/lxc-seam.sh fetch VMID DIR        copies /out of the CT to DIR
-#   tests/deb/lxc-seam.sh destroy VMID          stops and destroys the CT
-# Inside the CT (root):
-#   lxc-seam.sh nftmatch                        the live `nft list table inet tlania` equals the
-#                                               table fwconfig --load builds from iptables.db in
-#                                               an empty network namespace (rules and chains;
-#                                               dynamic set elements left out)
+# Lado del host (máquina de desarrollo; necesita `source $TLANIA_LAB/pve.env` para pve_ssh; VMID dentro de 200-249):
+#   tests/deb/lxc-seam.sh create VMID           CT Debian 13 privilegiado (nesting=1), DHCP en vmbr0
+#   tests/deb/lxc-seam.sh push VMID REPO        REPO (directorio con el conjunto .deb + Packages) -> /repo1,
+#                                               seam.sh y este script -> /t
+#   tests/deb/lxc-seam.sh start VMID PHASE...   ejecuta `seam.sh PHASE[:ARG]` (o `nftmatch`) en orden
+#                                               dentro del CT como unidad transitoria seamb-run;
+#                                               registro /out/run.log, termina con "LXC-SEAM-DONE"
+#   tests/deb/lxc-seam.sh poll VMID             cola de /out/run.log y las líneas PASS/FAIL
+#   tests/deb/lxc-seam.sh fetch VMID DIR        copia /out del CT a DIR
+#   tests/deb/lxc-seam.sh destroy VMID          detiene y destruye el CT
+# Dentro del CT (root):
+#   lxc-seam.sh nftmatch                        el `nft list table inet tlania` en vivo es igual a la
+#                                               tabla que fwconfig --load construye desde iptables.db en
+#                                               un espacio de nombres de red vacío (reglas y cadenas;
+#                                               se omiten los elementos de conjuntos dinámicos)
 set -u
 OUT=${SEAM_OUT:-/out}
-# LXC_SEAM_TEMPLATE default: the Debian 13 template on PVE_TEST_STORAGE_ISO (lab environment file)
+# LXC_SEAM_TEMPLATE por omisión: la plantilla Debian 13 en PVE_TEST_STORAGE_ISO (archivo de entorno del laboratorio)
 TEMPLATE=${LXC_SEAM_TEMPLATE:-}
 TEMPLATE_NAME=debian-13-standard_13.6-1_amd64.tar.zst
 here=$(cd "$(dirname "$0")" && pwd)
@@ -37,9 +37,9 @@ vmid_ok() {
     type pve_ssh > /dev/null 2>&1 || { echo "pve_ssh missing: set PVE_ENV to the lab pve.env" >&2; exit 2; }
 }
 
-# table listing as one line per top-level set/chain ("set NAME|line|line..."), sorted, without
-# the elements of dynamic sets (fail2ban/portknock/whitelist fill them at run time): the order in
-# which the blocks were created does not matter
+# listado de tabla como una línea por conjunto/cadena de primer nivel ("set NAME|line|line..."), ordenado, sin
+# los elementos de conjuntos dinámicos (fail2ban/portknock/whitelist los llenan en ejecución): el orden en
+# que se crearon los bloques no importa
 norm_table() {
     awk '/elements = \{/ { skip = 1 } skip { if (/\}/) skip = 0; next }
          /^\t(set|chain|map) / { if (b != "") print b; b = $1 " " $2; next }
@@ -55,15 +55,15 @@ nftmatch() {
     else
         echo "FAIL: no nft table inet tlania"; echo "tests: pass=$pass fail=1"; return 1
     fi
-    # fwconfig in library mode (no fw_main at include time) inside an empty network namespace
+    # fwconfig en modo biblioteca (sin fw_main al incluirlo) dentro de un espacio de nombres de red vacío
     unshare -n bash -c "php -r 'require \"$fw\"; exit(fw_main(array(\"fwconfig\", \"--load\")));' && nft list table inet tlania" \
         > "$OUT/nft-expected.txt" 2> "$OUT/nft-expected.err"
     if [ ! -s "$OUT/nft-expected.txt" ]; then
         echo "FAIL: fwconfig --load in a new netns built no table: $(head -c 300 "$OUT/nft-expected.err")"; fail=$((fail + 1))
     else
         norm_table < "$OUT/nft-expected.txt" > "$OUT/nft-expected.blocks"
-        # tlania-packetbl adds its own base chain to the same table (packetbl.nft, loaded by
-        # packetbl.service): allowed in the live table, never part of fwconfig's ruleset
+        # tlania-packetbl agrega su propia cadena base a la misma tabla (packetbl.nft, cargado por
+        # packetbl.service): se permite en la tabla en vivo, nunca forma parte del conjunto de reglas de fwconfig
         norm_table < "$OUT/nft-live.txt" | awk -F'|' '$1 != "chain packetbl"' > "$OUT/nft-live.blocks"
         if diff "$OUT/nft-expected.blocks" "$OUT/nft-live.blocks" > "$OUT/nft-match.diff"; then
             echo "PASS: live table inet tlania matches fwconfig's ruleset ($(wc -l < "$OUT/nft-live.blocks") sets/chains, packetbl chain: $(nft list chain inet tlania packetbl > /dev/null 2>&1 && echo present || echo absent))"; pass=$((pass + 1))
@@ -103,7 +103,7 @@ case $cmd in
             pct exec $1 -- bash -c 'mkdir -p /t && tar -C /t -xf /root/t.tar && rm /root/t.tar && ls /t; ls /repo1/*.deb | wc -l'" ;;
     start)
         vmid_ok "${1:-}"; v=$1; shift
-        # the phase list becomes /t/run.sh (no nested quoting through ssh + pct exec)
+        # la lista de fases pasa a ser /t/run.sh (sin comillas anidadas a través de ssh + pct exec)
         {
             echo 'exec > /out/run.log 2>&1'
             for ph in "$@"; do

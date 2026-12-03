@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad return 0
-# audit_objects_test.sh: tools/audit-personal-data.sh --objects (T20.5 verifier probe 2), the
-# every-object scan that also reads commit and tag messages, which --history skips. Fixture terms
-# and a throwaway repository only.
+# audit_objects_test.sh: tools/audit-personal-data.sh --objects, el escaneo de
+# todos los objetos que también lee mensajes de commits y etiquetas, que --history omite. Solo términos de fixture
+# y un repositorio desechable.
 #   bash tests/release/audit_objects_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)

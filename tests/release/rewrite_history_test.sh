@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# rewrite_history_test.sh: tools/rewrite-history.sh (FX-83) on a synthetic repository with made-up
-# terms: --prepare copies the "official" refs without touching the source clone, --rewrite maps the
-# institutional e-mail (metadata and contents), replaces the phone and the login, keeps upstream
-# identities and commit counts, and --verify passes; a tampered tree fails --verify; refusals
-# (no terms, a mirror with a remote, a second rewrite) exit 2. Needs git-filter-repo for the
-# rewrite part (skipped without it).
+# rewrite_history_test.sh: tools/rewrite-history.sh sobre un repositorio sintético con términos
+# inventados: --prepare copia las refs "oficiales" sin tocar el clon de origen, --rewrite mapea el
+# correo institucional (metadatos y contenidos), reemplaza el teléfono y el login, conserva las identidades
+# upstream y los conteos de commits, y --verify pasa; un árbol alterado falla --verify; los rechazos
+# (sin términos, un espejo con remoto, una segunda reescritura) salen con 2. Necesita git-filter-repo para la
+# parte de reescritura (se omite sin él).
 #   bash tests/release/rewrite_history_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -21,14 +21,14 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 REAL_HOME=$HOME
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 HOME=$t
 
-# made-up terms: owner "Jane Roe", institution "exampleuni", login "jroe-personal", one PHONE term
+# términos inventados: propietario "Jane Roe", institución "exampleuni", login "jroe-personal", un término PHONE
 phone1=5520001111 phone2=5530002222
 printf '%s\t%s\t%s\n' PERSON '\bJane(?:\s+Roe)?\b' '<person>' PERSON '\bjroe-personal\b' '<person-login>' \
     PERSON '\bexampleuni\b' '<person-org>' PHONE "$phone2" '<phone>' > "$t/terms"
 id1=$(printf %s "$phone1" | sha256sum | cut -c1-10)
 inst=jane@mail.exampleuni.edu
 
-# an "official" remote with upstream history, owner commits, an annotated and a lightweight tag
+# un remoto "oficial" con historial upstream, commits del propietario, una etiqueta anotada y una ligera
 git init -q --bare -b main "$t/official.git"
 git init -q -b main "$t/work"
 w() { git -C "$t/work" "$@"; }
@@ -51,7 +51,7 @@ git -C "$t/src/tlania-distro" remote set-head official main
 before=$(git -C "$t/src/tlania-distro" for-each-ref --format='%(objectname) %(refname)'; git -C "$t/src/tlania-distro" status --porcelain)
 up_before=$(git -C "$t/src/tlania-distro" log --all --format='%an <%ae> %cn <%ce>' | grep -c 'Up Stream <up@issabel.org> Up Stream <up@issabel.org>')
 
-# usage errors
+# errores de uso
 "$s" --mirror-dir "$t/x" --prepare "$t/src" --repos tlania-distro > /dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "no terms file: exit 2" || bad "no terms file: exit $rc"
 "$s" --mirror-dir "$t/x" --terms "$t/terms" > /dev/null 2>&1; rc=$?
@@ -104,11 +104,11 @@ grep -q '^BINARY P3 keyring.pgp' "$m/report/tlania-distro.verify" && ok "binary 
 grep -q '^PASS tlania-distro (a) audit: 0 findings with a P1/P3 value' <<< "$out" && ok "audit over tips and history: no P1/P3 value" || bad "audit line: $out"
 [ "$(stat -c %a "$m")" = 700 ] && ok "mirror dir mode 0700" || bad "mirror dir mode $(stat -c %a "$m")"
 
-# refusals on the rewritten mirror
+# rechazos sobre el espejo reescrito
 "$s" --mirror-dir "$m" --rewrite --terms "$t/terms" --repos tlania-distro > /dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && ok "a second rewrite is refused" || bad "second rewrite: exit $rc"
 
-# a tree change that is not a replacement fails --verify
+# un cambio de árbol que no es un reemplazo hace fallar --verify
 n2=$t/w2
 "$s" --mirror-dir "$n2" --prepare "$t/src" --rewrite --terms "$t/terms" --phone-id "$id1" --repos tlania-distro > /dev/null 2>&1
 g="git --git-dir=$n2/tlania-distro.git"

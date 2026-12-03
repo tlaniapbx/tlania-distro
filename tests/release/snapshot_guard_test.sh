@@ -4,16 +4,16 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in greps
-# snapshot_guard_test.sh: a release ISO is always built from a Debian snapshot (FX-95). Static
-# checks only, no network:
-# 1. nothing under .github/ names --no-snapshot-dev or --snapshot-dev-override (no workflow may
-#    build from the live mirror or from another stamp than the rc pin);
-#    every workflow line that runs build-iso.sh passes --snapshot;
-# 2. build-iso.sh refuses a release build without --snapshot unless --no-snapshot-dev is given,
-#    and one with a --snapshot other than the pin unless --snapshot-dev-override is given; both
-#    are switched on only by their own argument (no environment variable);
-# 3. the rc's snapshot is pinned once, in iso/lib/iso-build.sh, and from-zero stage 8 uses it.
-# The functional side (refusals, records) is iso/tests/snapshot_test.sh.
+# snapshot_guard_test.sh: una ISO de release siempre se compila desde un snapshot de Debian. Solo
+# verificaciones estáticas, sin red:
+# 1. nada bajo .github/ nombra --no-snapshot-dev ni --snapshot-dev-override (ningún workflow puede
+#    compilar desde el espejo en vivo ni desde otra marca que el pin de la rc);
+#    toda línea de workflow que ejecuta build-iso.sh pasa --snapshot;
+# 2. build-iso.sh rechaza una compilación de release sin --snapshot salvo que se indique --no-snapshot-dev,
+#    y una con un --snapshot distinto del pin salvo que se indique --snapshot-dev-override; ambas
+#    se activan solo con su propio argumento (sin variable de entorno);
+# 3. el snapshot de la rc se fija una sola vez, en iso/lib/iso-build.sh, y la etapa 8 de from-zero lo usa.
+# El lado funcional (rechazos, registros) está en iso/tests/snapshot_test.sh.
 #   bash tests/release/snapshot_guard_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
