@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Install the Tlania ISO unattended in a local QEMU/KVM guest and check the result (T17.5,
-# local equivalent of lab/pve-iso-install.sh for when the Proxmox lab is not available).
+# Instala la ISO de Tlania de forma desatendida en un invitado local QEMU/KVM y verifica el resultado
+# (equivalente local de lab/pve-iso-install.sh para cuando el laboratorio Proxmox no está disponible).
 #
 #   lab/qemu-iso-install.sh --run-dir DIR --iso FILE [--firmware bios|uefi|uefi-sb] [--cpu TYPE]
 #                           [--memory MB] [--ssh-port N] [--https-port N]
@@ -13,60 +13,60 @@
 #                           [--inventory DIR] [--f8-retries N] [--f8-window S]
 #                           [--cdrom-bus ahci|scsi]
 #
-# DIR is a run directory made by lab/iso-answers.sh (0700: admin.pw, id_ed25519,
-# answers.iso, ...). Everything the guest needs lives in DIR: disk.qcow2 (20 GB, virtio =
-# /dev/vda), OVMF variables (uefi), serial.log, qmp.sock (screendump: see below), pid file.
-# Steps, each timed into DIR/timings.txt:
-#   1 install   ISO + answers disc on one virtio-scsi controller (default), no NIC at all (-nic none); QEMU ends when
-#               d-i powers the guest off; serial.log must hold the TLANIA-LATE-DONE marker.
-#               --cdrom-bus scsi (default since the F8 study: AHCI 19/100 firmware failures, scsi 0/118)
-#               puts both discs on one virtio-scsi controller; --cdrom-bus ahci uses the q35 SATA ports
-#               (scsi-cd, the ISO first: scsi-id 0 with bootindex 0, the answers disc scsi-id 1);
-#               (FX-97 experiment, see F8 below)
-#   2 firstboot from the disk, CDs gone, user-mode NIC restricted to the host (restrict=on:
-#               the guest has no route out) with SSH and HTTPS forwarded to 127.0.0.1;
-#               waits until every first-boot marker is gone
-#   3 checks    iso/lib/guest-checks.sh over SSH (root key of the run), inventory
-#               (dpkg-query -W, enabled units) saved in DIR; iso/lib/inventory-check.sh on
-#               dpkg-query.txt against the ISO's packages.tsv and netinst-packages.tsv
-#               (inventory.txt: every installed name=version is in one of them, FX-91, and at a
-#               pool version when the pools carry the package, FX-90). The two lists are read
-#               from --inventory DIR, by default the ISO's directory (build-iso.sh --out; a
-#               *-lab-only-amd64.iso reads lab-only-packages.tsv and
-#               lab-only-netinst-packages.tsv); without them nothing is started
-#   4 reboot    only when --stages names pages, funca, funcb or battery: the guest is powered
-#               off and booted again with an unrestricted user-mode NIC (the battery installs
-#               build tools with apt-get); lab/guest-online-sources.sh first disables the
-#               online Tlania source, unpublished until T20, and adds a Debian mirror only
-#               when the guest has none enabled (test-only changes, listed in summary.txt)
-#   5 stages    lab/qemu-iso-stages.sh (GUI batteries and the real-server battery)
-# F8 (FX-97): an install attempt whose firmware never starts the installer (OVMF/shim serial
-# text "Unexpected return from initial read: Device Error", "Failed to load image
-# \EFI\BOOT\grubx64.efi: Device Error" or "BdsDxe: No bootable option", or disk.qcow2 not
-# written within --f8-window S, default 300, at least 60: d-i writes the disk well before) is
-# stopped at once and retried up to --f8-retries N times (default 2); after the last one
-# summary.txt says "F8: firmware could not read the installer from the DVD", class
-# harness/firmware, "result RED", and the exit is 3. SIGINT, SIGTERM or SIGHUP during the install
-# stops that attempt's QEMU (its timeout process group), keeps disk.qcow2 and the serial log,
-# stamps "install-interrupted" in timings.txt and exits 128+signal.
-# summary.txt: timings, one line per suite, "result GREEN" or "result RED". --stages defaults
-# to "checks" (always run).
-# The guest is left running (pid in DIR/qemu.pid) for more checks; stop it with
+# DIR es un directorio de ejecución creado por lab/iso-answers.sh (0700: admin.pw, id_ed25519,
+# answers.iso, ...). Todo lo que el invitado necesita vive en DIR: disk.qcow2 (20 GB, virtio =
+# /dev/vda), variables OVMF (uefi), serial.log, qmp.sock (screendump: véase abajo), archivo pid.
+# Pasos, cada uno cronometrado en DIR/timings.txt:
+#   1 install   ISO + disco de respuestas en un solo controlador virtio-scsi (por omisión), sin NIC en absoluto (-nic none); QEMU termina cuando
+#               d-i apaga el invitado; serial.log debe contener la marca TLANIA-LATE-DONE.
+#               --cdrom-bus scsi (por omisión desde el estudio de F8: AHCI 19/100 fallos de firmware, scsi 0/118)
+#               pone ambos discos en un solo controlador virtio-scsi; --cdrom-bus ahci usa los puertos SATA de q35
+#               (scsi-cd, la ISO primero: scsi-id 0 con bootindex 0, el disco de respuestas scsi-id 1);
+#               (experimento, véase F8 más abajo)
+#   2 firstboot desde el disco, sin CD, NIC en modo usuario restringida al host (restrict=on:
+#               el invitado no tiene ruta hacia afuera) con SSH y HTTPS redirigidos a 127.0.0.1;
+#               espera hasta que desaparezca cada marca de primer arranque
+#   3 checks    iso/lib/guest-checks.sh por SSH (llave de root de la ejecución), inventario
+#               (dpkg-query -W, unidades habilitadas) guardado en DIR; iso/lib/inventory-check.sh sobre
+#               dpkg-query.txt contra el packages.tsv y netinst-packages.tsv de la ISO
+#               (inventory.txt: cada name=version instalado está en uno de ellos, y en una versión
+#               del pool cuando los pools llevan el paquete). Las dos listas se leen
+#               de --inventory DIR, por omisión el directorio de la ISO (build-iso.sh --out; una
+#               *-lab-only-amd64.iso lee lab-only-packages.tsv y
+#               lab-only-netinst-packages.tsv); sin ellas no se inicia nada
+#   4 reboot    solo cuando --stages nombra pages, funca, funcb o battery: el invitado se apaga
+#               y se arranca de nuevo con una NIC en modo usuario sin restricción (la batería instala
+#               herramientas de compilación con apt-get); lab/guest-online-sources.sh primero deshabilita la
+#               fuente en línea de Tlania, aún no publicada, y agrega un espejo de Debian solo
+#               cuando el invitado no tiene ninguno habilitado (cambios solo de prueba, listados en summary.txt)
+#   5 stages    lab/qemu-iso-stages.sh (baterías GUI y batería de servidor real)
+# F8: un intento de instalación cuyo firmware nunca inicia el instalador (texto serial de OVMF/shim
+# "Unexpected return from initial read: Device Error", "Failed to load image
+# \EFI\BOOT\grubx64.efi: Device Error" o "BdsDxe: No bootable option", o disk.qcow2 sin
+# escribirse dentro de --f8-window S, por omisión 300, al menos 60: d-i escribe el disco mucho antes) se
+# detiene de inmediato y se reintenta hasta --f8-retries N veces (por omisión 2); tras el último
+# summary.txt dice "F8: firmware could not read the installer from the DVD", clase
+# harness/firmware, "result RED", y la salida es 3. SIGINT, SIGTERM o SIGHUP durante la instalación
+# detienen el QEMU de ese intento (su grupo de procesos de timeout), conservan disk.qcow2 y el registro serial,
+# registran "install-interrupted" en timings.txt y salen con 128+señal.
+# summary.txt: tiempos, una línea por suite, "result GREEN" o "result RED". --stages por omisión
+# es "checks" (siempre se ejecuta).
+# El invitado se deja en ejecución (pid en DIR/qemu.pid) para más verificaciones; deténgalo con
 #   ssh -F none -i DIR/id_ed25519 -p PORT root@127.0.0.1 poweroff
-# Never stop it while steps 1-2 run. A stalled install (a question on screen) is seen with
+# Nunca lo detenga mientras se ejecutan los pasos 1-2. Una instalación detenida (una pregunta en pantalla) se ve con
 #   echo '{"execute":"qmp_capabilities"}{"execute":"screendump","arguments":{"filename":"F.ppm"}}' \
 #       | socat - UNIX-CONNECT:DIR/qmp.sock
-# uefi-sb: Secure Boot with Debian's OVMF and the Microsoft keys enrolled, from the directory
-# OVMF_SB_DIR that iso/fetch-ovmf.sh fills; the guest checks then demand SecureBoot enabled and
-# summary.txt carries the guest's "mokutil --sb-state".
-# uefi: Debian's OVMF without Secure Boot (OVMF_CODE_4M.fd, OVMF_VARS_4M.fd) from the directory
-# OVMF_DIR, by default OVMF_SB_DIR: iso/fetch-ovmf.sh fills one directory for both. Another
-# firmware is chosen file by file with OVMF_CODE and OVMF_VARS (Arch's edk2-ovmf, for example:
-# /usr/share/edk2/x64/OVMF_CODE.4m.fd and OVMF_VARS.4m.fd; its 202608 build hangs at the
-# TianoCore logo with --cpu qemu64, FX-28).
-# Needs qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (above), ssh, socat. Exit 0 only when
-# the install, the first boot, the checks, the inventory and every stage passed; 3 on F8 (a
-# harness/firmware failure, not the product's); 1 on any other failure.
+# uefi-sb: Secure Boot con el OVMF de Debian y las llaves de Microsoft inscritas, desde el directorio
+# OVMF_SB_DIR que llena iso/fetch-ovmf.sh; las verificaciones del invitado entonces exigen SecureBoot habilitado y
+# summary.txt incluye el "mokutil --sb-state" del invitado.
+# uefi: el OVMF de Debian sin Secure Boot (OVMF_CODE_4M.fd, OVMF_VARS_4M.fd) desde el directorio
+# OVMF_DIR, por omisión OVMF_SB_DIR: iso/fetch-ovmf.sh llena un solo directorio para ambos. Otro
+# firmware se elige archivo por archivo con OVMF_CODE y OVMF_VARS (el edk2-ovmf de Arch, por ejemplo:
+# /usr/share/edk2/x64/OVMF_CODE.4m.fd y OVMF_VARS.4m.fd; su compilación 202608 se cuelga en el
+# logotipo de TianoCore con --cpu qemu64).
+# Necesita qemu-system-x86_64, qemu-img, /dev/kvm, OVMF (arriba), ssh, socat. Sale con 0 solo cuando
+# la instalación, el primer arranque, las verificaciones, el inventario y cada etapa pasaron; 3 ante F8 (un
+# fallo del arnés o del firmware, no del producto); 1 ante cualquier otro fallo.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
@@ -99,7 +99,7 @@ die() { echo "qemu-iso-install: $*" >&2; exit 1; }
 { [ -d "$run" ] && [ -r "$run/admin.pw" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/answers.iso" ]; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
 [ -r "$iso" ] || die "--iso FILE is required"
-# QEMU_ISO_F8_MIN lowers the --f8-window floor for the harness's own tests (stand-in QEMU)
+# QEMU_ISO_F8_MIN baja el piso de --f8-window para las pruebas propias del arnés (QEMU de sustitución)
 f8min=${QEMU_ISO_F8_MIN:-60}
 for n in "$f8retries" "$f8window" "$poll" "$f8min"; do
     case $n in ''|*[!0-9]*) die "--f8-retries N, --f8-window S, QEMU_ISO_POLL and QEMU_ISO_F8_MIN must be whole numbers" ;; esac
@@ -109,13 +109,13 @@ done
 case $cdbus in ahci|scsi) ;; *) die "--cdrom-bus ahci|scsi" ;; esac
 [ ! -e "$run/disk.qcow2" ] || die "$run/disk.qcow2 exists: one install per run directory"
 for st in $stages; do case $st in checks|pages|funca|funcb|battery) ;; *) die "unknown stage $st" ;; esac; done
-# the ISO's package lists for the inventory check (FX-91): build-iso.sh writes them next to it
+# las listas de paquetes de la ISO para la verificación del inventario: build-iso.sh las escribe junto a ella
 [ -n "$inventory" ] || inventory=$(dirname "$iso")
 pfx=''
 case $iso in *-lab-only-amd64.iso) pfx=lab-only- ;; esac
 inv_pkgs=$inventory/${pfx}packages.tsv inv_net=$inventory/${pfx}netinst-packages.tsv
-# provenance [DPKG_QUERY_TXT]: the summary lines that tie the run to its ISO (sha256 of the file
-# installed) and to the Tlania package versions installed from it (T19.8)
+# provenance [DPKG_QUERY_TXT]: las líneas de resumen que ligan la ejecución con su ISO (sha256 del archivo
+# instalado) y con las versiones de los paquetes de Tlania instalados desde ella
 iso_sha=$(sha256sum < "$iso" | cut -c1-64)
 provenance() {
     echo "iso sha256 $iso_sha $(basename "$iso")"
@@ -147,7 +147,7 @@ case $fw in
     *) die "--firmware bios|uefi|uefi-sb" ;;
 esac
 T=$run/timings.txt
-oneline() { tr -s '\n' ' ' | sed 's/ $//'; } # guest text on one line, quotes kept (not xargs)
+oneline() { tr -s '\n' ' ' | sed 's/ $//'; } # texto del invitado en una línea, conserva las comillas (no xargs)
 stamp() { printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(date +%s)" "$1" >> "$T"; }
 log() { printf '[%s] %s\n' "$(date +%T)" "$*"; }
 qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu "$cpu"
@@ -155,9 +155,9 @@ qemu_common=(qemu-system-x86_64 -name "tlania-$fw-$cpu" -machine "$machine" -cpu
              -qmp "unix:$run/qmp.sock,server=on,wait=off"
              -drive "file=$run/disk.qcow2,if=virtio,format=qcow2,cache=unsafe,discard=unmap")
 
-# the two discs of the install: AHCI (ide-cd on the q35 SATA ports) or one virtio-scsi
-# controller (OVMF's VirtioScsiDxe, SeaBIOS's virtio-scsi boot); the drives are the same.
-# The boot order: -boot order=dc on AHCI; bootindex alone on scsi (QEMU: do not combine them)
+# los dos discos de la instalación: AHCI (ide-cd en los puertos SATA de q35) o un solo controlador virtio-scsi
+# (VirtioScsiDxe de OVMF, arranque virtio-scsi de SeaBIOS); las unidades son las mismas.
+# El orden de arranque: -boot order=dc en AHCI; solo bootindex en scsi (QEMU: no los combine)
 cdargs=(-drive "if=none,id=cd0,media=cdrom,readonly=on,file=$iso"
         -drive "if=none,id=cd1,media=cdrom,readonly=on,file=$run/answers.iso")
 bootargs=()
@@ -172,21 +172,21 @@ else
 fi
 log "install: firmware $fw, cpu $cpu, cdrom bus $cdbus, ISO $iso"
 stamp install-start
-# QEMU ends on d-i's power-off; the timeout is the guard for a stalled install. F8 (FX-97): the
-# firmware sometimes never starts the installer (shim on the AHCI DVD: "Unexpected return from
+# QEMU termina con el apagado de d-i; el timeout es la protección ante una instalación detenida. F8: el
+# firmware a veces nunca inicia el instalador (shim en el DVD AHCI: "Unexpected return from
 # initial read: Device Error, buffersize 0", "Failed to load image \EFI\BOOT\grubx64.efi:
-# Device Error", then the boot-manager fallback "BdsDxe: No bootable option"; seen with the
-# host loaded). Every attempt is watched every QEMU_ISO_POLL s (default 10): that serial text,
-# or a disk.qcow2 still at its created size after --f8-window s, ends that QEMU (its own pid
-# only) at once; its serial log is kept as serial-install-f8-N.log and the install is retried
-# up to --f8-retries times. A written disk is never F8: a stall then is the install timeout.
-f8_serial() { # SERIALLOG: the firmware's F8 text
+# Device Error", luego el respaldo del administrador de arranque "BdsDxe: No bootable option"; visto con el
+# host cargado). Cada intento se vigila cada QEMU_ISO_POLL s (por omisión 10): ese texto serial,
+# o un disk.qcow2 aún con su tamaño de creación tras --f8-window s, termina ese QEMU (solo su propio pid)
+# de inmediato; su registro serial se conserva como serial-install-f8-N.log y la instalación se reintenta
+# hasta --f8-retries veces. Un disco escrito nunca es F8: un bloqueo entonces es el timeout de instalación.
+f8_serial() { # SERIALLOG: el texto F8 del firmware
     grep -aqF -e 'Unexpected return from initial read: Device Error' \
         -e 'Failed to load image \EFI\BOOT\grubx64.efi: Device Error' \
         -e 'BdsDxe: No bootable option or device was found' "$1" 2>/dev/null
 }
 attempt=0 f8="" qpid=""
-interrupted() { # SIGNAL CODE: stop the running attempt (timeout's own process group), keep evidence
+interrupted() { # SIGNAL CODE: detiene el intento en ejecución (el propio grupo de procesos de timeout), conserva la evidencia
     trap - INT TERM HUP
     if [ -n "$qpid" ]; then
         kill -TERM -- "-$qpid" 2>/dev/null || kill -TERM "$qpid" 2>/dev/null || true
@@ -217,7 +217,7 @@ while :; do
             f8="disk not written after ${waited}s"
         fi
         if [ -n "$f8" ]; then
-            # best effort: the screen of the failed attempt
+            # mejor esfuerzo: la pantalla del intento fallido
             printf '%s' '{"execute":"qmp_capabilities"}{"execute":"screendump","arguments":{"filename":"'"$run/f8-screen-$attempt.ppm"'"}}' |
                 timeout 5 socat - "UNIX-CONNECT:$run/qmp.sock" > /dev/null 2>&1 || true
             kill "$qpid" 2>/dev/null || true
@@ -255,7 +255,7 @@ log "install powered off: $(cat "$run/late-marker.txt")"
 
 sshc=(ssh -F none -i "$run/id_ed25519" -p "$sport" -o UserKnownHostsFile="$run/known_hosts"
       -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes root@127.0.0.1)
-boot() { # RESTRICT(on|off) SERIALLOG: boot the installed disk in the background, wait for SSH
+boot() { # RESTRICT(on|off) SERIALLOG: arranca el disco instalado en segundo plano, espera SSH
     "${qemu_common[@]}" -boot order=c -daemonize -pidfile "$run/qemu.pid" \
         -nic "user,model=virtio-net-pci,restrict=$1,hostfwd=tcp:127.0.0.1:$sport-:22,hostfwd=tcp:127.0.0.1:$hport-:443" \
         -serial "file:$2"
@@ -298,11 +298,11 @@ src=0 rest=""
 for st in $stages; do [ "$st" = checks ] || rest="$rest $st"; done
 : > "$run/stages.txt"
 if [ -n "$rest" ]; then
-    # 4 reboot with a route out; 5 stages
+    # 4 reinicio con ruta hacia afuera; 5 etapas
     pid=$(cat "$run/qemu.pid")
-    # online Tlania source off (unpublished until T20); a Debian mirror only when the guest has
-    # no enabled one (the ISO install writes Debian's sources, FX-25; the battery's setup stage
-    # installs its build tools from them): lab/guest-online-sources.sh
+    # fuente en línea de Tlania desactivada (aún no publicada); un espejo de Debian solo cuando el invitado no
+    # tiene ninguno habilitado (la instalación de la ISO escribe las fuentes de Debian; la etapa setup de la batería
+    # instala sus herramientas de compilación desde ellas): lab/guest-online-sources.sh
     "${sshc[@]}" bash -s < "$here/guest-online-sources.sh" > "$run/apt-online.txt"
     sed -n 's/^disabled //p' "$run/apt-online.txt" > "$run/apt-disabled.txt"
     [ ! -s "$run/apt-disabled.txt" ] ||

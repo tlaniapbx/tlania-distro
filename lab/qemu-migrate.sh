@@ -3,10 +3,10 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# T19.5 on a local QEMU guest (L163: QEMU substitutes the lab): the Phase 18 rehearsal repeated
-# against a fresh install of the ISO, from the export T18.5 recorded. The source is never
-# contacted again (the export, the source snapshot, expected.env, secrets.env and the R18 result
-# are read from the T18.5 result directory), so the run proves the import on the new ISO only.
+# Ensayo de migración en un invitado QEMU local (QEMU sustituye al laboratorio): el ensayo de migración repetido
+# contra una instalación nueva de la ISO, a partir de la exportación registrada. Nunca se vuelve a
+# contactar al origen (la exportación, el snapshot del origen, expected.env, secrets.env y el resultado R18
+# se leen del directorio de resultados del ensayo), de modo que la ejecución prueba solo la importación en la nueva ISO.
 #
 #   lab/qemu-migrate.sh --run-dir RUN --iso FILE --rehearsal DIR --export-digest SHA256
 #                       [--imap-accounts FILE] [--firmware bios|uefi] [--cpu TYPE]
@@ -15,43 +15,43 @@
 #                       [--steps "identity install snapshot migrate battery t195-battery report"]
 #                       [--dry-run]
 #
-# RUN (0700) receives guest/ (lab/iso-answers.sh run directory and the QEMU disk), mig/ (the
-# rehearse.sh result directory: export copy, snapshots, import-dry.out, import.out, compare.txt,
-# battery.tsv, assert.txt, summary.txt), post/ (qemu-iso-stages.sh run directory of the batteries
-# after the import, with the source's admin password) and t195-summary.txt, one PASS/FAIL line
-# per T19.5 assertion and "result GREEN|RED".
-# Steps (default: all, in this order; a step reads what the earlier ones left in RUN):
-#   identity  the T18.5 export (DIR/export) is intact and its identity, sha256 of its SHA256SUMS
-#             after proving SHA256SUMS lists exactly its files and every one matches
-#             (lab/lib/migrate.sh), equals --export-digest
+# RUN (0700) recibe guest/ (directorio de ejecución de lab/iso-answers.sh y el disco QEMU), mig/ (el
+# directorio de resultados de rehearse.sh: copia de la exportación, snapshots, import-dry.out, import.out, compare.txt,
+# battery.tsv, assert.txt, summary.txt), post/ (directorio de ejecución de qemu-iso-stages.sh de las baterías
+# después de la importación, con la contraseña de administrador del origen) y t195-summary.txt, una línea PASS/FAIL
+# por aserción y "result GREEN|RED".
+# Pasos (por omisión: todos, en este orden; un paso lee lo que dejaron los anteriores en RUN):
+#   identity  la exportación (DIR/export) está intacta y su identidad, sha256 de su SHA256SUMS
+#             tras comprobar que SHA256SUMS lista exactamente sus archivos y que cada uno coincide
+#             (lab/lib/migrate.sh), es igual a --export-digest
 #   install   lab/iso-answers.sh + lab/qemu-iso-install.sh --stages "checks battery" --battery setup
-#             (the battery's build tools are installed before the snapshot)
-#   snapshot  the guest is powered off, qcow2 internal snapshot "installed" (qemu-img snapshot -c;
-#             uefi: the OVMF variables copied to ovmf-vars.installed.fd), booted again with a
-#             user-mode NIC (SSH and HTTPS on 127.0.0.1 only)
-#   revert    (explicit only) power off, qemu-img snapshot -a installed, boot: a new attempt from
-#             the fresh install without installing again
-#   migrate   copy of the T18.5 files into mig/, identity of the copy, same timezone as the
-#             source (--source-tz, default America/Mexico_City: CDR calldate is local time),
-#             harness tools pushed to the target, then tests/migration/rehearse.sh
-#             push snap-pre import-dry import snap-dst compare probe (target-only stages: the
-#             source variables name a host that is never contacted)
-#   battery   tests/migration/guitest_guard.sh (no GUITEST name of the batteries belongs to
-#             imported data; the batteries do not start otherwise), the R9-R16 battery of
-#             rehearse.sh with the source's extension secrets and voicemail PIN read from the
-#             export (vm_pin, 02, 03, 05:ivr, mail, portknock, 11 -> mig/battery.tsv),
+#             (las herramientas de compilación de la batería se instalan antes del snapshot)
+#   snapshot  el invitado se apaga, snapshot interno de qcow2 "installed" (qemu-img snapshot -c;
+#             uefi: las variables OVMF copiadas a ovmf-vars.installed.fd), se arranca de nuevo con una
+#             NIC en modo usuario (SSH y HTTPS solo en 127.0.0.1)
+#   revert    (solo explícito) apaga, qemu-img snapshot -a installed, arranca: un nuevo intento desde
+#             la instalación nueva sin instalar de nuevo
+#   migrate   copia de los archivos de la exportación en mig/, identidad de la copia, misma zona horaria que el
+#             origen (--source-tz, por omisión America/Mexico_City: calldate de CDR es hora local),
+#             herramientas del arnés enviadas al destino, luego tests/migration/rehearse.sh
+#             push snap-pre import-dry import snap-dst compare probe (etapas solo de destino: las
+#             variables del origen nombran un host al que nunca se contacta)
+#   battery   tests/migration/guitest_guard.sh (ningún nombre GUITEST de las baterías pertenece a
+#             datos importados; las baterías no inician en otro caso), la batería R9-R16 de
+#             rehearse.sh con los secretos de extensión y el PIN de buzón de voz del origen leídos de la
+#             exportación (vm_pin, 02, 03, 05:ivr, mail, portknock, 11 -> mig/battery.tsv),
 #             rehearse.sh assert report (R1-R18)
-#   t195-battery  every SIPp the battery left running is stopped (sipp_stop_all of stage 09: the
-#             UAS of stages 05/11 keep their ports for 1200 s and stage 02 then fails with
-#             rc 254), then the T19.5 battery: pages (--pages, default 84, FAIL=0) and
-#             real-server stages 02 03 05 06 11 10 (lab/qemu-iso-stages.sh) after stage 00, whose
-#             start mark is the window of stage 10 (AppArmor denials, failed units); rerunnable
+#   t195-battery  se detiene todo SIPp que la batería dejó en ejecución (sipp_stop_all de la etapa 09: el
+#             UAS de las etapas 05/11 conserva sus puertos durante 1200 s y la etapa 02 entonces falla con
+#             rc 254), luego la batería de pruebas de la migración: pages (--pages, por omisión 84, FAIL=0) y
+#             las etapas de servidor real 02 03 05 06 11 10 (lab/qemu-iso-stages.sh) después de la etapa 00, cuya
+#             marca de inicio es la ventana de la etapa 10 (denegaciones de AppArmor, unidades fallidas); se puede reejecutar
 #   report    RUN/t195-summary.txt
-# Never touches another guest; the only QEMU process it starts or stops is RUN/guest/qemu.pid.
-# Environment passed through: TLANIA_DISTRO_REPO, TLANIAPBX_REPO, TLANIA_SECURITY_REPO (sources
-# of the batteries, from git refs), OVMF_DIR/OVMF_CODE (uefi), TLANIA_EXPORT_TEST (manifest
-# validation of rehearse.sh), DOCKER (iso-answers.sh).
-# Exit 0 only when every step ran and result is GREEN; 1 otherwise; 2 usage.
+# Nunca toca otro invitado; el único proceso QEMU que inicia o detiene es RUN/guest/qemu.pid.
+# Entorno que se transmite: TLANIA_DISTRO_REPO, TLANIAPBX_REPO, TLANIA_SECURITY_REPO (fuentes
+# de las baterías, desde refs de git), OVMF_DIR/OVMF_CODE (uefi), TLANIA_EXPORT_TEST (validación del manifiesto
+# de rehearse.sh), DOCKER (iso-answers.sh).
+# Sale con 0 solo cuando cada paso se ejecutó y el resultado es GREEN; 1 en otro caso; 2 uso incorrecto.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 distro=$(dirname "$here")
@@ -101,8 +101,8 @@ note() { [ "$dry" = 1 ] || echo "$*" >> "$SUM"; echo "$*"; }
 plan() { [ "$dry" = 1 ] && { echo "DRY $*"; return 0; }; return 1; }
 gssh() { ssh -F none -i "$G/id_ed25519" -p "$sport" -o UserKnownHostsFile="$G/known_hosts" \
     -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes root@127.0.0.1 "$@"; }
-# target environment of the rehearse.sh stages: user "usuario" (sudo) with root.pw, as the
-# batteries use it; the source variables are required by its argument checks and never used
+# entorno de destino de las etapas de rehearse.sh: usuario "usuario" (sudo) con root.pw, como lo usan las
+# baterías; las variables del origen las exigen sus verificaciones de argumentos y nunca se usan
 target_env() {
     local pwf=$G/root.pw pw=''
     [ "$dry" = 0 ] || { pwf='' pw=dry-run; }
@@ -111,7 +111,7 @@ target_env() {
         SRC=source-not-contacted.invalid SRCUSER=none SRC_SSHPASS=none SRC_SSHPASS_FILE='' \
         KEEP_EXPORT=1 ${imap:+IMAP_ACCOUNTS="$imap"} "$@"
 }
-qemu_boot() { # SERIALLOG: boot the installed disk (unrestricted user-mode NIC), wait for SSH
+qemu_boot() { # SERIALLOG: arranca el disco instalado (NIC en modo usuario sin restricción), espera SSH
     local fwa=() waited=0 code
     if [ "$fw" = uefi ]; then
         code=${OVMF_CODE:-${OVMF_DIR:-}/OVMF_CODE_4M.fd}
@@ -128,11 +128,11 @@ qemu_boot() { # SERIALLOG: boot the installed disk (unrestricted user-mode NIC),
         [ "$waited" -lt 900 ] || fail "no SSH after 900 s"
         sleep 10; waited=$((waited + 10))
     done
-    # the services of a normal boot (no first-boot markers any more)
+    # los servicios de un arranque normal (ya no hay marcas de primer arranque)
     # shellcheck disable=SC2016  # expanded by the guest shell
     gssh 'for i in $(seq 1 60); do s=$(systemctl is-system-running 2>/dev/null); case $s in running|degraded) break ;; esac; sleep 5; done; echo "system $s"'
 }
-qemu_off() { # power the guest of this run off (its own pid only)
+qemu_off() { # apaga el invitado de esta ejecución (solo su propio pid)
     local pid
     pid=$(cat "$G/qemu.pid" 2> /dev/null) || return 0
     kill -0 "$pid" 2> /dev/null || return 0
@@ -207,7 +207,7 @@ st_migrate() {
     [ "$rc" = 0 ] || note "rehearse.sh (import stages) rc=$rc: $(tail -n1 "$M/log/rehearse-import.log")"
     return 0
 }
-post_dir() { # RUN/post: a qemu-iso-stages.sh run directory whose answers carry the source's admin password
+post_dir() { # RUN/post: un directorio de ejecución de qemu-iso-stages.sh cuyas respuestas llevan la contraseña de administrador del origen
     local apw
     apw=$(mig_kv GUI_ADMIN_PASSWORD "$M/secrets.env")
     [ -n "$apw" ] || fail "no GUI_ADMIN_PASSWORD in $M/secrets.env"
@@ -219,7 +219,7 @@ post_dir() { # RUN/post: a qemu-iso-stages.sh run directory whose answers carry 
 stages() { # STAGES BATTERY_STAGES
     "$here/qemu-iso-stages.sh" --run-dir "$P" --ssh-port "$sport" --stages "$1" ${2:+--battery "$2"} --battery-ref "$bref"
 }
-vmsh() { # STAGE T05 T11: tlaniaPBX vm.sh of the battery source of RUN/post against the guest
+vmsh() { # STAGE T05 T11: vm.sh de tlaniaPBX de la fuente de la batería de RUN/post contra el invitado
     SSHPASS_FILE=$P/root.pw VM=tlania-guest VMUSER=usuario PSTN=0 PATH="$P/bin:$PATH" T05=$2 T11=$3 \
         "$P/battery-src/tests/real-server/vm.sh" "$1"
 }
@@ -235,7 +235,7 @@ st_battery() {
     [ "${g#PASS}" != "$g" ] || { note "batteries not started: GUITEST collision"; return 1; }
     post_dir
     stages battery setup > "$M/log/battery-setup.log" 2>&1 || { note "FAIL battery setup ($M/log/battery-setup.log)"; return 1; }
-    # the source's battery secrets, from the export (the source is not contacted again)
+    # los secretos de batería del origen, de la exportación (no se vuelve a contactar al origen)
     # shellcheck disable=SC2016  # expanded by the guest shell
     t195_ext_secrets "$M/export" | gssh 't=/root/tlania-install/t45/secrets; [ ! -f $t ] || [ -f $t.pre-import ] || cp -p $t $t.pre-import; umask 077; cat > $t'
     box=7902
@@ -243,7 +243,7 @@ st_battery() {
     : > "$M/battery.tsv"
     gssh "bash -s $box /root/t195-vmpin; rc=\$?; rm -f /root/t195-vmpin; exit \$rc" < "$mig/vm_pin.sh" > "$M/log/vm_pin.log" 2>&1
     printf 'vm_pin\t%s\n' "$?" >> "$M/battery.tsv"
-    # 05:ivr runs stage 05 with T05=ivr only (lab/lib/migrate.sh t195_battery_runs)
+    # 05:ivr ejecuta la etapa 05 solo con T05=ivr (t195_battery_runs de lab/lib/migrate.sh)
     while read -r name stage t05 t11; do
         [ "$t05" != - ] || t05=""
         [ "$t11" != - ] || t11=""
@@ -261,12 +261,12 @@ st_t195_battery() {
         return 0
     fi
     [ -r "$P/media/firstboot.answers" ] || post_dir
-    # a rerun replaces the verdicts of the previous attempt
+    # una reejecución reemplaza los veredictos del intento anterior
     sed -i -E '/^(PASS|FAIL) (pages|battery (00 )?02 03 05 06 11 10|t195-battery)[: ]/d' "$SUM"
-    # sipp_stop_all of tlaniaPBX tests/real-server/lib.sh: every SIPp of the battery (UAC and the
-    # UAS of uas_start, which keep their ports for -timeout 1200s)
-    # (the pattern stays in a variable: a literal one in this command line matches the remote
-    # shell itself, which pkill -f then kills)
+    # sipp_stop_all de tests/real-server/lib.sh de tlaniaPBX: todo SIPp de la batería (UAC y el
+    # UAS de uas_start, que conservan sus puertos durante -timeout 1200s)
+    # (el patrón se queda en una variable: uno literal en esta línea de comandos coincide con el propio shell
+    # remoto, al que pkill -f entonces mata)
     gssh "$T195_SIPP_STOP" ||
         { note "FAIL t195-battery: battery SIPp still running"; return 1; }
     : > "$P/stages.txt"
@@ -290,7 +290,7 @@ st_report() {
     tail -n1 "$run/t195-summary.txt" | grep -q GREEN
 }
 mig_kv() { sed -n "s/^$1=//p" "$2" 2> /dev/null | tail -n1; }
-# the timezone command of tests/migration/lib.sh (never timedatectl)
+# el comando de zona horaria de tests/migration/lib.sh (nunca timedatectl)
 # shellcheck disable=SC2016  # expanded on the guest
 MIG_TZ_CMD_T195='tz=$(readlink -f /etc/localtime 2>/dev/null | sed -n "s#.*/zoneinfo/##p"); [ -n "$tz" ] || tz=$(head -n1 /etc/timezone 2>/dev/null); echo "$tz"'
 
