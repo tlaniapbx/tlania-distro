@@ -5,13 +5,13 @@
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-// Full-page Chromium screenshots of a few representative Tlania GUI views,
-// to compare the layout before/after a library upgrade:
-//   login, dashboard, a grid list, a form with a jQuery UI datepicker open,
-//   and a jQuery UI dialog open.
-// Usage: node screenshots.js --base https://127.0.0.1:18443 --out DIR [--label NAME]
-// Password: env TLANIA_ADMIN_PW (default: the documented dev password).
-// Compare two runs, e.g.: compare -metric AE a/login.png b/login.png diff.png
+// Capturas de pantalla completas con Chromium de algunas vistas representativas de la GUI de Tlania,
+// para comparar el diseño antes/después de una actualización de bibliotecas:
+//   inicio de sesión, tablero, una lista en cuadrícula, un formulario con un datepicker de jQuery UI abierto
+//   y un diálogo de jQuery UI abierto.
+// Uso: node screenshots.js --base https://127.0.0.1:18443 --out DIR [--label NAME]
+// Contraseña: variable TLANIA_ADMIN_PW (por omisión: la contraseña de desarrollo documentada).
+// Compare dos ejecuciones, p. ej.: compare -metric AE a/login.png b/login.png diff.png
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -68,7 +68,7 @@ async function settle(page) {
       }).catch((e) => `dialog error: ${e.message}`);
       await page.waitForTimeout(600);
     }
-    // the clock in the header changes every second; hide it for stable diffs
+    // el reloj del encabezado cambia cada segundo; se oculta para obtener diferencias estables
     await page.addStyleTag({ content: '#tlania-clock, .tlania-clock { visibility: hidden !important; }' }).catch(() => {});
     await page.screenshot({ path: path.join(OUT, `${v.name}.png`), fullPage: true });
     console.log(`${v.name}: ${note || 'ok'}`);

@@ -3,15 +3,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# FX-93: the tlania/pbx:deb13 image is current. Every sibling repository with a debian/ directory
-# (the set docker/deb/build-debs.sh builds) has at least one binary of its source package installed
-# in the image, at a version not older than the top entry of debian/changelog at the repository's
-# committed HEAD; and the docker-only roundcube-gc/-cleandb drop-ins (FX-13) are installed.
-#   IN_IMAGE="<command prefix that runs a command in the image, reading stdin>"
+# La imagen tlania/pbx:deb13 está al día. Todo repositorio hermano con un directorio debian/
+# (el conjunto que compila docker/deb/build-debs.sh) tiene al menos un binario de su paquete fuente instalado
+# en la imagen, en una versión no anterior a la entrada superior de debian/changelog en el HEAD
+# versionado del repositorio; y los drop-ins roundcube-gc/-cleandb solo de docker están instalados.
+#   IN_IMAGE="<prefijo de comando que ejecuta un comando en la imagen, leyendo stdin>"
 #   bash docker/tests/image_current_check.sh
-# smoke.sh passes "$DOCKER compose exec -T pbx"; against a built image without starting the
-# stack: IN_IMAGE="sudo docker run --rm -i --entrypoint= tlania/pbx:deb13" bash ...
-# WS (default: the Tlania/ workspace, three levels above this file) holds the sibling repositories.
+# smoke.sh pasa "$DOCKER compose exec -T pbx"; contra una imagen compilada sin iniciar la
+# pila: IN_IMAGE="sudo docker run --rm -i --entrypoint= tlania/pbx:deb13" bash ...
+# WS (por omisión: el espacio de trabajo Tlania/, tres niveles sobre este archivo) contiene los repositorios hermanos.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 WS=${WS:-$(cd "$here/../../.." && pwd)}
@@ -20,7 +20,7 @@ fail=0
 pass() { printf 'PASS  %s\n' "$1"; }
 bad()  { printf 'FAIL  %s\n' "$1"; fail=1; }
 
-# "source version repo" per sibling repository, from the committed HEAD (as build-debs.sh builds).
+# "fuente versión repo" por repositorio hermano, desde el HEAD versionado (como lo compila build-debs.sh).
 expected=$(for d in "$WS"/tlania-* "$WS"/tlaniaPBX; do
     r=${d##*/}
     [ "$r" = tlania-distro ] && continue
@@ -29,7 +29,7 @@ expected=$(for d in "$WS"/tlania-* "$WS"/tlaniaPBX; do
 done)
 [ -n "$expected" ] || { bad "no sibling repository with debian/control under $WS"; exit 1; }
 
-# One "OK|OLD|MISSING source want got" line per expected source, compared by dpkg in the image.
+# Una línea "OK|OLD|MISSING fuente esperada obtenida" por fuente esperada, comparada por dpkg en la imagen.
 # shellcheck disable=SC2016  # expanded in the image
 result=$(printf '%s\n' "$expected" | $IN_IMAGE sh -c '
     inst=$(dpkg-query -W -f "\${source:Package} \${source:Version} \${db:Status-Abbrev}\n" 2>/dev/null)

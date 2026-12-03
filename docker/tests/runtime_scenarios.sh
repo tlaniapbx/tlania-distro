@@ -23,9 +23,9 @@ add_cleanup() { CLEANUP_CMDS="$CLEANUP_CMDS
 $1"; }
 
 echo '=== 0. fixtures: endpoint anónimo para llamadas sipp + users/devices 600/601 + canal de eco ==='
-# the anonymous endpoint identifies every request from the sipp network by IP:
-# left in place it captures the REGISTERs of later batteries (403 in
-# transport_scenarios), so pjsip_custom.conf is restored at cleanup
+# el endpoint anónimo identifica por IP toda solicitud de la red sipp:
+# si se deja, captura los REGISTER de baterías posteriores (403 en
+# transport_scenarios), así que pjsip_custom.conf se restaura en la limpieza
 $D exec "$P" cp -p /etc/asterisk/pjsip_custom.conf /var/tmp/pjsip_custom.runtime_scenarios.bak
 add_cleanup "cp -p /var/tmp/pjsip_custom.runtime_scenarios.bak /etc/asterisk/pjsip_custom.conf && rm -f /var/tmp/pjsip_custom.runtime_scenarios.bak && asterisk -rx 'module reload res_pjsip.so'"
 $D exec "$P" bash -c '
