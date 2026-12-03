@@ -88,7 +88,7 @@ Juicio: la redistribución bajo CC-BY-SA-3.0 es plausible y está declarada por 
 
 - `tlaniaPBX/tgzassets/moh/*.wav` (5 pistas de opsound.org): CC-BY-SA-3.0 con créditos nominales en `debian/copyright:24-32`. `tlania-asterisk` descarga las mismas pistas y los sonidos básicos en inglés durante la compilación (`debian/copyright:41,46`; NOTICE:14).
 - Avisos de módulos de `tlaniaPBX` (108 archivos: `core/sounds`, `dictate`, `directory` incluido `fr`, `ivr`, `pbdirectory` y `speeddial` en en, en_GB, fr, it, ja, es, `framework/amp_conf/sounds`): sin crédito de grabación ni licencia, cubiertos solo por el párrafo `Files: *` GPL-2.0-or-later. Una grabación de voz no es software; declararla GPL no tiene sustento en el repositorio: NOASSERTION, MED-06.
-- `tlania-pbx/setup/asterisk/moh/` (3 WAV, commit de 2017 "New and original moh :)" del mantenedor de Issabel): sin compositor ni licencia; MED-07. Las pistas `fpm-*.wav` de FreePlay Music se eliminaron en 5.0.0.23 (`debian/changelog:31`, `LEGAL.md:96`) porque su licencia permite el uso "solo con el software Asterisk"; a estas tres les aplica la misma clase de riesgo.
+- `tlania-pbx/setup/asterisk/moh/` (3 WAV, commit de 2017 "New and original moh :)" del mantenedor de Issabel): sin compositor ni licencia; MED-07. Las pistas `fpm-*.wav` de FreePlay Music se eliminaron en 5.0.0.23 (`debian/changelog:31`, `LEGAL.md:95`) porque su licencia permite el uso "solo con el software Asterisk"; a estas tres les aplica la misma clase de riesgo.
 - `tlania-framework/tests/fixtures/.../*.wav` (4): fixtures de prueba de origen desconocido (MED-14).
 
 ## Uso de marca (aparte del copyright de los activos)
