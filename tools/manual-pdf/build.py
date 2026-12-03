@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build the Tlania manual as a themed PDF (T2 of odd/tasks/tlania-manual-ui.md).
+"""Build the Tlania manual as a themed PDF.
 
 Run it through tools/manual-pdf/build.sh, which prepares the pinned venv. Pages: the pages linked
 from README.md of the manual directory, in that order, then the numbered pages of ui/ not listed
