@@ -4,26 +4,26 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""License coherence check of the Tlania workspace (T20.3, FX-72).
+"""Verificación de coherencia de licencias del espacio de trabajo de Tlania.
 
-Usage: tools/legal/coherence.py <workspace-root>
+Uso: tools/legal/coherence.py <workspace-root>
 
-<workspace-root> is the directory that holds the Tlania repositories side by side
-(tlania-distro and every repository with a debian/copyright). For each repository it checks:
+<workspace-root> es el directorio que contiene los repositorios de Tlania lado a lado
+(tlania-distro y cada repositorio con un debian/copyright). Para cada repositorio verifica:
 
-- debian/copyright is DEP-5, has exactly one "Files: *" paragraph whose License equals the
-  "debian/copyright" column of tlania-distro/docs/baseline/licenses.md, and every license of the
-  "SPDX for the spec" expression is used by some Files paragraph;
-- every License short name is an SPDX id (Expat for MIT) and has its license text;
-- every Files pattern matches a file, and every path listed in THIRD_PARTY.md exists and is
-  covered by a specific Files paragraph (or carries the repository license);
-- NOTICE carries the D23 sentence, its License: line equals licenses.md, and neither NOTICE nor
-  debian/copyright names a former platform (AlmaLinux, EL10, RPM, Remi, .spec);
-- tlaniaPBX: the five AGPL modules have their own Files paragraphs.
+- debian/copyright es DEP-5, tiene exactamente un párrafo "Files: *" cuya License es igual a la
+    columna "debian/copyright" de tlania-distro/docs/baseline/licenses.md, y cada licencia de la
+    expresión "SPDX for the spec" se usa en algún párrafo Files;
+- cada nombre corto de License es un id SPDX (Expat para MIT) y tiene su texto de licencia;
+- cada patrón Files coincide con un archivo, y cada ruta listada en THIRD_PARTY.md existe y está
+    cubierta por un párrafo Files específico (o lleva la licencia del repositorio);
+- NOTICE lleva la oración legal acordada, su línea License: es igual a licenses.md, y ni NOTICE ni
+    debian/copyright nombran una plataforma anterior (AlmaLinux, EL10, RPM, Remi, .spec);
+- tlaniaPBX: los cinco módulos AGPL tienen sus propios párrafos Files.
 
-Prints one "DISCREPANCY <repo>: <message>" line per problem and a summary line
-"repos=N thirdparty_paths=N discrepancies=N"; exits 0 when there is none, 1 otherwise, 2 on usage.
-Tested by tools/legal/coherence_test.sh.
+Imprime una línea "DISCREPANCY <repo>: <message>" por problema y una línea de resumen
+"repos=N thirdparty_paths=N discrepancies=N"; sale con 0 cuando no hay ninguna, 1 en otro caso, 2 por uso incorrecto.
+Probado por tools/legal/coherence_test.sh.
 """
 import fnmatch, os, re, sys
 
@@ -32,7 +32,7 @@ if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
     sys.exit(2)
 ROOT = sys.argv[1]
 DISTRO = os.path.join(ROOT, 'tlania-distro')
-SPDX_OK = {  # SPDX ids used by Tlania packages (+ Expat, the DEP-5 name of MIT)
+SPDX_OK = {  # ids SPDX usados por los paquetes de Tlania (+ Expat, el nombre DEP-5 de MIT)
     'GPL-2.0-only', 'GPL-2.0-or-later', 'GPL-3.0-only', 'GPL-3.0-or-later', 'GPL-1.0-or-later',
     'AGPL-3.0-only', 'AGPL-3.0-or-later', 'LGPL-2.1-only', 'LGPL-2.1-or-later', 'LGPL-3.0-only',
     'LGPL-3.0-or-later', 'Expat', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'OFL-1.1',
@@ -51,7 +51,7 @@ DEP5_EXC = {'Asterisk-linking-protocols': 'Asterisk-linking-protocols-exception'
             'Autoconf': 'Autoconf-exception-generic'}
 
 def spdx(expr):
-    """DEP-5 'X with Y exception' -> SPDX 'X WITH <id of Y>'."""
+    """DEP-5 'X with Y exception' -> SPDX 'X WITH <id de Y>'."""
     return re.sub(r'\s+with\s+(\S+)\s+exception\b',
                   lambda m: ' WITH ' + DEP5_EXC.get(m.group(1), m.group(1) + '-exception'), expr)
 
@@ -60,7 +60,7 @@ def norm(expr):
     return re.sub(r'\s+', ' ', re.sub(r'\b(and|or|with)\b', lambda m: m.group(1).upper(), expr.strip(), flags=re.I))
 
 def atoms(expr):
-    """License names of an expression; 'X WITH E' stays one atom (DEP-5 names its paragraph that way)."""
+    """Nombres de licencia de una expresión; 'X WITH E' sigue siendo un solo átomo (DEP-5 nombra así su párrafo)."""
     return [a.strip('() ') for a in re.split(r'\s+(?:and|or)\s+', spdx(expr.strip()), flags=re.I) if a.strip('() ')]
 
 def paragraphs(path):
@@ -83,7 +83,7 @@ def paragraphs(path):
             paras.append(fields)
     return paras
 
-# --- licenses.md table: Repo | ... | SPDX for the spec | debian/copyright | Notes
+# --- tabla de licenses.md: Repo | ... | SPDX for the spec | debian/copyright | Notes
 rows = {}
 lic = open(os.path.join(DISTRO, 'docs/baseline/licenses.md'), encoding='utf-8').read().split('\n')
 hdr = None
@@ -122,7 +122,7 @@ def braces(p):
     return [y for x in m.group(1).split(',') for y in braces(p[:m.start()] + x + p[m.end():])]
 
 def star_ok(cells, star):
-    # a THIRD_PARTY row whose license is the repository license may stay under "Files: *"
+    # una fila de THIRD_PARTY cuya licencia es la licencia del repositorio puede permanecer bajo "Files: *"
     lic_cell = ' '.join(cells[1:-1])
     return any(a in lic_cell for a in atoms(star['License'].split('\n')[0]))
 for repo in repos:
@@ -149,31 +149,31 @@ for repo in repos:
         for a in atoms(expected):
             if a not in used:
                 bad(repo, f'licenses.md SPDX license "{a}" is used by no Files paragraph')
-    # published text names only the current platform
+    # el texto publicado nombra solo la plataforma actual
     for name in ('NOTICE', 'debian/copyright'):
         for n, line in enumerate(open(os.path.join(base, name), encoding='utf-8'), 1):
             if re.search(r'AlmaLinux|\bEL ?10\b|\bS?RPMS?\b|\brpms\b|\bRemi\b|\.spec\b', line, re.I):
                 bad(repo, f'{name}:{n} names a former platform: {line.strip()[:80]}')
-    # NOTICE: D23 sentence and License: line
+    # NOTICE: la oración legal acordada y la línea License:
     notice = open(os.path.join(base, 'NOTICE'), encoding='utf-8').read()
     if D23 not in notice:
         bad(repo, 'NOTICE lacks the D23 sentence')
     for m in re.finditer(r'^License: (.+)$', notice, re.M):
         if expected and norm(m.group(1)) != norm(expected):
             bad(repo, f'NOTICE License "{m.group(1)}" != licenses.md "{expected}"')
-    # short names valid and each has its text
+    # nombres cortos válidos y cada uno tiene su texto
     for p in files + list(standalone.values()):
         first = p['License'].split('\n')[0].strip()
         inline = '\n' in p['License']
         for a in atoms(first):
             lid, _, exc = a.partition(' WITH ')
-            if lid not in SPDX_OK and not lid.startswith('LicenseRef-'):  # LicenseRef-* is the SPDX form for a custom license
+            if lid not in SPDX_OK and not lid.startswith('LicenseRef-'):  # LicenseRef-* es la forma SPDX para una licencia personalizada
                 bad(repo, f'License short name "{lid}" is not an SPDX id (Files: {p.get("Files", "-")[:60]})')
             if exc and exc not in EXC_OK:
                 bad(repo, f'exception "{exc}" is not an SPDX exception id')
             if 'Files' in p and not inline and a not in {spdx(k) for k in standalone}:
                 bad(repo, f'"{a}" (Files: {p["Files"][:60]}) has no license text paragraph')
-    # every Files pattern matches something in the tree
+    # cada patrón Files coincide con algo del árbol
     tree = []
     for d, dirs, fs in os.walk(base):
         dirs[:] = [x for x in dirs if x not in ('.git', 'ci-out')]
@@ -182,7 +182,7 @@ for repo in repos:
         for pat in p['Files'].split():
             if not any(fnmatch.fnmatchcase(t, pat) for t in tree):
                 bad(repo, f'Files pattern "{pat}" matches no file')
-    # THIRD_PARTY.md paths covered by a specific stanza
+    # rutas de THIRD_PARTY.md cubiertas por un stanza específico
     tp = os.path.join(base, 'THIRD_PARTY.md')
     if os.path.isfile(tp):
         text = open(tp, encoding='utf-8').read()

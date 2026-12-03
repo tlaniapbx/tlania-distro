@@ -65,7 +65,7 @@ def test_M_module_license_contradiction():
     ctx = C.RepoContext(name="r", trust_history=True, license_files={"core": "GPL-3.0"})
     hdr = b"/* Copyright 2010 Foo. GNU General Public License version 2 of the License, only */\n"
     assert cls("core/etc/a.c", hdr, prov(1, 1), ctx=ctx).category == "M"
-    ok = (G2L + "int x;\n").encode()   # v2 or later is compatible with a v3 license file
+    ok = (G2L + "int x;\n").encode()   # v2 o posterior es compatible con un archivo de licencia v3
     assert cls("core/etc/a.c", ok, prov(1, 1), ctx=ctx).category == "B"
 
 
@@ -101,7 +101,7 @@ def test_already_compliant_no_action():
 
 def test_original_license_resolution():
     recs = [C.FileRecord(path="a", category="A", license="GPL-2.0-only"), C.FileRecord(path="b", category="B", license="MIT")]
-    assert C.resolve_original_license(recs, "auto") is None   # GPL-2.0-only code present: needs a documented decision
+    assert C.resolve_original_license(recs, "auto") is None   # hay código GPL-2.0-only: se necesita una decisión documentada
     assert C.resolve_original_license(recs[1:], "auto") == "GPL-3.0-or-later"
     assert C.resolve_original_license(recs, "GPL-2.0-or-later") == "GPL-2.0-or-later"
 

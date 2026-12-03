@@ -3,34 +3,34 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Package gate of the Tlania rename for Debian packages (T15.6; port of no_issabel_rpm.sh, T5.5 S8):
-# fails when a built .deb carries `issabel` (any case) in its package name, its file list
-# (`dpkg-deb -c`), its control files (`dpkg-deb -e`: maintainer scripts, triggers, conffiles,
-# templates, md5sums...), its relation fields or the rest of its control text (`dpkg-deb -f`), except:
-#   - Provides/Replaces/Breaks/Conflicts naming the old packages issabel-*, issabelPBX, elastix-*
-#     (D5 upgrade path; the Debian form of the RPM Obsoletes/Provides/Conflicts)
-#   - the migration tool name tlania-migrate-from-issabel (T7.3) and the name of the source gate
-#     no_issabel / no-issabel (keep.txt `span no[_-]issabel`: tests/no_issabel_test.sh and
-#     tests/no_issabel/ shipped by tlaniapbx under /usr/src/tlaniaPBX) in file names and control
-#     files: only those tokens are exempt, the rest of the line is still checked
-#   - control text kept by keep.txt: the credits "basada en Issabel" / "based on Issabel",
-#     "Issabel Foundation", IssabelFoundation and the hosts issabel.org/.com/.guru/.video
-#   - maintainer-script text that reads old systems (packetbl switches the old Issabel RBL off)
-#   - debian/changelog (history: it ships as a gzip file, whose content is never read)
-# Sections (one file each in fixture mode):
-#   name      the Package field
-#   files     paths of `dpkg-deb -c` (and symlink targets)
-#   scripts   every DEBIAN/* file but control, each line prefixed "<file>: "
+# Compuerta de paquetes del renombrado de Tlania para paquetes Debian (portada de la compuerta RPM):
+# falla cuando un .deb lleva el nombre antiguo (en cualquier capitalización) en su nombre de paquete, su lista de archivos
+# (`dpkg-deb -c`), sus archivos de control (`dpkg-deb -e`: scripts de mantenedor, triggers, conffiles,
+# plantillas, md5sums...), sus campos de relación o el resto de su texto de control (`dpkg-deb -f`), excepto:
+#   - Provides/Replaces/Breaks/Conflicts que nombran los paquetes antiguos (los de la plataforma anterior y elastix-*)
+#     (ruta de actualización; la forma Debian de Obsoletes/Provides/Conflicts de RPM)
+#   - el nombre de la herramienta de migración desde la plataforma anterior y el nombre de la compuerta de
+#     fuentes (la entrada span de keep.txt: la prueba y el directorio de la compuerta que tlaniapbx
+#     entrega bajo /usr/src/tlaniaPBX) en nombres de archivo y archivos de
+#     control: solo esos tokens están exentos, el resto de la línea se sigue verificando
+#   - texto de control conservado por keep.txt: los créditos "basada en ..." / "based on ...",
+#     la fundación de origen y sus hosts de dominio .org/.com/.guru/.video
+#   - texto de scripts de mantenedor que lee sistemas antiguos (packetbl desactiva la RBL antigua)
+#   - debian/changelog (historial: se entrega como archivo gzip, cuyo contenido nunca se lee)
+# Secciones (un archivo cada una en modo fixture):
+#   name      el campo Package
+#   files     rutas de `dpkg-deb -c` (y destinos de enlaces simbólicos)
+#   scripts   cada archivo DEBIAN/* salvo control, cada línea con el prefijo "<file>: "
 #   requires  Depends, Pre-Depends, Recommends, Suggests, Enhances, Built-Using: "<Field>: <relation>"
-#             one relation (alternatives split) per line
-#   provides  Provides, Replaces, Breaks, Conflicts, the same one-relation-per-line form
-#   header    every other control field (Description, Maintainer, Homepage, Source...)
-# Usage:
-#   bash no_issabel_deb.sh DEB...                 live mode, needs dpkg-deb
-#   bash no_issabel_deb.sh --fixture DIR...       same checks on captured output (no dpkg-deb needed):
+#             una relación (alternativas separadas) por línea
+#   provides  Provides, Replaces, Breaks, Conflicts, la misma forma de una relación por línea
+#   header    cualquier otro campo de control (Description, Maintainer, Homepage, Source...)
+# Uso:
+#   bash no_issabel_deb.sh DEB...                 modo en vivo, necesita dpkg-deb
+#   bash no_issabel_deb.sh --fixture DIR...       las mismas verificaciones sobre salida capturada (sin dpkg-deb):
 #                                                 DIR/{name,files,scripts,requires,provides,header}
-#   bash no_issabel_deb.sh --capture DEB DIR      write those six files from DEB (needs dpkg-deb)
-# Exit: 0 clean, 1 hits, 2 usage/tool error or missing input.
+#   bash no_issabel_deb.sh --capture DEB DIR      escribe esos seis archivos a partir de DEB (necesita dpkg-deb)
+# Salida: 0 limpio, 1 hallazgos, 2 error de uso/herramienta o entrada faltante.
 set -u
 usage() { echo "usage: $0 DEB... | --fixture DIR... | --capture DEB DIR" >&2; exit 2; }
 word='[Ii][Ss][Ss][Aa][Bb][Ee][Ll]'
@@ -38,10 +38,10 @@ tool='tlania-migrate-from-issabel'
 sections='name files scripts requires provides header'
 dep_ok="^[A-Za-z-]+:[[:space:]]+(${word}[A-Za-z0-9_.+-]*|elastix[A-Za-z0-9_.+-]*)([[:space:]:]|\$)"
 text_ok="[Bb]asad[ao]s?[[:space:]]+en[[:space:]]+Issabel|[Bb]ased[[:space:]]+on[[:space:]]+Issabel|Issabel[[:space:]]Foundation|IssabelFoundation|([A-Za-z0-9-]+\.)*${word}\.(org|com|guru|video)"
-# maintainer-script text that reads old systems (S9): packetbl postinst switches the old Issabel RBL off
+# texto de scripts de mantenedor que lee sistemas antiguos: el postinst de packetbl desactiva la RBL antigua
 script_ok="rbl(\\\\)?\.${word}(\\\\)?\.guru|${word}[[:space:]]RBL|RBL[[:space:]]de[[:space:]]${word}"
 
-control() {    # stdin: one deb822 paragraph; $1 section (name|requires|provides|header)
+control() {    # stdin: un párrafo deb822; $1 sección (name|requires|provides|header)
     awk -v want="$1" '
         function trim(s) { sub(/^[ \t\n]+/, "", s); sub(/[ \t\n]+$/, "", s); return s }
         function class(f) {
@@ -64,7 +64,7 @@ control() {    # stdin: one deb822 paragraph; $1 section (name|requires|provides
         /^[^:]+:/ { flush(); i = index($0, ":"); field = substr($0, 1, i - 1); val = substr($0, i + 1); next }
         END { flush() }'
 }
-query() {    # $1 deb, $2 section: the raw dpkg-deb output the section checks
+query() {    # $1 deb, $2 sección: la salida cruda de dpkg-deb que verifica la sección
     case $2 in
         name|requires|provides|header) dpkg-deb -f "$1" | control "$2" ;;
         files)    dpkg-deb -c "$1" | sed -E 's/^([^ ]+ +){5}//' ;;
@@ -106,19 +106,19 @@ fi
 get() { if [ $mode = live ]; then query "$1" "$2"; else cat "$1/$2"; fi; }
 
 total=0
-report() {    # $1 package, $2 section, stdin: offending lines
+report() {    # $1 paquete, $2 sección, stdin: líneas infractoras
     local n=0 line
     while IFS= read -r line; do
         n=$((n+1)); [ $n -le "${NO_ISSABEL_SHOW:-20}" ] && printf '  %s [%s] %s\n' "$1" "$2" "${line:0:200}"
     done
     total=$((total+n))
 }
-outside_tool() {    # lines that still contain the word once every tool-name and gate-name token is removed
+outside_tool() {    # líneas que aún contienen la palabra una vez eliminado todo token de nombre de herramienta y de compuerta
     local line
     while IFS= read -r line; do
         [[ $line =~ $word ]] || continue
         local rest=${line//"$tool"/}
-        rest=${rest//no_issabel/}; rest=${rest//no-issabel/}    # keep.txt span no[_-]issabel: the source gate's name
+        rest=${rest//no_issabel/}; rest=${rest//no-issabel/}    # span de keep.txt: el nombre de la compuerta de fuentes
         [ -n "${2:-}" ] && rest=$(sed -E "s/$2//g" <<<"$rest")
         [[ $rest =~ $word ]] && printf '%s\n' "$line"
     done

@@ -3,57 +3,57 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# rewrite-history.sh - FX-83 history rewrite (plan L159) on MIRROR COPIES ONLY: never pushes.
+# rewrite-history.sh - reescritura del historial SOLO SOBRE COPIAS ESPEJO: nunca hace push.
 #
-# What the rewrite does, with git-filter-repo, on every ref of each mirror:
-#   P1  every phone number named by a PHONE term or by --phone-id   -> <phone>          (contents, messages)
-#   P2  the owner's institutional e-mail (see below)                 -> the project e-mail (contents, messages)
-#       and, in author/committer/tagger metadata, a mailmap to "<project name> <project e-mail>"
-#   P3  the personal GitHub login (the <person-login> term)          -> tlaniapbx        (contents, messages)
-# Commits by anyone else keep their identity byte for byte. Empty and degenerate commits are kept
-# (--prune-empty never, --prune-degenerate never), so commit counts per ref do not change.
-# Binary blobs (a NUL in the first 8 KiB) are never edited; --verify lists the ones that still hold
-# a term (e.g. the release keyring, FX-44).
+# Qué hace la reescritura, con git-filter-repo, sobre cada ref de cada espejo:
+#   P1  cada número de teléfono nombrado por un término PHONE o por --phone-id   -> <phone>          (contenido, mensajes)
+#   P2  el correo institucional del propietario (véase abajo)                    -> el correo del proyecto (contenido, mensajes)
+#       y, en los metadatos de autor/committer/tagger, un mailmap a "<project name> <project e-mail>"
+#   P3  el login personal de GitHub (el término <person-login>)                  -> tlaniapbx        (contenido, mensajes)
+# Los commits de cualquier otra persona conservan su identidad byte por byte. Los commits vacíos y degenerados se conservan
+# (--prune-empty never, --prune-degenerate never), así que la cuenta de commits por ref no cambia.
+# Los blobs binarios (un NUL en los primeros 8 KiB) nunca se editan; --verify lista los que aún contienen
+# un término (p. ej. el llavero de publicación).
 #
-# Usage:
+# Uso:
 #   tools/rewrite-history.sh --mirror-dir DIR [--prepare SRC_ROOT] [--rewrite] [--verify] [options]
-# Actions (any combination, run in this order):
-#   --prepare SRC_ROOT  for each repository, SRC_ROOT/<repo> is read (never written) and two bare
-#                       copies are made: DIR/<repo>.orig.git (the refs of the remote "official" as
-#                       branches, refs/remotes/official/* -> refs/heads/*, plus refs/tags/*; kept as
-#                       the before state) and DIR/<repo>.git (a mirror of it, the one rewritten).
-#                       DIR/<repo>.lease records the before SHAs (the --force-with-lease values).
-#   --rewrite           run git-filter-repo in every DIR/<repo>.git; refuses a mirror that has a
-#                       remote configured or was already rewritten. The old->new commit map is
-#                       copied to DIR/maps/<repo>.commit-map (and .ref-map).
-#   --verify            compare DIR/<repo>.orig.git with DIR/<repo>.git; report in DIR/report/:
-#                       (a) P1-P3 left in text blobs, commit and tag objects (must be 0; binary blobs
-#                           holding a term are listed) and tools/audit-personal-data.sh over every
-#                           tip and the history (findings whose value is a P1/P3 value must be 0);
-#                       (b) per branch/tag tip, every changed blob equals the old blob with the same
-#                           replacements applied, same paths and modes;
+# Acciones (cualquier combinación, se ejecutan en este orden):
+#   --prepare SRC_ROOT  para cada repositorio, se lee SRC_ROOT/<repo> (nunca se escribe) y se hacen dos copias
+#                       bare: DIR/<repo>.orig.git (las refs del remoto "official" como
+#                       ramas, refs/remotes/official/* -> refs/heads/*, más refs/tags/*; se conserva como
+#                       el estado previo) y DIR/<repo>.git (un espejo de esa, la que se reescribe).
+#                       DIR/<repo>.lease registra los SHA previos (los valores de --force-with-lease).
+#   --rewrite           ejecuta git-filter-repo en cada DIR/<repo>.git; rechaza un espejo que tenga un
+#                       remoto configurado o que ya fue reescrito. El mapa commit viejo->nuevo se
+#                       copia a DIR/maps/<repo>.commit-map (y .ref-map).
+#   --verify            compara DIR/<repo>.orig.git con DIR/<repo>.git; reporta en DIR/report/:
+#                       (a) P1-P3 restantes en blobs de texto, objetos commit y tag (debe ser 0; se listan los blobs binarios
+#                           que contienen un término) y tools/audit-personal-data.sh sobre cada
+#                           punta y el historial (los hallazgos cuyo valor es un valor P1/P3 deben ser 0);
+#                       (b) por punta de rama/tag, cada blob modificado es igual al blob anterior con las mismas
+#                           sustituciones aplicadas, mismas rutas y modos;
 #                       (c) commit count per ref unchanged; (d) non-owner identities (author,
 #                       committer, tagger, with counts) unchanged, owner only as the project identity;
-#                       (e) tag types unchanged, each tag peels to the mapped commit, tag messages
-#                       equal the replaced old ones; (f) the commit map covers every old commit.
-#                       Exit status 1 when a check fails.
-# Options:
-#   --terms FILE       terms file of tools/audit-personal-data.sh (default: $AUDIT_TERMS_FILE);
-#                      categories used: PERSON with placeholders <person> (owner name), <person-org>
-#                      (institutional domain), <person-login> (login); PHONE (P1). Repeatable.
-#   --allow FILE       allow file passed to tools/audit-personal-data.sh by --verify.
-#   --phone-id ID      a P1 phone by its value id (first 10 hex digits of the SHA-256 of the value,
-#                      as tools/audit-personal-data.sh prints it); the value is looked up in the text
-#                      blobs of the .orig.git copies. Repeatable.
-#   --repos "A B ..."  repositories (default: tlania-distro and repo/components.list).
-#   --project-email E  the project identity e-mail (default taniapbx@gmail.com); its name is the
-#                      most frequent author name with that e-mail in the .orig.git copies.
-#   --login-to NAME    replacement of the login (default tlaniapbx).
-# The institutional e-mail is not written anywhere: it is every identity e-mail whose name matches
-# <person> and whose address matches <person-org>, other than the project e-mail.
-# The filter-repo expression and mailmap files are generated at each run in a mktemp -d directory
-# (mode 0700) and removed at exit; no value of a term is printed. DIR must be outside every
-# repository and is created with mode 0700. There is no push mode: pushing is a separate step.
+#                       (e) tipos de tag sin cambios, cada tag se resuelve al commit mapeado, los mensajes de tag
+#                           son iguales a los anteriores con los reemplazos; (f) el mapa de commits cubre cada commit anterior.
+#                       Estado de salida 1 cuando falla una verificación.
+# Opciones:
+#   --terms FILE       archivo de términos de tools/audit-personal-data.sh (por omisión: $AUDIT_TERMS_FILE);
+#                      categorías usadas: PERSON con placeholders <person> (nombre del propietario), <person-org>
+#                      (dominio institucional), <person-login> (login); PHONE (P1). Repetible.
+#   --allow FILE       archivo de permitidos que --verify pasa a tools/audit-personal-data.sh.
+#   --phone-id ID      un teléfono P1 por su id de valor (primeros 10 dígitos hex del SHA-256 del valor,
+#                      tal como lo imprime tools/audit-personal-data.sh); el valor se busca en los blobs de texto
+#                      de las copias .orig.git. Repetible.
+#   --repos "A B ..."  repositorios (por omisión: tlania-distro y repo/components.list).
+#   --project-email E  el correo de la identidad del proyecto (por omisión taniapbx@gmail.com); su nombre es el
+#                      nombre de autor más frecuente con ese correo en las copias .orig.git.
+#   --login-to NAME    reemplazo del login (por omisión tlaniapbx).
+# El correo institucional no se escribe en ninguna parte: es todo correo de identidad cuyo nombre coincide con
+# <person> y cuya dirección coincide con <person-org>, distinto del correo del proyecto.
+# Las expresiones de filter-repo y los archivos mailmap se generan en cada ejecución en un directorio mktemp -d
+# (modo 0700) y se eliminan al salir; no se imprime ningún valor de un término. DIR debe estar fuera de todo
+# repositorio y se crea con modo 0700. No hay modo de push: el push es un paso aparte.
 set -euo pipefail
 umask 077
 
@@ -97,7 +97,7 @@ if git -C "$dir" rev-parse --git-dir > /dev/null 2>&1; then die "$dir is inside 
 tmp=$(mktemp -d); chmod 0700 "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 
-# ---- Python helper: rules, phone lookup, verification ----------------------------------------
+# ---- Auxiliar en Python: reglas, búsqueda de teléfonos, verificación ----------------------------------------
 cat > "$tmp/rh.py" <<'PY'
 import collections, hashlib, json, os, re, subprocess, sys
 
@@ -372,7 +372,7 @@ if [ -n "$src" ]; then
     done
 fi
 
-# ---- rules (from the terms and the .orig.git identities) ---------------------------------------
+# ---- reglas (a partir de los términos y las identidades de .orig.git) ---------------------------------------
 py rules "$tmp" "$project_email" "$login_to" "$dir" "${repo_list[*]}" "${phone_ids[*]:-}" "${terms[@]}"
 
 # ---- --rewrite ---------------------------------------------------------------------------------
@@ -405,7 +405,7 @@ if [ "$do_verify" = 1 ]; then
         o=$dir/$r.orig.git m=$dir/$r.git map=$dir/maps/$r.commit-map
         [ -f "$map" ] || { echo "FAIL $r: not rewritten (no $map)"; fail=1; continue; }
         py verify "$tmp" "$r" "$o" "$m" "$map" "$rep" || fail=1
-        # (a) tools/audit-personal-data.sh over every distinct tip and the history of the rewritten mirror
+        # (a) tools/audit-personal-data.sh sobre cada punta distinta y el historial del espejo reescrito
         : > "$rep/$r.audit"
         for c in $(git -C "$m" for-each-ref --format='%(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end)' refs/heads refs/tags | sort -u); do
             "$here/tools/audit-personal-data.sh" --rev "$m" "$c" --terms "$tmp/audit-terms.txt" ${allow:+--allow "$allow"} --label "$r:${c:0:10}" >> "$rep/$r.audit" ||

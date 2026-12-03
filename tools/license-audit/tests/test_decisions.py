@@ -1,4 +1,4 @@
-"""--decisions: verdict files unlock needs-license-decision files (S20); header-only (S18)."""
+"""--decisions: los archivos de veredicto desbloquean archivos que necesitan decisión de licencia; solo encabezados."""
 import json
 import os
 import subprocess
@@ -90,7 +90,7 @@ def test_rendered_header_php_issabel_derived(repo, tmp_path):
     assert "either version 2 of the License, or (at your option) any later version." in flat
     assert "version 3" not in new and "WITHOUT ANY WARRANTY" in new
     assert new.endswith("*/\n\n$a = 1;\n")
-    assert "\n\n" not in new.split("*/")[0]          # contiguous first comment block (no_issabel gate)
+    assert "\n\n" not in new.split("*/")[0]          # primer bloque de comentarios contiguo (lo exige la compuerta de la herramienta de renombrado)
 
 
 def test_not_derived_has_no_issabel_line(repo, tmp_path):
@@ -193,7 +193,7 @@ def test_holder_false_positive_list_item():
     line = "(c) commit count per ref unchanged; the history is not rewritten."
     src = ("#!/bin/bash\n# Verifies history.\n# " + line + "\n# Copyright (c) 2010 Foo Inc.\necho 1\n").encode()
     assert H.analyze(src, "bash").holders == ["Copyright (c) 2010 Foo Inc."]
-    # validate must not demand that the list item be carried either
+    # validate tampoco debe exigir que se conserve el elemento de lista
     old = ("#!/bin/bash\n# Verifies history.\n# " + line + "\necho 1\n").encode()
     info = H.analyze(old, "bash")
     blk = H.render_modified("bash", "\n", info.holders, "GPL-2.0-only", "2026", "2026-11-20", "2026-11-20", ID)

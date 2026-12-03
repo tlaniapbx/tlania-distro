@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""License header count of the Tlania component repositories (T1.2, regenerated in T20.5d).
+"""Conteo de encabezados de licencia de los repositorios de componentes de Tlania.
 
-Usage: tools/legal/header_count.py <workspace-root> [repo...]
+Uso: tools/legal/header_count.py <workspace-root> [repo...]
 
-<workspace-root> holds the repositories side by side (the same layout as coherence.py). For each
-repository with a debian/ directory (or each named repo) it reads first-party source files
-(extensions .php .sh .py .pl .js .tpl .c .cpp .go .lua .agi), skipping every path with a component
-libs/, vendor/, pear/, smarty/, build/, debian/ or .git/, and classifies the license header found
-in the first 60 lines of each file:
+<workspace-root> contiene los repositorios lado a lado (el mismo esquema que coherence.py). Para cada
+repositorio con un directorio debian/ (o cada repo indicado) lee los archivos fuente propios
+(extensiones .php .sh .py .pl .js .tpl .c .cpp .go .lua .agi), omitiendo toda ruta con un componente
+libs/, vendor/, pear/, smarty/, build/, debian/ o .git/, y clasifica el encabezado de licencia encontrado
+en las primeras 60 líneas de cada archivo:
 
-  GPL-2       Elastix/Issabel header "General Public License (GPL) Version 2", or "version 2"
-              without "any later version"
-  GPL-2+      "version 2 ... or (at your option) any later version"
-  GPL-3       GNU GPL "version 3" without "any later version"
-  GPL-3+      "version 3 ... or (at your option) any later version" (or "version 3 of the License, or later")
-  AGPL-3      GNU Affero GPL version 3 without "any later version"
-  AGPL-3+     GNU Affero GPL version 3 or later
-  LGPL        any GNU Lesser/Library GPL header
-  LICENSE-file  "License for all code of this ... module can be found in the license file inside
-              the module directory" (FreePBX lineage: the module's own LICENSE decides)
-  other       another license header: SPDX tag, "Licensed under", MIT/BSD/Apache/MPL/ISC,
-              "Permission is hereby granted"
+    GPL-2       encabezado de la plataforma original "General Public License (GPL) Version 2", o "version 2"
+                            sin "any later version"
+    GPL-2+      "version 2 ... or (at your option) any later version"
+    GPL-3       GNU GPL "version 3" sin "any later version"
+    GPL-3+      "version 3 ... or (at your option) any later version" (o "version 3 of the License, or later")
+    AGPL-3      GNU Affero GPL versión 3 sin "any later version"
+    AGPL-3+     GNU Affero GPL versión 3 o posterior
+    LGPL        cualquier encabezado GNU Lesser/Library GPL
+    LICENSE-file  "License for all code of this ... module can be found in the license file inside
+                            the module directory" (linaje de FreePBX: decide la LICENSE propia del módulo)
+    other       otro encabezado de licencia: etiqueta SPDX, "Licensed under", MIT/BSD/Apache/MPL/ISC,
+                            "Permission is hereby granted"
 
-Files without any header are counted as "none". Prints one line per repository:
+Los archivos sin ningún encabezado se cuentan como "none". Imprime una línea por repositorio:
   <repo> files=N GPL-2: n, GPL-2+: n, ... none=N
-and a final "total" line. Exit 0, or 2 on usage. Stdlib only; the counts are deterministic for a
-given tree.
+y una línea final "total". Sale con 0, o 2 por uso incorrecto. Solo biblioteca estándar; los conteos son deterministas para un
+árbol dado.
 """
 import os, re, sys
 

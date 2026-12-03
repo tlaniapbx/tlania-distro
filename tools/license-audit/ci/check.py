@@ -4,21 +4,21 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""No-new-debt license gate (read-only, standard library only; run it as ``python3 -I check.py``).
+"""Compuerta de licencias sin deuda nueva (solo lectura, solo biblioteca estándar; ejecútela como ``python3 -I check.py``).
 
-Tree rules run on the HEAD tree and are compared with a committed baseline of accepted debt:
-  d  tracked file with no SPDX-License-Identifier in its leading comment and not covered by a
-     ``.license`` sidecar, REUSE.toml or .reuse/dep5
-  e  the misspelled address in a tracked file outside the allowlist
-  f  the Tlania copyright/SPDX line repeated in one header
-Diff rules run on ``git diff <merge-base of --base and HEAD> HEAD`` and are never baselined:
-  a  a file whose base version had an SPDX identifier in its leading comment no longer has one
-  b  a removed line that is a copyright or license notice
-  c  a base SPDX identifier that is no longer present on the file (identifier changed)
-  e  the misspelled address in an added line outside the allowlist
+Las reglas de árbol se aplican al árbol de HEAD y se comparan con una línea base versionada de deuda aceptada:
+    d  archivo rastreado sin SPDX-License-Identifier en su comentario inicial y no cubierto por un
+          sidecar ``.license``, REUSE.toml o .reuse/dep5
+    e  la dirección mal escrita en un archivo rastreado fuera de la lista de permitidos
+    f  la línea de copyright/SPDX de Tlania repetida en un mismo encabezado
+Las reglas de diff se aplican a ``git diff <merge-base de --base y HEAD> HEAD`` y nunca se llevan a la línea base:
+    a  un archivo cuya versión base tenía un identificador SPDX en su comentario inicial y ya no lo tiene
+    b  una línea eliminada que es un aviso de copyright o de licencia
+    c  un identificador SPDX de la base que ya no está presente en el archivo (identificador cambiado)
+    e  la dirección mal escrita en una línea agregada fuera de la lista de permitidos
 
-Exit codes: 0 ok, 1 new violations, 2 usage or git error. Nothing is written except the file named
-by --baseline, and only with --update-baseline.
+Códigos de salida: 0 correcto, 1 violaciones nuevas, 2 error de uso o de git. No se escribe nada excepto el archivo nombrado
+por --baseline, y solo con --update-baseline.
 """
 import argparse
 import fnmatch
@@ -28,7 +28,7 @@ import re
 import subprocess
 import sys
 
-WRONG_EMAIL = "tania" + "pbx@gmail.com"  # split so this file does not carry the string literally
+WRONG_EMAIL = "tania" + "pbx@gmail.com"  # separada para que este archivo no lleve la cadena literalmente
 EMAIL_ALLOW = (
     "tools/license-audit/**", "tools/rewrite-history.sh", "tests/release/rewrite_history_test.sh",
     "docs/legal/**", "docs/release/**", "odd/**", "reports/license-audit/**",
@@ -39,8 +39,8 @@ HEAD_LINES = 80
 COMMENT = re.compile(r"^\s*(#|//|/\*|\*|--|;|<!--|\{\*|%|REM\b)")
 SPDX = re.compile(r"SPDX-License-Identifier:\s*(.*)")
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.+\-]*(?::[A-Za-z0-9.+\-]+)?")
-# a notice line starts with its keyword after an optional comment leader (prose that merely mentions
-# a license, such as a table row in documentation, is not a notice)
+# una línea de aviso comienza con su palabra clave tras un marcador de comentario opcional (la prosa que solo menciona
+# una licencia, como una fila de tabla en la documentación, no es un aviso)
 NOTICE = re.compile(
     r"^\s*(?:#+|//+|/?\*+|--|;+|<!--|\{\*|%+|REM\b)?\s*"
     r"(?:Copyright\b|\(C\)|\u00a9|SPDX-License-Identifier|SPDX-FileCopyrightText|This program is free software"
@@ -71,9 +71,9 @@ def _text(data):
 
 
 def _comment_lines(data):
-    """The lines among the first HEAD_LINES that are comments: lines starting with a comment
-    leader, plus every line inside a multi-line <!-- ... --> block (an HTML/Markdown header whose
-    inner lines carry no leader of their own)."""
+    """Las líneas entre las primeras HEAD_LINES que son comentarios: líneas que empiezan con un marcador de comentario,
+    más toda línea dentro de un bloque multilínea <!-- ... --> (un encabezado HTML/Markdown cuyas
+    líneas internas no llevan marcador propio)."""
     out, in_block = [], False
     for line in _text(data).splitlines()[:HEAD_LINES]:
         if in_block:
@@ -88,7 +88,7 @@ def _comment_lines(data):
 
 
 def leading_ids(data):
-    """SPDX identifiers (set) found in comment lines within the first HEAD_LINES lines."""
+    """Identificadores SPDX (conjunto) encontrados en líneas de comentario dentro de las primeras HEAD_LINES líneas."""
     ids = set()
     for line in _comment_lines(data):
         m = SPDX.search(line)
@@ -110,7 +110,7 @@ def duplicate_header(data):
     return any(v > 1 for v in kinds.values()) or len(ids) != len(set(ids))
 
 
-# ------------------------------------------------------------------ REUSE coverage
+# ------------------------------------------------------------------ cobertura REUSE
 def _glob_re(pat):
     pat = pat.lstrip("/")
     out, i = [], 0
@@ -133,7 +133,7 @@ def reuse_globs(blobs):
             for a in tomllib.loads(_text(toml)).get("annotations", []):
                 p = a.get("path", [])
                 pats += [p] if isinstance(p, str) else list(p)
-        except Exception:  # no tomllib (Python < 3.11) or invalid TOML: tolerant fallback
+        except Exception:  # no hay tomllib (Python < 3.11) o el TOML no es válido: alternativa tolerante
             for m in re.finditer(r"^\s*path\s*=\s*(\[[^\]]*\]|\"[^\"]*\")", _text(toml), re.M):
                 pats += re.findall(r"\"([^\"]*)\"", m.group(1))
     dep5 = blobs.get(".reuse/dep5")
@@ -147,9 +147,9 @@ def exempt(path):
     return (path.endswith(".license") or path == "REUSE.toml" or path.startswith((".reuse/", "LICENSES/")))
 
 
-# ------------------------------------------------------------------ git readers
+# ------------------------------------------------------------------ lectores de git
 def head_blobs(repo):
-    """{path: bytes} for every regular tracked file of HEAD (symlinks and submodules skipped)."""
+    """{ruta: bytes} de cada archivo rastreado regular de HEAD (se omiten enlaces simbólicos y submódulos)."""
     entries = []
     for rec in git(repo, "ls-tree", "-r", "-z", "HEAD").split(b"\0"):
         if not rec:
@@ -172,7 +172,7 @@ def head_blobs(repo):
 
 
 def parse_patch(patch):
-    """Yield (path, removed_lines, added_lines) per file from a ``-U0`` patch, counting hunk lengths."""
+    """Produce (ruta, líneas_eliminadas, líneas_agregadas) por archivo a partir de un parche ``-U0``, contando las longitudes de los hunks."""
     files, cur, old, new = [], None, None, None
     lines = patch.split("\n")
     i = 0
@@ -203,7 +203,7 @@ def parse_patch(patch):
     return files
 
 
-# ------------------------------------------------------------------ rules
+# ------------------------------------------------------------------ reglas
 def tree_violations(blobs):
     v = {}
     globs = reuse_globs(blobs)

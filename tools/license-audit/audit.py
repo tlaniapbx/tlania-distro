@@ -4,14 +4,14 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""tlania license-audit: classify tracked files, plan header-only changes, report. Dry-run by default.
+"""tlania license-audit: clasifica los archivos rastreados, planifica cambios que solo tocan encabezados, reporta. Simulación por omisión.
 
   python3 -I tools/license-audit/audit.py [--config FILE] [--patch-dir DIR] [--report-dir DIR]
                                           [--apply] [--allow-dirty] REPO [REPO ...]
 
-Nothing is written inside a repository unless --apply is given, and then only for the eligible
-categories (B, C by default) and only after validate.py proves the change is a pure insertion of
-comment lines (code tokens unchanged, original notices preserved, no duplicated header).
+No se escribe nada dentro de un repositorio salvo que se indique --apply, y entonces solo para las
+categorías elegibles (B, C por omisión) y solo después de que validate.py demuestre que el cambio es una inserción pura de
+líneas de comentario (tokens de código sin cambios, avisos originales preservados, sin encabezado duplicado).
 """
 import argparse
 import difflib
@@ -74,10 +74,10 @@ VERDICT_COLUMNS = ["path", "verdict", "evidence", "upstream_path"]
 
 
 def load_verdicts(decisions_dir, repo_name):
-    """{path: verdict} from ``<decisions_dir>/<repo_name>.verdict.tsv`` ({} when the repo has no file).
+    """{ruta: veredicto} desde ``<decisions_dir>/<repo_name>.verdict.tsv`` ({} cuando el repositorio no tiene archivo).
 
-    Columns: path, verdict, evidence, upstream_path. A path listed more than once with different
-    verdicts is UNCLEAR (fail closed). A malformed file is an error, never a silent skip."""
+    Columnas: path, verdict, evidence, upstream_path. Una ruta listada más de una vez con veredictos
+    distintos es UNCLEAR (falla de forma cerrada). Un archivo mal formado es un error, nunca se omite en silencio."""
     f = os.path.join(decisions_dir, repo_name + ".verdict.tsv")
     if not os.path.isfile(f):
         return {}
@@ -101,10 +101,10 @@ def load_verdicts(decisions_dir, repo_name):
 
 
 def plan_change(rec, data, original_license, cfg, tracked_paths, repo_name="", decided=False):
-    """Return ("insert", new_bytes) / ("sidecar", (path, bytes)) / (None, reason).
+    """Devuelve ("insert", new_bytes) / ("sidecar", (path, bytes)) / (None, motivo).
 
-    ``decided``: the file was unlocked by a --decisions ORIGINAL verdict and ``original_license`` is the
-    config key ``decided_original_license``; the header then carries the matching short notice."""
+    ``decided``: el archivo fue desbloqueado por un veredicto ORIGINAL de --decisions y ``original_license`` es la
+    clave de configuración ``decided_original_license``; el encabezado entonces lleva el aviso corto correspondiente."""
     ident = identity_tuple(cfg)
     years, first, last = _years_dates(rec.prov)
     if rec.action == "sidecar":
@@ -139,7 +139,7 @@ def plan_change(rec, data, original_license, cfg, tracked_paths, repo_name="", d
 
 
 def make_patch(path, old, new):
-    """git-style unified diff (bytes) for one file; ``old`` None means a new file."""
+    """diff unificado estilo git (bytes) para un archivo; ``old`` None significa un archivo nuevo."""
     a = [] if old is None else old.decode("utf-8", "surrogateescape").splitlines(True)
     b = new.decode("utf-8", "surrogateescape").splitlines(True)
     out = ["diff --git a/%s b/%s\n" % (path, path)]
@@ -177,7 +177,7 @@ def audit_repo(repo, cfg, apply=False, allow_dirty=False, decisions_dir=None):
     for path, mode in files:
         prov = history.get(path) if history is not None else None
         if history is not None and prov is None:
-            prov = P.Provenance()          # tracked but never in a commit: no history to claim
+            prov = P.Provenance()          # rastreado pero nunca en un commit: no hay historial que reclamar
         rec = C.classify_file(path, data_of[path], mode, prov, cfg, ctx)
         rec.sha1 = hashlib.sha1(data_of[path]).hexdigest() if mode not in ("120000", "160000") else None
         recs.append(rec)
@@ -191,7 +191,7 @@ def audit_repo(repo, cfg, apply=False, allow_dirty=False, decisions_dir=None):
         if rec.action not in ("insert-header", "sidecar"):
             continue
         data = data_of[rec.path]
-        # --decisions: only a header-less C file that needs a license decision is looked up
+        # --decisions: solo se busca un archivo C sin encabezado que necesita una decisión de licencia
         unlockable = bool(decisions_dir) and original is None and rec.category == "C" and rec.license is None
         decided = False
         if unlockable:
@@ -237,7 +237,7 @@ def audit_repo(repo, cfg, apply=False, allow_dirty=False, decisions_dir=None):
             raise SystemExit("refusing --apply: repository %s has uncommitted tracked changes (dirty); commit or stash first" % name)
         for path, new in writes:
             full = os.path.join(repo, path)
-            with open(full, "wb") as f:     # in place: keeps file mode and inode attributes
+            with open(full, "wb") as f:     # en el mismo lugar: conserva el modo del archivo y los atributos del inodo
                 f.write(new)
         for rec in recs:
             if rec.action == "planned":
