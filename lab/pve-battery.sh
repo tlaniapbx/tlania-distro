@@ -3,29 +3,29 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# One battery pass on a lab VM from its `installed` snapshot (T19.2, "two passes in a row").
+# Una pasada de la batería en una VM de laboratorio desde su snapshot `installed` (dos pasadas seguidas).
 #
 #   lab/pve-battery.sh VMID --run-dir DIR [--stages "setup 00 01 02 03 04 05 06 11 10 09"]
 #                      [--suites "battery"] [--pass N] [--tests-ref REF]
 #
-# DIR is the run directory of the install (lab/iso-answers.sh, then lab/pve-iso-install.sh
-# --snapshot installed). Steps:
-#   1 guard     VMID 200-249 (lab_vmid_ok), before anything is read or called
-#   2 pass dir  DIR/pass-N/ (0700, must not exist; default N: the first free one) gets a copy
-#               of the run directory (keys, passwords, known_hosts, media/ or, when media/ was
-#               removed, media/firstboot.answers rebuilt from the password files), never its logs:
-#               qemu-iso-stages.sh appends to stages.txt, so each pass has its own
-#   3 rollback  owner tag checked, rollback to `installed`, start, guest agent, guest IPv4
-#               (lab/lib/pve.sh; the address is kept in a variable, never printed), SSH, then
-#               Asterisk: `asterisk -rx 'core show version'` must answer (LAB_ASTERISK_TIMEOUT, 300 s)
-#   4 stages    SSH tunnel 127.0.0.1:(28000+VMID) -> guest port 22, then lab/qemu-iso-stages.sh
-#               --run-dir DIR/pass-N --stages SUITES --battery STAGES with PSTN=0; --tests-ref REF
-#               (default TLANIA_TESTS_REF; unset: the GUI suites at HEAD, the battery at debian13)
-#               takes every suite from that revision (the rc tag)
-#   5 stop      tunnel closed (also by the exit trap), VM stopped (pve_ssh "qm stop VMID")
-# DIR/pass-N/summary: the "tests-ref REF tlania-distro SHA tlaniaPBX SHA ..." line and the stage
-# lines of DIR/pass-N/stages.txt, and `result GREEN|RED`.
-# Exit 0 on GREEN, 1 on RED (a red suite or a failed lab step), 2 on a usage error.
+# DIR es el directorio de ejecución de la instalación (lab/iso-answers.sh, luego lab/pve-iso-install.sh
+# --snapshot installed). Pasos:
+#   1 guard     VMID 200-249 (lab_vmid_ok), antes de leer o llamar a nada
+#   2 pass dir  DIR/pass-N/ (0700, no debe existir; N por omisión: el primero libre) recibe una copia
+#               del directorio de ejecución (llaves, contraseñas, known_hosts, media/ o, cuando se eliminó
+#               media/, media/firstboot.answers reconstruido desde los archivos de contraseñas), nunca sus registros:
+#               qemu-iso-stages.sh agrega a stages.txt, así que cada pasada tiene el suyo
+#   3 rollback  etiqueta de propietario verificada, reversión a `installed`, inicio, agente de invitado, IPv4 del invitado
+#               (lab/lib/pve.sh; la dirección se guarda en una variable, nunca se imprime), SSH, luego
+#               Asterisk: `asterisk -rx 'core show version'` debe responder (LAB_ASTERISK_TIMEOUT, 300 s)
+#   4 stages    túnel SSH 127.0.0.1:(28000+VMID) -> puerto 22 del invitado, luego lab/qemu-iso-stages.sh
+#               --run-dir DIR/pass-N --stages SUITES --battery STAGES con PSTN=0; --tests-ref REF
+#               (por omisión TLANIA_TESTS_REF; sin definir: las suites GUI en HEAD, la batería en debian13)
+#               toma cada suite de esa revisión (la etiqueta rc)
+#   5 stop      túnel cerrado (también por el trap de salida), VM detenida (pve_ssh "qm stop VMID")
+# DIR/pass-N/summary: la línea "tests-ref REF tlania-distro SHA tlaniaPBX SHA ..." y las líneas de etapa
+# de DIR/pass-N/stages.txt, y `result GREEN|RED`.
+# Sale con 0 ante GREEN, 1 ante RED (una suite en rojo o un paso de laboratorio fallido), 2 ante un error de uso.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=lab/lib/pve.sh
@@ -57,8 +57,8 @@ for w in $stages; do [[ $w =~ ^[a-z0-9]+$ ]] || die "--stages: bad stage '$w'"; 
 for w in $suites; do case $w in pages|funca|funcb|battery) ;; *) die "--suites: unknown suite '$w'" ;; esac; done
 [ -n "${suites// /}" ] || die "--suites: give at least one suite"
 [ -z "$tests_ref_set" ] || lab_ref_ok "$tests_ref" || die "--tests-ref: bad revision"
-# media/ may have been removed after the install (it duplicates the passwords): the pass then
-# rebuilds media/firstboot.answers from admin.pw and mariadb.pw, as lab/iso-answers.sh writes it
+# media/ pudo haberse eliminado tras la instalación (duplica las contraseñas): la pasada entonces
+# reconstruye media/firstboot.answers desde admin.pw y mariadb.pw, tal como lo escribe lab/iso-answers.sh
 { [ -n "$run" ] && [ -d "$run" ] && [ -r "$run/id_ed25519" ] && [ -r "$run/root.pw" ] &&
     { [ -r "$run/media/firstboot.answers" ] || { [ -r "$run/admin.pw" ] && [ -r "$run/mariadb.pw" ]; }; }; } ||
     die "--run-dir DIR from lab/iso-answers.sh is required"
@@ -72,7 +72,7 @@ P=$run/pass-$pass
 [ ! -e "$P" ] || die "pass directory exists: pass-$pass (each pass needs its own)"
 command -v jq >/dev/null || die "missing tool: jq"
 
-# the pass directory: a copy of the run directory's inputs, never its results
+# el directorio de la pasada: una copia de las entradas del directorio de ejecución, nunca sus resultados
 (umask 077 && mkdir "$P")
 for f in id_ed25519 id_ed25519.pub root.pw admin.pw mariadb.pw known_hosts; do
     [ ! -e "$run/$f" ] || cp -p "$run/$f" "$P/$f"
@@ -106,7 +106,7 @@ trap 'exit 143' TERM
 trap 'exit 130' INT
 trap 'exit 129' HUP
 
-# write_summary RESULT [NOTE]: the stage lines, an optional note, the result line
+# write_summary RESULT [NOTE]: las líneas de etapa, una nota opcional, la línea de resultado
 write_summary() {
     {
         echo "vmid $vmid pass $pass snapshot installed suites $suites"
@@ -125,7 +125,7 @@ lab_vm_rollback "$vmid" installed || red "rollback to installed failed"
 started=1
 lab_vm_start "$vmid" || red "start failed"
 lab_guest_agent_wait "$vmid" "${LAB_AGENT_TIMEOUT:-300}" || red "no guest agent"
-# the agent answers before the guest's network is configured: poll for the address
+# el agente responde antes de que la red del invitado esté configurada: se consulta hasta tener la dirección
 waited=0
 until lab_guest_addr "$vmid" 2>/dev/null; do
     [ "$waited" -lt "${LAB_ADDR_TIMEOUT:-180}" ] || red "no guest address"
@@ -139,9 +139,9 @@ until ssh "${sshkey[@]}" -o ConnectTimeout=10 "root@$addr" true </dev/null >/dev
     [ "$waited" -lt "${LAB_SSH_TIMEOUT:-300}" ] || red "no SSH on the guest"
     sleep 10; waited=$((waited + 10))
 done
-# SSH answers before asterisk.service has its control socket: a suite started then fails with
-# "Unable to connect to remote asterisk" (rc1 VM 209 pass 2, rc2 VM 202 pass 1); wait until
-# `asterisk -rx 'core show version'` answers, each probe bounded, LAB_ASTERISK_TIMEOUT overall
+# SSH responde antes de que asterisk.service tenga su socket de control: una suite iniciada entonces falla con
+# "Unable to connect to remote asterisk" (observado en ejecuciones anteriores); se espera hasta que
+# `asterisk -rx 'core show version'` responda, cada sondeo acotado, LAB_ASTERISK_TIMEOUT en total
 waited=0
 until ssh "${sshkey[@]}" -o ConnectTimeout=10 "root@$addr" \
     "timeout 15 asterisk -rx 'core show version' 2>/dev/null | grep -q '^Asterisk '" </dev/null >/dev/null 2>&1; do
@@ -149,8 +149,8 @@ until ssh "${sshkey[@]}" -o ConnectTimeout=10 "root@$addr" \
     sleep "${LAB_POLL_INTERVAL:-3}"; waited=$((waited + ${LAB_POLL_INTERVAL:-3} + 1))
 done
 
-# the tunnel: the same forward as lab/pve-iso-install.sh --stages (qemu-iso-stages.sh only
-# connects to the loopback); its errors would name the guest address, so they are discarded
+# el túnel: el mismo reenvío que lab/pve-iso-install.sh --stages (qemu-iso-stages.sh solo
+# se conecta al loopback); sus errores nombrarían la dirección del invitado, así que se descartan
 ssh "${sshkey[@]}" -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
     -N -L "127.0.0.1:$port:127.0.0.1:22" "root@$addr" </dev/null >/dev/null 2>&1 &
 tunnel=$!

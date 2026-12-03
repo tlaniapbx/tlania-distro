@@ -3,38 +3,38 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# qemu-builder.sh: the disposable from-zero builder (T19.1b) as a local QEMU guest (L163: QEMU
-# substitutes the Proxmox lab in phase 19). Same contract as VMID 220: a clean Debian 13 kept as
-# the snapshot "clean", reverted before every run, reached over SSH as root.
+# qemu-builder.sh: el constructor desechable from-zero como invitado QEMU local (QEMU
+# sustituye al laboratorio Proxmox). Mismo contrato que el VMID 220: un Debian 13 limpio conservado como
+# el snapshot "clean", revertido antes de cada ejecución, alcanzado por SSH como root.
 #
 #   lab/qemu-builder.sh create --netinst ISO --cd-keyring FILE [--force]
 #   lab/qemu-builder.sh revert | start | stop | status
 #   lab/qemu-builder.sh ssh COMMAND...
 #
-#   create   verify_netinst of iso/lib/iso-build.sh (SHA512SUMS + SHA512SUMS.sign next to ISO,
-#            signed by the pinned Debian CD key in FILE), then the unmodified netinst installs
-#            DIR/builder.qcow2 booted by its own install.amd/vmlinuz + initrd.gz with
-#            "auto=true priority=critical url=http://10.0.2.2:PORT/preseed.cfg" (md5 pinned by
-#            preseed/url/checksum; the netinstall QEMU base method of L108/FX-10). The preseed is
-#            lab/preseed/trixie-minimal.cfg with a throwaway root password and a late command
-#            that fetches lab/preseed/lab-late.sh from this machine; root gets NO SSH key. QEMU
-#            exits at the installer's reboot; the never-booted disk is snapshotted as "clean"
-#            (qemu-img snapshot -c clean) and its UEFI variables kept as clean-vars.fd.
-#   revert   qemu-img snapshot -a clean + clean-vars.fd (refused while the builder runs)
-#   start    boot the builder with a fresh per-run ed25519 key (DIR/run/key) handed to systemd as
-#            the credential ssh.authorized_keys.root (SMBIOS type 11; tmpfiles provision.conf
-#            writes /root/.ssh/authorized_keys on that boot only); waits for SSH
-#   ssh      run COMMAND as root on the builder (stdin/stdout passed through)
-#   stop     poweroff over SSH, then the pid of this script's own pidfile; the run key is deleted
-#   status   running | stopped, and whether the "clean" snapshot exists
+#   create   verify_netinst de iso/lib/iso-build.sh (SHA512SUMS + SHA512SUMS.sign junto a la ISO,
+#            firmado por la llave fijada de Debian CD en FILE), luego la netinst sin modificar instala
+#            DIR/builder.qcow2 arrancada con su propio install.amd/vmlinuz + initrd.gz con
+#            "auto=true priority=critical url=http://10.0.2.2:PORT/preseed.cfg" (md5 fijado por
+#            preseed/url/checksum; el método base QEMU del netinstall). El preseed es
+#            lab/preseed/trixie-minimal.cfg con una contraseña de root desechable y un late command
+#            que descarga lab/preseed/lab-late.sh desde esta máquina; root NO recibe llave SSH. QEMU
+#            termina en el reinicio del instalador; el disco nunca arrancado se guarda como snapshot "clean"
+#            (qemu-img snapshot -c clean) y sus variables UEFI se conservan como clean-vars.fd.
+#   revert   qemu-img snapshot -a clean + clean-vars.fd (se rechaza mientras el constructor está en ejecución)
+#   start    arranca el constructor con una llave ed25519 nueva por ejecución (DIR/run/key) entregada a systemd como
+#            la credencial ssh.authorized_keys.root (SMBIOS tipo 11; tmpfiles provision.conf
+#            escribe /root/.ssh/authorized_keys solo en ese arranque); espera SSH
+#   ssh      ejecuta COMMAND como root en el constructor (stdin/stdout se transmiten)
+#   stop     apagado por SSH, luego el pid del pidfile propio de este script; la llave de la ejecución se elimina
+#   status   running | stopped, y si existe el snapshot "clean"
 #
-# Environment: TLANIA_FZ_QEMU_DIR (default $TLANIA_LAB/fz-qemu, never inside a
-# repository), TLANIA_FZ_QEMU_PORT (ssh on 127.0.0.1, default 22480; preseed HTTP is PORT+1),
-# TLANIA_FZ_QEMU_SMP (8), TLANIA_FZ_QEMU_MEM (MiB, 16384), TLANIA_FZ_QEMU_DISK (200G, sparse),
-# TLANIA_FZ_QEMU_MAX_GUESTS (2: tlania-* QEMU guests allowed on this host, this one included),
+# Entorno: TLANIA_FZ_QEMU_DIR (por omisión $TLANIA_LAB/fz-qemu, nunca dentro de un
+# repositorio), TLANIA_FZ_QEMU_PORT (ssh en 127.0.0.1, por omisión 22480; el HTTP del preseed es PORT+1),
+# TLANIA_FZ_QEMU_SMP (8), TLANIA_FZ_QEMU_MEM (MiB, 16384), TLANIA_FZ_QEMU_DISK (200G, disperso),
+# TLANIA_FZ_QEMU_MAX_GUESTS (2: invitados QEMU tlania-* permitidos en este host, este incluido),
 # TLANIA_FZ_INSTALL_TIMEOUT (s, 3600), TLANIA_FZ_BOOT_WAIT (s, 300), TLANIA_FZ_OVMF_CODE/_VARS.
-# The guest is KVM, -cpu host, user-mode network with SSH forwarded on 127.0.0.1 only; its QEMU
-# name is tlania-fz-builder. Exit 0 ok, 1 failure, 2 usage.
+# El invitado es KVM, -cpu host, red en modo usuario con SSH redirigido solo en 127.0.0.1; su nombre
+# de QEMU es tlania-fz-builder. Sale con 0 correcto, 1 fallo, 2 uso incorrecto.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 distro=$(cd "$here/.." && pwd)
@@ -60,7 +60,7 @@ METHOD='netinst-kernel-initrd-url-preseed'
 running() { local p; p=$(cat "$PIDF" 2>/dev/null) && [ -n "$p" ] && kill -0 "$p" 2>/dev/null; }
 has_clean() { [ -f "$DISK" ] && qemu-img snapshot -l "$DISK" 2>/dev/null | awk '{print $2}' | grep -qx clean; }
 
-# guest_slot: at most TLANIA_FZ_QEMU_MAX_GUESTS tlania-* QEMU guests on this host, ours included
+# guest_slot: como máximo TLANIA_FZ_QEMU_MAX_GUESTS invitados QEMU tlania-* en este host, el nuestro incluido
 guest_slot() {
     local n max=${TLANIA_FZ_QEMU_MAX_GUESTS:-2}
     # shellcheck disable=SC2009  # anchored regex on the full argument list, timeout prefix included
@@ -72,7 +72,7 @@ guest_slot() {
     [ "$n" -lt "$max" ] || die "$n tlania-* QEMU guests already run on this host (limit $max); not starting another"
 }
 
-qemu_cmd() { # VARS [extra args]: the QEMU command line in the array Q
+qemu_cmd() { # VARS [extra args]: la línea de comandos de QEMU en el arreglo Q
     local vars=$1
     shift
     # shellcheck disable=SC2054  # commas belong to QEMU option values
@@ -113,7 +113,7 @@ cmd_create() {
     mkdir -p "$QDIR/run" "$QDIR/boot"
     t0=$(date +%s)
     local dl=${netinst%/*}
-    # signature first (pinned Debian CD key), then the ISO's signed sha512
+    # primero la firma (llave fijada de Debian CD), luego el sha512 firmado de la ISO
     bash -c '. "$1"; verify_netinst "$2" "$DEBIAN_CD_FPR" "$3" "$3.sign" "$4"' _ \
         "$distro/iso/lib/iso-build.sh" "$keys" "$dl/SHA512SUMS" "$netinst" > "$QDIR/verify.log" 2>&1 ||
         die "netinst verification failed: $(tail -n 1 "$QDIR/verify.log")"
@@ -134,8 +134,8 @@ cmd_create() {
     cp "$distro/lab/preseed/lab-late.sh" "$www/lab-late.sh"
     hash=$(openssl passwd -6 "$(head -c 24 /dev/urandom | base64)") || die "openssl passwd -6"
     src=http://10.0.2.2:$hport
-    # the lab preseed; late command: lab-late.sh over HTTP, no SSH key (the run key comes per
-    # boot as a systemd credential); systemd-timesyncd explicit (from-zero preflight needs NTP)
+    # el preseed del laboratorio; late command: lab-late.sh por HTTP, sin llave SSH (la llave de la ejecución llega en cada
+    # arranque como credencial de systemd); systemd-timesyncd explícito (el preflight de from-zero necesita NTP)
     awk -v h="$hash" -v src="$src" '
         /^d-i preseed\/late_command/ {skip = 1}
         skip { if ($0 !~ /\\$/) skip = 0; next }
@@ -158,7 +158,7 @@ cmd_create() {
     cp "$OVMF_VARS" "$QDIR/run/vars.fd"
     qemu-img create -q -f qcow2 "$DISK" "${TLANIA_FZ_QEMU_DISK:-200G}" || { kill "$hpid" 2>/dev/null; die "qemu-img create"; }
     log "installing Debian 13 from ${netinst##*/} (kernel+initrd, url=$src/preseed.cfg); QEMU exits at the installer's reboot"
-    # hostname/domain on the command line: with url= netcfg asks them before the preseed is read
+    # nombre de host/dominio en la línea de comandos: con url= netcfg los pregunta antes de leer el preseed
     qemu_cmd "$QDIR/run/vars.fd" -no-reboot \
         -serial "file:$QDIR/install-console.log" -smbios "type=1,serial=$NAME" \
         -kernel "$QDIR/boot/install.amd/vmlinuz" -initrd "$QDIR/boot/install.amd/initrd.gz" \
@@ -210,7 +210,7 @@ cmd_start() {
         w=$((w + 5))
     done
     log "builder up after ~${w}s (ssh 127.0.0.1:$PORT, per-run key)"
-    # from-zero's preflight needs an NTP-synchronized clock; timesyncd takes ~25 s after SSH
+    # el preflight de from-zero necesita un reloj sincronizado por NTP; timesyncd tarda ~25 s tras SSH
     local n=0 nlim=${TLANIA_FZ_NTP_WAIT:-180}
     until [ "$(bssh 'timedatectl show -p NTPSynchronized --value' 2>/dev/null)" = yes ]; do
         if [ "$n" -ge "$nlim" ]; then

@@ -3,42 +3,42 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# run-from-zero-qemu.sh: one from-zero build (T19.1b) on the local QEMU builder of
-# lab/qemu-builder.sh (L163: QEMU substitutes the Proxmox lab in phase 19). The Proxmox path,
-# with its VMID guard, stays lab/run-from-zero.sh.
+# run-from-zero-qemu.sh: una compilación from-zero en el constructor QEMU local de
+# lab/qemu-builder.sh (QEMU sustituye al laboratorio Proxmox). La ruta de Proxmox,
+# con su protección de VMID, sigue siendo lab/run-from-zero.sh.
 #
 #   lab/run-from-zero-qemu.sh --tag TAG [--repo URL|DIR] [--out DIR] [--token-stdin]
 #                             [--from-stage N] [--to-stage N] [--fetch-iso] [--keep] [--dry-run]
 #
-#   1 clone     on this machine: git clone --depth 1 --branch TAG of tlania-distro (--repo,
-#               default ${TLANIA_FZ_GIT_BASE:-https://github.com/tlaniapbx}/tlania-distro.git);
-#               the clone must be exactly at the tag
-#   2 rollback  lab/qemu-builder.sh revert (snapshot "clean") + start (per-run SSH key)
-#   3 guest     over SSH: that clone (a tar stream) unpacked as /srv/tlania-from-zero/src/
-#               tlania-distro, then its own lab/from-zero.sh --tag TAG; nothing else reaches
-#               the builder (no git there: the clone travels from here)
-#   4 results   DIR/run.tar of the guest's results directory (without the ISO), unpacked in DIR
-#   5 iso       with --fetch-iso: the lab-only ISO copied to DIR and checked against
+#   1 clone     en esta máquina: git clone --depth 1 --branch TAG de tlania-distro (--repo,
+#               por omisión ${TLANIA_FZ_GIT_BASE:-https://github.com/tlaniapbx}/tlania-distro.git);
+#               el clon debe estar exactamente en la etiqueta
+#   2 rollback  lab/qemu-builder.sh revert (snapshot "clean") + start (llave SSH por ejecución)
+#   3 guest     por SSH: ese clon (un flujo tar) desempaquetado como /srv/tlania-from-zero/src/
+#               tlania-distro, luego su propio lab/from-zero.sh --tag TAG; nada más llega
+#               al constructor (allí no hay git: el clon viaja desde aquí)
+#   4 results   DIR/run.tar del directorio de resultados del invitado (sin la ISO), desempaquetado en DIR
+#   5 iso       con --fetch-iso: la ISO lab-only copiada a DIR y verificada contra
 #               lab-only-SHA256SUMS
-#   6 stop      lab/qemu-builder.sh stop (also after a failed step; --keep leaves it running)
+#   6 stop      lab/qemu-builder.sh stop (también tras un paso fallido; --keep lo deja en ejecución)
 #
-#   --tag TAG        rc tag to build (tlania-0.1.0-alpha.3-rc1)
-#   --repo URL|DIR   where the tag is cloned from (a local repository is accepted for dry runs)
-#   --out DIR        results (default $TLANIA_LAB/from-zero-qemu/<UTC stamp>-TAG)
-#   --token-stdin    read ONE line from stdin: a read-only GitHub token for the private
-#                    repositories, used for the clone here and handed to the guest as the first
-#                    line of the SSH stdin (as lab/run-from-zero.sh); never in argv or a log
-#   --from-stage N   passed to from-zero.sh (the run is "partial", not evidence)
-#   --to-stage N     stop after stage N (1-8): the guest stages after N are replaced, through
-#                    from-zero.sh's TLANIA_FZ_STAGES seam, by a stop that runs nothing; the guest
-#                    then records run.status "partial (to-stage N)" and drops the stop's timing
-#                    row. For proving the path (e.g. --to-stage 2: preflight + bootstrap); not
-#                    evidence
-#   --dry-run        print the plan and exit 0: no clone, no QEMU, no SSH
+#   --tag TAG        etiqueta rc que se compila (tlania-0.1.0-alpha.3-rc1)
+#   --repo URL|DIR   de dónde se clona la etiqueta (se acepta un repositorio local para ejecuciones en seco)
+#   --out DIR        resultados (por omisión $TLANIA_LAB/from-zero-qemu/<marca UTC>-TAG)
+#   --token-stdin    lee UNA línea de stdin: un token de GitHub de solo lectura para los repositorios
+#                    privados, usado para el clon aquí y entregado al invitado como la primera
+#                    línea del stdin de SSH (como lab/run-from-zero.sh); nunca en argv ni en un registro
+#   --from-stage N   se pasa a from-zero.sh (la ejecución es "partial", no es evidencia)
+#   --to-stage N     se detiene tras la etapa N (1-8): las etapas del invitado posteriores a N se reemplazan, mediante
+#                    la costura TLANIA_FZ_STAGES de from-zero.sh, por una parada que no ejecuta nada; el invitado
+#                    entonces registra run.status "partial (to-stage N)" y descarta la fila de tiempos
+#                    de la parada. Para comprobar la ruta (p. ej. --to-stage 2: preflight + bootstrap); no es
+#                    evidencia
+#   --dry-run        imprime el plan y sale con 0: sin clon, sin QEMU, sin SSH
 #
-# Output: DIR/run-timings.tsv ("step<TAB>seconds"), DIR/run-from-zero.log, the guest results
-# (from-zero.log, timings.tsv, run.status, ...). Exit 0 every step passed, 1 a step failed
-# (named), 2 usage. TLANIA_FZ_QEMU_BUILDER replaces lab/qemu-builder.sh (test seam).
+# Salida: DIR/run-timings.tsv ("step<TAB>seconds"), DIR/run-from-zero.log, los resultados del invitado
+# (from-zero.log, timings.tsv, run.status, ...). Sale con 0 cuando cada paso pasó, 1 cuando un paso falló
+# (nombrado), 2 uso incorrecto. TLANIA_FZ_QEMU_BUILDER reemplaza a lab/qemu-builder.sh (costura de prueba).
 set +x
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -121,8 +121,8 @@ step_clone() {
 # shellcheck disable=SC2317  # called indirectly: "step_$s" in the step loop
 step_rollback() { bash "$BUILDER" revert && bash "$BUILDER" start; }
 
-# The guest program (not secret) travels base64-encoded in the ssh argument; the ssh stdin is
-# the token line (empty without --token-stdin) followed by the tar stream of the clone.
+# El programa del invitado (no secreto) viaja codificado en base64 en el argumento de ssh; el stdin de ssh es
+# la línea del token (vacía sin --token-stdin) seguida del flujo tar del clon.
 # shellcheck disable=SC2317  # called indirectly: "step_$s" in the step loop
 step_guest() {
     local payload
@@ -204,7 +204,7 @@ for s in "${steps[@]}"; do
     printf '%s\t%s\n' "$s" $(($(date +%s) - t0)) >> "$out/run-timings.tsv"
     if [ "$rc" -ne 0 ]; then
         echo "run-from-zero-qemu: FAILED at step $s (rc=$rc); logs kept in $out"
-        # what the guest produced up to the failure is still worth keeping
+        # lo que el invitado produjo hasta el fallo aún vale la pena conservarlo
         [ "$s" != guest ] || step_results || true
         [ "$started" = 0 ] || [ "$s" = stop ] || step_stop || true
         break

@@ -3,41 +3,41 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# from-zero.sh: the whole Tlania release built from zero on the disposable builder VM
-# (T19.1b, S15, A5: clean Debian -> packages from git -> signed repository -> ISO).
+# from-zero.sh: toda la versión de Tlania compilada desde cero en la VM constructora desechable
+# (Debian limpio -> paquetes desde git -> repositorio firmado -> ISO).
 #
 #   lab/from-zero.sh [--dry-run] [--from-stage N|NAME] [--work DIR] [--tag TAG]
 #
-# Runs as root inside the builder (VMID 220 reverted to its snapshot "clean"), from a clone of
-# tlania-distro at the rc tag made by lab/run-from-zero.sh, which is the only input besides the
-# Debian mirrors, GitHub and the pinned upstream hosts (lab/egress-allow.txt). Stages, in
-# order (lab/lib/from-zero-stages.sh):
-#   1 preflight  Debian 13, empty work tree, free disk, NTP clock, CPU levels, DNS capture
-#   2 bootstrap  build tools from Debian only (TOOLCHAIN of lab/bootstrap-builder.sh); build-env.txt
-#   3 clone      the other repositories of lab/rc-commits.tsv at the rc tag; sources.tsv must
-#                equal lab/rc-commits.tsv
-#   4 fetch      upstream tarballs (sources/get-orig.sh, pinned SHA-256) and the Debian netinst
-#                (SHA512SUMS signed by the pinned Debian CD key)
-#   5 build      .github/ci/deb13.sh of every repository in dependency order (tlania-asterisk,
-#                tlania-release, tlania-framework, then repo/components.list); lintian errors stop
-#   6 repo       lab-only signing key (RAM, 14 days); repo/collect.sh + repo/publish.sh ->
-#                tlania-13-testing; apt-get update in a clean trixie chroot trusting only it
-#   7 seam       apt-get install tlania from that repository in a clean chroot
-#   8 iso        iso/build-iso.sh --lab-key (the stage 6 lab keyring) against the stage 6 tree:
-#                LAB ONLY ISO, SHA256SUMS, packages.tsv, LAB-ONLY.txt
-#   9 report     DNS names queried; any name outside lab/egress-allow.txt fails the run
+# Se ejecuta como root dentro del constructor (VMID 220 revertido a su snapshot "clean"), desde un clon de
+# tlania-distro en la etiqueta rc hecho por lab/run-from-zero.sh, que es la única entrada además de los
+# espejos de Debian, GitHub y los hosts upstream fijados (lab/egress-allow.txt). Etapas, en
+# orden (lab/lib/from-zero-stages.sh):
+#   1 preflight  Debian 13, árbol de trabajo vacío, disco libre, reloj NTP, niveles de CPU, captura de DNS
+#   2 bootstrap  herramientas de compilación solo de Debian (TOOLCHAIN de lab/bootstrap-builder.sh); build-env.txt
+#   3 clone      los demás repositorios de lab/rc-commits.tsv en la etiqueta rc; sources.tsv debe
+#                ser igual a lab/rc-commits.tsv
+#   4 fetch      tarballs upstream (sources/get-orig.sh, SHA-256 fijado) y la netinst de Debian
+#                (SHA512SUMS firmado por la llave fijada de Debian CD)
+#   5 build      .github/ci/deb13.sh de cada repositorio en orden de dependencias (tlania-asterisk,
+#                tlania-release, tlania-framework, luego repo/components.list); los errores de lintian detienen
+#   6 repo       llave de firma solo de laboratorio (RAM, 14 días); repo/collect.sh + repo/publish.sh ->
+#                tlania-13-testing; apt-get update en un chroot trixie limpio que confía solo en ella
+#   7 seam       apt-get install tlania desde ese repositorio en un chroot limpio
+#   8 iso        iso/build-iso.sh --lab-key (el llavero de laboratorio de la etapa 6) contra el árbol de la etapa 6:
+#                ISO LAB ONLY, SHA256SUMS, packages.tsv, LAB-ONLY.txt
+#   9 report     nombres DNS consultados; cualquier nombre fuera de lab/egress-allow.txt hace fallar la ejecución
 #
-#   --dry-run          print the stages that would run, in order, and exit 0; runs nothing
-#   --from-stage N     start at stage N (number or name), for debugging: the run is marked
-#                      "partial" in run.status and is not evidence
-#   --work DIR         work tree (default $TLANIA_FZ_WORK or /srv/tlania-from-zero); the
-#                      tlania-distro clone is DIR/src/tlania-distro, results go to DIR/run
-#   --tag TAG          rc tag (default: the tag of the tlania-distro clone's HEAD)
+#   --dry-run          imprime las etapas que se ejecutarían, en orden, y sale con 0; no ejecuta nada
+#   --from-stage N     inicia en la etapa N (número o nombre), para depuración: la ejecución se marca
+#                      "partial" en run.status y no es evidencia
+#   --work DIR         árbol de trabajo (por omisión $TLANIA_FZ_WORK o /srv/tlania-from-zero); el
+#                      clon de tlania-distro es DIR/src/tlania-distro, los resultados van a DIR/run
+#   --tag TAG          etiqueta rc (por omisión: la etiqueta del HEAD del clon de tlania-distro)
 #
-# Results (DIR/run, kept on failure): from-zero.log, timings.tsv ("stage<TAB>seconds" after a
-# header line), run.status (complete | partial | failed <N> <name>), sources.tsv,
+# Resultados (DIR/run, se conservan ante un fallo): from-zero.log, timings.tsv ("stage<TAB>seconds" tras una
+# línea de encabezado), run.status (complete | partial | failed <N> <name>), sources.tsv,
 # build-env.txt, cpu-levels.txt, build/, iso/, dns-names.txt.
-# Exit: 0 every stage passed; 1 a stage failed (the message names it); 2 usage.
+# Salida: 0 cada etapa pasó; 1 una etapa falló (el mensaje la nombra); 2 uso incorrecto.
 set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 STAGES=(preflight bootstrap clone fetch build repo seam iso report)
@@ -92,7 +92,7 @@ fi
 FZ_TAG=$tag
 export FZ_WORK FZ_SRC FZ_RUN FZ_DISTRO FZ_GIT_BASE FZ_TAG
 
-# Test seam: lab/tests point this at fake stages; the real run uses lab/lib/from-zero-stages.sh.
+# Costura de prueba: lab/tests apuntan esto a etapas falsas; la ejecución real usa lab/lib/from-zero-stages.sh.
 # shellcheck source=lab/lib/from-zero-stages.sh
 . "${TLANIA_FZ_STAGES:-$here/lib/from-zero-stages.sh}"
 
@@ -101,14 +101,14 @@ log=$FZ_RUN/from-zero.log
 timings=$FZ_RUN/timings.tsv
 exec > >(tee -a "$log") 2>&1
 tee_pid=$!
-# finish RC: let tee write the last lines before the exit
+# finish RC: deja que tee escriba las últimas líneas antes de salir
 finish() { exec 1>&- 2>&-; wait "$tee_pid" 2>/dev/null; exit "$1"; }
 [ -s "$timings" ] || printf 'stage\tseconds\n' > "$timings"
 echo "running" > "$FZ_RUN/run.status"
 echo "from-zero: $FZ_TAG, stages $start-${#STAGES[@]}, work $FZ_WORK, $(date -u +%FT%TZ)"
 [ "$run_state" = complete ] || echo "from-zero: run status partial (--from-stage $start): debugging, not evidence"
 
-# A failed run keeps its logs; the DNS capture is stopped so its file is complete.
+# Una ejecución fallida conserva sus registros; la captura de DNS se detiene para que su archivo esté completo.
 stop_capture() {
     if [ -s "$FZ_RUN/tcpdump.pid" ]; then
         kill "$(cat "$FZ_RUN/tcpdump.pid")" 2>/dev/null || true
