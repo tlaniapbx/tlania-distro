@@ -3,15 +3,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# iso_layout_test.sh ISO NETINST [--lab-key KEYRING]: layout of the Tlania install ISO against
-# the netinst it was remastered from (T17.1c). No root: everything is read with xorriso. Needs xorriso, gpg,
-# gpgv, md5sum, sha256sum, tar, gzip and about twice the ISO size free under $TMPDIR.
-# Also the gate at the end of iso/build-iso.sh. The plain netinst must FAIL it.
+# iso_layout_test.sh ISO NETINST [--lab-key KEYRING]: estructura de la ISO de instalación de Tlania frente a
+# la netinst de la que se remasterizó. Sin root: todo se lee con xorriso. Necesita xorriso, gpg,
+# gpgv, md5sum, sha256sum, tar, gzip y aproximadamente el doble del tamaño de la ISO libre en $TMPDIR.
+# También es la compuerta al final de iso/build-iso.sh. La netinst simple debe FALLARLA.
 #
-# Without --lab-key: a release ISO (volume TLANIA-0-1-ALPHA-AMD64, the pinned Tlania keyring, no
-# /LAB-ONLY.txt). With --lab-key KEYRING (build-iso.sh --lab-key, T19.1b): a lab ISO (volume
-# TLANIA-LAB-ONLY-AMD64, /LAB-ONLY.txt naming the key, KEYRING on the disc); a keyring that is
-# not a lab key (lab_key_load) is refused before the ISO is read.
+# Sin --lab-key: una ISO de versión (volumen TLANIA-0-1-ALPHA-AMD64, el llavero fijado de Tlania, sin
+# /LAB-ONLY.txt). Con --lab-key KEYRING (build-iso.sh --lab-key): una ISO de laboratorio (volumen
+# TLANIA-LAB-ONLY-AMD64, /LAB-ONLY.txt que nombra la llave, KEYRING en el disco); un llavero que
+# no es una llave de laboratorio (lab_key_load) se rechaza antes de leer la ISO.
 #
 #   bash iso/tests/iso_layout_test.sh tlania-0.1.0-alpha.3-amd64.iso debian-13.8.0-amd64-netinst.iso
 set -u
@@ -23,7 +23,7 @@ usage() { echo "usage: iso_layout_test.sh ISO NETINST [--lab-key KEYRING]" >&2; 
 iso=$1 net=$2 lab_key=${4:-}
 want_fpr=$TLANIA_KEY_FPR want_label=TLANIA-0-1-ALPHA-AMD64
 if [ -n "$lab_key" ]; then
-    lab_key_load "$lab_key"   # dies (exit 1) on a keyring that is not a lab key
+    lab_key_load "$lab_key"   # termina con exit 1 con un llavero que no es de laboratorio
     want_fpr=$LAB_KEY_FPR want_label=$LAB_VOLID
 fi
 pass=0 failed=0
@@ -37,7 +37,7 @@ xorriso -osirrox on -indev "$iso" -extract / "$T/iso" >/dev/null 2>&1 || { echo 
 xorriso -osirrox on -indev "$net" -extract / "$T/net" >/dev/null 2>&1 || { echo "cannot read $net"; exit 1; }
 chmod -R u+w "$T"
 
-# --- boot chain byte-identical (Secure Boot is kept only if shim/GRUB/kernel are untouched)
+# --- cadena de arranque idéntica byte a byte (Secure Boot se conserva solo si shim/GRUB/kernel no se tocan)
 same() { [ -f "$T/iso/$1" ] && [ "$(sha256sum < "$T/iso/$1")" = "$(sha256sum < "$T/net/$1")" ]; }
 n=0
 while IFS= read -r f; do
@@ -46,33 +46,33 @@ while IFS= read -r f; do
 done < <(cd "$T/net" && { find EFI -type f; echo boot/grub/efi.img; find . -name 'vmlinuz*' -printf '%P\n'; } | sort)
 [ "$n" -ge 4 ] || bad "boot chain files found in the netinst ($n)"
 
-# --- only the menus and md5sum.txt of the netinst's files differ (isolinux.bin and boot.cat
-#     are rewritten by xorriso's boot-image replay: boot info table, catalog)
+# --- solo los menús y md5sum.txt de los archivos de la netinst difieren (isolinux.bin y boot.cat
+#     los reescribe la reproducción de imagen de arranque de xorriso: boot info table, catálogo)
 changed=$(cd "$T/net" && find . -type f ! -path ./isolinux/isolinux.bin ! -path ./isolinux/boot.cat -printf '%P\n' |
     while IFS= read -r f; do cmp -s "$f" "$T/iso/$f" || echo "$f"; done | sort | tr '\n' ' ')
 check "netinst files changed = menus + md5sum.txt only (got: $changed)" \
     test "$changed" = "boot/grub/grub.cfg isolinux/isolinux.cfg md5sum.txt "
 check "/.disk/info untouched" same .disk/info
 
-# --- added files
+# --- archivos agregados
 for f in tlania/tlania-pool.tar tlania/debian-pool.tar tlania/tlania-archive-keyring.pgp \
          tlania/preseed.gz tlania/stage2.cfg LICENSE NOTICE SOURCES.md packages.tsv netinst-packages.tsv; do
     check "added: /$f" test -s "$T/iso/$f"
 done
-# /netinst-packages.tsv (FX-91) = the binary packages of this netinst's own indexes
+# /netinst-packages.tsv = los paquetes binarios de los índices propios de esta netinst
 mapfile -t nidx < <(netinst_indexes "$T/net")
-# shellcheck disable=SC2016 # the sh -c body expands its own positional parameters
+# shellcheck disable=SC2016 # el cuerpo de sh -c expande sus propios parámetros posicionales
 check "netinst-packages.tsv = the netinst's binary Packages indexes (${#nidx[@]} indexes)" \
     sh -c '[ "$1" -gt 0 ] && [ "$(grep -v "^#" "$2")" = "$3" ]' _ "${#nidx[@]}" "$T/iso/netinst-packages.tsv" \
     "$(packages_rows "${nidx[@]}" 2>/dev/null)"
 check "netinst-packages.tsv names the netinst $(basename "$net")" \
     grep -q "^# netinst: $(basename "$net") sha512 " "$T/iso/netinst-packages.tsv"
 
-# --- volume label
+# --- etiqueta de volumen
 label=$(xorriso -indev "$iso" -pvd_info 2>/dev/null | sed -n "s/^Volume Id *: *//p")
 check "volume label $want_label (got '$label')" test "$label" = "$want_label"
 
-# --- lab marker: only on a lab ISO, naming the lab key
+# --- marca de laboratorio: solo en una ISO de laboratorio, nombrando la llave de laboratorio
 if [ -n "$lab_key" ]; then
     check "lab ISO: /LAB-ONLY.txt says LAB ONLY, not for distribution" \
         grep -q 'LAB ONLY - NOT FOR DISTRIBUTION' "$T/iso/LAB-ONLY.txt"
@@ -85,7 +85,7 @@ else
     check "release ISO: no /LAB-ONLY.txt" test ! -e "$T/iso/LAB-ONLY.txt"
 fi
 
-# --- menus: three titles, text install first and default, preseed on every install entry
+# --- menús: tres títulos, la instalación en texto primero y por omisión, preseed en cada entrada de instalación
 g=$T/iso/boot/grub/grub.cfg i=$T/iso/isolinux/isolinux.cfg
 titles=$(sed -n "s/^menuentry [^']*'\([^']*\)'.*/\1/p" "$g" 2>/dev/null | tr '\n' '|')
 check "GRUB titles = Install / graphical / Rescue (got '$titles')" test "$titles" = \
@@ -102,11 +102,11 @@ check "isolinux default = the text install" \
 check "isolinux install entries carry the preseed initrd and preseed/file (2 of 2)" \
     test "$(grep -c 'initrd=/install.amd/\(gtk/\)\{0,1\}initrd.gz,/tlania/preseed.gz preseed/file=/cdrom/tlania/stage2.cfg' "$i" 2>/dev/null)" = 2
 
-# --- md5sum.txt clean over the final tree
+# --- md5sum.txt limpio sobre el árbol final
 check "md5sum -c md5sum.txt clean" sh -c "cd '$T/iso' && md5sum --quiet -c md5sum.txt >/dev/null 2>&1"
 check "md5sum.txt covers the added files" grep -q '  ./tlania/tlania-pool.tar$' "$T/iso/md5sum.txt"
 
-# --- the preseed initrd holds the preseed and the hooks
+# --- el initrd del preseed contiene el preseed y los hooks
 mkdir -p "$T/initrd"
 (cd "$T/initrd" && gzip -dc "$T/iso/tlania/preseed.gz" 2>/dev/null | python3 -I -c '
 import sys
@@ -126,7 +126,7 @@ for f in preseed.cfg debconf-product.cfg tlania-di/early.sh tlania-di/55tlania-p
     check "preseed initrd: /$f" test -s "$T/initrd/$f"
 done
 
-# --- pools: both distributions signed by the pinned Tlania key, nothing secret on the disc
+# --- pools: ambas distribuciones firmadas con la llave fijada de Tlania, nada secreto en el disco
 kr=$T/iso/tlania/tlania-archive-keyring.pgp
 check "keyring on the disc is $([ -n "$lab_key" ] && echo "the lab key" || echo "the pinned Tlania key") $want_fpr" \
     test "$(primary_fpr "$kr" 2>/dev/null)" = "$want_fpr"

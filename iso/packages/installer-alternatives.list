@@ -1,5 +1,5 @@
-# installer-alternatives.list (T17.1b): packages d-i installs on some machines only and that
-# conflict with installer-extras.list; each line is resolved on its own (base system + that
-# package) and its closure added to the pool.
-# BIOS boot loader (conflicts with grub-efi-amd64)
+# installer-alternatives.list: paquetes que d-i instala solo en algunas máquinas y que
+# entran en conflicto con installer-extras.list; cada línea se resuelve por separado (sistema base + ese
+# paquete) y su cerradura se agrega al pool.
+# cargador de arranque BIOS (entra en conflicto con grub-efi-amd64)
 grub-pc
