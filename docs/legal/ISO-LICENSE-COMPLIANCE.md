@@ -74,7 +74,7 @@ No queda ningún componente de Tlania que no sea redistribuible: `LEGAL.md:96-11
 | 6 | El SBOM declara todas las licencias como `NOASSERTION`; no se produce un inventario de licencias por paquete de la clausura de Debian | `iso/sbom.sh:74-76` |
 | 7 | La conservación de `/usr/share/doc/*/copyright` se supone, no se prueba | no hay prueba en `iso/tests/` |
 | 8 | `packages.tsv` / `SOURCES.md` / SPDX de una publicación son artefactos construidos que no se guardan en el repositorio; esta auditoría no pudo enumerar paquetes reales | `iso/deb13/packages.tsv` es una prueba exploratoria |
-| 9 | `SOURCES.md` y `LEGAL.md` están solo en español; existe un resumen en inglés en `LEGAL.md` | `LEGAL.md:3-30` |
+| 9 | `SOURCES.md` y `LEGAL.md` están solo en español | `LEGAL.md` |
 | 10 | Contradicciones de licencia (clase M) heredadas de la auditoría inicial de cabeceras: packetbl, sounds-es-mx, tlaniaPBX core/callforward, varios README | registro de incidentes de la auditoría de licencias |
 | 11 | Los derechos sobre la voz de ElevenLabs los afirma solo el titular; no hay evidencia contractual en el repositorio | `tlania-sounds-es-mx/debian/copyright` |
 
