@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in fixtures and greps
-# lab_key_test.sh: the lab mode of iso/build-iso.sh (--lab-key KEYRING, T19.1b stage 8) and the
-# release pins it must leave alone. No network, no root, no docker: throwaway OpenPGP keys made
-# in a scratch GNUPGHOME. Needs bash, gpg, gpgv, sha512sum.
+# shellcheck disable=SC2015,SC2016  # ok/bad siempre devuelven 0; $ literal en fixtures y greps
+# lab_key_test.sh: el modo laboratorio de iso/build-iso.sh (--lab-key KEYRING, etapa 8) y los
+# pines de versión que debe dejar intactos. Sin red, sin root, sin docker: llaves OpenPGP desechables creadas
+# en un GNUPGHOME temporal. Necesita bash, gpg, gpgv, sha512sum.
 #   bash iso/tests/lab_key_test.sh
-# 1. lab_key_load (iso/lib/iso-build.sh): a key shaped like the one stage 6 makes (uid with
-#    "LAB ONLY" and an address in .invalid, expiry within 31 days, one signing subkey) is
-#    accepted and its fingerprints returned; a release-looking uid, a .invalid-less address, a
-#    second uid without the marker, no expiry, a long expiry, no signing subkey and two keys in
-#    one keyring are each refused.
-# 2. lab_iso_name / lab_marker_text: the ISO file name and the /LAB-ONLY.txt marker.
-# 3. build-iso.sh without --lab-key: the pinned subkey and archive fingerprint are enforced
-#    exactly as before (a throwaway key cannot sign; an environment variable does not switch the
-#    lab mode on). With --lab-key: the lab subkey signs, the pinned Debian CD key is still
-#    enforced, a non-lab keyring and GITHUB_ACTIONS=true are refused before anything is signed.
+# 1. lab_key_load (iso/lib/iso-build.sh): una llave con la forma de la que crea la etapa 6 (uid con
+#    "LAB ONLY" y una dirección en .invalid, caducidad dentro de 31 días, una subllave de firma) se
+#    acepta y se devuelven sus huellas; un uid con aspecto de versión, una dirección sin .invalid, un
+#    segundo uid sin la marca, sin caducidad, una caducidad larga, sin subllave de firma y dos llaves en
+#    un mismo llavero se rechazan cada uno.
+# 2. lab_iso_name / lab_marker_text: el nombre de archivo de la ISO y la marca /LAB-ONLY.txt.
+# 3. build-iso.sh sin --lab-key: la subllave fijada y la huella del archivo se exigen
+#    exactamente como antes (una llave desechable no puede firmar; una variable de entorno no activa el
+#    modo laboratorio). Con --lab-key: firma la subllave de laboratorio, la llave fijada de Debian CD sigue
+#    exigiéndose, y un llavero que no es de laboratorio y GITHUB_ACTIONS=true se rechazan antes de firmar nada.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -34,7 +34,7 @@ PW=lab-test-passphrase
 g=(gpg --batch --quiet --pinentry-mode loopback --passphrase "$PW")
 fpr_of() { gpg --batch --with-colons --list-keys "$1" 2>/dev/null | awk -F: '$1 == "fpr" {print $10; exit}'; }
 sub_of() { gpg --batch --with-colons --list-keys "$1" 2>/dev/null | awk -F: '$1 == "sub" && $12 ~ /s/ {s = 1; next} s && $1 == "fpr" {print $10; exit}'; }
-# mkkey NAME UID EXPIRY [nosub]: a cert-only primary (+ a signing subkey) exported to $W/NAME.pgp
+# mkkey NAME UID EXPIRY [nosub]: una primaria solo de certificación (+ una subllave de firma) exportada a $W/NAME.pgp
 mkkey() {
     "${g[@]}" --quick-gen-key "$2" ed25519 cert "$3" 2>/dev/null
     local f
@@ -56,9 +56,9 @@ mkkey twouid 'Tlania LAB ONLY two uids <two@tlania.invalid>' 14d
 gpg --batch --export "$(fpr_of '=Tlania LAB ONLY two uids <two@tlania.invalid>')" > "$W/twouid.pgp"
 cat "$W/lab.pgp" "$W/long.pgp" > "$W/twokeys.pgp"
 mkkey mixed 'LAB ONLY <archive@tlania.example> <x@y.invalid>' 14d
-# Stand-in release key (its fingerprints play the pins below): a LAB ONLY key that binds the
-# release key material as its subkey, at the release key's creation time, carries the very same
-# subkey fingerprint (gpg --expert --edit-key addkey 13 KEYGRIP + --faked-system-time).
+# Llave de versión de sustitución (sus huellas hacen de pines abajo): una llave LAB ONLY que enlaza el
+# material de la llave de versión como subllave, a la hora de creación de la llave de versión, lleva la misma
+# huella de subllave (gpg --expert --edit-key addkey 13 KEYGRIP + --faked-system-time).
 mkkey standin 'Stand-in release <archive@tlania.example>' 14d
 SI=$(fpr_of '=Stand-in release <archive@tlania.example>') SISUB=$(sub_of '=Stand-in release <archive@tlania.example>')
 cols=$(gpg --batch --with-colons --with-keygrip --list-keys "$SI")
@@ -66,19 +66,19 @@ si_grip=$(printf '%s\n' "$cols" | awk -F: '$1 == "pub" {p = 1; next} p && $1 == 
 si_ts=$(printf '%s\n' "$cols" | awk -F: '$1 == "pub" {print $6; exit}')
 sub_grip=$(printf '%s\n' "$cols" | awk -F: '$1 == "sub" {p = 1; next} p && $1 == "grp" {print $10; exit}')
 sub_ts=$(printf '%s\n' "$cols" | awk -F: '$1 == "sub" {print $6; exit}')
-bind() { # bind NAME UID GRIP [TS]: LAB ONLY primary, GRIP bound as signing subkey at TS (no TS: now)
+bind() { # bind NAME UID GRIP [TS]: primaria LAB ONLY, GRIP enlazado como subllave de firma en TS (sin TS: ahora)
     local f ft=()
     [ -z "${4:-}" ] || ft=(--faked-system-time "$4!")
     "${g[@]}" --faked-system-time "$((${4:-$(date +%s)} - 60))!" --quick-gen-key "$2" ed25519 cert 14d 2>/dev/null
     f=$(fpr_of "=$2")
-    # --quick-add-key does not take a keygrip for ed25519: the --expert addkey menu does
-    # (13 = existing key; C locale so "Q" ends the capability menu)
+    # --quick-add-key no acepta un keygrip para ed25519: el menú addkey de --expert sí
+    # (13 = llave existente; locale C para que "Q" termine el menú de capacidades)
     printf 'addkey\n13\n%s\nQ\n14d\nsave\n' "$3" | LC_ALL=C LANGUAGE=C "${g[@]}" --expert \
         "${ft[@]}" --command-fd 0 --edit-key "$f" >/dev/null 2>&1
     gpg --batch --export "$f" > "$W/$1.pgp"
 }
 bind sharesub 'Evil LAB ONLY shared subkey <evil@x.invalid>' "$sub_grip" "$sub_ts"
-# the same release subkey material bound now (no faked time): new fingerprint, same keygrip
+# el mismo material de subllave de versión enlazado ahora (sin hora simulada): huella nueva, mismo keygrip
 bind newts 'Evil LAB ONLY new timestamp <evil3@x.invalid>' "$sub_grip"
 bind pinprim 'Evil LAB ONLY pinned primary <evil2@x.invalid>' "$si_grip" "$si_ts"
 gpg --batch --armor --export "$LAB" > "$W/lab.asc"
@@ -87,8 +87,8 @@ gpg --batch --armor --export "$LAB" > "$W/lab.asc"
 # shellcheck source=iso/lib/iso-build.sh
 . "$d/iso/lib/iso-build.sh"
 load() { (lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1; }
-# with the stand-in fingerprints as the pins (the real ones cannot be reproduced in a test)
-# and the stand-in public keyring as the release keyring the keygrips come from
+# con las huellas de sustitución como pines (las reales no se pueden reproducir en una prueba)
+# y el llavero público de sustitución como el llavero de versión del que provienen los keygrips
 load_si() {
     (TLANIA_KEY_FPR=$SI TLANIA_SUBKEY=$SISUB TLANIA_RELEASE_KEYRING=$W/standin.pgp
      lab_key_load "$1" && echo "$LAB_KEY_FPR $LAB_SUBKEY_FPR") 2>&1
@@ -114,14 +114,14 @@ o=$(load_si "$W/newts.pgp")
 printf '%s\n' "$o" | grep -q "holds release key material (keygrip $sub_grip)" &&
     ok "newts: release key material under a new fingerprint refused by keygrip" ||
     bad "newts: refused by keygrip (got: $o)"
-# fail closed: a release keyring that is not the pinned key refuses every lab key
+# falla cerrado: un llavero de versión que no es la llave fijada rechaza toda llave de laboratorio
 o=$( (TLANIA_KEY_FPR=$SI TLANIA_SUBKEY=$SISUB TLANIA_RELEASE_KEYRING=$W/release.pgp; lab_key_load "$W/lab.pgp") 2>&1)
 printf '%s\n' "$o" | grep -q 'does not hold the pinned' && ok "a release keyring that is not the pinned key: every lab key refused" ||
     bad "release keyring mismatch fails closed (got: $o)"
 o=$( (TLANIA_RELEASE_KEYRING=$W/nonexistent.pgp; lab_key_load "$W/lab.pgp") 2>&1)
 printf '%s\n' "$o" | grep -q 'release keyring missing' && ok "a missing release keyring: every lab key refused" ||
     bad "missing release keyring fails closed (got: $o)"
-# the shipped release keyring is the pinned public key (primary + subkey)
+# el llavero de versión incluido es la llave pública fijada (primaria + subllave)
 rk=$(gpg --batch --with-colons --show-keys "$d/iso/lib/tlania-archive-keyring.pgp" 2>/dev/null)
 printf '%s\n' "$rk" | grep -q '^fpr:*:A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A:' &&
     printf '%s\n' "$rk" | grep -q '^fpr:*:F612214267D887A14FCB03FA8FB57350DD0CF4F7:' &&
@@ -150,7 +150,7 @@ refused twokeys 'exactly one'
 refused mixed 'exactly one address'
 o=$(load "$W/missing.pgp") && bad "missing keyring refused" || ok "missing keyring refused"
 
-# --- 2. names and marker
+# --- 2. nombres y marca
 check "lab ISO name" test "$(lab_iso_name tlania-0.1.0-alpha.3-amd64.iso)" = tlania-0.1.0-alpha.3-lab-only-amd64.iso
 check "lab volume id differs from the release one and fits 32 chars" \
     test "$LAB_VOLID" != TLANIA-0-1-ALPHA-AMD64 -a "${#LAB_VOLID}" -le 32
@@ -160,7 +160,7 @@ check "marker: LAB ONLY, not for distribution, both fingerprints" sh -c '
     printf "%s\n" "$1" | grep -q "LAB ONLY" && printf "%s\n" "$1" | grep -qi "not for distribution" &&
     printf "%s\n" "$1" | grep -q "$2" && printf "%s\n" "$1" | grep -q "$3"' _ "$m" "$LAB" "$LABSUB"
 
-# --- 3. build-iso.sh: pins without --lab-key, lab subkey with it
+# --- 3. build-iso.sh: pines sin --lab-key, subllave de laboratorio con ella
 check "the release subkey pin is unchanged (iso-build.sh, shared with the layout gate)" \
     grep -qx 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$d/iso/lib/iso-build.sh"
 check "build-iso.sh never reassigns a pin" \
@@ -170,7 +170,7 @@ check "the archive key pin is unchanged in iso-build.sh" \
 mkdir -m 700 "$W/keys"
 "${g[@]}" --armor --export-secret-subkeys "$LABSUB!" > "$W/keys/tlania-signing-subkey-secret.asc" 2>/dev/null
 printf '%s\n' "$PW" > "$W/keys/passphrase.txt"
-# netinst fixture signed by a throwaway "CD" key: the real Debian CD pin must still refuse it
+# fixture de netinst firmada con una llave "CD" desechable: el pin real de Debian CD debe seguir rechazándola
 "${g[@]}" --quick-gen-key 'Test CD key <cd@example.invalid>' ed25519 sign never 2>/dev/null
 gpg --batch --export "$(fpr_of '=Test CD key <cd@example.invalid>')" > "$W/cd.gpg"
 mkdir -p "$W/net" "$W/repo"
@@ -179,13 +179,13 @@ head -c 4096 /dev/urandom > "$W/net/$iso"
 echo "$(sha512sum < "$W/net/$iso" | cut -d' ' -f1)  $iso" > "$W/net/SHA512SUMS"
 "${g[@]}" --yes --local-user "$(fpr_of '=Test CD key <cd@example.invalid>')" --detach-sign \
     -o "$W/net/SHA512SUMS.sign" "$W/net/SHA512SUMS" 2>/dev/null
-b() { # b NAME [args...]: build-iso.sh --stage iso on the fixtures, log in $W/NAME.log
+b() { # b NAME [args...]: build-iso.sh --stage iso sobre los fixtures, registro en $W/NAME.log
     local n=$1; shift
     bash "$d/iso/build-iso.sh" --no-container --stage iso --repo "$W/repo" --out "$W/out-$n" \
         --keys "$W/keys" --netinst "$W/net/$iso" --cd-keyring "$W/cd.gpg" "$@" > "$W/$n.log" 2>&1
 }
-# a release build needs --snapshot (FX-95, iso/tests/snapshot_test.sh); lab builds run without it
-SNAP=(--snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$d/iso/lib/iso-build.sh")")  # the rc pin
+# una compilación de versión necesita --snapshot (iso/tests/snapshot_test.sh); las de laboratorio corren sin él
+SNAP=(--snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$d/iso/lib/iso-build.sh")")  # el pin de la rc
 b pinned "${SNAP[@]}" && bad "without --lab-key: a throwaway key cannot sign" ||
     { grep -q 'signing with subkey F612214267D887A14FCB03FA8FB57350DD0CF4F7 failed' "$W/pinned.log" &&
         ok "without --lab-key: the pinned release subkey is required (a throwaway key cannot sign)" ||
@@ -223,7 +223,7 @@ b emptylab --lab-key '' && bad "--lab-key '' refused" ||
     { grep -q 'an empty value is refused' "$W/emptylab.log" && ! grep -q 'F612214267D887A14FCB03FA8FB57350DD0CF4F7' "$W/emptylab.log" &&
         ok "--lab-key '' refused (no silent fall-back to the release mode)" ||
         { bad "--lab-key '' refused"; tail -3 "$W/emptylab.log"; }; }
-# lab outputs never share a name or a directory with release ones
+# las salidas de laboratorio nunca comparten nombre ni directorio con las de versión
 check "lab mode: build log is lab-only-build.log, no build.log" \
     test -s "$W/out-lab/lab-only-build.log" -a ! -e "$W/out-lab/build.log"
 for f in SHA256SUMS packages.tsv tlania-0.1.0-alpha.3-amd64.iso; do
@@ -240,7 +240,7 @@ for f in LAB-ONLY.txt lab-only-SHA256SUMS tlania-0.1.0-alpha.3-lab-only-amd64.is
         { bad "release mode: an --out holding the lab $f is refused"; tail -2 "$W/mixedrel.log"; }
 done
 
-# the layout gate takes the same keyring and refuses a non-lab one before reading the ISO
+# la compuerta de estructura recibe el mismo llavero y rechaza uno que no es de laboratorio antes de leer la ISO
 bash "$d/iso/tests/iso_layout_test.sh" "$W/none.iso" "$W/net/$iso" --lab-key "$W/release.pgp" > "$W/layout.log" 2>&1 &&
     bad "iso_layout_test.sh --lab-key refuses a non-lab keyring" ||
     { grep -q 'LAB ONLY' "$W/layout.log" && ok "iso_layout_test.sh --lab-key refuses a non-lab keyring" ||

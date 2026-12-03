@@ -1,10 +1,10 @@
 #!/bin/bash
-# sbom_test.sh: iso/sbom.sh writes an SPDX 2.3 JSON SBOM and iso/sources-list.sh writes SOURCES.md
-# from the ISO package list (T16.5). Needs bash, awk, sha256sum and python3 (JSON check only).
+# sbom_test.sh: iso/sbom.sh escribe un SBOM SPDX 2.3 en JSON e iso/sources-list.sh escribe SOURCES.md
+# a partir de la lista de paquetes de la ISO. Necesita bash, awk, sha256sum y python3 (solo verificación de JSON).
 #   bash iso/tests/sbom_test.sh
-# packages.tsv format (written by the ISO build, T17.1): one row per binary package,
-# tab-separated: name, version, origin (debian | debian-security | tlania), sha256 of the .deb,
-# source package, source version; lines starting with # are comments.
+# Formato de packages.tsv (lo escribe la compilación de la ISO): una fila por paquete binario,
+# separada por tabuladores: name, version, origin (debian | debian-security | tlania), sha256 del .deb,
+# paquete fuente, versión de la fuente; las líneas que comienzan con # son comentarios.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0

@@ -1,37 +1,37 @@
-# installer-extras.list (T17.1a): what debian-installer adds to the target on its own beyond
-# the base system, the tasksel tasks and the tlania metapackage. Read from the S-ISO install
-# logs (/var/log/installer/syslog of the BIOS and UEFI guests, 2026-11-21): queued by
-# base-installer, the kernel, the boot loader chain, LVM for the default recipe, locales and
-# keyboard of localechooser/console-setup, sudo for the user the answers medium creates.
-# The closure of iso/build-iso.sh resolves these together with the rest; a package that can
-# not be installed together with them goes to installer-alternatives.list.
+# installer-extras.list: lo que debian-installer agrega al sistema destino por su cuenta además del
+# sistema base, las tareas de tasksel y el metapaquete tlania. Se obtuvo de los registros de
+# instalación (/var/log/installer/syslog de los invitados BIOS y UEFI, 2026-11-21): puesto en cola por
+# base-installer, el kernel, la cadena del cargador de arranque, LVM para la receta por omisión, locales y
+# teclado de localechooser/console-setup, sudo para el usuario que crea el medio de respuestas.
+# La cerradura de iso/build-iso.sh los resuelve junto con el resto; un paquete que no
+# se puede instalar junto con ellos va a installer-alternatives.list.
 #
-# Firmware: the netinst already carries non-free-firmware (/firmware, loaded by d-i when it
-# detects the hardware). Microcode and guest agents ARE listed: the #1110957 handling removes
-# finish-install.d/08hw-detect, which installs them otherwise; iso/late/in-target.sh installs
-# the one that matches the machine from the on-disc pool.
+# Firmware: la netinst ya incluye non-free-firmware (/firmware, que carga d-i cuando
+# detecta el hardware). El microcódigo y los agentes de invitado SÍ se listan: el manejo del #1110957 elimina
+# finish-install.d/08hw-detect, que de otro modo los instala; iso/late/in-target.sh instala
+# el que corresponde a la máquina desde el pool del disco.
 
-# queued by base-installer
+# puesto en cola por base-installer
 e2fsprogs
 eject
 pciutils
 udev
-# kernel and boot loader (UEFI chain, Secure Boot)
+# kernel y cargador de arranque (cadena UEFI, Secure Boot)
 linux-image-amd64
 grub-efi-amd64
 grub-efi-amd64-signed
 shim-signed
 efibootmgr
 os-prober
-# default partitioning recipe (partman-auto/method lvm)
+# receta de particionado por omisión (partman-auto/method lvm)
 lvm2
 # localechooser, console-setup
 locales
 console-setup
 keyboard-configuration
-# user-setup (user in group sudo)
+# user-setup (usuario en el grupo sudo)
 sudo
-# replaced by in-target.sh for 08hw-detect (#1110957)
+# reemplazado por in-target.sh para 08hw-detect (#1110957)
 qemu-guest-agent
 open-vm-tools
 hyperv-daemons

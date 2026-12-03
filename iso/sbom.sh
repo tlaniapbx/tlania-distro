@@ -1,18 +1,18 @@
 #!/bin/bash
-# sbom.sh: SPDX 2.3 JSON SBOM of the ISO package list (T16.5).
+# sbom.sh: SBOM SPDX 2.3 en JSON de la lista de paquetes de la ISO.
 #
 #   sbom.sh <packages.tsv> [output.spdx.json]
 #
-# Default output: ./tlania-0.1.0-alpha.3-amd64.spdx.json (document name = TLANIA_ISO_NAME,
-# default tlania-0.1.0-alpha.3-amd64). packages.tsv (written by the ISO build, T17.1): one row per
-# binary package, tab-separated: name, version, origin (debian | debian-security | tlania),
-# sha256 of the .deb, source package, source version; lines starting with # are comments.
+# Salida por omisión: ./tlania-0.1.0-alpha.3-amd64.spdx.json (nombre del documento = TLANIA_ISO_NAME,
+# por omisión tlania-0.1.0-alpha.3-amd64). packages.tsv (lo escribe la compilación de la ISO): una fila por
+# paquete binario, separada por tabuladores: name, version, origin (debian | debian-security | tlania),
+# sha256 del .deb, paquete fuente, versión de la fuente; las líneas que comienzan con # son comentarios.
 #
-# trixie packages no SPDX generator or validator (only the Go library
-# golang-github-spdx-tools-golang-dev and python3-cyclonedx-lib, checked 2026-11-21), so this
-# script writes the JSON itself. Every field is checked against the Debian package-name and
-# version character sets first, so no value needs JSON escaping. Deterministic: with
-# SOURCE_DATE_EPOCH set, the same list gives the same bytes.
+# trixie no empaqueta ningún generador ni validador de SPDX (solo la biblioteca de Go
+# golang-github-spdx-tools-golang-dev y python3-cyclonedx-lib, verificado el 2026-11-21), por lo que este
+# script escribe el JSON por sí mismo. Cada campo se verifica primero contra los conjuntos de caracteres de nombre de paquete y
+# versión de Debian, de modo que ningún valor necesita escape JSON. Determinista: con
+# SOURCE_DATE_EPOCH definido, la misma lista produce los mismos bytes.
 set -euo pipefail
 die() { echo "sbom.sh: $*" >&2; exit 1; }
 [ $# -eq 1 ] || [ $# -eq 2 ] || die "usage: sbom.sh <packages.tsv> [output.spdx.json]"

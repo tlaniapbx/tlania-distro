@@ -3,33 +3,33 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# S-ISO spike (T13.3), extended for the production ISO of T17.1/T17.2: install/boot test of a
-# remastered ISO in LOCAL QEMU (throwaway guests under $SPIKE/vm, max 1.5G RAM, no network at
-# all, nothing touches the Proxmox lab). The automated install matrix of Phase 17 is
-# lab/qemu-iso-install.sh (T17.5); this driver stays the quick local check.
+# Prueba de concepto, extendida para la ISO de producción: prueba de instalación/arranque de una
+# ISO remasterizada en QEMU LOCAL (invitados desechables bajo $SPIKE/vm, máx. 1.5G de RAM, sin red
+# en absoluto, nada toca el laboratorio Proxmox). La matriz automatizada de instalación es
+# lab/qemu-iso-install.sh; este controlador sigue siendo la verificación local rápida.
 #
 #   iso/deb13/qemu-install-test.sh VARIANT MODE [ISO]
 #
 #   VARIANT: bios | uefi | sb        MODE: install | boot
 #
-# install: fresh qcow2, boots the ISO once (cdrom bootindex wins), d-i runs unattended
-#          offline; -no-reboot makes QEMU exit at the installer's final reboot/poweroff.
-#          Serial console captured to logs/<v>-install.log.
-# boot:    boots the installed disk with the ISO still attached; exits when the serial log
-#          shows the end marker.
-# Success markers are grepped from the serial log; exit 0 = pass.
+# install: qcow2 nuevo, arranca la ISO una vez (el bootindex del cdrom gana), d-i se ejecuta desatendido
+#          sin conexión; -no-reboot hace que QEMU termine en el reinicio/apagado final del instalador.
+#          Consola serial capturada en logs/<v>-install.log.
+# boot:    arranca el disco instalado con la ISO aún conectada; termina cuando el registro serial
+#          muestra la marca de fin.
+# Las marcas de éxito se buscan con grep en el registro serial; exit 0 = correcto.
 #
-# Environment:
-#   SPIKE    scratch root {vm,logs,work/ovmf} (default $TLANIA_LAB/d13/iso-spike)
-#   ANSWERS  answers medium (ISO 9660 labelled TLANIAANS) attached as a second CD-ROM; the
-#            production ISO installs unattended only with it (T17.2)
-#   INSTALL_MARKER  text the install must print on ttyS0 (the production ISO has no serial
-#            console in d-i: the answers medium's late.sh prints it); default: none, and the
-#            spike's "Failed to run preseeded command" check is used
-#   END_MARKER / OK_MARKER  boot mode: end line and success line
-#            (defaults "S-ISO VERIFY END" / "S-ISO VERIFY END rc=0")
-#   T        timeout in seconds (install 2400, boot 900)
-# A stalled guest leaves a screenshot logs/<v>-<mode>-stall.ppm (QEMU monitor screendump).
+# Entorno:
+#   SPIKE    raíz temporal {vm,logs,work/ovmf} (por omisión $TLANIA_LAB/d13/iso-spike)
+#   ANSWERS  medio de respuestas (ISO 9660 con etiqueta TLANIAANS) conectado como segundo CD-ROM; la
+#            ISO de producción instala de forma desatendida solo con él
+#   INSTALL_MARKER  texto que la instalación debe imprimir en ttyS0 (la ISO de producción no tiene consola
+#            serial en d-i: lo imprime el late.sh del medio de respuestas); por omisión: ninguno, y se usa
+#            la verificación "Failed to run preseeded command" de la prueba de concepto
+#   END_MARKER / OK_MARKER  modo boot: línea de fin y línea de éxito
+#            (por omisión "S-ISO VERIFY END" / "S-ISO VERIFY END rc=0")
+#   T        tiempo límite en segundos (install 2400, boot 900)
+# Un invitado detenido deja una captura logs/<v>-<mode>-stall.ppm (screendump del monitor de QEMU).
 set -uo pipefail
 
 SPIKE=${SPIKE:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/iso-spike}
@@ -53,7 +53,7 @@ sb)     MACHINE=q35; CODE=$OVMF/OVMF_CODE_4M.secboot.fd;  TEMPLATE=$OVMF/OVMF_VA
 *) echo "bad variant"; exit 2 ;;
 esac
 if [ "$V" != bios ]; then
-    # shellcheck disable=SC2015  # C must run when either test fails
+    # shellcheck disable=SC2015  # C debe ejecutarse cuando falle cualquiera de las dos pruebas
     [ -r "$CODE" ] && [ -r "$TEMPLATE" ] || { echo "missing OVMF files under $OVMF"; exit 2; }
     PFLASH=(-drive "if=pflash,format=raw,readonly=on,file=$CODE"
            -drive "if=pflash,format=raw,file=$VM/$V-vars.fd")
@@ -91,7 +91,7 @@ start_qemu() {
     QPID=$!
     echo "$QPID" > "$VM/$V.pid"
 }
-screendump() { # screendump FILE: QEMU monitor screendump (PPM)
+screendump() { # screendump FILE: screendump del monitor de QEMU (PPM)
     python3 -I - "$MON" "$1" <<'PY' 2>/dev/null
 import socket, sys, time
 s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1]); time.sleep(0.3); s.recv(4096)
@@ -99,12 +99,12 @@ s.sendall(("screendump %s\n" % sys.argv[2]).encode()); time.sleep(1.5); s.close(
 PY
 }
 
-# Firmware-stage watchdog (UEFI variants). On this host OVMF intermittently spins at 100% CPU
-# before printing any BdsDxe line, or shim fails to read grubx64.efi from the CD ("Unexpected
-# return from initial read: Device Error") and OVMF falls through to the EFI shell. Both happen
-# before any byte of the installer runs, so they are retried (up to 10x, fresh varstore on
-# install). The production ISO and installed system print nothing on ttyS0 after GRUB, so the
-# good signal is OVMF's "BdsDxe: starting" followed by 30 s without a shell or device error.
+# Vigilante de la etapa de firmware (variantes UEFI). En este host OVMF a veces gira al 100% de CPU
+# antes de imprimir cualquier línea BdsDxe, o shim no puede leer grubx64.efi del CD ("Unexpected
+# return from initial read: Device Error") y OVMF cae al shell EFI. Ambos ocurren
+# antes de que se ejecute un solo byte del instalador, por lo que se reintentan (hasta 10 veces, varstore nuevo en
+# la instalación). La ISO de producción y el sistema instalado no imprimen nada en ttyS0 tras GRUB, por lo que la
+# buena señal es el "BdsDxe: starting" de OVMF seguido de 30 s sin shell ni error de dispositivo.
 start_checked() {
     local try t
     for try in $(seq 1 10); do
