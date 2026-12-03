@@ -3,15 +3,15 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# client_test.sh: a clean debian:13 container trusts the published tree only through the keyring
-# named in Signed-By (T16.2 client test, ported from the Phase 8 local trial).
+# client_test.sh: un contenedor debian:13 limpio confía en el árbol publicado solo a través del llavero
+# nombrado en Signed-By (prueba de cliente, portada de una prueba local anterior).
 #
-# Runs on the host (needs docker and python3):
+# Se ejecuta en el host (necesita docker y python3):
 #   DOCKER="sudo docker" bash repo/tests/client_test.sh
-# 1. publish_test.sh in tlania/deb-build:13 builds and signs a fixture tree with a throwaway key
-#    and exports it; 2. the tree and four tampered copies are served by python3 http.server bound
-#    to 127.0.0.1; 3. a throwaway debian:13 container (--network host, removed at the end) adds
-#    the throwaway public key through deb822 Signed-By and runs apt-get update / install.
+# 1. publish_test.sh en tlania/deb-build:13 construye y firma un árbol de fixture con una llave desechable
+#    y lo exporta; 2. el árbol y cuatro copias alteradas se sirven con python3 http.server enlazado
+#    a 127.0.0.1; 3. un contenedor debian:13 desechable (--network host, eliminado al final) agrega
+#    la llave pública desechable mediante Signed-By de deb822 y ejecuta apt-get update / install.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 top=$(cd "$here/../.." && pwd)
@@ -33,7 +33,7 @@ else
     summary; exit 1
 fi
 
-# variants: good; InRelease with one byte changed; Release changed without re-signing
+# variantes: buena; InRelease con un byte cambiado; Release cambiado sin volver a firmar
 cp -a "$W/export/tree" "$W/www/good"
 cp -a "$W/export/tree" "$W/www/inrelease-byte"
 f=$W/www/inrelease-byte/debian/dists/tlania-13-testing/InRelease
@@ -42,8 +42,8 @@ cp -a "$W/export/tree" "$W/www/release-unsigned"
 d=$W/www/release-unsigned/debian/dists/tlania-13-testing
 rm "$d/InRelease"
 sed -i 's/^Label: Tlania$/Label: Tlania-changed/' "$d/Release"
-# Packages changed (same size, every compressed copy rebuilt from it) while InRelease stays the
-# signed original: the signature is good, the index hash is not (FX-42)
+# Packages cambiado (mismo tamaño, cada copia comprimida reconstruida a partir de él) mientras InRelease sigue siendo el
+# original firmado: la firma es buena, el hash del índice no
 cp -a "$W/export/tree" "$W/www/packages-tampered"
 d=$W/www/packages-tampered/debian/dists/tlania-13-testing/main/binary-amd64
 sed -i 's/^Description: Tlania repository test fixture$/Description: Tlania repository test fixturX/' "$d/Packages"
@@ -70,17 +70,17 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
     sleep 0.5
 done
 
-# the container script prints ok/FAIL lines in the format of lib.sh
+# el script del contenedor imprime líneas ok/FAIL en el formato de lib.sh
 "${DOCKER[@]}" run --rm -i --network host -e PORT="$port" "$CLIENT_IMAGE" bash -s > "$W/client.log" 2>&1 <<'EOF'
 set -u
 export DEBIAN_FRONTEND=noninteractive
 base=http://127.0.0.1:$PORT
 mkdir -p /etc/apt/keyrings
-# apt-get cannot fetch the keyring before it trusts anything: the bootstrap uses the http method
-# helper that ships with apt
+# apt-get no puede descargar el llavero antes de confiar en algo: el arranque usa el método http
+# auxiliar que se entrega con apt
 /usr/lib/apt/apt-helper download-file "$base/keyring.pgp" /etc/apt/keyrings/test.pgp >/dev/null 2>&1
 /usr/lib/apt/apt-helper download-file "$base/other-keyring.pgp" /etc/apt/keyrings/other.pgp >/dev/null 2>&1
-src() { # <variant> <keyring>
+src() { # <variante> <llavero>
     rm -f /etc/apt/sources.list.d/*.sources /etc/apt/sources.list
     rm -rf /var/lib/apt/lists/*
     cat > /etc/apt/sources.list.d/tlania.sources <<S
