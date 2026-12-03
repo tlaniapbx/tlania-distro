@@ -25,7 +25,7 @@ confirmaciones de particionado sí/no (se elige Sí, el valor mostrado por omisi
 
 DIR (creado 0700, no debe existir) recibe la contraseña alfanumérica aleatoria de la ejecución (pw.txt:
 root, usuario "usuario", MariaDB y administrador web por igual; alfanumérica porque el teclado ya es latam
-en ese momento), cada pantalla distinta (screens/NNN.png + .txt), screens.tsv (segundos, regla, primera
+en ese momento), cada pantalla distinta (screens/NNN.png en gris para el OCR, NNN-color.png a color y tamaño real, + .txt), screens.tsv (segundos, regla, primera
 línea) y summary.txt con:
   - las pantallas reconocidas, en orden, y si apareció una prohibida: las preguntas que los
     preseed de la ISO no deben hacer, entre ellas apt-setup/no_mirror ("continuar sin una
@@ -265,6 +265,10 @@ def drive(q, rules, stop, phase, limit):  # stop(seen): True cuando la fase term
             name = f'{run}/screens/{phase}-{int(time.time() - t0):05d}s'
             os.replace(f'{run}/cur.png', name + '.png')
             open(name + '.txt', 'w').write(txt)
+            # Copia a color y a tamaño real de la consola (la que muestra Proxmox) para el manual;
+            # la .png en gris y al doble existe solo para el OCR.
+            im = ['magick'] if shutil.which('magick') else ['convert']
+            subprocess.run(im + [f'{run}/cur.ppm', name + '-color.png'], check=False)
         rule = next(((r, act) for r, rx, act in rules if re.search(rx, flat)), None)
         if rule is None or acted_on == (rule[0], flat):
             time.sleep(3)
