@@ -33,7 +33,7 @@ fi
 # 2. Los dos repositorios del disco (Origins distintos), desempaquetados en
 #    /opt/tlania-iso por late_command.
 #    - Tlania (nuestros paquetes, fijados por encima de 500 con las preferences de abajo)
-#    - Tlania-ISO-Debian (cerradura congelada de Debian 13.8.0, prioridad por omisión)
+#    - Tlania-ISO-Debian (cierre congelado de Debian 13.8.0, prioridad por omisión)
 cat > /etc/apt/sources.list.d/tlania-iso.sources <<'SOURCES'
 Types: deb
 URIs: file:/opt/tlania-iso/tlania

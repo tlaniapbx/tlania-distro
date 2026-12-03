@@ -1,7 +1,7 @@
 # DAHDI en el medio (alpha.3+dahdi). Lo que la instalación agrega al producto (preseed
-# pkgsel/include = "tlania" + estos nombres); iso/build-iso.sh los resuelve en la cerradura. El único
+# pkgsel/include = "tlania" + estos nombres); iso/build-iso.sh los resuelve en el cierre. El único
 # nombre es el binario tlania-dahdi de la fuente tlania-release: depende de dahdi-dkms,
 # dahdi-linux, dahdi, linux-headers-amd64 y tlania-asterisk-dahdi, de modo que dkms, los headers del
 # kernel, el compilador y el módulo de canales provienen de los pools y nada se descarga en el
-# momento de la instalación. Lo que apt exija para tlania-asterisk-dahdi también está en la cerradura.
+# momento de la instalación. Lo que apt exija para tlania-asterisk-dahdi también está en el cierre.
 tlania-dahdi
