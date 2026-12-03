@@ -47,7 +47,7 @@ Las reglas de diferencias comparan `git merge-base <base> HEAD` con HEAD (`--bas
 
 Lista de excepciones de la regla e (archivos que hablan de la dirección incorrecta a propósito):
 `tools/license-audit/**`, `tools/rewrite-history.sh`, `tests/release/rewrite_history_test.sh`,
-`docs/legal/**`, `docs/release/**`, `odd/**`.
+`docs/legal/**`, `docs/release/**`.
 
 Sin una base utilizable (ejecución manual, primer push de una rama) solo se ejecutan las reglas de
 árbol y el registro lo indica.

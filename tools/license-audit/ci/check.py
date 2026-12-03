@@ -31,7 +31,7 @@ import sys
 WRONG_EMAIL = "tania" + "pbx@gmail.com"  # separada para que este archivo no lleve la cadena literalmente
 EMAIL_ALLOW = (
     "tools/license-audit/**", "tools/rewrite-history.sh", "tests/release/rewrite_history_test.sh",
-    "docs/legal/**", "docs/release/**", "odd/**", "reports/license-audit/**",
+    "docs/legal/**", "docs/release/**", "reports/license-audit/**",
 )
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BASELINE = os.path.join(HERE, "baseline.json")
