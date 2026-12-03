@@ -2,7 +2,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Stand-alone run of the Debian 13 test base (no Tlania packages yet).
+# Ejecución independiente de la base de pruebas Debian 13 (aún sin paquetes de Tlania).
 # sudo docker compose -f base-deb13/compose.yaml up -d
 name: tl13
 services:
@@ -10,13 +10,13 @@ services:
     image: tlania/base:deb13
     build: .
     hostname: tl13-base
-    # systemd as PID 1, same recipe as the pbx service of ../compose.yaml
+    # systemd como PID 1, la misma receta que el servicio pbx de ../compose.yaml
     cgroup: host
     tmpfs: [/run, /run/lock, /tmp]
     volumes:
       - /sys/fs/cgroup:/sys/fs/cgroup:rw
     stop_signal: SIGRTMIN+3
-    # Published on localhost only: never expose a test box to the network.
+    # Publicado solo en localhost: nunca exponga una caja de pruebas a la red.
     ports:
       - "127.0.0.1:${TL13_HTTP_PORT:-39080}:80"
       - "127.0.0.1:${TL13_HTTPS_PORT:-39443}:443"
