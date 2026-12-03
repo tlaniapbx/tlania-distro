@@ -130,7 +130,7 @@ estos casos no se resuelven con NOTICE ni README.
 - `tlania-config_helpers`, `tlania-portknock`, `tlania-prosody-auth` y `tlania-firstboot` declaran
   GPL-3.0-or-later para `Files: *` (`debian/copyright:10,12,13,12`) mientras que la mayoría de sus
   archivos no tiene cabecera de licencia y su README cita el aviso original "GPLv2 or later"
-  (`README.md:76,80,77`; el `README.md:76-78` de portknock explica el cambio). La frase repetida
+  (`README.md:76,80,77` de esos repositorios; el `README.md:76-78` de tlania-portknock explica el cambio). La frase repetida
   "Nothing was relicensed" entra en conflicto con una declaración GPL-3.0-or-later sobre archivos cuyo
   propio texto calla o es más antiguo. Licencia por archivo de los archivos sin cabecera: NOASSERTION.
 
@@ -141,7 +141,7 @@ cuyos términos del plan de pago permiten la redistribución comercial "confirme
 2026-11-23" (`debian/changelog:3-5`). En el repositorio no se guarda ningún documento de términos, recibo
 del plan ni versión del servicio (no verificado; sin red). `debian/control:22-24,37-40` describe los
 sonidos como "recorded with the voice of Tania", lo que contradice "generated". `LICENSE` es el texto
-de la GPL v2 y `README.md:75` dice GPL v2; `NOTICE` no tiene ninguna declaración de licencia. El titular
+de la GPL v2 y `tlania-sounds-es-mx/README.md:75` dice GPL v2; `NOTICE` no tiene ninguna declaración de licencia. El titular
 Sangoma solo está en la estrofa de tonos (`copyright:22-27`) aunque los textos de los prompts son una
 adaptación de los textos CC-BY-SA de Asterisk. Semejanza de voz de la mascota y términos del servicio:
 NOASSERTION.

@@ -10,7 +10,7 @@ Enlazar al sitio web de upstream no satisface por sí solo la GPL/LGPL. Quien di
 
 | Mecanismo | Cubre | Evidencia | Valoración |
 |---|---|---|---|
-| Paquetes fuente en la suite APT (`.dsc` + tarballs) | Binarios de Tlania | `docs/release/repository.md:274-289`; `repo/collect.sh` rechaza un `.deb` sin `.dsc` | Código fuente real, en el mismo lugar que los binarios; `deb-src` está deshabilitado por defecto (`repository.md:251`) |
+| Paquetes fuente en la suite APT (`.dsc` + tarballs) | Binarios de Tlania | `docs/release/repository.md` (sección «Disponibilidad de fuentes»); `repo/collect.sh` rechaza un `.deb` sin `.dsc` | Código fuente real, en el mismo lugar que los binarios; `deb-src` está deshabilitado por defecto (`repository.md:251`) |
 | Repositorios git en la etiqueta `TLANIA_TAG` | Componentes de Tlania | `iso/sources-list.sh` (comentario de cabecera), `repo/components.list` | Complementario |
 | `SOURCES.md` en la ISO | Cada fila de `packages.tsv` | `iso/sources-list.sh` | Solo enlaces; las filas de Debian apuntan a sources.debian.org y snapshot.debian.org en la versión exacta |
 | `packages.tsv`, SBOM SPDX | Identificación de versiones | `iso/sbom.sh` | Identifica el paquete fuente y la versión; las licencias son NOASSERTION |

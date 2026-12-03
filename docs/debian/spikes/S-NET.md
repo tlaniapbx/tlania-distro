@@ -31,7 +31,7 @@ para que una pérdida del enlace no pudiera cortar la sesión.
 ## Salida observada
 Las direcciones del invitado están enmascaradas (`<ip>`, `<ipv6>`, `<gw>`).
 
-1. Pila por defecto de la instalación con d-i (solo la tarea `ssh-server`):
+1. Pila por defecto de la instalación con d-i (solo el grupo de paquetes `ssh-server` de tasksel):
 
 ```
 $ cat /etc/network/interfaces; ls /etc/network/interfaces.d /etc/netplan 2>&1

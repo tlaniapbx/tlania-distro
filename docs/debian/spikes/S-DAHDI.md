@@ -48,7 +48,7 @@ lab/pve-guest.sh 202 --force-owned destroy         # done 16:56; VM 200 verified
    Módulos instalados en `/lib/modules/6.12.117+deb13-amd64/updates/dkms/` (incluidos `wctdm24xxp`,
    `dahdi_voicebus`, `oct612x` y los canceladores de eco oslec).
 3. **El paso de la tarjeta FALLÓ en el host** (arranque con `hostpci0=mapping=tlania-tdm410,pcie=1`):
-   la tarea `qmstart` falló: `kvm: -device vfio-pci,host=0000:25:04.0,...: vfio 0000:25:04.0:
+   la operación `qmstart` de Proxmox falló: `kvm: -device vfio-pci,host=0000:25:04.0,...: vfio 0000:25:04.0:
    failed to setup container for group 19: Failed to set group container: Invalid argument`.
    dmesg del host (kernel `7.0.14-20-pve`, tarjeta asociada a `vfio-pci`, grupo 19):
    `vfio-pci 0000:25:04.0: Firmware has requested this device have a 1:1 IOMMU mapping,
@@ -226,7 +226,7 @@ no se leyeron (regla dura).
 
 **Actualización del kernel** (VM 205, 2026-12-02; `<home>/d13/runs/dahdi/t19.4-close/kernel-dkms-test.txt`):
 DKMS recompila solo cuando llegan las cabeceras de otro kernel. Con el 6.12.118 en ejecución se
-instaló `linux-headers-6.12.117+deb13-amd64` (el otro kernel que deja el instalador): el gancho
+instaló `linux-headers-6.12.117+deb13-amd64` (el otro kernel que deja el instalador): el script
 `/etc/kernel/header_postinst.d/dkms` terminó con `Autoinstall on 6.12.117+deb13-amd64 succeeded for
 module(s) dahdi`, y `dkms status` lista el módulo para los dos kernels. No se arrancó el 6.12.117.
 
