@@ -1,0 +1,26 @@
+{
+  "id": "07-almacenamiento",
+  "area": "sistema",
+  "title": "Almacenamiento",
+  "image": "sistema/07-almacenamiento.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "table.tlania-standard-table",
+      "label": "Tabla de dispositivos de almacenamiento",
+      "box": [
+        98,
+        283,
+        1165,
+        61
+      ]
+    }
+  ],
+  "url": "/index.php?menu=storage",
+  "menu": "Sistema > Almacenamiento"
+}

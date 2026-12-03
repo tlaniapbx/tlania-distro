@@ -1,0 +1,60 @@
+{
+  "id": "30-inventorydb",
+  "area": "pbx-a-l",
+  "title": "Inventario",
+  "image": "pbx-a-l/30-inventorydb.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h2",
+      "label": "Título de la página",
+      "box": [
+        98,
+        421,
+        1165,
+        32
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"empnum\"])",
+      "label": "N.º de empleado",
+      "box": [
+        98,
+        536,
+        1000,
+        33
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"empname\"])",
+      "label": "Nombre del empleado",
+      "box": [
+        98,
+        570,
+        1000,
+        36
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"exten\"])",
+      "label": "N.º de extensión",
+      "box": [
+        98,
+        806,
+        1000,
+        33
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Inventario",
+  "frame_goto": "/admin/config.php?display=inventorydb"
+}

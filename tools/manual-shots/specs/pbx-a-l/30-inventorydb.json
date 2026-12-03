@@ -1,0 +1,31 @@
+{
+ "id": "30-inventorydb",
+ "area": "pbx-a-l",
+ "title": "Inventario",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Inventario",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=inventorydb",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "tr:has([name=\"empnum\"])",
+   "label": "N.º de empleado"
+  },
+  {
+   "selector": "tr:has([name=\"empname\"])",
+   "label": "Nombre del empleado"
+  },
+  {
+   "selector": "tr:has([name=\"exten\"])",
+   "label": "N.º de extensión"
+  }
+ ],
+ "masks": []
+}

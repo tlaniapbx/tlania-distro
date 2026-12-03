@@ -1,0 +1,48 @@
+{
+  "id": "02-formulario-extension",
+  "area": "mi-extension",
+  "title": "Formulario para asociar una extensión",
+  "image": "mi-extension/02-formulario-extension.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=name]",
+      "label": "Usuario",
+      "box": [
+        176,
+        106,
+        161,
+        26
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=extension]",
+      "label": "Extensión que se asocia al usuario",
+      "box": [
+        110,
+        321,
+        98,
+        24
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "[name=group]",
+      "label": "Grupo del usuario",
+      "box": [
+        176,
+        200,
+        103,
+        24
+      ]
+    }
+  ],
+  "url": "/index.php?menu=userlist&action=edit_userExtension&rawmode=yes",
+  "menu": "Mi extensión > Ajustes > aquí"
+}

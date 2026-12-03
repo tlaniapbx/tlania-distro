@@ -1,0 +1,293 @@
+{
+ "slug": "trunks-pjsip",
+ "chapter": "04-llamadas-salientes",
+ "query": "trunks&tech=PJSIP",
+ "title": "Troncal PJSIP (proveedor por Internet)",
+ "page_title": "Añadir Troncal PJSIP",
+ "strips": [
+  {
+   "image": "trunks-pjsip-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre de la línea troncal",
+     "help": "Nombre descriptivo para esta línea troncal"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "CallerID Saliente",
+     "help": "CallerID para llamadas realizadas desde este troncalFormato: <#######>. También puede usar el formato: \"hidden\" <#######> para ocultar el CallerID enviado por líneas digitales si éstas lo soportan (E1/T1/J1/BRI/SIP/IAX)."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Opciones CID",
+     "help": "Determina que CID será permitido en este troncal. IMPORTANTE: el CID de EMERGENCIA definido en una extensión/dispositivo tendrá prioridad si este troncal es parte de una ruta de Emergencia, sin tener en cuenta este valor.Permitir cualquier CID: todos los identificadores incluyendo CID externos serán retransmitidos.Bloquear CID Foráneos: bloquea cualquier CID que sea resultado de un desvío de llamada desde fuera del sistema. CID definidos para extensiones serán transmitidos.Remover CNAM: esta opción quitará el identificador de nombre de cualquier CID enviado por este troncalForzar CID del Troncal: Usar siempre el CID especificado aquí excepto si es parte de una ruta de EMERGENCIA, en cuyo caso se usará el CID de emergencia si estuviera definido.Rutas instra-compañia transmitirán el nombre y extensión como callerid."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Canales máximos",
+     "help": "Controla el número máximo de canales salientes (llamadas simultáneas) que se pueden usar en esta línea troncal. Las llamadas entrantes no se tienen en cuenta en este máximo. Deje esta casilla vacía para no especificar ningún máximo."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Opciones Dial de Asterisk",
+     "help": "Opciones del comando Dial de Asterisk a usar cuando se llame mediante este troncal. Para anular las opciones generales definidas en Configuración Avanzada marque el casillero e ingrese las opciones que desee."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Continuar si da Ocupado",
+     "help": "Normalmente se intentará enviar la llamada por el troncal siguiente en caso que el primero retorne 'CONGESTION' de alguna manera. Si marca esta casilla forzará a intentar el troncal siguiente incluso cuando el anterior devuelva 'OCUPADO' o 'NUMERO INVALIDO'."
+    },
+    {
+     "number": 7,
+     "section": "Opciones generales",
+     "label": "Deshabilitar línea troncal",
+     "help": "Marque esta casilla para deshabilitar esta línea troncal en todas las rutas en las que se use."
+    },
+    {
+     "number": 8,
+     "section": "Reglas de Manipulación Número Marcado? Estas reglas pueden manipular el número marcado antes de enviarlo por esta troncal. Si no se aplica ninguna regla, el número no se cambia. El número marcado original se transmite desde la ruta donde ya puede haber ocurrido alguna manipulación. Esta troncal tiene la opción de manipular aún más el número. Si el número coincide con los valores combinados en los cuadros prefijo más los cuadros patrón de coincidencia, se aplicará la regla y se ignorarán todas las reglas posteriores. Tras una coincidencia , el prefijo, si está definido, se eliminará. A continuación, se insertará el prefijo delante del patrón de coincidencia y el número resultante se enviará al troncal. Todos los campos son opcionales.Reglas: X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones en los cuadros prefijo y patrón de coincidencia, se antepondrá antes de enviarlo a la troncal. prefijo: Prefijo para eliminar en una coincidencia exitosa. Si el número marcado coincide con este más el cuadro patrón de coincidencia, este prefijo se elimina antes de agregar el cuadro opcional anteponer y enviar los resultados a la troncal. patrón de coincidencia: El número marcado se comparará con el prefijo más este patrón. Tras una coincidencia, esta parte del número se enviará a las troncales después de eliminar el prefijo y agregar los dígitos antepuestos Puede reemplazar completamente un número haciendo coincidir solo el prefijo, reemplazándolo con un antepuesto y dejando el patrón de coincidencia en blanco.",
+     "label": "() + |",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Reglas de Manipulación Número Marcado? Estas reglas pueden manipular el número marcado antes de enviarlo por esta troncal. Si no se aplica ninguna regla, el número no se cambia. El número marcado original se transmite desde la ruta donde ya puede haber ocurrido alguna manipulación. Esta troncal tiene la opción de manipular aún más el número. Si el número coincide con los valores combinados en los cuadros prefijo más los cuadros patrón de coincidencia, se aplicará la regla y se ignorarán todas las reglas posteriores. Tras una coincidencia , el prefijo, si está definido, se eliminará. A continuación, se insertará el prefijo delante del patrón de coincidencia y el número resultante se enviará al troncal. Todos los campos son opcionales.Reglas: X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones en los cuadros prefijo y patrón de coincidencia, se antepondrá antes de enviarlo a la troncal. prefijo: Prefijo para eliminar en una coincidencia exitosa. Si el número marcado coincide con este más el cuadro patrón de coincidencia, este prefijo se elimina antes de agregar el cuadro opcional anteponer y enviar los resultados a la troncal. patrón de coincidencia: El número marcado se comparará con el prefijo más este patrón. Tras una coincidencia, esta parte del número se enviará a las troncales después de eliminar el prefijo y agregar los dígitos antepuestos Puede reemplazar completamente un número haciendo coincidir solo el prefijo, reemplazándolo con un antepuesto y dejando el patrón de coincidencia en blanco.",
+     "label": "Asistente de reglas de marcación",
+     "help": "Marcar siempre con prefijo es útil para líneas troncales de VoIP, donde un número marcado como \"5551234\", se convierte a \"##########\". Eliminar prefijos de números locales es útil para troncales ZAP y DAHDi, donde si se marca un número local como \"##########\", se puede convertir a \"555-1234\". Configurar la asistencia del directorio es útil para traducir una llamada a la asistencia de directorio Buscar números para la línea troncal local Esto busca su número local en la web www.localcallingguide.com (sólo Norteamérica), y configura su centralita para que pueda marcar 7 o 10 dígitos (independientemente de la línea RTC) en una línea troncal local (donde tenga que marcar 1 + el código de área para llamadas de larga distancia, pero sólo 5551234 (marcando 7 dígitos) ó ########## (marcando 10 dígitos) para llamadas locales). Subir desde CSV Cargue patrones desde un archivo CSV reemplazando las entradas existentes. Si no hay encabezados, el archivo debe tener 3 columnas de patrones en el mismo orden que en la GUI. También puede proporcionar encabezados: prepend, prefix y match pattern en la primera fila. Si hay menos de 3 encabezados reconocidos, las columnas restantes estarán en blanco"
+    },
+    {
+     "number": 10,
+     "section": "Reglas de Manipulación Número Marcado? Estas reglas pueden manipular el número marcado antes de enviarlo por esta troncal. Si no se aplica ninguna regla, el número no se cambia. El número marcado original se transmite desde la ruta donde ya puede haber ocurrido alguna manipulación. Esta troncal tiene la opción de manipular aún más el número. Si el número coincide con los valores combinados en los cuadros prefijo más los cuadros patrón de coincidencia, se aplicará la regla y se ignorarán todas las reglas posteriores. Tras una coincidencia , el prefijo, si está definido, se eliminará. A continuación, se insertará el prefijo delante del patrón de coincidencia y el número resultante se enviará al troncal. Todos los campos son opcionales.Reglas: X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones en los cuadros prefijo y patrón de coincidencia, se antepondrá antes de enviarlo a la troncal. prefijo: Prefijo para eliminar en una coincidencia exitosa. Si el número marcado coincide con este más el cuadro patrón de coincidencia, este prefijo se elimina antes de agregar el cuadro opcional anteponer y enviar los resultados a la troncal. patrón de coincidencia: El número marcado se comparará con el prefijo más este patrón. Tras una coincidencia, esta parte del número se enviará a las troncales después de eliminar el prefijo y agregar los dígitos antepuestos Puede reemplazar completamente un número haciendo coincidir solo el prefijo, reemplazándolo con un antepuesto y dejando el patrón de coincidencia en blanco.",
+     "label": "Prefijo de marcación externa",
+     "help": "El prefijo de marcado saliente se usa para añadir un prefijo a todas las llamadas que salgan por este troncal. Por ejemplo, si este troncal está detrás de otra PBX o es una línea Centrex, entonces podría necesitar prefijar con 9 para acceder a una línea externa. Otro caso común de uso es prefijar con 'w' en una línea POTS (análoga) que necesita de algún tiempo para obtener tono de marcado y eviar que se pierdan dígitos. En la mayoría de los casos, debe dejar este casillero en blanco"
+    },
+    {
+     "number": 11,
+     "section": "Configuración PJSIP",
+     "label": "Nombre de la línea troncal",
+     "help": "Asigne un nombre único a esta troncal. Ejemplo: mypjsipprovider"
+    },
+    {
+     "number": 12,
+     "section": "Configuración PJSIP",
+     "label": "Usuario",
+     "help": "Nombre de usuario de autenticación de esta troncal."
+    },
+    {
+     "number": 13,
+     "section": "Configuración PJSIP",
+     "label": "Contraseña",
+     "help": "Contraseña de autenticación de esta troncal."
+    },
+    {
+     "number": 14,
+     "section": "Configuración PJSIP",
+     "label": "Autenticación",
+     "help": "Cuándo usar autenticación en esta troncal."
+    },
+    {
+     "number": 15,
+     "section": "Configuración PJSIP",
+     "label": "Registro",
+     "help": "Cuándo usar registro en esta troncal."
+    }
+   ]
+  },
+  {
+   "image": "trunks-pjsip-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuración PJSIP",
+     "label": "Servidor SIP",
+     "help": "Nombre de host o dirección IP de su proveedor VoIP."
+    },
+    {
+     "number": 2,
+     "section": "Configuración PJSIP",
+     "label": "Puerto Servidor SIP",
+     "help": "Puerto SIP en el que escucha su proveedor VoIP."
+    },
+    {
+     "number": 3,
+     "section": "Configuración PJSIP",
+     "label": "Contexto",
+     "help": "Contexto del plan de marcación que se usará para las llamadas entrantes."
+    },
+    {
+     "number": 4,
+     "section": "Configuración PJSIP",
+     "label": "Transporte",
+     "help": "Transporte que se usará."
+    },
+    {
+     "number": 5,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Modo DTMF",
+     "help": "Modo de señalización DTMF de esta troncal; RFC sirve para la mayoría de las troncalesAuto [Asterisk 13] - DTMF se envía como RFC 4733 si el otro extremo lo admite o como INBAND si no.rfc4733 - DTMF se envía fuera de banda del flujo de audio principal. Reemplaza al RFC-2833 que usaba el antiguo chan_sip.inband - DTMF se envía como parte del flujo de audio.info - DTMF se envía como paquetes SIP INFO."
+    },
+    {
+     "number": 6,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Dominio From",
+     "help": "Dominio que se usará en la cabecera From de las solicitudes a esta troncal."
+    },
+    {
+     "number": 7,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Usuario From",
+     "help": "Nombre de usuario que se usará en la cabecera From de las solicitudes a esta troncal."
+    },
+    {
+     "number": 8,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Usuario de contacto",
+     "help": "Extensión/usuario que se mostrará al identificar las llamadas entrantes. El valor predeterminado es 's'"
+    },
+    {
+     "number": 9,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Intervalo de Reintento General",
+     "help": "Número de segundos que Asterisk esperará antes de intentar enviar otra solicitud REGISTER al registrador."
+    },
+    {
+     "number": 10,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Reintentos Máximos",
+     "help": "Número de veces que Asterisk reintentará el registro antes de desistir definitivamente. Máximo 10000000"
+    },
+    {
+     "number": 11,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Expiración",
+     "help": "Tiempo de expiración de los registros, en segundos"
+    },
+    {
+     "number": 12,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Frecunecia Qualify",
+     "help": "Intervalo entre comprobaciones qualify."
+    },
+    {
+     "number": 13,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Activar o no Encriptación de Medios",
+     "help": "Actívelo si desea SRTP"
+    },
+    {
+     "number": 14,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "RTP Simétrico",
+     "help": "Exige que el RTP sea simétrico. Casi siempre debería estar activado."
+    },
+    {
+     "number": 15,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Reescribir Contacto",
+     "help": "Permite reescribir la cabecera Contact con la dirección IP y el puerto de origen."
+    },
+    {
+     "number": 16,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Progreso Inband",
+     "help": "Determina si chan_pjsip indicará el timbrado mediante progreso en banda."
+    },
+    {
+     "number": 17,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Rechazo Auth Permanente",
+     "help": "Determina si los desafíos de autenticación fallidos se tratan como fallos permanentes."
+    }
+   ]
+  },
+  {
+   "image": "trunks-pjsip-03.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Medios Directos",
+     "help": "Determina si los medios pueden fluir directamente entre dispositivos."
+    },
+    {
+     "number": 2,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Confiar RPID/PAI",
+     "help": "Confiar en la cabecera Remote-Party-ID y/o P-Asserted-Identity"
+    },
+    {
+     "number": 3,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Soporte T.38 UDPTL",
+     "help": "Indica si la compatibilidad con T.38 UDPTL está activada."
+    },
+    {
+     "number": 4,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "T.38 UDPTL NAT",
+     "help": "Indica si la compatibilidad con NAT está activada en las sesiones UDPTL."
+    },
+    {
+     "number": 5,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Corrección Errores T.38 UDPTL",
+     "help": "Método de corrección de errores de T.38 UDPTL."
+    },
+    {
+     "number": 6,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Detección de Fax",
+     "help": "Esta opción permite enviar la sesión a la extensión de fax cuando se detecta un tono CNG."
+    },
+    {
+     "number": 7,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Coincidencia (permitir)",
+     "help": "Direcciones IP o redes con las que se compara. El valor es una lista de direcciones IP separadas por comas. Las direcciones IP pueden llevar una máscara de subred, en notación CIDR o decimal con puntos. Separe la dirección IP y la máscara de subred con una barra ('/'). Si se deja en blanco, la PBX genera este valor automáticamente"
+    },
+    {
+     "number": 8,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Admitir Path",
+     "help": "Cuando esta opción está activada, las solicitudes REGISTER salientes anuncian compatibilidad con las cabeceras Path para que los proxies intermedios puedan añadirse a la cabecera Path cuando sea necesario."
+    },
+    {
+     "number": 9,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Proxy saliente",
+     "help": "Proxy saliente"
+    },
+    {
+     "number": 10,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Usuario igual a teléfono (user=phone)",
+     "help": "Usuario igual a teléfono (user=phone)"
+    },
+    {
+     "number": 11,
+     "section": "Configuración PJSIP Avanzada",
+     "label": "Stir/Shaken",
+     "help": "Stir/Shaken"
+    }
+   ]
+  },
+  {
+   "image": "trunks-pjsip-04.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Codecs de Audio",
+     "label": "Códecs",
+     "help": "Marque los códecs deseados; todos los demás se desactivarán. Arrastre para reordenar."
+    }
+   ]
+  }
+ ]
+}

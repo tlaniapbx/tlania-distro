@@ -1,0 +1,22 @@
+{
+ "id": "13-usuarios",
+ "area": "sistema",
+ "title": "Usuarios de la interfaz",
+ "url": "/index.php?menu=userlist",
+ "menu": "Sistema > Usuarios > Usuarios",
+ "boxes": [
+  {
+   "selector": "text=Crear Nuevo Usuario",
+   "label": "Abre el formulario de alta"
+  },
+  {
+   "selector": "[name=delete]",
+   "label": "Elimina el usuario seleccionado"
+  },
+  {
+   "selector": "table.tlania-standard-table",
+   "label": "Lista de usuarios"
+  }
+ ],
+ "masks": []
+}

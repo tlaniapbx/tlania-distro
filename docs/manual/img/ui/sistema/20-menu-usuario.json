@@ -1,0 +1,48 @@
+{
+  "id": "20-menu-usuario",
+  "area": "sistema",
+  "title": "Menú del usuario",
+  "image": "sistema/20-menu-usuario.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": ".profile-info a.dropdown-toggle",
+      "label": "Abre el menú del usuario",
+      "box": [
+        1275,
+        16,
+        36,
+        36
+      ]
+    },
+    {
+      "number": 2,
+      "selector": ".profile-info a.setadminpassword",
+      "label": "Cambia la contraseña de la interfaz web",
+      "box": [
+        1092,
+        72,
+        218,
+        34
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "a[href='index.php?logout=yes']",
+      "label": "Cierra la sesión",
+      "box": [
+        1092,
+        106,
+        218,
+        34
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash",
+  "menu": "Cabecera > Usuario"
+}

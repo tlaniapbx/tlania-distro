@@ -1,0 +1,103 @@
+{
+ "slug": "trunks-iax2",
+ "chapter": "04-llamadas-salientes",
+ "query": "trunks&tech=IAX2",
+ "title": "Troncal IAX2",
+ "page_title": "Añadir Troncal IAX2",
+ "strips": [
+  {
+   "image": "trunks-iax2-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre de la línea troncal",
+     "help": "Nombre descriptivo para esta línea troncal"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "CallerID Saliente",
+     "help": "CallerID para llamadas realizadas desde este troncalFormato: <#######>. También puede usar el formato: \"hidden\" <#######> para ocultar el CallerID enviado por líneas digitales si éstas lo soportan (E1/T1/J1/BRI/SIP/IAX)."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Opciones CID",
+     "help": "Determina que CID será permitido en este troncal. IMPORTANTE: el CID de EMERGENCIA definido en una extensión/dispositivo tendrá prioridad si este troncal es parte de una ruta de Emergencia, sin tener en cuenta este valor.Permitir cualquier CID: todos los identificadores incluyendo CID externos serán retransmitidos.Bloquear CID Foráneos: bloquea cualquier CID que sea resultado de un desvío de llamada desde fuera del sistema. CID definidos para extensiones serán transmitidos.Remover CNAM: esta opción quitará el identificador de nombre de cualquier CID enviado por este troncalForzar CID del Troncal: Usar siempre el CID especificado aquí excepto si es parte de una ruta de EMERGENCIA, en cuyo caso se usará el CID de emergencia si estuviera definido.Rutas instra-compañia transmitirán el nombre y extensión como callerid."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Canales máximos",
+     "help": "Controla el número máximo de canales salientes (llamadas simultáneas) que se pueden usar en esta línea troncal. Para tener en cuenta las llamadas entrantes en este máximo, use el contexto autogenerado from-trunk-[trunkname] como el contexto de la línea troncal entrante (vea el archivo extensions_additional.conf). Deje esta casilla vacía para no especificar un máximo."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Opciones Dial de Asterisk",
+     "help": "Opciones del comando Dial de Asterisk a usar cuando se llame mediante este troncal. Para anular las opciones generales definidas en Configuración Avanzada marque el casillero e ingrese las opciones que desee."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Continuar si da Ocupado",
+     "help": "Normalmente se intentará enviar la llamada por el troncal siguiente en caso que el primero retorne 'CONGESTION' de alguna manera. Si marca esta casilla forzará a intentar el troncal siguiente incluso cuando el anterior devuelva 'OCUPADO' o 'NUMERO INVALIDO'."
+    },
+    {
+     "number": 7,
+     "section": "Opciones generales",
+     "label": "Deshabilitar línea troncal",
+     "help": "Marque esta casilla para deshabilitar esta línea troncal en todas las rutas en las que se use."
+    },
+    {
+     "number": 8,
+     "section": "Reglas de Manipulación Número Marcado? Estas reglas pueden manipular el número marcado antes de enviarlo por esta troncal. Si no se aplica ninguna regla, el número no se cambia. El número marcado original se transmite desde la ruta donde ya puede haber ocurrido alguna manipulación. Esta troncal tiene la opción de manipular aún más el número. Si el número coincide con los valores combinados en los cuadros prefijo más los cuadros patrón de coincidencia, se aplicará la regla y se ignorarán todas las reglas posteriores. Tras una coincidencia , el prefijo, si está definido, se eliminará. A continuación, se insertará el prefijo delante del patrón de coincidencia y el número resultante se enviará al troncal. Todos los campos son opcionales.Reglas: X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones en los cuadros prefijo y patrón de coincidencia, se antepondrá antes de enviarlo a la troncal. prefijo: Prefijo para eliminar en una coincidencia exitosa. Si el número marcado coincide con este más el cuadro patrón de coincidencia, este prefijo se elimina antes de agregar el cuadro opcional anteponer y enviar los resultados a la troncal. patrón de coincidencia: El número marcado se comparará con el prefijo más este patrón. Tras una coincidencia, esta parte del número se enviará a las troncales después de eliminar el prefijo y agregar los dígitos antepuestos Puede reemplazar completamente un número haciendo coincidir solo el prefijo, reemplazándolo con un antepuesto y dejando el patrón de coincidencia en blanco.",
+     "label": "() + |",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Reglas de Manipulación Número Marcado? Estas reglas pueden manipular el número marcado antes de enviarlo por esta troncal. Si no se aplica ninguna regla, el número no se cambia. El número marcado original se transmite desde la ruta donde ya puede haber ocurrido alguna manipulación. Esta troncal tiene la opción de manipular aún más el número. Si el número coincide con los valores combinados en los cuadros prefijo más los cuadros patrón de coincidencia, se aplicará la regla y se ignorarán todas las reglas posteriores. Tras una coincidencia , el prefijo, si está definido, se eliminará. A continuación, se insertará el prefijo delante del patrón de coincidencia y el número resultante se enviará al troncal. Todos los campos son opcionales.Reglas: X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones en los cuadros prefijo y patrón de coincidencia, se antepondrá antes de enviarlo a la troncal. prefijo: Prefijo para eliminar en una coincidencia exitosa. Si el número marcado coincide con este más el cuadro patrón de coincidencia, este prefijo se elimina antes de agregar el cuadro opcional anteponer y enviar los resultados a la troncal. patrón de coincidencia: El número marcado se comparará con el prefijo más este patrón. Tras una coincidencia, esta parte del número se enviará a las troncales después de eliminar el prefijo y agregar los dígitos antepuestos Puede reemplazar completamente un número haciendo coincidir solo el prefijo, reemplazándolo con un antepuesto y dejando el patrón de coincidencia en blanco.",
+     "label": "Asistente de reglas de marcación",
+     "help": "Marcar siempre con prefijo es útil para líneas troncales de VoIP, donde un número marcado como \"5551234\", se convierte a \"##########\". Eliminar prefijos de números locales es útil para troncales ZAP y DAHDi, donde si se marca un número local como \"##########\", se puede convertir a \"555-1234\". Configurar la asistencia del directorio es útil para traducir una llamada a la asistencia de directorio Buscar números para la línea troncal local Esto busca su número local en la web www.localcallingguide.com (sólo Norteamérica), y configura su centralita para que pueda marcar 7 o 10 dígitos (independientemente de la línea RTC) en una línea troncal local (donde tenga que marcar 1 + el código de área para llamadas de larga distancia, pero sólo 5551234 (marcando 7 dígitos) ó ########## (marcando 10 dígitos) para llamadas locales). Subir desde CSV Cargue patrones desde un archivo CSV reemplazando las entradas existentes. Si no hay encabezados, el archivo debe tener 3 columnas de patrones en el mismo orden que en la GUI. También puede proporcionar encabezados: prepend, prefix y match pattern en la primera fila. Si hay menos de 3 encabezados reconocidos, las columnas restantes estarán en blanco"
+    },
+    {
+     "number": 10,
+     "section": "Reglas de Manipulación Número Marcado? Estas reglas pueden manipular el número marcado antes de enviarlo por esta troncal. Si no se aplica ninguna regla, el número no se cambia. El número marcado original se transmite desde la ruta donde ya puede haber ocurrido alguna manipulación. Esta troncal tiene la opción de manipular aún más el número. Si el número coincide con los valores combinados en los cuadros prefijo más los cuadros patrón de coincidencia, se aplicará la regla y se ignorarán todas las reglas posteriores. Tras una coincidencia , el prefijo, si está definido, se eliminará. A continuación, se insertará el prefijo delante del patrón de coincidencia y el número resultante se enviará al troncal. Todos los campos son opcionales.Reglas: X Acepta cualquier dígito entre 0 y 9 Z Acepta cualquier dígito entre 1 y 9 N Acepta cualquier dígito entre 2 y 9 [1237-9] Acepta cualquier dígito entre corchetes (ejemplo: 1,2,3,7,8,9) . comodín, acepta uno o más dígitos anteponer: Dígitos para anteponer a una coincidencia exitosa. Si el número marcado coincide con los patrones en los cuadros prefijo y patrón de coincidencia, se antepondrá antes de enviarlo a la troncal. prefijo: Prefijo para eliminar en una coincidencia exitosa. Si el número marcado coincide con este más el cuadro patrón de coincidencia, este prefijo se elimina antes de agregar el cuadro opcional anteponer y enviar los resultados a la troncal. patrón de coincidencia: El número marcado se comparará con el prefijo más este patrón. Tras una coincidencia, esta parte del número se enviará a las troncales después de eliminar el prefijo y agregar los dígitos antepuestos Puede reemplazar completamente un número haciendo coincidir solo el prefijo, reemplazándolo con un antepuesto y dejando el patrón de coincidencia en blanco.",
+     "label": "Prefijo de marcación externa",
+     "help": "El prefijo de marcado saliente se usa para añadir un prefijo a todas las llamadas que salgan por este troncal. Por ejemplo, si este troncal está detrás de otra PBX o es una línea Centrex, entonces podría necesitar prefijar con 9 para acceder a una línea externa. Otro caso común de uso es prefijar con 'w' en una línea POTS (análoga) que necesita de algún tiempo para obtener tono de marcado y eviar que se pierdan dígitos. En la mayoría de los casos, debe dejar este casillero en blanco"
+    },
+    {
+     "number": 11,
+     "section": "Opciones salientes",
+     "label": "Nombre de la línea troncal",
+     "help": "Elija un nombre único para este troncal. Por ejemplo: myiaxtel"
+    },
+    {
+     "number": 12,
+     "section": "Opciones salientes",
+     "label": "host=***provider ip address*** username=***userid*** secret=***password*** type=peer",
+     "help": ""
+    }
+   ]
+  },
+  {
+   "image": "trunks-iax2-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones entrantes",
+     "label": "Contexto del usuario",
+     "help": "Casi siempre aquí debe poner el nombre de cuenta o número de cuenta que le proveyó su proveedor de servicios.El contexto de USUARIO se utilizará para definir los detalles del mismo."
+    },
+    {
+     "number": 2,
+     "section": "Opciones entrantes",
+     "label": "secret=***password*** type=user context=from-trunk",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "08-configuraciones-qr",
+  "area": "pbx-menu",
+  "title": "Configuraciones QR",
+  "image": "pbx-menu/08-configuraciones-qr.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h1:visible, h2:visible",
+      "label": "Título de la página",
+      "box": [
+        55,
+        171,
+        457,
+        53
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "select[name=template]",
+      "label": "Modelo de teléfono",
+      "box": [
+        653,
+        359,
+        2,
+        50
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "select[name=asteriskip]",
+      "label": "Dirección del servidor",
+      "box": [
+        653,
+        427,
+        2,
+        50
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "[name=generate]",
+      "label": "Botón Generar",
+      "box": [
+        117,
+        497,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=qr_batch",
+  "menu": "PBX > Configuraciones QR"
+}

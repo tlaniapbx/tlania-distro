@@ -1,0 +1,39 @@
+{
+ "id": "03-libreta-de-direcciones",
+ "area": "agenda",
+ "title": "Libreta de direcciones",
+ "url": "/index.php?menu=address_book",
+ "menu": "Agenda > Libreta de Direcciones",
+ "actions": [
+  {
+   "click": "#neo-table-filter-button-arrow"
+  },
+  {
+   "wait_ms": 800
+  },
+  {
+   "select": [
+    "select[name=select_directory_type]",
+    "external"
+   ]
+  },
+  {
+   "wait_ms": 3000
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "text=Nuevo Contacto",
+   "label": "Crea un contacto"
+  },
+  {
+   "selector": "text=Mostrar Filtro",
+   "label": "Abre el filtro (con la flecha)"
+  },
+  {
+   "selector": "tr:has-text(\"uitest\") >> nth=-1",
+   "label": "Contactos"
+  }
+ ],
+ "masks": []
+}

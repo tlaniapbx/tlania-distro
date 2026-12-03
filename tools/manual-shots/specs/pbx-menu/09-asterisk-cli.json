@@ -1,0 +1,25 @@
+{
+ "id": "09-asterisk-cli",
+ "area": "pbx-menu",
+ "title": "Asterisk-Cli",
+ "url": "/index.php?menu=asterisk_cli",
+ "menu": "PBX > Asterisk-Cli",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h1:visible, h2:visible",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "[name=txtCommand]",
+   "label": "Comando"
+  },
+  {
+   "selector": "input[type=submit]:visible",
+   "label": "Botón Ejecutar"
+  }
+ ],
+ "masks": []
+}

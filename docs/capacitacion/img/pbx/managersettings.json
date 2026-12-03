@@ -1,0 +1,50 @@
+{
+ "slug": "managersettings",
+ "chapter": "07-ajustes-avanzados",
+ "query": "managersettings",
+ "title": "Asterisk Manager",
+ "page_title": "Configuración Asterisk Manager",
+ "strips": [
+  {
+   "image": "managersettings-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Web Habilitada",
+     "help": "Puede hacer que AMI esté disponible via http/https si el servidor http de Asterisk está habilitado en http.conf"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Mostrar Conexiones",
+     "help": "Si se habilita, toda conexión a AMI mostrará un mensaje en la consola de Asterisk"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Fechar Eventos",
+     "help": "Agrega un header on el Epoch unix en los eventos (pero no en las respuestas a acciones)"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Variables de Canal",
+     "help": "Lista separada por comas de las variables de canal a mostrar en eventos AMI"
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Otras configuraciones",
+     "help": "Si lo desea puede agregar cualquier configuración posible de Manager que sea valida en la sección General de manager.conf. No se hará control de errores sobre lo que escriba, así que sea cuidadoso. Deben ser ingresados como:[configuración] = [valor] en los casilleros de abajo. Pulse el botón Agregar Campo para añadir tantos como desee. Los casilleros en blanco serán ignorados cuando guarde los cambios."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

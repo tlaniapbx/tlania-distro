@@ -1,0 +1,133 @@
+{
+ "slug": "ivr",
+ "chapter": "03-llamadas-entrantes",
+ "query": "ivr",
+ "title": "IVR (menú de voz)",
+ "page_title": "Añadir IVR",
+ "strips": [
+  {
+   "image": "ivr-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones Generales del IVR",
+     "label": "Nombre",
+     "help": "Elija un nombre para este IVR"
+    },
+    {
+     "number": 2,
+     "section": "Opciones Generales del IVR",
+     "label": "Descripción",
+     "help": "Describa a este IVR"
+    },
+    {
+     "number": 3,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Anuncio",
+     "help": "Anuncio a reproducir al ingresar al IVR"
+    },
+    {
+     "number": 4,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Marcado Directo",
+     "help": "Da la opción de marcar directo a extensiones. El marcado directo puede ser: Completamente desactivado Activado para todas las extensiones del sistema"
+    },
+    {
+     "number": 5,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Tiempo de espera",
+     "help": "Tiempo requerido para considerarse exceso de tiempo"
+    },
+    {
+     "number": 6,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Reintentos Inválidos",
+     "help": "Cantidad de veces a reintentar cuando se recibe una opción inválida por parte del usuario"
+    },
+    {
+     "number": 7,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Grabación de reintento inválido",
+     "help": "Instrucción a reproducir cuando se recibe una opción inválida, antes de solicitarle al usuario que intente nuevamente"
+    },
+    {
+     "number": 8,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Repetir Anuncio por opción Inválida",
+     "help": "Luego de reproducir el mensaje de opción inválida el sistema repitirá el anuncio principal"
+    },
+    {
+     "number": 9,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Retornar por opción Inválida",
+     "help": "Marque este casillero para retornar al IVR padre si es que se llegó aquí desde otro IVR. Si no, irá al destino seleccionado.El regreso se hará a cualquier IVR que haya sido ejecutado previamente a este, lo que puede llevar a resultados extraños si ese IVR previo no se ejecuto inmediatamente antes, sino más atrás en el flujo de la llamada."
+    },
+    {
+     "number": 10,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Grabación opción inválida",
+     "help": "Instrucción a reproducir antes de enviar al usuario al destino alternativo debido a que haya marcado 0 o alcanzado la máxima cantidad de intentos inválidos (como se determina en Reintentos Inválidos)"
+    },
+    {
+     "number": 11,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Destino Inválido",
+     "help": "Destino al cuál enviar al usuario luego de que se reproduce el anuncio de opción inválida"
+    },
+    {
+     "number": 12,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Reintentos Tiempo Excedido",
+     "help": "Cantidad de veces a reintentar cuando no se detecta DTMF y se alcanza el tiempo máximo de espera."
+    },
+    {
+     "number": 13,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Grabación Reintento por Tiempo Excedido",
+     "help": "Instrucción a reproducir cuando se excede el tiempo máximo, antes de instruir al usuario que intente nuevamente"
+    },
+    {
+     "number": 14,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Repetir Anuncio por tiempo excedido",
+     "help": "Luego de reproducir el mensaje de reintentar por tiempo excedido, el sistema volverá a reproducir el anuncio principal del IVR"
+    },
+    {
+     "number": 15,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Retornar por tiempo excedido",
+     "help": "Marque este casillero para retornar al IVR padre si es que se llegó aquí desde otro IVR. Si no, irá al destino seleccionado.El regreso se hará a cualquier IVR que haya sido ejecutado previamente a este, lo que puede llevar a resultados extraños si ese IVR previo no se ejecuto inmediatamente antes, sino más atrás en el flujo de la llamada."
+    },
+    {
+     "number": 16,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Grabación por Tiempo Excedido",
+     "help": "Instrucción a reproducir antes de enviar al usuario al destino alternativo debido a que haya marcado 0 o alcanzado la máxima cantidad de intentos inválidos (como se determina en Reintentos Inválidos)"
+    },
+    {
+     "number": 17,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Destino Tiempo Excedido",
+     "help": "Destino a enviar al usuario luego de que se reproduzca el mensaje de tiempo excedido."
+    },
+    {
+     "number": 18,
+     "section": "Opciones de IVR (DTMF)",
+     "label": "Retornar al IVR luego de Buzón de Voz",
+     "help": "Si se marca, el usuario retornará a este IVR luego de dejar un mensaje en un buzón de voz."
+    }
+   ]
+  },
+  {
+   "image": "ivr-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Entradas del IVR",
+     "label": "",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

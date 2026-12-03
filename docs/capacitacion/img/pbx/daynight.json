@@ -1,0 +1,62 @@
+{
+ "slug": "daynight",
+ "chapter": "03-llamadas-entrantes",
+ "query": "daynight",
+ "title": "Control de flujo de llamadas (día/noche)",
+ "page_title": "Añadir control de flujo",
+ "strips": [
+  {
+   "image": "daynight-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Indice de Control de Flujo de Llamada",
+     "help": "Hay un total de 10 códigos de función, 0-9, cada uno puede controlar el flujo de llamados y puede ser activado o desactivado usando el código de función correspondiente."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Descripción para este código de control de flujo"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Modo actual",
+     "help": "Esto cambiará el estado actual de este control, o configurará el estado inicial cuando se cree uno nuevo."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Grabación para modo normal",
+     "help": "Mensaje a reproducir en modo normal (Verde/BLF apagado).Para agregar mensajes elija \"Grabaciones del Sistema\" del menú de la izquierda."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Grabación para modo de anulación",
+     "help": "Mensaje a reproducir en modo anulado (Rojo/BLF encendido).Para agregar mensajes elija \"Grabaciones del Sistema\" del menú de la izquierda."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Contraseña opcional",
+     "help": "Opcionalmente, puede incluir una contraseña para autenticarse antes de alternar el flujo de llamadas. Si se deja en blanco, cualquiera puede usar el código de función y no estará protegido"
+    },
+    {
+     "number": 7,
+     "section": "Opciones generales",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Opciones generales",
+     "label": "== elija uno ==AnunciosClase de servicioColasCondiciones horariasConferenciasControl de flujo de llamadasCorreo de Voz MasivoCódigos de funciónDISADestinos PersonalizadosDestinos variosDevolución de llamadaDirectorioDirectorio TelefónicoExtensionesGrabación de LLamadasGrupos de extensionesIVRIdiomasIntercom y VoceoPrioridades de ColaRutas DinámicasTerminar llamada == elija uno == Añadir nuevo Anuncios … Añadir nuevo Anuncios … Acceso interno total Acceso interno total Añadir nuevo Colas … Añadir nuevo Colas … Añadir nuevo Condiciones horarias … Añadir nuevo Condiciones horarias … Añadir nuevo Conferencias … Añadir nuevo Conferencias … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Control de flujo de llamadas … Añadir nuevo Correo de Voz Masivo … Añadir nuevo Correo de Voz Masivo … Bloquear un número <*30>Eliminar un número de la lista de bloqueo <*31>ChanSpy <555>Simular llamada entrante <7777>Irrupción Zap <888>Marcar Fax del Sistema <666>Prueba de eco <*43>Decir fecha y hora <*60>Prefijo Captura Llamada Aparcada <*85>Directorio discado-por-nombre <411>Llamar al buzón de voz <*98> Bloquear un número <*30> Añadir nuevo DISA … Añadir nuevo DISA … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos Personalizados … Añadir nuevo Destinos varios … Añadir nuevo Destinos varios … Añadir nuevo Devolución de llamada … Añadir nuevo Devolución de llamada … Añadir nuevo Directorio … Añadir nuevo Directorio … Phonebook Directory Phonebook Directory Añadir nuevo Extensiones … Añadir nuevo Extensiones … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grabación de LLamadas … Añadir nuevo Grupos de extensiones … Añadir nuevo Grupos de extensiones … Añadir nuevo IVR … Añadir nuevo IVR … Añadir nuevo Idiomas … Añadir nuevo Idiomas … Añadir nuevo Intercom y Voceo … Añadir nuevo Intercom y Voceo … Añadir nuevo Prioridades de Cola … Añadir nuevo Prioridades de Cola … Añadir nuevo Rutas Dinámicas … Añadir nuevo Rutas Dinámicas … ColgarCongestiónOcupadoReproducir Tono SIT (Zapateller)Poner al llamante es espera por siempreTimbrar hasta que cuelgue Colgar",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

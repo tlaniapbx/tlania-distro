@@ -1,0 +1,26 @@
+{
+ "id": "22-notificaciones",
+ "area": "sistema",
+ "title": "Notificaciones",
+ "url": "/index.php?menu=sysdash",
+ "menu": "Cabecera > Notificaciones",
+ "boxes": [
+  {
+   "selector": "li:has(#notibell) > a",
+   "label": "Abre las notificaciones"
+  },
+  {
+   "selector": "li:has(#notibell) ul.dropdown-menu",
+   "label": "Notificaciones del sistema y del usuario"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "li:has(#notibell) > a"
+  },
+  {
+   "wait_ms": 400
+  }
+ ]
+}

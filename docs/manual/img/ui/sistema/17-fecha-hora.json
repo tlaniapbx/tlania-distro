@@ -1,0 +1,59 @@
+{
+  "id": "17-fecha-hora",
+  "area": "sistema",
+  "title": "Fecha y hora",
+  "image": "sistema/17-fecha-hora.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=date]",
+      "label": "Fecha nueva",
+      "box": [
+        252,
+        390,
+        157,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "select[name=ServerDate_Hour]",
+      "label": "Hora nueva",
+      "box": [
+        252,
+        456,
+        60,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "select[name=TimeZone]",
+      "label": "Zona horaria",
+      "box": [
+        252,
+        522,
+        270,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "[name=Actualizar]",
+      "label": "Aplica los cambios",
+      "box": [
+        104,
+        283,
+        139,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=time_config",
+  "menu": "Sistema > Preferencias > Fecha/Hora"
+}

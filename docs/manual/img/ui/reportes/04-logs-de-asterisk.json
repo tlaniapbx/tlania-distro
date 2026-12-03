@@ -1,0 +1,48 @@
+{
+  "id": "04-logs-de-asterisk",
+  "area": "reportes",
+  "title": "Logs de Asterisk",
+  "image": "reportes/04-logs-de-asterisk.png",
+  "size": [
+    1366,
+    1491
+  ],
+  "redactions": 1,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "text=Mostrar Filtro",
+      "label": "Filtro por fecha y texto",
+      "box": [
+        98,
+        293,
+        103,
+        31
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "text=Filtro aplicado",
+      "label": "Filtro en uso",
+      "box": [
+        107,
+        332,
+        238,
+        17
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#log_view",
+      "label": "Líneas del registro de Asterisk",
+      "box": [
+        98,
+        360,
+        1165,
+        660
+      ]
+    }
+  ],
+  "url": "/index.php?menu=asterisk_log",
+  "menu": "Reportes > Logs de Asterisk"
+}

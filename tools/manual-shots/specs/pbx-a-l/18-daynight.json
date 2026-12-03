@@ -1,0 +1,47 @@
+{
+ "id": "18-daynight",
+ "area": "pbx-a-l",
+ "title": "Control de flujo de llamadas",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Control de flujo de llamadas",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=daynight",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"fc_description\"])",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"password\"])",
+   "label": "Contraseña opcional"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

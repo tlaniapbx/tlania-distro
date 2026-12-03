@@ -1,0 +1,81 @@
+{
+  "id": "09-smtp-remoto",
+  "area": "correo",
+  "title": "SMTP remoto",
+  "image": "correo/09-smtp-remoto.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "input[name=save]",
+      "label": "Guardar",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#SMTP_Server",
+      "label": "Proveedor predefinido",
+      "box": [
+        221,
+        402,
+        105,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "#relayhost",
+      "label": "Servidor de salida",
+      "box": [
+        221,
+        468,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#port",
+      "label": "Puerto",
+      "box": [
+        221,
+        534,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#user",
+      "label": "Usuario",
+      "box": [
+        221,
+        600,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "input[name=password]",
+      "label": "Contraseña",
+      "box": [
+        221,
+        666,
+        217,
+        46
+      ]
+    }
+  ],
+  "url": "/index.php?menu=remote_smtp",
+  "menu": "Correo Electrónico > SMTP Remoto"
+}

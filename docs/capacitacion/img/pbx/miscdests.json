@@ -1,0 +1,26 @@
+{
+ "slug": "miscdests",
+ "chapter": "05-funciones",
+ "query": "miscdests",
+ "title": "Destinos varios",
+ "page_title": "Añadir destino",
+ "strips": [
+  {
+   "image": "miscdests-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Asigne al destino un breve nombre que le ayude a identificarlo."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Marcar",
+     "help": "Introduzca el número que simulará este destino, de la misma forma en la que se marcaría desde un teléfono interno. Cuando se enrute una llamada a este destino, será tratada como si se hubiera llamado desde el teléfono interno."
+    }
+   ]
+  }
+ ]
+}

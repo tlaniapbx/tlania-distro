@@ -1,0 +1,37 @@
+{
+  "id": "21-menu-informacion",
+  "area": "sistema",
+  "title": "Menú de información",
+  "image": "sistema/21-menu-informacion.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "li:has(i.fa-info-circle) > a",
+      "label": "Abre el menú de información",
+      "box": [
+        1189,
+        16,
+        34,
+        34
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "li:has(i.fa-info-circle) ul.dropdown-menu",
+      "label": "Versión, sitio web, documentación y acerca de",
+      "box": [
+        1005,
+        64,
+        220,
+        150
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash",
+  "menu": "Cabecera > Información"
+}

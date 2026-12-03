@@ -1,0 +1,335 @@
+{
+ "slug": "extensions-dahdi",
+ "chapter": "02-extensiones",
+ "query": "extensions&tech_hardware=dahdi_generic",
+ "title": "Nueva extensión analógica (DAHDI)",
+ "page_title": "Añadir Extensión DAHDI",
+ "strips": [
+  {
+   "image": "extensions-dahdi-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Añadir extensión",
+     "label": "Extensión del usuario",
+     "help": "El número de extensión que se debe marcar para contactar con este usuario."
+    },
+    {
+     "number": 2,
+     "section": "Añadir extensión",
+     "label": "Nombre para mostrar",
+     "help": "El Identificador de Nombre a mostrar para llamadas originadas por este usuario.Sólo ingrese un nombre, NO un número."
+    },
+    {
+     "number": 3,
+     "section": "Añadir extensión",
+     "label": "Alias de CallerID numérico",
+     "help": "El Identificador numérico a usar para llamadas internas, si es distinto al número de extensión. Eso se puede usar para enmascararse como un usuario distinto. Un ejemplo sería un equipo de soporte que quiera mostrar el número general del grupo en lugar del individual de la persona. Este valor no afecta a llamadas con destinos externos"
+    },
+    {
+     "number": 4,
+     "section": "Añadir extensión",
+     "label": "Alias SIP",
+     "help": "Si desea soportar marcado directo SIP debe proporcionar un nombre amistoso para ser usado adicionalmente al número de extensión convencional."
+    },
+    {
+     "number": 5,
+     "section": "Opciones de la extensión",
+     "label": "Detección de Estado en Cola",
+     "help": "Si esta extensión es miembro de una Cola entonces la Cola intentará usar el estado de esta extensión o dispositivo para determinar si el miembro debe ser llamado o no. En situaciones poco comunes como ser el uso de Sígueme sin dispositivos físicos, o en escenarios de extensiones virtuales, el estado de dispositivo indicará que el miembro no está disponible cuando sí lo están. Si elige la opción 'Ignorar Estado' hará que la Cola ignore cualquier estado y el miembro siempre será marcado. En este caso habrá efectos secundarios adversos al utilizar canales del tpo Local, como ser que el canal se seguirá mostrando ocupado luego de una transferencia. En general debe elegir la opción 'Usar Estado'"
+    },
+    {
+     "number": 6,
+     "section": "Opciones de la extensión",
+     "label": "CID saliente",
+     "help": "Sobreescribe el Identifcador de llamada con este valor cuando la llamada se enruta por un troncal. Lo que ponga aquí sobreescribirá al Identificador configurado en el Troncal.Formato:\"nombre\" <#######> Deje el campo vacío para desactivar la funcionalidad de CallerID saliente para este usuario."
+    },
+    {
+     "number": 7,
+     "section": "Opciones de la extensión",
+     "label": "Opciones de marcado de Asterisk",
+     "help": "Opciones de comando Dial de Asterisk. Marque para modificar las opciones para esta extensión, o deje desmarcado para usar las opciones por defecto colocadas en Configuración Avanzada. Lo que figure aquí no se aplicará sobre las opciones del troncal que se configuran en el mismo troncal"
+    },
+    {
+     "number": 8,
+     "section": "Opciones de la extensión",
+     "label": "Duración de timbrado",
+     "help": "Duración de timbrado antes de dirigir la llamada al buzón de voz. Por defecto se usa el valor definido en Conifguraciones Avanzadas. Si no hay buzón de voz configurado entonces esta configuración será ignorada."
+    },
+    {
+     "number": 9,
+     "section": "Opciones de la extensión",
+     "label": "Duración de Timbrado Redirección de Llamada",
+     "help": "Duración de timbrado durante un desvío de llamada por cualquier motivo, antes de continuar al buzón de voz o al destino especificado. Si elige 'Siempre' no dejará de timbrar nunca. Por defecto se usa el tiempo de timbrado general. Si el buzón de voz está desactivado y no hay un destino configurado, se asume el modo 'Siempre'"
+    },
+    {
+     "number": 10,
+     "section": "Opciones de la extensión",
+     "label": "Límite Llamadas Salientes Simultáneas",
+     "help": "Número máximo de llamadas salientes simultaneas que podrá realizar esta extensión. Esto sirve como mitigación en caso de que su sistema haya sido comprometido. Limitará la cantidad simultánea de llamadas que esta extensión puede realizar."
+    },
+    {
+     "number": 11,
+     "section": "Opciones de la extensión",
+     "label": "Llamada en espera",
+     "help": "Configura el modo inicial de Llamada en Espera para esta extensión"
+    },
+    {
+     "number": 12,
+     "section": "Opciones de la extensión",
+     "label": "Auto Contestar Internas",
+     "help": "Si se configura en Intercom, las llamadas recibidas de otros usuarios internos se tratarán como si fueran de intercomunicador, con lo que serán auto contestadas si el dispositivo soporta esa funcionalidad. Todas las configuraciones de listas blancas y negras serán honradas si están configuradas. Las llamadas externas seguirán timbrando normalmente, como así también en otros casos como ser transferencias o desvíos por followme. Si se deja desactivado, el dispositivo timbrará normalmente."
+    },
+    {
+     "number": 13,
+     "section": "Opciones de la extensión",
+     "label": "Filtrado de llamadas",
+     "help": "Filtrado de Llamadas requiere que los llamantes digan su nombre, que luego será reproducido al usuario que podrá aceptar o rechazar la llamada. Filtrado con memoria solo verificará cada CallerID una sóla vez. Filtrado sin memoria requerirá a quien llame decir su nombre cada vez que llame. En cualquier modo siempre se anunciará con el nombre registrado en su última interacción en base al CallerID. Si cualquier extensión es configurada con la opción Memoria, cuando ese usuario sea llamado, quién llame deberá presentarse nuevamente y todos las demás extensiones del sistema escucharán esa presentación de allí en más."
+    },
+    {
+     "number": 14,
+     "section": "Opciones de la extensión",
+     "label": "Marcado sin Pin",
+     "help": "Si activa esta opción, esta extensión se salteará el requerimiento de ingresar cualquier código PIN que sea configurado para rutas salientes."
+    },
+    {
+     "number": 15,
+     "section": "Opciones de la extensión",
+     "label": "CID de emergencia",
+     "help": "Este CallerID será utilizado siempre que se marque por una Ruta Saliente configurada como de Emergencia. El CallerID de emergencia tiene prioridad sobre cualquier otro CID que pueda estar configurado previamente."
+    }
+   ]
+  },
+  {
+   "image": "extensions-dahdi-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "DID/CID Asignados",
+     "label": "Descripción del DID",
+     "help": "Una descripción para este DID, como \"Fax\""
+    },
+    {
+     "number": 2,
+     "section": "DID/CID Asignados",
+     "label": "Añadir DID entrante",
+     "help": "Número de línea directa asociado a esta extensión. El DID debe ingresarse en el mismo formato en que es provisto por el proveedor (podría ser un número completo, a veces los últimos 4 dígitos, etc).El formato debe ser: XXXXXXXXXX. También puede especificar un CID opcional en el siguiente casillero."
+    },
+    {
+     "number": 3,
+     "section": "DID/CID Asignados",
+     "label": "Añadir CID saliente",
+     "help": "Agregue un CID para un enrutamiento por DID + CID más específico. Un DID debe ser especificado en el casillero de arriba. Adicionalmente a secuencias de marcado estandar, debe poner Private, Blocked, Unknown, Restricted, Anonymous y Unavailable si desea capturar estos casos si su proveedor los transmite."
+    },
+    {
+     "number": 4,
+     "section": "Buzón de voz",
+     "label": "Estado",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Buzón de voz",
+     "label": "Contraseña del buzón de voz",
+     "help": "Esta es la clave usada para acceder al buzón de voz.Esta clave debe sernumérica.Un usuario puede cambiar su clave ingresando al sistema de Buzón de Voz (*98) con un teléfono."
+    },
+    {
+     "number": 6,
+     "section": "Buzón de voz",
+     "label": "Dirección de email",
+     "help": "Dirección de correo donde se enviarán los mensajes de su buzón de voz."
+    },
+    {
+     "number": 7,
+     "section": "Buzón de voz",
+     "label": "Dirección Email Secundaria",
+     "help": "Dirección de correo adicional dónde se enviarán notificaciones cortas al recibir mensajes."
+    },
+    {
+     "number": 8,
+     "section": "Buzón de voz",
+     "label": "Enviar mensajes del buzón de voz adjuntos en el email",
+     "help": "Opción de adjuntar los mensajes al corre electrónico."
+    },
+    {
+     "number": 9,
+     "section": "Buzón de voz",
+     "label": "Decir CID",
+     "help": "Dice el número de teléfono del llamante antes de reproducir el mensaje de voz, y justo después de la fecha y hora en la que se dejó el mensaje."
+    },
+    {
+     "number": 10,
+     "section": "Buzón de voz",
+     "label": "Decir fecha y hora",
+     "help": "Controla si el sistema de Buzón de Voz reproducirá la fecha y hora de los mensajes antes de reproducir los mismos. Esta configuración no afecta la operación de la misma configuración definida en configuraciones avanzadas del buzón de voz."
+    },
+    {
+     "number": 11,
+     "section": "Buzón de voz",
+     "label": "Eliminar mensaje de voz",
+     "help": "Si se configura en 'Si' el mensaje será eliminado de la casilla luego de ser enviado por correo electrónico. Con esto los usuarios recibirán los mensajes de voz exclusivamente por correo, en lugar de tener que ingresar al sistema de Buzón de Voz para escucharlos. PRECAUCION: si no habilita adjuntar los mensajes al corre más arriba, los mismos se perderán para siempre."
+    },
+    {
+     "number": 12,
+     "section": "Buzón de voz",
+     "label": "Opciones del buzón de voz",
+     "help": "Separe las opciones con el símbolo de tubería (\"|\")Por ejemplo: review=yes|maxmessage=60"
+    },
+    {
+     "number": 13,
+     "section": "Buzón de voz",
+     "label": "Contexto del buzón de voz",
+     "help": "Éste es el contexto en el que se ejecutará el buzón de voz, que normalmente es \"default\". No lo cambie a menor que comprenda las implicaciones."
+    }
+   ]
+  },
+  {
+   "image": "extensions-dahdi-03.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Idioma",
+     "label": "Código de idioma",
+     "help": "Esto hará que todos los mensajes y las locuciones de voz usen el idioma seleccionado si está instalado."
+    },
+    {
+     "number": 2,
+     "section": "Opciones Dispositivo",
+     "label": "Canal",
+     "help": "Seleccione el Canal FXS para este extension"
+    },
+    {
+     "number": 3,
+     "section": "Opciones de grabación",
+     "label": "Llamadas Entrantes Externas",
+     "help": "Grabación de llamadas entrantes provenientes de fuentes externas"
+    },
+    {
+     "number": 4,
+     "section": "Opciones de grabación",
+     "label": "Llamadas Salientes Externas",
+     "help": "Grabación de llamadas salientes realizadas al exterior."
+    },
+    {
+     "number": 5,
+     "section": "Opciones de grabación",
+     "label": "Llamadas Entrantes Internas",
+     "help": "Grabación de llamadas recibidas de otras extensiones del sistema."
+    },
+    {
+     "number": 6,
+     "section": "Opciones de grabación",
+     "label": "Llamadas Salientes Internas",
+     "help": "Grabación de llamadas realizadas a otras extensiones del sistema."
+    },
+    {
+     "number": 7,
+     "section": "Opciones de grabación",
+     "label": "Grabación a Demanda",
+     "help": "Habilitar o deshabilitar la posibilidad de realizar grabaciones a demanda (a un toque). La política de grabación general sigue funcionando y si las llamadas ya están siendo grabadas, no podrán ser pausadas."
+    },
+    {
+     "number": 8,
+     "section": "Opciones de grabación",
+     "label": "Política de Prioridad de Grabación",
+     "help": "Prioridad de la política de grabación en relación a otras extensiones que tengan conflicto en su política (una extensión con grabación activada y otra no). La prioridad más alta entre ambas es la que se aplicará. Si empatan, se aplica la configuración global."
+    },
+    {
+     "number": 9,
+     "section": "Servicios de Dictado",
+     "label": "Servicio de Dictado",
+     "help": ""
+    },
+    {
+     "number": 10,
+     "section": "Servicios de Dictado",
+     "label": "Formato de Dictado",
+     "help": ""
+    },
+    {
+     "number": 11,
+     "section": "Servicios de Dictado",
+     "label": "Dirección de Email",
+     "help": "La dirección de correo donde se envían los dictados."
+    },
+    {
+     "number": 12,
+     "section": "Localizador VmX",
+     "label": "Localizador VmX™",
+     "help": "Habilita o deshabilita la funcionalidad del localizador VmX. Cuando esté habilitado todas las opciones pueden ser controladas por el usuario desde el portal del usuario (ARI, Asterisk Recording Interface). Deshabilitando esta opción, no eliminará ninguna configuración pero deshabilitara el acceso a esta característica."
+    },
+    {
+     "number": 13,
+     "section": "Localizador VmX",
+     "label": "Usar cuando",
+     "help": "Las opciones de menú listadas abajo estarán presentes en su saludo personal de buzón de voz. Active ambas para usarlo en todo momento."
+    },
+    {
+     "number": 14,
+     "section": "Localizador VmX",
+     "label": "Instrucciones del buzón de voz",
+     "help": "Desmarque para que suene un tono luego de su saludo personal de buzón de voz."
+    }
+   ]
+  },
+  {
+   "image": "extensions-dahdi-04.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Localizador VmX",
+     "label": "Al pulsar 0",
+     "help": "Si pulsa 0 durante su saludo personal, lo redirige a la Operadora. Desmarque para ingresar un destino diferente. Esta opción puede ser usada incluso si VmX está desacctivado para permitir redirigir a una extensión alternativa de operadora."
+    },
+    {
+     "number": 2,
+     "section": "Localizador VmX",
+     "label": "Al pulsar 1",
+     "help": "Las opciones restantes pueden ser extensiones internas, grupos de extensiones, colas, y números externo que puedan ser llamados. A menudo se usa para incluir el número de teléfono móvil. Debería hacer una prueba para asegurarse de que la opción funciona correctamente y que el número especificado como destino es alcanzable (es decir, está autorizado a llamar a ese número de teléfono) para no dejar al llamante esperando o recibiendo mensajes sobre un número de teléfono no válido."
+    },
+    {
+     "number": 3,
+     "section": "Localizador VmX",
+     "label": "Al pulsar 2",
+     "help": "Use cualquier extensión, grupo de timbrado, cola o número externo. Recuerde que debe regrabar su saludo de buzón personal incluyendo instrucciones. Haga una prueba para asegurarse de que está todo en orden."
+    },
+    {
+     "number": 4,
+     "section": "Destinos Opcionales",
+     "label": "No Atiende",
+     "help": "Destino opcional donde se enrutará la llamada si ésta no es atendida. Si el teléfono está en uso y la llamada se ignora, entonces se usara el destino de Ocupado"
+    },
+    {
+     "number": 5,
+     "section": "Destinos Opcionales",
+     "label": "Prefijo CID",
+     "help": "Prefijo CID opcional a agregar antes de enviar al destino No Atiende"
+    },
+    {
+     "number": 6,
+     "section": "Destinos Opcionales",
+     "label": "Ocupado",
+     "help": "Destino opcional donde se enrutará la llamada cuando el teléfono esté ocupado o la llamada sea rechazada por el usuario. Este destino también se utilizará en una llamada sin atender si el teléfono está en llamada y el usuario decide no contestar la segunda llamada."
+    },
+    {
+     "number": 7,
+     "section": "Destinos Opcionales",
+     "label": "Prefijo CID",
+     "help": "Prefijo CID opcional a agregar antes de enviar al destino Ocupado"
+    },
+    {
+     "number": 8,
+     "section": "Destinos Opcionales",
+     "label": "Inalcanzable",
+     "help": "Destino opcional donde se enrutará la llamada cuando el teléfono esté fuera de línea o desconectado."
+    },
+    {
+     "number": 9,
+     "section": "Destinos Opcionales",
+     "label": "Prefijo CID",
+     "help": "Prefijo CID opcional a agregar antes de enviar al destino Inalcanzable"
+    }
+   ]
+  }
+ ]
+}

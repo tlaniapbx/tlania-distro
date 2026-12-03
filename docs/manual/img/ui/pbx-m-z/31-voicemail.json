@@ -1,0 +1,115 @@
+{
+  "id": "31-voicemail",
+  "area": "pbx-m-z",
+  "title": "Administración de Buzones de Voz",
+  "image": "pbx-m-z/31-voicemail.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"del_msgs\"]) > td:nth-child(2)",
+      "label": "Cantidad de Mensajes",
+      "box": [
+        541,
+        507,
+        159,
+        42
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"del_names\"]) > td:nth-child(2)",
+      "label": "Nombres Grabados",
+      "box": [
+        541,
+        549,
+        159,
+        42
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"del_unavail\"]) > td:nth-child(2)",
+      "label": "Saludos de No Disponible",
+      "box": [
+        541,
+        591,
+        159,
+        42
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"del_busy\"]) > td:nth-child(2)",
+      "label": "Saludos de Ocupado",
+      "box": [
+        541,
+        634,
+        159,
+        42
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "tr:has([name=\"del_temp\"]) > td:nth-child(2)",
+      "label": "Saludos Temporales",
+      "box": [
+        541,
+        676,
+        159,
+        42
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        781,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 7,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        781,
+        83,
+        30
+      ]
+    },
+    {
+      "number": 8,
+      "selector": "#rnavadd",
+      "label": "Añadir",
+      "box": [
+        993,
+        356,
+        266,
+        30
+      ]
+    },
+    {
+      "number": 9,
+      "selector": "#rnavsearch",
+      "label": "Buscar",
+      "box": [
+        993,
+        390,
+        266,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Administración de Buzones de Voz",
+  "frame_goto": "/admin/config.php?display=voicemail"
+}

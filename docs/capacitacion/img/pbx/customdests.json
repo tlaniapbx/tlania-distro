@@ -1,0 +1,38 @@
+{
+ "slug": "customdests",
+ "chapter": "05-funciones",
+ "query": "customdests",
+ "title": "Destinos personalizados",
+ "page_title": "Añadir destino personalizado",
+ "strips": [
+  {
+   "image": "customdests-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Destino personalizado",
+     "help": "Éste es el Destino personalizado que será publicado. Debería ser formateado exactamente igual que como se pondría en un sentencia \"goto\", con contexto, extensión y prioridad incluidas. Un ejemplo podría ser\"mycustom-apps,s,1\"."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Selección rápida de destino",
+     "help": "Seleccione un destino sin identificar en su sistema para añadirlo al registro de Destinos personalizados. Esto insertará la entrada selecciona en la lista de Destinos personalizados anterior."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Breve descripción que será publicada a los módulos cuando se muestren los destinos. Por ejemplo: Aplicación meteorológica"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Notas",
+     "help": "Notas más detalladas sobre este destino para ayudar a documentarlo. Este campo no se usa en ningún otro sitio."
+    }
+   ]
+  }
+ ]
+}

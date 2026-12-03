@@ -1,0 +1,18 @@
+{
+ "id": "16-idioma",
+ "area": "sistema",
+ "title": "Idioma",
+ "url": "/index.php?menu=language",
+ "menu": "Sistema > Preferencias > Idioma",
+ "boxes": [
+  {
+   "selector": "select[name=language]",
+   "label": "Idioma de la interfaz"
+  },
+  {
+   "selector": "[name=save_language]",
+   "label": "Guarda el idioma"
+  }
+ ],
+ "masks": []
+}

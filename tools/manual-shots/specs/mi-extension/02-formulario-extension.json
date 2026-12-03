@@ -1,0 +1,22 @@
+{
+ "id": "02-formulario-extension",
+ "area": "mi-extension",
+ "title": "Formulario para asociar una extensión",
+ "url": "/index.php?menu=userlist&action=edit_userExtension&rawmode=yes",
+ "menu": "Mi extensión > Ajustes > aquí",
+ "boxes": [
+  {
+   "selector": "[name=name]",
+   "label": "Usuario"
+  },
+  {
+   "selector": "[name=extension]",
+   "label": "Extensión que se asocia al usuario"
+  },
+  {
+   "selector": "[name=group]",
+   "label": "Grupo del usuario"
+  }
+ ],
+ "masks": []
+}

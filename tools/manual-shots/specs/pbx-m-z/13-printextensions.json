@@ -1,0 +1,23 @@
+{
+ "id": "13-printextensions",
+ "area": "pbx-m-z",
+ "title": "Imprimir extensiones",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Imprimir extensiones",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=printextensions",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "input[name=search_pattern]",
+   "label": "Buscar"
+  },
+  {
+   "selector": "input[value^=\"Versión para imprimir\"], button:has-text(\"Versión para imprimir\"), a:has-text(\"Versión para imprimir\")",
+   "label": "Versión para imprimir"
+  }
+ ],
+ "masks": []
+}

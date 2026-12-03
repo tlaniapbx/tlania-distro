@@ -1,0 +1,48 @@
+{
+  "id": "26-grupo-nuevo",
+  "area": "sistema",
+  "title": "Nuevo grupo",
+  "image": "sistema/26-grupo-nuevo.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=group]",
+      "label": "Nombre del grupo",
+      "box": [
+        209,
+        356,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=description]",
+      "label": "Descripción",
+      "box": [
+        209,
+        422,
+        217,
+        46
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "[name=submit_save_group]",
+      "label": "Guarda el grupo",
+      "box": [
+        104,
+        283,
+        87,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=grouplist",
+  "menu": "Sistema > Usuarios > Grupos > Crear Nuevo Grupo"
+}

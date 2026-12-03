@@ -1,0 +1,43 @@
+{
+ "id": "01-managersettings",
+ "area": "pbx-m-z",
+ "title": "Configuración Asterisk Manager",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración Asterisk Manager",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=managersettings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "tr:has([name=\"webenabled\"]) > td:nth-child(2)",
+   "label": "Web Habilitada"
+  },
+  {
+   "selector": "tr:has([name=\"displayconnects\"]) > td:nth-child(2)",
+   "label": "Mostrar Conexiones"
+  },
+  {
+   "selector": "tr:has([name=\"timestampevents\"]) > td:nth-child(2)",
+   "label": "Fechar Eventos"
+  },
+  {
+   "selector": "tr:has([name=\"channelvars\"]) > td:nth-child(2)",
+   "label": "Variables de Canal"
+  },
+  {
+   "selector": "tr:has([name=\"manager_custom_key_0\"]) > td:nth-child(2)",
+   "label": "Otras configuraciones"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Restaurar"
+  }
+ ],
+ "masks": []
+}

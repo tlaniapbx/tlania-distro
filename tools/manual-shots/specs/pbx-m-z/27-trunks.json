@@ -1,0 +1,31 @@
+{
+ "id": "27-trunks",
+ "area": "pbx-m-z",
+ "title": "Líneas troncales",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Líneas troncales",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=trunks",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "#rnavadd",
+   "label": "Añadir"
+  },
+  {
+   "selector": "a:has-text(\"Añadir línea troncal PJSIP\")",
+   "label": "Añadir línea troncal PJSIP"
+  },
+  {
+   "selector": "a:has-text(\"Añadir línea troncal DAHDI\")",
+   "label": "Añadir línea troncal DAHDI"
+  },
+  {
+   "selector": "a:has-text(\"Añadir línea troncal IAX2\")",
+   "label": "Añadir línea troncal IAX2"
+  }
+ ],
+ "masks": []
+}

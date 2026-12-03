@@ -1,0 +1,19 @@
+{
+ "id": "34-extensionsettings",
+ "area": "pbx-a-l",
+ "title": "Configuración de extensiones",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Configuración de extensiones",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=extensionsettings",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  }
+ ],
+ "masks": []
+}

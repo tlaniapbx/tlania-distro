@@ -1,0 +1,55 @@
+{
+ "id": "06-announcement",
+ "area": "pbx-a-l",
+ "title": "Anuncios",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Anuncios",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=announcement",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"description\"])",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"allow_skip\"])",
+   "label": "Permitir saltar"
+  },
+  {
+   "selector": "tr:has([name=\"return_ivr\"])",
+   "label": "Regresar al IVR"
+  },
+  {
+   "selector": "tr:has([name=\"noanswer\"])",
+   "label": "No contestar la llamada"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

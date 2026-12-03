@@ -1,0 +1,50 @@
+{
+ "slug": "voicemail",
+ "chapter": "02-extensiones",
+ "query": "voicemail",
+ "title": "Buzones de voz",
+ "page_title": "Administración de buzón de voz",
+ "strips": [
+  {
+   "image": "voicemail-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "",
+     "label": "Cantidad de Mensajes",
+     "help": "Total ( Mensajes en buzón de entrada / en otras carpetas )"
+    },
+    {
+     "number": 2,
+     "section": "",
+     "label": "Nombres Grabados",
+     "help": "Cantidad de saludos grabados"
+    },
+    {
+     "number": 3,
+     "section": "",
+     "label": "Saludos de No Disponible",
+     "help": "Cantidad de saludos de no disponible grabados"
+    },
+    {
+     "number": 4,
+     "section": "",
+     "label": "Saludos de Ocupado",
+     "help": "Cantidad de saludos de ocupado grabados"
+    },
+    {
+     "number": 5,
+     "section": "",
+     "label": "Saludos Temporales",
+     "help": "Cantidad de saludos temporales grabados"
+    },
+    {
+     "number": 6,
+     "section": "",
+     "label": "Saludos Abandonados",
+     "help": "Cantidad de saludos abandonados. Son los saludos que fueron grabados por usuarios pero NO fueron aceptados. El sonido permanece en disco pero no es usado en ningún saludo."
+    }
+   ]
+  }
+ ]
+}

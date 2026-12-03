@@ -1,0 +1,48 @@
+{
+  "id": "01-dashboard",
+  "area": "sistema",
+  "title": "Dashboard del sistema",
+  "image": "sistema/01-dashboard.png",
+  "size": [
+    1366,
+    2361
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "nav.tl-nav__nav",
+      "label": "Menú principal con las categorías de la interfaz",
+      "box": [
+        337,
+        14,
+        750,
+        40
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "#applet_grid",
+      "label": "Cuadrícula de applets: recursos, procesos, discos, rendimiento y actividad",
+      "box": [
+        190,
+        961,
+        982,
+        976
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Obtener reporte de directorios",
+      "label": "Obtiene el reporte de espacio por directorio",
+      "box": [
+        204,
+        1549,
+        188,
+        21
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash",
+  "menu": "Sistema > Dashboard"
+}

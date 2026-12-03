@@ -1,0 +1,13 @@
+{
+ "slug": "advancedsettings",
+ "chapter": "07-ajustes-avanzados",
+ "query": "advancedsettings",
+ "title": "Configuración avanzada",
+ "page_title": "Configuración Avanzada de TlaniaPBX",
+ "strips": [
+  {
+   "image": "advancedsettings-01.png",
+   "items": []
+  }
+ ]
+}

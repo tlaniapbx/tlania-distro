@@ -1,0 +1,71 @@
+{
+  "id": "26-featurecodeadmin",
+  "area": "pbx-a-l",
+  "title": "Códigos de función",
+  "image": "pbx-a-l/26-featurecodeadmin.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 2,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "h3:text-is(\"Códigos de función\")",
+      "label": "Título de la página",
+      "box": [
+        116,
+        355,
+        984,
+        27
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has-text(\"Bloquear un número\") input[type=text]",
+      "label": "Código de función",
+      "box": [
+        627,
+        554,
+        217,
+        40
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has-text(\"Bloquear un número\") .switch, tr:has-text(\"Bloquear un número\") label.switch",
+      "label": "Usar por defecto",
+      "box": [
+        881,
+        554,
+        13,
+        13
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "#mainformsubmit",
+      "label": "Botón Enviar",
+      "box": [
+        1110,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "input[name=hback]",
+      "label": "Botón Volver",
+      "box": [
+        1193,
+        794,
+        65,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Códigos de función",
+  "frame_goto": "/admin/config.php?display=featurecodeadmin"
+}

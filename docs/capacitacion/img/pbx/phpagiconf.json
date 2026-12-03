@@ -1,0 +1,109 @@
+{
+ "slug": "phpagiconf",
+ "chapter": "07-ajustes-avanzados",
+ "query": "phpagiconf",
+ "title": "Configuración PHPAGI",
+ "page_title": "Configuración PHPAGI",
+ "strips": [
+  {
+   "image": "phpagiconf-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuración Principal",
+     "label": "Depurar",
+     "help": "Habilitar depuración PHPAGI."
+    },
+    {
+     "number": 2,
+     "section": "Configuración Principal",
+     "label": "Manejador de errores",
+     "help": "Usar manejador interno de errores."
+    },
+    {
+     "number": 3,
+     "section": "Configuración Principal",
+     "label": "Correo de errores a",
+     "help": "Correo donde los errores serán enviados."
+    },
+    {
+     "number": 4,
+     "section": "Configuración Principal",
+     "label": "Nombre del server",
+     "help": "Nombre de este server."
+    },
+    {
+     "number": 5,
+     "section": "Configuración Principal",
+     "label": "Directorio temporal",
+     "help": "Directorio temporal para almacenar salidas temporales."
+    },
+    {
+     "number": 6,
+     "section": "Configuración de Festival",
+     "label": "Ruta a text2wave",
+     "help": "Ruta al binario text2wave."
+    },
+    {
+     "number": 7,
+     "section": "Configuración API Asterisk",
+     "label": "Servidor",
+     "help": "Servidor a conectarse."
+    },
+    {
+     "number": 8,
+     "section": "Configuración API Asterisk",
+     "label": "Puerto",
+     "help": "Puerto para conectar al gestor."
+    },
+    {
+     "number": 9,
+     "section": "Configuración API Asterisk",
+     "label": "Usuario",
+     "help": "Username to connect to Asterisk Manager API (asmanager)."
+    },
+    {
+     "number": 10,
+     "section": "Configuración API Asterisk",
+     "label": "Contraseña",
+     "help": "Secret to connect to Asterisk Manager API (asmanager)."
+    },
+    {
+     "number": 11,
+     "section": "Configuración API Asterisk",
+     "label": "Seleccione gestor",
+     "help": "Seleccione el usuario que PHPAGI usará para conectarse a la API de Asterisk."
+    },
+    {
+     "number": 12,
+     "section": "Configuración rápida AGI",
+     "label": "SetUID",
+     "help": "Quitar privilegios al dueño del script."
+    },
+    {
+     "number": 13,
+     "section": "Configuración rápida AGI",
+     "label": "Ruta base",
+     "help": "Ruta a carpeta de scripts de AGI."
+    }
+   ]
+  },
+  {
+   "image": "phpagiconf-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Configuración Cepstral",
+     "label": "Ruta Swift",
+     "help": "Ruta al binario cepstral TTS."
+    },
+    {
+     "number": 2,
+     "section": "Configuración Cepstral",
+     "label": "Voz Cepstral",
+     "help": "Voz TTS usada."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "id": "11-cidlookup",
+ "area": "pbx-a-l",
+ "title": "Fuentes de CallerID",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Fuentes de CallerID",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=cidlookup",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"description\"])",
+   "label": "Descripción de la fuente"
+  },
+  {
+   "selector": "tr:has([name=\"cache\"])",
+   "label": "Guardar en caché"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

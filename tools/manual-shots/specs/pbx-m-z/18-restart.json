@@ -1,0 +1,28 @@
+{
+ "id": "18-restart",
+ "area": "pbx-m-z",
+ "title": "Reinicio de Teléfonos",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Reinicio de Teléfonos",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=restart",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "#xtnlist_chosen",
+   "label": "Lista de dispositivos"
+  },
+  {
+   "selector": "button:has-text(\"Reiniciar Teléfonos\"), input[value=\"Reiniciar Teléfonos\"], a:has-text(\"Reiniciar Teléfonos\")",
+   "label": "Reiniciar Teléfonos"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "wait_ms": 6000
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "08-puerto-nuevo",
+ "area": "seguridad",
+ "title": "Definir un puerto",
+ "url": "/index.php?menu=sec_ports",
+ "menu": "Seguridad > Cortafuegos > Definir Puertos > Definir Puerto",
+ "boxes": [
+  {
+   "selector": "input#name",
+   "label": "Nombre del puerto"
+  },
+  {
+   "selector": "input#port",
+   "label": "Puerto o inicio del rango"
+  },
+  {
+   "selector": "input#port2",
+   "label": "Fin del rango (opcional)"
+  },
+  {
+   "selector": "textarea#comment",
+   "label": "Comentario"
+  },
+  {
+   "selector": "input[name=\"save\"]",
+   "label": "Guarda el puerto"
+  },
+  {
+   "selector": "input[name=\"cancel\"]",
+   "label": "Vuelve sin guardar"
+  }
+ ],
+ "masks": [],
+ "actions": [
+  {
+   "click": "button[name=\"new\"]"
+  },
+  {
+   "wait_ms": 1500
+  }
+ ]
+}

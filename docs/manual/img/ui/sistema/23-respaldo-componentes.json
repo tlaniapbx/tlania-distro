@@ -1,0 +1,59 @@
+{
+  "id": "23-respaldo-componentes",
+  "area": "sistema",
+  "title": "Crear un respaldo: componentes",
+  "image": "sistema/23-respaldo-componentes.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 0,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "[name=backup_total]",
+      "label": "Selecciona todas las opciones",
+      "box": [
+        98,
+        352,
+        13,
+        13
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "[name=as_config_files]",
+      "label": "Respalda los archivos de configuración de Asterisk",
+      "box": [
+        109,
+        767,
+        13,
+        13
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "text=Procesar",
+      "label": "Crea el respaldo con lo elegido",
+      "box": [
+        98,
+        283,
+        92,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "text=Cancelar",
+      "label": "Vuelve a la lista sin crear nada",
+      "box": [
+        194,
+        283,
+        92,
+        48
+      ]
+    }
+  ],
+  "url": "/index.php?menu=backup_restore",
+  "menu": "Sistema > Respaldar/Restaurar > Crear un respaldo"
+}

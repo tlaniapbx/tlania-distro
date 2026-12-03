@@ -1,0 +1,13 @@
+{
+ "slug": "index",
+ "chapter": "01-primeros-pasos",
+ "query": "index",
+ "title": "Estado del sistema",
+ "page_title": "Estado del sistema de TlaniaPBX",
+ "strips": [
+  {
+   "image": "index-01.png",
+   "items": []
+  }
+ ]
+}

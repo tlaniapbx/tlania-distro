@@ -1,0 +1,51 @@
+{
+ "id": "09-callback",
+ "area": "pbx-a-l",
+ "title": "Devolución de llamada",
+ "url": "/index.php?menu=pbxadmin",
+ "menu": "PBX > Configuración PBX > Devolución de llamada",
+ "frame": "iframe[name=myframe]",
+ "frame_goto": "/admin/config.php?display=callback",
+ "wait": {
+  "selector": "body"
+ },
+ "boxes": [
+  {
+   "selector": "h2",
+   "label": "Título de la página"
+  },
+  {
+   "selector": "nav.rnav",
+   "label": "Panel lateral de elementos"
+  },
+  {
+   "selector": "#rnavadd",
+   "label": "Botón Añadir"
+  },
+  {
+   "selector": "tr:has([name=\"description\"])",
+   "label": "Descripción"
+  },
+  {
+   "selector": "tr:has([name=\"callbacknum\"])",
+   "label": "Número al que devolver la llamada"
+  },
+  {
+   "selector": "tr:has([name=\"sleep\"])",
+   "label": "Retardo"
+  },
+  {
+   "selector": "#mainformsubmit",
+   "label": "Botón Enviar"
+  },
+  {
+   "selector": "#mainformreset",
+   "label": "Botón Restaurar"
+  },
+  {
+   "selector": "input[name=hback]",
+   "label": "Botón Volver"
+  }
+ ],
+ "masks": []
+}

@@ -1,0 +1,82 @@
+{
+  "id": "12-pjsipsettings",
+  "area": "pbx-m-z",
+  "title": "Configuración PJSIP",
+  "image": "pbx-m-z/12-pjsipsettings.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 9,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "tr:has([name=\"nat\"]) > td:nth-child(2)",
+      "label": "NAT",
+      "box": [
+        608,
+        466,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "tr:has([name=\"nat_mode\"]) > td:nth-child(2)",
+      "label": "Configuración IP",
+      "box": [
+        608,
+        514,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "tr:has([name=\"externip_val\"]) > td:nth-child(2)",
+      "label": "IP Externa",
+      "box": [
+        608,
+        562,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 4,
+      "selector": "tr:has([name=\"localnet_0\"]) > td:nth-child(2)",
+      "label": "Redes Locales",
+      "box": [
+        608,
+        610,
+        500,
+        48
+      ]
+    },
+    {
+      "number": 5,
+      "selector": "#mainformsubmit",
+      "label": "Enviar",
+      "box": [
+        1022,
+        794,
+        65,
+        30
+      ]
+    },
+    {
+      "number": 6,
+      "selector": "#mainformreset",
+      "label": "Restaurar",
+      "box": [
+        1100,
+        794,
+        83,
+        30
+      ]
+    }
+  ],
+  "url": "/index.php?menu=pbxadmin",
+  "menu": "PBX > Configuración PBX > Configuración PJSIP",
+  "frame_goto": "/admin/config.php?display=pjsipsettings"
+}
