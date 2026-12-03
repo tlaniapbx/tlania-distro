@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# lab/iso-answers.sh with a relative RUNDIR: the run directory is bind-mounted into the
-# xorriso container, and docker takes a non-absolute -v source for a named volume (an empty
-# /r, so xorriso fails with "Cannot determine attributes of source file '/r/media'"). The
-# script must mount the absolute path of RUNDIR. docker is a fake (DOCKER) that records its
-# arguments and behaves like docker for a relative source; no container runs.
+# lab/iso-answers.sh con un RUNDIR relativo: el directorio de ejecución se monta por bind en el
+# contenedor de xorriso, y docker toma una fuente -v no absoluta como un volumen con nombre (un
+# /r vacío, así xorriso falla con "Cannot determine attributes of source file '/r/media'"). El
+# script debe montar la ruta absoluta de RUNDIR. docker es un falso (DOCKER) que registra sus
+# argumentos y se comporta como docker ante una fuente relativa; no se ejecuta ningún contenedor.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -45,7 +45,7 @@ else
     bad "bind mount of the absolute RUNDIR (docker log: $(cat "$FAKE_LOG" 2>/dev/null))"
 fi
 
-# an absolute RUNDIR keeps working the same way
+# un RUNDIR absoluto sigue funcionando igual
 : > "$FAKE_LOG"
 out=$(DOCKER=$W/docker bash "$script" "$W/abs-run" 2>&1)
 rc=$?

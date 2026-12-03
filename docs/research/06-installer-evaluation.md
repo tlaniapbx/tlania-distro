@@ -31,7 +31,7 @@ Issabel 5 se instala de dos formas, más un paso de primer arranque:
 - **Herramientas disponibles en AppStream 10.2:** `lorax` 40.5 (incluye `mkksiso`), `createrepo_c`, `xorriso` 1.5.6, `anaconda` 40.22, `image-builder` 52, `osbuild-composer` 164.
 - **ISOs oficiales:** boot, dvd y minimal para **x86_64 y x86_64_v2** (https://repo.almalinux.org/almalinux/10/isos/x86_64_v2/).
 - **Método recomendado** (el mismo de Issabel 5, actualizado):
-  1. Repositorio local: RPMs de Issabel + clausura de dependencias (`dnf download --resolve`) + `createrepo_c` y comps.
+  1. Repositorio local: RPMs de Issabel + cierre de dependencias (`dnf download --resolve`) + `createrepo_c` y comps.
   2. `mkksiso --ks issabel.ks -a repo/ -c "inst.text" AlmaLinux-10-minimal.iso issabel-10.iso` (https://mankier.com/1/mkksiso).
   3. Si hace falta un menú GRUB propio: remaster manual con `xorriso -as mkisofs` + `implantisomd5`, como BlueOnyx.
   4. Repetir para x86_64 y x86_64_v2 (dos ISOs).

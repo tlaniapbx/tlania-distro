@@ -65,7 +65,7 @@ No existe ningún archivo de Inter, Space Grotesk ni IBM Plex Mono fuera de los 
 
 Unas 494 imágenes de los temas del framework (fondos, botones, medidores, la fuente en capas `icons.psd` en cada listado de tema) y unos 1,900 iconos y capturas de ayuda en los repositorios de módulos (agenda 42, control-panel 26, email_admin 64, endpointconfig2 26, extras 3, my_extension 5, reports 93, security 94, storage 8, system 187, pbx 62 + 40 PNG de caché de phpqrcode, tlaniaPBX unas 110) descienden de Issabel, Elastix y FreePBX. Su única evidencia de licencia es el párrafo `Files: *` a nivel de repositorio. Como no se declara GPL por defecto, son NOASSERTION por archivo (MED-12). Observaciones:
 
-- El tema "Neon" de Envato se eliminó (`LEGAL.md:90`, `tests/theme_licensing_test.php`), pero la prueba revisa nombres y palabras, no los píxeles de las imágenes; no puede descartarse algún residuo.
+- El tema "Neon" de Envato se eliminó (`LEGAL.md` (sección «Componentes de terceros eliminados antes de publicar»), `tests/theme_licensing_test.php`), pero la prueba revisa nombres y palabras, no los píxeles de las imágenes; no puede descartarse algún residuo.
 - `tlania-endpointconfig2/setup/tftpboot/backgrounds/` (3 BMP de Fanvil, 1 JPG de Grandstream, confirmados en 2018 por el usuario `root`) pueden mostrar marcas de los fabricantes.
 - `tlania-security/modules/sec_geoip_map/images/{explosion,stars,twinkling}.png`, `misil.svg`: origen desconocido; `gota-tlania.png` tiene nombre de Tlania (propietario declarado, sin documentar).
 - `tlania-pbx/modules/qr_batch/libs/phpqrcode/cache/*.png` (40) son archivos de caché de la biblioteca versionados en git; no los cubre `THIRD_PARTY.md`.
@@ -88,7 +88,7 @@ Juicio: la redistribución bajo CC-BY-SA-3.0 es plausible y está declarada por 
 
 - `tlaniaPBX/tgzassets/moh/*.wav` (5 pistas de opsound.org): CC-BY-SA-3.0 con créditos nominales en `debian/copyright:24-32`. `tlania-asterisk` descarga las mismas pistas y los sonidos básicos en inglés durante la compilación (`debian/copyright:41,46`; NOTICE:14).
 - Avisos de módulos de `tlaniaPBX` (108 archivos: `core/sounds`, `dictate`, `directory` incluido `fr`, `ivr`, `pbdirectory` y `speeddial` en en, en_GB, fr, it, ja, es, `framework/amp_conf/sounds`): sin crédito de grabación ni licencia, cubiertos solo por el párrafo `Files: *` GPL-2.0-or-later. Una grabación de voz no es software; declararla GPL no tiene sustento en el repositorio: NOASSERTION, MED-06.
-- `tlania-pbx/setup/asterisk/moh/` (3 WAV, commit de 2017 "New and original moh :)" del mantenedor de Issabel): sin compositor ni licencia; MED-07. Las pistas `fpm-*.wav` de FreePlay Music se eliminaron en 5.0.0.23 (`debian/changelog:31`, `LEGAL.md:95`) porque su licencia permite el uso "solo con el software Asterisk"; a estas tres les aplica la misma clase de riesgo.
+- `tlania-pbx/setup/asterisk/moh/` (3 WAV, commit de 2017 "New and original moh :)" del mantenedor de Issabel): sin compositor ni licencia; MED-07. Las pistas `fpm-*.wav` de FreePlay Music se eliminaron en 5.0.0.23 (`debian/changelog:31`, `LEGAL.md` (sección «Componentes de terceros eliminados antes de publicar»)) porque su licencia permite el uso "solo con el software Asterisk"; a estas tres les aplica la misma clase de riesgo.
 - `tlania-framework/tests/fixtures/.../*.wav` (4): fixtures de prueba de origen desconocido (MED-14).
 
 ## Uso de marca (aparte del copyright de los activos)

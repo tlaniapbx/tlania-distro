@@ -8,7 +8,7 @@ Imagen `debian:13` (fijada por digest) con las herramientas de empaquetado de De
 |---|---|
 | Construir | `build-essential`, `debhelper` 13.24.2 (compat 13), `devscripts`, `dpkg-dev`, `fakeroot`, `equivs`, `dh-php` 5.10 |
 | Revisar | `lintian` 2.122, `piuparts` 1.6.0, `shellcheck` |
-| Repositorio e ISO | `aptly` 1.6.1, `xorriso` 1.5.6, `gnupg`, `debootstrap` (chroot trixie limpio para resolver la clausura de paquetes de la ISO) |
+| Repositorio e ISO | `aptly` 1.6.1, `xorriso` 1.5.6, `gnupg`, `debootstrap` (chroot trixie limpio para resolver el cierre de paquetes de la ISO) |
 | Pruebas de los repos | `php8.4-cli`, `sqlite3`, `git` |
 
 `dh-php` existe en trixie; solo sirve para paquetes de extensiones PECL y ningún componente de Tlania lo usa hoy.

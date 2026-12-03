@@ -13,7 +13,7 @@
 #   1. verificar el checksum de la netinst y la firma de su SHA512SUMS (llave de
 #      Debian CD fijada desde lab/build-preseed-iso.sh, tomada de debian-keyring
 #      dentro del contenedor de herramientas);
-#   2. construir la cerradura congelada de Debian desde un contenedor debian:13 PRISTINO
+#   2. construir el cierre congelada de Debian desde un contenedor debian:13 PRISTINO
 #      (apt-get --download-only de los paquetes que necesita la instalación sin conexión);
 #   3. construir los dos repositorios del disco (Origins: Tlania y
 #      Tlania-ISO-Debian) con dpkg-scanpackages + apt-ftparchive;
@@ -32,7 +32,7 @@
 #   6. ensamblar la ISO con la reproducción xorriso -boot_image any (shim, GRUB
 #      y bytes del kernel intactos) con el id de volumen definido;
 #   7. extraer el firmware OVMF de Debian (incl. el varstore con llaves de MS) para las
-#      pruebas con QEMU; escribir packages.tsv (nota de la cerradura).
+#      pruebas con QEMU; escribir packages.tsv (nota del cierre).
 #
 # Entorno (los valores por omisión corresponden al área temporal de la prueba):
 #   SPIKE=$TLANIA_LAB/d13/iso-spike   área temporal {dl,work,out,logs,vm}
@@ -67,7 +67,7 @@ for tool in gpg gpgv cpio gzip sha512sum md5sum isoinfo openssl; do
     command -v "$tool" >/dev/null || die "missing host tool: $tool"
 done
 
-POOLS=$WORK/pools          # área de descarga de la cerradura (salida del contenedor A)
+POOLS=$WORK/pools          # área de descarga del cierre (salida del contenedor A)
 REPO_T=$WORK/repo-tlania   # repo del disco: Origin Tlania
 REPO_D=$WORK/repo-debian   # repo del disco: Origin Tlania-ISO-Debian
 STAGE=$WORK/stage          # preparación del initrd

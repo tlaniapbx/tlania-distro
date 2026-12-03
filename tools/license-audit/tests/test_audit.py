@@ -60,7 +60,7 @@ def test_dry_run_is_default_and_changes_nothing(repo, tmp_path):
     patch = (out / "repo.patch").read_text()
     assert "lib/a.php" in patch and "lib/new.py" in patch and "untouched.c" not in patch
     assert "YYYY-MM-DD" not in patch and "2026-11-14" in patch
-    # patch applies cleanly (check only)
+    # el parche se aplica sin conflictos (solo verificación)
     subprocess.run(["git", "-C", repo.path, "apply", "--check", str(out / "repo.patch")], check=True)
 
 
@@ -83,7 +83,7 @@ def test_apply_only_B_C_and_preserves_everything(repo, tmp_path):
     assert "SPDX-FileCopyrightText: Copyright (C) 2010 Palosanto Solutions S. A." in a
     assert "Evert Daniel Romero Garrido <tlaniapbx@gmail.com>" in a and "$a = 2;" in a
     assert "SPDX-License-Identifier: GPL-3.0-or-later" in open(os.path.join(repo.path, "lib/new.py")).read()
-    # S18: all code unchanged, only additions in diff
+    # todo el código sin cambios, solo adiciones en el diff
     diff = repo.git("diff", "--numstat")
     assert all(line.split("\t")[1] == "0" for line in diff.strip().split("\n") if line)
 
@@ -102,7 +102,7 @@ def test_second_run_is_idempotent(repo, tmp_path):
 
 def test_categories_and_blocked_stable_across_runs(repo, tmp_path):
     build(repo)
-    repo.write("lib/nohdr2.h", "#define X 1\n")   # inherited header-less file stays L
+    repo.write("lib/nohdr2.h", "#define X 1\n")   # un archivo heredado sin encabezado permanece en L
     repo.commit("more", OTHER, "2026-11-21")
     first = run("--report-dir", str(tmp_path / "r1"), repo.path).stdout
     run("--apply", repo.path)

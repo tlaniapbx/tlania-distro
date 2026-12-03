@@ -1,9 +1,9 @@
 #!/bin/sh
-# Tlania test image: policy for invoke-rc.d / deb-systemd-invoke (see
+# Imagen de prueba de Tlania: política para invoke-rc.d / deb-systemd-invoke (véase
 # /usr/share/doc/init-system-helpers/README.policy-rc.d.gz).
-# During `docker build` there is no init system: deny every service action
-# (101), so a postinst never starts a daemon inside a build layer.
-# In a running container systemd is PID 1 (/run/systemd/system exists):
-# allow (0), so installing a .deb there behaves as on a real Debian machine.
+# Durante `docker build` no hay sistema init: se deniega toda acción sobre servicios
+# (101), de modo que un postinst nunca inicie un demonio dentro de una capa de compilación.
+# En un contenedor en ejecución systemd es PID 1 (existe /run/systemd/system):
+# se permite (0), así que instalar un .deb allí se comporta como en una máquina Debian real.
 [ -d /run/systemd/system ] || exit 101
 exit 0

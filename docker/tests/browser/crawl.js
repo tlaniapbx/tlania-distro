@@ -5,18 +5,18 @@
  * SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-// Headless Chromium crawl of the Tlania GUI: logs in, visits every menu id,
-// and records per page console errors/warnings, uncaught page errors, failed
-// same-origin requests, JQMIGRATE warnings (with the calling file:line) and
-// the loaded jQuery / jQuery UI /
-// Bootstrap versions (main page and every frame). Exercises a few generic
-// interactions: sidebar collapse/expand, opening a sidebar submenu, a Bootstrap
-// dropdown, a jQuery UI datepicker, and the first grid row's edit link.
+// Recorrido de Chromium sin interfaz de la GUI de Tlania: inicia sesión, visita cada id de menú
+// y registra por página los errores/advertencias de consola, errores de página no capturados, solicitudes
+// fallidas del mismo origen, advertencias JQMIGRATE (con el archivo:línea que llama) y
+// las versiones cargadas de jQuery / jQuery UI /
+// Bootstrap (página principal y cada frame). Ejercita algunas
+// interacciones genéricas: contraer/expandir la barra lateral, abrir un submenú de la barra, un
+// menú desplegable de Bootstrap, un datepicker de jQuery UI y el enlace de edición de la primera fila de la cuadrícula.
 //
-// Usage: node crawl.js --base https://127.0.0.1:18443 --menus menus.tsv \
+// Uso: node crawl.js --base https://127.0.0.1:18443 --menus menus.tsv \
 //          --out DIR [--label NAME] [--strict] [--only id1,id2]
-// menus.tsv: id<TAB>IdParent<TAB>Link<TAB>Type (from /var/www/db/menu.db)
-// Password: env TLANIA_ADMIN_PW (default: the documented dev password).
+// menus.tsv: id<TAB>IdParent<TAB>Link<TAB>Type (de /var/www/db/menu.db)
+// Contraseña: variable TLANIA_ADMIN_PW (por omisión: la contraseña de desarrollo documentada).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -44,7 +44,7 @@ if (ONLY) menus = menus.filter((m) => ONLY.includes(m.id));
 
 async function settle(page) {
   try { await page.waitForLoadState('load', { timeout: NAV_TIMEOUT }); } catch (_) {}
-  // pages with SSE/long polling (control_panel) never reach network idle
+  // las páginas con SSE/long polling (control_panel) nunca llegan a red inactiva
   try { await page.waitForLoadState('networkidle', { timeout: IDLE_TIMEOUT }); } catch (_) {}
 }
 
@@ -73,7 +73,7 @@ function attach(page, rec) {
     const loc = m.location() || {};
     const e = { stage: stage(), text, src: loc.url ? `${loc.url.replace(origin, '')}:${loc.lineNumber}` : '' };
     if (/JQMIGRATE/.test(text)) {
-      // the init script appends " @@ <first caller frame outside jQuery/Migrate/UI>"
+      // el script de inicio agrega " @@ <primer frame llamador fuera de jQuery/Migrate/UI>"
       const at = text.indexOf(' @@ ');
       if (at >= 0) {
         e.text = text.slice(0, at);
@@ -97,7 +97,7 @@ function attach(page, rec) {
     const u = r.url();
     if (!u.startsWith(origin)) return;
     const f = r.failure() ? r.failure().errorText : '';
-    if (/ERR_ABORTED/.test(f)) return; // navigation away / cancelled SSE
+    if (/ERR_ABORTED/.test(f)) return; // navegación a otra página / SSE cancelado
     const rt = r.resourceType();
     rec.failedRequests.push({ stage: stage(), status: f, type: rt, url: u.replace(origin, ''), jscss: rt === 'script' || rt === 'stylesheet' });
   });
@@ -193,20 +193,20 @@ async function visit(ctx, m) {
   const started = new Date().toISOString();
   const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
   const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1366, height: 900 } });
-  // The framework no longer ships jQuery Migrate (tlania-framework 5.0.0-13):
-  // prepend the vendored copy to jQuery UI, which every GUI page loads right
-  // after jQuery core, so deprecated jQuery calls keep showing up as JQMIGRATE.
+  // El framework ya no incluye jQuery Migrate (tlania-framework 5.0.0-13):
+  // se antepone la copia vendorizada a jQuery UI, que toda página de la GUI carga justo
+  // después del núcleo de jQuery, de modo que las llamadas obsoletas de jQuery sigan apareciendo como JQMIGRATE.
   const migrateSrc = fs.readFileSync(path.join(__dirname, 'vendor', 'jquery-migrate-3.6.0.js'), 'utf8');
   await ctx.route(/\/libs\/js\/jquery\/jquery-ui-[\d.]+(\.min)?\.js(\?.*)?$/, async (route) => {
     const resp = await route.fetch();
     route.fulfill({ response: resp, body: migrateSrc + '\n;\n' + (await resp.text()) });
   });
-  // Attribute every JQMIGRATE warning to the code that called the deprecated
-  // API: append the first stack frame outside jQuery, Migrate and jQuery UI.
+  // Atribuye cada advertencia JQMIGRATE al código que llamó a la API obsoleta:
+  // agrega el primer frame de la pila fuera de jQuery, Migrate y jQuery UI.
   await ctx.addInitScript(() => {
-    // Report every call site, not only the first one per message: Migrate
-    // sets jQuery.migrateDeduplicateWarnings = true when it loads, so pin it
-    // to false on whatever jQuery object the page installs.
+    // Registra cada sitio de llamada, no solo el primero por mensaje: Migrate
+    // establece jQuery.migrateDeduplicateWarnings = true al cargarse, así que se fija
+    // en false en el objeto jQuery que instale la página.
     let jq;
     Object.defineProperty(window, 'jQuery', {
       configurable: true,
@@ -250,7 +250,7 @@ async function visit(ctx, m) {
   }
   await browser.close();
 
-  // group distinct errors across pages
+  // agrupa los errores distintos entre páginas
   const groups = {};
   const norm = (s) => s.replace(/menu=[\w-]+/g, 'menu=*').replace(/\d{4,}/g, 'N').slice(0, 220);
   for (const r of results) {
@@ -274,7 +274,7 @@ async function visit(ctx, m) {
   const summary = { label: LABEL, base: BASE, started, finished: new Date().toISOString(), pages: results.length,
     pass: results.filter((r) => r.pass).length, fail: results.filter((r) => !r.pass).length,
     libVersions: Object.fromEntries(Object.entries(libVersions).map(([k, s]) => [k, [...s].length])), grouped };
-  // without Migrate the crawl cannot see deprecated calls: say so and fail --strict
+  // sin Migrate el recorrido no puede ver llamadas obsoletas: se avisa y falla --strict
   summary.migrateInjected = results.some((r) => r.versions.some((v) => v.migrate && v.migrate !== 'undefined' && v.migrate !== 'null'));
   if (!summary.migrateInjected) { console.log('WARN: jQuery Migrate was not active on any page (JQMIGRATE check skipped)'); if (STRICT) summary.fail++; }
   fs.mkdirSync(OUT, { recursive: true });

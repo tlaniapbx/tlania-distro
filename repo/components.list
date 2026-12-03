@@ -1,6 +1,6 @@
-# The 22 code repositories whose packages make up a Tlania release (github.com/tlaniapbx/<name>).
-# Read by .github/workflows/release.yml (one tag name must exist on every one of them) and by
-# iso/sources-list.sh (source package name = repository name lower-cased, "_" -> "-").
+# Los 22 repositorios de código cuyos paquetes forman una versión de Tlania (github.com/tlaniapbx/<name>).
+# Lo lee .github/workflows/release.yml (debe existir un nombre de etiqueta en cada uno de ellos) y
+# iso/sources-list.sh (nombre del paquete fuente = nombre del repositorio en minúsculas, "_" -> "-").
 tlania-framework
 tlania-firstboot
 tlania-config_helpers

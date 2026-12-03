@@ -3,40 +3,40 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# snapshot.sh: read-only snapshot of the migrated state of one host, for the before/after
-# comparison of the T18.5 rehearsal (compare.sh). It runs on the source before tlania-export
-# and on the Tlania target after tlania-import, as root; it never writes outside OUT.
+# snapshot.sh: instantánea de solo lectura del estado migrado de un host, para la comparación antes/después
+# del ensayo de migración (compare.sh). Se ejecuta en el origen antes de tlania-export
+# y en el destino Tlania después de tlania-import, como root; nunca escribe fuera de OUT.
 #
 #   snapshot.sh --side source|target --map path-map.tsv --out OUT [options]
-#     --family F           source column of the path map: el7, el8, el10-issabel, el10-tlania,
-#                          or auto (default: /etc/os-release + /etc/issabel.conf|tlania.conf, as
-#                          tlania-export decides). The target always uses the Debian column.
-#     --root R             prefix of every path (a fake root; offline tests)
-#     --db-socket S        MariaDB socket (default: the client default)
-#     --no-mariadb         skip MariaDB (offline tests)
-#     --imap-accounts F    0600 file, lines "address<TAB>password": IMAP login on 127.0.0.1
-#                          (STARTTLS on 143, then IMAPS 993) and the INBOX message count
-#     --system             also the rollback comparison data: every file of /var/www/db and
-#                          /etc/asterisk, enabled/active units, nft ruleset, network identity
+#     --family F           columna de origen del mapa de rutas: el7, el8, el10-issabel, el10-tlania,
+#                          o auto (por omisión: /etc/os-release + /etc/issabel.conf|tlania.conf, como
+#                          lo decide tlania-export). El destino siempre usa la columna Debian.
+#     --root R             prefijo de toda ruta (una raíz falsa; pruebas sin conexión)
+#     --db-socket S        socket de MariaDB (por omisión: el del cliente)
+#     --no-mariadb         omite MariaDB (pruebas sin conexión)
+#     --imap-accounts F    archivo 0600, líneas "address<TAB>password": inicio de sesión IMAP en 127.0.0.1
+#                          (STARTTLS en 143, luego IMAPS 993) y el conteo de mensajes de INBOX
+#     --system             también los datos de comparación de rollback: todo archivo de /var/www/db y
+#                          /etc/asterisk, unidades habilitadas/activas, conjunto de reglas nft, identidad de red
 #
-# Output (tab separated, sorted with LC_ALL=C; no secret value, only digests and counts):
+# Salida (separada por tabuladores, ordenada con LC_ALL=C; sin valores secretos, solo resúmenes y conteos):
 #   meta.tsv     key, value (side, family, created_utc)
-#   mariadb.tsv  db, table, column, value: "#rows" -> COUNT(*); a column -> "COUNT(col):SUM(CRC32(col))";
-#                asterisk.admin: sums without the row need_reload, whose value is "@need_reload"
-#   sqlite.tsv   file, table, column, value: "#rows" -> count; "#integrity" (table "#"); a column ->
-#                sha256 of its quote() values in sorted order
-#   keys.tsv     file, table, key: ids of the tables tlania-menumerge merges (menu.id, acl_resource.name)
-#   astdb.tsv    key, sha256 of the value (hex)
-#   files.tsv    item, relpath, type (f|d), mode (octal), owner:group, size, sha256 ("-" for d);
-#                a single-file item has relpath "."; the mail spool lists messages by content
-#                ("msg/<sha256>#<n>") because Cyrus 3 moves them to another layout
-#   counts.tsv   item, metric, value: "#present" yes|no, "#special" (links, devices... not listed),
-#                users (sasldb), mailboxes/messages (mail spool), vm:<ctx>/<box> (voicemail
-#                messages per box), line:<sha256> (line-set items), ignoreip:<entry> (fail2ban),
-#                imap:<address> ok:<n>|fail|unknown; "@system" metrics with --system
-#   system/      raw text behind the "@system" digests (--system)
-# Needs bash >= 4.2, coreutils, findutils, sed, awk, sqlite3; the MariaDB client for MariaDB;
-# sasldblistusers2 for the sasldb user count; python3 (or python 2) for --imap-accounts.
+#   mariadb.tsv  db, table, column, value: "#rows" -> COUNT(*); una columna -> "COUNT(col):SUM(CRC32(col))";
+#                asterisk.admin: sumas sin la fila need_reload, cuyo valor es "@need_reload"
+#   sqlite.tsv   file, table, column, value: "#rows" -> conteo; "#integrity" (tabla "#"); una columna ->
+#                sha256 de sus valores quote() en orden
+#   keys.tsv     file, table, key: ids de las tablas que tlania-menumerge fusiona (menu.id, acl_resource.name)
+#   astdb.tsv    key, sha256 del valor (hex)
+#   files.tsv    item, relpath, type (f|d), mode (octal), owner:group, size, sha256 ("-" para d);
+#                un elemento de archivo único tiene relpath "."; el spool de correo lista los mensajes por contenido
+#                ("msg/<sha256>#<n>") porque Cyrus 3 los mueve a otra disposición
+#   counts.tsv   item, metric, value: "#present" yes|no, "#special" (enlaces, dispositivos... no listados),
+#                users (sasldb), mailboxes/messages (spool de correo), vm:<ctx>/<box> (mensajes de
+#                buzón de voz por casilla), line:<sha256> (elementos de conjunto de líneas), ignoreip:<entry> (fail2ban),
+#                imap:<address> ok:<n>|fail|unknown; métricas "@system" con --system
+#   system/      texto en bruto tras los resúmenes "@system" (--system)
+# Necesita bash >= 4.2, coreutils, findutils, sed, awk, sqlite3; el cliente MariaDB para MariaDB;
+# sasldblistusers2 para el conteo de usuarios sasldb; python3 (o python 2) para --imap-accounts.
 set -u
 LC_ALL=C; export LC_ALL
 umask 077
@@ -66,10 +66,10 @@ case $side in source|target) ;; *) usage ;; esac
 [ -r "$map" ] || die "path map not readable: $map"
 [ ! -e "$out" ] || die "$out exists"
 mkdir -p -- "$out" || die "cannot create $out"
-out=$(cd -- "$out" && pwd) || die "cannot resolve $out"   # file items are listed from inside each tree
+out=$(cd -- "$out" && pwd) || die "cannot resolve $out"   # los archivos se listan desde dentro de cada árbol
 R=${R%/}
 
-# ---------------------------------------------------------------- family / column ---------
+# ---------------------------------------------------------------- familia / columna ---------
 if [ "$side" = target ]; then
     family=debian
 elif [ "$family" = auto ]; then
@@ -101,7 +101,7 @@ if [ "$nomariadb" = 0 ]; then
     [ -z "$conf" ] || DBPW=$(sed -n 's/^mysqlrootpwd=//p' "$conf" | head -1)
     DBPW=${DBPW%$'\r'}
     DBCLIENT=$(command -v mariadb || command -v mysql) || die "no MariaDB client (use --no-mariadb to skip)"
-    # credentials through a pipe (/dev/fd/3), never in argv or on disk (as tlania-export)
+    # credenciales mediante una tubería (/dev/fd/3), nunca en argv ni en disco (como tlania-export)
     cnf_text() {
         local p=${DBPW//\\/\\\\}
         p=${p//\"/\\\"}
@@ -115,10 +115,10 @@ if [ "$nomariadb" = 0 ]; then
 JOIN information_schema.tables t ON t.table_schema = c.table_schema AND t.table_name = c.table_name
 WHERE t.table_type = 'BASE TABLE' AND c.table_schema NOT IN ('information_schema','performance_schema','mysql','sys')
 ORDER BY c.table_schema, c.table_name, c.ordinal_position;\n" | dbq > "$out/.columns" || die "cannot read the MariaDB catalog"
-    # one SELECT per table: COUNT(*) then COUNT(col):SUM(CRC32(col)) per column (order independent).
-    # asterisk.admin: the row need_reload is left out of the column sums and recorded on its own as
-    # the pseudo-column "@need_reload" (its value), because tlania-import clears it on purpose after
-    # retrieve_conf (FX-34) and compare.sh must still see every other admin row unchanged.
+    # un SELECT por tabla: COUNT(*) y luego COUNT(col):SUM(CRC32(col)) por columna (independiente del orden).
+    # asterisk.admin: la fila need_reload se deja fuera de las sumas de columnas y se registra aparte como
+    # la seudocolumna "@need_reload" (su valor), porque tlania-import la limpia a propósito tras
+    # retrieve_conf y compare.sh debe seguir viendo sin cambios toda otra fila de admin.
     awk -F'\t' '
         function q(s) { gsub(/`/, "``", s); return "`" s "`" }
         function v(c) { return (adm ? "IF(`variable` <> \"need_reload\", " q(c) ", NULL)" : q(c)) }
@@ -163,11 +163,11 @@ for f in "$R"/var/www/db/*.db; do
     esac
 done
 
-# ---------------------------------------------------------------- path map rows ------------
-# id, path in this side's column, handler
+# ---------------------------------------------------------------- filas del mapa de rutas ------------
+# id, ruta en la columna de este lado, handler
 awk -F'\t' -v c="$col" 'NR > 1 { print $1 "\t" $c "\t" $10 }' "$map" > "$out/.rows"
 
-# astdb: key -> sha256 of the hex value
+# astdb: key -> sha256 del valor hex
 ad=$(awk -F'\t' '$1 == "astdb" { print $2 }' "$out/.rows")
 if [ -n "$ad" ] && [ -f "$R$ad" ]; then
     count astdb '#present' yes
@@ -178,14 +178,14 @@ else
     count astdb '#present' no
 fi
 
-# list_tree ITEM DIR [FILTER]: files and directories under DIR with mode, owner, size, sha256
+# list_tree ITEM DIR [FILTER]: archivos y directorios bajo DIR con modo, propietario, tamaño, sha256
 list_tree() {
     local id=$1 dir=$2 filter=${3:-all} rel
     find "$dir" -mindepth 1 \( -type f -o -type d \) -printf '%y\t%m\t%u:%g\t%s\t%P\n' > "$out/.list"
     n=$(find "$dir" -mindepth 1 ! -type f ! -type d | wc -l)
     [ "$n" = 0 ] || count "$id" '#special' "$n"
     if [ "$filter" = etc-custom ]; then
-        # admin data of /etc/asterisk (state-inventory.md section 4), never a generated file
+        # datos de administración de /etc/asterisk (state-inventory.md sección 4), nunca un archivo generado
         awk -F'\t' '$1 == "f" && $5 !~ /\// {
             n = $5
             if (n ~ /^(cdr|cel|cdr_sqlite3|cel_sqlite3)_custom\.conf$/) next
@@ -204,13 +204,13 @@ list_tree() {
     rm -f "$out/.list" "$out/.sums"
 }
 
-# list_file ITEM FILE: a single-file item, relpath "."
+# list_file ITEM FILE: un elemento de archivo único, relpath "."
 list_file() {
     local id=$1 f=$2
     printf '%s\t.\tf\t%s\t%s\t%s\t%s\n' "$id" "$(stat -c %a -- "$f")" "$(stat -c %U:%G -- "$f")" "$(stat -c %s -- "$f")" "$(sha < "$f")" >> "$out/files.tsv"
 }
 
-# list_mail ITEM DIR: Cyrus messages by content; mailbox and message counts
+# list_mail ITEM DIR: mensajes de Cyrus por contenido; conteos de buzones y mensajes
 list_mail() {
     local id=$1 dir=$2
     count "$id" mailboxes "$(find "$dir" -type f -name cyrus.header | wc -l)"
@@ -222,7 +222,7 @@ list_mail() {
     rm -f "$out/.msgs"
 }
 
-# line set of a text file: one metric per normalized non-comment line (content may be rewritten)
+# conjunto de líneas de un archivo de texto: una métrica por línea normalizada que no es comentario (el contenido puede reescribirse)
 lineset() {
     sed -e 's/#.*//' -e 's/[[:space:]]\{1,\}/ /g' -e 's/^ //' -e 's/ $//' "$2" | grep . | while IFS= read -r l; do
         printf '%s\n' "$(printf '%s' "$l" | sha)"; done | sort | uniq -c | awk -v id="$1" '{ print id "\tline:" $2 "\t" $1 }' >> "$out/counts.tsv"
@@ -290,14 +290,14 @@ if [ -n "$imap" ]; then
     rm -f "$pwf"
 fi
 
-# ---------------------------------------------------------------- rollback data -----------
+# ---------------------------------------------------------------- datos de rollback -----------
 if [ "$system" = 1 ]; then
     mkdir -p "$out/system"
     [ -d "$R/var/www/db" ] && list_tree @var-www-db "$R/var/www/db"
     [ -d "$R/etc/asterisk" ] && list_tree @etc-asterisk "$R/etc/asterisk"
     if command -v systemctl > /dev/null 2>&1; then
         systemctl list-unit-files --state=enabled --no-legend 2> /dev/null | awk '{ print $1 }' | sort > "$out/system/units-enabled.txt"
-        # login sessions of the harness itself come and go: not part of the system state
+        # las sesiones de inicio de sesión del propio arnés van y vienen: no son parte del estado del sistema
         systemctl list-units --state=active --no-legend --plain 2> /dev/null | awk '{ print $1 }' |
             grep -vE '\.scope$|^user@|^user-|^user-runtime-dir@|^run-user-' | sort > "$out/system/units-active.txt"
     fi

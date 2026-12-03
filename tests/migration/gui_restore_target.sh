@@ -3,26 +3,26 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# gui_restore_target.sh: T18.5 source (a) "camino 1" on the Tlania target, as root: an Issabel 5
-# backupengine tar (the T0.6 issabelbackup-*.tar) is uploaded and restored through the GUI backup
-# module (menu backup_restore, the same requests the page sends), then checked against
-# docs/baseline/vm-2026-11. Run by gui_restore.sh; usable alone on a lab target.
+# gui_restore_target.sh: origen (a) "camino 1" en el destino Tlania, como root: un tar de backupengine
+# de la plataforma anterior (issabelbackup-*.tar) se sube y se restaura mediante el módulo de respaldo
+# de la GUI (menú backup_restore, las mismas solicitudes que envía la página), luego se verifica contra
+# docs/baseline/vm-2026-11. Lo ejecuta gui_restore.sh; usable solo en un destino de laboratorio.
 #
 #   gui_restore_target.sh --tar TAR --gui-pass FILE [--source-gui-pass FILE] [--out RESULT]
 #                         [--base URL] [--timeout SECONDS]
 #
-# --gui-pass         0600 file: the fresh target's admin password (login before the restore)
-# --source-gui-pass  0600 file: the backup's admin password (R7 after the restore; SKIP without it)
-# --base             GUI address (default https://127.0.0.1)
-# Output (RESULT, default stdout): one "PASS|FAIL|SKIP<TAB>id<TAB>detail" line per assertion:
-#   upload, restore (restore_status ok), A1 five application databases, A2 tlaniapbx_settings rows
-#   = 240 (baseline mariadb.txt; 241 is "known L7": install_amp adds a missing key), A3 no
-#   issabelpbx_* table, A4/A5 menu.db/acl.db rows per table = the backup's (each missing id
-#   named), R7 admin login with the backup's password, R8 tlania-name-migration --scan rc 0,
-#   R16 0 failed units and 0 AppArmor denials.
-# Exit: 0 no FAIL; 1 a FAIL; 2 usage. The uploaded copy is deleted at the end (it holds secrets).
-# Self-test overrides: TLANIA_GR_CURL, TLANIA_GR_MYSQL, TLANIA_GR_SYSTEMCTL (commands),
-# TLANIA_GR_ROOT (file prefix).
+# --gui-pass         archivo 0600: la contraseña de admin del destino limpio (inicio de sesión antes de la restauración)
+# --source-gui-pass  archivo 0600: la contraseña de admin del respaldo (R7 tras la restauración; SKIP sin ella)
+# --base             dirección de la GUI (por omisión https://127.0.0.1)
+# Salida (RESULT, por omisión stdout): una línea "PASS|FAIL|SKIP<TAB>id<TAB>detail" por aserción:
+#   upload, restore (restore_status ok), A1 cinco bases de datos de aplicación, A2 filas de tlaniapbx_settings
+#   = 240 (mariadb.txt de la línea base; 241 es el "límite conocido L7": install_amp agrega una llave faltante), A3 ninguna
+#   tabla issabelpbx_*, A4/A5 filas por tabla de menu.db/acl.db = las del respaldo (cada id faltante
+#   nombrado), R7 inicio de sesión de admin con la contraseña del respaldo, R8 tlania-name-migration --scan rc 0,
+#   R16 0 unidades fallidas y 0 denegaciones de AppArmor.
+# Exit: 0 sin FAIL; 1 un FAIL; 2 uso. La copia subida se elimina al final (contiene secretos).
+# Sustituciones de autoprueba: TLANIA_GR_CURL, TLANIA_GR_MYSQL, TLANIA_GR_SYSTEMCTL (comandos),
+# TLANIA_GR_ROOT (prefijo de archivo).
 set -u
 LC_ALL=C; export LC_ALL
 umask 077
@@ -50,7 +50,7 @@ jar=$W/jar U="$base/index.php?menu=backup_restore"
 : > "$W/res"; fails=0
 res() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$W/res"; [ "$1" != FAIL ] || fails=$((fails + 1)); }
 c() { $CURL -sk -b "$jar" -c "$jar" --max-time 120 "$@"; }
-login() { # password file -> 0 when the dashboard (no login form) comes back
+login() { # password file -> 0 cuando regresa el tablero (sin formulario de inicio de sesión)
     rm -f "$jar"; c -o /dev/null "$base/index.php" || return 1
     c -o "$W/page" --data-urlencode input_user=admin --data-urlencode "input_pass@$1" --data-urlencode submit_login=Submit "$base/index.php" || return 1
     c -o "$W/page" "$base/index.php" || return 1
@@ -63,7 +63,7 @@ finish() {
 }
 tr -d '\n' < "$gp" > "$W/gp"
 
-# ---- upload and restore through the GUI module
+# ---- subida y restauración mediante el módulo de la GUI
 login "$W/gp" || { res FAIL upload "admin login with the fresh target's password failed"; finish; }
 # shellcheck disable=SC2012  # backup file names written by the GUI module; ls output compared before/after
 before=$(ls "$BK" 2> /dev/null | sort)
@@ -90,7 +90,7 @@ if [ "$st" = ok ]; then res PASS restore "restore_status state ok"
 else res FAIL restore "restore_status ${st:-no final state after $tmo s}: $(head -c 200 "$W/rs.json" | tr '\n\t' '  ')"; fi
 for _ in $(seq 1 60); do $MYSQL -N -e 'select 1' > /dev/null 2>&1 && break; sleep 1; done
 
-# ---- assertions against docs/baseline/vm-2026-11
+# ---- aserciones contra docs/baseline/vm-2026-11
 dbs=$($MYSQL -N -e 'show databases' 2> /dev/null)
 miss=""
 for d in asterisk asteriskcdrdb endpointconfig meetme roundcubedb; do printf '%s\n' "$dbs" | grep -qx "$d" || miss="$miss $d"; done
@@ -103,7 +103,7 @@ case $n in
 esac
 old=$($MYSQL -N -e "select table_name from information_schema.tables where table_schema='asterisk' and table_name like 'issabelpbx%'" 2> /dev/null | paste -sd' ')
 if [ -z "$old" ]; then res PASS A3 "no issabelpbx_* table left"; else res FAIL A3 "old tables: $old"; fi
-# menu/acl: rows per table of the backup's file against the restored one; missing ids named
+# menu/acl: filas por tabla del archivo del respaldo contra el restaurado; se nombran los ids faltantes
 mkdir -p "$W/bk"
 tar -C "$W/bk" -xf "$tar" backup/menu.db backup/acl.db 2> /dev/null
 for f in menu acl; do
@@ -132,8 +132,8 @@ scan=$R/usr/share/tlania/migration/tlania-name-migration
 conf=""; for f in "$R/etc/tlania.conf" "$R/etc/issabel.conf"; do [ -r "$f" ] && { conf=$f; break; }; done
 dbpw=""; [ -z "$conf" ] || dbpw=$(sed -n 's/^mysqlrootpwd=//p' "$conf" | head -n1 | tr -d '\r')
 if [ -x "$scan" ] && [ -n "$dbpw" ]; then
-    # as probe.sh (R8): the asterisk database and the SQLite files that exist (a missing --sqlite
-    # file is a setup error, exit 2, of the tool: FX-32); the password only in a 0600 file
+    # como probe.sh (R8): la base de datos asterisk y los archivos SQLite que existen (un --sqlite
+    # faltante es un error de configuración, exit 2, de la herramienta); la contraseña solo en un archivo 0600
     printf '%s\n' "$dbpw" > "$W/dbpw"
     sq=(); for f in settings.db menu.db acl.db meet.db; do [ -f "$DB/$f" ] && sq+=(--sqlite "$DB/$f"); done
     "$scan" --scan --mariadb asterisk --password-file "$W/dbpw" "${sq[@]}" > "$W/scan" 2>&1; rc=$?

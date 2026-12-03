@@ -1,70 +1,72 @@
-# DNS egress of an installed rc2 guest during the battery (T19.3)
+# Salida DNS de un invitado de la rc2 instalado, durante la batería
 
-- Release candidate: tag `tlania-0.1.0-alpha.3-rc2`; ISO `tlania-0.1.0-alpha.3-rc2-lab-only-amd64.iso`,
-  sha256 `eb8e6dd6ddb6f4a04d31bfa8ca02549eeb9577ee15c6e66be922085174682e67` (from-zero run-1,
-  checksum verified by Proxmox on upload; `t19.1b/iso-installed.txt`)
-- Guest: VM 204 (UEFI, CPU type `host`), installed unattended from that ISO (`lab-logs/install-204.log`,
-  `t19.3/install-204/summary.txt`: checks `RESUMEN: PASS=44 FAIL=0`, result GREEN), captured from the
-  snapshot `installed` on 2026-11-28T08:14:05Z
-- Tool: `lab/pve-egress.sh` (the T3.13 method) with the allow list `lab/egress-allow-t19.3.txt`;
-  test sources `tests-ref tlania-0.1.0-alpha.3-rc2` (tlania-distro `a43b0f7`, tlaniaPBX `b8e185d`,
+- Candidata de versión: etiqueta `tlania-0.1.0-alpha.3-rc2`; ISO `tlania-0.1.0-alpha.3-rc2-lab-only-amd64.iso`,
+  sha256 `eb8e6dd6ddb6f4a04d31bfa8ca02549eeb9577ee15c6e66be922085174682e67` (primera ejecución desde cero;
+  Proxmox verificó la suma al subirla; `t19.1b/iso-installed.txt`)
+- Invitado: VM 204 (UEFI, tipo de CPU `host`), instalada de forma desatendida desde esa ISO (`lab-logs/install-204.log`,
+  `t19.3/install-204/summary.txt`: verificaciones `RESUMEN: PASS=44 FAIL=0`, resultado VERDE), capturada desde el
+  snapshot `installed` el 2026-11-28T08:14:05Z
+- Herramienta: `lab/pve-egress.sh` con la lista de permitidos `lab/egress-allow-t19.3.txt`;
+  fuentes de las pruebas `tests-ref tlania-0.1.0-alpha.3-rc2` (tlania-distro `a43b0f7`, tlaniaPBX `b8e185d`,
   tlania-security `9170da3`)
-- PSTN=0. Evidence root: `~/tlania-lab/d13/runs/rc2/` (on the build host, not in this repository);
-  files below are relative to it. Addresses and the guest's own host name are not written here.
+- PSTN=0. Raíz de la evidencia: `~/tlania-lab/d13/runs/rc2/` (en la máquina constructora, no en este
+  repositorio); los archivos de abajo son relativos a ella. Aquí no se escriben direcciones ni el nombre de
+  host del propio invitado.
 
-## Suites run during the capture
+## Suites ejecutadas durante la captura
 
-From `t19.3/egress.txt` (suites `pages funca funcb battery`, battery stages
+De `t19.3/egress.txt` (suites `pages funca funcb battery`, etapas de la batería
 `setup 00 01 02 03 04 05 06 11 10 09`):
 
-| Suite | Summary line | Verdict |
+| Suite | Línea de resumen | Veredicto |
 |---|---|---|
-| Pages | `RESUMEN: PASS=84 FAIL=0` | PASS |
-| Functional A | `RESUMEN: PASS=363 FAIL=0 SKIP=0` | PASS |
-| Functional B | `RESUMEN: PASS=459 FAIL=0` | PASS |
-| Battery (`vm.sh`) | `== T6 RESULT: PASS=187 FAIL=0 SKIP=1`, stage 10 `RESUMEN PASS=4 FAIL=0 SKIP=0`, every stage exit code 0 | PASS (`battery GREEN`) |
+| Páginas | `RESUMEN: PASS=84 FAIL=0` | PASS |
+| Funcional A | `RESUMEN: PASS=363 FAIL=0 SKIP=0` | PASS |
+| Funcional B | `RESUMEN: PASS=459 FAIL=0` | PASS |
+| Batería (`vm.sh`) | `== T6 RESULT: PASS=187 FAIL=0 SKIP=1`, etapa 10 `RESUMEN PASS=4 FAIL=0 SKIP=0`, todos los códigos de salida de las etapas en 0 | PASS (`battery GREEN`) |
 
-## Control query
+## Consulta de control
 
-The capture sends a query for a name that cannot exist before the suites start and another after
-they end; both must be seen, which proves the capture was listening for the whole battery:
+La captura envía una consulta por un nombre que no puede existir antes de que empiecen las suites y otra
+después de que terminan; ambas deben verse, lo que prueba que la captura estuvo escuchando durante toda la
+batería:
 
-- `start.tlania-egress-control.invalid` — seen (`control start ... seen`)
-- `end.tlania-egress-control.invalid` — seen (`control end ... seen`)
+- `start.tlania-egress-control.invalid`: vista (`control start ... seen`)
+- `end.tlania-egress-control.invalid`: vista (`control end ... seen`)
 
-## Counts
+## Conteos
 
-| Count | Value | Source |
+| Conteo | Valor | Fuente |
 |---|---|---|
-| Queries captured (control queries included) | 31 | `queries 31` (`t19.3/egress.txt`); 31 query lines in `t19.3/egress-204/dns-capture.txt` |
-| Queries for `issabel.*` (any name containing `issabel`) | 0 | `grep -ci issabel t19.3/egress-204/dns-capture.txt` → 0 |
-| Names outside the allow list | 0 | `outside 0`, `result PASS` (`t19.3/egress.txt`) |
-| Private reverse lookups | 0 | `local-reverse 0` (`t19.3/egress.txt`) |
+| Consultas capturadas (con las de control) | 31 | `queries 31` (`t19.3/egress.txt`); 31 líneas de consulta en `t19.3/egress-204/dns-capture.txt` |
+| Consultas por `issabel.*` (cualquier nombre que contenga `issabel`) | 0 | `grep -ci issabel t19.3/egress-204/dns-capture.txt` → 0 |
+| Nombres fuera de la lista de permitidos | 0 | `outside 0`, `result PASS` (`t19.3/egress.txt`) |
+| Búsquedas inversas privadas | 0 | `local-reverse 0` (`t19.3/egress.txt`) |
 
-## Names queried
+## Nombres consultados
 
-Every distinct name of `t19.3/egress-204/dns-names.txt`, with the classification of
-`t19.3/egress-204/dns-check.txt` and the query types counted from `dns-capture.txt`:
+Cada nombre distinto de `t19.3/egress-204/dns-names.txt`, con la clasificación de
+`t19.3/egress-204/dns-check.txt` y los tipos de consulta contados desde `dns-capture.txt`:
 
-| Name | Queries | Classification | Allow-list entry |
+| Nombre | Consultas | Clasificación | Entrada de la lista de permitidos |
 |---|---|---|---|
-| `start.tlania-egress-control.invalid` | 1 A | control | — (classified by the tool) |
-| `end.tlania-egress-control.invalid` | 1 A | control | — (classified by the tool) |
-| `<own host name>` | 7 AAAA | own host | — (classified by the tool) |
-| `<own host name>.localdomain` | 4 AAAA | own host | — (classified by the tool) |
-| `_http._tcp.deb.debian.org` | 3 SRV | allowed | `deb.debian.org` (Debian mirror; SRV prefix stripped) |
-| `_http._tcp.security.debian.org` | 2 SRV | allowed | `security.debian.org` (Debian security; SRV prefix stripped) |
-| `debian.map.fastlydns.net` | 5 A, 5 AAAA | allowed | `debian.map.fastlydns.net` (CDN target of `deb.debian.org`) |
-| `_https._tcp.tlaniapbx.github.io` | 1 SRV | allowed | `tlaniapbx.github.io` (Tlania repository; SRV prefix stripped) |
-| `tlaniapbx.github.io` | 1 A, 1 AAAA | allowed | `tlaniapbx.github.io` (Tlania repository) |
+| `start.tlania-egress-control.invalid` | 1 A | control | — (la clasifica la herramienta) |
+| `end.tlania-egress-control.invalid` | 1 A | control | — (la clasifica la herramienta) |
+| `<own host name>` | 7 AAAA | host propio | — (la clasifica la herramienta) |
+| `<own host name>.localdomain` | 4 AAAA | host propio | — (la clasifica la herramienta) |
+| `_http._tcp.deb.debian.org` | 3 SRV | permitido | `deb.debian.org` (espejo de Debian; sin el prefijo SRV) |
+| `_http._tcp.security.debian.org` | 2 SRV | permitido | `security.debian.org` (seguridad de Debian; sin el prefijo SRV) |
+| `debian.map.fastlydns.net` | 5 A, 5 AAAA | permitido | `debian.map.fastlydns.net` (destino de la CDN de `deb.debian.org`) |
+| `_https._tcp.tlaniapbx.github.io` | 1 SRV | permitido | `tlaniapbx.github.io` (repositorio de Tlania; sin el prefijo SRV) |
+| `tlaniapbx.github.io` | 1 A, 1 AAAA | permitido | `tlaniapbx.github.io` (repositorio de Tlania) |
 
-Total: 31 queries (2 control, 11 own host, 18 Debian mirrors and the Tlania repository).
-The allow-list entry `*.debian.pool.ntp.org` was not queried in this run.
+Total: 31 consultas (2 de control, 11 del host propio, 18 a los espejos de Debian y al repositorio de
+Tlania). La entrada `*.debian.pool.ntp.org` de la lista de permitidos no se consultó en esta ejecución.
 
-## Verdict
+## Veredicto
 
-PASS: during the full battery the installed guest queried only the Debian mirrors, the Debian
-security archive and the Tlania repository (the apt sources of the installed system), plus its own
-host name; 0 queries for `issabel.*` or any other third party; the control queries prove the
-capture was running. This file replaces the `egress-lab-rc1.md` the plan named for rc1: the rc1
-T19.3 row was red (FX-133) and rc2 supersedes it.
+PASS: durante toda la batería el invitado instalado consultó solo los espejos de Debian, el archivo de
+seguridad de Debian y el repositorio de Tlania (las fuentes de apt del sistema instalado), además de su
+propio nombre de host; 0 consultas por `issabel.*` o por cualquier otro tercero; las consultas de control
+prueban que la captura estaba en marcha. Este archivo sustituye a `egress-lab-rc1.md`, que el plan nombraba
+para la rc1: la fila de la rc1 quedó en rojo y la rc2 la sustituye.

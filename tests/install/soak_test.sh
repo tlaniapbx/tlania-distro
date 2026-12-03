@@ -4,31 +4,31 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in stand-in scripts and greps
-# soak_test.sh: the soak and resilience harness of T19.7 (lab/soak.sh, lab/resilience.sh,
-# lab/lib/soak.sh, lab/lib/soak-sample.sh) with stand-ins, without a guest.
+# soak_test.sh: el arnés de soak y resiliencia (lab/soak.sh, lab/resilience.sh,
+# lab/lib/soak.sh, lab/lib/soak-sample.sh) con sustitutos, sin invitado.
 #   bash tests/install/soak_test.sh
-# 1. soak.sh and resilience.sh print their usage with --help; soak.sh refuses, before any SSH, a
-#    caller that is not a GUITEST extension (7904, 1000), a number that leaves the PBX (5550100)
-#    and a missing run directory;
-# 2. --print-rule: the 24 h defaults are the rule of T19.7 (280 samples, hours 2-8 against the
-#    last 6 h, 10 %, 0 failed calls, logrotate required), a 30 min smoke scales them (6 samples);
-# 3. sampling format: soak-sample.sh with stand-in ps, asterisk, journalctl, systemctl, nft and
-#    fail2ban-client prints one row of 17 tab-separated fields in the order of SOAK_COLUMNS: RSS
-#    sums per process (an "asterisk -rx" console is not counted), SIPp's last
-#    SuccessfulCall(C)/FailedCall(C), new PHP fatals over the base, AppArmor denials; a missing
-#    fail2ban gives NA, a missing SIPp stat file gives 0 calls;
-# 4. approval rule: soak_eval on generated fixture TSVs passes a flat run and fails, naming the
-#    item, RSS growth above the tolerance (and passes growth below it), a failed call, a changed
-#    nft ruleset, a failed unit, a missing logrotate fact when it is required; 279 samples fail
-#    and 280 pass the >= 280 rule; a row without 17 fields, a TSV without the header and a rule
-#    without a key are errors (exit 2), never a verdict; soak_rule_write refuses a missing key;
-# 5. soak.sh end to end with a stand-in ssh (2 s, 1 s interval): rule.txt exists before the
-#    generator starts, soak.tsv gets the header and 3 rows, result.txt ends "SOAK: PASS";
-# 6. QMP: qmp_exec sends qmp_capabilities then system_reset to UNIX-CONNECT:<socket>, exit 0 on
-#    "return", 1 on an "error" reply, 2 on a bad command name or a missing socket;
-#    resilience.sh --resets 1 with stand-in ssh and socat calls system_reset on DIR/qmp.sock,
-#    sees the new boot id and ends "RESILIENCE: PASS"; a busy guest (active calls) is never reset.
-# Needs bash, python3 (a real UNIX socket file). No root, no network, no QEMU.
+# 1. soak.sh y resilience.sh imprimen su uso con --help; soak.sh rechaza, antes de cualquier SSH, un
+#    llamante que no es una extensión GUITEST (7904, 1000), un número que sale de la PBX (5550100)
+#    y un directorio de ejecución faltante;
+# 2. --print-rule: los valores por omisión de 24 h son la regla (280 muestras, horas 2-8 contra las
+#    últimas 6 h, 10 %, 0 llamadas fallidas, logrotate requerido), un smoke de 30 min los escala (6 muestras);
+# 3. formato de muestreo: soak-sample.sh con sustitutos de ps, asterisk, journalctl, systemctl, nft y
+#    fail2ban-client imprime una fila de 17 campos separados por tabulador en el orden de SOAK_COLUMNS: RSS
+#    suma por proceso (una consola "asterisk -rx" no se cuenta), el último
+#    SuccessfulCall(C)/FailedCall(C) de SIPp, nuevos fatales de PHP sobre la base, denegaciones de AppArmor; un
+#    fail2ban faltante da NA, un archivo de estadísticas de SIPp faltante da 0 llamadas;
+# 4. regla de aprobación: soak_eval sobre TSV de fixture generados pasa una ejecución plana y falla, nombrando el
+#    elemento, un crecimiento de RSS sobre la tolerancia (y pasa un crecimiento menor), una llamada fallida, un
+#    conjunto de reglas nft cambiado, una unidad fallida, un hecho logrotate faltante cuando se requiere; 279 muestras fallan
+#    y 280 pasan la regla >= 280; una fila sin 17 campos, un TSV sin el encabezado y una regla
+#    sin llave son errores (exit 2), nunca un veredicto; soak_rule_write rechaza una llave faltante;
+# 5. soak.sh de extremo a extremo con un ssh sustituto (2 s, intervalo de 1 s): rule.txt existe antes de que
+#    inicie el generador, soak.tsv recibe el encabezado y 3 filas, result.txt termina en "SOAK: PASS";
+# 6. QMP: qmp_exec envía qmp_capabilities y luego system_reset a UNIX-CONNECT:<socket>, exit 0 con
+#    "return", 1 con una respuesta "error", 2 con un nombre de comando incorrecto o un socket faltante;
+#    resilience.sh --resets 1 con ssh y socat sustitutos llama system_reset en DIR/qmp.sock,
+#    ve el nuevo boot id y termina en "RESILIENCE: PASS"; un invitado ocupado (llamadas activas) nunca se reinicia.
+# Necesita bash, python3 (un archivo de socket UNIX real). Sin root, sin red, sin QEMU.
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 pass=0 failed=0
@@ -38,7 +38,7 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 # shellcheck source=lab/lib/soak.sh
 . "$d/lab/lib/soak.sh"
 
-# 1. usage and refusals
+# 1. uso y rechazos
 for s in lab/soak.sh lab/resilience.sh; do
     if out=$(bash "$d/$s" --help 2>&1) && [ -n "$out" ]; then ok "$s --help"; else bad "$s --help"; fi
 done
@@ -58,7 +58,7 @@ refuse "soak: missing run dir" "run-dir" --run-dir "$t/none" --ssh-port 1
 refuse "soak: guest run without --ssh-port refused" "ssh-port" --run-dir "$t/run"
 refuse "soak: non-numeric --ssh-port refused" "ssh-port" --run-dir "$t/run" --ssh-port x
 
-# 2. the printed rule
+# 2. la regla impresa
 rule24=$(bash "$d/lab/soak.sh" --run-dir "$t/run" --ssh-port 1 --print-rule 2>&1)
 for kv in min_samples=280 baseline_from=7200 baseline_to=28800 final_window=21600 rss_tolerance_pct=10 \
           max_failed_calls=0 min_ok_calls=7776 max_aa_denials=0 nft_stable=1 logrotate_required=1; do
@@ -68,7 +68,7 @@ rule30=$(bash "$d/lab/soak.sh" --run-dir "$t/run" --ssh-port 1 --duration 1800 -
 for kv in min_samples=6 baseline_from=150 baseline_to=600 final_window=450 logrotate_required=0; do
     grep -qx "$kv" <<< "$rule30" && ok "30 min rule: $kv" || bad "30 min rule: $kv missing ($rule30)"
 done
-# --print-rule needs no guest option: same rule (comment lines carry the time) without --run-dir and --ssh-port
+# --print-rule no necesita opción de invitado: la misma regla (las líneas de comentario llevan la hora) sin --run-dir y --ssh-port
 keys() { grep -v '^#' <<< "$1"; }
 rulebare=$(PATH="$t/nossh:$PATH" bash "$d/lab/soak.sh" --print-rule 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(keys "$rulebare")" = "$(keys "$rule24")" ] && [ -n "$(keys "$rule24")" ] && ok "--print-rule alone: rc 0, same rule" ||
@@ -78,7 +78,7 @@ rulebare30=$(PATH="$t/nossh:$PATH" bash "$d/lab/soak.sh" --duration 1800 --print
     bad "--print-rule --duration 1800 alone (rc $rc: $rulebare30)"
 [ ! -e "$t/ssh-called" ] && ok "--print-rule contacts no guest" || bad "--print-rule called ssh"
 
-# 3. sampling format
+# 3. formato de muestreo
 st=$t/stubs; mkdir -p "$st" "$t/proc"
 printf '0.42 0.30 0.20 1/300 1234\n' > "$t/proc/loadavg"
 printf 'MemTotal:        4000000 kB\nMemAvailable:    2500000 kB\n' > "$t/proc/meminfo"
@@ -124,7 +124,7 @@ got2=$(paste <(soak_header | tr '\t' '\n') <(tr '\t' '\n' <<< "$row2") | awk -F'
 { grep -qx f2b_banned=NA <<< "$got2" && grep -qx ok_calls=0 <<< "$got2" && grep -qx failed_calls=0 <<< "$got2" &&
   [ "$(awk -F'\t' '{print NF}' <<< "$row2")" = 17 ]; } && ok "sample: no fail2ban = NA, no stat file = 0 calls, still 17 fields" || bad "sample degraded: $row2"
 
-# 4. approval rule on generated fixtures
+# 4. regla de aprobación sobre fixtures generados
 mkrule() { # FILE [KEY=VALUE overrides]
     local f=$1; shift
     soak_rule_write "$f" min_samples=280 baseline_from=7200 baseline_to=28800 final_window=21600 rss_tolerance_pct=10 \
@@ -181,7 +181,7 @@ grep -v '^nft_stable=' "$t/rule" > "$t/rule-nokey"
 rc=0; soak_rule_write "$t/r2" min_samples=1 2>/dev/null || rc=$?
 [ "$rc" = 2 ] && [ ! -e "$t/r2" ] && ok "soak_rule_write refuses a missing key" || bad "soak_rule_write rc $rc"
 
-# 5. soak.sh end to end with a stand-in ssh
+# 5. soak.sh de extremo a extremo con un ssh sustituto
 fs=$t/fake; mkdir -p "$fs"
 cat > "$fs/ssh" <<'EOF'
 #!/bin/bash

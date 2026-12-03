@@ -3,17 +3,17 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Static check of docker/deb/Dockerfile (FX-19): the local apt source used to install the .deb set
-# (file:/opt/tlania-repo) is build-time only. The RUN that adds it also removes it and the copied
-# repository, so `apt-get update` in the image never reads a source that is gone.
-# Usage: bash docker/tests/deb_image_sources_test.sh   (no docker needed)
+# Verificación estática de docker/deb/Dockerfile: la fuente apt local usada para instalar el conjunto de .deb
+# (file:/opt/tlania-repo) es solo de compilación. El RUN que la agrega también la elimina junto con el
+# repositorio copiado, así que `apt-get update` en la imagen nunca lee una fuente que ya no existe.
+# Uso: bash docker/tests/deb_image_sources_test.sh   (no necesita docker)
 set -u
 df=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/deb/Dockerfile
 fail=0
 ok() { echo "PASS: $1"; }
 bad() { echo "FAIL: $1"; fail=1; }
 [ -f "$df" ] || { echo "FAIL: $df not found"; exit 1; }
-# the RUN instructions, one per line (continuations joined)
+# las instrucciones RUN, una por línea (continuaciones unidas)
 runs=$(sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$df" | grep -E '^RUN ')
 adder=$(printf '%s\n' "$runs" | grep -F 'tlania-local.list' | grep -F 'file:/opt/tlania-repo')
 [ -n "$adder" ] && ok "a RUN adds the local source" || bad "no RUN adds file:/opt/tlania-repo"

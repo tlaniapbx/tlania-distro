@@ -155,22 +155,22 @@ General Public License.
 | Titular de la marca Debian, aviso de no respaldo, nombre sin "Debian" | política de marcas de Debian, https://www.debian.org/trademark |
 | Repositorio solo con paquetes propios, anillo de claves propio, `Parent: Debian`, gestor de incidencias propio | directrices para derivadas de Debian, https://wiki.debian.org/Derivatives/Guidelines; decisión del proyecto de distribuirse como derivada de Debian |
 | Titular de la marca Asterisk | `LICENSE` de Asterisk 24.0.0 ("trademarks owned by Sangoma US Inc"); `tlania-asterisk/debian/copyright:16`; https://docs.asterisk.org/About-the-Project/License-Information/ |
-| Licencias por repositorio y columna `debian/copyright` (regenerada el 2026-11-23) | `docs/baseline/licenses.md:3,21-44`; componentes de Asterisk: `docs/baseline/licenses.md:42`; música de opsound.org en tlaniaPBX: `docs/baseline/licenses.md:26` |
+| Licencias por repositorio y columna `debian/copyright` (regenerada el 2026-11-23) | `docs/baseline/licenses.md` (tabla por repositorio); componentes de Asterisk: `docs/baseline/licenses.md` (fila de tlania-asterisk); música de opsound.org en tlaniaPBX: `docs/baseline/licenses.md` (fila de tlaniaPBX) |
 | Excepción de Asterisk | `LICENSE` de Asterisk 24.0.0; `tlania-asterisk/debian/copyright`; https://spdx.org/licenses/Asterisk-linking-protocols-exception.html |
 | `/etc/tlania-release`, `/etc/dpkg/origins/tlania`, `/etc/os-release` sin tocar | decisión del proyecto de identificarse como derivada sin alterar `/etc/os-release`; `tlania-release/src/tlania.origins:1-4`; `tlania-release/debian/rules:20,30` |
 | Mensaje de inicio de sesión y `/etc/issue.d` | `tlania-release/src/tlania.motd:2-4`; `tlania-release/src/tlania.issue:1-2`; `tlania-release/debian/rules:36-37` |
 | Anillo de claves propio | `tlania-release/debian/control:29,36` |
-| Instalador sin modificar, marca solo en el menú de arranque | decisión del proyecto de conservar el instalador de Debian sin cambios; `docs/installer/README.md:13-18,19,283-293`; `iso/tests/iso_layout_test.sh`; `iso/preseed/boot/isolinux.cfg:8,14,19,23`; `iso/preseed/boot/grub.cfg:41,46,51` |
-| Pantallas registradas en la instalación atendida | registro de la instalación atendida de la ISO en `docs/installer/README.md:19-21` |
+| Instalador sin modificar, marca solo en el menú de arranque | decisión del proyecto de conservar el instalador de Debian sin cambios; `docs/installer/README.md` (sección «Resumen», viñeta «Instalación»); `iso/tests/iso_layout_test.sh`; `iso/preseed/boot/isolinux.cfg:8,14,19,23`; `iso/preseed/boot/grub.cfg:41,46,51` |
+| Pantallas registradas en la instalación atendida | registro de la instalación atendida de la ISO en `docs/installer/README.md` (sección «Matriz de instalación (QEMU/KVM)») |
 | Logotipos de Tlania | decisión del proyecto de reemplazar los logotipos heredados por los de Tlania |
-| Lista de excepciones del nombre Issabel | criterio del renombrado: el nombre solo permanece en créditos, avisos, historiales y código de migración |
-| Suites, URL del repositorio APT | `docs/release/repository.md:12,15` |
-| Paquetes fuente en la suite, `apt-get source`, `SOURCES.md`, `packages.tsv` | `docs/release/repository.md:274-289` |
-| Texto de la oferta escrita | `docs/release/repository.md:292-300` |
-| `LICENSE`/`NOTICE`/`SOURCES.md`/`packages.tsv`/`netinst-packages.tsv` en la ISO | `iso/build-iso.sh:417-420,426`; `docs/installer/README.md:15-17` |
-| Módulos AGPL y enlace de la sección 13 | `docs/baseline/licenses.md:26,52`; `tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/utility.functions.php:18,34-39`; `tlaniaPBX/framework/amp_conf/htdocs/admin/views/footer_content.php:32`; `tlaniaPBX/debian/rules:23` |
-| Componentes eliminados y reemplazos | `docs/baseline/licenses.md:96`; registro de la ejecución del renombrado (reemplazo de temas, fuentes y bibliotecas) |
-| Pistas de FreePlay Music eliminadas | `docs/baseline/licenses.md:27`; `tlania-pbx/debian/changelog:3-4` |
-| URL de los repositorios Git | campo `Source:` de `debian/copyright` de cada repositorio de componente; tlania-asterisk y tlania-distro (cuyo `Source:` no es su repositorio o que no tienen `debian/copyright`): `README.md:144-170`; URL del repositorio APT: `docs/release/repository.md:15` |
+| Lista de excepciones del nombre del proyecto de origen | criterio del renombrado: el nombre solo permanece en créditos, avisos, historiales y código de migración |
+| Suites, URL del repositorio APT | `docs/release/repository.md` (sección «Cadenas fijadas») |
+| Paquetes fuente en la suite, `apt-get source`, `SOURCES.md`, `packages.tsv` | `docs/release/repository.md` (sección «Disponibilidad de fuentes») |
+| Texto de la oferta escrita | `docs/release/repository.md` (sección «Disponibilidad de fuentes», texto de la oferta escrita) |
+| `LICENSE`/`NOTICE`/`SOURCES.md`/`packages.tsv`/`netinst-packages.tsv` en la ISO | `iso/build-iso.sh` (función `do_iso()`); `docs/installer/README.md` (sección «Resumen», viñeta «ISO») |
+| Módulos AGPL y enlace de la sección 13 | `docs/baseline/licenses.md` (fila de tlaniaPBX y nota sobre los módulos AGPL); `tlaniaPBX/framework/amp_conf/htdocs/admin/libraries/utility.functions.php:18,34-39`; `tlaniaPBX/framework/amp_conf/htdocs/admin/views/footer_content.php:32`; `tlaniaPBX/debian/rules:23` |
+| Componentes eliminados y reemplazos | `docs/baseline/licenses.md` (sección «Eliminado antes de publicar»); registro de la ejecución del renombrado (reemplazo de temas, fuentes y bibliotecas) |
+| Pistas de FreePlay Music eliminadas | `docs/baseline/licenses.md` (sección «Eliminado antes de publicar»); `tlania-pbx/debian/changelog:3-4` |
+| URL de los repositorios Git | campo `Source:` de `debian/copyright` de cada repositorio de componente; tlania-asterisk y tlania-distro (cuyo `Source:` no es su repositorio o que no tienen `debian/copyright`): `README.md` (sección «Repositorios del proyecto»); URL del repositorio APT: `docs/release/repository.md` (sección «Cadenas fijadas») |
 | Prueba de concepto | decisión del proyecto de publicar 0.1.0 alpha como prueba de concepto no apta para producción |
 | Sin llamadas a Issabel | eliminación de todas las conexiones externas a servidores del proyecto original (registro en la nube, actualizador de módulos, noticias); ver "Privacidad" |

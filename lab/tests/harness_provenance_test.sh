@@ -4,25 +4,25 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ in stand-ins
-# The QEMU harness summaries name the ISO they installed (its sha256) and the Tlania package
-# versions the guest runs (T19.8 verifier probe), so a summary can be tied to one rc ISO:
-#   1. lab/qemu-iso-install.sh: summary.txt has "iso sha256 <sha256 of --iso> <name>" (also the
-#      F8 summary, checked with QEMU stand-ins) and "tlania packages: name=version ..." read from
-#      the guest's dpkg-query.txt (only tlania* packages, "none" when there is none);
-#   2. lab/resilience.sh (ssh stand-in, one reboot, no battery): its summary.txt copies both lines
-#      from the install's summary.txt, or says "iso sha256 unknown" without them;
-#   3. lab/qemu-migrate.sh --steps report: t195-summary.txt copies them from RUN/guest/summary.txt;
-#      the last line stays "result GREEN|RED";
-#   4. lab/backup-restore.sh: br_install_provenance (lab/lib/backup-restore.sh) prints them, and
-#      both phases write them (source and target install) into their summary.txt.
-# No root, no network, no QEMU, no lab.
+# Los resúmenes del arnés QEMU nombran la ISO que instalaron (su sha256) y las versiones de los paquetes
+# de Tlania que ejecuta el invitado, de modo que un resumen pueda vincularse a una ISO rc concreta:
+#   1. lab/qemu-iso-install.sh: summary.txt tiene "iso sha256 <sha256 de --iso> <name>" (también el
+#      resumen F8, verificado con sustitutos de QEMU) y "tlania packages: name=version ..." leído
+#      del dpkg-query.txt del invitado (solo paquetes tlania*, "none" cuando no hay);
+#   2. lab/resilience.sh (sustituto de ssh, un reinicio, sin batería): su summary.txt copia ambas líneas
+#      del summary.txt de la instalación, o dice "iso sha256 unknown" sin ellas;
+#   3. lab/qemu-migrate.sh --steps report: t195-summary.txt las copia de RUN/guest/summary.txt;
+#      la última línea permanece "result GREEN|RED";
+#   4. lab/backup-restore.sh: br_install_provenance (lab/lib/backup-restore.sh) las imprime, y
+#      ambas fases las escriben (instalación de origen y de destino) en su summary.txt.
+# Sin root, sin red, sin QEMU, sin laboratorio.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
 d=$LAB_TOP
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 
-prov() { # FILE: an install summary.txt with the provenance lines
+prov() { # FILE: un summary.txt de instalación con las líneas de procedencia
     { echo "local qemu firmware bios cpu host"; echo "iso sha256 $(printf '%064d' 9) tlania-x-lab-only-amd64.iso"
       echo "tlania packages: tlania-framework=5.0.48-1 tlania-pbx=5.0.12-1"; echo "result GREEN"; } > "$1"
 }
@@ -51,7 +51,7 @@ chmod +x "$t/bin/qemu-img" "$t/bin/qemu-system-x86_64"
 [ "$rc" = 3 ] && grep -qx "iso sha256 $isosha tlania-x-lab-only-amd64.iso" "$t/run/summary.txt" &&
     [ "$(tail -n1 "$t/run/summary.txt")" = "result RED" ] &&
     ok "qemu-iso-install.sh: the F8 summary names the ISO's sha256" || bad "install F8 summary: rc=$rc $(cat "$t/run/summary.txt" "$t/f8.out" 2>&1 | head -20)"
-# the provenance function of the script on a dpkg-query -W listing (the GREEN summary's input)
+# la función de procedencia del script sobre un listado de dpkg-query -W (la entrada del resumen en verde)
 fn=$(sed -n '/^iso_sha=\$(sha256sum/,/^}/p' "$d/lab/qemu-iso-install.sh")
 printf 'adduser\t3.152\ntlania-framework\t5.0.48-1\ntlania-pbx\t5.0.12-1\ntlania-gone\t\nlibc6:amd64\t2.41-12\n' > "$t/dpkg.txt"
 # shellcheck disable=SC2034  # iso is read by the eval'd lines
@@ -83,7 +83,7 @@ esac
 exit 0
 EOF
 chmod +x "$t/fake/ssh"
-resrun() { # RUNDIR: one reboot, no battery; prints the summary
+resrun() { # RUNDIR: un reinicio, sin batería; imprime el resumen
     echo first-boot > "$t/boot"
     PATH="$t/fake:$PATH" FAKE_BOOT=$t/boot timeout 60 bash "$d/lab/resilience.sh" --run-dir "$1" --ssh-port 1 \
         --reboots 1 --resets 0 --no-battery --boot-timeout 20 > "$t/res.out" 2>&1

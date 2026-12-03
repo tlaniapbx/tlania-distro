@@ -4,10 +4,10 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
-# lab/compare-rc.sh (T19.1b): equal names and versions with equal bytes -> exit 0; a byte
-# difference fails unless docs/release/from-zero-<rc>.md explains that package; a version
-# difference or a package on one side only fails whatever the explanations. Needs dpkg-deb
-# (Debian or the tlania/ci-deb13 image); builds tiny throwaway .deb files.
+# lab/compare-rc.sh: nombres y versiones iguales con bytes iguales -> exit 0; una diferencia de bytes
+# falla salvo que docs/release/from-zero-<rc>.md explique ese paquete; una diferencia de versión
+# o un paquete en un solo lado falla sea cual sea la explicación. Necesita dpkg-deb
+# (Debian o la imagen tlania/ci-deb13); construye archivos .deb diminutos y desechables.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -30,7 +30,7 @@ mkdeb() {
     SOURCE_DATE_EPOCH=1700000000 dpkg-deb --root-owner-group -Zgzip --build "$d" "$1/${2}_${3}_all.deb" >/dev/null
     rm -rf "$d"
 }
-# identical bytes on both sides: build once, copy
+# bytes idénticos en ambos lados: se construye una vez, se copia
 mkdeb "$W/fz" tlania-framework 5.0.0-1 same
 mkdeb "$W/fz/sub" tlania-pbx 5.0.0-2 same
 mkdir -p "$W/rc"
@@ -45,7 +45,7 @@ rc=$?
 [ "$(printf '%s\n' "$out" | awk -F '\t' 'NR > 1 {print $1 ":" $5}' | tr '\n' ' ')" = "tlania-framework:same tlania-pbx:same " ] &&
     ok "rows: one per package, result same" || bad "rows: $out"
 
-# byte difference: the keyring package (expected: built with another key)
+# diferencia de bytes: el paquete del llavero (esperado: compilado con otra llave)
 mkdeb "$W/fz" tlania-archive-keyring 0.1.0-1 lab-key
 mkdeb "$W/rc" tlania-archive-keyring 0.1.0-1 release-key
 "$cmp" "$W/fz" "$W/rc" > "$W/o" 2>&1
@@ -60,7 +60,7 @@ rc=$?
 printf '| `tlania-archive` | prefix only |\n' > "$W/prefix.md"
 "$cmp" "$W/fz" "$W/rc" "$W/prefix.md" >/dev/null 2>&1 && bad "a package-name prefix explains nothing" || ok "a package-name prefix explains nothing"
 
-# version difference fails even when explained
+# una diferencia de versión falla aun cuando esté explicada
 mkdeb "$W/fz" tlania-system 5.0.0-3 v
 mkdeb "$W/rc" tlania-system 5.0.0-4 v
 printf -- '- `tlania-archive-keyring`: lab key\n- `tlania-system`: x\n' > "$W/explained2.md"
@@ -70,7 +70,7 @@ rc=$?
     ok "version difference: exit 1 even when listed" || bad "version difference (rc=$rc)"
 rm "$W/fz/tlania-system_5.0.0-3_all.deb" "$W/rc/tlania-system_5.0.0-4_all.deb"
 
-# one side only
+# solo un lado
 mkdeb "$W/rc" tlania-agenda 5.0.0-1 a
 "$cmp" "$W/fz" "$W/rc" "$W/explained.md" > "$W/o" 2>&1
 rc=$?
@@ -81,7 +81,7 @@ mkdeb "$W/fz" tlania-agenda 5.0.0-1 a
 rc=$?
 [ "$rc" -eq 1 ] && grep -q 'only-from-zero' "$W/o" && ok "package only in the from-zero build: exit 1" || bad "only-from-zero (rc=$rc)"
 
-# usage
+# uso
 "$cmp" "$W/fz" >/dev/null 2>&1; [ $? -eq 2 ] && ok "one argument: exit 2" || bad "usage exit 2"
 mkdir -p "$W/empty"
 "$cmp" "$W/fz" "$W/empty" >/dev/null 2>&1; [ $? -eq 2 ] && ok "side without .deb: exit 2" || bad "empty side exit 2"

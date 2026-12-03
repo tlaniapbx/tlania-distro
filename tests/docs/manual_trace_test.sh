@@ -3,24 +3,24 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# manual_trace_test.sh: every command in a code block of the user manual has a row in
-# docs/manual/TRACE.md (T20.1d).
+# manual_trace_test.sh: todo comando en un bloque de código del manual de usuario tiene una fila en
+# docs/manual/TRACE.md.
 #   bash tests/docs/manual_trace_test.sh [MANUAL_DIR]
-# MANUAL_DIR defaults to docs/manual. For every page *.md except TRACE.md:
-# 1. the commands are the lines of the fenced blocks tagged sh, bash, console or untagged
-#    (text and ini blocks are file contents, not commands). A line that is indented below the
-#    fence, or follows a line ending in "\", continues the previous command; blank lines and
-#    "#" comment lines are skipped; a trailing " # comment" is dropped; runs of blanks count
-#    as one. The first line of each command is its key.
-# 2. TRACE.md has a "## <page file name>" section whose table has a row with that key as a
-#    `...` span in its first cell ("\|" inside a span reads as "|").
-# Exit 0 when every command is traced, 1 otherwise, 2 on a usage error.
+# MANUAL_DIR por omisión es docs/manual. Para cada página *.md excepto TRACE.md:
+# 1. los comandos son las líneas de los bloques delimitados etiquetados sh, bash, console o sin etiqueta
+#    (los bloques text e ini son contenido de archivos, no comandos). Una línea con sangría bajo la
+#    delimitación, o que sigue a una línea que termina en "\", continúa el comando anterior; las líneas en blanco y
+#    las líneas de comentario "#" se omiten; un " # comentario" final se descarta; las series de espacios cuentan
+#    como uno. La primera línea de cada comando es su llave.
+# 2. TRACE.md tiene una sección "## <nombre de archivo de la página>" cuya tabla tiene una fila con esa llave como
+#    tramo `...` en su primera celda ("\|" dentro de un tramo se lee como "|").
+# Exit 0 cuando todo comando está trazado, 1 en otro caso, 2 por un error de uso.
 d=$(cd "$(dirname "$0")/../.." && pwd)
 dir=${1:-$d/docs/manual}
 trace=$dir/TRACE.md
 [ -r "$trace" ] || { echo "manual_trace_test: cannot read $trace" >&2; exit 2; }
 
-# page<TAB>span for every `...` span in the first cell of a table row of TRACE.md
+# page<TAB>tramo para cada tramo `...` en la primera celda de una fila de tabla de TRACE.md
 trace_spans() {
     awk '
         /^## / { split(substr($0, 4), w, " "); page = w[1]; next }
@@ -35,7 +35,7 @@ trace_spans() {
         }' "$trace"
 }
 
-# page<TAB>first line of each command in the sh/bash/console/untagged blocks of one page
+# page<TAB>primera línea de cada comando en los bloques sh/bash/console/sin etiqueta de una página
 page_commands() { # FILE
     awk -v page="$(basename "$1")" '
         function key(l) {

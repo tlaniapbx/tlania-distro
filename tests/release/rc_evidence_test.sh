@@ -4,8 +4,8 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad return 0
-# rc_evidence_test.sh: tools/release/rc-evidence.sh (T19.8 verifier handoff) against fixture run
-# directories built here; no network, no guest, no lab. The layout is the one of
+# rc_evidence_test.sh: tools/release/rc-evidence.sh (entrega al verificador) contra directorios
+# de ejecución de fixture construidos aquí; sin red, sin invitado, sin laboratorio. La estructura es la de
 # docs/release/verify-rc-handoff.md "Evidence root layout".
 #   bash tests/release/rc_evidence_test.sh
 set -u
@@ -22,7 +22,7 @@ DIGEST=$(printf 'export' | sha256sum | cut -c1-64)
 BATTERY="setup 00 01 02 03 04 05 06 11 10 09"
 
 # --- fixtures -----------------------------------------------------------------------------
-t191() { # DIR: rc-commits.tsv (22 repos) and the verify.tsv its probe would print
+t191() { # DIR: rc-commits.tsv (22 repos) y el verify.tsv que imprimiría su sonda
     mkdir -p "$1"
     { printf 'repo\ttag\tcommit\n'
       for i in $(seq -w 1 22); do printf 'tlania-r%s\t%s\t%040d\n' "$i" "$TAG" "$((10#$i))"; done
@@ -30,7 +30,7 @@ t191() { # DIR: rc-commits.tsv (22 repos) and the verify.tsv its probe would pri
     { printf 'repo\ttag\tcommit\tconclusion\n'
       for i in $(seq -w 1 22); do printf 'tlania-r%s\t%s\t%040d\tsuccess\n' "$i" "$TAG" "$((10#$i))"; done; } > "$1/verify.tsv"
 }
-fzrun() { # DIR: one from-zero result directory with its compare-rc output
+fzrun() { # DIR: un directorio de resultado from-zero con su salida de compare-rc
     mkdir -p "$1/iso"
     echo complete > "$1/run.status"
     printf 'tlania-distro\t%040d\n' 1 > "$1/sources.tsv"
@@ -39,13 +39,13 @@ fzrun() { # DIR: one from-zero result directory with its compare-rc output
     printf 'tlania-framework\tall\t5.0.0.48\t5.0.0.48\tsame\n' >> "$1/compare-rc.tsv"
     printf 'tlania-archive-keyring\tall\t0.1.0~alpha3\t0.1.0~alpha3\texplained\n' >> "$1/compare-rc.tsv"
     echo 0 > "$1/compare-rc.rc"
-    # each from-zero run builds its own ISO (the bytes differ between runs: timestamps)
+    # cada ejecución from-zero compila su propia ISO (los bytes difieren entre ejecuciones: marcas de tiempo)
     printf '%s  tlania-0.1.0-alpha.3-lab-only-amd64.iso\n' "$(printf '%s' "$1" | sha256sum | cut -c1-64)" > "$1/iso/lab-only-SHA256SUMS"
 }
-isoinstalled() { # T19.1B-DIR RUN: iso-installed.txt naming RUN's ISO, the one the rc rows installed
+isoinstalled() { # T19.1B-DIR RUN: iso-installed.txt que nombra la ISO de RUN, la que instalaron las filas rc
     printf 'iso tlania-0.1.0-alpha.3-rc2-lab-only-amd64.iso\nsha256 %s\n' "$(cut -c1-64 "$1/$2/iso/lab-only-SHA256SUMS")" > "$1/iso-installed.txt"
 }
-stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every suite green
+stagesrun() { # DIR [PAGES]: un directorio de ejecución de qemu-iso-stages.sh con toda suite en verde
     local p=${2:-84}
     mkdir -p "$1"
     { echo "GUI battery source: tlania-distro $TAG abc1234"
@@ -56,7 +56,7 @@ stagesrun() { # DIR [PAGES]: one qemu-iso-stages.sh run directory with every sui
     } > "$1/stages.txt"
     batterylog "$1/battery.log"
 }
-batterylog() { # FILE: the battery.log of vm.sh: one summary per stage in run order (02 03 04 05 06 11 10), 09's leftovers
+batterylog() { # FILE: el battery.log de vm.sh: un resumen por etapa en orden de ejecución (02 03 04 05 06 11 10), restos de 09
     { echo "RESUMEN PASS=5 FAIL=0 SKIP=0"; echo "RESUMEN PASS=3 FAIL=0 SKIP=0"; echo "RESUMEN PASS=2 FAIL=0 SKIP=0"
       echo "RESUMEN PASS=28 FAIL=0 SKIP=0"; echo "== TLS listener: 1 on :5061"; echo "RESUMEN PASS=13 FAIL=0 SKIP=0"
       echo "== T6 RESULT: PASS=187 FAIL=0 SKIP=1"; echo "RESUMEN PASS=4 FAIL=0 SKIP=0"
@@ -64,7 +64,7 @@ batterylog() { # FILE: the battery.log of vm.sh: one summary per stage in run or
       echo "== stages (exit code; 0 = passed, 3 = Tlania not installed): setup=0 00=0 01=0 02=0 03=0 04=0 05=0 06=0 11=0 10=0 09=0"
     } > "$1"
 }
-deferred() { # FILE [VMID] [MODULES]: the summary of lab/pve-deferred-checks.sh, all green
+deferred() { # FILE [VMID] [MODULES]: el resumen de lab/pve-deferred-checks.sh, todo en verde
     { echo "vmid ${2:-200} snapshot installed checks modules news sipsettings geoip soap"
       echo "modules: PASS (RESUMEN: PASS=${3:-160} FAIL=0)"
       echo "news: PASS (network blocked (control failed); applet HTTP 200 status error in 3.1 s)"
@@ -95,13 +95,13 @@ soakdir() { # DIR SAMPLES [MIN_SAMPLES]
         soak_eval "$1/rule.txt" "$1/soak.tsv" "$1/facts.txt" > "$1/result.txt" 2>&1
     ) || true
 }
-resdir() { # DIR [RESULT]: one resilience.sh event directory (summary.txt only)
+resdir() { # DIR [RESULT]: un directorio de evento de resilience.sh (solo summary.txt)
     mkdir -p "$1"
     { echo "reboot-1 boot: PASS (18 s to SSH)"; echo "reset-1 checks: PASS (RESUMEN: PASS=28 FAIL=0; )"
       if [ "${2:-PASS}" = PASS ]; then echo "RESILIENCE: PASS (4 events: reboot-1 reboot-2 reboot-3 reset-1)"
       else echo "RESILIENCE: FAIL (reboot-1/battery-11)"; fi; } > "$1/summary.txt"
 }
-brdir() { # DIR [RESULT]: one backup-restore.sh restore directory; the backup phase lines are prefixed
+brdir() { # DIR [RESULT]: un directorio de restauración de backup-restore.sh; las líneas de la fase de respaldo llevan prefijo
     mkdir -p "$1"
     { echo "backup phase: source: PASS [10 s] (extensions=6)"
       echo "backup phase: BACKUP-RESTORE: PASS (phase backup)"
@@ -109,7 +109,7 @@ brdir() { # DIR [RESULT]: one backup-restore.sh restore directory; the backup ph
       if [ "${2:-PASS}" = PASS ]; then echo "BACKUP-RESTORE: PASS (phase restore)"
       else echo "BACKUP-RESTORE: FAIL (battery)"; fi; } > "$1/summary.txt"
 }
-mkgreen() { # ROOT: evidence of every phase-19 Verify line, all green
+mkgreen() { # ROOT: evidencia de cada línea Verify de la validación de release, todo en verde
     local r=$1
     t191 "$r/t19.1"
     fzrun "$r/t19.1b/run-1"; fzrun "$r/t19.1b/run-2"; isoinstalled "$r/t19.1b" run-1
@@ -137,14 +137,14 @@ line() { grep -E "^$1: " <<<"$out"; }
 is() { line "$1" | grep -qE "^$1: $2( |$)"; }
 fresh() { rm -rf "$W/r"; mkgreen "$W/r"; }
 
-# --- usage --------------------------------------------------------------------------------
+# --- uso --------------------------------------------------------------------------------
 [ -x "$F" ] || [ -f "$F" ] || { bad "tools/release/rc-evidence.sh exists"; echo "RESUMEN: PASS=$pass FAIL=$failed"; exit 1; }
 run; [ $rc -eq 2 ] && ok "no argument: exit 2" || bad "no argument: rc=$rc"
 run "$W/nope"; [ $rc -eq 2 ] && ok "a root that is not a directory: exit 2" || bad "not a dir: rc=$rc"
 run --help; [ $rc -eq 0 ] && grep -q 'rc-evidence.sh' <<<"$out" && ok "--help" || bad "--help: rc=$rc"
 grep -qE '^(set |here=)' <<<"$out" && bad "--help prints code after the header" || ok "--help prints the header only"
 
-# --- all green ----------------------------------------------------------------------------
+# --- todo en verde ----------------------------------------------------------------------
 fresh
 run "$W/r"
 n=$(grep -cE '^T19\.[0-9a-z]+: PASS' <<<"$out")
@@ -153,13 +153,13 @@ want="T19.1 T19.1b T19.2a T19.2 T19.2d T19.3 T19.4 T19.5 T19.6 T19.7"
 got=$(grep -oE '^T19\.[0-9a-z]+' <<<"$out" | tr '\n' ' '); got=${got% }
 [ "$got" = "$want" ] && ok "one line per Verify line, in plan order" || bad "order: $got"
 
-# --- empty root ---------------------------------------------------------------------------
+# --- raíz vacía -------------------------------------------------------------------------
 mkdir -p "$W/empty"
 run "$W/empty"
 n=$(grep -cE '^T19\.[0-9a-z]+: MISSING' <<<"$out")
 [ $rc -eq 1 ] && [ "$n" = 10 ] && grep -q '^RC-EVIDENCE: FAIL' <<<"$out" && ok "empty root: 10 MISSING, exit 1" || bad "empty: rc=$rc n=$n $out"
 
-# --- T19.4 is non-gating (D33) ------------------------------------------------------------
+# --- T19.4 no es bloqueante --------------------------------------------------------------
 fresh; rm -rf "$W/r/t19.4"
 run "$W/r"
 [ $rc -eq 0 ] && is T19.4 MISSING && line T19.4 | grep -q 'non-gating' && ok "T19.4 missing: reported, exit still 0" || bad "T19.4 missing: rc=$rc $out"
@@ -210,8 +210,8 @@ run "$W/r"; is T19.2a FAIL && ok "T19.2a the battery without the full stage orde
 fresh; rm -rf "$W/r/t19.2"
 run "$W/r"; is T19.2a MISSING && is T19.2 MISSING && ok "T19.2/T19.2a no t19.2: MISSING" || bad "T19.2 none: $(line T19.2a) $(line T19.2)"
 
-# --- T19.2 "dos veces seguidas": the two highest-numbered pass-N, consecutive and both green ---
-# redpages DIR: make the pass red (pages FAIL=1)
+# --- T19.2 "dos veces seguidas": los dos pass-N de número más alto, consecutivos y ambos en verde ---
+# redpages DIR: pone el pass en rojo (pages FAIL=1)
 redpages() { sed -i 's/^pages: PASS (RESUMEN: PASS=84 FAIL=0)/pages: FAIL rc=1 (RESUMEN: PASS=83 FAIL=1)/' "$1/stages.txt"; }
 fresh
 run "$W/r"; is T19.2 PASS && line T19.2 | grep -q 'vm200 passes 1,2' && line T19.2 | grep -q 'vm202 passes 1,2' &&
@@ -237,7 +237,7 @@ fresh; redpages "$W/r/t19.2/vm202/pass-1"; stagesrun "$W/r/t19.2/vm202/pass-10";
 run "$W/r"; is T19.2 PASS && line T19.2 | grep -q 'vm202 passes 9,10' &&
     ok "T19.2 pass numbers sort numerically (9,10 over 1,2)" || bad "T19.2 numeric: $(line T19.2)"
 
-# --- T19.2 / T19.2a: per-stage battery.log counts (T19.8 verifier probe) -------------------
+# --- T19.2 / T19.2a: conteos de battery.log por etapa ---------------------------------------
 allpasses() { find "$W/r/t19.2" -mindepth 2 -maxdepth 2 -type d -name 'pass-*'; }
 fresh
 sed -i 's/^RESUMEN PASS=28 FAIL=0 SKIP=0$/RESUMEN PASS=27 FAIL=0 SKIP=0/' "$W/r/t19.2/vm202/pass-2/battery.log"
@@ -262,7 +262,7 @@ printf '# one check removed, reason in the handoff\nSTAGE05=27/0/0\n' > "$W/r/ex
 run "$W/r"; [ $rc -eq 0 ] && is T19.2 PASS && is T19.2a PASS && ok "T19.2 expected.env STAGE05=27/0/0 (recorded reason): PASS" || bad "T19.2 STAGE05 override: rc=$rc $(line T19.2)"
 fresh; echo 'STAGE05=28' > "$W/r/expected.env"
 run "$W/r"; [ $rc -eq 2 ] && grep -q STAGE05 <<<"$out" && ok "a malformed STAGE05: exit 2" || bad "malformed STAGE05: rc=$rc $out"
-# every directory beside pass-N, install and deferred* is a kept attempt that NOTE.txt explains
+# todo directorio junto a pass-N, install y deferred* es un intento conservado que NOTE.txt explica
 fresh; mkdir -p "$W/r/t19.2/vm202/install" "$W/r/t19.2/vm202/deferred-1"
 run "$W/r"; is T19.2 PASS && ok "T19.2 install/ and deferred-1/ need no NOTE.txt" || bad "T19.2 install dirs: $(line T19.2)"
 fresh; stagesrun "$W/r/t19.2/vm202/red-pass-3-asterisk-not-up"
@@ -274,7 +274,7 @@ run "$W/r"; is T19.2 FAIL && line T19.2 | grep -q 'red-pass-3-asterisk-not-up no
 fresh; stagesrun "$W/r/t19.2/vm202/red-pass-3-asterisk-not-up"; echo "  01:47 red-pass-3-asterisk-not-up  RED: lab tool race" > "$W/r/t19.2/vm202/NOTE.txt"
 run "$W/r"; is T19.2 PASS && ok "T19.2 a kept red attempt named in NOTE.txt: PASS" || bad "T19.2 NOTE named: $(line T19.2)"
 
-# --- T19.1b: the installed ISO is one run's ISO (T19.8 verifier probe) ---------------------
+# --- T19.1b: la ISO instalada es la de una sola ejecución ---------------------------------
 fresh; rm "$W/r/t19.1b/iso-installed.txt"
 run "$W/r"; [ $rc -eq 1 ] && is T19.1b MISSING && line T19.1b | grep -q iso-installed.txt && ok "T19.1b no iso-installed.txt: MISSING" || bad "T19.1b no iso-installed: rc=$rc $(line T19.1b)"
 fresh; printf 'sha256 %064d\n' 7 > "$W/r/t19.1b/iso-installed.txt"
@@ -287,7 +287,7 @@ run "$W/r"; is T19.1b PASS && line T19.1b | grep -q 'installed ISO .* = run-2' &
 fresh; sed -i '/^sha256 /d' "$W/r/t19.1b/iso-installed.txt"
 run "$W/r"; is T19.1b FAIL && line T19.1b | grep -q 'names no sha256' && ok "T19.1b iso-installed.txt without sha256: FAIL" || bad "T19.1b iso no sha: $(line T19.1b)"
 
-# --- T19.2d (deferred Phase 3 checks, lab/pve-deferred-checks.sh) ----------------------------
+# --- T19.2d (verificaciones diferidas, lab/pve-deferred-checks.sh) -----------------
 fresh; rm "$W/r/t19.2/vm200/deferred.txt"
 run "$W/r"; [ $rc -eq 1 ] && is T19.2d MISSING && ok "T19.2d no deferred.txt: MISSING" || bad "T19.2d missing: rc=$rc $(line T19.2d)"
 fresh; sed -i 's/^news: PASS.*/news: FAIL (applet took 12.0 s, limit 10 s (hang))/; s/^DEFERRED: PASS.*/DEFERRED: FAIL (news)/' "$W/r/t19.2/vm200/deferred.txt"
@@ -332,7 +332,7 @@ fresh; rm -rf "$W/r/t19.6/lab-host" "$W/r/t19.6/lab-qemu64"
 run "$W/r"; is T19.6 FAIL && line T19.6 | grep -q 'real-hardware' && ok "T19.6 no lab row: FAIL" || bad "T19.6 lab: $(line T19.6)"
 fresh; sed -i 's/^result GREEN/result RED/' "$W/r/t19.6/qemu-v1/summary.txt"
 run "$W/r"; is T19.6 FAIL && ok "T19.6 a RED row: FAIL" || bad "T19.6 red: $(line T19.6)"
-# an "invalid opcode" kernel trap anywhere in a row, other than the PASS line of the check (T19.8 probe)
+# un trap de kernel "invalid opcode" en cualquier lugar de una fila, distinto de la línea PASS de la verificación
 fresh; echo "[  12.3] traps: php-fpm[812] trap invalid opcode ip:7f0 sp:7ff error:0 in libc.so.6" >> "$W/r/t19.6/lab-qemu64/checks.txt"
 run "$W/r"; [ $rc -eq 1 ] && is T19.6 FAIL && line T19.6 | grep -q "lab-qemu64 'invalid opcode'" &&
     ok "T19.6 an 'invalid opcode' trap line: FAIL" || bad "T19.6 opcode: rc=$rc $(line T19.6)"
@@ -351,10 +351,10 @@ run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q min_samples && ok "T19.7 a rul
 fresh; soakdir "$W/r/t19.7/soak-20261202T000000Z" 12 10
 run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q 'soak-20261202' && ok "T19.7 the newest soak directory is the one judged" || bad "T19.7 newest: $(line T19.7)"
 
-# soak.sh, resilience.sh and backup-restore.sh name their directories <UTC time>-<pid>
+# soak.sh, resilience.sh y backup-restore.sh nombran sus directorios <hora UTC>-<pid>
 fresh; soakdir "$W/r/t19.7/soak-20261202T000000Z-99" 12 10
 run "$W/r"; is T19.7 FAIL && line T19.7 | grep -q 'soak-20261202T000000Z-99' && ok "T19.7 soak-<UTC>-<pid>: the newest is judged" || bad "T19.7 pid name: $(line T19.7)"
-# the handoff's T19.7 box evidence: RESILIENCE: PASS and BACKUP-RESTORE: PASS, newest directory
+# la evidencia de la casilla T19.7 de la entrega: RESILIENCE: PASS y BACKUP-RESTORE: PASS, el directorio más reciente
 fresh; rm -rf "$W/r/t19.7"/resilience-*
 run "$W/r"; [ $rc -eq 1 ] && is T19.7 MISSING && line T19.7 | grep -q resilience && ok "T19.7 no resilience run: MISSING" || bad "T19.7 no resilience: rc=$rc $(line T19.7)"
 fresh; rm -rf "$W/r/t19.7"/backup-restore-*
@@ -368,11 +368,11 @@ run "$W/r"; [ $rc -eq 1 ] && is T19.7 FAIL && line T19.7 | grep -q 'BACKUP-RESTO
 fresh; sed -i '/^BACKUP-RESTORE:/d' "$W/r/t19.7/backup-restore-20261201T000000Z-4244/summary.txt"
 run "$W/r"; is T19.7 FAIL && ok "T19.7 only the prefixed backup-phase PASS line: FAIL" || bad "T19.7 br backup only: $(line T19.7)"
 
-# --- T19.3: a pve-iso-install.sh summary.txt that skipped its snapshot names no snapshot ----
+# --- T19.3: un summary.txt de pve-iso-install.sh que omitió su snapshot no nombra ningún snapshot ----
 fresh; sed -i 's/^snapshot installed (powered off)$/snapshot skipped (offline result red; guest left running)/' "$W/r/t19.3/offline.txt"
 run "$W/r"; [ $rc -eq 1 ] && is T19.3 FAIL && line T19.3 | grep -q 'offline.txt names no snapshot' && ok "T19.3 'snapshot skipped (...)': FAIL" || bad "T19.3 skipped: rc=$rc $(line T19.3)"
 
-# --- run directories linked into the root (the orchestrator may symlink instead of copying) --
+# --- directorios de ejecución enlazados en la raíz (el orquestador puede usar symlink en lugar de copiar) --
 fresh; mkdir -p "$W/ext"; rm -rf "$W/ext"/*
 for p in vm200/pass-1 vm200/pass-2 vm202/pass-1 vm202/pass-2; do
     mv "$W/r/t19.2/$p" "$W/ext/${p/\//-}"; ln -s "$W/ext/${p/\//-}" "$W/r/t19.2/$p"
@@ -380,10 +380,10 @@ done
 for x in "$W/r/t19.7"/*; do mv "$x" "$W/ext/"; ln -s "$W/ext/$(basename "$x")" "$x"; done
 run "$W/r"; [ $rc -eq 0 ] && is T19.2a PASS && is T19.2 PASS && is T19.7 PASS && ok "symlinked pass and t19.7 directories: read like copies" || bad "symlinks: rc=$rc $(line T19.2a) $(line T19.7)"
 
-# --- TESTS_REF in expected.env: every battery came from the rc tag (lab readiness, 2026-11-27) ---
+# --- TESTS_REF en expected.env: cada batería provino de la etiqueta rc ---------------------------------
 PBXSHA=$(printf '%040d' 4) DSHA=$(printf '%040d' 77)
-# withrefs ROOT [REF]: tlania-r04 becomes tlaniaPBX in t19.1, and every run that ran suites
-# carries the line lab/qemu-iso-stages.sh writes (deferred.txt: lab/pve-deferred-checks.sh's)
+# withrefs ROOT [REF]: tlania-r04 pasa a ser tlaniaPBX en t19.1, y toda ejecución que corrió suites
+# lleva la línea que escribe lab/qemu-iso-stages.sh (deferred.txt: la de lab/pve-deferred-checks.sh)
 withrefs() {
     local r=$1 ref=${2:-$TAG} f
     sed -i 's/^tlania-r04\t/tlaniaPBX\t/' "$r/t19.1/rc-commits.tsv" "$r/t19.1/verify.tsv"
@@ -417,10 +417,10 @@ run "$W/r"; [ $rc -eq 0 ] && grep -q '^RC-EVIDENCE: PASS' <<<"$out" && ok "no TE
 fresh; echo 'TESTS_REF=a..b' > "$W/r/expected.env"
 run "$W/r"; [ $rc -eq 2 ] && grep -q 'TESTS_REF' <<<"$out" && ok "a malformed TESTS_REF: exit 2" || bad "malformed TESTS_REF: rc=$rc $out"
 
-# --- hygiene ------------------------------------------------------------------------------
+# --- higiene ------------------------------------------------------------------------------
 if grep -nE '([0-9]{1,3}\.){3}[0-9]{1,3}' "$F" >/dev/null; then bad "no address literal in the script"; else ok "no address literal in the script"; fi
 if command -v shellcheck >/dev/null; then
-    # warnings and errors, the gate of .github/ci/distro-tests.sh: the script guards with "A && B || C" on purpose (SC2015)
+    # advertencias y errores, la compuerta de .github/ci/distro-tests.sh: el script protege con "A && B || C" a propósito (SC2015)
     shellcheck -x -S warning "$F" && ok "shellcheck clean" || bad "shellcheck"
 fi
 echo "RESUMEN: PASS=$pass FAIL=$failed"

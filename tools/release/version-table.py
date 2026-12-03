@@ -4,35 +4,35 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Print the release-notes version table from an ISO's packages.tsv.
+"""Imprime la tabla de versiones de las notas de la versión a partir del packages.tsv de una ISO.
 
-Usage: version-table.py PACKAGES_TSV [--run RUN_DIR] [--iso ISO --fill NOTES]
+Uso: version-table.py PACKAGES_TSV [--run RUN_DIR] [--iso ISO --fill NOTES]
 
-PACKAGES_TSV is the packages.tsv at the root of a Tlania ISO: '#' header lines
-(ISO name, netinst, Debian snapshot) and tab-separated rows: name, version,
+PACKAGES_TSV es el packages.tsv en la raíz de una ISO de Tlania: líneas de encabezado con '#'
+(nombre de la ISO, netinst, snapshot de Debian) y filas separadas por tabuladores: name, version,
 origin (debian | debian-security | tlania), sha256, source, source version.
 
-RUN_DIR (optional) is an ISO install run directory with the guest's captured
-outputs: asterisk-V.txt (`asterisk -V`), php-v.txt (`php -v`),
-mariadb-version.txt (`mariadb --version`), uname-r.txt (`uname -r`; a
-versions.txt line `uname -r: X` is also read). Missing outputs are reported as
-not captured; the table then rests on the package versions alone.
+RUN_DIR (opcional) es un directorio de ejecución de instalación de la ISO con las salidas capturadas del
+invitado: asterisk-V.txt (`asterisk -V`), php-v.txt (`php -v`),
+mariadb-version.txt (`mariadb --version`), uname-r.txt (`uname -r`; también se lee
+una línea `uname -r: X` de versions.txt). Las salidas ausentes se reportan como
+no capturadas; entonces la tabla se apoya solo en las versiones de los paquetes.
 
-The output is Markdown in Spanish (the language of the release notes). It never
-prints the local pool path of the header, only the ISO's own facts.
+La salida es Markdown en español (el idioma de las notas de la versión). Nunca
+imprime la ruta local del pool del encabezado, solo los datos propios de la ISO.
 
---fill NOTES (needs --iso) prints NOTES with the markers that the published
-artifacts answer filled in, and lists the markers left on stderr:
-  <<T20.7: tabla de versiones>>       the table above, between generated-block comments
-  <<T20.7: nombre de la ISO>>         basename of ISO
-  <<T20.7: suma SHA-256 de la ISO>>   SHA-256 of ISO
-  <<T20.7: versión del producto>>     tlania-release version, 0.1.0~alpha3 -> 0.1.0-alpha.3
-  <<T20.7: etiqueta>>                 v + the product version
-ISO must be the ISO that packages.tsv names and carry that product version; a
-SHA256SUMS next to ISO must agree with it. Any disagreement exits 2. A LAB ONLY
-ISO (tlania-<version>-lab-only-amd64.iso of build-iso.sh --lab-key) is refused
-with exit 2: the notes take the release build of the rc, whose names are the
-release names (tlania-<version>-amd64.iso, packages.tsv, SHA256SUMS).
+--fill NOTES (necesita --iso) imprime NOTES con los marcadores que responden los
+artefactos publicados ya rellenados, y lista en stderr los marcadores que quedaron:
+    <<T20.7: tabla de versiones>>       la tabla anterior, entre comentarios de bloque generado
+    <<T20.7: nombre de la ISO>>         basename de ISO
+    <<T20.7: suma SHA-256 de la ISO>>   SHA-256 de ISO
+    <<T20.7: versión del producto>>     versión de tlania-release, 0.1.0~alpha3 -> 0.1.0-alpha.3
+    <<T20.7: etiqueta>>                 v + la versión del producto
+ISO debe ser la ISO que nombra packages.tsv y llevar esa versión del producto; un
+SHA256SUMS junto a ISO debe coincidir con ella. Cualquier discrepancia sale con 2. Una ISO LAB ONLY
+(tlania-<version>-lab-only-amd64.iso de build-iso.sh --lab-key) se rechaza
+con exit 2: las notas toman la compilación de lanzamiento de la rc, cuyos nombres son los
+nombres de lanzamiento (tlania-<version>-amd64.iso, packages.tsv, SHA256SUMS).
 """
 import argparse
 import hashlib
@@ -42,7 +42,7 @@ import sys
 
 ORIGINS = ("debian", "debian-security", "tlania")
 
-# (label, package) rows of the component table, in order.
+# filas (etiqueta, paquete) de la tabla de componentes, en orden.
 COMPONENTS = (
     ("Metapaquete de Tlania", "tlania"),
     ("Versión del producto", "tlania-release"),
@@ -55,7 +55,7 @@ COMPONENTS = (
     ("Debian (base-files)", "base-files"),
 )
 
-# (label, file in the run dir holding that command's output)
+# (etiqueta, archivo del directorio de ejecución que contiene la salida de ese comando)
 GUEST = (
     ("`asterisk -V`", "asterisk-V.txt"),
     ("`php -v`", "php-v.txt"),
@@ -194,9 +194,9 @@ def version_table(headers, rows, counts, run):
 
 
 def product_version(deb_version):
-    """tlania-release's Debian version as the product version: 0.1.0~alpha3 -> 0.1.0-alpha.3.
+    """La versión de Debian de tlania-release como versión del producto: 0.1.0~alpha3 -> 0.1.0-alpha.3.
 
-    A trailing "+N" is a packaging revision of the same product version (0.1.0~alpha3+1).
+    Un "+N" final es una revisión de empaquetado de la misma versión del producto (0.1.0~alpha3+1).
     """
     m = re.fullmatch(r"(\d+\.\d+\.\d+)(?:~(alpha|beta|rc)(\d+))?(?:\+\d+)?", deb_version)
     if not m:

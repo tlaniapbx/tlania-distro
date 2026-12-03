@@ -3,41 +3,41 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# audit-personal-data.sh - read-only scan for personal and lab data before publication (T20.5b).
+# audit-personal-data.sh - escaneo de solo lectura de datos personales y de laboratorio antes de publicar.
 #
-# Usage:
-#   tools/audit-personal-data.sh --tree DIR            scan the text files under DIR (.git skipped)
-#   tools/audit-personal-data.sh --rev GITDIR REF      scan every text blob of REF (no checkout)
-#   tools/audit-personal-data.sh --history GITDIR      scan the lines added by `git log --all -p`
-#   tools/audit-personal-data.sh --objects GITDIR      scan every stored object (`git cat-file
-#                                                      --batch-all-objects`): text blobs, commit
-#                                                      and tag objects (messages and headers),
-#                                                      unreachable ones included; trees skipped
-# Options:
-#   --terms FILE   extra patterns, one per line: CATEGORY<TAB>PERL-REGEX[<TAB>PLACEHOLDER]
-#                  (lab addresses, host/storage names, person names). Default: $AUDIT_TERMS_FILE.
-#                  Keep that file outside every repository: the values it names are what this
-#                  script looks for.
-#   --allow FILE   reviewed exceptions, one per line: CATEGORY<TAB>PERL-REGEX matched against the
-#                  value (CATEGORY "*" = any). Matching values are counted as allowed, not printed.
-#   --label TEXT   prefix for every finding line (e.g. the repository name).
+# Uso:
+#   tools/audit-personal-data.sh --tree DIR            escanea los archivos de texto bajo DIR (se omite .git)
+#   tools/audit-personal-data.sh --rev GITDIR REF      escanea cada blob de texto de REF (sin checkout)
+#   tools/audit-personal-data.sh --history GITDIR      escanea las líneas agregadas por `git log --all -p`
+#   tools/audit-personal-data.sh --objects GITDIR      escanea cada objeto almacenado (`git cat-file
+#                                                      --batch-all-objects`): blobs de texto, objetos
+#                                                      commit y tag (mensajes y encabezados),
+#                                                      incluidos los inalcanzables; se omiten los árboles
+# Opciones:
+#   --terms FILE   patrones adicionales, uno por línea: CATEGORY<TAB>PERL-REGEX[<TAB>PLACEHOLDER]
+#                  (direcciones del laboratorio, nombres de host/almacenamiento, nombres de personas). Por omisión: $AUDIT_TERMS_FILE.
+#                  Mantenga ese archivo fuera de todo repositorio: los valores que nombra son lo que este
+#                  script busca.
+#   --allow FILE   excepciones revisadas, una por línea: CATEGORY<TAB>PERL-REGEX comparada con el
+#                  valor (CATEGORY "*" = cualquiera). Los valores coincidentes se cuentan como permitidos, no se imprimen.
+#   --label TEXT   prefijo de cada línea de hallazgo (p. ej. el nombre del repositorio).
 #
-# Output: one line per finding
-#   <label> <CATEGORY> <location> v=<value-id> <masked excerpt>
-# where <location> is path:line (tree/rev), commit:path:line (history) or TYPE:sha:line (objects,
-# TYPE blob/commit/tag, sha = first 10 hex digits of the object) and <value-id> is the
-# first 10 hex digits of the SHA-256 of the value, so findings can be grouped and compared
-# between tips and history without printing the value. A summary follows:
+# Salida: una línea por hallazgo
+#   <label> <CATEGORY> <location> v=<value-id> <extracto enmascarado>
+# donde <location> es path:line (tree/rev), commit:path:line (history) o TYPE:sha:line (objects,
+# TYPE blob/commit/tag, sha = los primeros 10 dígitos hex del objeto) y <value-id> es los
+# primeros 10 dígitos hex del SHA-256 del valor, de modo que los hallazgos puedan agruparse y compararse
+# entre puntas e historial sin imprimir el valor. Sigue un resumen:
 #   SUMMARY <label> <CATEGORY> findings=N distinct=M allowed=K
-# Values are never printed in clear: a terms placeholder replaces them, otherwise a mask keeps
-# the first and last characters only.  Read-only. Exit status: 0 when the scan ran (findings are
-# reported, not an error); 2 on bad usage or when a --terms/--allow file cannot be read, so a
-# mistyped terms path never yields a silently clean report.
+# Los valores nunca se imprimen en claro: los reemplaza un placeholder de terms; si no, una máscara conserva
+# solo el primer y el último carácter.  Solo lectura. Estado de salida: 0 cuando el escaneo se ejecutó (los hallazgos se
+# reportan, no son un error); 2 ante un uso incorrecto o cuando no se puede leer un archivo --terms/--allow, de modo que una
+# ruta de terms mal escrita nunca produzca un reporte limpio en silencio.
 #
-# Generic categories: IP-PRIVATE (RFC 1918), MAC, PHONE (7-15 digits, optional +, reviewed by
-# hand), EMAIL (minus project identity, example.*, GitHub noreply, upstream domains), HOME
-# (/home/<user> paths), PVE (Proxmox token IDs, node paths, qm/pct VMIDs), CRED (literal
-# secret/password values in config-like lines). Terms add their own categories.
+# Categorías genéricas: IP-PRIVATE (RFC 1918), MAC, PHONE (7-15 dígitos, + opcional, revisado
+# a mano), EMAIL (menos la identidad del proyecto, example.*, noreply de GitHub, dominios upstream), HOME
+# (rutas /home/<user>), PVE (IDs de token de Proxmox, rutas de nodo, VMID de qm/pct), CRED (valores literales de
+# secret/password en líneas tipo configuración). Los términos agregan sus propias categorías.
 
 set -u
 mode="" target="" ref="" label="-" allow="" terms="${AUDIT_TERMS_FILE:-}"

@@ -52,7 +52,7 @@ Contado con `git log --grep 'add Tlania' --numstat` en cada repositorio:
 ## 5. Auditorías de Debian, ISO y medios
 
 - Debian: 33 paquetes auditados (`debian-packages.csv`); el responsable `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>` figura en control y en los pies del changelog de 22 de 22 repositorios; 211 apariciones correctas del correo dentro de `debian/` y ninguna con la forma errónea `taniapbx@`. Solo se hizo revisión estructural de DEP-5 (lintian y cme no están disponibles sin red). Hallazgos F01 a F15 y F18.
-- ISO: 45 filas (`iso-packages.csv`); no se construyó ninguna ISO para esta auditoría, por lo que la clausura de paquetes Debian es NOASSERTION. Brechas G1 a G11, principalmente la oferta de código fuente (G1, G2).
+- ISO: 45 filas (`iso-packages.csv`); no se construyó ninguna ISO para esta auditoría, por lo que el cierre de paquetes Debian es NOASSERTION. Brechas G1 a G11, principalmente la oferta de código fuente (G1, G2).
 - Medios: 54 filas de inventario (`media-inventory.csv`), incidentes MED-01 a MED-14. A ningún medio se le asignó licencia GPL.
 - Componentes de terceros: 121 (`third-party-inventory.csv`).
 
@@ -105,7 +105,7 @@ Las columnas A a M son las categorías del dry-run; "Bloq. C" son archivos origi
 
 ## 8. Riesgos principales
 
-35 riesgos en `docs/legal/LEGAL-RISKS.md` (en inglés). Los que determinan la publicación:
+35 riesgos en `docs/legal/LEGAL-RISKS.md`. Los que determinan la publicación:
 
 - Críticos: conflicto de licencias en digium_phones (R-001) y unos 10 archivos GPL-2.0-only dentro de módulos GPLv3/AGPL de tlaniaPBX (R-002).
 - Altos: GPL-2.0-only frente a bibliotecas GPL-3.0/LGPL-3 en framework y pbx (R-004, R-005); auxiliares GPL-2.0-only en paquetes v3 (R-006); redacción no estándar de la concesión heredada de Issabel y etiquetas de README (R-007); 532 archivos C bloqueados (R-008); 2,930 archivos de clase L (R-009); mascota y marca (R-011, R-012); términos de ElevenLabs (R-013); audio sin créditos (R-014); oferta de código fuente de la ISO (R-015); firmware de proveedor bajo una GPL general (R-016); y un token de acceso de alcance muy amplio compartido en el chat, que debe revocarse (R-017).

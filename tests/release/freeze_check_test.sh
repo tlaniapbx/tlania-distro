@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad return 0; Markdown backticks in fixtures, not command substitution
-# freeze_check_test.sh: tools/freeze-check.sh (T20.5 verifier probe 3, P3 freeze check) against
-# throwaway local bare repositories used as the remotes; no network. Also parses the real digest
-# table of docs/release/u7-go-public.md with --list (no ls-remote).
+# freeze_check_test.sh: tools/freeze-check.sh (verificación de congelamiento) contra
+# repositorios bare locales desechables usados como remotos; sin red. También analiza la tabla real de digests
+# de docs/release/u7-go-public.md con --list (sin ls-remote).
 #   bash tests/release/freeze_check_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -31,7 +31,7 @@ for r in tlania-aa tlania-bb; do
     git -C "$W/src-$r" push -q "$W/remotes/$r.git" main debian13 v1
 done
 dig() { git ls-remote "file://$W/remotes/$1.git" | sort | sha256sum | cut -c1-12; }
-table() { # table FILE DIGEST-AA DIGEST-BB: the u7-go-public.md table format
+table() { # table FILE DIGEST-AA DIGEST-BB: el formato de tabla de u7-go-public.md
     { echo '| # | Repository | Ref set | Refs | `main` | Digest | Audit findings in its refs |'
       echo '|---|---|---|---|---|---|---|'
       echo "| 1 | tlania-aa | C | 3 | 0123456789 | $2 | D1 |"

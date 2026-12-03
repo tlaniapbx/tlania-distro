@@ -3,25 +3,25 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# freeze-check.sh - P3 freeze check before the go-public switch (T20.5 probe 3, T20.6).
+# freeze-check.sh - verificación de congelamiento previa al cambio a público.
 #
-# Usage:
+# Uso:
 #   tools/freeze-check.sh [--base URL] TABLE [REPO...]
 #   tools/freeze-check.sh --list TABLE
 #
-# TABLE is a Markdown page with the digest table of docs/release/u7-go-public.md ("Repositories
-# and refs"): rows `| # | Repository | Ref set | Refs | main | Digest | ... |`, where Digest is the
-# first 12 (or more) hex digits of `git ls-remote <url> | sort | sha256sum`. For every row (or
-# only the named REPOs) this recomputes that digest for <url> = BASE/<repository> (BASE default
-# https://github.com/tlaniapbx; credentials come from the caller's git configuration, prompts are
-# disabled) and compares it with the table, using as many digits as the table gives.
-# --list only prints "<repository> <digest>" per parsed row (no network).
+# TABLE es una página Markdown con la tabla de digests de docs/release/u7-go-public.md ("Repositories
+# and refs"): filas `| # | Repository | Ref set | Refs | main | Digest | ... |`, donde Digest son los
+# primeros 12 (o más) dígitos hex de `git ls-remote <url> | sort | sha256sum`. Para cada fila (o
+# solo los REPO nombrados) recalcula ese digest para <url> = BASE/<repository> (BASE por omisión
+# https://github.com/tlaniapbx; las credenciales vienen de la configuración de git del invocador, los avisos
+# están desactivados) y lo compara con la tabla, usando tantos dígitos como da la tabla.
+# --list solo imprime "<repository> <digest>" por cada fila analizada (sin red).
 #
-# Output: one line per repository
+# Salida: una línea por repositorio
 #   SAME <repo> <digest> | CHANGED <repo> want=<table> got=<now> | UNREACHABLE <repo> <url>
-# and a last line "FREEZE OK|FAIL repos=N changed=M" (UNREACHABLE counts as changed).
-# Exit status: 0 every digest repeats, 1 any change or unreachable remote, 2 on bad usage, a
-# table without digest rows or a named REPO that is not in the table. Read-only.
+# y una última línea "FREEZE OK|FAIL repos=N changed=M" (UNREACHABLE cuenta como cambiado).
+# Estado de salida: 0 cada digest se repite, 1 cualquier cambio o remoto inalcanzable, 2 por uso incorrecto, una
+# tabla sin filas de digest o un REPO nombrado que no está en la tabla. Solo lectura.
 
 set -u
 base=https://github.com/tlaniapbx list=0
@@ -39,7 +39,7 @@ done
 table=$1; shift
 [ -r "$table" ] || { echo "freeze-check: cannot read $table" >&2; exit 2; }
 
-# rows: "<repo> <digest>" from | n | repo | set | refs | main | digest | ... |
+# filas: "<repo> <digest>" de | n | repo | set | refs | main | digest | ... |
 rows=$(awk -F'|' 'NF >= 8 {
     for (i = 2; i <= 7; i++) gsub(/^[ \t`]+|[ \t`]+$/, "", $i)
     if ($2 ~ /^[0-9]+$/ && $3 ~ /^[A-Za-z0-9._-]+$/ && $7 ~ /^[0-9a-f]{12,64}$/) print $3, $7
@@ -61,7 +61,7 @@ while read -r repo want; do
     if ! refs=$(git ls-remote "$url" 2>/dev/null </dev/null); then
         echo "UNREACHABLE $repo $url"; changed=$((changed + 1)); continue
     fi
-    # same bytes as `git ls-remote <url> | sort | sha256sum` (the caller's locale, as in the table)
+    # mismos bytes que `git ls-remote <url> | sort | sha256sum` (la configuración regional del invocador, como en la tabla)
     got=$({ [ -z "$refs" ] || printf '%s\n' "$refs"; } | sort | sha256sum | cut -c1-${#want})
     if [ "$got" = "$want" ]; then echo "SAME $repo $got"; else echo "CHANGED $repo want=$want got=$got"; changed=$((changed + 1)); fi
 done <<<"$rows"

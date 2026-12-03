@@ -13,7 +13,7 @@ byte, así que Secure Boot se conserva. Se añaden:
 | Ruta en la ISO | Contenido |
 |---|---|
 | `/tlania/tlania-pool.tar` | repositorio firmado `Origin: Tlania`, suite `tlania-13-testing`: todos los binarios Tlania de `--repo` |
-| `/tlania/debian-pool.tar` | repositorio firmado `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso`: la clausura congelada de Debian |
+| `/tlania/debian-pool.tar` | repositorio firmado `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso`: el cierre congelado de Debian |
 | `/tlania/tlania-archive-keyring.pgp` | clave pública de Tlania (la del paquete `tlania-archive-keyring`, huella fijada) |
 | `/tlania/preseed.gz` | initrd adicional: `/preseed.cfg`, `/debconf-product.cfg` y los scripts `/tlania-di/*` |
 | `/tlania/stage2.cfg` | segunda etapa de la preseed (se carga cuando el medio ya está montado) |
@@ -51,9 +51,9 @@ DOCKER="sudo docker" iso/build-iso.sh \
   https://www.debian.org/CD/verify); solo después se lee el sha512 de ese archivo firmado.
 - `--cd-keyring`: llavero con esa clave. Sin él se toma del paquete `debian-keyring`, descargado
   con apt (verificado por la firma del archivo de Debian).
-- `--snapshot`: marca de tiempo de snapshot.debian.org para congelar la clausura. Sin ella se
+- `--snapshot`: marca de tiempo de snapshot.debian.org para congelar el cierre. Sin ella se
   usa deb.debian.org y las fechas de sus `Release` quedan en la cabecera de `packages.tsv`.
-- `--install`: lo que la clausura debe poder instalar sin red; por omisión `tlania`. Mientras
+- `--install`: lo que el cierre debe poder instalar sin red; por omisión `tlania`. Mientras
   falten componentes se pasa la lista de paquetes que existen.
 - Las etapas que usan herramientas de Debian corren en `tlania/deb-build:13` con el uid del
   usuario y las rutas montadas en el mismo lugar; la firma corre en el host. Con
@@ -112,7 +112,7 @@ sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<p
 | Prueba | Qué comprueba |
 |---|---|
 | `build_inputs_test.sh` | firma de `SHA512SUMS` antes que la suma; manipulación, otra clave, nombre ausente y sha512 erróneo fallan antes de descargar paquetes |
-| `closure_test.sh` | clausura con apt sin privilegios; paquete faltante, tercer origen y sha256 distinto detienen la construcción nombrando el paquete |
+| `closure_test.sh` | cierre con apt sin privilegios; paquete faltante, tercer origen y sha256 distinto detienen la construcción nombrando el paquete |
 | `iso_layout_test.sh ISO NETINST` | cadena de arranque idéntica, solo menús y `md5sum.txt` cambiados, títulos y preseed en los menús, etiqueta, `md5sum -c`, firmas de ambos repositorios, nada secreto en el disco (falla con el netinst sin modificar) |
 | `preseed_test.sh` | claves requeridas y prohibidas, `debconf-set-selections --checkonly`, comportamiento de `early.sh` con y sin medio de respuestas |
 | `lists_test.sh` | nombres de `iso/packages/*.list` existentes en trixie (requiere red), ningún nombre anterior al cambio de marca |

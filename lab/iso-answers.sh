@@ -3,23 +3,23 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Make a run directory and its unattended answers medium for an ISO install test (T17.5a).
+# Crea un directorio de ejecución y su medio de respuestas desatendido para una prueba de instalación de la ISO.
 #
 #   lab/iso-answers.sh RUNDIR [--disk /dev/vda] [--hostname NAME] [--no-cfg]
 #
-# RUNDIR (created 0700, must not exist) receives random passwords (root.pw, admin.pw,
-# mariadb.pw), an SSH key of the run (id_ed25519), the medium's sources under media/ and
-# answers.iso: ISO 9660, volume label TLANIAANS, made with xorriso in tlania/deb-build:13
-# (DOCKER, default "sudo -n docker"). On it:
-#   tlania-answers.cfg  root password (SHA-512 crypt), user "usuario" in group sudo, the disk
-#                       and every confirmation key, host name, offline keys, power-off at the end
-#   firstboot.answers   MariaDB root and admin passwords (late-di.sh installs it 0600)
-#   late.sh             root's authorized_keys = the run key; a TLANIA-LATE-DONE marker with
-#                       the package count on ttyS0
-# --no-cfg leaves tlania-answers.cfg out: the medium then must NOT make the install
-# unattended (failure path of T17.2).
-# Anyone who boots a machine with this medium attached gets that disk erased without a
-# question: keep it to throwaway test guests.
+# RUNDIR (creado 0700, no debe existir) recibe contraseñas aleatorias (root.pw, admin.pw,
+# mariadb.pw), una llave SSH de la ejecución (id_ed25519), las fuentes del medio bajo media/ y
+# answers.iso: ISO 9660, etiqueta de volumen TLANIAANS, creada con xorriso en tlania/deb-build:13
+# (DOCKER, por omisión "sudo -n docker"). En él:
+#   tlania-answers.cfg  contraseña de root (crypt SHA-512), usuario "usuario" en el grupo sudo, el disco
+#                       y cada clave de confirmación, nombre de host, claves sin conexión, apagado al final
+#   firstboot.answers   contraseñas de root y de administrador de MariaDB (late-di.sh lo instala 0600)
+#   late.sh             authorized_keys de root = la llave de la ejecución; una marca TLANIA-LATE-DONE con
+#                       la cuenta de paquetes en ttyS0
+# --no-cfg omite tlania-answers.cfg: el medio entonces NO debe hacer la instalación
+# desatendida (ruta de fallo).
+# Quien arranque una máquina con este medio conectado verá ese disco borrado sin
+# ninguna pregunta: úselo solo con invitados de prueba desechables.
 set -euo pipefail
 usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
 [ $# -ge 1 ] || { usage >&2; exit 2; }
@@ -37,11 +37,11 @@ done
 DOCKER=${DOCKER:-sudo -n docker}
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 1; }
 mkdir -p "$run"; chmod 700 "$run"; umask 077
-# docker takes a non-absolute -v source for a named volume: mount the absolute path
+# docker toma una fuente -v no absoluta como un volumen con nombre: se monta la ruta absoluta
 run=$(cd "$run" && pwd)
 mkdir "$run/media"
 for p in root admin mariadb; do
-    # 20 characters from [A-Za-z0-9] plus a fixed tail with a digit and a symbol: passes cracklib
+    # 20 caracteres de [A-Za-z0-9] más una cola fija con un dígito y un símbolo: pasa cracklib
     printf '%s-T1a' "$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)" > "$run/$p.pw"
 done
 ssh-keygen -q -t ed25519 -N '' -C "t175-run" -f "$run/id_ed25519"

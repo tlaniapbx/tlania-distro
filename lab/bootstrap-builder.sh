@@ -3,30 +3,30 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Bootstrap the Tlania builder VM in the Proxmox lab from Debian mirrors only.
+# Prepara la VM constructora de Tlania en el laboratorio Proxmox solo desde espejos de Debian.
 #
 #   lab/bootstrap-builder.sh VMID --force-owned [git-check]
 #
-# VMID is a QEMU guest created by the lab scripts (tag "tlania-test"),
-# running and reachable over SSH with the lab key (lab-guests.env). The
-# script installs the Debian packaging toolchain (the same set as
-# docker/deb-build/Dockerfile), the repository/ISO tools, php8.4-cli and the
-# Asterisk build dependencies of docs/debian/research-2026-11-21.md with apt
-# from the Debian mirrors. Nothing is copied from the machine running the
-# script (S15: the lab rebuilds from zero). Idempotent: a second run
-# installs nothing new and prints the tool versions again.
+# VMID es un invitado QEMU creado por los scripts del laboratorio (etiqueta "tlania-test"),
+# en ejecución y alcanzable por SSH con la llave del laboratorio (lab-guests.env). El
+# script instala la cadena de herramientas de empaquetado de Debian (el mismo conjunto que
+# docker/deb-build/Dockerfile), las herramientas de repositorio/ISO, php8.4-cli y las
+# dependencias de compilación de Asterisk de docs/debian/research-2026-11-21.md con apt
+# desde los espejos de Debian. No se copia nada de la máquina que ejecuta el
+# script (el laboratorio reconstruye desde cero). Idempotente: una segunda ejecución
+# no instala nada nuevo e imprime de nuevo las versiones de las herramientas.
 #
-#   git-check   extra step appended to the (idempotent) bootstrap: prove
-#               git access to the private tlaniapbx repositories without
-#               persisting any credential. The GitHub token is read from
-#               this script's stdin (one line), forwarded to the guest
-#               through the SSH stdin channel, exported there as an
-#               environment variable and used once by a git credential
-#               helper. It never appears in an argv, in a file on disk, in
-#               the guest gitconfig or in any log; no deploy key or token
-#               is stored on the guest.
+#   git-check   paso adicional agregado al bootstrap (idempotente): comprueba el
+#               acceso de git a los repositorios privados de tlaniapbx sin
+#               persistir ninguna credencial. El token de GitHub se lee de
+#               stdin de este script (una línea), se reenvía al invitado
+#               por el canal stdin de SSH, se exporta allí como variable de
+#               entorno y lo usa una sola vez un git credential
+#               helper. Nunca aparece en un argv, en un archivo en disco, en
+#               el gitconfig del invitado ni en ningún registro; no se guarda ninguna deploy key ni token
+#               en el invitado.
 #
-# Example (token from the environment, never argv):
+# Ejemplo (token desde el entorno, nunca argv):
 #   printf '%s\n' "$GITHUB_API_KEY" | lab/bootstrap-builder.sh 220 --force-owned git-check
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
@@ -34,8 +34,8 @@ set -euo pipefail
 
 usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 
-# Toolchain: mirrors docker/deb-build/Dockerfile plus the Asterisk
-# Build-Depends marked [V] in docs/debian/research-2026-11-21.md.
+# Cadena de herramientas: refleja docker/deb-build/Dockerfile más las
+# Build-Depends de Asterisk marcadas [V] en docs/debian/research-2026-11-21.md.
 TOOLCHAIN=(
     build-essential debhelper devscripts dh-php fakeroot dpkg-dev equivs
     lintian piuparts aptly xorriso debootstrap git gnupg ca-certificates curl
@@ -63,7 +63,7 @@ kind=$(lab_require_owned "$vmid" "$force")
 [ "$(lab_guest_status "$vmid" qemu)" = running ] || lab_die "guest $vmid is not running; start it first"
 ip=$(lab_wait_ipv4 "$vmid" qemu 300)
 
-# Guest access: the lab SSH key pinned in the lab state directory.
+# Acceso al invitado: la llave SSH del laboratorio fijada en el directorio de estado del laboratorio.
 guests_env="${TLANIA_LAB_GUESTS_ENV:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/d13/lab-guests.env}"
 [ -r "$guests_env" ] || lab_die "guest environment file not readable: $guests_env"
 # shellcheck disable=SC1090 source=/dev/null
@@ -78,8 +78,8 @@ guest_ssh() {
         -o BatchMode=yes -o ConnectTimeout=10 "root@$ip" "$@"
 }
 
-# The bootstrap payload carries no secret, so it may travel through stdin.
-# The package list travels as positional arguments, not as script text.
+# La carga útil del bootstrap no lleva ningún secreto, así que puede viajar por stdin.
+# La lista de paquetes viaja como argumentos posicionales, no como texto del script.
 lab_log "installing the Debian build toolchain on guest $vmid ($ip) from the Debian mirrors"
 guest_ssh 'bash -s --' "${TOOLCHAIN[@]}" <<'REMOTE'
 set -eu
@@ -102,9 +102,9 @@ echo '--- apt sources (must be Debian mirrors only)'
 grep -rhsE '^(deb |URIs:)' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null | sed 's/^/  /' | sort -u
 REMOTE
 
-# git access check: the token goes in through stdin (never argv); the
-# remote payload (not secret) is carried base64-encoded in the ssh argument,
-# staged in tmpfs (RAM, never the guest disk) and removed by an EXIT trap.
+# comprobación de acceso a git: el token entra por stdin (nunca argv); la
+# carga útil remota (no secreta) va codificada en base64 en el argumento de ssh,
+# colocada en tmpfs (RAM, nunca el disco del invitado) y eliminada por un trap de EXIT.
 if [ "$do_git_check" = 1 ]; then
     # shellcheck disable=SC2016  # a literal command line shown to the user
     [ ! -t 0 ] || lab_die 'git-check needs the GitHub token on stdin: printf "%s\n" "$GITHUB_API_KEY" | lab/bootstrap-builder.sh VMID --force-owned git-check'

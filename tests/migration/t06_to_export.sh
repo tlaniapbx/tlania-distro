@@ -3,22 +3,22 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# t06_to_export.sh: test helper of T18.5 path 2 (source (a)): turns the T0.6 restore points of the
-# retired reference system (mysqldump-all.sql.gz, sqlite-db.tgz, etc-asterisk.tgz) into a
-# format-1 export by running the real tlania-export on a fake root and a private MariaDB.
-# Assumption written in the phase file: acceptable as a substitute for running tlania-export
-# on the reference system, which is never touched.
+# t06_to_export.sh: auxiliar de prueba de la ruta 2 (origen (a)): convierte los puntos de restauración del
+# sistema de referencia retirado (mysqldump-all.sql.gz, sqlite-db.tgz, etc-asterisk.tgz) en una
+# exportación de formato 1 ejecutando el tlania-export real sobre una raíz falsa y un MariaDB privado.
+# Suposición escrita en el archivo de la fase: aceptable como sustituto de ejecutar tlania-export
+# en el sistema de referencia, que nunca se toca.
 #
 #   t06_to_export.sh --t06 DIR --output EXPORT [--dry-run] [--keep-scratch]
 #
-# Runs as a plain user (tlania-export honours TLANIA_EXPORT_ROOT and TLANIA_EXPORT_DB_SOCKET
-# only when not root). Scratch (a copy of the data and the private MariaDB) lives in a
-# mktemp -d directory under ${TMPDIR:-/var/tmp} and is deleted at the end unless --keep-scratch.
-# Packages in the manifest come from docs/baseline/vm-2026-11/packages.txt (rpm stub); the
-# astdb, spools and mail are not in these three files: the manifest has "astdb": null and those
-# items are absent (path 1, the backupengine archive, covers them).
-# Needs mariadbd, mariadb-install-db, mariadb, mariadb-dump, sqlite3, tar, gzip, sha256sum.
-# The T0.6 data holds secrets: EXPORT is created 0700 and must stay outside every repository.
+# Se ejecuta como usuario normal (tlania-export respeta TLANIA_EXPORT_ROOT y TLANIA_EXPORT_DB_SOCKET
+# solo cuando no es root). El espacio temporal (una copia de los datos y el MariaDB privado) vive en un
+# directorio mktemp -d bajo ${TMPDIR:-/var/tmp} y se elimina al final salvo con --keep-scratch.
+# Los paquetes del manifiesto provienen de docs/baseline/vm-2026-11/packages.txt (sustituto de rpm); el
+# astdb, los spools y el correo no están en estos tres archivos: el manifiesto tiene "astdb": null y esos
+# elementos están ausentes (la ruta 1, el archivo de backupengine, los cubre).
+# Necesita mariadbd, mariadb-install-db, mariadb, mariadb-dump, sqlite3, tar, gzip, sha256sum.
+# Los datos del punto de restauración contienen secretos: EXPORT se crea 0700 y debe permanecer fuera de todo repositorio.
 set -u
 LC_ALL=C; export LC_ALL
 umask 077
@@ -93,13 +93,13 @@ for _ in $(seq 150); do [ -S "$sock" ] && break; sleep 0.2; done
 [ -S "$sock" ] || die "private MariaDB did not start ($S/err.log)"
 "$CLI" --no-defaults -S "$sock" -uroot -e "DROP DATABASE IF EXISTS test; ALTER USER root@localhost IDENTIFIED BY '$PW';" || die "cannot set the root password"
 cnf() { printf '[client]\nuser=root\npassword="%s"\nsocket=%s\n' "$PW" "$sock"; }
-# the full dump also holds the system schemas (accounts of the reference system): skipped
+# el volcado completo también contiene los esquemas del sistema (cuentas del sistema de referencia): se omiten
 gzip -dc "$t06/mysqldump-all.sql.gz" | awk '
     /^-- Current Database: `/ { db = $0; sub(/^-- Current Database: `/, "", db); sub(/`.*/, "", db)
         skip = (db == "mysql" || db == "sys" || db == "information_schema" || db == "performance_schema") }
     !skip' | "$CLI" --defaults-extra-file=/dev/fd/3 3< <(cnf) || die "loading mysqldump-all.sql.gz failed"
 
-# stubs: package data from the committed baseline, nothing of this machine in the reports
+# sustitutos: datos de paquetes de la línea base versionada, nada de esta máquina en los reportes
 awk -F'|' '{ n = $1; sub(/\.[^.]*$/, "", n); r = n; sub(/.*-/, "", r); n = substr(n, 1, length(n) - length(r) - 1)
     v = n; sub(/.*-/, "", v); n = substr(n, 1, length(n) - length(v) - 1); sub(/^[0-9]+:/, "", v)
     print n "\t" v "-" r }' "$PKGS" > "$S/pkgs.tsv"

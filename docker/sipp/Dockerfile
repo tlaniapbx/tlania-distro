@@ -2,8 +2,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# SIPp call generator for tests. Debian 13 does not ship a sipp package, so it is built
-# from the upstream release tag.
+# Generador de llamadas SIPp para pruebas. Debian 13 no incluye un paquete sipp, así que se compila
+# a partir de la etiqueta de release upstream.
 FROM docker.io/debian:13 AS build
 ARG SIPP_VERSION=v3.8.0
 RUN apt-get update \
@@ -21,8 +21,8 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /usr/src/sipp/sipp /usr/local/bin/sipp
 COPY --from=build /usr/src/sipp/pcap /usr/share/sipp/pcap
-# uac_pcap plays pcap/g711a.pcap relative to the working directory.
+# uac_pcap reproduce pcap/g711a.pcap relativo al directorio de trabajo.
 WORKDIR /usr/share/sipp
-# Fails the build when a shared library is missing from the runtime stage.
+# Hace fallar la compilación cuando falta una biblioteca compartida en la etapa de ejecución.
 RUN ! ldd /usr/local/bin/sipp | grep -q 'not found' && sipp -v 2>&1 | grep -q 'SIPp v'
 ENTRYPOINT ["sipp"]

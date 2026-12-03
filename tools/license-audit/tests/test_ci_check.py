@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of ci/check.py, the no-new-debt license gate, against temporary git repositories."""
+"""Pruebas de ci/check.py, la compuerta de licencias sin deuda nueva, contra repositorios git temporales."""
 import json
 import os
 import subprocess
@@ -14,7 +14,7 @@ import pytest
 from conftest import OTHER, TLANIA
 
 CHECK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ci", "check.py")
-WRONG = "tania" + "pbx@gmail.com"  # the misspelled address the gate must keep out
+WRONG = "tania" + "pbx@gmail.com"  # la dirección mal escrita que la compuerta debe mantener fuera
 GPL2 = "# Copyright (C) 2010 Someone\n# SPDX-License-Identifier: GPL-2.0-only\n"
 TL = ("# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>\n"
       "# SPDX-License-Identifier: GPL-3.0-or-later\n")
@@ -107,7 +107,7 @@ def test_rule_e_allowlist_for_tool_and_history_tests(base):
 
 
 def test_rule_e_allowlist_for_audit_reports(base):
-    # the audit reports document the misspelled address as a finding
+    # los reportes de auditoría documentan la dirección mal escrita como hallazgo
     change(base, "reports/license-audit/x.py", TL + "# wrong address: " + WRONG + "\n")
     code, out = run(base)
     assert code == 0, out

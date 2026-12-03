@@ -4,14 +4,14 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns in fixtures
-# lab/pve-deferred-checks.sh (T19.2 box "Verificaciones diferidas heredadas de la Fase 3") with
-# fake network tools, in two parts:
-#   A  the lab side: a copy of the script and of lab/lib/pve.sh in a scratch tree; curl answers
-#      per API path, ssh records its arguments and plays the guest from a canned output file,
-#      pve_ssh comes from the fake lab environment file. Contacts no host.
-#   B  the guest program (--print-guest) run here against fake curl, nft, sqlite3 and mariadb
-#      and a fixture web root: every check passes on the green fixture and each negative
-#      control turns exactly its check red. Nothing is installed or changed on this machine.
+# lab/pve-deferred-checks.sh (verificaciones diferidas heredadas del producto) con
+# herramientas de red falsas, en dos partes:
+#   A  el lado del laboratorio: una copia del script y de lab/lib/pve.sh en un árbol temporal; curl responde
+#      por ruta de API, ssh registra sus argumentos y hace de invitado desde un archivo de salida predefinido,
+#      pve_ssh proviene del archivo de entorno falso del laboratorio. No contacta a ningún host.
+#   B  el programa del invitado (--print-guest) ejecutado aquí contra curl, nft, sqlite3 y mariadb falsos
+#      y una raíz web de fixtures: cada verificación pasa con el fixture en verde y cada control
+#      negativo pone en rojo exactamente su verificación. No se instala ni se cambia nada en esta máquina.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -28,11 +28,11 @@ PATH=$(fake_bin "$W"):$PATH
 fake_env "$W/pve.env"
 export TLANIA_PVE_ENV=$W/pve.env LAB_POLL_INTERVAL=0
 FAKE_ADDR=$(printf '%s.%s.%s.%s' 192 0 2 78)
-# documentation-range values of the guest fixtures (part B), built the same way
+# valores de rango de documentación de los fixtures del invitado (parte B), construidos de la misma manera
 DOCIP=$(printf '%s.%s.%s.%s' 203 0 113 5) DOCIP2=$(printf '%s.%s.%s.%s' 198 51 100 1)
 export FAKE_ADDR DOCIP DOCIP2
 
-# --- part A: fakes ---------------------------------------------------------------------------
+# --- parte A: falsos ---------------------------------------------------------------------------
 cat > "$W/bin/curl" <<'EOF'
 #!/bin/bash
 m=GET url='' prev=''
@@ -56,8 +56,8 @@ case "$m $p" in
 esac
 printf '%s\n%s' "$body" "${FAKE_CURL_CODE:-200}"
 EOF
-# ssh: "install ..." stores the pushed guest program; a command naming checks.sh plays the
-# guest (stdin saved, canned output, exit FAKE_GUEST_RC); anything else succeeds at once
+# ssh: "install ..." guarda el programa del invitado enviado; un comando que nombra checks.sh hace de
+# invitado (stdin guardado, salida predefinida, exit FAKE_GUEST_RC); cualquier otra cosa tiene éxito de inmediato
 cat > "$W/bin/ssh" <<'EOF'
 #!/bin/bash
 echo "ssh $*" >> "$FAKE_LOG"
@@ -94,7 +94,7 @@ deferred() { bash "$W/lab/pve-deferred-checks.sh" "$@" > "$W/out" 2>&1; }
 
 [ -f "$W/lab/pve-deferred-checks.sh" ] && ok "lab/pve-deferred-checks.sh exists" || bad "lab/pve-deferred-checks.sh exists"
 
-# --- usage and guards: refused before the environment file is read and before any call --------
+# --- uso y protecciones: se rechaza antes de leer el archivo de entorno y antes de cualquier llamada --------
 for v in 199 250 100 020 abc ''; do
     reset
     deferred "$v" --run-dir "$R"; rc=$?
@@ -113,7 +113,7 @@ reset
 deferred --help; rc=$?
 [ "$rc" = 0 ] && grep -q 'pve-deferred-checks.sh VMID' "$W/out" && ! grep -qE '^(set |here=)' "$W/out" && ok "--help prints the header only" || bad "--help (rc $rc)"
 
-# --- green run -------------------------------------------------------------------------------
+# --- ejecución en verde -------------------------------------------------------------------------------
 reset
 deferred 206 --run-dir "$R"; rc=$?
 D=$R/deferred-1
@@ -139,7 +139,7 @@ o_run=$(grep -n -m1 'checks\.sh' "$FAKE_LOG" | cut -d: -f1); o_clean=$(grep -n '
 grep -q "$FAKE_ADDR" "$W/out" "$D/summary" && bad "guest address never printed" || ok "guest address never printed"
 grep -q 'FAKE-SECRET-VALUE\|pve.invalid' "$W/out" && bad "no secret or host printed" || ok "no secret or host printed"
 
-# --- red runs ---------------------------------------------------------------------------------
+# --- ejecuciones en rojo ---------------------------------------------------------------------------------
 reset
 sed -i 's/^news: PASS.*/news: FAIL (applet took 12.0 s, limit 10 s)/' "$FAKE_GUEST_OUT"
 deferred 206 --run-dir "$R"; rc=$?
@@ -161,7 +161,7 @@ FAKE_CURL_CODE=500 deferred 206 --run-dir "$R" --pass 11; rc=$?
 [ "$rc" = 1 ] && grep -q '^DEFERRED: FAIL (lab step: ' "$R/deferred-11/summary" 2>/dev/null && ! grep -q 'checks\.sh' "$FAKE_LOG" &&
     ok "API failure: DEFERRED: FAIL, guest program never run" || bad "API failure (rc $rc)"
 
-# --- subset and VM= (vm.sh style, no rollback) -----------------------------------------------
+# --- subconjunto y VM= (estilo vm.sh, sin rollback) -----------------------------------------------
 reset
 deferred 206 --run-dir "$R" --checks 'news soap' --pass 12; rc=$?
 [ "$rc" = 0 ] && grep -q "CHECKS='news soap'" "$FAKE_LOG" && [ "$(tail -n1 "$R/deferred-12/summary")" = 'DEFERRED: PASS (2/2)' ] &&
@@ -174,7 +174,7 @@ grep -q "root@$FAKE_ADDR" "$FAKE_LOG" && ok "VM= is the SSH target" || bad "VM= 
 [ "$(head -n1 "$R/deferred-13/summary" 2>/dev/null)" = 'vmid 206 snapshot none (no rollback) checks modules news sipsettings geoip soap' ] &&
     ok "--no-rollback: summary says no snapshot" || bad "--no-rollback summary ($(head -n1 "$R/deferred-13/summary" 2>/dev/null))"
 
-# --- part B: the guest program against fakes ---------------------------------------------------
+# --- parte B: el programa del invitado contra falsos ---------------------------------------------------
 G=$W/guest
 mkdir -p "$G/bin" "$G/www/admin/modules/core" "$G/www/admin/modules/sipsettings" "$G/www/admin/modules/fax" \
     "$G/www/modules/calendar/scenarios" "$G/www/modules/cdrreport/scenarios" "$G/www/modules/voicemail/scenarios" "$G/logs"
@@ -187,7 +187,7 @@ printf 'mysqlrootpwd=db-pw\n' > "$G/tlania.conf"
 : > "$G/logs/error.log"
 export GLOG=$G/guest-calls.log NFT_STATE=$G/nft-table
 
-# curl: answers by URL; -o FILE, -w FORMAT (%{http_code} %{time_total}), -K FILE (auth config)
+# curl: responde por URL; -o FILE, -w FORMAT (%{http_code} %{time_total}), -K FILE (configuración de autenticación)
 cat > "$G/bin/curl" <<'EOF'
 #!/bin/bash
 out=/dev/stdout fmt='' url='' prev='' auth=0 data=0 req=''
@@ -270,7 +270,7 @@ case "$*" in
     *sipsettings*) if [ -n "${FAKE_SIP_WRITE:-}" ] && [ -e "$FAKE_SIP_WRITE" ]; then echo "externip_val|$DOCIP2"; else echo "externip_val|$DOCIP"; fi ;;
 esac
 EOF
-# systemctl is-system-running --wait: a boot job still writing its log line (FAKE_BOOT_LOG=1)
+# systemctl is-system-running --wait: un trabajo de arranque que aún escribe su línea de registro (FAKE_BOOT_LOG=1)
 cat > "$G/bin/systemctl" <<'EOF'
 #!/bin/bash
 echo "systemctl $*" >> "$GLOG"
@@ -281,7 +281,7 @@ EOF
 chmod +x "$G"/bin/*
 export FAKE_LOGFILE=$G/logs/error.log
 export GUITEST_ACLDB=$G/acl.db
-guest() { # [ENV=VALUE ...]: runs the guest program as the lab side does (password on stdin)
+guest() { # [ENV=VALUE ...]: ejecuta el programa del invitado como lo hace el lado del laboratorio (contraseña por stdin)
     : > "$GLOG"; rm -f "$NFT_STATE" "$G/sipwrite"
     [ -n "${KEEP_ACL:-}" ] || printf 'acl-db\nadmin-ext=\n' > "$GUITEST_ACLDB"
     printf 'ADMIN-PW-GUITEST\n' | env PATH="$G/bin:$PATH" GUITEST_WEBROOT="$G/www" GUITEST_TLANIA_CONF="$G/tlania.conf" \
@@ -301,7 +301,7 @@ if [ -s "$G/checks.sh" ]; then
     [ ! -e "$NFT_STATE" ] && grep -q 'nft add table inet guitest_offline' "$GLOG" && ok "offline table added for news/geoip and removed at the end" || bad "offline table lifecycle ($(grep nft "$GLOG"))"
     gl soap | grep -q 'RESUMEN: PASS=11 FAIL=0' && ok "soap: wsdl, unauthenticated refusal, authenticated fault per endpoint (3 x 3), listVoicemail and acl.db restored" || bad "soap count ($(gl soap))"
     grep -q 'soap.php auth=1' "$GLOG" && ok "soap: authenticated call made through a curl config file" || bad "soap: authenticated call"
-    # T19.8 probe: one real read-only operation (listVoicemail) answers without a fault
+    # sonda de actualización: una operación real de solo lectura (listVoicemail) responde sin fallo
     grep -q 'voicemail/scenarios/soap.php auth=1 op=listVoicemail' "$GLOG" && grep -q '^PASS: soap modules/voicemail/scenarios/soap.php listVoicemail' "$G/out" &&
         ok "soap: authenticated listVoicemail answers without a fault (totalVoicemail)" || bad "soap listVoicemail ($(grep -i listvoicemail "$G/out" "$GLOG"))"
     [ "$(cat "$GUITEST_ACLDB")" = "$(printf 'acl-db\nadmin-ext=')" ] && grep -q "UPDATE acl_user SET extension='7999' WHERE name='admin'" "$GLOG" &&
@@ -357,14 +357,14 @@ else
     bad "guest program printed by --print-guest"
 fi
 
-# --- hygiene ------------------------------------------------------------------------------------
-# --- --tests-ref / TLANIA_TESTS_REF: the guest program from that revision, recorded ------------
+# --- higiene ------------------------------------------------------------------------------------
+# --- --tests-ref / TLANIA_TESTS_REF: el programa del invitado de esa revisión, registrado ------------
 TREF=tlania-0.1.0-alpha.3-rc1
 grep -qx 'tests-ref worktree tlania-distro unknown' "$R/deferred-1/summary" &&
     ok "default: the working-tree guest program, recorded as worktree" || bad "default recorded ($(cat "$R/deferred-1/summary"))"
 G=$W/distro-git
 mkdir -p "$G/lab"
-# the tagged script: the same script, its guest program carrying one marker line
+# el script etiquetado: el mismo script, su programa del invitado lleva una línea marcadora
 sed 's/^set -uo pipefail$/set -uo pipefail\n# tagged guest program/' "$LAB_TOP/lab/pve-deferred-checks.sh" > "$G/lab/pve-deferred-checks.sh"
 ( cd "$G" && export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid \
       GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
