@@ -286,16 +286,16 @@ Detalle y registro del ensayo: [límites conocidos de la migración](../migratio
 | Dato o comando | Fuente |
 |---|---|
 | Opciones, salida, pasos, códigos de salida, espacio, rechazos de `tlania-export` y `tlania-import` | `tlania-export --help` y `tlania-import --help` ejecutados desde tlania-framework `a39f7e0` (`additionals/usr/bin/tlania-export`, `additionals/usr/bin/tlania-import`) |
-| Sin actualización en sitio; el sistema antiguo solo se lee | `odd/tasks/tlania-debian13.md` A8, D22 |
-| Fuentes admitidas, mejor esfuerzo para Issabel 4/5 | `odd/tasks/tlania-debian13/phase-18-migration.md` (objetivo, fuentes de prueba, T18.2); `docs/migration/known-limits.md` (fuentes ensayadas, L9) |
+| Sin actualización en sitio; el sistema antiguo solo se lee | `docs/migration/manifest-v1.md` y `docs/migration/state-inventory.md` (la exportación solo lee el origen) |
+| Fuentes admitidas, mejor esfuerzo para Issabel 4/5 | `docs/migration/known-limits.md` (fuentes ensayadas y fuente sin ensayo completo) |
 | Qué se migra, se regenera, se informa o no se migra | `docs/migration/state-inventory.md` §2-§14; `docs/migration/path-map.tsv` |
 | Orden de los pasos, reversión, informe, `prosodygroup`, `need_reload` | tlania-framework `additionals/usr/share/tlania/import/README.md` |
-| Zona horaria | `docs/migration/known-limits.md` L12 |
+| Zona horaria | `docs/migration/known-limits.md` (límite de la zona horaria) |
 | Contraseña de `admin` del origen tras importar | `docs/migration/known-limits.md` (repetición en QEMU, fuente (a)); `tlania-import --help` (`--keep-admin-password`) |
-| Límites L3, L5, L7, L8, L13, L14 | `docs/migration/known-limits.md` |
+| Límites sobre Roundcube, la cuota de Cyrus, los textos de `tlaniapbx_settings`, el cortafuegos, `ampusers.password_sha1` y `module_xml.time` | `docs/migration/known-limits.md` |
 | Juego de caracteres sin conversión | `docs/migration/state-inventory.md` §2, "Política de juego de caracteres y modo estricto (v1)" |
 | Tiempos y tamaños | `docs/migration/known-limits.md` ("Medidas", "Repetición del ensayo en QEMU local") |
-| Reversión idéntica (62 de 62) | `docs/migration/known-limits.md` ("Medidas"); `phase-18-migration.md` T18.5 |
+| Reversión idéntica (62 de 62) | `docs/migration/known-limits.md` ("Medidas") |
 | Sesiones que no pasan | `docs/migration/state-inventory.md` §14 |
 | `chan_sip` deshabilitado en Asterisk 24 | [Troncales](12-troncales.md#equivalencias-chan_sip--pjsip) |
 | `nft list table inet tlania` | [Primer arranque](06-primer-arranque.md#comprobaciones) |
@@ -310,5 +310,5 @@ vienen de `--help` y de las pruebas de las herramientas.
 
 | Marcador | Lo completa |
 |---|---|
-| Ensayo con un Issabel 5 real (fuente (c)) | T18.5 / T19.5 |
-| Cada orden de esta página ejecutada tal como está escrita | T18.6 (verificación) |
+| Ensayo con un Issabel 5 real (fuente (c)) | un ensayo posterior con un Issabel 5 real, aún pendiente |
+| Cada orden de esta página ejecutada tal como está escrita | una verificación posterior de la página completa, aún pendiente |

@@ -1,27 +1,27 @@
-# DNS names the from-zero builder may query (lab/from-zero.sh stage 9, T19.1b, S15).
-# One name per line; "*.example.org" matches any name below example.org (not example.org itself).
-# The apt SRV prefixes _http._tcp. / _https._tcp. are stripped before matching.
-# A queried name outside this list fails the run: add a name only with the reason next to it.
+# Nombres DNS que el constructor desde cero puede consultar (etapa 9 de lab/from-zero.sh).
+# Un nombre por línea; "*.example.org" coincide con cualquier nombre debajo de example.org (no con example.org).
+# Los prefijos SRV de apt _http._tcp. / _https._tcp. se eliminan antes de comparar.
+# Un nombre consultado que no esté en esta lista hace fallar la corrida: agregue un nombre solo con su motivo al lado.
 
-# Debian: mirrors, security, CD images (netinst), snapshot archive, time (systemd-timesyncd)
+# Debian: espejos, seguridad, imágenes de CD (netinst), archivo de snapshots y hora (systemd-timesyncd)
 deb.debian.org
-# CDN target of deb.debian.org (CNAME, queried by the resolver)
+# Destino de CDN de deb.debian.org (CNAME, lo consulta el resolver)
 debian.map.fastlydns.net
 security.debian.org
 cdimage.debian.org
-# cdimage.debian.org redirects the netinst download to its mirror at Umeå University
+# cdimage.debian.org redirige la descarga del netinst a su espejo en la Universidad de Umeå
 *.ftp.acc.umu.se
 snapshot.debian.org
 *.debian.pool.ntp.org
-# GitHub: the Tlania repositories (git clone), release assets of tlania-sounds-es-mx (api),
-# pjproject (raw), redirect targets of release downloads
+# GitHub: los repositorios de Tlania (git clone), los recursos de publicación de tlania-sounds-es-mx (api),
+# pjproject (raw) y los destinos de redirección de las descargas de publicaciones
 github.com
 api.github.com
 codeload.github.com
 raw.githubusercontent.com
 objects.githubusercontent.com
 release-assets.githubusercontent.com
-# Asterisk upstream tarballs (tlania-asterisk/sources/tlania-asterisk.sha256)
+# Tarballs originales de Asterisk (tlania-asterisk/sources/tlania-asterisk.sha256)
 downloads.asterisk.org
-# the builder resolves its own host name
+# el constructor resuelve su propio nombre de host
 tlania-fz-builder
