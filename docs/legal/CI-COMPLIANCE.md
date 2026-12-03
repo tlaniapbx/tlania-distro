@@ -41,7 +41,7 @@ Las reglas de diferencias comparan `git merge-base <base> HEAD` con HEAD (`--bas
 | Regla | Infracción |
 |---|---|
 | a | un archivo cuya versión base tenía un identificador SPDX en un comentario inicial ya no lo tiene |
-| b | una línea eliminada que es un aviso de copyright o de licencia (`Copyright`, `(C)`, `SPDX-*`, "This program is free software", "Licensed under", frases de licencias GNU, ...) y no se vuelve a agregar sin cambios en el mismo archivo |
+| b | una línea eliminada que es un aviso de copyright o de licencia (`Copyright`, `(C)`, `SPDX-*`, "This program is free software", "Licensed under", frases de licencias GNU, ...) y no se vuelve a agregar sin cambios en el mismo archivo; no aplica a un archivo borrado por completo, que ya no se distribuye |
 | c | desapareció un identificador SPDX de la base en el archivo (por ejemplo, `GPL-2.0-only` -> `MIT`); agregar un identificador junto al original es válido |
 | e | la dirección con error ortográfico en una línea agregada fuera de la lista de excepciones |
 
