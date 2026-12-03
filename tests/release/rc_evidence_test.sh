@@ -287,7 +287,7 @@ run "$W/r"; is T19.1b PASS && line T19.1b | grep -q 'installed ISO .* = run-2' &
 fresh; sed -i '/^sha256 /d' "$W/r/t19.1b/iso-installed.txt"
 run "$W/r"; is T19.1b FAIL && line T19.1b | grep -q 'names no sha256' && ok "T19.1b iso-installed.txt without sha256: FAIL" || bad "T19.1b iso no sha: $(line T19.1b)"
 
-# --- T19.2d (verificaciones diferidas diferidas, lab/pve-deferred-checks.sh) -----------------
+# --- T19.2d (verificaciones diferidas, lab/pve-deferred-checks.sh) -----------------
 fresh; rm "$W/r/t19.2/vm200/deferred.txt"
 run "$W/r"; [ $rc -eq 1 ] && is T19.2d MISSING && ok "T19.2d no deferred.txt: MISSING" || bad "T19.2d missing: rc=$rc $(line T19.2d)"
 fresh; sed -i 's/^news: PASS.*/news: FAIL (applet took 12.0 s, limit 10 s (hang))/; s/^DEFERRED: PASS.*/DEFERRED: FAIL (news)/' "$W/r/t19.2/vm200/deferred.txt"
