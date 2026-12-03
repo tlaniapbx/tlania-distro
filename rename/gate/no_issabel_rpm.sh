@@ -3,20 +3,20 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Package gate of the Tlania rename (T5.5, S8): fails when a built RPM carries `issabel` (any case)
-# in its file list, scriptlets, triggers, dependencies or header text, except:
-#   - Obsoletes/Provides/Conflicts naming the old packages issabel-*, issabelPBX, elastix-* (D5 upgrade path)
-#   - the migration tool name tlania-migrate-from-issabel (T7.3) in file names and scriptlets: only the
-#     tool-name token is exempt, the rest of the line is still checked
-#   - header text kept by keep.txt: the credits "basada en Issabel" / "based on Issabel", "Issabel Foundation",
-#     IssabelFoundation and the hosts issabel.org/.com/.guru
-#   - %changelog (history, never checked)
-# Usage:
-#   bash no_issabel_rpm.sh RPM...                 live mode, needs rpm
-#   bash no_issabel_rpm.sh --fixture DIR...       same checks on captured query output (no rpm needed):
+# Compuerta de paquetes del renombrado de Tlania: falla cuando un RPM lleva el nombre antiguo (en cualquier capitalización)
+# en su lista de archivos, scriptlets, triggers, dependencias o texto de encabezado, excepto:
+#   - Obsoletes/Provides/Conflicts que nombran los paquetes antiguos (los de la plataforma anterior y elastix-*) (ruta de actualización)
+#   - el nombre de la herramienta de migración desde la plataforma anterior en nombres de archivo y scriptlets: solo el
+#     token del nombre de la herramienta está exento, el resto de la línea se sigue verificando
+#   - texto de encabezado conservado por keep.txt: los créditos "basada en ..." / "based on ...", la fundación de origen
+#     y sus hosts de dominio .org/.com/.guru
+#   - %changelog (historial, nunca se verifica)
+# Uso:
+#   bash no_issabel_rpm.sh RPM...                 modo en vivo, necesita rpm
+#   bash no_issabel_rpm.sh --fixture DIR...       las mismas verificaciones sobre salida de consulta capturada (sin rpm):
 #                                                 DIR/{name,files,scripts,requires,provides,header}
-#   bash no_issabel_rpm.sh --capture RPM DIR      write those six files from RPM (needs rpm)
-# Exit: 0 clean, 1 hits, 2 usage/tool error or missing input.
+#   bash no_issabel_rpm.sh --capture RPM DIR      escribe esos seis archivos a partir de RPM (necesita rpm)
+# Salida: 0 limpio, 1 hallazgos, 2 error de uso/herramienta o entrada faltante.
 set -u
 usage() { echo "usage: $0 RPM... | --fixture DIR... | --capture RPM DIR" >&2; exit 2; }
 word='[Ii][Ss][Ss][Aa][Bb][Ee][Ll]'
@@ -24,10 +24,10 @@ tool='tlania-migrate-from-issabel'
 sections='name files scripts requires provides header'
 dep_ok="^(${word}[A-Za-z0-9_.+-]*|elastix[A-Za-z0-9_.+-]*)([[:space:]]|\$)"
 text_ok="[Bb]asad[ao]s?[[:space:]]+en[[:space:]]+Issabel|[Bb]ased[[:space:]]+on[[:space:]]+Issabel|Issabel[[:space:]]Foundation|IssabelFoundation|([A-Za-z0-9-]+\.)*${word}\.(org|com|guru|video)"
-# scriptlet text that reads old systems (S9): packetbl %post switches the old Issabel RBL off
+# texto de scriptlets que lee sistemas antiguos: el %post de packetbl desactiva la RBL antigua
 script_ok="rbl(\\\\)?\.${word}(\\\\)?\.guru|${word}[[:space:]]RBL|RBL[[:space:]]de[[:space:]]${word}"
 
-query() {    # $1 rpm, $2 section: the raw rpm output the section checks
+query() {    # $1 rpm, $2 sección: la salida cruda de rpm que verifica la sección
     case $2 in
         name)     rpm -qp --qf '%{NAME}\n' "$1" ;;
         files)    rpm -qlp "$1" ;;
@@ -65,14 +65,14 @@ fi
 get() { if [ $mode = live ]; then query "$1" "$2"; else cat "$1/$2"; fi; }
 
 total=0
-report() {    # $1 package, $2 section, stdin: offending lines
+report() {    # $1 paquete, $2 sección, stdin: líneas infractoras
     local n=0 line
     while IFS= read -r line; do
         n=$((n+1)); [ $n -le "${NO_ISSABEL_SHOW:-20}" ] && printf '  %s [%s] %s\n' "$1" "$2" "${line:0:200}"
     done
     total=$((total+n))
 }
-outside_tool() {    # lines that still contain the word once every tool-name token is removed
+outside_tool() {    # líneas que aún contienen la palabra una vez eliminado todo token de nombre de herramienta
     local line
     while IFS= read -r line; do
         local rest=${line//"$tool"/}

@@ -3,11 +3,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests for tlania-rename (Phase 5, T5.4) and the source gate (T5.5).
+"""Pruebas de tlania-rename y de la compuerta de código fuente.
 
-Run: python3 -I -m unittest discover -s tlania-distro/rename/tests -v
-Every test builds a throw-away git repository under a mktemp directory and runs
-the tool through its command line, like the parent and CI do.
+Ejecución: python3 -I -m unittest discover -s tlania-distro/rename/tests -v
+Cada prueba construye un repositorio git desechable bajo un directorio mktemp y ejecuta
+la herramienta por su línea de comandos, como lo hacen el proceso padre y CI.
 """
 import json
 import os
@@ -109,7 +109,7 @@ class ContentRules(RepoCase):
         self.assertEqual(self.read('a.lang'), '"Install a Tlania module" => "x", "Jordan Tlania" => "y", "A TlaniaPBX" => "z"\n')
 
     def test_stop_wins_over_article_token(self):
-        # R3: "an Issabel5" must go to the Issabel5 stop (explicit decision), not to the article token
+        # R3: la frase con artículo ("an" + nombre con 5) debe ir a la parada del nombre con 5 (decisión explícita), no al token del artículo
         self.write('a.txt', 'install an Issabel5 server; an issabel5 box\n')
         self.commit()
         rep = self.dry()
@@ -144,7 +144,7 @@ class ContentRules(RepoCase):
         self.apply()
         self.assertEqual(self.read('lib.php'), "<?php\n/*\n  Copyright (C) 2017 Issabel Foundation\n  Issabel version 5.0\n*/\n"
                                                "$p = '/usr/share/tlania/x';\n// tlania helper call\n")
-        # a leading comment that is not a license/credits line is renamed
+        # un comentario inicial que no es una línea de licencia/créditos se renombra
         self.assertEqual(self.read('fw.sh'), "#!/bin/bash\n# tlania-firewall: start the tlania nft table\nnft add table inet tlania\n")
 
     def test_changelog_cutoff(self):
@@ -176,8 +176,8 @@ class ContentRules(RepoCase):
 
     def test_binary_skip_by_content_not_extension(self):
         blob = b'\x89PNG\x00\x00issabel\x00'
-        self.write('img/logo.txt', blob)                     # binary content, text extension
-        self.write('SQL/upgrade.db', "INSERT INTO issabelpbx_settings VALUES ('x');\n")   # text, binary-looking extension
+        self.write('img/logo.txt', blob)                     # contenido binario, extensión de texto
+        self.write('SQL/upgrade.db', "INSERT INTO issabelpbx_settings VALUES ('x');\n")   # texto, extensión que parece binaria
         self.write('i18n/es/amp.mo', b'\xde\x12\x04\x95\x00\x00issabel')
         self.commit()
         rep = self.dry()
@@ -215,13 +215,13 @@ class ContentRules(RepoCase):
         self.assertEqual(self.read('page.php'), "<?php echo _('Tlania settings');\n")
         po = self.read('i18n/es/amp.po')
         self.assertIn('msgid "Tlania settings"\nmsgstr "Ajustes de Tlania"', po)
-        # the caller of this msgid is in a kept file: the msgid must not change
+        # quien llama a este msgid está en un archivo conservado: el msgid no debe cambiar
         self.assertIn('msgid "Issabel credits"', po)
         self.assertIn('i18n/es/amp.po:4', rep['repos'][0]['po_msgid_kept'])
 
 
 class VerifierProbes(RepoCase):
-    """Regression tests from the T5.6 verifier (correction batch)."""
+    """Pruebas de regresión de la verificación independiente (lote de correcciones)."""
 
     def test_credits_with_markdown_link_or_html_anchor_kept(self):
         md = ('Tlania, basada en [Issabel](https://www.issabel.org/ "Sitio de Issabel").\n'
@@ -293,7 +293,7 @@ class VerifierProbes(RepoCase):
         self.assertEqual(self.read('setup/usr/sbin/tlania_migration.sh'), src + 'echo tlania\n')
 
     def test_old_repository_names_kept(self):
-        src = "repos (`Issabel.repo`, `Issabel5.repo`) and issabel-cinco-beta, [issabel-cinco]\n"  # README.md: docs
+        src = "repos (`Issabel.repo`, `Issabel5.repo`) and issabel-cinco-beta, [issabel-cinco]\n"  # README.md: documentación
         self.write('README.md', src)
         self.commit()
         self.apply()
@@ -365,7 +365,7 @@ class Names(RepoCase):
         self.assertTrue(os.path.exists(os.path.join(self.repo, 'setup/usr/share/issabel/x.php')))
 
     def test_kept_file_keeps_only_its_own_name(self):
-        # R3: a `file` keep entry (here **/LICENSE*) keeps the file name and content, not its parent directories
+        # R3: una entrada de keep de tipo `file` (aquí **/LICENSE*) conserva el nombre y el contenido del archivo, no sus directorios padre
         self.write('issabel-x/LICENSE', 'Copyright Issabel Foundation; issabel\n')
         self.write('issabel-x/a.txt', 'issabel\n')
         self.write('issabel-x.spec', "Name: issabel-x\n%files\n/usr/share/doc/issabel-x/LICENSE\n"
@@ -381,7 +381,7 @@ class Names(RepoCase):
         self.assertIn('/usr/share/doc/tlania-x/LICENSE\n', self.read('tlania-x.spec'))
 
     def test_tree_keep_keeps_directory_names(self):
-        # a tree entry (dir/**) still keeps the directory it names
+        # una entrada de árbol (dir/**) sigue conservando el directorio que nombra
         self.write('tests/no_issabel/keep.txt', 'issabel\n')
         self.commit()
         rep = self.apply()
@@ -439,7 +439,7 @@ class Workflow(RepoCase):
         self.write('setup/issabel.conf', 'x\n')
         self.commit()
         rep = self.dry()
-        self.assertEqual(self.read('a.php').count('issabel'), 1)          # dry run changes nothing
+        self.assertEqual(self.read('a.php').count('issabel'), 1)          # la simulación no cambia nada
         self.assertEqual(rep['renames'], 1)
         self.assertEqual(rep['unclassified_hits'], 2)
         unc = ' '.join(u['text'] for u in rep['unclassified'])
@@ -463,7 +463,7 @@ class Workflow(RepoCase):
         for key in ('renames', 'changes', 'renamed_hits', 'allowlisted_hits', 'unclassified_hits', 'hits_by_class'):
             self.assertIn(key, r)
         self.assertEqual(r['renamed_hits'], 1)
-        # the default report location is inside .git, never in the tree
+        # la ubicación por omisión del reporte está dentro de .git, nunca en el árbol
         self.write('b.txt', 'issabel\n')
         self.commit()
         self.run_tool('--apply', expect=0)
@@ -532,7 +532,7 @@ CLEAN_PKG = {
 
 
 class RpmGate(unittest.TestCase):
-    """Package gate (T5.5) in fixture mode: captured rpm query output, no rpm needed."""
+    """Compuerta de paquetes en modo fixture: salida de consulta de rpm capturada, sin necesitar rpm."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='tlania-rpm-gate-test.')
@@ -553,7 +553,7 @@ class RpmGate(unittest.TestCase):
         return subprocess.run(['bash', RPM_GATE, *args], capture_output=True, text=True)
 
     def test_clean_package_passes(self):
-        # allowed Obsoletes/Provides issabel-*, the migration tool path and scriptlet, kept header credits/hosts
+        # permitidos: Obsoletes/Provides de paquetes antiguos, la ruta y el scriptlet de la herramienta de migración, créditos y hosts del encabezado conservados
         p = self.gate('--fixture', self.pkg('clean'))
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertIn('0 issabel hit(s) in 1 package(s)', p.stdout)
@@ -566,7 +566,7 @@ class RpmGate(unittest.TestCase):
         self.assertIn('1 issabel hit(s) in 2 package(s)', p.stdout)
 
     def test_tool_name_does_not_exempt_the_rest_of_the_line(self):
-        # R1-001: only the tool-name token is exempt, not the whole line
+        # R1-001: solo el token del nombre de la herramienta está exento, no toda la línea
         p = self.gate('--fixture', self.pkg('bad',
                       files=CLEAN_PKG['files'] + '/usr/share/issabel/tlania-migrate-from-issabel\n',
                       scripts='/usr/bin/tlania-migrate-from-issabel /etc/issabel.conf\n'))
@@ -576,8 +576,8 @@ class RpmGate(unittest.TestCase):
         self.assertIn('2 issabel hit(s)', p.stdout)
 
     def test_old_rbl_upgrade_reader_and_meet_host_pass(self):
-        # packetbl %post switches the old Issabel RBL off on upgraded systems (S9 reader, W4);
-        # tlania-extras describes the third-party issabel.video Meet host (W6)
+        # packetbl %post desactiva la RBL antigua en los sistemas actualizados;
+        # tlania-extras describe el host de Meet de terceros
         p = self.gate('--fixture', self.pkg('ok',
                       scripts="sed -i 's/^\\(.*rbl\\.issabel\\.guru.*\\)$/# Issabel RBL, off (Tlania) \\1/' /etc/packetbl.conf\n",
                       header=CLEAN_PKG['header'] + 'Video rooms on the https://issabel.video service\n'))
