@@ -1,15 +1,16 @@
-# Ensayo de migración sobre la ISO (T19.5)
+# Ensayo de migración sobre la ISO de la versión candidata
 
-T19.5 repite el ensayo de la fase 18 contra un Tlania recién instalado desde la ISO de la versión
-candidata. Desde L163 el laboratorio es un invitado local de QEMU. El origen no se vuelve a tocar:
-el ensayo usa la exportación que produjo T18.5 tal como quedó, junto con la instantánea del origen,
-`expected.env`, `secrets.env` y el resultado R18 de esa corrida.
+Este ensayo repite el ensayo de migración original contra un Tlania recién instalado desde la ISO de la versión
+candidata. El laboratorio es un invitado local de QEMU (sustituye al laboratorio Proxmox). El origen no se vuelve a tocar:
+el ensayo usa la exportación que produjo el ensayo original tal como quedó, junto con la instantánea del origen,
+`expected.env`, `secrets.env` y el resultado R18 de esa corrida (los resultados del ensayo original están en
+`docs/migration/known-limits.md`).
 
-## Entrada fijada: la exportación de T18.5
+## Entrada fijada: la exportación del ensayo original
 
 | Dato | Valor |
 |---|---|
-| Corrida | ensayo (b) de L144 (QEMU, ISO ronda 6), directorio de resultados con `KEEP_EXPORT=1` |
+| Corrida | ensayo con la fuente (b) en QEMU (sexta ronda de la ISO), directorio de resultados con `KEEP_EXPORT=1` |
 | Exportación | `export/` de esa corrida: formato 1, 70945740 bytes (`.export-bytes`), 51 archivos |
 | Identidad | `f67c6380ab2a2a3296fd09edd777cb46977b5c72a74311419b1335e68331c890` |
 
@@ -17,8 +18,8 @@ La exportación es un directorio, no un tarball. Su identidad es el sha256 de su
 `lab/lib/migrate.sh` (`t195_export_identity`) la acepta solo si `SHA256SUMS` lista exactamente
 los archivos del directorio, sin que falte ni sobre ninguno, y cada archivo coincide
 (`sha256sum -c --strict`). Así la identidad fija cada byte de la exportación sin depender de las
-fechas de modificación ni de cómo se arme un tar. T18.5 no anotó un sha256 de tarball. El valor
-de arriba se calculó el 2026-11-23 sobre los archivos de T18.5 sin modificarlos (`SHA256SUMS` con
+fechas de modificación ni de cómo se arme un tar. El ensayo original no anotó un sha256 de tarball. El valor
+de arriba se calculó el 2026-11-23 sobre los archivos de ese ensayo sin modificarlos (`SHA256SUMS` con
 fecha 2026-11-23 13:46, la hora de la exportación). El directorio de la corrida contiene secretos:
 queda fuera de todo repositorio (0700).
 
@@ -26,7 +27,7 @@ queda fuera de todo repositorio (0700).
 
 ```
 lab/qemu-migrate.sh --run-dir RUN --iso tlania-0.1.0-alpha.3-amd64.iso \
-    --rehearsal T185_RUN --imap-accounts T185_IMAP \
+    --rehearsal <DIR-del-ensayo-original> --imap-accounts <ARCHIVO-de-cuentas-IMAP> \
     --export-digest f67c6380ab2a2a3296fd09edd777cb46977b5c72a74311419b1335e68331c890
 ```
 
@@ -45,7 +46,7 @@ Pasos (`--steps`, todos por defecto):
    con los secretos de las extensiones y el PIN del buzón leídos de la exportación. Siguen
    `assert` (R1-R18).
 6. `t195-battery`: se detienen los SIPp que dejó la batería anterior (sus UAS mantienen los
-   puertos 1200 s y la etapa 02 fallaría con rc 254). Después corre la batería de T19.5:
+   puertos 1200 s y la etapa 02 fallaría con rc 254). Después corre la batería propia de este ensayo:
    páginas 84/0 y etapas `02 03 05 06 11 10`, precedidas de la etapa `00`, cuya marca de inicio
    es la ventana de la etapa 10. Este paso puede repetirse por separado sobre la misma importación.
 7. `report`: se escribe `RUN/t195-summary.txt`, con una línea PASS/FAIL por aserción y
@@ -56,7 +57,7 @@ necesita un directorio `RUN/mig` nuevo.
 
 ## Límites
 
-- R18 (origen sin cambios) es el resultado de T18.5 y se arrastra tal cual, porque el origen no
+- R18 (origen sin cambios) es el resultado del ensayo original y se arrastra tal cual, porque el origen no
   se vuelve a exportar.
 - R7 y la batería usan la contraseña de admin del origen (`secrets.env`). La contraseña de
   MariaDB es la del destino, porque la importación no la cambia.

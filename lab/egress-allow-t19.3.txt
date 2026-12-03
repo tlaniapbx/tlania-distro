@@ -1,18 +1,18 @@
-# DNS names an installed Tlania guest may query during the battery (T19.3, the T3.13 check;
-# lab/pve-egress.sh). Phase 19: "0 consultas DNS a issabel.*/terceros durante la batería ...
+# Nombres DNS que un invitado Tlania instalado puede consultar durante la batería (comprobación
+# de salida a Internet, lab/pve-egress.sh). Criterio: "0 consultas DNS a issabel.*/terceros durante la batería ...
 # solo los espejos de Debian y el repositorio de Tlania cuando el administrador actualiza".
-# One name per line; "*.example.org" matches any name below example.org (not example.org itself).
-# The apt SRV prefixes _http._tcp. / _https._tcp. are stripped before matching.
-# Not listed because lab/pve-egress.sh classifies them itself: the control queries, the guest's
-# own host name, private reverse lookups (counted, never printed).
-# A queried name outside this list fails the run: add a name only with the reason next to it.
+# Un nombre por línea; "*.example.org" coincide con cualquier nombre debajo de example.org (no con example.org).
+# Los prefijos SRV de apt _http._tcp. / _https._tcp. se eliminan antes de comparar.
+# No se listan porque lab/pve-egress.sh los clasifica por sí mismo: las consultas de control, el
+# nombre propio del invitado y las consultas inversas privadas (se cuentan, nunca se imprimen).
+# Un nombre consultado que no esté en esta lista hace fallar la corrida: agregue un nombre solo con su motivo al lado.
 
-# Debian mirrors and security (/etc/apt/sources.list.d/debian.sources of the installed system)
+# Espejos de Debian y seguridad (/etc/apt/sources.list.d/debian.sources del sistema instalado)
 deb.debian.org
-# CDN target of deb.debian.org (CNAME, queried by some resolvers)
+# Destino de CDN de deb.debian.org (CNAME, lo consultan algunos resolvers)
 debian.map.fastlydns.net
 security.debian.org
-# Debian's default time source (systemd-timesyncd in the Debian package, not a Tlania setting)
+# Fuente de hora predeterminada de Debian (systemd-timesyncd en el paquete de Debian, no es un ajuste de Tlania)
 *.debian.pool.ntp.org
-# the Tlania repository (/etc/apt/sources.list.d/tlania.sources)
+# el repositorio de Tlania (/etc/apt/sources.list.d/tlania.sources)
 tlaniapbx.github.io

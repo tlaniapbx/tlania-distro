@@ -5,107 +5,110 @@ SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-# License-compliance gate (CI)
+# Compuerta de cumplimiento de licencias (CI)
 
-`.github/workflows/license-compliance.yml` blocks **new** license and copyright debt. It does not
-try to fix the debt that already exists: that is the job of the header audit
-(`tools/license-audit/`) and of the incident register.
+`.github/workflows/license-compliance.yml` bloquea la deuda **nueva** de licencias y copyright. No
+intenta corregir la deuda que ya existe: eso corresponde a la auditoría de cabeceras
+(`tools/license-audit/`) y al registro de incidentes.
 
-## How it works
+## Cómo funciona
 
-The job runs read-only (`permissions: contents: read`, no secret, `persist-credentials: false`) in the
-same pinned `debian:13` container as `distro.yml`, on pull requests, on pushes to `main` and the
-`chore/ feat/ fix/ docs/` branches, and on manual dispatch. It never pushes and never writes to the
-checkout. Steps:
+El job se ejecuta en modo de solo lectura (`permissions: contents: read`, sin secretos,
+`persist-credentials: false`) en el mismo contenedor `debian:13` fijado que usa `distro.yml`, en
+pull requests, en pushes a `main` y a las ramas `chore/ feat/ fix/ docs/`, y en ejecución manual.
+Nunca hace push ni escribe en el checkout. Pasos:
 
-1. `reuse lint` (`reuse==6.3.0`, installed from PyPI into a throwaway virtualenv). **Informational**:
-   its output is printed, its exit code does not fail the job, because the repository still has
-   files without a header.
-2. The tool's own tests (`python3 -m pytest tools/license-audit/tests`).
-3. `python3 -I tools/license-audit/ci/check.py`, the gate. Exit 0 = nothing new, 1 = new
-   violations, 2 = usage or git error.
+1. `reuse lint` (`reuse==6.3.0`, instalado desde PyPI en un entorno virtual desechable). **Informativo**:
+   su salida se imprime, pero su código de salida no hace fallar el job, porque el repositorio aún
+   tiene archivos sin cabecera.
+2. Las pruebas propias de la herramienta (`python3 -m pytest tools/license-audit/tests`).
+3. `python3 -I tools/license-audit/ci/check.py`, la compuerta. Salida 0 = nada nuevo, 1 = infracciones
+   nuevas, 2 = error de uso o de git.
 
-### Rules of `check.py`
+### Reglas de `check.py`
 
-Tree rules compare the HEAD tree with `tools/license-audit/ci/baseline.json` (accepted debt):
+Las reglas de árbol comparan el árbol de HEAD con `tools/license-audit/ci/baseline.json` (deuda aceptada):
 
-| Rule | Violation |
+| Regla | Infracción |
 |---|---|
-| d | tracked file with no `SPDX-License-Identifier` in a leading comment, not covered by a `<file>.license` sidecar, `REUSE.toml` annotation or `.reuse/dep5` |
-| e | the misspelled address (`tania` + `pbx@gmail.com`, missing the `l`) in a tracked file outside the allowlist |
-| f | the Tlania copyright/SPDX line, or an identical SPDX line, repeated in one header |
+| d | archivo versionado sin `SPDX-License-Identifier` en un comentario inicial, no cubierto por un archivo auxiliar `<archivo>.license`, una anotación de `REUSE.toml` o `.reuse/dep5` |
+| e | la dirección con error ortográfico (`tania` + `pbx@gmail.com`, sin la `l`) en un archivo versionado fuera de la lista de excepciones |
+| f | la línea de copyright/SPDX de Tlania, o una línea SPDX idéntica, repetida en una misma cabecera |
 
-Diff rules compare `git merge-base <base> HEAD` with HEAD (`--base`; PRs use `origin/<base branch>`,
-pushes use the previous tip) and are **never** absorbed by the baseline:
+Las reglas de diferencias comparan `git merge-base <base> HEAD` con HEAD (`--base`; los PR usan
+`origin/<rama base>`, los pushes usan la punta anterior) y **nunca** las absorbe la línea base:
 
-| Rule | Violation |
+| Regla | Infracción |
 |---|---|
-| a | a file whose base version had an SPDX identifier in a leading comment has none now |
-| b | a removed line that is a copyright or license notice (`Copyright`, `(C)`, `SPDX-*`, "This program is free software", "Licensed under", GNU license sentences, ...) and is not re-added unchanged in the same file |
-| c | a base SPDX identifier is gone from the file (for example `GPL-2.0-only` -> `MIT`); adding an identifier next to the original is fine |
-| e | the misspelled address in an added line outside the allowlist |
+| a | un archivo cuya versión base tenía un identificador SPDX en un comentario inicial ya no lo tiene |
+| b | una línea eliminada que es un aviso de copyright o de licencia (`Copyright`, `(C)`, `SPDX-*`, "This program is free software", "Licensed under", frases de licencias GNU, ...) y no se vuelve a agregar sin cambios en el mismo archivo |
+| c | desapareció un identificador SPDX de la base en el archivo (por ejemplo, `GPL-2.0-only` -> `MIT`); agregar un identificador junto al original es válido |
+| e | la dirección con error ortográfico en una línea agregada fuera de la lista de excepciones |
 
-Allowlist for rule e (files that talk about the wrong address on purpose): `tools/license-audit/**`,
-`tools/rewrite-history.sh`, `tests/release/rewrite_history_test.sh`, `docs/legal/**`,
-`docs/release/**`, `odd/**`.
+Lista de excepciones de la regla e (archivos que hablan de la dirección incorrecta a propósito):
+`tools/license-audit/**`, `tools/rewrite-history.sh`, `tests/release/rewrite_history_test.sh`,
+`docs/legal/**`, `docs/release/**`, `odd/**`.
 
-Without a usable base (manual dispatch, first push of a branch) only the tree rules run and the log
-says so.
+Sin una base utilizable (ejecución manual, primer push de una rama) solo se ejecutan las reglas de
+árbol y el registro lo indica.
 
-### Baseline
+### Línea base
 
-`baseline.json` lists the tree violations accepted on the day it was written (keys `rule|path`). A
-violation not in the list fails the job. Entries that no longer apply are reported ("shrink with
-`--update-baseline`") but do not fail. Only a person runs `--update-baseline`, locally, and reviews
-the diff of `baseline.json` in the PR: it must only shrink, never grow, except for a documented
-decision.
+`baseline.json` enumera las infracciones de árbol aceptadas el día en que se escribió (claves
+`regla|ruta`). Una infracción que no esté en la lista hace fallar el job. Las entradas que ya no
+aplican se reportan ("reducir con `--update-baseline`") pero no hacen fallar. Solo una persona
+ejecuta `--update-baseline`, de forma local, y revisa en el PR la diferencia de `baseline.json`:
+solo debe reducirse, nunca crecer, salvo por una decisión documentada.
 
 ```
-python3 -I tools/license-audit/ci/check.py --base origin/main      # what CI does
-python3 -I tools/license-audit/ci/check.py --update-baseline       # rewrite the baseline from HEAD
+python3 -I tools/license-audit/ci/check.py --base origin/main      # lo que hace CI
+python3 -I tools/license-audit/ci/check.py --update-baseline       # reescribe la línea base desde HEAD
 ```
 
-## Adopting it in the other repositories (follow-up, not done here)
+## Adopción en los demás repositorios (seguimiento, no realizado aquí)
 
-For each repository, in its own branch and PR:
+Para cada repositorio, en su propia rama y PR:
 
-1. Copy `tools/license-audit/ci/` (script) and the workflow; point the workflow at the repository's
-   own container/pins and keep `fetch-depth: 0` and read-only permissions. Reuse the same action SHA pin
-   style as the repository's other workflows.
-2. Run the audit (`audit.py`) first so headers exist where the rules allow it, then run
-   `check.py --update-baseline` once to record the remaining debt, and commit `baseline.json` (with its
-   `.license` sidecar).
-3. Adjust the rule e allowlist in `check.py` if the repository has history-rewrite tooling.
-4. Keep one canonical copy of `check.py` (this repository) and sync the others, as the el10 CI files
-   are synced across forks.
+1. Copie `tools/license-audit/ci/` (script) y el workflow; apunte el workflow al contenedor y a los
+   pines propios del repositorio, y conserve `fetch-depth: 0` y los permisos de solo lectura. Use el
+   mismo estilo de fijación por SHA de las acciones que usan los demás workflows del repositorio.
+2. Ejecute primero la auditoría (`audit.py`) para que existan cabeceras donde las reglas lo permiten;
+   después ejecute `check.py --update-baseline` una vez para registrar la deuda restante y haga commit
+   de `baseline.json` (con su archivo auxiliar `.license`).
+3. Ajuste la lista de excepciones de la regla e en `check.py` si el repositorio tiene herramientas de
+   reescritura de historial.
+4. Mantenga una sola copia canónica de `check.py` (este repositorio) y sincronice las demás, como se
+   sincronizan los archivos de CI de el10 entre los forks.
 
-## Raising the bar
+## Elevar el estándar
 
-- Shrink the baseline in every PR that adds a header or sidecar to a listed file: rerun
-  `--update-baseline` and commit the smaller file.
-- When `reuse lint` is clean for a repository, remove its `|| echo` fallback so it blocks.
-- When the baseline is empty, rule d protects every file. Add stricter rules later (for example require
-  `SPDX-FileCopyrightText`), each with a test.
+- Reduzca la línea base en cada PR que agregue una cabecera o un archivo auxiliar a un archivo
+  listado: vuelva a ejecutar `--update-baseline` y haga commit del archivo más pequeño.
+- Cuando `reuse lint` esté limpio en un repositorio, elimine su alternativa `|| echo` para que bloquee.
+- Cuando la línea base esté vacía, la regla d protege todos los archivos. Más adelante pueden
+  agregarse reglas más estrictas (por ejemplo, exigir `SPDX-FileCopyrightText`), cada una con su prueba.
 
-A "leading comment" is any of the first 80 lines that starts with a comment leader (`#`, `//`,
-`/*`, `*`, `--`, `;`, `<!--`, `{*`, `%`, `REM`), plus every line inside a multi-line `<!-- ... -->`
-block, the header layout of Markdown, HTML and XML files.
+Un "comentario inicial" es cualquiera de las primeras 80 líneas que empieza con un delimitador de
+comentario (`#`, `//`, `/*`, `*`, `--`, `;`, `<!--`, `{*`, `%`, `REM`), más cada línea dentro de un
+bloque `<!-- ... -->` de varias líneas, que es el formato de cabecera de los archivos Markdown, HTML y
+XML.
 
-## What it does NOT guarantee
+## Lo que NO garantiza
 
-- It reads headers only. It does not detect code copied from another project, wrong provenance, or a
-  header that says the wrong thing; a file whose header was already wrong is invisible to it.
-- A file with no header is baselined debt, not a decision about its license (it is not licensed by
-  the gate passing).
-- A leading comment with an SPDX tag is trusted as written; the tag is not compared with the text of
-  the notice.
-- Rule b is textual: a removed notice that is reworded and re-added with other text passes only if the
-  line is identical; a rename with heavy edits can hide a change from git's rename detection.
-- Not a legal certification. `reuse lint` and `check.py` pass or fail mechanical conditions; a person
-  decides compliance. PyPI installation of `reuse` is pinned by version, not by hash.
+- Solo lee cabeceras. No detecta código copiado de otro proyecto, procedencia errónea ni una cabecera
+  que diga algo incorrecto; un archivo cuya cabecera ya era errónea le resulta invisible.
+- Un archivo sin cabecera es deuda en la línea base, no una decisión sobre su licencia (que la
+  compuerta pase no lo licencia).
+- Un comentario inicial con una etiqueta SPDX se acepta tal como está escrito; la etiqueta no se
+  compara con el texto del aviso.
+- La regla b es textual: un aviso eliminado que se reformula y se vuelve a agregar con otro texto
+  solo pasa si la línea es idéntica; un cambio de nombre con muchas ediciones puede ocultarse a la
+  detección de renombrados de git.
+- No es una certificación legal. `reuse lint` y `check.py` aprueban o rechazan condiciones
+  mecánicas; una persona decide el cumplimiento. La instalación de `reuse` desde PyPI se fija por
+  versión, no por hash.
 
-## Troubleshooting (found by running the workflow steps in a clean `debian:13` container)
+## Solución de problemas (hallazgos al ejecutar los pasos del workflow en un contenedor `debian:13` limpio)
 
-- `reuse lint` needs the `file` package (or the `charset-normalizer` extra) to detect encodings. Without it the tool crashes with `NoEncodingModuleError`; the job installs `file` and the step fails if the report has no `# SUMMARY` section, so a crash cannot pass as "informational debt".
-- A job that ends with "The job was not started because recent account payments have failed or your spending limit needs to be increased" never ran any step: it is a GitHub billing or spending-limit matter of the account, not a result of this gate. Until it is fixed, run the same steps locally or in a container as described above.
-
+- `reuse lint` necesita el paquete `file` (o el extra `charset-normalizer`) para detectar codificaciones. Sin él, la herramienta falla con `NoEncodingModuleError`; el job instala `file` y el paso falla si el reporte no tiene una sección `# SUMMARY`, de modo que una falla no pueda pasar como "deuda informativa".
+- Un job que termina con "The job was not started because recent account payments have failed or your spending limit needs to be increased" nunca ejecutó ningún paso: es un asunto de facturación o de límite de gasto de la cuenta de GitHub, no un resultado de esta compuerta. Mientras no se resuelva, ejecute los mismos pasos de forma local o en un contenedor, como se describe arriba.

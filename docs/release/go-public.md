@@ -1,8 +1,8 @@
-# Hacer públicos los repositorios (T20.6)
+# Hacer públicos los repositorios
 
-Herramienta: `lab/go-public.sh` (pruebas: `tests/release/go_public_test.sh`). Tarea T20.6 de
-`odd/tasks/tlania-debian13/phase-20-publication.md`; borrado de los registros y artefactos de Actions
-según L161 (FX-82). Nada de esto se ejecuta sin la autorización U7.
+Herramienta: `lab/go-public.sh` (pruebas: `tests/release/go_public_test.sh`). Antes de publicar se
+borran los registros y artefactos de Actions de los repositorios privados, para que ninguno quede
+expuesto. Nada de esto se ejecuta sin la autorización expresa del titular del proyecto.
 
 ## Orden de uso
 
@@ -37,7 +37,7 @@ token es administrador de cada repositorio), en un archivo de modo 0600. Cualqui
   `Actions` lectura y escritura (ejecuciones, registros y artefactos), `Pages` lectura y escritura,
   `Contents` lectura (ramas y contenido de `main` de `tlania-repo`) y `Metadata` lectura.
 
-Es un token de un solo uso para U7: se revoca al terminar. No es `TLANIA_ARTIFACTS_TOKEN` ni la clave de
+Es un token de un solo uso para esta publicación: se revoca al terminar. No es `TLANIA_ARTIFACTS_TOKEN` ni la clave de
 `deploy`.
 
 ## Orden del cambio
@@ -45,9 +45,9 @@ Es un token de un solo uso para U7: se revoca al terminar. No es `TLANIA_ARTIFAC
 tlania-framework, tlania-email_admin (los hermanos que leen las CI de los demás) → los otros
 componentes en el orden de `repo/components.list` → tlania-asterisk, tlania-release → tlania-distro
 → `tlania-repo` (paso propio, ver abajo). El script solo escribe en `tlaniapbx/<repositorio de la
-lista>` y en `tlaniapbx/tlania-repo`; nunca en otro propietario (D19).
+lista>` y en `tlaniapbx/tlania-repo`; nunca en otro propietario.
 
-## `tlania-repo` (C4, después de tlania-distro)
+## `tlania-repo` (después de tlania-distro)
 
 El árbol APT se publica con GitHub Pages de `tlaniapbx/tlania-repo` (`docs/release/repository.md`):
 el `deploy` de `.github/workflows/release.yml` empuja el árbol de `repo/publish.sh` a su rama `main`,
@@ -66,7 +66,7 @@ y Pages lo sirve desde `main`, carpeta `/` (`https://tlaniapbx.github.io/tlania-
   (Pages/protection)» a su línea y a la línea final `check:` (no es un bloqueo), y la última línea de
   `--apply` dice «tlania-repo PENDING (Pages/protection): re-run --apply after the first release
   deploy» en lugar de «tlania-repo complete».
-- `--apply`, paso 2b, detrás de la misma compuerta U7 (`--i-understand` y el texto "make 24
+- `--apply`, paso 2b, detrás de la misma compuerta de autorización (`--i-understand` y el texto "make 24
   repositories public"): si falta, lo crea público y vacío (`gh api -X POST user/repos -f
   name=tlania-repo -F private=false -F auto_init=false`; sin commit inicial porque el primer `deploy`
   con `first_release: true` exige el repositorio vacío) y lo lee de vuelta (propietario, no fork,
@@ -87,7 +87,7 @@ y Pages lo sirve desde `main`, carpeta `/` (`https://tlaniapbx.github.io/tlania-
   (`repos/…/actions/secrets`).
 - Paso 4: también clon anónimo y HTTP 200 de `tlania-repo` (un clon vacío es válido).
 
-## Protecciones: justo después de cada cambio (T20.6, corregido en L179)
+## Protecciones: justo después de cada cambio
 
 En una cuenta gratuita, un repositorio privado no admite protección de rama ni escaneo de secretos:
 la API responde HTTP 403 ("Upgrade to GitHub Pro or make this repository public") y
@@ -110,14 +110,14 @@ acabado en `_DEPLOY_KEY` se borra, y nunca `TLANIA_REPO_DEPLOY_KEY`; la CI
 vuelve sola al clonado HTTPS de los hermanos cuando la clave está vacía (`.github/workflows/deb13.yml`,
 función `sibling`). Al final, por repositorio: `git -c credential.helper= clone --depth 1` sin credenciales ni configuración global, y
 HTTP 200 sin autenticar. Una nueva ejecución de la CI en `main` y el `InRelease` publicado se
-comprueban aparte (T20.6, última casilla).
+comprueban aparte.
 
 ## Bloqueos que muestra `--check` hoy (2026-11-23)
 
-Salida de `lab/go-public.sh --plan` (solo GET), leída el 2026-11-23 (después de L178):
+Salida de `lab/go-public.sh --plan` (solo GET), leída el 2026-11-23:
 
 - Los 23 repositorios son privados, con rama por defecto `main`, rama `main` presente y permisos de
-  Actions `read` (el cambio de `main` de T19.1, L174, ya está hecho).
+  Actions `read` (el cambio de rama a `main` ya está hecho).
 - Único bloqueo, en los 23: ejecuciones y artefactos de Actions sin borrar (422 ejecuciones y 340
   artefactos en total; la CI sigue añadiendo ejecuciones). Se resuelve con `--purge-actions`.
 - Pendiente después del cambio, no es bloqueo: 8 claves de despliegue y 168 secretos `*_DEPLOY_KEY`

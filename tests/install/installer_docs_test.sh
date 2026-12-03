@@ -7,11 +7,11 @@
 # installer_docs_test.sh: las tablas de archivos de docs/installer/README.md coinciden con el árbol.
 #   bash tests/install/installer_docs_test.sh [README]
 # README por omisión es docs/installer/README.md; las rutas se resuelven contra la raíz del repositorio.
-# 1. toda ruta del repositorio nombrada en la primera columna de la tabla "## Files" y de la tabla
-#    de pruebas bajo "## Test" existe (una entrada que termina en "/" debe ser un directorio; una entrada con
+# 1. toda ruta del repositorio nombrada en la primera columna de la tabla "## Archivos" y de la tabla
+#    de pruebas bajo "## Pruebas" existe (una entrada que termina en "/" debe ser un directorio; una entrada con
 #    "*" debe coincidir con al menos un archivo);
 # 2. cuando el árbol es un checkout de git, todo archivo versionado bajo iso/, netinstall/ y
-#    tests/install/ está cubierto por una entrada de "## Files" (la misma ruta, una entrada de directorio
+#    tests/install/ está cubierto por una entrada de "## Archivos" (la misma ruta, una entrada de directorio
 #    superior, o un glob que lo coincide). Un archivo auxiliar REUSE (<file>.license, la licencia de un archivo que
 #    no puede llevar encabezado) no es una entrada del instalador: lo cubre la entrada del archivo
 #    versionado junto al que está, y un auxiliar huérfano se reporta.
@@ -36,10 +36,10 @@ section_entries() { # SECTION_TITLE
         }' "$readme"
 }
 
-mapfile -t files < <(section_entries Files)
-mapfile -t tests < <(section_entries Test)
-[ "${#files[@]}" -gt 0 ] && ok "the Files table names ${#files[@]} paths" ||
-    bad "no paths found in the Files table of $readme"
+mapfile -t files < <(section_entries Archivos)
+mapfile -t tests < <(section_entries Pruebas)
+[ "${#files[@]}" -gt 0 ] && ok "the Archivos table names ${#files[@]} paths" ||
+    bad "no paths found in the Archivos table of $readme"
 
 for e in "${files[@]}" "${tests[@]}"; do
     case "$e" in
@@ -76,9 +76,9 @@ if git -C "$d" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
                 if [ -z "${is_tracked[${f%.license}]:-}" ]; then
                     bad "$f is a license sidecar without the file it licenses"
                 elif ! covered "${f%.license}"; then
-                    bad "$f is in the tree but neither it nor ${f%.license} is in the Files table"
+                    bad "$f is in the tree but neither it nor ${f%.license} is in the Archivos table"
                 fi ;;
-            *) bad "$f is in the tree but not in the Files table" ;;
+            *) bad "$f is in the tree but not in the Archivos table" ;;
         esac
     done
     ok "coverage checked over $n tracked files under iso/ netinstall/ tests/install/ ($sidecars license sidecars follow their file)"

@@ -1,52 +1,52 @@
-# Fresh ISO / netinstall install vs the reference VM (T9.8, T9.7)
+# Instalación nueva desde ISO y netinstall frente a la VM de referencia
 
-Product name from D20 (2026-11-21): Tlania 0.1.0 alpha. Baseline: `vm-2026-11/packages.txt` (1226
-RPM names) and `vm-2026-11/units.txt` (68 enabled unit files) of the reference VM <retired reference VM>
-(not touched for this comparison). Fresh systems: `iso/test-install.sh` runs on the ISO built from
-the CI artifacts of 2026-11-21 (BIOS run `f1-bios`, UEFI run `d2-uefi`) and the netinstall run of
-`netinstall/tests/test-netinstall.sh`. Lists per run in `<home>/iso/test-runs/<run>/`
-(`rpm-only-iso.txt`, `rpm-only-vm.txt`, `units-only-*.txt`). Names are compared as RPM names;
-the components still carry their pre-rename names on both sides, so no name mapping was needed.
+Nombre del producto: Tlania 0.1.0 alpha (decidido el 2026-11-21). Línea base: `vm-2026-11/packages.txt` (1226
+nombres de RPM) y `vm-2026-11/units.txt` (68 archivos de unidad habilitados) de la VM de referencia <retired reference VM>
+(no se tocó para esta comparación). Sistemas nuevos: `iso/test-install.sh` se ejecuta sobre la ISO construida con
+los artefactos de CI del 2026-11-21 (ejecución BIOS `f1-bios`, ejecución UEFI `d2-uefi`) y sobre la ejecución de netinstall de
+`netinstall/tests/test-netinstall.sh`. Las listas de cada ejecución están en `<home>/iso/test-runs/<run>/`
+(`rpm-only-iso.txt`, `rpm-only-vm.txt`, `units-only-*.txt`). Los nombres se comparan como nombres de RPM;
+los componentes todavía llevan sus nombres anteriores al cambio de nombre en ambos lados, por lo que no hizo falta ninguna correspondencia de nombres.
 
-| System | RPM names | only on the fresh system | only on the VM | enabled units only fresh / only VM |
+| Sistema | Nombres de RPM | solo en el sistema nuevo | solo en la VM | unidades habilitadas solo en el nuevo / solo en la VM |
 |---|---|---|---|---|
-| ISO, BIOS (`f1-bios`, after the battery) | 966 | 29 | 289 | 2 / 17 |
-| ISO, UEFI (`d2-uefi`, after the battery) | 1010 | 45 | 261 | 3 / 13 |
-| netinstall on AlmaLinux 10.3 minimal, UEFI (before any battery) | 995 | 42 | 273 | 1 / 12 |
+| ISO, BIOS (`f1-bios`, después de la batería) | 966 | 29 | 289 | 2 / 17 |
+| ISO, UEFI (`d2-uefi`, después de la batería) | 1010 | 45 | 261 | 3 / 13 |
+| netinstall sobre AlmaLinux 10.3 mínimo, UEFI (antes de cualquier batería) | 995 | 42 | 273 | 1 / 12 |
 
-## Only on the fresh system (all explained)
+## Solo en el sistema nuevo (todo explicado)
 
-| Packages | Why |
+| Paquetes | Motivo |
 |---|---|
-| `php8.4`, `php8.4-{cli,common,enchant,fpm,gd,intl,ldap,mbstring,mysqlnd,opcache,pdo,pecl-zip,process,soap,xml}`, `libzip`, `gd` | D9 revised: AppStream PHP 8.4 instead of Remi PHP 8.5 (the VM has `php-*` 8.5 from Remi, `remi-libzip`, `gd3php`, `oniguruma5php`, `remi-release`) |
-| `tlania-asterisk`, `tlania-asterisk-moh`, `tlania-asterisk-sounds-core-en` | D8: Asterisk 24.0.0 as an RPM; on the VM Asterisk was built from source (no package) |
-| `tlania`, `tlania-release`, `tlania-branding` | Phase 8 packages, not installed on the VM yet |
-| `glibc-langpack-en`, `langpacks-*-en`, `hunspell-en` | the kickstart adds English support next to `es_MX` |
-| UEFI only: `shim-x64`, `grub2-efi-x64`, `grub2-tools-extra`, `efibootmgr`, `efi-filesystem`, `efivar-libs`, `mokutil`, `fwupd`, `fwupd-efi`, `libjcat`, `libdrm`, `libpciaccess`, `mtools`, `ntfs-3g*` | UEFI boot and the firmware updater the installer adds on UEFI (the VM boots with BIOS: it has `grub2-pc` instead) |
-| (none from the tests) | `vm.sh setup` installs the SIPp build dependencies (`cmake`, `libpcap-devel`, `ncurses-devel`, `openssl-devel`…) on the fresh systems; the VM has them from the same step, so they do not appear in either column after the battery |
-| units: `rpmdb-migrate.service`, `rpmdb-rebuild.service` (fresh install markers), `fwupd-refresh.timer` (UEFI) | stock AlmaLinux behaviour of a new install |
+| `php8.4`, `php8.4-{cli,common,enchant,fpm,gd,intl,ldap,mbstring,mysqlnd,opcache,pdo,pecl-zip,process,soap,xml}`, `libzip`, `gd` | Decisión revisada: se usa PHP 8.4 de AppStream en lugar de PHP 8.5 de Remi (la VM tiene `php-*` 8.5 de Remi, `remi-libzip`, `gd3php`, `oniguruma5php`, `remi-release`) |
+| `tlania-asterisk`, `tlania-asterisk-moh`, `tlania-asterisk-sounds-core-en` | Decisión: Asterisk 24.0.0 como RPM; en la VM Asterisk se compiló desde el código fuente (sin paquete) |
+| `tlania`, `tlania-release`, `tlania-branding` | Paquetes propios de la distribución, que todavía no están instalados en la VM |
+| `glibc-langpack-en`, `langpacks-*-en`, `hunspell-en` | el kickstart añade soporte de inglés junto a `es_MX` |
+| Solo UEFI: `shim-x64`, `grub2-efi-x64`, `grub2-tools-extra`, `efibootmgr`, `efi-filesystem`, `efivar-libs`, `mokutil`, `fwupd`, `fwupd-efi`, `libjcat`, `libdrm`, `libpciaccess`, `mtools`, `ntfs-3g*` | Arranque UEFI y el actualizador de firmware que el instalador añade en UEFI (la VM arranca con BIOS: tiene `grub2-pc` en su lugar) |
+| (ninguno proviene de las pruebas) | `vm.sh setup` instala las dependencias de compilación de SIPp (`cmake`, `libpcap-devel`, `ncurses-devel`, `openssl-devel`...) en los sistemas nuevos; la VM las tiene del mismo paso, así que no aparecen en ninguna columna después de la batería |
+| unidades: `rpmdb-migrate.service`, `rpmdb-rebuild.service` (marcadores de instalación nueva), `fwupd-refresh.timer` (UEFI) | comportamiento estándar de AlmaLinux en una instalación nueva |
 
-## Only on the VM (all explained)
+## Solo en la VM (todo explicado)
 
-| Packages / units | Why |
+| Paquetes / unidades | Motivo |
 |---|---|
-| Remi PHP 8.5 (`php`, `php-*`, `remi-*`, `php-rlerdorf-geoip`, `php-pecl-imap`, `php-sodium`) | D9: the VM keeps Remi 8.5; fresh installs use AppStream 8.4 |
-| Asterisk build tree dependencies (`*-devel`, `autoconf`, `automake`, `bison`, `flex`, `libtool`, `rpm-build`, `spandsp-devel`, `jansson-devel`, `libsrtp-devel`, `kernel-devel`…) | manual source build of Asterisk on the VM (install-steps-map row 8); the RPM needs none of them |
-| AlmaLinux "Server" environment: `cockpit*`, `podman`/`buildah`/containers, `sssd-*`, `PackageKit`, `tuned`, `smartmontools`, `sos`, `plocate`, `setroubleshoot-server`, `iscsi-initiator-utils`, `device-mapper-multipath`, `libstoragemgmt`, `mcelog`, `udisks2-*`, `bash-completion`, `vim-enhanced`, `tcpdump`, `strace`… | the VM was installed with the Server environment; the ISO installs `@^minimal-environment` + `@tlania` (T9.1 decision). Their units (`cockpit.socket`, `iscsid.socket`, `iscsi-*`, `multipathd`, `libstoragemgmt`, `mcelog`, `nvmefc-boot-connections`, `plocate-updatedb.timer`, `smartd`, `tuned`) are the 12-17 enabled units only on the VM |
-| `GeoIP`, `GeoIP-devel`, `GeoIP-GeoLite-data`, `libmaxminddb` | hand-installed on the VM for the old GeoIP build (T2.10); `issabel-geoip` bundles its library |
-| `grub2-pc`, `grub2-pc-modules` | BIOS VM (also on the ISO BIOS install) |
-| `qemu-guest-agent`, `bluez`/`bluetooth.service`, `mdmonitor`, `raid-check.timer`, `udisks2` (BIOS ISO run) | hardware/hypervisor dependent (Proxmox VM with guest agent; QEMU test without an agent channel on the BIOS run) |
+| PHP 8.5 de Remi (`php`, `php-*`, `remi-*`, `php-rlerdorf-geoip`, `php-pecl-imap`, `php-sodium`) | la VM conserva Remi 8.5; las instalaciones nuevas usan AppStream 8.4 |
+| Dependencias del árbol de compilación de Asterisk (`*-devel`, `autoconf`, `automake`, `bison`, `flex`, `libtool`, `rpm-build`, `spandsp-devel`, `jansson-devel`, `libsrtp-devel`, `kernel-devel`...) | compilación manual de Asterisk desde el código fuente en la VM (fila 8 del mapa de pasos de instalación); el RPM no necesita ninguna |
+| Entorno "Server" de AlmaLinux: `cockpit*`, `podman`/`buildah`/contenedores, `sssd-*`, `PackageKit`, `tuned`, `smartmontools`, `sos`, `plocate`, `setroubleshoot-server`, `iscsi-initiator-utils`, `device-mapper-multipath`, `libstoragemgmt`, `mcelog`, `udisks2-*`, `bash-completion`, `vim-enhanced`, `tcpdump`, `strace`... | la VM se instaló con el entorno Server; la ISO instala `@^minimal-environment` + `@tlania` (decisión del instalador). Sus unidades (`cockpit.socket`, `iscsid.socket`, `iscsi-*`, `multipathd`, `libstoragemgmt`, `mcelog`, `nvmefc-boot-connections`, `plocate-updatedb.timer`, `smartd`, `tuned`) son las 12 a 17 unidades habilitadas solo en la VM |
+| `GeoIP`, `GeoIP-devel`, `GeoIP-GeoLite-data`, `libmaxminddb` | instalados a mano en la VM para la compilación antigua de GeoIP; `issabel-geoip` incluye su propia biblioteca |
+| `grub2-pc`, `grub2-pc-modules` | VM con BIOS (también en la instalación BIOS de la ISO) |
+| `qemu-guest-agent`, `bluez`/`bluetooth.service`, `mdmonitor`, `raid-check.timer`, `udisks2` (ejecución BIOS de la ISO) | dependen del hardware o del hipervisor (VM de Proxmox con agente invitado; prueba QEMU sin canal de agente en la ejecución BIOS) |
 
-## Services and functional state
+## Servicios y estado funcional
 
-Every service of the VM's running set is active on the fresh systems (guest checks, 42/42 on every
-run): asterisk, httpd, php-fpm, mariadb (MariaDB 11.8), postfix, prosody, cyrus-imapd, fail2ban,
-sshd, chronyd, crond, NetworkManager, rsyslog, auditd; the component units of the baseline
+Todos los servicios del conjunto en ejecución de la VM están activos en los sistemas nuevos (comprobaciones en el invitado, 42/42 en cada
+ejecución): asterisk, httpd, php-fpm, mariadb (MariaDB 11.8), postfix, prosody, cyrus-imapd, fail2ban,
+sshd, chronyd, crond, NetworkManager, rsyslog, auditd; las unidades de componentes de la línea base
 (`issabel-firewall`, `issabel-firstboot`, `issabel-portknock`, `amportal-reload`, `storage.path`,
-`issabel-geoip-update.timer`) are enabled; the product nftables table `inet issabel` replaced
-firewalld after the first boot; SELinux enforcing with 0 AVC denials; no failed units (the VM has
-`logrotate.service` failed, T0.5).
+`issabel-geoip-update.timer`) están habilitadas; la tabla nftables del producto `inet issabel` reemplazó a
+firewalld después del primer arranque; SELinux en modo enforcing con 0 denegaciones AVC; sin unidades fallidas (la VM tiene
+`logrotate.service` fallido, un defecto previo de la línea base).
 
-Functional differences: see [../installer/results.md](../installer/results.md) (finding F1: the
-web single sign-on file is missing on fresh installs, so the tlaniaPBX pages ask for their own
-login; everything else matches the VM battery).
+Diferencias funcionales: ver [../installer/results.md](../installer/results.md) (en las instalaciones nuevas falta el
+archivo de inicio de sesión único de la web, así que las páginas de tlaniaPBX piden su propio
+inicio de sesión; todo lo demás coincide con la batería de la VM).

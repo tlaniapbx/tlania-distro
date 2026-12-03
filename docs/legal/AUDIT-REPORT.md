@@ -1,151 +1,151 @@
-# Audit report: license, copyright and authorship of the Tlania repositories
+# Informe de auditoría: licencias, copyright y autoría de los repositorios de Tlania
 
-Date: 2026-11-28. Branch audited: `chore/license-compliance` (22 repositories from `debian13`; `tlania-distro` from `main`). Spanish executive version: `reports/license-audit/AUDIT-REPORT.md`.
+Fecha: 2026-11-28. Rama auditada: `chore/license-compliance` (22 repositorios desde `debian13`; `tlania-distro` desde `main`). Versión ejecutiva en español: `reports/license-audit/AUDIT-REPORT.md`.
 
-**This report is a technical inventory and an engineering control record. It is not a legal certification of compliance and not legal advice.** A technically complete inventory is not a legal opinion (spec S12). Every statement about a license is derived from the text found in the repositories; where the text does not decide, the field is NOASSERTION and the case is in the risk register.
+**Este informe es un inventario técnico y un registro de control de ingeniería. No es una certificación legal de cumplimiento ni asesoría legal.** Un inventario técnicamente completo no es un dictamen jurídico. Toda afirmación sobre una licencia se deriva del texto hallado en los repositorios; cuando el texto no la determina, el campo es NOASSERTION y el caso está en el registro de riesgos.
 
-## 1. Summary
+## 1. Resumen
 
-- 23 repositories audited; 9,566 tracked files classified (A-M) by `tools/license-audit` in dry-run.
-- Headers applied: 21 commits, 1,236 files, 10,422 lines added, 0 lines deleted. Only comment lines were inserted. Original copyrights, authors, notices and exceptions were not removed.
-- 20 license texts in `LICENSES/` across 22 repositories; `REUSE.toml` in 22 repositories (`tlania-distro` has none yet).
-- 35 risks registered: 2 critical, 15 high, 11 medium, 5 low, 2 informational (`docs/legal/LEGAL-RISKS.md`).
-- Publication readiness: 0 repositories "Ready for review", 3 "Ready with observations", 6 "Needs corrections", 13 "Needs legal review", 1 "Blocked" (tlaniaPBX).
-- No repository is cleared for publication by this report. Publication to GitHub remains the owner's decision (S14).
+- 23 repositorios auditados; 9,566 archivos versionados clasificados (A-M) por `tools/license-audit` en simulación (*dry-run*).
+- Cabeceras aplicadas: 21 commits, 1,236 archivos, 10,422 líneas agregadas, 0 líneas eliminadas. Solo se insertaron líneas de comentario. No se eliminaron los copyrights, autores, avisos ni excepciones originales.
+- 20 textos de licencia en `LICENSES/` en 22 repositorios; `REUSE.toml` en 22 repositorios (`tlania-distro` aún no lo tiene).
+- 35 riesgos registrados: 2 críticos, 15 altos, 11 medios, 5 bajos, 2 informativos (`docs/legal/LEGAL-RISKS.md`).
+- Preparación para publicar: 0 repositorios "Listos para revisión", 3 "Listos con observaciones", 6 "Requieren correcciones", 13 "Requieren revisión legal", 1 "Bloqueado" (tlaniaPBX).
+- Este informe no libera ningún repositorio para su publicación. Publicar en GitHub sigue siendo decisión del titular.
 
-## 2. Scope and method
+## 2. Alcance y método
 
-| Item | Value |
+| Elemento | Valor |
 |---|---|
-| Repositories | 23: tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers, tlania-asterisk, tlania-sounds-es-mx, tlania-release, tlania-distro |
-| Tool | `tools/license-audit/audit.py --dry-run` (Python 3 standard library), 121 unit tests |
-| License rule (S19) | The text of each file's own header decides its SPDX identifier ("version 2 ... any later version" is GPL-2.0-or-later; "version 2" with no later clause is GPL-2.0-only). No header means no assigned license (class L or M). Labels in LICENSE, NOTICE, README, debian/copyright never override a header |
-| Edit rule (S18) | Only copyright and license header comments change; no code token changes |
-| Excluded | Upstream and third-party repositories are never modified |
+| Repositorios | 23: tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers, tlania-asterisk, tlania-sounds-es-mx, tlania-release, tlania-distro |
+| Herramienta | `tools/license-audit/audit.py --dry-run` (biblioteca estándar de Python 3), 121 pruebas unitarias |
+| Regla de licencias | El texto de la cabecera propia de cada archivo decide su identificador SPDX ("version 2 ... any later version" es GPL-2.0-or-later; "version 2" sin cláusula posterior es GPL-2.0-only). Sin cabecera no hay licencia asignada (clase L o M). Las etiquetas de LICENSE, NOTICE, README y debian/copyright nunca prevalecen sobre una cabecera |
+| Regla de edición | Solo cambian los comentarios de cabecera de copyright y licencia; ningún token de código cambia |
+| Excluido | Los repositorios de upstream y de terceros nunca se modifican |
 
-## 3. Files analyzed by category
+## 3. Archivos analizados por categoría
 
-A inherited unmodified, B inherited and modified, C original Tlania, D vendored, E media/binary, F generated, G legal texts, H documentation, I data/symlink/empty, J Debian packaging, K repository metadata, L unknown license or origin, M contradiction.
+A heredado sin modificar, B heredado y modificado, C original de Tlania, D incluido de terceros (*vendored*), E multimedia/binario, F generado, G textos legales, H documentación, I datos/enlace simbólico/vacío, J empaquetado Debian, K metadatos del repositorio, L licencia u origen desconocido, M contradicción.
 
 | A | B | C | D | E | F | G | H | I | J | K | L | M | Total |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | 92 | 648 | 1,120 | 1,204 | 2,133 | 69 | 473 | 430 | 46 | 241 | 151 | 2,930 | 29 | 9,566 |
 
-Reading the result: 1,120 files are original Tlania work (C); of these 588 already carry the Tlania header (418 in-file, 170 by `.license` sidecar) and 532 are blocked by `needs-license-decision` (section 8). 2,930 files (class L) have no decidable license and 29 (class M) contradict other evidence; neither receives an automatic license. 2,133 media/binary files (E) never receive a code license. Header-level SPDX identifiers decided by the tool: GPL-3.0-or-later 477, GPL-2.0-or-later 357, GPL-2.0-only 346, AGPL-3.0-or-later 3, MIT 2, ISC 1; 8,379 files have none. (One tool misread, `LGPL-2.6-only` in `tlaniaPBX/superfecta/includes/rain.tpl.class.php`, is recorded as NOASSERTION.)
+Lectura del resultado: 1,120 archivos son obra original de Tlania (C); de ellos, 588 ya llevan la cabecera de Tlania (418 dentro del archivo, 170 mediante un archivo auxiliar `.license`) y 532 están bloqueados por `needs-license-decision` (sección 10). 2,930 archivos (clase L) no tienen una licencia determinable y 29 (clase M) contradicen otra evidencia; ninguno recibe una licencia automática. Los 2,133 archivos multimedia/binarios (E) nunca reciben una licencia de código. Identificadores SPDX a nivel de cabecera decididos por la herramienta: GPL-3.0-or-later 477, GPL-2.0-or-later 357, GPL-2.0-only 346, AGPL-3.0-or-later 3, MIT 2, ISC 1; 8,379 archivos no tienen ninguno. (Una lectura errónea de la herramienta, `LGPL-2.6-only` en `tlaniaPBX/superfecta/includes/rain.tpl.class.php`, se registra como NOASSERTION.)
 
-## 4. Headers applied and SPDX identifiers
+## 4. Cabeceras aplicadas e identificadores SPDX
 
-Counted with `git log --grep 'add Tlania' --numstat` in each repository:
+Contados con `git log --grep 'add Tlania' --numstat` en cada repositorio:
 
-| Measure | Value |
+| Medida | Valor |
 |---|--:|
-| Repositories with a header commit | 21 (none in tlania-asterisk and tlania-sounds-es-mx: no eligible file) |
-| Header commits | 21 |
-| Files with a header added | 1,236 (tlaniaPBX 478, tlania-distro 361, framework 86, system 61, security 47, email_admin 31, reports 28, pbx 24, endpointconfig2 19, release 19, packetbl 16, agenda 15, config_helpers 13, geoip 10, my_extension 6, portknock 6, extras 4, storage 3, firstboot 1, prosody-auth 1, control-panel 7) |
-| Lines added / deleted | 10,422 / 0 |
-| SPDX identifiers written in headers | GPL-3.0-or-later 631, GPL-2.0-or-later 308, GPL-2.0-only 293, AGPL-3.0-or-later 3, ISC 1 (5 distinct) |
-| License texts in `LICENSES/` | 20 distinct (AGPL-3.0-or-later, Apache-2.0, Autoconf-exception-generic, BSD-2-Clause, BSD-3-Clause, CC-BY-SA-3.0, FSFUL, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-or-later, HPND-sell-variant, ISC, LGPL-2.1-only, LGPL-3.0-only, LGPL-3.0-or-later, MIT, OFL-1.1, PHP-3.0, Zlib, LicenseRef-Tlania-Unresolved) in 22 repositories |
-| Legal documents per repository | COPYRIGHT.md in 22, REUSE.toml in 22, `docs/legal/PROVENANCE.md` in 23, NOTICE in 23, debian/copyright (DEP-5) in 22 |
-| Inherited modified files recorded (class B) | 648 (`reports/license-audit/modified-files.csv`) |
-| Distinct copyright holder strings found | 217 (`copyright-inventory.csv`) |
+| Repositorios con un commit de cabeceras | 21 (ninguno en tlania-asterisk ni en tlania-sounds-es-mx: no hay archivos elegibles) |
+| Commits de cabeceras | 21 |
+| Archivos con cabecera agregada | 1,236 (tlaniaPBX 478, tlania-distro 361, framework 86, system 61, security 47, email_admin 31, reports 28, pbx 24, endpointconfig2 19, release 19, packetbl 16, agenda 15, config_helpers 13, geoip 10, my_extension 6, portknock 6, extras 4, storage 3, firstboot 1, prosody-auth 1, control-panel 7) |
+| Líneas agregadas / eliminadas | 10,422 / 0 |
+| Identificadores SPDX escritos en cabeceras | GPL-3.0-or-later 631, GPL-2.0-or-later 308, GPL-2.0-only 293, AGPL-3.0-or-later 3, ISC 1 (5 distintos) |
+| Textos de licencia en `LICENSES/` | 20 distintos (AGPL-3.0-or-later, Apache-2.0, Autoconf-exception-generic, BSD-2-Clause, BSD-3-Clause, CC-BY-SA-3.0, FSFUL, GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-or-later, HPND-sell-variant, ISC, LGPL-2.1-only, LGPL-3.0-only, LGPL-3.0-or-later, MIT, OFL-1.1, PHP-3.0, Zlib, LicenseRef-Tlania-Unresolved) en 22 repositorios |
+| Documentos legales por repositorio | COPYRIGHT.md en 22, REUSE.toml en 22, `docs/legal/PROVENANCE.md` en 23, NOTICE en 23, debian/copyright (DEP-5) en 22 |
+| Archivos heredados modificados registrados (clase B) | 648 (`reports/license-audit/modified-files.csv`) |
+| Cadenas de titulares de copyright distintas halladas | 217 (`copyright-inventory.csv`) |
 
-## 5. Debian, ISO and media audits
+## 5. Auditorías de Debian, de la ISO y de multimedia
 
-- Debian: 33 packages audited from 22 source repositories (`debian-packages.csv`); maintainer `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>` in control and changelog trailers of 22 of 22; 211 correct address occurrences inside `debian/`, none of the wrong `taniapbx@` form. Structural DEP-5 check only (lintian and cme unavailable offline). Findings F01-F15 and F18.
-- ISO: 45 rows (`iso-packages.csv`); no ISO was built for this audit, so the Debian closure is NOASSERTION. Gaps G1-G11, principally the source offer (G1, G2).
-- Media: 54 inventory rows (`media-inventory.csv`), incidents MED-01..MED-14. No media was assigned a GPL license.
-- Third party: 121 components (`third-party-inventory.csv`).
+- Debian: 33 paquetes auditados de 22 repositorios de código fuente (`debian-packages.csv`); mantenedor `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>` en control y en los cierres de changelog de 22 de 22; 211 apariciones de la dirección correcta dentro de `debian/`, ninguna de la forma incorrecta `taniapbx@`. Solo verificación estructural de DEP-5 (lintian y cme no están disponibles sin conexión). Los hallazgos sobre el empaquetado Debian están en `DEBIAN-LICENSE-COMPLIANCE.md`.
+- ISO: 45 filas (`iso-packages.csv`); para esta auditoría no se construyó ninguna ISO, por lo que el cierre de Debian es NOASSERTION. Las brechas identificadas están en `ISO-LICENSE-COMPLIANCE.md` (sección 7), principalmente la oferta de código fuente.
+- Multimedia: 54 filas de inventario (`media-inventory.csv`); los incidentes están en `MEDIA-LICENSE-COMPLIANCE.md`. A ningún archivo multimedia se le asignó una licencia GPL.
+- Terceros: 121 componentes (`third-party-inventory.csv`).
 
-## 6. Tests and checks actually run
+## 6. Pruebas y verificaciones realmente ejecutadas
 
-Only these were executed for this report (full detail in `reports/license-audit/validation-results.json`):
+Solo se ejecutaron estas para este informe (detalle completo en `reports/license-audit/validation-results.json`):
 
-| Check | Result |
+| Verificación | Resultado |
 |---|---|
-| `python3 -m pytest tools/license-audit/tests` | 121 passed |
-| `python3 -m pytest rename/tests` | 47 passed, 1 skipped |
-| `audit.py --dry-run` over 23 repos | 0 changes planned; 532 blocked |
-| `no_issabel` source gate per repo | 20 repos have it: all 20 pass (0 hits) on the committed state after the provenance allow rule in `rename/keep.txt` was added and the gate copies were re-exported (it first failed in 16 repos because COPYRIGHT.md, `docs/legal/PROVENANCE.md` and `REUSE.toml` name the upstream; fixed, R-018); distro keeps its 27,319 baseline hits (report mode, unchanged); asterisk and release have no gate |
-| Header commits additions-only (numstat) | 21 commits, +10,422 / -0 |
-| Wrong email scan | 25 occurrences of `taniapbx@gmail.com` remain in tracked files, all in allowed places (tlania-distro records, history-rewrite tooling and its tests, tools/license-audit tests, one tlaniaPBX upgrade test); `tools/rewrite-history.sh:45,58` uses it as a functional default and is left unchanged on purpose (S18) |
-| `REUSE.toml` present | 22 of 23 |
+| `python3 -m pytest tools/license-audit/tests` | 121 aprobadas |
+| `python3 -m pytest rename/tests` | 47 aprobadas, 1 omitida |
+| `audit.py --dry-run` sobre 23 repos | 0 cambios planeados; 532 bloqueados |
+| Compuerta de código `no_issabel` por repo | 20 repos la tienen: los 20 aprueban (0 coincidencias) sobre el estado confirmado tras agregar la regla de excepción de procedencia en `rename/keep.txt` y volver a exportar las copias de la compuerta (al principio falló en 16 repos porque COPYRIGHT.md, `docs/legal/PROVENANCE.md` y `REUSE.toml` nombran al upstream; se corrigió); distro conserva sus 27,319 coincidencias de línea base (modo de reporte, sin cambios); asterisk y release no tienen compuerta |
+| Commits de cabeceras solo con adiciones (numstat) | 21 commits, +10,422 / -0 |
+| Búsqueda del correo incorrecto | quedan 25 apariciones de `taniapbx@gmail.com` en archivos versionados, todas en lugares permitidos (registros de tlania-distro, herramientas de reescritura de historial y sus pruebas, pruebas de tools/license-audit, una prueba de actualización de tlaniaPBX); `tools/rewrite-history.sh:45,58` lo usa como valor predeterminado funcional y se deja sin cambios a propósito |
+| `REUSE.toml` presente | 22 de 23 |
 
-A REUSE pass is not license resolution: the 22 passes depend on a catch-all `LicenseRef-Tlania-Unresolved` annotation that covers about 5,800 files (for example 1,849 of 2,626 in tlania-framework), and tlania-distro itself needed its own REUSE.toml. Not executed in this report task and therefore NOASSERTION: lintian/cme, the independent verifier T11, and the token-equality check (S18), which `validate.py` ran at apply time (0 deleted lines, 0 syntax failures, 0 mode changes per the task log) but was not repeated. `reuse lint` (REUSE 6.3.0, run by the orchestrator in a scratch venv) passed on 22 of 22 repositories; tlania-distro has no REUSE.toml yet (R-030).
+Una aprobación de REUSE no es una resolución de licencias: las 22 aprobaciones dependen de una anotación comodín `LicenseRef-Tlania-Unresolved` que cubre unos 5,800 archivos (por ejemplo, 1,849 de 2,626 en tlania-framework), y el propio tlania-distro necesitó su propio REUSE.toml. No se ejecutaron en esta tarea del informe y por tanto son NOASSERTION: lintian/cme, la verificación independiente y la comparación de igualdad de tokens, que `validate.py` ejecutó al aplicar los cambios (0 líneas eliminadas, 0 fallas de sintaxis, 0 cambios de modo según el registro de la tarea) pero no se repitió. `reuse lint` (REUSE 6.3.0, ejecutado por el orquestador en un entorno virtual temporal) aprobó en 22 de 22 repositorios; tlania-distro aún no tiene REUSE.toml.
 
-## 7. Per-repository table
+## 7. Tabla por repositorio
 
-Columns A-M are the dry-run categories; "Blocked C" are original Tlania files with no header held back for a license decision; "Header files" are files that received a header commit.
+Las columnas A-M son las categorías de la simulación (*dry-run*); "C bloqueados" son archivos originales de Tlania sin cabecera retenidos a la espera de una decisión de licencia; "Archivos con cabecera" son los archivos que recibieron un commit de cabecera.
 
-| Repo | Files | A | B | C | D | E | F | G | H | I | J | K | L | M | Blocked C | Header files | no_issabel gate | Readiness |
+| Repo | Archivos | A | B | C | D | E | F | G | H | I | J | K | L | M | C bloqueados | Archivos con cabecera | Compuerta no_issabel | Preparación |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|---|
-| tlania-agenda | 145 | 1 | 15 | 10 | - | 44 | 2 | 9 | 4 | - | 9 | 7 | 44 | - | 10 | 15 | pass | Needs legal review |
-| tlania-asterisk | 52 | - | - | - | - | 2 | - | 8 | 5 | - | 22 | 7 | 8 | - | 0 | 0 | none | Ready with observations |
-| tlania-config_helpers | 47 | - | - | 13 | - | 2 | - | 11 | 5 | - | 9 | 5 | 2 | - | 0 | 13 | 0 hits (gate passes) | Needs legal review |
-| tlania-control-panel | 119 | 1 | 7 | 39 | - | 28 | 1 | 9 | 4 | - | 8 | 8 | 14 | - | 39 | 7 | pass | Needs legal review |
-| tlania-distro | 831 | - | - | 362 | 3 | 17 | 2 | 144 | 254 | 25 | - | 9 | 15 | - | 1 | 361 | 27319 (baseline, report mode) | Needs legal review |
-| tlania-email_admin | 318 | 2 | 31 | 50 | - | 66 | - | 8 | 4 | - | 16 | 6 | 135 | - | 50 | 31 | pass | Ready with observations |
-| tlania-endpointconfig2 | 243 | 4 | 19 | 29 | 33 | 35 | 1 | 9 | 5 | 2 | 12 | 7 | 87 | - | 29 | 19 | pass | Needs legal review |
-| tlania-extras | 70 | - | 4 | 10 | - | 6 | 1 | 10 | 4 | - | 8 | 6 | 21 | - | 10 | 4 | 0 hits (gate passes) | Needs legal review |
-| tlania-firstboot | 51 | - | 1 | 13 | - | 2 | - | 9 | 4 | - | 12 | 6 | 4 | - | 13 | 1 | 0 hits (gate passes) | Needs legal review |
-| tlania-framework | 2,660 | 28 | 86 | 225 | 717 | 1225 | 12 | 25 | 14 | 7 | 22 | 7 | 292 | - | 225 | 86 | 0 hits (gate passes) | Needs legal review |
-| tlania-geoip | 39 | - | 1 | 9 | - | 2 | - | 9 | 4 | - | 10 | 4 | - | - | 0 | 10 | 0 hits (gate passes) | Needs corrections |
-| tlania-my_extension | 66 | - | 6 | 10 | - | 7 | - | 9 | 4 | - | 8 | 8 | 14 | - | 10 | 6 | 0 hits (gate passes) | Needs legal review |
-| tlania-packetbl | 70 | - | 3 | 13 | - | 2 | - | 15 | 4 | - | 10 | 5 | 18 | - | 0 | 16 | 0 hits (gate passes) | Needs corrections |
-| tlania-pbx | 796 | 8 | 24 | 25 | 425 | 67 | 6 | 13 | 6 | - | 11 | 7 | 204 | - | 25 | 24 | 0 hits (gate passes) | Needs legal review |
-| tlania-portknock | 35 | - | - | 6 | - | 2 | - | 8 | 4 | - | 9 | 4 | 2 | - | 0 | 6 | 0 hits (gate passes) | Needs legal review |
-| tlania-prosody-auth | 42 | - | 1 | 10 | - | 2 | - | 9 | 4 | - | 8 | 6 | 2 | - | 10 | 1 | 0 hits (gate passes) | Needs legal review |
-| tlania-release | 74 | - | - | 19 | - | 16 | - | 18 | 5 | - | 9 | 7 | - | - | 0 | 19 | none | Ready with observations |
-| tlania-reports | 477 | 6 | 28 | 21 | 6 | 95 | 9 | 10 | 9 | - | 8 | 7 | 278 | - | 21 | 28 | 0 hits (gate passes) | Needs corrections |
-| tlania-security | 399 | 4 | 47 | 42 | 4 | 95 | 9 | 9 | 6 | - | 13 | 6 | 164 | - | 42 | 47 | 0 hits (gate passes) | Needs corrections |
-| tlania-sounds-es-mx | 34 | - | - | - | - | 2 | - | 8 | 4 | - | 5 | 8 | 7 | - | 0 | 0 | 0 hits (gate passes) | Needs legal review |
-| tlania-storage | 64 | 1 | 3 | 11 | - | 10 | - | 9 | 4 | - | 9 | 6 | 11 | - | 11 | 3 | 0 hits (gate passes) | Needs corrections |
-| tlania-system | 741 | 10 | 61 | 36 | - | 189 | 3 | 10 | 6 | - | 10 | 7 | 409 | - | 36 | 61 | 0 hits (gate passes) | Needs corrections |
-| tlaniaPBX | 2,193 | 27 | 311 | 167 | 16 | 217 | 23 | 104 | 67 | 12 | 13 | 8 | 1199 | 29 | 0 | 478 | 0 hits (gate passes) | Blocked |
+| tlania-agenda | 145 | 1 | 15 | 10 | - | 44 | 2 | 9 | 4 | - | 9 | 7 | 44 | - | 10 | 15 | aprobada | Requiere revisión legal |
+| tlania-asterisk | 52 | - | - | - | - | 2 | - | 8 | 5 | - | 22 | 7 | 8 | - | 0 | 0 | no tiene | Lista con observaciones |
+| tlania-config_helpers | 47 | - | - | 13 | - | 2 | - | 11 | 5 | - | 9 | 5 | 2 | - | 0 | 13 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-control-panel | 119 | 1 | 7 | 39 | - | 28 | 1 | 9 | 4 | - | 8 | 8 | 14 | - | 39 | 7 | aprobada | Requiere revisión legal |
+| tlania-distro | 831 | - | - | 362 | 3 | 17 | 2 | 144 | 254 | 25 | - | 9 | 15 | - | 1 | 361 | 27319 (línea base, modo de reporte) | Requiere revisión legal |
+| tlania-email_admin | 318 | 2 | 31 | 50 | - | 66 | - | 8 | 4 | - | 16 | 6 | 135 | - | 50 | 31 | aprobada | Lista con observaciones |
+| tlania-endpointconfig2 | 243 | 4 | 19 | 29 | 33 | 35 | 1 | 9 | 5 | 2 | 12 | 7 | 87 | - | 29 | 19 | aprobada | Requiere revisión legal |
+| tlania-extras | 70 | - | 4 | 10 | - | 6 | 1 | 10 | 4 | - | 8 | 6 | 21 | - | 10 | 4 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-firstboot | 51 | - | 1 | 13 | - | 2 | - | 9 | 4 | - | 12 | 6 | 4 | - | 13 | 1 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-framework | 2,660 | 28 | 86 | 225 | 717 | 1225 | 12 | 25 | 14 | 7 | 22 | 7 | 292 | - | 225 | 86 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-geoip | 39 | - | 1 | 9 | - | 2 | - | 9 | 4 | - | 10 | 4 | - | - | 0 | 10 | 0 coincidencias (la compuerta aprueba) | Requiere correcciones |
+| tlania-my_extension | 66 | - | 6 | 10 | - | 7 | - | 9 | 4 | - | 8 | 8 | 14 | - | 10 | 6 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-packetbl | 70 | - | 3 | 13 | - | 2 | - | 15 | 4 | - | 10 | 5 | 18 | - | 0 | 16 | 0 coincidencias (la compuerta aprueba) | Requiere correcciones |
+| tlania-pbx | 796 | 8 | 24 | 25 | 425 | 67 | 6 | 13 | 6 | - | 11 | 7 | 204 | - | 25 | 24 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-portknock | 35 | - | - | 6 | - | 2 | - | 8 | 4 | - | 9 | 4 | 2 | - | 0 | 6 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-prosody-auth | 42 | - | 1 | 10 | - | 2 | - | 9 | 4 | - | 8 | 6 | 2 | - | 10 | 1 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-release | 74 | - | - | 19 | - | 16 | - | 18 | 5 | - | 9 | 7 | - | - | 0 | 19 | no tiene | Lista con observaciones |
+| tlania-reports | 477 | 6 | 28 | 21 | 6 | 95 | 9 | 10 | 9 | - | 8 | 7 | 278 | - | 21 | 28 | 0 coincidencias (la compuerta aprueba) | Requiere correcciones |
+| tlania-security | 399 | 4 | 47 | 42 | 4 | 95 | 9 | 9 | 6 | - | 13 | 6 | 164 | - | 42 | 47 | 0 coincidencias (la compuerta aprueba) | Requiere correcciones |
+| tlania-sounds-es-mx | 34 | - | - | - | - | 2 | - | 8 | 4 | - | 5 | 8 | 7 | - | 0 | 0 | 0 coincidencias (la compuerta aprueba) | Requiere revisión legal |
+| tlania-storage | 64 | 1 | 3 | 11 | - | 10 | - | 9 | 4 | - | 9 | 6 | 11 | - | 11 | 3 | 0 coincidencias (la compuerta aprueba) | Requiere correcciones |
+| tlania-system | 741 | 10 | 61 | 36 | - | 189 | 3 | 10 | 6 | - | 10 | 7 | 409 | - | 36 | 61 | 0 coincidencias (la compuerta aprueba) | Requiere correcciones |
+| tlaniaPBX | 2,193 | 27 | 311 | 167 | 16 | 217 | 23 | 104 | 67 | 12 | 13 | 8 | 1199 | 29 | 0 | 478 | 0 coincidencias (la compuerta aprueba) | Bloqueada |
 | **Total** | **9,566** | **92** | **648** | **1,120** | **1,204** | **2,133** | **69** | **473** | **430** | **46** | **241** | **151** | **2,930** | **29** | **532** | **1,236** | | |
 
-## 8. Risks
+## 8. Riesgos
 
-35 risks in `docs/legal/LEGAL-RISKS.md`. The ones that decide publication:
+35 riesgos en `docs/legal/LEGAL-RISKS.md`. Los que deciden la publicación:
 
-- Critical: digium_phones license conflict (R-001) and about 10 GPL-2.0-only files inside GPLv3/AGPL modules in tlaniaPBX (R-002).
-- High: GPL-2.0-only against GPL-3.0/LGPL-3 libraries in framework and pbx (R-004, R-005); GPL-2.0-only helpers in v3 packages (R-006); non-standard Issabel grant wording and README labels (R-007); 532 blocked C files (R-008); 2,930 L-class files (R-009); mascot and brand (R-011, R-012); ElevenLabs terms (R-013); audio without credits (R-014); the ISO source offer (R-015); vendor firmware under a blanket GPL (R-016); a broad-scope access token pasted in chat that should be revoked (R-017).
-- Medium: red `no_issabel` gate (R-018), PHP-3.0 PEAR (R-019), Apache-2.0 bundles (R-020), CC-BY-SA beside GPL (R-021) and attribution gaps.
+- Críticos: conflicto de licencias de digium_phones y unos 10 archivos GPL-2.0-only dentro de módulos GPLv3/AGPL en tlaniaPBX.
+- Altos: GPL-2.0-only frente a bibliotecas GPL-3.0/LGPL-3 en framework y pbx; auxiliares GPL-2.0-only en paquetes v3; redacción no estándar de la concesión de Issabel y etiquetas de README; 532 archivos C bloqueados; 2,930 archivos de clase L; la mascota y la marca; los términos de ElevenLabs; audio sin créditos; la oferta de código fuente de la ISO; firmware de fabricante bajo una GPL general; un token de acceso de alcance amplio pegado en un chat que debe revocarse.
+- Medios: compuerta `no_issabel` en rojo, PHP-3.0 de PEAR, paquetes con Apache-2.0, CC-BY-SA junto a GPL y brechas de atribución.
 
-## 9. Publication readiness
+## 9. Preparación para publicar
 
-Classes: Ready for review / Ready with observations / Needs corrections / Needs legal review / Blocked. Rule applied: Blocked when a critical risk is attached; Needs legal review when a high risk with "legal review: yes" is attached; Needs corrections when a failing check has a clear fix; Ready with observations when only medium or lower items remain; no repository is classed "Ready for review" because T11 and `reuse lint` have not run. The class is a triage of this inventory, not an approval.
+Clases: Listo para revisión / Listo con observaciones / Requiere correcciones / Requiere revisión legal / Bloqueado. Regla aplicada: Bloqueado cuando hay un riesgo crítico asociado; Requiere revisión legal cuando hay un riesgo alto asociado con "revisión legal: sí"; Requiere correcciones cuando una verificación fallida tiene una solución clara; Listo con observaciones cuando solo quedan elementos medios o menores; ningún repositorio se clasifica "Listo para revisión" porque la verificación independiente y `reuse lint` no se han ejecutado. La clase es un triaje de este inventario, no una aprobación.
 
-| Class | Repositories |
+| Clase | Repositorios |
 |---|---|
-| Blocked | tlaniaPBX |
-| Needs legal review | tlania-agenda, tlania-config_helpers, tlania-control-panel, tlania-distro, tlania-endpointconfig2, tlania-extras, tlania-firstboot, tlania-framework, tlania-my_extension, tlania-pbx, tlania-portknock, tlania-prosody-auth, tlania-sounds-es-mx |
-| Needs corrections | tlania-geoip, tlania-packetbl, tlania-reports, tlania-security, tlania-storage, tlania-system |
-| Ready with observations | tlania-asterisk, tlania-email_admin, tlania-release |
-| Ready for review | none |
+| Bloqueado | tlaniaPBX |
+| Requiere revisión legal | tlania-agenda, tlania-config_helpers, tlania-control-panel, tlania-distro, tlania-endpointconfig2, tlania-extras, tlania-firstboot, tlania-framework, tlania-my_extension, tlania-pbx, tlania-portknock, tlania-prosody-auth, tlania-sounds-es-mx |
+| Requiere correcciones | tlania-geoip, tlania-packetbl, tlania-reports, tlania-security, tlania-storage, tlania-system |
+| Listo con observaciones | tlania-asterisk, tlania-email_admin, tlania-release |
+| Listo para revisión | ninguno |
 
-Caveat: the "Needs corrections" repositories also carry medium legal items (README/NOTICE labels); their class reflects the failing gate, the lowest fixable level, not the absence of legal questions.
+Salvedad: los repositorios de "Requiere correcciones" también tienen puntos legales de nivel medio (etiquetas de README/NOTICE); su clase refleja la verificación fallida, el nivel corregible más bajo, no la ausencia de preguntas legales.
 
-## 10. Pending decisions
+## 10. Decisiones pendientes
 
-1. Exactly 532 original Tlania files are blocked `needs-license-decision` in 15 repositories (framework 225, email_admin 50, security 42, control-panel 39, system 36, endpointconfig2 29, pbx 25, reports 21, and seven more repositories): the owner decides between GPL-3.0-or-later for each separate work and the license of the combined work (S6, S19). The task log said about 1,060; the recount does not reproduce it (R-035).
-2. MED-01 (mascot Tania and pictorial art: authorship, tools, license) and MED-02 (trademark and brand policy).
-3. ElevenLabs terms and plan evidence for the es-MX voice set (MED-03, G11).
-4. Firmware and phone binaries in endpointconfig2 (F01, R-016); non-free-firmware in the ISO (G5).
-5. ISO source offer: ship source or embed the written offer; validity of the offer for physical media (G1-G4).
-6. Aggregate license of tlaniaPBX modules (digium_phones, AGPL modules, GPL-2.0-only files).
-7. Chart.js embedded component notice (@kurkle/color), OFL text for the bundled fonts, attribution file for theme `tania`.
-8. Revoke the broad-scope token supplied in chat (R-017) and issue a fine-grained one.
-9. Done: provenance files are allow-listed in the `no_issabel` gate (R-018, closed).
+1. Exactamente 532 archivos originales de Tlania están bloqueados por `needs-license-decision` en 15 repositorios (framework 225, email_admin 50, security 42, control-panel 39, system 36, endpointconfig2 29, pbx 25, reports 21 y siete repositorios más): el titular decide entre GPL-3.0-or-later para cada obra separada y la licencia de la obra combinada. El registro de la aplicación decía unos 1,060; el nuevo recuento no lo reproduce.
+2. La mascota Tania y el arte pictórico (autoría, herramientas, licencia) y la política de marca.
+3. Términos de ElevenLabs y evidencia del plan para el conjunto de voces es-MX.
+4. Firmware y binarios de teléfonos en endpointconfig2; non-free-firmware en la ISO.
+5. Oferta de código fuente de la ISO: entregar el código fuente o incorporar la oferta escrita; validez de la oferta para medios físicos.
+6. Licencia agregada de los módulos de tlaniaPBX (digium_phones, módulos AGPL, archivos GPL-2.0-only).
+7. Aviso del componente Chart.js incluido (@kurkle/color), texto OFL de las tipografías incluidas, archivo de atribución del tema `tania`.
+8. Revocar el token de alcance amplio entregado en el chat y emitir uno de permisos finos.
+9. Hecho: los archivos de procedencia están en la lista de excepciones de la compuerta `no_issabel`.
 
-## 11. Evidence index
+## 11. Índice de evidencia
 
 `docs/legal/`: LICENSE-POLICY, COPYRIGHT-POLICY, HEADER-STANDARD, PROVENANCE, THIRD-PARTY, DEBIAN-LICENSE-COMPLIANCE, ISO-LICENSE-COMPLIANCE, SOURCE-DISTRIBUTION-POLICY, MEDIA-LICENSE-COMPLIANCE, LICENSE-COMPATIBILITY-MATRIX, LEGAL-RISKS, AUDIT-REPORT. `reports/license-audit/`: summary.json, repositories.csv, files.csv, copyright-inventory.csv, modified-files.csv, validation-results.json, SBOM.spdx, license-inventory.csv, third-party-inventory.csv, media-inventory.csv, debian-packages.csv, iso-packages.csv, unresolved-licenses.csv, compatibility-issues.csv.
 
-## 11. Resolution of the files blocked by `needs-license-decision` (S20)
+## 12. Resolución de los archivos bloqueados por `needs-license-decision`
 
-Update after the report above, which is a snapshot of the dry-run before this step. Method: five read-only agents compared every blocked file against the public IssabelFoundation upstream (path with reverse rename map, content similarity >= 0.6, local history) and wrote one verdict per file (`reports/license-audit/originality-verdicts.csv`, with evidence). The parent re-checked every ORIGINAL row against git history (only Tlania commits, first commit on or after 2026-11-14) and against credits in the file text.
+Actualización posterior al informe anterior, que es una instantánea de la simulación previa a este paso. Método: cinco agentes de solo lectura compararon cada archivo bloqueado con el upstream público de IssabelFoundation (ruta con el mapa de renombrado inverso, similitud de contenido >= 0.6, historial local) y escribieron un veredicto por archivo (`reports/license-audit/originality-verdicts.csv`, con la evidencia). Después se volvió a comprobar cada fila ORIGINAL contra el historial de git (solo commits de Tlania, primer commit el 2026-11-14 o después) y contra los créditos del texto del archivo.
 
-| Repo | ORIGINAL (header assigned) | INHERITED | UNCLEAR |
+| Repo | ORIGINAL (cabecera asignada) | HEREDADO | POCO CLARO |
 |---|---:|---:|---:|
 | tlania-framework | 116 | 52 | 57 |
 | tlania-email_admin | 49 | 0 | 1 |
@@ -163,39 +163,39 @@ Update after the report above, which is a snapshot of the dry-run before this st
 | tlania-my_extension | 5 | 0 | 5 |
 | **Total** | **336** | **53** | **142** |
 
-- ORIGINAL files got the Tlania header ("Based on Issabel 5") and the SPDX identifier `GPL-2.0-or-later`: compatible with the GPL-2.0-only combined work, it does not narrow Tlania's own grant, and it follows the Tlania "or later" preference. This license choice is the maintainer's decision under S20 and needs legal review.
-- INHERITED (53, 52 of them in tlania-framework: themes copied from upstream) and UNCLEAR (142) keep **no license** (class L). 6 vendored third-party files (Firebase JWT, Glyphicons) were moved from ORIGINAL to UNCLEAR because Tlania cannot license them.
-- Evidence limit: for tlania-control-panel the public repository `IssabelFoundation/panel-issabel5` does not exist, so its 39 verdicts used the local fetched `upstream/*` refs of the archived workspace as a proxy.
-- One more file, `tools/rewrite-history.sh` in tlania-distro, was blocked only by a holder-detection false positive; it got a normal GPL-3.0-or-later Tlania header.
-- Checks per repo after applying: 0 deleted lines, 0 syntax failures, 0 mode changes, `no_issabel` gate 0 hits, `reuse lint` exit 0 (the `LICENSES/GPL-2.0-or-later.txt` text was added), second tool run plans 0 changes.
-- Remaining open items: 195 files without license (53 inherited, 142 unclear) need either upstream evidence or a maintainer decision; R-008 is closed for the 336 resolved files and stays open for those 195.
+- Los archivos ORIGINAL recibieron la cabecera de Tlania ("Based on Issabel 5") y el identificador SPDX `GPL-2.0-or-later`: es compatible con la obra combinada GPL-2.0-only, no reduce la concesión propia de Tlania y sigue la preferencia "or later" de Tlania. Esta elección de licencia es decisión del mantenedor y requiere revisión legal.
+- Los HEREDADOS (53, de los cuales 52 están en tlania-framework: temas copiados de upstream) y los POCO CLAROS (142) quedan **sin licencia** (clase L). 6 archivos de terceros incluidos (Firebase JWT, Glyphicons) pasaron de ORIGINAL a POCO CLARO porque Tlania no puede licenciarlos.
+- Límite de la evidencia: para tlania-control-panel no existe el repositorio público `IssabelFoundation/panel-issabel5`, por lo que sus 39 veredictos usaron como sustituto las referencias `upstream/*` descargadas localmente del espacio de trabajo archivado.
+- Un archivo más, `tools/rewrite-history.sh` de tlania-distro, estaba bloqueado solo por un falso positivo en la detección de titulares; recibió una cabecera normal de Tlania GPL-3.0-or-later.
+- Verificaciones por repo tras aplicar los cambios: 0 líneas eliminadas, 0 fallas de sintaxis, 0 cambios de modo, compuerta `no_issabel` con 0 coincidencias, `reuse lint` con código de salida 0 (se agregó el texto de `LICENSES/GPL-2.0-or-later.txt`), y una segunda ejecución de la herramienta no planea cambios.
+- Puntos que siguen abiertos: 195 archivos sin licencia (53 heredados, 142 poco claros) necesitan evidencia de upstream o una decisión del mantenedor; el riesgo de los archivos bloqueados queda cerrado para los 336 resueltos y abierto para esos 195.
 
-### 11.1 Second pass: the 142 UNCLEAR files, one by one
+### 12.1 Segunda pasada: los 142 archivos POCO CLAROS, uno por uno
 
-Four read-only reviewers read every one of the 142 files and classified each mention of Issabel, Elastix or paloSanto as functional (class name, path, pattern, assertion of absence, fixture string), credit, or copied text (`reports/license-audit/unclear-resolution.csv`, with the key lines). The parent re-checked the ORIGINAL rows for credit-like lines (4 hits, all the phrase "written by tlania-export", not an authorship credit).
+Cuatro revisores de solo lectura leyeron cada uno de los 142 archivos y clasificaron cada mención de Issabel, Elastix o paloSanto como funcional (nombre de clase, ruta, patrón, afirmación de ausencia, cadena de datos de prueba), crédito o texto copiado (`reports/license-audit/unclear-resolution.csv`, con las líneas clave). Después se revisaron las filas ORIGINAL en busca de líneas similares a un crédito (4 coincidencias, todas la frase "written by tlania-export", que no es un crédito de autoría).
 
-| Result | Files | Handling |
+| Resultado | Archivos | Tratamiento |
 |---|---:|---|
-| ORIGINAL | 130 | Tlania header with "Based on Issabel 5" and the SPDX identifier `GPL-2.0-or-later`, applied in 13 repos |
-| DERIVED | 5 | No Tlania license: `tlania.ini` (4 directives and the first comment adapted from upstream `issabel.ini`), three identical `login.tpl` (footer credit sentence matches upstream) and the fixture `tests/fixtures/issabel5/asterisk.sql` (schema and setting texts from IssabelPBX/FreePBX) |
-| THIRD_PARTY | 7 | No Tlania header: Firebase php-jwt v7.2.1 (2 files, mapped to BSD-3-Clause), Glyphicons Halflings from Bootstrap 3.4.1 (4 identical SVG, MIT per the bundled bootstrap license) and the stock DataTables English language file |
+| ORIGINAL | 130 | Cabecera de Tlania con "Based on Issabel 5" y el identificador SPDX `GPL-2.0-or-later`, aplicada en 13 repos |
+| DERIVADO | 5 | Sin licencia de Tlania: `tlania.ini` (4 directivas y el primer comentario adaptados del `issabel.ini` de upstream), tres `login.tpl` idénticos (la frase del crédito del pie coincide con la de upstream) y los datos de prueba `tests/fixtures/issabel5/asterisk.sql` (esquema y textos de configuración de IssabelPBX/FreePBX) |
+| TERCEROS | 7 | Sin cabecera de Tlania: Firebase php-jwt v7.2.1 (2 archivos, asignados a BSD-3-Clause), Glyphicons Halflings de Bootstrap 3.4.1 (4 SVG idénticos, MIT según la licencia de bootstrap incluida) y el archivo de idioma inglés estándar de DataTables |
 
-Resulting state of the 531 files first blocked by the license decision: 466 now carry a Tlania header (336 + 130), 53 inherited and 5 derived have no Tlania license because Tlania does not own them, and 7 third-party files are not Tlania's to license: the 2 Firebase php-jwt files map to their component license `BSD-3-Clause` in `REUSE.toml`, and the 4 Glyphicons SVG files already map to `MIT` (Bootstrap 3.4.1 dist; correction: an earlier version of this paragraph wrongly said they stayed under the placeholder). Section 11.2 resolves the rest. Checks per repo: 0 deleted lines, 0 syntax failures, 0 mode changes, `no_issabel` gate 0 hits, `reuse lint` exit 0, and a second tool run plans 0 changes.
+Estado resultante de los 531 archivos bloqueados inicialmente por la decisión de licencia: 466 llevan ahora una cabecera de Tlania (336 + 130), 53 heredados y 5 derivados no tienen licencia de Tlania porque Tlania no es su titular, y 7 archivos de terceros no son de Tlania para licenciarlos: los 2 archivos Firebase php-jwt se asignan a la licencia de su componente `BSD-3-Clause` en `REUSE.toml`, y los 4 SVG de Glyphicons ya se asignan a `MIT` (dist de Bootstrap 3.4.1; corrección: una versión anterior de este párrafo decía por error que seguían bajo el marcador de posición). La sección 12.2 resuelve el resto. Verificaciones por repo: 0 líneas eliminadas, 0 fallas de sintaxis, 0 cambios de modo, compuerta `no_issabel` con 0 coincidencias, `reuse lint` con código de salida 0, y una segunda ejecución de la herramienta no planea cambios.
 
-### 11.2 The remaining 65 files (53 inherited, 5 derived, 7 third-party)
+### 12.2 Los 65 archivos restantes (53 heredados, 5 derivados, 7 de terceros)
 
-These files are not Tlania's work, so the resolution is attribution to their real holder and license, with evidence, and not a Tlania license. Effective license per file, read with `reuse spdx` (`reports/license-audit/inherited-derived-third-party-resolution.csv`):
+Estos archivos no son obra de Tlania, por lo que la resolución es atribuirlos a su titular y licencia reales, con evidencia, y no darles una licencia de Tlania. Licencia efectiva por archivo, leída con `reuse spdx` (`reports/license-audit/inherited-derived-third-party-resolution.csv`):
 
-| Group | Files | Effective license | Basis |
+| Grupo | Archivos | Licencia efectiva | Fundamento |
 |---|---:|---|---|
-| Inherited, no notice | 50 | `GPL-2.0-or-later`, holder "Issabel Foundation and contributors" | README of IssabelFoundation/framework (57989dd) and IssabelFoundation/storage (feb237d), section License: "GPLv2 or Later", quoting "either version 2 of the License, or (at your option) any later version". Their `LICENSE` file is the GPL v3 text, which that grant allows. |
-| Inherited, own notice | 3 | `MIT` | `loadingoverlay.js` (Gaspare Sganga) states MIT in its own header; the tool had not recognized that header style |
-| Adapted by Tlania | 4 | `GPL-2.0-or-later` | The upstream grant applies to the derived text; Tlania also holds the copyright of its own modifications |
-| Third-party | 7 | 2 `BSD-3-Clause` (Firebase php-jwt), 4 `MIT` (Glyphicons from Bootstrap 3.4.1), 1 `MIT` (DataTables English language file, holder SpryMedia Limited) | Component licenses and the bundled `LICENSE-bootstrap.txt`; the DataTables mapping follows THIRD_PARTY.md and is listed for legal review |
-| Unresolved | 1 | `LicenseRef-Tlania-Unresolved` | `tests/fixtures/issabel5/asterisk.sql` in tlania-system: IssabelPBX has a v3 `LICENSE` text but no per-project grant and no notice in the SQL, so there is no evidence |
+| Heredados, sin aviso | 50 | `GPL-2.0-or-later`, titular "Issabel Foundation and contributors" | README de IssabelFoundation/framework (57989dd) y de IssabelFoundation/storage (feb237d), sección License: "GPLv2 or Later", que cita "either version 2 of the License, or (at your option) any later version". Su archivo `LICENSE` es el texto de la GPL v3, que esa concesión permite. |
+| Heredados, con aviso propio | 3 | `MIT` | `loadingoverlay.js` (Gaspare Sganga) declara MIT en su propia cabecera; la herramienta no había reconocido ese estilo de cabecera |
+| Adaptados por Tlania | 4 | `GPL-2.0-or-later` | La concesión de upstream se aplica al texto derivado; Tlania también es titular del copyright de sus propias modificaciones |
+| De terceros | 7 | 2 `BSD-3-Clause` (Firebase php-jwt), 4 `MIT` (Glyphicons de Bootstrap 3.4.1), 1 `MIT` (archivo de idioma inglés de DataTables, titular SpryMedia Limited) | Licencias de los componentes y el `LICENSE-bootstrap.txt` incluido; la asignación de DataTables sigue a THIRD_PARTY.md y se lista para revisión legal |
+| Sin resolver | 1 | `LicenseRef-Tlania-Unresolved` | `tests/fixtures/issabel5/asterisk.sql` en tlania-system: IssabelPBX tiene un texto de `LICENSE` v3 pero ninguna concesión por proyecto ni aviso en el SQL, por lo que no hay evidencia |
 
-So 64 of the 65 were resolved in this step and the last one in section 11.3. The attribution of the inherited files is an engineering conclusion from the upstream README, not legal advice, and is flagged for legal review (decision S21).
+Así, 64 de los 65 se resolvieron en este paso y el último en la sección 12.3. La atribución de los archivos heredados es una conclusión de ingeniería a partir del README de upstream, no asesoría legal, y se marca para revisión legal.
 
-### 11.3 Last open file: `tests/fixtures/issabel5/asterisk.sql` (tlania-system)
+### 12.3 Último archivo abierto: `tests/fixtures/issabel5/asterisk.sql` (tlania-system)
 
-Resolved by removing what was derived and keeping what is functional. The fixture imitates an Issabel 5 database dump for the restore test. Its table structure and setting identifiers (keywords, values, options) are the interface the restore must match; the descriptive texts (setting names, descriptions, categories, notification messages) came from IssabelPBX/FreePBX and were replaced by Tlania's own wording in a separate commit. `backup_issabel5_restore_test.php` gives the same output before and after the text change and after the header (normalized diff identical). The file now carries the Tlania header with `GPL-2.0-or-later` (decision S22), `no_issabel` gate 0 hits, `reuse lint` exit 0. Whether bare table structure and identifiers are protectable expression is a legal question; this conclusion is engineering and goes to legal review. With this, all 531 files first blocked by the license decision are resolved: 467 carry a Tlania header and 64 are attributed to their real holder and license.
+Se resolvió eliminando lo derivado y conservando lo funcional. Los datos de prueba imitan un volcado de base de datos de Issabel 5 para la prueba de restauración. Su estructura de tablas y los identificadores de configuración (palabras clave, valores, opciones) son la interfaz con la que debe coincidir la restauración; los textos descriptivos (nombres de configuración, descripciones, categorías, mensajes de notificación) provenían de IssabelPBX/FreePBX y se reemplazaron por redacción propia de Tlania en un commit aparte. `backup_issabel5_restore_test.php` produce la misma salida antes y después del cambio de textos y después de la cabecera (diferencia normalizada idéntica). El archivo lleva ahora la cabecera de Tlania con `GPL-2.0-or-later`, compuerta `no_issabel` con 0 coincidencias, `reuse lint` con código de salida 0. Si la mera estructura de tablas y los identificadores son expresión protegible es una cuestión legal; esta conclusión es de ingeniería y pasa a revisión legal. Con esto, los 531 archivos bloqueados inicialmente por la decisión de licencia quedan resueltos: 467 llevan una cabecera de Tlania y 64 se atribuyen a su titular y licencia reales.

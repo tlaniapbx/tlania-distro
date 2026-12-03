@@ -1,8 +1,8 @@
-# S-AST: Asterisk 24 compila y arranca en trixie x86-64-v1 (D27, D8)
+# Asterisk 24 compila y arranca en trixie x86-64-v1
 
 ## Estado
 **HECHO (2026-11-21).** Asterisk **24.0.0** compilado en un contenedor desechable `debian:13`
-(`ast-spike-build`, GCC 14.2.0, OpenSSL 3.5.9, pjproject 2.17.0 incluido, línea de menuselect de D8,
+(`ast-spike-build`, GCC 14.2.0, OpenSSL 3.5.9, pjproject 2.17.0 incluido, la línea de menuselect de la especificación RPM de `tlania-asterisk`,
 `BUILD_NATIVE` desactivado) y probado en un invitado QEMU local con `-cpu qemu64`: `asterisk -V`,
 ejecución de 10 s en consola con `asterisk -cvvv`, `core stop gracefully`, 311 módulos cargados
 (esa primera corrida fue con KVM y no prueba v1); la prueba válida es la corrida independiente con
@@ -16,16 +16,16 @@ contenedor desechable propio, eliminado después). Directorio temporal:
 | Última 24.x el 2026-11-21 | 24.0.0 (sha256 verificado contra el archivo de la release de GitHub) |
 | Compila en trixie, GCC 14 / OpenSSL 3.5 | **probado** (`make` ≈ 80 s con `-j12`) |
 | pjproject incluido | **probado** (2.17.0, descargado durante configure, compilado como `libasteriskpj.so.2`) |
-| Lista de módulos de D8 (menuselect) | **probado** (se compilaron los 7 módulos nombrados; diferencia = `BUILD_NATIVE` + sonidos solamente) |
+| Lista de módulos de la especificación RPM de `tlania-asterisk` (menuselect) | **probado** (se compilaron los 7 módulos nombrados; diferencia = `BUILD_NATIVE` + sonidos solamente) |
 | Sin ajuste nativo de CPU | **probado** (0 × `-march=native`/`-mtune=native` en el log completo de compilación) |
 | Arranca en x86-64-v1 (`-cpu qemu64`) | **probado** con `-accel tcg` (ejecución independiente, ver abajo); la primera ejecución con KVM solo enmascaraba CPUID y por sí sola no probaba nada |
-| Directorio de módulos (D27) | **confirmado**: `/usr/lib/asterisk/modules` (sin multiarch) |
+| Directorio de módulos del paquete `tlania-asterisk` | **confirmado**: `/usr/lib/asterisk/modules` (sin multiarch) |
 
 ## Pregunta
 ¿Compila en Debian 13 la última Asterisk 24.x (con GCC 14/OpenSSL 3.5 de trixie, pjproject incluido,
-la lista de módulos de D8 mediante menuselect y sin ajuste nativo de CPU), y arranca el binario
+la lista de módulos de la especificación RPM de `tlania-asterisk` mediante menuselect y sin ajuste nativo de CPU), y arranca el binario
 resultante en una CPU x86-64-v1 (`-cpu qemu64`)? ¿Qué organización de directorios de módulos y
-configuración debe fijar D27, y sobrevive sin cambios en trixie la selección de menuselect de D8?
+configuración debe fijar el paquete `tlania-asterisk`, y sobrevive sin cambios en trixie la selección de menuselect de la especificación RPM?
 
 ## Método
 - Versión elegida: última 24.x publicada el 2026-11-21 = **24.0.0**
@@ -36,7 +36,7 @@ configuración debe fijar D27, y sobrevive sin cambios en trixie la selección d
   -v <home>/d13/ast-spike:/work debian:13` (sin tocar las imágenes `tlania/*`
   existentes ni `tl13-base-1`); dependencias de compilación mediante `apt-get install -y
   --no-install-recommends` (lista de la investigación §3; versiones exactas abajo).
-- Configure y menuselect exactamente como en la spec RPM de `tlania-asterisk` (D8), sin el
+- Configure y menuselect exactamente como en la spec RPM de `tlania-asterisk`, sin el
   `--libdir=/usr/lib64` exclusivo de EL (en Debian el valor por defecto es `/usr/lib`):
   `./configure --with-pjproject-bundled --with-jansson-bundled=no` →
   `make menuselect.makeopts` → `menuselect/menuselect --disable BUILD_NATIVE --enable
@@ -80,22 +80,22 @@ pjproject **2.17.0** (`third-party/pjproject/source/pjlib/include/pj/config.h`:
 como una **biblioteca compartida propia de Asterisk** instalada como `/usr/lib/libasteriskpj.so.2`
 (+ `libasteriskssl.so.1`): ni enlace estático ni dependencia de un pjproject del sistema.
 
-### menuselect: lista de D8 frente al resultado
-`make menuselect.makeopts` (valores por defecto) frente a después de la línea de D8; los únicos cambios:
+### menuselect: la lista de la especificación RPM frente al resultado
+`make menuselect.makeopts` (valores por defecto) frente a después de la línea de la especificación RPM; los únicos cambios:
 ```
 - MENUSELECT_CFLAGS=BUILD_NATIVE OPTIONAL_API
 + MENUSELECT_CFLAGS=OPTIONAL_API            ← BUILD_NATIVE is ON by default; the explicit --disable is REQUIRED
 - MENUSELECT_CORE_SOUNDS=CORE-SOUNDS-EN-GSM
 - MENUSELECT_MOH=MOH-OPSOUND-WAV
-+ (both cleared: sounds not part of the binary build; D8 ships them as subpackages)
++ (both cleared: sounds not part of the binary build; the packages ship them as subpackages)
 ```
-Diferencias: **no se descartó ningún módulo del conjunto de D8**. Los 7 módulos activados
+Diferencias: **no se descartó ningún módulo del conjunto de la especificación RPM**. Los 7 módulos activados
 explícitamente ya estaban activados por defecto una vez presentes sus dependencias (los `--enable`
 no tienen efecto con la lista de dependencias de la investigación §3 instalada, exactamente igual que
 en la VM alma10): `app_confbridge.so app_mixmonitor.so res_fax.so res_fax_spandsp.so cdr_adaptive_odbc.so
 res_odbc.so func_odbc.so`, todos compilados. Los módulos que quedaron desactivados están todos en
-`MENUSELECT_DEPSFAILED` (faltan bibliotecas opcionales, ninguna de D8): `chan_dahdi`/`app_flash`/
-`codec_dahdi` (sin cabeceras de dahdi; D33 opcional, esperado), `chan_console`, `chan_mobile`,
+`MENUSELECT_DEPSFAILED` (faltan bibliotecas opcionales, ninguna de las que pide la especificación RPM): `chan_dahdi`/`app_flash`/
+`codec_dahdi` (sin cabeceras de dahdi; DAHDI es opcional, esperado), `chan_console`, `chan_mobile`,
 `app_jack`, `func_curl`/`res_curl`/`res_config_curl`, `func_speex`/`codec_speex`,
 `cdr/cel_{pgsql,radius,tds,beanstalkd}`, `res_config_{ldap,pgsql}`, `res_xmpp`, `pbx_lua`,
 `format_ogg_vorbis`/`format_ogg_speex`, `codec_{opus,silk,siren7,siren14,g729a}`,
@@ -145,7 +145,7 @@ Waiting for inactivity to perform halt...
 Asterisk cleanly ending (0).
 Executing last minute cleanups
 ```
-Ningún `SIGILL`/instrucción ilegal/segfault en todo el log de consola. Ronda como demonio:
+Ningún `SIGILL`/instrucción ilegal/segfault en todo el log de consola. Ejecución como demonio:
 ```
 $ asterisk -rx "core show version"
 Asterisk 24.0.0 built by root @ fa743d19672c on a x86_64 running Linux on 2026-11-21 23:52:19 UTC
@@ -208,20 +208,20 @@ módulo, con los sonames asignados a paquetes de la misma distribución.
 
 ## Resultado
 **Establecido.** La última 24.x (24.0.0) compila en Debian 13 trixie con GCC 14.2.0 y OpenSSL 3.5.9,
-pjproject 2.17.0 incluido y la línea de menuselect de D8, en unos 80 s con `-j12`; no se descartó nada
-del conjunto de módulos de D8; el binario no lleva ajuste al host (`BUILD_NATIVE` desactivado de forma
+pjproject 2.17.0 incluido y la línea de menuselect de la especificación RPM, en unos 80 s con `-j12`; no se descartó nada
+del conjunto de módulos de la especificación RPM; el binario no lleva ajuste al host (`BUILD_NATIVE` desactivado de forma
 explícita; cero `-march=native`); y el árbol compilado arranca, carga 327 módulos (`module show`) y se detiene
 limpiamente en una CPU x86-64-v1 emulada (`-accel tcg -cpu qemu64`), lo que corroboran dos análisis
 independientes a nivel de instrucción de todos los objetos entregados.
 
 ## Decisión
-- **D27 CONFIRMADA**, con la organización concreta que debe fijar: módulos
+- **Paquete `tlania-asterisk` CONFIRMADO**, con la organización concreta que debe fijar: módulos
   `/usr/lib/asterisk/modules`, configuración `/etc/asterisk`, spool `/var/spool/asterisk`,
   logs `/var/log/asterisk`, ejecución `/var/run/asterisk`, varlib `/var/lib/asterisk`,
   caché `/var/cache/asterisk`; binario `/usr/sbin/asterisk`. La instalación propia de upstream no
   usa ninguna ruta multiarch (`/usr/lib/x86_64-linux-gnu`), y nada (coinstalación de terceros,
   compilaciones multiarch ajenas) la exige para Tlania.
-- **D8 CONFIRMADA en trixie**: el bloque configure/menuselect de la spec se traslada literalmente,
+- **Lista de módulos de la especificación RPM CONFIRMADA en trixie**: el bloque configure/menuselect de la spec se traslada literalmente,
   salvo `--libdir=/usr/lib64` (exclusivo de EL). Dos precisiones: (1) `BUILD_NATIVE` está **activado
   por defecto** en upstream, así que el `--disable BUILD_NATIVE` explícito es obligatorio, no
   cosmético; (2) el pjproject incluido se descarga durante configure (no está en el tarball) y se
@@ -229,21 +229,20 @@ independientes a nivel de instrucción de todos los objetos entregados.
   (no se crea ninguna dependencia de un `libpjproject` del sistema).
 
 ## Pendientes
-- Empaquetado T15/D41: el tarball orig de asterisk por sí solo no se puede compilar sin red;
-  incluir el tarball fijado de pjproject 2.17.0 como segundo orig (como ya prevé D41) y conservar la
+- Empaquetado: el tarball orig de asterisk por sí solo no se puede compilar sin red;
+  incluir el tarball fijado de pjproject 2.17.0 como segundo orig (como ya estaba previsto) y conservar la
   suma de verificación; los sonidos siguen fuera de la compilación del binario (subpaquetes).
-- Empaquetado T15: considerar `--disable-build-details`; el binario incrusta el usuario que compila,
+- Empaquetado: considerar `--disable-build-details`; el binario incrusta el usuario que compila,
   el nombre de host/ID del contenedor y la fecha (`built by root @ fa743d19672c …`), lo que perjudica
   la reproducibilidad (aquí es cosmético, sin efecto sobre el ajuste de CPU; la ejecución TCG con
   `qemu64` lo demuestra).
-- Empaquetado T15: añadir `libxslt1-dev` a Build-Depends si se quiere incrustar la documentación XML
+- Empaquetado: añadir `libxslt1-dev` a Build-Depends si se quiere incrustar la documentación XML
   completa (la consola avisó `XSLT support not found`); inofensivo en ejecución.
-- T15: revisar el tratamiento de `res_hep*` en `modules.conf` (compilados, no se cargan
+- Empaquetado: revisar el tratamiento de `res_hep*` en `modules.conf` (compilados, no se cargan
   automáticamente; esperado).
-- Las demás piezas de empaquetado de D8/D27 (unidad systemd, sysusers.d `asterisk`, tmpfiles.d
-  para `/run/asterisk`, `Provides/Conflicts/Replaces: asterisk`) no formaban parte de este spike.
+- Las demás piezas de empaquetado de `tlania-asterisk` (unidad systemd, sysusers.d `asterisk`, tmpfiles.d
+  para `/run/asterisk`, `Provides/Conflicts/Replaces: asterisk`) no formaban parte de esta prueba.
 - Directorio temporal conservado como evidencia (2.1 GB): `<home>/d13/ast-spike/`
   (`dl/` tarball + qcow2, `src/` árbol de compilación, `logs/` logs completos de compilación e
-  instalación, `img/` árbol DESTDIR, `ast-img.tar.gz`, `guest/` overlay + log serie). El proceso
-  padre puede podarlo una vez revisado el spike; el contenedor desechable `ast-spike-build` y el
-  invitado QEMU ya se eliminaron (los contenedores de otros trabajadores no se tocaron).
+  instalación, `img/` árbol DESTDIR, `ast-img.tar.gz`, `guest/` overlay + log serie). Puede podarse una vez revisada la prueba; el contenedor desechable `ast-spike-build` y el
+  invitado QEMU ya se eliminaron (los contenedores ajenos a esta prueba no se tocaron).

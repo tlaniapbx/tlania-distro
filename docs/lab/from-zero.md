@@ -1,8 +1,8 @@
-# Creación desde cero en el laboratorio (T19.1b, S15)
+# Creación desde cero en el laboratorio
 
-"Desde cero" (A5) = Debian 13 limpio → paquetes desde git → repositorio firmado → ISO → instalación →
+"Desde cero" = Debian 13 limpio → paquetes desde git → repositorio firmado → ISO → instalación →
 batería, sin ningún artefacto de la máquina de desarrollo. Las reglas duras del laboratorio están en
-`docs/proxmox-lab.md` y en `odd/tasks/tlania-debian13/phase-19-validation.md`; este documento solo
+`docs/proxmox-lab.md`; este documento solo
 describe los scripts.
 
 ## Piezas
@@ -13,10 +13,10 @@ describe los scripts.
 | `lab/run-from-zero.sh` | máquina de desarrollo | Solo orquesta: guarda → reversión de la VM 220 a `clean` y arranque → agente → por SSH, `git clone --branch <tag>` de tlania-distro y `lab/from-zero.sh` → resultados (`run.tar`) → con `--upload-iso`, la ISO al almacenamiento de ISO con el sha256 comprobado por Proxmox después de la transferencia. `run-timings.tsv` con los pasos. |
 | `lab/from-zero.sh` | constructor (root) | Las nueve etapas: `preflight bootstrap clone fetch build repo seam iso report`. `--dry-run` las lista; `--from-stage N` es solo para depurar y deja la ejecución `partial` (no es evidencia). |
 | `lab/lib/from-zero-stages.sh` | constructor | Cuerpo de las etapas; cada paso de construcción es un script existente: TOOLCHAIN de `lab/bootstrap-builder.sh`, `sources/get-orig.sh`, `verify_netinst` de `iso/lib/iso-build.sh`, `.github/ci/deb13.sh`, `repo/collect.sh`, `repo/publish.sh`, `iso/build-iso.sh`. |
-| `lab/qemu-builder.sh` | máquina de desarrollo | El constructor como invitado QEMU local (L163: QEMU sustituye al laboratorio Proxmox en la fase 19). `create`: `verify_netinst` del netinst oficial (firma de la clave de CD de Debian fijada), instalación con el `vmlinuz`/`initrd.gz` del propio netinst y `url=` al preseed servido por esta máquina (md5 fijado; el método de la base QEMU de netinstall, L108/FX-10), preseed `lab/preseed/trixie-minimal.cfg` + `lab-late.sh` sin ninguna clave SSH; el disco nunca arrancado queda como snapshot `clean` (`qemu-img snapshot -c clean`) con sus variables UEFI. `revert` (`qemu-img snapshot -a clean`), `start` (clave ed25519 nueva por ejecución entregada a systemd como credencial `ssh.authorized_keys.root` por SMBIOS tipo 11; espera SSH y el reloj NTP), `ssh`, `stop`, `status`. Nombre QEMU `tlania-fz-builder`, KVM, red de usuario con SSH solo en 127.0.0.1; se niega si ya corren 2 invitados `tlania-*`. |
+| `lab/qemu-builder.sh` | máquina de desarrollo | El constructor como invitado QEMU local (QEMU sustituye al laboratorio Proxmox para esta validación). `create`: `verify_netinst` del netinst oficial (firma de la clave de CD de Debian fijada), instalación con el `vmlinuz`/`initrd.gz` del propio netinst y `url=` al preseed servido por esta máquina (md5 fijado; el mismo método de la base QEMU de netinstall), preseed `lab/preseed/trixie-minimal.cfg` + `lab-late.sh` sin ninguna clave SSH; el disco nunca arrancado queda como snapshot `clean` (`qemu-img snapshot -c clean`) con sus variables UEFI. `revert` (`qemu-img snapshot -a clean`), `start` (clave ed25519 nueva por ejecución entregada a systemd como credencial `ssh.authorized_keys.root` por SMBIOS tipo 11; espera SSH y el reloj NTP), `ssh`, `stop`, `status`. Nombre QEMU `tlania-fz-builder`, KVM, red de usuario con SSH solo en 127.0.0.1; se niega si ya corren 2 invitados `tlania-*`. |
 | `lab/run-from-zero-qemu.sh` | máquina de desarrollo | El equivalente de `run-from-zero.sh` contra ese constructor: clon de la etiqueta aquí (`--repo`, comprobado que HEAD es la etiqueta) → `revert` + `start` → por SSH, solo ese clon (flujo tar) y su `lab/from-zero.sh` → resultados → (`--fetch-iso`) ISO comprobada contra `lab-only-SHA256SUMS` → `stop` (también tras un fallo). `--to-stage N` para después de la etapa N (las siguientes se sustituyen, por la costura `TLANIA_FZ_STAGES`, por una parada que no ejecuta nada; `run.status` = `partial (to-stage N)`, no es evidencia). La guarda de VMID de la ruta Proxmox no cambia. |
 | `lab/egress-allow.txt` | constructor | Nombres DNS permitidos; la etapa 9 falla con cualquier otro. |
-| `lab/compare-rc.sh` | cualquier Debian | Compara los `.deb` de la ejecución desde cero con los de la rc de CI: nombres y versiones iguales; cada diferencia de sha256 debe estar explicada en `docs/release/from-zero-rc1.md` (línea `- \`paquete\``). |
+| `lab/compare-rc.sh` | cualquier Debian | Compara los `.deb` de la ejecución desde cero con los de la rc de CI: nombres y versiones iguales; cada diferencia de sha256 debe estar explicada en `docs/release/from-zero-rc2.md` (línea `- \`paquete\``). |
 
 ## Uso
 
@@ -24,9 +24,9 @@ describe los scripts.
 lab/run-from-zero.sh --tag tlania-0.1.0-alpha.3-rc1 --dry-run            # plan, sin red
 printf '%s\n' "$GITHUB_API_KEY" |
   lab/run-from-zero.sh --tag tlania-0.1.0-alpha.3-rc1 --token-stdin --upload-iso
-lab/compare-rc.sh <dir-desde-cero> <dir-rc> docs/release/from-zero-rc1.md
+lab/compare-rc.sh <dir-desde-cero> <dir-rc> docs/release/from-zero-rc2.md
 
-# constructor QEMU local (fase 19, L163)
+# constructor QEMU local
 lab/qemu-builder.sh create --netinst <dl>/debian-13.8.0-amd64-netinst.iso \
   --cd-keyring <clave-cd-debian.gpg>                                    # una vez, ~5 min
 lab/run-from-zero-qemu.sh --tag tlania-0.1.0-alpha.3-rc1 --dry-run      # plan
@@ -41,8 +41,8 @@ repositorio): `builder.qcow2` de 200G disperso con el snapshot `clean`, `clean-v
 (`TLANIA_FZ_QEMU_SMP`, `TLANIA_FZ_QEMU_MEM`). Los resultados van a
 `<home>/from-zero-qemu/<sello>-<tag>/`.
 
-Entradas que debe existir antes de la ejecución real: `lab/rc-commits.tsv` (T19.1: repositorio,
-etiqueta, commit; debe nombrar cada repositorio de `repo/components.list`) y la VM 220 con la etiqueta
+Entradas que debe existir antes de la ejecución real: `lab/rc-commits.tsv` (repositorio,
+etiqueta, commit del candidato de publicación; debe nombrar cada repositorio de `repo/components.list`) y la VM 220 con la etiqueta
 `tlania-test` y el snapshot `clean`, alcanzable con la clave de `lab-guests.env`.
 
 ## Resultados (en `/srv/tlania-from-zero/run` del constructor, copiados a `<home>/from-zero/<sello>-<tag>/`)
@@ -73,6 +73,6 @@ etapa y conserva todo.
 - `run-from-zero.sh` apaga xtrace para todo el script (`bash -x` no muestra el token ni la dirección) y
   sustituye la dirección del invitado por `<guest>` en los errores de ssh.
 - En QEMU, `-cpu host` (KVM): `cpu-levels.txt` refleja la CPU de esta máquina, no la de un
-  servidor del laboratorio. La fila de CPU de hardware real queda como límite conocido (L163).
+  servidor del laboratorio. La fila de CPU de hardware real queda como límite conocido.
 - Las pruebas (`lab/tests/*_test.sh`) usan `curl`/`ssh`/`qm` falsos y no contactan ningún anfitrión;
   `compare_rc_test.sh` necesita `dpkg-deb` y las pruebas del API necesitan `jq`.
