@@ -11,7 +11,7 @@ Archivos complementarios: `docs/legal/SOURCE-DISTRIBUTION-POLICY.md`, `reports/l
 | Aspecto | Evidencia | Hallazgo |
 |---|---|---|
 | Base | `iso/README.md:9-12`, `iso/build-iso.sh` (comentario de cabecera, paso `iso`) | La netinst oficial de Debian 13 se remasteriza con `xorriso -boot_image any replay`. La cadena de arranque, el kernel y el initrd permanecen idénticos byte a byte; solo se reemplazan `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`. La netinst se verifica contra `SHA512SUMS.sign` de Debian con una clave de CD fijada. |
-| Contenido agregado | `iso/build-iso.sh` (función `do_iso()`) | `/tlania/tlania-pool.tar` (binarios de Tlania), `/tlania/debian-pool.tar` (clausura de Debian congelada), llavero de claves, preseed, `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv`, `netinst-packages.tsv`. |
+| Contenido agregado | `iso/build-iso.sh` (función `do_iso()`) | `/tlania/tlania-pool.tar` (binarios de Tlania), `/tlania/debian-pool.tar` (cierre de Debian congelado), llavero de claves, preseed, `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv`, `netinst-packages.tsv`. |
 | Fuentes de paquetes | `iso/lib/iso-build.sh` (funciones `debian_uri()` y `debian_sources()`), `iso/build-iso.sh` (comentario de cabecera, paso `closure`) | Debian `trixie` y `trixie-security`, componentes `main non-free-firmware`, desde snapshot.debian.org en `--snapshot` (deb.debian.org en vivo solo para construcciones de desarrollo). Cualquier origen distinto de `debian`, `debian-security`, `tlania` detiene la construcción. Cada `.deb` se compara con el sha256 del índice firmado (`iso/lib/iso-build.sh:340-360`). Por tanto, los paquetes de Debian no están modificados. |
 | Paquetes de Tlania | `repo/components.list:4-25`, `../tlania-release/debian/control:39-68` | 22 repositorios de código fuente; el metapaquete `tlania` depende de los componentes, además de `unattended-upgrades` y `needrestart`; Recommends `roundcube`, `spamassassin`, `certbot`. |
 | Adiciones en la instalación | `iso/packages/installer-extras.list:12-39`, `installer-alternatives.list` | kernel, cadena GRUB/shim, LVM, sudo, agentes de invitado, `intel-microcode`, `amd64-microcode`; alternativa: `grub-pc`. |
@@ -19,7 +19,7 @@ Archivos complementarios: `docs/legal/SOURCE-DISTRIBUTION-POLICY.md`, `reports/l
 
 ## 2. Inventario de origen de los paquetes
 
-Las filas por paquete están en `reports/license-audit/iso-packages.csv` (45 filas). La clausura completa de Debian no se puede enumerar sin una construcción, por lo que las filas de Debian se agrupan (paquetes nombrados de `installer-extras.list`, firmware, netinst) y todo lo demás es una fila agregada.
+Las filas por paquete están en `reports/license-audit/iso-packages.csv` (45 filas). El cierre completo de Debian no se puede enumerar sin una construcción, por lo que las filas de Debian se agrupan (paquetes nombrados de `installer-extras.list`, firmware, netinst) y todo lo demás es una fila agregada.
 
 | Origen | Cantidad | Base de la licencia | Disponibilidad del código fuente |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Las filas por paquete están en `reports/license-audit/iso-packages.csv` (45 fil
 | Debian `non-free-firmware` | NOASSERTION; al menos `intel-microcode` y `amd64-microcode`, nombrados en `installer-extras.list:38-39` | Licencias propietarias redistribuibles por paquete | Solo paquetes fuente de Debian; los blobs no tienen código fuente correspondiente |
 | Contenido netinst de Debian (`/firmware`, udebs) | listado en `netinst-packages.tsv` (nombre, versión, arquitectura) | NOASSERTION | Las herramientas de Tlania no lo mapean a paquetes fuente |
 
-Estado de lo no libre: la ISO sí incluye non-free-firmware (las fuentes de apt lo habilitan, el microcódigo se lista de forma explícita y la netinst trae `/firmware`; `iso/packages/installer-extras.list:9-10`). No habilita `contrib` ni `non-free`; `docs/debian/packaging-guide.md:334,417` registra `libttspico-utils` (non-free) solo como `Suggests`, y la clausura se limita a `main` y `non-free-firmware`. No se puede descartar, sin un `packages.tsv` construido, que entren paquetes de `contrib` o `non-free` mediante recomendaciones: NOASSERTION.
+Estado de lo no libre: la ISO sí incluye non-free-firmware (las fuentes de apt lo habilitan, el microcódigo se lista de forma explícita y la netinst trae `/firmware`; `iso/packages/installer-extras.list:9-10`). No habilita `contrib` ni `non-free`; `docs/debian/packaging-guide.md:334,417` registra `libttspico-utils` (non-free) solo como `Suggests`, y el cierre se limita a `main` y `non-free-firmware`. No se puede descartar, sin un `packages.tsv` construido, que entren paquetes de `contrib` o `non-free` mediante recomendaciones: NOASSERTION.
 
 No queda ningún componente de Tlania que no sea redistribuible: `LEGAL.md` (sección «Componentes de terceros eliminados antes de publicar») lista el tema Neon, IRANSans, GSAP, amCharts 4, `jqueryTooltip.js` y FreePlay Music como eliminados o reemplazados (no se volvió a verificar en esta auditoría).
 
@@ -38,7 +38,7 @@ No queda ningún componente de Tlania que no sea redistribuible: `LEGAL.md` (sec
 |---|---|---|---|
 | GPL-2.0 (base de Debian, Asterisk, módulos de Issabel) | muchos | Entregar el código fuente correspondiente con los binarios o una oferta escrita válida (GPLv2 s3); conservar los avisos | Existe una oferta escrita (`LEGAL.md`, sección «Oferta de código fuente»); no hay código fuente en la ISO. Véanse las brechas 1 a 3 de la sección 7 |
 | GPL-3.0 (código de Tlania, parte de Debian) | muchos | s6: código fuente en el medio, u oferta escrita para medios físicos (6b), o acceso equivalente por red (6d) | Igual que arriba; la condición 6(d) (acceso igual de cómodo, indicaciones claras) no se ha probado |
-| LGPL (bibliotecas de la clausura de Debian) | NOASSERTION | Oferta de código fuente, permitir el reenlazado, conservar los avisos | Cubierto solo por la misma oferta escrita |
+| LGPL (bibliotecas del cierre de Debian) | NOASSERTION | Oferta de código fuente, permitir el reenlazado, conservar los avisos | Cubierto solo por la misma oferta escrita |
 | AGPL-3.0 (5 módulos de tlaniaPBX) | `LEGAL.md` (sección «Módulos AGPL y aviso de la sección 13») | Oferta de código fuente por red (s13) | Enlace en el pie de la interfaz de administración (`tlaniaPBX/.../footer_content.php:32`, según `LEGAL.md`); no forma parte de la obligación a nivel de la ISO |
 | CC-BY-SA-3.0 (sonidos de Asterisk, música en espera, voz es-MX) | `tlania-asterisk`, `tlania-sounds-es-mx` | Atribución, enlace a la licencia, compartir igual en las adaptaciones | `debian/copyright` la incluye; los términos de ElevenLabs no están verificados |
 | Permisivas (BSD, MIT, ISC, Expat, TU-Berlin) | componentes de Asterisk, bibliotecas incluidas (*vendored*) | Conservar el texto del aviso en las copias | `THIRD_PARTY.md` + `debian/copyright` por repo |
@@ -53,7 +53,7 @@ No queda ningún componente de Tlania que no sea redistribuible: `LEGAL.md` (sec
 
 ## 5. Archivos de copyright, marca e independencia
 
-- `/usr/share/doc/*/copyright`: ningún `path-exclude`, `dpkg.cfg` ni paso de construcción en `iso/`, `docs/installer` o `lab/` elimina la documentación, por lo que se espera que los archivos de Debian se instalen tal como se entregan. Esta auditoría no lo verificó en un sistema instalado (NOASSERTION hasta que se agregue una verificación de clausura). Los paquetes de Tlania entregan su propio `debian/copyright` (DEP-5), todos con el problema del correo electrónico incorrecto, que ya está registrado.
+- `/usr/share/doc/*/copyright`: ningún `path-exclude`, `dpkg.cfg` ni paso de construcción en `iso/`, `docs/installer` o `lab/` elimina la documentación, por lo que se espera que los archivos de Debian se instalen tal como se entregan. Esta auditoría no lo verificó en un sistema instalado (NOASSERTION hasta que se agregue una verificación de cierre). Los paquetes de Tlania entregan su propio `debian/copyright` (DEP-5), todos con el problema del correo electrónico incorrecto, que ya está registrado.
 - Declaración de independencia: está presente en `NOTICE:8-9` ("Tlania is distributed with packages of Debian 13. Tlania is not Debian and is not endorsed by the Debian project."), en el encabezado del `SOURCES.md` generado (`iso/sources-list.sh`), en `LEGAL.md` y en el mensaje de inicio de sesión `/etc/motd.d/tlania` (tabla de `LEGAL.md`). La redacción solicitada, "an independent distribution based on Debian", no se usa textualmente; la redacción existente es equivalente en sus efectos. Decidir si se alinea la redacción corresponde al titular.
 - Marca de Debian: los menús de arranque llevan solo "Tlania 0.1.0 alpha"; el instalador de Debian muestra la imagen de marca propia de Debian tal como se distribuye. `/etc/os-release` no se modificó. El origen de `dpkg` es `Vendor: Tlania`, `Parent: Debian`.
 - Marca de Asterisk: Sangoma US Inc.; `tlania-asterisk/debian/copyright` lo indica. No se entrega ningún logotipo de Asterisk.
@@ -71,7 +71,7 @@ No queda ningún componente de Tlania que no sea redistribuible: `LEGAL.md` (sec
 | 3 | No hay ISO de código fuente ni paquete `deb-src` para los paquetes de Debian; `deb-src` para Tlania está en `Enabled: no` por defecto | `docs/release/repository.md:251` |
 | 4 | `netinst-packages.tsv` tiene nombre, versión y arquitectura, pero no el paquete fuente; `SOURCES.md` cubre solo `packages.tsv`, por lo que los paquetes de netinst y `/firmware` no tienen mapeo a su código fuente | `iso/lib/iso-build.sh` (funciones `netinst_indexes()` y `netinst_list()`), `iso/build-iso.sh` (función `do_iso()`) |
 | 5 | El non-free-firmware (microcódigo, `/firmware`) se redistribuye sin un inventario de licencias ni un aviso en `LEGAL.md` | `iso/lib/iso-build.sh:131-133`, `iso/packages/installer-extras.list:38-39` |
-| 6 | El SBOM declara todas las licencias como `NOASSERTION`; no se produce un inventario de licencias por paquete de la clausura de Debian | `iso/sbom.sh:74-76` |
+| 6 | El SBOM declara todas las licencias como `NOASSERTION`; no se produce un inventario de licencias por paquete del cierre de Debian | `iso/sbom.sh:74-76` |
 | 7 | La conservación de `/usr/share/doc/*/copyright` se supone, no se prueba | no hay prueba en `iso/tests/` |
 | 8 | `packages.tsv` / `SOURCES.md` / SPDX de una publicación son artefactos construidos que no se guardan en el repositorio; esta auditoría no pudo enumerar paquetes reales | `iso/deb13/packages.tsv` es una prueba exploratoria |
 | 9 | `SOURCES.md` y `LEGAL.md` están solo en español | `LEGAL.md` |

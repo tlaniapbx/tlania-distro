@@ -52,7 +52,7 @@ Contados con `git log --grep 'add Tlania' --numstat` en cada repositorio:
 ## 5. Auditorías de Debian, de la ISO y de multimedia
 
 - Debian: 33 paquetes auditados de 22 repositorios de código fuente (`debian-packages.csv`); mantenedor `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>` en control y en los cierres de changelog de 22 de 22; 211 apariciones de la dirección correcta dentro de `debian/`, ninguna de la forma incorrecta `taniapbx@`. Solo verificación estructural de DEP-5 (lintian y cme no están disponibles sin conexión). Los hallazgos sobre el empaquetado Debian están en `DEBIAN-LICENSE-COMPLIANCE.md`.
-- ISO: 45 filas (`iso-packages.csv`); para esta auditoría no se construyó ninguna ISO, por lo que la clausura de Debian es NOASSERTION. Las brechas identificadas están en `ISO-LICENSE-COMPLIANCE.md` (sección 7), principalmente la oferta de código fuente.
+- ISO: 45 filas (`iso-packages.csv`); para esta auditoría no se construyó ninguna ISO, por lo que el cierre de Debian es NOASSERTION. Las brechas identificadas están en `ISO-LICENSE-COMPLIANCE.md` (sección 7), principalmente la oferta de código fuente.
 - Multimedia: 54 filas de inventario (`media-inventory.csv`); los incidentes están en `MEDIA-LICENSE-COMPLIANCE.md`. A ningún archivo multimedia se le asignó una licencia GPL.
 - Terceros: 121 componentes (`third-party-inventory.csv`).
 

@@ -84,7 +84,7 @@ Campos que se recopilan por paquete al construir (filas para los paquetes `non-f
 | paquete fuente y versión | campo `Source:` |
 | licencia(s) según su declaración | `/usr/share/doc/<package>/copyright` dentro del `.deb` (líneas `License:` de DEP-5); copie el texto, no lo parafrasee |
 | términos de redistribución | citados de ese archivo de copyright (por ejemplo, condiciones de redistribución en forma binaria, sin modificación, conservación del aviso); el asesor legal lee el texto citado |
-| archivo de copyright presente y sin modificar (sí/no) | verificación de clausura de la sección 6 |
+| archivo de copyright presente y sin modificar (sí/no) | verificación de cierre de la sección 6 |
 | lista de archivos de firmware | `dpkg-deb -c` del `.deb` (los blobs no tienen código fuente correspondiente; indíquelo) |
 | notas | el microcódigo (`intel-microcode`, `amd64-microcode`) se nombra en `iso/packages/installer-extras.list:38-39`; otros paquetes de firmware: NOASSERTION hasta que exista una construcción |
 
@@ -100,8 +100,8 @@ Resultado: un archivo `/LEGAL/NONFREE-FIRMWARE.txt` (generado), referenciado des
 | 4 | `iso/lib/iso-build.sh`, `packages_rows()` (`:521-537`) y `netinst_list()` (`:547-563`) | emitir las columnas `Source:` y versión de la fuente para los paquetes de netinst (analizar `Source:` en el bloque awk; por defecto, el nombre del paquete) | 4 |
 | 5 | `iso/sources-list.sh` | aceptar las filas de `netinst-packages.tsv` con las columnas nuevas y emitirlas (sección aparte "netinst / firmware") | 4 |
 | 6 | función nueva en `iso/lib/iso-build.sh` (por ejemplo, `source_set()`), invocada desde `do_pool_check`/`do_iso` en `iso/build-iso.sh` | descargar el `.dsc` y los archivos de cada fuente distinta de `packages.tsv` desde la marca de tiempo del snapshot, verificarlos y escribir el manifiesto de la sección 4.1; indicador opcional `--no-source-set` para construcciones de desarrollo | 1, 3 |
-| 7 | función nueva en `iso/lib/iso-build.sh` (por ejemplo, `firmware_inventory()`) | leer `/usr/share/doc/*/copyright` de los `.deb` de la clausura y escribir `/LEGAL/NONFREE-FIRMWARE.txt` según la sección 5 | 5 |
-| 8 | `iso/lib/iso-build.sh`, cerca de `check_closure()` (`:363-391`) | verificación nueva: cada `.deb` de la clausura entrega `usr/share/doc/<pkg>/copyright`; falla nombrando el paquete; además, confirmar que ningún `path-exclude` de `dpkg.cfg` elimina la documentación en el destino instalado (`iso/late/in-target.sh`, `iso/preseed/preseed.cfg`) | 7 |
+| 7 | función nueva en `iso/lib/iso-build.sh` (por ejemplo, `firmware_inventory()`) | leer `/usr/share/doc/*/copyright` de los `.deb` del cierre y escribir `/LEGAL/NONFREE-FIRMWARE.txt` según la sección 5 | 5 |
+| 8 | `iso/lib/iso-build.sh`, cerca de `check_closure()` (`:363-391`) | verificación nueva: cada `.deb` del cierre entrega `usr/share/doc/<pkg>/copyright`; falla nombrando el paquete; además, confirmar que ningún `path-exclude` de `dpkg.cfg` elimina la documentación en el destino instalado (`iso/late/in-target.sh`, `iso/preseed/preseed.cfg`) | 7 |
 | 9 | `iso/sbom.sh` (`:74-76`) | completar `licenseDeclared` y `copyrightText` desde los archivos de copyright solo donde sean legibles por máquina y no ambiguos; en los demás casos, conservar NOASSERTION; `iso/tests/sbom_test.sh` espera la salida actual y tendría que actualizarse | 6 |
 | 10 | `iso/tests/iso_layout_test.sh` (`:58-61`) | agregar `LEGAL/WRITTEN-OFFER.txt` (y cualquier otro archivo nuevo) a la lista de archivos agregados; agregar una verificación de contenido de que la oferta nombre la ISO | 2 |
 | 11 | prueba nueva en `iso/tests/` | fijar el manifiesto del conjunto de código fuente y la verificación de archivos de copyright | 1, 3, 7 |
@@ -118,7 +118,7 @@ Restricciones al hacer estos cambios (para que la ISO siga siendo la que describ
 2. Duración y redacción de la oferta; diferencias entre GPLv2 3(c) y GPLv3 6(b); distribución comercial.
 3. ¿Aplica el acceso equivalente por red (GPLv3 6(d)) a la descarga de la ISO, y qué deben decir las indicaciones?
 4. Términos de redistribución de los paquetes de firmware una vez inventariados (sección 5) y del árbol `/firmware` de la netinst.
-5. Información de reenlazado LGPL para las bibliotecas de la clausura.
+5. Información de reenlazado LGPL para las bibliotecas del cierre.
 6. Idioma: texto en español más inglés, y cuál prevalece.
 7. La redacción de la declaración de independencia respecto de Debian (`NOTICE:8-9`) frente a la declaración propuesta en `TRADEMARK-POLICY-DRAFT.md`.
 8. Aportaciones del titular: dirección de contacto, dirección postal si la hay, lugar y costo de conservación, y quién firma la oferta.

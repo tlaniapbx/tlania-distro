@@ -52,7 +52,7 @@ Contado con `git log --grep 'add Tlania' --numstat` en cada repositorio:
 ## 5. Auditorías de Debian, ISO y medios
 
 - Debian: 33 paquetes auditados (`debian-packages.csv`); el responsable `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>` figura en control y en los pies del changelog de 22 de 22 repositorios; 211 apariciones correctas del correo dentro de `debian/` y ninguna con la forma errónea `taniapbx@`. Solo se hizo revisión estructural de DEP-5 (lintian y cme no están disponibles sin red). Hallazgos F01 a F15 y F18.
-- ISO: 45 filas (`iso-packages.csv`); no se construyó ninguna ISO para esta auditoría, por lo que la clausura de paquetes Debian es NOASSERTION. Brechas G1 a G11, principalmente la oferta de código fuente (G1, G2).
+- ISO: 45 filas (`iso-packages.csv`); no se construyó ninguna ISO para esta auditoría, por lo que el cierre de paquetes Debian es NOASSERTION. Brechas G1 a G11, principalmente la oferta de código fuente (G1, G2).
 - Medios: 54 filas de inventario (`media-inventory.csv`), incidentes MED-01 a MED-14. A ningún medio se le asignó licencia GPL.
 - Componentes de terceros: 121 (`third-party-inventory.csv`).
 

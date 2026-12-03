@@ -28,25 +28,25 @@ Enlazar al sitio web de upstream no satisface por sí solo la GPL/LGPL. Quien di
 | AGPL-3.0 | Los usuarios de red reciben el código fuente (s13) | Enlace en el pie de la interfaz de administración | Aplica solo a los módulos modificados |
 | Excepción de Asterisk | Conservar el texto de la excepción; declaración sobre AMI/AGI/ARI | `tlania-asterisk/debian/copyright` | Revisar el fundamento del enlazado con OpenSSL |
 | CC-BY-SA-3.0 | Atribución, URI de la licencia, compartir igual | `debian/copyright` | Los archivos de créditos de los sonidos no se auditaron |
-| Permisivas | Conservar los avisos | `THIRD_PARTY.md`, `debian/copyright` | Los avisos de la clausura de Debian dependen de los archivos de copyright de Debian (brecha 7) |
+| Permisivas | Conservar los avisos | `THIRD_PARTY.md`, `debian/copyright` | Los avisos del cierre de Debian dependen de los archivos de copyright de Debian (brecha 7) |
 | Firmware no libre | Términos del fabricante | Ninguno registrado | Inventario y avisos (brecha 5) |
 
 ## 4. Política (propuesta, por aprobar por el titular y el asesor legal)
 
 1. Cada publicación de la ISO publica, junto con la ISO y durante al menos tres años después de la última distribución de esa versión: `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`, el SBOM SPDX y el registro de construcción que indica la marca de tiempo del snapshot.
 2. El texto de la oferta escrita se copia en la raíz de la ISO (por ejemplo, `SOURCE-OFFER.txt`) y en `SOURCES.md`, en inglés con el texto en español al lado. Actualmente solo `LEGAL.md` lo tiene.
-3. Para cada publicación se conserva un paquete de código fuente o un espejo de las versiones exactas de Debian de `packages.tsv` (dsc, orig, tarballs de debian, del snapshot fijado), de modo que la oferta no dependa de la disponibilidad de snapshot.debian.org. Esto no existe hoy. Una ISO de código fuente o un archivo `deb-src` de la clausura de Debian es el equivalente habitual.
+3. Para cada publicación se conserva un paquete de código fuente o un espejo de las versiones exactas de Debian de `packages.tsv` (dsc, orig, tarballs de debian, del snapshot fijado), de modo que la oferta no dependa de la disponibilidad de snapshot.debian.org. Esto no existe hoy. Una ISO de código fuente o un archivo `deb-src` del cierre de Debian es el equivalente habitual.
 4. `netinst-packages.tsv` incorpora una columna de paquete fuente para que `SOURCES.md` cubra el contenido de netinst y `/firmware`.
 5. `deb-src` para `tlania-13-testing` y `tlania-13` queda documentado como el canal principal de código fuente de Tlania; se considera habilitarlo por defecto.
 6. Los paquetes de firmware no libre se listan en una sección dedicada de `SOURCES.md`/`LEGAL.md` con las rutas de sus textos de licencia.
-7. Una verificación de clausura comprueba que `/usr/share/doc/<pkg>/copyright` exista para cada paquete instalado y que ningún `path-exclude` de dpkg lo elimine.
+7. Una verificación de cierre comprueba que `/usr/share/doc/<pkg>/copyright` exista para cada paquete instalado y que ningún `path-exclude` de dpkg lo elimine.
 8. Los archivos modificados de Tlania conservan los avisos originales; los tarballs orig de Asterisk permanecen idénticos byte a byte con el SHA-256 fijado.
 
 ## 5. Brechas (resumen; detalles y ruta:línea en la sección 7 de ISO-LICENSE-COMPLIANCE.md)
 
 1. No hay código fuente en la ISO y se depende de sitios de terceros.
 2. La oferta no está en la ISO.
-3. No hay paquete de código fuente ni `deb-src` para la clausura de Debian.
+3. No hay paquete de código fuente ni `deb-src` para el cierre de Debian.
 4. Los paquetes de netinst no tienen mapeo a su código fuente.
 5. El firmware no libre no está inventariado.
 6. Los datos de licencia son NOASSERTION en el SBOM.
