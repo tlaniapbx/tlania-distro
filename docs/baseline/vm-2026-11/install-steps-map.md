@@ -1,6 +1,6 @@
 # Manual install procedure → future owner (T0.3)
 
-Source: `issabelPBX/docs/modernization/install-el10/00..12` and `selinux.md` (2026-11-20). One row per command block; blocks that only show program output or an error message are listed as "output" (no command, no owner needed). Owners: **pkg** (package scriptlet, named), **release** (`tlania-release`, T8.1), **ks** (kickstart `%post` / netinstall, T9.x), **firstboot** (T2.6), **docs** (lab network or verification only, stays in the manual), **gone** (not needed by design).
+Source: `tlaniaPBX/docs/modernization/install-el10/00..12` and `selinux.md` (2026-11-20). One row per command block; blocks that only show program output or an error message are listed as "output" (no command, no owner needed). Owners: **pkg** (package scriptlet, named), **release** (`tlania-release`, T8.1), **ks** (kickstart `%post` / netinstall, T9.x), **firstboot** (T2.6), **docs** (lab network or verification only, stays in the manual), **gone** (not needed by design).
 
 | # | Block (file:line) | What it does | Owner | Task |
 |---|---|---|---|---|
@@ -23,9 +23,9 @@ Source: `issabelPBX/docs/modernization/install-el10/00..12` and `selinux.md` (20
 | 17 | 04-base.md:43 | `systemctl enable --now php-fpm httpd` | pkg framework (`systemctl enable`) + preset | T2.5 |
 | 18 | 04-base.md:51,58 | output: Smarty 500 and AVC | output | — |
 | 19 | 04-base.md:69 | `semanage permissive -a httpd_t/asterisk_t` (debug only) | gone (selinux.md: no permissive domain in the final state) | — |
-| 20 | 05-issabelpbx.md:6 | check asterisk+mariadb active, `dnf install issabelPBX` | ks / meta-package; `install_amp` itself is the `%posttrans`/firstboot step | T2.5 |
-| 21 | 05-issabelpbx.md:14 | output of install_amp | output | — |
-| 22 | 05-issabelpbx.md:31 | verify `/installamp` marker, enabled modules, dialplan | test in T2.5 verify / T9.8 | T2.5 |
+| 20 | 05-tlaniapbx.md:6 | check asterisk+mariadb active, `dnf install issabelPBX` | ks / meta-package; `install_amp` itself is the `%posttrans`/firstboot step | T2.5 |
+| 21 | 05-tlaniapbx.md:14 | output of install_amp | output | — |
+| 22 | 05-tlaniapbx.md:31 | verify `/installamp` marker, enabled modules, dialplan | test in T2.5 verify / T9.8 | T2.5 |
 | 23 | 06-contrasenas.md:15 | generate MariaDB/admin passwords, `issabel-admin-passwords --cli init` | firstboot (interactive or answers file, T2.6) | T2.6 |
 | 24 | 06-contrasenas.md:26 | output | output | — |
 | 25 | 06-contrasenas.md:39 | web login check, password hash check | test (T9.8 install test, T10) | T9.8 |

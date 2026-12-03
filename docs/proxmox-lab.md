@@ -71,10 +71,10 @@ el RPM actual de `tlania-asterisk` está compilado **sin** dahdi (`chan_dahdi`);
 - Recetas (crear VM/CT, subir ISO, snapshot, reversión, ejecución en el invitado, consulta de tareas asíncronas):
   `~/github/proxmox/docs/automation-recipes.md`.
 - Arranque de sesión + salvaguardas: leer primero `~/github/proxmox/CLAUDE.md`;
-  arranque en `docs/integration-claude-code.md` (`source <home>/pve.env`,
+  arranque en `integration-claude-code.md` del mismo repositorio proxmox (`source <home>/pve.env`,
   `pve_api_check`).
 - Trampa de la consulta de tareas asíncronas: pasar el **UPID en bruto** en la URL de tasks (no codificarlo con porcentajes);
-  véase el ejemplo de consulta en `docs/api-access.md`.
+  véase el ejemplo de consulta en `api-access.md` del mismo repositorio proxmox.
 
 ## Reglas duras (las hace cumplir el CLAUDE.md del espacio de trabajo proxmox)
 
