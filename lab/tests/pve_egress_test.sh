@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns in fixtures
-# lab/pve-egress.sh (T19.3 "0 consultas DNS a issabel.*/terceros durante la batería", with a
-# control query) with fake network tools: a copy of the script, of lab/lib/pve.sh, of
-# lab/lib/from-zero-stages.sh (fz_dns_names, fz_egress_check), of the allow list and a stub
-# lab/qemu-iso-stages.sh run in a scratch tree. curl answers per API path; ssh plays the guest:
-# it records each remote command and answers the sniffer start, the ready check, the control
-# queries, the stop and the fetch of the capture (FAKE_CAPTURE). Contacts no host.
+# lab/pve-egress.sh (0 consultas DNS a dominios de terceros durante la batería, con una
+# consulta de control) con herramientas de red falsas: una copia del script, de lab/lib/pve.sh, de
+# lab/lib/from-zero-stages.sh (fz_dns_names, fz_egress_check), de la lista de permitidos y un
+# lab/qemu-iso-stages.sh de relleno se ejecutan en un árbol temporal. curl responde por ruta de API; ssh hace de invitado:
+# registra cada comando remoto y responde el inicio del sniffer, la verificación de listo, las consultas
+# de control, la detención y la descarga de la captura (FAKE_CAPTURE). No contacta a ningún host.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -27,7 +27,7 @@ export FAKE_LOG=$W/calls.log
 PATH=$(fake_bin "$W"):$PATH
 fake_env "$W/pve.env"
 export TLANIA_PVE_ENV=$W/pve.env LAB_POLL_INTERVAL=0 LAB_TUNNEL_SETTLE=0 LAB_SNIFF_READY_TIMEOUT=2
-# a documentation-range guest address, built at run time (no address literal in lab/tests)
+# una dirección de invitado de rango de documentación, construida en tiempo de ejecución (sin direcciones literales en lab/tests)
 FAKE_ADDR=$(printf '%s.%s.%s.%s' 192 0 2 77)
 export FAKE_ADDR
 
@@ -54,7 +54,7 @@ case "$m $p" in
 esac
 printf '%s\n%s' "$body" "${FAKE_CURL_CODE:-200}"
 EOF
-# ssh: the tunnel (-N) stays alive; remote commands are logged by their first word of interest
+# ssh: el túnel (-N) sigue vivo; los comandos remotos se registran por su primera palabra de interés
 cat > "$W/bin/ssh" <<'EOF'
 #!/bin/bash
 case " $* " in
@@ -104,7 +104,7 @@ mkdir -p "$R/media"
 for f in id_ed25519 root.pw admin.pw mariadb.pw known_hosts; do echo "x-$f" > "$R/$f"; done
 echo 'TLANIA_ADMIN_PASSWORD=x' > "$R/media/firstboot.answers"
 
-# capture lines in the sniffer's format (tcpdump -n style: "<time> <proto> <id>+ <TYPE>? <name>.")
+# líneas de captura en el formato del sniffer (estilo tcpdump -n: "<hora> <proto> <id>+ <TYPE>? <name>.")
 q() { printf '1700000000.000001 udp 4242+ %s? %s.\n' "$1" "$2"; }
 PRIV_PTR=$(printf '%s.%s.%s.%s.in-addr.arpa' 9 1 168 192)
 PUB_PTR=$(printf '%s.%s.%s.%s.in-addr.arpa' 8 8 8 8)
@@ -131,7 +131,7 @@ E=$R/egress.txt
 ! grep -Eiq '^[^#]*(issabel|ipwhois|patreon)' "$LAB_TOP/lab/egress-allow-t19.3.txt" 2>/dev/null &&
     ok "the T19.3 allow list names no issabel.* or third party" || bad "the T19.3 allow list names no issabel.* or third party"
 
-# --- the VMID guard and the usage checks: refused before any call ------------------------------
+# --- la protección de VMID y las verificaciones de uso: se rechaza antes de cualquier llamada ------------------------------
 for v in 199 250 100 9000 020 abc ''; do
     reset
     egress "$v" --run-dir "$R"; rc=$?
@@ -152,7 +152,7 @@ echo old > "$E"
 egress 204 --run-dir "$R"; rc=$?
 [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ "$(cat "$E")" = old ] && ok "an existing egress.txt is never overwritten" || bad "an existing egress.txt is never overwritten (rc $rc)"
 
-# --- clean capture: PASS ----------------------------------------------------------------------
+# --- captura limpia: PASS ----------------------------------------------------------------------
 reset
 clean_capture > "$FAKE_CAPTURE"
 egress 204 --run-dir "$R"; rc=$?
@@ -192,7 +192,7 @@ tp=$(cat "$FAKE_TUNNEL_PID" 2>/dev/null)
 grep -q "$FAKE_ADDR" "$W/out" "$E" && bad "guest address never printed" || ok "guest address never printed"
 grep -q 'FAKE-SECRET-VALUE\|pve.invalid' "$W/out" "$E" && bad "no secret or host printed" || ok "no secret or host printed"
 
-# --- issabel.* and third parties: FAIL --------------------------------------------------------
+# --- nombres de terceros: FAIL --------------------------------------------------------
 reset
 { clean_capture; q A news.issabel.org; q AAAA ipwhois.app; q PTR "$PUB_PTR"; q TYPE65 www.patreon.com; } > "$FAKE_CAPTURE"
 egress 204 --run-dir "$R"; rc=$?
@@ -202,21 +202,21 @@ grep -qx 'name news.issabel.org OUTSIDE' "$E" && grep -qx 'name ipwhois.app OUTS
 grep -qx "name $PUB_PTR OUTSIDE" "$E" && ok "a public reverse lookup is OUTSIDE" || bad "public reverse lookup OUTSIDE"
 grep -qx 'outside 4' "$E" && ok "outside 4" || bad "outside 4 ($(grep '^outside' "$E"))"
 
-# --- the control query missing: the capture is not proven -------------------------------------
+# --- falta la consulta de control: la captura no está comprobada -------------------------------------
 reset
 clean_capture | grep -v 'end.tlania-egress-control' > "$FAKE_CAPTURE"
 egress 204 --run-dir "$R"; rc=$?
 [ "$rc" = 1 ] && [ "$(tail -1 "$E")" = 'result FAIL' ] && grep -qx 'control end.tlania-egress-control.invalid missing' "$E" &&
     ok "a missing control query fails the run" || bad "missing control query fails (rc $rc: $(grep '^control\|^result' "$E" 2>&1))"
 
-# --- an empty capture (no query at all, not even the controls): FAIL, never a silent exit -----
+# --- una captura vacía (ninguna consulta, ni siquiera las de control): FAIL, nunca una salida silenciosa -----
 reset
 echo '# ready' > "$FAKE_CAPTURE"
 egress 204 --run-dir "$R"; rc=$?
 [ "$rc" = 1 ] && [ "$(tail -1 "$E" 2>/dev/null)" = 'result FAIL' ] && grep -qx 'queries 0' "$E" &&
     grep -qx 'control start.tlania-egress-control.invalid missing' "$E" && ok "empty capture: result FAIL, queries 0" || bad "empty capture (rc $rc: $(cat "$E" 2>&1))"
 
-# --- the sniffer never ready: RED before the battery, VM stopped -------------------------------
+# --- el sniffer nunca está listo: RED antes de la batería, VM detenida -------------------------------
 reset
 clean_capture > "$FAKE_CAPTURE"
 FAKE_NOT_READY=1 egress 204 --run-dir "$R"; rc=$?
@@ -226,14 +226,14 @@ grep -q '^stages' "$FAKE_LOG" && bad "sniffer not ready: no battery" || ok "snif
 grep -qx 'pve_ssh qm stop 204' "$FAKE_LOG" && ok "sniffer not ready: VM stopped" || bad "sniffer not ready: VM stopped"
 grep -qx 'vmid 204' "$E" && grep -qx 'snapshot installed' "$E" && ok "a failed run still names VMID and snapshot" || bad "failed run names VMID and snapshot"
 
-# --- a red battery with a clean capture: egress PASS recorded, exit 1 -------------------------
+# --- una batería en rojo con una captura limpia: egress PASS registrado, exit 1 -------------------------
 reset
 FAKE_STAGES_RC=1 egress 204 --run-dir "$R"; rc=$?
 [ "$rc" = 1 ] && grep -qx 'battery RED' "$E" && [ "$(tail -1 "$E")" = 'result PASS' ] &&
     ok "red battery: egress result still PASS, battery RED, exit 1" || bad "red battery (rc $rc: $(cat "$E" 2>&1))"
 grep -qx 'guest fetch' "$FAKE_LOG" && ok "red battery: capture still fetched" || bad "red battery: capture still fetched"
 
-# --- the guest program: parses DNS queries from raw frames (IPv4/IPv6, UDP/TCP) ----------------
+# --- el programa del invitado: extrae consultas DNS de tramas crudas (IPv4/IPv6, UDP/TCP) ----------------
 bash "$W/lab/pve-egress.sh" --print-sniffer > "$W/sniff.py"
 python3 - "$W/sniff.py" > "$W/frames.hex" <<'EOF'
 import struct, sys
@@ -265,7 +265,7 @@ grep -Eq ' TYPE65534\? x\.example\.$' "$W/parsed.txt" && ok "unknown query type 
 ! grep -q 'reply.example\|other.example' "$W/parsed.txt" && ok "answers and other ports ignored" || bad "answers and other ports ignored"
 [ "$(wc -l < "$W/parsed.txt")" = 4 ] && ok "one line per query, junk frame ignored" || bad "one line per query ($(wc -l < "$W/parsed.txt"))"
 
-# --- --tests-ref / TLANIA_TESTS_REF: passed to the stages, recorded in egress.txt --------------
+# --- --tests-ref / TLANIA_TESTS_REF: se pasa a las etapas, se registra en egress.txt --------------
 TREF=tlania-0.1.0-alpha.3-rc1
 reset
 egress 204 --run-dir "$R"; rc=$?

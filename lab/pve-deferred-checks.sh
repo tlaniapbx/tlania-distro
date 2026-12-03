@@ -44,7 +44,7 @@
 #                de detección está deshabilitado (NAT_IP_DETECTION_URL vacío); ambas tablas sin cambios
 #   geoip        red bloqueada; la página del mapa y su consulta de homecountry cargan, sin script
 #                externo ni referencia a ipwhois
-#   soap         según scenarios/soap.php: ?wsdl tiene urn:tlania:webservices y no issabel, una
+#   soap         según scenarios/soap.php: ?wsdl tiene urn:tlania:webservices y ningún nombre de la plataforma anterior, una
 #                llamada sin autenticar se rechaza, una llamada autenticada de una operación desconocida
 #                recibe un fault de SOAP; luego una operación real de solo lectura, voicemail listVoicemail
 #                (startdate/enddate, autenticada como admin), responde listVoicemail_Response con

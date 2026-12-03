@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# iso/lib/battery-web.sh logs in again when the admin guard answers an expired session with an
-# empty "302 Location: /index.php" (FX-107), and does not on a save's 302 to config.php.
+# iso/lib/battery-web.sh vuelve a iniciar sesión cuando la guardia de admin responde a una sesión vencida con un
+# "302 Location: /index.php" vacío, y no lo hace con el 302 a config.php de un guardado.
 d=$(cd "$(dirname "$0")/../.." && pwd); P=0 F=0
 ok() { echo "ok   - $*"; P=$((P + 1)); }; bad() { echo "FAIL - $*"; F=$((F + 1)); }
-run() { # FIRST_ANSWER: what the first admin request returns; prints "code logins"
+run() { # FIRST_ANSWER: lo que devuelve la primera solicitud de admin; imprime "code logins"
     local t; t=$(mktemp -d); mkdir "$t/bin"
     cat > "$t/bin/curl" <<'F'
 #!/bin/bash

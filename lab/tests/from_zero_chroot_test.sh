@@ -4,23 +4,23 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; fake scripts expand at run time
-# The chroots of from-zero stages 6 (repo) and 7 (seam) of lab/lib/from-zero-stages.sh.
-# Found by the stage 6-7 rehearsal: apt in the seam chroot printed "E: Can not write log (Is
-# /dev/pts mounted?)" and stage 7 passed anyway, and the tlania-module-sync output of the chroot
-# install ("deferred", "reported problems") was never checked. Here:
-#   - both chroots get /proc, /sys, /dev/pts and /run before apt runs, and lose every mount
-#     below them on success and on failure;
-#   - stage 7 fails on an apt "E:" line and on a failing apt-get (tee no longer hides it);
-#   - stage 7 passes only when the module pass left exactly FZ_SEAM_QUEUED pending, as queued
-#     SQL, with their <pkg>.queued records and the first-boot unit that applies them.
-# Found by the next rehearsal: stage 7 installed without the package answers the ISO gives
-# (iso/preseed/debconf-product.cfg, preseed/include), so dbconfig-common tried roundcube's
-# database ("ERROR 2002", "noninteractive fail") where the ISO install never does. Here:
-#   - stage 7 loads that very file with debconf-set-selections in the chroot before
-#     apt-get install, and fails when the file is missing or debconf-set-selections fails;
-#   - stage 7 fails on a dbconfig-common "noninteractive fail" or an "ERROR 2002" in the log.
-# debootstrap, chroot, mount and umount are fakes (the mount table is a file, FZ_PROC_MOUNTS);
-# no network, no root.
+# Los chroots de las etapas 6 (repo) y 7 (seam) de from-zero en lab/lib/from-zero-stages.sh.
+# Se encontró al ensayar las etapas 6-7: apt en el chroot seam imprimía "E: Can not write log (Is
+# /dev/pts mounted?)" y la etapa 7 pasaba de todos modos, y nunca se verificaba la salida de tlania-module-sync
+# de la instalación en el chroot ("deferred", "reported problems"). Aquí:
+#   - ambos chroots reciben /proc, /sys, /dev/pts y /run antes de que apt se ejecute, y pierden todo montaje
+#     bajo ellos tanto al éxito como al fallo;
+#   - la etapa 7 falla ante una línea "E:" de apt y ante un apt-get fallido (tee ya no lo oculta);
+#   - la etapa 7 pasa solo cuando la pasada de módulos dejó exactamente FZ_SEAM_QUEUED pendientes, como
+#     SQL en cola, con sus registros <pkg>.queued y la unidad de primer arranque que los aplica.
+# Se encontró en el ensayo siguiente: la etapa 7 instalaba sin las respuestas de paquetes que da la ISO
+# (iso/preseed/debconf-product.cfg, preseed/include), así que dbconfig-common intentaba la base
+# de datos de roundcube ("ERROR 2002", "noninteractive fail") donde la instalación de la ISO nunca lo hace. Aquí:
+#   - la etapa 7 carga ese mismo archivo con debconf-set-selections en el chroot antes de
+#     apt-get install, y falla cuando falta el archivo o debconf-set-selections falla;
+#   - la etapa 7 falla ante un "noninteractive fail" de dbconfig-common o un "ERROR 2002" en el registro.
+# debootstrap, chroot, mount y umount son falsos (la tabla de montajes es un archivo, FZ_PROC_MOUNTS);
+# sin red, sin root.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -45,7 +45,7 @@ cat > "$W/bin/debootstrap" <<'EOF'
 t=$3
 mkdir -p "$t/etc/apt/sources.list.d" "$t/usr/sbin" "$t/proc" "$t/sys" "$t/dev" "$t/run" && touch "$t/etc/apt/sources.list"
 EOF
-# mount [-t TYPE] [-o OPTS] [--bind] SRC TARGET: one /proc/mounts line (a remount adds none)
+# mount [-t TYPE] [-o OPTS] [--bind] SRC TARGET: una línea de /proc/mounts (un remontaje no agrega ninguna)
 cat > "$W/bin/mount" <<'EOF'
 #!/bin/bash
 type=none opts=rw bind=0
@@ -62,10 +62,10 @@ cat > "$W/bin/umount" <<'EOF'
 [ "$1" = -l ] && shift
 awk -v t="$1" '$2 != t' "$FZ_PROC_MOUNTS" > "$FZ_PROC_MOUNTS.new" && mv "$FZ_PROC_MOUNTS.new" "$FZ_PROC_MOUNTS"
 EOF
-# chroot DIR CMD...: records the mounts below DIR when apt runs; the module pass of the install
-# leaves the <pkg>.queued records of FAKE_QUEUED and the first-boot unit (unless FAKE_NO_UNIT);
-# debconf-set-selections keeps its stdin in W/debconf.in (exit FAKE_DSS_RC); W/order.log
-# lists the debconf-set-selections and apt-get install calls in order
+# chroot DIR CMD...: registra los montajes bajo DIR cuando se ejecuta apt; la pasada de módulos de la instalación
+# deja los registros <pkg>.queued de FAKE_QUEUED y la unidad de primer arranque (salvo FAKE_NO_UNIT);
+# debconf-set-selections conserva su stdin en W/debconf.in (exit FAKE_DSS_RC); W/order.log
+# lista en orden las llamadas a debconf-set-selections y apt-get install
 cat > "$W/bin/chroot" <<'EOF'
 #!/bin/bash
 c=$1; shift
@@ -117,7 +117,7 @@ run_stage() {
     (set -e; "fz_stage_$1") > "$W/$1.$n.log" 2>&1
 }
 left() { awk -v d="$FZ_WORK/" 'index($2, d) == 1' "$FZ_PROC_MOUNTS"; }
-# the API file systems apt and the maintainer scripts expect, on every apt-get call of the stage
+# los sistemas de archivos de API que esperan apt y los scripts de mantenedor, en cada llamada a apt-get de la etapa
 api_ok() {
     local m want
     [ -s "$W/apt-mounts.log" ] || return 1
@@ -136,7 +136,7 @@ for stage in repo seam; do
     [ -z "$(left)" ] && ok "stage $stage: nothing stays mounted below the work tree" || bad "stage $stage left: $(left | tr '\n' ';')"
 done
 
-# stage 7: the ISO's package answers, loaded before the install, from the one file
+# etapa 7: las respuestas de paquetes de la ISO, cargadas antes de la instalación, desde el único archivo
 [ "$(tr '\n' ' ' < "$W/order.log")" = "debconf-set-selections apt-get-install " ] &&
     ok "stage seam runs debconf-set-selections in the chroot before apt-get install" ||
     bad "seam calls: $(tr '\n' ' ' < "$W/order.log")"
@@ -154,7 +154,7 @@ mv "$W/dp.cfg" "$FZ_DISTRO/iso/preseed/debconf-product.cfg"
     ok "stage seam fails, before installing, without iso/preseed/debconf-product.cfg" ||
     bad "seam without debconf-product.cfg: rc=$rc $(tail -3 "$W/seam.$n.log")"
 [ -z "$(left)" ] && ok "a failed debconf seeding leaves nothing mounted" || bad "failed seeding left: $(left | tr '\n' ';')"
-# dbconfig-common trying a database the ISO install never makes
+# dbconfig-common intentando una base de datos que la instalación de la ISO nunca crea
 FAKE_INSTALL_OUT='ERROR 2002 (HY000): Can'"'"'t connect to local server through socket '"'"'/run/mysqld/mysqld.sock'"'"' (2)
 ' run_stage seam; rc=$?
 [ "$rc" -ne 0 ] && grep -q 'dbconfig' "$W/seam.$n.log" &&
@@ -164,7 +164,7 @@ FAKE_INSTALL_OUT='dbconfig-common: roundcube configure: noninteractive fail.
 [ "$rc" -ne 0 ] && grep -q 'noninteractive fail' "$W/seam.$n.log" &&
     ok "stage seam fails on a dbconfig-common noninteractive fail" || bad "seam with noninteractive fail: rc=$rc $(tail -3 "$W/seam.$n.log")"
 
-# stage 7: an apt E: line fails the stage even when apt-get exits 0, and the mounts go
+# etapa 7: una línea E: de apt hace fallar la etapa incluso cuando apt-get sale con 0, y los montajes se van
 FAKE_INSTALL_OUT='E: Can not write log (Is /dev/pts mounted?) - posix_openpt (19: No such device)
 ' run_stage seam; rc=$?
 [ "$rc" -ne 0 ] && grep -q 'E: Can not write log' "$W/seam.$n.log" && grep -q 'apt reported errors' "$W/seam.$n.log" &&
@@ -177,7 +177,7 @@ FAKE_INSTALL_RC=100 run_stage seam; rc=$?
     bad "seam with apt-get rc 100: rc=$rc $(tail -3 "$W/seam.$n.log")"
 [ -z "$(left)" ] && ok "a failed apt-get leaves nothing mounted" || bad "failed apt-get left: $(left | tr '\n' ';')"
 
-# stage 7: the module pass of the chroot install
+# etapa 7: la pasada de módulos de la instalación en el chroot
 FAKE_CHECK_OUT='pending: tlania-endpointconfig2 (queued SQL)
 pending: tlania-pbx (queued SQL)
 pending: tlania-agenda (install, package not configured)
@@ -204,7 +204,7 @@ FAKE_NO_UNIT=1 run_stage seam; rc=$?
     ok "stage seam fails when no first-boot unit applies the queued SQL" || bad "no unit: rc=$rc $(tail -3 "$W/seam.$n.log")"
 [ -z "$(left)" ] && ok "the failed module checks leave nothing mounted" || bad "module checks left: $(left | tr '\n' ';')"
 
-# the mount helper itself
+# el propio auxiliar de montaje
 c=$FZ_WORK/chroot-api
 mkdir -p "$c/proc" "$c/sys" "$c/dev" "$c/run"
 fz_chroot_api_mount "$c" > "$W/api.log" 2>&1 && ok "fz_chroot_api_mount mounts" || bad "fz_chroot_api_mount: $(cat "$W/api.log")"

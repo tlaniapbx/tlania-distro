@@ -1,10 +1,10 @@
 #!/bin/bash
 # shellcheck disable=SC2015  # pass/ko always return 0
-# Test of tools/legal/coherence.py: builds a tiny workspace (tlania-distro with
-# docs/baseline/licenses.md and two fake repositories with debian/copyright, NOTICE and
-# THIRD_PARTY.md), checks that the clean fixture has 0 discrepancies, then plants three
-# errors and checks that each one is reported.
-# Usage: tools/legal/coherence_test.sh
+# Prueba de tools/legal/coherence.py: construye un espacio de trabajo diminuto (tlania-distro con
+# docs/baseline/licenses.md y dos repositorios falsos con debian/copyright, NOTICE y
+# THIRD_PARTY.md), verifica que el fixture limpio tenga 0 discrepancias, luego introduce tres
+# errores y verifica que se reporte cada uno.
+# Uso: tools/legal/coherence_test.sh
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 script="$here/coherence.py"
@@ -95,16 +95,16 @@ else
     ko "clean fixture: rc=$rc, output: $out"
 fi
 
-# Planted error 1: tlania-a drops the Files stanza of its vendored MIT file.
+# Error introducido 1: tlania-a elimina el stanza Files de su archivo MIT incluido.
 python3 - "$a/debian/copyright" <<'EOF'
 import sys
 p = sys.argv[1]; s = open(p).read()
 s = s.replace('Files: js/lib.min.js\nCopyright: 2020 Lib Author\nLicense: Expat\n\n', '')
 open(p, 'w').write(s)
 EOF
-# Planted error 2: tlania-b NOTICE loses the D23 sentence.
+# Error introducido 2: el NOTICE de tlania-b pierde la oración legal acordada.
 printf 'tlania-b\n\nLicense: GPL-2.0-only\n' > "$b/NOTICE"
-# Planted error 3: tlania-b debian/copyright names a path that does not exist.
+# Error introducido 3: el debian/copyright de tlania-b nombra una ruta que no existe.
 printf '\nFiles: gone/*\nCopyright: 2020 Someone\nLicense: GPL-2.0-only\n' >> "$b/debian/copyright"
 
 out=$(python3 "$script" "$ws" 2>&1); rc=$?

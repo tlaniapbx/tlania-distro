@@ -2,37 +2,37 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# license-audit configuration. Read by config.py (PyYAML when installed, else a built-in subset parser).
+# configuración de license-audit. La lee config.py (PyYAML cuando está instalado, si no un analizador de subconjunto incorporado).
 identity:
   name: Evert Daniel Romero Garrido
   email: tlaniapbx@gmail.com
-  # Git author names/emails that count as "Tlania" commits. The misspelled mailbox is the
-  # historical git identity: it is matched for provenance only and never written to a header.
+  # Nombres/correos de autor de git que cuentan como commits de "Tlania". El buzón mal escrito es la
+  # identidad histórica de git: se compara solo para la procedencia y nunca se escribe en un encabezado.
   git_names: [Evert Daniel Romero Garrido]
   git_emails: [tlaniapbx@gmail.com, taniapbx@gmail.com]
-  # Holder lines matching one of these (case-insensitive regex) are Tlania holders, not third parties.
+  # Las líneas de titular que coinciden con alguno de estos (regex sin distinguir mayúsculas) son titulares de Tlania, no terceros.
   holder_patterns: ['Evert Daniel Romero Garrido', 'tlaniapbx@gmail\.com', 'taniapbx@gmail\.com', '\bTlania\b']
 
-# Only these categories are ever written by --apply (A inherited unmodified, B inherited and modified,
-# C original Tlania, D vendored, E media, F generated, G legal texts, H docs, I data, J debian,
-# K repo metadata, L unknown license or origin, M contradiction).
+# Solo estas categorías se escriben alguna vez con --apply (A heredado sin modificar, B heredado y modificado,
+# C original de Tlania, D código de terceros incluido, E medios, F generado, G textos legales, H documentación, I datos, J debian,
+# K metadatos del repositorio, L licencia u origen desconocido, M contradicción).
 eligible_categories: [B, C]
 
-# License for header-less original Tlania files (category C): "auto" resolves to GPL-3.0-or-later
-# unless the repository holds GPL-2.0-only code (then a documented decision is required), or an SPDX id.
+# Licencia para archivos originales de Tlania sin encabezado (categoría C): "auto" se resuelve a GPL-3.0-or-later
+# salvo que el repositorio contenga código GPL-2.0-only (entonces se requiere una decisión documentada), o un id SPDX.
 original_license: auto
 rename_similarity: 30
 header_scan_lines: 80
 
-# Per repository: trust_history=false means "no header + only Tlania commits" does not prove the file
-# is original (the repository bundles code whose upstream history is not in git).
+# Por repositorio: trust_history=false significa que "sin encabezado + solo commits de Tlania" no demuestra que el archivo
+# sea original (el repositorio agrupa código cuyo historial upstream no está en git).
 repos:
   tlania-asterisk: {trust_history: false}
   tlania-sounds-es-mx: {trust_history: false}
   tlania-release: {trust_history: true}
 
-# Repos that derive from Issabel 5: their modified-file header says "Based on Issabel 5".
-# Not derived: tlania-asterisk, tlania-distro, tlania-release, tlania-sounds-es-mx.
+# Repositorios derivados del proyecto base anterior (versión 5): el encabezado de sus archivos modificados lo indica con una línea de atribución.
+# No derivados: tlania-asterisk, tlania-distro, tlania-release, tlania-sounds-es-mx.
 issabel_derived_repos: [tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers]
 
 vendored_globs:
@@ -59,9 +59,9 @@ docs_extensions: ['.md', '.rst', '.txt', '.adoc']
 media_extensions: ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp', '.svgz', '.wav', '.gsm', '.ulaw', '.alaw', '.sln', '.g722', '.mp3', '.ogg', '.flac', '.mp4', '.woff', '.woff2', '.ttf', '.otf', '.eot', '.pdf', '.zip', '.gz', '.xz', '.bz2', '.tar', '.deb', '.rpm', '.iso', '.mo', '.so', '.a', '.bin', '.psd']
 data_extensions: ['.csv', '.tsv', '.dat', '.db', '.sqlite', '.lock', '.pem', '.crt', '.key']
 
-# Comment syntax overrides by glob (first match wins): a language name from headers.LANGS, or null
-# to force a .license sidecar. Unknown *.conf files default to a sidecar: guessing the comment
-# character of an Asterisk/Apache/nginx file would change behaviour.
+# Sobrescrituras de sintaxis de comentarios por glob (gana la primera coincidencia): un nombre de lenguaje de headers.LANGS, o null
+# para forzar un sidecar .license. Los archivos *.conf desconocidos usan un sidecar por omisión: adivinar el carácter
+# de comentario de un archivo de Asterisk/Apache/nginx cambiaría el comportamiento.
 language_globs:
   '**/asterisk/**/*.conf': asterisk
   '**/etc/asterisk/*.conf': asterisk
@@ -69,8 +69,8 @@ language_globs:
   '**/apache2/**/*.conf': apache
   '**/httpd/**/*.conf': apache
 
-# Per repository path globs whose header and license evidence contradict each other (category M).
+# Globs de rutas por repositorio cuyo encabezado y evidencia de licencia se contradicen entre sí (categoría M).
 contradiction_globs: {}
 
-# License id used ONLY for files unlocked through --decisions (S20) in repos holding GPL-2.0-only code.
+# Id de licencia usado SOLO para archivos desbloqueados mediante --decisions en repositorios con código GPL-2.0-only.
 decided_original_license: GPL-2.0-or-later

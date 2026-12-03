@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad always return 0
-# The chroots of from-zero stages 6 (repo) and 7 (seam) resolve against the Debian closure the
-# ISO ships (FX-95): debootstrap and the chroot's apt sources read snapshot.debian.org at the
-# rc's TLANIA_DEBIAN_SNAPSHOT (iso/lib/iso-build.sh, the single source of the stamp), trixie and
-# trixie-security exactly as debian_sources writes them for build-iso.sh, never the live
-# deb.debian.org. debootstrap is a fake that records its arguments; no network, no root.
+# Los chroots de las etapas 6 (repo) y 7 (punto de sustitución) de from-zero se resuelven contra el cierre de Debian que
+# incluye la ISO: debootstrap y las fuentes apt del chroot leen snapshot.debian.org en el
+# TLANIA_DEBIAN_SNAPSHOT de la rc (iso/lib/iso-build.sh, la fuente única de la marca), trixie y
+# trixie-security exactamente como los escribe debian_sources para build-iso.sh, nunca el
+# deb.debian.org en vivo. debootstrap es un falso que registra sus argumentos; sin red, sin root.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -19,10 +19,10 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 export FZ_WORK=$W/work FZ_DISTRO=$W/distro
 mkdir -p "$FZ_WORK" "$FZ_DISTRO/iso/lib" "$W/bin"
-# the real library: its stamp and its debian_sources are what the chroot must carry
+# la biblioteca real: su marca y su debian_sources son lo que el chroot debe llevar
 cp "$LAB_TOP/iso/lib/iso-build.sh" "$FZ_DISTRO/iso/lib/iso-build.sh"
 stamp=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$LAB_TOP/iso/lib/iso-build.sh")
-# what debootstrap leaves: a sources.list naming the mirror it was given
+# lo que deja debootstrap: un sources.list que nombra el espejo que se le dio
 cat > "$W/bin/debootstrap" <<EOF
 #!/bin/sh
 printf '%s\n' "\$*" > "$W/debootstrap.args"
@@ -51,7 +51,7 @@ printf '%s\n' "$srcs" | grep -qx "URIs: https://snapshot.debian.org/archive/debi
     ok "no live deb.debian.org or security.debian.org source in the chroot" ||
     bad "live mirror in the chroot: $(printf '%s' "$srcs" | grep 'debian\.org' | grep -v snapshot | tr '\n' '|')"
 
-# a broken pin stops the stage before debootstrap
+# un pin roto detiene la etapa antes de debootstrap
 sed -i 's/^TLANIA_DEBIAN_SNAPSHOT=.*/TLANIA_DEBIAN_SNAPSHOT=latest/' "$FZ_DISTRO/iso/lib/iso-build.sh"
 rm -f "$W/debootstrap.args"
 fz_chroot_new "$FZ_WORK/chroot-y" > "$W/bad.log" 2>&1 && bad "fz_chroot_new refuses a bad snapshot pin" ||

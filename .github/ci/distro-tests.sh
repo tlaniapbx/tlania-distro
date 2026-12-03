@@ -1,31 +1,31 @@
 #!/bin/bash
-# Offline CI of tlania-distro (.github/workflows/distro.yml): runs every test suite that needs
-# no network, no QEMU/KVM, no Docker and no built ISO, then ShellCheck over the shell code.
+# CI sin conexión de tlania-distro (.github/workflows/distro.yml): ejecuta cada suite de pruebas que no necesita
+# red, QEMU/KVM, Docker ni ISO compilada, luego ShellCheck sobre el código shell.
 #
-# Usage, from the root of the repository, in a debian:13 container:
-#   bash .github/ci/distro-tests.sh --install   install the tools below (apt-get), then run
-#   bash .github/ci/distro-tests.sh             run with the tools already present
+# Uso, desde la raíz del repositorio, en un contenedor debian:13:
+#   bash .github/ci/distro-tests.sh --install   instala las herramientas de abajo (apt-get), luego ejecuta
+#   bash .github/ci/distro-tests.sh             ejecuta con las herramientas ya presentes
 #   bash .github/ci/distro-tests.sh --install-only
-# Locally (the network is only needed by --install):
+# En local (la red solo la necesita --install):
 #   docker run --rm -v "$PWD:/w:ro" -w /w debian:13 bash .github/ci/distro-tests.sh --install
 #
 # Suites: iso/tests, tests/install, tests/release, tests/migration, lab/tests, repo/tests
 # (*_test.sh), docker/tests/lifecycle_runner_test.sh, tests/plan_board_test.sh,
 # tools/legal/*_test.sh, netinstall/tests, rename/gate/*_test.sh, rename/tests/test_*.py,
-# tests/lint/*_test.sh (ShellCheck at its default level over lab/ tools/ iso/ repo/ tests/ .github/ci/).
-# Each runs from the repository root with TLANIA_TEST_OFFLINE=1 and a time limit of
-# TLANIA_TEST_TIMEOUT seconds (default 600); a suite over its limit is killed and fails.
-# .github/ci/distro-skip lists the suites that do not run here, one per line with its reason:
-#   <repo-relative path>  # reason
-# An entry without a reason, or naming a file that does not exist, is a failure.
-# A suite that needs a tool of NEEDS below is skipped when the tool is missing, except under
-# GitHub Actions, where that is a failure.
-# Started as root, the script creates the user tlaniaci and runs the suites as that user.
-# ShellCheck (-x -S warning, from the root, so "# shellcheck source=<repo path>" resolves) checks
-# every *.sh and every bash/sh script without extension under lab/ iso/ netinstall/ tests/
+# tests/lint/*_test.sh (ShellCheck con su nivel por omisión sobre lab/ tools/ iso/ repo/ tests/ .github/ci/).
+# Cada una se ejecuta desde la raíz del repositorio con TLANIA_TEST_OFFLINE=1 y un límite de tiempo de
+# TLANIA_TEST_TIMEOUT segundos (por omisión 600); una suite que excede su límite se mata y falla.
+# .github/ci/distro-skip lista las suites que no se ejecutan aquí, una por línea con su motivo:
+#   <ruta relativa al repositorio>  # motivo
+# Una entrada sin motivo, o que nombra un archivo que no existe, es un fallo.
+# Una suite que necesita una herramienta de NEEDS abajo se omite cuando falta la herramienta, salvo bajo
+# GitHub Actions, donde eso es un fallo.
+# Si se inicia como root, el script crea el usuario tlaniaci y ejecuta las suites como ese usuario.
+# ShellCheck (-x -S warning, desde la raíz, de modo que "# shellcheck source=<repo path>" se resuelva) verifica
+# cada *.sh y cada script bash/sh sin extensión bajo lab/ iso/ netinstall/ tests/
 # docker/lifecycle/.
-# The repository may be read-only: logs go to TLANIA_CI_OUT (default: a temporary directory).
-# Output ends with "tests: pass=N fail=M skip=K"; exit status 1 when M > 0.
+# El repositorio puede ser de solo lectura: los registros van a TLANIA_CI_OUT (por omisión: un directorio temporal).
+# La salida termina con "tests: pass=N fail=M skip=K"; estado de salida 1 cuando M > 0.
 set -uo pipefail
 
 PACKAGES="ca-certificates bash coreutils findutils grep sed gawk diffutils file procps util-linux
@@ -33,8 +33,8 @@ PACKAGES="ca-certificates bash coreutils findutils grep sed gawk diffutils file 
  xorriso aptly
  debootstrap debconf apt-utils sqlite3 mariadb-server mariadb-client curl openssh-client git-filter-repo"
 
-# tools a suite needs beyond bash/coreutils: without them the suite is skipped with this reason
-# locally, and fails under GitHub Actions (where --install-only has installed them all)
+# herramientas que una suite necesita además de bash/coreutils: sin ellas la suite se omite con este motivo
+# en local, y falla bajo GitHub Actions (donde --install-only las instaló todas)
 declare -A NEEDS=(
     [tests/release/go_public_test.sh]=jq [tests/release/rewrite_history_test.sh]=git-filter-repo [lab/tests/pve_lib_test.sh]=jq [lab/tests/run_from_zero_test.sh]=jq
     [repo/tests/publish_test.sh]=aptly [repo/tests/rotation_test.sh]=aptly [repo/tests/collect_test.sh]=dh
@@ -58,8 +58,8 @@ esac
 cd "$(dirname "$0")/../.." || exit 2
 top=$(pwd)
 export TLANIA_TEST_OFFLINE=1 DEBIAN_FRONTEND=noninteractive
-# the checkout may belong to another user (a bind mount, the runner's workspace): let git read it
-# without writing any git configuration
+# el checkout puede pertenecer a otro usuario (un bind mount, el workspace del runner): se deja que git lo lea
+# sin escribir ninguna configuración de git
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
 limit=${TLANIA_TEST_TIMEOUT:-600}
 group() { [ -n "${GITHUB_ACTIONS:-}" ] && echo "::group::$*" || echo "== $*"; }
@@ -74,8 +74,8 @@ if [ "$install" -gt 0 ]; then
     [ "$install" = 2 ] && exit 0
 fi
 
-# the suites run as a plain user, like on a developer's machine: several refuse root
-# (tests/migration/t06_to_export.sh) and mariadbd does not start as root
+# las suites se ejecutan como un usuario normal, como en la máquina de un desarrollador: varias rechazan root
+# (tests/migration/t06_to_export.sh) y mariadbd no inicia como root
 ciuser=tlaniaci
 if [ "$(id -u)" = 0 ]; then
     id "$ciuser" > /dev/null 2>&1 || useradd -m -s /bin/bash "$ciuser" ||
@@ -100,7 +100,7 @@ pass=0 fail=0 skip=0
 failed=()
 declare -A skipped=()
 
-# skip list: "<path>  # reason"
+# lista de omisión: "<ruta>  # motivo"
 while IFS= read -r line; do
     case $line in ''|'#'*) continue ;; esac
     path=$(printf '%s\n' "${line%%#*}" | sed 's/[[:space:]]*$//')
@@ -167,7 +167,7 @@ mapfile -t sc < <(find lab iso netinstall tests docker/lifecycle -type f \
     done)
 echo "${#sc[@]} files"
 endgroup
-# warnings and errors only: the code uses "A && B || C" and literal "$" in single quotes on purpose
+# solo advertencias y errores: el código usa "A && B || C" y "$" literal entre comillas simples a propósito
 run "shellcheck (${#sc[@]} files)" shellcheck -x -S warning "${sc[@]}"
 
 [ "$fail" = 0 ] || printf 'failed: %s\n' "${failed[@]}"

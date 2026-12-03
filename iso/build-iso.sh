@@ -24,7 +24,7 @@
 #   --cd-keyring FILE  llavero con la llave de firma de Debian CD (por omisión: tomado del
 #                      paquete debian-keyring, descargado con apt y verificado por este)
 #   --snapshot STAMP   marca de tiempo de snapshot.debian.org (YYYYMMDDTHHMMSSZ, UTC, no futura)
-#                      para la cerradura de paquetes de Debian. Obligatoria en una compilación de versión (sin
+#                      para el cierre de paquetes de Debian. Obligatoria en una compilación de versión (sin
 #                      --lab-key): la versión usa TLANIA_DEBIAN_SNAPSHOT de iso/lib/iso-build.sh,
 #                      la marca que congeló su etiqueta rc. Se registra en build.log, el encabezado de packages.tsv,
 #                      SOURCES.md ("Archivo de Debian") y el SBOM (creationInfo.comment).
@@ -35,7 +35,7 @@
 #   --no-snapshot-dev  SOLO DESARROLLO: una compilación de modo versión desde el deb.debian.org en vivo; la
 #                      ISO no es reproducible y cada registro lo indica. Se rechaza con --snapshot.
 #                      Una compilación de laboratorio (--lab-key) puede omitir --snapshot sin ella.
-#   --install "PKG..." lo que la cerradura debe dejar instalable (por omisión "tlania"); un
+#   --install "PKG..." lo que el cierre debe dejar instalable (por omisión "tlania"); un
 #                      conjunto parcial de componentes usa una lista de los paquetes que existen, registrada en el
 #                      encabezado de packages.tsv
 #   --stage NAME       detenerse tras input | closure | pool | iso (por omisión iso = todo)
@@ -71,7 +71,7 @@
 #          el sha256 de cada archivo se verifica contra el índice firmado; packages.tsv (6 columnas,
 #          iso/sbom.sh); cualquier origen distinto de debian, debian-security, tlania aborta la compilación.
 #  pool    dos publicaciones aptly: Tlania (suite tlania-13-testing, Origin Tlania, todos los
-#          binarios de Tlania) y la cerradura congelada de Debian (suite trixie-tlania-iso, Origin
+#          binarios de Tlania) y el cierre congelada de Debian (suite trixie-tlania-iso, Origin
 #          Tlania-ISO-Debian); Release firmado con SHA-512 (InRelease + Release.gpg); entregado
 #          como archivos tar (un árbol dists/ firmado en el medio rompe apt-cdrom).
 #          Una simulación de apt del safe-upgrade (pkgsel) de la instalación sobre los paquetes de la netinst
@@ -129,7 +129,7 @@ case $stage in input|closure|pool|iso) ;; *) die "--stage must be input, closure
 if [ "$snapshot_override" = 1 ] && { [ -z "$snapshot" ] || [ "$snapshot" = "$TLANIA_DEBIAN_SNAPSHOT" ]; }; then
     die "--snapshot-dev-override needs a --snapshot other than the rc pin TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT"
 fi
-# una compilación de versión congela la cerradura de Debian en un snapshot; el espejo en vivo solo a petición
+# una compilación de versión congela el cierre de Debian en un snapshot; el espejo en vivo solo a petición
 if [ -z "$inner" ] && [ -z "$lab_key" ] && [ -z "$snapshot" ] && [ "$no_snapshot_dev" = 0 ]; then
     die "a release build needs --snapshot STAMP (FX-95: the live mirror is not reproducible; the rc's stamp is TLANIA_DEBIAN_SNAPSHOT=$TLANIA_DEBIAN_SNAPSHOT in iso/lib/iso-build.sh); --no-snapshot-dev builds from the live mirror for development only"
 fi

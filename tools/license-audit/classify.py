@@ -1,12 +1,12 @@
-"""Classification of tracked files into categories A-M and the action each one allows.
+"""Clasificación de los archivos rastreados en categorías A-M y la acción que permite cada una.
 
-A inherited, unmodified by Tlania        B inherited, modified by Tlania (eligible)
-C original Tlania (eligible)             D vendored third-party code
-E media / binary assets                  F generated, minified, lock files
-G license and legal texts                H documentation
-I data, symlinks, submodules, empty      J Debian packaging
-K repository metadata (CI, git files)   L unknown license or origin (never assigned)
-M contradiction between license evidence (never assigned)
+A heredado, sin modificar por Tlania        B heredado, modificado por Tlania (elegible)
+C original de Tlania (elegible)             D código de terceros incluido (vendored)
+E medios / recursos binarios                F generado, minificado, archivos de bloqueo
+G textos de licencia y legales              H documentación
+I datos, enlaces simbólicos, submódulos, vacío    J empaquetado de Debian
+K metadatos del repositorio (CI, archivos de git)   L licencia u origen desconocido (nunca se asigna)
+M contradicción entre las evidencias de licencia (nunca se asigna)
 """
 import os
 import re
@@ -22,7 +22,7 @@ GPL3_COMPATIBLE_BLOCKERS = {"GPL-2.0-only"}
 class RepoContext:
     name: str = ""
     trust_history: bool = True
-    license_files: dict = field(default_factory=dict)   # directory -> license family like "GPL-3.0"
+    license_files: dict = field(default_factory=dict)   # directorio -> familia de licencia como "GPL-3.0"
 
 
 @dataclass
@@ -42,7 +42,7 @@ class FileRecord:
     other_commits: int = 0
     problems: list = field(default_factory=list)
     sha1: str = None
-    decision: str = None      # verdict from --decisions (ORIGINAL | INHERITED | UNCLEAR), when one applied
+    decision: str = None      # veredicto de --decisions (ORIGINAL | INHERITED | UNCLEAR), cuando se aplicó uno
     info: object = field(default=None, repr=False)
     prov: object = field(default=None, repr=False)
 
@@ -58,7 +58,7 @@ class FileRecord:
 
 
 def license_file_family(data):
-    """'GPL-3.0' / 'GPL-2.0' / 'AGPL-3.0' ... of a license file, or None when not a single GNU license."""
+    """'GPL-3.0' / 'GPL-2.0' / 'AGPL-3.0' ... de un archivo de licencia, o None cuando no es una única licencia GNU."""
     t = re.sub(r"\s+", " ", data[:6000].decode("utf-8", "replace"))
     m = re.search(r"GNU (AFFERO |LESSER |LIBRARY )?GENERAL PUBLIC LICENSE Version (\d(?:\.\d)?)", t, re.I)
     if not m:
@@ -73,7 +73,7 @@ def _glob_any(path, pats):
 
 
 def _contradicts(spdx, family):
-    """Header license ``spdx`` cannot be distributed under a module license file of ``family``."""
+    """La licencia de encabezado ``spdx`` no puede distribuirse bajo un archivo de licencia de módulo de la ``family``."""
     m = re.match(r"(A?L?GPL)-(\d\.\d)-(only|or-later)", spdx or "")
     f = re.match(r"(A?L?GPL)-(\d\.\d)", family or "")
     if not m or not f:
@@ -188,7 +188,7 @@ def classify_file(path, data, mode, prov, cfg, ctx):
         rec.eligible = "B" in cfg["eligible_categories"]
         rec.action = "insert-header" if rec.eligible else "none"
         return rec
-    # no header at all: never assign a license to something that may be inherited
+    # sin encabezado alguno: nunca se asigna una licencia a algo que puede ser heredado
     if prov is None:
         rec.category, rec.reason = "L", "provenance-unavailable"
     elif prov.tlania_commits > 0 and prov.other_commits == 0 and ctx.trust_history and prov.added_by_tlania:
@@ -202,7 +202,7 @@ def classify_file(path, data, mode, prov, cfg, ctx):
 
 
 def resolve_original_license(records, setting):
-    """License for header-less original Tlania files; None means a documented decision is required."""
+    """Licencia para archivos originales de Tlania sin encabezado; None significa que se requiere una decisión documentada."""
     if setting and setting != "auto":
         return setting
     seen = {r.license for r in records if r.category in ("A", "B") and r.license}

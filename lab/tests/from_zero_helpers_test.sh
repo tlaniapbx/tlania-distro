@@ -4,10 +4,10 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal $ and backticks in fixtures
-# Helpers of lab/lib/from-zero-stages.sh (T19.1b): Debian 13 check, the TOOLCHAIN list read
-# from lab/bootstrap-builder.sh, lab/rc-commits.tsv parsing, the sources.tsv gate, the build
-# order, DNS names from tcpdump text and the egress allow list, the deb13.sh output check.
-# Pure shell; contacts no host.
+# Auxiliares de lab/lib/from-zero-stages.sh: verificación de Debian 13, la lista TOOLCHAIN leída
+# de lab/bootstrap-builder.sh, el análisis de lab/rc-commits.tsv, la compuerta de sources.tsv, el orden de
+# compilación, nombres DNS a partir de texto de tcpdump y la lista de permitidos de salida, la verificación de la salida de deb13.sh.
+# Shell puro; no contacta a ningún host.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -25,7 +25,7 @@ fz_check_os_release "$W/os13" 2>/dev/null && ok "Debian 13 accepted" || bad "Deb
 fz_check_os_release "$W/os12" 2>/dev/null && bad "Debian 12 refused" || ok "Debian 12 refused"
 fz_check_os_release "$W/osu" 2>/dev/null && bad "other distribution refused" || ok "other distribution refused"
 
-# TOOLCHAIN of the real bootstrap-builder.sh (single source of the package list)
+# TOOLCHAIN del bootstrap-builder.sh real (fuente única de la lista de paquetes)
 list=$(fz_toolchain_list "$LAB_TOP/lab/bootstrap-builder.sh")
 n=$(printf '%s\n' "$list" | grep -c .)
 printf '%s\n' "$list" | grep -qx build-essential && printf '%s\n' "$list" | grep -qx libtonezone-dev &&
@@ -55,14 +55,14 @@ fz_compare_sources "$W/rc.tsv" "$W/src-ok.tsv" 2>/dev/null && ok "sources.tsv eq
 fz_compare_sources "$W/rc.tsv" "$W/src-bad.tsv" 2>/dev/null && bad "a different commit stops the run" || ok "a different commit stops the run"
 fz_compare_sources "$W/rc.tsv" "$W/src-short.tsv" 2>/dev/null && bad "a missing repository stops the run" || ok "a missing repository stops the run"
 
-# build order: asterisk, release, framework, then repo/components.list order; distro never
+# orden de compilación: asterisk, release, framework, luego el orden de repo/components.list; distro nunca
 for r in tlania-pbx tlania-release tlania-system tlania-extra-new; do printf '%s\t%s\t%s\n' "$r" "$T" "$c1" >> "$W/rc.tsv"; done
 printf '# comment\ntlania-framework\ntlania-system\ntlania-pbx\ntlania-asterisk\ntlania-release\n' > "$W/comps"
 got=$(fz_build_order "$W/rc.tsv" "$W/comps" | tr '\n' ' ')
 [ "$got" = "tlania-asterisk tlania-release tlania-framework tlania-system tlania-pbx tlania-extra-new " ] &&
     ok "build order: asterisk, release, framework, components.list, then the rest" || bad "build order: $got"
 
-# DNS names from tcpdump -n -r text (addresses replaced by words: no address literal here)
+# nombres DNS a partir de texto de tcpdump -n -r (direcciones reemplazadas por palabras: sin direcciones literales aquí)
 cat > "$W/dns.txt" <<'EOF'
 10:00:00.1 eth0 Out IP HOST.40000 > RESOLVER.53: 1234+ A? deb.debian.org. (32)
 10:00:00.2 eth0 Out IP HOST.40000 > RESOLVER.53: 1235+ AAAA? deb.debian.org. (32)
@@ -85,9 +85,9 @@ fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-ok" >/dev/null && ok "
 printf 'debian.pool.ntp.org\n' > "$W/names-bare"
 fz_egress_check "$LAB_TOP/lab/egress-allow.txt" "$W/names-bare" >/dev/null && bad "*.x does not match x itself" || ok "*.x does not match x itself"
 
-# T19.8 probe: dns-names.txt (tcpdump text through fz_dns_names) equals the query names tshark
-# re-derives from dns.pcap; a query type fz_dns_names does not list would hide a name from the
-# egress check. tshark is a stub here (FZ_TSHARK); a real tshark also reads a fixture pcap below.
+# sonda: dns-names.txt (texto de tcpdump mediante fz_dns_names) es igual a los nombres de consulta que tshark
+# vuelve a derivar de dns.pcap; un tipo de consulta que fz_dns_names no lista ocultaría un nombre de la
+# verificación de salida. tshark es un sustituto aquí (FZ_TSHARK); un tshark real también lee un pcap de fixture más abajo.
 mkdir -p "$W/tsbin"
 printf '#!/bin/sh\nprintf "tshark %%s\\n" "$*" >> "$FAKE_LOG"\ncat "$FAKE_TSHARK_OUT"\n' > "$W/tsbin/tshark"
 printf '#!/bin/sh\ncat "$FAKE_TCPDUMP_OUT"\n' > "$W/tsbin/tcpdump"
@@ -107,7 +107,7 @@ d=$(FZ_TSHARK=$W/tsbin/tshark fz_dns_cross_check "$W/fake.pcap" "$W/names"); rc=
 [ "$rc" = 1 ] && [ "$d" = "-github.com" ] && ok "fz_dns_cross_check: a name only in dns-names.txt: 1, '-NAME'" || bad "cross-check missing: rc=$rc d='$d'"
 d=$(FZ_TSHARK=$W/no-such-tshark fz_dns_cross_check "$W/fake.pcap" "$W/names"); rc=$?
 [ "$rc" = 2 ] && ok "fz_dns_cross_check without tshark: 2 (not judged)" || bad "cross-check no tshark: rc=$rc d='$d'"
-# stage 9 (fz_stage_report) fails on a difference and keeps it in dns-names-diff.txt
+# la etapa 9 (fz_stage_report) falla ante una diferencia y la conserva en dns-names-diff.txt
 mkdir -p "$W/fzrun"; printf 'x' > "$W/fzrun/dns.pcap"
 printf 'deb.debian.org\nany-only.example.net\n' > "$W/ts.out"
 grep -v evil "$W/dns.txt" > "$W/dns-ok.txt"; export FAKE_TCPDUMP_OUT=$W/dns-ok.txt
@@ -118,7 +118,7 @@ fz_dns_names < "$W/dns-ok.txt" > "$W/ts.out"; rm -f "$W/fzrun/dns-names-diff.txt
 out=$(PATH=$W/tsbin:$PATH FZ_TSHARK=$W/tsbin/tshark FZ_RUN=$W/fzrun FZ_EGRESS_ALLOW=$LAB_TOP/lab/egress-allow.txt fz_stage_report 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q 'dns-names.txt = the query names tshark reads from dns.pcap' <<<"$out" && [ ! -e "$W/fzrun/dns-names-diff.txt" ] &&
     ok "stage 9: dns-names.txt equal to the tshark names: passes, noted" || bad "stage 9 equal: rc=$rc $out"
-# a real tshark on a fixture pcap: one A query, one ANY query (a type fz_dns_names does not list), one answer
+# un tshark real sobre un pcap de fixture: una consulta A, una consulta ANY (un tipo que fz_dns_names no lista), una respuesta
 if command -v tshark >/dev/null && command -v python3 >/dev/null; then
     cat > "$W/mkpcap.py" <<'PYEOF'
 import struct, sys
@@ -143,23 +143,23 @@ else
     echo "skip - tshark or python3 absent: fixture pcap not read"
 fi
 
-# build-iso.sh lab mode (checked in preflight and in stage 8): the release pin stays, the lab-only
-# key of stage 6 signs through --lab-key
+# modo laboratorio de build-iso.sh (verificado en preflight y en la etapa 8): el pin de la versión estable permanece, la llave
+# solo de laboratorio de la etapa 6 firma mediante --lab-key
 printf 'IMAGE=x\nTLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7\n' > "$W/pinned.sh"
 printf 'TLANIA_SUBKEY=F612214267D887A14FCB03FA8FB57350DD0CF4F7\ncase $1 in\n        --lab-key) lab_key=$2 ;;\nesac\n' > "$W/labmode.sh"
 fz_iso_key_ok "$W/pinned.sh" 2>"$W/pin.err" && bad "a build-iso.sh without --lab-key is refused" ||
     { grep -q -- '--lab-key' "$W/pin.err" && ok "a build-iso.sh without --lab-key is refused, naming the option" || bad "no --lab-key message"; }
 fz_iso_key_ok "$W/labmode.sh" && ok "pinned subkey + --lab-key mode: the lab key may sign" || bad "--lab-key mode accepted"
 fz_iso_key_ok "$LAB_TOP/iso/build-iso.sh" && ok "the real iso/build-iso.sh has the lab mode" || bad "the real iso/build-iso.sh has the lab mode"
-# preflight runs the key check before any work (first lines of the stage)
+# preflight ejecuta la verificación de llave antes de cualquier trabajo (primeras líneas de la etapa)
 sed -n '/^fz_stage_preflight()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh" | head -5 | grep -q 'fz_iso_key_ok' &&
     ok "preflight checks the build-iso.sh lab mode before any work" || bad "preflight key check"
-# stage 8 passes the stage 6 public keyring with --lab-key and checks the LAB-ONLY marker
+# la etapa 8 pasa el llavero público de la etapa 6 con --lab-key y verifica la marca LAB-ONLY
 st8=$(sed -n '/^fz_stage_iso()/,/^}/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
 printf '%s\n' "$st8" | grep -q -- '--lab-key "$FZ_RUN/lab-keyring.pgp"' &&
     ok "stage 8 runs build-iso.sh --lab-key with the stage 6 keyring" || bad "stage 8 --lab-key"
 printf '%s\n' "$st8" | grep -q 'LAB-ONLY.txt' && ok "stage 8 checks the LAB-ONLY marker" || bad "stage 8 marker check"
-# FX-95: the rc's Debian snapshot (TLANIA_DEBIAN_SNAPSHOT of iso/lib/iso-build.sh at the rc tag)
+# el snapshot de Debian de la rc (TLANIA_DEBIAN_SNAPSHOT de iso/lib/iso-build.sh en la etiqueta rc)
 printf '# x\nTLANIA_DEBIAN_SNAPSHOT=20261122T000000Z\n' > "$W/snap-ok.sh"
 printf '# x\n' > "$W/snap-none.sh"
 printf 'TLANIA_DEBIAN_SNAPSHOT=20261122\n' > "$W/snap-bad.sh"
@@ -179,7 +179,7 @@ printf '%s\n' "$st8" | grep -q 'snap=$(fz_rc_snapshot "$FZ_DISTRO/iso/lib/iso-bu
 printf '%s\n' "$st8" | grep -q 'lab-only-SHA256SUMS lab-only-SHA256SUMS.asc lab-only-packages.tsv' &&
     printf '%s\n' "$st8" | grep -q 'for f in SHA256SUMS packages.tsv SOURCES.md' &&
     ok "stage 8 expects the lab-only output names and refuses the release ones" || bad "stage 8 lab output names"
-# the uid stage 6 gives the lab key is one build-iso.sh accepts (lab_key_load)
+# el uid que la etapa 6 da a la llave de laboratorio es uno que build-iso.sh acepta (lab_key_load)
 uid=$(sed -nE 's/.*--quick-gen-key "([^"]+)".*/\1/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
 exp=$(sed -nE 's/.*--quick-gen-key "[^"]+" [a-z0-9]+ cert ([0-9]+d).*/\1/p' "$LAB_TOP/lab/lib/from-zero-stages.sh")
 if command -v gpg >/dev/null && [ -n "$uid" ] && [ -n "$exp" ]; then
@@ -200,7 +200,7 @@ else
     bad "stage 6 uid/expiry not found in from-zero-stages.sh (uid '$uid', expiry '$exp') or no gpg"
 fi
 
-# a failing deb13.sh: the full logs of ci-out are kept in the run directory
+# un deb13.sh fallido: los registros completos de ci-out se conservan en el directorio de ejecución
 FZ_SRC=$W/fsrc FZ_RUN=$W/frun FZ_DISTRO=$W/fdistro
 mkdir -p "$FZ_DISTRO/lab" "$FZ_DISTRO/repo" "$FZ_SRC/tlania-x/.github/ci"
 printf 'tlania-x\n' > "$FZ_DISTRO/repo/components.list"
@@ -212,14 +212,14 @@ printf '#!/bin/bash\nmkdir -p ci-out\nfor i in $(seq 1 100); do echo "line $i"; 
     ok "a failed build keeps the full test logs of ci-out in the run directory" ||
     bad "failed build: full test log not kept ($(find "$FZ_RUN/build" -mindepth 1 -printf '%f '))"
 
-# deb13.sh output
+# salida de deb13.sh
 mkdir -p "$W/ci-out"
 touch "$W/ci-out/a_1_all.deb" "$W/ci-out/a_1.dsc" "$W/ci-out/a_1_amd64.buildinfo"
 fz_artifacts_ok "$W/ci-out" 2>/dev/null && bad "missing .changes refused" || ok "missing .changes refused"
 touch "$W/ci-out/a_1_amd64.changes"
 fz_artifacts_ok "$W/ci-out" && ok "deb, dsc, buildinfo, changes accepted" || bad "complete output accepted"
 
-# fz_stage_build builds every repository of the order (a deb13.sh that reads stdin must not eat the list)
+# fz_stage_build compila cada repositorio del orden (un deb13.sh que lee stdin no debe consumir la lista)
 FZ_SRC=$W/src FZ_RUN=$W/run FZ_DISTRO=$W/distro
 mkdir -p "$FZ_DISTRO/lab" "$FZ_DISTRO/repo"
 printf 'tlania-asterisk\ntlania-release\ntlania-framework\n' > "$FZ_DISTRO/repo/components.list"
@@ -231,7 +231,7 @@ for r in tlania-asterisk tlania-release tlania-framework; do
     printf '#!/bin/bash\ncat > /dev/null\nls ../*.deb > /dev/null 2>&1 && { echo "foreign .deb in .."; exit 1; }\ntouch ../%s_1_all.deb ../%s_1_amd64.changes\nmkdir -p ci-out && touch ci-out/x_1_all.deb ci-out/x_1.dsc ci-out/x_1_amd64.buildinfo ci-out/x_1_amd64.changes\n' "$r" "$r" \
         > "$FZ_SRC/$r/.github/ci/deb13.sh"
 done
-# package state stand-ins: each build "installs" its repository's name, the purge removes names
+# sustitutos del estado de paquetes: cada compilación "instala" el nombre de su repositorio, el purge elimina nombres
 : > "$W/installed"
 fz_installed_pkgs() { LC_ALL=C sort "$W/installed"; }
 fz_purge_pkgs() { local p; for p; do printf '%s\n' "$p" >> "$W/purged"; grep -vx "$p" "$W/installed" > "$W/i2"; mv "$W/i2" "$W/installed"; done; }

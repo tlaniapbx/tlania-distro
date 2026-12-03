@@ -158,7 +158,7 @@ fz_iso_key_ok() {
 # fz_rc_snapshot ISO_BUILD_LIB: el snapshot de Debian de la rc, TLANIA_DEBIAN_SNAPSHOT de
 # iso/lib/iso-build.sh (la etiqueta rc lo congela): exactamente una línea YYYYMMDDTHHMMSSZ, impresa.
 # Se verifica en el preflight y la etapa 8 lo pasa como build-iso.sh --snapshot, de modo que la ISO de laboratorio resuelve
-# la misma cerradura de Debian que la compilación de versión de esa rc.
+# la misma cierre de Debian que la compilación de versión de esa rc.
 fz_rc_snapshot() {
     local v
     v=$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' "$1")
@@ -207,7 +207,7 @@ fz_fresh_dir() {
         rm -rf --one-file-system "$d"
     done
 }
-# fz_chroot_new DIR: un chroot trixie minbase limpio que resuelve contra la cerradura de Debian que incluye la ISO:
+# fz_chroot_new DIR: un chroot trixie minbase limpio que resuelve contra el cierre de Debian que incluye la ISO:
 # snapshot.debian.org en el TLANIA_DEBIAN_SNAPSHOT de la rc, con las fuentes apt escritas por
 # debian_sources de iso/lib/iso-build.sh (trixie + trixie-security, como build-iso.sh), nunca el
 # espejo en vivo, de modo que las etapas 6 y 7 instalan las mismas versiones de Debian que la ISO de la etapa 8.
@@ -514,7 +514,7 @@ fz_stage_iso() {
     # build-iso.sh firma con su subllave de versión fijada a menos que --lab-key nombre el llavero de laboratorio
     # (uid "LAB ONLY ... .invalid", 14 días: lab_key_load de iso/lib/iso-build.sh lo verifica)
     fz_iso_key_ok "$FZ_DISTRO/iso/build-iso.sh"
-    # la cerradura de Debian del snapshot de la rc, como la compilación de versión
+    # el cierre de Debian del snapshot de la rc, como la compilación de versión
     snap=$(fz_rc_snapshot "$FZ_DISTRO/iso/lib/iso-build.sh")
     install -d -m 700 "$keys"
     (umask 077 && gpg --batch --armor --pinentry-mode loopback --passphrase-file "$GNUPGHOME/passphrase.txt" \

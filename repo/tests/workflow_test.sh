@@ -3,8 +3,8 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# workflow_test.sh: static hygiene checks of .github/workflows/release.yml (T16.3). No network,
-# no docker: bash, grep and awk only.
+# workflow_test.sh: verificaciones estáticas de higiene de .github/workflows/release.yml. Sin red,
+# sin docker: solo bash, grep y awk.
 #   bash repo/tests/workflow_test.sh [path-to-release.yml]
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -17,8 +17,8 @@ if [ ! -f "$wf" ]; then
     summary; exit 1
 fi
 
-# annotate: "<job>\t<step-number>\t<line>" for every line under jobs: (job = 2-space key,
-# step = each "- " item at 6 spaces); lines before jobs: get job "-"
+# annotate: "<job>\t<número-de-paso>\t<línea>" por cada línea bajo jobs: (job = clave de 2 espacios,
+# paso = cada elemento "- " a 6 espacios); las líneas anteriores a jobs: reciben el job "-"
 ann=$(awk '
     /^jobs:/ {in_jobs = 1; job = "-"; step = 0; next}
     /^[^ #]/ {in_jobs = 0; job = "-"}
@@ -27,7 +27,7 @@ ann=$(awk '
     {printf "%s\t%d\t%s\n", (in_jobs ? job : "-"), step, $0}' "$wf")
 code=$(grep -vE '^\s*#' "$wf")
 
-# 1. every action pinned to a full commit SHA
+# 1. cada acción fijada a un SHA de commit completo
 uses=$(grep -E '^\s*(- )?uses:' "$wf")
 unpinned=$(echo "$uses" | grep -vE 'uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}(\s|$)')
 if [ -n "$uses" ] && [ -z "$unpinned" ]; then ok "every uses: is pinned to a 40-hex commit SHA"
@@ -37,14 +37,14 @@ for a in 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' 'actions/up
     else ok "${a%@*} (if used) uses the SHA reviewed in tlania-release"; fi
 done
 
-# 2. top-level permissions: contents: read
+# 2. permissions de nivel superior: contents: read
 if awk '/^permissions:/ {p = 1; next} p && /^[^ ]/ {p = 0} p && /^  contents: read/ {f = 1} END {exit !f}' "$wf" \
    && ! grep -qE '^permissions:\s*(write-all|read-all)' "$wf"; then ok "top-level permissions: contents: read"
 else bad "top-level permissions: contents: read"; fi
 if ! awk '/^permissions:/ {p = 1; next} p && /^[^ ]/ {p = 0} p && /write/ {f = 1} END {exit !f}' "$wf"; then
     ok "no write scope at top level"; else bad "no write scope at top level"; fi
 
-# 3. triggers: workflow_dispatch only
+# 3. disparadores: solo workflow_dispatch
 trig=$(awk '/^on:/ {o = 1; next} o && /^[^ ]/ {o = 0} o && /^  [a-z_]+:/ {t = $1; sub(":", "", t); print t}' "$wf")
 if [ "$trig" = workflow_dispatch ]; then ok "only trigger is workflow_dispatch"; else bad "only trigger is workflow_dispatch (got: ${trig//$'\n'/ })"; fi
 for t in pull_request pull_request_target push schedule workflow_run; do
@@ -57,7 +57,7 @@ done
 if awk '/^      dry_run:/ {p = 1; next} p && /^      [a-z_]+:/ {p = 0} p && /default: true/ {f = 1} END {exit !f}' "$wf"; then
     ok "dry_run defaults to true"; else bad "dry_run defaults to true"; fi
 
-# 4. secrets: signing secrets only in job publish; every secret in exactly one allowed job
+# 4. secretos: los de firma solo en el job publish; cada secreto en exactamente un job permitido
 sec_lines=$(echo "$ann" | awk -F'\t' '$3 ~ /secrets\./ && $3 !~ /^\s*#/')
 bad_sign=$(echo "$sec_lines" | awk -F'\t' '$3 ~ /TLANIA_SIGNING_/ && $1 != "publish"')
 if echo "$sec_lines" | grep -q TLANIA_SIGNING_KEY && [ -z "$bad_sign" ]; then ok "signing secrets referenced only in job publish"
@@ -72,14 +72,14 @@ else bad "every other secret is used only in its one job"; echo "$other"; fi
 if echo "$ann" | awk -F'\t' '$1 == "-" && $3 ~ /secrets\./ {f = 1} END {exit !f}'; then bad "no secret at workflow level"; else ok "no secret at workflow level"; fi
 if echo "$code" | grep -q 'secrets: inherit'; then bad "no secrets: inherit"; else ok "no secrets: inherit"; fi
 
-# 5. no signature bypass, no shell tracing, no debug logging
+# 5. sin omisión de firma, sin trazado del shell, sin registro de depuración
 if echo "$code" | grep -qE -- '--skip-signing|-skip-signature'; then bad "no --skip-signing / -skip-signature"; else ok "no --skip-signing / -skip-signature"; fi
 if echo "$code" | grep -qE 'set -[a-wyz]*x|set -o xtrace|bash -x|sh -x|ACTIONS_STEP_DEBUG|ACTIONS_RUNNER_DEBUG'; then
     bad "no set -x / xtrace / step debug anywhere"; else ok "no set -x / xtrace / step debug anywhere"; fi
 if echo "$ann" | awk -F'\t' '$1 == "publish" && $3 ~ /set \+x/ {f = 1} END {exit !f}'; then ok "the key import step says set +x"
 else bad "the key import step says set +x"; fi
 
-# 6. key handling in job publish
+# 6. manejo de la llave en el job publish
 pubj=$(echo "$ann" | awk -F'\t' '$1 == "publish" {print $3}')
 # shellcheck disable=SC2016 # literal $TLANIA_SIGNING_KEY as written in the workflow
 if echo "$pubj" | grep -qE 'TLANIA_SIGNING_KEY"? *\| *gpg .*--import|gpg .*--import.*<<< *"\$TLANIA_SIGNING_KEY"'; then
@@ -91,14 +91,14 @@ if echo "$pubj" | grep -q 'check-key.sh'; then ok "job publish runs repo/check-k
 fpr=$(grep -oE 'F612 *2142 *67D8 *87A1 *4FCB *03FA *8FB5 *7350 *DD0C *F4F7' "$top/docs/release/key-rotation.md" | head -1 | tr -d ' ')
 if [ -n "$fpr" ] && echo "$code" | grep -q "SIGNING_SUBKEY: $fpr"; then ok "pinned subkey fingerprint = key-rotation.md ($fpr)"
 else bad "pinned subkey fingerprint = key-rotation.md"; fi
-# cleanup step: same step holds gpgconf --kill all, removes the home, and has if: always()
+# paso de limpieza: el mismo paso contiene gpgconf --kill all, elimina el home y tiene if: always()
 cl=$(echo "$ann" | awk -F'\t' '$1 == "publish" && $3 ~ /gpgconf --kill all/ {print $2; exit}')
 if [ -n "$cl" ] && echo "$ann" | awk -F'\t' -v s="$cl" '$1 == "publish" && $2 == s && $3 ~ /if: always\(\)/ {f = 1} END {exit !f}'; then
     ok "cleanup step (gpgconf --kill all) has if: always()"; else bad "cleanup step (gpgconf --kill all) has if: always()"; fi
 last=$(echo "$ann" | awk -F'\t' '$1 == "publish" {s = $2} END {print s}')
 if [ -n "$cl" ] && [ "$cl" = "$last" ]; then ok "cleanup is the last step of job publish"; else bad "cleanup is the last step of job publish"; fi
 
-# 7. write scope only in job deploy, which never runs on a dry run
+# 7. alcance de escritura solo en el job deploy, que nunca se ejecuta en una ejecución de prueba
 w=$(echo "$ann" | awk -F'\t' '$3 ~ /^\s+contents: write|^\s+pages: write|^\s+id-token: write/ {print $1}' | sort -u)
 if [ -z "$w" ] || [ "$w" = deploy ]; then ok "write permissions appear only in job deploy"; else bad "write permissions appear only in job deploy ($w)"; fi
 if echo "$ann" | awk -F'\t' '$1 == "deploy" && $2 == 0 && $3 ~ /^    if: .*dry_run/ {f = 1} END {exit !f}'; then
@@ -106,28 +106,28 @@ if echo "$ann" | awk -F'\t' '$1 == "deploy" && $2 == 0 && $3 ~ /^    if: .*dry_r
 if echo "$ann" | awk -F'\t' '$1 == "deploy" && $2 == 0 && $3 ~ /environment: release/ {f = 1} END {exit !f}'; then
     ok "job deploy runs in environment release"; else bad "job deploy runs in environment release"; fi
 
-# 8. stable refused while the product is an alpha (D21)
+# 8. se rechaza stable mientras el producto es una alpha
 if echo "$code" | grep -q 'alpha' && echo "$code" | grep -qE 'stable'; then ok "channel stable is refused while the version carries alpha"
 else bad "channel stable is refused while the version carries alpha"; fi
 
-# 9. job verify installs tlania-release through apt: it Depends on ucf, which a clean debian:13
-#    lacks, so "dpkg -i tlania-release_*.deb" leaves it unconfigured (found by the local dry run)
+# 9. el job verify instala tlania-release mediante apt: depende de ucf, que un debian:13 limpio
+#    no tiene, así que "dpkg -i tlania-release_*.deb" lo deja sin configurar (hallado en la ejecución de prueba local)
 verj=$(echo "$ann" | awk -F'\t' '$1 == "verify" {print $3}')
 if echo "$verj" | grep -qE 'dpkg -i [^|;&]*tlania-release'; then bad "job verify does not dpkg -i tlania-release (Depends: ucf)"
 else ok "job verify does not dpkg -i tlania-release (Depends: ucf)"; fi
 if echo "$verj" | grep -qE 'apt-get install [^|;&]*/debs/tlania-release_'; then ok "job verify installs tlania-release with apt-get install ./file"
 else bad "job verify installs tlania-release with apt-get install ./file"; fi
 
-# 10. no lab address
+# 10. sin direcciones de laboratorio
 if grep -qE '172\.16\.|192\.168\.' "$wf"; then bad "no lab address in the workflow"; else ok "no lab address in the workflow"; fi
 
-# --- behaviour of the release steps (FX-37, FX-38, FX-40, FX-42) -------------------------------
-# The run: scripts of the workflow are extracted and executed against stub gh/git commands, so
-# what is checked is the script GitHub runs, not a copy of it.
+# --- comportamiento de los pasos del release ----------------------------------------------------------
+# Los scripts run: del workflow se extraen y se ejecutan contra comandos gh/git de relleno, de modo que
+# lo que se verifica es el script que ejecuta GitHub, no una copia de él.
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 
-# step_script <step name>: the run: | block of that step, indentation removed
+# step_script <nombre del paso>: el bloque run: | de ese paso, sin sangría
 step_script() {
     awk -v n="$1" '
         r { if ($0 ~ /^[ ]*$/) {print ""; next}
@@ -138,7 +138,7 @@ step_script() {
         f && /^ +run: \|/ {r = 1; ind = -1; next}
         /^ *- name: / { s = $0; sub(/^ *- name: /, "", s); if (s == n) f = 1 }' "$wf"
 }
-# wf_env <name>: value of a workflow-level env entry (single-quoted values unquoted)
+# wf_env <name>: valor de una entrada env de nivel de workflow (valores entre comillas simples sin comillas)
 wf_env() {
     awk -v n="$1" '/^env:/ {e = 1; next} e && /^[^ #]/ {e = 0}
         e && $1 == n ":" {v = $0; sub(/^[^:]*: */, "", v); gsub(/^'\''|'\''$/, "", v); print v; exit}' "$wf"
@@ -154,7 +154,7 @@ check "the artifacts token scope names tlania-sounds-es-mx (FX-43)" grep -q 'tla
 n=$(grep -vcE '^\s*(#|$)' "$top/repo/components.list")
 if [ "$n" = 22 ]; then ok "repo/components.list lists 22 repositories"; else bad "repo/components.list lists 22 repositories (got $n)"; fi
 
-# FX-38: tag name pattern
+# patrón del nombre de etiqueta
 if [ -n "$TAG_RE" ]; then ok "workflow env TAG_RE is set"; else bad "workflow env TAG_RE is set"; fi
 for t in v0.1.0-alpha.1 tlania-0.1.0-alpha.1-rc1 v1.2.3 v0.2.0-beta.2-rc3; do
     if [ -n "$TAG_RE" ] && [[ $t =~ $TAG_RE ]]; then ok "TAG_RE accepts release tag $t"; else bad "TAG_RE accepts release tag $t"; fi
@@ -164,7 +164,7 @@ for t in main debian13 HEAD el10-final pre-rename 0123456789abcdef0123456789abcd
     if [ -n "$TAG_RE" ] && ! [[ $t =~ $TAG_RE ]]; then ok "TAG_RE refuses '$t'"; else bad "TAG_RE refuses '$t'"; fi
 done
 
-# FX-38: the inputs step refuses a bad tag and any ref of tlania-distro but main or a release tag
+# el paso inputs rechaza una etiqueta incorrecta y toda ref de tlania-distro que no sea main o una etiqueta de release
 s=$W/inputs.sh
 step_script 'Check inputs and the ref this workflow runs from' > "$s"
 if [ -s "$s" ]; then ok "step 'Check inputs and the ref this workflow runs from' exists"
@@ -181,7 +181,7 @@ refuse "inputs: tag 'main' (a branch) refused" inputs main testing refs/heads/ma
 refuse "inputs: a commit SHA as tag refused" inputs 0123456789abcdef0123456789abcdef01234567 testing refs/heads/main
 refuse "inputs: stable with an alpha tag refused (D21)" inputs v0.1.0-alpha.1 stable refs/heads/main
 
-# FX-38 / FX-37 / FX-40: the network step against stub gh and git
+# el paso de red contra gh y git de relleno
 s=$W/download.sh
 step_script 'Download the deb13 artifacts of the tagged commits' > "$s"
 if [ -s "$s" ]; then ok "step 'Download the deb13 artifacts of the tagged commits' exists"
@@ -245,7 +245,7 @@ chmod +x "$W/stub/gh" "$W/stub/git"
 mkdir -p "$W/ws/tlania-distro/repo"
 printf '# test\ntlania-fx-one\ntlania-fx-two\n' > "$W/ws/tlania-distro/repo/components.list"
 TOKEN=ghp_stubtoken0123456789
-# download <tag> <ls-remote: fail|empty|full> [annotated: yes|no]; leaves $W/rt (RUNNER_TEMP)
+# download <tag> <ls-remote: fail|empty|full> [annotated: yes|no]; deja $W/rt (RUNNER_TEMP)
 download() {
     rm -rf "$W/rt" && mkdir -p "$W/rt" && : > "$W/stub.log"
     (cd "$W/ws" && env -u GIT_CONFIG_COUNT PATH="$W/stub:$PATH" HOME="$W/home" GIT_CONFIG_NOSYSTEM=1 \
@@ -273,7 +273,7 @@ if [ -z "$(ls -A "$W/rt/tree-before" 2>/dev/null)" ] && ! grep -q '^git clone' "
 else bad "download: after a failed ls-remote nothing is cloned"; fi
 check "download: empty published repository (ls-remote exit 0, no output) -> exit 0, decided by the next step" download v0.1.0-alpha.1 empty
 if [ -z "$(ls -A "$W/rt/tree-before" 2>/dev/null)" ]; then ok "download: empty repository leaves tree-before empty"; else bad "download: empty repository leaves tree-before empty"; fi
-# FX-53: the published-site HEAD that collect saw goes to deploy as a job output
+# el HEAD del sitio publicado que vio collect pasa a deploy como salida del job
 check "download: empty repository -> step output site_head is empty (FX-53)" grep -qx 'site_head=' "$W/rt/output"
 if download v0.1.0-alpha.1 full && grep -qx "site_head=$SHA_C" "$W/rt/output"; then ok "download: step output site_head is the HEAD sha of git ls-remote (FX-53)"
 else bad "download: step output site_head is the HEAD sha of git ls-remote (FX-53)"; cat "$W/rt/output" 2>/dev/null; fi
@@ -282,7 +282,7 @@ check "job collect exports site_head from the download step (FX-53)" grep -qE '^
 # shellcheck disable=SC2016
 check "job deploy receives needs.collect.outputs.site_head (FX-53)" grep -qE 'SITE_HEAD: \$\{\{ needs\.collect\.outputs\.site_head \}\}' "$wf"
 
-# FX-37: an empty published tree only with first_release: true
+# un árbol publicado vacío solo con first_release: true
 # shellcheck disable=SC2016 # awk program
 check "input first_release declared" awk '/^    inputs:/ {p = 1; next} p && $1 == "first_release:" {f = 1} END {exit !f}' "$wf"
 if awk '/^      first_release:/ {p = 1; next} p && /^      [a-z_]+:/ {p = 0} p && /default: false/ {f = 1} END {exit !f}' "$wf"; then
@@ -291,7 +291,7 @@ s=$W/first.sh
 step_script 'Check the published tree against first_release' > "$s"
 if [ -s "$s" ]; then ok "step 'Check the published tree against first_release' exists"
 else bad "step 'Check the published tree against first_release' exists"; fi
-first() { # <first_release> <tree-before state: empty|nojekyll|tree|junk>
+first() { # <first_release> <estado del árbol previo: empty|nojekyll|tree|junk>
     rm -rf "$W/rt" && mkdir -p "$W/rt/tree-before"
     case $2 in
         nojekyll) touch "$W/rt/tree-before/.nojekyll" ;;
@@ -307,7 +307,7 @@ refuse "first_release: true on an existing published tree refused" first true tr
 check "existing published tree without first_release accepted" first false tree
 refuse "a published tree without release-manifest.txt refused" first false junk
 
-# FX-39: signing home on /dev/shm, pinned tools
+# home de firma en /dev/shm, herramientas fijadas
 pubj=$(echo "$ann" | awk -F'\t' '$1 == "publish" {print $3}')
 if echo "$pubj" | grep -q 'mktemp -d /tmp/tlania-gnupg'; then bad "GNUPGHOME is not created in /tmp (FX-39)"; else ok "GNUPGHOME is not created in /tmp (FX-39)"; fi
 check "GNUPGHOME (and the passphrase file in it) is created on /dev/shm (FX-39)" grep -q '/dev/shm' <<< "$pubj"
@@ -315,13 +315,13 @@ for p in aptly=1.6.1+ds1-3 gnupg=2.4.7-21+deb13u1 gpg=2.4.7-21+deb13u1+b5 gpg-ag
     check "job publish installs $p (versions of tlania/deb-build:13, FX-39)" grep -qF -- " $p" <<< "$pubj"
 done
 
-# FX-40: deploy pins github.com's host keys and tolerates an unchanged tree
+# deploy fija las llaves de host de github.com y tolera un árbol sin cambios
 depj=$(echo "$ann" | awk -F'\t' '$1 == "deploy" {print $3}')
 if echo "$depj" | grep -q 'accept-new'; then bad "deploy does not use StrictHostKeyChecking=accept-new (FX-40)"; else ok "deploy does not use StrictHostKeyChecking=accept-new (FX-40)"; fi
 check "deploy uses StrictHostKeyChecking=yes" grep -q 'StrictHostKeyChecking=yes' <<< "$depj"
 check "deploy uses its own UserKnownHostsFile" grep -q 'UserKnownHostsFile=' <<< "$depj"
-# GitHub's published SHA256 fingerprints (docs.github.com "GitHub's SSH key fingerprints",
-# api.github.com/meta ssh_key_fingerprints, checked 2026-11-22)
+# Huellas SHA256 publicadas por GitHub (docs.github.com "GitHub's SSH key fingerprints",
+# api.github.com/meta ssh_key_fingerprints, verificadas)
 declare -A GHFP=([ssh-ed25519]=+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU
                  [ecdsa-sha2-nistp256]=p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM
                  [ssh-rsa]=uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s)
@@ -352,10 +352,10 @@ exec "$REAL_GIT" "${a[@]}"
 EOF
 chmod +x "$W/stub/gitd"
 mkdir -p "$W/dstub" && ln -sf "$W/stub/gitd" "$W/dstub/git"
-# site_head: the commit main of the bare site repository is at (empty while it has none)
+# site_head: el commit al que apunta main del repositorio bare del sitio (vacío mientras no tiene ninguno)
 site_head() { "$REAL_GIT" --git-dir="$W/site.git" rev-parse -q --verify refs/heads/main 2>/dev/null || true; }
-# deploy <first_release> <ref> [site HEAD seen by collect, default: the current one]: pushes
-# $W/drt/tree to the bare repository $W/site.git
+# deploy <first_release> <ref> [HEAD del sitio visto por collect, por omisión: el actual]: sube
+# $W/drt/tree al repositorio bare $W/site.git
 deploy() {
     local seen
     if [ $# -ge 3 ]; then seen=$3; else seen=$(site_head); fi
@@ -384,7 +384,7 @@ check "deploy: the unchanged tree is logged as nothing to commit" grep -qi 'noth
 echo two > "$W/drt/tree/debian/b"
 if deploy false refs/tags/v0.1.0-alpha.1 && [ "$(commits)" = 2 ]; then ok "deploy: changed tree -> one more commit"
 else bad "deploy: changed tree -> one more commit"; cat "$W/deploy.out"; fi
-# FX-53: someone pushed to the site between collect and deploy
+# alguien hizo push al sitio entre collect y deploy
 before=$(site_head)
 echo three > "$W/drt/tree/debian/c"
 refuse "deploy: site HEAD differs from the one collect saw -> refused (FX-53)" deploy false refs/heads/main "$SHA_C"

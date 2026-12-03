@@ -3,23 +3,23 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# collect.sh: check the CI artifacts of the Tlania components and gather them into one flat
-# directory for repo/publish.sh (T16.3, T16.5).
+# collect.sh: verifica los artefactos de CI de los componentes de Tlania y los reúne en un único directorio
+# plano para repo/publish.sh.
 #
 #   collect.sh <out-dir> <published-pool-dir> <artifact-dir>...
 #
-# Each <artifact-dir> is the downloaded artifact of one component's deb13 run: the .deb files,
-# the source package (.dsc + its tarballs) and SHA256SUMS (sha256sum format) covering all of them.
-# <published-pool-dir> is debian/pool of the current published tree (may be missing on the first
-# release). Exits non-zero, naming the file, and copies nothing when:
-#   - SHA256SUMS is missing, a listed file is missing or its checksum differs;
-#   - a package file (.deb, .udeb, .dsc, source tarball) is not listed in SHA256SUMS;
-#   - a .dsc names a file that is missing or differs from the checksum in the .dsc;
-#   - a .deb has no .dsc of its source package at the source version in the same artifact;
-#   - the same file name comes from two artifacts;
-#   - a package or source is older than the newest version already in the pool, or has the
-#     version and file name of a published file with other bytes.
-# Files identical to published ones are skipped (already in the pool).
+# Cada <artifact-dir> es el artefacto descargado de la ejecución deb13 de un componente: los archivos .deb,
+# el paquete fuente (.dsc + sus tarballs) y SHA256SUMS (formato sha256sum) que los cubre a todos.
+# <published-pool-dir> es debian/pool del árbol publicado actual (puede faltar en el primer
+# release). Sale con código distinto de cero, nombrando el archivo, y no copia nada cuando:
+#   - falta SHA256SUMS, falta un archivo listado o su checksum difiere;
+#   - un archivo de paquete (.deb, .udeb, .dsc, tarball fuente) no está listado en SHA256SUMS;
+#   - un .dsc nombra un archivo que falta o difiere del checksum en el .dsc;
+#   - un .deb no tiene el .dsc de su paquete fuente en la versión fuente dentro del mismo artefacto;
+#   - el mismo nombre de archivo proviene de dos artefactos;
+#   - un paquete o fuente es más antiguo que la versión más nueva ya en el pool, o tiene la
+#     versión y el nombre de archivo de un archivo publicado con otros bytes.
+# Los archivos idénticos a los publicados se omiten (ya están en el pool).
 set -euo pipefail
 
 die() { echo "collect.sh: $*" >&2; exit 1; }
@@ -33,11 +33,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 is_pkg() { case $1 in *.deb | *.udeb | *.dsc | *.tar.* | *.diff.gz) return 0 ;; esac; return 1; }
 dscf() { awk -v k="$2" 'index($0, k ": ") == 1 {print substr($0, length(k) + 3); exit}' "$1"; }
-dsc_files() { # <dsc>: "sha256 name" per referenced file
+dsc_files() { # <dsc>: "sha256 name" por archivo referenciado
     awk '/^Checksums-Sha256:/ {f = 1; next} /^[^ ]/ {f = 0} f && NF == 3 {print $1, $3}' "$1"
 }
 
-# --- published pool: newest version per binary and per source, checksum per file name -------
+# --- pool publicado: versión más nueva por binario y por fuente, checksum por nombre de archivo -------
 : > "$tmp/pool.ver"
 : > "$tmp/pool.sum"
 if [ -d "$pool" ]; then
@@ -49,7 +49,7 @@ if [ -d "$pool" ]; then
         printf '%s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "${f##*/}" >> "$tmp/pool.sum"
     done < <(find "$pool" -type f -print0)
 fi
-newest() { # <bin|src> <name>: newest version in the pool, empty if none
+newest() { # <bin|src> <name>: versión más nueva en el pool, vacío si no hay
     local best="" v
     while read -r v; do
         if [ -z "$best" ] || dpkg --compare-versions "$v" gt "$best"; then best=$v; fi
@@ -85,7 +85,7 @@ for dir in "$@"; do
         grep -qxF -- "$n" "$tmp/listed" || die "$dir/$n: unexpected file, not listed in SHA256SUMS"
     done
 
-    # source packages: every referenced file present, listed and matching the .dsc
+    # paquetes fuente: cada archivo referenciado presente, listado y coincidente con el .dsc
     : > "$tmp/srcs"
     for f in "$dir"/*.dsc; do
         [ -f "$f" ] || continue
@@ -100,7 +100,7 @@ for dir in "$@"; do
         echo "$src $ver" >> "$tmp/srcs"
     done
 
-    # binaries: each needs its source package at the source version
+    # binarios: cada uno necesita su paquete fuente en la versión fuente
     for f in "$dir"/*.deb "$dir"/*.udeb; do
         [ -f "$f" ] || continue
         pkg=$(dpkg-deb -f "$f" Package) ver=$(dpkg-deb -f "$f" Version) srcf=$(dpkg-deb -f "$f" Source)

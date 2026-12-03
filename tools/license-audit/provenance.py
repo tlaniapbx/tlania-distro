@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Git provenance: who modified each file and when. Read-only (git log only)."""
+"""Procedencia en git: quién modificó cada archivo y cuándo. Solo lectura (únicamente git log)."""
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -17,10 +17,10 @@ class Provenance:
     commits: int = 0
     tlania_commits: int = 0
     other_commits: int = 0
-    first_tlania: str = None   # YYYY-MM-DD of the first commit by the Tlania identity
+    first_tlania: str = None   # AAAA-MM-DD del primer commit hecho con la identidad de Tlania
     last_tlania: str = None
     added_by_tlania: bool = None
-    history: list = field(default_factory=list, repr=False)   # (date, is_tlania)
+    history: list = field(default_factory=list, repr=False)   # (fecha, es_tlania)
 
     def years(self):
         if not self.first_tlania:
@@ -62,9 +62,9 @@ def _summarize(commits, identity):
 
 
 def load_history(repo, identity, similarity=30):
-    """One ``git log`` pass; renames are followed (``-M``) by moving the history to the new path.
+    """Una pasada de ``git log``; se siguen los renombrados (``-M``) trasladando el historial a la nueva ruta.
 
-    Returns {path: Provenance} for paths present at HEAD, or None when the history is unavailable.
+    Devuelve {ruta: Provenance} para las rutas presentes en HEAD, o None cuando el historial no está disponible.
     """
     out = _git(repo, "log", "--topo-order", "--reverse", "--no-merges", "-M%d%%" % similarity,
                "--name-status", "--format=" + FMT)
@@ -93,7 +93,7 @@ def load_history(repo, identity, similarity=30):
 
 
 def follow_history(repo, path, identity):
-    """Per-file history with ``git log --follow`` (reference implementation of the rename chain)."""
+    """Historial por archivo con ``git log --follow`` (implementación de referencia de la cadena de renombrados)."""
     out = _git(repo, "log", "--follow", "--format=" + FMT, "--", path)
     if out is None:
         return None

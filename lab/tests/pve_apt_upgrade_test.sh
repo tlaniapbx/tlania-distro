@@ -4,16 +4,16 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; literal patterns in fixtures
-# lab/pve-apt-upgrade.sh (T19.3 box "apt upgrade desde la suite testing de staging") with fake
-# network tools, in two parts:
-#   A  the lab side: a copy of the script, of lab/lib/pve.sh and a stub lab/qemu-iso-stages.sh
-#      in a scratch tree; curl answers per API path, ssh records its arguments and plays the guest
-#      from a canned output file (the -N tunnel stays alive like ssh -N), python3 -m http.server
-#      is a fake that stays alive. Contacts no host.
-#   B  the guest program (--print-guest) run here against fake apt-get, apt-cache, dpkg-query,
-#      dpkg, systemctl, mariadb, mariadb-dump and sqlite3 and a fixture tree for /etc/apt,
-#      /var/www/db and /etc/asterisk: green on the fixture, and each negative control turns its
-#      check red. Nothing is installed or changed on this machine.
+# lab/pve-apt-upgrade.sh (verificación de apt upgrade desde la suite testing de staging) con
+# herramientas de red falsas, en dos partes:
+#   A  el lado del laboratorio: una copia del script, de lab/lib/pve.sh y un lab/qemu-iso-stages.sh de relleno
+#      en un árbol temporal; curl responde por ruta de API, ssh registra sus argumentos y hace de invitado
+#      desde un archivo de salida predefinido (el túnel -N sigue vivo como ssh -N), python3 -m http.server
+#      es un falso que sigue vivo. No contacta a ningún host.
+#   B  el programa del invitado (--print-guest) ejecutado aquí contra apt-get, apt-cache, dpkg-query,
+#      dpkg, systemctl, mariadb, mariadb-dump y sqlite3 falsos y un árbol de fixtures para /etc/apt,
+#      /var/www/db y /etc/asterisk: verde con el fixture, y cada control negativo pone en rojo su
+#      verificación. No se instala ni se cambia nada en esta máquina.
 set -u
 # shellcheck source=lab/tests/lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -30,14 +30,14 @@ PATH=$(fake_bin "$W"):$PATH
 fake_env "$W/pve.env"
 export TLANIA_PVE_ENV=$W/pve.env LAB_POLL_INTERVAL=0 LAB_TUNNEL_SETTLE=0
 FAKE_ADDR=$(printf '%s.%s.%s.%s' 192 0 2 79)
-# package versions (four numbers, like an address) and loopback ports, built at run time:
-# lab/tests/pve_lib_test.sh refuses any dotted quad in lab/tests
+# versiones de paquete (cuatro números, como una dirección) y puertos de loopback, construidos en tiempo de ejecución:
+# lab/tests/pve_lib_test.sh rechaza cualquier cuarteto con puntos en lab/tests
 OV=$(printf '%s.%s' 5.0.0 48) NV=$(printf '%s.%s' 5.0.0 49) XV=$(printf '%s.%s' 5.0.0 50)
 LO=$(printf '%s.%s.%s.%s' 127 0 0 1)
 export FAKE_ADDR OV NV
 LOQ=${LO//./\\.}
 
-# --- part A: fakes ---------------------------------------------------------------------------
+# --- parte A: falsos ---------------------------------------------------------------------------
 cat > "$W/bin/curl" <<'EOF'
 #!/bin/bash
 m=GET url='' prev=''
@@ -137,13 +137,13 @@ RES=$R/upgrade-206-installed.txt
 
 [ -f "$W/lab/pve-apt-upgrade.sh" ] && ok "lab/pve-apt-upgrade.sh exists" || bad "lab/pve-apt-upgrade.sh exists"
 
-# --- usage and guards --------------------------------------------------------------------------
+# --- uso y protecciones --------------------------------------------------------------------------
 for v in 199 250 abc ''; do
     reset
     upgrade "$v" --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
     [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && ok "VMID '$v' refused before any call" || bad "VMID '$v' refused (rc $rc)"
 done
-guard() { # DESCRIPTION ARGS...: exit 2 and no call
+guard() { # DESCRIPTION ARGS...: sale con 2 y sin llamadas
     local d=$1; shift
     reset; upgrade "$@"; rc=$?
     [ "$rc" = 2 ] && [ ! -s "$FAKE_LOG" ] && [ ! -e "$RES" ] && ok "$d refused before any call" || bad "$d refused (rc $rc: $(cat "$W/out"))"
@@ -162,7 +162,7 @@ reset; touch "$RES"; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"
 reset; upgrade --help; rc=$?
 [ "$rc" = 0 ] && grep -q 'pve-apt-upgrade.sh VMID' "$W/out" && ! grep -qE '^(set |here=)' "$W/out" && ok "--help prints the header only" || bad "--help (rc $rc)"
 
-# --- green run from a staging suite URL ----------------------------------------------------------
+# --- ejecución en verde desde la URL de una suite de staging ----------------------------------------
 reset
 upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
 P=$R/upgrade-206-installed
@@ -200,7 +200,7 @@ tp=$(cat "$FAKE_TUNNEL_PID" 2>/dev/null)
     ok "the guest logs (update, upgrade, second, state) are copied back to the work directory" || bad "guest logs copied back ($(ls -la "$P/guest-logs" 2>&1))"
 grep -q "$FAKE_ADDR" "$W/out" "$RES" && bad "guest address never printed" || ok "guest address never printed"
 
-# --- a local lab repository served from this machine ---------------------------------------------
+# --- un repositorio local del laboratorio servido desde esta máquina ---------------------------------------------
 reset
 upgrade 206 --run-dir "$R" "${A[@]}" --local-repo "$REPO" --keyring "$W/lab.pgp"; rc=$?
 [ "$rc" = 0 ] && ok "local repo: green" || bad "local repo: green (rc $rc: $(cat "$W/out"))"
@@ -215,7 +215,7 @@ hp=$(cat "$FAKE_HTTP_PID" 2>/dev/null)
 [ -n "$hp" ] && ! kill -0 "$hp" 2>/dev/null && ok "local HTTP server stopped" || bad "local HTTP server stopped"
 grep -qx "source local suite tlania-13-testing package tlania-framework $NV" "$RES" && ok "result names the local source" || bad "local source line"
 
-# --- red runs ----------------------------------------------------------------------------------
+# --- ejecuciones en rojo ----------------------------------------------------------------------------------
 reset; sed -i 's/^data: PASS.*/data: FAIL (changed: acl.db)/' "$FAKE_GUEST_OUT"; FAKE_GUEST_RC=1
 export FAKE_GUEST_RC
 upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
@@ -237,7 +237,7 @@ reset; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING" --snapshot up
 [ "$rc" = 0 ] && [ -f "$R/upgrade-206-upgraded.txt" ] && [ "$(sed -n 2p "$R/upgrade-206-upgraded.txt")" = 'snapshot upgraded' ] &&
     grep -q 'snapshot/upgraded/rollback$' "$FAKE_LOG" && ok "--snapshot names the rollback and the result file" || bad "--snapshot (rc $rc)"
 
-# --- part B: the guest program against fakes ---------------------------------------------------
+# --- parte B: el programa del invitado contra falsos ---------------------------------------------------
 G=$W/guest
 mkdir -p "$G/bin" "$G/etc/apt/sources.list.d" "$G/db" "$G/ast" "$G/work"
 cp "$W/printed" "$G/upgrade.sh"
@@ -332,9 +332,9 @@ cat > "$G/bin/sqlite3" <<'EOF'
 cat "$1"
 EOF
 chmod +x "$G"/bin/*
-# leftovers in the guest work directory other than the kept logs
+# restos en el directorio de trabajo del invitado distintos de los registros conservados
 leftover() { find "$G/work" -mindepth 1 -maxdepth 1 ! -name '*.log' 2>/dev/null; }
-gup() { # [ENV=VALUE ...]: the guest program as the lab side runs it
+gup() { # [ENV=VALUE ...]: el programa del invitado como lo ejecuta el lado del laboratorio
     : > "$GLOG"; rm -f "$GSTATE".*; rm -rf "$G/work"; mkdir -p "$G/work"
     echo 'CREATE TABLE acl(x);' > "$G/db/acl.db"; echo 'CREATE TABLE samples(x);' > "$G/db/samples.db"
     env PATH="$G/bin:$PATH" GUITEST_APT_ETC="$G/etc/apt" GUITEST_WWWDB="$G/db" GUITEST_ASTETC="$G/ast" \
@@ -390,8 +390,8 @@ else
     bad "guest program printed by --print-guest"
 fi
 
-# --- hygiene ------------------------------------------------------------------------------------
-# --- --tests-ref / TLANIA_TESTS_REF: passed to the quick subset, recorded in the result -------
+# --- higiene ------------------------------------------------------------------------------------
+# --- --tests-ref / TLANIA_TESTS_REF: se pasa al subconjunto rápido, se registra en el resultado -------
 TREF=tlania-0.1.0-alpha.3-rc1
 reset; upgrade 206 --run-dir "$R" "${A[@]}" --suite-url "$STAGING"; rc=$?
 [ "$rc" = 0 ] && grep -q '^tests-ref gui=HEAD,battery=debian13 ' "$RES" && ! grep -q -- '--tests-ref' "$FAKE_LOG" &&

@@ -19,7 +19,7 @@ Los nombres y el arte del proyecto:
 - El código fuente se publica bajo las licencias indicadas en cada repositorio (`LICENSE`, `NOTICE`, cabeceras de los archivos). Esas licencias (por ejemplo, la GNU General Public License) conceden derechos para usar, copiar, modificar y redistribuir el código. No dicen que un programa modificado pueda llamarse Tlania.
 - El propio texto de la GNU General Public License dice que no concede derechos de marca (GPL-3.0, sección 7, "Additional Terms", párrafo sobre negarse a conceder derechos bajo la ley de marcas por el uso de algunos nombres comerciales, marcas o marcas de servicio; y GPL-2.0 tampoco licencia marcas). El asesor legal debe confirmar la redacción exacta que se citará.
 - Las licencias del código no cubren automáticamente el nombre, el logotipo ni la mascota Tania. Hoy los repositorios contienen dos declaraciones sobre los archivos del logotipo: `tlania-release/debian/copyright:12-15` declara GPL-3.0-or-later para las marcas SVG, mientras que `tlania-framework/NOTICE:17-19` dice que el arte está bajo la licencia de ese repositorio. La mascota y el arte de greca no tienen procedencia ni licencia registradas. [Decisión del titular: la concesión para el logotipo, la mascota y el arte se elige en `ASSET-PROVENANCE-DECLARATION.md`; la sección 4 siguiente depende de ella.]
-- Los nombres de terceros no son de Tlania para licenciarlos: Debian, Asterisk, Issabel, Elastix, FreePBX, PaloSanto y otros pertenecen a sus titulares (`LEGAL.md:100-119`).
+- Los nombres de terceros no son de Tlania para licenciarlos: Debian, Asterisk, Issabel, Elastix, FreePBX, PaloSanto y otros pertenecen a sus titulares (`LEGAL.md`, sección «Marcas»).
 
 ## 3. Declaración de independencia
 

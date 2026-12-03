@@ -1,4 +1,4 @@
-"""Safety checks for a planned change. A change passes only when it is a pure insertion of comment lines."""
+"""Verificaciones de seguridad de un cambio planificado. Un cambio pasa solo cuando es una inserción pura de líneas de comentario."""
 import re
 
 import headers as H
@@ -11,7 +11,7 @@ def _analysis(data, lang):
 
 
 def tokens(data, lang):
-    """Whitespace tokens of the file with the prologue kept and the leading comment region removed."""
+    """Tokens separados por espacios del archivo con el prólogo conservado y la región de comentarios inicial eliminada."""
     info = _analysis(data, lang)
     if info.unsupported:
         return None
@@ -21,7 +21,7 @@ def tokens(data, lang):
 
 
 def _comment_only(inserted, lang):
-    """True when every line of ``inserted`` is a comment (or blank) in the language."""
+    """Verdadero cuando cada línea de ``inserted`` es un comentario (o está en blanco) en el lenguaje."""
     spec = H.LANGS[lang]
     text = inserted.replace("\r\n", "\n")
     if spec["kind"] == "block":
@@ -33,10 +33,10 @@ def _comment_only(inserted, lang):
 
 
 def validate_change(old, new, lang, expect_license=None):
-    """Return the list of problems (empty when the change is safe).
+    """Devuelve la lista de problemas (vacía cuando el cambio es seguro).
 
-    ``expect_license`` is set for files unlocked through --decisions: the inserted block must carry
-    exactly that SPDX identifier (the change is still a pure comment insertion like every other)."""
+    ``expect_license`` se define para archivos desbloqueados mediante --decisions: el bloque insertado debe llevar
+    exactamente ese identificador SPDX (el cambio sigue siendo una inserción pura de comentarios como cualquier otro)."""
     problems = []
     if old == new:
         return problems
@@ -49,7 +49,7 @@ def validate_change(old, new, lang, expect_license=None):
     if oi.unsupported:
         return ["original file unsupported: %s" % oi.unsupported]
     bom_len = len(H.BOM) if oi.bom else 0
-    # the only legal insertion point: after the prologue and the blank lines that follow it
+    # el único punto de inserción legal: después del prólogo y de las líneas en blanco que lo siguen
     i = bom_len + len(oi.text[:oi.insert_at].encode("utf-8", "surrogateescape"))
     if new[:i] != old[:i] or new[i + d:] != old[i:]:
         return ["not a pure insertion at the header position: original bytes were changed, moved or removed"]
@@ -71,7 +71,7 @@ def validate_change(old, new, lang, expect_license=None):
     ni = _analysis(new, lang)
     if new.count(SPDX_TAG.encode()) > old.count(SPDX_TAG.encode()) + 1:
         problems.append("duplicate SPDX-License-Identifier")
-    # original notices are all still there (follows from pure insertion; checked explicitly)
+    # los avisos originales siguen todos presentes (se deduce de la inserción pura; se verifica de forma explícita)
     if oi.region and oi.notice_text and oi.text[oi.region[0]:oi.region[1]] not in ni.text:
         problems.append("original notice not preserved")
     if expect_license is not None:
@@ -86,7 +86,7 @@ def validate_change(old, new, lang, expect_license=None):
 
 
 def is_idempotent(data, lang):
-    """A second run must find nothing to do: the file already carries the Tlania header."""
+    """Una segunda ejecución no debe encontrar nada que hacer: el archivo ya lleva el encabezado de Tlania."""
     return _analysis(data, lang).has_tlania_header
 
 
@@ -108,7 +108,7 @@ def _holders_carried(oi, inserted):
         if not n or not _RAW_HOLDER.match(n) or re.match(r"copyright(notice|holders?|owners?)", n):
             continue
         if n.startswith("(c)") and not re.match(H.PAREN_C, H._strip_markers(raw).strip(), re.I):
-            continue        # "(c) ..." list item without a year: not a holder (same rule as headers.analyze)
+            continue        # elemento de lista "(c) ..." sin año: no es un titular (misma regla que headers.analyze)
         if _TLANIA.search(raw):
             continue
         if not any(n.rstrip("\r") in c or c in n for c in carried if c):

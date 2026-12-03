@@ -24,7 +24,7 @@ el netinstall usa `netinstall/tests/test-netinstall.sh` en QEMU.
 
 Comando (`isom6/iso.sh`; las rondas 4 y 6 igual, con las rutas `isom5` e `isom7`): `iso/build-iso.sh --repo pool-in
 --out iso-out --keys <signing dir> --netinst debian-13.8.0-amd64-netinst.iso --work iso-work
---install tlania`. No se pasó `--snapshot`: la clausura de Debian se resolvió contra el
+--install tlania`. No se pasó `--snapshot`: el cierre de Debian se resolvió contra el
 `deb.debian.org` vivo en el momento de la construcción (build.log: "closure: apt sources (Debian
 deb.debian.org, live + Tlania)").
 
@@ -33,9 +33,9 @@ deb.debian.org, live + Tlania)").
 | tlania-distro | `3f2b67c` | `4331e58` | `d22b41a` (`heads.txt` records `main dirty=5`) | `heads.txt` |
 | Otras entradas | 22 repositorios de Tlania, todos `debian13 dirty=0` (tlania-asterisk 24.0.0-11, tlania-framework 5.0.0.44, tlaniaPBX 2.12.0.33, tlania-release 0.1.0~alpha2, tlania-email_admin 5.0.0.28) | los mismos commits salvo tlania-email_admin 5.0.0.29 (`8dded80`) | las mismas 22 versiones, todas `debian13 dirty=0`, todos los identificadores de commit nuevos (p. ej. tlaniaPBX 2.12.0.33 `b733eb52`, tlania-email_admin 5.0.0.29 `a278a7d`) | `heads.txt`; `diff isom6/heads.txt isom7/heads.txt` |
 | Imagen base | `debian-13.8.0-amd64-netinst.iso`, sha512 `825d85a0…230558eaadb`, firmada por `DF9B9C49EAA9298432589D76DA87E80D6294BE9B` | igual | igual | `iso-out/build.log` "netinst verified" |
-| Snapshot de Debian | ninguno (espejo vivo, clausura resuelta a las 12:12:04 UTC) | ninguno (espejo vivo, clausura resuelta a las 13:44:07 UTC) | ninguno (espejo vivo, clausura resuelta a las 15:49:53 UTC) | `iso-out/build.log` "closure: resolve" stamp |
+| Snapshot de Debian | ninguno (espejo vivo, cierre resuelto a las 12:12:04 UTC) | ninguno (espejo vivo, cierre resuelto a las 13:44:07 UTC) | ninguno (espejo vivo, cierre resuelto a las 15:49:53 UTC) | `iso-out/build.log` "closure: resolve" stamp |
 | Paquetes de Tlania incluidos | 32 | 32 | 32 | `iso-out/build.log` "Tlania packages: 32" |
-| Clausura | 967 archivos | 967 archivos | 967 archivos | `iso-out/build.log` "closure: 967 files" |
+| Cierre | 967 archivos | 967 archivos | 967 archivos | `iso-out/build.log` "closure: 967 files" |
 | Filas de `packages.tsv` | 969 (debian 907, debian-security 30, tlania 32) | 969 (debian 907, debian-security 30, tlania 32) | 969 (debian 907, debian-security 30, tlania 32) | `iso-out/build.log` "packages.tsv: 969 rows"; `grep -v '^#' iso-out/packages.tsv \| cut -f3 \| sort \| uniq -c` |
 | Tamaño del pool | 636M | 636M | 636M | `iso-out/build.log` "pool: 969 packages (636M)" |
 | Verificación de estructura | 44 aprobadas, 0 fallidas | 44 aprobadas, 0 fallidas | 48 aprobadas, 0 fallidas | `iso-out/build.log` (`iso/tests/iso_layout_test.sh`) |
@@ -43,9 +43,9 @@ deb.debian.org, live + Tlania)").
 | Salida | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `tlania-0.1.0-alpha.2-amd64.iso` | `iso-out/build.log` "build-iso: ISO" |
 | Tamaño | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | 1457127424 bytes (1.36 GiB) | `iso-out/build.log` "build-iso: ISO … bytes" |
 | sha256 | `772d4035abfb97ae35c4c381c36dd1a580f5b4ee84e79fb4d411b2ea3388a47b` | `6d91ecc8884295392da28da86aefe8e8bc75de8cd900d46be9207e394027008c` | `b5548886d60c1a96bce52b81648a109778f8fa5dcd14ed48a79ba9579eac6a46` | `iso-out/SHA256SUMS` |
-| Subllave de firma del pool | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | igual | igual |
+| Subllave de firma del pool | `F612214267D887A14FCB03FA8FB57350DD0CF4F7` (SHA-512) | igual | igual | `iso-out/build.log` "pool: signing Release files" |
 | Inventario del netinst | — | — | 495 paquetes | `iso-out/build.log` "netinst-packages.tsv: 495 packages" |
-| Verificación de actualización del sistema base | — | — | "7 netinst package(s) upgraded to the pool version by safe-upgrade"; la simulación dejó fuera `grub-efi-amd64 grub-efi grub-efi-ia32` (paquetes del netinst en conflicto) | `iso-out/build.log` "pool: the install's safe-upgrade" stage | `iso-out/build.log` "pool: signing Release files" |
+| Verificación de actualización del sistema base | — | — | "7 netinst package(s) upgraded to the pool version by safe-upgrade"; la simulación dejó fuera `grub-efi-amd64 grub-efi grub-efi-ia32` (paquetes del netinst en conflicto) | `iso-out/build.log` "pool: the install's safe-upgrade" stage |
 
 Las dos primeras ISO difieren en tlania-distro (`3f2b67c` → `4331e58`) y en tlania-email-admin
 (5.0.0.28 → 5.0.0.29); mismo tamaño, distinto sha256 (`heads.txt`, `iso-out/SHA256SUMS`).
@@ -191,7 +191,7 @@ iso/build-iso.sh --repo pool-in --out iso-out --keys <signing dir> \
 | Entradas modificadas | tlania-email_admin 5.0.0.30 (`3e94229`), tlania-framework 5.0.0.44, tlaniaPBX 2.12.0.33 | tlania-email_admin 5.0.0.30, tlania-framework 5.0.0.46 (`050df9b`), tlaniaPBX 2.12.0.34 (`3cab2a8`) | `heads.txt` (23 lines each) |
 | Archivo de Debian | snapshot.debian.org `20261123T160000Z` | igual | `iso-out/build.log` "Debian archive" |
 | Paquetes de Tlania incluidos | 32 | 32 | `iso-out/build.log` "Tlania packages: 32" |
-| Clausura | 969 archivos | 969 archivos | `iso-out/build.log` "closure: 969 files" |
+| Cierre | 969 archivos | 969 archivos | `iso-out/build.log` "closure: 969 files" |
 | `packages.tsv` rows | 971 (debian 908, debian-security 31, tlania 32) | 971 (debian 908, debian-security 31, tlania 32) | `iso-out/build.log` "packages.tsv: 971 rows" |
 | Tamaño del pool | 634M | 634M | `iso-out/build.log` "pool: 971 packages (634M)" |
 | Inventario del netinst | 495 paquetes | 495 paquetes | `iso-out/build.log` "netinst-packages.tsv" |

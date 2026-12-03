@@ -3,21 +3,21 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Crawl every module of the Tlania web GUI (all entries of /var/www/db/menu.db)
-# logged in as admin, inside the running pbx container, and fail on:
-#   - HTTP status other than 200, or the login form instead of the module,
-#   - PHP/SQL error text in the page body,
-#   - new lines in the PHP-FPM pool, Apache or tlaniapbx error logs while it loads.
-# Framed entries (Type=framed, Link set) also load their target URL.
+# Recorre cada módulo de la GUI web de Tlania (todas las entradas de /var/www/db/menu.db)
+# con sesión de admin, dentro del contenedor pbx en ejecución, y falla por:
+#   - estado HTTP distinto de 200, o el formulario de inicio de sesión en lugar del módulo,
+#   - texto de error PHP/SQL en el cuerpo de la página,
+#   - líneas nuevas en los registros de error del pool PHP-FPM, Apache o tlaniapbx mientras carga.
+# Las entradas con marco (Type=framed, Link definido) también cargan su URL de destino.
 #
-# Usage: DOCKER="sudo docker" docker/tests/gui_modules_test.sh [container]
-# The admin password is read inside the container (/etc/tlania-docker.env).
+# Uso: DOCKER="sudo docker" docker/tests/gui_modules_test.sh [contenedor]
+# La contraseña de admin se lee dentro del contenedor (/etc/tlania-docker.env).
 set -uo pipefail
 D=${DOCKER:-docker}
 C=${1:-tlania-dev-pbx-1}
 OUT=${GUI_OUT:-$(mktemp -d)}
 
-# wait for the tlania*init* first-boot services (tlania-docker-init)
+# espera los servicios de primer arranque tlania*init* (tlania-docker-init)
 for i in $(seq 1 180); do
     pending=$($D exec "$C" sh -c 'for u in $(systemctl list-unit-files "tlania*init*.service" --no-legend | awk "{print \$1}"); do s=$(systemctl is-active $u); [ "$s" = active ] || [ "$s" = failed ] || echo $u; done' 2>/dev/null)
     [ -z "$pending" ] && break

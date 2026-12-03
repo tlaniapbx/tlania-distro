@@ -3,35 +3,35 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# source_unchanged.sh: proof that tlania-export changed nothing on the source (T18.2, R18 of T18.5).
+# source_unchanged.sh: prueba de que tlania-export no cambió nada en el origen (R18 de la validación de la importación).
 #
 #   source_unchanged.sh snapshot OUT.tsv [--exclude DIR]... [--root R]
-#       sha256, mode, owner and mtime of every file, directory and link of the local root
-#       filesystems of the host (ext2/3/4, xfs, btrfs, and overlay: the root of a container
-#       source; each walked with -xdev), or of R only.
-#       Paths under an --exclude directory (the output directory of the export, the working
-#       directory of the harness) are left out.
+#       sha256, modo, propietario y mtime de todo archivo, directorio y enlace de los sistemas de
+#       archivos raíz locales del host (ext2/3/4, xfs, btrfs y overlay: la raíz de un origen
+#       contenedor; cada uno recorrido con -xdev), o solo de R.
+#       Las rutas bajo un directorio --exclude (el directorio de salida de la exportación, el directorio
+#       de trabajo del arnés) se dejan fuera.
 #   source_unchanged.sh compare BEFORE.tsv AFTER.tsv
-#       PASS when nothing differs except the allowed paths below; otherwise one "- <path>: ..."
-#       line per difference and FAIL. Exit 0 PASS, 1 FAIL, 2 usage.
+#       PASS cuando nada difiere salvo las rutas permitidas abajo; en otro caso una línea "- <path>: ..."
+#       por diferencia y FAIL. Exit 0 PASS, 1 FAIL, 2 uso.
 #
-# Negative control: two snapshots without an export in between must PASS; a difference there
-# is an allowed-list gap, never a reason to widen the list without a written reason.
-# Runs as root on the source (bash >= 4.2, GNU find, coreutils); writes only OUT.tsv.
+# Control negativo: dos snapshots sin una exportación entre ellos deben dar PASS; una diferencia allí
+# es una brecha en la lista de permitidos, nunca un motivo para ampliarla sin un motivo escrito.
+# Se ejecuta como root en el origen (bash >= 4.2, GNU find, coreutils); escribe solo OUT.tsv.
 set -u
 LC_ALL=C; export LC_ALL
 umask 077
 
-# Allowed differences: the only paths that may change while an idle source is exported, one
-# reason each (phase 18 T18.2). Nothing else may differ.
+# Diferencias permitidas: las únicas rutas que pueden cambiar mientras se exporta un origen inactivo, un
+# motivo cada una. Nada más puede diferir.
 ALLOWED=(
     '^/var/lib/mysql/|MariaDB data files: InnoDB writes pages and logs while mariadb-dump reads (--single-transaction)'
     '^/var/log/|logs: services keep logging, the login of the harness is logged (wtmp, lastlog, journal, secure)'
     '^/run/|runtime state (tmpfs; listed only when /run is a disk directory)'
     '^/var/spool/postfix/|mail queue of Postfix'
     '^/var/www/db/samples\.db$|time series of the dashboard sampler (written every minute by cron)'
-    # found by the negative control on the live EL10 source of T18.5 (two snapshots, no export);
-    # a pattern cannot contain "|" (it separates the pattern from its reason)
+    # encontrado por el control negativo en el origen EL10 en vivo del ensayo (dos snapshots, sin exportación);
+    # un patrón no puede contener "|" (separa el patrón de su motivo)
     '^/var/www/db$|directory mtime: the sampler creates and removes the samples.db journal every minute'
     '^/var/lib/asterisk$|directory mtime: the astdb journal is created and removed on every write'
     '^/var/lib/asterisk/astdb\.sqlite3[-a-z]*$|astdb: Asterisk writes registrations and runtime keys'
@@ -40,7 +40,7 @@ ALLOWED=(
     '^/var/spool/mail(/.*)?$|local mail delivered to root by cron jobs'
     '^/var/lib/rsyslog(/.*)?$|rsyslog journal cursor (imjournal.state)'
     '^/var/lib/imap/socket(/.*)?$|Cyrus runtime sockets (idle.PID come and go with each IMAP session)'
-    # found around the real export of T18.5 (EL10 source): read-only effects of the export itself
+    # encontrado alrededor de la exportación real del ensayo (origen EL10): efectos de solo lectura de la propia exportación
     '^/usr/lib/sysimage/rpm/rpmdb\.sqlite-shm$|SQLite shared-memory index of the rpm database: every reader (rpm -qa for the package list) rewrites it; the database file itself must not change'
     '^/var/tmp$|directory mtime only: tlania-export and the harness create their scratch under TMPDIR and remove it'
     '^/root/tlania-install/t45/w/uas_[0-9]+\.msg$|SIPp UAS message logs of the real-server battery (load_source.sh): UAS left running by stages 03/05 keep appending'
@@ -72,7 +72,7 @@ snapshot() {
     for e in "${excl[@]}"; do prune+=(-path "$e" -prune -o); done
     {
         for fs in "${tops[@]}"; do
-            # path, type, mode, owner:group, size, mtime; regular files get their sha256 below
+            # ruta, tipo, modo, propietario:grupo, tamaño, mtime; los archivos regulares obtienen su sha256 abajo
             find "$fs" -xdev "${prune[@]}" -printf '%p\t%y\t%m\t%u:%g\t%s\t%T@\n'
         done | sort -u | while IFS=$'\t' read -r p y m o s t; do
             for e in "${excl[@]}"; do [ "$p" = "$e" ] && continue 2; done
@@ -90,7 +90,7 @@ compare() {
     # shellcheck disable=SC2015  # C must run when either test fails
     [ -r "$before" ] && [ -r "$after" ] || usage
     pat=$(printf '%s\n' "${ALLOWED[@]}" | cut -d'|' -f1 | paste -sd'|' -)
-    # the pattern goes through the environment: awk -v would process its backslashes
+    # el patrón pasa por el entorno: awk -v procesaría sus barras invertidas
     res=$(ALLOW=$pat awk -F'\t' '
         BEGIN { allow = ENVIRON["ALLOW"] }
         FNR == NR { b[$1] = $0; next }
@@ -107,7 +107,7 @@ compare() {
               print "- " $1 ":" w
           } }
         END { for (p in b) if (!(p in a) && p !~ allow) print "- " p ": removed" }' "$before" "$after" | sort; exit "${PIPESTATUS[0]}")
-    # fail closed: an awk error (a bad pattern) must never read as "no difference"
+    # falla cerrada: un error de awk (un patrón incorrecto) nunca debe leerse como "sin diferencia"
     # shellcheck disable=SC2181  # status of the multi-line res=$(...) above
     [ $? -eq 0 ] || { echo "source_unchanged: FAIL (compare error)"; return 1; }
     if [ -z "$res" ]; then

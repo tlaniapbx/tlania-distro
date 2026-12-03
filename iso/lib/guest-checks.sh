@@ -15,7 +15,7 @@
 #                 la fila, comprobado desde dentro del invitado con ld.so --help
 #   FIRMWARE_ROW  bios | uefi | uefi-sb (por omisión: no se verifica): uefi-sb hace que SecureBoot=1 sea una
 #                 condición de FAIL en lugar de una línea INFO
-# TLANIA_CHECKS_CONTAINER=1: el sistema es el contenedor de instalación de costura (contenedor systemd
+# TLANIA_CHECKS_CONTAINER=1: el sistema es el contenedor de instalación de pruebas de integración (contenedor systemd
 # de tlania/base:deb13-clean, `apt-get install tlania`, primer arranque ejecutado a mano). Las
 # filas que un contenedor no puede mostrar pasan a líneas INFO con el motivo: el AppArmor y el
 # registro del kernel del host, el policy-rc.d propio de la imagen, ssh cuando falta openssh-server (la

@@ -10,13 +10,13 @@ Enlazar al sitio web de upstream no satisface por sí solo la GPL/LGPL. Quien di
 
 | Mecanismo | Cubre | Evidencia | Valoración |
 |---|---|---|---|
-| Paquetes fuente en la suite APT (`.dsc` + tarballs) | Binarios de Tlania | `docs/release/repository.md:274-289`; `repo/collect.sh` rechaza un `.deb` sin `.dsc` | Código fuente real, en el mismo lugar que los binarios; `deb-src` está deshabilitado por defecto (`repository.md:251`) |
-| Repositorios git en la etiqueta `TLANIA_TAG` | Componentes de Tlania | `iso/sources-list.sh:34-38`, `repo/components.list` | Complementario |
+| Paquetes fuente en la suite APT (`.dsc` + tarballs) | Binarios de Tlania | `docs/release/repository.md` (sección «Disponibilidad de fuentes»); `repo/collect.sh` rechaza un `.deb` sin `.dsc` | Código fuente real, en el mismo lugar que los binarios; `deb-src` está deshabilitado por defecto (`repository.md:251`) |
+| Repositorios git en la etiqueta `TLANIA_TAG` | Componentes de Tlania | `iso/sources-list.sh` (comentario de cabecera), `repo/components.list` | Complementario |
 | `SOURCES.md` en la ISO | Cada fila de `packages.tsv` | `iso/sources-list.sh` | Solo enlaces; las filas de Debian apuntan a sources.debian.org y snapshot.debian.org en la versión exacta |
 | `packages.tsv`, SBOM SPDX | Identificación de versiones | `iso/sbom.sh` | Identifica el paquete fuente y la versión; las licencias son NOASSERTION |
-| Oferta escrita, 3 años | Binarios de Debian en la ISO | `LEGAL.md:135-143` (texto en español, remite a GPLv2 3(b)) | Presente en el repositorio, no en la ISO ni en `SOURCES.md` |
+| Oferta escrita, 3 años | Binarios de Debian en la ISO | `LEGAL.md` (sección «Oferta de código fuente») (texto en español, remite a GPLv2 3(b)) | Presente en el repositorio, no en la ISO ni en `SOURCES.md` |
 | Fuentes de Asterisk fijadas | `tlania-asterisk` | `tlania-asterisk/sources/tlania-asterisk.sha256`, `sources/get-orig.sh` | Tarballs orig sin cambios y con SHA-256 verificado; un parche quilt |
-| Oferta de red AGPL | cinco módulos de tlaniaPBX | `LEGAL.md:73-80` | Enlace en el pie en tiempo de ejecución, fuera de la ISO |
+| Oferta de red AGPL | cinco módulos de tlaniaPBX | `LEGAL.md` (sección «Módulos AGPL y aviso de la sección 13») | Enlace en el pie en tiempo de ejecución, fuera de la ISO |
 
 ## 3. Obligaciones por familia de licencia
 
@@ -28,25 +28,25 @@ Enlazar al sitio web de upstream no satisface por sí solo la GPL/LGPL. Quien di
 | AGPL-3.0 | Los usuarios de red reciben el código fuente (s13) | Enlace en el pie de la interfaz de administración | Aplica solo a los módulos modificados |
 | Excepción de Asterisk | Conservar el texto de la excepción; declaración sobre AMI/AGI/ARI | `tlania-asterisk/debian/copyright` | Revisar el fundamento del enlazado con OpenSSL |
 | CC-BY-SA-3.0 | Atribución, URI de la licencia, compartir igual | `debian/copyright` | Los archivos de créditos de los sonidos no se auditaron |
-| Permisivas | Conservar los avisos | `THIRD_PARTY.md`, `debian/copyright` | Los avisos de la clausura de Debian dependen de los archivos de copyright de Debian (brecha 7) |
+| Permisivas | Conservar los avisos | `THIRD_PARTY.md`, `debian/copyright` | Los avisos del cierre de Debian dependen de los archivos de copyright de Debian (brecha 7) |
 | Firmware no libre | Términos del fabricante | Ninguno registrado | Inventario y avisos (brecha 5) |
 
 ## 4. Política (propuesta, por aprobar por el titular y el asesor legal)
 
 1. Cada publicación de la ISO publica, junto con la ISO y durante al menos tres años después de la última distribución de esa versión: `packages.tsv`, `netinst-packages.tsv`, `SOURCES.md`, el SBOM SPDX y el registro de construcción que indica la marca de tiempo del snapshot.
 2. El texto de la oferta escrita se copia en la raíz de la ISO (por ejemplo, `SOURCE-OFFER.txt`) y en `SOURCES.md`, en inglés con el texto en español al lado. Actualmente solo `LEGAL.md` lo tiene.
-3. Para cada publicación se conserva un paquete de código fuente o un espejo de las versiones exactas de Debian de `packages.tsv` (dsc, orig, tarballs de debian, del snapshot fijado), de modo que la oferta no dependa de la disponibilidad de snapshot.debian.org. Esto no existe hoy. Una ISO de código fuente o un archivo `deb-src` de la clausura de Debian es el equivalente habitual.
+3. Para cada publicación se conserva un paquete de código fuente o un espejo de las versiones exactas de Debian de `packages.tsv` (dsc, orig, tarballs de debian, del snapshot fijado), de modo que la oferta no dependa de la disponibilidad de snapshot.debian.org. Esto no existe hoy. Una ISO de código fuente o un archivo `deb-src` del cierre de Debian es el equivalente habitual.
 4. `netinst-packages.tsv` incorpora una columna de paquete fuente para que `SOURCES.md` cubra el contenido de netinst y `/firmware`.
 5. `deb-src` para `tlania-13-testing` y `tlania-13` queda documentado como el canal principal de código fuente de Tlania; se considera habilitarlo por defecto.
 6. Los paquetes de firmware no libre se listan en una sección dedicada de `SOURCES.md`/`LEGAL.md` con las rutas de sus textos de licencia.
-7. Una verificación de clausura comprueba que `/usr/share/doc/<pkg>/copyright` exista para cada paquete instalado y que ningún `path-exclude` de dpkg lo elimine.
+7. Una verificación de cierre comprueba que `/usr/share/doc/<pkg>/copyright` exista para cada paquete instalado y que ningún `path-exclude` de dpkg lo elimine.
 8. Los archivos modificados de Tlania conservan los avisos originales; los tarballs orig de Asterisk permanecen idénticos byte a byte con el SHA-256 fijado.
 
 ## 5. Brechas (resumen; detalles y ruta:línea en la sección 7 de ISO-LICENSE-COMPLIANCE.md)
 
 1. No hay código fuente en la ISO y se depende de sitios de terceros.
 2. La oferta no está en la ISO.
-3. No hay paquete de código fuente ni `deb-src` para la clausura de Debian.
+3. No hay paquete de código fuente ni `deb-src` para el cierre de Debian.
 4. Los paquetes de netinst no tienen mapeo a su código fuente.
 5. El firmware no libre no está inventariado.
 6. Los datos de licencia son NOASSERTION en el SBOM.

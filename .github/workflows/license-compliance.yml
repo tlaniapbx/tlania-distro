@@ -3,10 +3,10 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# License-compliance gate: blocks NEW license/copyright debt only (tools/license-audit/ci/check.py
-# against tools/license-audit/ci/baseline.json). `reuse lint` is informational until the baseline is
-# empty. Read-only: no secret, no write permission, never pushes, never edits the checkout.
-# How it works and how to adopt it elsewhere: docs/legal/CI-COMPLIANCE.md
+# Compuerta de cumplimiento de licencias: bloquea solo la deuda NUEVA de licencias/copyright (tools/license-audit/ci/check.py
+# contra tools/license-audit/ci/baseline.json). `reuse lint` es informativo hasta que la línea base esté
+# vacía. Solo lectura: sin secreto, sin permiso de escritura, nunca hace push, nunca edita el checkout.
+# Cómo funciona y cómo adoptarlo en otro lugar: docs/legal/CI-COMPLIANCE.md
 name: license-compliance
 
 on:
@@ -26,7 +26,7 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     container:
-      # same digest as distro.yml and release.yml (debian 13.7 amd64)
+      # mismo digest que distro.yml y release.yml (debian 13.7 amd64)
       image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
     timeout-minutes: 15
     env:
@@ -47,7 +47,7 @@ jobs:
           "$RUNNER_TEMP/reuse/bin/pip" install --quiet reuse==6.3.0
           "$RUNNER_TEMP/reuse/bin/reuse" lint > "$RUNNER_TEMP/reuse.txt" 2>&1 || echo "reuse lint reports debt (informational, see docs/legal/CI-COMPLIANCE.md)"
           tail -n 25 "$RUNNER_TEMP/reuse.txt"
-          # debt is informational, a crash is not: the report must contain the summary section
+          # la deuda es informativa, un fallo no lo es: el reporte debe contener la sección de resumen
           grep -q '^# SUMMARY' "$RUNNER_TEMP/reuse.txt" || { echo "::error::reuse lint did not produce a report"; exit 1; }
       - name: license-audit tests
         run: python3 -m pytest -q -p no:cacheprovider tools/license-audit/tests
@@ -60,7 +60,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          # the job container runs as root on a workspace owned by the runner user: git refuses it otherwise
+          # el contenedor del job se ejecuta como root sobre un workspace del usuario del runner: git lo rechaza en otro caso
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           base=""
           if [ "$EVENT" = pull_request ]; then
