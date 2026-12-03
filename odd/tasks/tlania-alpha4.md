@@ -26,7 +26,7 @@ Branches: `release/alpha4` in the 22 code repositories (lab clones) and in tlani
 - [x] T7 (S5) Clean reinstall of VM 205; installer and first boot screens in color. — install4 GREEN, 105 color screens (driver c9ab532); UI language es on the clean system (the GUI suites set en while they run and restore it).
 - [x] T8 (S3, S4) Capture every web option (PBX first) with numbered red boxes on the clean system. — form_tour.py: 75 PBX pages, 804 numbered fields with the product's help text, Tlania theme; console_boxes.py for 16 installer and 6 first boot screens; 159/164 reference figures recaptured (5 need test data and keep their alpha.3 picture). Demo extension 101 «Recepción» created on the lab VM to show Aplicar cambios.
 - [x] T9 (S4) Training-style manual, PDF with the Tlania theme and every capture. — docs/capacitacion (13 chapters; PBX chapters written by five parallel writers from the capture records, each list checked against its picture), Tlania-capacitacion.pdf 173 pages, 145 figures, fonts embedded, no addresses; tools/manual-pdf cover options with tests (22/22); license gate 0 new violations.
-- [ ] T10 Push the fixes and the branches; record evidence.
+- [x] T10 Push the fixes and the branches; record evidence. — 2026-12-03, fast-forwards only (`~/tlania-lab/push-alpha4.sh`): main of the 22 code repositories (version bumps, the 10 repair branches, the email_admin test) and tlania-distro b61feeb after the full distro suite 83/0/4; GitHub Actions green on every pushed main (Deb13 build and tests ×22; distro and license-compliance). The ISO and the apt tree stay local (not published).
 
 ## Risk
 
