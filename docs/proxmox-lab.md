@@ -2,26 +2,27 @@
 
 Arnés de pruebas de instalación de las ISO de Tlania en un anfitrión Proxmox VE, preparado el 2026-11-21 a
 petición del usuario. Complementa (no sustituye) las pruebas de arranque locales con QEMU
-(`iso/test-install.sh`, D8) y la batería de la VM `.105`; las reglas de evidencia para publicar siguen
-siendo las del plan de tlania-distro.
+(`iso/test-install.sh`) y la batería de la VM `.105`; las reglas de evidencia para publicar siguen
+siendo las de tlania-distro.
 
-> **Actualización (2026-11-21, plan `odd/tasks/tlania-debian13.md`)**: la propuesta mencionada en la
-> nota de abajo se decidió como D22 (Debian 13 + Asterisk 24 LTS, no 23). La base amd64 de Debian es
+> **Actualización (2026-11-21)**: la propuesta mencionada en la
+> nota de abajo se decidió a favor de Debian 13 + Asterisk 24 LTS (no 23). La base amd64 de Debian es
 > x86-64-v1, así que el límite de CPU de abajo solo afecta a la línea AlmaLinux 10 congelada en
-> `el10-final` (`docs/el10-archive.md`); los invitados Debian 13 del plan v3 ya corren en este anfitrión
+> `el10-final` (`docs/el10-archive.md`); los invitados Debian 13 ya corren en este anfitrión
 > (VM 201, 220, CT 211: `docs/debian/README.md`). La antigua VM de referencia `.105` está retirada y
-> ninguna prueba apunta a ella (D48). El passthrough de la TDM410 está bloqueado por el fallo RMRR del
-> BIOS del anfitrión (D33, `docs/debian/spikes/S-DAHDI.md`).
+> ninguna prueba apunta a ella. El passthrough de la TDM410 estaba bloqueado por el fallo RMRR del
+> BIOS del anfitrión (2026-11-21); el seguimiento del 2026-12-02 de `docs/debian/spikes/S-DAHDI.md` registra que el
+> anfitrión ya entrega la tarjeta a una VM.
 
 > **⚠️ Límite de hardware (medido el 2026-11-21)**: la CPU del anfitrión (Xeon E5-2643 v1) es
 > x86-64-v2; Tlania/AlmaLinux 10 requiere x86-64-v3, así que **los invitados Tlania no pueden arrancar en
 > este anfitrión** (glibc aborta: `CPU does not support x86-64-v3`). El laboratorio está completamente conectado
 > (API, ISO, plantilla, VM 200, CT 210, passthrough de la Digium) y será utilizable para Tlania
 > cuando el anfitrión tenga una CPU compatible con v3 (reemplazo directo E5-26xx v3/v4); hasta entonces, las
-> pruebas de instalación de Tlania se ejecutan en el QEMU de la máquina de desarrollo (D8, `-cpu host`), que es compatible con v3.
-> NOTA: una propuesta PENDIENTE del usuario de cambiar la base de Tlania a Debian 13 + Asterisk 23 (compatible con v2)
+> pruebas de instalación de Tlania se ejecutan en el QEMU de la máquina de desarrollo (`-cpu host`), que es compatible con v3.
+> NOTA: la propuesta del usuario de cambiar la base de Tlania a Debian 13 + Asterisk 23 (compatible con v2)
 > eliminaría esta limitación y haría el laboratorio utilizable de inmediato; véase
-> `tlania-distro/docs/debian13-asterisk23-proposal.md` y el punto de parada U6 del plan.
+> `tlania-distro/docs/debian13-asterisk23-proposal.md` (propuesta ya superada por la decisión de usar Asterisk 24 LTS).
 
 ## Datos del anfitrión
 
@@ -54,18 +55,18 @@ VM 200 (`hostpci0=0000:25:04.0,pcie=1`). Guía completa con el camino de DAHDI d
 el RPM actual de `tlania-asterisk` está compilado **sin** dahdi (`chan_dahdi`); compilar dahdi
 3.4.0 para el kernel de EL10 necesita el recurso parcheado `PBX/assets/dahdi-3.4.0-modern-kernels/`.
 
-> **Actualización (D33, S-DAHDI, 2026-11-21)**: en la línea Debian, `tlania-dahdi-dkms` parte del paquete
+> **Actualización (2026-11-21, prueba de DAHDI)**: en la línea Debian, la compilación de DAHDI parte del paquete
 > `dahdi-dkms` 3.1.0 de trixie, que compila y carga `wctdm24xxp` en el kernel 6.12. La asignación de la
 > tarjeta a una VM por VFIO no funciona en este anfitrión (el BIOS declara RMRR que cubren la tarjeta), así
-> que la prueba de hardware de T19.4 depende de una corrección del anfitrión o de otra máquina
+> que la prueba de hardware depende de una corrección del anfitrión o de otra máquina
 > (`docs/debian/spikes/S-DAHDI.md`).
 
-## Cómo se integra en el plan de tlania-distro
+## Cómo se integra en las pruebas de tlania-distro
 
-- **Nuevas ejecuciones de la instalación de la ISO de T9.8**: arrancar la VM 200 (`POST .../qemu/200/status/start`), observarla por
-  noVNC o consultando el estado, y después registrar el resultado como línea de evidencia del archivo de fase (siguiendo la
+- **Nuevas ejecuciones de la prueba de instalación de la ISO**: arrancar la VM 200 (`POST .../qemu/200/status/start`), observarla por
+  noVNC o consultando el estado, y después registrar el resultado como línea de evidencia (siguiendo la
   convención `$TLANIA_LAB/iso/test-runs/<ts>-<fw>/summary.txt`).
-- **Pruebas de instalación nueva de la Fase 10 (T10.7 "segunda máquina")**: crear las VM `201–249` con las
+- **Pruebas de instalación nueva en una segunda máquina**: crear las VM `201–249` con las
   recetas (dimensionamiento de referencia: 2 vCPU / 4 GB / 20 GB, q35, bios|uefi|uefi-sb).
 - Recetas (crear VM/CT, subir ISO, snapshot, reversión, ejecución en el invitado, consulta de tareas asíncronas):
   `~/github/proxmox/docs/automation-recipes.md`.
