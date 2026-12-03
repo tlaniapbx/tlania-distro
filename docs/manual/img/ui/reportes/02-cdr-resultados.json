@@ -5,9 +5,9 @@
   "image": "reportes/02-cdr-resultados.png",
   "size": [
     1366,
-    1934
+    1402
   ],
-  "redactions": 8,
+  "redactions": 0,
   "boxes": [
     {
       "number": 1,
@@ -36,7 +36,7 @@
       "selector": "text=CSV",
       "label": "Exporta a CSV, Excel o PDF",
       "box": [
-        363,
+        506,
         488,
         29,
         16
@@ -61,7 +61,7 @@
         108,
         577,
         1146,
-        633
+        100
       ]
     },
     {

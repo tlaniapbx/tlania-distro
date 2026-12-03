@@ -1,0 +1,116 @@
+{
+ "slug": "conferences",
+ "chapter": "05-funciones",
+ "query": "conferences",
+ "title": "Conferencias",
+ "page_title": "Añadir conferencia",
+ "strips": [
+  {
+   "image": "conferences-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Número de conferencia",
+     "help": "Use este número para llamar a la conferencia."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Nombre de la conferencia",
+     "help": "Asigne a esta conferencia un nombre descriptivo para ayudarle a identificarla."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "PIN de usuario",
+     "help": "Puede solicitar a los usuarios que introduzcan una contraseña antes de que puedan entrar a esta conferencia.Este parámetro es opcional.Si se indica un valor en este campo, se le solicitará al usuario que introduzca el PIN."
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "PIN de administración",
+     "help": "Introduzca un PIN para el administrador.Este parámetro es opcional a menos que se seleccione la opción 'Esperar al líder'."
+    },
+    {
+     "number": 5,
+     "section": "Opciones de conferencia",
+     "label": "Mensaje de bienvenida",
+     "help": "Mensaje que se reproducirá cuando un usuario se una a la conferencia.Para añadir más grabaciones, use la opción 'Grabaciones del sistema' del menú de la izquierad."
+    },
+    {
+     "number": 6,
+     "section": "Opciones de conferencia",
+     "label": "Esperar al líder",
+     "help": "Esperar hasta que el líder se una para iniciar la conferencia."
+    },
+    {
+     "number": 7,
+     "section": "Opciones de conferencia",
+     "label": "Optimización de Orador",
+     "help": "Activa la optimización de orador. Los participantes que no esten hablando seran considerados en mudo, de modo que no se hará codificación al transmitir, y el audio recibido que no sea registrado como de habla, será omitido, lo que reducirá el ruido ambiente."
+    },
+    {
+     "number": 8,
+     "section": "Opciones de conferencia",
+     "label": "Detección de Orador",
+     "help": "Establece la detección del hablante. Asterisk enviará eventos en la interfaz del administrador identificando el canal que está hablando. El hablante también se identificará en la salida del comando CLI meetme list."
+    },
+    {
+     "number": 9,
+     "section": "Opciones de conferencia",
+     "label": "Modo silencioso",
+     "help": "Modo silencioso (no reproducir sonidos cuando alguien entre o salga de la conferencia)"
+    },
+    {
+     "number": 10,
+     "section": "Opciones de conferencia",
+     "label": "Contador de usuarios",
+     "help": "Dice el número de usuarios de la conferencia al entrar a la misma"
+    },
+    {
+     "number": 11,
+     "section": "Opciones de conferencia",
+     "label": "Entrada/Salida de usuario",
+     "help": "Anuncia la entrada o salida de un usuario de la conferencia"
+    },
+    {
+     "number": 12,
+     "section": "Opciones de conferencia",
+     "label": "Música en espera",
+     "help": "Habilita la música en espera mientras la conferencia sólo tiene un asistente"
+    },
+    {
+     "number": 13,
+     "section": "Opciones de conferencia",
+     "label": "Clase de Música en Espera",
+     "help": "Se reproduce música (o comercial) para la persona que llama mientras esperan en la fila para que comience la conferencia. Elija \"heredar\" si desea que la clase MoH sea la que estuviera seleccionada previamente, como por ejemplo, por la ruta de entrada. Esta música se define en \"Música en espera\" a la izquierda."
+    },
+    {
+     "number": 14,
+     "section": "Opciones de conferencia",
+     "label": "Permitir menú",
+     "help": "Permitir el acceso al menú al usuario o al administrador cuando se se pulsa la tecla '*'."
+    },
+    {
+     "number": 15,
+     "section": "Opciones de conferencia",
+     "label": "Grabar conferencias",
+     "help": "Graba las llamadas de la conferencia."
+    },
+    {
+     "number": 16,
+     "section": "Opciones de conferencia",
+     "label": "Participantes Máximos",
+     "help": "Númeró máximo de usuarios permitidos en esta conferencia."
+    },
+    {
+     "number": 17,
+     "section": "Opciones de conferencia",
+     "label": "Mudo al Unirse",
+     "help": "Silencie a todos cuando se unan inicialmente a la conferencia. Tenga en cuenta que si no tiene 'Esperar al líder' configurado en Sí, debe tener 'Permitir menú' configurado en Sí para poder dessilenciarse a si mismo."
+    }
+   ]
+  }
+ ]
+}

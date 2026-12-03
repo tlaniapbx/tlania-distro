@@ -1,0 +1,13 @@
+{
+ "slug": "asteriskinfo",
+ "chapter": "08-diagnostico",
+ "query": "asteriskinfo",
+ "title": "Información de Asterisk",
+ "page_title": "Asterisk (Versión24.0.0): Resumen",
+ "strips": [
+  {
+   "image": "asteriskinfo-01.png",
+   "items": []
+  }
+ ]
+}

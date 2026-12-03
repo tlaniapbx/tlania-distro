@@ -1,0 +1,13 @@
+{
+ "slug": "dahdi",
+ "chapter": "06-tarjetas-analogicas",
+ "query": "dahdi",
+ "title": "Tarjetas analógicas (DAHDI)",
+ "page_title": "Análogo FXO Ports",
+ "strips": [
+  {
+   "image": "dahdi-01.png",
+   "items": []
+  }
+ ]
+}

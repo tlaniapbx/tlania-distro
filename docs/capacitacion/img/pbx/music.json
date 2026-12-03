@@ -1,0 +1,20 @@
+{
+ "slug": "music",
+ "chapter": "03-llamadas-entrantes",
+ "query": "music",
+ "title": "Música en espera",
+ "page_title": "Añadir categoría de música en espera",
+ "strips": [
+  {
+   "image": "music-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Nombre de la categoría",
+     "help": "Le permite configurar diferentes categorías para la música en espera. Esto es útil si desea usar diferentes músicas en espera o anuncios para las colas."
+    }
+   ]
+  }
+ ]
+}

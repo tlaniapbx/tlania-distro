@@ -36,7 +36,7 @@
       "selector": "button.btn-default:has-text(\"Nueva Regla\")",
       "label": "Abre el formulario para crear una regla",
       "box": [
-        527,
+        382,
         283,
         116,
         48

@@ -1,0 +1,20 @@
+{
+ "slug": "queuemetrics",
+ "chapter": "07-ajustes-avanzados",
+ "query": "queuemetrics",
+ "title": "QueueMetrics",
+ "page_title": "QueueMetrics",
+ "strips": [
+  {
+   "image": "queuemetrics-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Registrar selecciones de IVR",
+     "help": "Cuando se marca, las selecciones de IVR serán informadas por QueueMetrics"
+    }
+   ]
+  }
+ ]
+}

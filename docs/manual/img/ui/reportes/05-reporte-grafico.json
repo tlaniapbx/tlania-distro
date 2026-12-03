@@ -5,7 +5,7 @@
   "image": "reportes/05-reporte-grafico.png",
   "size": [
     1366,
-    2080
+    932
   ],
   "redactions": 0,
   "boxes": [
@@ -69,10 +69,10 @@
       "selector": "canvas >> nth=0",
       "label": "Gráfica de llamadas entrantes y salientes",
       "box": [
-        98,
-        394,
-        1165,
-        1165
+        530,
+        411,
+        300,
+        60
       ]
     }
   ],

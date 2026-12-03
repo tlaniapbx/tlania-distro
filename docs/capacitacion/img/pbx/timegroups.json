@@ -1,0 +1,74 @@
+{
+ "slug": "timegroups",
+ "chapter": "03-llamadas-entrantes",
+ "query": "timegroups",
+ "title": "Grupos horarios",
+ "page_title": "Añadir grupo horario",
+ "strips": [
+  {
+   "image": "timegroups-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Grupo horario",
+     "label": "Descripción",
+     "help": "Este valor será mostrado como el nombre del grupo horario."
+    },
+    {
+     "number": 2,
+     "section": "Nueva hora",
+     "label": "Nombre",
+     "help": ""
+    },
+    {
+     "number": 3,
+     "section": "Nueva hora",
+     "label": "Hora de inicio",
+     "help": ""
+    },
+    {
+     "number": 4,
+     "section": "Nueva hora",
+     "label": "Hora de fin",
+     "help": ""
+    },
+    {
+     "number": 5,
+     "section": "Nueva hora",
+     "label": "Día de la semana de inicio",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Nueva hora",
+     "label": "Día de la semana de fin",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Nueva hora",
+     "label": "Día del mes de inicio",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Nueva hora",
+     "label": "Día del mes de fin",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Nueva hora",
+     "label": "Mes de inicio",
+     "help": ""
+    },
+    {
+     "number": 10,
+     "section": "Nueva hora",
+     "label": "Mes de fin",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

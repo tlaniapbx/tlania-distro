@@ -1,0 +1,13 @@
+{
+ "slug": "extensionsettings",
+ "chapter": "02-extensiones",
+ "query": "extensionsettings",
+ "title": "Configuración de extensiones",
+ "page_title": "Configuración de Extensiones de TlaniaPBX",
+ "strips": [
+  {
+   "image": "extensionsettings-01.png",
+   "items": []
+  }
+ ]
+}

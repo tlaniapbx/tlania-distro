@@ -1,0 +1,13 @@
+{
+ "slug": "phpinfo",
+ "chapter": "08-diagnostico",
+ "query": "phpinfo",
+ "title": "Informe PHP",
+ "page_title": "calendar",
+ "strips": [
+  {
+   "image": "phpinfo-01.png",
+   "items": []
+  }
+ ]
+}

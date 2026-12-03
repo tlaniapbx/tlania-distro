@@ -14,8 +14,8 @@
       "selector": "input[name=date_start]",
       "label": "Fecha de inicio",
       "box": [
-        194,
-        367,
+        200,
+        373,
         157,
         46
       ]
@@ -25,8 +25,8 @@
       "selector": "input[name=date_end]",
       "label": "Fecha de fin",
       "box": [
-        194,
-        437,
+        200,
+        443,
         157,
         46
       ]
@@ -36,8 +36,8 @@
       "selector": "select[name=filter_field]",
       "label": "Campo del filtro",
       "box": [
-        619,
-        343,
+        639,
+        349,
         92,
         46
       ]
@@ -47,8 +47,8 @@
       "selector": "input[name=filter_value]",
       "label": "Valor",
       "box": [
-        412,
-        390,
+        432,
+        396,
         217,
         46
       ]
@@ -58,8 +58,8 @@
       "selector": "input[name=show]",
       "label": "Mostrar",
       "box": [
-        632,
-        389,
+        652,
+        395,
         85,
         48
       ]

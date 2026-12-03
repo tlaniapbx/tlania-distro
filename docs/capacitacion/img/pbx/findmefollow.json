@@ -1,0 +1,13 @@
+{
+ "slug": "findmefollow",
+ "chapter": "02-extensiones",
+ "query": "findmefollow",
+ "title": "Sígueme",
+ "page_title": "Sígueme",
+ "strips": [
+  {
+   "image": "findmefollow-01.png",
+   "items": []
+  }
+ ]
+}

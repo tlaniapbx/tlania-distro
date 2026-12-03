@@ -1,0 +1,32 @@
+{
+ "slug": "customextens",
+ "chapter": "05-funciones",
+ "query": "customextens",
+ "title": "Extensiones personalizadas",
+ "page_title": "Añadir extensión personalizada",
+ "strips": [
+  {
+   "image": "customextens-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Extensión personalizada",
+     "help": "Esta es la extensión o código de función que se usará en el plan de marcado que usará el registro de extensiones de TlaniaPBX para poder usarla."
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción",
+     "help": "Breve descripción que será publicada en el registro de extensiones acerca de esta extensión"
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Notas",
+     "help": "Notas más detalladas sobre esta extensión para ayudar a documentarla. Este campo no se usa en ningún otro sitio."
+    }
+   ]
+  }
+ ]
+}

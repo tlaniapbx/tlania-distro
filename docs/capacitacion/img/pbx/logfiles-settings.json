@@ -1,0 +1,68 @@
+{
+ "slug": "logfiles-settings",
+ "chapter": "07-ajustes-avanzados",
+ "query": "logfiles_settings",
+ "title": "Configuración de registros",
+ "page_title": "Configuración de registro de Asterisk",
+ "strips": [
+  {
+   "image": "logfiles-settings-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Formato de Fecha",
+     "help": "Personalice las etiquetas de tiempo en el registro. Vea el manual de strftime(3) para más detalles. Tenga en cuenta que existe un parámetro de segundo fraccional que puede usar en este campo. Use %1q para décimos, %2q para centésimos, etc.Deje en blanco para el valor predeterminado: ISO 8601 yyyy-mm-dd HH:MM:SS (%F %T)"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Rotación de archivos",
+     "help": "Estrategia de rotación de archivos: Secuencial: Renombrar los archivos en orden. El más nuevo tendrá el número más alto de secuencia. Rotación: Rotar los archivos anteriores, de modo que el más viejo tenga el número más alto (comportamiento esperado en sistemas Unix). Marca de Tiempo: Renombrar archivos rotados usando una marca de tiempo en lugar de un número secuencial al ejecutar la orden \"logger rotate\"."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Adicionar Nombre de Host",
+     "help": "Anexa el nombre de host al nombre de archivos de registro"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Registrar actividad de colas",
+     "help": "Registrar eventos de cola a un archivo"
+    },
+    {
+     "number": 5,
+     "section": "Archivos de registro",
+     "label": "",
+     "help": ""
+    },
+    {
+     "number": 6,
+     "section": "Archivos de registro",
+     "label": "",
+     "help": ""
+    },
+    {
+     "number": 7,
+     "section": "Archivos de registro",
+     "label": "",
+     "help": ""
+    },
+    {
+     "number": 8,
+     "section": "Archivos de registro",
+     "label": "",
+     "help": ""
+    },
+    {
+     "number": 9,
+     "section": "Archivos de registro",
+     "label": "",
+     "help": ""
+    }
+   ]
+  }
+ ]
+}

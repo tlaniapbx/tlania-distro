@@ -1,0 +1,157 @@
+{
+ "slug": "trunkbalance",
+ "chapter": "04-llamadas-salientes",
+ "query": "trunkbalance",
+ "title": "Balanceo de troncales",
+ "page_title": "Añadir Balanceo de Troncal",
+ "strips": [
+  {
+   "image": "trunkbalance-01.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Opciones generales",
+     "label": "Desactivar Balanceo de Troncal",
+     "help": "Si se selecciona, esta troncal está deshabilitada y no permitirá llamadas independientemente de las reglas que siguen"
+    },
+    {
+     "number": 2,
+     "section": "Opciones generales",
+     "label": "Descripción de Troncal",
+     "help": "Ingrese una descripción para esta troncal balanceada."
+    },
+    {
+     "number": 3,
+     "section": "Opciones generales",
+     "label": "Destino de Troncal",
+     "help": "Seleccione la línea troncal de destino"
+    },
+    {
+     "number": 4,
+     "section": "Opciones generales",
+     "label": "Grupo Horario",
+     "help": "La línea troncal solo está activa durante las horas especificadas en el grupo de tiempo seleccionado."
+    },
+    {
+     "number": 5,
+     "section": "Opciones generales",
+     "label": "Regla de Coincidencia",
+     "help": "Ingrese el patrón de coincidencia de SQL que se aplicará al CDR para calcular sus reglas en esta troncal, separe las reglas múltiples con comas. Se insertará como WHERE dst LIKE 'su patrón'. Por ejemplo, si desea hacer coincidir todos los números que comienzan por 0033 o 0044, debe ingresar 0033%, 0044%."
+    },
+    {
+     "number": 6,
+     "section": "Opciones generales",
+     "label": "Aplicar todas las reglas de coincidencia",
+     "help": "De forma predeterminada, este módulo aplicará CUALQUIERA de las múltiples reglas de coincidencia. Seleccione esta opción si desea aplicar TODAS las reglas. Esta configuración no tiene ningún efecto a menos que se especifiquen varias reglas"
+    },
+    {
+     "number": 7,
+     "section": "Opciones generales",
+     "label": "Regla de Exclusión",
+     "help": "Ingrese el patrón de coincidencia que se excluirá de la coincidencia de CDR para calcular sus reglas en esta troncal, separe las reglas múltiples con comas. Se insertará como WHERE dst NOT LIKE 'su patrón. Por ejemplo, si desea excluir todos los números que comienzan por 0033 o 0044, ingresará 0033%, 0044%."
+    },
+    {
+     "number": 8,
+     "section": "Opciones generales",
+     "label": "Aplicar todas las reglas de exclusión",
+     "help": "De forma predeterminada, este módulo aplicará CUALQUIERA de las múltiples reglas de coincidencia. Seleccione esta opción si desea aplicar TODAS las reglas. Esta configuración no tiene ningún efecto a menos que se especifiquen varias reglas"
+    },
+    {
+     "number": 9,
+     "section": "Ciclo de Facturación",
+     "label": "Elija ciclo de facturación",
+     "help": "Elija el período de tiempo al que se extenderá el ciclo de facturación"
+    },
+    {
+     "number": 10,
+     "section": "Ciclo de Facturación",
+     "label": "Hora de Facturación",
+     "help": "Ingrese la hora del día para restablecer el contador. Se utiliza para todos los ciclos de facturación no flotante."
+    },
+    {
+     "number": 11,
+     "section": "Ciclo de Facturación",
+     "label": "Día de Facturación",
+     "help": "Ingrese el día de la semana para reiniciar el contador. Sólo se usa para el ciclo de facturación semanal."
+    },
+    {
+     "number": 12,
+     "section": "Ciclo de Facturación",
+     "label": "Fecha de Facturación",
+     "help": "Ingrese el día del mes para reiniciar el contador. Sólo se usa para el ciclo de facturación mensual."
+    },
+    {
+     "number": 13,
+     "section": "Ciclo de Facturación",
+     "label": "Hora de Facturación Flotante",
+     "help": "Ingrese el número de horas flotantes que deben incluirse en el recuento. 0 para incluir todo. Esto sólo se usa para el ciclo de facturación flotante."
+    },
+    {
+     "number": 14,
+     "section": "Ciclo de Facturación",
+     "label": "Fecha de Finalización",
+     "help": "Ingrese la fecha en la que debe expirar esta troncal balanceada. AAAA-MM-DD HH:mm - Mantenga vacío para deshabilitar."
+    },
+    {
+     "number": 15,
+     "section": "Límites de Uso",
+     "label": "Incluir Llamadas Entrantes",
+     "help": "Las llamadas salientes se cuentan automáticamente, habilite esta configuración para incluir las llamadas entrantes al determinar los límites de uso."
+    }
+   ]
+  },
+  {
+   "image": "trunkbalance-02.png",
+   "items": [
+    {
+     "number": 1,
+     "section": "Límites de Uso",
+     "label": "Incluir Llamadas no atendidas",
+     "help": "Las llamadas respondidas se cuentan automáticamente, habilite esta configuración para incluir las llamadas no respondidas al determinar los límites de uso."
+    },
+    {
+     "number": 2,
+     "section": "Límites de Uso",
+     "label": "Tiempo Máximo de llamadas entrantes/salientes",
+     "help": "Ingrese el número total máximo de minutos de llamadas por período de facturación. Tenga en cuenta que la prueba se realiza antes del comienzo de la llamada y no interrumpirá una llamada activa."
+    },
+    {
+     "number": 3,
+     "section": "Límites de Uso",
+     "label": "Cantidad Máxima de llamadas entrantes/salientes",
+     "help": "Ingrese el número máximo de llamadas por período de facturación."
+    },
+    {
+     "number": 4,
+     "section": "Límites de Uso",
+     "label": "Cantidad máxima de llamadas salientes únicas",
+     "help": "Ingrese la cantidad máxima de números de teléfono salientes diferentes permitidos por período de facturación. La configuración de incluir llamadas entrantes e incluir llamadas no respondidas no se aplica a este elemento."
+    },
+    {
+     "number": 5,
+     "section": "Balanceo de Carga",
+     "label": "Relación de Carga",
+     "help": "Ingrese la proporción de llamadas que debe aceptar esta troncal. Por ejemplo, para permitir que se complete 1/3 de las llamadas salientes, debe ingresar 3 para permitir que esta troncal acepte 1 de cada 3 llamadas."
+    },
+    {
+     "number": 6,
+     "section": "Configuración URL",
+     "label": "URL",
+     "help": "Ingrese una URL para cargar, utilice la variable $OUTNUM$ en lugar de los dígitos marcados salientes."
+    },
+    {
+     "number": 7,
+     "section": "Configuración URL",
+     "label": "Tiempo Máximo URL",
+     "help": "Ingrese los segundos máximos para esperar a que la URL responda."
+    },
+    {
+     "number": 8,
+     "section": "Configuración URL",
+     "label": "regex",
+     "help": "Ingrese una expresión regular PCRE con delimitadores para buscar el contenido de la URL, utilice la variable $OUTNUM$ en lugar de los dígitos marcados salientes. Separe varias expresiones regulares en cada línea"
+    }
+   ]
+  }
+ ]
+}
