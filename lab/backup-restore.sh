@@ -33,7 +33,7 @@
 #   4 restore tests/migration/gui_restore_target.sh: subida y restauración mediante el módulo de la GUI
 #             (todos los componentes), bases de datos A1, A3, filas por tabla de menu.db/acl.db A4/A5 = las
 #             del respaldo (las del origen), R8, R16; informativos aquí: A2 (las 240 filas de ajustes de la
-#             línea base de Issabel; el paso 5 compara las filas de ajustes con el origen) y R7 (la
+#             línea base de la plataforma anterior; el paso 5 compara las filas de ajustes con el origen) y R7 (la
 #             contraseña de administrador del respaldo: backupengine conserva las credenciales de administrador
 #             actuales del destino, el paso 5 las verifica). Una restauración fallida aún ejecuta los pasos 5-6
 #   5 target  lab/lib/backup-restore-guest.sh target contra facts.txt: extensiones, dispositivos, grupos de
