@@ -3,7 +3,7 @@
 # instalación (/var/log/installer/syslog de los invitados BIOS y UEFI, 2026-11-21): puesto en cola por
 # base-installer, el kernel, la cadena del cargador de arranque, LVM para la receta por omisión, locales y
 # teclado de localechooser/console-setup, sudo para el usuario que crea el medio de respuestas.
-# La cerradura de iso/build-iso.sh los resuelve junto con el resto; un paquete que no
+# El cierre de iso/build-iso.sh los resuelve junto con el resto; un paquete que no
 # se puede instalar junto con ellos va a installer-alternatives.list.
 #
 # Firmware: la netinst ya incluye non-free-firmware (/firmware, que carga d-i cuando

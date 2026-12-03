@@ -4,11 +4,11 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad siempre devuelven 0
-# closure_test.sh: las verificaciones de la cerradura de dependencias de iso/build-iso.sh, sobre fixtures.
+# closure_test.sh: las verificaciones del cierre de dependencias de iso/build-iso.sh, sobre fixtures.
 # Sin red, sin root: archivos .deb diminutos creados con dpkg-deb, un repositorio local, apt en un
 # árbol de estado sin privilegios (apt_root_init). Necesita bash, apt, dpkg-deb, dpkg-scanpackages.
 #   bash iso/tests/closure_test.sh
-# 1. resolve_set: la cerradura de un paquete incluye su dependencia; un paquete de Tlania ausente
+# 1. resolve_set: el cierre de un paquete incluye su dependencia; un paquete de Tlania ausente
 #    del repositorio hace que la compilación termine con error nombrándolo.
 # 2. check_closure: la lista correcta pasa y recibe sus orígenes; un paquete de un tercer origen,
 #    un .deb cuyo sha256 difiere del índice firmado y un archivo sin entrada de índice hacen
@@ -110,7 +110,7 @@ else bad "deb_row: got '$row'"; fi
 printf '%s\n' "$row" > "$W/p.tsv"
 if TLANIA_ISO_NAME=t bash "$d/iso/sbom.sh" "$W/p.tsv" "$W/t.spdx.json" >/dev/null 2>&1; then ok "iso/sbom.sh accepts the row"; else bad "iso/sbom.sh accepts the row"; fi
 
-# --- 4. cerradura DKMS: los headers de cada kernel del medio y las herramientas de compilación
+# --- 4. cierre DKMS: los headers de cada kernel del medio y las herramientas de compilación
 tsv() { # tsv FILE ROW... (name version): el origen y los hashes son relleno
     local f=$1 r; shift; : > "$f"
     for r in "$@"; do printf '%s\t%s\tdebian\t%064d\tsrc\t%s\n' "${r% *}" "${r#* }" 0 "${r#* }" >> "$f"; done

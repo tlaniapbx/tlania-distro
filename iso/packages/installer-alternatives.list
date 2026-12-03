@@ -1,5 +1,5 @@
 # installer-alternatives.list: paquetes que d-i instala solo en algunas máquinas y que
 # entran en conflicto con installer-extras.list; cada línea se resuelve por separado (sistema base + ese
-# paquete) y su cerradura se agrega al pool.
+# paquete) y su cierre se agrega al pool.
 # cargador de arranque BIOS (entra en conflicto con grub-efi-amd64)
 grub-pc
