@@ -78,8 +78,9 @@ def main(argv=None):
                     else:
                         png = s.capture(sp, args.out)
                         print(f"OK   {sp['id']} -> {png.relative_to(Path(args.out)) if Path(args.out) in png.parents else png}")
-                except capture.CheckError as exc:
-                    print(f"FAIL {sp['id']}: {exc}")
+                except Exception as exc:  # noqa: BLE001  CheckError or a browser timeout: report it, go on
+                    first = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+                    print(f"FAIL {sp['id']}: {first}")
                     bad += 1
     except capture.LoginError as exc:
         print(f"shots: {exc}", file=sys.stderr)
