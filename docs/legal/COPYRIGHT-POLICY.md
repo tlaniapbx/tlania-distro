@@ -1,33 +1,33 @@
 # Copyright policy
 
-Not legal advice. Rules for copyright holders and modification notices.
+Política de copyright. No es asesoría legal. Reglas para los titulares de derechos de autor y los avisos de modificación.
 
-## 1. Original holders
+## 1. Titulares originales
 
-- Original `Copyright` lines, author names, holders (for example Palosanto Solutions S.A., Issabel, Elastix, FreePBX contributors, Nicolas Gudino) and their emails are preserved verbatim, in place, including typos and formatting.
-- Never merge, reorder, translate or "fix" an original notice.
+- Las líneas `Copyright` originales, los nombres de autor, los titulares (por ejemplo, Palosanto Solutions S.A., Issabel, Elastix, colaboradores de FreePBX, Nicolas Gudino) y sus correos electrónicos se conservan literalmente, en su lugar, incluidos los errores tipográficos y el formato.
+- Nunca fusione, reordene, traduzca ni "corrija" un aviso original.
 
-## 2. Tlania credit
+## 2. Crédito de Tlania
 
-- The Tlania credit holder is `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>`.
-- It is added only for verified own modifications or original files, never as a replacement of an existing holder.
-- Never attribute third-party or inherited code to Evert Daniel Romero Garrido. When authorship is unclear, add nothing and record an incident.
-- The wrong address `taniapbx@gmail.com` is corrected only in Tlania-owned files and metadata. Original authors' emails are never touched, and Git history is never rewritten for this.
+- El titular de crédito de Tlania es `Evert Daniel Romero Garrido <tlaniapbx@gmail.com>`.
+- Se agrega solo para modificaciones propias verificadas o archivos originales, nunca como reemplazo de un titular existente.
+- Nunca atribuya código de terceros o heredado a Evert Daniel Romero Garrido. Cuando la autoría no esté clara, no agregue nada y registre un incidente.
+- La dirección incorrecta `taniapbx@gmail.com` se corrige solo en archivos y metadatos propiedad de Tlania. Los correos de los autores originales nunca se tocan, y el historial de Git nunca se reescribe por este motivo.
 
-## 3. Evidence for modifications
+## 3. Evidencia de las modificaciones
 
-- A file counts as modified by Tlania only if `git log` shows a commit by the Tlania author touching it with a substantive (non-header) change.
-- Year: `2026` only when git evidence shows Tlania modification in 2026. Use the year range or years found in git; never guess and never copy the current date.
-- Dates in the modification notice come from git history (`YYYY` or `Month YYYY`); no `YYYY-MM-DD` placeholders.
-- Files first written by Tlania (category C) use the year of their first commit.
+- Un archivo cuenta como modificado por Tlania solo si `git log` muestra un commit del autor de Tlania que lo toca con un cambio sustantivo (que no sea de cabecera).
+- Año: `2026` solo cuando la evidencia de git muestre una modificación de Tlania en 2026. Use el rango de años o los años encontrados en git; nunca adivine y nunca copie la fecha actual.
+- Las fechas del aviso de modificación provienen del historial de git (`YYYY` o `Mes YYYY`); no se usan marcadores de posición `YYYY-MM-DD`.
+- Los archivos escritos por primera vez por Tlania (categoría C) usan el año de su primer commit.
 
-## 4. GPLv2 section 2(a)
+## 4. Sección 2(a) de la GPLv2
 
-GPLv2 section 2(a) requires modified files to carry prominent notices stating that they were changed and the date of any change. The modification block in HEADER-STANDARD satisfies this: it names the modifier, states "Modified by Tlania" and gives the year(s) from git. Keep the block short and factual.
+La sección 2(a) de la GPLv2 exige que los archivos modificados lleven avisos destacados que indiquen que fueron cambiados y la fecha de cualquier cambio. El bloque de modificación de HEADER-STANDARD cumple con esto: nombra a quien modifica, indica "Modified by Tlania" y consigna el año o los años según git. Mantenga el bloque breve y objetivo.
 
-## 5. Not allowed
+## 5. No permitido
 
-- Removing or lowering an original holder.
-- Adding Tlania to a file with no verifiable Tlania change.
-- Adding a Tlania version number to headers.
-- Using AI or tool attribution as a copyright holder.
+- Eliminar o rebajar a un titular original.
+- Agregar a Tlania en un archivo sin un cambio verificable de Tlania.
+- Agregar un número de versión de Tlania a las cabeceras.
+- Usar la atribución a IA o a herramientas como titular de copyright.

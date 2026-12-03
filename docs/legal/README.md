@@ -1,33 +1,34 @@
-# Tlania legal policy set
+# Conjunto de políticas legales de Tlania
 
-Operational policies for license, copyright and provenance handling across the 23 Tlania repositories.
-This set is an engineering control document. It is not legal advice and not a certification of legal
-compliance; a technically complete inventory is not a legal opinion.
+Políticas operativas para el manejo de licencias, derechos de autor (*copyright*) y procedencia en los 23
+repositorios de Tlania. Este conjunto es un documento de control de ingeniería. No constituye asesoría
+legal ni una certificación de cumplimiento legal; un inventario técnicamente completo no es un dictamen
+jurídico.
 
-## Files
+## Archivos
 
-| File | Purpose |
+| Archivo | Propósito |
 |---|---|
-| [LICENSE-POLICY.md](LICENSE-POLICY.md) | How the license of each file is decided, what is never done, preservation duties |
-| [COPYRIGHT-POLICY.md](COPYRIGHT-POLICY.md) | Who is credited, how modifications are noticed, the Tlania credit rules |
-| [HEADER-STANDARD.md](HEADER-STANDARD.md) | Exact header models and per-language examples; sidecar files |
-| [PROVENANCE.md](PROVENANCE.md) | Where each repository comes from (upstream, branch, commit, license) |
+| [LICENSE-POLICY.md](LICENSE-POLICY.md) | Cómo se decide la licencia de cada archivo, qué nunca se hace y las obligaciones de conservación |
+| [COPYRIGHT-POLICY.md](COPYRIGHT-POLICY.md) | A quién se da crédito, cómo se avisa de las modificaciones y las reglas de crédito de Tlania |
+| [HEADER-STANDARD.md](HEADER-STANDARD.md) | Modelos exactos de cabecera y ejemplos por lenguaje; archivos auxiliares (*sidecar*) |
+| [PROVENANCE.md](PROVENANCE.md) | De dónde proviene cada repositorio (upstream, rama, commit, licencia) |
 
-## How to use
+## Cómo usarlo
 
-1. Before editing or adding a file, read LICENSE-POLICY (which license applies) and HEADER-STANDARD (what to write).
-2. Credit decisions (who, which year) follow COPYRIGHT-POLICY.
-3. When a file contradicts its repository labels, or has no header, do not decide: record it in the incident register (`reports/license-audit/`) and keep the file's text unchanged.
-4. Changes to these policies need explicit maintainer approval.
+1. Antes de editar o agregar un archivo, lea LICENSE-POLICY (qué licencia aplica) y HEADER-STANDARD (qué escribir).
+2. Las decisiones de crédito (quién y qué año) siguen COPYRIGHT-POLICY.
+3. Cuando un archivo contradice las etiquetas de su repositorio, o no tiene cabecera, no decida: regístrelo en el registro de incidentes (`reports/license-audit/`) y deje el texto del archivo sin cambios.
+4. Los cambios a estas políticas requieren la aprobación explícita del mantenedor.
 
-## Hard rules (summary)
+## Reglas inquebrantables (resumen)
 
-- Original copyrights, authors, license notices, warranty disclaimers and provenance references are never removed, hidden, replaced or overwritten.
-- No license is converted, invented or assigned without authorization and documented legal basis.
-- Only header comments change; no code token changes (headers are the only edits made by the audit).
-- Third-party code is never attributed to Evert Daniel Romero Garrido.
-- Publishing to GitHub requires explicit authorization.
+- Los copyrights, autores, avisos de licencia, descargos de garantía y referencias de procedencia originales nunca se eliminan, ocultan, reemplazan ni sobrescriben.
+- Ninguna licencia se convierte, inventa o asigna sin autorización y fundamento legal documentado.
+- Solo cambian los comentarios de cabecera; ningún token de código cambia (las cabeceras son las únicas ediciones que hizo la auditoría).
+- El código de terceros nunca se atribuye a Evert Daniel Romero Garrido.
+- Publicar en GitHub requiere autorización explícita.
 
-## Decisions
+## Decisiones
 
-The license rule is decision S19 in `odd/tasks/tlania-license-compliance.md` (confirmed). Any item still unresolved is recorded in the incident register, not assumed.
+La regla de licencias es una decisión confirmada: el texto de la cabecera de cada archivo determina su licencia (véase LICENSE-POLICY.md, sección 1). Cualquier punto aún sin resolver se registra en el registro de incidentes y no se da por supuesto.
