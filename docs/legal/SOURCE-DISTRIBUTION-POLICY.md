@@ -11,12 +11,12 @@ Enlazar al sitio web de upstream no satisface por sí solo la GPL/LGPL. Quien di
 | Mecanismo | Cubre | Evidencia | Valoración |
 |---|---|---|---|
 | Paquetes fuente en la suite APT (`.dsc` + tarballs) | Binarios de Tlania | `docs/release/repository.md:274-289`; `repo/collect.sh` rechaza un `.deb` sin `.dsc` | Código fuente real, en el mismo lugar que los binarios; `deb-src` está deshabilitado por defecto (`repository.md:251`) |
-| Repositorios git en la etiqueta `TLANIA_TAG` | Componentes de Tlania | `iso/sources-list.sh:34-38`, `repo/components.list` | Complementario |
+| Repositorios git en la etiqueta `TLANIA_TAG` | Componentes de Tlania | `iso/sources-list.sh` (comentario de cabecera), `repo/components.list` | Complementario |
 | `SOURCES.md` en la ISO | Cada fila de `packages.tsv` | `iso/sources-list.sh` | Solo enlaces; las filas de Debian apuntan a sources.debian.org y snapshot.debian.org en la versión exacta |
 | `packages.tsv`, SBOM SPDX | Identificación de versiones | `iso/sbom.sh` | Identifica el paquete fuente y la versión; las licencias son NOASSERTION |
-| Oferta escrita, 3 años | Binarios de Debian en la ISO | `LEGAL.md:135-143` (texto en español, remite a GPLv2 3(b)) | Presente en el repositorio, no en la ISO ni en `SOURCES.md` |
+| Oferta escrita, 3 años | Binarios de Debian en la ISO | `LEGAL.md` (sección «Oferta de código fuente») (texto en español, remite a GPLv2 3(b)) | Presente en el repositorio, no en la ISO ni en `SOURCES.md` |
 | Fuentes de Asterisk fijadas | `tlania-asterisk` | `tlania-asterisk/sources/tlania-asterisk.sha256`, `sources/get-orig.sh` | Tarballs orig sin cambios y con SHA-256 verificado; un parche quilt |
-| Oferta de red AGPL | cinco módulos de tlaniaPBX | `LEGAL.md:73-80` | Enlace en el pie en tiempo de ejecución, fuera de la ISO |
+| Oferta de red AGPL | cinco módulos de tlaniaPBX | `LEGAL.md` (sección «Módulos AGPL y aviso de la sección 13») | Enlace en el pie en tiempo de ejecución, fuera de la ISO |
 
 ## 3. Obligaciones por familia de licencia
 
