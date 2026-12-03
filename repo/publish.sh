@@ -3,35 +3,35 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# publish.sh: build and sign the Tlania APT repository tree with aptly (T16.2, D35).
+# publish.sh: construye y firma el árbol del repositorio APT de Tlania con aptly.
 #
-# Usage:
-#   publish.sh testing  <snapshot> <dir-with-artifacts>   new snapshot -> tlania-13-testing
-#   publish.sh promote  <snapshot>                        same snapshot -> tlania-13 (not used in the alpha, D21)
-#   publish.sh rollback <snapshot>                        tlania-13-testing back to an earlier snapshot
+# Uso:
+#   publish.sh testing  <snapshot> <dir-with-artifacts>   snapshot nuevo -> tlania-13-testing
+#   publish.sh promote  <snapshot>                        el mismo snapshot -> tlania-13 (no se usa en la alpha)
+#   publish.sh rollback <snapshot>                        tlania-13-testing de vuelta a un snapshot anterior
 #
-# Environment (all required; none may point inside this worktree):
-#   TLANIA_APTLY_ROOT       aptly rootDir (database + aptly's own pool); may be new on every run
-#   TLANIA_PUBLISH_ROOT     the published tree (content of the repository site)
-#   TLANIA_SIGNING_KEY_FPR  40-hex fingerprint of the signing subkey
-#   TLANIA_PASSPHRASE_FILE  passphrase of that subkey (mode 0600, inside GNUPGHOME in CI)
-#   TLANIA_KEYRING          public keyring as shipped by tlania-archive-keyring (binary or armored)
-#   GNUPGHOME               holds the secret signing subkey; gpg.conf with the SHA-512 lines
-# Optional:
-#   TLANIA_FIRST_RELEASE    true only for the very first publication: the one case in which
-#                           TLANIA_PUBLISH_ROOT may be empty (testing only). Default false: an
-#                           empty tree is refused, and true is refused on a published tree.
+# Entorno (todo obligatorio; nada puede apuntar dentro de este worktree):
+#   TLANIA_APTLY_ROOT       rootDir de aptly (base de datos + el pool propio de aptly); puede ser nuevo en cada ejecución
+#   TLANIA_PUBLISH_ROOT     el árbol publicado (contenido del sitio del repositorio)
+#   TLANIA_SIGNING_KEY_FPR  huella de 40 hex de la subllave de firma
+#   TLANIA_PASSPHRASE_FILE  frase de contraseña de esa subllave (modo 0600, dentro de GNUPGHOME en CI)
+#   TLANIA_KEYRING          llavero público tal como lo entrega tlania-archive-keyring (binario o armored)
+#   GNUPGHOME               contiene la subllave secreta de firma; gpg.conf con las líneas SHA-512
+# Opcional:
+#   TLANIA_FIRST_RELEASE    true solo para la primerísima publicación: el único caso en que
+#                           TLANIA_PUBLISH_ROOT puede estar vacío (solo testing). Por omisión false: un
+#                           árbol vacío se rechaza, y true se rechaza sobre un árbol publicado.
 #
-# State between runs: the aptly database is not needed. Each run rebuilds the local repository
-# from the files of the current snapshot (listed in the signed manifests/<snapshot>.txt of the
-# published tree, every checksum verified) plus the new artifacts, so every earlier version stays
-# installable and a rolled-back version does not come back. The pool is append-only: aptly
-# cleanup is never run, nothing published is deleted.
+# Estado entre ejecuciones: no se necesita la base de datos de aptly. Cada ejecución reconstruye el repositorio local
+# a partir de los archivos del snapshot actual (listados en el manifests/<snapshot>.txt firmado del
+# árbol publicado, con cada checksum verificado) más los artefactos nuevos, de modo que toda versión anterior sigue
+# siendo instalable y una versión revertida no vuelve. El pool es solo de adición: nunca se ejecuta aptly
+# cleanup, no se elimina nada publicado.
 #
-# aptly 1.6.1 passes "--digest-algo SHA256" to gpg itself, so aptly publishes unsigned
-# (-skip-signing) and this script signs every Release it touched with SHA-512 (InRelease
-# clearsigned + Release.gpg detached), the form tested in S-KEY. There is no option to skip
-# signing: a run that cannot sign stops before it writes anything.
+# aptly 1.6.1 pasa "--digest-algo SHA256" a gpg por sí mismo, así que aptly publica sin firmar
+# (-skip-signing) y este script firma cada Release que tocó con SHA-512 (InRelease
+# con firma en claro + Release.gpg separada), la forma probada previamente. No hay opción para omitir la
+# firma: una ejecución que no puede firmar se detiene antes de escribir nada.
 set -euo pipefail
 
 TESTING=tlania-13-testing
@@ -50,7 +50,7 @@ usage() {
     exit 2
 }
 
-# --- arguments --------------------------------------------------------------------------------
+# --- argumentos --------------------------------------------------------------------------------
 [ $# -ge 2 ] || usage
 cmd=$1 snap=$2 in=${3:-}
 case $cmd in
@@ -61,7 +61,7 @@ esac
 [[ $snap =~ ^[A-Za-z0-9][A-Za-z0-9._+~-]{0,99}$ ]] || die "invalid snapshot name '$snap'"
 [ "$snap" != empty ] || die "'empty' is reserved for the empty $STABLE suite"
 
-# --- environment ------------------------------------------------------------------------------
+# --- entorno ------------------------------------------------------------------------------------
 for v in TLANIA_APTLY_ROOT TLANIA_PUBLISH_ROOT TLANIA_SIGNING_KEY_FPR TLANIA_PASSPHRASE_FILE TLANIA_KEYRING GNUPGHOME; do
     [ -n "${!v:-}" ] || die "$v is not set"
 done
@@ -82,15 +82,15 @@ done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-gpgs() { # sign with the subkey only ("!"), SHA-512 whatever gpg.conf says
+gpgs() { # firma solo con la subllave ("!"), SHA-512 diga lo que diga gpg.conf
     gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-file "$TLANIA_PASSPHRASE_FILE" \
         --digest-algo SHA512 --local-user "${FPR}!" "$@"
 }
-verify() { # <sig> [data]: only the public keyring given (dearmored copy) decides
+verify() { # <sig> [data]: decide solo el llavero público dado (copia sin armadura)
     gpgv --keyring "$tmp/keyring.pgp" "$@" >/dev/null 2>&1
 }
 
-# --- key preflight: nothing is written unless the subkey signs and the keyring verifies it ------
+# --- verificación previa de la llave: no se escribe nada salvo que la subllave firme y el llavero la verifique ------
 case $(head -c 36 "$TLANIA_KEYRING" | tr -d '\000') in
     "-----BEGIN PGP PUBLIC KEY BLOCK-----") gpg --dearmor < "$TLANIA_KEYRING" > "$tmp/keyring.pgp" ;;
     -----BEGIN*) die "TLANIA_KEYRING is not a public keyring" ;;
@@ -104,9 +104,9 @@ gpgs --detach-sign -o "$tmp/probe.sig" "$tmp/probe" 2>/dev/null || die "cannot s
 verify "$tmp/probe.sig" "$tmp/probe" || die "the public keyring does not verify signatures of $FPR"
 gpg --list-packets "$tmp/probe.sig" 2>/dev/null | grep -q 'digest algo 10' || die "signature is not SHA-512"
 
-# --- published state: trusted only through the signed release manifest ------------------------
-# An empty tree (nothing but .nojekyll) is a first release only when the caller says so: a fetch
-# of the published tree that failed must never look like a first release (FX-37).
+# --- estado publicado: se confía solo a través del manifiesto de release firmado ------------------------
+# Un árbol vacío (solo .nojekyll) es un primer release solo cuando el invocador lo indica: una descarga
+# fallida del árbol publicado nunca debe parecer un primer release.
 MAN=$ROOT/release-manifest.txt
 cur_testing="" cur_stable=""
 case $FIRST in true | false) ;; *) die "TLANIA_FIRST_RELEASE must be true or false (got '$FIRST')" ;; esac
@@ -119,7 +119,7 @@ elif [ "$cmd" != testing ] || [ "$FIRST" != true ]; then
     die "the published tree $ROOT is empty: a later release never starts from an empty tree; set TLANIA_FIRST_RELEASE=true only for the first release (testing)"
 fi
 
-manifest_files() { # <snapshot>: pool files of a published snapshot (signature and checksums verified)
+manifest_files() { # <snapshot>: archivos del pool de un snapshot publicado (firma y checksums verificados)
     local m=$ROOT/manifests/$1.txt
     if [ ! -f "$m" ] || ! verify "$m.asc" "$m"; then die "no signed manifest for snapshot '$1'"; fi
     (cd "$ROOT/debian" && grep -E '^[0-9a-f]{64}  pool/' "$m" | sha256sum -c --quiet --strict) >&2 ||
@@ -146,7 +146,7 @@ A() { aptly -config="$tmp/aptly.conf" "$@"; }
 have_snapshot() { A snapshot list -raw 2>/dev/null | grep -xF -- "$1" >/dev/null; }
 is_published() { A publish list -raw 2>/dev/null | grep -xF "filesystem:tlania:debian $1" >/dev/null; }
 
-# repo_from <repo> <file-list>: a fresh local repository holding exactly those files
+# repo_from <repo> <file-list>: un repositorio local nuevo que contiene exactamente esos archivos
 repo_from() {
     if A repo show "$1" >/dev/null 2>&1; then A repo drop -force "$1" >/dev/null; fi
     A repo create -distribution="$TESTING" -component=main "$1" >/dev/null
@@ -155,7 +155,7 @@ repo_from() {
     fi
 }
 
-# restore_snapshot <snapshot> <file-list>: recreate a published snapshot when the database is new
+# restore_snapshot <snapshot> <file-list>: recrea un snapshot publicado cuando la base de datos es nueva
 restore_snapshot() {
     have_snapshot "$1" && return 0
     repo_from "restore-$1" "$2"
@@ -171,7 +171,7 @@ sign_suite() {
     if ! verify "$d/InRelease" || ! verify "$d/Release.gpg" "$d/Release"; then die "signature of $1 does not verify"; fi
 }
 
-# write_manifest <snapshot> <suite>: pool files referenced by the suite's indices, signed
+# write_manifest <snapshot> <suite>: archivos del pool referenciados por los índices de la suite, firmado
 write_manifest() {
     local m=$ROOT/manifests/$1.txt d=$ROOT/debian/dists/$2/main
     [ -e "$m" ] && return 0
@@ -215,8 +215,8 @@ case $cmd in
         publish_suite "$TESTING" "$snap"
         cur_testing=$snap
         if [ -z "$cur_stable" ]; then
-            # tlania-13 exists from the first run on, empty and signed, so the disabled stanza of
-            # tlania.sources is valid the day an admin enables it
+            # tlania-13 existe desde la primera ejecución, vacío y firmado, de modo que el stanza deshabilitado de
+            # tlania.sources es válido el día en que un administrador lo habilite
             have_snapshot empty || A snapshot create empty empty >/dev/null
             publish_suite "$STABLE" empty
             cur_stable=empty
@@ -234,7 +234,7 @@ case $cmd in
         ;;
 esac
 
-# --- files at the root of the site --------------------------------------------------------------
+# --- archivos en la raíz del sitio --------------------------------------------------------------
 cp "$tmp/keyring.pgp" "$ROOT/tlania-archive-keyring.pgp"
 (cd "$ROOT" && sha256sum tlania-archive-keyring.pgp > tlania-archive-keyring.pgp.sha256)
 install -d -m 700 "$tmp/kh"

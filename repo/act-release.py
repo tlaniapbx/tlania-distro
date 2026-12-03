@@ -4,37 +4,37 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""act-release.py: run .github/workflows/release.yml locally, step by step (T16.3).
+"""act-release.py: ejecuta .github/workflows/release.yml localmente, paso a paso.
 
-A local stand-in for a `workflow_dispatch` dry run while GitHub Actions is not available
-(private repositories without Actions minutes, plan L52). It reads the workflow file itself and
-runs the `run:` steps of each job, in job order, with the job's container image, environment,
-shell and `if:` conditions, so the scripts that run are the ones GitHub would run. Differences
-from GitHub, all deliberate and printed in the log:
+Un sustituto local de una ejecución de prueba con `workflow_dispatch` mientras GitHub Actions no está disponible
+(repositorios privados sin minutos de Actions). Lee el propio archivo del workflow y
+ejecuta los pasos `run:` de cada job, en el orden de los jobs, con la imagen de contenedor, el entorno,
+el shell y las condiciones `if:` del job, de modo que los scripts que se ejecutan son los que ejecutaría GitHub. Diferencias
+con GitHub, todas deliberadas e impresas en el registro:
 
-  - The one network step "Download the deb13 artifacts of the tagged commits" (gh api) is
-    replaced by a copy of local artifact directories: --artifacts DIR holds one directory per
-    repository of repo/components.list, each with what that repository's deb13 run uploads
-    (.deb, .dsc + tarballs, SHA256SUMS). --tree-before DIR stands for the published tree.
-  - actions/checkout copies the working tree's tracked and untracked-not-ignored files;
-    actions/upload-artifact and actions/download-artifact copy directories under --work.
-  - Container jobs run in `docker run -d <image> sleep infinity` + `docker exec`, with the work
-    directory mounted at the same path; jobs without a container run on this host, with a
-    `docker` shim that calls the --docker command.
-  - Only dry runs: the driver refuses --dry-run false, so the deploy job never runs here.
-  - Secrets come from files (--secret NAME=FILE); every step value reaches `docker exec` as
-    "-e NAME" through the docker client's environment (sudo --preserve-env when --docker starts
-    with sudo), never on a command line. Nothing is masked in the log, so a grep of the log for
-    a secret is a real check.
-  - timeout-minutes and concurrency are not enforced.
-  - github.ref is --ref (default refs/heads/main); inputs.first_release is --first-release.
+    - El único paso de red "Download the deb13 artifacts of the tagged commits" (gh api) se
+        reemplaza por una copia de directorios de artefactos locales: --artifacts DIR contiene un directorio por
+        repositorio de repo/components.list, cada uno con lo que sube la ejecución deb13 de ese repositorio
+        (.deb, .dsc + tarballs, SHA256SUMS). --tree-before DIR representa el árbol publicado.
+    - actions/checkout copia los archivos rastreados y los no rastreados no ignorados del árbol de trabajo;
+        actions/upload-artifact y actions/download-artifact copian directorios bajo --work.
+    - Los jobs con contenedor se ejecutan con `docker run -d <image> sleep infinity` + `docker exec`, con el directorio
+        de trabajo montado en la misma ruta; los jobs sin contenedor se ejecutan en este host, con un
+        shim de `docker` que llama al comando --docker.
+    - Solo ejecuciones de prueba: el driver rechaza --dry-run false, así que el job de despliegue nunca se ejecuta aquí.
+    - Los secretos provienen de archivos (--secret NAME=FILE); cada valor de paso llega a `docker exec` como
+        "-e NAME" mediante el entorno del cliente docker (sudo --preserve-env cuando --docker empieza
+        con sudo), nunca en una línea de comandos. Nada se enmascara en el registro, así que un grep del registro de
+        un secreto es una verificación real.
+    - timeout-minutes y concurrency no se aplican.
+    - github.ref es --ref (por omisión refs/heads/main); inputs.first_release es --first-release.
 
-Usage:
+Uso:
   act-release.py --tag T --artifacts DIR --work DIR --log FILE [--channel testing]
                  [--first-release false] [--ref refs/heads/main] [--tree-before DIR] [--secret NAME=FILE]... [--env NAME=VALUE]...
                  [--docker "sudo -n docker"] [--docker-arg ARG]... [--workflow FILE]
-Exit status: 0 when every job that ran succeeded, 1 otherwise, 2 on a usage error or a
-workflow construct this driver does not know (so a change of the workflow is noticed).
+Estado de salida: 0 cuando cada job que se ejecutó tuvo éxito, 1 en otro caso, 2 ante un error de uso o una
+construcción del workflow que este driver no conoce (así se nota un cambio del workflow).
 """
 import argparse
 import os
@@ -91,7 +91,7 @@ class Runner:
         self.a = a
         with open(a.workflow) as f:
             self.wf = yaml.safe_load(f)
-        # PyYAML reads the key "on" as True
+        # PyYAML lee la clave "on" como True
         on = self.wf.get("on", self.wf.get(True))
         self.inputs = {}
         for k, spec in on["workflow_dispatch"]["inputs"].items():
@@ -119,7 +119,7 @@ class Runner:
         print(line, flush=True)
         self.log.write(line + "\n")
 
-    # --- expressions --------------------------------------------------------------------------
+    # --- expresiones --------------------------------------------------------------------------
     def value(self, expr, ctx):
         expr = expr.strip()
         neg = expr.startswith("!")
@@ -164,7 +164,7 @@ class Runner:
             return not ok_so_far
         return ok_so_far and bool(self.value(c, ctx))
 
-    # --- process helpers ----------------------------------------------------------------------
+    # --- auxiliares de procesos ----------------------------------------------------------------------
     def run_logged(self, cmd, env=None, new_session=False):
         self.log.flush()
         p = subprocess.Popen(cmd, stdout=self.log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
@@ -174,7 +174,7 @@ class Runner:
     def dk(self, *args):
         return self.docker + list(args)
 
-    # --- uses: steps --------------------------------------------------------------------------
+    # --- pasos uses: --------------------------------------------------------------------------
     def checkout(self, ws, with_):
         dest = os.path.join(ws, with_.get("path", ""))
         os.makedirs(dest, exist_ok=True)
@@ -342,7 +342,7 @@ class Runner:
 
     def run_step(self, step, env, ctx, genv, cname, shim, sessions, i):
         senv = dict(env)
-        # values appended to GITHUB_ENV by earlier steps
+        # valores agregados a GITHUB_ENV por pasos anteriores
         with open(genv) as f:
             for line in f:
                 if "=" in line:
@@ -361,8 +361,8 @@ class Runner:
         else:
             raise Unsupported("shell: " + str(shell))
         if cname:
-            # values travel in the environment of the docker client ("-e NAME" without a value),
-            # never on a command line or in a file
+            # los valores viajan en el entorno del cliente docker ("-e NAME" sin valor),
+            # nunca en una línea de comandos ni en un archivo
             cenv = dict(os.environ)
             cenv.update(senv)
             names = sorted(senv)
@@ -382,7 +382,7 @@ class Runner:
         return p.wait()
 
     def plan(self):
-        """Print job/step/action lines; raises Unsupported on anything the driver cannot run."""
+        """Imprime líneas de job/paso/acción; lanza Unsupported ante cualquier cosa que el driver no pueda ejecutar."""
         ctx = {"RUNNER_TEMP": "/tmp/plan"}
         for name in self.job_order():
             job = self.wf["jobs"][name]
@@ -440,7 +440,7 @@ class Runner:
 def main(argv):
     a = parse_args(argv)
     try:
-        r = Runner(a)  # may raise Unsupported
+        r = Runner(a)  # puede lanzar Unsupported
         return r.plan() if a.plan else r.run()
     except Unsupported as e:
         print("act-release.py: unsupported workflow construct: %s" % e, file=sys.stderr)
