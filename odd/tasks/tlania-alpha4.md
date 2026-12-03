@@ -21,8 +21,8 @@ Branches: `release/alpha4` in the 22 code repositories (lab clones) and in tlani
 - [x] T2 (S3) Merge the 10 web interface repair branches (6 repositories), rebuild those packages (+1 version). Route: inline. — one conflict (translated CSS comment) resolved; email_admin `e3_modules_test.php` expected the old EL10 notice: updated.
 - [x] T3 (S1) Signed local apt tree `rc2-alpha4` and ISO `tlania-0.1.0-alpha.4-amd64.iso` (sha256 d2f4f4e6…3a46, signed sums). Route: inline.
 - [x] T4 (S5) Why the first install "failed": the attended driver ran without Spanish OCR data and stalled silently. Fix with test (`lab/tests/qemu_iso_attended_ocr_test.sh`, RED then GREEN); color copy of every screen for the manual. Route: inline.
-- [ ] T5 (S1, S3, S4) Attended install on VM 205 (install3), then all suites (pages, funca, funcb, battery), card checks; fix failures with tests. Route: inline.
-- [ ] T6 (S2) PSTN call through the FXO line of the TDM410 to the number given by the user. Route: inline.
+- [x] T5 (S1, S3, S4) Attended install on VM 205 (install3), then all suites (pages, funca, funcb, battery), card checks; fix failures with tests. Route: inline. — install GREEN (2013 s, web login 552 s, no forbidden question). pages 84/0; func-a 361/2 then, after 739cfa1 (test dates in the C locale: 'dic' is not read by strtotime), 356/0 with 1 intended skip; func-b 459/0; real-server battery 187/0/1, all 11 stages 0. Card: TDM410P detected, 4 FXO modules, span OK; IRQ shared with the USB tablet gave 'unable to service card' errors: gone with `--tablet 0` (and 4 cores).
+- [ ] T6 (S2) PSTN call through the FXO line of the TDM410 to the number given by the user. Route: inline. — blocked: all four FXO ports report no line voltage (RED alarm, `/proc/dahdi/1`), so chan_dahdi refuses to dial; needs the line cable on a port of the card.
 - [ ] T7 (S5) Clean reinstall of VM 205; installer and first boot screens in color.
 - [ ] T8 (S3, S4) Capture every web option (PBX first) with numbered red boxes on the clean system.
 - [ ] T9 (S4) Training-style manual, PDF with the Tlania theme and every capture.
