@@ -4,10 +4,10 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad always return 0; Markdown backticks in expected text, not command substitution
-# version_table_test.sh: tools/release/version-table.py prints the release-notes version table
-# from an ISO's packages.tsv (counts per origin, key component versions, netinst and snapshot)
-# and, with --run, the guest's captured outputs; without them it says the table rests on the
-# package versions. It never prints the local pool path of the header.
+# version_table_test.sh: tools/release/version-table.py imprime la tabla de versiones de las notas de release
+# a partir del packages.tsv de una ISO (conteos por origen, versiones de componentes clave, netinst y snapshot)
+# y, con --run, las salidas capturadas del invitado; sin ellas dice que la tabla se basa en las versiones
+# de paquetes. Nunca imprime la ruta local del pool del encabezado.
 #   bash tests/release/version_table_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -53,9 +53,9 @@ has "$out" 'expected 6 tab-separated columns' "the bad row is named"
 out=$(python3 "$gen" "$fx/missing.tsv" 2>&1); rc=$?
 [ "$rc" = 2 ] && ok "a missing packages.tsv: exit 2" || bad "missing file: exit $rc"
 
-# --fill: the artifact markers of the release notes are filled from packages.tsv and the ISO.
-# Fixture: the header and the component rows of the real packages.tsv of the 0.1.0-alpha.2
-# candidate ISO (built 2026-11-23), copied verbatim (tab-separated); the ISO is a stand-in file.
+# --fill: los marcadores de artefacto de las notas de release se llenan desde packages.tsv y la ISO.
+# Fixture: el encabezado y las filas de componentes del packages.tsv real de la ISO candidata 0.1.0-alpha.2
+# (compilada el 2026-11-23), copiados tal cual (separados por tabuladores); la ISO es un archivo de relleno.
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cat >"$tmp/packages.tsv" <<'TSV'
 # packages.tsv: every package on tlania-0.1.0-alpha.2-amd64.iso (T17.1b), one row per .deb, tab-separated:
@@ -90,7 +90,7 @@ out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-am
 err=$(cat "$tmp/err")
 [ "$rc" = 0 ] && ok "--fill: exit 0" || bad "--fill: exit $rc: $err"
 has "$out" 'Versión: `0.1.0-alpha.2`' "product version from tlania-release 0.1.0~alpha2"
-# a "+N" packaging revision of tlania-release is the same product version; "+" needs digits
+# una revisión de empaquetado "+N" de tlania-release es la misma versión de producto; "+" necesita dígitos
 sed 's/^tlania-release\t0\.1\.0~alpha2\t/tlania-release\t0.1.0~alpha2+1\t/' "$tmp/packages.tsv" >"$tmp/packages-rev.tsv"
 outr=$(cd "$tmp" && python3 "$gen" packages-rev.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md 2>&1)
 has "$outr" 'Versión: `0.1.0-alpha.2`' "product version from the packaging revision 0.1.0~alpha2+1"
@@ -131,8 +131,8 @@ out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-am
 out=$(cd "$tmp" && python3 "$gen" packages.tsv --fill notes.md 2>&1); rc=$?
 [ "$rc" = 2 ] && ok "--fill without --iso: exit 2" || bad "--fill without --iso: exit $rc"
 
-# A LAB ONLY build (build-iso.sh --lab-key: tlania-<v>-lab-only-amd64.iso, lab-only-packages.tsv,
-# lab-only-SHA256SUMS) never fills the release notes; the refusal says why.
+# Una compilación SOLO DE LABORATORIO (build-iso.sh --lab-key: tlania-<v>-lab-only-amd64.iso, lab-only-packages.tsv,
+# lab-only-SHA256SUMS) nunca llena las notas de release; el rechazo explica por qué.
 mkdir "$tmp/lab"
 sed '1s/tlania-0.1.0-alpha.2-amd64.iso/tlania-0.1.0-alpha.2-lab-only-amd64.iso/' "$tmp/packages.tsv" >"$tmp/lab/lab-only-packages.tsv"
 printf 'stand-in lab ISO\n' >"$tmp/lab/tlania-0.1.0-alpha.2-lab-only-amd64.iso"
@@ -144,10 +144,10 @@ hasnt "$out" 'Etiqueta' "the lab-only refusal prints no notes"
 out=$(cd "$tmp/lab" && python3 "$gen" lab-only-packages.tsv 2>&1); rc=$?
 [ "$rc" = 0 ] && has "$out" '`tlania-0.1.0-alpha.2-lab-only-amd64.iso`' "the table alone still reads a lab-only packages.tsv" || bad "lab-only table: exit $rc"
 
-# The release notes themselves. They were filled at publication (T20.7), so no marker is left in
-# them: --fill finds nothing to replace and prints them as they are, and the version table they
-# carry is one generated block (never the marker, never hand-written rows outside the block) whose
-# total is the sum of its rows per origin.
+# Las notas de release mismas. Se llenaron al publicarse, así que no queda ningún marcador en
+# ellas: --fill no encuentra nada que reemplazar y las imprime tal cual, y la tabla de versiones que
+# llevan es un único bloque generado (nunca el marcador, nunca filas escritas a mano fuera del bloque) cuyo
+# total es la suma de sus filas por origen.
 notes=$d/docs/release/notes-0.1.0-alpha.md
 out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso \
       --fill "$notes" 2>/dev/null); rc=$?

@@ -4,9 +4,9 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad return 0
-# active_tip_gate_test.sh: tools/active-tip-gate.sh (T20.5 verifier probe 1) against throwaway
-# local repositories with fixture terms only (fake lab address and host name); no network, no
-# real terms file, no real repository is read.
+# active_tip_gate_test.sh: tools/active-tip-gate.sh contra repositorios locales desechables con
+# solo términos de fixture (dirección de laboratorio y nombre de host falsos); sin red, sin
+# archivo de términos real, no se lee ningún repositorio real.
 #   bash tests/release/active_tip_gate_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -22,10 +22,10 @@ git config --global user.name 'Gate Test'
 git config --global user.email gate@example.invalid
 git config --global init.defaultBranch main
 
-# fixture terms (fake values that exist nowhere else)
+# términos de fixture (valores falsos que no existen en ningún otro lugar)
 printf 'LAB-IP\t\\b10\\.250\\.77\\.\\d{1,3}\\b\t<lab-ip>\nLAB-HOST\t\\bzzfakehost\\d\\b\t<lab-host>\n' > "$W/terms"
 
-# mkrepo NAME FILE CONTENT...: repo with one commit per FILE/CONTENT pair on main
+# mkrepo NAME FILE CONTENT...: repositorio con un commit por cada par FILE/CONTENT en main
 mkrepo() {
     local r=$W/$1; shift
     git init -q "$r"

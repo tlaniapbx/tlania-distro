@@ -4,47 +4,47 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2086,SC2046,SC2015,SC2012  # word lists on purpose; ok/bad always return 0
-# Seam install of every Tlania .deb together (T15.5, boxes 1-6), run as root inside a throwaway
-# systemd container started from tlania/base:deb13-clean (destructive: never on a real system).
+# Instalación seam de todos los .deb de Tlania juntos, ejecutada como root dentro de un contenedor
+# systemd desechable iniciado desde tlania/base:deb13-clean (destructiva: nunca en un sistema real).
 #
-#   tests/deb/seam.sh <phase> [args]      results and logs go to $SEAM_OUT (default /out)
+#   tests/deb/seam.sh <phase> [args]      resultados y registros van a $SEAM_OUT (por omisión /out)
 #
-# Phases, in the order the seam run uses them:
-#   fslist NAME          file list of the system (type + path, volatile trees left out) and the
-#                        dpkg package list: $SEAM_OUT/fs-NAME.txt, $SEAM_OUT/dpkg-NAME.txt
-#   install REPO         REPO is a directory with the .deb files and a Packages index
-#                        (dpkg-scanpackages): added as a trusted file: source, then ONE
-#                        `apt-get install` of every binary package in it except the `tlania`
-#                        metapackage; every package must end "ii" and the log must not say
-#                        "trying to overwrite" (box 1, box 2 install half)
-#   firstboot            /etc/tlania-firstboot.answers (0600 root) and tlania-firstboot.service
-#                        started once; a runtime drop-in sends its tty1 I/O to the journal (a
-#                        container has no tty1); the unit must end inactive with nothing pending
-#   gui                  log in as admin (index.php) and GET index.php?menu=<id> for every row
-#                        of menu.db: each 200 and logged in; /admin/config.php 200 with the same
-#                        session and no login form (box 1)
-#   onepass              box 3: module-sync.log lines of the install run, one applied line per
-#                        module; `tlania-module-sync --check` exits 0; `apt-get install
-#                        --reinstall` of one module leaves menu.db and acl.db identical
-#   clash                box 2: `dpkg -i` of the whole set on the installed system, no
-#                        "trying to overwrite" (tests/deb/file_clash.sh is the static half)
-#   snapshot NAME        comparable state: menus, ACL, every SQLite dump, MariaDB dumps,
-#                        enabled/active units, `nft list table inet tlania` → $SEAM_OUT/snap/NAME
-#   upgrade REPO         replace the apt source with REPO (the rebuilt set) and `apt-get upgrade`;
-#                        no *.dpkg-new or *.dpkg-dist is left under /etc (FX-74)
-#   aptupdate            T15.5 D4: the installed tlania.sources is the shipped default (only
-#                        tlania-13-testing enabled) and `apt-get update` exits 0 with it: as is
-#                        once the repository is published, else after the one-line
-#                        pre-publication step of docs/release/updates.md
-#   purge-all            `apt-get purge --autoremove` of the whole set (box 5); then T15.5 D1
-#                        (no module record or purge request left) and D3 (no Apache module or
-#                        PHP state of tlania-framework left)
+# Fases, en el orden que usa la ejecución seam:
+#   fslist NAME          lista de archivos del sistema (tipo + ruta, árboles volátiles omitidos) y la
+#                        lista de paquetes dpkg: $SEAM_OUT/fs-NAME.txt, $SEAM_OUT/dpkg-NAME.txt
+#   install REPO         REPO es un directorio con los archivos .deb y un índice Packages
+#                        (dpkg-scanpackages): se agrega como fuente file: de confianza, luego UN
+#                        `apt-get install` de cada paquete binario en él excepto el metapaquete
+#                        `tlania`; todo paquete debe terminar "ii" y el registro no debe decir
+#                        "trying to overwrite" (la mitad de instalación de la verificación de choques)
+#   firstboot            /etc/tlania-firstboot.answers (0600 root) y tlania-firstboot.service
+#                        iniciado una vez; un drop-in de ejecución envía su E/S de tty1 al journal (un
+#                        contenedor no tiene tty1); la unidad debe terminar inactiva sin nada pendiente
+#   gui                  inicia sesión como admin (index.php) y hace GET index.php?menu=<id> por cada fila
+#                        de menu.db: cada una 200 y con sesión iniciada; /admin/config.php 200 con la misma
+#                        sesión y sin formulario de inicio de sesión
+#   onepass              líneas de module-sync.log de la ejecución de instalación, una línea applied por
+#                        módulo; `tlania-module-sync --check` sale con 0; `apt-get install
+#                        --reinstall` de un módulo deja menu.db y acl.db idénticos
+#   clash                `dpkg -i` de todo el conjunto en el sistema instalado, sin
+#                        "trying to overwrite" (tests/deb/file_clash.sh es la mitad estática)
+#   snapshot NAME        estado comparable: menús, ACL, cada volcado SQLite, volcados de MariaDB,
+#                        unidades habilitadas/activas, `nft list table inet tlania` → $SEAM_OUT/snap/NAME
+#   upgrade REPO         reemplaza la fuente apt por REPO (el conjunto recompilado) y `apt-get upgrade`;
+#                        no queda ningún *.dpkg-new ni *.dpkg-dist bajo /etc
+#   aptupdate            el tlania.sources instalado es el predeterminado entregado (solo
+#                        tlania-13-testing habilitado) y `apt-get update` sale con 0 con él: tal cual
+#                        una vez publicado el repositorio, si no tras el paso de una línea
+#                        previo a la publicación de docs/release/updates.md
+#   purge-all            `apt-get purge --autoremove` de todo el conjunto; luego
+#                        ningún registro de módulo ni solicitud de purga restante, y
+#                        ningún módulo de Apache ni estado de PHP de tlania-framework restante
 #   purge-order modules|framework
-#                        box 6: purge the module packages first, or tlania-framework first
-#                        (`dpkg --purge --force-depends`), then everything else; no failed
-#                        postrm; lists what remains
-# Each phase prints PASS:/FAIL: lines and ends with "tests: pass=N fail=M" (exit 1 on a FAIL).
-# Passwords used by the run: SEAM_MARIADB_PW / SEAM_ADMIN_PW (test values by default).
+#                        purga los paquetes de módulos primero, o tlania-framework primero
+#                        (`dpkg --purge --force-depends`), luego todo lo demás; sin postrm
+#                        fallido; lista lo que queda
+# Cada fase imprime líneas PASS:/FAIL: y termina con "tests: pass=N fail=M" (exit 1 si hay un FAIL).
+# Contraseñas usadas por la ejecución: SEAM_MARIADB_PW / SEAM_ADMIN_PW (valores de prueba por omisión).
 set -u
 OUT=${SEAM_OUT:-/out}
 mkdir -p "$OUT"
@@ -58,7 +58,7 @@ bad() { fail=$((fail + 1)); echo "FAIL: $*"; }
 finish() { echo "tests: pass=$pass fail=$fail"; [ "$fail" -eq 0 ]; exit $?; }
 say() { echo "== $(date +%T) $*"; }
 
-# every binary package of a repository directory, the metapackage left out
+# todo paquete binario de un directorio de repositorio, sin el metapaquete
 pkgs_of() {
     local f
     for f in "$1"/*.deb; do dpkg-deb -f "$f" Package; done | sort -u | grep -vx tlania
@@ -68,8 +68,8 @@ modules() { ls /var/lib/tlania/modules/*.version 2>/dev/null | sed 's|.*/||; s|\
 
 set_source() { # REPO
     printf 'deb [trusted=yes] file:%s ./\n' "$1" > /etc/apt/sources.list.d/seam.list
-    # the exit code also counts the other sources (once tlania-release is installed, its
-    # tlania.sources entry); what matters here is that apt sees the packages of REPO
+    # el código de salida también cuenta las otras fuentes (una vez instalado tlania-release, su
+    # entrada tlania.sources); lo que importa aquí es que apt vea los paquetes de REPO
     apt-get update > "$OUT/apt-update.log" 2>&1 || echo "note: apt-get update exits $? (see apt-update.log: $(grep -E '^(Err|E):' "$OUT/apt-update.log" | grep -v "file:$1" | head -n 2 | xargs))"
     apt-cache madison tlania-framework | grep -q "file:$1"
 }
@@ -138,7 +138,7 @@ phase_gui() {
     local base=https://127.0.0.1 jar=$OUT/cookies.txt id code n=0 badn=0 body
     rm -f "$jar"
     curl -sk -c "$jar" -b "$jar" -o /dev/null "$base/index.php"
-    # a good login answers 302 to index.php; -L follows it (GET) and the page must not be the login form
+    # un inicio de sesión correcto responde 302 a index.php; -L lo sigue (GET) y la página no debe ser el formulario de inicio de sesión
     code=$(curl -skL -c "$jar" -b "$jar" -o "$OUT/login.html" -w '%{http_code}' \
         --data-urlencode input_user=admin --data-urlencode "input_pass=$APW" --data-urlencode submit_login=1 "$base/index.php")
     if [ "$code" = 200 ] && ! grep -q 'name="input_pass"' "$OUT/login.html"; then ok "admin login ($code)"
@@ -162,14 +162,14 @@ phase_gui() {
     rm -f "$body"
 }
 
-dumps() { # DIR: menu.db and acl.db dumps
+dumps() { # DIR: volcados de menu.db y acl.db
     sqlite3 /var/www/db/menu.db .dump > "$1/menu.sql"; sqlite3 /var/www/db/acl.db .dump > "$1/acl.sql"
 }
 
 phase_onepass() {
     local m c t d1 d2 one=module
     [ -f "$OUT/module-sync.install.log" ] || { bad "no module-sync log from the install phase"; finish; }
-    # lines written during the install run (the log was empty before it)
+    # líneas escritas durante la ejecución de instalación (el registro estaba vacío antes)
     cp "$OUT/module-sync.install.log" "$OUT/onepass.log"
     for m in $(modules); do
         c=$(awk -v p="$m" '$2 == p && ($3 == "install" || $3 == "update") && $4 == "ok"' "$OUT/onepass.log" | wc -l)
@@ -224,7 +224,7 @@ phase_upgrade() {
         case $v in *+seam*) ;; *) bad "$p not upgraded ($v)" ;; esac
     done < "$OUT/pkgs.txt"
     ok "upgrade versions checked"
-    # FX-74: a conffile replaced by a symlink (tlaniaPBX logger.conf) made dpkg leave *.dpkg-new
+    # un conffile reemplazado por un symlink (logger.conf de tlaniaPBX) hizo que dpkg dejara *.dpkg-new
     local left
     left=$(find /etc -xdev \( -name '*.dpkg-new' -o -name '*.dpkg-dist' \) -printf '%p ' 2>/dev/null)
     [ -z "$left" ] && ok "no *.dpkg-new / *.dpkg-dist under /etc after the upgrade" || bad "left by the upgrade: $left"
@@ -237,12 +237,12 @@ phase_purge_all() {
         || { bad "purge of the whole set failed"; tail -n 30 "$OUT/purge-all.log"; }
     grep -E 'returned error exit status|post-removal' "$OUT/purge-all.log" && bad "a maintainer script failed during purge"
     [ -z "$(installed_tlania)" ] && ok "no tlania package left" || bad "left: $(installed_tlania | xargs)"
-    # D1: apt purges in an order of its own; every module purge request is served all the same
+    # apt purga en un orden propio; toda solicitud de purga de módulo se atiende de todos modos
     local left m on="" marks
     left=$(find /var/lib/tlania/modules -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)
     [ -z "$left" ] && ok "D1: no module record, snapshot or purge request left in /var/lib/tlania/modules" \
         || bad "D1: left in /var/lib/tlania/modules: $left"
-    # D3: what tlania-framework turned on in Apache and PHP goes with its purge (apache2 stays)
+    # lo que tlania-framework activó en Apache y PHP se va con su purga (apache2 se queda)
     if command -v a2query > /dev/null; then
         for m in headers proxy proxy_fcgi rewrite socache_shmcb ssl; do
             a2query -q -m "$m" 2> /dev/null && on="$on $m"
@@ -256,9 +256,9 @@ phase_purge_all() {
     [ -z "$marks" ] && ok "D3: no PHP state of tlania/tlania-timezone" || bad "D3: PHP state left: $marks"
 }
 
-# T15.5 D4 (decision in docs/release/updates.md, "Antes de la publicación"). apt errors of the
-# seam's own flat file: source (a transient "Read error ... Is a directory" retried by apt when its
-# lists exist already) are not about tlania.sources: only the other Err/E: lines count.
+# Decisión en docs/release/updates.md ("Antes de la publicación"). Los errores de apt del
+# archivo plano file: propio del seam (un "Read error ... Is a directory" transitorio que apt reintenta cuando sus
+# listas ya existen) no son sobre tlania.sources: solo cuentan las otras líneas Err/E:.
 apt_errors() { grep -E '^(Err|E):' | grep -v ' file:/'; }
 phase_aptupdate() {
     local src=/etc/apt/sources.list.d/tlania.sources out rc got
@@ -273,7 +273,7 @@ phase_aptupdate() {
         return
     fi
     echo "note: shipped sources: apt-get update exits $rc ($(apt_errors <<< "$out" | head -n 1)): repository not published yet"
-    # the one line of updates.md for a system installed before the publication
+    # la línea de updates.md para un sistema instalado antes de la publicación
     sed -i '/^Suites: tlania-13-testing$/,/^Enabled:/ s/^Enabled: yes/Enabled: no/' "$src"
     out=$(apt-get update 2>&1); rc=$?
     echo "$out" > "$OUT/apt-update-prepub.log"
