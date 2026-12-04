@@ -55,13 +55,13 @@
     },
     {
       "number": 5,
-      "selector": "#header_registration_info",
+      "selector": "li.profile-info.dropdown.pull-right:not(#header_notification_bar) > a.dropdown-toggle",
       "label": "Menú del usuario",
       "box": [
-        1189,
+        1275,
         16,
         36,
-        34
+        36
       ]
     },
     {

@@ -1,0 +1,31 @@
+{
+ "id": "05-menu-usuario",
+ "area": "web",
+ "title": "Menú del usuario abierto",
+ "url": "/index.php?menu=sysdash",
+ "wait": {
+  "selector": "#applet_grid"
+ },
+ "actions": [
+  {
+   "click": "li.profile-info.dropdown.pull-right:not(#header_notification_bar) > a.dropdown-toggle"
+  },
+  {
+   "wait_ms": 600
+  }
+ ],
+ "boxes": [
+  {
+   "selector": "li.profile-info.dropdown.pull-right:not(#header_notification_bar) > a.dropdown-toggle",
+   "label": "Menú del usuario"
+  },
+  {
+   "selector": "a.setadminpassword",
+   "label": "Cambiar clave de Tlania"
+  },
+  {
+   "selector": "a[href='index.php?logout=yes']",
+   "label": "Cerrar sesión"
+  }
+ ]
+}

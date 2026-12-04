@@ -24,7 +24,7 @@
    "label": "Tema claro u oscuro"
   },
   {
-   "selector": "#header_registration_info",
+   "selector": "li.profile-info.dropdown.pull-right:not(#header_notification_bar) > a.dropdown-toggle",
    "label": "Menú del usuario"
   },
   {

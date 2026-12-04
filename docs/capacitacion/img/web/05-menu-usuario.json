@@ -1,0 +1,47 @@
+{
+  "id": "05-menu-usuario",
+  "area": "web",
+  "title": "Menú del usuario abierto",
+  "image": "web/05-menu-usuario.png",
+  "size": [
+    1366,
+    900
+  ],
+  "redactions": 3,
+  "boxes": [
+    {
+      "number": 1,
+      "selector": "li.profile-info.dropdown.pull-right:not(#header_notification_bar) > a.dropdown-toggle",
+      "label": "Menú del usuario",
+      "box": [
+        1275,
+        16,
+        36,
+        36
+      ]
+    },
+    {
+      "number": 2,
+      "selector": "a.setadminpassword",
+      "label": "Cambiar clave de Tlania",
+      "box": [
+        1092,
+        72,
+        218,
+        34
+      ]
+    },
+    {
+      "number": 3,
+      "selector": "a[href='index.php?logout=yes']",
+      "label": "Cerrar sesión",
+      "box": [
+        1092,
+        106,
+        218,
+        34
+      ]
+    }
+  ],
+  "url": "/index.php?menu=sysdash"
+}

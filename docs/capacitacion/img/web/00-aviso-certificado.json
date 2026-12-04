@@ -1,0 +1,46 @@
+{
+ "id": "00-aviso-certificado",
+ "area": "web",
+ "title": "Aviso de certificado del navegador",
+ "image": "web/00-aviso-certificado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 3,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#main-message h1",
+   "label": "Aviso de conexión no privada",
+   "box": [
+    377,
+    234,
+    612,
+    38
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#details-button",
+   "label": "Configuración avanzada",
+   "box": [
+    377,
+    439,
+    241,
+    44
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#proceed-link",
+   "label": "Acceder al sitio",
+   "box": [
+    377,
+    602,
+    216,
+    26
+   ]
+  }
+ ]
+}

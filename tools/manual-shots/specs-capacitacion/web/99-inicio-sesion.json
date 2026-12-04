@@ -1,7 +1,28 @@
-{"id": "01-inicio-sesion", "area": "web", "title": "Inicio de sesión", "url": "/index.php?logout=yes",
- "wait": {"selector": "#input_user"},
+{
+ "id": "01-inicio-sesion",
+ "area": "web",
+ "title": "Inicio de sesión",
+ "url": "/index.php?logout=yes",
+ "wait": {
+  "selector": "#input_user"
+ },
  "boxes": [
-  {"selector": "#input_user", "label": "Usuario"},
-  {"selector": "#input_pass", "label": "Contraseña"},
-  {"selector": "button[name=submit_login]", "label": "Entrar"}
- ]}
+  {
+   "selector": "#input_user",
+   "label": "Usuario"
+  },
+  {
+   "selector": "#input_pass",
+   "label": "Contraseña"
+  },
+  {
+   "selector": "button[name=submit_login]",
+   "label": "Entrar"
+  }
+ ],
+ "actions": [
+  {
+   "wait_ms": 2500
+  }
+ ]
+}
