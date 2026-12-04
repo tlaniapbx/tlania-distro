@@ -79,6 +79,15 @@ Baje hasta **Patrones de marcación a usar en esta Ruta**.
    Tlania trae de fábrica: con ella, marcar `9` antes del número también saca la llamada por la
    primera troncal.
 
+### Paso 4. Revise la troncal
+
+Vuelva a abrir la troncal **Líneas analógicas**.
+
+![La troncal en uso por la ruta](../img/pasos/troncal-04-aplicado.png)
+
+1. **Líneas analóg (dahdi).** Al abrirla, arriba del formulario aparece **En uso por 1 ruta**: la
+   ruta que acaba de crear ya la usa.
+
 ## Cómo comprobar que funciona
 
 Desde una extensión, marque un celular de 10 dígitos. Debe oír que suena y la otra persona debe ver
