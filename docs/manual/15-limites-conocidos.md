@@ -18,6 +18,8 @@ esta versión.
 | XMPP (prosody) tras un arranque sin red | Si el equipo arranca sin red, prosody usa los servidores raíz de DNS (root hints) para resolver nombres hasta que se reinicia, porque lee la configuración de DNS una sola vez al iniciar. Afecta solo a las consultas de servidor a servidor. Cuando la red esté disponible, reinícielo con `sudo systemctl restart prosody` |
 | Sin actualización en sitio | No hay actualización en sitio desde Issabel: los datos pasan con exportación e importación a un Tlania nuevo; el sistema antiguo solo se lee ([Migración](07-migracion-desde-issabel.md)) |
 | Entre compilaciones alpha | No se promete otra ruta de actualización que `apt full-upgrade`; una compilación alpha puede exigir reinstalar ([Actualizaciones](14-actualizaciones.md)) |
+| API REST (`pbxapi`) | Las escrituras (crear extensiones, troncales o rutas entrantes) fallan en PHP 8 y una extensión puede quedar a medio crear. Configure desde la interfaz web ([fallas de la interfaz](ui/FALLAS.md), F-004) |
+| Aviso «intente más tarde» | Cuando no hay troncal libre se oye «todos los circuitos están ocupados» y después silencio: falta el archivo `pls-try-call-later` (F-005) |
 | `apt-get update` antes de publicar el repositorio | Hasta que se publique el repositorio de Tlania con la primera versión no existe ninguna suite en `https://tlaniapbx.github.io/tlania-repo/debian`: `apt-get update` informa que falta el `Release` de `tlania-13-testing` y sale con error. Los paquetes de Debian se actualizan igual. Es lo esperado y se corrige solo al publicar; mientras tanto, la estrofa `tlania-13-testing` de `/etc/apt/sources.list.d/tlania.sources` se puede poner en `Enabled: no` y volver a `Enabled: yes` (o activarla desde **Sistema → Canal Beta**) después de la publicación ([Actualizaciones](14-actualizaciones.md)) |
 
 ## DAHDI en 0.1.0 alpha
@@ -30,6 +32,10 @@ esta versión.
   la interfaz web, sonó en el teléfono de destino, y `fxotune` dejó los cuatro puertos con los
   valores de fábrica, que eran los de menor eco. Las llamadas entrantes por la línea y las tarjetas
   digitales (E1/T1) no se han probado: pruebe su línea con una llamada antes de depender de ella.
+- **La línea analógica no avisa cuándo contestan.** En cuanto termina de marcar, la central da la
+  llamada por contestada: el reporte de llamadas la marca como contestada y cuenta su duración
+  desde ese momento, aunque nadie conteste. Tómelo en cuenta si cobra o mide llamadas por la línea
+  analógica.
 - **No pulse Habilitar en *Config Hardware DAHDi*.** La ventana que abre ese módulo de la interfaz
   web ofrece habilitar la escritura de la configuración; si se acepta, sobrescribe
   `chan_dahdi.conf` y `system.conf`, de los que depende `tlania-dahdi`. Deje **Deshabilitar**.

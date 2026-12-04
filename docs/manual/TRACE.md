@@ -252,6 +252,10 @@ La página lleva además su propia tabla «Fuentes».
 | `sudo mariadb -e "DROP DATABASE IF EXISTS asterisk; DROP DATABASE IF EXISTS asteriskcdrdb;` | E4: rc 0; después solo quedan `information_schema mysql performance_schema sys` | ejecutado (2026-11-23, sin la purga previa de los paquetes) |
 | `sudo rm -f /etc/tlania.conf /etc/amportal.conf /etc/tlaniapbx.conf /etc/sasldb2` | E4: rc 0 | ejecutado (2026-11-23) |
 | `sudo rm -rf /etc/ssl/tlania /etc/asterisk /var/lib/asterisk /var/spool/asterisk /var/log/asterisk` | E4: rc 0 | ejecutado (2026-11-23) |
+| DAHDI con alpha.4: una línea en el puerto 3 de la TDM410P; llamada saliente a un celular por una troncal DAHDI creada en la interfaz web; `fxotune` deja los cuatro puertos en los valores de fábrica | laboratorio de la guía de capacitación (VM 205, Proxmox, tarjeta pasada por PCI), 2026-12-03/04: CDR por `DAHDI/3-1`, el usuario confirmó que su teléfono sonó; `docs/capacitacion/PRUEBAS.md` filas 9, 10 y 26 | trazado (alpha.4, laboratorio) |
+| La línea analógica no avisa la contestación: la llamada se da por contestada al terminar de marcar | misma prueba: el CDR marcó `ANSWERED` desde el marcado; `PRUEBAS.md` fila 10 | trazado (alpha.4, laboratorio) |
+| API REST `pbxapi`: las escrituras fallan en PHP 8 | laboratorio alpha.4, 2026-12-03: `PUT /extensions` 500, `POST /trunks` 409, `POST /inboundroutes` 500; `docs/manual/ui/fallas/transversales.md` F-004 | trazado (alpha.4, laboratorio) |
+| Falta el aviso `pls-try-call-later` | `macro-outisbusy` en `/etc/asterisk/extensions_additional.conf` y búsqueda en `/var/lib/asterisk/sounds` (2026-12-04); F-005 | trazado (alpha.4, laboratorio) |
 | Lista final desde las condiciones de salida de la validación | `docs/release/known-limits-0.1.0-alpha.3.md` (lista final para rc2; sección 7: dónde aparece cada punto) | trazado (rc2); resultado de la prueba de 24 horas: pendiente: laboratorio |
 
 ## Ejecuciones de la revisión del manual

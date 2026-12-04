@@ -12,12 +12,12 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **71** fallas (27 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
+Total: **73** fallas (27 reparadas en rama, 1 reparada en parte, 44 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Transversal | 3 | 2 | 0 | 1 | 0 |
+| Transversal | 5 | 2 | 0 | 3 | 0 |
 | Sistema | 12 | 3 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
@@ -28,13 +28,13 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 11 | 3 | 0 | 7 | 1 |
-| **Total** | **71** | **27** | **1** | **42** | **1** |
+| **Total** | **73** | **27** | **1** | **44** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
-| Media | 21 | 13 | 0 | 8 | 0 |
-| Baja | 44 | 11 | 0 | 32 | 1 |
+| Media | 22 | 13 | 0 | 9 | 0 |
+| Baja | 45 | 11 | 0 | 33 | 1 |
 
 ## Para la próxima ISO
 
@@ -67,6 +67,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 ### tlania-framework
 
+- **F-004** (media): API REST `pbxapi` (`/pbxapi/...`) — Dar valores por omisión a los campos opcionales, asignar `trunkid` y probar cada escritura de la API en PHP 8.
 - **MIE-002** (baja): `index.php?menu=userlist&action=edit_userExtension&rawmode=yes` — Cargar los estilos del tema en esa plantilla.
 - **REP-005** (baja): Todas las páginas con selector de fecha — Cargar los nombres de mes del selector de fechas desde el idioma activo, o usar un formato numérico.
 - **SIS-009** (baja): `/help/` (botón *Ayuda*) — Regenerar la ayuda con capturas nuevas; este manual puede ser la base.
@@ -92,6 +93,10 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **SEG-004** (baja): Definir puertos, IPs bloqueadas, GeoIP KEY — Añadirlas al archivo de idioma `es` y corregir las erratas.
 - **SEG-006** (baja): Mapa GeoIP — Mostrar un aviso con el enlace a GeoIP KEY.
 - **SEG-007** (baja): Diálogo de reglas — Estilar `.chosen-container` y `.chosen-single` con los tokens.
+
+### tlania-sounds-es-mx
+
+- **F-005** (baja): Ruta saliente sin troncal libre (`macro-outisbusy`) — Agregar `pls-try-call-later` a `tlania-sounds-es-mx` (y al juego en inglés) o cambiar el aviso del macro por uno existente.
 
 ### tlania-storage
 
@@ -161,6 +166,30 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** El aspecto de Tlania se inyecta solo en el marco (`tlania-framework/framework/html/themes/tania3/js/tania.js:60-70` carga `tania-pbx.css`, que depende de `html[data-tlania-theme]`). Sin el marco, `tlaniaPBX/framework/amp_conf/htdocs/admin/views/header.php:46-51` carga `assets/css/mainstyle.css` (morado) porque `BRAND_CSS_ALT_MAINSTYLE` está vacío (`framework/initial_settings.csv:127`), y el logotipo es `BRAND_IMAGE_TANGO_LEFT = images/tango.png` (`initial_settings.csv:136`).
 - **Reparación:** Que `header.php` cargue `tania-fonts.css`, `tania-tokens.css` y `tania-pbx.css` y ponga `data-tlania-theme` cuando la página no está en el marco, o fijar `BRAND_CSS_ALT_MAINSTYLE` y `BRAND_IMAGE_TANGO_LEFT` a recursos de Tlania.
 - **Estado:** Abierta (media, imagen de marca). Necesita decidir cuál de las dos vías; toca `tlaniaPBX` y `tlania-framework`.
+
+#### F-004 · media · Abierta
+
+- **Página:** API REST `pbxapi` (`/pbxapi/...`)
+- **Repositorio:** tlania-framework
+- **Pasos:** 1. Pedir un token. 2. `PUT /extensions/<n>`, `POST /trunks` o `POST /inboundroutes` con datos válidos.
+- **Observado:** `PUT /extensions` responde 500 «Undefined array key callerid_override.emergency» (después «voicemail.enabled») y deja la extensión a medio crear (usuario sin dispositivo); `POST /trunks` responde 409 «Field 'trunkid' doesn't have a default value»; `POST /inboundroutes` responde 500 «Undefined array key 0».
+- **Esperado:** Las escrituras crean el objeto o devuelven un error de validación sin dejar datos a medias.
+- **Evidencia:** Laboratorio alpha.4, 2026-12-03 (VM 205).
+- **Causa:** Código de PHP 7 en PHP 8: el manejador de errores de `lib/base.php` convierte los avisos de claves faltantes en errores (`pbxapi/controllers/extensions.php`, `trunks.php`, `inboundroutes.php`, `pbxapi/models/rest.php:361`); `trunks` no asigna `trunkid`.
+- **Reparación:** Dar valores por omisión a los campos opcionales, asignar `trunkid` y probar cada escritura de la API en PHP 8.
+- **Estado:** abierta. La guía configura todo desde la interfaz web, que sí funciona
+
+#### F-005 · baja · Abierta
+
+- **Página:** Ruta saliente sin troncal libre (`macro-outisbusy`)
+- **Repositorio:** tlania-sounds-es-mx
+- **Pasos:** 1. Marcar a la calle cuando todas las troncales de la ruta están ocupadas o con alarma.
+- **Observado:** Se oye «todos los circuitos están ocupados» y luego nada: el aviso `pls-try-call-later` («intente más tarde») no existe en la central, ni en español ni en inglés.
+- **Esperado:** Los dos avisos completos.
+- **Evidencia:** `/etc/asterisk/extensions_additional.conf` (contexto `macro-outisbusy`) y búsqueda en `/var/lib/asterisk/sounds`, 2026-12-04.
+- **Causa:** `tlania-asterisk-sounds-*-es` y el juego en inglés de la ISO no incluyen ese archivo.
+- **Reparación:** Agregar `pls-try-call-later` a `tlania-sounds-es-mx` (y al juego en inglés) o cambiar el aviso del macro por uno existente.
+- **Estado:** abierta
 
 ### Sistema
 
