@@ -39,7 +39,7 @@ Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se
 - **tlania-security** · `fix/security-knock-authorize-notice` · commits `c7cc8ef`: SEG-010: nada avisaba de que un usuario recién autorizado no puede tocar hasta que vuelva a iniciar sesión. **Prueba:** `tests/portknock_authorize_notice_test.php`; pasa. **PR #12 abierta.**
 - **tlania-security** · `fix/security-knock-client-local-ip` · commits `f5af06f`, `868b91d`, `4e0ea54`: SEG-011: el cliente de ejemplo ponía en el paquete la dirección pública que le daba `checkip.dyndns.com`, y el toque desde la red local fallaba. **Prueba:** `tests/portknock_client_test.sh` y `portknock-client_test.go`; pasan. **PR #13 abierta.**
 
-Las pruebas se ejecutaron una vez sobre cada rama. Las 18 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
+Las pruebas se ejecutaron una vez sobre cada rama. Las 18 ramas pendientes salen del `main` actual de su repositorio. En un repositorio con una sola rama pendiente, la fusión avanza en rápido; donde hay varias (tlania-framework, tlaniaPBX, tlania-security), solo la primera avanza en rápido y las demás necesitan una fusión normal, sin conflictos entre ellas.
 
 ## Orden y dependencias
 
