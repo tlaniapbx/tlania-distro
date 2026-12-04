@@ -11,56 +11,171 @@ sin ser especialista en telefonía.
 > **Versión alfa.** Tlania 0.1.0-alpha.4 es una versión de prueba. Úsela en un equipo de pruebas;
 > los comentarios y los reportes de errores son bienvenidos.
 
-## Cómo leer esta guía
+Si es la primera vez que la usa, empiece por [Antes de empezar](00-antes-de-empezar/00-antes-de-empezar.md):
+explica cómo leer las imágenes con **recuadros rojos numerados**, qué necesita tener listo y las
+palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosario.md)).
 
-Cada pantalla aparece como una imagen con **recuadros rojos numerados**. Debajo de la imagen hay una
-lista con los mismos números: el número 1 de la lista explica el recuadro 1 de la imagen, el 2 el
-recuadro 2, y así.
+## ¿Qué quiere hacer?
 
-Cada módulo de la central se explica en el mismo orden:
-
-1. **Para qué sirve**, con un ejemplo de la vida diaria de una oficina.
-2. **Dónde está**, es decir, el camino de menús para llegar.
-3. **Paso a paso** de la tarea más común.
-4. **Las opciones de la pantalla**: todas, una por una.
-
-Los recuadros con título aclaran algo:
-
-> **¿Qué es…?** Explica una palabra técnica.
-
-> **Consejo.** Una buena práctica.
-
-> **Importante.** Algo que puede cortar llamadas o borrar datos.
-
-Las imágenes se tomaron en una central de laboratorio recién instalada con esta versión. En su
-central los nombres y números que usted haya creado serán otros.
+| Quiero… | Vaya a |
+|---|---|
+| Instalar Tlania en un equipo nuevo | [Instalación](01-instalacion/00-instalacion.md) |
+| Entrar a la central desde el navegador | [Entrar a Tlania](03-interfaz-web/01-entrar-a-tlania.md) |
+| Crear un número interno para una persona | [Nueva extensión PJSIP](05-extensiones/01-nueva-extension-pjsip.md) |
+| Hablar desde el navegador, sin teléfono | [Nueva extensión WebRTC](05-extensiones/02-nueva-extension-webrtc.md) |
+| Que suenen varios teléfonos a la vez | [Grupos de timbrado](07-llamadas-entrantes/10-grupos-de-timbrado.md) |
+| Poner un menú «para ventas marque 1» | [IVR (menú de voz)](07-llamadas-entrantes/03-ivr-menu-de-voz.md) |
+| Atender distinto fuera del horario de oficina | [Condiciones horarias](07-llamadas-entrantes/08-condiciones-horarias.md) |
+| Hacer esperar a los clientes con música hasta que alguien conteste | [Colas](07-llamadas-entrantes/11-colas.md) |
+| Bloquear un número molesto | [Lista de bloqueo](07-llamadas-entrantes/16-lista-de-bloqueo.md) |
+| Conectar la línea de la compañía telefónica | [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](09-linea-analogica/00-linea-analogica.md) |
+| Llamar a celulares y números fijos | [Troncal DAHDI (línea analógica)](08-llamadas-salientes/02-troncal-dahdi-linea-analogica.md) |
+| Pedir una clave para llamadas caras | [Conjuntos de PIN](08-llamadas-salientes/06-conjuntos-de-pin.md) |
+| Hacer una reunión por teléfono | [Conferencias](10-funciones/04-conferencias.md) |
+| Grabar las llamadas | [Grabación de llamadas](10-funciones/06-grabacion-de-llamadas.md) |
+| Escuchar el correo de voz | [Correo de voz](18-uso-diario/02-correo-de-voz.md) |
+| Ver quién llamó y cuánto duró | [Reporte de llamadas (CDR)](18-uso-diario/04-reporte-de-llamadas-cdr.md) |
+| Saber qué revisar cuando algo no funciona | [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md) |
 
 ## Contenido
 
-| # | Capítulo | Qué aprenderá |
-|---|---|---|
-| 1 | [Instalación](01-instalacion.md) | Instalar Tlania en un equipo desde la ISO |
-| 2 | [Primer arranque](02-primer-arranque.md) | Las contraseñas y el idioma que pide el primer arranque |
-| 3 | [Primer acceso a la interfaz web](03-primer-acceso.md) | Entrar, moverse por los menús y llegar a la PBX |
-| 4 | [La PBX: primeros pasos](11-pbx-primeros-pasos.md) | Cómo está organizada la configuración de la PBX y cómo se aplican los cambios |
-| 5 | [Extensiones y teléfonos](12-pbx-extensiones.md) | Crear extensiones, buzones de voz y desvíos |
-| 6 | [Llamadas que entran](13-pbx-llamadas-entrantes.md) | Rutas entrantes, menús de voz, horarios, grupos y colas |
-| 7 | [Llamadas que salen](14-pbx-llamadas-salientes.md) | Troncales y rutas salientes |
-| 8 | [Funciones para el día a día](15-pbx-funciones.md) | Códigos de función, parqueo, voceo, conferencias, grabación y fax |
-| 9 | [Líneas y teléfonos analógicos](16-pbx-tarjetas-analogicas.md) | La tarjeta de líneas analógicas (DAHDI) |
-| 10 | [Ajustes avanzados](17-pbx-ajustes-avanzados.md) | Configuración general de la central, para el técnico |
-| 11 | [Diagnóstico y estado](18-pbx-diagnostico.md) | Dónde mirar cuando algo no funciona |
-| 12 | [Uso diario](19-uso-diario.md) | Mi extensión, correo de voz, grabaciones y reportes de llamadas |
+### 0. [Antes de empezar](00-antes-de-empezar/00-antes-de-empezar.md)
 
-## Palabras que conviene conocer
+- [Qué necesita](00-antes-de-empezar/01-que-necesita.md)
+- [La oficina de ejemplo](00-antes-de-empezar/02-oficina-de-ejemplo.md)
+- [Hoja de planificación](00-antes-de-empezar/03-hoja-de-planificacion.md)
+- [Glosario](00-antes-de-empezar/04-glosario.md)
 
-| Palabra | Qué significa |
-|---|---|
-| **Central, PBX** | El sistema que reparte las llamadas de la empresa entre los teléfonos internos. |
-| **Extensión** | El número interno de un teléfono o de una persona (por ejemplo, 101). |
-| **Troncal** | La conexión de la central con la compañía telefónica: una línea analógica o un proveedor por Internet. |
-| **Ruta entrante** | La regla que decide a dónde va una llamada que llega desde fuera. |
-| **Ruta saliente** | La regla que decide por qué troncal sale una llamada hacia fuera. |
-| **IVR** | El menú de voz: «Para ventas marque 1, para soporte marque 2». |
-| **Identificador de llamante (CallerID)** | El nombre o número que ve quien recibe la llamada. |
-| **Aplicar cambios** | El botón rojo de la configuración de la PBX que pone en marcha lo que usted guardó. |
+### 1. [Instalación](01-instalacion/00-instalacion.md)
+
+- [Antes de empezar la instalación](01-instalacion/01-antes-de-empezar.md)
+- [Idioma, ubicación y teclado](01-instalacion/02-idioma-ubicacion-teclado.md)
+- [Nombre del equipo y dominio](01-instalacion/03-nombre-y-dominio.md)
+- [Contraseñas y usuario](01-instalacion/04-contrasenas-y-usuario.md)
+- [Zona horaria y disco](01-instalacion/05-zona-horaria-y-disco.md)
+- [Copia de los programas y fin](01-instalacion/06-copia-y-fin.md)
+
+### 2. [Primer arranque](02-primer-arranque/00-primer-arranque.md)
+
+- [Instalación de la central](02-primer-arranque/01-instalacion-de-la-central.md)
+- [Contraseñas](02-primer-arranque/02-contrasenas.md)
+- [Idioma de la central](02-primer-arranque/03-idioma.md)
+
+### 3. [Primer acceso a la interfaz web](03-interfaz-web/00-interfaz-web.md)
+
+- [Entrar a Tlania](03-interfaz-web/01-entrar-a-tlania.md)
+- [El escritorio](03-interfaz-web/02-el-escritorio.md)
+- [El menú PBX](03-interfaz-web/03-el-menu-pbx.md)
+- [Salir](03-interfaz-web/04-salir.md)
+
+### 4. [La PBX: primeros pasos](04-pbx-primeros-pasos/00-pbx-primeros-pasos.md)
+
+- [La regla de oro: Enviar y después Aplicar cambios](04-pbx-primeros-pasos/01-la-regla-de-oro-enviar-y-despues-aplicar-cambios.md)
+- [La pantalla de Configuración PBX](04-pbx-primeros-pasos/02-la-pantalla-de-configuracion-pbx.md)
+- [El estado de la PBX](04-pbx-primeros-pasos/03-el-estado-de-la-pbx.md)
+- [Cómo seguir](04-pbx-primeros-pasos/04-como-seguir.md)
+
+### 5. [El PBX: extensiones y teléfonos](05-extensiones/00-extensiones.md)
+
+- [Nueva extensión PJSIP](05-extensiones/01-nueva-extension-pjsip.md)
+- [Nueva extensión WebRTC](05-extensiones/02-nueva-extension-webrtc.md)
+- [Nueva extensión analógica (DAHDI)](05-extensiones/03-nueva-extension-analogica-dahdi.md)
+- [Nueva extensión virtual](05-extensiones/04-nueva-extension-virtual.md)
+- [Configuración de extensiones](05-extensiones/05-configuracion-de-extensiones.md)
+- [Sígueme](05-extensiones/06-sigueme.md)
+- [Buzones de voz](05-extensiones/07-buzones-de-voz.md)
+- [Correo de voz masivo](05-extensiones/08-correo-de-voz-masivo.md)
+- [Imprimir extensiones](05-extensiones/09-imprimir-extensiones.md)
+- [Contraseñas débiles](05-extensiones/10-contrasenas-debiles.md)
+- [Reinicio de teléfonos](05-extensiones/11-reinicio-de-telefonos.md)
+
+### 6. [El PBX: llamadas que entran](07-llamadas-entrantes/00-llamadas-entrantes.md)
+
+- [El camino de una llamada entrante](07-llamadas-entrantes/01-el-camino-de-una-llamada-entrante.md)
+- [Rutas entrantes](07-llamadas-entrantes/02-rutas-entrantes.md)
+- [IVR (menú de voz)](07-llamadas-entrantes/03-ivr-menu-de-voz.md)
+- [Anuncios](07-llamadas-entrantes/04-anuncios.md)
+- [Grabaciones del sistema](07-llamadas-entrantes/05-grabaciones-del-sistema.md)
+- [Música en espera](07-llamadas-entrantes/06-musica-en-espera.md)
+- [Grupos horarios](07-llamadas-entrantes/07-grupos-horarios.md)
+- [Condiciones horarias](07-llamadas-entrantes/08-condiciones-horarias.md)
+- [Control de flujo de llamadas (día/noche)](07-llamadas-entrantes/09-control-de-flujo-de-llamadas-dia-noche.md)
+- [Grupos de timbrado](07-llamadas-entrantes/10-grupos-de-timbrado.md)
+- [Colas](07-llamadas-entrantes/11-colas.md)
+- [Prioridades de cola](07-llamadas-entrantes/12-prioridades-de-cola.md)
+- [Directorio](07-llamadas-entrantes/13-directorio.md)
+- [Rutas dinámicas](07-llamadas-entrantes/14-rutas-dinamicas.md)
+- [Idiomas](07-llamadas-entrantes/15-idiomas.md)
+- [Lista de bloqueo](07-llamadas-entrantes/16-lista-de-bloqueo.md)
+- [Fuentes de identificador de llamante](07-llamadas-entrantes/17-fuentes-de-identificador-de-llamante.md)
+- [CID Superfecta](07-llamadas-entrantes/18-cid-superfecta.md)
+- [Establecer identificador de llamante](07-llamadas-entrantes/19-establecer-identificador-de-llamante.md)
+
+### 7. [El PBX: llamadas que salen](08-llamadas-salientes/00-llamadas-salientes.md)
+
+- [Troncal PJSIP (proveedor por Internet)](08-llamadas-salientes/01-troncal-pjsip-proveedor-por-internet.md)
+- [Troncal DAHDI (línea analógica)](08-llamadas-salientes/02-troncal-dahdi-linea-analogica.md)
+- [Troncal IAX2](08-llamadas-salientes/03-troncal-iax2.md)
+- [Troncal personalizada](08-llamadas-salientes/04-troncal-personalizada.md)
+- [Rutas salientes](08-llamadas-salientes/05-rutas-salientes.md)
+- [Conjuntos de PIN](08-llamadas-salientes/06-conjuntos-de-pin.md)
+- [Mensajes de ruta congestionada](08-llamadas-salientes/07-mensajes-de-ruta-congestionada.md)
+- [Balanceo de troncales](08-llamadas-salientes/08-balanceo-de-troncales.md)
+- [Clases de servicio](08-llamadas-salientes/09-clases-de-servicio.md)
+- [Administrar clases de servicio](08-llamadas-salientes/10-administrar-clases-de-servicio.md)
+- [DISA](08-llamadas-salientes/11-disa.md)
+- [Devolución de llamada](08-llamadas-salientes/12-devolucion-de-llamada.md)
+
+### 8. [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](09-linea-analogica/00-linea-analogica.md)
+
+- [Tarjetas analógicas (DAHDI)](09-linea-analogica/01-tarjetas-analogicas-dahdi.md)
+- [DID por canal DAHDI](09-linea-analogica/02-did-por-canal-dahdi.md)
+
+### 9. [El PBX: funciones para el día a día](10-funciones/00-funciones.md)
+
+- [Códigos de función](10-funciones/01-codigos-de-funcion.md)
+- [Parqueo de llamadas](10-funciones/02-parqueo-de-llamadas.md)
+- [Intercom y voceo](10-funciones/03-intercom-y-voceo.md)
+- [Conferencias](10-funciones/04-conferencias.md)
+- [Jefe y secretaria](10-funciones/05-jefe-y-secretaria.md)
+- [Grabación de llamadas](10-funciones/06-grabacion-de-llamadas.md)
+- [Fax](10-funciones/07-fax.md)
+- [Texto a voz](10-funciones/08-texto-a-voz.md)
+- [Motores de texto a voz](10-funciones/09-motores-de-texto-a-voz.md)
+- [Aplicaciones varias](10-funciones/10-aplicaciones-varias.md)
+- [Destinos varios](10-funciones/11-destinos-varios.md)
+- [Destinos personalizados](10-funciones/12-destinos-personalizados.md)
+- [Extensiones personalizadas](10-funciones/13-extensiones-personalizadas.md)
+- [Funciones dinámicas](10-funciones/14-funciones-dinamicas.md)
+
+### 10. [El PBX: ajustes avanzados](11-ajustes-avanzados/00-ajustes-avanzados.md)
+
+- [Configuración avanzada](11-ajustes-avanzados/01-configuracion-avanzada.md)
+- [Configuración PJSIP](11-ajustes-avanzados/02-configuracion-pjsip.md)
+- [Configuración SIP](11-ajustes-avanzados/03-configuracion-sip.md)
+- [Configuración IAX](11-ajustes-avanzados/04-configuracion-iax.md)
+- [Asterisk Manager](11-ajustes-avanzados/05-asterisk-manager.md)
+- [Configuración de registros](11-ajustes-avanzados/06-configuracion-de-registros.md)
+- [Configuración PHPAGI](11-ajustes-avanzados/07-configuracion-phpagi.md)
+- [Inyección de plan de marcado](11-ajustes-avanzados/08-inyeccion-de-plan-de-marcado.md)
+- [Búsqueda DUNDi](11-ajustes-avanzados/09-busqueda-dundi.md)
+- [QueueMetrics](11-ajustes-avanzados/10-queuemetrics.md)
+- [Escribir en el registro de colas](11-ajustes-avanzados/11-escribir-en-el-registro-de-colas.md)
+- [Base de datos de clientes](11-ajustes-avanzados/12-base-de-datos-de-clientes.md)
+- [Inventario](11-ajustes-avanzados/13-inventario.md)
+- [Administración de módulos](11-ajustes-avanzados/14-administracion-de-modulos.md)
+
+### 11. [Uso diario](18-uso-diario/00-uso-diario.md)
+
+- [Panel del operador](18-uso-diario/01-panel-del-operador.md)
+- [Correo de voz](18-uso-diario/02-correo-de-voz.md)
+- [Grabaciones de llamadas](18-uso-diario/03-grabaciones-de-llamadas.md)
+- [Reporte de llamadas (CDR)](18-uso-diario/04-reporte-de-llamadas-cdr.md)
+- [Llamadas perdidas](18-uso-diario/05-llamadas-perdidas.md)
+- [Mi extensión](18-uso-diario/06-mi-extension.md)
+
+### 12. [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md)
+
+- [Información de Asterisk](20-si-algo-falla/01-informacion-de-asterisk.md)
+- [Registros de Asterisk](20-si-algo-falla/02-registros-de-asterisk.md)
+- [Informe PHP](20-si-algo-falla/03-informe-php.md)
