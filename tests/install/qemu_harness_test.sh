@@ -153,6 +153,8 @@ classify forbidden:popcon 'Configurando popularity-contest. ¿Desea participar e
 # un indicador de progreso que nombra el paquete no es la pregunta (ejecución atendida de la ronda 6, 296 s)
 classify none 'Seleccionar e instalar programas 14% Configurando popularity-contest (amd64)'
 classify forbidden:tasksel 'Selección de programas'
+# BIOS (SeaBIOS) sin grub-installer/bootdev: grub-pc pide el dispositivo (Proxmox, 2026-12-04)
+classify forbidden:grub-bootdev 'Configuración de grub-pc. Dispositivo donde instalar el cargador de arranque: Introducir el dispositivo manualmente /dev/sda (scsi-0QEMU_QEMU_HARDDISK_drive-scsi0)'
 classify fb-language 'Tlania Select PBX language: ( ) English (*) Spanish ( ) Portuguese(BR) ( ) French ( ) Persian <Aceptar > <Cancelar>'
 # la verificación de inicio de sesión web no debe depender del idioma de la interfaz (inglés antes del diálogo de idioma, español después)
 if grep -qF "re.search(r'logout'" "$d/lab/qemu-iso-attended.py" && grep -q 're.I) is not None' "$d/lab/qemu-iso-attended.py"; then

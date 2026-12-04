@@ -204,6 +204,8 @@ INSTALL_RULES = [
     ('forbidden:tasksel', r'seleccion de programas|software selection', ENTER),
     ('forbidden:mailname', r'nombre de sistema de correo|mail name', ENTER),
     ('forbidden:cdrom-scan', r'analizar otro|medio de instalacion adicional|scan extra', ENTER),
+    # grub-installer/bootdev está preconfigurado: con BIOS (grub-pc) la lista de dispositivos no debe aparecer
+    ('forbidden:grub-bootdev', r'dispositivo donde instalar el cargador|device for boot loader installation', ENTER),
     ('language', r'choose the language|elegir idioma|select a language', ENTER),
     ('country', r'seleccionar la ubicacion|seleccione su ubicacion|pais, territorio', ENTER),
     ('keyboard', r'configurar el teclado|mapa de teclado', ENTER),
