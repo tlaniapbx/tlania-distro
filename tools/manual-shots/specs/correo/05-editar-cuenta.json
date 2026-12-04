@@ -2,7 +2,7 @@
  "id": "05-editar-cuenta",
  "area": "correo",
  "title": "Cuentas: editar una cuenta",
- "url": "/index.php?menu=email_accounts&action=view&username=uitest1%40uitestd.example.test",
+ "url": "/index.php?menu=email_accounts&action=view&username=recepcion%40oficina.example",
  "menu": "Correo Electrónico > Cuentas > (cuenta)",
  "actions": [],
  "boxes": [

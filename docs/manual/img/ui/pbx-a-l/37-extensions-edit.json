@@ -69,7 +69,7 @@
       "selector": "#mainformsubmit",
       "label": "Botón Enviar",
       "box": [
-        1030,
+        1028,
         794,
         65,
         30
@@ -80,9 +80,9 @@
       "selector": "#mainformdelete",
       "label": "Botón Eliminar",
       "box": [
-        1108,
+        1107,
         794,
-        75,
+        76,
         30
       ]
     }

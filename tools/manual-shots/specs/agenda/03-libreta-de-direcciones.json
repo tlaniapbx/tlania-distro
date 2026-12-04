@@ -31,7 +31,7 @@
    "label": "Abre el filtro (con la flecha)"
   },
   {
-   "selector": "tr:has-text(\"uitest\") >> nth=-1",
+   "selector": "tr:has-text(\"Papelería\") >> nth=-1",
    "label": "Contactos"
   }
  ],

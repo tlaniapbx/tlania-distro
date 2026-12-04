@@ -11,7 +11,7 @@
  },
  "actions": [
   {
-   "click": "#rnavul a:has-text(\"uitest ext\")"
+   "click": "#rnavul a:has-text(\"Recepción\")"
   },
   {
    "wait_ms": 2000
