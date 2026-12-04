@@ -32,13 +32,13 @@ salida de la consola.
 | 13 | Condición horaria «Horario de oficina» | T10 | funciona | 2026-12-03 | A las 23:45 (fuera de horario) la llamada fue al «Aviso cerrado» (14 s) y después al buzón 300; `img/pasos/horario-*`, `condicion-*`, `anuncio-*` |
 | 14 | Grupo de timbrado «Sonar todos» | T10 | funciona | 2026-12-03 | 103 → 600: sonó y contestó la 104; `img/pasos/grupo-*` |
 | 15 | Cola «Soporte» con música de espera | T10 | funciona | 2026-12-03 | 103 → 400: la cola llamó al agente 104 y contestó; `img/pasos/cola-*`. La música de espera no se escuchó porque el agente estaba libre |
-| 16 | Correo de voz: dejar y escuchar un mensaje | T10 | en curso | 2026-12-03 | Dejar: funciona (`300/INBOX/msg0000.wav` tras el aviso de cerrado). Escuchar: pendiente |
+| 16 | Correo de voz: dejar y escuchar un mensaje | T10 | funciona | 2026-12-04 | Dejar: `300/INBOX/msg0000.wav` tras el aviso de cerrado. Escuchar: desde la 103, `*98`, buzón 300 y su clave: anunció «un mensaje nuevo» y lo reprodujo |
 | 17 | Correo de voz enviado por correo electrónico | T10 | pendiente |  |  |
 | 18 | Sala de conferencia 800 | T10 | funciona | 2026-12-03 | 103 → 800: pidió el PIN, aceptó 4321 y entró a la sala (`confbridge list`: 800, 1 usuario); `img/pasos/conferencia-*`. El aviso de entrada de la sala salía en inglés: falla PBA-008, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
-| 19 | Grabación de llamadas y su escucha | T10 | pendiente |  |  |
+| 19 | Grabación de llamadas y su escucha | T10 | falla | 2026-12-04 | `*1` durante una llamada 103 → 104 no dejó ningún archivo en `/var/spool/asterisk/monitor`. Falla PBA-010: `features_applicationmap_additional.conf` llama a `Macro`, que Asterisk 24 ya no tiene. Falta probar la grabación «Siempre» de la extensión |
 | 20 | Reporte de llamadas (CDR) | T10 | pendiente |  |  |
-| 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | pendiente |  |  |
-| 22 | Transferencia de llamadas | T10 | pendiente |  |  |
+| 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | en curso | 2026-12-04 | No molestar: `*78` en la 104 → la llamada de la 103 fue al buzón; `*79` la quita. Desvío: `*72300` → fue al buzón 300; `*73` lo quita. Captura y estacionamiento: pendientes (hace falta un tercer teléfono) |
+| 22 | Transferencia de llamadas | T10 | funciona | 2026-12-04 | Transferencia ciega: en una llamada 103 → 104, la 104 marcó `##300` y la 103 pasó al buzón 300 (`Started DTMF blind transfer`) |
 | 23 | Lista de bloqueo | T10 | pendiente |  |  |
 | 24 | Conjunto de PIN para llamadas salientes | T10 | pendiente |  |  |
 | 25 | Sígueme (follow me) | T10 | pendiente |  |  |

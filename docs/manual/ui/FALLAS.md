@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **58** fallas (16 reparadas en rama, 1 reparada en parte, 40 abiertas, 1 no reproducible).
+Total: **59** fallas (16 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -22,18 +22,18 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 2 | 0 | 0 | 2 | 0 |
-| Módulos PBX a-l | 9 | 5 | 1 | 3 | 0 |
+| Módulos PBX a-l | 10 | 5 | 1 | 4 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 8 | 3 | 0 | 5 | 0 |
 | Agenda | 3 | 0 | 0 | 3 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **58** | **16** | **1** | **40** | **1** |
+| **Total** | **59** | **16** | **1** | **41** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 15 | 8 | 0 | 7 | 0 |
+| Media | 16 | 8 | 0 | 8 | 0 |
 | Baja | 38 | 6 | 0 | 31 | 1 |
 
 ## Para la próxima ISO
@@ -111,6 +111,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **PBZ-002** (alta): Todas las páginas del marco de la PBX — Incluir Font Awesome 4.7 y Noto Sans en `assets/` con su licencia y apuntar el encabezado a esos archivos; el test `no_external_endpoints_test.sh` ya existe.
 - **F-003** (media): `/admin/config.php` abierto directamente (fuera del marco de Tlania) — Elegir la vía (inyectar el tema de Tlania en header.php o fijar BRAND_CSS_ALT_MAINSTYLE y BRAND_IMAGE_TANGO_LEFT).
 - **PBA-007** (media): Config Hardware DAHDi (`display=dahdi`), `/etc/dahdi/system.conf` — Decidir la región de tonos por omisión: mx fijo o tomada del país de la instalación; la prueba dahdiconfig_default_language_test.php fija hoy us.
+- **PBA-010** (media): Grabación al momento (código de función `*1`, módulo `core`) — Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap` y repetir la prueba con un teléfono físico o Linphone para descartar los tonos del softphone.
 - **PBZ-001** (media): Cualquier módulo con lista a la derecha (`music`, `ringgroups`, `queues`, `parking`...) — Reservar margen derecho en el contenido mientras la lista está visible, o plegarla por debajo de 1500 px.
 - **PBZ-005** (media): `display=recordings`, pestaña Subir grabación — Comprobar a mano si un usuario puede subir un archivo; si no, mostrar el campo en la pestaña de subida.
 - **PBA-002** (baja): Configuración de extensiones (`display=extensionsettings`) — Mostrar un mensaje cuando la lista de extensiones esté vacía.
@@ -469,6 +470,18 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** `page.announcement.php:18` deja `$tts_lang` vacío en un registro nuevo y la lista muestra su primera opción, `en-US`.
 - **Reparación:** Proponer `es-ES` cuando no viene del formulario; la edición sigue leyendo el valor guardado (`page.announcement.php:76`).
 - **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`. Verificada en la central de laboratorio.
+
+#### PBA-010 · media · Abierta
+
+- **Página:** Grabación al momento (código de función `*1`, módulo `core`)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Llamar de la 103 a la 104 y contestar. 2. Marcar `*1` durante la llamada.
+- **Observado:** No se graba nada: no aparece archivo en `/var/spool/asterisk/monitor` ni se oye el pitido de inicio.
+- **Esperado:** Un pitido y la grabación de la llamada, que después se escucha en *Reportes*.
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04 01:03), con softphones baresip. `core show application Macro`: no registrada. Cambiar a mano la línea a `Gosub(macro-one-touch-record,s,1)` y recargar `features` tampoco grabó en la prueba; no se pudo confirmar si los tonos de baresip llegan como función.
+- **Causa:** `core/functions.inc.php:2224` escribe `apprecord => *1,caller,Macro,one-touch-record`, y Asterisk 21 y posteriores no tienen `app_macro` (el resto del dialplan ya usa `Gosub`, ver `ext_macro` en `libraries/extensions.class.php:971`).
+- **Reparación:** Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap` y repetir la prueba con un teléfono físico o Linphone para descartar los tonos del softphone.
+- **Estado:** Abierta (media).
 
 ### Módulos PBX m-z
 

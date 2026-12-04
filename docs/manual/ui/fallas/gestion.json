@@ -243,6 +243,10 @@
   "PBA-009": [
    "baja",
    "tlaniaPBX"
+  ],
+  "PBA-010": [
+   "media",
+   "tlaniaPBX"
   ]
  },
  "pendiente": {
