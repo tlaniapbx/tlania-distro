@@ -37,10 +37,10 @@ Hay **73** fallas registradas ([registro](FALLAS.md)):
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
-| Media | 22 | 13 | 0 | 9 | 0 |
-| Baja | 45 | 12 | 0 | 32 | 1 |
+| Media | 22 | 16 | 0 | 6 | 0 |
+| Baja | 45 | 14 | 0 | 30 | 1 |
 
-Las **29** reparaciones están en **22 ramas** de 8 repositorios, con 34 commits: 10 ya fusionadas a `main` y 12 por fusionar ([ramas de reparación](REPARACIONES.md)).
+Las **34** reparaciones están en **28 ramas** de 9 repositorios, con 43 commits: 10 ya fusionadas a `main` y 18 por fusionar ([ramas de reparación](REPARACIONES.md)).
 
 ## Lo que no se pudo probar
 
@@ -53,8 +53,8 @@ Las **29** reparaciones están en **22 ramas** de 8 repositorios, con 34 commits
 
 ## Qué debe decidir el responsable
 
-1. **Fusionar las 12 ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). Hasta entonces la ISO no lleva lo que esas ramas reparan.
-2. **Qué repositorios subir:** las ramas pendientes solo están en los repositorios locales; subirlas genera ejecuciones de integración continua que hay que revisar.
+1. **Fusionar las 18 ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). Hasta entonces la ISO no lleva lo que esas ramas reparan.
+2. **Revisar las solicitudes de cambios abiertas** (marcadas **PR** en [REPARACIONES.md](REPARACIONES.md)) y subir las ramas que solo están en los repositorios locales; cada subida genera ejecuciones de integración continua que hay que revisar.
 3. **Las fallas abiertas de gravedad alta**, que no tienen rama: Tlania Meet abre la sala en servidores públicos de terceros (EXT-001), la pantalla de DAHDI puede sobrescribir `chan_dahdi.conf` y `system.conf` (PBA-004, parte b) y la interfaz de la PBX pide fuentes e iconos a Internet (PBZ-002). Ordenadas por repositorio en la sección *Para la próxima ISO* del [registro](FALLAS.md).
 4. **La central de laboratorio** tiene copiados a mano los archivos corregidos para comprobar las reparaciones; no hay que tratarla como referencia de la ISO.
 

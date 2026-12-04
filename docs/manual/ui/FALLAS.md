@@ -12,29 +12,29 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **73** fallas (28 reparadas en rama, 1 reparada en parte, 43 abiertas, 1 no reproducible).
+Total: **73** fallas (33 reparadas en rama, 1 reparada en parte, 38 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Transversal | 5 | 3 | 0 | 2 | 0 |
+| Transversal | 5 | 4 | 0 | 1 | 0 |
 | Sistema | 12 | 3 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
-| Menú PBX | 3 | 1 | 0 | 2 | 0 |
+| Menú PBX | 3 | 2 | 0 | 1 | 0 |
 | Módulos PBX a-l | 14 | 10 | 1 | 3 | 0 |
 | Módulos PBX m-z | 8 | 1 | 0 | 7 | 0 |
-| Reportes | 9 | 3 | 0 | 6 | 0 |
+| Reportes | 9 | 4 | 0 | 5 | 0 |
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
-| Seguridad | 11 | 3 | 0 | 7 | 1 |
-| **Total** | **73** | **28** | **1** | **43** | **1** |
+| Seguridad | 11 | 5 | 0 | 5 | 1 |
+| **Total** | **73** | **33** | **1** | **38** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
-| Media | 22 | 13 | 0 | 9 | 0 |
-| Baja | 45 | 12 | 0 | 32 | 1 |
+| Media | 22 | 16 | 0 | 6 | 0 |
+| Baja | 45 | 14 | 0 | 30 | 1 |
 
 ## Para la próxima ISO
 
@@ -67,14 +67,9 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 ### tlania-framework
 
-- **F-004** (media): API REST `pbxapi` (`/pbxapi/...`) — Dar valores por omisión a los campos opcionales, asignar `trunkid` y probar cada escritura de la API en PHP 8.
 - **MIE-002** (baja): `index.php?menu=userlist&action=edit_userExtension&rawmode=yes` — Cargar los estilos del tema en esa plantilla.
 - **REP-005** (baja): Todas las páginas con selector de fecha — Cargar los nombres de mes del selector de fechas desde el idioma activo, o usar un formato numérico.
 - **SIS-009** (baja): `/help/` (botón *Ayuda*) — Regenerar la ayuda con capturas nuevas; este manual puede ser la base.
-
-### tlania-pbx
-
-- **PBX-003** (baja): Grabaciones (`menu=monitoring`) — Quitar el fondo fijo y tomar del tema el fondo del lienzo y el color de las etiquetas y la cuadrícula de Chart.js (`Chart.defaults`), en los dos temas.
 
 ### tlania-reports
 
@@ -82,13 +77,10 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **REP-006** (baja): Reporte Gráfico — Limitar el alto del lienzo (por ejemplo `max-height` o la opción `maintainAspectRatio`).
 - **REP-007** (baja): Reporte de Facturación — Cambiar el texto del aviso y su traducción.
 - **REP-008** (baja): Facturación: Tarifas — Mostrar el motivo cuando la lista de troncales esté vacía y enlazar a *Configuración de Facturación*.
-- **REP-009** (baja): Reporte CDR (`menu=cdrreport`) — Quitar el fondo fijo y dar a Chart.js los colores del tema (texto y rejilla) en los dos módulos; conviene repararla junto con PBX-003.
 
 ### tlania-security
 
 - **SEG-005** (media): Fail2Ban > Administrador — Documentarlo en el manual y valorar que el primer arranque pida una red de confianza.
-- **SEG-010** (media): Usuarios Golpeo de Puertos — Mostrar el aviso al autorizar (la guía ya lo explica).
-- **SEG-011** (media): Cliente de ejemplo del golpeo de puertos — Opción `-ip` y, por omisión, la dirección local del socket hacia el servidor.
 - **SEG-003** (baja): Reglas del cortafuegos (mensajes) — Quitar esos desplazamientos y comprobar que el mensaje se ve con la página desplazada.
 - **SEG-004** (baja): Definir puertos, IPs bloqueadas, GeoIP KEY — Añadirlas al archivo de idioma `es` y corregir las erratas.
 - **SEG-006** (baja): Mapa GeoIP — Mostrar un aviso con el enlace a GeoIP KEY.
@@ -163,7 +155,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Que `header.php` cargue `tania-fonts.css`, `tania-tokens.css` y `tania-pbx.css` y ponga `data-tlania-theme` cuando la página no está en el marco, o fijar `BRAND_CSS_ALT_MAINSTYLE` y `BRAND_IMAGE_TANGO_LEFT` a recursos de Tlania.
 - **Estado:** Abierta (media, imagen de marca). Necesita decidir cuál de las dos vías; toca `tlaniaPBX` y `tlania-framework`.
 
-#### F-004 · media · Abierta
+#### F-004 · media · Reparada en rama
 
 - **Página:** API REST `pbxapi` (`/pbxapi/...`)
 - **Repositorio:** tlania-framework
@@ -173,7 +165,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Laboratorio alpha.4, 2026-12-03 (VM 205).
 - **Causa:** Código de PHP 7 en PHP 8: el manejador de errores de `lib/base.php` convierte los avisos de claves faltantes en errores (`pbxapi/controllers/extensions.php`, `trunks.php`, `inboundroutes.php`, `pbxapi/models/rest.php:361`); `trunks` no asigna `trunkid`.
 - **Reparación:** Dar valores por omisión a los campos opcionales, asignar `trunkid` y probar cada escritura de la API en PHP 8.
-- **Estado:** abierta. La guía configura todo desde la interfaz web, que sí funciona
+- **Estado:** Reparada en la rama `fix/pbxapi-php8-writes` de `tlania-framework` (commits `f4047b2`, `ba5a48b`, `90f5a76` y `23e844a`), con la prueba nueva `tests/pbxapi_writes_php8_test.php`, que falla sobre `main` y pasa en la rama. Además de PHP 8, la central usa MariaDB en modo estricto: la rama da valor a `trunkid`, `flags` y `mohclass`, corrige los borrados y quita filas viejas de un `trunkid` reutilizado. Verificada en la central de laboratorio: por la API se creó y borró una extensión, troncales y una ruta entrante, sin errores ni restos.
 
 #### F-005 · baja · Reparada en rama
 
@@ -411,7 +403,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Añadir un indicador de carga.
 - **Estado:** Abierta (cosmética). Para la próxima ISO.
 
-#### PBX-003 · baja · Abierta
+#### PBX-003 · baja · Reparada en rama
 
 - **Página:** Grabaciones (`menu=monitoring`)
 - **Repositorio:** tlania-pbx
@@ -421,7 +413,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), con dos grabaciones del código `*1`.
 - **Causa:** `tlania-pbx/modules/monitoring/themes/default/datatables.tpl:59` fija `#myChart { background-color: white }`; las etiquetas de Chart.js usan su gris por omisión, pensado para fondo blanco.
 - **Reparación:** Quitar el fondo fijo y tomar del tema el fondo del lienzo y el color de las etiquetas y la cuadrícula de Chart.js (`Chart.defaults`), en los dos temas.
-- **Estado:** Abierta (baja).
+- **Estado:** Reparada en la rama `fix/ui-monitoring-chart-dark` de `tlania-pbx` (commit `85277fe`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro.
 
 ### Módulos PBX a-l
 
@@ -789,7 +781,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Mostrar el motivo cuando la lista de troncales esté vacía y enlazar a *Configuración de Facturación*.
 - **Estado:** Abierta.
 
-#### REP-009 · baja · Abierta
+#### REP-009 · baja · Reparada en rama
 
 - **Página:** Reporte CDR (`menu=cdrreport`)
 - **Repositorio:** tlania-reports
@@ -799,7 +791,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), [02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png).
 - **Causa:** `tlania-reports/modules/cdrreport/themes/default/datatables.tpl:61` fija `#myChart{background-color:white}`; es la misma regla que PBX-003 en Grabaciones. Quitarla sola no basta: Chart.js dibuja ejes y leyendas en gris oscuro, que no se leerían sobre el fondo oscuro.
 - **Reparación:** Quitar el fondo fijo y dar a Chart.js los colores del tema (texto y rejilla) en los dos módulos; conviene repararla junto con PBX-003.
-- **Estado:** Abierta.
+- **Estado:** Reparada en la rama `fix/ui-cdr-chart-dark` de `tlania-reports` (commit `5bde65a`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro.
 
 ### Agenda
 
@@ -1011,7 +1003,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Agregar las dos cadenas a `es.lang` (y la confirmación a `en.lang`).
 - **Estado:** **reparado en rama** `fix/security-fail2ban-spanish` (tlania-security, 808e479), con prueba en `tests/fb_banned_spanish_test.php`. Verificado en la central: «País» y «¿Seguro que desea desbloquear las direcciones marcadas?»
 
-#### SEG-010 · media · Abierta
+#### SEG-010 · media · Reparada en rama
 
 - **Página:** Usuarios Golpeo de Puertos
 - **Repositorio:** tlania-security
@@ -1021,9 +1013,9 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `acl.db` antes y después del inicio de sesión (longitud 0 → 32)
 - **Causa:** `paloSantoACL::_storePassword` solo guarda `md5(password)` al iniciar sesión o cambiar la clave de un usuario ya autorizado; autorizar no puede calcularlo porque no conoce la clave.
 - **Reparación:** Mostrar el aviso al autorizar (la guía ya lo explica).
-- **Estado:** abierta
+- **Estado:** Reparada en la rama `fix/security-knock-authorize-notice` de `tlania-security` (commit `c7cc8ef`), con la prueba nueva `tests/portknock_authorize_notice_test.php`. Verificada en la central de laboratorio: con un usuario autorizado sin clave, la lista muestra el aviso con su nombre.
 
-#### SEG-011 · media · Abierta
+#### SEG-011 · media · Reparada en rama
 
 - **Página:** Cliente de ejemplo del golpeo de puertos
 - **Repositorio:** tlania-security
@@ -1033,4 +1025,4 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `setup/usr/src/portknock-client-sample/portknock-client.go` líneas 37-56; `tlania-portknock-validate`: `$ipFuente !== $params[1]`
 - **Causa:** Diseño heredado para tocar desde internet.
 - **Reparación:** Opción `-ip` y, por omisión, la dirección local del socket hacia el servidor. Probado con un cliente equivalente: el toque desde la LAN abrió HTTPS.
-- **Estado:** abierta
+- **Estado:** Reparada en la rama `fix/security-knock-client-local-ip` de `tlania-security` (commit `f5af06f`): opción `-ip` y, por omisión, la dirección local del socket; ya no consulta `checkip.dyndns.com`. Pruebas nuevas `tests/portknock_client_test.sh` y `portknock-client_test.go` (descifran el paquete como el validador). El toque real con este cliente no se repitió en la central, porque exige activar el golpeo de puertos en una interfaz; el cliente equivalente sí abrió HTTPS desde la LAN.
