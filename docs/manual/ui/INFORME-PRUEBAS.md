@@ -54,7 +54,7 @@ Las **34** reparaciones están en **28 ramas** de 9 repositorios, con 47 commits
 ## Qué debe decidir el responsable
 
 1. **Fusionar las 18 ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). Hasta entonces la ISO no lleva lo que esas ramas reparan.
-2. **Revisar las solicitudes de cambios abiertas** (marcadas **PR** en [REPARACIONES.md](REPARACIONES.md)) y subir las ramas que solo están en los repositorios locales; cada subida genera ejecuciones de integración continua que hay que revisar.
+2. **Revisar las solicitudes de cambios abiertas** (marcadas **PR** en [REPARACIONES.md](REPARACIONES.md)), con su integración continua, antes de fusionarlas.
 3. **Las fallas abiertas de gravedad alta**, que no tienen rama: Tlania Meet abre la sala en servidores públicos de terceros (EXT-001), la pantalla de DAHDI puede sobrescribir `chan_dahdi.conf` y `system.conf` (PBA-004, parte b) y la interfaz de la PBX pide fuentes e iconos a Internet (PBZ-002). Ordenadas por repositorio en la sección *Para la próxima ISO* del [registro](FALLAS.md).
 4. **La central de laboratorio** tiene copiados a mano los archivos corregidos para comprobar las reparaciones; no hay que tratarla como referencia de la ISO.
 
