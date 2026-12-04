@@ -32,6 +32,9 @@ Pulse **Crear un respaldo...**.
 
 ### Paso 2. Elegir qué respaldar
 
+Esta pantalla tiene varias partes; aquí solo se explican. Qué marcar y cuándo pulsar **Procesar**
+está en el paso 3: pulse **Procesar** una sola vez.
+
 ![Componentes del respaldo](../../manual/img/ui/sistema/23-respaldo-componentes.png)
 
 1. **Selecciona todas las opciones.** Marca todos los componentes. Para un respaldo general, conviene dejarlo marcado.

@@ -308,7 +308,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir Sistema → Red → Parámetros de Red. 2. Pulsar *Editar Parámetros de Red*. 3. Cambiar el DNS secundario y pulsar *Guardar*.
 - **Observado:** El campo Host llega con el nombre corto (`tlania`) y el guardado siempre responde «Error de Validación… Host (Ex. host.example.com)»: en una instalación nueva no se puede cambiar ningún dato de red sin escribir antes el nombre completo.
 - **Esperado:** El formulario propone el nombre completo (`tlania.localdomain`) y guarda.
-- **Evidencia:** `img/pasos/red-01-editar.png` (con la corrección)
+- **Evidencia:** `docs/capacitacion/img/pasos/red-01-editar.png` (con la corrección)
 - **Causa:** `paloNetwork::obtener_configuracion_red()` lee `/proc/sys/kernel/hostname`, que en Debian guarda el nombre corto; el nombre completo está en la línea `127.0.1.1` de `/etc/hosts`.
 - **Reparación:** Completar el nombre corto con su entrada de `/etc/hosts`.
 - **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (c06c9c6), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: el formulario trae `tlania.localdomain` y guarda
@@ -580,7 +580,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir Aplicaciones › Control de flujo de llamadas. 2. Desplegar **Modo actual**.
 - **Observado:** La segunda opción dice «Anulado (Rojo/BLF encencido)».
 - **Esperado:** «Anulado (Rojo/BLF encendido)».
-- **Evidencia:** `img/pasos/diaynoche-04-anulado.png` (con la corrección)
+- **Evidencia:** `docs/capacitacion/img/pasos/diaynoche-04-anulado.png` (con la corrección)
 - **Causa:** Errata en `daynight/i18n/es_ES/LC_MESSAGES/daynight.po`.
 - **Reparación:** Corregir la traducción.
 - **Estado:** **reparado en rama** `fix/pbx-daynight-typo` (tlaniaPBX, 24599e17), con prueba en `tests/daynight_spanish_test.php`. Verificado en la central
@@ -678,7 +678,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Abrir PBX › Configuración PBX › Configuración › Música en espera. 2. Elegir una categoría. 3. Mirar el selector «Enviar archivo WAV o MP3».
 - **Observado:** El botón «Escoja un archivo...» sale con fondo casi blanco y el texto crema del tema: no se lee, y no se entiende cómo elegir el audio.
 - **Esperado:** Botón con el fondo y el texto del tema.
-- **Evidencia:** `img/pasos/moh-02-archivo.png` (con la corrección)
+- **Evidencia:** `docs/capacitacion/img/pasos/moh-02-archivo.png` (con la corrección)
 - **Causa:** El tema `tania3` no pinta el `.file-cta` de Bulma, que conserva su fondo `#f5f5f5`.
 - **Reparación:** Pintar `.file-cta` y `.file-name` con los colores del tema en `tania-pbx.css`.
 - **Estado:** corregida en rama `fix/ui-pbx-file-input` de tlania-framework (44996db), con prueba en `tests/theme_file_input_test.sh`. Verificado en la central
@@ -998,7 +998,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Pasos:** 1. Provocar un bloqueo (5 registros SIP con contraseña equivocada). 2. Abrir IPs Bloqueadas. 3. Marcar la IP y pulsar Desbloquear.
 - **Observado:** La columna dice «Country» y la confirmación «Are you sure you wish to unban the record(s).?», en inglés.
 - **Esperado:** Columna «País» y confirmación en español.
-- **Evidencia:** `../capacitacion/img/pasos/f2b-01-bloqueada.png`
+- **Evidencia:** `docs/capacitacion/img/pasos/f2b-01-bloqueada.png`
 - **Causa:** `es.lang` traducía «Country» como «Country» y no tenía la cadena de la confirmación, que `deleteList` pasa por `_tr()`.
 - **Reparación:** Agregar las dos cadenas a `es.lang` (y la confirmación a `en.lang`).
 - **Estado:** **reparado en rama** `fix/security-fail2ban-spanish` (tlania-security, 808e479), con prueba en `tests/fb_banned_spanish_test.php`. Verificado en la central: «País» y «¿Seguro que desea desbloquear las direcciones marcadas?»
