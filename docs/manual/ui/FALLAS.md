@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **63** fallas (20 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
+Total: **64** fallas (20 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -24,17 +24,17 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Menú PBX | 3 | 0 | 0 | 3 | 0 |
 | Módulos PBX a-l | 13 | 9 | 1 | 3 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
-| Reportes | 8 | 3 | 0 | 5 | 0 |
+| Reportes | 9 | 3 | 0 | 6 | 0 |
 | Agenda | 3 | 0 | 0 | 3 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **63** | **20** | **1** | **41** | **1** |
+| **Total** | **64** | **20** | **1** | **42** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
 | Media | 17 | 10 | 0 | 7 | 0 |
-| Baja | 41 | 8 | 0 | 32 | 1 |
+| Baja | 42 | 8 | 0 | 33 | 1 |
 
 ## Para la próxima ISO
 
@@ -86,6 +86,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **REP-006** (baja): Reporte Gráfico — Limitar el alto del lienzo (por ejemplo `max-height` o la opción `maintainAspectRatio`).
 - **REP-007** (baja): Reporte de Facturación — Cambiar el texto del aviso y su traducción.
 - **REP-008** (baja): Facturación: Tarifas — Mostrar el motivo cuando la lista de troncales esté vacía y enlazar a *Configuración de Facturación*.
+- **REP-009** (baja): Reporte CDR (`menu=cdrreport`) — Quitar el fondo fijo y dar a Chart.js los colores del tema (texto y rejilla) en los dos módulos; conviene repararla junto con PBX-003.
 
 ### tlania-security
 
@@ -716,6 +717,18 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** [08-tarifas.png](../img/ui/reportes/08-tarifas.png)
 - **Causa:** Validación del formulario sin un caso específico para «no hay troncales habilitadas».
 - **Reparación:** Mostrar el motivo cuando la lista de troncales esté vacía y enlazar a *Configuración de Facturación*.
+- **Estado:** Abierta.
+
+#### REP-009 · baja · Abierta
+
+- **Página:** Reporte CDR (`menu=cdrreport`)
+- **Repositorio:** tlania-reports
+- **Pasos:** 1. Tener llamadas en el periodo. 2. Abrir Reportes › Reporte CDR en el tema oscuro.
+- **Observado:** Debajo de la tabla, la gráfica de llamadas sale en un recuadro blanco brillante que rompe el tema oscuro.
+- **Esperado:** La gráfica con el fondo y los colores de texto del tema.
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), [02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png).
+- **Causa:** `tlania-reports/modules/cdrreport/themes/default/datatables.tpl:61` fija `#myChart{background-color:white}`; es la misma regla que PBX-003 en Grabaciones. Quitarla sola no basta: Chart.js dibuja ejes y leyendas en gris oscuro, que no se leerían sobre el fondo oscuro.
+- **Reparación:** Quitar el fondo fijo y dar a Chart.js los colores del tema (texto y rejilla) en los dos módulos; conviene repararla junto con PBX-003.
 - **Estado:** Abierta.
 
 ### Agenda

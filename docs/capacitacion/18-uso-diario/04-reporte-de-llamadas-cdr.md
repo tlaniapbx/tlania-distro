@@ -27,6 +27,25 @@ perdidas, controlar el uso de las líneas o atender una queja de un cliente.
 5. **Tabla de llamadas.** Una fila por llamada: fecha, origen, destino, duración y estado.
 6. **Búsqueda rápida en la tabla.** Filtra las filas que ya se ven, escribiendo un número o un nombre.
 
+## Cómo leer una llamada en el reporte
+
+Una sola llamada puede ocupar varias filas. En la imagen, cuando la 103 llamó a la 104 con
+**Sígueme** activo, aparecen varias filas con el mismo **ID único**: una por cada teléfono que sonó
+(104 y 105). La fila **CONTESTADO** con duración mayor a cero es la del teléfono que atendió; las
+demás quedan como **NO CONTESTADO** o con 0 s.
+
+- **Fuente.** Quién llamó (la extensión o el número de afuera).
+- **Destino.** A dónde marcó. `*300` es alguien que dejó un mensaje en el buzón 300; `s` es una
+  llamada que entró por la línea analógica.
+- **Canal destino.** Qué teléfono o línea atendió. `Local/FM…` son los intentos de Sígueme.
+
+> **Nota.** Con la alpha.4 la gráfica de abajo sale en un recuadro blanco en el tema oscuro (falla
+> REP-009). Los datos son correctos.
+
+> **Cómo comprobar que funciona.** En la central de prueba se hicieron llamadas entre extensiones,
+> al buzón de voz y por la línea analógica; todas aparecieron en el reporte al momento, con su
+> duración y su estado.
+
 ---
 
 [← Anterior](03-grabaciones-de-llamadas.md) · [Inicio](../README.md) · [Uso diario](00-uso-diario.md) · [Siguiente →](05-llamadas-perdidas.md)

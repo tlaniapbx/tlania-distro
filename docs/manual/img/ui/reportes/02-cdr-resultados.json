@@ -5,9 +5,9 @@
   "image": "reportes/02-cdr-resultados.png",
   "size": [
     1366,
-    1402
+    2148
   ],
-  "redactions": 0,
+  "redactions": 10,
   "boxes": [
     {
       "number": 1,
@@ -61,7 +61,7 @@
         108,
         577,
         1146,
-        100
+        846
       ]
     },
     {
