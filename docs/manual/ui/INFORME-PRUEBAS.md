@@ -38,9 +38,9 @@ Hay **73** fallas registradas ([registro](FALLAS.md)):
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
 | Media | 22 | 13 | 0 | 9 | 0 |
-| Baja | 45 | 11 | 0 | 33 | 1 |
+| Baja | 45 | 12 | 0 | 32 | 1 |
 
-Las **28** reparaciones están en **22 ramas** de 8 repositorios, con 34 commits: 10 ya fusionadas a `main` y 12 por fusionar ([ramas de reparación](REPARACIONES.md)).
+Las **29** reparaciones están en **22 ramas** de 8 repositorios, con 34 commits: 10 ya fusionadas a `main` y 12 por fusionar ([ramas de reparación](REPARACIONES.md)).
 
 ## Lo que no se pudo probar
 

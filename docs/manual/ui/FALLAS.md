@@ -12,12 +12,12 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **73** fallas (27 reparadas en rama, 1 reparada en parte, 44 abiertas, 1 no reproducible).
+Total: **73** fallas (28 reparadas en rama, 1 reparada en parte, 43 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Transversal | 5 | 2 | 0 | 3 | 0 |
+| Transversal | 5 | 3 | 0 | 2 | 0 |
 | Sistema | 12 | 3 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
@@ -28,13 +28,13 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 11 | 3 | 0 | 7 | 1 |
-| **Total** | **73** | **27** | **1** | **44** | **1** |
+| **Total** | **73** | **28** | **1** | **43** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
 | Media | 22 | 13 | 0 | 9 | 0 |
-| Baja | 45 | 11 | 0 | 33 | 1 |
+| Baja | 45 | 12 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
 
@@ -93,10 +93,6 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **SEG-004** (baja): Definir puertos, IPs bloqueadas, GeoIP KEY — Añadirlas al archivo de idioma `es` y corregir las erratas.
 - **SEG-006** (baja): Mapa GeoIP — Mostrar un aviso con el enlace a GeoIP KEY.
 - **SEG-007** (baja): Diálogo de reglas — Estilar `.chosen-container` y `.chosen-single` con los tokens.
-
-### tlania-sounds-es-mx
-
-- **F-005** (baja): Ruta saliente sin troncal libre (`macro-outisbusy`) — Agregar `pls-try-call-later` a `tlania-sounds-es-mx` (y al juego en inglés) o cambiar el aviso del macro por uno existente.
 
 ### tlania-storage
 
@@ -179,17 +175,17 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Dar valores por omisión a los campos opcionales, asignar `trunkid` y probar cada escritura de la API en PHP 8.
 - **Estado:** abierta. La guía configura todo desde la interfaz web, que sí funciona
 
-#### F-005 · baja · Abierta
+#### F-005 · baja · Reparada en rama
 
 - **Página:** Ruta saliente sin troncal libre (`macro-outisbusy`)
-- **Repositorio:** tlania-sounds-es-mx
+- **Repositorio:** tlaniaPBX
 - **Pasos:** 1. Marcar a la calle cuando todas las troncales de la ruta están ocupadas o con alarma.
 - **Observado:** Se oye «todos los circuitos están ocupados» y luego nada: el aviso `pls-try-call-later` («intente más tarde») no existe en la central, ni en español ni en inglés.
 - **Esperado:** Los dos avisos completos.
 - **Evidencia:** `/etc/asterisk/extensions_additional.conf` (contexto `macro-outisbusy`) y búsqueda en `/var/lib/asterisk/sounds`, 2026-12-04.
-- **Causa:** `tlania-asterisk-sounds-*-es` y el juego en inglés de la ISO no incluyen ese archivo.
-- **Reparación:** Agregar `pls-try-call-later` a `tlania-sounds-es-mx` (y al juego en inglés) o cambiar el aviso del macro por uno existente.
-- **Estado:** abierta
+- **Causa:** El generador del plan de marcado pide `pls-try-call-later` (`tlaniaPBX/core/functions.inc.php` en `macro-outisbusy` y seis lugares de `outroutemsg/functions.inc.php`), un aviso que ningún paquete de sonidos de la ISO trae. Los sonidos base de Asterisk lo llaman `please-try-call-later`, y ese sí está instalado en español y en inglés.
+- **Reparación:** Usar `please-try-call-later` en los dos módulos.
+- **Estado:** Reparada en la rama `fix/pbx-busy-prompt-name` de `tlaniaPBX` (commit `a8949205`), con la prueba nueva `tests/busy_prompt_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: tras regenerar el plan de marcado, una llamada de prueba reprodujo `all-circuits-busy-now` y `please-try-call-later` en español.
 
 ### Sistema
 
