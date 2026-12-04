@@ -124,6 +124,9 @@ for page in all_pages:
     footer = [ln for ln in lines if ln.strip()][-1:]
     if not footer or "[Inicio](../README.md)" not in footer[0]:
         fail(f"{rel}: missing navigation footer")
+    body = [ln.strip() for ln in lines if ln.strip()]
+    if len(body) < 2 or body[-2] != "---":
+        fail(f"{rel}: the '---' line must come right before the navigation footer")
     for target in LINK_RE.findall(text):
         if re.match(r"[a-z]+:", target):
             continue

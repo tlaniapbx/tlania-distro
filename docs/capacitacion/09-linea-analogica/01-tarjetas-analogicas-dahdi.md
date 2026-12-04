@@ -62,8 +62,6 @@ líneas de los puertos FXO se usan desde una troncal DAHDI. Ambas pantallas se e
 capítulos de extensiones y de llamadas salientes de esta guía. Si la tarjeta no aparece, revise la
 instalación del paquete de Tlania para DAHDI; no use el botón **Habilitar** para «arreglarlo».
 
----
-
 ### Tonos de México
 
 La zona de tonos decide cómo suenan el tono de marcar, el de ocupado y el de llamada en espera en los
@@ -77,5 +75,7 @@ dahdi_cfg -vv
 
 La tarjeta debe seguir en estado `OK` (`dahdi_tool` o `asterisk -rx "dahdi show status"`). En la
 central de prueba se hizo así y la línea siguió funcionando.
+
+---
 
 [← Anterior](00-linea-analogica.md) · [Inicio](../README.md) · [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](00-linea-analogica.md) · [Siguiente →](02-did-por-canal-dahdi.md)
