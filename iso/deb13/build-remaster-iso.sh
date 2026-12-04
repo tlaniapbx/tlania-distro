@@ -5,7 +5,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Prueba de concepto: remasteriza la netinst oficial de Debian 13 en
 # tlania-0.1.0-alpha.1-amd64.iso con un pool de paquetes firmado en el disco.
-# Prototipo del constructor de producción (iso/build-iso.sh).
+# Prototipo del constructor de producción (iso/build-iso.sh). Registro histórico del estudio de la ISO
+# (docs/debian/spikes/S-ISO.md): no se usa para construir; su nombre de ISO y su etiqueta de volumen
+# fijos (alpha.1) documentan aquel estudio. La ISO de versión la construye iso/build-iso.sh.
 #
 #   iso/deb13/build-remaster-iso.sh
 #

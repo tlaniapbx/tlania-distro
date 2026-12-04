@@ -8,7 +8,10 @@
 # gpgv, md5sum, sha256sum, tar, gzip y aproximadamente el doble del tamaño de la ISO libre en $TMPDIR.
 # También es la compuerta al final de iso/build-iso.sh. La netinst simple debe FALLARLA.
 #
-# Sin --lab-key: una ISO de versión (volumen TLANIA-0-1-ALPHA-AMD64, el llavero fijado de Tlania, sin
+# La versión del producto sale del único tlania-release_*_all.deb del pool de Tlania del disco
+# (product_names): la etiqueta de volumen de versión (TLANIA-0-1-0-BETA-1-AMD64) y los títulos de los menús
+# ("Install Tlania PBX 0.1.0 beta.1") se derivan de ella.
+# Sin --lab-key: una ISO de versión (volumen product_volid, el llavero fijado de Tlania, sin
 # /LAB-ONLY.txt). Con --lab-key KEYRING (build-iso.sh --lab-key): una ISO de laboratorio (volumen
 # TLANIA-LAB-ONLY-AMD64, /LAB-ONLY.txt que nombra la llave, KEYRING en el disco); un llavero que
 # no es una llave de laboratorio (lab_key_load) se rechaza antes de leer la ISO.
@@ -21,7 +24,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 usage() { echo "usage: iso_layout_test.sh ISO NETINST [--lab-key KEYRING]" >&2; exit 2; }
 [ $# -eq 2 ] || { [ $# -eq 4 ] && [ "$3" = --lab-key ]; } || usage
 iso=$1 net=$2 lab_key=${4:-}
-want_fpr=$TLANIA_KEY_FPR want_label=TLANIA-0-1-ALPHA-AMD64
+want_fpr=$TLANIA_KEY_FPR want_label=''
 if [ -n "$lab_key" ]; then
     lab_key_load "$lab_key"   # termina con exit 1 con un llavero que no es de laboratorio
     want_fpr=$LAB_KEY_FPR want_label=$LAB_VOLID
@@ -36,6 +39,19 @@ trap 'chmod -R u+w "$T" 2>/dev/null; rm -rf "$T"' EXIT
 xorriso -osirrox on -indev "$iso" -extract / "$T/iso" >/dev/null 2>&1 || { echo "cannot read $iso"; exit 1; }
 xorriso -osirrox on -indev "$net" -extract / "$T/net" >/dev/null 2>&1 || { echo "cannot read $net"; exit 1; }
 chmod -R u+w "$T"
+
+# --- versión del producto: el tlania-release del pool de Tlania del disco
+mkdir -p "$T/rel"
+tar -tf "$T/iso/tlania/tlania-pool.tar" 2>/dev/null | sed -n 's|^.*/\(tlania-release_[^/]*_all\.deb\)$|\1|p' |
+    while IFS= read -r f; do : > "$T/rel/$f"; done
+if rel=$( (product_names "$T/rel" && echo "$PRODUCT_VERSION|$PRODUCT_VOLID|$PRODUCT_TITLE") 2>&1); then
+    IFS='|' read -r pver pvolid ptitle <<<"$rel"
+    ok "product version $pver from the tlania-release in the pool"
+else
+    bad "product version from the pool: $rel"
+    pvolid='(unknown)' ptitle='(unknown)'
+fi
+[ -n "$lab_key" ] || want_label=$pvolid
 
 # --- cadena de arranque idéntica byte a byte (Secure Boot se conserva solo si shim/GRUB/kernel no se tocan)
 same() { [ -f "$T/iso/$1" ] && [ "$(sha256sum < "$T/iso/$1")" = "$(sha256sum < "$T/net/$1")" ]; }
@@ -88,15 +104,16 @@ fi
 # --- menús: tres títulos, la instalación en texto primero y por omisión, preseed en cada entrada de instalación
 g=$T/iso/boot/grub/grub.cfg i=$T/iso/isolinux/isolinux.cfg
 titles=$(sed -n "s/^menuentry [^']*'\([^']*\)'.*/\1/p" "$g" 2>/dev/null | tr '\n' '|')
-check "GRUB titles = Install / graphical / Rescue (got '$titles')" test "$titles" = \
-    "Install Tlania 0.1.0 alpha|Install Tlania 0.1.0 alpha (graphical)|Rescue|"
+check "GRUB titles = Install $ptitle / graphical / Rescue (got '$titles')" test "$titles" = \
+    "Install $ptitle|Install $ptitle (graphical)|Rescue|"
 check "GRUB default = 0 (the text install)" grep -qx 'set default=0' "$g"
 check "GRUB text entry uses the text initrd" grep -q 'initrd   /install.amd/initrd.gz /tlania/preseed.gz' "$g"
 check "GRUB graphical entry uses the gtk initrd" grep -q 'initrd   /install.amd/gtk/initrd.gz /tlania/preseed.gz' "$g"
 check "GRUB install entries carry preseed/file (2 of 2)" test "$(grep -c 'preseed/file=/cdrom/tlania/stage2.cfg' "$g" 2>/dev/null)" = 2
 ilabels=$(sed -n 's/^[[:space:]]*menu label //p' "$i" 2>/dev/null | tr -d '^' | tr '\n' '|')
-check "isolinux titles = Install / graphical / Rescue (got '$ilabels')" test "$ilabels" = \
-    "Install Tlania 0.1.0 alpha|Install Tlania 0.1.0 alpha (graphical)|Rescue|"
+check "isolinux titles = Install $ptitle / graphical / Rescue (got '$ilabels')" test "$ilabels" = \
+    "Install $ptitle|Install $ptitle (graphical)|Rescue|"
+check "isolinux menu title $ptitle" grep -qx "menu title $ptitle" "$i"
 check "isolinux default = the text install" \
     test "$(awk '/^label /{l=$2} /menu default/{print l}' "$i" 2>/dev/null)" = install
 check "isolinux install entries carry the preseed initrd and preseed/file (2 of 2)" \
