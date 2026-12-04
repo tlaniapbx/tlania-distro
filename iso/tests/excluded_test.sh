@@ -57,6 +57,8 @@ else
 fi
 
 # --- 4. el paso input la aplica
+# Se busca el texto literal "$W" y "$here", no su valor.
+# shellcheck disable=SC2016
 grep -qE '^[[:space:]]*drop_excluded "\$W/tlania-in" "\$here/lists/excluded-tlania.list"' "$d/iso/build-iso.sh" &&
     ok "iso/build-iso.sh input step applies the exclusion list" ||
     bad "iso/build-iso.sh input step applies the exclusion list"
