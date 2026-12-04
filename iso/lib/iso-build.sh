@@ -316,7 +316,30 @@ product_version() {
     echo "$v"
 }
 
-# product_names DIR: PRODUCT_VERSION, ISO_NAME y DEFAULT_TAG del único paquete
+# product_volid VERSION: la etiqueta de volumen de la ISO de versión a partir de la versión del producto
+# (product_version): 0.1.0-beta.1 -> TLANIA-0-1-0-BETA-1-AMD64. ISO 9660 admite a lo más 32 caracteres;
+# una etiqueta más larga termina con error. La ISO de laboratorio usa LAB_VOLID.
+product_volid() {
+    local v=${1^^}
+    v=TLANIA-${v//./-}-AMD64
+    [[ $v =~ ^[A-Z0-9_-]{1,32}$ ]] || die "volume id '$v' (product version '$1') is not 1-32 chars of [A-Z0-9_-]"
+    echo "$v"
+}
+
+# product_title VERSION: el título de los menús de arranque: 0.1.0-beta.1 -> "Tlania PBX 0.1.0 beta.1",
+# 0.1.0-beta.1-rc2 -> "Tlania PBX 0.1.0 beta.1 rc2" (la misma forma que /etc/tlania-release de tlania-release).
+product_title() { echo "Tlania PBX ${1//-/ }"; }
+
+# render_boot_menu SRC DEST TITLE: DEST = la plantilla SRC (iso/preseed/boot/) con @PRODUCT_TITLE@ = TITLE.
+# TITLE solo admite [A-Za-z0-9. ]; un marcador @...@ que quede sin reemplazar termina con error.
+render_boot_menu() {
+    [[ $3 =~ ^[A-Za-z0-9.\ ]+$ ]] || die "boot menu title '$3' is not [A-Za-z0-9. ]"
+    grep -q '@PRODUCT_TITLE@' "$1" || die "$1 has no @PRODUCT_TITLE@"
+    sed "s/@PRODUCT_TITLE@/$3/g" "$1" > "$2"
+    ! grep -n '@[A-Z_]*@' "$2" || die "$2 keeps a placeholder"
+}
+
+# product_names DIR: PRODUCT_VERSION, ISO_NAME, DEFAULT_TAG, PRODUCT_VOLID y PRODUCT_TITLE del único paquete
 # tlania-release entre los archivos .deb de DIR (su nombre de archivo: name_version_arch.deb de dpkg, o el de apt
 # con la época como %3a), de modo que no se necesita dpkg-deb en el host.
 product_names() {
@@ -331,6 +354,8 @@ product_names() {
     PRODUCT_VERSION=$(product_version "$v") || exit 1
     # shellcheck disable=SC2034 # usado por los scripts que cargan este archivo con source
     ISO_NAME=tlania-$PRODUCT_VERSION-amd64.iso DEFAULT_TAG=v$PRODUCT_VERSION
+    PRODUCT_VOLID=$(product_volid "$PRODUCT_VERSION") || exit 1
+    PRODUCT_TITLE=$(product_title "$PRODUCT_VERSION")
 }
 
 # deb_row ORIGIN DEB: una fila de packages.tsv (6 columnas, véase iso/sbom.sh) para un archivo .deb.

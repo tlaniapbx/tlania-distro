@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# build-iso.sh: construye la ISO de instalación sin conexión de Tlania 0.1.0 alpha sobre Debian 13.
+# build-iso.sh: construye la ISO de instalación sin conexión de Tlania PBX sobre Debian 13.
 #
 #   iso/build-iso.sh --repo DIR|URL --out DIR --keys DIR --netinst FILE [options]
 #
@@ -80,8 +80,9 @@
 #  iso     reproducción con xorriso -boot_image any de la netinst: agrega /tlania/ (pools, llavero,
 #          initrd del preseed, etapa 2), LICENSE, NOTICE, SOURCES.md, packages.tsv,
 #          netinst-packages.tsv; reemplaza solo
-#          boot/grub/grub.cfg, isolinux/isolinux.cfg y md5sum.txt; volumen
-#          TLANIA-0-1-ALPHA-AMD64; iso/tests/iso_layout_test.sh como compuerta; SHA256SUMS +
+#          boot/grub/grub.cfg, isolinux/isolinux.cfg (títulos "Tlania PBX <versión>") y md5sum.txt;
+#          volumen TLANIA-<VERSIÓN>-AMD64 (0.1.0-beta.1 -> TLANIA-0-1-0-BETA-1-AMD64), ambos derivados
+#          de la versión de tlania-release; iso/tests/iso_layout_test.sh como compuerta; SHA256SUMS +
 #          SHA256SUMS.asc verificados solo con la llave pública.
 # Nada se escribe en el repositorio. Una ejecución fallida no deja ISO ni SHA256SUMS en --out.
 set -euo pipefail
@@ -92,7 +93,7 @@ distro=$(dirname "$here")
 . "$here/lib/iso-build.sh"
 
 ISO_NAME=''                 # tlania-<version>-amd64.iso, definido por product_names
-VOLID=TLANIA-0-1-ALPHA-AMD64
+VOLID=''                    # TLANIA-<versión>-AMD64 (product_volid, en names), o LAB_VOLID con --lab-key
 # TLANIA_SUBKEY (la subllave de firma de versión fijada) y TLANIA_KEY_FPR provienen de iso/lib/iso-build.sh
 SIGN_SUBKEY=$TLANIA_SUBKEY  # la subllave con la que firma esta compilación: la fijada, o la de la llave de laboratorio (--lab-key)
 OUTP=''                     # prefijo de SHA256SUMS{,.asc}, packages.tsv, SOURCES.md, build.log en --out
@@ -420,8 +421,8 @@ do_iso() {
     write_cpio_newc "$st/tlania/preseed.gz" "$ir"
     cp "$here/preseed/stage2.cfg" "$st/tlania/stage2.cfg"
     cp "$PUBRING" "$st/tlania/tlania-archive-keyring.pgp"
-    cp "$here/preseed/boot/grub.cfg" "$st/boot/grub/grub.cfg"
-    cp "$here/preseed/boot/isolinux.cfg" "$st/isolinux/isolinux.cfg"
+    render_boot_menu "$here/preseed/boot/grub.cfg" "$st/boot/grub/grub.cfg" "$PRODUCT_TITLE"
+    render_boot_menu "$here/preseed/boot/isolinux.cfg" "$st/isolinux/isolinux.cfg" "$PRODUCT_TITLE"
     cp "$distro/LICENSE" "$distro/NOTICE" "$st/"
     cp "$W/packages.tsv" "$st/packages.tsv"
     cp "$W/netinst-packages.tsv" "$st/netinst-packages.tsv"
@@ -462,9 +463,11 @@ do_iso() {
         die "layout gate failed"
 }
 
-# names(): ISO_NAME y el --tag por omisión a partir del tlania-release recopilado (después de input)
+# names(): ISO_NAME, el --tag por omisión, la etiqueta de volumen y el título de los menús a partir del
+# tlania-release recopilado (después de input)
 names() {
     product_names "$W/tlania-in"
+    [ -n "$lab_key" ] || VOLID=$PRODUCT_VOLID
     [ -z "$lab_key" ] || ISO_NAME=$(lab_iso_name "$ISO_NAME")
     [ -n "$tag" ] || tag=$DEFAULT_TAG
 }
@@ -555,7 +558,7 @@ sign_file() { # sign_file IN: IN.asc (separada, con armadura) o, con --clear, IN
 [ "$stage" = input ] || [ "$stage" = closure ] || signing_init
 run input
 names
-note "product version $PRODUCT_VERSION (tlania-release): $ISO_NAME, tag $tag"
+note "product version $PRODUCT_VERSION (tlania-release): $ISO_NAME, tag $tag, volume $VOLID, menus '$PRODUCT_TITLE'"
 stage_ge closure || exit 0
 run closure
 stage_ge pool || exit 0

@@ -16,7 +16,8 @@ todo árbol de trabajo.
   (dos repositorios firmados como archivos tar, el llavero de Tlania, un initrd adicional con el
   preseed y la segunda etapa del preseed), `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv` y
   `netinst-packages.tsv`. Se reemplazan: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y
-  `md5sum.txt`. Etiqueta de volumen: `TLANIA-0-1-ALPHA-AMD64`. La instalación no necesita red.
+  `md5sum.txt`. Etiqueta de volumen: `TLANIA-<VERSIÓN>-AMD64`, derivada de la versión de
+  `tlania-release` (`0.1.0~beta1` → `TLANIA-0-1-0-BETA-1-AMD64`). La instalación no necesita red.
 - **Instalación** (`iso/preseed/`, `iso/late/`): debian-installer se ejecuta sin modificaciones. La
   ruta predeterminada es atendida (es_MX / latam / America/Mexico_City preseleccionados; se
   preguntan nombre de host, contraseñas, disco y cada confirmación de particionado). Un medio de
@@ -317,12 +318,13 @@ Debian, a partir del netinst de esa versión y de un snapshot tomado después de
 
 Ambos menús (`iso/preseed/boot/grub.cfg` para UEFI, `iso/preseed/boot/isolinux.cfg` para BIOS)
 conservan los argumentos del kernel del netinst. Tiempo de espera de 10 s; la primera entrada es la
-predeterminada.
+predeterminada. `iso/build-iso.sh` reemplaza `@PRODUCT_TITLE@` por «Tlania PBX \<versión\>», con la versión
+del paquete `tlania-release` (`0.1.0~alpha4+1` → «Tlania PBX 0.1.0 alpha.4»).
 
 | # | Entrada | Kernel / initrd | Argumentos agregados a los del netinst |
 |---|---|---|---|
-| 1 (predeterminada) | Install Tlania 0.1.0 alpha | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
-| 2 | Install Tlania 0.1.0 alpha (graphical) | `/install.amd/vmlinuz`, initrds `/install.amd/gtk/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 1 (predeterminada) | Install Tlania PBX \<versión\> | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 2 | Install Tlania PBX \<versión\> (graphical) | `/install.amd/vmlinuz`, initrds `/install.amd/gtk/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
 | 3 | Rescue | `/install.amd/vmlinuz`, initrd `/install.amd/initrd.gz` | `rescue/enable=true` (sin preseed de Tlania) |
 
 GRUB encuentra el medio por `/.disk/id` (el `EFI/debian/grub.cfg` del netinst), no por la etiqueta
