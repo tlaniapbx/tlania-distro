@@ -9,7 +9,7 @@ Este informe resume la prueba completa de la interfaz web de Tlania hecha el 202
 ## Alcance
 
 - **Recorrido:** 8 menús, 76 páginas de menú y 69 páginas de módulos de la PBX (véase el [mapa](map.md)).
-- **Manual:** 10 capítulos ilustrados, con **163 figuras** (cuadros rojos numerados y lista que explica cada uno). La carpeta de imágenes tiene 168 PNG y 163 archivos con los recuadros de cada figura.
+- **Manual:** 10 capítulos ilustrados, con **163 figuras** (cuadros rojos numerados y lista que explica cada uno). La carpeta de imágenes tiene 169 PNG y 164 archivos con los recuadros de cada figura.
 - **Cómo se probó:** con el usuario administrador, sin llamadas reales (PSTN=0: ninguna troncal se registró contra un proveedor), con una instantánea de la central tomada antes. Todo objeto de prueba lleva el prefijo `uitest` y se borró al terminar.
 
 ## Funciones probadas
@@ -32,15 +32,15 @@ El detalle por función está en `pruebas/<área>.md`. «Falla» incluye las que
 
 ## Fallas
 
-Hay **53** fallas registradas ([registro](FALLAS.md)):
+Hay **58** fallas registradas ([registro](FALLAS.md)):
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 12 | 7 | 0 | 5 | 0 |
-| Baja | 36 | 4 | 0 | 31 | 1 |
+| Media | 15 | 8 | 0 | 7 | 0 |
+| Baja | 38 | 6 | 0 | 31 | 1 |
 
-Las **14** reparaciones están en **10 ramas** de 6 repositorios, con 15 commits, ninguna fusionada todavía ([ramas de reparación](REPARACIONES.md)).
+Las **17** reparaciones están en **12 ramas** de 6 repositorios, con 17 commits: 10 ya fusionadas a `main` y 2 por fusionar ([ramas de reparación](REPARACIONES.md)).
 
 ## Lo que no se pudo probar
 
@@ -53,8 +53,8 @@ Las **14** reparaciones están en **10 ramas** de 6 repositorios, con 15 commits
 
 ## Qué debe decidir el responsable
 
-1. **Fusionar las ramas de reparación** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md): las dos ramas de SEG-002 (`tlania-framework` y `tlania-security`) van juntas. Hasta entonces la ISO no lleva ninguna de las 14 reparaciones.
-2. **Qué repositorios subir:** las ramas están en 6 repositorios locales; subirlas genera ejecuciones de integración continua que hay que revisar.
+1. **Fusionar las 2 ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). Hasta entonces la ISO no lleva lo que esas ramas reparan.
+2. **Qué repositorios subir:** las ramas pendientes solo están en los repositorios locales; subirlas genera ejecuciones de integración continua que hay que revisar.
 3. **Las fallas abiertas de gravedad alta**, que no tienen rama: Tlania Meet abre la sala en servidores públicos de terceros (EXT-001), la pantalla de DAHDI puede sobrescribir `chan_dahdi.conf` y `system.conf` (PBA-004, parte b) y la interfaz de la PBX pide fuentes e iconos a Internet (PBZ-002). Ordenadas por repositorio en la sección *Para la próxima ISO* del [registro](FALLAS.md).
 4. **La central de laboratorio** tiene copiados a mano los archivos corregidos para comprobar las reparaciones; no hay que tratarla como referencia de la ISO.
 

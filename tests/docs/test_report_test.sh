@@ -22,6 +22,12 @@ total=$(grep -E '^\| \*\*Total\*\* \| \*\*[0-9]+\*\* \| \*\*[0-9]+\*\* \| \*\*[0
 figs=$(cat docs/manual/ui/[0-9][0-9]-*.md | grep -c '^!\[')
 grep -q "con \*\*$figs figuras\*\*" "$R" && ok "the figure count ($figs) is the number of images in the chapters" || bad "figures: $figs not in the report"
 
+merged=$(grep -c '^- \*\*tla.*\*\*En `main`\.\*\*[[:space:]]*$' docs/manual/ui/REPARACIONES.md)
+if [ "$merged" -gt 0 ]; then
+    grep -q "$merged ya fusionadas a \`main\`" "$R" && ok "the merged branch count ($merged) comes from REPARACIONES.md" || bad "merged: $merged not in the report"
+else
+    grep -q "ninguna fusionada todavía" "$R" && ok "no branch is marked as merged" || bad "merged: 0 but the report says otherwise"
+fi
 png=$(find docs/manual/img/ui -name '*.png' | wc -l)
 grep -q "tiene $png PNG" "$R" && ok "the PNG count ($png) is the number of files in the image folder" || bad "png: $png not in the report"
 

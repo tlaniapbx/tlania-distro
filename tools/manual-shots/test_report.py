@@ -74,7 +74,9 @@ def commits_and_branches():
     item = re.compile(r"^- \*\*(tla[\w-]+)\*\* · `(fix/[^`]+)` · commits ((?:`[0-9a-f]{7,8}`(?:, )?)+):", re.M)
     found = item.findall(text)
     commits = sum(len(re.findall(r"`[0-9a-f]{7,8}`", c)) for _, _, c in found)
-    return len(found), commits, len({repo for repo, _, _ in found})
+    # a branch already merged into main of its repository ends its line with **En `main`.**
+    merged = len(re.findall(r"^- \*\*tla.*\*\*En `main`\.\*\*\s*$", text, re.M))
+    return len(found), commits, len({repo for repo, _, _ in found}), merged
 
 
 def build(old_pdf_block):
@@ -91,7 +93,7 @@ def build(old_pdf_block):
     figs = figure_counts()
     pngs = len(list(IMG.rglob("*.png")))
     sidecars = len(list(IMG.rglob("*.json")))
-    nbranches, ncommits, nrepos = commits_and_branches()
+    nbranches, ncommits, nrepos, nmerged = commits_and_branches()
 
     tot = {k: sum(t[k] for t in tests.values()) for k in RESULTS}
     all_rows = sum(tot.values())
@@ -129,9 +131,10 @@ def build(old_pdf_block):
         cells = [str(len(sel))] + [str(sum(1 for r in sel if r["estado_norm"] == s)) for s in fr.STATES]
         w("| %s | %s |" % (sev.capitalize(), " | ".join(cells)))
     w("")
-    w("Las **%d** reparaciones están en **%d ramas** de %d repositorios, con %d commits, ninguna fusionada todavía "
+    w("Las **%d** reparaciones están en **%d ramas** de %d repositorios, con %d commits: %s "
       "([ramas de reparación](REPARACIONES.md)).\n" % (
-          sum(1 for r in counted if r["estado_norm"] in ("reparada", "parcial")), nbranches, nrepos, ncommits))
+          sum(1 for r in counted if r["estado_norm"] in ("reparada", "parcial")), nbranches, nrepos, ncommits,
+          "ninguna fusionada todavía" if not nmerged else "%d ya fusionadas a `main` y %d por fusionar" % (nmerged, nbranches - nmerged)))
     w("## Lo que no se pudo probar\n")
     w("%d de las %d filas de prueba quedaron sin probar, siempre con el motivo escrito en su fila. Los motivos se repiten:\n" % (tot["sin probar"], all_rows))
     w("- **Acciones que cortan la central o la dejan inservible:** apagar o reiniciar el servidor, cambiar la dirección de red, "
@@ -142,10 +145,9 @@ def build(old_pdf_block):
     w("- **Lo que exige datos que la central de prueba no tenía:** buzones de voz con mensajes, teléfonos para reiniciar, "
       "extensión asociada al administrador (Llamadas Perdidas y Resumen salieron vacías).\n")
     w("## Qué debe decidir el responsable\n")
-    w("1. **Fusionar las ramas de reparación** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md): "
-      "las dos ramas de SEG-002 (`tlania-framework` y `tlania-security`) van juntas. Hasta entonces la ISO no lleva ninguna de las %d reparaciones." % (
-          sum(1 for r in counted if r["estado_norm"] in ("reparada", "parcial"))))
-    w("2. **Qué repositorios subir:** las ramas están en %d repositorios locales; subirlas genera ejecuciones de integración continua que hay que revisar." % nrepos)
+    w("1. **Fusionar las %d ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). "
+      "Hasta entonces la ISO no lleva lo que esas ramas reparan." % (nbranches - nmerged))
+    w("2. **Qué repositorios subir:** las ramas pendientes solo están en los repositorios locales; subirlas genera ejecuciones de integración continua que hay que revisar.")
     w("3. **Las fallas abiertas de gravedad alta**, que no tienen rama: Tlania Meet abre la sala en servidores públicos de terceros (EXT-001), "
       "la pantalla de DAHDI puede sobrescribir `chan_dahdi.conf` y `system.conf` (PBA-004, parte b) y la interfaz de la PBX pide fuentes e iconos "
       "a Internet (PBZ-002). Ordenadas por repositorio en la sección *Para la próxima ISO* del [registro](FALLAS.md).")

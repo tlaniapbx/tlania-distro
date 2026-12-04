@@ -4,31 +4,32 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Ramas de reparación de la interfaz web
 
-Durante la prueba de la interfaz se repararon 14 fallas del [registro](FALLAS.md) (13 completas y una en parte) en **10 ramas** de 6 repositorios, con 15 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. **Ninguna está fusionada a `main` ni subida a GitHub**: hasta que se fusionen, la ISO no las lleva.
+Durante la prueba de la interfaz se repararon 17 fallas del [registro](FALLAS.md) (16 completas y una en parte) en **12 ramas** de 6 repositorios, con 17 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 2 últimas, `fix/ui-change-password-dialog` y `fix/pbx-spanish-defaults`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
 
 Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se da el repositorio, la rama y los commits.
 
 ## Resumen
 
-- **tlania-framework** · `fix/ui-admin-directoryindex` · commits `c964644`: F-001: Fail2Ban bloqueaba al administrador 12 horas al abrir Configuración PBX. **Prueba:** `tests/web_dropins_test.sh`; pasa; necesita el repositorio hermano `tlania-config_helpers` al lado.
-- **tlania-framework** · `fix/ui-filter-button` · commits `bf0de96`, `c085a7b`: REP-001: el botón *Mostrar Filtro* no hacía nada; REP-004: el panel del filtro salía blanco y casi transparente. **Prueba:** `tests/grid_filter_button_test.php`; pasa.
-- **tlania-framework** · `fix/ui-theme-modal-content` · commits `b42da6c`, `ae1de5d`: SEG-001: diálogos de Bootstrap ilegibles; SEG-002 (parte): la capa oscura se tragaba los clics. **Prueba:** `tests/theme_modal_test.sh`; pasa.
-- **tlania-framework** · `fix/ui-userextension-id` · commits `9586af0`: MIE-001: el enlace de Mi extensión abría la lista de usuarios. **Prueba:** `tests/userlist_userextension_test.php`; pasa.
-- **tlania-security** · `fix/ui-sec-rules-modal-top` · commits `567311c`: SEG-002 (parte): el diálogo de reglas se desplazaba 283 px. **Prueba:** `tests/sec_rules_modal_test.sh`; pasa.
-- **tlania-system** · `fix/ui-hardware-dark-panels` · commits `ed4f8aa`: SIS-001: texto ilegible en el Detector de Hardware. **Prueba:** `tests/hardware_detector_theme_test.sh`; pasa.
-- **tlania-reports** · `fix/ui-cdr-i18n` · commits `e89837d`: REP-002: botón y aviso del Reporte CDR en inglés. **Prueba:** `tests/cdr_toolbar_i18n_test.php`; pasa.
-- **tlania-email_admin** · `fix/ui-email-list-message` · commits `19c208d`: COR-001: el aviso de Listas de Correo nombraba EL10. **Prueba:** `tests/email_list_message_test.php`; pasa.
-- **tlania-email_admin** · `fix/ui-vacations-typo` · commits `d592153`: COR-003: «desabilitado» en el mensaje de Vacaciones. **Prueba:** `tests/vacations_message_test.php`; pasa.
-- **tlaniaPBX** · `fix/ui-pbx-a-l` · commits `175f3bbc`, `151ab064`, `a2e2e28e`, `cc52dfd6`: PBA-001: avisos de PHP en DAHDI; PBA-004 (parte a): tilde; PBA-006: un `%s` suelto; PBA-005: el control de flujo con índice 0 no tenía *Eliminar*. **Prueba:** `tests/dahdiconfig_analog_view_test.php`, `tests/dahdiconfig_es_catalog_test.php`, `tests/customappsreg_es_catalog_test.php`, `tests/daynight_action_bar_test.php`; pasan las 4.
+- **tlania-framework** · `fix/ui-admin-directoryindex` · commits `c964644`: F-001: Fail2Ban bloqueaba al administrador 12 horas al abrir Configuración PBX. **Prueba:** `tests/web_dropins_test.sh`; pasa; necesita el repositorio hermano `tlania-config_helpers` al lado. **En `main`.**
+- **tlania-framework** · `fix/ui-filter-button` · commits `bf0de96`, `c085a7b`: REP-001: el botón *Mostrar Filtro* no hacía nada; REP-004: el panel del filtro salía blanco y casi transparente. **Prueba:** `tests/grid_filter_button_test.php`; pasa. **En `main`.**
+- **tlania-framework** · `fix/ui-theme-modal-content` · commits `b42da6c`, `ae1de5d`: SEG-001: diálogos de Bootstrap ilegibles; SEG-002 (parte): la capa oscura se tragaba los clics. **Prueba:** `tests/theme_modal_test.sh`; pasa. **En `main`.**
+- **tlania-framework** · `fix/ui-userextension-id` · commits `9586af0`: MIE-001: el enlace de Mi extensión abría la lista de usuarios. **Prueba:** `tests/userlist_userextension_test.php`; pasa. **En `main`.**
+- **tlania-security** · `fix/ui-sec-rules-modal-top` · commits `567311c`: SEG-002 (parte): el diálogo de reglas se desplazaba 283 px. **Prueba:** `tests/sec_rules_modal_test.sh`; pasa. **En `main`.**
+- **tlania-system** · `fix/ui-hardware-dark-panels` · commits `ed4f8aa`: SIS-001: texto ilegible en el Detector de Hardware. **Prueba:** `tests/hardware_detector_theme_test.sh`; pasa. **En `main`.**
+- **tlania-reports** · `fix/ui-cdr-i18n` · commits `e89837d`: REP-002: botón y aviso del Reporte CDR en inglés. **Prueba:** `tests/cdr_toolbar_i18n_test.php`; pasa. **En `main`.**
+- **tlania-email_admin** · `fix/ui-email-list-message` · commits `19c208d`: COR-001: el aviso de Listas de Correo nombraba EL10. **Prueba:** `tests/email_list_message_test.php`; pasa. **En `main`.**
+- **tlania-email_admin** · `fix/ui-vacations-typo` · commits `d592153`: COR-003: «desabilitado» en el mensaje de Vacaciones. **Prueba:** `tests/vacations_message_test.php`; pasa. **En `main`.**
+- **tlaniaPBX** · `fix/ui-pbx-a-l` · commits `175f3bbc`, `151ab064`, `a2e2e28e`, `cc52dfd6`: PBA-001: avisos de PHP en DAHDI; PBA-004 (parte a): tilde; PBA-006: un `%s` suelto; PBA-005: el control de flujo con índice 0 no tenía *Eliminar*. **Prueba:** `tests/dahdiconfig_analog_view_test.php`, `tests/dahdiconfig_es_catalog_test.php`, `tests/customappsreg_es_catalog_test.php`, `tests/daynight_action_bar_test.php`; pasan las 4. **En `main`.**
+- **tlania-framework** · `fix/ui-change-password-dialog` · commits `f030ed1`: F-002: el botón *Actualizar* del diálogo de cambio de clave quedaba bajo el borde. **Prueba:** `tests/theme_modal_test.sh`; pasa.
+- **tlaniaPBX** · `fix/pbx-spanish-defaults` · commits `4e6e6f70`: PBA-008: el aviso de entrada de las salas de conferencia en inglés; PBA-009: Texto a Voz proponía `en-US`. **Prueba:** `tests/spanish_defaults_test.sh`; pasa.
 
-Las pruebas se ejecutaron una vez sobre cada rama. Las 10 ramas son avanzables en rápido desde `official/main` de su repositorio.
+Las pruebas se ejecutaron una vez sobre cada rama. Las 2 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
 
 ## Orden y dependencias
 
-1. **SEG-002 necesita dos ramas a la vez.** `fix/ui-theme-modal-content` de tlania-framework mueve cada diálogo al `body` para que la capa oscura no lo tape, y `fix/ui-sec-rules-modal-top` de tlania-security quita el desplazamiento por `scrollTop`. Con solo la del framework, el diálogo de reglas quedaría fuera de pantalla. Van juntas.
-2. **Las cuatro ramas de tlania-framework** salen todas de `main`, así que solo una puede avanzar en rápido; las otras tres se fusionan con una fusión normal. Se comprobó que se fusionan sin conflictos (`tania.css` se resuelve solo) y que las tres pruebas con código siguen pasando sobre la suma.
-3. **Las ramas de repositorios distintos son independientes** entre sí, salvo el punto 1. Las dos de tlania-email_admin tampoco dependen una de otra.
-4. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
+1. **Las 10 ramas marcadas En `main` ya se fusionaron**, incluidas las dos de SEG-002 (`fix/ui-theme-modal-content` de tlania-framework y `fix/ui-sec-rules-modal-top` de tlania-security), que debían ir juntas.
+2. **Las 2 ramas pendientes** son de repositorios distintos (tlania-framework y tlaniaPBX) y no dependen una de otra.
+3. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
 
 ## Lo que no es una rama de reparación
 

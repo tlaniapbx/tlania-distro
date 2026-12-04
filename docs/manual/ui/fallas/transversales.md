@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Fallas transversales
 
-Fallas que afectan a varias secciones a la vez. Las ramas de reparación están en los repositorios dueños del código y no se han subido a `main`.
+Fallas que afectan a varias secciones a la vez. Las ramas de reparación están en los repositorios dueños del código; [REPARACIONES.md](../REPARACIONES.md) dice cuáles ya están en `main`.
 
 | id | área | página | pasos | observado | esperado | evidencia | causa sospechosa | reparación propuesta | estado |
 |---|---|---|---|---|---|---|---|---|---|
