@@ -30,6 +30,7 @@ capítulo le sirve para saber qué ve en ellas y, sobre todo, qué **no** debe t
 
 1. [Tarjetas analógicas (DAHDI)](01-tarjetas-analogicas-dahdi.md)
 2. [DID por canal DAHDI](02-did-por-canal-dahdi.md)
+3. [Eco en la línea analógica](03-eco-de-la-linea.md)
 
 ---
 

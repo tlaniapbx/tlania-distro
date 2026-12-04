@@ -39,4 +39,4 @@ Después de guardar, recuerde pulsar **Aplicar cambios** en la barra superior.
 
 ---
 
-[← Anterior](01-tarjetas-analogicas-dahdi.md) · [Inicio](../README.md) · [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](00-linea-analogica.md)
+[← Anterior](01-tarjetas-analogicas-dahdi.md) · [Inicio](../README.md) · [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](00-linea-analogica.md) · [Siguiente →](03-eco-de-la-linea.md)

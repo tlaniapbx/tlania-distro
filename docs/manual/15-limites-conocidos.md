@@ -22,12 +22,14 @@ esta versión.
 
 ## DAHDI en 0.1.0 alpha
 
-- **Experimental: una tarjeta probada, ninguna llamada.** La ISO instala `tlania-dahdi`, que trae
+- **Experimental: una tarjeta probada con una línea.** La ISO instala `tlania-dahdi`, que trae
   los controladores DAHDI (se compilan durante la instalación, sin conexión), sus herramientas y
   el módulo de Asterisk. En el laboratorio, una Digium TDM410 se detectó y sus cuatro puertos FXO
-  quedaron configurados, también después de reiniciar. No se conectó ninguna línea ni se hizo
-  ninguna llamada, y las tarjetas digitales (E1/T1) no se han probado: pruebe su línea con una
-  llamada antes de depender de ella.
+  quedaron configurados, también después de reiniciar. Con la alpha.4 se conectó una línea
+  analógica a un puerto: una llamada saliente a un celular, por una troncal DAHDI creada desde
+  la interfaz web, sonó en el teléfono de destino, y `fxotune` dejó los cuatro puertos con los
+  valores de fábrica, que eran los de menor eco. Las llamadas entrantes por la línea y las tarjetas
+  digitales (E1/T1) no se han probado: pruebe su línea con una llamada antes de depender de ella.
 - **No pulse Habilitar en *Config Hardware DAHDi*.** La ventana que abre ese módulo de la interfaz
   web ofrece habilitar la escritura de la configuración; si se acepta, sobrescribe
   `chan_dahdi.conf` y `system.conf`, de los que depende `tlania-dahdi`. Deje **Deshabilitar**.
@@ -52,12 +54,12 @@ esta versión.
 | Proveedor SIP por Internet | Sin probar |
 | Correo hacia Internet | Sin probar (falta un relay de salida) |
 | Migración desde Issabel 4 (CentOS 7) e Issabel 5 (Rocky Linux 8) | Mejor esfuerzo: la exportación se probó en contenedores; la importación desde esos sistemas no se ha ensayado ([Migración](07-migracion-desde-issabel.md#sistemas-de-origen)) |
-| Tarjetas DAHDI | Una tarjeta analógica detectada y configurada; llamadas y tarjetas digitales sin probar ([DAHDI en 0.1.0 alpha](#dahdi-en-010-alpha)) |
+| Tarjetas DAHDI | Una tarjeta analógica detectada y configurada; llamada saliente por una línea analógica probada; llamadas entrantes y tarjetas digitales sin probar ([DAHDI en 0.1.0 alpha](#dahdi-en-010-alpha)) |
 | Certificado de Let's Encrypt desde la interfaz web | Sin probar ([WebRTC](13-webrtc.md#certificado)) |
 | Grabación de la ISO en una memoria USB y arranque en un equipo físico | Sin probar; las pruebas de instalación se hicieron en máquinas virtuales |
 | Procesador físico x86-64-v1 | Sin probar: el nivel x86-64-v1 solo se probó con una CPU emulada; el procesador físico x86-64-v2 del laboratorio pasó la instalación y las baterías ([Requisitos](01-requisitos.md#cpu)) |
 | Instalación atendida desde la consola | Probada con la ISO de esta versión en máquinas virtuales (arranque UEFI). Si un diálogo del instalador falla, instale con el disco de respuestas ([Instalación desde la ISO](03-instalacion-iso.md)) |
-| Llamadas a la red telefónica pública | Sin probar (por una tarjeta DAHDI o por un proveedor SIP) |
+| Llamadas a la red telefónica pública | Saliente por una tarjeta DAHDI probada; entrante y por un proveedor SIP sin probar |
 
 <a id="validación-en-curso-en-el-laboratorio"></a>
 

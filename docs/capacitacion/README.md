@@ -132,6 +132,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 
 - [Tarjetas analógicas (DAHDI)](09-linea-analogica/01-tarjetas-analogicas-dahdi.md)
 - [DID por canal DAHDI](09-linea-analogica/02-did-por-canal-dahdi.md)
+- [Eco en la línea analógica](09-linea-analogica/03-eco-de-la-linea.md)
 
 ### 9. [El PBX: funciones para el día a día](10-funciones/00-funciones.md)
 
