@@ -1,0 +1,46 @@
+{
+ "id": "ruta-ent-02-destino",
+ "area": "pasos",
+ "title": "ruta-ent-02-destino",
+ "image": "pasos/ruta-ent-02-destino.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#goto0_chosen",
+   "label": "Tipo de destino",
+   "box": [
+    112,
+    429,
+    992,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#timeconditions_8ff1288e04bd9df7dc26b0361253ae0c0_chosen",
+   "label": "Abierto o cerrado",
+   "box": [
+    112,
+    463,
+    992,
+    42
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    517,
+    73,
+    38
+   ]
+  }
+ ]
+}

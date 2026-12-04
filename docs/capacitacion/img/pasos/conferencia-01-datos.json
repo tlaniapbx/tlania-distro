@@ -1,0 +1,68 @@
+{
+ "id": "conferencia-01-datos",
+ "area": "pasos",
+ "title": "conferencia-01-datos",
+ "image": "pasos/conferencia-01-datos.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > input[name=account])",
+   "label": "Número de la sala",
+   "box": [
+    104,
+    326,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > input[name=name])",
+   "label": "Nombre",
+   "box": [
+    104,
+    374,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(> td > input[name=userpin])",
+   "label": "PIN de usuario",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "tr:has(> td > input[name=adminpin])",
+   "label": "PIN de administrador",
+   "box": [
+    104,
+    470,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    678,
+    73,
+    38
+   ]
+  }
+ ]
+}

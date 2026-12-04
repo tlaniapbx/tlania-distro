@@ -1,0 +1,46 @@
+{
+ "id": "grupo-01-numero-y-nombre",
+ "area": "pasos",
+ "title": "grupo-01-numero-y-nombre",
+ "image": "pasos/grupo-01-numero-y-nombre.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > input[name=account])",
+   "label": "Número",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > input[name=description])",
+   "label": "Descripción",
+   "box": [
+    104,
+    470,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(> td > select[name=strategy])",
+   "label": "Estrategia",
+   "box": [
+    104,
+    518,
+    1008,
+    50
+   ]
+  }
+ ]
+}

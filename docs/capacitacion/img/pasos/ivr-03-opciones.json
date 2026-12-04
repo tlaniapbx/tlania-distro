@@ -1,0 +1,57 @@
+{
+ "id": "ivr-03-opciones",
+ "area": "pasos",
+ "title": "ivr-03-opciones",
+ "image": "pasos/ivr-03-opciones.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(#gotoDESTID)",
+   "label": "Opción 1",
+   "box": [
+    104,
+    347,
+    1008,
+    86
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(#goto2)",
+   "label": "Opción 2",
+   "box": [
+    104,
+    424,
+    1008,
+    85
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(#goto3)",
+   "label": "Opción 0",
+   "box": [
+    104,
+    501,
+    1008,
+    84
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    602,
+    73,
+    38
+   ]
+  }
+ ]
+}

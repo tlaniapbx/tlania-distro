@@ -13,12 +13,30 @@ la central no sabe qué hacer con la llamada.
 
 ## Paso a paso: enviar la línea principal a la condición horaria
 
-1. Pulse **Añadir** (panel de la derecha).
-2. En **Descripción** escriba «Línea principal».
-3. En **Número DID** escriba el número entrante que le dio su proveedor, o déjelo vacío para que la
-   ruta acepte cualquier llamada.
-4. En **Establecer destino** elija **Condiciones horarias** y luego su condición.
-5. Pulse **Enviar** y después **Aplicar cambios**.
+Entre a **PBX › Configuración PBX › Conectividad › Rutas entrantes**.
+
+### Paso 1. Descripción y número
+
+![Descripción y número DID](../img/pasos/ruta-ent-01-descripcion.png)
+
+1. **Descripción.** Escriba «Línea principal».
+2. **Número DID.** Escriba el número que le dio su proveedor, o déjelo vacío para que la ruta acepte
+   cualquier llamada. Con una sola línea analógica, déjelo vacío.
+
+### Paso 2. Destino
+
+Baje hasta **Establecer destino**:
+
+![Destino de la ruta entrante](../img/pasos/ruta-ent-02-destino.png)
+
+1. **Tipo de destino.** Elija **Condiciones horarias**.
+2. **Condición.** Elija «Abierto o cerrado».
+3. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Ruta entrante creada](../img/pasos/ruta-ent-04-aplicado.png)
+
+1. **Línea principal.** La ruta ya está en la lista. Debajo dice «Cualquier DID / Cualquier CID»:
+   acepta todas las llamadas que entran.
 
 ## Las opciones de la pantalla
 

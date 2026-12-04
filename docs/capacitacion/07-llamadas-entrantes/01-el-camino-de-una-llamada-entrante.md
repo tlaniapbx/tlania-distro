@@ -46,29 +46,49 @@ Palabras que verá a menudo:
 
 ## Paso a paso: horario de oficina con menú de voz
 
-Ejemplo: la empresa atiende de lunes a viernes, de 9:00 a 18:00. En ese horario se escucha un menú
-«Para ventas marque 1…». Fuera de ese horario se escucha un mensaje de «estamos cerrados».
+Ejemplo: la oficina atiende de lunes a viernes, de 9:00 a 18:00. En ese horario se escucha un menú
+«Para ventas marque 1…». Fuera de ese horario se escucha un aviso de «estamos cerrados» y la persona
+puede dejar un mensaje. Cada paso tiene su página con imágenes; hágalos en este orden, porque cada
+uno usa lo que creó el anterior.
 
-1. **Grabe los mensajes.** En **Grabaciones del sistema** cree dos grabaciones: el menú («Bienvenido.
-   Para ventas marque 1, para soporte marque 2, para recepción marque 0») y el aviso de cerrado.
-   Vea [Grabaciones del sistema](05-grabaciones-del-sistema.md).
-2. **Cree el grupo de timbrado de recepción.** En **Grupos de extensiones** cree, por ejemplo, el
-   grupo «Recepción» con los teléfonos de recepción. Pulse **Enviar**.
-3. **Cree el menú de voz.** En **IVR** cree «Menú principal», elija la grabación del menú en
-   **Anuncio** y, en las entradas, ponga `1` → grupo de ventas, `2` → cola o grupo de soporte,
-   `0` → grupo «Recepción». Pulse **Enviar**.
-4. **Cree el grupo horario.** En **Grupos horarios** cree «Horario de oficina» con hora de inicio
-   09:00, hora de fin 18:00, día de la semana de inicio lunes y de fin viernes. Deje los días del
-   mes y los meses vacíos («-»), así vale para todo el año. Pulse **Enviar**.
-5. **Cree la condición horaria.** En **Condiciones horarias** cree «Abierto o cerrado», elija el
-   grupo «Horario de oficina», ponga como **Destino si la hora coincide** el IVR «Menú principal» y
-   como **Destino si la hora no coincide** un anuncio con el aviso de cerrado (o un buzón de voz).
-   Pulse **Enviar**.
-6. **Cree la ruta entrante.** En **Rutas entrantes** cree «Línea principal». Escriba el número
-   entrante en **Número DID**, o déjelo vacío si es la única línea. En **Establecer destino** elija
-   **Condiciones horarias** › «Abierto o cerrado». Pulse **Enviar**.
-7. Pulse **Aplicar cambios** en la barra superior. Hasta ese momento, nada de lo anterior se usa.
-8. Haga una llamada de prueba desde un celular, dentro y fuera del horario.
+1. **Suba los mensajes.** En **Grabaciones del sistema** suba el menú y el aviso de cerrado. Vea
+   [Grabaciones del sistema](05-grabaciones-del-sistema.md).
+2. **Cree el grupo de timbrado.** En **Grupos de extensiones** cree el grupo `600` «Sonar todos» con
+   los teléfonos de la oficina. Vea [Grupos de timbrado](10-grupos-de-timbrado.md).
+3. **Cree la cola.** En **Colas** cree la cola `400` «Soporte». Vea [Colas](11-colas.md).
+4. **Cree el aviso de cerrado.** En **Anuncios** cree «Aviso cerrado», que termina en el buzón
+   `300`. Vea [Anuncios](04-anuncios.md).
+5. **Cree el menú de voz.** En **IVR** cree «Menú principal»: `1` → extensión 103 (Ventas),
+   `2` → cola «Soporte», `0` → grupo «Sonar todos». Vea [IVR](03-ivr-menu-de-voz.md).
+6. **Cree el grupo horario.** En **Grupos horarios** cree «Horario de oficina», de lunes a viernes
+   de 9:00 a 18:00. Vea [Grupos horarios](07-grupos-horarios.md).
+7. **Cree la condición horaria.** En **Condiciones horarias** cree «Abierto o cerrado»: en horario
+   va al IVR y fuera de horario al aviso. Vea [Condiciones horarias](08-condiciones-horarias.md).
+8. **Cree la ruta entrante.** En **Rutas entrantes** cree «Línea principal» con destino la
+   condición horaria. Vea [Rutas entrantes](02-rutas-entrantes.md).
+9. Pulse **Aplicar Cambios** después de cada **Enviar**. Hasta ese momento, nada se usa.
+10. Haga una llamada de prueba desde un celular, dentro y fuera del horario.
+
+El corazón del ejemplo es la condición horaria, que reparte las llamadas según la hora:
+
+![La condición horaria reparte las llamadas](../img/pasos/condicion-02-destinos.png)
+
+1. **Si la hora coincide.** Tipo **IVR**.
+2. **Menú principal.** En horario de oficina, quien llama oye el menú.
+3. **Si la hora no coincide.** Tipo **Anuncios**.
+4. **Aviso cerrado.** Fuera de horario, quien llama oye el aviso y después puede dejar un mensaje.
+5. **Enviar.** Guarda la condición.
+
+## Cómo comprobar que funciona
+
+En el laboratorio de esta guía se probó así, con dos softphones:
+
+- **Fuera de horario** (23:45): la llamada entró por la ruta, la condición la mandó al «Aviso
+  cerrado», sonó el aviso completo (14 segundos) y después el buzón 300 grabó el mensaje. En
+  **Reportes › Reporte CDR** quedó como contestada hacia `vms300`.
+- **Menú de voz:** al marcar `1` durante el menú, sonó y contestó la extensión 103 (Ventas).
+
+Si al llamar desde un celular no pasa esto, vea [Si algo falla](../20-si-algo-falla/00-si-algo-falla.md).
 
 > **Importante.** Cada vez que guarde algo en el PBX con **Enviar**, aparece el botón
 > **Aplicar cambios** en la barra superior. Si no lo pulsa, la central sigue funcionando con la

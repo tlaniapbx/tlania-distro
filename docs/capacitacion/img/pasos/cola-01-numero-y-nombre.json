@@ -1,0 +1,35 @@
+{
+ "id": "cola-01-numero-y-nombre",
+ "area": "pasos",
+ "title": "cola-01-numero-y-nombre",
+ "image": "pasos/cola-01-numero-y-nombre.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > input[name=account])",
+   "label": "Número de cola",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > input[name=name])",
+   "label": "Nombre de la cola",
+   "box": [
+    104,
+    470,
+    1008,
+    56
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "ruta-ent-04-aplicado",
+ "area": "pasos",
+ "title": "ruta-ent-04-aplicado",
+ "image": "pasos/ruta-ent-04-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('principal')",
+   "label": "Línea principal",
+   "box": [
+    991,
+    434,
+    267,
+    60
+   ]
+  }
+ ]
+}

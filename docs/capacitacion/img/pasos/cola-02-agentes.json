@@ -1,0 +1,24 @@
+{
+ "id": "cola-02-agentes",
+ "area": "pasos",
+ "title": "cola-02-agentes",
+ "image": "pasos/cola-02-agentes.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(#members)",
+   "label": "Agentes fijos",
+   "box": [
+    104,
+    427,
+    1008,
+    53
+   ]
+  }
+ ]
+}

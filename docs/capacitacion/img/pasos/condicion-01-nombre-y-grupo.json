@@ -1,0 +1,35 @@
+{
+ "id": "condicion-01-nombre-y-grupo",
+ "area": "pasos",
+ "title": "condicion-01-nombre-y-grupo",
+ "image": "pasos/condicion-01-nombre-y-grupo.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > input[name=displayname])",
+   "label": "Nombre",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > #time_chosen)",
+   "label": "Grupo horario",
+   "box": [
+    104,
+    470,
+    1008,
+    50
+   ]
+  }
+ ]
+}

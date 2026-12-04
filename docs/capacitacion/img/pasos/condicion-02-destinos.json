@@ -1,0 +1,68 @@
+{
+ "id": "condicion-02-destinos",
+ "area": "pasos",
+ "title": "condicion-02-destinos",
+ "image": "pasos/condicion-02-destinos.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#goto0_chosen",
+   "label": "Si la hora coincide",
+   "box": [
+    112,
+    429,
+    992,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#ivr_e08ed4257b31506e645c14ad87c698d80_chosen",
+   "label": "Menú principal",
+   "box": [
+    112,
+    463,
+    992,
+    42
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#goto1_chosen",
+   "label": "Si no coincide",
+   "box": [
+    112,
+    596,
+    992,
+    42
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "#announcement_3781419dee1e743238ceaf1192df35df1_chosen",
+   "label": "Aviso cerrado",
+   "box": [
+    112,
+    630,
+    992,
+    42
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    646,
+    73,
+    38
+   ]
+  }
+ ]
+}

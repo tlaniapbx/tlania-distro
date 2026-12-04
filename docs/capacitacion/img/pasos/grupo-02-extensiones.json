@@ -1,0 +1,35 @@
+{
+ "id": "grupo-02-extensiones",
+ "area": "pasos",
+ "title": "grupo-02-extensiones",
+ "image": "pasos/grupo-02-extensiones.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > #grplist)",
+   "label": "Lista de extensiones",
+   "box": [
+    104,
+    378,
+    1008,
+    149
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > #insexten_chosen)",
+   "label": "Selector rápido",
+   "box": [
+    104,
+    519,
+    1008,
+    50
+   ]
+  }
+ ]
+}

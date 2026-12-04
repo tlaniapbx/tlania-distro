@@ -1,0 +1,46 @@
+{
+ "id": "grab-02-nombre",
+ "area": "pasos",
+ "title": "grab-02-nombre",
+ "image": "pasos/grab-02-nombre.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "text=fue subido correctamente",
+   "label": "Archivo subido",
+   "box": [
+    104,
+    439,
+    1008,
+    72
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=rname]",
+   "label": "Nombre",
+   "box": [
+    104,
+    604,
+    1008,
+    48
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=Submit]",
+   "label": "Guardar",
+   "box": [
+    204,
+    735,
+    100,
+    48
+   ]
+  }
+ ]
+}

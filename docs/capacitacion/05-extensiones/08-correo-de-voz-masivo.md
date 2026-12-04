@@ -12,12 +12,21 @@ mensaje aparece en el buzón de todo el personal.
 
 ## Paso a paso: crear el grupo «Todo el personal»
 
-1. Entre a Correo de Voz Masivo.
-2. En **Número** deje o escriba `500`; en **Descripción**, `Todo el personal`.
-3. Escriba una **Clave opcional** para que solo la gerencia pueda usarlo.
-4. En **Lista de buzones de voz** elija los buzones de todo el personal.
-5. Pulse **Enviar** y luego **Aplicar cambios**.
-6. Marque 500 desde un teléfono, escriba la clave y grabe un mensaje de prueba.
+Entre a **PBX › Configuración PBX › Aplicaciones › Correo de Voz Masivo**.
+
+![Datos del grupo de correo de voz masivo](../img/pasos/masivo-01-datos.png)
+
+1. **Número.** Deje o escriba `500`.
+2. **Descripción.** Escriba «Todo el personal».
+3. **Lista de buzones de voz.** Pulse en el cuadro y elija los buzones de todo el personal. Si quiere
+   que solo la gerencia pueda usarlo, escriba también una **Clave opcional**.
+4. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Grupo masivo creado](../img/pasos/masivo-02-aplicado.png)
+
+1. **500: Todo el personal.** El grupo ya está en la lista. Para probarlo, marque `500` desde un
+   teléfono, escriba la clave si puso una, grabe un mensaje corto y cuelgue: llega a todos los
+   buzones de la lista.
 
 ## Las opciones de la pantalla
 

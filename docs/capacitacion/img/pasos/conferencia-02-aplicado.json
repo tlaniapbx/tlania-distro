@@ -1,0 +1,24 @@
+{
+ "id": "conferencia-02-aplicado",
+ "area": "pasos",
+ "title": "conferencia-02-aplicado",
+ "image": "pasos/conferencia-02-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Sala de juntas')",
+   "label": "Sala de juntas",
+   "box": [
+    991,
+    434,
+    267,
+    36
+   ]
+  }
+ ]
+}

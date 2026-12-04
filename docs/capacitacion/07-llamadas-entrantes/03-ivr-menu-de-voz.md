@@ -12,14 +12,39 @@ menos llamadas que transferir.
 
 ## Paso a paso: menú «Para ventas marque 1…»
 
-1. Antes, grabe el mensaje del menú en **Grabaciones del sistema**.
-2. Pulse **Añadir**. En **Nombre** escriba «Menú principal».
-3. En **Anuncio** elija la grabación del menú.
-4. En **Destino Inválido** y **Destino Tiempo Excedido** elija el grupo de recepción, para que nadie
-   se quede sin atender si se equivoca o no marca nada.
-5. En **Entradas del IVR** escriba `1` y elija el grupo de ventas; añada `2` con soporte y `0` con
-   recepción.
-6. Pulse **Enviar** y después **Aplicar cambios**.
+Antes, suba el mensaje del menú en [Grabaciones del sistema](05-grabaciones-del-sistema.md). Después
+entre a **PBX › Configuración PBX › Aplicaciones › IVR**.
+
+### Paso 1. Nombre y mensaje
+
+![Nombre y anuncio del IVR](../img/pasos/ivr-01-nombre-y-anuncio.png)
+
+1. **Nombre.** Escriba «Menú principal». En **Descripción** puede poner una nota para usted.
+2. **Anuncio.** Elija `bienvenida-menu`: es lo que oye quien llama.
+
+### Paso 2. Si se equivoca o no marca nada
+
+![Destino inválido y por tiempo excedido](../img/pasos/ivr-02-invalido-y-tiempo.png)
+
+1. **Destino Inválido.** Elija **Grupos de extensiones** › **Sonar todos <600>**. Ahí va quien marca
+   una opción que no existe (después de 3 intentos).
+2. **Destino Tiempo Excedido.** Elija lo mismo. Ahí va quien no marca nada. Así nadie se queda sin
+   atender.
+
+### Paso 3. Las opciones del menú
+
+Pulse dos veces **Añadir Opción** para tener tres renglones y llénelos:
+
+![Entradas del IVR](../img/pasos/ivr-03-opciones.png)
+
+1. **Opción 1.** Escriba `1` y elija **Extensiones** › **<103> Ventas**.
+2. **Opción 2.** Escriba `2` y elija **Colas** › **Soporte <400>**.
+3. **Opción 0.** Escriba `0` y elija **Grupos de extensiones** › **Sonar todos <600>**.
+4. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![IVR creado](../img/pasos/ivr-05-aplicado.png)
+
+1. **Menú principal.** El IVR ya está en la lista.
 
 ## Las opciones de la pantalla
 

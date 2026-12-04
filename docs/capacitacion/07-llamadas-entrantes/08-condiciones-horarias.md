@@ -11,12 +11,31 @@ horario de oficina, al menú de voz; fuera de horario, al aviso de cerrado o al 
 
 ## Paso a paso: abierto o cerrado
 
-1. Pulse **Añadir**. En **Nombre de la condición horaria** escriba «Abierto o cerrado».
-2. En **Grupo horario** elija «Horario de oficina».
-3. En **Destino si la hora coincide** elija **IVR** › «Menú principal».
-4. En **Destino si la hora no coincide** elija **Anuncios** › «Aviso cerrado».
-5. Pulse **Enviar** y después **Aplicar cambios**.
-6. En la ruta entrante, elija esta condición como destino.
+Antes cree el [grupo horario](07-grupos-horarios.md), el [IVR](03-ivr-menu-de-voz.md) y el
+[anuncio](04-anuncios.md). Después entre a **PBX › Configuración PBX › Aplicaciones › Condiciones
+horarias**.
+
+### Paso 1. Nombre y horario
+
+![Nombre y grupo horario](../img/pasos/condicion-01-nombre-y-grupo.png)
+
+1. **Nombre de la condición horaria.** Escriba «Abierto o cerrado».
+2. **Grupo horario.** Elija «Horario de oficina».
+
+### Paso 2. A dónde va cada llamada
+
+![Destinos de la condición horaria](../img/pasos/condicion-02-destinos.png)
+
+1. **Destino si la hora coincide.** Elija **IVR**.
+2. **IVR.** Elija «Menú principal». Es lo que oye quien llama en horario de oficina.
+3. **Destino si la hora no coincide.** Elija **Anuncios**.
+4. **Anuncio.** Elija «Aviso cerrado». Es lo que oye quien llama fuera de horario.
+5. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Condición horaria creada](../img/pasos/condicion-04-aplicado.png)
+
+1. **1: Abierto o cerrado.** La condición ya está en la lista. Falta decirle a la ruta entrante que
+   la use: vea [Rutas entrantes](02-rutas-entrantes.md).
 
 ## Las opciones de la pantalla
 

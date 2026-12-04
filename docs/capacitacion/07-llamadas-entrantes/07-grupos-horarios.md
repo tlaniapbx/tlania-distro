@@ -14,11 +14,32 @@ diciembre». Por sí solo no hace nada; lo usa la condición horaria para decidi
 
 ## Paso a paso: horario de lunes a viernes de 9 a 18
 
-1. Pulse **Añadir**. En **Descripción** escriba «Horario de oficina».
-2. En **Hora de inicio** elija 09 : 00 y en **Hora de fin** 18 : 00.
-3. En **Día de la semana de inicio** elija lunes y en **Día de la semana de fin** viernes.
-4. Deje con «-» los días del mes y los meses: así vale todos los meses.
-5. Pulse **Enviar** y después **Aplicar cambios**.
+Entre a **PBX › Configuración PBX › Aplicaciones › Grupos horarios** y pulse **Añadir**.
+
+### Paso 1. Escriba el horario
+
+En **Descripción** escriba «Horario de oficina». Después llene la parte **Nueva hora**:
+
+![Horas y días del grupo horario](../img/pasos/horario-01-nombre-y-horas.png)
+
+1. **Hora de inicio.** Elija `09` y `00`.
+2. **Hora de fin.** Elija `18` y `00`.
+3. **Día de la semana de inicio.** Elija **Lunes**.
+4. **Día de la semana de fin.** Elija **Viernes**.
+
+Deje con «-» los días del mes y los meses: así el horario vale todo el año.
+
+### Paso 2. Enviar y aplicar
+
+Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Grupo horario creado](../img/pasos/horario-04-aplicado.png)
+
+1. **Horario de oficina.** El grupo ya está en la lista. Al abrirlo verá el resumen
+   `09:00-18:00|mon-fri|*|*`: de 9 a 18, de lunes a viernes, cualquier día del mes y cualquier mes.
+
+> **Ojo con la hora.** La central compara contra su propio reloj, que se ve arriba como **Hora del
+> servidor**. Si esa hora no es la de su oficina, corrija la zona horaria antes de seguir.
 
 ## Las opciones de la pantalla
 

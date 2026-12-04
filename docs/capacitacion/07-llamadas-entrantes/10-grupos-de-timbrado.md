@@ -10,15 +10,38 @@ primero que conteste. En la pantalla se llama **grupo de extensiones**.
 
 **Dónde está.** PBX › Configuración PBX › Aplicaciones › Grupos de extensiones.
 
-## Paso a paso: grupo de timbrado de recepción
+## Paso a paso: grupo «Sonar todos»
 
-1. Pulse **Añadir**.
-2. En **Número del grupo de extensiones** acepte el número que propone o escriba uno libre.
-3. En **Descripción del grupo de extensiones** escriba «Recepción».
-4. En **Estrategia de Timbrado** deje «Sonar todos».
-5. Con el **Selector rápido de extensiones** añada los teléfonos de recepción.
-6. En **Destino si no hay respuesta** elija un buzón de voz.
-7. Pulse **Enviar** y después **Aplicar cambios**.
+Entre a **PBX › Configuración PBX › Aplicaciones › Grupos de extensiones**.
+
+### Paso 1. Número y nombre
+
+![Número y nombre del grupo](../img/pasos/grupo-01-numero-y-nombre.png)
+
+1. **Número del grupo de extensiones.** Acepte el que propone la central (`600`).
+2. **Descripción del grupo de extensiones.** Escriba «Sonar todos».
+3. **Estrategia de Timbrado.** Deje **Sonar todos**: todos los teléfonos suenan a la vez.
+
+### Paso 2. Qué teléfonos suenan
+
+![Lista de extensiones del grupo](../img/pasos/grupo-02-extensiones.png)
+
+1. **Lista de extensiones.** Aquí quedan los números, uno por renglón.
+2. **Selector rápido de extensiones.** Elija cada extensión en la lista y se agrega sola arriba. En
+   el ejemplo: 101, 102, 103, 104 y 105.
+
+### Paso 3. Si nadie contesta
+
+![Destino si no hay respuesta](../img/pasos/grupo-03-destino.png)
+
+1. **Tipo de destino.** Elija **Buzón de voz**.
+2. **Buzón.** Elija **<300> Informes (no disponible)**.
+3. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Grupo creado](../img/pasos/grupo-04-aplicado.png)
+
+1. **600: Sonar todos.** El grupo ya está en la lista. Para probarlo, marque `600` desde cualquier
+   extensión: deben sonar todos los teléfonos del grupo.
 
 ## Las opciones de la pantalla
 

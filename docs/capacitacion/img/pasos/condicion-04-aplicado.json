@@ -1,0 +1,24 @@
+{
+ "id": "condicion-04-aplicado",
+ "area": "pasos",
+ "title": "condicion-04-aplicado",
+ "image": "pasos/condicion-04-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Abierto')",
+   "label": "Abierto o cerrado",
+   "box": [
+    991,
+    434,
+    267,
+    36
+   ]
+  }
+ ]
+}

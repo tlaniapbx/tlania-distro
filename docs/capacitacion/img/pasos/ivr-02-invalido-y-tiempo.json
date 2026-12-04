@@ -1,0 +1,35 @@
+{
+ "id": "ivr-02-invalido-y-tiempo",
+ "area": "pasos",
+ "title": "ivr-02-invalido-y-tiempo",
+ "image": "pasos/ivr-02-invalido-y-tiempo.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#gotoinvalid_chosen",
+   "label": "Destino inválido",
+   "box": [
+    612,
+    429,
+    492,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#gototimeout_chosen",
+   "label": "Destino tiempo excedido",
+   "box": [
+    612,
+    698,
+    492,
+    42
+   ]
+  }
+ ]
+}

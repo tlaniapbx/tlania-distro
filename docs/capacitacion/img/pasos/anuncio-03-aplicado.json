@@ -1,0 +1,24 @@
+{
+ "id": "anuncio-03-aplicado",
+ "area": "pasos",
+ "title": "anuncio-03-aplicado",
+ "image": "pasos/anuncio-03-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Aviso cerrado')",
+   "label": "Aviso cerrado",
+   "box": [
+    991,
+    434,
+    267,
+    36
+   ]
+  }
+ ]
+}

@@ -9,12 +9,36 @@ aviso de cerrado, el mensaje de espera. Luego se eligen en el IVR, los anuncios,
 
 **Dónde está.** PBX › Configuración PBX › Administración › Grabaciones del sistema.
 
-## Paso a paso: subir un mensaje grabado
+## Paso a paso: subir el mensaje del menú
 
-1. Pulse **Añadir** (panel de la derecha).
-2. Elija la pestaña **Subir grabación** y seleccione el archivo de audio de su computadora.
-3. Dé un nombre claro, por ejemplo «Menú principal», y guarde con **Enviar**.
-4. Pulse **Aplicar cambios**.
+Antes de empezar, tenga el mensaje grabado en un archivo de audio (por ejemplo `bienvenida-menu.wav`).
+La central acepta WAV; para que se escuche mejor, grábelo en mono, 16 bits y 8000 Hz.
+
+Entre a **PBX › Configuración PBX › Administración › Grabaciones del sistema**.
+
+### Paso 1. Suba el archivo
+
+![Subir una grabación](../img/pasos/grab-01-subir.png)
+
+1. **Subir grabación.** Pulse esta pestaña. Las otras dos sirven para grabar con el micrófono de la
+   computadora o desde un teléfono.
+2. **Enviar.** Pulse **Seleccionar archivo**, elija el audio en su computadora y pulse **Enviar**.
+
+### Paso 2. Dele un nombre
+
+![Nombrar la grabación](../img/pasos/grab-02-nombre.png)
+
+1. **Archivo subido.** La central confirma que recibió el archivo.
+2. **Nombre.** Escriba un nombre corto y sin espacios, por ejemplo `bienvenida-menu`. Con ese nombre
+   la verá después en el IVR y en los anuncios.
+3. **Guardar.** Pulse **Guardar**.
+
+### Paso 3. Revise la lista
+
+![Grabación guardada](../img/pasos/grab-03-guardado.png)
+
+1. **bienvenida-menu.** La grabación ya aparece en el panel de la derecha. Repita los pasos con el
+   aviso de cerrado (`aviso-cerrado`).
 
 ## Las opciones de la pantalla
 

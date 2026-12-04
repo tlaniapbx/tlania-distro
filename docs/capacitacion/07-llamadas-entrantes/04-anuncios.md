@@ -12,11 +12,28 @@ el aviso de «estamos cerrados» fuera de horario.
 
 ## Paso a paso: aviso de cerrado
 
-1. Grabe el aviso en **Grabaciones del sistema**.
-2. Pulse **Añadir**. En **Descripción** escriba «Aviso cerrado».
-3. En **Grabación** elija el aviso.
-4. En **Destino tras la reproducción** elija un buzón de voz, o **Terminar llamada** › **Colgar**.
-5. Pulse **Enviar** y después **Aplicar cambios**.
+Antes, suba el aviso en [Grabaciones del sistema](05-grabaciones-del-sistema.md). Después entre a
+**PBX › Configuración PBX › Aplicaciones › Anuncios**.
+
+### Paso 1. Nombre y grabación
+
+![Descripción y grabación del anuncio](../img/pasos/anuncio-01-grabacion.png)
+
+1. **Descripción.** Escriba «Aviso cerrado».
+2. **Grabación.** Elija `aviso-cerrado`.
+
+### Paso 2. Qué pasa al terminar el aviso
+
+![Destino tras el anuncio](../img/pasos/anuncio-02-destino.png)
+
+1. **Tipo de destino.** Elija **Buzón de voz**, para que la persona pueda dejar un mensaje.
+2. **Buzón.** Elija **<300> Informes (sin mensaje)**. «Sin mensaje» evita que, después del aviso,
+   suene además el saludo del buzón.
+3. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Anuncio creado](../img/pasos/anuncio-03-aplicado.png)
+
+1. **Aviso cerrado.** El anuncio ya está en la lista.
 
 ## Las opciones de la pantalla
 

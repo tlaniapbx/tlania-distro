@@ -1,0 +1,35 @@
+{
+ "id": "ruta-ent-01-descripcion",
+ "area": "pasos",
+ "title": "ruta-ent-01-descripcion",
+ "image": "pasos/ruta-ent-01-descripcion.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > input[name=description])",
+   "label": "Descripción",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > input[name=extension])",
+   "label": "Número DID (vacío = cualquiera)",
+   "box": [
+    104,
+    470,
+    1008,
+    56
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "id": "grab-01-subir",
+ "area": "pasos",
+ "title": "grab-01-subir",
+ "image": "pasos/grab-01-subir.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "text=Subir grabación",
+   "label": "Subir grabación",
+   "box": [
+    704,
+    452,
+    308,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "form[name=upload] input[type=button]",
+   "label": "Enviar",
+   "box": [
+    909,
+    599,
+    86,
+    48
+   ]
+  }
+ ]
+}

@@ -16,13 +16,21 @@ reunión.
 
 ## Paso a paso: crear la sala de conferencia 800 con PIN
 
-1. Abra **Conferencias** y elija agregar una conferencia nueva.
-2. En **Número de conferencia** escriba `800`.
-3. En **Nombre de la conferencia** escriba, por ejemplo, «Reunión de ventas».
-4. En **PIN de usuario** escriba una clave de 4 a 6 números que entregará a los participantes.
-5. Si quiere un coordinador, escriba otra clave distinta en **PIN de administración**.
-6. Pulse **Enviar** y después **Aplicar cambios**.
-7. Para entrar, cada persona marca `800` y teclea el PIN cuando la central lo pida.
+Entre a **PBX › Configuración PBX › Aplicaciones › Conferencias**.
+
+![Datos de la sala de conferencia](../img/pasos/conferencia-01-datos.png)
+
+1. **Número de conferencia.** Escriba `800`.
+2. **Nombre de la conferencia.** Escriba, por ejemplo, «Sala de juntas».
+3. **PIN de usuario.** Escriba una clave de 4 a 6 números que entregará a los participantes. Los
+   números de la imagen son solo de ejemplo: elija los suyos.
+4. **PIN de administración.** Si quiere un coordinador, escriba otra clave distinta.
+5. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Sala creada](../img/pasos/conferencia-02-aplicado.png)
+
+1. **800: Sala de juntas.** La sala ya está en la lista. Para entrar, cada persona marca `800` y
+   teclea el PIN cuando la central lo pida.
 
 > **Consejo.** Para que los participantes de fuera de la oficina puedan llamar a la sala, el técnico
 > debe dirigir hacia ella una ruta de entrada o una opción del menú de bienvenida.

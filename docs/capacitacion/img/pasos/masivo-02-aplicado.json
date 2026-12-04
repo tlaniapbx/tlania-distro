@@ -1,0 +1,24 @@
+{
+ "id": "masivo-02-aplicado",
+ "area": "pasos",
+ "title": "masivo-02-aplicado",
+ "image": "pasos/masivo-02-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Todo el personal')",
+   "label": "Todo el personal",
+   "box": [
+    991,
+    434,
+    267,
+    36
+   ]
+  }
+ ]
+}

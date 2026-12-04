@@ -15,15 +15,42 @@ movimiento.
 
 **Dónde está.** PBX › Configuración PBX › Aplicaciones › Colas.
 
-## Paso a paso: cola de soporte
+## Paso a paso: cola «Soporte»
 
-1. Pulse **Añadir**. En **Número de cola** escriba un número libre y en **Nombre de la cola**
-   «Soporte».
-2. En **Agentes fijos** añada las extensiones del equipo de soporte.
-3. En **Clase de música en espera** elija la música.
-4. En **Tiempo máximo de espera** elija cuánto puede esperar un cliente, por ejemplo 5 minutos.
-5. En **Destino en caso de fallo** elija un buzón de voz, para quien supere ese tiempo.
-6. Pulse **Enviar** y después **Aplicar cambios**.
+Entre a **PBX › Configuración PBX › Aplicaciones › Colas**.
+
+### Paso 1. Número y nombre
+
+![Número y nombre de la cola](../img/pasos/cola-01-numero-y-nombre.png)
+
+1. **Número de cola.** Escriba un número libre, por ejemplo `400`.
+2. **Nombre de la cola.** Escriba «Soporte».
+
+### Paso 2. Quién atiende
+
+![Agentes fijos de la cola](../img/pasos/cola-02-agentes.png)
+
+1. **Agentes fijos.** Escriba una extensión por renglón, con una coma y un cero al final: `104,0`.
+   El cero es la prioridad; si todos llevan cero, todos tienen la misma.
+
+### Paso 3. Cuánto puede esperar el cliente
+
+![Tiempo máximo de espera](../img/pasos/cola-03-musica-y-espera.png)
+
+1. **Tiempo máximo de espera.** Elija **5 minutos**. Más arriba, en **Clase de música en espera**,
+   puede elegir la música que oye el cliente mientras espera.
+
+### Paso 4. Si se acaba el tiempo
+
+![Destino en caso de fallo](../img/pasos/cola-04-destino.png)
+
+1. **Tipo de destino.** Elija **Buzón de voz**.
+2. **Buzón.** Elija **<104> Soporte (no disponible)**.
+3. **Enviar.** Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Cola creada](../img/pasos/cola-06-aplicado.png)
+
+1. **400: Soporte.** La cola ya está en la lista.
 
 ## Las opciones de la pantalla
 

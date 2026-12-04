@@ -1,0 +1,35 @@
+{
+ "id": "ivr-01-nombre-y-anuncio",
+ "area": "pasos",
+ "title": "ivr-01-nombre-y-anuncio",
+ "image": "pasos/ivr-01-nombre-y-anuncio.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td > #name)",
+   "label": "Nombre",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td > #announcement_chosen)",
+   "label": "Anuncio",
+   "box": [
+    104,
+    586,
+    1008,
+    50
+   ]
+  }
+ ]
+}

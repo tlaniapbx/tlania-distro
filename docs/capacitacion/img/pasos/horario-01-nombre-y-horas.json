@@ -1,0 +1,57 @@
+{
+ "id": "horario-01-nombre-y-horas",
+ "area": "pasos",
+ "title": "horario-01-nombre-y-horas",
+ "image": "pasos/horario-01-nombre-y-horas.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(> td:text-is(\"Hora de inicio\"))",
+   "label": "Hora de inicio",
+   "box": [
+    112,
+    383,
+    992,
+    50
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(> td:text-is(\"Hora de fin\"))",
+   "label": "Hora de fin",
+   "box": [
+    112,
+    425,
+    992,
+    50
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(> td:text-is(\"Día de la semana de inicio\"))",
+   "label": "Día de inicio",
+   "box": [
+    112,
+    467,
+    992,
+    50
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "tr:has(> td:text-is(\"Día de la semana de fin\"))",
+   "label": "Día de fin",
+   "box": [
+    112,
+    509,
+    992,
+    50
+   ]
+  }
+ ]
+}
