@@ -1,0 +1,46 @@
+{
+ "id": "red-01-editar",
+ "area": "pasos",
+ "title": "Red: editar el DNS secundario",
+ "image": "pasos/red-01-editar.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 3,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=host]",
+   "label": "Host",
+   "box": [
+    284,
+    352,
+    225,
+    54
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=dns2]",
+   "label": "DNS secundario",
+   "box": [
+    918,
+    418,
+    225,
+    54
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=save_network_changes]",
+   "label": "Guardar",
+   "box": [
+    100,
+    279,
+    95,
+    56
+   ]
+  }
+ ]
+}

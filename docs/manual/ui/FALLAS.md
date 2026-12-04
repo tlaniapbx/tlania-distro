@@ -12,13 +12,13 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **67** fallas (23 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
+Total: **69** fallas (25 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Transversal | 3 | 2 | 0 | 1 | 0 |
-| Sistema | 10 | 1 | 0 | 9 | 0 |
+| Sistema | 12 | 3 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 3 | 1 | 0 | 2 | 0 |
@@ -28,12 +28,12 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 11 | 3 | 0 | 7 | 1 |
-| **Total** | **67** | **23** | **1** | **42** | **1** |
+| **Total** | **69** | **25** | **1** | **42** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 19 | 11 | 0 | 8 | 0 |
+| Alta | 6 | 3 | 1 | 2 | 0 |
+| Media | 20 | 12 | 0 | 8 | 0 |
 | Baja | 43 | 10 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
@@ -283,6 +283,30 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** Cadenas de idioma y CSS (no investigado).
 - **Reparación:** Corregir la cadena, ocultar o resolver el applet de noticias y unificar el estilo de las casillas.
 - **Estado:** abierta
+
+#### SIS-011 · alta · Reparada en rama
+
+- **Página:** `index.php?menu=network_parameters`
+- **Repositorio:** tlania-system
+- **Pasos:** 1. Abrir Sistema → Red → Parámetros de Red. 2. Pulsar *Editar Parámetros de Red*. 3. Cambiar el DNS secundario y pulsar *Guardar*.
+- **Observado:** El campo Host llega con el nombre corto (`tlania`) y el guardado siempre responde «Error de Validación… Host (Ex. host.example.com)»: en una instalación nueva no se puede cambiar ningún dato de red sin escribir antes el nombre completo.
+- **Esperado:** El formulario propone el nombre completo (`tlania.localdomain`) y guarda.
+- **Evidencia:** `img/pasos/red-01-editar.png` (con la corrección)
+- **Causa:** `paloNetwork::obtener_configuracion_red()` lee `/proc/sys/kernel/hostname`, que en Debian guarda el nombre corto; el nombre completo está en la línea `127.0.1.1` de `/etc/hosts`.
+- **Reparación:** Completar el nombre corto con su entrada de `/etc/hosts`.
+- **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (c06c9c6), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: el formulario trae `tlania.localdomain` y guarda
+
+#### SIS-012 · media · Reparada en rama
+
+- **Página:** `index.php?menu=network_parameters`
+- **Repositorio:** tlania-system
+- **Pasos:** 1. Guardar los Parámetros de Red. 2. En la central, ejecutar `hostname -f`.
+- **Observado:** Después de guardar, `hostname -f` responde `localhost`: el nombre completo quedó en la línea `127.0.0.1` de `/etc/hosts`, detrás de `localhost`.
+- **Esperado:** `hostname -f` sigue respondiendo el nombre completo.
+- **Evidencia:** Consola de la central de laboratorio, 2026-12-04.
+- **Causa:** `nc_set_hostname()` de `netconfig` reescribía la línea `127.0.0.1` con el nombre.
+- **Reparación:** Usar la forma de Debian: `127.0.0.1` solo para `localhost` y `127.0.1.1 <nombre completo> <nombre corto>`, reemplazando la línea `127.0.1.1` que ya exista.
+- **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (51ace09), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: `hostname -f` da `tlania.localdomain`; Asterisk y Postfix siguen activos
 
 ### Mi extensión
 

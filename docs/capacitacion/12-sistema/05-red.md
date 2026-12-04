@@ -14,8 +14,7 @@ tenga a la mano los datos que le dio quien administra su red.
 **Dónde está.** Sistema › Red.
 
 > **Importante.** Cambiar la dirección, la puerta de enlace o el DNS puede cortar el acceso a la
-> interfaz web y dejar sin llamadas a toda la oficina. Estas pantallas **se probaron solo en modo
-> lectura** en la central de laboratorio.
+> interfaz web y dejar sin llamadas a toda la oficina. Haga los cambios fuera del horario de trabajo.
 
 ## Parámetros de Red
 
@@ -32,6 +31,29 @@ Los campos que se editan son estos:
 2. **DNS Primario.** El servidor que traduce nombres de internet a direcciones.
 3. **Puerta de Enlace.** La dirección del router, la salida hacia internet.
 4. **DNS Secundario.** Servidor de respaldo. Es opcional.
+
+### Paso a paso: cambiar un dato de red
+
+En el laboratorio se agregó un DNS secundario, se comprobó y se quitó de nuevo.
+
+**Paso 1.** Pulse **Editar Parámetros de Red**, cambie el dato y pulse **Guardar**.
+
+![Editar el DNS secundario](../img/pasos/red-01-editar.png)
+
+1. **Host.** Debe llevar el nombre completo, con punto y dominio (`tlania.localdomain` en una central nueva). Si solo dice `tlania`, escriba el nombre completo; si no, la central responde «Error de Validación».
+2. **DNS Secundario.** El dato que se cambió en el ejemplo.
+3. **Guardar.** Aplica los cambios. Tarda unos segundos porque reinicia la conexión de red.
+
+> **Importante.** En la versión 0.1.0-alpha.4 el campo Host llega con el nombre corto y el guardado
+> siempre falla hasta que se escribe el nombre completo (falla SIS-011). Además, al guardar,
+> el nombre completo queda mal acomodado en la lista interna de nombres del equipo (falla SIS-012).
+> Las dos están corregidas, pero la corrección todavía no está en la ISO.
+
+**Paso 2.** La pantalla vuelve al modo de lectura con los valores nuevos.
+
+![Cambios guardados](../img/pasos/red-02-guardado.png)
+
+1. **Editar Parámetros de Red.** Vuelve a aparecer cuando el guardado terminó bien. Los valores de arriba ya son los nuevos.
 
 ## Servidor DHCP
 
@@ -97,6 +119,11 @@ respuesta; «Tracepath» muestra los saltos que da el aviso hasta llegar.
 ## Cómo comprobar que funciona
 
 Haga un ping a la propia central o a la puerta de enlace: deben verse respuestas con su tiempo.
+Después de cambiar los Parámetros de Red, vuelva a abrir la pantalla: debe mostrar los valores
+nuevos, y los teléfonos deben seguir registrados (PBX › Panel del Operador o una llamada de prueba).
+
+**Para el técnico.** En la consola de la central, `hostname -f` debe dar el nombre completo y
+`cat /etc/resolv.conf` debe listar los DNS escritos.
 
 ---
 

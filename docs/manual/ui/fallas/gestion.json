@@ -88,6 +88,14 @@
    "baja",
    "tlania-system"
   ],
+  "SIS-011": [
+   "alta",
+   "tlania-system"
+  ],
+  "SIS-012": [
+   "media",
+   "tlania-system"
+  ],
   "MIE-001": [
    "media",
    "tlania-framework"
