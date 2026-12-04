@@ -1,0 +1,23 @@
+{
+ "id": "apagar-02-enviado",
+ "area": "pasos",
+ "title": "Apagar: aviso de reinicio enviado",
+ "image": "pasos/apagar-02-enviado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "selector": "(dibujado a mano)",
+   "label": "Aviso",
+   "box": [
+    100,
+    292,
+    1164,
+    44
+   ]
+  }
+ ]
+}

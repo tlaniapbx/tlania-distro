@@ -1,0 +1,35 @@
+{
+ "id": "apagar-01-elegir",
+ "area": "pasos",
+ "title": "Apagar: elegir Reiniciar",
+ "image": "pasos/apagar-01-elegir.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=shutdown_mode][value='2']",
+   "label": "Reiniciar",
+   "box": [
+    111,
+    407,
+    21,
+    32
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=submit_accept]",
+   "label": "Proceder",
+   "box": [
+    100,
+    279,
+    114,
+    56
+   ]
+  }
+ ]
+}
