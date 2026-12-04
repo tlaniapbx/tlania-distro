@@ -4,11 +4,11 @@
     "base": "https://127.0.0.1:28543",
     "started": "2026-11-18T05:54:09.850Z",
     "finished": "2026-11-18T05:58:50.726Z",
-    "pages": 83,
-    "pass": 80,
+    "pages": 82,
+    "pass": 79,
     "fail": 3,
     "libVersions": {
-      "jquery=1.11.2 ui=1.11.4 bootstrap=pre-3.1 (no VERSION) validate=present migrate=present": 83,
+      "jquery=1.11.2 ui=1.11.4 bootstrap=pre-3.1 (no VERSION) validate=present migrate=present": 82,
       "jquery=3.6.0 ui=null bootstrap=null validate=null migrate=3.4.0": 2,
       "jquery=null ui=null bootstrap=null validate=null migrate=null": 2
     },
@@ -856,39 +856,6 @@
           "src": "/index.php?menu=qr_batch:1052"
         }
       ],
-      "pageErrors": [],
-      "failedRequests": [],
-      "jqmigrate": [],
-      "interactions": [
-        "sidebar-collapse: toggled twice",
-        "sidebar-submenu: opened",
-        "dropdown: clicked",
-        "datepicker: none",
-        "dialog: none",
-        "edit-link: none"
-      ],
-      "frames": 0,
-      "pass": true
-    },
-    {
-      "id": "meet",
-      "parent": "extras",
-      "type": "module",
-      "link": "",
-      "httpStatus": 200,
-      "loginShown": false,
-      "versions": [
-        {
-          "url": "/index.php?menu=meet",
-          "jquery": "1.11.2",
-          "jqueryUI": "1.11.4",
-          "bootstrap": "pre-3.1 (no VERSION)",
-          "validate": "present",
-          "migrate": "present"
-        }
-      ],
-      "consoleErrors": [],
-      "consoleWarnings": [],
       "pageErrors": [],
       "failedRequests": [],
       "jqmigrate": [],

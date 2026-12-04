@@ -118,10 +118,10 @@ fi
 nm=$R/usr/share/tlania/migration/tlania-name-migration
 if [ -x "$nm" ] && [ -n "$DBPW" ]; then
     printf '%s\n' "$DBPW" > "$tmp/dbpw"
-    # solo los archivos que existen: meet.db aparece en el primer uso del módulo meet, y un
-    # --sqlite faltante es un error de configuración (exit 2) de la herramienta, no un resultado del escaneo
+    # solo los archivos que existen: un --sqlite faltante es un error de configuración (exit 2) de la
+    # herramienta, no un resultado del escaneo. meet.db (Meet se retiró, EXT-001) ya no se migra ni se escanea
     sq=()
-    for f in settings.db menu.db acl.db meet.db; do [ -f "$R/var/www/db/$f" ] && sq+=(--sqlite "$R/var/www/db/$f"); done
+    for f in settings.db menu.db acl.db; do [ -f "$R/var/www/db/$f" ] && sq+=(--sqlite "$R/var/www/db/$f"); done
     "$nm" --scan --mariadb asterisk --password-file "$tmp/dbpw" "${sq[@]}" > "$tmp/scan" 2>&1
     fact name_scan_rc "$?"
 else

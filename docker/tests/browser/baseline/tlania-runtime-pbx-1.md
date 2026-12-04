@@ -3,10 +3,10 @@
 base: https://127.0.0.1:28543
 started: 2026-11-18T05:54:09.850Z
 finished: 2026-11-18T05:58:50.726Z
-pages: 83  PASS: 80  FAIL: 3
+pages: 82  PASS: 79  FAIL: 3
 
 ## Library versions seen (frames included)
-- jquery=1.11.2 ui=1.11.4 bootstrap=pre-3.1 (no VERSION) validate=present migrate=present: 83 page(s)
+- jquery=1.11.2 ui=1.11.4 bootstrap=pre-3.1 (no VERSION) validate=present migrate=present: 82 page(s)
 - jquery=3.6.0 ui=null bootstrap=null validate=null migrate=3.4.0: 2 page(s)
 - jquery=null ui=null bootstrap=null validate=null migrate=null: 2 page(s)
 
@@ -71,8 +71,6 @@ pages: 83  PASS: 80  FAIL: 3
 - interactions: sidebar-collapse: toggled twice; sidebar-submenu: opened; dropdown: clicked; datepicker: none; dialog: none; edit-link: none
 ### PASS qr_batch (module, HTTP 200)
 - 1 console warning(s): A <select> tag was parsed within another <select> tag and was converted into </select>. Please add the missing </select>
-- interactions: sidebar-collapse: toggled twice; sidebar-submenu: opened; dropdown: clicked; datepicker: none; dialog: none; edit-link: none
-### PASS meet (module, HTTP 200)
 - interactions: sidebar-collapse: toggled twice; sidebar-submenu: opened; dropdown: clicked; datepicker: none; dialog: none; edit-link: none
 ### PASS sec_fb_admin (module, HTTP 200)
 - interactions: sidebar-collapse: toggled twice; sidebar-submenu: opened; dropdown: clicked; datepicker: none; dialog: none; edit-link: none
