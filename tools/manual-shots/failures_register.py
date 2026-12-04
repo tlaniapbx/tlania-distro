@@ -137,7 +137,7 @@ def build(rows, gestion):
       "SPDX-License-Identifier: GPL-3.0-or-later\n-->")
     # REUSE-IgnoreEnd
     w("# Registro de fallas de la interfaz web\n")
-    w("Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (central de laboratorio 205). "
+    w("Fallas encontradas al probar la interfaz web de Tlania en la ISO: primero en la central de laboratorio 205, con tarjeta DAHDI, y desde el 2026-12-04 también en una segunda central sin tarjeta, con una troncal SIP hacia una pasarela. "
       "Cada falla lleva los pasos para reproducirla, lo observado, lo esperado, la imagen de evidencia, la causa "
       "(con archivo y línea cuando se conoce), la reparación y su estado. Este archivo se genera con "
       "`tools/manual-shots/failures_register.py` a partir de `fallas/*.md` y `fallas/gestion.json`; no se edita a mano.\n")

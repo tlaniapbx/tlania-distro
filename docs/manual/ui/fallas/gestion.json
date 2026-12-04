@@ -303,6 +303,46 @@
   "SEG-011": [
    "media",
    "tlania-security"
+  ],
+  "F-006": [
+   "alta",
+   "tlania-distro"
+  ],
+  "PBX-004": [
+   "baja",
+   "tlania-pbx"
+  ],
+  "REP-010": [
+   "baja",
+   "tlania-reports"
+  ],
+  "SEG-012": [
+   "baja",
+   "tlania-security"
+  ],
+  "PBZ-009": [
+   "media",
+   "tlaniaPBX"
+  ],
+  "PBZ-010": [
+   "baja",
+   "tlaniaPBX"
+  ],
+  "PBZ-011": [
+   "baja",
+   "tlaniaPBX"
+  ],
+  "PBZ-012": [
+   "baja",
+   "tlaniaPBX"
+  ],
+  "PBZ-013": [
+   "baja",
+   "tlaniaPBX"
+  ],
+  "REP-011": [
+   "baja",
+   "tlania-reports"
   ]
  },
  "pendiente": {

@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Registro de fallas de la interfaz web
 
-Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (central de laboratorio 205). Cada falla lleva los pasos para reproducirla, lo observado, lo esperado, la imagen de evidencia, la causa (con archivo y línea cuando se conoce), la reparación y su estado. Este archivo se genera con `tools/manual-shots/failures_register.py` a partir de `fallas/*.md` y `fallas/gestion.json`; no se edita a mano.
+Fallas encontradas al probar la interfaz web de Tlania en la ISO: primero en la central de laboratorio 205, con tarjeta DAHDI, y desde el 2026-12-04 también en una segunda central sin tarjeta, con una troncal SIP hacia una pasarela. Cada falla lleva los pasos para reproducirla, lo observado, lo esperado, la imagen de evidencia, la causa (con archivo y línea cuando se conoce), la reparación y su estado. Este archivo se genera con `tools/manual-shots/failures_register.py` a partir de `fallas/*.md` y `fallas/gestion.json`; no se edita a mano.
 
 **Estados.** *Reparada en rama*: la corrección existe, tiene prueba y se comprobó en la central de laboratorio, pero no estará en la ISO hasta que la rama se fusione a `main` (véase `REPARACIONES.md`). *Reparada en parte*: una parte está reparada y otra sigue abierta. *Abierta*: documentada para la próxima ISO. *No reproducible*: se vio una vez y no se pudo repetir.
 
@@ -12,29 +12,29 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **73** fallas (33 reparadas en rama, 1 reparada en parte, 38 abiertas, 1 no reproducible).
+Total: **83** fallas (42 reparadas en rama, 1 reparada en parte, 39 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Transversal | 5 | 4 | 0 | 1 | 0 |
+| Transversal | 6 | 5 | 0 | 1 | 0 |
 | Sistema | 12 | 3 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
-| Menú PBX | 3 | 2 | 0 | 1 | 0 |
+| Menú PBX | 4 | 3 | 0 | 1 | 0 |
 | Módulos PBX a-l | 14 | 10 | 1 | 3 | 0 |
-| Módulos PBX m-z | 8 | 1 | 0 | 7 | 0 |
-| Reportes | 9 | 4 | 0 | 5 | 0 |
+| Módulos PBX m-z | 13 | 5 | 0 | 8 | 0 |
+| Reportes | 11 | 6 | 0 | 5 | 0 |
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
-| Seguridad | 11 | 5 | 0 | 5 | 1 |
-| **Total** | **73** | **33** | **1** | **38** | **1** |
+| Seguridad | 12 | 6 | 0 | 5 | 1 |
+| **Total** | **83** | **42** | **1** | **39** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Alta | 6 | 3 | 1 | 2 | 0 |
-| Media | 22 | 16 | 0 | 6 | 0 |
-| Baja | 45 | 14 | 0 | 30 | 1 |
+| Alta | 7 | 4 | 1 | 2 | 0 |
+| Media | 23 | 17 | 0 | 6 | 0 |
+| Baja | 53 | 21 | 0 | 31 | 1 |
 
 ## Para la próxima ISO
 
@@ -114,6 +114,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **PBZ-004** (baja): `display=restart`, `sipsettings`, `weakpasswords` — Quitar la capa en cuanto el marco carga, y mover el análisis de contraseñas a una llamada aparte.
 - **PBZ-006** (baja): `display=managersettings` y otras — Corregir las cadenas en el catálogo español.
 - **PBZ-007** (baja): `display=trunks&tech=PJSIP` — Copiar el nombre al campo interno o mejorar el mensaje.
+- **PBZ-011** (baja): `display=trunks` (lista lateral) — Mostrar el nombre completo o recortarlo con «…» y un `title`.
 
 ## Detalle de las fallas
 
@@ -141,7 +142,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Medido en la central de laboratorio alpha.4 (2026-12-03): botón a 572 px, borde del diálogo a 552 px. Con 240 px: botón a 532 px, borde a 592 px.
 - **Causa:** `ShowModalPopUP(arrData['title'], 380, 160, ...)` en `framework/html/libs/js/base.js:212` fija la altura; el contenido usa `top:40px; bottom:20px` (base.js:134-135).
 - **Reparación:** Altura 240 en esa llamada (o calcularla del contenido).
-- **Estado:** Reparada en la rama `fix/ui-change-password-dialog` de `tlania-framework` (commit `f030ed1`), con la comprobación nueva de `tests/theme_modal_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+- **Estado:** Reparada en la rama `fix/ui-change-password-dialog` de `tlania-framework` (commit `f030ed1`), con la comprobación nueva de `tests/theme_modal_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### F-003 · media · Abierta
 
@@ -165,7 +166,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Laboratorio alpha.4, 2026-12-03 (VM 205).
 - **Causa:** Código de PHP 7 en PHP 8: el manejador de errores de `lib/base.php` convierte los avisos de claves faltantes en errores (`pbxapi/controllers/extensions.php`, `trunks.php`, `inboundroutes.php`, `pbxapi/models/rest.php:361`); `trunks` no asigna `trunkid`.
 - **Reparación:** Dar valores por omisión a los campos opcionales, asignar `trunkid` y probar cada escritura de la API en PHP 8.
-- **Estado:** Reparada en la rama `fix/pbxapi-php8-writes` de `tlania-framework` (commits `f4047b2`, `ba5a48b`, `90f5a76` y `23e844a`), con la prueba nueva `tests/pbxapi_writes_php8_test.php`, que falla sobre `main` y pasa en la rama. Además de PHP 8, la central usa MariaDB en modo estricto: la rama da valor a `trunkid`, `flags` y `mohclass`, corrige los borrados y quita filas viejas de un `trunkid` reutilizado. Verificada en la central de laboratorio: por la API se creó y borró una extensión, troncales y una ruta entrante, sin errores ni restos.
+- **Estado:** Reparada en la rama `fix/pbxapi-php8-writes` de `tlania-framework` (commits `f4047b2`, `ba5a48b`, `90f5a76` y `23e844a`), con la prueba nueva `tests/pbxapi_writes_php8_test.php`, que falla sobre `main` y pasa en la rama. Además de PHP 8, la central usa MariaDB en modo estricto: la rama da valor a `trunkid`, `flags` y `mohclass`, corrige los borrados y quita filas viejas de un `trunkid` reutilizado. Verificada en la central de laboratorio: por la API se creó y borró una extensión, troncales y una ruta entrante, sin errores ni restos. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### F-005 · baja · Reparada en rama
 
@@ -177,7 +178,19 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `/etc/asterisk/extensions_additional.conf` (contexto `macro-outisbusy`) y búsqueda en `/var/lib/asterisk/sounds`, 2026-12-04.
 - **Causa:** El generador del plan de marcado pide `pls-try-call-later` (`tlaniaPBX/core/functions.inc.php` en `macro-outisbusy` y seis lugares de `outroutemsg/functions.inc.php`), un aviso que ningún paquete de sonidos de la ISO trae. Los sonidos base de Asterisk lo llaman `please-try-call-later`, y ese sí está instalado en español y en inglés.
 - **Reparación:** Usar `please-try-call-later` en los dos módulos.
-- **Estado:** Reparada en la rama `fix/pbx-busy-prompt-name` de `tlaniaPBX` (commit `a8949205`), con la prueba nueva `tests/busy_prompt_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: tras regenerar el plan de marcado, una llamada de prueba reprodujo `all-circuits-busy-now` y `please-try-call-later` en español.
+- **Estado:** Reparada en la rama `fix/pbx-busy-prompt-name` de `tlaniaPBX` (commit `a8949205`), con la prueba nueva `tests/busy_prompt_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: tras regenerar el plan de marcado, una llamada de prueba reprodujo `all-circuits-busy-now` y `please-try-call-later` en español. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
+
+#### F-006 · alta · Reparada en rama
+
+- **Página:** Instalación desde la ISO en un equipo con BIOS (SeaBIOS)
+- **Repositorio:** tlania-distro
+- **Pasos:** 1. Arrancar la ISO 0.1.0-alpha.4 en una máquina virtual con firmware BIOS (SeaBIOS). 2. Elegir la instalación automática.
+- **Observado:** La instalación se detiene en «Configuración de grub-pc» y pide el dispositivo donde instalar GRUB.
+- **Esperado:** La instalación termina sin preguntas y deja GRUB en el disco principal.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** `iso/preseed/preseed.cfg` no responde `grub-installer/bootdev`; con BIOS (grub-pc) el instalador de Debian lo pregunta.
+- **Reparación:** Agregar `d-i grub-installer/bootdev string default` al preseed.
+- **Estado:** Reparada en la rama `fix/iso-preseed-grub-bootdev` de `tlania-distro` (commit `89d68c2`, PR #35), con la prueba nueva `tests/install/preseed_bootloader_test.sh`, que falla sobre `main` y pasa en la rama. Falta comprobarla con una ISO reconstruida.
 
 ### Sistema
 
@@ -311,7 +324,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `docs/capacitacion/img/pasos/red-01-editar.png` (con la corrección)
 - **Causa:** `paloNetwork::obtener_configuracion_red()` lee `/proc/sys/kernel/hostname`, que en Debian guarda el nombre corto; el nombre completo está en la línea `127.0.1.1` de `/etc/hosts`.
 - **Reparación:** Completar el nombre corto con su entrada de `/etc/hosts`.
-- **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (c06c9c6), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: el formulario trae `tlania.localdomain` y guarda
+- **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (c06c9c6), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: el formulario trae `tlania.localdomain` y guarda. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### SIS-012 · media · Reparada en rama
 
@@ -323,7 +336,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Consola de la central de laboratorio, 2026-12-04.
 - **Causa:** `nc_set_hostname()` de `netconfig` reescribía la línea `127.0.0.1` con el nombre.
 - **Reparación:** Usar la forma de Debian: `127.0.0.1` solo para `localhost` y `127.0.1.1 <nombre completo> <nombre corto>`, reemplazando la línea `127.0.1.1` que ya exista.
-- **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (51ace09), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: `hostname -f` da `tlania.localdomain`; Asterisk y Postfix siguen activos
+- **Estado:** corregida en rama `fix/system-network-fqdn` de tlania-system (51ace09), con prueba en `tests/network_dhcp_test.php`. Verificado en la central: `hostname -f` da `tlania.localdomain`; Asterisk y Postfix siguen activos. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`): se guardaron los parámetros de red sin cambios, la red siguió activa y `hostname -f` respondió `tlania.localdomain`. Efectos secundarios observados: `hostname` pasó a dar el nombre completo, `/etc/hosts` ganó `localhost.localdomain` y la búsqueda de DNS quedó en `localdomain`.
 
 ### Mi extensión
 
@@ -389,7 +402,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** [02-panel-del-operador.png](../img/ui/pbx-menu/02-panel-del-operador.png).
 - **Causa:** Cadenas fijas en `tlania-control-panel`, `control_panel/themes/default/panel.tpl` (líneas 11, 17 y 21), sin pasar por el catálogo de idiomas.
 - **Reparación:** Pasar esas cadenas por el sistema de traducción del panel.
-- **Estado:** **Reparada** en la rama `fix/ui-control-panel-spanish` de `tlania-control-panel` (commit `635eb7f`), con la prueba nueva `tests/panel_spanish_test.php`, que falla sobre `main` y pasa en la rama. También quedaron en español «Line1/Line2», «Queue», «Agents», «Answered», «Abandoned» y las áreas 4 a 9. Verificada en la central de laboratorio con una llamada 103 → 105.
+- **Estado:** **Reparada** en la rama `fix/ui-control-panel-spanish` de `tlania-control-panel` (commit `635eb7f`), con la prueba nueva `tests/panel_spanish_test.php`, que falla sobre `main` y pasa en la rama. También quedaron en español «Line1/Line2», «Queue», «Agents», «Answered», «Abandoned» y las áreas 4 a 9. Verificada en la central de laboratorio con una llamada 103 → 105. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### PBX-002 · baja · Abierta
 
@@ -413,7 +426,19 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), con dos grabaciones del código `*1`.
 - **Causa:** `tlania-pbx/modules/monitoring/themes/default/datatables.tpl:59` fija `#myChart { background-color: white }`; las etiquetas de Chart.js usan su gris por omisión, pensado para fondo blanco.
 - **Reparación:** Quitar el fondo fijo y tomar del tema el fondo del lienzo y el color de las etiquetas y la cuadrícula de Chart.js (`Chart.defaults`), en los dos temas.
-- **Estado:** Reparada en la rama `fix/ui-monitoring-chart-dark` de `tlania-pbx` (commits `85277fe` y `f15dc2f`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro y al cambiar de tema sin recargar.
+- **Estado:** Reparada en la rama `fix/ui-monitoring-chart-dark` de `tlania-pbx` (commits `85277fe` y `f15dc2f`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro y al cambiar de tema sin recargar. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
+
+#### PBX-004 · baja · Reparada en rama
+
+- **Página:** Grabaciones (`menu=monitoring`)
+- **Repositorio:** tlania-pbx
+- **Pasos:** 1. Abrir PBX › Grabaciones. 2. Mirar la gráfica, la barra de botones, la tabla vacía y la línea del filtro aplicado.
+- **Observado:** La leyenda de la gráfica dice «Deleted» y «ALL», el botón «Delete» y la fecha del filtro («04 Dec 2026») salen en inglés, la tabla vacía dice «1 al 1 de 1», el filtro muestra el campo crudo «src» y se recorta la primera letra de «Mostrar» y «Mostrando».
+- **Esperado:** Todo en español, la tabla vacía sin filas contadas y los controles completos.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** Textos fijos en `modules/monitoring/themes/default/js/javascript.js`; `index.php` pasaba `null` como datos (DataTables contaba una fila vacía), mostraba el nombre interno del campo y la fecha con el mes del selector; los controles de DataTables desbordaban el contenedor.
+- **Reparación:** Pasar a JavaScript las etiquetas traducidas, enviar un arreglo vacío, traducir el campo y el mes, y ajustar el CSS de los controles.
+- **Estado:** Reparada en la rama `fix/ui-monitoring-legend-spanish` de `tlania-pbx` (commits `59179e7` y `12263f6`, PR #12, apilada sobre la PR #11), con la prueba nueva `tests/monitoring_legend_es_test.sh`. Verificada en la segunda central de laboratorio (VM 110).
 
 ### Módulos PBX a-l
 
@@ -511,7 +536,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Registro de Asterisk de la central de laboratorio (2026-12-03 23:51): `<CBAnn/800-...> Playing 'confbridge-join.gsm' (language 'en')`. Tras la reparación (23:58): `language 'es'`.
 - **Causa:** ConfBridge toma el idioma del anunciador del perfil de sala, no del canal de quien llama (`app_confbridge.c:1653-1655`), y su valor por omisión es `en`. El generador deja `[default_bridge]` sin `language` (`conferences/functions.inc.php:25`).
 - **Reparación:** Escribir `language = es` en `[default_bridge]`, como `asterisk.conf` `defaultlanguage = es`.
-- **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+- **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### PBA-009 · baja · Reparada en rama
 
@@ -523,7 +548,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Formulario de la central de laboratorio (2026-12-03). Tras la reparación propone `es-ES`.
 - **Causa:** `page.announcement.php:18` deja `$tts_lang` vacío en un registro nuevo y la lista muestra su primera opción, `en-US`.
 - **Reparación:** Proponer `es-ES` cuando no viene del formulario; la edición sigue leyendo el valor guardado (`page.announcement.php:76`).
-- **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`. Verificada en la central de laboratorio.
+- **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`. Verificada en la central de laboratorio. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### PBA-010 · media · Reparada en rama
 
@@ -535,7 +560,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04 01:03), con softphones baresip. `core show application Macro`: no registrada. Con la línea cambiada a `Gosub(macro-one-touch-record,s,1)` el código responde; la primera prueba no grabó porque la extensión 103 tenía *Grabación a Demanda* en *Deshabilitar* (el script contesta `ON_DEMAND_SETTING_DISABLED`). Con *Habilitar*, sonó el pitido y quedó `exten-104-103-….wav` en *PBX › Grabaciones*.
 - **Causa:** `core/functions.inc.php:2224` escribe `apprecord => *1,caller,Macro,one-touch-record`, y Asterisk 21 y posteriores no tienen `app_macro` (el resto del dialplan ya usa `Gosub`, ver `ext_macro` en `libraries/extensions.class.php:971`).
 - **Reparación:** Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap`.
-- **Estado:** Reparada en la rama `fix/pbx-one-touch-record` de `tlaniaPBX` (commit `4731399a`), con la prueba nueva `tests/one_touch_record_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: `retrieve_conf` escribe la línea nueva y `*1` grabó.
+- **Estado:** Reparada en la rama `fix/pbx-one-touch-record` de `tlaniaPBX` (commit `4731399a`), con la prueba nueva `tests/one_touch_record_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: `retrieve_conf` escribe la línea nueva y `*1` grabó. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`): solo la configuración, sin llamada.
 
 #### PBA-011 · baja · Reparada en rama
 
@@ -547,7 +572,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04). Fondo calculado `rgb(238, 230, 255)` y texto `rgb(247, 235, 221)`.
 - **Causa:** `mainstyle.css:434` del PBX pinta `.alt_table tr:nth-child(even)` de `#eee6ff`, y el tema `tania3` solo cambiaba las tablas `.table.is-striped`.
 - **Reparación:** Darle a `.alt_table` el rayado del tema en `tania-pbx.css`.
-- **Estado:** Reparada en la rama `fix/ui-pbx-alt-table-stripe` de `tlania-framework` (commits `4341cfb` y `a043ea8`), con la prueba nueva `tests/theme_tables_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+- **Estado:** Reparada en la rama `fix/ui-pbx-alt-table-stripe` de `tlania-framework` (commits `4341cfb` y `a043ea8`), con la prueba nueva `tests/theme_tables_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio. En la segunda central de laboratorio (VM 110, 2026-12-04) no se pudo probar del todo porque no tiene tarjeta DAHDI; la fila vacía «Puertos FXS» se lee bien en el tema oscuro.
 
 #### PBA-012 · media · Reparada en rama
 
@@ -559,7 +584,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04): buzón 300 → `recepcion@oficina.example`, entregado por postfix a Cyrus y visto en el Webmail.
 - **Causa:** `tlaniaPBX/framework/amp_conf/astetc/vm_email.inc` es la plantilla original en inglés; `apply_conf.sh` solo reescribe enlaces que terminan en `/recordings`, así que `AMPWEBADDRESS` queda sin cambiar.
 - **Reparación:** Plantilla en español con `charset=utf-8`, `fromstring`, `emailsubject` y `emaildateformat`, sin el enlace.
-- **Estado:** Reparada en la rama `fix/pbx-voicemail-email-es` de `tlaniaPBX` (commit `c2630a22`), con la prueba nueva `tests/voicemail_email_template_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: el correo llegó en español con acentos y el audio adjunto.
+- **Estado:** Reparada en la rama `fix/pbx-voicemail-email-es` de `tlaniaPBX` (commit `c2630a22`), con la prueba nueva `tests/voicemail_email_template_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: el correo llegó en español con acentos y el audio adjunto. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`): solo la plantilla, sin enviar un correo real.
 
 #### PBA-013 · baja · Reparada en rama
 
@@ -571,7 +596,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04).
 - **Causa:** Nueve catálogos `es_ES` traducen `yes`/`Yes` como `si`/`Si`.
 - **Reparación:** Corregir esas traducciones.
-- **Estado:** Reparada en la rama `fix/pbx-es-yes-accent` de `tlaniaPBX` (commits `ba31a48c` y `17b8016f`), con la prueba nueva `tests/es_yes_accent_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio con `amp.po` compilado.
+- **Estado:** Reparada en la rama `fix/pbx-es-yes-accent` de `tlaniaPBX` (commits `ba31a48c` y `17b8016f`), con la prueba nueva `tests/es_yes_accent_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio con `amp.po` compilado. En la segunda central de laboratorio (VM 110, 2026-12-04) seguía «Si» en Archivos de registro (`logfiles.po`, `msgid "On"`); se corrigió en el commit `1214d9fb` de la misma rama y la prueba se amplió. Verificada allí: 0 «Si» y 22 «Sí».
 
 #### PBA-014 · baja · Reparada en rama
 
@@ -583,7 +608,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `docs/capacitacion/img/pasos/diaynoche-04-anulado.png` (con la corrección)
 - **Causa:** Errata en `daynight/i18n/es_ES/LC_MESSAGES/daynight.po`.
 - **Reparación:** Corregir la traducción.
-- **Estado:** **reparado en rama** `fix/pbx-daynight-typo` (tlaniaPBX, 24599e17), con prueba en `tests/daynight_spanish_test.php`. Verificado en la central
+- **Estado:** **reparado en rama** `fix/pbx-daynight-typo` (tlaniaPBX, 24599e17), con prueba en `tests/daynight_spanish_test.php`. Verificado en la central. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 ### Módulos PBX m-z
 
@@ -681,7 +706,67 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `docs/capacitacion/img/pasos/moh-02-archivo.png` (con la corrección)
 - **Causa:** El tema `tania3` no pinta el `.file-cta` de Bulma, que conserva su fondo `#f5f5f5`.
 - **Reparación:** Pintar `.file-cta` y `.file-name` con los colores del tema en `tania-pbx.css`.
-- **Estado:** corregida en rama `fix/ui-pbx-file-input` de tlania-framework (44996db), con prueba en `tests/theme_file_input_test.sh`. Verificado en la central
+- **Estado:** corregida en rama `fix/ui-pbx-file-input` de tlania-framework (44996db), con prueba en `tests/theme_file_input_test.sh`. Verificado en la central. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
+
+#### PBZ-009 · media · Reparada en rama
+
+- **Página:** `display=trunks` (troncal PJSIP)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Abrir una troncal PJSIP. 2. Mirar el campo «Contraseña».
+- **Observado:** La contraseña de la troncal se ve en claro mientras se escribe y al abrir el formulario.
+- **Esperado:** Un campo de contraseña, que oculte el valor.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** `core/page.trunks.php:1177`: `<input type="text" … name="pjsip_secret">`.
+- **Reparación:** Usar `type="password"` (con opción de mostrarla, si se quiere).
+- **Estado:** Reparada en la rama `fix/pbx-trunk-form-secret` de `tlaniaPBX` (commits `8ddbc344` y `a2198034`, PR #29), con las pruebas nuevas `tests/trunk_form_secret_test.php` y `tests/trunk_route_es_catalog_test.php`. Verificada en la segunda central de laboratorio (VM 110): el campo es `type=password` y conserva su valor.
+
+#### PBZ-010 · baja · Reparada en rama
+
+- **Página:** `display=trunks`
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Guardar una troncal sin CallerID saliente.
+- **Observado:** La confirmación termina en «…Desea continuar?», sin el signo de apertura.
+- **Esperado:** «¿Desea continuar?».
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** `framework/amp_conf/htdocs/admin/i18n/es_ES/LC_MESSAGES/amp.po:2117` (`msgstr` de «Do you still want to continue?»).
+- **Reparación:** Agregar «¿» en la traducción.
+- **Estado:** Reparada en la rama `fix/pbx-trunk-form-secret` de `tlaniaPBX` (commits `8ddbc344` y `a2198034`, PR #29), con las pruebas nuevas `tests/trunk_form_secret_test.php` y `tests/trunk_route_es_catalog_test.php`. Verificada en la segunda central de laboratorio (VM 110): «¿Desea continuar?».
+
+#### PBZ-011 · baja · Abierta
+
+- **Página:** `display=trunks` (lista lateral)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Crear una troncal de nombre largo, por ejemplo «Pasarela Grandstream». 2. Mirar la lista de troncales a la derecha.
+- **Observado:** La lista corta el nombre: «Pasarela Grands (pjsip)».
+- **Esperado:** El nombre completo, o cortado con «…» y el nombre entero al pasar el puntero.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** Sin investigar: la lista lateral de troncales recorta el nombre.
+- **Reparación:** Mostrar el nombre completo o recortarlo con «…» y un `title`.
+- **Estado:** abierta
+
+#### PBZ-012 · baja · Reparada en rama
+
+- **Página:** `display=routing` (ruta saliente)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Abrir o crear una ruta saliente. 2. Buscar la opción de grabación.
+- **Observado:** Dice «Grabación de LLamadas», con dos mayúsculas.
+- **Esperado:** «Grabación de llamadas».
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** `callrecording/i18n/es_ES/LC_MESSAGES/callrecording.po:111`.
+- **Reparación:** Corregir la traducción.
+- **Estado:** Reparada en la rama `fix/pbx-trunk-form-secret` de `tlaniaPBX` (commits `8ddbc344` y `a2198034`, PR #29), con las pruebas nuevas `tests/trunk_form_secret_test.php` y `tests/trunk_route_es_catalog_test.php`. Verificada en la segunda central de laboratorio (VM 110): «Grabación de llamadas».
+
+#### PBZ-013 · baja · Reparada en rama
+
+- **Página:** `display=trunks` (troncal PJSIP)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Desactivar la autenticación de una troncal PJSIP. 2. Mirar el campo de usuario.
+- **Observado:** El texto de ayuda del campo usa la cadena de origen 'Authetication disabled', mal escrita, que no encuentra traducción.
+- **Esperado:** «Autenticación desactivada».
+- **Evidencia:** Código fuente, 2026-12-04; sin imagen.
+- **Causa:** `core/page.trunks.php:1834`: `__('Authetication disabled')`.
+- **Reparación:** Corregir la cadena de origen a 'Authentication disabled' y agregar su traducción.
+- **Estado:** Reparada en la rama `fix/pbx-trunk-form-secret` de `tlaniaPBX` (commits `8ddbc344` y `a2198034`, PR #29), con las pruebas nuevas `tests/trunk_form_secret_test.php` y `tests/trunk_route_es_catalog_test.php`. Verificada en la segunda central de laboratorio (VM 110): la cadena de origen es «Authentication disabled» y sigue traducida como «Autenticación desactivada».
 
 ### Reportes
 
@@ -791,7 +876,31 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), [02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png).
 - **Causa:** `tlania-reports/modules/cdrreport/themes/default/datatables.tpl:61` fija `#myChart{background-color:white}`; es la misma regla que PBX-003 en Grabaciones. Quitarla sola no basta: Chart.js dibuja ejes y leyendas en gris oscuro, que no se leerían sobre el fondo oscuro.
 - **Reparación:** Quitar el fondo fijo y dar a Chart.js los colores del tema (texto y rejilla) en los dos módulos; conviene repararla junto con PBX-003.
-- **Estado:** Reparada en la rama `fix/ui-cdr-chart-dark` de `tlania-reports` (commits `5bde65a` y `93cdcae`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro y al cambiar de tema sin recargar.
+- **Estado:** Reparada en la rama `fix/ui-cdr-chart-dark` de `tlania-reports` (commits `5bde65a` y `93cdcae`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro y al cambiar de tema sin recargar. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
+
+#### REP-010 · baja · Reparada en rama
+
+- **Página:** Reporte CDR (`menu=cdrreport`)
+- **Repositorio:** tlania-reports
+- **Pasos:** 1. Abrir Reportes › Reporte CDR. 2. Mirar la línea del filtro aplicado.
+- **Observado:** La fecha del filtro sale con el mes en inglés (por ejemplo, «04 Dec 2026»).
+- **Esperado:** El mes abreviado en español.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** `modules/cdrreport/index.php:347` escribe la fecha tal como la entrega el selector (`d M Y`); es el mismo caso que PBX-004 en Grabaciones.
+- **Reparación:** Traducir el mes con el catálogo de idioma, como en Grabaciones.
+- **Estado:** Reparada en la rama `fix/ui-cdr-filter-date-spanish` de `tlania-reports` (commit `5d69426`, PR #11), con la prueba nueva `tests/cdr_filter_date_i18n_test.php`. Verificada en la segunda central de laboratorio (VM 110): «04 dic 2026».
+
+#### REP-011 · baja · Reparada en rama
+
+- **Página:** Reporte CDR (`menu=cdrreport`)
+- **Repositorio:** tlania-reports
+- **Pasos:** 1. Abrir Reportes › Reporte CDR. 2. Mirar los controles de la tabla.
+- **Observado:** Se corta la primera letra de «Mostrar 10 registros» y de «Mostrando registros…».
+- **Esperado:** Los textos completos.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** Filas `.row` de Bootstrap (margen de -15px) dentro de columnas `.nopadding`; es la misma causa que en PBX-004.
+- **Reparación:** Quitar el margen negativo de esas filas en el módulo.
+- **Estado:** Reparada en la rama `fix/ui-cdr-length-clip` de `tlania-reports` (commit `f29da5f`, PR #12, apilada sobre `fix/ui-cdr-chart-dark`, PR #10), con la prueba nueva `tests/cdr_length_clip_test.php`. Verificada en la segunda central de laboratorio (VM 110).
 
 ### Agenda
 
@@ -805,7 +914,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** [ev-age-001.png](../img/ui/agenda/ev-age-001.png)
 - **Causa:** `modules/calendar/themes/default/js/fullcalendar.js` líneas 63-69 (nombres de meses y días fijos en inglés) y `javascript.js` línea 365 (aviso escrito en inglés).
 - **Reparación:** Pasar los nombres de meses y días y los textos de los botones desde el archivo de idioma, y traducir el aviso.
-- **Estado:** **Reparada** en la rama `fix/agenda-calendar-spanish` de `tlania-agenda` (commit `427cca9`), con la prueba nueva `tests/calendar_spanish_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: calendario grande y pequeño en español y aviso «¿Seguro que desea eliminar este evento?».
+- **Estado:** **Reparada** en la rama `fix/agenda-calendar-spanish` de `tlania-agenda` (commit `427cca9`), con la prueba nueva `tests/calendar_spanish_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: calendario grande y pequeño en español y aviso «¿Seguro que desea eliminar este evento?». Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### AGE-002 · baja · Abierta
 
@@ -1001,7 +1110,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `docs/capacitacion/img/pasos/f2b-01-bloqueada.png`
 - **Causa:** `es.lang` traducía «Country» como «Country» y no tenía la cadena de la confirmación, que `deleteList` pasa por `_tr()`.
 - **Reparación:** Agregar las dos cadenas a `es.lang` (y la confirmación a `en.lang`).
-- **Estado:** **reparado en rama** `fix/security-fail2ban-spanish` (tlania-security, 808e479), con prueba en `tests/fb_banned_spanish_test.php`. Verificado en la central: «País» y «¿Seguro que desea desbloquear las direcciones marcadas?»
+- **Estado:** **reparado en rama** `fix/security-fail2ban-spanish` (tlania-security, 808e479), con prueba en `tests/fb_banned_spanish_test.php`. Verificado en la central: «País» y «¿Seguro que desea desbloquear las direcciones marcadas?». Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### SEG-010 · media · Reparada en rama
 
@@ -1013,7 +1122,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `acl.db` antes y después del inicio de sesión (longitud 0 → 32)
 - **Causa:** `paloSantoACL::_storePassword` solo guarda `md5(password)` al iniciar sesión o cambiar la clave de un usuario ya autorizado; autorizar no puede calcularlo porque no conoce la clave.
 - **Reparación:** Mostrar el aviso al autorizar (la guía ya lo explica).
-- **Estado:** Reparada en la rama `fix/security-knock-authorize-notice` de `tlania-security` (commit `c7cc8ef`), con la prueba nueva `tests/portknock_authorize_notice_test.php`. Verificada en la central de laboratorio: con un usuario autorizado sin clave, la lista muestra el aviso con su nombre.
+- **Estado:** Reparada en la rama `fix/security-knock-authorize-notice` de `tlania-security` (commit `c7cc8ef`), con la prueba nueva `tests/portknock_authorize_notice_test.php`. Verificada en la central de laboratorio: con un usuario autorizado sin clave, la lista muestra el aviso con su nombre. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`).
 
 #### SEG-011 · media · Reparada en rama
 
@@ -1025,4 +1134,16 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `setup/usr/src/portknock-client-sample/portknock-client.go` líneas 37-56; `tlania-portknock-validate`: `$ipFuente !== $params[1]`
 - **Causa:** Diseño heredado para tocar desde internet.
 - **Reparación:** Opción `-ip` y, por omisión, la dirección local del socket hacia el servidor. Probado con un cliente equivalente: el toque desde la LAN abrió HTTPS.
-- **Estado:** Reparada en la rama `fix/security-knock-client-local-ip` de `tlania-security` (commits `f5af06f`, `868b91d` y `4e0ea54`): opción `-ip` y, por omisión, la dirección local del socket; ya no consulta `checkip.dyndns.com`. Pruebas nuevas `tests/portknock_client_test.sh` y `portknock-client_test.go` (descifran el paquete como el validador). El toque real con este cliente no se repitió en la central, porque exige activar el golpeo de puertos en una interfaz; el cliente equivalente sí abrió HTTPS desde la LAN.
+- **Estado:** Reparada en la rama `fix/security-knock-client-local-ip` de `tlania-security` (commits `f5af06f`, `868b91d` y `4e0ea54`): opción `-ip` y, por omisión, la dirección local del socket; ya no consulta `checkip.dyndns.com`. Pruebas nuevas `tests/portknock_client_test.sh` y `portknock-client_test.go` (descifran el paquete como el validador). El toque real con este cliente no se repitió en la central, porque exige activar el golpeo de puertos en una interfaz; el cliente equivalente sí abrió HTTPS desde la LAN. Verificada de nuevo el 2026-12-04 en la segunda central de laboratorio (VM 110, alpha.4 reinstalada desde la ISO, con paquetes de laboratorio `+lab1`): solo el código instalado, sin un toque real.
+
+#### SEG-012 · baja · Reparada en rama
+
+- **Página:** Fail2Ban > IPs Bloqueadas
+- **Repositorio:** tlania-security
+- **Pasos:** 1. Abrir IPs Bloqueadas. 2. Leer la nota al pie de la tabla.
+- **Observado:** La nota «Geolocation data provided either by…» sale en inglés.
+- **Esperado:** La nota en español.
+- **Evidencia:** Segunda central de laboratorio (VM 110, alpha.4, 2026-12-04); sin imagen.
+- **Causa:** `modules/sec_fb_banned/index.php` escribía la nota sin pasarla por `_tr()`.
+- **Reparación:** Pasar la nota por `_tr()` y agregarla a `es.lang` y `en.lang`.
+- **Estado:** Reparada en la rama `fix/security-geoip-note-spanish` de `tlania-security` (commit `9a0d08d`, PR #14, apilada sobre la PR #11), con la comprobación nueva en `tests/fb_banned_spanish_test.php`. Verificada en la segunda central de laboratorio (VM 110).
