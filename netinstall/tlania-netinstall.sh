@@ -30,7 +30,7 @@
 # primer arranque carga el firewall de Tlania. Es seguro ejecutarlo de nuevo: cada paso verifica primero, y una
 # segunda ejecución no cambia ningún paquete ni archivo bajo /etc/apt.
 # Las contraseñas web no se establecen aquí: el primer arranque las pide en la consola tras el
-# reinicio (o lee /etc/tlania-firstboot.answers, docs/manual/06-primer-arranque.md).
+# reinicio (o lee /etc/tlania-firstboot.answers, docs/manual/06-primer-arranque.md de tlania-docs).
 # Registro: /var/log/tlania-netinstall.log (modo 0600).
 set -euo pipefail
 PATH=/usr/sbin:/usr/bin:/sbin:/bin

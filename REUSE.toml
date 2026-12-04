@@ -164,22 +164,6 @@ path = [
   "docs/legal/README.md",
   "docs/legal/SOURCE-DISTRIBUTION-POLICY.md",
   "docs/legal/THIRD-PARTY.md",
-  "docs/manual/01-requisitos.md",
-  "docs/manual/02-descarga-y-verificacion.md",
-  "docs/manual/03-instalacion-iso.md",
-  "docs/manual/04-netinstall.md",
-  "docs/manual/06-primer-arranque.md",
-  "docs/manual/07-migracion-desde-issabel.md",
-  "docs/manual/08-respaldo-restauracion.md",
-  "docs/manual/09-firewall-fail2ban-portknock.md",
-  "docs/manual/10-apparmor.md",
-  "docs/manual/11-correo.md",
-  "docs/manual/12-troncales.md",
-  "docs/manual/13-webrtc.md",
-  "docs/manual/14-actualizaciones.md",
-  "docs/manual/15-limites-conocidos.md",
-  "docs/manual/README.md",
-  "docs/manual/TRACE.md",
   "docs/migration/known-limits.md",
   "docs/migration/manifest-v1.md",
   "docs/migration/path-map.tsv",
@@ -365,61 +349,3 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# tools/manual-pdf: fonts of the Tlania web theme, byte-identical to
-# tlania-framework themes/tania3/fonts/tania/ (SIL Open Font License 1.1, see tools/manual-pdf/THEME.md)
-[[annotations]]
-path = "tools/manual-pdf/assets/fonts/*.woff2"
-precedence = "closest"
-SPDX-FileCopyrightText = ["The Inter Project Authors", "The Space Grotesk Project Authors", "IBM Corp."]
-SPDX-License-Identifier = "OFL-1.1"
-
-# fixture manual of tests/manual-pdf: written for the test, no third-party content
-[[annotations]]
-path = "tests/manual-pdf/fixture/**"
-precedence = "closest"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# docs/manual/Tlania-manual.pdf is built from the pages of docs/manual (their license is not determined, see
-# above) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the wordmark of tlania-branding
-# (GPL-2.0-or-later)
-[[annotations]]
-path = "docs/manual/Tlania-manual.pdf"
-precedence = "closest"
-SPDX-FileCopyrightText = "NOASSERTION"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved AND OFL-1.1 AND GPL-2.0-or-later"
-
-# Illustrated manual: screenshots of the Tlania web interface made by
-# tools/manual-shots with their JSON records, and the page specs that produce them. Tlania-original work.
-[[annotations]]
-path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "tools/manual-shots/menu-descriptions.json", "tools/manual-shots/pbx-descriptions.json", "docs/manual/ui/map.json", "docs/manual/ui/fallas/gestion.json"]
-precedence = "closest"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# Training guide: screenshots of the Tlania web interface and form tours
-# made by tools/manual-shots (form_tour.py, console_boxes.py), their JSON records and the specs and page
-# lists that produce them. Tlania-original work.
-[[annotations]]
-path = ["docs/capacitacion/img/pbx/**", "docs/capacitacion/img/web/**", "docs/capacitacion/img/primer-arranque/**", "tools/manual-shots/specs-capacitacion/**", "tools/manual-shots/tour/**"]
-precedence = "closest"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# Screenshots of the Debian installer (debian-installer, GPL-2.0-or-later) during a Tlania install, with
-# the numbered boxes of tools/manual-shots/console_boxes.py.
-[[annotations]]
-path = "docs/capacitacion/img/instalacion/**"
-precedence = "closest"
-SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
-SPDX-License-Identifier = "GPL-3.0-or-later AND GPL-2.0-or-later"
-
-# docs/capacitacion/Tlania-capacitacion.pdf is built from the pages of docs/capacitacion and the figures above
-# (and figures of docs/manual/img/ui) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the
-# wordmark of tlania-branding (GPL-2.0-or-later).
-[[annotations]]
-path = "docs/capacitacion/Tlania-capacitacion.pdf"
-precedence = "closest"
-SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
-SPDX-License-Identifier = "GPL-3.0-or-later AND OFL-1.1 AND GPL-2.0-or-later"

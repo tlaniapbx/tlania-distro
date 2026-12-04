@@ -118,7 +118,7 @@ shopt -s nullglob
 suites=(iso/tests/*_test.sh tests/install/*_test.sh tests/release/*_test.sh tests/migration/*_test.sh
     lab/tests/*_test.sh docker/tests/lifecycle_runner_test.sh
     tools/legal/*_test.sh netinstall/tests/*_test.sh netinstall/tests/test-*.sh repo/tests/*_test.sh
-    tests/docs/*_test.sh rename/gate/*_test.sh rename/tests/test_*.py tests/lint/*_test.sh)
+    rename/gate/*_test.sh rename/tests/test_*.py tests/lint/*_test.sh)
 shopt -u nullglob
 
 run() { # <name> <command...>

@@ -103,14 +103,15 @@ proyecto.
 
 El manual del usuario, en español, explica paso a paso los requisitos, la descarga y su
 verificación, la instalación, el primer arranque, el correo, las troncales, las actualizaciones
-y los límites conocidos: [docs/manual](docs/manual/README.md).
+y los límites conocidos. Está en su propio repositorio, junto con la guía de capacitación:
+[tlania-docs](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/README.md).
 
 ## ¿Viene de Issabel 5?
 
 Tlania incluye una herramienta para llevar extensiones, configuración, grabaciones, buzones y
 reportes de un Issabel 5 a un Tlania nuevo: se exportan los datos del sistema anterior, sin
 modificarlo, y se importan en Tlania. Los pasos están en el manual
-([migración](docs/manual/07-migracion-desde-issabel.md)).
+([migración](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/07-migracion-desde-issabel.md)).
 
 ## Sobre qué funciona
 
