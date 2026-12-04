@@ -56,6 +56,7 @@ salida de la consola.
 | 37 | Idioma de Texto a Voz en un anuncio nuevo | T6 | falla | 2026-12-03 | Proponía `en-US`. Falla PBA-009, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
 | 38 | Categoría propia de música en espera con un audio subido | T6 | funciona | 2026-12-04 | Categoría `promociones` con `promocion-tono.wav` (440, 523 y 659 Hz); llamada a la 103 con esa música: el teléfono recibió los tres tonos en orden. Falla PBZ-008 (botón del archivo ilegible), corregida en rama; `img/pasos/moh-*` |
 | 39 | Interruptor día/noche «Cierre manual» con `*280` | T6 | funciona | 2026-12-04 | `*280` desde la 105 cambió DAY → NIGHT y de regreso; registro de Asterisk: en DAY la llamada a `app-daynight` pasó por `timeconditions`, en NIGHT fue directo a `app-announcement-1`. Falla PBA-014 («encencido»), corregida en rama; `img/pasos/diaynoche-*` |
+| 40 | Grupo de voceo «Bodega» (450) | T6 | funciona | 2026-12-04 | La 105 marcó 450; Asterisk unió la 103 a la sala de voceo (`ConfBridge`) y la 103 contestó sola y recibió el tono de la 105 durante los 14 s de la llamada; `img/pasos/voceo-*` |
 
 ## 2. Páginas del menú
 

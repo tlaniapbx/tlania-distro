@@ -1,0 +1,35 @@
+{
+ "id": "voceo-03-creado",
+ "area": "pasos",
+ "title": "Voceo: grupo creado",
+ "image": "pasos/voceo-03-creado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "h2:has-text('Bodega')",
+   "label": "Grupo Bodega",
+   "box": [
+    104,
+    347,
+    1153,
+    40
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#selected_dev",
+   "label": "Teléfonos",
+   "box": [
+    112,
+    596,
+    308,
+    308
+   ]
+  }
+ ]
+}

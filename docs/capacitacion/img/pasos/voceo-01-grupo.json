@@ -1,0 +1,46 @@
+{
+ "id": "voceo-01-grupo",
+ "area": "pasos",
+ "title": "Voceo: número, nombre y teléfonos",
+ "image": "pasos/voceo-01-grupo.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=pagenbr]",
+   "label": "Extensión de voceo",
+   "box": [
+    612,
+    466,
+    492,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=description]",
+   "label": "Descripción",
+   "box": [
+    612,
+    514,
+    492,
+    48
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#selected_dev",
+   "label": "Seleccionados",
+   "box": [
+    112,
+    596,
+    308,
+    308
+   ]
+  }
+ ]
+}

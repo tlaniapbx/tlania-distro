@@ -1,0 +1,46 @@
+{
+ "id": "voceo-02-opciones",
+ "area": "pasos",
+ "title": "Voceo: extensiones ocupadas y dúplex",
+ "image": "pasos/voceo-02-opciones.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(input[name=force_page]) > td:last-child",
+   "label": "Extensiones ocupadas",
+   "box": [
+    604,
+    442,
+    508,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(input[name=duplex]) > td:last-child",
+   "label": "Duplex",
+   "box": [
+    604,
+    482,
+    508,
+    48
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1024,
+    604,
+    73,
+    38
+   ]
+  }
+ ]
+}
