@@ -67,6 +67,7 @@ todo árbol de trabajo.
 | `lab/preseed/grub.cfg` | menú de arranque UEFI del netinst de laboratorio construido por `lab/build-preseed-iso.sh` |
 | `lab/build-preseed-iso.sh` | solo para pruebas: el netinst oficial con `lab/preseed/trixie-minimal.cfg`, una llave SSH y `lab-late.sh` agregados al initrd (solo UEFI; borra el primer disco) |
 | `tests/install/qemu_harness_test.sh` | el arnés de QEMU sin iniciar un invitado (uso, rechazos, reglas de pantalla, análisis del resumen, la verificación de inventario sobre los fixtures de la ronda 5 de la ISO, la verificación de pool del invitado con un stub de apt-get) |
+| `tests/install/preseed_bootloader_test.sh` | `iso/preseed/preseed.cfg` fija `grub-installer/bootdev` para que una instalación con BIOS no se detenga a preguntar el disco de GRUB |
 | `tests/install/fixtures/inventory/*` | `packages.tsv` y `netinst-packages.tsv` de la ronda 5 de la ISO y la salida de `dpkg-query -W` de un invitado, que lee `qemu_harness_test.sh` |
 | `tests/install/guest_checks_mode_test.sh` | `iso/lib/guest-checks.sh` rechaza un valor desconocido de `TLANIA_GUEST_CHECKS` (rc 2, sin `RESUMEN`) |
 | `tests/install/guest_checks_container_test.sh` | el modo contenedor de `iso/lib/guest-checks.sh` con una raíz temporal y sustitutos |
