@@ -413,7 +413,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), con dos grabaciones del código `*1`.
 - **Causa:** `tlania-pbx/modules/monitoring/themes/default/datatables.tpl:59` fija `#myChart { background-color: white }`; las etiquetas de Chart.js usan su gris por omisión, pensado para fondo blanco.
 - **Reparación:** Quitar el fondo fijo y tomar del tema el fondo del lienzo y el color de las etiquetas y la cuadrícula de Chart.js (`Chart.defaults`), en los dos temas.
-- **Estado:** Reparada en la rama `fix/ui-monitoring-chart-dark` de `tlania-pbx` (commit `85277fe`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro.
+- **Estado:** Reparada en la rama `fix/ui-monitoring-chart-dark` de `tlania-pbx` (commits `85277fe` y `f15dc2f`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro y al cambiar de tema sin recargar.
 
 ### Módulos PBX a-l
 
@@ -791,7 +791,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), [02-cdr-resultados.png](../img/ui/reportes/02-cdr-resultados.png).
 - **Causa:** `tlania-reports/modules/cdrreport/themes/default/datatables.tpl:61` fija `#myChart{background-color:white}`; es la misma regla que PBX-003 en Grabaciones. Quitarla sola no basta: Chart.js dibuja ejes y leyendas en gris oscuro, que no se leerían sobre el fondo oscuro.
 - **Reparación:** Quitar el fondo fijo y dar a Chart.js los colores del tema (texto y rejilla) en los dos módulos; conviene repararla junto con PBX-003.
-- **Estado:** Reparada en la rama `fix/ui-cdr-chart-dark` de `tlania-reports` (commit `5bde65a`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro.
+- **Estado:** Reparada en la rama `fix/ui-cdr-chart-dark` de `tlania-reports` (commits `5bde65a` y `93cdcae`), con la prueba nueva `tests/chart_theme_test.sh`. Verificada en la central de laboratorio con el tema oscuro y al cambiar de tema sin recargar.
 
 ### Agenda
 
@@ -1025,4 +1025,4 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** `setup/usr/src/portknock-client-sample/portknock-client.go` líneas 37-56; `tlania-portknock-validate`: `$ipFuente !== $params[1]`
 - **Causa:** Diseño heredado para tocar desde internet.
 - **Reparación:** Opción `-ip` y, por omisión, la dirección local del socket hacia el servidor. Probado con un cliente equivalente: el toque desde la LAN abrió HTTPS.
-- **Estado:** Reparada en la rama `fix/security-knock-client-local-ip` de `tlania-security` (commit `f5af06f`): opción `-ip` y, por omisión, la dirección local del socket; ya no consulta `checkip.dyndns.com`. Pruebas nuevas `tests/portknock_client_test.sh` y `portknock-client_test.go` (descifran el paquete como el validador). El toque real con este cliente no se repitió en la central, porque exige activar el golpeo de puertos en una interfaz; el cliente equivalente sí abrió HTTPS desde la LAN.
+- **Estado:** Reparada en la rama `fix/security-knock-client-local-ip` de `tlania-security` (commits `f5af06f`, `868b91d` y `4e0ea54`): opción `-ip` y, por omisión, la dirección local del socket; ya no consulta `checkip.dyndns.com`. Pruebas nuevas `tests/portknock_client_test.sh` y `portknock-client_test.go` (descifran el paquete como el validador). El toque real con este cliente no se repitió en la central, porque exige activar el golpeo de puertos en una interfaz; el cliente equivalente sí abrió HTTPS desde la LAN.
