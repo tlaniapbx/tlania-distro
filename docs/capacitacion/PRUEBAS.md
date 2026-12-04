@@ -44,7 +44,7 @@ salida de la consola.
 | 25 | Sígueme (follow me) | T10 | funciona | 2026-12-04 | Lista de la 104: `104` y `105`, `ringallv2`, 20 s. La 103 llamó a la 104: sonaron la 104 y la 105 y contestó la 105. El número externo con `#` no se probó |
 | 26 | Eco de la línea analógica y ajuste (`fxotune`) | T9 | pendiente |  |  |
 | 27 | Panel del operador | T7 | pendiente |  |  |
-| 28 | Agenda y calendario | T7 | pendiente |  |  |
+| 28 | Agenda y calendario | T7 | funciona | 2026-12-04 | Contacto externo «Papelería del Centro» y evento «Reunión de ventas» creados y visibles. Calendario en inglés (AGE-001, abierta); recordatorio por llamada no probado |
 | 29 | Servidor de correo: cuentas y correo web | T7 | funciona | 2026-12-04 | Dominio `oficina.example`, cuentas `recepcion@` y `prueba@` creadas y editadas; entrega local por postfix a Cyrus; lectura en el Webmail con adjunto. SMTP remoto y listas no probados (listas no disponibles, COR-001) |
 | 30 | Respaldo y restauración | T11 | pendiente |  |  |
 | 31 | Cortafuegos, Fail2ban y Port Knocking | T11 | pendiente |  |  |

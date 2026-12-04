@@ -1,0 +1,24 @@
+{
+ "id": "contacto-02-guardado",
+ "area": "pasos",
+ "title": "Contacto guardado",
+ "image": "pasos/contacto-02-guardado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:not(:has(tr)):has-text('Papelería')",
+   "label": "Contacto guardado",
+   "box": [
+    94,
+    465,
+    1173,
+    72
+   ]
+  }
+ ]
+}

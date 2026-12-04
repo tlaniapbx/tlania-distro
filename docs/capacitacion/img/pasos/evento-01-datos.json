@@ -1,0 +1,68 @@
+{
+ "id": "evento-01-datos",
+ "area": "pasos",
+ "title": "Nuevo evento",
+ "image": "pasos/evento-01-datos.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#event",
+   "label": "Nombre",
+   "box": [
+    569,
+    253,
+    282,
+    30
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#description",
+   "label": "Descripción",
+   "box": [
+    569,
+    290,
+    282,
+    70
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=date]",
+   "label": "Inicio",
+   "box": [
+    569,
+    367,
+    153,
+    36
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "input[name=to]",
+   "label": "Fin",
+   "box": [
+    569,
+    410,
+    153,
+    36
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "button:has-text('Guardar')",
+   "label": "Guardar",
+   "box": [
+    678,
+    643,
+    102,
+    41
+   ]
+  }
+ ]
+}

@@ -53,7 +53,17 @@ borrarlo, marque su casilla en la lista y pulse **Eliminar** (botón rojo); pide
 ## Cómo comprobar que funciona
 
 Agregue un contacto de prueba con nombre y teléfono, pulse **Guardar** y revise que aparezca en el
-directorio **Externo**.
+directorio **Externo**. Así se hizo en la central de prueba:
+
+![Contacto de prueba](../img/pasos/contacto-01-datos.png)
+
+1. **Nombre.** «Papelería».
+2. **Apellido.** «del Centro».
+3. **Teléfono de trabajo.** El número del proveedor (en la imagen está tapado).
+
+![El contacto en el directorio externo](../img/pasos/contacto-02-guardado.png)
+
+1. **El contacto.** Ya aparece en el directorio **Externo**.
 
 ## Si algo falla
 

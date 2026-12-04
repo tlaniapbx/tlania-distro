@@ -1,0 +1,46 @@
+{
+ "id": "contacto-01-datos",
+ "area": "pasos",
+ "title": "Nuevo contacto",
+ "image": "pasos/contacto-01-datos.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#name",
+   "label": "Nombre",
+   "box": [
+    589,
+    413,
+    330,
+    54
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#last_name",
+   "label": "Apellido",
+   "box": [
+    589,
+    479,
+    330,
+    54
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#work_phone",
+   "label": "Teléfono de trabajo",
+   "box": [
+    589,
+    545,
+    225,
+    54
+   ]
+  }
+ ]
+}

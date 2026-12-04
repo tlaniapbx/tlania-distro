@@ -52,8 +52,20 @@ Para quitarlo use **Eliminar**, que pide confirmación.
 
 ## Cómo comprobar que funciona
 
-Cree un evento para mañana con un nombre fácil de reconocer, por ejemplo «Prueba de agenda», y pulse
-**Guardar**. Debe aparecer en la cuadrícula, en su día, con la hora y el nombre.
+Cree un evento con un nombre fácil de reconocer y pulse **Guardar**. Debe aparecer en la
+cuadrícula, en su día, con la hora y el nombre. Así se hizo en la central de prueba:
+
+![Evento de prueba](../img/pasos/evento-01-datos.png)
+
+1. **Nombre.** «Reunión de ventas».
+2. **Descripción.** «Revisar los pedidos de la semana».
+3. **Empieza.** Se elige con el botón del calendario que está al lado.
+4. **Termina.** Igual que el inicio.
+5. **Guardar.** Púlselo.
+
+![El evento en el calendario](../img/pasos/evento-02-calendario.png)
+
+1. **El evento.** Aparece en su día con la hora de inicio.
 
 ## Si algo falla
 

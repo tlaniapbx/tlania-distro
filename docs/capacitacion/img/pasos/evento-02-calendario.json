@@ -1,0 +1,24 @@
+{
+ "id": "evento-02-calendario",
+ "area": "pasos",
+ "title": "Evento en el calendario",
+ "image": "pasos/evento-02-calendario.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "text=Reunión de ventas",
+   "label": "Evento",
+   "box": [
+    891,
+    431,
+    95,
+    19
+   ]
+  }
+ ]
+}
