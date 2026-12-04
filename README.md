@@ -160,7 +160,7 @@ Todo el proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx):
 | [tlania-email_admin](https://github.com/tlaniapbx/tlania-email_admin) | Servidor de correo, antispam y webmail. |
 | [tlania-prosody-auth](https://github.com/tlaniapbx/tlania-prosody-auth) | Chat interno con las cuentas de la consola web. |
 | [tlania-endpointconfig2](https://github.com/tlaniapbx/tlania-endpointconfig2) | Detección y configuración automática de teléfonos IP. |
-| [tlania-extras](https://github.com/tlaniapbx/tlania-extras) | Complementos: videoconferencias con Tlania Meet. |
+| [tlania-extras](https://github.com/tlaniapbx/tlania-extras) | Paquete de transición: retira Tlania Meet de las centrales existentes (falla EXT-001); una instalación nueva no lo incluye. |
 | [tlania-storage](https://github.com/tlaniapbx/tlania-storage) | Grabaciones y buzones en un disco USB o tarjeta SD. |
 | [tlania-system](https://github.com/tlaniapbx/tlania-system) | Red, respaldos, actualizaciones y panel de inicio. |
 | [tlania-firstboot](https://github.com/tlaniapbx/tlania-firstboot) | Ajustes y contraseñas del primer arranque. |

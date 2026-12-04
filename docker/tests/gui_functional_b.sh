@@ -4,7 +4,7 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Functional test of the web GUI modules of reports, security (+portknock,
-# geoip), agenda, email_admin (+packetbl), endpointconfig2, storage, extras,
+# geoip), agenda, email_admin (+packetbl), endpointconfig2, storage, extras (Meet retired),
 # prosody-auth and tlania-control-panel, inside the running pbx container, logged in
 # as admin. Every module is exercised through the HTTP requests the browser
 # makes (list/filter/paginate/export, create/edit/delete with persistence
@@ -106,7 +106,6 @@ for f in /etc/postfix/master.cf /etc/postfix/network_table /etc/mail/spamassassi
 sqlite3 /var/www/db/control_panel_design.db .dump | grep -E '^INSERT INTO "?(area|item_box)"? ' > $SNAP/cp.sql
 sqlite3 /var/www/db/email.db .dump | grep -E '^INSERT INTO "?email_relay"? ' > $SNAP/email_relay.sql
 sqlite3 /var/www/db/settings.db "select key||'|'||value from settings where key in ('default_rate','default_rate_offset','activatedTlaniaPBX')" > $SNAP/settings.txt
-[ -s /var/www/db/meet.db ] && sqlite3 -readonly /var/www/db/meet.db .dump 2>/dev/null | grep -E '^INSERT INTO "?emailconfig"? ' > $SNAP/meet.sql
 for s in cyrus-imapd postfix fail2ban spamassassin; do echo "$s $(systemctl is-active $s) $(systemctl is-enabled $s 2>/dev/null)"; done > $SNAP/services.txt
 FW_WAS_ACTIVE=0; [ "$(sqlite3 /var/www/db/iptables.db 'select first_time from tmp_execute')" = 0 ] && FW_WAS_ACTIVE=1
 nft list chain inet tlania tlania_input >/dev/null 2>&1 && nft list chain inet tlania tlania_input | grep -q reject && FW_WAS_ACTIVE=1
@@ -154,7 +153,6 @@ restore_snapshot() {
     sqlite3 /var/www/db/control_panel_design.db "DELETE FROM area; DELETE FROM item_box;"
     sqlite3 /var/www/db/control_panel_design.db < $SNAP/cp.sql
     sqlite3 /var/www/db/email.db "DELETE FROM email_relay;"; sqlite3 /var/www/db/email.db < $SNAP/email_relay.sql
-    [ -s $SNAP/meet.sql ] && { sqlite3 /var/www/db/meet.db "DELETE FROM emailconfig;"; sqlite3 /var/www/db/meet.db < $SNAP/meet.sql; }
     while IFS='|' read -r k v; do sqlite3 /var/www/db/settings.db "UPDATE settings SET value='$v' WHERE key='$k'"; done < $SNAP/settings.txt
     while read -r s st en; do
         [ "$en" = enabled ] && systemctl -q enable $s 2>/dev/null; [ "$en" = disabled ] && systemctl -q disable $s 2>/dev/null
@@ -693,24 +691,12 @@ CODE=$(P -d action=forgetSelected -d "selection[]=$id"); echo "forget $CODE $(he
 expect ep_forget_persist test -z "$(EPQ "select id from endpoint where mac_address='$MAC'")"
 expect ep_forget_tftp sh -c "! ls $TFTP | grep -qi 00005e005301"
 
-section "extras meet, storage, operator panel"
+section "extras (Meet retired), storage, operator panel"
 jsonok() { python3 -c "import json,sys; d=json.load(open('$W/out')); sys.exit(0 if $1 else 1)"; }
-# Meet (extras)
-MDB=/var/www/db/meet.db
-req meet 200 "$(U meet)"; MT=$(grep -aoE "meet_csrf['\"][^>]*value=['\"][a-f0-9]+" $W/out | grep -oE '[a-f0-9]{32,}' | head -1); echo mt=${MT:0:6}
-req meet_badtok 200 "$(U meet)" -d action=join -d join=GUITESTroom -d meet_csrf=bad; expect meet_badtok_msg has 'expired'
-req meet_join 200 "$(U meet)" -d action=join -d join=GUITESTroom -d meet_csrf=$MT; expect meet_join_room has GUITESTroom
-req meet_join_bad 200 "$(U meet)" -d action=join --data-urlencode 'join=<x>"' -d meet_csrf=$MT; expect meet_join_bad_msg has 'Invalid Conference ID'
-req meet_create 200 "$(U meet)" -d action=create -d invite= -d meet_csrf=$MT; expect meet_create_video has 'roomid\|meet.jit\|iframe\|JitsiMeet'
-req meet_create_badmail 200 "$(U meet)" -d action=create --data-urlencode 'invite=not-an-address' -d meet_csrf=$MT; expect meet_badmail_msg has 'could not be sent'
-req meet_tpl 200 "$(U meet "edittemplate=1")"; fields 12 | grep -v neo
-orig_s=$(sqlite3 $MDB "select subject from emailconfig where id=1"); orig_c=$(sqlite3 $MDB "select content from emailconfig where id=1")
-req meet_tpl_bad 200 "$(U meet "edittemplate=1")" -d action=savetemplate -d emailsubject= -d emailcontent=x -d meet_csrf=$MT; expect meet_tpl_bad_msg has 'between 1 and 255'
-req meet_tpl_save 200 "$(U meet "edittemplate=1")" -d action=savetemplate -d 'emailsubject=GUITEST subject' -d 'emailcontent=GUITEST content {ROOM}' -d meet_csrf=$MT
-expect meet_tpl_persist test "$(sqlite3 $MDB "select subject from emailconfig where id=1")" = 'GUITEST subject'
-req meet_tpl_restore 200 "$(U meet "edittemplate=1")" -d action=savetemplate --data-urlencode "emailsubject=$orig_s" --data-urlencode "emailcontent=$orig_c" -d meet_csrf=$MT
-expect meet_tpl_restored test "$(sqlite3 $MDB "select subject||content from emailconfig where id=1")" = "$orig_s$orig_c"
-req meet_cancel 200 "$(U meet "edittemplate=1")" -d cancel=Cancel -d meet_csrf=$MT; expect meet_cancel_input has 'name="join"'
+# Meet (extras) se retiró de esta versión (EXT-001: salas en servidores públicos de terceros):
+# no hay fila de menú, y menu=meet ya no sirve la página de Meet ni apunta a esos servidores
+expect meet_menu_gone test -z "$(sqlite3 /var/www/db/menu.db "select id from menu where id in ('meet','extras')")"
+req meet_gone 200 "$(U meet)"; expect meet_gone_page sh -c "! grep -aqiE 'meet_csrf|issabel\.video|mirotalk' $W/out"
 # Storage: list and refusals only (no removable disk in Docker; never format a real disk)
 req stg 200 "$(U storage)"; ST=$(grep -aoE "storage_csrf['\"][^>]*value=['\"][a-f0-9]+" $W/out | grep -oE '[a-f0-9]{32,}' | head -1); echo st=${ST:0:6}
 req stg_badtok 200 "$(U storage)" -d targetaction=mount -d targetdevice=sdzz -d storage_csrf=bad; expect stg_badtok_msg has 'Invalid request token'
