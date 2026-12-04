@@ -1,0 +1,57 @@
+{
+ "id": "pin-01-conjunto",
+ "area": "pasos",
+ "title": "Nuevo conjunto de PIN",
+ "image": "pasos/pin-01-conjunto.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(input[name=description])",
+   "label": "Descripción",
+   "box": [
+    104,
+    422,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(input[name=addtocdr])",
+   "label": "Registrar en CDR",
+   "box": [
+    104,
+    470,
+    1008,
+    62
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(textarea[name=passwords])",
+   "label": "Lista de PIN",
+   "box": [
+    104,
+    524,
+    1008,
+    144
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    680,
+    73,
+    38
+   ]
+  }
+ ]
+}
