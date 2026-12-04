@@ -16,7 +16,7 @@
       "box": [
         205,
         355,
-        286,
+        288,
         40
       ]
     },
@@ -25,7 +25,7 @@
       "selector": "input[value^=\"Versión para imprimir\"], button:has-text(\"Versión para imprimir\"), a:has-text(\"Versión para imprimir\")",
       "label": "Versión para imprimir",
       "box": [
-        1053,
+        1052,
         412,
         147,
         30

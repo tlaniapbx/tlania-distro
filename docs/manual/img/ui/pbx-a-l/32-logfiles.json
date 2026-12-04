@@ -38,7 +38,7 @@
       "box": [
         327,
         399,
-        226,
+        220,
         40
       ]
     },
@@ -47,7 +47,7 @@
       "selector": ":text-is(\"Mostrar\")",
       "label": "Botón Mostrar",
       "box": [
-        552,
+        546,
         399,
         93,
         40

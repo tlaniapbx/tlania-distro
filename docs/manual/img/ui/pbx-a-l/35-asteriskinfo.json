@@ -25,9 +25,9 @@
       "selector": "input[value=\"Actualizar\"], button:has-text(\"Actualizar\"), a:has-text(\"Actualizar\")",
       "label": "Botón Actualizar",
       "box": [
-        1172,
+        1173,
         731,
-        86,
+        85,
         30
       ]
     }

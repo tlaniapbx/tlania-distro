@@ -70,9 +70,9 @@
     },
     {
      "number": 11,
-     "section": "Búsqueda de CID",
-     "label": "Fuente",
-     "help": "Se pueden añadir fuentes en la sección de Fuentes de búsqueda de nombres de llamantes."
+     "section": "Detectar Fax",
+     "label": "Detectar Fax",
+     "help": "Intentar detectar señar de fax en este DID.No: No se intentará detectar el tipo de llamada; todas las llamadas se enviarán al destino especificado abajo. Use esta opción si el DID se usa exclusivamente para voz o para fax, pero no ambos.Si: intentar detectar el tipo de llamada y enrutar la misma al destino de fax si se detecta como tal, de otro modo enviar al destino regular. Use esta opción para recibir llamadas de voz o fax en esta línea.Legado: lo mismo que SI, sólo que podrá ingresar una dirección de email como el destino. Esta opción su usa solamente para rutas de fax migradas heredadas. Debería actualizar esta ruta eligiendo SI y eligiendo un destino válido!"
     },
     {
      "number": 12,
@@ -87,21 +87,21 @@
    "items": [
     {
      "number": 1,
+     "section": "Búsqueda de CID",
+     "label": "Fuente",
+     "help": "Se pueden añadir fuentes en la sección de Fuentes de búsqueda de nombres de llamantes."
+    },
+    {
+     "number": 2,
      "section": "Búsqueda CID Superfecta",
      "label": "Habilitar Superfecta CID",
      "help": "Fuentes pueden ser agregadas/removidas en la sección Superfecta CID"
     },
     {
-     "number": 2,
+     "number": 3,
      "section": "Búsqueda CID Superfecta",
      "label": "Esquema",
      "help": "Configuración de Esquemas en Sección Superfecta CID"
-    },
-    {
-     "number": 3,
-     "section": "Detectar Fax",
-     "label": "Detectar Fax",
-     "help": "Intentar detectar señar de fax en este DID.No: No se intentará detectar el tipo de llamada; todas las llamadas se enviarán al destino especificado abajo. Use esta opción si el DID se usa exclusivamente para voz o para fax, pero no ambos.Si: intentar detectar el tipo de llamada y enrutar la misma al destino de fax si se detecta como tal, de otro modo enviar al destino regular. Use esta opción para recibir llamadas de voz o fax en esta línea.Legado: lo mismo que SI, sólo que podrá ingresar una dirección de email como el destino. Esta opción su usa solamente para rutas de fax migradas heredadas. Debería actualizar esta ruta eligiendo SI y eligiendo un destino válido!"
     },
     {
      "number": 4,

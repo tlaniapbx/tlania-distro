@@ -91,7 +91,7 @@
       "selector": "#mainformsubmit",
       "label": "Botón Enviar",
       "box": [
-        1022,
+        1020,
         724,
         65,
         30
@@ -102,9 +102,9 @@
       "selector": "#mainformreset",
       "label": "Botón Restaurar",
       "box": [
-        1100,
+        1098,
         724,
-        83,
+        84,
         30
       ]
     },
@@ -113,9 +113,9 @@
       "selector": "input[name=hback]",
       "label": "Botón Volver",
       "box": [
-        1193,
+        1192,
         724,
-        65,
+        66,
         30
       ]
     }

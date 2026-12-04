@@ -53,14 +53,14 @@
     {
      "number": 8,
      "section": "Configuraciones Adicionales",
-     "label": "Grabación de LLamadas",
-     "help": "Inicia o anula la grabación para llamados que ingresen en este DID. Permitir va a honrar las configuraciones de grabación subsiguientes. Grabar al atender comenzará la grabación cuando el llamado sea atendido ignorando otras configuraciones que puedan contradecirlo. Grabar inmediatamente comenzará la grabación inmediatamente, capturando sonidos de progreso, ring, música en espera, anunciones, etc. Nunca va a no permitir grabaciones no importa que otras configuraciones de grabación continúen en el flujo descendente."
+     "label": "Conjunto de PIN",
+     "help": "Opcional: Elija un PIN a utilizar. Si utiliza esta opción, deje el campo Password de Ruta en blanco"
     },
     {
      "number": 9,
      "section": "Configuraciones Adicionales",
-     "label": "Conjunto de PIN",
-     "help": "Opcional: Elija un PIN a utilizar. Si utiliza esta opción, deje el campo Password de Ruta en blanco"
+     "label": "Grabación de LLamadas",
+     "help": "Inicia o anula la grabación para llamados que ingresen en este DID. Permitir va a honrar las configuraciones de grabación subsiguientes. Grabar al atender comenzará la grabación cuando el llamado sea atendido ignorando otras configuraciones que puedan contradecirlo. Grabar inmediatamente comenzará la grabación inmediatamente, capturando sonidos de progreso, ring, música en espera, anunciones, etc. Nunca va a no permitir grabaciones no importa que otras configuraciones de grabación continúen en el flujo descendente."
     },
     {
      "number": 10,

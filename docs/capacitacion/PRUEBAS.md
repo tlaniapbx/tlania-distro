@@ -1,0 +1,213 @@
+<!--
+SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+# Matriz de pruebas de la guía (Tlania 0.1.0-alpha.4)
+
+Cada fila es una opción de Tlania probada en la central de laboratorio (máquina virtual con tarjeta
+analógica TDM410P y una línea FXO). La guía solo enseña lo que aquí dice **funciona**; lo que dice
+**falla** aparece en la guía como aviso **Importante.** y en el
+[registro de fallos](../manual/15-limites-conocidos.md).
+
+Resultados: **funciona**, **falla**, **no disponible** (Tlania no lo trae), **pendiente** (aún no
+probado). La evidencia es una imagen de la guía, un registro de llamadas (CDR), una grabación o la
+salida de la consola.
+
+## 1. Pruebas de funcionamiento
+
+| # | Prueba | Tarea | Resultado | Fecha | Evidencia |
+|---|---|---|---|---|---|
+| 1 | Instalación desde la ISO, modo texto, con red | T3 | funciona | 2026-12-03 | `01-instalacion/` (22 pasos); 2074 s |
+| 2 | Primer arranque: contraseñas, idioma y dirección web | T3 | funciona | 2026-12-03 | `02-primer-arranque/` (9 pasos); 574 s hasta el acceso web |
+| 3 | Aviso de certificado y entrada a la interfaz web | T4 | funciona | 2026-12-03 | `img/web/00-aviso-certificado.png`, `01-inicio-sesion.png` |
+| 4 | Cambiar la clave de admin desde el menú del usuario | T4 | falla | 2026-12-03 | El botón «Actualizar» queda escondido; con clave incorrecta avisa bien (`03-interfaz-web/04-salir.md`) |
+| 5 | Cerrar sesión y volver con «Atrás» | T4 | funciona | 2026-12-03 | Pide otra vez el inicio de sesión |
+| 6 | Extensión PJSIP registrada en un teléfono de software | T6, T8 | pendiente |  |  |
+| 7 | Extensión WebRTC: hablar desde el navegador | T6, T8 | pendiente |  |  |
+| 8 | Llamada interna entre dos extensiones | T8, T10 | pendiente |  |  |
+| 9 | Troncal DAHDi de la línea analógica (puerto FXO) | T9 | pendiente |  |  |
+| 10 | Llamada saliente por la línea analógica (solo al número de prueba) | T10 | pendiente |  |  |
+| 11 | Llamada entrante por la línea analógica (sesión con una persona) | T10 | pendiente |  |  |
+| 12 | Ruta de entrada al IVR «Menú principal» | T10 | pendiente |  |  |
+| 13 | Condición horaria «Horario de oficina» | T10 | pendiente |  |  |
+| 14 | Grupo de timbrado «Sonar todos» | T10 | pendiente |  |  |
+| 15 | Cola «Soporte» con música de espera | T10 | pendiente |  |  |
+| 16 | Correo de voz: dejar y escuchar un mensaje | T10 | pendiente |  |  |
+| 17 | Correo de voz enviado por correo electrónico | T10 | pendiente |  |  |
+| 18 | Sala de conferencia 800 | T10 | pendiente |  |  |
+| 19 | Grabación de llamadas y su escucha | T10 | pendiente |  |  |
+| 20 | Reporte de llamadas (CDR) | T10 | pendiente |  |  |
+| 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | pendiente |  |  |
+| 22 | Transferencia de llamadas | T10 | pendiente |  |  |
+| 23 | Lista de bloqueo | T10 | pendiente |  |  |
+| 24 | Conjunto de PIN para llamadas salientes | T10 | pendiente |  |  |
+| 25 | Sígueme (follow me) | T10 | pendiente |  |  |
+| 26 | Eco de la línea analógica y ajuste (`fxotune`) | T9 | pendiente |  |  |
+| 27 | Panel del operador | T7 | pendiente |  |  |
+| 28 | Agenda y calendario | T7 | pendiente |  |  |
+| 29 | Servidor de correo: cuentas y correo web | T7 | pendiente |  |  |
+| 30 | Respaldo y restauración | T11 | pendiente |  |  |
+| 31 | Cortafuegos, Fail2ban y Port Knocking | T11 | pendiente |  |  |
+| 32 | Cambio de parámetros de red | T11 | pendiente |  |  |
+| 33 | Reinicio y apagado desde la interfaz | T11 | pendiente |  |  |
+
+## 2. Páginas del menú
+
+Recorrido automático del menú (`tools/manual-shots/shots.py crawl`, solo navegación) del 2026-12-03:
+76 páginas, ninguna con errores PHP o JavaScript. «abre» significa que la página carga
+sin errores; la prueba de sus opciones está en la sección 1 o en la página de la guía que la explica.
+
+| Menú | Página | Resultado |
+|---|---|---|
+| Sistema | Dashboard (`sysdash`) | abre |
+| Sistema | Apagar (`shutdown`) | abre |
+| Sistema | Detector de Hardware (`hardware_detector`) | abre |
+| Sistema | Canal Beta (`betachannel`) | abre |
+| Sistema | Respaldar/Restaurar (`backup_restore`) | abre |
+| Sistema | Almacenamiento (`storage`) | abre |
+| Sistema | Dashboard (`dashboard`) | abre |
+| Sistema | Administrador de Applets (`applet_admin`) | abre |
+| Sistema | Red (`network`) | abre |
+| Sistema | Parámetros de Red (`network_parameters`) | abre |
+| Sistema | Servidor DHCP (`dhcp_server`) | abre |
+| Sistema | Lista de Clientes DHCP (`dhcp_clientlist`) | abre |
+| Sistema | Asignar Dirección IP a Host (`dhcp_by_mac`) | abre |
+| Sistema | Ping & Tracepath (`ping`) | abre |
+| Sistema | Usuarios (`usermgr`) | abre |
+| Sistema | Usuarios (`userlist`) | abre |
+| Sistema | Grupos (`grouplist`) | abre |
+| Sistema | Permisos de Grupo (`group_permission`) | abre |
+| Sistema | Preferencias (`preferences`) | abre |
+| Sistema | Idioma (`language`) | abre |
+| Sistema | Fecha/Hora (`time_config`) | abre |
+| Sistema | Temas (`themes_system`) | abre |
+| Sistema | Moneda (`currency`) | abre |
+| Agenda | Calendario (`calendar`) | abre |
+| Agenda | Libreta de Direcciones (`address_book`) | abre |
+| Correo Electrónico | Dominios (`email_domains`) | abre |
+| Correo Electrónico | Cuentas (`email_accounts`) | abre |
+| Correo Electrónico | Relay (`email_relay`) | abre |
+| Correo Electrónico | Webmail (`webmail`) | abre |
+| Correo Electrónico | Antispam (`antispam`) | abre |
+| Correo Electrónico | SMTP Remoto (`remote_smtp`) | abre |
+| Correo Electrónico | Listas de Correo (`email_list`) | abre |
+| Correo Electrónico | Estadísticas (`email_stats`) | abre |
+| Correo Electrónico | Vacaciones (`vacations`) | abre |
+| PBX | Configuración PBX (`pbxadmin`) | abre |
+| PBX | Panel del Operador (`control_panel`) | abre |
+| PBX | Correo de Voz (`voicemail`) | abre |
+| PBX | Grabaciones (`monitoring`) | abre |
+| PBX | Conferencia (`conference`) | abre |
+| PBX | Configurador de Endpoint (`endpoint_configurator`) | abre |
+| PBX | Configuración por Lotes (`endpoints`) | abre |
+| PBX | Lote de Extensiones (`extensions_batch`) | abre |
+| PBX | Configuraciones QR (`qr_batch`) | abre |
+| PBX | Herramientas (`tools`) | abre |
+| PBX | Asterisk-Cli (`asterisk_cli`) | abre |
+| PBX | Editor Archivos Asterisk (`file_editor`) | abre |
+| PBX | Festival (`festival`) | abre |
+| PBX | Grabaciones (`recordings`) | abre |
+| Reportes | Reporte CDR (`cdrreport`) | abre |
+| Reportes | Uso de Canales (`channelusage`) | abre |
+| Reportes | Logs de Asterisk (`asterisk_log`) | abre |
+| Reportes | Reporte Gráfico (`graphic_report`) | abre |
+| Reportes | Resumen (`summary_by_extension`) | abre |
+| Reportes | Llamadas Perdidas (`missed_calls`) | abre |
+| Reportes | Facturación (`billing`) | abre |
+| Reportes | Tarifas (`billing_rates`) | abre |
+| Reportes | Reporte de Facturación (`billing_report`) | abre |
+| Reportes | Distribución de Destinos (`dest_distribution`) | abre |
+| Reportes | Configuración de Facturación (`billing_setup`) | abre |
+| Extras | Tlania Meet (`meet`) | abre |
+| Mi extensión | Ajustes (`myex_config`) | abre |
+| Seguridad | Cortafuegos (`sec_firewall`) | abre |
+| Seguridad | Auditoría (`sec_accessaudit`) | abre |
+| Seguridad | Claves Débiles (`sec_weak_keys`) | abre |
+| Seguridad | Configuraciones Avanzadas (`sec_advanced_settings`) | abre |
+| Seguridad | Certificado HTTPS (Let's Encrypt) (`sec_letsencrypt`) | abre |
+| Seguridad | Reglas del Cortafuegos (`sec_rules`) | abre |
+| Seguridad | Definir Puertos (`sec_ports`) | abre |
+| Seguridad | Interfaces Golpeo de Puertos (`sec_portknock_if`) | abre |
+| Seguridad | Usuarios Golpeo de Puertos (`sec_portknock_users`) | abre |
+| Seguridad | Lista Blanca (`sec_whitelist`) | abre |
+| Seguridad | GeoIP KEY (`sec_geoip_key`) | abre |
+| Seguridad | Mapa GeoIP (`sec_geoip_map`) | abre |
+| Seguridad | Fail2Ban (`fail2ban`) | abre |
+| Seguridad | Administrador (`sec_fb_admin`) | abre |
+| Seguridad | IPs Bloqueadas (`sec_fb_banned`) | abre |
+
+## 3. Módulos de la configuración PBX
+
+69 módulos de **PBX › Configuración PBX**, recorridos el 2026-12-03.
+
+| Módulo | Resultado |
+|---|---|
+| Administración de Buzones de Voz (`voicemail`) | abre |
+| Administración de módulos (`modules`) | abre |
+| Administrar clases de servicio (`customcontextsadmin`) | abre |
+| Anuncios (`announcement`) | abre |
+| Aplicaciones varias (`miscapps`) | abre |
+| Archivos de registro de Asterisk (`logfiles`) | abre |
+| Balanceo de troncal (`trunkbalance`) | abre |
+| BBDD de clientes (`customerdb`) | abre |
+| Búsqueda DUNDi (`dundicheck`) | abre |
+| CID Superfecta (`superfecta`) | abre |
+| Clase de servicio (`customcontexts`) | abre |
+| Colas (`queues`) | abre |
+| Condiciones horarias (`timeconditions`) | abre |
+| Conferencias (`conferences`) | abre |
+| Config Hardware DAHDi (`dahdi`) | abre |
+| Configuración  PHPAGI (`phpagiconf`) | abre |
+| Configuración Asterisk Manager (`managersettings`) | abre |
+| Configuración avanzada (`advancedsettings`) | abre |
+| Configuración de archivos de registro (`logfiles_settings`) | abre |
+| Configuración de extensiones (`extensionsettings`) | abre |
+| Configuración de Fax (`fax`) | abre |
+| Configuración IAX (`iaxsettings`) | abre |
+| Configuración PJSIP (`pjsipsettings`) | abre |
+| Configuración SIP (`sipsettings`) | abre |
+| Conjunto de PIN (`pinsets`) | abre |
+| Control de flujo de llamadas (`daynight`) | abre |
+| Correo de Voz Masivo (`vmblast`) | abre |
+| Códigos de función (`featurecodeadmin`) | abre |
+| Destinos personalizados (`customdests`) | abre |
+| Destinos varios (`miscdests`) | abre |
+| Detección de contraseñas débiles (`weakpasswords`) | abre |
+| Devolución de llamada (`callback`) | abre |
+| DIDs de canales DAHDI (`dahdichandids`) | abre |
+| Directorio (`directory`) | abre |
+| DISA (`disa`) | abre |
+| Escribir en Queue Log (`writequeuelog`) | abre |
+| Establecer CallerID (`setcid`) | abre |
+| Estado del sistema de TlaniaPBX (`index`) | abre |
+| Extensiones (`extensions`) | abre |
+| Extensiones personalizadas (`customextens`) | abre |
+| Fuentes de CallerID (`cidlookup`) | abre |
+| Funcionalidades dinámicas (`dynamicfeatures`) | abre |
+| Grabaciones del sistema (`recordings`) | abre |
+| Grabación de LLamadas (`callrecording`) | abre |
+| Grupos de extensiones (`ringgroups`) | abre |
+| Grupos horarios (`timegroups`) | abre |
+| Idiomas (`languages`) | abre |
+| Imprimir extensiones (`printextensions`) | abre |
+| Información sobre Asterisk (`asteriskinfo`) | abre |
+| Informe PHP (`phpinfo`) | abre |
+| Intercom y Voceo (`paging`) | abre |
+| Inventory (`inventorydb`) | abre |
+| Inyección de dialplan (`dialplaninjection`) | abre |
+| IVR (`ivr`) | abre |
+| Jefe Secretaria (`bosssecretary`) | abre |
+| Lista de bloqueo (`blacklist`) | abre |
+| Líneas troncales (`trunks`) | abre |
+| Mensajes de Ruta Congestionada (`outroutemsg`) | abre |
+| Motores de texto al habla (`ttsadmin`) | abre |
+| Música en espera (`music`) | abre |
+| Parqueo (`parking`) | abre |
+| Prioridades de Cola (`queueprio`) | abre |
+| QueueMetrics (`queuemetrics`) | abre |
+| Reinicio de Teléfonos (`restart`) | abre |
+| Rutas Dinámicas (`dynroute`) | abre |
+| Rutas entrantes (`did`) | abre |
+| Rutas salientes (`routing`) | abre |
+| Sígueme (`findmefollow`) | abre |
+| Texto al habla (`tts`) | abre |

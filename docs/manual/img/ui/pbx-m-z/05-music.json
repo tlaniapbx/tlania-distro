@@ -25,7 +25,7 @@
       "selector": "#mainformsubmit",
       "label": "Enviar",
       "box": [
-        1030,
+        1028,
         724,
         65,
         30
@@ -36,9 +36,9 @@
       "selector": "#mainformdelete",
       "label": "Eliminar",
       "box": [
-        1108,
+        1107,
         724,
-        75,
+        76,
         30
       ]
     },

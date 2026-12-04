@@ -14,9 +14,9 @@
       "selector": "tr:has([name=\"account\"]) > td:nth-child(2)",
       "label": "Número de cola",
       "box": [
-        480,
+        479,
         466,
-        628,
+        629,
         48
       ]
     },
@@ -25,9 +25,9 @@
       "selector": "tr:has([name=\"name\"]) > td:nth-child(2)",
       "label": "Nombre de la cola",
       "box": [
-        480,
+        479,
         514,
-        628,
+        629,
         48
       ]
     },
@@ -36,9 +36,9 @@
       "selector": "tr:has([name=\"password\"]) > td:nth-child(2)",
       "label": "Contraseña de la cola",
       "box": [
-        480,
+        479,
         562,
-        628,
+        629,
         48
       ]
     },
@@ -47,9 +47,9 @@
       "selector": "tr:has([name=\"togglehint\"]) > td:nth-child(2)",
       "label": "Generar Hints de Dispositivo",
       "box": [
-        480,
+        479,
         610,
-        628,
+        629,
         40
       ]
     },
@@ -58,9 +58,9 @@
       "selector": "tr:has([name=\"callconfirm\"]) > td:nth-child(2)",
       "label": "Confirmar Llamada",
       "box": [
-        480,
+        479,
         650,
-        628,
+        629,
         40
       ]
     },
@@ -69,7 +69,7 @@
       "selector": "#mainformsubmit",
       "label": "Enviar",
       "box": [
-        1022,
+        1020,
         794,
         65,
         30
@@ -80,9 +80,9 @@
       "selector": "#mainformreset",
       "label": "Restaurar",
       "box": [
-        1100,
+        1098,
         794,
-        83,
+        84,
         30
       ]
     },

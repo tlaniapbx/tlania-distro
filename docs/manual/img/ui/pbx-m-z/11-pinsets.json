@@ -36,7 +36,7 @@
       "selector": "#mainformsubmit",
       "label": "Enviar",
       "box": [
-        1022,
+        1020,
         724,
         65,
         30
@@ -47,9 +47,9 @@
       "selector": "#mainformreset",
       "label": "Restaurar",
       "box": [
-        1100,
+        1098,
         724,
-        83,
+        84,
         30
       ]
     },

@@ -25,9 +25,9 @@
       "selector": "tr:has-text(\"Bloquear un número\") input[type=text]",
       "label": "Código de función",
       "box": [
-        627,
+        630,
         554,
-        217,
+        213,
         40
       ]
     },
@@ -47,7 +47,7 @@
       "selector": "#mainformsubmit",
       "label": "Botón Enviar",
       "box": [
-        1110,
+        1109,
         794,
         65,
         30
@@ -58,9 +58,9 @@
       "selector": "input[name=hback]",
       "label": "Botón Volver",
       "box": [
-        1193,
+        1192,
         794,
-        65,
+        66,
         30
       ]
     }
