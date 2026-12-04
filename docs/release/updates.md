@@ -47,7 +47,7 @@ sudo unattended-upgrade --dry-run -d               # el registro nombra solo el 
 | Suite | Estado en `tlania.sources` | Contenido |
 |---|---|---|
 | `tlania-13-testing` | habilitada | todas las versiones publicadas; durante la alpha es el único canal con paquetes |
-| `tlania-13` | `Enabled: no` | vacía durante la alpha; recibirá la primera versión no alpha por promoción |
+| `tlania-13` | `Enabled: no` | vacía durante las versiones preliminares (alpha, beta y rc); recibirá la primera versión final por promoción |
 | `tlania-13-testing` (`deb-src`) | `Enabled: no` | paquetes fuente |
 
 El cambio de canal está en `repository.md` («Cambio de canal»).

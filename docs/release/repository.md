@@ -9,7 +9,7 @@ del repositorio dnf de la línea EL10, sigue legible en la etiqueta `el10-final`
 
 | Elemento | Valor |
 |---|---|
-| Suites | `tlania-13-testing` (pruebas, habilitada en `tlania.sources`), `tlania-13` (estable, publicada vacía y deshabilitada hasta la primera versión no alpha) |
+| Suites | `tlania-13-testing` (pruebas, habilitada en `tlania.sources`), `tlania-13` (estable, publicada vacía y deshabilitada hasta la primera versión final; las versiones alpha, beta y rc solo van a `tlania-13-testing`) |
 | `Origin` / `Label` | `Tlania` / `Tlania` |
 | Componente / arquitecturas | `main` / `amd64` y fuentes |
 | URL base | `https://tlaniapbx.github.io/tlania-repo` (árbol APT en `/debian`) |
