@@ -1,0 +1,46 @@
+{
+ "id": "dahdi-02-hardware",
+ "area": "pasos",
+ "title": "Hardware análogo detectado",
+ "image": "pasos/dahdi-02-hardware.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#digital_cards_table.alt_table tr:has-text(\"Puertos FXO\")",
+   "label": "1",
+   "box": [
+    125,
+    594,
+    811,
+    40
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "[value*=\"Recargar\"], button:has-text(\"Recargar\"), a:has-text(\"Recargar\")",
+   "label": "2",
+   "box": [
+    104,
+    703,
+    228,
+    38
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "div:has-text(\"DAHDI Version\") >> nth=-1",
+   "label": "3",
+   "box": [
+    104,
+    757,
+    853,
+    74
+   ]
+  }
+ ]
+}

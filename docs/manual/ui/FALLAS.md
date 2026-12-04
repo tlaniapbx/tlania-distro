@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **59** fallas (16 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
+Total: **60** fallas (17 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -22,19 +22,19 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 2 | 0 | 0 | 2 | 0 |
-| Módulos PBX a-l | 10 | 5 | 1 | 4 | 0 |
+| Módulos PBX a-l | 11 | 6 | 1 | 4 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 8 | 3 | 0 | 5 | 0 |
 | Agenda | 3 | 0 | 0 | 3 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **59** | **16** | **1** | **41** | **1** |
+| **Total** | **60** | **17** | **1** | **41** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
 | Media | 16 | 8 | 0 | 8 | 0 |
-| Baja | 38 | 6 | 0 | 31 | 1 |
+| Baja | 39 | 7 | 0 | 31 | 1 |
 
 ## Para la próxima ISO
 
@@ -482,6 +482,18 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** `core/functions.inc.php:2224` escribe `apprecord => *1,caller,Macro,one-touch-record`, y Asterisk 21 y posteriores no tienen `app_macro` (el resto del dialplan ya usa `Gosub`, ver `ext_macro` en `libraries/extensions.class.php:971`).
 - **Reparación:** Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap` y repetir la prueba con un teléfono físico o Linphone para descartar los tonos del softphone.
 - **Estado:** Abierta (media).
+
+#### PBA-011 · baja · Reparada en rama
+
+- **Página:** Config Hardware DAHDi (`display=dahdi`), tabla *Hardware análogo*
+- **Repositorio:** tlania-framework
+- **Pasos:** 1. Abrir Config Hardware DAHDi y pulsar *Deshabilitar*. 2. Mirar la fila *Puertos FXS*.
+- **Observado:** En el tema oscuro la fila sale con fondo lila claro y letras color crema: casi no se lee.
+- **Esperado:** La fila con el rayado del tema, legible en los dos temas.
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04). Fondo calculado `rgb(238, 230, 255)` y texto `rgb(247, 235, 221)`.
+- **Causa:** `mainstyle.css:434` del PBX pinta `.alt_table tr:nth-child(even)` de `#eee6ff`, y el tema `tania3` solo cambiaba las tablas `.table.is-striped`.
+- **Reparación:** Darle a `.alt_table` el rayado del tema en `tania-pbx.css`.
+- **Estado:** Reparada en la rama `fix/ui-pbx-alt-table-stripe` de `tlania-framework` (commit `4341cfb`), con la prueba nueva `tests/theme_tables_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
 
 ### Módulos PBX m-z
 
