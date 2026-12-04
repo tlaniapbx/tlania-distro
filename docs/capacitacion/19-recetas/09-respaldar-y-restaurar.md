@@ -25,4 +25,4 @@ Después de restaurar, revise que lo que cambió desde el respaldo volvió a su 
 
 ---
 
-[← Anterior](08-conectar-un-telefono.md) · [Inicio](../README.md) · [Recetas](00-recetas.md)
+[← Anterior](08-conectar-un-telefono.md) · [Inicio](../README.md) · [Recetas](00-recetas.md) · [Siguiente →](../20-si-algo-falla/00-si-algo-falla.md)

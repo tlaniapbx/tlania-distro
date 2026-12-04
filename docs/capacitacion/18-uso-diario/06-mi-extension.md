@@ -24,4 +24,4 @@ los demás.
 
 ---
 
-[← Anterior](05-llamadas-perdidas.md) · [Inicio](../README.md) · [Uso diario](00-uso-diario.md)
+[← Anterior](05-llamadas-perdidas.md) · [Inicio](../README.md) · [Uso diario](00-uso-diario.md) · [Siguiente →](../19-recetas/00-recetas.md)
