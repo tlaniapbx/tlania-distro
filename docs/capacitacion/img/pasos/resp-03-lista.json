@@ -1,0 +1,35 @@
+{
+ "id": "resp-03-lista",
+ "area": "pasos",
+ "title": "Respaldo en la lista",
+ "image": "pasos/resp-03-lista.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 2,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:not(:has(tr)):has(input[name^='submit_restore']) a[href*='download_file']",
+   "label": "Descargar",
+   "box": [
+    180,
+    465,
+    166,
+    20
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name^='submit_restore']",
+   "label": "Restaurar",
+   "box": [
+    968,
+    447,
+    105,
+    56
+   ]
+  }
+ ]
+}

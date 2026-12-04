@@ -1,0 +1,24 @@
+{
+ "id": "resp-02-completado",
+ "area": "pasos",
+ "title": "Respaldo completado",
+ "image": "pasos/resp-02-completado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "text=Respaldo Completado",
+   "label": "Respaldo completado",
+   "box": [
+    94,
+    279,
+    1161,
+    25
+   ]
+  }
+ ]
+}

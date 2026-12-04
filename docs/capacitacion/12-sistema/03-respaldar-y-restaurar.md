@@ -36,33 +36,75 @@ Pulse **Crear un respaldo...**.
 
 1. **Selecciona todas las opciones.** Marca todos los componentes. Para un respaldo general, conviene dejarlo marcado.
 2. **Ejemplo de componente.** Cada sección (Endpoint, Fax, Correo Electrónico, Asterisk y otras) tiene su casilla «Seleccionar todo en esta sección» y una casilla por componente; aquí, los archivos de configuración de la central.
-3. **Procesar.** Crea el respaldo con lo marcado. Al terminar aparece «Respaldo Completado» y el nombre del archivo, con la forma `tlaniabackup-AAAAMMDDhhmmss-xx.tar`.
+3. **Procesar.** Crea el respaldo con lo marcado.
 4. **Cancelar.** Vuelve a la lista sin crear nada.
 
 > **Nota.** Si pulsa **Procesar** sin marcar nada aparece «Hecho» pero no se crea ningún archivo
 > (falla SIS-006): marque al menos un componente. La lista ofrece además componentes de productos que
 > Tlania no incluye, como SugarCRM o VtigerCRM (falla SIS-007); ignórelos.
 
-### Paso 3. Descargar la copia
+### Paso 3. Marcar todo y procesar
 
-En la lista de respaldos descargue el archivo nuevo y guárdelo **fuera** de la central (otra computadora
-o una memoria). Un respaldo que vive solo en el equipo que falla no sirve.
+![Respaldo: marcar todos los componentes](../img/pasos/resp-01-componentes.png)
+
+1. **Selecciona todas las opciones.** Al marcarla se marcan solas todas las casillas de abajo.
+2. **Procesar.** Crea el respaldo. Espere sin cerrar la página: en la central de prueba tardó menos
+   de un minuto y el archivo pesó unos 40 MB.
+
+### Paso 4. Confirmar que se creó
+
+![Respaldo completado](../img/pasos/resp-02-completado.png)
+
+1. **Respaldo Completado.** El mensaje dice el nombre del archivo nuevo, con la forma
+   `tlaniabackup-AAAAMMDDhhmmss-xx.tar` (en las capturas, la fecha aparece tapada con `#`).
+
+### Paso 5. Descargar la copia
+
+Vuelva a **Sistema › Respaldar/Restaurar**.
+
+![Respaldo en la lista](../img/pasos/resp-03-lista.png)
+
+1. **Nombre del respaldo.** Púlselo para descargar el archivo. Guárdelo **fuera** de la central (otra
+   computadora o una memoria): un respaldo que vive solo en el equipo que falla no sirve.
+2. **Restaurar.** Lo usa solo cuando necesite volver a ese estado (siguiente sección).
 
 ## Restaurar un respaldo
 
 Restaurar reemplaza la configuración actual por la del respaldo: todo lo hecho después de esa fecha
-se pierde.
+se pierde. Antes de restaurar haga un respaldo nuevo del estado actual, y hágalo fuera del horario
+de llamadas. Si el respaldo es de otra versión de Tlania, consulte primero a soporte.
 
-> **Importante.** Restaurar **no se ejecutó en la central de laboratorio**. Antes de restaurar haga un
-> respaldo nuevo del estado actual, y hágalo fuera del horario de llamadas. Si el respaldo es de
-> otra versión de Tlania, consulte primero a soporte.
+### Paso 1. Elegir el respaldo
 
-Para restaurar, use la acción *restaurar* en la fila del respaldo elegido (o suba el archivo con
-**Upload** si está en su computadora) y confirme.
+En la lista, pulse **Restaurar** en la fila del respaldo elegido. Si el archivo está en su
+computadora, súbalo antes con **Upload**.
+
+### Paso 2. Marcar qué restaurar
+
+![Restaurar: marcar todos los componentes](../img/pasos/resp-04-restaurar.png)
+
+1. **Selecciona todas las opciones.** Restaura todo lo que tiene el respaldo. Las casillas que el
+   respaldo no trae aparecen apagadas.
+2. **Procesar.** Empieza la restauración.
+
+### Paso 3. Esperar el resultado
+
+![Restauración en curso](../img/pasos/resp-05-en-curso.png)
+
+1. **Restauración en curso.** La restauración sigue aunque la página tarde. No cierre la página ni
+   pulse **Procesar** otra vez: la página se actualiza sola.
+
+![Restauración completada](../img/pasos/resp-06-restaurado.png)
+
+1. **Proceso de restauración Completado!** La central ya tiene la configuración del respaldo. En la
+   central de prueba tardó un poco más de un minuto. Si aparece «No se pudo restaurar desde el archivo
+   de respaldo», el mensaje trae el detalle: cópielo y envíelo a soporte.
 
 ## Cómo comprobar que funciona
 
-Tras **Procesar** debe aparecer «Respaldo Completado» y el archivo nuevo en la lista con la fecha de hoy.
+En la central de prueba se hizo un respaldo, se borró una ruta saliente y se restauró el respaldo: la
+ruta borrada volvió, y la central siguió en marcha, con las extensiones registradas. Haga usted una
+prueba parecida al instalar la central: un respaldo, un cambio pequeño y una restauración.
 
 ---
 

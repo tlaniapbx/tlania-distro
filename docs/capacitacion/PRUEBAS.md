@@ -46,7 +46,7 @@ salida de la consola.
 | 27 | Panel del operador | T7 | funciona | 2026-12-04 | Llamada 103 → 105 contestada: el panel mostró las dos ocupadas con tiempo y número; también colas, conferencia, estacionamiento y troncales. Textos en inglés (PBX-001, reparada en `fix/ui-control-panel-spanish`) |
 | 28 | Agenda y calendario | T7 | funciona | 2026-12-04 | Contacto externo «Papelería del Centro» y evento «Reunión de ventas» creados y visibles. Calendario en inglés (AGE-001, reparada en `fix/agenda-calendar-spanish`; verificada en la central); recordatorio por llamada no probado |
 | 29 | Servidor de correo: cuentas y correo web | T7 | funciona | 2026-12-04 | Dominio `oficina.example`, cuentas `recepcion@` y `prueba@` creadas y editadas; entrega local por postfix a Cyrus; lectura en el Webmail con adjunto. SMTP remoto y listas no probados (listas no disponibles, COR-001) |
-| 30 | Respaldo y restauración | T11 | pendiente |  |  |
+| 30 | Respaldo y restauración | T11 | funciona | 2026-12-04 | Respaldo con todos los componentes (`tlaniabackup-…-b2.tar`, 39 MB); se borró la ruta `Prueba_PIN` y la restauración con todos los componentes la devolvió (`backupengine --restore-status`: STATE ok); Asterisk, Apache y MariaDB activos después. Avisos inofensivos: `asteriskrealtime.sql not found` y «kept existing file» de los archivos web |
 | 31 | Cortafuegos, Fail2ban y Port Knocking | T11 | pendiente |  |  |
 | 32 | Cambio de parámetros de red | T11 | pendiente |  |  |
 | 33 | Reinicio y apagado desde la interfaz | T11 | pendiente |  |  |
