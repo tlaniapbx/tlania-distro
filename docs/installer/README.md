@@ -41,6 +41,7 @@ todo árbol de trabajo.
 | `iso/packages/installer-alternatives.list` | paquetes que entran en conflicto con `installer-extras.list` (por ejemplo `grub-pc`); cada uno se resuelve por separado con el sistema base |
 | `iso/packages/dahdi.list` | lo que la instalación agrega al producto para DAHDI (`tlania-dahdi`): el `pkgsel/include` del preseed es `tlania` más estos nombres, y la construcción los resuelve dentro del cierre para que nada se descargue durante la instalación |
 | `iso/lists/component-names.conf` | nombres del contrato del primer arranque (archivo de respuestas y sus llaves, marcadores, tabla del firewall, archivos del producto); es el único lugar del que las pruebas los leen |
+| `iso/lists/excluded-tlania.list` | paquetes de Tlania que el repositorio APT publica pero la ISO no lleva en su pool (hoy `tlania-extras`, el paquete de transición que retira Meet, EXT-001); `drop_excluded` de `iso/lib/iso-build.sh` los quita al reunir los paquetes |
 | `iso/preseed/preseed.cfg` | el preseed, empaquetado como `/preseed.cfg` en el initrd adicional `/tlania/preseed.gz` |
 | `iso/preseed/stage2.cfg` | segunda etapa del preseed, cargada desde `/cdrom/tlania/stage2.cfg` una vez montado el medio; ejecuta `early.sh cdrom` |
 | `iso/preseed/early.sh` | `preseed/early_command`: búsqueda del medio de respuestas, instalación del generador de apt-setup, solución provisional del error #1110957 de Debian |

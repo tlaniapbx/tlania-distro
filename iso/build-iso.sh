@@ -231,6 +231,8 @@ do_input() {
         case $n in tlania|tlania-*|tlaniapbx|tlaniapbx-*) ;;
             *) die "$(basename "$f") is not a Tlania package (third origin in --repo)" ;; esac
     done
+    # lo que el repositorio APT publica pero la ISO no lleva (el paquete de transición que retira Meet, EXT-001)
+    drop_excluded "$W/tlania-in" "$here/lists/excluded-tlania.list"
     note "Tlania packages: $(find "$W/tlania-in" -name '*.deb' | wc -l)"
 }
 

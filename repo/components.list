@@ -1,6 +1,8 @@
 # Los 22 repositorios de código cuyos paquetes forman una versión de Tlania (github.com/tlaniapbx/<name>).
 # Lo lee .github/workflows/release.yml (debe existir un nombre de etiqueta en cada uno de ellos) y
 # iso/sources-list.sh (nombre del paquete fuente = nombre del repositorio en minúsculas, "_" -> "-").
+# tlania-extras sigue aquí (el repositorio APT publica el paquete de transición que retira Meet, EXT-001), pero la
+# ISO no lo lleva: iso/lists/excluded-tlania.list.
 tlania-framework
 tlania-firstboot
 tlania-config_helpers

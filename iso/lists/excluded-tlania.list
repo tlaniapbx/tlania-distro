@@ -1,0 +1,9 @@
+# Paquetes binarios de Tlania que el repositorio APT publica pero la ISO no lleva: el paso input de
+# iso/build-iso.sh los borra de los paquetes recopilados de --repo (drop_excluded, iso/lib/iso-build.sh),
+# así que no entran al pool de Tlania del medio, ni a packages.tsv, ni a SOURCES.md, ni al SBOM.
+# Un nombre por línea; "#" inicia un comentario. Prueba: iso/tests/excluded_test.sh.
+#
+# tlania-extras: paquete de transición sin módulos; al actualizar retira Tlania Meet (falla EXT-001) de las
+# centrales que lo tenían. Sigue en repo/components.list para esas centrales; una instalación nueva no lo
+# necesita y el metapaquete tlania ya no depende de él.
+tlania-extras
