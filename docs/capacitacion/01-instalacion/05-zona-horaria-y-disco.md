@@ -24,8 +24,8 @@ la respuesta marcada de inicio es **No**, para evitar accidentes. Para seguir ha
 
 ## Paso 15. Si el disco ya tenía datos
 
-Esta pantalla y la siguiente solo aparecen si el disco ya tenía una instalación anterior (por
-ejemplo, si reinstala Tlania).
+Esta pantalla solo aparece si el disco ya tenía una instalación anterior (por ejemplo, si
+reinstala Tlania). Si no aparece, siga con el paso 16, que sale siempre.
 
 ![Borrar los volúmenes lógicos anteriores](../img/instalacion/15-disco-borrar-lvm-anterior.png)
 
