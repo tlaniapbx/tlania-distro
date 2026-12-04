@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-# Tlania PBX
-# Open Source IP Telephony and Unified Communications
-# https://github.com/tlaniapbx
-# Based on Issabel 5
-#
 # Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
-#
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -53,10 +38,14 @@ def fail(msg):
 def sidecar_count(img: Path):
     own = img.with_suffix(".json")
     if own.is_file():
-        data = json.loads(own.read_text(encoding="utf-8"))
-        if isinstance(data.get("boxes"), list):
+        try:
+            data = json.loads(own.read_text(encoding="utf-8"))
+        except ValueError:
+            fail(f"{own}: sidecar is not valid JSON")
+            return None
+        if isinstance(data, dict) and isinstance(data.get("boxes"), list):
             return len(data["boxes"])
-    for js in img.parent.glob("*.json"):
+    for js in sorted(img.parent.glob("*.json")):
         try:
             data = json.loads(js.read_text(encoding="utf-8"))
         except ValueError:
@@ -90,6 +79,8 @@ def list_after(lines, i):
 
 
 parts = sorted(d for d in GUIDE.iterdir() if d.is_dir() and re.match(r"\d\d-", d.name))
+if not parts or not (GUIDE / "README.md").is_file():
+    fail(f"{GUIDE}: no NN-part/ folders or no README.md; is this the guide directory?")
 all_pages = []
 for part in parts:
     pages = sorted(part.glob("*.md"))
@@ -97,7 +88,11 @@ for part in parts:
     if len(idx) != 1:
         fail(f"{part.name}: needs exactly one 00-*.md index, found {len(idx)}")
         continue
-    listed = re.findall(r"\]\(([^)]+\.md)\)", idx[0].read_text(encoding="utf-8").split("## En esta parte", 1)[-1].split("\n---", 1)[0])
+    index_text = idx[0].read_text(encoding="utf-8")
+    if "## En esta parte" not in index_text:
+        fail(f"{idx[0].relative_to(GUIDE)}: missing '## En esta parte'")
+        index_text = "## En esta parte"
+    listed = re.findall(r"\]\(([^)]+\.md)\)", index_text.split("## En esta parte", 1)[1].split("\n---", 1)[0])
     expected = [p.name for p in pages if p != idx[0]]
     if listed != expected:
         fail(f"{idx[0].relative_to(GUIDE)}: 'En esta parte' lists {listed}, folder has {expected}")
@@ -105,10 +100,16 @@ for part in parts:
         fail(f"{part.name}/README.md: parts use 00-*.md, the PDF skips README.md")
     all_pages += [idx[0]] + [p for p in pages if p != idx[0]]
 
-readme_links = [GUIDE / m for m in LINK_RE.findall((GUIDE / "README.md").read_text(encoding="utf-8").split("## Contenido", 1)[-1])]
-if [p.resolve() for p in readme_links] != [p.resolve() for p in all_pages]:
-    missing = sorted(str(p.relative_to(GUIDE)) for p in set(all_pages) - set(readme_links))
-    fail(f"README.md 'Contenido' must link every page once, in folder order (missing: {missing[:5]})")
+readme = (GUIDE / "README.md").read_text(encoding="utf-8") if (GUIDE / "README.md").is_file() else ""
+if "## Contenido" not in readme:
+    fail("README.md: missing '## Contenido'")
+readme_links = [(GUIDE / m).resolve() for m in LINK_RE.findall(readme.split("## Contenido", 1)[-1])]
+want = [p.resolve() for p in all_pages]
+if readme_links != want:
+    missing = sorted(str(p.relative_to(GUIDE.resolve())) for p in set(want) - set(readme_links))
+    extra = sorted(str(p) for p in set(readme_links) - set(want))
+    fail(f"README.md 'Contenido' must link every page once, in folder order "
+         f"(missing: {missing[:5]}, not a page: {extra[:5]}, same set but other order: {not missing and not extra})")
 
 for page in all_pages:
     rel = page.relative_to(GUIDE)
