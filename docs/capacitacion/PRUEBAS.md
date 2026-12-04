@@ -39,7 +39,7 @@ salida de la consola.
 | 20 | Reporte de llamadas (CDR) | T10 | pendiente |  |  |
 | 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | funciona | 2026-12-04 | No molestar `*78`/`*79` y desvío `*72300`/`*73` en la 104. Captura dirigida: la 103 llamó a la 105 y la 104 contestó con `**105` (CDR: contestada por `PJSIP/104`). Estacionamiento: la 104 marcó `##70` (posición 71) y la 105 la recogió marcando `71`. Con un tercer teléfono baresip (105) |
 | 22 | Transferencia de llamadas | T10 | funciona | 2026-12-04 | Transferencia ciega: en una llamada 103 → 104, la 104 marcó `##300` y la 103 pasó al buzón 300 (`Started DTMF blind transfer`) |
-| 23 | Lista de bloqueo | T10 | pendiente |  |  |
+| 23 | Lista de bloqueo | T10 | funciona | 2026-12-04 | Se agregó `5551234` desde la página. Una llamada entrante simulada con ese número oyó `ss-noservice` y colgó; una del `5559999` llegó al aviso de fuera de horario. Contexto de prueba temporal, ya quitado |
 | 24 | Conjunto de PIN para llamadas salientes | T10 | pendiente |  |  |
 | 25 | Sígueme (follow me) | T10 | funciona | 2026-12-04 | Lista de la 104: `104` y `105`, `ringallv2`, 20 s. La 103 llamó a la 104: sonaron la 104 y la 105 y contestó la 105. El número externo con `#` no se probó |
 | 26 | Eco de la línea analógica y ajuste (`fxotune`) | T9 | pendiente |  |  |
@@ -54,7 +54,6 @@ salida de la consola.
 | 35 | Nombre de ruta saliente con espacios | T9 | falla | 2026-12-03 | «El nombre de la ruta no es válido»: solo `[a-zA-Z0-9_-]` (`core/page.routing.php:841`); la guía usa `Celulares_y_nacionales` |
 | 36 | Zona de tonos de la línea analógica | T9 | falla | 2026-12-03 | `system.conf` trae `loadzone = us`; en el laboratorio se cambió a `mx` y se aplicó con `dahdi_cfg`. Falla PBA-007: falta decidir el valor por omisión |
 | 37 | Idioma de Texto a Voz en un anuncio nuevo | T6 | falla | 2026-12-03 | Proponía `en-US`. Falla PBA-009, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
-| 38 | Lista de bloqueo | T10 | funciona | 2026-12-04 | Se agregó `5551234` desde la página. Una llamada entrante simulada con ese número oyó `ss-noservice` y colgó; una del `5559999` llegó al aviso de fuera de horario. Contexto de prueba temporal, ya quitado |
 
 ## 2. Páginas del menú
 
