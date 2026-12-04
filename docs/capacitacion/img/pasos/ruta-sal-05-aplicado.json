@@ -1,0 +1,24 @@
+{
+ "id": "ruta-sal-05-aplicado",
+ "area": "pasos",
+ "title": "Ruta aplicada",
+ "image": "pasos/ruta-sal-05-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Celulares')",
+   "label": "Celulares_y_nacionales",
+   "box": [
+    991,
+    464,
+    267,
+    36
+   ]
+  }
+ ]
+}

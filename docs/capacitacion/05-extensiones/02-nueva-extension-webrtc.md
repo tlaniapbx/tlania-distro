@@ -13,10 +13,36 @@ WebRTC y pulse **Enviar**.
 
 ## Paso a paso: crear la extensión 102 para trabajo en casa
 
-1. Entre a Extensiones, elija el tipo WebRTC y pulse **Enviar**.
-2. Escriba `102` en **Extensión del usuario** y el nombre de la persona en **Nombre para mostrar**.
-3. Si lo necesita, habilite el buzón de voz como en la extensión PJSIP.
-4. Pulse **Enviar** y luego **Aplicar cambios**.
+Entre a **PBX › Configuración PBX › Aplicaciones › Extensiones**.
+
+### Paso 1. Elija el tipo WebRTC
+
+![Elegir el dispositivo WebRTC](../img/pasos/ext-102-01-tipo.png)
+
+1. **Dispositivo.** Abra la lista y elija **Dispositivo WebRTC PJSIP**.
+2. **Enviar.** Abre el formulario de la extensión.
+
+### Paso 2. Número y nombre
+
+![Número y nombre de la extensión 102](../img/pasos/ext-102-02-numero-y-nombre.png)
+
+1. **Extensión del usuario.** Escriba `102`.
+2. **Nombre para mostrar.** Escriba `Trabajo en casa` (o el nombre de la persona).
+
+### Paso 3. Buzón de voz
+
+![Buzón de voz de la extensión 102](../img/pasos/ext-102-03-buzon.png)
+
+1. **Estado.** Cámbielo a **Habilitado**.
+2. **Contraseña del buzón de voz.** Escriba una clave numérica difícil de adivinar.
+
+### Paso 4. Enviar y aplicar
+
+Pulse **Enviar** (abajo a la derecha) y después **Aplicar Cambios**, como en la extensión PJSIP.
+
+![Extensión 102 creada](../img/pasos/ext-102-05-aplicado.png)
+
+1. **102: Trabajo en casa.** La extensión ya está en la lista y la central la usa.
 
 ## Las opciones de la pantalla
 

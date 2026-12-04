@@ -1,0 +1,35 @@
+{
+ "id": "troncal-01-nombre",
+ "area": "pasos",
+ "title": "Nombre de la troncal",
+ "image": "pasos/troncal-01-nombre.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(input[name=trunk_name])",
+   "label": "Nombre de la línea troncal",
+   "box": [
+    104,
+    500,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(input[name=outcid])",
+   "label": "CallerID saliente",
+   "box": [
+    104,
+    548,
+    1008,
+    56
+   ]
+  }
+ ]
+}

@@ -13,11 +13,38 @@ sin teléfono (virtual) y pulse **Enviar**.
 
 ## Paso a paso: crear un buzón general «Informes»
 
-1. Entre a Extensiones, elija el tipo virtual y pulse **Enviar**.
-2. Escriba `300` en **Extensión del usuario** y `Informes` en **Nombre para mostrar**.
-3. En **Buzón de voz**, ponga **Estado** en **Habilitado**, escriba una contraseña y la dirección de
-   correo que recibirá los mensajes.
-4. Pulse **Enviar** y luego **Aplicar cambios**.
+Entre a **PBX › Configuración PBX › Aplicaciones › Extensiones**.
+
+### Paso 1. Elija el tipo virtual
+
+![Elegir una extensión virtual](../img/pasos/ext-300-01-tipo.png)
+
+1. **Dispositivo.** Abra la lista y elija **Ninguno (extensión virtual)**: no tendrá teléfono.
+2. **Enviar.** Abre el formulario.
+
+### Paso 2. Número y nombre
+
+![Número y nombre de la extensión 300](../img/pasos/ext-300-02-numero-y-nombre.png)
+
+1. **Extensión del usuario.** Escriba `300`.
+2. **Nombre para mostrar.** Escriba `Informes`.
+
+### Paso 3. Buzón de voz
+
+![Buzón de voz de la extensión 300](../img/pasos/ext-300-03-buzon.png)
+
+1. **Estado.** Cámbielo a **Habilitado**.
+2. **Contraseña del buzón de voz.** Escriba una clave numérica. Escriba también, más abajo, la
+   **Dirección de email** que recibirá los mensajes.
+
+### Paso 4. Enviar y aplicar
+
+Pulse **Enviar** y después **Aplicar Cambios**.
+
+![Extensión 300 creada](../img/pasos/ext-300-05-aplicado.png)
+
+1. **300: Informes.** La extensión virtual ya está en la lista. No lleva la etiqueta `pjsip` porque
+   no tiene teléfono.
 
 ## Las opciones de la pantalla
 

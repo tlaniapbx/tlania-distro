@@ -1,0 +1,46 @@
+{
+ "id": "ruta-sal-02-patron",
+ "area": "pasos",
+ "title": "Patrón de marcación",
+ "image": "pasos/ruta-sal-02-patron.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#prepend_digit_0",
+   "label": "anteponer",
+   "box": [
+    126,
+    808,
+    108,
+    36
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#pattern_prefix_0",
+   "label": "prefijo",
+   "box": [
+    251,
+    808,
+    88,
+    36
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#pattern_pass_0",
+   "label": "patrón de coincidencia",
+   "box": [
+    351,
+    808,
+    228,
+    36
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "id": "ext-300-05-aplicado",
+ "area": "pasos",
+ "title": "ext-300-05-aplicado",
+ "image": "pasos/ext-300-05-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('300')",
+   "label": "Extensión 300",
+   "box": [
+    991,
+    306,
+    267,
+    40
+   ]
+  }
+ ]
+}

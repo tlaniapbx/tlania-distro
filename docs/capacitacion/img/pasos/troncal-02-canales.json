@@ -1,0 +1,35 @@
+{
+ "id": "troncal-02-canales",
+ "area": "pasos",
+ "title": "Líneas DAHDI",
+ "image": "pasos/troncal-02-canales.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(#dahdi_trunks)",
+   "label": "Líneas DAHDI",
+   "box": [
+    104,
+    668,
+    1008,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    721,
+    73,
+    38
+   ]
+  }
+ ]
+}

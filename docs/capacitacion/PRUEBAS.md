@@ -22,11 +22,11 @@ salida de la consola.
 | 3 | Aviso de certificado y entrada a la interfaz web | T4 | funciona | 2026-12-03 | `img/web/00-aviso-certificado.png`, `01-inicio-sesion.png` |
 | 4 | Cambiar la clave de admin desde el menú del usuario | T4 | falla | 2026-12-03 | El botón «Actualizar» queda escondido; con clave incorrecta avisa bien (`03-interfaz-web/04-salir.md`) |
 | 5 | Cerrar sesión y volver con «Atrás» | T4 | funciona | 2026-12-03 | Pide otra vez el inicio de sesión |
-| 6 | Extensión PJSIP registrada en un teléfono de software | T6, T8 | pendiente |  |  |
+| 6 | Extensión PJSIP registrada en un teléfono de software | T6, T8 | funciona | 2026-12-03 | 103 y 104 registradas con baresip (`pjsip show contacts`: Avail); pasos en `img/pasos/ext-101-*` |
 | 7 | Extensión WebRTC: hablar desde el navegador | T6, T8 | pendiente |  |  |
-| 8 | Llamada interna entre dos extensiones | T8, T10 | pendiente |  |  |
-| 9 | Troncal DAHDi de la línea analógica (puerto FXO) | T9 | pendiente |  |  |
-| 10 | Llamada saliente por la línea analógica (solo al número de prueba) | T10 | pendiente |  |  |
+| 8 | Llamada interna entre dos extensiones | T8, T10 | funciona | 2026-12-03 | CDR 103 → 104 ANSWERED 14 s; la 104 recibió 13,9 s de audio |
+| 9 | Troncal DAHDi de la línea analógica (puerto FXO) | T9 | funciona | 2026-12-03 | Troncal `g0`: salta los puertos 1, 2 y 4 (sin línea, Red Alarm) y usa el 3; `img/pasos/troncal-*` |
+| 10 | Llamada saliente por la línea analógica (solo al número de prueba) | T10 | funciona | 2026-12-03 | CDR 103 → número de prueba por `DAHDI/3-1`, 21 s; la línea no avisa la contestación (marca ANSWERED al marcar). Falta que el usuario confirme que su teléfono sonó |
 | 11 | Llamada entrante por la línea analógica (sesión con una persona) | T10 | pendiente |  |  |
 | 12 | Ruta de entrada al IVR «Menú principal» | T10 | pendiente |  |  |
 | 13 | Condición horaria «Horario de oficina» | T10 | pendiente |  |  |
@@ -50,6 +50,8 @@ salida de la consola.
 | 31 | Cortafuegos, Fail2ban y Port Knocking | T11 | pendiente |  |  |
 | 32 | Cambio de parámetros de red | T11 | pendiente |  |  |
 | 33 | Reinicio y apagado desde la interfaz | T11 | pendiente |  |  |
+| 34 | Extensión analógica (puerto FXS) | T6 | no disponible |  | La tarjeta del laboratorio (TDM410P) tiene 4 puertos FXO y ninguno FXS |
+| 35 | Nombre de ruta saliente con espacios | T9 | falla | 2026-12-03 | «El nombre de la ruta no es válido»: solo `[a-zA-Z0-9_-]` (`core/page.routing.php:841`); la guía usa `Celulares_y_nacionales` |
 
 ## 2. Páginas del menú
 

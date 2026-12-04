@@ -10,7 +10,7 @@ proveedor de Internet, que es más barato.
 
 **Dónde está.** PBX › Configuración PBX › Conectividad › Rutas salientes.
 
-El paso a paso para crear la ruta «Celulares y nacionales» está en la sección «Troncal DAHDI
+El paso a paso para crear la ruta «Celulares_y_nacionales» está en la sección «Troncal DAHDI
 (línea analógica)».
 
 > **Importante.** Las rutas se revisan en orden, de arriba hacia abajo. La primera cuyo patrón
@@ -21,7 +21,7 @@ El paso a paso para crear la ruta «Celulares y nacionales» está en la secció
 
 ![Rutas salientes, parte 1](../img/pbx/routing-01.png)
 
-1. **Nombre de Ruta.** Describe qué llamadas permite la ruta, por ejemplo «Celulares y nacionales»
+1. **Nombre de Ruta.** Describe qué llamadas permite la ruta, por ejemplo «Celulares_y_nacionales»
    o «Internacional».
 2. **Identificador CID de Ruta.** CallerID opcional para las llamadas de esta ruta. Si se llena,
    reemplaza a los demás, salvo el de emergencia, el que la troncal obliga a usar y el de llamadas

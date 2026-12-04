@@ -1,0 +1,24 @@
+{
+ "id": "ext-102-05-aplicado",
+ "area": "pasos",
+ "title": "ext-102-05-aplicado",
+ "image": "pasos/ext-102-05-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('102')",
+   "label": "Extensión 102",
+   "box": [
+    991,
+    182,
+    267,
+    37
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "id": "ext-102-01-tipo",
+ "area": "pasos",
+ "title": "ext-102-01-tipo",
+ "image": "pasos/ext-102-01-tipo.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#tech_hardware_chosen",
+   "label": "Dispositivo",
+   "box": [
+    612,
+    548,
+    492,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    720,
+    73,
+    38
+   ]
+  }
+ ]
+}

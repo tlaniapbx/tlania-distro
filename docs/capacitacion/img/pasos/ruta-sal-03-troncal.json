@@ -1,0 +1,35 @@
+{
+ "id": "ruta-sal-03-troncal",
+ "area": "pasos",
+ "title": "Troncal de la ruta",
+ "image": "pasos/ruta-sal-03-troncal.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#trunkpri0_chosen",
+   "label": "Secuencia de troncal",
+   "box": [
+    136,
+    586,
+    162,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    716,
+    73,
+    38
+   ]
+  }
+ ]
+}
