@@ -1,0 +1,35 @@
+{
+ "id": "moh-02-archivo",
+ "area": "pasos",
+ "title": "Música en espera: elegir el audio",
+ "image": "pasos/moh-02-archivo.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#mohfile >> xpath=..",
+   "label": "Archivo",
+   "box": [
+    112,
+    566,
+    914,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[type=button].is-info",
+   "label": "Enviar",
+   "box": [
+    1018,
+    566,
+    86,
+    48
+   ]
+  }
+ ]
+}

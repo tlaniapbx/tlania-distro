@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **69** fallas (25 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
+Total: **70** fallas (26 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -23,17 +23,17 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 3 | 1 | 0 | 2 | 0 |
 | Módulos PBX a-l | 13 | 9 | 1 | 3 | 0 |
-| Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
+| Módulos PBX m-z | 8 | 1 | 0 | 7 | 0 |
 | Reportes | 9 | 3 | 0 | 6 | 0 |
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 11 | 3 | 0 | 7 | 1 |
-| **Total** | **69** | **25** | **1** | **42** | **1** |
+| **Total** | **70** | **26** | **1** | **42** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
-| Media | 20 | 12 | 0 | 8 | 0 |
+| Media | 21 | 13 | 0 | 8 | 0 |
 | Baja | 43 | 10 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
@@ -641,6 +641,18 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** `core/page.trunks.php:2027` y `:2040`: `warnInvalid(theForm.channelid, msgInvalidTrunkName)` también para PJSIP.
 - **Reparación:** Copiar el nombre al campo interno o mejorar el mensaje.
 - **Estado:** abierta
+
+#### PBZ-008 · media · Reparada en rama
+
+- **Página:** `display=music&extdisplay=<categoría>`
+- **Repositorio:** tlania-framework
+- **Pasos:** 1. Abrir PBX › Configuración PBX › Configuración › Música en espera. 2. Elegir una categoría. 3. Mirar el selector «Enviar archivo WAV o MP3».
+- **Observado:** El botón «Escoja un archivo...» sale con fondo casi blanco y el texto crema del tema: no se lee, y no se entiende cómo elegir el audio.
+- **Esperado:** Botón con el fondo y el texto del tema.
+- **Evidencia:** `img/pasos/moh-02-archivo.png` (con la corrección)
+- **Causa:** El tema `tania3` no pinta el `.file-cta` de Bulma, que conserva su fondo `#f5f5f5`.
+- **Reparación:** Pintar `.file-cta` y `.file-name` con los colores del tema en `tania-pbx.css`.
+- **Estado:** corregida en rama `fix/ui-pbx-file-input` de tlania-framework (44996db), con prueba en `tests/theme_file_input_test.sh`. Verificado en la central
 
 ### Reportes
 

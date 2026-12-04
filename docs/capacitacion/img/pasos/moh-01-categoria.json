@@ -1,0 +1,35 @@
+{
+ "id": "moh-01-categoria",
+ "area": "pasos",
+ "title": "Música en espera: nombre de la categoría",
+ "image": "pasos/moh-01-categoria.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=extdisplay]",
+   "label": "Nombre",
+   "box": [
+    612,
+    466,
+    492,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1024,
+    720,
+    73,
+    38
+   ]
+  }
+ ]
+}

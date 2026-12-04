@@ -1,0 +1,24 @@
+{
+ "id": "moh-03-subido",
+ "area": "pasos",
+ "title": "Música en espera: audio en la categoría",
+ "image": "pasos/moh-03-subido.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "text=wav_promocion-tono.wav",
+   "label": "Archivo",
+   "box": [
+    112,
+    723,
+    500,
+    46
+   ]
+  }
+ ]
+}
