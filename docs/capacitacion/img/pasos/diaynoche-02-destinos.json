@@ -1,0 +1,68 @@
+{
+ "id": "diaynoche-02-destinos",
+ "area": "pasos",
+ "title": "Día/noche: destinos",
+ "image": "pasos/diaynoche-02-destinos.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#goto0_chosen",
+   "label": "Flujo normal",
+   "box": [
+    620,
+    429,
+    476,
+    42
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#timeconditions_8ff1288e04bd9df7dc26b0361253ae0c0_chosen",
+   "label": "Abierto o cerrado",
+   "box": [
+    620,
+    463,
+    476,
+    42
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#goto1_chosen",
+   "label": "Flujo anulado",
+   "box": [
+    620,
+    573,
+    476,
+    42
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "#announcement_3781419dee1e743238ceaf1192df35df1_chosen",
+   "label": "Aviso cerrado",
+   "box": [
+    620,
+    607,
+    476,
+    42
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    678,
+    73,
+    38
+   ]
+  }
+ ]
+}

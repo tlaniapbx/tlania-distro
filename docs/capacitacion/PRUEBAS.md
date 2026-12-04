@@ -55,6 +55,7 @@ salida de la consola.
 | 36 | Zona de tonos de la línea analógica | T9 | falla | 2026-12-03 | `system.conf` trae `loadzone = us`; en el laboratorio se cambió a `mx` y se aplicó con `dahdi_cfg`. Falla PBA-007: falta decidir el valor por omisión |
 | 37 | Idioma de Texto a Voz en un anuncio nuevo | T6 | falla | 2026-12-03 | Proponía `en-US`. Falla PBA-009, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
 | 38 | Categoría propia de música en espera con un audio subido | T6 | funciona | 2026-12-04 | Categoría `promociones` con `promocion-tono.wav` (440, 523 y 659 Hz); llamada a la 103 con esa música: el teléfono recibió los tres tonos en orden. Falla PBZ-008 (botón del archivo ilegible), corregida en rama; `img/pasos/moh-*` |
+| 39 | Interruptor día/noche «Cierre manual» con `*280` | T6 | funciona | 2026-12-04 | `*280` desde la 105 cambió DAY → NIGHT y de regreso; registro de Asterisk: en DAY la llamada a `app-daynight` pasó por `timeconditions`, en NIGHT fue directo a `app-announcement-1`. Falla PBA-014 («encencido»), corregida en rama; `img/pasos/diaynoche-*` |
 
 ## 2. Páginas del menú
 

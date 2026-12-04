@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **70** fallas (26 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
+Total: **71** fallas (27 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -22,19 +22,19 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 3 | 1 | 0 | 2 | 0 |
-| Módulos PBX a-l | 13 | 9 | 1 | 3 | 0 |
+| Módulos PBX a-l | 14 | 10 | 1 | 3 | 0 |
 | Módulos PBX m-z | 8 | 1 | 0 | 7 | 0 |
 | Reportes | 9 | 3 | 0 | 6 | 0 |
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 11 | 3 | 0 | 7 | 1 |
-| **Total** | **70** | **26** | **1** | **42** | **1** |
+| **Total** | **71** | **27** | **1** | **42** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 6 | 3 | 1 | 2 | 0 |
 | Media | 21 | 13 | 0 | 8 | 0 |
-| Baja | 43 | 10 | 0 | 32 | 1 |
+| Baja | 44 | 11 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
 
@@ -555,6 +555,18 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** Nueve catálogos `es_ES` traducen `yes`/`Yes` como `si`/`Si`.
 - **Reparación:** Corregir esas traducciones.
 - **Estado:** Reparada en la rama `fix/pbx-es-yes-accent` de `tlaniaPBX` (commits `ba31a48c` y `17b8016f`), con la prueba nueva `tests/es_yes_accent_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio con `amp.po` compilado.
+
+#### PBA-014 · baja · Reparada en rama
+
+- **Página:** Control de flujo de llamadas (`display=daynight`)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Abrir Aplicaciones › Control de flujo de llamadas. 2. Desplegar **Modo actual**.
+- **Observado:** La segunda opción dice «Anulado (Rojo/BLF encencido)».
+- **Esperado:** «Anulado (Rojo/BLF encendido)».
+- **Evidencia:** `img/pasos/diaynoche-04-anulado.png` (con la corrección)
+- **Causa:** Errata en `daynight/i18n/es_ES/LC_MESSAGES/daynight.po`.
+- **Reparación:** Corregir la traducción.
+- **Estado:** **reparado en rama** `fix/pbx-daynight-typo` (tlaniaPBX, 24599e17), con prueba en `tests/daynight_spanish_test.php`. Verificado en la central
 
 ### Módulos PBX m-z
 

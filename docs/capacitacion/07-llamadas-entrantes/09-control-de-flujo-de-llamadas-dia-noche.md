@@ -13,12 +13,55 @@ vuelve a la normalidad.
 
 ## Paso a paso: interruptor de «cerrado por imprevisto»
 
-1. Pulse **Añadir**. Deje el **Indice de Control de Flujo de Llamada** que propone.
-2. En **Descripción** escriba «Cierre manual».
-3. En **Flujo Normal (Verde/BLF apagado)** elija la condición horaria de siempre.
-4. En **Flujo Anulado (Rojo/BLF encendido)** elija el aviso de cerrado.
-5. Pulse **Enviar** y **Aplicar cambios**.
-6. En la ruta entrante, ponga este control como destino (en lugar de la condición horaria).
+En el ejemplo, el flujo normal es la condición horaria «Abierto o cerrado» y el anulado es el anuncio
+«Aviso cerrado» (los dos se crearon en las páginas anteriores).
+
+**Paso 1.** Pulse **Añadir** y escriba el nombre.
+
+![Índice y descripción](../img/pasos/diaynoche-01-nombre.png)
+
+1. **Índice.** Deje el número que propone (aquí `0`). Define el código que se marca: el índice 0 usa `*280`, el 1 usa `*281`, y así.
+2. **Descripción.** Escriba «Cierre manual».
+3. **Modo actual.** Deje **Normal (Verde/BLF apagado)**.
+
+**Paso 2.** Baje y elija los dos destinos.
+
+![Destinos del interruptor](../img/pasos/diaynoche-02-destinos.png)
+
+1. **Flujo Normal.** Elija **Condiciones horarias**.
+2. Después elija la condición de siempre, «Abierto o cerrado».
+3. **Flujo Anulado.** Elija **Anuncios**.
+4. Después elija «Aviso cerrado».
+5. **Enviar.** Guarda el interruptor.
+
+**Paso 3.** Pulse **Aplicar Cambios** en la barra superior.
+
+![Interruptor creado](../img/pasos/diaynoche-03-creado.png)
+
+1. **\*280: Cierre manual.** El interruptor aparece en la lista de la derecha con su código.
+
+**Paso 4.** En la ruta entrante, ponga este control como destino (**Control de flujo de llamadas** ›
+«Cierre manual») en lugar de la condición horaria, y pulse **Enviar** y **Aplicar Cambios**.
+
+## Cómo se usa
+
+Desde cualquier extensión marque **\*280**. Una voz confirma el cambio y cuelga. Marque de nuevo
+**\*280** para regresar al modo normal.
+
+![Modo anulado](../img/pasos/diaynoche-04-anulado.png)
+
+1. **Código.** La pantalla recuerda qué código cambia el interruptor.
+2. **Modo actual.** Después de marcar `*280` dice **Anulado (Rojo/BLF encendido)**: las llamadas van al aviso de cerrado.
+
+> **Nota.** En la versión 0.1.0-alpha.4 la opción dice «encencido», con una errata (falla PBA-014,
+> corregida pero todavía no incluida en la ISO).
+
+## Cómo comprobar que funciona
+
+Marque `*280` y abra la pantalla: **Modo actual** debe decir «Anulado». Llame desde fuera: debe oír el
+aviso de cerrado aunque sea horario de oficina. Marque `*280` otra vez y repita: la llamada vuelve a
+seguir el horario. En el laboratorio, con el modo normal la llamada pasó por la condición horaria, y
+con el modo anulado fue directo al aviso.
 
 ## Las opciones de la pantalla
 
