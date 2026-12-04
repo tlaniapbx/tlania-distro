@@ -12,13 +12,14 @@ veces) y el idioma de la central.
 > máquina virtual), no en el navegador. Hay que estar frente al equipo para responderlas.
 
 Los diálogos de este paso todavía están en inglés. En cada imagen, el **recuadro 1** marca la
-ventana de la pregunta.
+ventana de la pregunta, el **recuadro 2** lo que usted escribe o elige y el **recuadro 3** el botón.
 
 ## En esta parte
 
 1. [Instalación de la central](01-instalacion-de-la-central.md)
 2. [Contraseñas](02-contrasenas.md)
 3. [Idioma de la central](03-idioma.md)
+4. [Si algo falla en el primer arranque](04-si-algo-falla.md)
 
 ## Resumen
 

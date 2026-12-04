@@ -50,16 +50,18 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 
 - [Antes de empezar la instalación](01-instalacion/01-antes-de-empezar.md)
 - [Idioma, ubicación y teclado](01-instalacion/02-idioma-ubicacion-teclado.md)
-- [Nombre del equipo y dominio](01-instalacion/03-nombre-y-dominio.md)
+- [Red, nombre y dominio](01-instalacion/03-red-nombre-y-dominio.md)
 - [Contraseñas y usuario](01-instalacion/04-contrasenas-y-usuario.md)
 - [Zona horaria y disco](01-instalacion/05-zona-horaria-y-disco.md)
 - [Copia de los programas y fin](01-instalacion/06-copia-y-fin.md)
+- [Si algo falla en la instalación](01-instalacion/07-si-algo-falla.md)
 
 ### 2. [Primer arranque](02-primer-arranque/00-primer-arranque.md)
 
 - [Instalación de la central](02-primer-arranque/01-instalacion-de-la-central.md)
 - [Contraseñas](02-primer-arranque/02-contrasenas.md)
 - [Idioma de la central](02-primer-arranque/03-idioma.md)
+- [Si algo falla en el primer arranque](02-primer-arranque/04-si-algo-falla.md)
 
 ### 3. [Primer acceso a la interfaz web](03-interfaz-web/00-interfaz-web.md)
 
