@@ -30,4 +30,4 @@ y cómo se guardan los certificados.
 
 ---
 
-[← Anterior](../12-sistema/00-sistema.md) · [Inicio](../README.md) · [Seguridad](00-seguridad.md) · [Siguiente →](01-auditoria-y-claves-debiles.md)
+[← Anterior](../12-sistema/08-apagar.md) · [Inicio](../README.md) · [Seguridad](00-seguridad.md) · [Siguiente →](01-auditoria-y-claves-debiles.md)

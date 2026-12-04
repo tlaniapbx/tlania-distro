@@ -33,4 +33,4 @@ con su dirección completa y su contraseña.
 
 ---
 
-[← Anterior](../13-seguridad/00-seguridad.md) · [Inicio](../README.md) · [Correo electrónico](00-correo.md) · [Siguiente →](01-dominio-y-cuentas.md)
+[← Anterior](../13-seguridad/07-fail2ban.md) · [Inicio](../README.md) · [Correo electrónico](00-correo.md) · [Siguiente →](01-dominio-y-cuentas.md)

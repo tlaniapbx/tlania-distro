@@ -25,4 +25,4 @@ guarda ahí pertenece a su usuario: otra persona que entre con su cuenta verá s
 
 ---
 
-[← Anterior](../14-correo/00-correo.md) · [Inicio](../README.md) · [Agenda](00-agenda.md) · [Siguiente →](01-calendario.md)
+[← Anterior](../14-correo/06-listas-y-estadisticas.md) · [Inicio](../README.md) · [Agenda](00-agenda.md) · [Siguiente →](01-calendario.md)

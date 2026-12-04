@@ -34,4 +34,4 @@ dejan la central sin red o apagada.
 
 ---
 
-[← Anterior](../11-ajustes-avanzados/00-ajustes-avanzados.md) · [Inicio](../README.md) · [Sistema](00-sistema.md) · [Siguiente →](01-dashboard-y-applets.md)
+[← Anterior](../11-ajustes-avanzados/14-administracion-de-modulos.md) · [Inicio](../README.md) · [Sistema](00-sistema.md) · [Siguiente →](01-dashboard-y-applets.md)
