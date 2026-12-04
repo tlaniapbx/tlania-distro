@@ -1,0 +1,46 @@
+{
+ "id": "linphone-04-marcar",
+ "area": "pasos",
+ "title": "Linphone: marcar una extensión",
+ "image": "pasos/linphone-04-marcar.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xy:105",
+   "label": "Cuenta activa",
+   "box": [
+    101,
+    28,
+    188,
+    53
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "xy:327",
+   "label": "Número",
+   "box": [
+    323,
+    35,
+    776,
+    44
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "xy:1003",
+   "label": "Llamar",
+   "box": [
+    999,
+    77,
+    48,
+    48
+   ]
+  }
+ ]
+}

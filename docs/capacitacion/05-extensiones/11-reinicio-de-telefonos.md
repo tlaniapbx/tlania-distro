@@ -32,4 +32,4 @@ configuración cambió o si hay una versión nueva de su programa interno.
 
 ---
 
-[← Anterior](10-contrasenas-debiles.md) · [Inicio](../README.md) · [El PBX: extensiones y teléfonos](00-extensiones.md)
+[← Anterior](10-contrasenas-debiles.md) · [Inicio](../README.md) · [El PBX: extensiones y teléfonos](00-extensiones.md) · [Siguiente →](12-conectar-un-softphone.md)

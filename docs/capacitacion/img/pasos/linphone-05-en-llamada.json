@@ -1,0 +1,46 @@
+{
+ "id": "linphone-05-en-llamada",
+ "area": "pasos",
+ "title": "Linphone: llamada en curso",
+ "image": "pasos/linphone-05-en-llamada.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xy:390",
+   "label": "Tiempo y número",
+   "box": [
+    386,
+    28,
+    190,
+    60
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "xy:350",
+   "label": "Micrófono",
+   "box": [
+    346,
+    577,
+    50,
+    50
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "xy:577",
+   "label": "Colgar",
+   "box": [
+    573,
+    577,
+    50,
+    50
+   ]
+  }
+ ]
+}

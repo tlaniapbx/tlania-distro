@@ -1,0 +1,79 @@
+{
+ "id": "linphone-02-cuenta",
+ "area": "pasos",
+ "title": "Linphone: datos de la cuenta SIP",
+ "image": "pasos/linphone-02-cuenta.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xy:609",
+   "label": "Usuario",
+   "box": [
+    605,
+    379,
+    188,
+    44
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "xy:809",
+   "label": "Nombre mostrado",
+   "box": [
+    805,
+    379,
+    188,
+    44
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "xy:609",
+   "label": "Dominio SIP",
+   "box": [
+    605,
+    450,
+    408,
+    44
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "xy:609",
+   "label": "Contraseña",
+   "box": [
+    605,
+    521,
+    408,
+    44
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "xy:609",
+   "label": "Transporte",
+   "box": [
+    605,
+    592,
+    408,
+    44
+   ]
+  },
+  {
+   "number": 6,
+   "selector": "xy:822",
+   "label": "Use",
+   "box": [
+    818,
+    650,
+    92,
+    51
+   ]
+  }
+ ]
+}

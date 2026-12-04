@@ -1,0 +1,35 @@
+{
+ "id": "linphone-03-cuenta-activa",
+ "area": "pasos",
+ "title": "Linphone: elegir la cuenta activa",
+ "image": "pasos/linphone-03-cuenta-activa.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xy:485",
+   "label": "Cuenta de la extensión",
+   "box": [
+    481,
+    436,
+    406,
+    52
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "xy:645",
+   "label": "OK",
+   "box": [
+    641,
+    591,
+    86,
+    51
+   ]
+  }
+ ]
+}

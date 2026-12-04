@@ -1,0 +1,24 @@
+{
+ "id": "linphone-01-bienvenida",
+ "area": "pasos",
+ "title": "Linphone: bienvenida",
+ "image": "pasos/linphone-01-bienvenida.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xy:469",
+   "label": "Usar una cuenta SIP",
+   "box": [
+    465,
+    843,
+    343,
+    43
+   ]
+  }
+ ]
+}

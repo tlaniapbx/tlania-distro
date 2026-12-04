@@ -22,6 +22,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 | Instalar Tlania en un equipo nuevo | [Instalación](01-instalacion/00-instalacion.md) |
 | Entrar a la central desde el navegador | [Entrar a Tlania](03-interfaz-web/01-entrar-a-tlania.md) |
 | Crear un número interno para una persona | [Nueva extensión PJSIP](05-extensiones/01-nueva-extension-pjsip.md) |
+| Usar la computadora como teléfono | [Conectar un softphone (Linphone)](05-extensiones/12-conectar-un-softphone.md) |
 | Hablar desde el navegador, sin teléfono | [Nueva extensión WebRTC](05-extensiones/02-nueva-extension-webrtc.md) |
 | Que suenen varios teléfonos a la vez | [Grupos de timbrado](07-llamadas-entrantes/10-grupos-de-timbrado.md) |
 | Poner un menú «para ventas marque 1» | [IVR (menú de voz)](07-llamadas-entrantes/03-ivr-menu-de-voz.md) |
@@ -90,6 +91,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 - [Imprimir extensiones](05-extensiones/09-imprimir-extensiones.md)
 - [Contraseñas débiles](05-extensiones/10-contrasenas-debiles.md)
 - [Reinicio de teléfonos](05-extensiones/11-reinicio-de-telefonos.md)
+- [Conectar un softphone (Linphone)](05-extensiones/12-conectar-un-softphone.md)
 
 ### 6. [El PBX: llamadas que entran](07-llamadas-entrantes/00-llamadas-entrantes.md)
 
