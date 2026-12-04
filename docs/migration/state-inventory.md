@@ -92,7 +92,7 @@ Recuentos de la fuente (a), medidos sobre `sqlite-db.tgz` de los respaldos de la
 | `sqlite-fax` | `fax.db` | — (ausente en (a)) | — | datos | `backupengine:226-237` | `asterisk:asterisk 0666` (hylafax escribe como `uucp`) | no |
 | `sqlite-FTP` | `FTP.db` | 2 | 0 | **datos** (reclasificado) | `modules/backup_restore/libs/paloSantoFTPBackup.class.php:96-98` (`serverFTP`), `:252-264` (`automatic_backup`) | `asterisk:asterisk 0644` | sí: `serverFTP.password` |
 | `sqlite-iptables` | `iptables.db` | 8 | 60 | datos | tlania-security `setup/db/install/iptables/1_schema.sql`; `TlaniaF2Bservice.class.php:61` (tabla `jails`) | ídem | no |
-| `sqlite-meet` | `meet.db` | 1 | 1 | datos (+ renombre de filas, grupo Q3) | `sqlite-schema.txt:338`; `sqlite-issabel-rows.txt:14-16` | ídem | no |
+| — (`meet.db`) | `meet.db` | 1 | 1 | **no se migra**: Tlania Meet se retiró (EXT-001); la exportación lo informa como `unknown_sqlite` y la importación no lo copia | `sqlite-schema.txt:338`; `sqlite-issabel-rows.txt:14-16` | — | no |
 | `sqlite-menu` | `menu.db` | 1 | 84 | datos (+ renombre de filas, grupo Q2) | `backupengine:448`; `sqlite-issabel-rows.txt:17-18` | ídem | no |
 | `sqlite-network` | `network.db` | 1 | 0 | datos | `modules/dhcp_by_mac/configs/default.conf.php:27` | ídem | no |
 | `sqlite-rate` | `rate.db` | 1 | 1 | datos | tlania-reports `modules/billing_rates/configs/default.conf.php:27` | ídem | no |
@@ -284,7 +284,7 @@ Cada fila `P7` de `rename/map.tsv`, cada ruta de `ETC_PATHS` del script de migra
 | P7 | `_issabelpanel` | migrado | `sqlite-menu`, `sqlite-acl` + Q2 |
 | P7 | `issabel_version_release` | migrado | `sqlite-settings` + Q1 |
 | P7 | `uissabel` | migrado | `sqlite-settings` + Q1 |
-| P7 | `Issabel Meet` | migrado | `sqlite-menu` + Q2 |
+| P7 | `Issabel Meet` | no migrado | Meet se retiró (EXT-001): `tlania-menuremove` quita la entrada (fusión de menús de `tlania-import`, restauración del `backupengine`) |
 | P7 | `'issabelpbx'` | migrado | `mariadb-asterisk` + M6 |
 | P7 | `issabelSession` | no migrado | sesión: nuevo inicio de sesión |
 | P7 | `issabel-session:` | no migrado | sesión |

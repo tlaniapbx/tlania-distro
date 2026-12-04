@@ -135,7 +135,7 @@ if [ -x "$scan" ] && [ -n "$dbpw" ]; then
     # como probe.sh (R8): la base de datos asterisk y los archivos SQLite que existen (un --sqlite
     # faltante es un error de configuración, exit 2, de la herramienta); la contraseña solo en un archivo 0600
     printf '%s\n' "$dbpw" > "$W/dbpw"
-    sq=(); for f in settings.db menu.db acl.db meet.db; do [ -f "$DB/$f" ] && sq+=(--sqlite "$DB/$f"); done
+    sq=(); for f in settings.db menu.db acl.db; do [ -f "$DB/$f" ] && sq+=(--sqlite "$DB/$f"); done
     "$scan" --scan --mariadb asterisk --password-file "$W/dbpw" "${sq[@]}" > "$W/scan" 2>&1; rc=$?
     if [ $rc = 0 ]; then res PASS R8 "tlania-name-migration --scan rc 0"; else res FAIL R8 "--scan rc $rc: $(tail -n3 "$W/scan" | tr '\n\t' '  ' | cut -c1-200)"; fi
 else res FAIL R8 "tlania-name-migration not installed or no mysqlrootpwd in /etc/tlania.conf"; fi
