@@ -10,7 +10,7 @@ each number from the product's own help.
 
     form_tour.py --out DIR [--pages FILE] [display ...]
 
-MANUAL_SHOTS_URL and MANUAL_SHOTS_PW_FILE as for shots.py. A page is "display" or "display&extra=1"
+MANUAL_SHOTS_URL, MANUAL_SHOTS_PW_FILE and MANUAL_SHOTS_CHROMIUM as for shots.py. A page is "display" or "display&extra=1"
 (an extra query, e.g. a form that only shows after choosing a device type). --pages reads one per line
 ("slug<TAB>query<TAB>title<TAB>chapter"). Only GET navigation: nothing is submitted, nothing changes on the system.
 """
@@ -175,7 +175,8 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     failed = 0
-    with Session(base, os.environ.get("MANUAL_SHOTS_USER", "admin"), pw) as sess:
+    chromium = os.environ.get("MANUAL_SHOTS_CHROMIUM", "/usr/bin/chromium")
+    with Session(base, os.environ.get("MANUAL_SHOTS_USER", "admin"), pw, chromium) as sess:
         for slug, query, title, chapter in pages:
             try:
                 rec = tour(sess, slug, query, title, out, chapter)
