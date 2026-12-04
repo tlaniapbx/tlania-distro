@@ -9,16 +9,18 @@ simples. Cada página explica también la palabra la primera vez que la usa.
 
 | Palabra | Qué significa |
 |---|---|
+| **Adjunto** | Un archivo que viaja dentro de un correo electrónico, por ejemplo el audio de un mensaje de voz. |
 | **Anuncio** | Un mensaje grabado que la central reproduce, por ejemplo «Estamos cerrados». |
 | **Aplicar cambios** | El botón rojo de la configuración de la PBX que pone en marcha lo que usted guardó con **Enviar**. |
 | **Buzón de voz** | Una contestadora por extensión: guarda los mensajes cuando nadie contesta. |
 | **CDR** | El registro de llamadas: quién llamó a quién, cuándo y cuánto duró. Se consulta en **Reportes**. |
 | **Central, PBX** | El sistema que reparte las llamadas de la empresa entre los teléfonos internos. |
-| **Cola** | Una fila de espera: las llamadas esperan con música hasta que un agente queda libre. |
 | **Código de función** | Un número que empieza con asterisco (por ejemplo `*97`) para usar una función desde el teléfono. |
+| **Cola** | Una fila de espera: las llamadas esperan con música hasta que un agente queda libre. |
 | **Condición horaria** | La regla que manda la llamada a un lugar u otro según la hora («abierto» o «cerrado»). |
 | **DAHDI** | La parte de la central que maneja las tarjetas telefónicas para líneas y teléfonos analógicos. |
 | **DID** | El número de teléfono por el que entra una llamada. Sirve para decidir a dónde va según el número marcado. |
+| **Dominio** | La parte del correo que va después de la arroba, por ejemplo `oficina.example` en `recepcion@oficina.example`. |
 | **Extensión** | El número interno de un teléfono o de una persona (por ejemplo, 101). |
 | **FXO** | El puerto de la tarjeta donde se conecta una **línea** de la compañía telefónica. |
 | **FXS** | El puerto de la tarjeta donde se conecta un **teléfono** analógico. |
@@ -39,6 +41,7 @@ simples. Cada página explica también la palabra la primera vez que la usa.
 | **Teléfono IP** | Un teléfono de escritorio que se conecta a la red, como una computadora. |
 | **Troncal** | La conexión de la central con la compañía telefónica: una línea analógica o un proveedor por Internet. |
 | **Voceo (paging)** | Hablar por el altavoz de varios teléfonos a la vez, como un altoparlante. |
+| **Webmail** | El correo electrónico que se lee en el navegador, sin instalar programas. En Tlania está en **Correo Electrónico › Webmail**. |
 | **WebRTC** | La forma de hablar por teléfono desde el navegador de internet, sin instalar nada. |
 
 ---

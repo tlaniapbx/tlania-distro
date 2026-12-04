@@ -69,7 +69,7 @@ opción **Enviar mensajes del buzón de voz adjuntos en el email**.
 ## Cómo comprobar que funciona
 
 Llame a la extensión 101 desde otra extensión y compruebe que suena y que, si no contesta, pasa al
-buzón de voz. Para conectar un teléfono vea la parte «Conectar teléfonos».
+buzón de voz. Para conectar un teléfono vea [Conectar un softphone](12-conectar-un-softphone.md).
 
 ## Las opciones de la pantalla
 

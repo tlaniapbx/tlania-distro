@@ -28,7 +28,7 @@ otras empresas. Por seguridad, solo la propia central puede hacerlo de fábrica.
 
 ![Redes con permiso de relay](../../manual/img/ui/correo/06-relay.png)
 
-1. **Redes permitidas.** Una por línea, como `192.168.1.0/24` (toda la red de la oficina).
+1. **Redes permitidas.** Una por línea, como `192.0.2.0/24` (toda la red de la oficina; use la de su red).
    `127.0.0.1/32` es la propia central; no la borre.
 2. **Aplicar cambios.** Púlselo.
 

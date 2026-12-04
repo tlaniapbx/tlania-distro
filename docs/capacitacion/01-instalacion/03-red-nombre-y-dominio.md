@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
    hay que pulsar nada.
 
 > **¿Qué es…?** **Dirección de red (IP).** El «número de casa» del equipo en la red, por ejemplo
-> 192.168.1.50. Con él se entra a la central desde el navegador.
+> 192.0.2.10. Con él se entra a la central desde el navegador.
 
 Si el equipo no tiene red, el instalador avisa y sigue sin ella; en ese caso no pregunta el dominio
 (paso 7). Puede conectar la red después.

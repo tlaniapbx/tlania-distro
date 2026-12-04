@@ -70,7 +70,7 @@ Pulse dos veces **Añadir Opción** para tener tres renglones y llénelos:
 10. **Grabación opción inválida.** Mensaje que se reproduce antes de enviar al cliente al destino
     alternativo, cuando se agotaron los intentos o marcó 0. Normalmente se deja «Por defecto».
 11. **Destino Inválido.** A dónde va la llamada cuando se agotan los intentos con opciones inválidas.
-    Conviene poner recepción.
+    Conviene poner recepción o un grupo que suene en varios teléfonos, como «Sonar todos».
 12. **Reintentos Tiempo Excedido.** Cuántas veces se vuelve a intentar si el cliente no pulsa nada.
     Lo habitual es 3.
 13. **Grabación Reintento por Tiempo Excedido.** Mensaje que se reproduce cuando el cliente no marcó

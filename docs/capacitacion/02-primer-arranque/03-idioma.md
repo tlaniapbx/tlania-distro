@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ![Pantalla final con la dirección web](../img/primer-arranque/09-listo-para-usar.png)
 
 1. **Dirección web.** El equipo muestra la línea «Interfaz web: https://…» con la dirección para entrar
-   a Tlania desde el navegador (en la imagen, `https://192.168.100.181/`). **Anótela**: la usará en
+   a Tlania desde el navegador (por ejemplo, `https://192.0.2.10/`; en la imagen está tapada). **Anótela**: la usará en
    la parte siguiente.
 2. **tlania login.** Aquí se entra al equipo con root o con el usuario de la instalación. Para usar la
    central no hace falta: todo se hace desde el navegador.

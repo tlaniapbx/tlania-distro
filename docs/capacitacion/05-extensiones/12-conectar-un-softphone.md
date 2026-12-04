@@ -38,7 +38,7 @@ Pulse **I UNDERSTAND** (entiendo).
 2. **Nombre mostrado.** El nombre que verá quien reciba sus llamadas, por ejemplo `Recepción`.
    Es opcional.
 3. **Dominio SIP.** La dirección de la central, la misma que usa para entrar a la interfaz web pero
-   sin `https://`. En la central de prueba es `192.168.100.181`.
+   sin `https://`. Por ejemplo, `192.0.2.10`.
 4. **Contraseña.** El **secret** de la extensión. Cópielo de la pantalla de la extensión; nunca lo
    escriba en papeles a la vista.
 5. **Transporte.** Deje **UDP**, el que usa la central para los teléfonos.
@@ -96,4 +96,4 @@ de varios intentos fallidos, la central bloquea la dirección del teléfono por 
 
 ---
 
-[← Anterior](11-reinicio-de-telefonos.md) · [Inicio](../README.md) · [El PBX: extensiones y teléfonos](00-extensiones.md)
+[← Anterior](11-reinicio-de-telefonos.md) · [Inicio](../README.md) · [El PBX: extensiones y teléfonos](00-extensiones.md) · [Siguiente →](../07-llamadas-entrantes/00-llamadas-entrantes.md)
