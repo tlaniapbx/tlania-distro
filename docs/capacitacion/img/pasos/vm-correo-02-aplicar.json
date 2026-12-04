@@ -1,0 +1,24 @@
+{
+ "id": "vm-correo-02-aplicar",
+ "area": "pasos",
+ "title": "vm-correo-02-aplicar",
+ "image": "pasos/vm-correo-02-aplicar.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#button_reload",
+   "label": "1",
+   "box": [
+    160,
+    287,
+    166,
+    48
+   ]
+  }
+ ]
+}

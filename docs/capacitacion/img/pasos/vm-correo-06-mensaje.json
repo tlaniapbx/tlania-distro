@@ -1,0 +1,35 @@
+{
+ "id": "vm-correo-06-mensaje",
+ "area": "pasos",
+ "title": "El mensaje con el audio",
+ "image": "pasos/vm-correo-06-mensaje.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#messagelist tbody tr >> nth=0",
+   "label": "1",
+   "box": [
+    172,
+    373,
+    356,
+    62
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#messagecontframe",
+   "label": "2",
+   "box": [
+    521,
+    337,
+    746,
+    507
+   ]
+  }
+ ]
+}

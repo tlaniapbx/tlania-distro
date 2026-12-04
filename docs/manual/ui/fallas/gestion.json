@@ -255,6 +255,14 @@
   "PBX-003": [
    "baja",
    "tlania-pbx"
+  ],
+  "PBA-012": [
+   "media",
+   "tlaniaPBX"
+  ],
+  "PBA-013": [
+   "baja",
+   "tlaniaPBX"
   ]
  },
  "pendiente": {

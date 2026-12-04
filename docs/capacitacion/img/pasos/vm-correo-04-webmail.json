@@ -1,0 +1,46 @@
+{
+ "id": "vm-correo-04-webmail",
+ "area": "pasos",
+ "title": "Entrar al correo web",
+ "image": "pasos/vm-correo-04-webmail.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#rcmloginuser",
+   "label": "1",
+   "box": [
+    565,
+    491,
+    279,
+    50
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#rcmloginpwd",
+   "label": "2",
+   "box": [
+    565,
+    542,
+    279,
+    50
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "#rcmloginsubmit",
+   "label": "3",
+   "box": [
+    516,
+    592,
+    328,
+    50
+   ]
+  }
+ ]
+}

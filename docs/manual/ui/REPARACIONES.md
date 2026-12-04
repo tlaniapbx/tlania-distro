@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Ramas de reparación de la interfaz web
 
-Durante la prueba de la interfaz se repararon 19 fallas del [registro](FALLAS.md) (18 completas y una en parte) en **14 ramas** de 6 repositorios, con 20 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 4 últimas, `fix/ui-change-password-dialog`, `fix/pbx-spanish-defaults`, `fix/ui-pbx-alt-table-stripe` y `fix/pbx-one-touch-record`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
+Durante la prueba de la interfaz se repararon 21 fallas del [registro](FALLAS.md) (20 completas y una en parte) en **16 ramas** de 6 repositorios, con 23 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 6 últimas, `fix/ui-change-password-dialog`, `fix/pbx-spanish-defaults`, `fix/ui-pbx-alt-table-stripe`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es` y `fix/pbx-es-yes-accent`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
 
 Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se da el repositorio, la rama y los commits.
 
@@ -24,13 +24,15 @@ Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se
 - **tlaniaPBX** · `fix/pbx-spanish-defaults` · commits `4e6e6f70`: PBA-008: el aviso de entrada de las salas de conferencia en inglés; PBA-009: Texto a Voz proponía `en-US`. **Prueba:** `tests/spanish_defaults_test.sh`; pasa.
 - **tlania-framework** · `fix/ui-pbx-alt-table-stripe` · commits `4341cfb`, `a043ea8`: PBA-011: la fila *Puertos FXS* de la pantalla de DAHDI salía crema sobre lila. **Prueba:** `tests/theme_tables_test.sh`; pasa.
 - **tlaniaPBX** · `fix/pbx-one-touch-record` · commits `4731399a`: PBA-010: el código `*1` (grabación a demanda) no grababa porque llamaba a `Macro`. **Prueba:** `tests/one_touch_record_test.php`; pasa.
+- **tlaniaPBX** · `fix/pbx-voicemail-email-es` · commits `c2630a22`: PBA-012: el correo del buzón de voz llegaba en inglés y con el enlace `AMPWEBADDRESS` sin cambiar. **Prueba:** `tests/voicemail_email_template_test.php`; pasa.
+- **tlaniaPBX** · `fix/pbx-es-yes-accent` · commits `ba31a48c`, `17b8016f`: PBA-013: «si» sin tilde en los interruptores sí/no de nueve catálogos. **Prueba:** `tests/es_yes_accent_test.php`; pasa.
 
-Las pruebas se ejecutaron una vez sobre cada rama. Las 4 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
+Las pruebas se ejecutaron una vez sobre cada rama. Las 6 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
 
 ## Orden y dependencias
 
 1. **Las 10 ramas marcadas En `main` ya se fusionaron**, incluidas las dos de SEG-002 (`fix/ui-theme-modal-content` de tlania-framework y `fix/ui-sec-rules-modal-top` de tlania-security), que debían ir juntas.
-2. **Las 4 ramas pendientes** no dependen una de otra. Las dos de tlaniaPBX (`fix/pbx-spanish-defaults` y `fix/pbx-one-touch-record`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden.
+2. **Las 6 ramas pendientes** no dependen una de otra. Las cuatro de tlaniaPBX (`fix/pbx-spanish-defaults`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es` y `fix/pbx-es-yes-accent`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden.
 3. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
 
 ## Lo que no es una rama de reparación

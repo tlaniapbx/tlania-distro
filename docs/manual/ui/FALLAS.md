@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **61** fallas (18 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
+Total: **63** fallas (20 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -22,19 +22,19 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 3 | 0 | 0 | 3 | 0 |
-| Módulos PBX a-l | 11 | 7 | 1 | 3 | 0 |
+| Módulos PBX a-l | 13 | 9 | 1 | 3 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 8 | 3 | 0 | 5 | 0 |
 | Agenda | 3 | 0 | 0 | 3 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **61** | **18** | **1** | **41** | **1** |
+| **Total** | **63** | **20** | **1** | **41** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 16 | 9 | 0 | 7 | 0 |
-| Baja | 40 | 7 | 0 | 32 | 1 |
+| Media | 17 | 10 | 0 | 7 | 0 |
+| Baja | 41 | 8 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
 
@@ -509,6 +509,30 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** `mainstyle.css:434` del PBX pinta `.alt_table tr:nth-child(even)` de `#eee6ff`, y el tema `tania3` solo cambiaba las tablas `.table.is-striped`.
 - **Reparación:** Darle a `.alt_table` el rayado del tema en `tania-pbx.css`.
 - **Estado:** Reparada en la rama `fix/ui-pbx-alt-table-stripe` de `tlania-framework` (commits `4341cfb` y `a043ea8`), con la prueba nueva `tests/theme_tables_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+
+#### PBA-012 · media · Reparada en rama
+
+- **Página:** Extensiones (`display=extensions`), correo del buzón de voz
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Poner una *Dirección de email* en el buzón de una extensión y *Enviar mensajes adjuntos* en *sí*. 2. Dejarle un mensaje de voz. 3. Abrir el correo.
+- **Observado:** El correo llega con el audio, pero en inglés: asunto «[PBX]: New message 2 in mailbox 300», remitente «Asterisk PBX» y el enlace literal `http://AMPWEBADDRESS/index.php?menu=voicemail`, que no abre nada.
+- **Esperado:** El aviso en español, con remitente de Tlania y sin enlaces rotos.
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04): buzón 300 → `recepcion@oficina.example`, entregado por postfix a Cyrus y visto en el Webmail.
+- **Causa:** `tlaniaPBX/framework/amp_conf/astetc/vm_email.inc` es la plantilla original en inglés; `apply_conf.sh` solo reescribe enlaces que terminan en `/recordings`, así que `AMPWEBADDRESS` queda sin cambiar.
+- **Reparación:** Plantilla en español con `charset=utf-8`, `fromstring`, `emailsubject` y `emaildateformat`, sin el enlace.
+- **Estado:** Reparada en la rama `fix/pbx-voicemail-email-es` de `tlaniaPBX` (commit `c2630a22`), con la prueba nueva `tests/voicemail_email_template_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: el correo llegó en español con acentos y el audio adjunto.
+
+#### PBA-013 · baja · Reparada en rama
+
+- **Página:** Extensiones (`display=extensions`) y otros formularios del PBX
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Abrir una extensión y bajar a *Buzón de voz*.
+- **Observado:** Los interruptores dicen «si / no»; sin tilde, «si» significa otra cosa. Lo mismo pasa con «Si» en Ajustes SIP e IAX, Estacionamiento, Voceo, Fax, DAHDI y Archivos de registro.
+- **Esperado:** «sí / no».
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04).
+- **Causa:** Nueve catálogos `es_ES` traducen `yes`/`Yes` como `si`/`Si`.
+- **Reparación:** Corregir esas traducciones.
+- **Estado:** Reparada en la rama `fix/pbx-es-yes-accent` de `tlaniaPBX` (commits `ba31a48c` y `17b8016f`), con la prueba nueva `tests/es_yes_accent_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio con `amp.po` compilado.
 
 ### Módulos PBX m-z
 
