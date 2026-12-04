@@ -1,0 +1,35 @@
+{
+ "id": "correo-04-cuentas",
+ "area": "pasos",
+ "title": "Cuentas del dominio",
+ "image": "pasos/correo-04-cuentas.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "select[name=domain]",
+   "label": "Dominio",
+   "box": [
+    94,
+    287,
+    229,
+    54
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:not(:has(tr)):has-text('recepcion@oficina.example')",
+   "label": "Cuenta",
+   "box": [
+    94,
+    375,
+    1173,
+    36
+   ]
+  }
+ ]
+}

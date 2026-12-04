@@ -11,22 +11,22 @@
   "boxes": [
     {
       "number": 1,
-      "selector": "input[type=text] >> nth=1",
+      "selector": "input[type=text] >> nth=2",
       "label": "Número de intentos fallidos antes de bloquear",
       "box": [
         288,
-        356,
+        422,
         184,
         46
       ]
     },
     {
       "number": 2,
-      "selector": "input[type=text] >> nth=2",
+      "selector": "input[type=text] >> nth=3",
       "label": "Horas que dura el bloqueo",
       "box": [
         288,
-        422,
+        488,
         184,
         46
       ]

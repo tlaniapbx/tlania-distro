@@ -29,4 +29,4 @@ La página muestra:
 
 ---
 
-[← Anterior](13-inventario.md) · [Inicio](../README.md) · [El PBX: ajustes avanzados](00-ajustes-avanzados.md)
+[← Anterior](13-inventario.md) · [Inicio](../README.md) · [El PBX: ajustes avanzados](00-ajustes-avanzados.md) · [Siguiente →](../12-sistema/00-sistema.md)

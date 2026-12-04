@@ -1,0 +1,24 @@
+{
+ "id": "correo-02-dominios",
+ "area": "pasos",
+ "title": "Lista de dominios",
+ "image": "pasos/correo-02-dominios.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:not(:has(tr)):has-text('oficina.example')",
+   "label": "Dominio",
+   "box": [
+    94,
+    364,
+    1173,
+    36
+   ]
+  }
+ ]
+}

@@ -6,11 +6,11 @@
  "menu": "Seguridad > Fail2Ban > Administrador > Ver",
  "boxes": [
   {
-   "selector": "input[type=text] >> nth=1",
+   "selector": "input[type=text] >> nth=2",
    "label": "Número de intentos fallidos antes de bloquear"
   },
   {
-   "selector": "input[type=text] >> nth=2",
+   "selector": "input[type=text] >> nth=3",
    "label": "Horas que dura el bloqueo"
   },
   {

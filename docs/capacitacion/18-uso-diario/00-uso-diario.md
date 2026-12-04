@@ -25,4 +25,4 @@ voz, las grabaciones, el reporte de llamadas y la extensión propia de cada usua
 
 ---
 
-[Inicio](../README.md) · [Uso diario](00-uso-diario.md) · [Siguiente →](01-panel-del-operador.md)
+[← Anterior](../17-extras/01-tlania-meet.md) · [Inicio](../README.md) · [Uso diario](00-uso-diario.md) · [Siguiente →](01-panel-del-operador.md)

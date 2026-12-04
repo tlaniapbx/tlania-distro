@@ -1,0 +1,68 @@
+{
+ "id": "correo-03-cuenta",
+ "area": "pasos",
+ "title": "Nueva cuenta",
+ "image": "pasos/correo-03-cuenta.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 2,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#address",
+   "label": "Nombre de la cuenta",
+   "box": [
+    323,
+    402,
+    225,
+    54
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "#quota",
+   "label": "Cuota",
+   "box": [
+    906,
+    402,
+    225,
+    54
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=password1]",
+   "label": "Contraseña",
+   "box": [
+    323,
+    468,
+    225,
+    54
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "input[name=password2]",
+   "label": "Repetir",
+   "box": [
+    906,
+    468,
+    225,
+    54
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "input[name=save]",
+   "label": "Guardar",
+   "box": [
+    100,
+    278,
+    95,
+    56
+   ]
+  }
+ ]
+}

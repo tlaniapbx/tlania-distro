@@ -167,7 +167,57 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 - [Inventario](11-ajustes-avanzados/13-inventario.md)
 - [Administración de módulos](11-ajustes-avanzados/14-administracion-de-modulos.md)
 
-### 11. [Uso diario](18-uso-diario/00-uso-diario.md)
+### 11. [Sistema](12-sistema/00-sistema.md)
+
+- [Tablero (Dashboard) y applets](12-sistema/01-dashboard-y-applets.md)
+- [Cabecera, notificaciones y ayuda](12-sistema/02-cabecera-y-ayuda.md)
+- [Respaldar y restaurar](12-sistema/03-respaldar-y-restaurar.md)
+- [Hardware y almacenamiento](12-sistema/04-hardware-y-almacenamiento.md)
+- [Red](12-sistema/05-red.md)
+- [Usuarios, grupos y permisos](12-sistema/06-usuarios-y-grupos.md)
+- [Preferencias: idioma, fecha, tema y moneda](12-sistema/07-preferencias.md)
+- [Apagar o reiniciar](12-sistema/08-apagar.md)
+
+### 12. [Seguridad](13-seguridad/00-seguridad.md)
+
+- [Auditoría y claves débiles](13-seguridad/01-auditoria-y-claves-debiles.md)
+- [Configuraciones avanzadas y certificado HTTPS](13-seguridad/02-configuraciones-avanzadas-y-certificado.md)
+- [Reglas del cortafuegos](13-seguridad/03-reglas-del-cortafuegos.md)
+- [Puertos y lista blanca](13-seguridad/04-puertos-y-lista-blanca.md)
+- [Golpeo de puertos](13-seguridad/05-golpeo-de-puertos.md)
+- [GeoIP](13-seguridad/06-geoip.md)
+- [Fail2Ban](13-seguridad/07-fail2ban.md)
+
+### 13. [Correo electrónico](14-correo/00-correo.md)
+
+- [Dominio y cuentas](14-correo/01-dominio-y-cuentas.md)
+- [Leer el correo en el Webmail](14-correo/02-webmail.md)
+- [Respuesta de vacaciones](14-correo/03-vacaciones.md)
+- [Antispam y redes que pueden enviar](14-correo/04-antispam-y-relay.md)
+- [Enviar por otro servidor (SMTP remoto)](14-correo/05-smtp-remoto.md)
+- [Listas de correo y estadísticas](14-correo/06-listas-y-estadisticas.md)
+
+### 14. [Agenda](15-agenda/00-agenda.md)
+
+- [Calendario](15-agenda/01-calendario.md)
+- [Libreta de direcciones](15-agenda/02-libreta-de-direcciones.md)
+
+### 15. [Reportes](16-reportes/00-reportes.md)
+
+- [Uso de canales](16-reportes/01-uso-de-canales.md)
+- [Logs de Asterisk](16-reportes/02-logs-de-asterisk.md)
+- [Reporte gráfico](16-reportes/03-reporte-grafico.md)
+- [Resumen por extensión](16-reportes/04-resumen-por-extension.md)
+- [Facturación: tarifas](16-reportes/05-tarifas.md)
+- [Facturación: reporte de facturación](16-reportes/06-reporte-de-facturacion.md)
+- [Facturación: distribución de destinos](16-reportes/07-distribucion-de-destinos.md)
+- [Facturación: configuración](16-reportes/08-configuracion-de-facturacion.md)
+
+### 16. [Extras](17-extras/00-extras.md)
+
+- [Tlania Meet](17-extras/01-tlania-meet.md)
+
+### 17. [Uso diario](18-uso-diario/00-uso-diario.md)
 
 - [Panel del operador](18-uso-diario/01-panel-del-operador.md)
 - [Correo de voz](18-uso-diario/02-correo-de-voz.md)
@@ -176,7 +226,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 - [Llamadas perdidas](18-uso-diario/05-llamadas-perdidas.md)
 - [Mi extensión](18-uso-diario/06-mi-extension.md)
 
-### 12. [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md)
+### 18. [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md)
 
 - [Información de Asterisk](20-si-algo-falla/01-informacion-de-asterisk.md)
 - [Registros de Asterisk](20-si-algo-falla/02-registros-de-asterisk.md)
