@@ -11,9 +11,31 @@ para molestar o para vender. También puede bloquear las llamadas que llegan con
 
 ## Paso a paso: bloquear un número molesto
 
-1. En **Número/CallerID** escriba el número tal como aparece en la pantalla del teléfono.
-2. En **Descripción** escriba el motivo, por ejemplo «Llamadas de venta».
-3. Pulse **Enviar** y después **Aplicar cambios**.
+### Paso 1. Escribir el número
+
+![Agregar un número a la lista de bloqueo](../img/pasos/lista-negra-01-numero.png)
+
+1. **Número/CallerID.** Escriba el número tal como aparece en la pantalla del teléfono. En el
+   ejemplo, `5551234`.
+2. **Descripción.** Escriba el motivo, por ejemplo «Llamadas de prueba molestas».
+3. **Enviar.** Púlselo.
+
+### Paso 2. Revisar la lista
+
+![Número bloqueado en la lista](../img/pasos/lista-negra-02-guardado.png)
+
+1. **El número bloqueado.** Aparece en la lista de la derecha con su descripción. Para quitarlo,
+   púlselo y use **Eliminar**.
+
+El bloqueo vale desde que pulsa **Enviar**; en la prueba no hizo falta **Aplicar cambios**.
+
+> **Cómo comprobar que funciona.** Cuando llama un número bloqueado, la central contesta, pone un
+> mensaje de «número fuera de servicio» y cuelga; la llamada no llega a ninguna extensión. En la
+> central de prueba, una llamada del `5551234` recibió ese mensaje y una del `5559999` siguió su
+> camino normal (el aviso de fuera de horario).
+
+> **Ojo.** La lista solo revisa las llamadas que **entran** por las líneas. No impide que una
+> extensión marque ese número.
 
 ## Las opciones de la pantalla
 

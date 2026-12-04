@@ -26,6 +26,10 @@ más cercano y habla.
 5. Si nadie la recoge en el tiempo máximo (45 segundos en la imagen), la llamada vuelve a sonar en
    el teléfono de quien la estacionó.
 
+> **Cómo comprobar que funciona.** En la central de prueba, la 103 llamó a la 104; la 104 marcó `##70`
+> y la central dejó la llamada en la posición `71`. Después la 105 marcó `71` y quedó hablando con la
+> 103.
+
 > **Consejo.** Si su teléfono tiene teclas con luz (BLF), el técnico puede programar una tecla por
 > posición: la luz se enciende cuando hay una llamada estacionada y, al pulsarla, la recoge.
 

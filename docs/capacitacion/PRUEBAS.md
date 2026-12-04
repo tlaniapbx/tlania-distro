@@ -26,7 +26,7 @@ salida de la consola.
 | 7 | Extensión WebRTC: hablar desde el navegador | T6, T8 | pendiente |  |  |
 | 8 | Llamada interna entre dos extensiones | T8, T10 | funciona | 2026-12-03 | CDR 103 → 104 ANSWERED 14 s; la 104 recibió 13,9 s de audio |
 | 9 | Troncal DAHDi de la línea analógica (puerto FXO) | T9 | funciona | 2026-12-03 | Troncal `g0`: salta los puertos 1, 2 y 4 (sin línea, Red Alarm) y usa el 3; `img/pasos/troncal-*` |
-| 10 | Llamada saliente por la línea analógica (solo al número de prueba) | T10 | funciona | 2026-12-03 | CDR 103 → número de prueba por `DAHDI/3-1`, 21 s; la línea no avisa la contestación (marca ANSWERED al marcar). Falta que el usuario confirme que su teléfono sonó |
+| 10 | Llamada saliente por la línea analógica (solo al número de prueba) | T10 | funciona | 2026-12-03 | CDR 103 → número de prueba por `DAHDI/3-1`, 21 s; la línea no avisa la contestación (marca ANSWERED al marcar). El usuario confirmó que su teléfono sonó (2026-12-04) |
 | 11 | Llamada entrante por la línea analógica (sesión con una persona) | T10 | pendiente |  |  |
 | 12 | Ruta de entrada al IVR «Menú principal» | T10 | funciona | 2026-12-03 | Llamada metida a `ivr-1` desde la 104: al marcar 1 sonó y contestó la 103; `img/pasos/ivr-*`, `ruta-ent-*`. Falta la prueba con una llamada real de la línea (fila 11) |
 | 13 | Condición horaria «Horario de oficina» | T10 | funciona | 2026-12-03 | A las 23:45 (fuera de horario) la llamada fue al «Aviso cerrado» (14 s) y después al buzón 300; `img/pasos/horario-*`, `condicion-*`, `anuncio-*` |
@@ -37,7 +37,7 @@ salida de la consola.
 | 18 | Sala de conferencia 800 | T10 | funciona | 2026-12-03 | 103 → 800: pidió el PIN, aceptó 4321 y entró a la sala (`confbridge list`: 800, 1 usuario); `img/pasos/conferencia-*`. El aviso de entrada de la sala salía en inglés: falla PBA-008, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
 | 19 | Grabación de llamadas y su escucha | T10 | funciona | 2026-12-04 | `*1` en una llamada 103 → 104: pitido y archivo `exten-104-103-….wav`, que se escucha y descarga en *PBX › Grabaciones*. Requisitos: *Grabación a Demanda* en *Habilitar* en la extensión y la reparación de PBA-010 (en la alpha.4 `*1` no graba). Falta probar la grabación «Siempre» |
 | 20 | Reporte de llamadas (CDR) | T10 | pendiente |  |  |
-| 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | en curso | 2026-12-04 | No molestar: `*78` en la 104 → la llamada de la 103 fue al buzón; `*79` la quita. Desvío: `*72300` → fue al buzón 300; `*73` lo quita. Captura y estacionamiento: pendientes (hace falta un tercer teléfono) |
+| 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | funciona | 2026-12-04 | No molestar `*78`/`*79` y desvío `*72300`/`*73` en la 104. Captura dirigida: la 103 llamó a la 105 y la 104 contestó con `**105` (CDR: contestada por `PJSIP/104`). Estacionamiento: la 104 marcó `##70` (posición 71) y la 105 la recogió marcando `71`. Con un tercer teléfono baresip (105) |
 | 22 | Transferencia de llamadas | T10 | funciona | 2026-12-04 | Transferencia ciega: en una llamada 103 → 104, la 104 marcó `##300` y la 103 pasó al buzón 300 (`Started DTMF blind transfer`) |
 | 23 | Lista de bloqueo | T10 | pendiente |  |  |
 | 24 | Conjunto de PIN para llamadas salientes | T10 | pendiente |  |  |
@@ -54,6 +54,7 @@ salida de la consola.
 | 35 | Nombre de ruta saliente con espacios | T9 | falla | 2026-12-03 | «El nombre de la ruta no es válido»: solo `[a-zA-Z0-9_-]` (`core/page.routing.php:841`); la guía usa `Celulares_y_nacionales` |
 | 36 | Zona de tonos de la línea analógica | T9 | falla | 2026-12-03 | `system.conf` trae `loadzone = us`; en el laboratorio se cambió a `mx` y se aplicó con `dahdi_cfg`. Falla PBA-007: falta decidir el valor por omisión |
 | 37 | Idioma de Texto a Voz en un anuncio nuevo | T6 | falla | 2026-12-03 | Proponía `en-US`. Falla PBA-009, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
+| 38 | Lista de bloqueo | T10 | funciona | 2026-12-04 | Se agregó `5551234` desde la página. Una llamada entrante simulada con ese número oyó `ss-noservice` y colgó; una del `5559999` llegó al aviso de fuera de horario. Contexto de prueba temporal, ya quitado |
 
 ## 2. Páginas del menú
 

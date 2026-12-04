@@ -40,6 +40,13 @@ compruébelo en esta misma pantalla).
 | Probar el audio de su teléfono (prueba de eco) | `*43` |
 | Directorio: buscar a un compañero por su nombre | `411` |
 
+> **Para que `*1` grabe**, la extensión debe tener **Grabación a Demanda** en **Habilitar** (vea
+> [Grabación de llamadas](06-grabacion-de-llamadas.md)).
+
+> **Probados en la central de prueba (alpha.4):** `*78` / `*79` (no molestar), `*72` / `*73`
+> (desvío), `##` (transferencia directa), `**` + extensión (captura: la 104 contestó con `**105` una
+> llamada que sonaba en la 105), `*98` (buzón) y `*1` (con la reparación de la falla PBA-010).
+
 > **¿Qué es…?** **Capturar** una llamada es contestar desde su teléfono una llamada que está
 > sonando en el teléfono de un compañero, sin levantarse de su lugar.
 
