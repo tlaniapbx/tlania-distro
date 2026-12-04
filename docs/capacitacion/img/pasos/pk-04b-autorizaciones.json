@@ -1,0 +1,35 @@
+{
+ "id": "pk-04b-autorizaciones",
+ "area": "pasos",
+ "title": "Golpeo: autorizaciones vigentes",
+ "image": "pasos/pk-04b-autorizaciones.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 4,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xy:row",
+   "label": "Autorización vigente",
+   "box": [
+    96,
+    368,
+    1170,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "xy:revoke",
+   "label": "Revocar autorización",
+   "box": [
+    97,
+    290,
+    192,
+    39
+   ]
+  }
+ ]
+}

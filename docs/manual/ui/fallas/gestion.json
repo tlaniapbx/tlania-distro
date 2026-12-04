@@ -267,6 +267,18 @@
   "REP-009": [
    "baja",
    "tlania-reports"
+  ],
+  "SEG-009": [
+   "baja",
+   "tlania-security"
+  ],
+  "SEG-010": [
+   "media",
+   "tlania-security"
+  ],
+  "SEG-011": [
+   "media",
+   "tlania-security"
   ]
  },
  "pendiente": {

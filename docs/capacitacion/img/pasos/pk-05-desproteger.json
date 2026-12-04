@@ -1,0 +1,35 @@
+{
+ "id": "pk-05-desproteger",
+ "area": "pasos",
+ "title": "Golpeo: desproteger la interfaz",
+ "image": "pasos/pk-05-desproteger.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:not(:has(tr)):has(td:text-is('ens18')) input[type=radio]",
+   "label": "Marcar",
+   "box": [
+    99,
+    376,
+    21,
+    32
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "button[name=unprotect]",
+   "label": "Desproteger interfaz",
+   "box": [
+    97,
+    290,
+    189,
+    39
+   ]
+  }
+ ]
+}

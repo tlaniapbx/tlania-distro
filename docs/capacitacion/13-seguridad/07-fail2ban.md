@@ -50,6 +50,26 @@ Pocos intentos y muchas horas son más estrictos, pero bloquean antes a quien se
 > **Consejo.** Si usted se bloquea, otro administrador (o la consola del servidor) puede liberarlo
 > desde esta pantalla.
 
+## Paso a paso: desbloquear una dirección
+
+### Paso 1. Marcar la dirección
+
+![Fail2ban: IP bloqueada](../img/pasos/f2b-01-bloqueada.png)
+
+1. **Marcar la IP.** La casilla de la fila de la dirección bloqueada. La columna **Jaula** dice qué
+   servicio la bloqueó; aquí, `asterisk`, por contraseñas de extensión equivocadas.
+2. **Desbloquear.** Pide confirmación: «¿Seguro que desea desbloquear las direcciones marcadas?».
+
+### Paso 2. Confirmar
+
+![Fail2ban: IP desbloqueada](../img/pasos/f2b-02-desbloqueada.png)
+
+1. **Lista vacía.** La dirección ya no está bloqueada y el mensaje dice «Desbloqueado correctamente».
+
+> **Cómo comprobar que funciona.** En la central de prueba, un equipo intentó registrar la extensión
+> 101 con una contraseña equivocada: al quinto intento la central lo bloqueó durante 12 horas y dejó
+> de responderle, incluida la interfaz web. Al desbloquearlo desde esta pantalla volvió a entrar.
+
 ---
 
 [← Anterior](06-geoip.md) · [Inicio](../README.md) · [Seguridad](00-seguridad.md) · [Siguiente →](../14-correo/00-correo.md)

@@ -1,0 +1,46 @@
+{
+ "id": "pk-03-proteger",
+ "area": "pasos",
+ "title": "Golpeo: proteger la interfaz",
+ "image": "pasos/pk-03-proteger.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "select[name=eth_in]",
+   "label": "Interfaz",
+   "box": [
+    180,
+    352,
+    144,
+    54
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=port]",
+   "label": "Puerto a tocar",
+   "box": [
+    180,
+    418,
+    106,
+    54
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=save]",
+   "label": "Guardar",
+   "box": [
+    100,
+    279,
+    95,
+    56
+   ]
+  }
+ ]
+}

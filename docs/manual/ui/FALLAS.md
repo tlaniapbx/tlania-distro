@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **64** fallas (22 reparadas en rama, 1 reparada en parte, 40 abiertas, 1 no reproducible).
+Total: **67** fallas (23 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -27,14 +27,14 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Reportes | 9 | 3 | 0 | 6 | 0 |
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
-| Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **64** | **22** | **1** | **40** | **1** |
+| Seguridad | 11 | 3 | 0 | 7 | 1 |
+| **Total** | **67** | **23** | **1** | **42** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 17 | 11 | 0 | 6 | 0 |
-| Baja | 42 | 9 | 0 | 32 | 1 |
+| Media | 19 | 11 | 0 | 8 | 0 |
+| Baja | 43 | 10 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
 
@@ -86,6 +86,8 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 ### tlania-security
 
 - **SEG-005** (media): Fail2Ban > Administrador — Documentarlo en el manual y valorar que el primer arranque pida una red de confianza.
+- **SEG-010** (media): Usuarios Golpeo de Puertos — Mostrar el aviso al autorizar (la guía ya lo explica).
+- **SEG-011** (media): Cliente de ejemplo del golpeo de puertos — Opción `-ip` y, por omisión, la dirección local del socket hacia el servidor.
 - **SEG-003** (baja): Reglas del cortafuegos (mensajes) — Quitar esos desplazamientos y comprobar que el mensaje se ve con la página desplazada.
 - **SEG-004** (baja): Definir puertos, IPs bloqueadas, GeoIP KEY — Añadirlas al archivo de idioma `es` y corregir las erratas.
 - **SEG-006** (baja): Mapa GeoIP — Mostrar un aviso con el enlace a GeoIP KEY.
@@ -923,3 +925,39 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** No se reprodujo: la base de datos guarda lo que envía el formulario (otra regla creada igual guardó `ANY`/`ANY`). Probable carrera de mi guion al rellenar el formulario mientras se cargaba la lista de puertos.
 - **Reparación:** Comprobar si al elegir el protocolo la lista de puertos se rellena de forma asíncrona y cambia el valor elegido.
 - **Estado:** no reproducible
+
+#### SEG-009 · baja · Reparada en rama
+
+- **Página:** Fail2Ban > IPs Bloqueadas
+- **Repositorio:** tlania-security
+- **Pasos:** 1. Provocar un bloqueo (5 registros SIP con contraseña equivocada). 2. Abrir IPs Bloqueadas. 3. Marcar la IP y pulsar Desbloquear.
+- **Observado:** La columna dice «Country» y la confirmación «Are you sure you wish to unban the record(s).?», en inglés.
+- **Esperado:** Columna «País» y confirmación en español.
+- **Evidencia:** `../capacitacion/img/pasos/f2b-01-bloqueada.png`
+- **Causa:** `es.lang` traducía «Country» como «Country» y no tenía la cadena de la confirmación, que `deleteList` pasa por `_tr()`.
+- **Reparación:** Agregar las dos cadenas a `es.lang` (y la confirmación a `en.lang`).
+- **Estado:** **reparado en rama** `fix/security-fail2ban-spanish` (tlania-security, 808e479), con prueba en `tests/fb_banned_spanish_test.php`. Verificado en la central: «País» y «¿Seguro que desea desbloquear las direcciones marcadas?»
+
+#### SEG-010 · media · Abierta
+
+- **Página:** Usuarios Golpeo de Puertos
+- **Repositorio:** tlania-security
+- **Pasos:** 1. Autorizar al usuario admin para HTTPS. 2. Proteger la interfaz. 3. Tocar con la clave de admin antes de que admin vuelva a iniciar sesión.
+- **Observado:** El toque se rechaza: `acl_user.md5_password` de admin sigue vacío hasta su siguiente inicio de sesión.
+- **Esperado:** Que la autorización baste, o que la pantalla avise que el usuario debe entrar una vez o cambiar su clave.
+- **Evidencia:** `acl.db` antes y después del inicio de sesión (longitud 0 → 32)
+- **Causa:** `paloSantoACL::_storePassword` solo guarda `md5(password)` al iniciar sesión o cambiar la clave de un usuario ya autorizado; autorizar no puede calcularlo porque no conoce la clave.
+- **Reparación:** Mostrar el aviso al autorizar (la guía ya lo explica).
+- **Estado:** abierta
+
+#### SEG-011 · media · Abierta
+
+- **Página:** Cliente de ejemplo del golpeo de puertos
+- **Repositorio:** tlania-security
+- **Pasos:** 1. Compilar `/usr/src/portknock-client-sample/portknock-client.go`. 2. Tocar desde una computadora de la red local.
+- **Observado:** El cliente obtiene su dirección de `http://checkip.dyndns.com/` (la IP pública) y la pone en el paquete; el validador exige que sea la dirección de origen, así que en la red local el toque se rechaza. Además consulta un servicio externo.
+- **Esperado:** Un cliente que use la dirección local de salida, o que permita indicarla, sin servicios externos.
+- **Evidencia:** `setup/usr/src/portknock-client-sample/portknock-client.go` líneas 37-56; `tlania-portknock-validate`: `$ipFuente !== $params[1]`
+- **Causa:** Diseño heredado para tocar desde internet.
+- **Reparación:** Opción `-ip` y, por omisión, la dirección local del socket hacia el servidor. Probado con un cliente equivalente: el toque desde la LAN abrió HTTPS.
+- **Estado:** abierta

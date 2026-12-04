@@ -1,0 +1,35 @@
+{
+ "id": "f2b-01-bloqueada",
+ "area": "pasos",
+ "title": "Fail2ban: IP bloqueada",
+ "image": "pasos/f2b-01-bloqueada.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#JColResizer0 input[name='0']",
+   "label": "Marcar la IP",
+   "box": [
+    99,
+    376,
+    21,
+    21
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "button[name=\"delete\"]",
+   "label": "Desbloquear",
+   "box": [
+    97,
+    290,
+    137,
+    39
+   ]
+  }
+ ]
+}

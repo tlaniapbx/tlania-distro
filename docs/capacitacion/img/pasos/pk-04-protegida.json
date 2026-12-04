@@ -1,0 +1,46 @@
+{
+ "id": "pk-04-protegida",
+ "area": "pasos",
+ "title": "Golpeo: interfaz protegida con autorizaciones",
+ "image": "pasos/pk-04-protegida.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:not(:has(tr)):has(td:text-is('ens18')) td:nth-child(3)",
+   "label": "Protección activa",
+   "box": [
+    318,
+    364,
+    201,
+    54
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:not(:has(tr)):has(td:text-is('ens18')) a[href*=setport]",
+   "label": "Puerto a tocar",
+   "box": [
+    516,
+    381,
+    39,
+    20
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:not(:has(tr)):has(td:text-is('ens18')) a[href*=viewauths]",
+   "label": "Ver autorizaciones",
+   "box": [
+    1030,
+    381,
+    105,
+    20
+   ]
+  }
+ ]
+}
