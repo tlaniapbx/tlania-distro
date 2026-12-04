@@ -1,0 +1,24 @@
+{
+ "id": "grabar-01-bajo-demanda",
+ "area": "pasos",
+ "title": "Grabación bajo demanda de la extensión",
+ "image": "pasos/grabar-01-bajo-demanda.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "label[for=recording_ondemand1]",
+   "label": "1",
+   "box": [
+    707,
+    445,
+    79,
+    40
+   ]
+  }
+ ]
+}

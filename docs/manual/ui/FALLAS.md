@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **60** fallas (17 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
+Total: **61** fallas (18 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -21,20 +21,20 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Sistema | 10 | 1 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
-| Menú PBX | 2 | 0 | 0 | 2 | 0 |
-| Módulos PBX a-l | 11 | 6 | 1 | 4 | 0 |
+| Menú PBX | 3 | 0 | 0 | 3 | 0 |
+| Módulos PBX a-l | 11 | 7 | 1 | 3 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 8 | 3 | 0 | 5 | 0 |
 | Agenda | 3 | 0 | 0 | 3 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **60** | **17** | **1** | **41** | **1** |
+| **Total** | **61** | **18** | **1** | **41** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 16 | 8 | 0 | 8 | 0 |
-| Baja | 39 | 7 | 0 | 31 | 1 |
+| Media | 16 | 9 | 0 | 7 | 0 |
+| Baja | 40 | 7 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
 
@@ -76,6 +76,10 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **REP-005** (baja): Todas las páginas con selector de fecha — Cargar los nombres de mes del selector de fechas desde el idioma activo, o usar un formato numérico.
 - **SIS-009** (baja): `/help/` (botón *Ayuda*) — Regenerar la ayuda con capturas nuevas; este manual puede ser la base.
 
+### tlania-pbx
+
+- **PBX-003** (baja): Grabaciones (`menu=monitoring`) — Quitar el fondo fijo y tomar del tema el fondo del lienzo y el color de las etiquetas y la cuadrícula de Chart.js (`Chart.defaults`), en los dos temas.
+
 ### tlania-reports
 
 - **REP-003** (baja): Reporte CDR — Revisar el relleno izquierdo de `.dataTables_length` y `.dataTables_info`.
@@ -111,7 +115,6 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **PBZ-002** (alta): Todas las páginas del marco de la PBX — Incluir Font Awesome 4.7 y Noto Sans en `assets/` con su licencia y apuntar el encabezado a esos archivos; el test `no_external_endpoints_test.sh` ya existe.
 - **F-003** (media): `/admin/config.php` abierto directamente (fuera del marco de Tlania) — Elegir la vía (inyectar el tema de Tlania en header.php o fijar BRAND_CSS_ALT_MAINSTYLE y BRAND_IMAGE_TANGO_LEFT).
 - **PBA-007** (media): Config Hardware DAHDi (`display=dahdi`), `/etc/dahdi/system.conf` — Decidir la región de tonos por omisión: mx fijo o tomada del país de la instalación; la prueba dahdiconfig_default_language_test.php fija hoy us.
-- **PBA-010** (media): Grabación al momento (código de función `*1`, módulo `core`) — Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap` y repetir la prueba con un teléfono físico o Linphone para descartar los tonos del softphone.
 - **PBZ-001** (media): Cualquier módulo con lista a la derecha (`music`, `ringgroups`, `queues`, `parking`...) — Reservar margen derecho en el contenido mientras la lista está visible, o plegarla por debajo de 1500 px.
 - **PBZ-005** (media): `display=recordings`, pestaña Subir grabación — Comprobar a mano si un usuario puede subir un archivo; si no, mostrar el campo en la pestaña de subida.
 - **PBA-002** (baja): Configuración de extensiones (`display=extensionsettings`) — Mostrar un mensaje cuando la lista de extensiones esté vacía.
@@ -361,6 +364,18 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Añadir un indicador de carga.
 - **Estado:** Abierta (cosmética). Para la próxima ISO.
 
+#### PBX-003 · baja · Abierta
+
+- **Página:** Grabaciones (`menu=monitoring`)
+- **Repositorio:** tlania-pbx
+- **Pasos:** 1. Tener al menos una llamada grabada. 2. Abrir PBX › Grabaciones en el tema oscuro.
+- **Observado:** Debajo de la tabla, la gráfica de llamadas sale en un recuadro blanco brillante que rompe el tema oscuro.
+- **Esperado:** La gráfica con el fondo y los colores de texto del tema.
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04), con dos grabaciones del código `*1`.
+- **Causa:** `tlania-pbx/modules/monitoring/themes/default/datatables.tpl:59` fija `#myChart { background-color: white }`; las etiquetas de Chart.js usan su gris por omisión, pensado para fondo blanco.
+- **Reparación:** Quitar el fondo fijo y tomar del tema el fondo del lienzo y el color de las etiquetas y la cuadrícula de Chart.js (`Chart.defaults`), en los dos temas.
+- **Estado:** Abierta (baja).
+
 ### Módulos PBX a-l
 
 #### PBA-001 · media · Reparada en rama
@@ -471,17 +486,17 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Reparación:** Proponer `es-ES` cuando no viene del formulario; la edición sigue leyendo el valor guardado (`page.announcement.php:76`).
 - **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`. Verificada en la central de laboratorio.
 
-#### PBA-010 · media · Abierta
+#### PBA-010 · media · Reparada en rama
 
 - **Página:** Grabación al momento (código de función `*1`, módulo `core`)
 - **Repositorio:** tlaniaPBX
 - **Pasos:** 1. Llamar de la 103 a la 104 y contestar. 2. Marcar `*1` durante la llamada.
 - **Observado:** No se graba nada: no aparece archivo en `/var/spool/asterisk/monitor` ni se oye el pitido de inicio.
 - **Esperado:** Un pitido y la grabación de la llamada, que después se escucha en *Reportes*.
-- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04 01:03), con softphones baresip. `core show application Macro`: no registrada. Cambiar a mano la línea a `Gosub(macro-one-touch-record,s,1)` y recargar `features` tampoco grabó en la prueba; no se pudo confirmar si los tonos de baresip llegan como función.
+- **Evidencia:** Central de laboratorio alpha.4 (2026-12-04 01:03), con softphones baresip. `core show application Macro`: no registrada. Con la línea cambiada a `Gosub(macro-one-touch-record,s,1)` el código responde; la primera prueba no grabó porque la extensión 103 tenía *Grabación a Demanda* en *Deshabilitar* (el script contesta `ON_DEMAND_SETTING_DISABLED`). Con *Habilitar*, sonó el pitido y quedó `exten-104-103-….wav` en *PBX › Grabaciones*.
 - **Causa:** `core/functions.inc.php:2224` escribe `apprecord => *1,caller,Macro,one-touch-record`, y Asterisk 21 y posteriores no tienen `app_macro` (el resto del dialplan ya usa `Gosub`, ver `ext_macro` en `libraries/extensions.class.php:971`).
-- **Reparación:** Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap` y repetir la prueba con un teléfono físico o Linphone para descartar los tonos del softphone.
-- **Estado:** Abierta (media).
+- **Reparación:** Escribir `Gosub(macro-one-touch-record,s,1)` en ese `addApplicationMap`.
+- **Estado:** Reparada en la rama `fix/pbx-one-touch-record` de `tlaniaPBX` (commit `4731399a`), con la prueba nueva `tests/one_touch_record_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: `retrieve_conf` escribe la línea nueva y `*1` grabó.
 
 #### PBA-011 · baja · Reparada en rama
 
@@ -493,7 +508,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** Central de laboratorio alpha.4 (2026-12-04). Fondo calculado `rgb(238, 230, 255)` y texto `rgb(247, 235, 221)`.
 - **Causa:** `mainstyle.css:434` del PBX pinta `.alt_table tr:nth-child(even)` de `#eee6ff`, y el tema `tania3` solo cambiaba las tablas `.table.is-striped`.
 - **Reparación:** Darle a `.alt_table` el rayado del tema en `tania-pbx.css`.
-- **Estado:** Reparada en la rama `fix/ui-pbx-alt-table-stripe` de `tlania-framework` (commit `4341cfb`), con la prueba nueva `tests/theme_tables_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+- **Estado:** Reparada en la rama `fix/ui-pbx-alt-table-stripe` de `tlania-framework` (commits `4341cfb` y `a043ea8`), con la prueba nueva `tests/theme_tables_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
 
 ### Módulos PBX m-z
 

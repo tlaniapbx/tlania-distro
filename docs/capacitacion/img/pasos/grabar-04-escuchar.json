@@ -1,0 +1,46 @@
+{
+ "id": "grabar-04-escuchar",
+ "area": "pasos",
+ "title": "Grabaciones",
+ "image": "pasos/grabar-04-escuchar.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 2,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(a:has-text(\"Escuchar\")):not(:has(tr))",
+   "label": "1",
+   "box": [
+    105,
+    573,
+    1153,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "a:has-text(\"Escuchar\")",
+   "label": "2",
+   "box": [
+    1107,
+    584,
+    60,
+    22
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "a:has-text(\"Descargar\")",
+   "label": "3",
+   "box": [
+    1163,
+    584,
+    66,
+    22
+   ]
+  }
+ ]
+}

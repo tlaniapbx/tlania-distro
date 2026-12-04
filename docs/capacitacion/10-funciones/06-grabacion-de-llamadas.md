@@ -34,6 +34,48 @@ entran a la línea de reclamos, pero nunca las de la línea de recursos humanos.
 3. **Destino.** A dónde sigue la llamada después de este paso: una extensión, una cola, un menú,
    etc.
 
+## Paso a paso: grabar una llamada en curso con `*1`
+
+Con la **grabación a demanda** el usuario decide cuándo grabar: durante la llamada marca `*1` y
+empieza la grabación. Viene apagada en cada extensión; hay que encenderla primero.
+
+### Paso 1. Encender la grabación a demanda en la extensión
+
+Entre a **PBX › Configuración PBX › Aplicaciones › Extensiones**, elija la extensión (en el ejemplo,
+la 103) y baje hasta **Opciones de grabación**.
+
+![Grabación a Demanda en la extensión](../img/pasos/grabar-01-bajo-demanda.png)
+
+1. **Grabación a Demanda.** Pulse **Habilitar**.
+
+### Paso 2. Enviar y aplicar
+
+![Aplicar Cambios después de Enviar](../img/pasos/grabar-02-aplicar.png)
+
+1. **Aplicar Cambios.** Pulse **Enviar** al pie del formulario y después **Aplicar Cambios**.
+
+![Extensión 103 guardada](../img/pasos/grabar-03-aplicado.png)
+
+1. **103: Ventas.** La extensión queda guardada con la grabación a demanda encendida.
+
+### Paso 3. Grabar durante una llamada
+
+Durante una llamada desde la 103, marque `*1` en el teclado del teléfono. Oirá un pitido: la
+grabación empezó. Para detenerla, vuelva a marcar `*1`; oirá dos pitidos.
+
+> **Cómo comprobar que funciona.** Al colgar, entre a **PBX › Grabaciones**. La llamada aparece en la
+> lista con los enlaces para escucharla y descargarla.
+
+![Grabaciones](../img/pasos/grabar-04-escuchar.png)
+
+1. **La llamada grabada.** Fecha, hora, origen (103), destino (104) y duración.
+2. **Escuchar.** Reproduce la grabación en el navegador.
+3. **Descargar.** Guarda el archivo `.wav` en su computadora.
+
+> **Si `*1` no hace nada.** Revise que la extensión tenga **Grabación a Demanda** en **Habilitar**.
+> En la alpha.4 el código `*1` no grababa en ninguna extensión (falla PBA-010); la reparación está
+> en la rama `fix/pbx-one-touch-record` de tlaniaPBX y llega con la siguiente versión.
+
 ---
 
 [← Anterior](05-jefe-y-secretaria.md) · [Inicio](../README.md) · [El PBX: funciones para el día a día](00-funciones.md) · [Siguiente →](07-fax.md)

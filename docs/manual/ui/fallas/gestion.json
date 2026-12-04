@@ -251,6 +251,10 @@
   "PBA-011": [
    "baja",
    "tlania-framework"
+  ],
+  "PBX-003": [
+   "baja",
+   "tlania-pbx"
   ]
  },
  "pendiente": {

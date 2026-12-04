@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Ramas de reparación de la interfaz web
 
-Durante la prueba de la interfaz se repararon 18 fallas del [registro](FALLAS.md) (17 completas y una en parte) en **13 ramas** de 6 repositorios, con 18 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 3 últimas, `fix/ui-change-password-dialog`, `fix/pbx-spanish-defaults` y `fix/ui-pbx-alt-table-stripe`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
+Durante la prueba de la interfaz se repararon 19 fallas del [registro](FALLAS.md) (18 completas y una en parte) en **14 ramas** de 6 repositorios, con 20 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 4 últimas, `fix/ui-change-password-dialog`, `fix/pbx-spanish-defaults`, `fix/ui-pbx-alt-table-stripe` y `fix/pbx-one-touch-record`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
 
 Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se da el repositorio, la rama y los commits.
 
@@ -22,14 +22,15 @@ Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se
 - **tlaniaPBX** · `fix/ui-pbx-a-l` · commits `175f3bbc`, `151ab064`, `a2e2e28e`, `cc52dfd6`: PBA-001: avisos de PHP en DAHDI; PBA-004 (parte a): tilde; PBA-006: un `%s` suelto; PBA-005: el control de flujo con índice 0 no tenía *Eliminar*. **Prueba:** `tests/dahdiconfig_analog_view_test.php`, `tests/dahdiconfig_es_catalog_test.php`, `tests/customappsreg_es_catalog_test.php`, `tests/daynight_action_bar_test.php`; pasan las 4. **En `main`.**
 - **tlania-framework** · `fix/ui-change-password-dialog` · commits `f030ed1`: F-002: el botón *Actualizar* del diálogo de cambio de clave quedaba bajo el borde. **Prueba:** `tests/theme_modal_test.sh`; pasa.
 - **tlaniaPBX** · `fix/pbx-spanish-defaults` · commits `4e6e6f70`: PBA-008: el aviso de entrada de las salas de conferencia en inglés; PBA-009: Texto a Voz proponía `en-US`. **Prueba:** `tests/spanish_defaults_test.sh`; pasa.
-- **tlania-framework** · `fix/ui-pbx-alt-table-stripe` · commits `4341cfb`: PBA-011: la fila *Puertos FXS* de la pantalla de DAHDI salía crema sobre lila. **Prueba:** `tests/theme_tables_test.sh`; pasa.
+- **tlania-framework** · `fix/ui-pbx-alt-table-stripe` · commits `4341cfb`, `a043ea8`: PBA-011: la fila *Puertos FXS* de la pantalla de DAHDI salía crema sobre lila. **Prueba:** `tests/theme_tables_test.sh`; pasa.
+- **tlaniaPBX** · `fix/pbx-one-touch-record` · commits `4731399a`: PBA-010: el código `*1` (grabación a demanda) no grababa porque llamaba a `Macro`. **Prueba:** `tests/one_touch_record_test.php`; pasa.
 
-Las pruebas se ejecutaron una vez sobre cada rama. Las 3 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
+Las pruebas se ejecutaron una vez sobre cada rama. Las 4 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
 
 ## Orden y dependencias
 
 1. **Las 10 ramas marcadas En `main` ya se fusionaron**, incluidas las dos de SEG-002 (`fix/ui-theme-modal-content` de tlania-framework y `fix/ui-sec-rules-modal-top` de tlania-security), que debían ir juntas.
-2. **Las 3 ramas pendientes** no dependen una de otra. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden.
+2. **Las 4 ramas pendientes** no dependen una de otra. Las dos de tlaniaPBX (`fix/pbx-spanish-defaults` y `fix/pbx-one-touch-record`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden.
 3. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
 
 ## Lo que no es una rama de reparación
