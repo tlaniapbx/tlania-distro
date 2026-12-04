@@ -1,0 +1,35 @@
+{
+ "id": "ext-101-05-aplicar",
+ "area": "pasos",
+ "title": "Aplicar cambios",
+ "image": "pasos/ext-101-05-aplicar.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#button_reload",
+   "label": "Aplicar cambios",
+   "box": [
+    160,
+    287,
+    166,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "nav.rnav a:has-text('101')",
+   "label": "Extensión creada",
+   "box": [
+    991,
+    434,
+    267,
+    37
+   ]
+  }
+ ]
+}

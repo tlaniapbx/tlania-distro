@@ -1,0 +1,35 @@
+{
+ "id": "ext-101-02-numero-y-nombre",
+ "area": "pasos",
+ "title": "Número y nombre",
+ "image": "pasos/ext-101-02-numero-y-nombre.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(#extension)",
+   "label": "Extensión del usuario",
+   "box": [
+    104,
+    470,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(#name)",
+   "label": "Nombre para mostrar",
+   "box": [
+    104,
+    518,
+    1008,
+    56
+   ]
+  }
+ ]
+}

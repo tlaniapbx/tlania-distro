@@ -1,0 +1,24 @@
+{
+ "id": "ext-101-04-enviar",
+ "area": "pasos",
+ "title": "Enviar",
+ "image": "pasos/ext-101-04-enviar.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "#mainformsubmit",
+   "label": "Enviar",
+   "box": [
+    1016,
+    790,
+    73,
+    38
+   ]
+  }
+ ]
+}

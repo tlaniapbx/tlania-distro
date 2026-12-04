@@ -1,0 +1,24 @@
+{
+ "id": "ext-101-06-aplicado",
+ "area": "pasos",
+ "title": "Cambios aplicados",
+ "image": "pasos/ext-101-06-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('101')",
+   "label": "Extensión 101",
+   "box": [
+    991,
+    151,
+    267,
+    37
+   ]
+  }
+ ]
+}

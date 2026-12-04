@@ -13,21 +13,63 @@ PJSIP y pulse **Enviar** para abrir el formulario.
 
 ## Paso a paso: crear la extensión 101 de Recepción con buzón de voz
 
-1. Entre a PBX › Configuración PBX › Aplicaciones › Extensiones.
-2. Elija el tipo de dispositivo PJSIP y pulse **Enviar**.
-3. En **Extensión del usuario** escriba `101`.
-4. En **Nombre para mostrar** escriba `Recepción`.
-5. Deje sin cambios la contraseña del campo **secret**; cópiela con el botón de al lado y entréguela
-   solo a quien configure el teléfono.
-6. En la sección **Buzón de voz**, cambie **Estado** a **Habilitado**.
-7. En **Contraseña del buzón de voz** escriba una clave numérica que no sea fácil de adivinar (evite
+Entre a **PBX › Configuración PBX** y, en el menú interno, a **Aplicaciones › Extensiones**.
+
+### Paso 1. Elija el tipo de dispositivo
+
+![Elegir el tipo de dispositivo](../img/pasos/ext-101-01-tipo.png)
+
+1. **Dispositivo.** Deje **Dispositivo PJSIP genérico**, el tipo para teléfonos IP y softphones.
+2. **Enviar.** Abre el formulario de la extensión.
+
+### Paso 2. Número y nombre
+
+![Número y nombre de la extensión](../img/pasos/ext-101-02-numero-y-nombre.png)
+
+1. **Extensión del usuario.** Escriba `101`.
+2. **Nombre para mostrar.** Escriba `Recepción`.
+
+Deje el campo **secret** como viene: es la contraseña del teléfono. Cópiela con el botón de al lado
+y entréguela solo a quien configure el teléfono. En las imágenes de esta guía aparece tapada.
+
+### Paso 3. Buzón de voz
+
+Baje hasta la sección **Buzón de voz**.
+
+![Buzón de voz de la extensión](../img/pasos/ext-101-03-buzon.png)
+
+1. **Estado.** Cámbielo a **Habilitado**.
+2. **Contraseña del buzón de voz.** Escriba una clave numérica que no sea fácil de adivinar (evite
    1234 o el mismo número de la extensión).
-8. Si quiere recibir los mensajes por correo, escriba la **Dirección de email** y ponga en **si** la
-   opción **Enviar mensajes del buzón de voz adjuntos en el email**.
-9. Pulse **Enviar** (abajo a la derecha).
-10. Pulse **Aplicar cambios** en la barra superior.
-11. Llame a la extensión 101 desde otra extensión y compruebe que suena y que, si no contesta, pasa
-    al buzón de voz.
+
+Si quiere recibir los mensajes por correo, escriba la **Dirección de email** y ponga en **si** la
+opción **Enviar mensajes del buzón de voz adjuntos en el email**.
+
+### Paso 4. Guarde la extensión
+
+![Botón Enviar](../img/pasos/ext-101-04-enviar.png)
+
+1. **Enviar.** Abajo a la derecha. Guarda la extensión.
+
+### Paso 5. Aplique los cambios
+
+![Aplicar cambios](../img/pasos/ext-101-05-aplicar.png)
+
+1. **Aplicar Cambios.** El botón con letras rojas aparece al inicio del menú interno cuando hay
+   cambios guardados que la central todavía no usa. Púlselo.
+2. **101: Recepción.** La extensión nueva ya aparece en la lista de la derecha.
+
+### Paso 6. Listo
+
+![Extensión creada](../img/pasos/ext-101-06-aplicado.png)
+
+1. **101: Recepción.** El botón **Aplicar Cambios** desapareció: la central ya usa la extensión.
+   Púlsela en la lista para volver a abrirla y cambiar algo.
+
+## Cómo comprobar que funciona
+
+Llame a la extensión 101 desde otra extensión y compruebe que suena y que, si no contesta, pasa al
+buzón de voz. Para conectar un teléfono vea la parte «Conectar teléfonos».
 
 ## Las opciones de la pantalla
 
