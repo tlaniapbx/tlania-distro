@@ -33,7 +33,7 @@ Las pruebas se ejecutaron una vez sobre cada rama. Las 7 ramas pendientes salen 
 ## Orden y dependencias
 
 1. **Las 10 ramas marcadas En `main` ya se fusionaron**, incluidas las dos de SEG-002 (`fix/ui-theme-modal-content` de tlania-framework y `fix/ui-sec-rules-modal-top` de tlania-security), que debían ir juntas.
-2. **Las 7 ramas pendientes** no dependen una de otra. Las cuatro de tlaniaPBX (`fix/pbx-spanish-defaults`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es` y `fix/pbx-es-yes-accent`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden.
+2. **Las 7 ramas pendientes** no dependen una de otra. Las cuatro de tlaniaPBX (`fix/pbx-spanish-defaults`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es` y `fix/pbx-es-yes-accent`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden. La de tlania-agenda (`fix/agenda-calendar-spanish`) es independiente.
 3. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
 
 ## Lo que no es una rama de reparación
