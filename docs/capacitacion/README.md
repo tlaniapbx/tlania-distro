@@ -37,6 +37,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 | Escuchar el correo de voz | [Correo de voz](18-uso-diario/02-correo-de-voz.md) |
 | Ver quién llamó y cuánto duró | [Reporte de llamadas (CDR)](18-uso-diario/04-reporte-de-llamadas-cdr.md) |
 | Saber qué revisar cuando algo no funciona | [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md) |
+| Un teléfono no suena o no salen llamadas | [El teléfono no suena](20-si-algo-falla/04-el-telefono-no-funciona.md) · [No salen llamadas](20-si-algo-falla/05-no-salen-llamadas.md) |
 
 ## Contenido
 
@@ -234,3 +235,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 - [Información de Asterisk](20-si-algo-falla/01-informacion-de-asterisk.md)
 - [Registros de Asterisk](20-si-algo-falla/02-registros-de-asterisk.md)
 - [Informe PHP](20-si-algo-falla/03-informe-php.md)
+- [El teléfono no suena o no puede llamar](20-si-algo-falla/04-el-telefono-no-funciona.md)
+- [No salen las llamadas a la calle](20-si-algo-falla/05-no-salen-llamadas.md)
+- [Llaman de fuera y nadie contesta](20-si-algo-falla/06-llaman-y-nadie-contesta.md)
+- [Para el técnico: comandos de diagnóstico](20-si-algo-falla/07-para-el-tecnico.md)

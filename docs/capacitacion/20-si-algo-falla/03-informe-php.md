@@ -23,4 +23,4 @@ página no tiene nada que llenar ni botones que pulsar.
 
 ---
 
-[← Anterior](02-registros-de-asterisk.md) · [Inicio](../README.md) · [El PBX: diagnóstico y estado](00-si-algo-falla.md)
+[← Anterior](02-registros-de-asterisk.md) · [Inicio](../README.md) · [El PBX: diagnóstico y estado](00-si-algo-falla.md) · [Siguiente →](04-el-telefono-no-funciona.md)

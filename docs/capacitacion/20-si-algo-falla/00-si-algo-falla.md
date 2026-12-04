@@ -12,11 +12,24 @@ cambian nada, así que puede abrirlas sin miedo y no hace falta pulsar **Aplicar
 > en lugar de copiar a mano. Antes de mandarla por un medio público, revise que no muestre
 > contraseñas.
 
+## Si algo falla: busque lo que le pasa
+
+| Qué se nota | Dónde mirar |
+| --- | --- |
+| Un teléfono no suena, no puede llamar o dice «No registrado» | [El teléfono no suena o no puede llamar](04-el-telefono-no-funciona.md) |
+| Entre extensiones sí se puede, pero no salen llamadas a celulares ni fijos | [No salen las llamadas a la calle](05-no-salen-llamadas.md) |
+| Los clientes llaman y les sale el aviso de cerrado, el buzón o nadie contesta | [Llaman de fuera y nadie contesta](06-llaman-y-nadie-contesta.md) |
+| El técnico necesita comandos de consola | [Para el técnico: comandos de diagnóstico](07-para-el-tecnico.md) |
+
 ## En esta parte
 
 1. [Información de Asterisk](01-informacion-de-asterisk.md)
 2. [Registros de Asterisk](02-registros-de-asterisk.md)
 3. [Informe PHP](03-informe-php.md)
+4. [El teléfono no suena o no puede llamar](04-el-telefono-no-funciona.md)
+5. [No salen las llamadas a la calle](05-no-salen-llamadas.md)
+6. [Llaman de fuera y nadie contesta](06-llaman-y-nadie-contesta.md)
+7. [Para el técnico: comandos de diagnóstico](07-para-el-tecnico.md)
 
 ---
 
