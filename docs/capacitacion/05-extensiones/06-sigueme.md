@@ -13,11 +13,38 @@ un grupo de timbrado, pero de una sola persona.
 
 ## Paso a paso: activar Sígueme para una extensión
 
-1. Entre a Sígueme.
-2. Elija la extensión en la lista de la derecha (puede usar el **Buscar** de esa lista).
-3. Ajuste a qué números debe buscar y durante cuánto tiempo.
-4. Pulse **Enviar** y luego **Aplicar cambios**.
-5. Pida a alguien que llame a esa extensión sin contestar y compruebe que suena el otro número.
+En el ejemplo, las llamadas a la 104 (Soporte) suenan también en la 105 (Gerencia).
+
+Entre a **PBX › Configuración PBX › Aplicaciones › Sígueme** y elija la extensión en la lista de la
+derecha (puede usar el **Buscar** de esa lista).
+
+### Paso 1. Ajustar la lista
+
+![Sígueme de la extensión 104](../img/pasos/sigueme-01-lista.png)
+
+1. **Desactivar.** Déjelo en **No**: así Sígueme está encendido. Con **Sí**, la llamada solo suena en
+   la extensión.
+2. **Estrategia de Timbrado.** `ringallv2` hace sonar todos los números de la lista a la vez.
+3. **Tiempo de Timbrado.** Cuántos segundos suenan antes de pasar al destino de «sin respuesta» (en
+   el ejemplo, 20).
+4. **Lista Sígueme.** Un número por renglón: la propia extensión (104) y los demás números donde debe
+   sonar (105). Para un número externo, como un celular, la ayuda de la pantalla indica escribirlo con
+   un `#` al final (por ejemplo `5512345678#`); la llamada sale por las rutas salientes. Ese caso no se
+   probó en la central de prueba.
+
+### Paso 2. Enviar y aplicar
+
+![Aplicar Cambios](../img/pasos/sigueme-02-aplicar.png)
+
+1. **Aplicar Cambios.** Pulse **Enviar** al pie del formulario y después **Aplicar Cambios**.
+
+![Sígueme guardado](../img/pasos/sigueme-03-aplicado.png)
+
+1. **104.** La extensión queda con Sígueme guardado.
+
+> **Cómo comprobar que funciona.** Pida a alguien que llame a la extensión. En la central de prueba,
+> la 103 llamó a la 104: sonaron la 104 y la 105 al mismo tiempo, y la llamada quedó con la 105 al
+> contestar ahí.
 
 ## Las opciones de la pantalla
 

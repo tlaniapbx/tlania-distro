@@ -41,7 +41,7 @@ salida de la consola.
 | 22 | Transferencia de llamadas | T10 | funciona | 2026-12-04 | Transferencia ciega: en una llamada 103 → 104, la 104 marcó `##300` y la 103 pasó al buzón 300 (`Started DTMF blind transfer`) |
 | 23 | Lista de bloqueo | T10 | pendiente |  |  |
 | 24 | Conjunto de PIN para llamadas salientes | T10 | pendiente |  |  |
-| 25 | Sígueme (follow me) | T10 | pendiente |  |  |
+| 25 | Sígueme (follow me) | T10 | funciona | 2026-12-04 | Lista de la 104: `104` y `105`, `ringallv2`, 20 s. La 103 llamó a la 104: sonaron la 104 y la 105 y contestó la 105. El número externo con `#` no se probó |
 | 26 | Eco de la línea analógica y ajuste (`fxotune`) | T9 | pendiente |  |  |
 | 27 | Panel del operador | T7 | pendiente |  |  |
 | 28 | Agenda y calendario | T7 | pendiente |  |  |

@@ -1,0 +1,57 @@
+{
+ "id": "sigueme-01-lista",
+ "area": "pasos",
+ "title": "Sígueme de la 104",
+ "image": "pasos/sigueme-01-lista.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(#ddial0)",
+   "label": "1",
+   "box": [
+    104,
+    343,
+    1008,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(select[name=strategy])",
+   "label": "2",
+   "box": [
+    104,
+    425,
+    1008,
+    50
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(input[name=grptime])",
+   "label": "3",
+   "box": [
+    104,
+    467,
+    1008,
+    56
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "tr:has(#grplist)",
+   "label": "4",
+   "box": [
+    104,
+    515,
+    1008,
+    147
+   ]
+  }
+ ]
+}
