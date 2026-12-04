@@ -12,29 +12,29 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **53** fallas (13 reparadas en rama, 1 reparada en parte, 38 abiertas, 1 no reproducible).
+Total: **58** fallas (16 reparadas en rama, 1 reparada en parte, 40 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
-| Transversal | 1 | 1 | 0 | 0 | 0 |
+| Transversal | 3 | 2 | 0 | 1 | 0 |
 | Sistema | 10 | 1 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
 | Menú PBX | 2 | 0 | 0 | 2 | 0 |
-| Módulos PBX a-l | 6 | 3 | 1 | 2 | 0 |
+| Módulos PBX a-l | 9 | 5 | 1 | 3 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 8 | 3 | 0 | 5 | 0 |
 | Agenda | 3 | 0 | 0 | 3 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **53** | **13** | **1** | **38** | **1** |
+| **Total** | **58** | **16** | **1** | **40** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 12 | 7 | 0 | 5 | 0 |
-| Baja | 36 | 4 | 0 | 31 | 1 |
+| Media | 15 | 8 | 0 | 7 | 0 |
+| Baja | 38 | 6 | 0 | 31 | 1 |
 
 ## Para la próxima ISO
 
@@ -109,6 +109,8 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 - **PBA-004** (alta): Config Hardware DAHDi (`display=dahdi`) — Añadir a la ventana la advertencia sobre `tlania-dahdi` y decidir si el módulo debe ofrecer habilitar la escritura: hoy pulsar Habilitar sobrescribiría `chan_dahdi.conf` y `system.conf`.
 - **PBZ-002** (alta): Todas las páginas del marco de la PBX — Incluir Font Awesome 4.7 y Noto Sans en `assets/` con su licencia y apuntar el encabezado a esos archivos; el test `no_external_endpoints_test.sh` ya existe.
+- **F-003** (media): `/admin/config.php` abierto directamente (fuera del marco de Tlania) — Elegir la vía (inyectar el tema de Tlania en header.php o fijar BRAND_CSS_ALT_MAINSTYLE y BRAND_IMAGE_TANGO_LEFT).
+- **PBA-007** (media): Config Hardware DAHDi (`display=dahdi`), `/etc/dahdi/system.conf` — Decidir la región de tonos por omisión: mx fijo o tomada del país de la instalación; la prueba dahdiconfig_default_language_test.php fija hoy us.
 - **PBZ-001** (media): Cualquier módulo con lista a la derecha (`music`, `ringgroups`, `queues`, `parking`...) — Reservar margen derecho en el contenido mientras la lista está visible, o plegarla por debajo de 1500 px.
 - **PBZ-005** (media): `display=recordings`, pestaña Subir grabación — Comprobar a mano si un usuario puede subir un archivo; si no, mostrar el campo en la pestaña de subida.
 - **PBA-002** (baja): Configuración de extensiones (`display=extensionsettings`) — Mostrar un mensaje cuando la lista de extensiones esté vacía.
@@ -133,6 +135,30 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** Apache **suma** las directivas `DirectoryIndex` de un mismo contexto en lugar de sustituirlas. La lista de Debian (`index.html index.cgi index.pl index.php ...`) quedaba delante de la nuestra, y `admin/.htaccess` empieza con `Deny from all`: `index.cgi` e `index.pl` no existen, pero caen bajo la denegación y producen el error. `tlania.conf` sí alcanza a `/admin`; la sospecha inicial de que no llegaba era falsa.
 - **Reparación:** `DirectoryIndex disabled` antes de la lista propia, en `additionals/etc/apache2/conf-available/tlania.conf` de `tlania-framework`. Se deja la jaula `apache-auth` como está: protege de escáneres y la causa ya no se produce.
 - **Estado:** Reparada en la rama `fix/ui-admin-directoryindex` de `tlania-framework` (commit `c964644`), con la comprobación nueva de `tests/web_dropins_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+
+#### F-002 · media · Reparada en rama
+
+- **Página:** Menú del usuario › Cambiar clave (`a.setadminpassword`, cualquier página)
+- **Repositorio:** tlania-framework
+- **Pasos:** 1. Con la ventana a 1366x900, abrir el menú del usuario (arriba a la derecha). 2. Elegir cambiar la clave.
+- **Observado:** El diálogo «Cambiar clave de Tlania» mide 160 px: el formulario necesita 209 px y solo se ven 140; el botón «Actualizar» queda 20 px por debajo del borde y solo se alcanza desplazando dentro del diálogo, cosa que nadie ve.
+- **Esperado:** El diálogo muestra los tres campos y el botón sin desplazarse.
+- **Evidencia:** Medido en la central de laboratorio alpha.4 (2026-12-03): botón a 572 px, borde del diálogo a 552 px. Con 240 px: botón a 532 px, borde a 592 px.
+- **Causa:** `ShowModalPopUP(arrData['title'], 380, 160, ...)` en `framework/html/libs/js/base.js:212` fija la altura; el contenido usa `top:40px; bottom:20px` (base.js:134-135).
+- **Reparación:** Altura 240 en esa llamada (o calcularla del contenido).
+- **Estado:** Reparada en la rama `fix/ui-change-password-dialog` de `tlania-framework` (commit `f030ed1`), con la comprobación nueva de `tests/theme_modal_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+
+#### F-003 · media · Abierta
+
+- **Página:** `/admin/config.php` abierto directamente (fuera del marco de Tlania)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Entrar como administrador. 2. Abrir `https://<central>/admin/config.php` en una pestaña nueva.
+- **Observado:** La PBX se ve con el tema morado y el logotipo de Issabel, no con el aspecto de Tlania. Dentro de *PBX › Configuración PBX* se ve bien.
+- **Esperado:** El mismo aspecto de Tlania, entre por el menú o directo.
+- **Evidencia:** Capturas de la guía de capacitación del 2026-12-03 (los pasos se rehicieron dentro del marco por esta razón).
+- **Causa:** El aspecto de Tlania se inyecta solo en el marco (`tlania-framework/framework/html/themes/tania3/js/tania.js:60-70` carga `tania-pbx.css`, que depende de `html[data-tlania-theme]`). Sin el marco, `tlaniaPBX/framework/amp_conf/htdocs/admin/views/header.php:46-51` carga `assets/css/mainstyle.css` (morado) porque `BRAND_CSS_ALT_MAINSTYLE` está vacío (`framework/initial_settings.csv:127`), y el logotipo es `BRAND_IMAGE_TANGO_LEFT = images/tango.png` (`initial_settings.csv:136`).
+- **Reparación:** Que `header.php` cargue `tania-fonts.css`, `tania-tokens.css` y `tania-pbx.css` y ponga `data-tlania-theme` cuando la página no está en el marco, o fijar `BRAND_CSS_ALT_MAINSTYLE` y `BRAND_IMAGE_TANGO_LEFT` a recursos de Tlania.
+- **Estado:** Abierta (media, imagen de marca). Necesita decidir cuál de las dos vías; toca `tlaniaPBX` y `tlania-framework`.
 
 ### Sistema
 
@@ -407,6 +433,42 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Causa:** `customappsreg/i18n/es_ES/LC_MESSAGES/customappsreg.po`: `"Custom Extension: "` (sin `%s`) está traducido como `"Extensión personalizada: %s"`; el código solo concatena la descripción.
 - **Reparación:** Quitar el `%s` de la traducción.
 - **Estado:** Reparada en `tlaniaPBX`, rama `fix/ui-pbx-a-l`, commit `a2e2e28e`, con la prueba `tests/customappsreg_es_catalog_test.php`.
+
+#### PBA-007 · media · Abierta
+
+- **Página:** Config Hardware DAHDi (`display=dahdi`), `/etc/dahdi/system.conf`
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Instalar alpha.4 con una tarjeta analógica. 2. Leer `/etc/dahdi/system.conf`.
+- **Observado:** `loadzone = us` y `defaultzone = us`: la central genera los tonos de Estados Unidos (invitación a marcar, ocupado, llamada en espera) aunque la instalación es para México.
+- **Esperado:** Tonos del país de la instalación (`mx` para México).
+- **Evidencia:** Central de laboratorio alpha.4 con TDM410P (2026-12-03). Se cambió a mano a `mx` y se aplicó con `dahdi_cfg`; la tarjeta siguió en `OK`.
+- **Causa:** El valor por omisión es `us` en `dahdiconfig/includes/dahdi_cards.class.php:39-41` y `dahdiconfig/install.php:36` y `:292`; la prueba `framework/tests/dahdiconfig_default_language_test.php:88` lo fija a propósito. La opción `mx` ya existe en la pantalla (`views/dahdi_system_settings.php:47`).
+- **Reparación:** Decidir el valor por omisión: `mx` fijo, o tomarlo del país elegido en la instalación o el primer arranque. En sistemas existentes hay que actualizar la fila `tone_region` de `dahdi_advanced`. Mientras tanto, la guía explica cómo cambiarlo.
+- **Estado:** Abierta (media). Decisión de producto pendiente: no se cambió el valor por omisión.
+
+#### PBA-008 · baja · Reparada en rama
+
+- **Página:** Conferencias (`display=conferences`)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Crear la sala 800 con PIN. 2. Llamar a la sala desde una extensión y escribir el PIN.
+- **Observado:** Quien llama oye los avisos en español, pero el aviso de entrada de la sala (`confbridge-join`, canal anunciador) sale en inglés.
+- **Esperado:** Todos los avisos de la sala en español.
+- **Evidencia:** Registro de Asterisk de la central de laboratorio (2026-12-03 23:51): `<CBAnn/800-...> Playing 'confbridge-join.gsm' (language 'en')`. Tras la reparación (23:58): `language 'es'`.
+- **Causa:** ConfBridge toma el idioma del anunciador del perfil de sala, no del canal de quien llama (`app_confbridge.c:1653-1655`), y su valor por omisión es `en`. El generador deja `[default_bridge]` sin `language` (`conferences/functions.inc.php:25`).
+- **Reparación:** Escribir `language = es` en `[default_bridge]`, como `asterisk.conf` `defaultlanguage = es`.
+- **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio.
+
+#### PBA-009 · baja · Reparada en rama
+
+- **Página:** Anuncios (`display=announcement`)
+- **Repositorio:** tlaniaPBX
+- **Pasos:** 1. Abrir Anuncios para crear uno nuevo. 2. Mirar *Texto a Voz › Idioma*.
+- **Observado:** El idioma propuesto es `en-US` en una central en español.
+- **Esperado:** `es-ES` por omisión; al editar, el idioma guardado.
+- **Evidencia:** Formulario de la central de laboratorio (2026-12-03). Tras la reparación propone `es-ES`.
+- **Causa:** `page.announcement.php:18` deja `$tts_lang` vacío en un registro nuevo y la lista muestra su primera opción, `en-US`.
+- **Reparación:** Proponer `es-ES` cuando no viene del formulario; la edición sigue leyendo el valor guardado (`page.announcement.php:76`).
+- **Estado:** Reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` (commit `4e6e6f70`), con la prueba nueva `tests/spanish_defaults_test.sh`. Verificada en la central de laboratorio.
 
 ### Módulos PBX m-z
 

@@ -223,9 +223,31 @@
   "COR-004": [
    "baja",
    "tlania-email_admin"
+  ],
+  "F-002": [
+   "media",
+   "tlania-framework"
+  ],
+  "F-003": [
+   "media",
+   "tlaniaPBX"
+  ],
+  "PBA-007": [
+   "media",
+   "tlaniaPBX"
+  ],
+  "PBA-008": [
+   "baja",
+   "tlaniaPBX"
+  ],
+  "PBA-009": [
+   "baja",
+   "tlaniaPBX"
   ]
  },
  "pendiente": {
-  "PBA-004": "Añadir a la ventana la advertencia sobre `tlania-dahdi` y decidir si el módulo debe ofrecer habilitar la escritura: hoy pulsar Habilitar sobrescribiría `chan_dahdi.conf` y `system.conf`."
+  "PBA-004": "Añadir a la ventana la advertencia sobre `tlania-dahdi` y decidir si el módulo debe ofrecer habilitar la escritura: hoy pulsar Habilitar sobrescribiría `chan_dahdi.conf` y `system.conf`.",
+  "F-003": "Elegir la vía (inyectar el tema de Tlania en header.php o fijar BRAND_CSS_ALT_MAINSTYLE y BRAND_IMAGE_TANGO_LEFT).",
+  "PBA-007": "Decidir la región de tonos por omisión: mx fijo o tomada del país de la instalación; la prueba dahdiconfig_default_language_test.php fija hoy us."
  }
 }

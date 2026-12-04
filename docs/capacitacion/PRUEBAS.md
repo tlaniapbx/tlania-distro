@@ -20,7 +20,7 @@ salida de la consola.
 | 1 | Instalación desde la ISO, modo texto, con red | T3 | funciona | 2026-12-03 | `01-instalacion/` (22 pasos); 2074 s |
 | 2 | Primer arranque: contraseñas, idioma y dirección web | T3 | funciona | 2026-12-03 | `02-primer-arranque/` (9 pasos); 574 s hasta el acceso web |
 | 3 | Aviso de certificado y entrada a la interfaz web | T4 | funciona | 2026-12-03 | `img/web/00-aviso-certificado.png`, `01-inicio-sesion.png` |
-| 4 | Cambiar la clave de admin desde el menú del usuario | T4 | falla | 2026-12-03 | El botón «Actualizar» queda escondido; con clave incorrecta avisa bien (`03-interfaz-web/04-salir.md`) |
+| 4 | Cambiar la clave de admin desde el menú del usuario | T4 | falla | 2026-12-03 | El botón «Actualizar» queda escondido; con clave incorrecta avisa bien (`03-interfaz-web/04-salir.md`). Falla F-002, reparada en la rama `fix/ui-change-password-dialog` de `tlania-framework` |
 | 5 | Cerrar sesión y volver con «Atrás» | T4 | funciona | 2026-12-03 | Pide otra vez el inicio de sesión |
 | 6 | Extensión PJSIP registrada en un teléfono de software | T6, T8 | funciona | 2026-12-03 | 103 y 104 registradas con baresip (`pjsip show contacts`: Avail); pasos en `img/pasos/ext-101-*` |
 | 7 | Extensión WebRTC: hablar desde el navegador | T6, T8 | pendiente |  |  |
@@ -34,7 +34,7 @@ salida de la consola.
 | 15 | Cola «Soporte» con música de espera | T10 | funciona | 2026-12-03 | 103 → 400: la cola llamó al agente 104 y contestó; `img/pasos/cola-*`. La música de espera no se escuchó porque el agente estaba libre |
 | 16 | Correo de voz: dejar y escuchar un mensaje | T10 | en curso | 2026-12-03 | Dejar: funciona (`300/INBOX/msg0000.wav` tras el aviso de cerrado). Escuchar: pendiente |
 | 17 | Correo de voz enviado por correo electrónico | T10 | pendiente |  |  |
-| 18 | Sala de conferencia 800 | T10 | funciona | 2026-12-03 | 103 → 800: pidió el PIN, aceptó 4321 y entró a la sala (`confbridge list`: 800, 1 usuario); `img/pasos/conferencia-*` |
+| 18 | Sala de conferencia 800 | T10 | funciona | 2026-12-03 | 103 → 800: pidió el PIN, aceptó 4321 y entró a la sala (`confbridge list`: 800, 1 usuario); `img/pasos/conferencia-*`. El aviso de entrada de la sala salía en inglés: falla PBA-008, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
 | 19 | Grabación de llamadas y su escucha | T10 | pendiente |  |  |
 | 20 | Reporte de llamadas (CDR) | T10 | pendiente |  |  |
 | 21 | Códigos de función: desvío, no molestar, captura, estacionamiento | T10 | pendiente |  |  |
@@ -52,6 +52,8 @@ salida de la consola.
 | 33 | Reinicio y apagado desde la interfaz | T11 | pendiente |  |  |
 | 34 | Extensión analógica (puerto FXS) | T6 | no disponible |  | La tarjeta del laboratorio (TDM410P) tiene 4 puertos FXO y ninguno FXS |
 | 35 | Nombre de ruta saliente con espacios | T9 | falla | 2026-12-03 | «El nombre de la ruta no es válido»: solo `[a-zA-Z0-9_-]` (`core/page.routing.php:841`); la guía usa `Celulares_y_nacionales` |
+| 36 | Zona de tonos de la línea analógica | T9 | falla | 2026-12-03 | `system.conf` trae `loadzone = us`; en el laboratorio se cambió a `mx` y se aplicó con `dahdi_cfg`. Falla PBA-007: falta decidir el valor por omisión |
+| 37 | Idioma de Texto a Voz en un anuncio nuevo | T6 | falla | 2026-12-03 | Proponía `en-US`. Falla PBA-009, reparada en la rama `fix/pbx-spanish-defaults` de `tlaniaPBX` y verificada |
 
 ## 2. Páginas del menú
 
