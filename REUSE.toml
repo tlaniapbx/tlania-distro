@@ -10,6 +10,11 @@ version = 1
 
 # docker/tests/browser/vendor/jquery-migrate-3.6.0.js: own notice "Released under the MIT license",
 # "Copyright OpenJS Foundation and other contributors"; license text in LICENSE-jquery-migrate.txt.
+# Las anotaciones de docs/capacitacion, docs/manual, tools/manual-shots, tools/manual-pdf,
+# tests/docs y tests/manual-pdf se conservan aunque esas rutas se movieron a tlania-docs
+# el 2026-12-04: la compuerta de licencias (regla b) no permite quitar avisos, y una
+# anotación sin archivos no cubre nada.
+
 [[annotations]]
 path = "docker/tests/browser/vendor/jquery-migrate-3.6.0.js"
 precedence = "closest"
