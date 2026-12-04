@@ -24,9 +24,10 @@ avisarle con una llamada a su teléfono o por correo a los invitados.
 5. **Cuadrícula del mes.** Cada cuadro es un día. Un evento aparece en su día con la hora y el nombre; un
    clic sobre él lo abre para cambiarlo.
 
-> **Nota.** En esta versión los meses, los días y los botones del calendario salen en inglés
-> (*December*, *MON*, *today*, *month*, *week*, *day*), y el aviso al eliminar también (falla AGE-001).
-> Funciona igual: **today** es hoy, **month** mes, **week** semana y **day** día.
+> **Nota.** Con la alpha.4 los meses, los días y los botones del calendario salen en inglés
+> (*December*, *MON*, *today*, *month*, *week*, *day*), y el aviso al eliminar también (falla AGE-001,
+> ya reparada para la siguiente versión). Funciona igual: **today** es hoy, **month** mes, **week**
+> semana y **day** día. Las imágenes de «Cómo comprobar que funciona» ya muestran la versión en español.
 
 ### Paso 2. Llenar el evento
 

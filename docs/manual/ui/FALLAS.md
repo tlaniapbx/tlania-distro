@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **64** fallas (20 reparadas en rama, 1 reparada en parte, 42 abiertas, 1 no reproducible).
+Total: **64** fallas (21 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -25,15 +25,15 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Módulos PBX a-l | 13 | 9 | 1 | 3 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 9 | 3 | 0 | 6 | 0 |
-| Agenda | 3 | 0 | 0 | 3 | 0 |
+| Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **64** | **20** | **1** | **42** | **1** |
+| **Total** | **64** | **21** | **1** | **41** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
-| Media | 17 | 10 | 0 | 7 | 0 |
+| Media | 17 | 11 | 0 | 6 | 0 |
 | Baja | 42 | 8 | 0 | 33 | 1 |
 
 ## Para la próxima ISO
@@ -48,7 +48,6 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 ### tlania-agenda
 
-- **AGE-001** (media): Calendario — Pasar los nombres de meses y días y los textos de los botones desde el archivo de idioma, y traducir el aviso.
 - **AGE-002** (baja): Libreta de Direcciones — Corregir la frase.
 - **AGE-003** (baja): Libreta de Direcciones — Enviar el filtro por GET o actualizar la dirección.
 
@@ -733,7 +732,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 ### Agenda
 
-#### AGE-001 · media · Abierta
+#### AGE-001 · media · Reparada en rama
 
 - **Página:** Calendario
 - **Repositorio:** tlania-agenda
@@ -743,7 +742,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** [ev-age-001.png](../img/ui/agenda/ev-age-001.png)
 - **Causa:** `modules/calendar/themes/default/js/fullcalendar.js` líneas 63-69 (nombres de meses y días fijos en inglés) y `javascript.js` línea 365 (aviso escrito en inglés).
 - **Reparación:** Pasar los nombres de meses y días y los textos de los botones desde el archivo de idioma, y traducir el aviso.
-- **Estado:** Abierta.
+- **Estado:** **Reparada** en la rama `fix/agenda-calendar-spanish` de `tlania-agenda` (commit `427cca9`), con la prueba nueva `tests/calendar_spanish_test.php`, que falla sobre `main` y pasa en la rama. Verificada en la central de laboratorio: calendario grande y pequeño en español y aviso «¿Seguro que desea eliminar este evento?».
 
 #### AGE-002 · baja · Abierta
 
