@@ -1,0 +1,68 @@
+{
+ "id": "gxw-03-usuarios-sip",
+ "area": "pasos",
+ "title": "Usuarios SIP de la pasarela",
+ "image": "pasos/gxw-03-usuarios-sip.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=P3061]",
+   "label": "SIP User ID",
+   "box": [
+    486,
+    320,
+    137,
+    21
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=P3091]",
+   "label": "Authenticate ID",
+   "box": [
+    659,
+    320,
+    137,
+    21
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=P3121]",
+   "label": "Authen Password",
+   "box": [
+    869,
+    320,
+    137,
+    21
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "select[name=P3151]",
+   "label": "SIP Account",
+   "box": [
+    1072,
+    322,
+    82,
+    19
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "input[name=save]",
+   "label": "Save",
+   "box": [
+    674,
+    462,
+    46,
+    21
+   ]
+  }
+ ]
+}

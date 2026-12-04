@@ -1,0 +1,46 @@
+{
+ "id": "troncal-sip-01-nombre",
+ "area": "pasos",
+ "title": "Nombre de la troncal SIP",
+ "image": "pasos/troncal-sip-01-nombre.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 5,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "tr:has(input[name=trunk_name])",
+   "label": "Nombre de la línea troncal",
+   "box": [
+    108,
+    504,
+    1000,
+    48
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "tr:has(input[name=outcid])",
+   "label": "CallerID Saliente",
+   "box": [
+    108,
+    552,
+    1000,
+    48
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "tr:has(input[name=maxchans])",
+   "label": "Canales máximos",
+   "box": [
+    108,
+    642,
+    1000,
+    48
+   ]
+  }
+ ]
+}

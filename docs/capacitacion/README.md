@@ -31,6 +31,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 | Bloquear un número molesto | [Lista de bloqueo](07-llamadas-entrantes/16-lista-de-bloqueo.md) |
 | Conectar la línea de la compañía telefónica | [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](09-linea-analogica/00-linea-analogica.md) |
 | Llamar a celulares y números fijos | [Troncal DAHDI (línea analógica)](08-llamadas-salientes/02-troncal-dahdi-linea-analogica.md) |
+| Usar las líneas conectadas a una pasarela en la red | [Troncal SIP hacia una pasarela en la red](08-llamadas-salientes/13-troncal-sip-pasarela-en-la-red.md) |
 | Pedir una clave para llamadas caras | [Conjuntos de PIN](08-llamadas-salientes/06-conjuntos-de-pin.md) |
 | Hacer una reunión por teléfono | [Conferencias](10-funciones/04-conferencias.md) |
 | Grabar las llamadas | [Grabación de llamadas](10-funciones/06-grabacion-de-llamadas.md) |
@@ -131,6 +132,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 - [Administrar clases de servicio](08-llamadas-salientes/10-administrar-clases-de-servicio.md)
 - [DISA](08-llamadas-salientes/11-disa.md)
 - [Devolución de llamada](08-llamadas-salientes/12-devolucion-de-llamada.md)
+- [Troncal SIP hacia una pasarela en la red (Grandstream GXW4104)](08-llamadas-salientes/13-troncal-sip-pasarela-en-la-red.md)
 
 ### 8. [El PBX: líneas y teléfonos analógicos (tarjeta DAHDI)](09-linea-analogica/00-linea-analogica.md)
 

@@ -1,0 +1,68 @@
+{
+ "id": "gxw-02-cuenta2",
+ "area": "pasos",
+ "title": "Cuenta 2 de la pasarela",
+ "image": "pasos/gxw-02-cuenta2.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 3,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xpath=//input[@name='P401']/ancestor::td[1]",
+   "label": "Account Active",
+   "box": [
+    593,
+    270,
+    590,
+    30
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=P417]",
+   "label": "Account Name",
+   "box": [
+    601,
+    306,
+    265,
+    21
+   ]
+  },
+  {
+   "number": 3,
+   "selector": "input[name=P402]",
+   "label": "SIP Server",
+   "box": [
+    601,
+    338,
+    265,
+    21
+   ]
+  },
+  {
+   "number": 4,
+   "selector": "input[name=P403]",
+   "label": "Outbound Proxy",
+   "box": [
+    601,
+    370,
+    265,
+    21
+   ]
+  },
+  {
+   "number": 5,
+   "selector": "input[name=save]",
+   "label": "Save",
+   "box": [
+    623,
+    512,
+    46,
+    21
+   ]
+  }
+ ]
+}

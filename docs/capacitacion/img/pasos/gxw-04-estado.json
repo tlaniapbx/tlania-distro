@@ -1,0 +1,24 @@
+{
+ "id": "gxw-04-estado",
+ "area": "pasos",
+ "title": "Estado de la cuenta 2 en la pasarela",
+ "image": "pasos/gxw-04-estado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 1,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "xpath=//tr[td/b[normalize-space()='Account 2']]/td[position()>1]",
+   "label": "Account 2",
+   "box": [
+    358,
+    280,
+    825,
+    30
+   ]
+  }
+ ]
+}

@@ -25,4 +25,4 @@ central le devuelve la llamada y así el costo lo paga la empresa.
 
 ---
 
-[← Anterior](11-disa.md) · [Inicio](../README.md) · [El PBX: llamadas que salen](00-llamadas-salientes.md)
+[← Anterior](11-disa.md) · [Inicio](../README.md) · [El PBX: llamadas que salen](00-llamadas-salientes.md) · [Siguiente →](13-troncal-sip-pasarela-en-la-red.md)

@@ -1,0 +1,24 @@
+{
+ "id": "troncal-sip-03-aplicado",
+ "area": "pasos",
+ "title": "Troncal SIP aplicada",
+ "image": "pasos/troncal-sip-03-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 2,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Pasarela Grands')",
+   "label": "Pasarela Grandstream",
+   "box": [
+    995,
+    438,
+    259,
+    28
+   ]
+  }
+ ]
+}

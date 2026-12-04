@@ -1,0 +1,24 @@
+{
+ "id": "ruta-sip-02-aplicado",
+ "area": "pasos",
+ "title": "Ruta por la pasarela aplicada",
+ "image": "pasos/ruta-sip-02-aplicado.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 4,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "nav.rnav a:has-text('Por_pasarela')",
+   "label": "Por_pasarela",
+   "box": [
+    995,
+    468,
+    259,
+    28
+   ]
+  }
+ ]
+}

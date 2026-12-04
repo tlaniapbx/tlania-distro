@@ -67,6 +67,7 @@ En cada línea de patrón hay hasta cuatro cuadros:
 10. [Administrar clases de servicio](10-administrar-clases-de-servicio.md)
 11. [DISA](11-disa.md)
 12. [Devolución de llamada](12-devolucion-de-llamada.md)
+13. [Troncal SIP hacia una pasarela en la red (Grandstream GXW4104)](13-troncal-sip-pasarela-en-la-red.md)
 
 ## Resumen
 

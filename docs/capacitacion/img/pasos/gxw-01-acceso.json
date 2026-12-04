@@ -1,0 +1,35 @@
+{
+ "id": "gxw-01-acceso",
+ "area": "pasos",
+ "title": "Entrada a la pasarela",
+ "image": "pasos/gxw-01-acceso.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 0,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": "input[name=P2]",
+   "label": "Password",
+   "box": [
+    579,
+    440,
+    225,
+    21
+   ]
+  },
+  {
+   "number": 2,
+   "selector": "input[name=Login]",
+   "label": "Login",
+   "box": [
+    808,
+    440,
+    49,
+    21
+   ]
+  }
+ ]
+}
