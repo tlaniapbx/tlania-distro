@@ -44,6 +44,28 @@ Pulse **Enviar** (abajo a la derecha) y después **Aplicar Cambios**, como en la
 
 1. **102: Trabajo en casa.** La extensión ya está en la lista y la central la usa.
 
+## Cómo se usa desde el navegador
+
+Tlania 0.1.0 alpha no trae una página de teléfono web: la extensión WebRTC se usa con un **cliente
+WebRTC**, una página web que hace de teléfono. El técnico la elige y la deja lista; la persona solo
+abre la página y escribe su extensión. El cliente pide estos datos:
+
+| Lo que pide el cliente | Qué escribir |
+|---|---|
+| Servidor WebSocket (WSS) | `wss://<dirección de la central>:8089/ws` |
+| Usuario | El número de la extensión, por ejemplo `102` |
+| Contraseña | El **secret** de la extensión |
+| Dominio | La dirección de la central |
+
+> **Importante.** El navegador solo se conecta si confía en el certificado de la central. Con el
+> certificado que trae Tlania al instalarse, cada navegador debe aceptar una vez la excepción en
+> `https://<dirección de la central>:8089/`. El técnico tiene los detalles en el
+> [manual de WebRTC](../../manual/13-webrtc.md).
+
+> **Cómo comprobar que funciona.** Marque `*43` (prueba de eco): oirá su propia voz. En la central de
+> prueba, la extensión 102 se registró desde un navegador Chrome y llamó a la prueba de eco: el audio
+> fue cifrado en los dos sentidos y el eco devolvió el sonido del micrófono.
+
 ## Las opciones de la pantalla
 
 Los campos son los mismos que en la extensión PJSIP; aquí se resumen. Si necesita más detalle, vea
