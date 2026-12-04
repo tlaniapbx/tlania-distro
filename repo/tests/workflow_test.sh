@@ -107,8 +107,8 @@ if echo "$ann" | awk -F'\t' '$1 == "deploy" && $2 == 0 && $3 ~ /environment: rel
     ok "job deploy runs in environment release"; else bad "job deploy runs in environment release"; fi
 
 # 8. se rechaza stable mientras el producto es una alpha
-if echo "$code" | grep -q 'alpha' && echo "$code" | grep -qE 'stable'; then ok "channel stable is refused while the version carries alpha"
-else bad "channel stable is refused while the version carries alpha"; fi
+if echo "$code" | grep -q 'alpha' && echo "$code" | grep -qE 'stable'; then ok "channel stable is refused for pre-releases"
+else bad "channel stable is refused for pre-releases"; fi
 
 # 9. el job verify instala tlania-release mediante apt: depende de ucf, que un debian:13 limpio
 #    no tiene, así que "dpkg -i tlania-release_*.deb" lo deja sin configurar (hallado en la ejecución de prueba local)
@@ -180,6 +180,10 @@ refuse "inputs: run from a non-release tag of tlania-distro refused" inputs v0.1
 refuse "inputs: tag 'main' (a branch) refused" inputs main testing refs/heads/main
 refuse "inputs: a commit SHA as tag refused" inputs 0123456789abcdef0123456789abcdef01234567 testing refs/heads/main
 refuse "inputs: stable with an alpha tag refused (D21)" inputs v0.1.0-alpha.1 stable refs/heads/main
+refuse "inputs: stable with a beta tag refused (D21)" inputs v0.1.0-beta.1 stable refs/heads/main
+refuse "inputs: stable with a release candidate tag refused (D21)" inputs v0.1.0-rc1 stable refs/heads/main
+check "inputs: stable with a final tag accepted (D21)" inputs v0.1.0 stable refs/heads/main
+check "inputs: testing with a beta tag accepted" inputs v0.1.0-beta.1 testing refs/heads/main
 
 # el paso de red contra gh y git de relleno
 s=$W/download.sh

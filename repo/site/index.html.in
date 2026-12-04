@@ -55,7 +55,7 @@ Mientras existan los dos orígenes, <code>apt-get update</code> falla por valore
 <h2>Canales</h2>
 <ul>
 <li><code>tlania-13-testing</code>: canal de pruebas, el único con paquetes durante la alpha.</li>
-<li><code>tlania-13</code>: canal estable, vacío hasta la primera versión no alpha.</li>
+<li><code>tlania-13</code>: canal estable, vacío hasta la primera versión final (las alpha, beta y rc solo van a testing).</li>
 </ul>
 
 <p>Documentación: <code>docs/release/repository.md</code> y <code>docs/release/updates.md</code> en el repositorio
