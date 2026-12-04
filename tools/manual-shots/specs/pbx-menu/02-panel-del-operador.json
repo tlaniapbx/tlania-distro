@@ -13,11 +13,11 @@
    "label": "Título de la página"
   },
   {
-   "selector": ":text(\"Extensions Online\")",
+   "selector": ":text(\"Extensiones en línea\")",
    "label": "Extensiones en línea"
   },
   {
-   "selector": ":text(\"Extensions Offline\")",
+   "selector": ":text(\"Extensiones fuera de línea\")",
    "label": "Extensiones fuera de línea"
   }
  ],

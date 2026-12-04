@@ -7,7 +7,7 @@
     1366,
     900
   ],
-  "redactions": 0,
+  "redactions": 1,
   "boxes": [
     {
       "number": 1,
@@ -22,24 +22,24 @@
     },
     {
       "number": 2,
-      "selector": ":text(\"Extensions Online\")",
+      "selector": ":text(\"Extensiones en línea\")",
       "label": "Extensiones en línea",
       "box": [
-        528,
+        538,
         333,
-        132,
-        19
+        112,
+        38
       ]
     },
     {
       "number": 3,
-      "selector": ":text(\"Extensions Offline\")",
+      "selector": ":text(\"Extensiones fuera de línea\")",
       "label": "Extensiones fuera de línea",
       "box": [
         701,
         333,
-        134,
-        19
+        132,
+        38
       ]
     }
   ],
