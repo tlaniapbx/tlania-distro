@@ -36,6 +36,7 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 | Grabar las llamadas | [Grabación de llamadas](10-funciones/06-grabacion-de-llamadas.md) |
 | Escuchar el correo de voz | [Correo de voz](18-uso-diario/02-correo-de-voz.md) |
 | Ver quién llamó y cuánto duró | [Reporte de llamadas (CDR)](18-uso-diario/04-reporte-de-llamadas-cdr.md) |
+| Configurar una tarea completa de principio a fin | [Recetas](19-recetas/00-recetas.md) |
 | Saber qué revisar cuando algo no funciona | [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md) |
 | Un teléfono no suena o no salen llamadas | [El teléfono no suena](20-si-algo-falla/04-el-telefono-no-funciona.md) · [No salen llamadas](20-si-algo-falla/05-no-salen-llamadas.md) |
 
@@ -230,7 +231,19 @@ palabras que se usan en toda la guía ([Glosario](00-antes-de-empezar/04-glosari
 - [Llamadas perdidas](18-uso-diario/05-llamadas-perdidas.md)
 - [Mi extensión](18-uso-diario/06-mi-extension.md)
 
-### 18. [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md)
+### 18. [Recetas: tareas completas](19-recetas/00-recetas.md)
+
+- [Oficina pequeña: cinco extensiones, una línea y todo suena en recepción](19-recetas/01-oficina-pequena.md)
+- [Menú de bienvenida: «para ventas marque 1, para soporte marque 2»](19-recetas/02-menu-de-bienvenida.md)
+- [Horario de oficina y mensaje de cerrado](19-recetas/03-horario-de-oficina.md)
+- [Llamar a celulares y números fijos por la línea analógica](19-recetas/04-llamar-a-celulares.md)
+- [Buzón de voz que llega al correo](19-recetas/05-buzon-al-correo.md)
+- [Cola de atención con música en espera](19-recetas/06-cola-con-musica.md)
+- [Grabar llamadas y escucharlas](19-recetas/07-grabar-llamadas.md)
+- [Conectar un teléfono o softphone a una extensión](19-recetas/08-conectar-un-telefono.md)
+- [Respaldar y restaurar la central](19-recetas/09-respaldar-y-restaurar.md)
+
+### 19. [El PBX: diagnóstico y estado](20-si-algo-falla/00-si-algo-falla.md)
 
 - [Información de Asterisk](20-si-algo-falla/01-informacion-de-asterisk.md)
 - [Registros de Asterisk](20-si-algo-falla/02-registros-de-asterisk.md)
