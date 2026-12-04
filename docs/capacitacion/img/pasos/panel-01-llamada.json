@@ -1,0 +1,46 @@
+{
+ "id": "panel-01-llamada",
+ "area": "pasos",
+ "title": "Panel del operador con una llamada",
+ "image": "pasos/panel-01-llamada.png",
+ "size": [
+  1366,
+  900
+ ],
+ "redactions": 3,
+ "boxes": [
+  {
+   "number": 1,
+   "selector": ":text('Extensiones en línea')",
+   "label": "En línea",
+   "box": [
+    534,
+    329,
+    120,
+    46
+   ]
+  },
+  {
+   "number": 2,
+   "selector": ":text('Extensiones fuera de línea')",
+   "label": "Fuera de línea",
+   "box": [
+    697,
+    329,
+    140,
+    46
+   ]
+  },
+  {
+   "number": 3,
+   "selector": ".monitor",
+   "label": "Llamada activa",
+   "box": [
+    711,
+    502,
+    67,
+    22
+   ]
+  }
+ ]
+}

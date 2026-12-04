@@ -4,7 +4,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Ramas de reparación de la interfaz web
 
-Durante la prueba de la interfaz se repararon 22 fallas del [registro](FALLAS.md) (21 completas y una en parte) en **17 ramas** de 6 repositorios, con 24 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 7 últimas, `fix/ui-change-password-dialog`, `fix/pbx-spanish-defaults`, `fix/ui-pbx-alt-table-stripe`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es`, `fix/pbx-es-yes-accent` y `fix/agenda-calendar-spanish`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
+Durante la prueba de la interfaz se repararon 23 fallas del [registro](FALLAS.md) (22 completas y una en parte) en **18 ramas** de 8 repositorios, con 25 commits. Cada rama tiene su prueba, que falla sobre `main` y pasa en la rama, y se comprobó además en la central de laboratorio. Las 10 primeras ya están fusionadas en `main` de su repositorio (marcadas **En `main`**; comprobado el 2026-12-04). Las 7 últimas, `fix/ui-change-password-dialog`, `fix/pbx-spanish-defaults`, `fix/ui-pbx-alt-table-stripe`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es`, `fix/pbx-es-yes-accent`, `fix/agenda-calendar-spanish` y `fix/ui-control-panel-spanish`, son locales: no están fusionadas ni subidas a GitHub, y hasta que se fusionen la ISO no las lleva.
 
 Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se da el repositorio, la rama y los commits.
 
@@ -27,13 +27,14 @@ Las rutas de los repositorios son locales de quien hizo la prueba; aquí solo se
 - **tlaniaPBX** · `fix/pbx-voicemail-email-es` · commits `c2630a22`: PBA-012: el correo del buzón de voz llegaba en inglés y con el enlace `AMPWEBADDRESS` sin cambiar. **Prueba:** `tests/voicemail_email_template_test.php`; pasa.
 - **tlaniaPBX** · `fix/pbx-es-yes-accent` · commits `ba31a48c`, `17b8016f`: PBA-013: «si» sin tilde en los interruptores sí/no de nueve catálogos. **Prueba:** `tests/es_yes_accent_test.php`; pasa.
 - **tlania-agenda** · `fix/agenda-calendar-spanish` · commits `427cca9`: AGE-001: meses, días, botones y aviso de borrar del calendario en inglés. **Prueba:** `tests/calendar_spanish_test.php`; pasa.
+- **tlania-control-panel** · `fix/ui-control-panel-spanish` · commits `635eb7f`: PBX-001: textos del Panel del Operador en inglés y áreas 4 a 9 sin acento. **Prueba:** `tests/panel_spanish_test.php`; pasa.
 
-Las pruebas se ejecutaron una vez sobre cada rama. Las 7 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
+Las pruebas se ejecutaron una vez sobre cada rama. Las 8 ramas pendientes salen del `main` actual de su repositorio y avanzan en rápido.
 
 ## Orden y dependencias
 
 1. **Las 10 ramas marcadas En `main` ya se fusionaron**, incluidas las dos de SEG-002 (`fix/ui-theme-modal-content` de tlania-framework y `fix/ui-sec-rules-modal-top` de tlania-security), que debían ir juntas.
-2. **Las 7 ramas pendientes** no dependen una de otra. Las cuatro de tlaniaPBX (`fix/pbx-spanish-defaults`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es` y `fix/pbx-es-yes-accent`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden. La de tlania-agenda (`fix/agenda-calendar-spanish`) es independiente.
+2. **Las 8 ramas pendientes** no dependen una de otra. Las cuatro de tlaniaPBX (`fix/pbx-spanish-defaults`, `fix/pbx-one-touch-record`, `fix/pbx-voicemail-email-es` y `fix/pbx-es-yes-accent`) tocan archivos distintos. Las dos de tlania-framework (`fix/ui-change-password-dialog` y `fix/ui-pbx-alt-table-stripe`) tocan archivos distintos y se fusionan en cualquier orden. Las de tlania-agenda (`fix/agenda-calendar-spanish`) y tlania-control-panel (`fix/ui-control-panel-spanish`) son independientes.
 3. **Después de fusionar**, hay que generar los paquetes de esos repositorios y reconstruir la ISO; en la ISO actual los archivos corregidos no están.
 
 ## Lo que no es una rama de reparación

@@ -38,9 +38,9 @@ Hay **64** fallas registradas ([registro](FALLAS.md)):
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
 | Media | 17 | 11 | 0 | 6 | 0 |
-| Baja | 42 | 8 | 0 | 33 | 1 |
+| Baja | 42 | 9 | 0 | 32 | 1 |
 
-Las **22** reparaciones están en **17 ramas** de 7 repositorios, con 24 commits: 10 ya fusionadas a `main` y 7 por fusionar ([ramas de reparación](REPARACIONES.md)).
+Las **23** reparaciones están en **18 ramas** de 8 repositorios, con 25 commits: 10 ya fusionadas a `main` y 8 por fusionar ([ramas de reparación](REPARACIONES.md)).
 
 ## Lo que no se pudo probar
 
@@ -53,7 +53,7 @@ Las **22** reparaciones están en **17 ramas** de 7 repositorios, con 24 commits
 
 ## Qué debe decidir el responsable
 
-1. **Fusionar las 7 ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). Hasta entonces la ISO no lleva lo que esas ramas reparan.
+1. **Fusionar las 8 ramas de reparación pendientes** a `main` de su repositorio, en el orden de [REPARACIONES.md](REPARACIONES.md). Hasta entonces la ISO no lleva lo que esas ramas reparan.
 2. **Qué repositorios subir:** las ramas pendientes solo están en los repositorios locales; subirlas genera ejecuciones de integración continua que hay que revisar.
 3. **Las fallas abiertas de gravedad alta**, que no tienen rama: Tlania Meet abre la sala en servidores públicos de terceros (EXT-001), la pantalla de DAHDI puede sobrescribir `chan_dahdi.conf` y `system.conf` (PBA-004, parte b) y la interfaz de la PBX pide fuentes e iconos a Internet (PBZ-002). Ordenadas por repositorio en la sección *Para la próxima ISO* del [registro](FALLAS.md).
 4. **La central de laboratorio** tiene copiados a mano los archivos corregidos para comprobar las reparaciones; no hay que tratarla como referencia de la ISO.

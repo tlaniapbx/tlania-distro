@@ -12,7 +12,7 @@ Fallas encontradas al probar la interfaz web de Tlania en la ISO con DAHDI (cent
 
 ## Resumen
 
-Total: **64** fallas (21 reparadas en rama, 1 reparada en parte, 41 abiertas, 1 no reproducible).
+Total: **64** fallas (22 reparadas en rama, 1 reparada en parte, 40 abiertas, 1 no reproducible).
 SEG-000 solo remite a F-001 y no se cuenta dos veces.
 
 | Área | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
@@ -21,20 +21,20 @@ SEG-000 solo remite a F-001 y no se cuenta dos veces.
 | Sistema | 10 | 1 | 0 | 9 | 0 |
 | Mi extensión | 2 | 1 | 0 | 1 | 0 |
 | Extras | 2 | 0 | 0 | 2 | 0 |
-| Menú PBX | 3 | 0 | 0 | 3 | 0 |
+| Menú PBX | 3 | 1 | 0 | 2 | 0 |
 | Módulos PBX a-l | 13 | 9 | 1 | 3 | 0 |
 | Módulos PBX m-z | 7 | 0 | 0 | 7 | 0 |
 | Reportes | 9 | 3 | 0 | 6 | 0 |
 | Agenda | 3 | 1 | 0 | 2 | 0 |
 | Correo | 4 | 2 | 0 | 2 | 0 |
 | Seguridad | 8 | 2 | 0 | 5 | 1 |
-| **Total** | **64** | **21** | **1** | **41** | **1** |
+| **Total** | **64** | **22** | **1** | **40** | **1** |
 
 | Gravedad | Total | Reparadas en rama | En parte | Abiertas | No reproducibles |
 |---|---:|---:|---:|---:|---:|
 | Alta | 5 | 2 | 1 | 2 | 0 |
 | Media | 17 | 11 | 0 | 6 | 0 |
-| Baja | 42 | 8 | 0 | 33 | 1 |
+| Baja | 42 | 9 | 0 | 32 | 1 |
 
 ## Para la próxima ISO
 
@@ -50,10 +50,6 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 - **AGE-002** (baja): Libreta de Direcciones — Corregir la frase.
 - **AGE-003** (baja): Libreta de Direcciones — Enviar el filtro por GET o actualizar la dirección.
-
-### tlania-control-panel
-
-- **PBX-001** (baja): Panel del Operador (`menu=control_panel`) — Pasar esas cadenas por el sistema de traducción del panel.
 
 ### tlania-email_admin
 
@@ -340,7 +336,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 
 ### Menú PBX
 
-#### PBX-001 · baja · Abierta
+#### PBX-001 · baja · Reparada en rama
 
 - **Página:** Panel del Operador (`menu=control_panel`)
 - **Repositorio:** tlania-control-panel
@@ -350,7 +346,7 @@ Lo que sigue abierto (o abierto en parte), de más a menos grave y agrupado por 
 - **Evidencia:** [02-panel-del-operador.png](../img/ui/pbx-menu/02-panel-del-operador.png).
 - **Causa:** Cadenas fijas en `tlania-control-panel`, `control_panel/themes/default/panel.tpl` (líneas 11, 17 y 21), sin pasar por el catálogo de idiomas.
 - **Reparación:** Pasar esas cadenas por el sistema de traducción del panel.
-- **Estado:** Abierta (baja). Para la próxima ISO.
+- **Estado:** **Reparada** en la rama `fix/ui-control-panel-spanish` de `tlania-control-panel` (commit `635eb7f`), con la prueba nueva `tests/panel_spanish_test.php`, que falla sobre `main` y pasa en la rama. También quedaron en español «Line1/Line2», «Queue», «Agents», «Answered», «Abandoned» y las áreas 4 a 9. Verificada en la central de laboratorio con una llamada 103 → 105.
 
 #### PBX-002 · baja · Abierta
 
