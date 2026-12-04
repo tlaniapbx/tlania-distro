@@ -12,12 +12,17 @@ byte, así que Secure Boot se conserva. Se añaden:
 
 | Ruta en la ISO | Contenido |
 |---|---|
-| `/tlania/tlania-pool.tar` | repositorio firmado `Origin: Tlania`, suite `tlania-13-testing`: todos los binarios Tlania de `--repo` |
+| `/tlania/tlania-pool.tar` | repositorio firmado `Origin: Tlania`, suite `tlania-13-testing`: los binarios Tlania de `--repo`, salvo los de `iso/lists/excluded-tlania.list` |
 | `/tlania/debian-pool.tar` | repositorio firmado `Origin: Tlania-ISO-Debian`, suite `trixie-tlania-iso`: el cierre congelado de Debian |
 | `/tlania/tlania-archive-keyring.pgp` | clave pública de Tlania (la del paquete `tlania-archive-keyring`, huella fijada) |
 | `/tlania/preseed.gz` | initrd adicional: `/preseed.cfg`, `/debconf-product.cfg` y los scripts `/tlania-di/*` |
 | `/tlania/stage2.cfg` | segunda etapa de la preseed (se carga cuando el medio ya está montado) |
 | `/LICENSE`, `/NOTICE`, `/SOURCES.md`, `/packages.tsv` | licencia, avisos, fuentes de cada binario, lista de paquetes |
+
+La ISO no lleva Tlania Meet: `tlania-extras`, el paquete de transición que retira Meet de las centrales
+existentes al actualizar (falla EXT-001), se publica en el repositorio APT pero queda fuera del pool
+(`iso/lists/excluded-tlania.list`, aplicada en el paso `input`). Una instalación nueva tampoco lo necesita:
+el metapaquete `tlania` ya no depende de él.
 
 Se reemplazan solo `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`. Etiqueta de
 volumen `TLANIA-0-1-ALPHA-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
@@ -115,6 +120,7 @@ sudo docker run --rm -v "$PWD:/w:ro" -w /w tlania/deb-build:13 bash iso/tests/<p
 | `closure_test.sh` | cierre con apt sin privilegios; paquete faltante, tercer origen y sha256 distinto detienen la construcción nombrando el paquete |
 | `iso_layout_test.sh ISO NETINST` | cadena de arranque idéntica, solo menús y `md5sum.txt` cambiados, títulos y preseed en los menús, etiqueta, `md5sum -c`, firmas de ambos repositorios, nada secreto en el disco (falla con el netinst sin modificar) |
 | `preseed_test.sh` | claves requeridas y prohibidas, `debconf-set-selections --checkonly`, comportamiento de `early.sh` con y sin medio de respuestas |
+| `excluded_test.sh` | `tlania-extras` sigue en `repo/components.list` (el repositorio APT lo publica) pero no entra a la ISO: `drop_excluded` lo borra en el paso `input` y ningún script del instalador lo pide |
 | `lists_test.sh` | nombres de `iso/packages/*.list` existentes en trixie (requiere red), ningún nombre anterior al cambio de marca |
 
 Prueba local en QEMU: `iso/deb13/qemu-install-test.sh` con `SPIKE=<scratch>`,

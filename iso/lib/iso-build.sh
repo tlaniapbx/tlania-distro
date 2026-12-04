@@ -509,6 +509,20 @@ priority_packages() {
 # list_names FILE...: nombres de paquetes de los archivos iso/packages/*.list (sin comentarios ni líneas en blanco).
 list_names() { sed -e 's/#.*//' -e 's/[[:space:]]//g' "$@" | grep -v '^$'; }
 
+# drop_excluded DIR LIST: borra de DIR los .deb cuyo campo Package nombra LIST (iso/lists/excluded-tlania.list):
+# paquetes que el repositorio APT publica pero la ISO no lleva. Nombra en la salida cada uno que deja fuera.
+drop_excluded() {
+    local f n names
+    names=" $(list_names "$2" | tr '\n' ' ') "
+    for f in "$1"/*.deb; do
+        [ -e "$f" ] || continue
+        n=$(deb_field "$f" Package)
+        [[ $names == *" $n "* ]] || continue
+        rm -f "$f"
+        note "not on the ISO (iso/lists/excluded-tlania.list): $n ($(basename "$f"))"
+    done
+}
+
 # --- los paquetes propios de la netinst y la actualización del sistema base ---------------------
 # d-i instala el sistema base desde la netinst (debootstrap, el kernel), no desde los pools:
 # esos paquetes conservan las versiones de la netinst a menos que la instalación los actualice. La
