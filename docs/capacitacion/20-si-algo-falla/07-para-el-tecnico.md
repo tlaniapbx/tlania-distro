@@ -9,7 +9,7 @@ equipo) como `root`. Los comandos de esta página solo consultan; ninguno cambia
 salvo el de desbloquear una dirección.
 
 **Antes de empezar.** Esta versión usa Asterisk con PJSIP. Los comandos `sip show peers` y
-`sip show registry` de las versiones antiguas de Elastix e Issabel ya no existen: use los de
+`sip show registry` de las centrales antiguas con `chan_sip` ya no existen: use los de
 `pjsip`.
 
 ## Teléfonos y troncales
