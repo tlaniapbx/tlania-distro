@@ -7,6 +7,7 @@ version = 1
 # unresolved-licenses.csv (UL-047). LicenseRef-Tlania-Unresolved = license not determined; no license is
 # granted or implied. No license is assigned to a file only because of a repository-level label (LICENSE,
 # NOTICE, LEGAL.md, README) or by path: S19 header-text rule (no header -> not assigned).
+# Excepción: las decisiones del propietario de UL-058 (docs/legal/LICENSE-POLICY.md, sección 6) al final de este archivo.
 
 # docker/tests/browser/vendor/jquery-migrate-3.6.0.js: own notice "Released under the MIT license",
 # "Copyright OpenJS Foundation and other contributors"; license text in LICENSE-jquery-migrate.txt.
@@ -25,6 +26,144 @@ SPDX-License-Identifier = "MIT"
 # incident register reports/license-audit/unresolved-licenses.csv, UL-047)
 [[annotations]]
 path = [
+  "docs/baseline/vm-2026-11/sqlite-schema.txt",
+  "docs/images/icons/buzon-de-voz.png",
+  "docs/images/icons/colas.png",
+  "docs/images/icons/conferencia.png",
+  "docs/images/icons/correo-electronico.png",
+  "docs/images/icons/extensiones.png",
+  "docs/images/icons/firewall.png",
+  "docs/images/icons/grabaciones.png",
+  "docs/images/icons/ivr-menu.png",
+  "docs/images/icons/pbx.png",
+  "docs/images/icons/reportes.png",
+  "docs/images/icons/rutas-entrantes.png",
+  "docs/images/icons/troncales.png",
+  "docs/manual/01-requisitos.md",
+  "docs/manual/02-descarga-y-verificacion.md",
+  "docs/manual/03-instalacion-iso.md",
+  "docs/manual/04-netinstall.md",
+  "docs/manual/06-primer-arranque.md",
+  "docs/manual/07-migracion-desde-issabel.md",
+  "docs/manual/08-respaldo-restauracion.md",
+  "docs/manual/09-firewall-fail2ban-portknock.md",
+  "docs/manual/10-apparmor.md",
+  "docs/manual/11-correo.md",
+  "docs/manual/12-troncales.md",
+  "docs/manual/13-webrtc.md",
+  "docs/manual/14-actualizaciones.md",
+  "docs/manual/15-limites-conocidos.md",
+  "docs/manual/README.md",
+  "docs/manual/TRACE.md",
+  "tools/rewrite-history.sh",
+
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+
+# Files whose text quotes SPDX tags as data (tests, templates, regexes, docs) and so produce invalid
+# SPDX expressions when parsed as headers. precedence = "override" makes the in-file text not count as a tag.
+# These files have no real header of their own: license not determined.
+# Files with a real header of their own (lines 4-5: Tlania holder and GPL-3.0-or-later) that also quote
+# SPDX tags as data; the annotation restates exactly what their own header declares.
+[[annotations]]
+path = [
+  "tools/license-audit/ci/check.py",
+  "tools/license-audit/headers.py",
+  "tools/license-audit/tests/test_ci_check.py",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Original Tlania documents and reports written for the license compliance work (S6: new original
+# files of tlania-distro, whose code is GPL-3.0-or-later; the repo holds no GPL-2.0-only code in these
+# files). CI-COMPLIANCE.md quotes SPDX identifiers as examples, so it needs "override".
+[[annotations]]
+path = [
+  "docs/legal/CI-COMPLIANCE.md",
+  "docs/legal/LICENSE-COMPATIBILITY-MATRIX.md",
+  "reports/license-audit/SBOM.spdx",
+  "reports/license-audit/originality-verdicts.csv",
+  "reports/license-audit/unclear-resolution.csv",
+  "reports/license-audit/inherited-derived-third-party-resolution.csv",
+  "docs/legal/LEGAL-REVIEW-DOSSIER.md",
+  "docs/legal/TRADEMARK-POLICY-DRAFT.md",
+  "docs/legal/ASSET-PROVENANCE-DECLARATION.md",
+  "docs/legal/ISO-SOURCE-OFFER-DRAFT.md",
+  "tools/license-audit/templates/notice-GPL-2.0-or-later.txt",
+  "tools/license-audit/templates/notice-GPL-3.0-or-later.txt",
+  "tools/license-audit/templates/original_decided.txt",
+  "tools/license-audit/tests/test_decisions.py",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# tools/manual-pdf: fonts of the Tlania web theme, byte-identical to
+# tlania-framework themes/tania3/fonts/tania/ (SIL Open Font License 1.1, see tools/manual-pdf/THEME.md)
+[[annotations]]
+path = "tools/manual-pdf/assets/fonts/*.woff2"
+precedence = "closest"
+SPDX-FileCopyrightText = ["The Inter Project Authors", "The Space Grotesk Project Authors", "IBM Corp."]
+SPDX-License-Identifier = "OFL-1.1"
+
+# fixture manual of tests/manual-pdf: written for the test, no third-party content
+[[annotations]]
+path = "tests/manual-pdf/fixture/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# docs/manual/Tlania-manual.pdf is built from the pages of docs/manual (their license is not determined, see
+# above) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the wordmark of tlania-branding
+# (GPL-2.0-or-later)
+[[annotations]]
+path = "docs/manual/Tlania-manual.pdf"
+precedence = "closest"
+SPDX-FileCopyrightText = "NOASSERTION"
+SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved AND OFL-1.1 AND GPL-2.0-or-later"
+
+# Illustrated manual: screenshots of the Tlania web interface made by
+# tools/manual-shots with their JSON records, and the page specs that produce them. Tlania-original work.
+[[annotations]]
+path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "tools/manual-shots/menu-descriptions.json", "tools/manual-shots/pbx-descriptions.json", "docs/manual/ui/map.json", "docs/manual/ui/fallas/gestion.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Training guide: screenshots of the Tlania web interface and form tours
+# made by tools/manual-shots (form_tour.py, console_boxes.py), their JSON records and the specs and page
+# lists that produce them. Tlania-original work.
+[[annotations]]
+path = ["docs/capacitacion/img/pbx/**", "docs/capacitacion/img/web/**", "docs/capacitacion/img/primer-arranque/**", "tools/manual-shots/specs-capacitacion/**", "tools/manual-shots/tour/**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Screenshots of the Debian installer (debian-installer, GPL-2.0-or-later) during a Tlania install, with
+# the numbered boxes of tools/manual-shots/console_boxes.py.
+[[annotations]]
+path = "docs/capacitacion/img/instalacion/**"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND GPL-2.0-or-later"
+
+# docs/capacitacion/Tlania-capacitacion.pdf is built from the pages of docs/capacitacion and the figures above
+# (and figures of docs/manual/img/ui) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the
+# wordmark of tlania-branding (GPL-2.0-or-later).
+[[annotations]]
+path = "docs/capacitacion/Tlania-capacitacion.pdf"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND OFL-1.1 AND GPL-2.0-or-later"
+
+# --- UL-058, decisión del propietario D-B (2026-12-04): historial solo de Tlania; no existe repositorio de origen
+# con el que compararlo: son archivos creados por Tlania (empaquetado, CI y documentación). Licencia del
+# repositorio y titular de Tlania. Registro: tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = [
   ".github/ISSUE_TEMPLATE/bug_report.md",
   ".github/ISSUE_TEMPLATE/feature_request.md",
   ".github/ci/distro-skip",
@@ -34,8 +173,8 @@ path = [
   ".gitignore",
   ".gitleaks.toml",
   "CODEOWNERS",
-  "COPYRIGHT.md",
   "CONTRIBUTING.md",
+  "COPYRIGHT.md",
   "LEGAL.md",
   "NOTICE",
   "README.md",
@@ -117,7 +256,6 @@ path = [
   "docs/baseline/vm-2026-11/repos.txt",
   "docs/baseline/vm-2026-11/selinux.txt",
   "docs/baseline/vm-2026-11/sqlite-issabel-rows.txt",
-  "docs/baseline/vm-2026-11/sqlite-schema.txt",
   "docs/baseline/vm-2026-11/units.txt",
   "docs/baseline/vm-2026-11/users.txt",
   "docs/debian/README.md",
@@ -138,23 +276,7 @@ path = [
   "docs/debian13-asterisk23-proposal.md",
   "docs/desarrollo.md",
   "docs/el10-archive.md",
-  "docs/images/cenefa-greca-escalonada-01.webp",
-  "docs/images/divisor-rombos-puntos.webp",
-  "docs/images/friso-serpientes-y-piramide.webp",
   "docs/images/icons/ATTRIBUTION.md",
-  "docs/images/icons/buzon-de-voz.png",
-  "docs/images/icons/colas.png",
-  "docs/images/icons/conferencia.png",
-  "docs/images/icons/correo-electronico.png",
-  "docs/images/icons/extensiones.png",
-  "docs/images/icons/firewall.png",
-  "docs/images/icons/grabaciones.png",
-  "docs/images/icons/ivr-menu.png",
-  "docs/images/icons/pbx.png",
-  "docs/images/icons/reportes.png",
-  "docs/images/icons/rutas-entrantes.png",
-  "docs/images/icons/troncales.png",
-  "docs/images/tlania-logo.webp",
   "docs/installer/README.md",
   "docs/installer/results.md",
   "docs/lab/from-zero.md",
@@ -169,22 +291,6 @@ path = [
   "docs/legal/README.md",
   "docs/legal/SOURCE-DISTRIBUTION-POLICY.md",
   "docs/legal/THIRD-PARTY.md",
-  "docs/manual/01-requisitos.md",
-  "docs/manual/02-descarga-y-verificacion.md",
-  "docs/manual/03-instalacion-iso.md",
-  "docs/manual/04-netinstall.md",
-  "docs/manual/06-primer-arranque.md",
-  "docs/manual/07-migracion-desde-issabel.md",
-  "docs/manual/08-respaldo-restauracion.md",
-  "docs/manual/09-firewall-fail2ban-portknock.md",
-  "docs/manual/10-apparmor.md",
-  "docs/manual/11-correo.md",
-  "docs/manual/12-troncales.md",
-  "docs/manual/13-webrtc.md",
-  "docs/manual/14-actualizaciones.md",
-  "docs/manual/15-limites-conocidos.md",
-  "docs/manual/README.md",
-  "docs/manual/TRACE.md",
   "docs/migration/known-limits.md",
   "docs/migration/manifest-v1.md",
   "docs/migration/path-map.tsv",
@@ -309,122 +415,40 @@ path = [
   "tools/license-audit/tests/test_classify.py",
   "tools/license-audit/tests/test_validate.py",
   "tools/phpcs/composer.lock",
-  "tools/rewrite-history.sh",
-
 ]
 precedence = "closest"
-SPDX-FileCopyrightText = "NOASSERTION"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
 
-# Files whose text quotes SPDX tags as data (tests, templates, regexes, docs) and so produce invalid
-# SPDX expressions when parsed as headers. precedence = "override" makes the in-file text not count as a tag.
-# These files have no real header of their own: license not determined.
+# --- UL-058, decisión del propietario D-B (2026-12-04): historial solo de Tlania; no existe repositorio de origen
+# con el que compararlo: son archivos creados por Tlania (empaquetado, CI y documentación). Licencia del
+# repositorio y titular de Tlania. Registro: tlania-distro docs/legal/LICENSE-POLICY.md, sección 6. Estos archivos
+# citan etiquetas SPDX como datos; precedence = "override" evita que ese texto cuente como etiqueta.
 [[annotations]]
 path = [
   "docs/legal/HEADER-STANDARD.md",
   "tools/legal/header_count_test.sh",
+  "tools/license-audit/README.md",
   "tools/license-audit/templates/modified.txt",
   "tools/license-audit/templates/original.txt",
   "tools/license-audit/templates/sidecar.txt",
   "tools/license-audit/tests/test_audit.py",
   "tools/license-audit/tests/test_headers.py",
   "tools/license-audit/validate.py",
-  "tools/license-audit/README.md",
 ]
 precedence = "override"
-SPDX-FileCopyrightText = "NOASSERTION"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"
 
-# Files with a real header of their own (lines 4-5: Tlania holder and GPL-3.0-or-later) that also quote
-# SPDX tags as data; the annotation restates exactly what their own header declares.
+# --- UL-058, decisión del propietario D-D (2026-12-04): logotipo y arte de grecas de Tlania (MED-01). Registro:
+# tlania-distro docs/legal/LICENSE-POLICY.md, sección 6.
 [[annotations]]
 path = [
-  "tools/license-audit/ci/check.py",
-  "tools/license-audit/headers.py",
-  "tools/license-audit/tests/test_ci_check.py",
+  "docs/images/cenefa-greca-escalonada-01.webp",
+  "docs/images/divisor-rombos-puntos.webp",
+  "docs/images/friso-serpientes-y-piramide.webp",
+  "docs/images/tlania-logo.webp",
 ]
-precedence = "override"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# Original Tlania documents and reports written for the license compliance work (S6: new original
-# files of tlania-distro, whose code is GPL-3.0-or-later; the repo holds no GPL-2.0-only code in these
-# files). CI-COMPLIANCE.md quotes SPDX identifiers as examples, so it needs "override".
-[[annotations]]
-path = [
-  "docs/legal/CI-COMPLIANCE.md",
-  "docs/legal/LICENSE-COMPATIBILITY-MATRIX.md",
-  "reports/license-audit/SBOM.spdx",
-  "reports/license-audit/originality-verdicts.csv",
-  "reports/license-audit/unclear-resolution.csv",
-  "reports/license-audit/inherited-derived-third-party-resolution.csv",
-  "docs/legal/LEGAL-REVIEW-DOSSIER.md",
-  "docs/legal/TRADEMARK-POLICY-DRAFT.md",
-  "docs/legal/ASSET-PROVENANCE-DECLARATION.md",
-  "docs/legal/ISO-SOURCE-OFFER-DRAFT.md",
-  "tools/license-audit/templates/notice-GPL-2.0-or-later.txt",
-  "tools/license-audit/templates/notice-GPL-3.0-or-later.txt",
-  "tools/license-audit/templates/original_decided.txt",
-  "tools/license-audit/tests/test_decisions.py",
-]
-precedence = "override"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# tools/manual-pdf: fonts of the Tlania web theme, byte-identical to
-# tlania-framework themes/tania3/fonts/tania/ (SIL Open Font License 1.1, see tools/manual-pdf/THEME.md)
-[[annotations]]
-path = "tools/manual-pdf/assets/fonts/*.woff2"
-precedence = "closest"
-SPDX-FileCopyrightText = ["The Inter Project Authors", "The Space Grotesk Project Authors", "IBM Corp."]
-SPDX-License-Identifier = "OFL-1.1"
-
-# fixture manual of tests/manual-pdf: written for the test, no third-party content
-[[annotations]]
-path = "tests/manual-pdf/fixture/**"
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# docs/manual/Tlania-manual.pdf is built from the pages of docs/manual (their license is not determined, see
-# above) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the wordmark of tlania-branding
-# (GPL-2.0-or-later)
-[[annotations]]
-path = "docs/manual/Tlania-manual.pdf"
-precedence = "closest"
-SPDX-FileCopyrightText = "NOASSERTION"
-SPDX-License-Identifier = "LicenseRef-Tlania-Unresolved AND OFL-1.1 AND GPL-2.0-or-later"
-
-# Illustrated manual: screenshots of the Tlania web interface made by
-# tools/manual-shots with their JSON records, and the page specs that produce them. Tlania-original work.
-[[annotations]]
-path = ["docs/manual/img/ui/**", "tools/manual-shots/specs/**", "tools/manual-shots/menu-descriptions.json", "tools/manual-shots/pbx-descriptions.json", "docs/manual/ui/map.json", "docs/manual/ui/fallas/gestion.json"]
-precedence = "closest"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# Training guide: screenshots of the Tlania web interface and form tours
-# made by tools/manual-shots (form_tour.py, console_boxes.py), their JSON records and the specs and page
-# lists that produce them. Tlania-original work.
-[[annotations]]
-path = ["docs/capacitacion/img/pbx/**", "docs/capacitacion/img/web/**", "docs/capacitacion/img/primer-arranque/**", "tools/manual-shots/specs-capacitacion/**", "tools/manual-shots/tour/**"]
-precedence = "closest"
-SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
-SPDX-License-Identifier = "GPL-3.0-or-later"
-
-# Screenshots of the Debian installer (debian-installer, GPL-2.0-or-later) during a Tlania install, with
-# the numbered boxes of tools/manual-shots/console_boxes.py.
-[[annotations]]
-path = "docs/capacitacion/img/instalacion/**"
-precedence = "closest"
-SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
-SPDX-License-Identifier = "GPL-3.0-or-later AND GPL-2.0-or-later"
-
-# docs/capacitacion/Tlania-capacitacion.pdf is built from the pages of docs/capacitacion and the figures above
-# (and figures of docs/manual/img/ui) with the Tlania web theme: it embeds subsets of the OFL-1.1 fonts and the
-# wordmark of tlania-branding (GPL-2.0-or-later).
-[[annotations]]
-path = "docs/capacitacion/Tlania-capacitacion.pdf"
-precedence = "closest"
-SPDX-FileCopyrightText = ["2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>", "NOASSERTION"]
-SPDX-License-Identifier = "GPL-3.0-or-later AND OFL-1.1 AND GPL-2.0-or-later"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
