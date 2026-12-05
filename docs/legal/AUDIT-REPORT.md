@@ -391,6 +391,33 @@ Respuestas del propietario en LICENSE-POLICY.md, sección 6. Cuentas con `reuse 
 
 Marcador antes → después: tlania-framework 476 → 342, tlania-distro 13 → 1, tlania-packetbl 16 → 1; tlania-control-panel (34) y tlania-geoip (1) sin cambios.
 
+### 13.10 Aplicación de las decisiones E-1 a E-6 y de la extensión de D-A (2026-12-04)
+
+Respuestas del propietario en LICENSE-POLICY.md, sección 6. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar. Cada prueba de anotaciones se amplió primero (rojo) y pasa después (verde).
+
+| Decisión | Repositorio y PR | Archivos | Aplicación | Licencia |
+|---|---|---:|---|---|
+| E-1 | tlania-system#27 | 1 | `backup_restore/.../css/facebox.css`: `diff` contra `facebox.css` de https://github.com/defunkt/facebox, commit e4e7aac: 5 rutas `url()` y 2 reglas CSS del origen | `MIT` (2007, 2008 Chris Wanstrath) |
+| E-1 | tlania-security#27 | 1 | `sec_fb_banned/.../css/flags.css`, derivado de `dist/css/flags.css` de msDropdown 4.0.0; se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt`, sin uso | `MIT OR GPL-2.0-only` (2009 Marghoob Suleman) |
+| E-1 | tlania-agenda#17 | 1 | `calendar/.../js/bootstrap-datetimepicker.min.js`, derivado de smalot/bootstrap-datetimepicker cf5963a con el parche de jQuery 3; titulares de la cabecera de `js/bootstrap-datetimepicker.js` del origen y Tlania | `Apache-2.0` |
+| E-2 | tlania-system#27 | 1 | `backup_restore/.../js/jquery2.javascript.js`: D-A (IssabelFoundation/system 5aba2dc, `README.md:22`), cabecera sin cambios; `debian/copyright` ya no dice `Expat or GPL-2.0-only` | `GPL-2.0-or-later` (titular del origen) |
+| E-3 | tlania-email_admin#16 | 1 | Aviso original de `sieve-php.lib.php` restituido byte por byte (líneas 2 a 23 de `sieve-php-0.1.0.tar.gz`, sha256 `dbcb4c4f…99e0`; la prueba compara su sha256) tras el bloque de Tlania 1.1; solo cambian comentarios (tokens PHP idénticos); `LICENSES/LGPL-2.0-or-later.txt`; se retira el texto del marcador, sin uso | `LGPL-2.0-or-later` (Dan Ellis, The SquirrelMail Project Team, Tlania) |
+| E-4 | tlania-endpointconfig2#13 | 16 | Retirados 12: firmware de Cisco (`P0S3-08-4-00.loads`, `.sb2`, `P0S3-08-8-00.zip`), `merlin2.pcm`, `RINGLIST.DAT`, 4 fondos, `F0V00X600000.cfg`, `f0X4hw1.100.cfg` y `797x_template.cnf.xml` (ningún código lo usa). Reescritos como archivos de Tlania: `XMLDefault.cnf.xml`, `DialTemplate.xml`, `dialplan.xml`, `syncinfo.xml`. Fanvil y Grandstream GXP2160 anuncian el fondo solo si el administrador lo copió a `/srv/tftp`; `debian/rules` ya no desempaqueta firmware y `debian/control` deja `unzip`; README con la sección «Firmware y archivos de los fabricantes» | Retirados; las 4 plantillas `GPL-2.0-or-later` (Tlania) |
+| E-5 | tlania-pbx#24 | 3 | Mismos nombres y formato (WAV PCM de 16 bits, mono, 8000 Hz), convertidos con ffmpeg desde Wikimedia Commons (SHA-1 de Commons comprobado): `do_tlania_dream_of_electric_sheep.wav` = «Dream Catcher» (https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Dream_Catcher_(cc-by)_(incompetech).ogg), `la_terminal.wav` = «Backed Vibes Clean» (https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Backed_Vibes_Clean.ogg), `little_tlania.wav` = «Clean Soul» (https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Clean_Soul.ogg); `LICENSES/CC-BY-3.0.txt` | `CC-BY-3.0` (Kevin MacLeod, incompetech.com) |
+| E-6 | tlania-pbx#24 | 6 | Retirados `festival-script.pl`, `festival-weather-script.pl`, `weather.agi`, `wakeconfirm.agi`, `wakeup.php` e `imap.agi`. `git grep` en los 24 repositorios: fuera de las pruebas e inventarios, solo el contexto de ejemplo `[weather-wakeup]` de `framework/amp_conf/astetc/extensions_custom.conf.sample` de tlaniaPBX, que ningún contexto incluye; `hotelwakeup` usa sus propios scripts | Retirados |
+| D-A (extensión) | tlania-control-panel#14 | 33 | Origen https://github.com/ISSABELPBX/panel-issabel5 (main, 25255fa), `README.md:22` «GPLv2 or Later». 26 idénticos al origen (24 imágenes, `faq.css`, `style.css`) con el titular del origen; 7 modificados (`README.md`, `help/en.hlp`, `help/es.hlp`, `AGI_AsteriskManager2.class.php`, `javascript.js`, `jquery.faq.js`, `panel.tpl`) también con el de Tlania | `GPL-2.0-or-later` |
+| **Total** | | **63** | | |
+
+Marcador antes → después (entradas de REMAINING): control-panel 34 → 1, endpointconfig2 17 → 1, pbx 12 → 3, system 4 → 2, agenda 2 → 1, email_admin 1 → 0, security 1 → 0. Total de entradas fuera de tlaniaPBX: 82 → 19 (algunas son patrones, por ejemplo las 4 `en.png` y los iconos del tema tania de framework).
+
+Siguen con el marcador:
+
+- Pendientes de decisión: E-7 (`docs/baseline/vm-2026-11/sqlite-schema.txt` de distro) y E-8 (`flags/en.png` de framework y `datatables.uk.json` de pbx y reports).
+- Terceros fuera de esta ronda: `select2.png` (agenda), `modalbox_bg.png` (endpointconfig2), las 5 imágenes de ordenamiento de DataTables (reports), `audioplayer.css` de AmplitudeJS y `setup/etc/vsftpd.conf` (pbx), `RSS.png` y `twitter-icon.png` (system), `loading.gif` de facebox (control-panel, en otro cambio) y `aclocal.m4` (packetbl).
+- Sin concesión del origen: `README.md` de geoip (D-I) y los iconos 3D del tema tania de framework (D-G).
+
+Pendiente fuera del registro de licencias: los sistemas ya instalados conservan en `/srv/tftp` el firmware que copió la versión anterior de tlania-endpointconfig2 (la actualización no borra datos del administrador).
+
 ## 14. tlaniaPBX: licencias por módulo (UL-058 / R-010)
 
 Revisión de los 79 módulos de tlaniaPBX en `origin/main` `a75d45fc` (2026-12-04). Las preguntas D1 a D7 tuvieron respuesta del propietario ese mismo día; el registro literal de las respuestas está en `LICENSE-POLICY.md`, sección 6.1. Se aplicaron en tlaniapbx/tlaniaPBX#48. Origen comparado: issabelPBX `0f77edaade296e929f2159f3165ceecc7f74b267`, cuyo árbol es idéntico al del último commit del origen en tlaniaPBX (`d9622c51`, árbol `b27ff6c9`).
