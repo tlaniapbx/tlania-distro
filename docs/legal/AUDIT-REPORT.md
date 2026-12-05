@@ -333,6 +333,40 @@ Siguen con el marcador 633 archivos, porque ninguna decisión los cubre:
 - Repositorios heredados sin concesión en el README del origen (control-panel 34, packetbl 16, geoip 1): D-A y D-C no se aplican fuera de los 14 repositorios.
 - `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquema de terceros.
 
+### 13.8 Terceros incluidos (2026-12-04)
+
+Criterio: un archivo de terceros recibe la licencia de su origen solo si es idéntico byte a byte a una publicación del origen, o si lleva su propio aviso y el texto de licencia del origen lo confirma. Cada grupo se comparó con el historial completo del repositorio del origen o con su archivo de publicación (hash de git o sha256). Las anotaciones nuevas van al final de `REUSE.toml` y prevalecen sobre el marcador; no se borró ninguna línea de aviso. Cuentas con `tests/reuse_annotations_test.sh` de cada repositorio; un PR por repositorio, sin fusionar.
+
+| Grupo | Repositorio y PR | Archivos | Evidencia | Licencia |
+|---|---|---:|---|---|
+| Silk Icon Set 1.3 (Mark James) | framework#39 (17), agenda#16 (1) | 18 | Idénticos a `icons/*.png` de `famfamfam_silk_icons_v013.zip` (copia de web.archive.org, sha256 `a79becb9…0c4f9a59`); cinco están renombrados (`core_add` = `add`, `queue_link` = `application_link`, …). `readme.txt`: «Creative Commons Attribution 2.5 License» | `CC-BY-2.5` |
+| Imágenes de facebox | framework#39 (11), storage#13 (7), system#26 (9) | 27 | Idénticas a `b.png`, `bl.png`, `br.png`, `tl.png`, `tr.png`, `closelabel.gif` y `src/loading.gif` del historial de https://github.com/defunkt/facebox; `LICENSE` MIT (2007-2010 Chris Wanstrath, Kyle Neath) | `MIT` |
+| Parsedown | framework#39 | 1 | Idéntico a `Parsedown.php` de la etiqueta 1.8.0 de https://github.com/erusev/parsedown; su cabecera remite al `LICENSE`, MIT («2013-2018 Emanuil Rusev») | `MIT` |
+| Banderas de idioma de los temas | framework#39 | 244 | 61 de los 62 PNG de cada tema son idénticos a `flags/*.png` del módulo languageicons de Drupal (https://git.drupalcode.org/project/languageicons; 60 en la etiqueta 7.x-1.1; `br`, `cn` y `en2` son `pt-br`, `zh-hans` y `en`). La publicación 6.x-2.1 trae `LICENSE.txt` (GPL v2) y https://www.drupal.org/about/licensing: «GPL version 2 or later». `en.png` (16x16, 4 archivos) no tiene contraparte | `GPL-2.0-or-later` |
+| FullCalendar 1.6.4 | agenda#16 | 2 | Aviso propio «(c) 2013 Adam Shaw», «Docs & License: http://arshaw.com/fullcalendar/»; `license.txt` de `fullcalendar-1.6.4.zip` (sha256 `276a45fb…4e9a928068`) es MIT. El CSS lleva dos reglas de Issabel y el JS el parche de Tlania para jQuery 3 | `MIT` |
+| Imágenes del tema base de jQuery UI | system#26 | 2 | Idénticas a `themes/base/images/ui-bg_glass_*` de `jquery-ui-1.8.24.zip` (sha256 `22e4d594…8436f0f8`): «Dual licensed under the MIT or GPL Version 2 licenses», con `MIT-LICENSE.txt` y `GPL-LICENSE.txt` | `MIT OR GPL-2.0-only` |
+| Chosen | security#26 | 1 | `chosen-sprite.png` idéntico al de las etiquetas v0.9.4 y v0.9.5 de https://github.com/harvesthq/chosen; `LICENSE.md` MIT (2011 Harvest) | `MIT` |
+| Mapa `world` de jsVectorMap | security#26 | 1 | Idéntico a `dist/maps/world.js` de `jsvectormap-1.7.0.tgz` de npm (sha256 `111f6d1f…459685db`); `LICENSE` y `package.json` MIT (2020 Mustafa Omar) | `MIT` |
+| Sprite de banderas de msDropdown | security#26 | 1 | `flagssprite_small.png` idéntico a `dist/images/icons/flagssprite_small.png` de https://github.com/marghoobsuleman/ms-Dropdown (v4.0.0): `MIT-LICENSE.txt` y `GPL-LICENSE.txt` (v2); las banderas son de famfamfam.com | `MIT OR GPL-2.0-only` |
+| Traducciones de DataTables | pbx#23 (12), reports#20 (12) | 24 | `datatables.{br,ca,cn,da,de,es,fa,fr,it,ja,ru,sr}.json` son idénticos a `i18n/*.lang` de https://github.com/DataTables/Plugins (commits de 2012 a 2020) salvo el comentario de cabecera, que JSON no admite; `License.txt` MIT (SpryMedia Limited). Los traductores de cada cabecera quedan como titulares | `MIT` |
+| `7_time-elapsed-dhms.js` | pbx#23 (1), reports#20 (1) | 2 | Idéntico a `sorting/time-elapsed-dhms.js` del commit 7c6bfd5 (2016-12-22, caochenghua) de DataTables/Plugins | `MIT` |
+| **Total** | | **323** | | |
+
+Marcador antes → después: framework 476 → 203, pbx 25 → 12, reports 19 → 6, system 15 → 4, agenda 5 → 2, security 4 → 1, storage 7 → 0 (se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt`, que quedó sin uso). Total de UL-058 fuera de tlaniaPBX: 633 → 310.
+
+Siguen con el marcador, por falta de evidencia suficiente, 37 archivos de terceros de esta ronda. El borrador de decisiones del propietario (E-1 a E-8, con opciones y recomendación) está en `~/tlania-lab/legal/ul058-remaining-decisions.md` (fuera del repositorio):
+
+- E-1, copias modificadas sin aviso propio: `facebox.css` de system (facebox e4e7aac más 8 líneas), `flags.css` de security (msDropdown 4.0.0 modificado) y `bootstrap-datetimepicker.min.js` de agenda (smalot cf5963a con el parche de jQuery 3).
+- E-2, `jquery2.javascript.js` de system: cabecera de Interface Elements (Stefan Petre, «MIT and GPL» sin versión) sobre código del módulo del origen (clase M).
+- E-3, `sieve-php.lib.php` de email_admin (R-027): la cabecera de sieve-php 0.1.0 dice «GNU Public License», pero su `COPYING` es la LGPL 2.0; además, el aviso original se reescribió al portarlo.
+- E-4, `setup/tftpboot/**` de endpointconfig2 (R-016, 16): firmware SIP de Cisco, tono, fondos de Fanvil y Grandstream y plantillas, sin licencia.
+- E-5, música en espera de pbx (R-014, 3): sin autor ni licencia.
+- E-6, scripts AGI de pbx (6): cinco sin aviso; `imap.agi` con «GNU Public License» sin versión.
+- E-7, `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquemas de los módulos.
+- E-8, `themes/*/images/flags/en.png` de framework (4, sin contraparte en languageicons) y `datatables.uk.json` de pbx y reports (2, agregados por el origen en 2024 y distintos de DataTables).
+
+Fuera de esta ronda siguen con el marcador los iconos derivados de Font Awesome, `tlania_logo_pattern.png`, los repositorios sin la concesión del README (control-panel 34, packetbl 16, geoip 1) y otros terceros sueltos: `select2.png`, `modalbox_bg.png`, las imágenes de ordenamiento de DataTables, `audioplayer.css` de AmplitudeJS, `vsftpd.conf`, `RSS.png` y `twitter-icon.png`.
+
 ### 13.9 Aplicación de las decisiones D-G, D-H y D-I (2026-12-04)
 
 Respuestas del propietario en LICENSE-POLICY.md, sección 6. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar.
