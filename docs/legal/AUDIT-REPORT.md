@@ -228,3 +228,64 @@ Total resuelto: 604 archivos. Quedan 4,644 (tlania-framework 1,422; tlania-pbx 1
 | Extras de TCPDF (`fonts/dejavusans.*`, `sRGB.icc`, `VERSION`, `README.tlania`) | 6 | La licencia de DejaVu y Bitstream Vera no tiene un identificador SPDX exacto; el perfil ICC no tiene aviso | Decidir el LicenseRef de la licencia de las fuentes DejaVu y el origen del perfil ICC |
 | tlaniaPBX (módulos de FreePBX: `amp_conf`, `superfecta/sources`, sonidos, vistas y assets) | 1,443 | `module.xml`, `LICENSE` y las cabeceras se contradicen por módulo (clase M, R-010); los sonidos no tienen licencia; los 10 PHP de digium_phones dicen «GPL Version 2», pero la auditoría los marcó como ambiguos | Revisión legal módulo por módulo (R-010), empezando por digium_phones (GPL-2.0-only según la cabecera) |
 | `tlania-sounds-es-mx`: `**/*.gsm` y similares (hoy sin coincidencias), y `docs/images` | 2 | Igual que `docs/images` | Igual que `docs/images` |
+
+### 13.3 Segunda ronda (2026-12-04): evidencia de fuentes primarias
+
+Recuento repetido con `reuse spdx` (reuse 6.3.0) sobre `git archive` de cada repositorio, con tlania-framework#32 y tlania-pbx#19 ya aplicados. Solo se resolvió lo que una fuente primaria del origen fija (archivo, licencia y versión); lo demás queda con el marcador y una pregunta cerrada para el propietario (13.6). Esta sección actualiza las filas de jscalendar, Entypo, extras de TCPDF y texto heredado de la tabla 13.2. Total resuelto en esta ronda: 13 archivos; quedan 4,631.
+
+| Grupo | Archivos | Evidencia primaria | Resultado |
+|---|---:|---|---|
+| jscalendar (DHTML Calendar 1.0) | 74 | Archivo `jscalendar-1.0.zip` de SourceForge (https://downloads.sourceforge.net/project/jscalendar/jscalendar/1.0/jscalendar-1.0.zip, sha256 `36798cd0…dec31`, 94 archivos del 2005-03-07; 69 de los 74 archivos incluidos son idénticos a los suyos): no trae `COPYING` ni texto de licencia; `README:7-11`, `calendar.js:10-11`, `index.html:324`, `doc/html/reference.html:218` y `doc/reference.pdf` (sección 1.3) dicen solo «GNU Lesser General Public License» con el enlace `http://www.gnu.org/licenses/lgpl.html`; `ChangeLog` (2003-10-28) «LGPL license, forever». La ficha del proyecto en SourceForge dice «LGPLv2», pero es un metadato del sitio, no del autor | Sin versión de la LGPL demostrable: se mantiene NOASSERTION (marcador). `debian/copyright` de tlania-framework lo lee como `LGPL-2.1-or-later`, lectura que el origen no respalda |
+| Entypo (Daniel Bruce) | 10 | Repositorio del autor https://github.com/danielbruce/entypo (f94e077, 2012-11-11) `README.md:18-22`: iconos «CC BY-SA» con enlace a `licenses/by-sa/3.0/`, fuente «SIL» con enlace a la página de la OFL, que en 2013 publicaba la versión 1.1 (https://web.archive.org/web/20130105010624/http://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL); https://github.com/fontello/entypo (324560d) `config.yml` (meta: `license: SIL`, `copyright: Copyright (C) 2012 by Daniel Bruce`). Los archivos incluidos son una exportación de Fontello de 2013 (metadato del SVG «Copyright (C) 2013 by original authors @ fontello.com»): `css/animation.css` es idéntico a `support/font-templates/css/animation.css` de https://github.com/fontello/fontello (71330f5) y los otros 5 CSS salen de las plantillas `css*.ejs` de ese repositorio, bajo MIT (`LICENSE`: «Copyright (C) 2011 by Vitaly Puzrin») | Resuelto en tlaniapbx/tlania-framework#34: 4 archivos de fuente `OFL-1.1 AND CC-BY-SA-3.0` (2012 Daniel Bruce); 6 CSS `MIT` (2011 Vitaly Puzrin, Fontello) |
+| Extras de TCPDF | 6 | https://github.com/tecnickcom/TCPDF etiqueta 6.11.4: los 5 archivos incluidos son idénticos byte a byte (sha256) a los de la etiqueta. `README.md` de la etiqueta: «PHP metadata files under fonts are covered by the TCPDF license (GNU LGPL v3)», `dejavu*` bajo «Bitstream/DejaVu terms», y «TCPDF includes `sRGB.icc` from the Debian `icc-profiles-free` package» (commit 5ec5211b82). El `sRGB.icc` es idéntico al de icc-profiles-free 2.0.1+dfsg-1.1 (https://sources.debian.org/src/icc-profiles-free/2.0.1%2Bdfsg-1.1/), cuyo `debian/copyright` lo asigna a `Zlib` (Kai-Uwe Behrmann, Marti Maria y otros); su etiqueta `cprt` dice «no copyright, use freely». SPDX tiene `Bitstream-Vera`, pero no un identificador para las partes Arev (Tavmjong Bah) ni para los cambios de dominio público de DejaVu | Resuelto en tlaniapbx/tlania-framework#34: `VERSION` y `fonts/dejavusans.php` `LGPL-3.0-or-later`, `include/sRGB.icc` `Zlib`. Quedan 3: `dejavusans.z` y `dejavusans.ctg.z` (falta decidir el identificador) y `README.tlania` (archivo de Tlania, grupo de historial solo de Tlania) |
+| Texto heredado sin aviso en los módulos | 605 | Sección License del README de cada repositorio de origen (tabla 13.4) | Sin cambios: LICENSE-POLICY no autoriza asignar por README; se propone la decisión de 13.4 |
+| Temas tania, tania2 y tania3 de tlania-framework | 977 | Comparación con todo el historial de https://github.com/IssabelFoundation/framework (57989dd, 385 commits; solo existieron los temas `tenant` y `farsi_rtl`) | Recuento en 13.5; sin cambios |
+
+### 13.4 Texto heredado sin aviso en los módulos: evidencia por repositorio
+
+Método: archivos de texto que `reuse spdx` deja solo con el marcador y que tienen al menos un commit de un autor que no es de Tlania (historial del origen o mixto), sin jscalendar, Entypo ni TCPDF. Da 605 archivos (13.2 decía unos 702 con otro criterio de selección). La sección License de cada README cita la GPL «either version 2 of the License, or (at your option) any later version».
+
+| Repositorio | Archivos | Origen (rama, commit) | Sección License del README | `LICENSE` del origen |
+|---|---:|---|---|---|
+| tlania-system | 109 | IssabelFoundation/system (master, 5aba2dc) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-framework | 87 | IssabelFoundation/framework (master, 57989dd) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-pbx | 84 | IssabelFoundation/pbx (master, 253809d) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-reports | 80 | IssabelFoundation/reports (master, a3e476a) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-security | 76 | IssabelFoundation/security (master, 4559a08) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-email_admin | 49 | IssabelFoundation/email_admin (master, da1e8fe) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-endpointconfig2 | 40 | IssabelFoundation/endpointconfig2 (master, cd6040d) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-agenda | 31 | IssabelFoundation/agenda (master, 16871eb) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-packetbl | 15 | IssabelFoundation/packetbl (master, 38632ec) | sin sección License (bifurcación de Zevenet/Russell Miller) | GPL v3 |
+| tlania-control-panel | 9 | no existe un repositorio público de origen | no hay | no hay |
+| tlania-my_extension | 8 | IssabelFoundation/my_extension (master, a0dce4c) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-storage | 6 | IssabelFoundation/storage (master, feb237d) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-firstboot | 4 | IssabelFoundation/firstboot (master, 19865a6) | `README.md:24` «GPLv2 or Later» | no tiene |
+| tlania-portknock | 3 | IssabelFoundation/portknock (master, cef9270) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-prosody-auth | 2 | IssabelFoundation/prosody-auth (master, 56bdaa7) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-config_helpers | 1 | IssabelFoundation/config_helpers (main, 94d6b7c) | `README.md:23` «GPLv2 or Later» | GPL v3 |
+| tlania-geoip | 1 | IssabelFoundation/geoip (master, a1110a2) | sin sección License | no tiene |
+
+LICENSE-POLICY (sección 1) dice que un archivo sin cabecera es clase L y no recibe licencia automática, y R-008 aplicó la concesión del README solo a los 50 archivos heredados de framework y storage de la sección 12.2. Por eso no se aplicó nada. Texto de decisión propuesto para el propietario:
+
+> Decisión (extensión de R-008): los archivos de texto heredados de un repositorio de IssabelFoundation que no llevan aviso propio se anotan en `REUSE.toml` como `GPL-2.0-or-later`, titular «Issabel Foundation and contributors» (y además el titular de Tlania cuando el historial muestre una modificación sustantiva de Tlania), con base en la sección License del README de su repositorio de origen («GPLv2 or Later», commit citado en la tabla 13.4). Se aplica a tlania-agenda, config_helpers, email_admin, endpointconfig2, firstboot, framework, my_extension, pbx, portknock, prosody-auth, reports, security, storage y system. No se aplica a medios (imágenes, audio, tipografías), a archivos que el origen tomó de terceros, ni a tlania-packetbl, tlania-geoip y tlania-control-panel, que no tienen esa concesión. Es una conclusión de ingeniería sujeta a revisión legal y reversible, porque vive en `REUSE.toml`.
+
+### 13.5 Temas tania, tania2 y tania3 de tlania-framework
+
+Los tres temas se agregaron en ce79b22 (2026-11-19, «built on tenant»). Cada archivo se comparó con los temas `tenant` y `farsi_rtl` de todo el historial del origen (contenido idéntico en cualquier ruta; misma ruta con el nombre de marca del origen y similitud de texto >= 0.6; o ninguna contraparte).
+
+| Resultado | Archivos | Con marcador | Ya anotados |
+|---|---:|---:|---:|
+| Idéntico a un archivo del origen | 591 | 552 (549 medios, 3 texto) | 39 |
+| Modificado a partir del origen | 42 | 0 | 42 |
+| Misma ruta, contenido reemplazado (`_common/help.tpl`, `images/tlania_logo_pattern.png`) | 6 | 3 (los PNG) | 3 |
+| Sin contraparte en el origen (mascota, iconos, fuentes, CSS y JS de Tlania) | 338 | 248 (246 medios, 2 texto) | 90 |
+| **Total** | **977** | **803** | **174** |
+
+Los 552 idénticos son heredados (medios, que LICENSE-POLICY excluye de la GPL automática) y los 248 sin contraparte entran en la decisión del grupo «historial solo de Tlania» y en la del arte de marca (13.2).
+
+### 13.6 Decisiones del propietario que siguen pendientes
+
+1. jscalendar (74 archivos): el origen dice «GNU Lesser General Public License» sin versión. ¿Se mantiene NOASSERTION (marcador) o se registra `LGPL-2.0-or-later`, apoyándose en la cláusula de la LGPL que permite elegir cualquier versión cuando el programa no la indica? En cualquier caso, ¿se corrige `debian/copyright` de tlania-framework, que hoy dice `LGPL-2.1-or-later`?
+2. Datos de la fuente DejaVu de TCPDF (`dejavusans.z`, `dejavusans.ctg.z`): ¿se registra `LicenseRef-DejaVu-Fonts` con el texto íntegro de `fonts/dejavu-fonts-ttf-2.34/LICENSE` en `LICENSES/`, se registra solo `Bitstream-Vera` (sin las partes Arev y de dominio público) o se mantiene NOASSERTION?
+3. Texto heredado sin aviso (605 archivos de 14 repositorios con concesión en el README): ¿se adopta el texto de decisión de 13.4 tal como está, se adopta solo para tlania-framework y tlania-storage (los repositorios de la decisión R-008 original) o se pide antes la confirmación a IssabelFoundation?
+4. Temas tania de tlania-framework: ¿los 552 medios idénticos a los del tema `tenant` del origen siguen la decisión sobre medios heredados de 13.2 (sí o no), y los 248 archivos sin contraparte en el origen (mascota, iconos y fuentes de Tlania) siguen la decisión sobre archivos con historial solo de Tlania y arte de marca (sí o no)?
