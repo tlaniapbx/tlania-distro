@@ -333,6 +333,30 @@ Siguen con el marcador 633 archivos, porque ninguna decisión los cubre:
 - Repositorios heredados sin concesión en el README del origen (control-panel 34, packetbl 16, geoip 1): D-A y D-C no se aplican fuera de los 14 repositorios.
 - `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquema de terceros.
 
+### 13.9 Aplicación de las decisiones D-G, D-H y D-I (2026-12-04)
+
+Respuestas del propietario en LICENSE-POLICY.md, sección 6. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar.
+
+**D-G (Font Awesome Free).** Método: se descargaron las publicaciones `@fortawesome/fontawesome-free` 6.7.2 y 5.15.4 del registro de npm (carpetas `svgs/solid`, `regular` y `brands`, 3,671 iconos), se rasterizó cada SVG y se comparó su silueta con la del pictograma de cada PNG (máscara del glifo claro dentro del emblema, recortada y normalizada a 48 x 48; intersección sobre unión, IoU). Después se revisó a la vista cada icono junto a sus tres mejores candidatos.
+
+| Iconos | Archivos | Resultado | Licencia |
+|---|---:|---|---|
+| `themes/tania2/images/tania/icons/*.png` y `themes/tania3/images/tania/icons/*.png` (tlania-framework; los dos temas son idénticos byte a byte) | 130 | Los 65 pictogramas coinciden con un icono sólido de Font Awesome Free 6 (IoU de 0.76 a 0.96; por ejemplo `key`, `circle-info`, `puzzle-piece`, `voicemail`, `headset`, `tower-broadcast`, `comment-sms`, `lock`); la revisión visual confirmó los 65 | `CC-BY-4.0`, Fonticons, Inc. y Tlania (tlaniapbx/tlania-framework#38) |
+| `docs/images/icons/*.png` (tlania-distro) | 12 | Versiones de 64 px del mismo diseño; los 12 coinciden (IoU de 0.66 a 0.94, revisión visual) | `CC-BY-4.0`, Fonticons, Inc. y Tlania (tlaniapbx/tlania-distro#52) |
+| `themes/tania/images/tania/icons/*.png` (tlania-framework) | 65 | Ilustraciones en 3D de otro diseño (sin `ATTRIBUTION.md` en su carpeta): ninguna reproduce la forma de un icono de Font Awesome Free (IoU máximo de 0.41 a 0.81, sin coincidencia visual de forma; `contenedores.png` dibuja una ballena parecida al logotipo de Docker) | Conservan el marcador. `debian/copyright` de tlania-framework ya no los declara CC-BY-4.0 |
+
+**D-H (marca de Tlania, MED-10).** Los 4 `tlania_logo_pattern.png` (idénticos en los cuatro temas) pasan a `CC-BY-SA-4.0` con el titular de Tlania (tlaniapbx/tlania-framework#38). En tlania-release (tlaniapbx/tlania-release#13), el arte de `src/branding/` (4 SVG con etiqueta propia y 14 PNG e ICO) pasa de `GPL-3.0-or-later` a `CC-BY-SA-4.0` en las etiquetas SVG, `REUSE.toml`, `debian/copyright`, `COPYRIGHT.md`, `THIRD_PARTY.md` y `src/branding-README.md`; `render.sh` sigue `GPL-3.0-or-later`. Queda abierto: las 16 copias SVG de la marca en `themes/*/images/tlania/` de tlania-framework conservan su etiqueta propia `GPL-3.0-or-later` (y una cabecera con texto «version 2 or later»); cambiarlas toca la cabecera de esos archivos y requiere un cambio aparte.
+
+**D-I (licencia del `LICENSE` del origen).**
+
+| Repositorio | Origen | `LICENSE` o `COPYING` del origen | Resultado |
+|---|---|---|---|
+| tlania-packetbl | IssabelFoundation/packetbl (master, 38632ec) | `LICENSE`: texto de la GPL versión 3, sin declaración «or later»; concuerda con el paquete (las cabeceras de `packetbl.c` y `pbl_core.c` permiten la versión 3, y el spec del origen dice «GPL») | 15 archivos `GPL-3.0-only`, titular «Issabel Foundation and contributors» (más Tlania en los 14 que difieren del origen; `AUTHORS` es idéntico); `debian/copyright` actualizado (tlaniapbx/tlania-packetbl#10). `aclocal.m4` conserva el marcador: contiene la macro ACX_PTHREAD del GNU Autoconf Macro Archive (tercero) |
+| tlania-control-panel | ISSABELPBX/panel-issabel5 (main, 25255fa; el remoto IssabelFoundation/panel-issabel5 ya no existe) | No hay `LICENSE` ni `COPYING`; su `README.md` dice «GPLv2 or Later» | Sin cambios: los 33 archivos heredados conservan el marcador (el 34.º, `images/loading.gif`, es de facebox, tercero). La concesión del README existe, pero D-A no incluye este repositorio: hace falta otra decisión del propietario |
+| tlania-geoip | IssabelFoundation/geoip (master, a1110a2) | No hay `LICENSE` ni `COPYING` propios (el `COPYING` de `geoip-api-c-main/` es de la biblioteca de MaxMind incluida; el spec dice «GPLv2») | Sin cambios: `README.md` conserva el marcador |
+
+Marcador antes → después: tlania-framework 476 → 342, tlania-distro 13 → 1, tlania-packetbl 16 → 1; tlania-control-panel (34) y tlania-geoip (1) sin cambios.
+
 ## 14. tlaniaPBX: licencias por módulo (UL-058 / R-010)
 
 Revisión de los 79 módulos de tlaniaPBX en `origin/main` `a75d45fc` (2026-12-04). Las preguntas D1 a D7 tuvieron respuesta del propietario ese mismo día; el registro literal de las respuestas está en `LICENSE-POLICY.md`, sección 6.1. Se aplicaron en tlaniapbx/tlaniaPBX#48. Origen comparado: issabelPBX `0f77edaade296e929f2159f3165ceecc7f74b267`, cuyo árbol es idéntico al del último commit del origen en tlaniaPBX (`d9622c51`, árbol `b27ff6c9`).

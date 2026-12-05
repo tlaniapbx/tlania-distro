@@ -27,18 +27,6 @@ SPDX-License-Identifier = "MIT"
 [[annotations]]
 path = [
   "docs/baseline/vm-2026-11/sqlite-schema.txt",
-  "docs/images/icons/buzon-de-voz.png",
-  "docs/images/icons/colas.png",
-  "docs/images/icons/conferencia.png",
-  "docs/images/icons/correo-electronico.png",
-  "docs/images/icons/extensiones.png",
-  "docs/images/icons/firewall.png",
-  "docs/images/icons/grabaciones.png",
-  "docs/images/icons/ivr-menu.png",
-  "docs/images/icons/pbx.png",
-  "docs/images/icons/reportes.png",
-  "docs/images/icons/rutas-entrantes.png",
-  "docs/images/icons/troncales.png",
   "docs/manual/01-requisitos.md",
   "docs/manual/02-descarga-y-verificacion.md",
   "docs/manual/03-instalacion-iso.md",
@@ -452,3 +440,16 @@ path = [
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# --- UL-058, decisión del propietario D-G (2026-12-04): iconos derivados de Font Awesome Free (Fonticons, Inc.),
+# recoloreados y colocados por Tlania dentro de emblemas propios (docs/images/icons/ATTRIBUTION.md). La silueta de
+# cada uno coincide con un icono sólido de Font Awesome Free 6.7.2 (docs/legal/AUDIT-REPORT.md, sección 13.9).
+# Registro: docs/legal/LICENSE-POLICY.md, sección 6.
+[[annotations]]
+path = "docs/images/icons/*.png"
+precedence = "closest"
+SPDX-FileCopyrightText = [
+  "Fonticons, Inc.",
+  "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>",
+]
+SPDX-License-Identifier = "CC-BY-4.0"

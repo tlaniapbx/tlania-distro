@@ -12,7 +12,8 @@
 #      («... Foundation and contributors») es GPL-2.0-or-later;
 #   4. D-B: los archivos del empaquetado Debian llevan la licencia del repositorio y el titular de Tlania (solo donde
 #      D-B se aplicó a debian/);
-#   5. cada identificador de REUSE.toml tiene su texto en LICENSES/.
+#   5. cada identificador de REUSE.toml tiene su texto en LICENSES/;
+#   6. D-G: los iconos derivados de Font Awesome Free son CC-BY-4.0.
 cd "$(dirname "$0")/.." || exit 1
 command -v python3 >/dev/null || { echo "SKIP: python3 not found"; exit 0; }
 
@@ -32,18 +33,6 @@ TLANIA = "Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 # archivos que siguen sin licencia decidible y el motivo
 REMAINING = {
     "docs/baseline/vm-2026-11/sqlite-schema.txt": "volcado de los esquemas de las bases de datos del origen (contenido heredado)",
-    "docs/images/icons/buzon-de-voz.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/colas.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/conferencia.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/correo-electronico.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/extensiones.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/firewall.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/grabaciones.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/ivr-menu.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/pbx.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/reportes.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/rutas-entrantes.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
-    "docs/images/icons/troncales.png": "derivado de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.) según docs/images/icons/ATTRIBUTION.md; requiere decisión aparte",
 }
 
 files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
@@ -95,6 +84,14 @@ art = [f for f in untagged if re.fullmatch(r"docs/images/[^/]+\.webp", f)]
 bad = [f for f in art if resolved(f)[0] != "CC-BY-SA-4.0" or not any(TLANIA in c for c in resolved(f)[1])]
 check(f"D-D: {len(art)} brand art files in docs/images resolve to CC-BY-SA-4.0 held by Tlania", not bad,
       [f"{f}: {resolved(f)}" for f in bad])
+
+# D-G: los iconos de docs/images/icons derivan de Font Awesome Free (formas comparadas con Font Awesome Free 6.7.2;
+# AUDIT-REPORT 13.9) y son CC-BY-4.0 de Fonticons, Inc. con las modificaciones de Tlania.
+fa = [f for f in untagged if re.fullmatch(r"docs/images/icons/[^/]+\.png", f)]
+bad = [f for f in fa if resolved(f)[0] != "CC-BY-4.0" or not any("Fonticons, Inc." in c for c in resolved(f)[1])
+       or not any(TLANIA in c for c in resolved(f)[1])]
+check(f"D-G: {len(fa)} Font Awesome-derived icons resolve to CC-BY-4.0 held by Fonticons, Inc. and Tlania",
+      len(fa) == 12 and not bad, [f"{f}: {resolved(f)}" for f in bad])
 
 if UPSTREAM_GRANT:
     bad = [str(l) for rxs, l, c in rules if any(UPSTREAM in x for x in c) and l != "GPL-2.0-or-later"]
