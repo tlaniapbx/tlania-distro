@@ -503,7 +503,7 @@ resolve_set() {
     local r=$1 out=$2 log missing
     shift 2
     log=$(mktemp)
-    if ! APT_CONFIG=$r/apt.conf apt-get -qq -y --print-uris install "$@" > "$log.uris" 2> "$log"; then
+    if ! LC_ALL=C LANGUAGE= APT_CONFIG=$r/apt.conf apt-get -qq -y --print-uris install "$@" > "$log.uris" 2> "$log"; then
         missing=$(sed -nE "s/^E: (Unable to locate package |Package '?)([^ ']+).*/\2/p; s/^E: Package '([^']+)' has no installation candidate/\1/p" "$log" | sort -u | tr '\n' ' ')
         sed 's/^/  apt: /' "$log" >&2
         rm -f "$log" "$log.uris"
