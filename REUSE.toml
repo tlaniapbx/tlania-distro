@@ -453,3 +453,14 @@ SPDX-FileCopyrightText = [
   "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>",
 ]
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# UL-058, decisión E-7 del propietario (2026-12-04, «Reemplazar o reescribir (Recomendado)»; LICENSE-POLICY.md,
+# sección 6, y AUDIT-REPORT.md, sección 13.11). sqlite-schema.txt es un volcado generado por Tlania (a5825a6): la
+# salida de «sqlite3 .schema» de las 20 bases de /var/www/db de la VM de referencia, sin texto de terceros (incluye la
+# línea interna «CREATE TABLE sqlite_sequence» que solo escribe SQLite). Se registra como documentación propia de
+# Tlania con la licencia del repositorio; esta anotación prevalece sobre el marcador de la lista anterior.
+[[annotations]]
+path = "docs/baseline/vm-2026-11/sqlite-schema.txt"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

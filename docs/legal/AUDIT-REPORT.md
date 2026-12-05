@@ -418,6 +418,30 @@ Siguen con el marcador:
 
 Pendiente fuera del registro de licencias: los sistemas ya instalados conservan en `/srv/tftp` el firmware que copió la versión anterior de tlania-endpointconfig2 (la actualización no borra datos del administrador).
 
+### 13.11 Aplicación de las decisiones E-7 y E-8 y terceros sueltos (2026-12-04)
+
+Respuestas del propietario en LICENSE-POLICY.md, sección 6 (E-7 y E-8, respuesta literal «Reemplazar o reescribir (Recomendado)»). Mismo criterio que 13.8 para los terceros sueltos: bytes idénticos a una publicación del origen, o aviso propio más el texto de licencia del origen. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio; cada prueba se amplió primero (rojo) y pasa después (verde), y fija el sha256 de los archivos reemplazados. Un PR por repositorio, sin fusionar.
+
+| Decisión o grupo | Repositorio y PR | Archivos | Aplicación y evidencia | Licencia |
+|---|---|---:|---|---|
+| E-7 | tlania-distro (este cambio) | 1 | `docs/baseline/vm-2026-11/sqlite-schema.txt` (a5825a6) es la salida de `sqlite3 .schema` de las 20 bases de `/var/www/db` de la VM de referencia: solo encabezados `## /var/www/db/<base>.db` y 62 sentencias `CREATE` que SQLite ejecuta sin error, más la línea interna `CREATE TABLE sqlite_sequence(name,seq);` que solo escribe SQLite; no contiene texto copiado de terceros. Ya nada usa el marcador en distro, así que se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt` | `GPL-3.0-or-later` (2026 Tlania) |
+| E-8 | tlania-framework#40 | 4 | `themes/*/images/flags/en.png` (16x16, sin contraparte) se reemplaza, con el mismo nombre, por `flags/en.png` de https://git.drupalcode.org/project/languageicons (etiquetas 6.x-1.0 a 8.x-1.0-beta3, incluida 7.x-1.1; sha256 `57ea54a1…d332ffea`), la misma imagen que `en2.png`. languageicons no tiene `gb.png`: su bandera del Reino Unido es `en.png`. Ningún código usa las banderas por tamaño | `GPL-2.0-or-later` (colaboradores de languageicons) |
+| E-8 | tlania-pbx#25, tlania-reports#21 | 2 | `lang/datatables.uk.json` se reemplaza por `i18n/uk.json` de https://github.com/DataTables/Plugins, commit 7d5b0c7 (2023-02-03), idéntico byte a byte (sha256 `85e5aa8b…54cda179`; `License.txt` MIT, SpryMedia Limited). Es la última versión con las claves de DataTables 1.x. Los módulos lo cargan con `language.url`; DataTables 1.10.24 pasa la respuesta por `_fnLanguageCompat` y `_fnCamelToHungarian`, así que no hace falta convertirlo. Frente al archivo anterior faltan `infoPostFix` (vacía por omisión) y `select.rows`, que se mostrarán en inglés | `MIT` (SpryMedia Limited y colaboradores de DataTables/Plugins) |
+| Imágenes de ordenamiento de DataTables | tlania-reports#21 | 5 | `sort_asc`, `sort_asc_disabled`, `sort_both` y `sort_desc` son idénticas a `media/images/` de la etiqueta 1.10.21 de https://github.com/DataTables/DataTables (`license.txt` MIT, «2008-2015 SpryMedia Limited»). `sort_desc_disabled.png` era la página HTML de GitHub «DataTables/sort_desc_disabled.png at master» guardada como .png; se reemplaza por la imagen de esa etiqueta. Ningún código las referencia. reports queda sin archivos con el marcador y retira su texto de `LICENSES/` | `MIT` |
+| **Total** | | **12** | | |
+
+Entradas de REMAINING fuera de tlaniaPBX: 19 → 10.
+
+Siguen con el marcador, por falta de evidencia suficiente (comparación con el historial completo del origen; descargas en `/tmp/claude-1001/ul058-e78-RV35`, fuera del repositorio):
+
+- `select2.png` (agenda): no coincide con ninguno de los dos `select2.png` del historial de https://github.com/select2/select2.
+- `modalbox_bg.png` (endpointconfig2): https://github.com/okonet/modalbox no tiene esa imagen en su historial.
+- `audioplayer.css` (pbx): parecido (similitud 0.69) a `examples/single-song/css/app.css` de https://github.com/521dimensions/amplitudejs, pero no idéntico y sin aviso propio. Además carga `play.svg` y `pause.svg` desde 521dimensions.com.
+- `setup/etc/vsftpd.conf` (pbx): traducción al español del archivo de ejemplo de vsftpd, sin aviso. Ya no son los bytes del origen.
+- `RSS.png` y `twitter-icon.png` (system): origen no identificado; el segundo es un logotipo de marca de terceros.
+- `aclocal.m4` (packetbl): solo contiene la macro ACX_PTHREAD con la URL de ac-archive y sin aviso. Las 8 versiones de `m4/acx_pthread.m4` del historial de https://github.com/autoconf-archive/autoconf-archive (2007 a 2009) difieren en 50 líneas: es una versión anterior.
+- Sin cambios en esta ronda: `loading.gif` de facebox (control-panel), `README.md` de geoip (D-I) y los iconos 3D del tema tania de framework (D-G).
+
 ## 14. tlaniaPBX: licencias por módulo (UL-058 / R-010)
 
 Revisión de los 79 módulos de tlaniaPBX en `origin/main` `a75d45fc` (2026-12-04). Las preguntas D1 a D7 tuvieron respuesta del propietario ese mismo día; el registro literal de las respuestas está en `LICENSE-POLICY.md`, sección 6.1. Se aplicaron en tlaniapbx/tlaniaPBX#48. Origen comparado: issabelPBX `0f77edaade296e929f2159f3165ceecc7f74b267`, cuyo árbol es idéntico al del último commit del origen en tlaniaPBX (`d9622c51`, árbol `b27ff6c9`).
