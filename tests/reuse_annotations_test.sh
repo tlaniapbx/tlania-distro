@@ -32,7 +32,6 @@ UPSTREAM = "Is" + "sabel Foundation and contributors"  # el nombre se arma para 
 TLANIA = "Evert Daniel Romero Garrido <tlaniapbx@gmail.com>"
 # archivos que siguen sin licencia decidible y el motivo
 REMAINING = {
-    "docs/baseline/vm-2026-11/sqlite-schema.txt": "volcado de los esquemas de las bases de datos del origen (contenido heredado)",
 }
 
 files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
@@ -103,9 +102,27 @@ if REPO_LICENSE:
     check(f"D-B: {len(deb)} Debian packaging files resolve to {REPO_LICENSE} held by Tlania", deb and not bad,
           [f"{f}: {resolved(f)}" for f in bad])
 
+# E-7 (2026-12-04, «Reemplazar o reescribir (Recomendado)»): sqlite-schema.txt es un volcado generado por Tlania
+# (salida de «sqlite3 .schema»: solo encabezados «## /var/www/db/<base>.db» y sentencias CREATE, sin texto de
+# terceros) y lleva la licencia del repositorio con el titular de Tlania.
+import sqlite3
+SCHEMA = "docs/baseline/vm-2026-11/sqlite-schema.txt"
+parts = re.split(r"^## (/var/www/db/[^\n]+\.db)$", open(SCHEMA, encoding="utf-8").read(), flags=re.M)
+ddl_ok = parts[0] == "" and len(parts) > 1
+for body in parts[2::2]:
+    try:
+        sqlite3.connect(":memory:").executescript(body.replace("CREATE TABLE sqlite_sequence(name,seq);", ""))
+    except sqlite3.Error:
+        ddl_ok = False
+lic, cr = resolved(SCHEMA)
+check("E-7: sqlite-schema.txt is a pure schema dump and resolves to GPL-3.0-or-later held by Tlania",
+      ddl_ok and lic == "GPL-3.0-or-later" and any(TLANIA in c for c in cr), [f"{SCHEMA}: {lic} {cr}"])
+
 ids = set()
 for rxs, l, c in rules:
     if l: ids |= set(re.findall(r"[A-Za-z0-9.+-]+(?:-[A-Za-z0-9.+-]+)*", l)) - {"AND", "OR", "WITH"}
+if not marker:
+    ids.discard(MARKER)  # ningún archivo queda bajo el marcador: su texto ya no está en LICENSES/ (reuse lint)
 texts = {f[:-len(".txt")] for f in os.listdir("LICENSES") if f.endswith(".txt")} if os.path.isdir("LICENSES") else set()
 check("every identifier in REUSE.toml has its text in LICENSES/", not (ids - texts), sorted(ids - texts))
 
