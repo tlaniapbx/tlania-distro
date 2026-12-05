@@ -30,6 +30,7 @@ path = [
   ".github/ci/distro-skip",
   ".github/ci/distro-tests.sh",
   ".github/workflows/distro.yml",
+  ".github/workflows/iso-closure.yml",
   ".github/workflows/release.yml",
   ".gitignore",
   ".gitleaks.toml",
