@@ -19,7 +19,7 @@ Fecha: 28 de noviembre de 2026. Rama auditada: `chore/license-compliance` (22 re
 |---|---|
 | Repositorios | 23: tlaniaPBX, tlania-framework, tlania-pbx, tlania-control-panel, tlania-my_extension, tlania-agenda, tlania-reports, tlania-security, tlania-geoip, tlania-packetbl, tlania-portknock, tlania-email_admin, tlania-prosody-auth, tlania-endpointconfig2, tlania-extras, tlania-storage, tlania-system, tlania-firstboot, tlania-config_helpers, tlania-asterisk, tlania-sounds-es-mx, tlania-release, tlania-distro |
 | Herramienta | `tools/license-audit/audit.py --dry-run` (Python 3, biblioteca estándar), 121 pruebas unitarias |
-| Regla de licencia (S19) | El texto de la cabecera de cada archivo decide su identificador SPDX ("versión 2 ... cualquier versión posterior" equivale a GPL-2.0-or-later; "versión 2" sin cláusula posterior equivale a GPL-2.0-only). Sin cabecera no se asigna licencia (clase L o M). Las etiquetas de LICENSE, NOTICE, README y debian/copyright nunca prevalecen sobre una cabecera |
+| Regla de licencia (S19) | El texto de la cabecera de cada archivo decide su identificador SPDX ("versión 2 ... cualquier versión posterior" equivale a GPL-2.0-or-later; "versión 2" sin cláusula posterior equivale a GPL-2.0-only). Sin cabecera no se asigna licencia (clase L o M), salvo por una decisión registrada del propietario (`docs/legal/LICENSE-POLICY.md` sección 6; D-B solo tras comparar con el origen). Las etiquetas de LICENSE, NOTICE, README y debian/copyright nunca prevalecen sobre una cabecera |
 | Regla de edición (S18) | Solo cambian los comentarios de copyright y licencia; ningún token de código cambia |
 | Exclusiones | Los repositorios de terceros y los upstream nunca se modifican |
 

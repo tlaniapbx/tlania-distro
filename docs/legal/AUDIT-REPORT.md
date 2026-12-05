@@ -285,7 +285,51 @@ Los 552 idénticos son heredados (medios, que LICENSE-POLICY excluye de la GPL a
 
 ### 13.6 Decisiones del propietario que siguen pendientes
 
+Resueltas el 2026-12-04: las respuestas del propietario están en LICENSE-POLICY.md, sección 6 (D-A a D-F), y su aplicación en 13.7.
+
 1. jscalendar (74 archivos): el origen dice «GNU Lesser General Public License» sin versión. ¿Se mantiene NOASSERTION (marcador) o se registra `LGPL-2.0-or-later`, apoyándose en la cláusula de la LGPL que permite elegir cualquier versión cuando el programa no la indica? En cualquier caso, ¿se corrige `debian/copyright` de tlania-framework, que hoy dice `LGPL-2.1-or-later`?
 2. Datos de la fuente DejaVu de TCPDF (`dejavusans.z`, `dejavusans.ctg.z`): ¿se registra `LicenseRef-DejaVu-Fonts` con el texto íntegro de `fonts/dejavu-fonts-ttf-2.34/LICENSE` en `LICENSES/`, se registra solo `Bitstream-Vera` (sin las partes Arev y de dominio público) o se mantiene NOASSERTION?
 3. Texto heredado sin aviso (605 archivos de 14 repositorios con concesión en el README): ¿se adopta el texto de decisión de 13.4 tal como está, se adopta solo para tlania-framework y tlania-storage (los repositorios de la decisión R-008 original) o se pide antes la confirmación a IssabelFoundation?
 4. Temas tania de tlania-framework: ¿los 552 medios idénticos a los del tema `tenant` del origen siguen la decisión sobre medios heredados de 13.2 (sí o no), y los 248 archivos sin contraparte en el origen (mascota, iconos y fuentes de Tlania) siguen la decisión sobre archivos con historial solo de Tlania y arte de marca (sí o no)?
+
+### 13.7 Aplicación de las decisiones del propietario (2026-12-04)
+
+Cada archivo con el marcador se comparó con todo el historial del origen (contenido idéntico, ruta equivalente, similitud de texto >= 0.6, contraparte con el mismo nombre, autores no Tlania en git) antes de aplicarle D-A, D-C o D-B. Los años de Tlania salen de sus commits (2026). tlaniaPBX queda fuera (revisión por módulo aparte). Cuentas con `reuse spdx` (reuse 6.3.0) sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar.
+
+| Repositorio | PR | D-A | D-C | D-B | D-D | Otras | Marcador antes → después |
+|---|---|---:|---:|---:|---:|---|---:|
+| agenda | tlania-agenda#15 | 28 | 27 | 23 | 2 | | 85 → 5 |
+| asterisk | tlania-asterisk#10 | | | | 2 | | 2 → 0 |
+| config_helpers | tlania-config_helpers#11 | 3 | | 21 | 2 | | 26 → 0 |
+| control-panel | tlania-control-panel#13 | | | 22 | 2 | | 58 → 34 |
+| distro | tlania-distro#50 | | | 260 | 4 | | 277 → 13 |
+| docs | tlania-docs#6 | | | 18 | | | 16 → 0 |
+| email_admin | tlania-email_admin#15 | 50 | 44 | 29 | 2 | | 126 → 1 |
+| endpointconfig2 | tlania-endpointconfig2#12 | 70 | 25 | 25 | 2 | | 139 → 17 |
+| extras | tlania-extras#12 | | | 19 | 2 | | 21 → 0 |
+| firstboot | tlania-firstboot#14 | 5 | | 24 | 2 | | 31 → 0 |
+| framework | tlania-framework#36 y #37 | 98 | 645 | 112 | 2 | D-E 74, D-F 2 | 1,409 → 476 |
+| geoip | tlania-geoip#9 | | | 20 | 2 | | 23 → 1 |
+| my_extension | tlania-my_extension#12 | 8 | 4 | 22 | 2 | | 36 → 0 |
+| packetbl | tlania-packetbl#9 | | | 21 | 2 | | 39 → 16 |
+| pbx | tlania-pbx#22 | 66 | 44 | 27 | 2 | | 164 → 25 |
+| portknock | tlania-portknock#10 | 3 | | 19 | 2 | | 24 → 0 |
+| prosody-auth | tlania-prosody-auth#10 | 3 | | 20 | 2 | | 25 → 0 |
+| release | tlania-release#12 | | | | 2 | | 2 → 0 |
+| reports | tlania-reports#19 | 66 | 66 | 27 | 2 | | 180 → 19 |
+| security | tlania-security#25 | 80 | 79 | 27 | 2 | | 192 → 4 |
+| sounds-es-mx | tlania-sounds-es-mx#9 | | | | 2 | | 2 → 0 |
+| storage | tlania-storage#12 | 7 | 1 | 22 | 2 | | 39 → 7 |
+| system | tlania-system#25 | 107 | 138 | 26 | 2 | | 288 → 15 |
+| **Total** | | **594** | **1,073** | **784** | **46** | **76** | **3,204 → 633** |
+
+D-B también cubre archivos de Tlania que no tenían el marcador pero sí una anotación de repositorio sin titular (por eso tlania-docs suma 18 y no 16). En tlania-docs, el PR además corrige `reuse lint` (1314/1316 → 1316/1316).
+
+Siguen con el marcador 633 archivos, porque ninguna decisión los cubre:
+
+- Terceros incluidos con otra licencia o sin evidencia suficiente: banderas de países de los temas de framework (248), iconos Silk de Mark James (CC-BY-2.5, MED-08; framework 17, agenda), imágenes de facebox (MIT; framework 11, storage 7, system), Parsedown, fullcalendar y bootstrap-datetimepicker (agenda), traducciones de DataTables y `7_time-elapsed-dhms.js` (reports, pbx), banderas y `chosen-sprite.png` y el mapa de jsvectormap (security), imágenes de jQuery UI y `jquery2.javascript.js` de Stefan Petre (system), `sieve-php.lib.php` (email_admin, R-027), `setup/tftpboot/**` (endpointconfig2, R-016), música en espera (pbx, R-014), scripts AGI de terceros (pbx).
+- Iconos derivados de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.): 195 en `themes/*/images/tania/icons/` de framework y los de `docs/images/icons/` de distro. Requieren una decisión aparte (CC-BY-4.0 con atribución o redibujarlos).
+- `tlania_logo_pattern.png` de los temas de framework (4): MED-10, la marca tiene otra licencia declarada en tlania-release; falta alinearla con D-D.
+- Repositorios heredados sin concesión en el README del origen (control-panel 34, packetbl 16, geoip 1): D-A y D-C no se aplican fuera de los 14 repositorios.
+- `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquema de terceros.
+
