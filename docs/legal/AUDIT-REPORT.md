@@ -340,9 +340,10 @@ Revisión de los 79 módulos de tlaniaPBX en `origin/main` `a75d45fc` (2026-12-0
 | Decisión | Qué se aplicó en tlaniaPBX | Archivos |
 |---|---|---:|
 | D1 «GPL-2.0-only (Recomendado)» | `digium_phones` registrado `GPL-2.0-only` en `REUSE.toml` y `debian/copyright`: 10 PHP con aviso de Digium, Inc. (2011), `functions.inc.php` (Digium 2011 y Schmooze 2013) y 26 archivos del origen sin aviso propio. Las 4 imágenes siguen `CC-BY-2.5` | 37 |
-| D2/D3 «Mixto (Recomendado)» | Los 17 PHP GPL-2.0-only quedan registrados como tales (se agregan los 3 de `tts`, titular Issabel Foundation 2021). La reescritura, el reemplazo de `php-asmanager.php` y el paquete opcional van en otros cambios. Las peticiones de permiso «or later» a Sangoma y a la Issabel Foundation están redactadas y no se han enviado | 17 |
+| D2/D3 «Mixto (Recomendado)» | Los 17 PHP GPL-2.0-only quedan registrados como tales (se agregan los 3 de `tts`, titular Issabel Foundation 2021). La reescritura, el reemplazo de `php-asmanager.php` y el paquete opcional van en otros cambios (tlaniaPBX#45, #46 y #49), cada uno con los metadatos de los archivos que cambia. Las peticiones de permiso «or later» a Sangoma y a la Issabel Foundation están redactadas y no se han enviado | 17 |
 | D4 «Solo si coinciden (Recomendado)» | Archivos sin aviso (sin copyright ni licencia en los primeros 6,000 bytes) que existen con la misma ruta en issabelPBX, en módulos cuyo `module.xml` y `LICENSE` concuerdan y son idénticos al origen: `GPL-3.0-or-later` 333, `GPL-2.0-or-later` 101, `AGPL-3.0-or-later` 22, `AGPL-3.0-only` 9. Titular `NOASSERTION` | 465 |
-| D5 «Reemplazarlas (Recomendado)» | Las grabaciones quedan `NOASSERTION` (marcador) con sus rutas exactas en `REUSE.toml` y `debian/copyright`, que antes las cubría con la GPL de `Files: *`. El reemplazo va en otro cambio | 108 |
+| D5 «Reemplazarlas (Recomendado)» | Se aplica en tlaniaPBX#47, no en #48: retira las 108 grabaciones y agrega 100 propias con sus metadatos (D8). Mientras #47 no se fusione, `debian/copyright` las sigue cubriendo con `Files: *` y `REUSE.toml` con el marcador | 108 |
+| D8 «CC-BY-SA-4.0 (Recomendado)» | Las 100 grabaciones propias son `CC-BY-SA-4.0`, titular `2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>`, en `REUSE.toml` y `debian/copyright`, con `LICENSES/CC-BY-SA-4.0.txt` (tlaniaPBX#47; lo comprueba `tests/own_voice_prompts_test.sh`) | 100 |
 | D6 (defecto, sin decisión) | Se restauraron byte por byte, desde el blob anterior a `8bfeeeba`, 85 avisos «License for all code of this IssabelPBX module…», las 4 líneas del aviso AGPL de `trunkbalance/agi-bin/sqltrunkbal.php` y 69 `<publisher>` (68 «Issabel Foundation» y 1 «IssabelPBX»). Los 85 PHP que Tlania modificó reciben el bloque 1.1 de HEADER-STANDARD. Los `module.xml` no llevan cabecera: ningún `module.xml` del repositorio la tiene | 155 archivos, 158 líneas |
 | D7 «AGPL-3.0-only (Recomendado)» | `iaxsettings` y `managersettings` son `AGPL-3.0-only`; se agrega `LICENSES/AGPL-3.0-only.txt` (`reuse lint` lo pedía). Las traducciones sv_SE conservan su propio aviso «or later» | 11 |
 
@@ -360,7 +361,7 @@ Sigue pendiente:
 
 - respuesta de Sangoma (digium_phones) y de la Issabel Foundation (tts);
 - confirmación de un abogado del criterio de obra combinada;
-- reemplazo de las 108 grabaciones y de los PHP GPL-2.0-only pequeños.
+- fusión de tlaniaPBX#47 (grabaciones, D5 y D8) y de los reemplazos de los PHP GPL-2.0-only pequeños (#46) y de `php-asmanager.php` (#49).
 
 Otras alteraciones del renombrado dentro de bloques de comentarios con aviso no se tocaron:
 
