@@ -8421,7 +8421,6 @@ tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/pest.functions.php,L,,none,n
 tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/pest/Pest.php,L,,none,no-header-inherited-or-untrusted-history,none,False,2026-11-14,2026-11-14,1,2,
 tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/pest/PestJSON.php,L,,none,no-header-inherited-or-untrusted-history,none,False,,,0,2,
 tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/pest/PestXML.php,L,,none,no-header-inherited-or-untrusted-history,none,False,,,0,2,
-tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/php-asmanager.php,L,,ambiguous,license-text-not-decidable,none,False,2026-11-14,2026-11-21,5,7,
 tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/php-upgrade.functions.php,L,,none,no-header-inherited-or-untrusted-history,none,False,2026-11-14,2026-11-19,2,1,
 tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/php-upgrade/ext/gettext.php,L,,none,no-header-inherited-or-untrusted-history,none,False,2026-11-16,2026-11-16,1,2,
 tlaniaPBX,framework/amp_conf/htdocs/admin/libraries/sql.functions.php,L,,none,no-header-inherited-or-untrusted-history,none,False,2026-11-14,2026-11-21,3,1,
