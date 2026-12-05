@@ -97,7 +97,12 @@ Archivos: `iso/preseed/` (preseed, segunda etapa, respuestas de paquetes, menús
   virtualización o el microcódigo que correspondan (lo que haría `08hw-detect`, retirado por el
   bug #1110957), habilita `tlania-firstboot.service` y `amportal-reload.service`, y deja
   `/root/tlania-install.log` (0600, sin secretos). Cualquier fallo detiene la instalación con
-  «Failed to run preseeded command».
+  «Failed to run preseeded command». También enmascara `systemd-ssh-generator` (sshd por
+  AF_VSOCK, que Tlania no usa y que en una VM sin vsock imprime errores en la consola).
+- Paso de finish-install `94tlania-quiesce` (`iso/preseed/`, instalado por `early.sh`): antes de
+  que d-i desmonte `/target`, detiene los procesos que siguen en el sistema instalado, anota cuáles
+  en `/root/tlania-install.log` y ejecuta `sync`. Sin él, un proceso con archivos abiertos deja la
+  raíz sucia y el primer arranque se detiene en «recovering journal».
 
 ### Medio de respuestas (instalación desatendida)
 
