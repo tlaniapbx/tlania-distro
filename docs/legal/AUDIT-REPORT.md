@@ -199,3 +199,32 @@ Así, 64 de los 65 se resolvieron en este paso y el último en la sección 12.3.
 ### 12.3 Último archivo abierto: `tests/fixtures/issabel5/asterisk.sql` (tlania-system)
 
 Se resolvió eliminando lo derivado y conservando lo funcional. Los datos de prueba imitan un volcado de base de datos de Issabel 5 para la prueba de restauración. Su estructura de tablas y los identificadores de configuración (palabras clave, valores, opciones) son la interfaz con la que debe coincidir la restauración; los textos descriptivos (nombres de configuración, descripciones, categorías, mensajes de notificación) provenían de IssabelPBX/FreePBX y se reemplazaron por redacción propia de Tlania en un commit aparte. `backup_issabel5_restore_test.php` produce la misma salida antes y después del cambio de textos y después de la cabecera (diferencia normalizada idéntica). El archivo lleva ahora la cabecera de Tlania con `GPL-2.0-or-later`, compuerta `no_issabel` con 0 coincidencias, `reuse lint` con código de salida 0. Si la mera estructura de tablas y los identificadores son expresión protegible es una cuestión legal; esta conclusión es de ingeniería y pasa a revisión legal. Con esto, los 531 archivos bloqueados inicialmente por la decisión de licencia quedan resueltos: 467 llevan una cabecera de Tlania y 64 se atribuyen a su titular y licencia reales.
+
+## 13. UL-058: procedencia por directorio de los archivos con el marcador `LicenseRef-Tlania-Unresolved`
+
+Recuento del 2026-12-04 con `reuse spdx` (reuse 6.3.0) sobre `git archive origin/main` de los 23 repositorios: 5,248 archivos solo tenían el marcador (la fila UL-058 decía 5,254). Método: para cada directorio se buscó un aviso de licencia en el propio archivo (los primeros 6,000 bytes), los textos de licencia del componente incluido, `files.csv` (categoría, commits de Tlania y de otros autores) y el repositorio de origen. Solo se resolvió lo que tiene evidencia clara y coherente; nada recibió una licencia por su ruta ni por una etiqueta a nivel de repositorio.
+
+### 13.1 Resuelto
+
+| PR | Archivos | Licencia | Evidencia |
+|---|---:|---|---|
+| tlaniapbx/tlania-framework#32 | 163 | `GPL-2.0-only` (titulares copiados de cada cabecera) | Cabecera propia «subject to the General Public License (GPL) Version 2», sin «or later» (archivos `.lang` y `libs/paloSanto*.class.php`, `REST_Resource.class.php`); S19 y la tabla de LICENSE-POLICY |
+| tlaniapbx/tlania-framework#32 | 16 | `GPL-3.0-or-later`, 2018 Issabel Foundation | Cabecera propia de `pbxapi/controllers/*.php` y `pbxapi/readme.php`: «either version 3 of the License, or (at your option) any later version» |
+| tlaniapbx/tlania-framework#32 | 18 | `OFL-1.1` | `themes/*/fonts/tania/LICENSE.md`; la anotación ya existía, pero usaba `{a,b}`, que REUSE.toml no admite |
+| tlaniapbx/tlania-pbx#19 | 407 | `LGPL-3.0-or-later`, 2010 Dominik Dzienia | README de PHP QR Code 1.1.4 («either version 3 of the License, or any later version»); el origen distribuye la misma caché en `lib/full/cache` |
+
+Total resuelto: 604 archivos. Quedan 4,644 (tlania-framework 1,422; tlania-pbx 164; el resto sin cambios).
+
+### 13.2 Pendiente: falta de evidencia y decisión del propietario (una línea por grupo)
+
+| Grupo | Archivos (aprox.) | Falta de evidencia | Decisión necesaria |
+|---|---:|---|---|
+| Archivos con historial solo de Tlania (metadatos, `.github/`, `debian/`, documentación, `tests/no_issabel/keep.txt`; en tlania-framework, además, los temas tania/tania2/tania3 renombrados) | 1,497 | Sin cabecera; S19 prohíbe asignar por ruta, y como el historial se reescribió, en los temas lo heredado parece original (857 de ellos están en tlania-framework) | Autorizar que `REUSE.toml` asigne la licencia decidida (`decided_original_license`, o GPL-3.0-or-later en los repositorios GPL-3) solo a los archivos sin contraparte en el origen, previa comparación con el origen de los temas |
+| `docs/images/` (logotipo y cenefa de Tlania, MED-01) | 59 | No hay autor ni licencia documentados para el arte | Declarar el autor y la licencia del arte de marca (y la política de marca) |
+| Medios heredados (PNG, GIF, JPG y SVG de temas, módulos y ayuda; WAV y SLN) fuera de tlaniaPBX | 859 | Ningún medio lleva aviso; LICENSE-POLICY prohíbe aplicar la GPL a medios por defecto | Decidir si la concesión del README del origen («GPLv2 or Later», R-008) cubre los medios, o pedir la confirmación al origen |
+| Texto heredado sin aviso, o con historial mixto, en los módulos (tpl, js, css, sql, hlp) | 702 | No hay aviso en el archivo; la única concesión es la del README del origen, verificada solo para framework y storage | Extender la decisión de R-008 a cada repositorio tras verificar la sección de licencia del README de su origen |
+| jscalendar (DHTML Calendar de Mihai Bazon) en tlania-framework | 74 | El aviso dice «GNU Lesser General Public License» sin versión | Fijar la versión de la LGPL con el texto COPYING de la versión 1.0 del origen, o aceptar NOASSERTION |
+| Entypo (Daniel Bruce) en tlania-framework | 10 | Los archivos incluidos no traen licencia; los términos del origen no están verificados | Verificar los términos del origen (OFL o CC BY-SA) y su versión |
+| Extras de TCPDF (`fonts/dejavusans.*`, `sRGB.icc`, `VERSION`, `README.tlania`) | 6 | La licencia de DejaVu y Bitstream Vera no tiene un identificador SPDX exacto; el perfil ICC no tiene aviso | Decidir el LicenseRef de la licencia de las fuentes DejaVu y el origen del perfil ICC |
+| tlaniaPBX (módulos de FreePBX: `amp_conf`, `superfecta/sources`, sonidos, vistas y assets) | 1,443 | `module.xml`, `LICENSE` y las cabeceras se contradicen por módulo (clase M, R-010); los sonidos no tienen licencia; los 10 PHP de digium_phones dicen «GPL Version 2», pero la auditoría los marcó como ambiguos | Revisión legal módulo por módulo (R-010), empezando por digium_phones (GPL-2.0-only según la cabecera) |
+| `tlania-sounds-es-mx`: `**/*.gsm` y similares (hoy sin coincidencias), y `docs/images` | 2 | Igual que `docs/images` | Igual que `docs/images` |
