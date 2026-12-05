@@ -415,8 +415,8 @@ do_iso() {
     rm -rf "$ir" && mkdir -p "$ir/tlania-di"
     cp "$here/preseed/preseed.cfg" "$ir/preseed.cfg"
     cp "$here/preseed/debconf-product.cfg" "$ir/debconf-product.cfg"
-    cp "$here/preseed/early.sh" "$here/preseed/55tlania-pool" "$here/late/late-di.sh" \
-        "$here/late/in-target.sh" "$ir/tlania-di/"
+    cp "$here/preseed/early.sh" "$here/preseed/55tlania-pool" "$here/preseed/94tlania-quiesce" \
+        "$here/late/late-di.sh" "$here/late/in-target.sh" "$ir/tlania-di/"
     chmod 755 "$ir"/tlania-di/*
     write_cpio_newc "$st/tlania/preseed.gz" "$ir"
     cp "$here/preseed/stage2.cfg" "$st/tlania/stage2.cfg"

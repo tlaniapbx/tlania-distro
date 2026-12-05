@@ -139,6 +139,17 @@ EOF
     log "Debian sources added: $DEBIAN_SOURCES (trixie, trixie-updates, trixie-security)"
 }
 
+# systemd-ssh-generator (systemd 257) ofrece sshd por AF_VSOCK; en una VM sin dispositivo vsock
+# (Proxmox por omisión) falla en cada arranque con «Failed to query local AF_VSOCK CID: Cannot assign
+# requested address» en la consola (falla D8 de la validación beta1). Tlania no usa sshd por vsock
+# ni por AF_UNIX: el generador se enmascara (systemd.generator(7): un enlace a /dev/null en /etc).
+step_ssh_generator() {
+    g=/etc/systemd/system-generators/systemd-ssh-generator
+    mkdir -p "$R${g%/*}"
+    ln -sfn /dev/null "$R$g"
+    log "systemd-ssh-generator masked ($g -> /dev/null)"
+}
+
 if [ -n "${TLANIA_IN_TARGET_STEPS:-}" ]; then
     for s in $TLANIA_IN_TARGET_STEPS; do "step_$s"; done
     exit 0
@@ -197,5 +208,7 @@ if [ -n "$rc" ]; then
     dpkg --purge $rc >> "$LOG" 2>&1 || { log "purging the removed packages failed: $rc"; exit 1; }
     log "purged packages replaced during the install: $(echo "$rc" | tr '\n' ' ')"
 fi
+
+step_ssh_generator
 
 step_sources

@@ -139,7 +139,7 @@ while True:
         open(name, "wb").write(data)
 ' 2>/dev/null)
 for f in preseed.cfg debconf-product.cfg tlania-di/early.sh tlania-di/55tlania-pool \
-         tlania-di/late-di.sh tlania-di/in-target.sh; do
+         tlania-di/94tlania-quiesce tlania-di/late-di.sh tlania-di/in-target.sh; do
     check "preseed initrd: /$f" test -s "$T/initrd/$f"
 done
 

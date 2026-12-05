@@ -161,6 +161,7 @@ mkroot() { # mkroot NAME: una raíz falsa de d-i con los archivos que early.sh t
     local r=$W/$1
     mkdir -p "$r/tlania-di" "$r/usr/lib/finish-install.d" "$r/dev" "$r/var/run" "$r/media"
     cp "$d/iso/preseed/55tlania-pool" "$r/tlania-di/"
+    cp "$d/iso/preseed/94tlania-quiesce" "$r/tlania-di/" 2>/dev/null
     : > "$r/usr/lib/finish-install.d/08hw-detect"
     echo "$r"
 }
@@ -168,6 +169,7 @@ run_early() { PATH=$stubs:$PATH TLANIA_DI_ROOT=$1 sh "$d/iso/preseed/early.sh" "
 common() { # common ROOT CASE
     [ ! -e "$1/usr/lib/finish-install.d/08hw-detect" ] && ok "$2: 08hw-detect removed (#1110957)" || bad "$2: 08hw-detect removed"
     [ -x "$1/usr/lib/apt-setup/generators/55tlania-pool" ] && ok "$2: apt-setup generator installed" || bad "$2: apt-setup generator installed"
+    [ -x "$1/usr/lib/finish-install.d/94tlania-quiesce" ] && ok "$2: finish-install quiesce step installed (D8)" || bad "$2: finish-install quiesce step installed (D8)"
 }
 
 r=$(mkroot none)
@@ -357,6 +359,55 @@ last_call=$(grep -n '^step_sources$' "$IT" | tail -1 | cut -d: -f1)
     ok "Debian sources written last, after every apt run of the install (offline)" ||
     bad "Debian sources written last (step_sources at ${last_call:-none}, last apt-get at $last_apt)"
 ! grep -qE '^[[:space:]]*(in-target[[:space:]]+)?apt(-get)?[[:space:]]' "$d/iso/late/late-di.sh" && ok "late-di.sh runs no apt itself" || bad "late-di.sh runs no apt itself"
+
+# --- 5. primer arranque limpio (falla D8 de la validación beta1)
+# 94tlania-quiesce corre entre 94save-logs y 95umount de finish-install
+q=94tlania-quiesce
+[ "$(printf '%s\n' 94save-logs 95umount "$q" | LC_ALL=C sort | tr '\n' ' ')" = "94save-logs $q 95umount " ] &&
+    ok "$q runs after 94save-logs and before 95umount" || bad "$q runs after 94save-logs and before 95umount"
+# un proceso que sigue en el chroot de /target impide desmontarlo: el primer arranque recupera el journal de ext4.
+# /proc simulado: A y C tienen raíz /target (C ignora TERM), B es un proceso de d-i (raíz /)
+QH=$d/iso/preseed/$q
+qroot=$W/quiesce; mkdir -p "$qroot/target/root" "$qroot/proc"
+sleep 60 & pa=$!
+sleep 60 & pb=$!
+sh -c 'trap "" TERM; exec sleep 60' & pc=$!
+# shellcheck disable=SC2086 # tres palabras por entrada
+for x in "a $pa $qroot/target" "b $pb /" "c $pc $qroot/target/srv"; do
+    set -- $x; mkdir -p "$qroot/proc/$2"; ln -s "$3" "$qroot/proc/$2/root"; echo "proc$1" > "$qroot/proc/$2/comm"
+done
+TLANIA_DI_ROOT=$qroot TLANIA_DI_PROC=$qroot/proc TLANIA_DI_GRACE=2 PATH=$stubs:$PATH sh "$QH" 2>/dev/null; rc=$?
+sleep 0.2
+dead() { ! kill -0 "$1" 2>/dev/null; }
+[ $rc = 0 ] && dead "$pa" && dead "$pc" && ! dead "$pb" &&
+    ok "quiesce: processes rooted in /target are stopped (TERM, then KILL), d-i processes are not (D8)" ||
+    bad "quiesce: target processes stopped, d-i process kept (rc=$rc a=$(dead "$pa" && echo dead) b=$(dead "$pb" && echo dead) c=$(dead "$pc" && echo dead))"
+QL=$qroot/target/root/tlania-install.log
+grep -q "quiesce: processes still running in /target.* $pa(proca).* $pc(procc)" "$QL" 2>/dev/null &&
+    grep -q "killed: $pc$" "$QL" && ! grep -q "procb" "$QL" &&
+    ok "quiesce: /root/tlania-install.log names them (PID and name) and the one killed" ||
+    bad "quiesce: install log names them ($(tr '\n' '|' < "$QL" 2>/dev/null))"
+kill "$pb" 2>/dev/null; kill -9 "$pa" "$pc" 2>/dev/null; wait 2>/dev/null
+rm -f "$QL"; rm -rf "$qroot/proc"/*
+TLANIA_DI_ROOT=$qroot TLANIA_DI_PROC=$qroot/proc PATH=$stubs:$PATH sh "$QH"; rc=$?
+[ $rc = 0 ] && grep -q 'quiesce: no process left in /target' "$QL" 2>/dev/null &&
+    ok "quiesce: nothing left in /target, nothing stopped, exit 0" || bad "quiesce: nothing left in /target (rc=$rc)"
+TLANIA_DI_ROOT=$W/no-target TLANIA_DI_PROC=$qroot/proc sh "$QH"; rc=$?
+[ $rc = 0 ] && [ ! -e "$W/no-target" ] && ok "quiesce: without /target it does nothing" || bad "quiesce: without /target it does nothing (rc=$rc)"
+grep -q '"$here/preseed/94tlania-quiesce"' "$d/iso/build-iso.sh" &&
+    ok "build-iso.sh puts $q in the preseed initrd" || bad "build-iso.sh puts $q in the preseed initrd"
+
+# systemd-ssh-generator (sshd por AF_VSOCK) falla en una VM sin vsock y ensucia la consola del primer
+# arranque: in-target.sh lo enmascara con un enlace a /dev/null en /etc/systemd/system-generators
+r=$(itroot sshgen tlania '127.0.1.1\ttlania\n')
+run_it "$r" ssh_generator 2>/dev/null; rc=$?
+G=$r/etc/systemd/system-generators/systemd-ssh-generator
+[ $rc = 0 ] && [ -L "$G" ] && [ "$(readlink "$G")" = /dev/null ] &&
+    ok "systemd-ssh-generator masked: /etc/systemd/system-generators/systemd-ssh-generator -> /dev/null (D8)" ||
+    bad "systemd-ssh-generator masked (rc=$rc, $(ls -l "$G" 2>&1))"
+run_it "$r" ssh_generator 2>/dev/null; rc=$?
+[ $rc = 0 ] && [ "$(readlink "$G")" = /dev/null ] && ok "masking the generator twice is harmless" || bad "masking the generator twice is harmless (rc=$rc)"
+grep -qE '^step_ssh_generator$' "$IT" && ok "in-target.sh runs step_ssh_generator" || bad "in-target.sh runs step_ssh_generator"
 
 echo "$pass passed, $failed failed"
 [ "$failed" -eq 0 ]
