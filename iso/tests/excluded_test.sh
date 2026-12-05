@@ -12,7 +12,8 @@
 # 2. la lista de exclusión de la ISO lo nombra;
 # 3. drop_excluded (iso/lib/iso-build.sh) borra del directorio de entrada los .deb excluidos y conserva los demás;
 # 4. el paso input de iso/build-iso.sh aplica la exclusión;
-# 5. ningún script del instalador (iso/, netinstall/) pide tlania-extras fuera de la lista de exclusión.
+# 5. ningún script del instalador (iso/, netinstall/) pide tlania-extras fuera de la lista de exclusión;
+# 2b. lo mismo para tlaniapbx-module-tts y tlaniapbx-module-digium-phones (módulos GPL-2.0-only, UL-058).
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
 # shellcheck source=iso/lib/iso-build.sh
@@ -33,6 +34,18 @@ grep -vE '^\s*(#|$)' "$d/repo/components.list" | grep -qx tlania-extras &&
 [ -f "$excl" ] && list_names "$excl" | grep -qx tlania-extras &&
     ok "iso/lists/excluded-tlania.list names tlania-extras" ||
     bad "iso/lists/excluded-tlania.list names tlania-extras"
+
+# --- 2b. los módulos GPL-2.0-only de tlaniaPBX (UL-058, decisión D3): sus paquetes opcionales se publican en el
+# repositorio APT para quien los quiera, pero la ISO no los lleva y ningún script del instalador los pide
+for n in tlaniapbx-module-tts tlaniapbx-module-digium-phones; do
+    [ -f "$excl" ] && list_names "$excl" | grep -qx "$n" &&
+        ok "iso/lists/excluded-tlania.list names $n" ||
+        bad "iso/lists/excluded-tlania.list names $n"
+    hits=$(cd "$d" && grep -rn "$n" iso netinstall 2>/dev/null |
+        grep -vE '^iso/lists/excluded-tlania\.list:|^iso/tests/excluded_test\.sh:')
+    [ -z "$hits" ] && ok "no installer script asks for $n" ||
+        { bad "installer scripts that name $n:"; echo "$hits"; }
+done
 
 # --- 3. drop_excluded sobre .deb mínimos
 mkdeb() { # mkdeb NAME: un .deb mínimo con Package: NAME en $W/in
