@@ -47,6 +47,7 @@ todo árbol de trabajo.
 | `iso/preseed/stage2.cfg` | segunda etapa del preseed, cargada desde `/cdrom/tlania/stage2.cfg` una vez montado el medio; ejecuta `early.sh cdrom` |
 | `iso/preseed/early.sh` | `preseed/early_command`: búsqueda del medio de respuestas, instalación del generador de apt-setup, solución provisional del error #1110957 de Debian |
 | `iso/preseed/55tlania-pool` | generador de apt-setup: copia los dos pools del medio a `/var/lib/tlania/pool` en el destino |
+| `iso/preseed/94tlania-quiesce` | paso de finish-install (lo instala `early.sh`): antes de que d-i desmonte `/target` detiene los procesos que siguen en el sistema instalado, los anota en `/root/tlania-install.log` y ejecuta `sync`, para que el primer arranque no recupere el journal de ext4 |
 | `iso/preseed/debconf-product.cfg` | respuestas de debconf de los paquetes; las incluye el preseed y se incrusta en el netinstall |
 | `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` | menús de arranque UEFI y BIOS de la ISO |
 | `iso/late/late-di.sh` | `preseed/late_command` en el ramdisk de d-i: entrega del medio de respuestas y después `in-target.sh` |
