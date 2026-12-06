@@ -154,7 +154,7 @@ check "the artifacts token scope names tlania-theme" grep -q 'tlania-theme' "$wf
 check "the artifacts token scope names tlania-sounds-es-mx (FX-43)" grep -q 'tlania-sounds-es-mx' "$wf"
 n=$(grep -vcE '^\s*(#|$)' "$top/repo/components.list")
 if [ "$n" = 24 ]; then ok "repo/components.list lists 24 repositories"; else bad "repo/components.list lists 24 repositories (got $n)"; fi
-grep -vE '^\s*(#|$)' "$top/repo/components.list" | grep -qx tlania-theme && ok "repo/components.list collects tlania-theme (web themes of the ISO)" || bad "repo/components.list collects tlania-theme (web themes of the ISO)"
+if grep -vE '^\s*(#|$)' "$top/repo/components.list" | grep -qx tlania-theme; then ok "repo/components.list collects tlania-theme (web themes of the ISO)"; else bad "repo/components.list collects tlania-theme (web themes of the ISO)"; fi
 
 # patrón del nombre de etiqueta
 if [ -n "$TAG_RE" ]; then ok "workflow env TAG_RE is set"; else bad "workflow env TAG_RE is set"; fi
