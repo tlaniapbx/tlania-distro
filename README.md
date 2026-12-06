@@ -52,7 +52,7 @@ México a los mensajes de la central.
 </table>
 
 <p align="center">
-  <img src="docs/images/friso-serpientes-y-piramide.webp" alt="" width="820">
+  <img src="docs/images/friso_serpientes_y_piramide.png" alt="" width="820">
 </p>
 
 ## ¿Qué se puede hacer con Tlania?
@@ -174,7 +174,7 @@ Todo el proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx):
 | [tlania-distro](https://github.com/tlaniapbx/tlania-distro) | Este repositorio: instalador, imagen ISO, migración y manual. |
 
 <p align="center">
-  <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
+  <img src="docs/images/divisor_rombos_puntos.png" alt="" width="820">
 </p>
 
 **Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md) y la documentación técnica en [docs/](docs/).
