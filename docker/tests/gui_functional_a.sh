@@ -575,7 +575,7 @@ hit "backup_restore: restore form" "200" "$BR" --data "submit_restore[$BK]=Resto
 hit "backup_restore: restore without options refused" "200" "$BR" --data "process=Process&option_url=restore&backup_file=$BK"; check "backup_restore: choose option message" has 'Choose an option to restore'
 hit "backup_restore: restore form with a malformed button" "302" "$BR" --data "submit_restore=x"
 hit "backup_restore: decrypt form with a malformed button" "200" "$BR" --data "submit_decrypt=x"
-hit "backup_restore: migrate form with a malformed button" "302" "$BR" --data "submit_migrate=x"
+hit "backup_restore: list page" "200" "$BR"; check "backup_restore: no migrate button (Issabel 5 migrates only with tlania-import)" bash -c "! grep -q submit_migrate $W/p.html"
 hit "backup_restore: delete uploaded" "200" "$BR" --data "delete_backup=Delete&chk[$UPF]=on"; check "backup_restore: uploaded file deleted" test ! -e /var/www/backup/$UPF
 hit "backup_restore: delete invalid name refused" "200" "$BR" --data "delete_backup=Delete&chk[..%2Fx]=on"; check "backup_restore: invalid file message" has 'Invalid files selected'
 if [ -z "$(find /var/lib/asterisk/sounds/custom -mindepth 1 -not -path '*/custom/7901' -not -path '*/custom/7901/guitest_rec*.wav' 2>/dev/null)" ]; then
