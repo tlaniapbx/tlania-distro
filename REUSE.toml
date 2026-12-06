@@ -434,6 +434,8 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 path = [
   "docs/images/divisor_rombos_puntos.png",
   "docs/images/friso_serpientes_y_piramide.png",
+  "docs/images/friso-serpientes-y-piramide.webp",
+  "docs/images/divisor-rombos-puntos.webp",
   "docs/images/greca_escalonada_piramide.png",
   "docs/images/logo-horizontal-640.png",
   "docs/images/logo-horizontal-fondo-oscuro-640.png",
