@@ -10,7 +10,7 @@
 #            vacío se acepta solo con first_release: true. El commit HEAD del árbol publicado que
 #            vio es la salida del job site_head (vacía para un tlania-repo vacío), verificada por deploy.
 #            Credencial: TLANIA_ARTIFACTS_TOKEN (de grano fino, solo lectura: Actions + Contents sobre los
-#            23 repositorios de repo/components.list, tlania-sounds-es-mx incluido, y tlania-repo;
+#            24 repositorios de repo/components.list, tlania-sounds-es-mx y tlania-theme incluidos, y tlania-repo;
 #            innecesaria una vez que sean públicos). gh la lee de GH_TOKEN y git de un credential
 #            helper en el entorno: nunca en una URL, una línea de comandos ni .git/config.
 #            Nunca llega a otro job.
@@ -41,7 +41,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag present on the 23 code repositories of repo/components.list (v0.1.0-alpha.3, tlania-0.1.0-alpha.3-rc1)
+        description: Release tag present on the 24 code repositories of repo/components.list (v0.1.0-alpha.3, tlania-0.1.0-alpha.3-rc1)
         required: true
         type: string
       channel:
