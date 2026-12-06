@@ -432,7 +432,7 @@ Respuestas del propietario en LICENSE-POLICY.md, sección 6 (E-7 y E-8, respuest
 
 Entradas de REMAINING fuera de tlaniaPBX: 19 → 10.
 
-Siguen con el marcador, por falta de evidencia suficiente (comparación con el historial completo del origen; descargas en `/tmp/claude-1001/ul058-e78-RV35`, fuera del repositorio):
+Siguen con el marcador, por falta de evidencia suficiente (comparación con el historial completo del origen; descargas en un directorio temporal, fuera del repositorio):
 
 - `select2.png` (agenda): no coincide con ninguno de los dos `select2.png` del historial de https://github.com/select2/select2.
 - `modalbox_bg.png` (endpointconfig2): https://github.com/okonet/modalbox no tiene esa imagen en su historial.
