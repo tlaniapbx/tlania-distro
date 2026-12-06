@@ -213,7 +213,7 @@ sm_plan() {
     sm_say "# 1. rollback tags, all pushed and read back before any branch moves"
     for r in $(sm_repos); do
         m=${RMAIN[$r]} g="git -C $SM_WS/$r"
-        if [ -z "$m" ]; then sm_say "#   $r: no main, new main (D-L136), no rollback tag"
+        if [ -z "$m" ]; then sm_say "#   $r: no main, new main (this repository has no main yet, so it is created), no rollback tag"
         elif [ -n "${TAG[$r]}" ]; then sm_say "#   $r: $SM_ROLLBACK already on $SM_REMOTE (done)"
         else
             sm_say "$g tag -a $SM_ROLLBACK -m 'main before the switch to debian13 (T19.1)' $m"
@@ -303,7 +303,7 @@ sm_apply() {
     declare -A PMAIN PD13
     for r in $(sm_repos); do PMAIN[$r]=${RMAIN[$r]} PD13[$r]=${RD13[$r]}; done
     for r in $(sm_repos); do
-        if [ "$r" = "$SM_NEW_MAIN" ]; then sm_say "$r: new main (D-L136), no rollback tag"; continue; fi
+        if [ "$r" = "$SM_NEW_MAIN" ]; then sm_say "$r: new main (this repository has no main yet, so it is created), no rollback tag"; continue; fi
         if [ "${STATE[$r]}" = switched ]; then sm_say "$r: already switched"; continue; fi
         if [ -n "${TAG[$r]}" ]; then sm_say "$r: $SM_ROLLBACK already on $SM_REMOTE (done)"; continue; fi
         sm_tag "$r" "$SM_ROLLBACK" "${RMAIN[$r]}" "main before the switch to debian13 (T19.1)" ||
