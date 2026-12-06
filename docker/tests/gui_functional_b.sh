@@ -45,12 +45,12 @@ if [ -e /etc/debian_version ]; then
     CYRBIN=/usr/lib/cyrus/bin/; CYRQUOTA=/usr/lib/cyrus/bin/quota; TFTP=/srv/tftp
     SIEVEDIR=$(sed -n 's/^sievedir:[[:space:]]*//p' /etc/imapd.conf | head -1); SIEVEDIR=${SIEVEDIR:-/var/spool/sieve}
 fi
-# Debian 13 error logs (FX-77): the tlania PHP-FPM pool, the php-fpm master,
-# Apache and tlaniaPBX. The pool and tlaniaPBX logs only appear on their first
-# write, so they are created (owner of their directory, as logrotate does) only
-# after checking that the product configuration names that path; any other
-# missing log, or a missing log directory, stops the run: a wrong path must
-# never pass silently with nothing inspected.
+# Registros de error de Debian 13: el pool PHP-FPM de Tlania, el proceso maestro de php-fpm,
+# Apache y tlaniaPBX. Los registros del pool y de tlaniaPBX solo aparecen en su primera
+# escritura, así que la prueba los crea (con el propietario de su directorio, como lo hace
+# logrotate) únicamente después de comprobar que la configuración del producto nombra esa
+# ruta. Cualquier otro registro faltante, o un directorio de registros inexistente, detiene
+# la corrida: una ruta equivocada nunca debe pasar en silencio sin haber revisado nada.
 logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 grep -qsE '^php_admin_value\[error_log\] *= */var/log/tlania-php/error\.log$' /etc/php/8.4/fpm/pool.d/tlania.conf \
     || { echo "FATAL: the tlania PHP-FPM pool does not log to /var/log/tlania-php/error.log"; exit 2; }

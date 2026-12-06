@@ -63,7 +63,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 print_guest() {
     cat <<'GUEST'
 #!/bin/bash
-# Deferred Phase 3 checks of lab/pve-deferred-checks.sh (T19.2). Runs as root on the guest:
+# Verificaciones diferidas de lab/pve-deferred-checks.sh. Corre como root on the guest:
 #   CHECKS="modules news sipsettings geoip soap" checks.sh     (admin password: line 1 of stdin)
 # One "NAME: PASS|FAIL (detail)" line per check, after its "PASS:"/"FAIL:" detail lines. Reads
 # the configuration only; the nftables table inet guitest_offline (new outgoing connections

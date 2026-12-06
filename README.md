@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/images/tlania-logo.webp" alt="Logotipo oficial de Tlania: Tania junto al emblema de la T, la pirámide y la serpiente emplumada" width="360">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-horizontal-fondo-oscuro-640.png">
+    <img src="docs/images/logo-horizontal-640.png" alt="Logotipo de Tlania PBX: emblema de la T con greca y el nombre TLANIA PBX" width="420">
+  </picture>
 </p>
 
 <h1 align="center">Tlania</h1>
@@ -16,7 +19,7 @@
 > bienvenidos.
 
 <p align="center">
-  <img src="docs/images/cenefa-greca-escalonada-01.webp" alt="" width="820">
+  <img src="docs/images/greca_escalonada_piramide.png" alt="" width="820">
 </p>
 
 ## ¿Qué es Tlania?
@@ -49,7 +52,7 @@ México a los mensajes de la central.
 </table>
 
 <p align="center">
-  <img src="docs/images/friso-serpientes-y-piramide.webp" alt="" width="820">
+  <img src="docs/images/friso_serpientes_y_piramide.png" alt="" width="820">
 </p>
 
 ## ¿Qué se puede hacer con Tlania?
@@ -171,10 +174,25 @@ Todo el proyecto vive en [github.com/tlaniapbx](https://github.com/tlaniapbx):
 | [tlania-distro](https://github.com/tlaniapbx/tlania-distro) | Este repositorio: instalador, imagen ISO, migración y manual. |
 
 <p align="center">
-  <img src="docs/images/divisor-rombos-puntos.webp" alt="" width="820">
+  <img src="docs/images/divisor_rombos_puntos.png" alt="" width="820">
 </p>
 
 **Para desarrolladores:** la guía para contribuir está en [CONTRIBUTING.md](CONTRIBUTING.md) y la documentación técnica en [docs/](docs/).
+
+## Sobre este repositorio
+
+Este repositorio reúne lo que arma Tlania como sistema completo: el instalador por red
+(`netinstall/`), la imagen ISO (`iso/`), el repositorio APT firmado (`repo/`), el laboratorio de pruebas
+(`lab/`), la herramienta de renombrado `tlania-rename` (`rename/`), el manual de usuario
+(`docs/manual/`) y las políticas legales comunes (`docs/legal/`).
+
+No produce ningún paquete Debian propio: los paquetes salen de los demás repositorios de la tabla
+anterior. Sus pruebas se ejecutan sin conexión con `.github/ci/distro-tests.sh` (las suites
+están en `tests/`, `iso/tests/`, `repo/tests/` y `netinstall/tests/`); los pasos están en
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+Si encuentra un problema, repórtelo en los
+[Issues](https://github.com/tlaniapbx/tlania-distro/issues) del repositorio.
 
 ## Licencia
 

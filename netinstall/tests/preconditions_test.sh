@@ -100,9 +100,9 @@ want=$(grep -vE '^\s*(#|$)' "$src")
 [ -n "$want" ] && [ "$emb" = "$want" ] && ok "embedded debconf answers = iso/preseed/debconf-product.cfg" \
     || bad "embedded debconf answers differ from iso/preseed/debconf-product.cfg"
 
-# the official repository is the one tlania-release ships (FX-52): OFFICIAL_REPO = every URIs line
-# of src/tlania.sources at the committed HEAD of the sibling repository (TLANIA_RELEASE_DIR,
-# default ../tlania-release), under the tlaniapbx organisation, no personal account
+# El repositorio oficial es el que distribuye tlania-release: OFFICIAL_REPO es cada línea URIs
+# de src/tlania.sources en el HEAD confirmado del repositorio hermano (TLANIA_RELEASE_DIR, por
+# omisión ../tlania-release), bajo la organización tlaniapbx y no bajo una cuenta personal
 official=$(sed -n 's/^OFFICIAL_REPO=//p' "$script")
 case $official in
     https://tlaniapbx.github.io/*) ok "OFFICIAL_REPO is under tlaniapbx.github.io: $official" ;;

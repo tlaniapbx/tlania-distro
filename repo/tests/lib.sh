@@ -106,7 +106,7 @@ EOF
     rm -rf "$b"
 }
 
-# apt_env <dir> <uri> <keyring> [suite] [deb-src: yes|no]
+# apt_env <dir> <uri> <llavero> [suite] [deb-src: yes|no]
 # Estado privado de apt (sin root): escribe <dir>/apt.conf y <dir>/sources.list.d/tlania.sources;
 # después ejecute apt con APT_CONFIG=<dir>/apt.conf.
 apt_env() {

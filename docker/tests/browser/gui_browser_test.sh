@@ -3,10 +3,10 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Headless-Chromium crawl of every Tlania GUI menu (see crawl.js).
+# Recorrido con Chromium sin interfaz de cada menú de la GUI de Tlania (vea crawl.js).
 # Usage: DOCKER="sudo docker" gui_browser_test.sh [container] [base-url] [--strict] [--only id1,id2]
 #   container  default tlania-dev-pbx-1 (base https://127.0.0.1:18443);
-#              tlania-runtime-pbx-1 defaults to https://127.0.0.1:28543
+#              tlania-runtime-pbx-1 usa por omisión https://127.0.0.1:28543
 #   TLANIA_ADMIN_PW  admin password (default: documented dev password)
 #   BROWSER_OUT       output dir (default: docker/tests/browser/out)
 #   BROWSER_LABEL     report basename (default: <container>-<timestamp>)

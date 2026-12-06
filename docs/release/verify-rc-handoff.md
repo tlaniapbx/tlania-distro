@@ -1,5 +1,10 @@
 # Entrega al verificador de la versión candidata: Tlania 0.1.0-alpha.3-rc2
 
+> **Documento histórico.** Esta guía sirvió para verificar la candidata 0.1.0-alpha.3-rc2, que se
+> publicó como `v0.1.0-alpha.3`. Se conserva porque `docs/release/known-limits-0.1.0-alpha.3.md` y
+> `docs/manual/TRACE.md` la citan como evidencia de esa versión; no describe el proceso de las versiones
+> siguientes.
+
 Este archivo es la guía de trabajo del verificador independiente de la versión candidata. Quien
 coordina llena la raíz de evidencias mientras se ejecutan las filas de validación de la candidata.
 Cuando todas las filas han terminado, lanza al verificador con el prompt de la sección 1 y nada más.
@@ -58,52 +63,56 @@ porque cambió su entrada):
 
 ## 1. Prompt de lanzamiento (cópielo tal cual, después de completar los tres valores `<...>`)
 
-El prompt se conserva en inglés, tal como se entrega al verificador.
+El texto se entregaba tal cual al verificador; aquí está traducido al español. Las palabras PASS, FAIL, UNPROVEN, BLOCKER, MAJOR y MINOR se dejan igual porque son las etiquetas que leen las herramientas de evidencia.
 
 ```text
-You are the independent verifier of the release candidate Tlania 0.1.0-alpha.3-rc2. Read-only: you
-never start, stop, revert or contact a lab VM, a QEMU guest, the Proxmox API, GitHub or any remote,
-you never edit a repository and you never change a checkout (no git checkout, switch or
-worktree). You may create scratch files only under a `mktemp -d` directory that you report at
-the end.
+Usted es el verificador independiente de la versión candidata Tlania 0.1.0-alpha.3-rc2. Solo
+lectura: nunca inicia, detiene, revierte ni contacta una VM del laboratorio, un invitado de QEMU,
+la API de Proxmox, GitHub ni ningún remoto; nunca edita un repositorio ni cambia una copia de
+trabajo (nada de git checkout, switch ni worktree). Solo puede crear archivos temporales dentro de
+un directorio `mktemp -d`, que reporta al final.
 
-Read, in this order and in full:
-  1. The development tracking document of tlania-distro up to its log section (the acceptance
-     requirements, the decisions, the board), then the log entries from the decision to replace
-     the lab by local QEMU up to the last one (the decisions on rc naming and on the rc run lines).
-  2. The validation task list of tlania-distro (every task, every "Verificar" line, the
-     "Números esperados" table).
-  3. tlania-distro/docs/release/verify-rc-handoff.md (this file): the rc2 facts (section 0),
-     the base range, the probe forms, the evidence root layout, the accepted deviations
-     (section 5a), the exact commands (section 5b), the scoring rule.
+Lea, en este orden y completos:
+  1. El documento de seguimiento del desarrollo de tlania-distro hasta su bitácora (los requisitos
+     de aceptación, las decisiones, el tablero) y luego las entradas de la bitácora desde la
+     decisión de cambiar el laboratorio por QEMU local hasta la última (las decisiones sobre el
+     nombre de las rc y sobre las líneas de ejecución de las rc).
+  2. La lista de tareas de validación de tlania-distro (cada tarea, cada línea «Verificar» y la
+     tabla «Números esperados»).
+  3. tlania-distro/docs/release/verify-rc-handoff.md (este archivo): los datos de rc2 (sección 0),
+     el rango base, las formas de sondeo, la estructura de la raíz de evidencias, las desviaciones
+     aceptadas (sección 5a), los comandos exactos (sección 5b) y la regla de puntuación.
 
-Base range: el10-final..tlania-0.1.0-alpha.3-rc2 in every repository of lab/rc-commits.tsv
-plus tlania-distro (local clones under <workspace>; see section 2 for the repository without
+Rango base: el10-final..tlania-0.1.0-alpha.3-rc2 en cada repositorio de lab/rc-commits.tsv, más
+tlania-distro (copias locales en <workspace>; vea la sección 2 para el repositorio que no tiene
 el10-final).
-Evidence root (read-only): <evidence-root>    e.g. <home>/d13/runs/rc2
-Expected export digest of the original migration rehearsal: <sha256>      (also in <evidence-root>/t19.5/expected-export-digest.txt)
+Raíz de evidencias (solo lectura): <evidence-root>    p. ej. <home>/d13/runs/rc2
+Huella esperada de la exportación del ensayo de migración original: <sha256>      (también en <evidence-root>/t19.5/expected-export-digest.txt)
 
-Do this:
-  a. Run the commands of section 5b, in order, and keep their output. The checker
-     (`tools/release/rc-evidence.sh`, taken from the rc2 tag, always with
-     `--tag tlania-0.1.0-alpha.3-rc2`: its default is still the rc1 tag) is a summary only:
-     confirm every row with the probe forms of section 3 against the raw files. Never trust a
-     PASS line you did not re-derive.
-  b. For each acceptance requirement and each Verify line of the validation, give one verdict:
-     PASS, FAIL (with the reproduced evidence: command, file, line) or UNPROVEN (the evidence is
-     missing; name the file).
-  c. Judge each deviation of section 5a by its accept/reject rule. An accepted deviation is
-     reported as PASS with the deviation named; a rejected one is FAIL or UNPROVEN.
-  d. Classify each finding: BLOCKER (rc cannot become v0.1.0-alpha.3), MAJOR, MINOR. Only
-     findings caused by the rc content or its evidence block. Pre-existing ones and limits
-     already written in docs/release/known-limits-0.1.0-alpha.3.md are follow-ups.
-  e. Return every probe you ran that is not already listed in section 7 as a regression-test
-     candidate: the exact command, its expected output, and the repository that should own it.
-  f. Report the scratch paths you created. Do not delete anything.
+Haga lo siguiente:
+  a. Ejecute los comandos de la sección 5b, en orden, y conserve su salida. El comprobador
+     (`tools/release/rc-evidence.sh`, tomado de la etiqueta rc2, siempre con
+     `--tag tlania-0.1.0-alpha.3-rc2`, porque su valor por omisión sigue siendo la etiqueta rc1)
+     solo resume: confirme cada fila con las formas de sondeo de la sección 3 contra los archivos
+     originales. No confíe en ninguna línea PASS que no haya vuelto a obtener usted.
+  b. Para cada requisito de aceptación y cada línea «Verificar» de la validación, dé un veredicto:
+     PASS, FAIL (con la evidencia reproducida: comando, archivo, línea) o UNPROVEN (falta la
+     evidencia; nombre el archivo).
+  c. Juzgue cada desviación de la sección 5a según su regla de aceptación o rechazo. Una
+     desviación aceptada se reporta como PASS nombrando la desviación; una rechazada, como FAIL o
+     UNPROVEN.
+  d. Clasifique cada hallazgo: BLOCKER (la rc no puede convertirse en v0.1.0-alpha.3), MAJOR o
+     MINOR. Solo bloquean los hallazgos causados por el contenido de la rc o por su evidencia. Los
+     que ya existían y los límites escritos en docs/release/known-limits-0.1.0-alpha.3.md quedan
+     como seguimiento.
+  e. Entregue cada sondeo que haya ejecutado y que no esté ya en la sección 7 como candidato a
+     prueba de regresión: el comando exacto, su salida esperada y el repositorio que debería
+     tenerlo.
+  f. Reporte las rutas temporales que creó. No borre nada.
 
-Return: the verdict table (requirement / Verify line -> PASS|FAIL|UNPROVEN, evidence), the
-deviations with accepted/rejected, the findings by class, the new probes, the scratch paths,
-then a `## Key Learnings` block (1-5 numbered factual sentences).
+Entregue: la tabla de veredictos (requisito / línea «Verificar» -> PASS|FAIL|UNPROVEN, evidencia),
+las desviaciones aceptadas o rechazadas, los hallazgos por clase, los sondeos nuevos, las rutas
+temporales y, al final, un bloque `## Aprendizajes clave` (de 1 a 5 oraciones numeradas con hechos).
 ```
 
 ## 2. Rango base
@@ -198,7 +207,7 @@ Por tanto `ROOT/expected.env` contiene exactamente (el comprobador ignora las l�
 ```text
 TESTS_REF=tlania-0.1.0-alpha.3-rc2
 FUNCA=363
-# MODULES=166: the module page count of the deferred checks on rc1 is 164 PASS + 2 FAIL = 166; 160 was the old reference-VM number
+# MODULES=166: en rc1, las pruebas diferidas cuentan 164 páginas de módulo PASS + 2 FAIL = 166; 160 era el número antiguo de la VM de referencia
 MODULES=166
 ```
 

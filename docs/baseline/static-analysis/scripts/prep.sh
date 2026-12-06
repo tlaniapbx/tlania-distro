@@ -3,7 +3,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# T4.10: snapshot every component repo at its main HEAD (git archive) and list the files to check.
+# Toma una instantánea de cada repositorio de componente en el HEAD de su rama principal (git archive) y lista los archivos que se van a revisar.
 set -euo pipefail
 W=${W:-$HOME/github/Tlania}
 T=${T:-${TLANIA_LAB:?set TLANIA_LAB to the private lab directory}/t410}
