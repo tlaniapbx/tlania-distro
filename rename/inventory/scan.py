@@ -220,7 +220,7 @@ external = []
 VARIANT = re.compile(r'[A-Za-z0-9_]*issabel[A-Za-z0-9_]*', re.I)
 
 def norm_variant(tok):
-    # reduce a token to its "issabel..." core casing
+    # reducir un token a su núcleo "issabel..." conservando las mayúsculas y minúsculas originales
     m = re.search(r'(issabel(pbx|5|le)?)', tok, re.I)
     return m.group(1)
 

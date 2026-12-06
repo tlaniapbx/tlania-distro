@@ -3,9 +3,9 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Lint guard: ShellCheck at its default level (style included) over every shell
-# script under lab/ tools/ iso/ repo/ tests/ .github/ci/: every *.sh, and every other file whose
-# first line is a sh, bash or dash shebang. Fails on any finding; a deliberate exception is a
+# Guarda de lint: ShellCheck en su nivel por omisión (con estilo incluido) sobre cada script de shell
+# de lab/ tools/ iso/ repo/ tests/ .github/ci/: todo *.sh y todo otro archivo cuya
+# primera línea sea un shebang de sh, bash o dash. Falla ante cualquier hallazgo; una excepción deliberada es un
 # narrow "# shellcheck disable=SCxxxx  # reason" next to the code, never a change here.
 #   bash tests/lint/shellcheck_all_test.sh
 # Runs from the repository root (so "# shellcheck source=<repo path>" resolves).

@@ -91,7 +91,7 @@ my @allow;
 if (my $f=$ENV{APD_ALLOW}) { open my $fh,"<",$f or die "audit-personal-data: cannot read allow file $f: $!\n"; while(<$fh>){ chomp; next if /^\s*(#|$)/;
   my ($c,$r)=split /\t/; next unless defined $r; push @allow,[$c,qr/$r/]; } }
 
-# built-in allowed values
+# valores permitidos incorporados
 my $email_ok = qr/^(?:taniapbx\@gmail\.com|[^@]+\@(?:[\w-]+\.)*example\.(?:com|org|net)|[^@]+\@users\.noreply\.github\.com|noreply\@github\.com|[^@]+\@(?:[\w-]+\.)*(?:issabel\.(?:com|org)|palosanto\.com|elastix\.(?:com|org)|freepbx\.org|sangoma\.com|digium\.com|asterisk\.org|debian\.org|php\.net|gnu\.org|fsf\.org|apache\.org|mozilla\.org|kernel\.org|w3\.org|localhost|localdomain|invalid|test|example))$/i;
 sub builtin_allowed { my ($c,$v,$line)=@_;
   if ($c eq "EMAIL") { return 1 if $v =~ $email_ok; return 1 if $v =~ /\.(?:png|jpg|gif|svg|js|css|php)$/i;
@@ -144,7 +144,7 @@ sub scan_line { my ($loc,$line)=@_;
   my $ex=$line; $ex =~ s/^\s+//;
   for my $h (sort { length($b->[1]) <=> length($a->[1]) } @rep, @maskonly) { my $m=defined $h->[4] ? $h->[4] : mask($h->[0],$h->[1]);
     $ex =~ s/\Q$h->[1]\E/$m/g; }
-  # never echo other secrets: cut long excerpts
+  # nunca imprimir otros secretos: recortar los extractos largos
   $ex = substr($ex,0,160)."..." if length($ex)>160;
   $ex =~ s/[\x00-\x1f]/ /g;
   my %seen;

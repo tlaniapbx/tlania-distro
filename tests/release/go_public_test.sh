@@ -42,16 +42,16 @@ cat > "$W/bin/gh" <<'EOF'
 F=$FAKEGH_DIR
 printf '%s\n' "$*" >> "$F/calls.log"
 if [ "${GH_TOKEN:-}" = "$(cat "$F/expected-token")" ]; then echo ok >> "$F/token.log"; else echo BAD >> "$F/token.log"; fi
-# fault injection (a regex on argv): hook.re runs $F/hook once; noop.re answers 0 doing
-# nothing; fail.re fails with HTTP 500 after fail.after matching calls
+# inyección de fallas (una expresión regular sobre argv): hook.re ejecuta $F/hook una vez; noop.re responde 0 sin hacer
+# nada; fail.re falla con HTTP 500 tras fail.after llamadas coincidentes
 if [ -e "$F/hook" ] && grep -qE -- "$(cat "$F/hook.re")" <<< "$*"; then bash "$F/hook"; rm -f "$F/hook"; fi
 if [ -e "$F/noop.re" ] && grep -qE -- "$(cat "$F/noop.re")" <<< "$*"; then echo "$* (NOOP)" >> "$F/calls.log"; exit 0; fi
 if [ -e "$F/fail.re" ] && grep -qE -- "$(cat "$F/fail.re")" <<< "$*"; then
     n=$(( $(cat "$F/fail.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/fail.n"
     if [ "$n" -gt "$(cat "$F/fail.after" 2>/dev/null || echo 0)" ]; then echo "$* (FAILED)" >> "$F/calls.log"; echo "gh: boom (HTTP 500)" >&2; exit 1; fi
 fi
-# GitHub locks a repository for a few seconds after its visibility changes: lock.re answers HTTP 403
-# "Repository has been locked" to the first lock.times matching calls, then lets them through
+# GitHub bloquea un repositorio unos segundos después de cambiar su visibilidad: lock.re responde HTTP 403
+# "Repository has been locked" a las primeras lock.times llamadas coincidentes y luego las deja pasar
 if [ -e "$F/lock.re" ] && grep -qE -- "$(cat "$F/lock.re")" <<< "$*"; then
     n=$(( $(cat "$F/lock.n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$F/lock.n"
     if [ "$n" -le "$(cat "$F/lock.times" 2>/dev/null || echo 0)" ]; then echo "$* (LOCKED)" >> "$F/calls.log"; echo "gh: Repository has been locked. (HTTP 403)" >&2; exit 1; fi

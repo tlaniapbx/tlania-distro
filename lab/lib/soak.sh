@@ -107,7 +107,7 @@ soak_eval() { # RULE TSV [FACTS]
                 lim = bs / bn * (1 + R["rss_tolerance_pct"] / 100)
                 item(name, fs / fn <= lim, sprintf("(baseline mean %.0f kB over %d, final mean %.0f kB over %d, limit %.0f kB)", bs / bn, bn, fs / fn, fn, lim))
             }
-            # the final counts of the generator (FACTS, after SIPp ended) win over the last periodic dump
+            # los conteos finales del generador (FACTS, después de que termina SIPp) prevalecen sobre el último volcado periódico
             f = ("final_failed_calls" in F) ? F["final_failed_calls"] : V[n, C["failed_calls"]]
             o = ("final_ok_calls" in F) ? F["final_ok_calls"] : V[n, C["ok_calls"]]
             item("failed_calls", num(f) && f <= R["max_failed_calls"], sprintf("(%s, max %d)", f, R["max_failed_calls"]))

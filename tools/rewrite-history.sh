@@ -32,8 +32,8 @@
 #                           punta y el historial (los hallazgos cuyo valor es un valor P1/P3 deben ser 0);
 #                       (b) por punta de rama/tag, cada blob modificado es igual al blob anterior con las mismas
 #                           sustituciones aplicadas, mismas rutas y modos;
-#                       (c) commit count per ref unchanged; (d) non-owner identities (author,
-#                       committer, tagger, with counts) unchanged, owner only as the project identity;
+#                       (c) conteo de commits por ref sin cambios; (d) identidades ajenas al propietario (autor,
+#                       committer, tagger, con conteos) sin cambios, y el propietario solo como identidad del proyecto;
 #                       (e) tipos de tag sin cambios, cada tag se resuelve al commit mapeado, los mensajes de tag
 #                           son iguales a los anteriores con los reemplazos; (f) el mapa de commits cubre cada commit anterior.
 #                       Estado de salida 1 cuando falla una verificación.
