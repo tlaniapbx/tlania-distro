@@ -69,6 +69,7 @@ span id="issabelpbx"\x20ver="2\.11 in=setup/usr/sbin/{issabel,tlania}_migration.
 # tcpdf/README.tlania) and Issabel code under js/ (hardware_detector jquery2.javascript.js, whose CSS classes
 # are shared with the framework) are renamed. Patched vendored files without hits need no entry.
 file framework/html/themes/{tania,tania2,tania3,farsi_rtl}/js/bootstrap.js  # vendored Bootstrap 3 with an Issabel patch (sha256 in themes/*/js/VERSION)
+file setup/var/www/html/themes/{tlania,tlania3}/js/bootstrap.js  # the same vendored Bootstrap 3 with the Issabel patch, in the tlania-theme package
 file framework/html/libs/js/jquery/jquery-upl-colorpicker.js  # vendored colorpicker, Issabel change comment (sha256 in libs/js/jquery/VERSION)
 file framework/amp_conf/htdocs/admin/libraries/pear/PEAR.php  # vendored PEAR 1.10.18, Issabel modernization comment
 file modules/calendar/themes/default/js/bootstrap-datetimepicker.min.js  # vendored, Issabel patch comment + private _issabelPlace
