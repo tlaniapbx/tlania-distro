@@ -149,10 +149,10 @@ TAG_RE=$(wf_env TAG_RE)
 if [ "$OWNER" = tlaniapbx ]; then ok "workflow env OWNER is tlaniapbx (FX-41)"; else bad "workflow env OWNER is tlaniapbx (got '$OWNER')"; fi
 if grep -oE 'github\.com/[A-Za-z0-9-]+/' "$wf" | grep -vqx 'github\.com/tlaniapbx/'; then bad "every github.com owner in the workflow is tlaniapbx (FX-41)"; else ok "every github.com owner in the workflow is tlaniapbx (FX-41)"; fi
 if grep -qE '\b21 (code )?repositories' "$wf"; then bad "no '21 repositories' in the workflow (FX-43)"; else ok "no '21 repositories' in the workflow (FX-43)"; fi
-check "the workflow names the 22 repositories (FX-43)" grep -qE '22 (code )?repositories' "$wf"
+check "the workflow names the 23 repositories (FX-43)" grep -qE '23 (code )?repositories' "$wf"
 check "the artifacts token scope names tlania-sounds-es-mx (FX-43)" grep -q 'tlania-sounds-es-mx' "$wf"
 n=$(grep -vcE '^\s*(#|$)' "$top/repo/components.list")
-if [ "$n" = 22 ]; then ok "repo/components.list lists 22 repositories"; else bad "repo/components.list lists 22 repositories (got $n)"; fi
+if [ "$n" = 23 ]; then ok "repo/components.list lists 23 repositories"; else bad "repo/components.list lists 23 repositories (got $n)"; fi
 
 # patrón del nombre de etiqueta
 if [ -n "$TAG_RE" ]; then ok "workflow env TAG_RE is set"; else bad "workflow env TAG_RE is set"; fi

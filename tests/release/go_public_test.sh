@@ -28,7 +28,7 @@ chmod 600 "$W/token"
 cp "$d/repo/components.list" "$W/components.list"
 ORDER="tlania-framework tlania-email_admin tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx tlania-system
 tlania-security tlania-reports tlania-agenda tlania-endpointconfig2 tlania-my_extension tlania-extras tlania-storage
-tlania-geoip tlania-packetbl tlania-portknock tlania-prosody-auth tlania-control-panel tlania-sounds-es-mx
+tlania-geoip tlania-packetbl tlania-portknock tlania-prosody-auth tlania-control-panel tlania-acme tlania-sounds-es-mx
 tlania-asterisk tlania-release tlania-distro"
 ORDER=$(tr '\n' ' ' <<< "$ORDER" | sed 's/ $//')
 git init -q "$W/seed" && git -C "$W/seed" commit -q --allow-empty -m init && git clone -q --bare "$W/seed" "$W/seed.git"
@@ -200,7 +200,7 @@ out=$(FAKEGH_DIR=$W/g "$S" --check --components "$W/components.list" 2>&1); rc=$
 [ "$rc" = 2 ] && grep -q 'needs --token-file' <<< "$out" && ok "--check without --token-file refuses (no stored gh login)" || bad "token gate rc=$rc: $out"
 printf '%s\n' tlania-firstboot > "$W/short.list"
 out=$(FAKEGH_DIR=$W/g "$S" --check --components "$W/short.list" --token-file "$W/token" 2>&1); rc=$?
-[ "$rc" = 2 ] && grep -q 'exactly the 22 Tlania code repositories' <<< "$out" && ok "a list without the 22 code repositories refuses" || bad "short list rc=$rc: $out"
+[ "$rc" = 2 ] && grep -q 'exactly the 23 Tlania code repositories' <<< "$out" && ok "a list without the 23 code repositories refuses" || bad "short list rc=$rc: $out"
 
 # --- --check: bloqueadores y la tabla
 setup c
@@ -273,8 +273,8 @@ out=$(gp v --purge-actions --i-understand --confirm x 2>&1); rc=$?
 
 # --- --apply
 setup a
-out=$(gp a --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q 'public: 24 repositories; anonymous clone and HTTP 200 on each' <<< "$out" &&
+out=$(gp a --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
+[ "$rc" = 0 ] && grep -q 'public: 25 repositories; anonymous clone and HTTP 200 on each' <<< "$out" &&
     ok "--apply switches every repository and the anonymous checks pass" || bad "--apply rc=$rc: $out"
 vis=$(grep -- '-f visibility=public' "$W/a/calls.log" | awk '{print $4}' | sed 's#repos/tlaniapbx/##' | tr '\n' ' ')
 [ "$vis" = "$ORDER " ] && ok "--apply: visibility in the T20.6 order" || bad "--apply order '$vis'"
@@ -293,31 +293,31 @@ st=$(for r in $ORDER; do jq -r '[.visibility, .security_and_analysis.secret_scan
     jq -e '.allow_force_pushes == false and .allow_deletions == false and .enforce_admins == true' "$W/a/state/tlania-distro/protection" > /dev/null &&
     ok "--apply end state: public, secret scanning + push protection, main protected, permissions read" || bad "--apply state: $st"
 k=$(for r in $ORDER; do jq length "$W/a/state/$r/keys.json"; jq -r '.[].name' "$W/a/state/$r/secrets.json"; done | sort | uniq -c | awk '{print $1 ":" $2}' | tr '\n' ' ')
-[ "$k" = "23:0 23:OTHER_SECRET " ] && ok "--apply removes every deploy key and *_DEPLOY_KEY secret, keeps the others" || bad "--apply keys/secrets: $k"
-out=$(gp a --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+[ "$k" = "24:0 24:OTHER_SECRET " ] && ok "--apply removes every deploy key and *_DEPLOY_KEY secret, keeps the others" || bad "--apply keys/secrets: $k"
+out=$(gp a --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && ! grep -q -- '-X' <<< "$(sed -n '/== 1/,$p' <<< "$out")" && ok "--apply re-run resumes: everything already done, no write" || bad "--apply re-run rc=$rc: $out"
 setup b
 runs b tlania-firstboot 7
-out=$(gp b --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp b --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'nothing changed' <<< "$out" && [ "$(writes b)" = 0 ] && ok "--apply refuses on a --check blocker (unpurged runs)" || bad "--apply blocker rc=$rc: $out"
 setup e
 rm -rf "$W/e/remotes/tlaniapbx/tlania-config_helpers"
-out=$(gp e --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp e --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-config_helpers: anonymous clone FAIL' <<< "$out" && ok "--apply reports a failing anonymous clone" || bad "--apply clone fail rc=$rc: $out"
 # GitHub bloquea un repositorio justo tras el cambio a público: la llamada de protección se reintenta, no es fatal
 setup lk; echo '^api -X PUT repos/tlaniapbx/tlania-framework/branches/main/protection' > "$W/lk/lock.re"; echo 2 > "$W/lk/lock.times"
-out=$(GP_LOCK_WAIT=0 gp lk --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(GP_LOCK_WAIT=0 gp lk --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(grep -c '(LOCKED)' "$W/lk/calls.log")" = 2 ] && grep -q 'locked by GitHub.*retry 2 of' <<< "$out" &&
     jq -e '.enforce_admins == true' "$W/lk/state/tlania-framework/protection" > /dev/null &&
     ok "--apply: a repository locked by GitHub after the switch is retried until it accepts the protection" || bad "--apply lock retry rc=$rc: $(grep -c LOCKED "$W/lk/calls.log") locked: $out"
 setup lk2; echo '^api -X PUT repos/tlaniapbx/tlania-framework/branches/main/protection' > "$W/lk2/lock.re"; echo 99 > "$W/lk2/lock.times"
-out=$(GP_LOCK_WAIT=0 GP_LOCK_TRIES=3 gp lk2 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(GP_LOCK_WAIT=0 GP_LOCK_TRIES=3 gp lk2 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'failed: gh: Repository has been locked' <<< "$out" && [ "$(grep -c '(LOCKED)' "$W/lk2/calls.log")" = 3 ] &&
     ok "--apply: a repository that stays locked stops the run after the retries, naming the error" || bad "--apply lock exhausted rc=$rc: $out"
 
 
 # --- pruebas del verificador (primer lote de correcciones)
-C24='make 24 repositories public'
+C24='make 25 repositories public'
 man() { printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$2" "$3" "$4" x 2026-11-23T00:00:00Z "$5" "$6" >> "$W/$1/archive/MANIFEST.tsv"; }
 dels() { grep -- '-X DELETE' "$W/$1/calls.log" | grep -v NOOP | awk '{print $4}' | tr '\n' ' '; }
 setup p7; runs p7 tlania-firstboot 11; man p7 tlania-firstboot run-log 11 0 expired
@@ -379,12 +379,12 @@ for r in $ORDER; do
     echo '{"allow_force_pushes":true,"allow_deletions":false,"enforce_admins":false}' > "$W/p15/state/$r/protection"
 done
 out=$(gp p15 --apply --i-understand --confirm "$C24" 2>&1); rc=$?
-[ "$rc" = 0 ] && [ "$(grep -c 'branches/main/protection --input' "$W/p15/calls.log")" = 23 ] &&
+[ "$rc" = 0 ] && [ "$(grep -c 'branches/main/protection --input' "$W/p15/calls.log")" = 24 ] &&
     jq -e '.allow_force_pushes == false and .enforce_admins == true' "$W/p15/state/tlania-firstboot/protection" > /dev/null &&
     ok "P15: weak protection on an already-public repository is replaced" || bad "P15 rc=$rc: $out"
 setup p16; for r in $ORDER; do echo '{"default_workflow_permissions":"read","can_approve_pull_request_reviews":true}' > "$W/p16/state/$r/wf.json"; done
 out=$(gp p16 --apply --i-understand --confirm "$C24" 2>&1); rc=$?
-[ "$rc" = 0 ] && [ "$(grep -c 'permissions/workflow --input' "$W/p16/calls.log")" = 23 ] &&
+[ "$rc" = 0 ] && [ "$(grep -c 'permissions/workflow --input' "$W/p16/calls.log")" = 24 ] &&
     [ "$(jq -r .can_approve_pull_request_reviews "$W/p16/state/tlania-firstboot/wf.json")" = false ] &&
     ok "P16: read permissions with PR approval allowed are corrected" || bad "P16 rc=$rc: $out"
 setup p16b; echo '^api -X PUT repos/tlaniapbx/tlania-firstboot/actions/permissions/workflow' > "$W/p16b/noop.re"
@@ -419,7 +419,7 @@ grep -q '^curl -q ' "$W/a/calls.log" && ok "the anonymous curl ignores any .curl
 SR=repos/tlaniapbx/tlania-repo
 setup s1
 out=$(gp s1 --check 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q '^  tlania-repo: missing → will be created' <<< "$out" && grep -q 'check: 23 repositories and tlania-repo, no blocker' <<< "$out" &&
+[ "$rc" = 0 ] && grep -q '^  tlania-repo: missing → will be created' <<< "$out" && grep -q 'check: 24 repositories and tlania-repo, no blocker' <<< "$out" &&
     ok "C4 --check: tlania-repo reported as missing → will be created (not a blocker)" || bad "C4 --check rc=$rc: $out"
 out=$(gp s1 --plan 2>&1); rc=$?
 lv=$(grep -n -- 'tlania-distro -f visibility=public' <<< "$out" | cut -d: -f1)
@@ -432,10 +432,10 @@ fd=$(grep -n -- '-X DELETE' <<< "$out" | head -1 | cut -d: -f1)
     grep -q '"source":{"branch":"main","path":"/"}' <<< "$out" && ! grep -qE "DELETE $SR(/| |$)" <<< "$out" &&
     ok "C4 --plan: tlania-repo created after tlania-distro and before the key deletions; Pages main / and protections listed" || bad "C4 --plan rc=$rc: $out"
 [ "$(writes s1)" = 0 ] && ! grep -q 'user/repos' "$W/s1/calls.log" && ok "C4 --check/--plan create nothing" || bad "C4 check/plan wrote"
-out=$(gp s1 --apply --i-understand --confirm 'make 23 repositories public' 2>&1); rc=$?
-[ "$rc" = 2 ] && ! grep -q 'user/repos' "$W/s1/calls.log" && [ ! -e "$W/s1/state/tlania-repo" ] &&
-    ok "C4 --apply: the old 23-repository confirmation is refused, tlania-repo not created" || bad "C4 gate rc=$rc: $out"
 out=$(gp s1 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+[ "$rc" = 2 ] && ! grep -q 'user/repos' "$W/s1/calls.log" && [ ! -e "$W/s1/state/tlania-repo" ] &&
+    ok "C4 --apply: the old 24-repository confirmation (before tlania-acme) is refused, tlania-repo not created" || bad "C4 gate rc=$rc: $out"
+out=$(gp s1 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 L=$W/s1/calls.log
 lv=$(grep -n -- 'tlania-distro -f visibility=public' "$L" | cut -d: -f1)
 cr=$(grep -n -- '-X POST user/repos -f name=tlania-repo' "$L" | cut -d: -f1)
@@ -446,24 +446,24 @@ fd=$(grep -n -- '-X DELETE' "$L" | head -1 | cut -d: -f1)
     grep -q 'tlania-repo: main absent' <<< "$out" && ! grep -q "POST $SR/pages" "$L" && grep -q 'tlania-repo: anonymous clone ok, HTTP 200' <<< "$out" &&
     ok "C4 --apply: created public after tlania-distro, secret scanning + push protection right after, Pages/protection wait for main" || bad "C4 --apply rc=$rc: $out"
 ! grep -qE "DELETE $SR(/| |$)" "$L" && ok "C4 --apply: tlania-repo keeps its deploy key (the release deploy writes with it)" || bad "C4 site key deleted"
-out=$(gp s1 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s1 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && ! grep -q -- '-X' <<< "$(sed -n '/== 1/,$p' <<< "$out")" && [ "$(grep -c 'user/repos' "$L")" = 1 ] &&
     ok "C4 --apply re-run before the first deploy: no write, not created twice" || bad "C4 re-run rc=$rc: $out"
 sitetree s1; : > "$L"
-out=$(gp s1 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s1 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 pg=$(grep -n -- "-X POST $SR/pages --input" "$L" | cut -d: -f1); pr=$(grep -n -- "-X PUT $SR/branches/main/protection" "$L" | cut -d: -f1)
 [ "$rc" = 0 ] && [ -n "$pg" ] && [ -n "$pr" ] && [ "$(jq -c .source "$W/s1/state/tlania-repo/pages.json")" = '{"branch":"main","path":"/"}' ] &&
     jq -e '.allow_force_pushes == false and .allow_deletions == false and .enforce_admins == true' "$W/s1/state/tlania-repo/protection" > /dev/null &&
     ok "C4 --apply after the first deploy: Pages from main / and main protection, read back" || bad "C4 pages rc=$rc: $out"
 : > "$L"
-out=$(gp s1 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s1 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && [ "$(writes s1)" = 0 ] && grep -q 'tlania-repo: public, Pages main /, main protected' <<< "$out" &&
     ok "C4 --apply idempotent once tlania-repo is complete" || bad "C4 idempotent rc=$rc: $out"
 out=$(gp s1 --check 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q '^  tlania-repo: public, main yes, Pages main /, protection on, secret scanning enabled, push protection enabled$' <<< "$out" &&
     ok "C4 --check reports an existing tlania-repo" || bad "C4 check existing rc=$rc: $out"
 setup s2; site s2 private; sitetree s2
-out=$(gp s2 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s2 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q -- "-X PATCH $SR -f visibility=public" "$W/s2/calls.log" && ! grep -q 'user/repos' "$W/s2/calls.log" &&
     [ "$(jq -r .visibility "$W/s2/state/tlania-repo/repo.json")" = public ] && [ -e "$W/s2/state/tlania-repo/pages.json" ] &&
     [ "$(jq length "$W/s2/state/tlania-repo/keys.json")" = 1 ] && ! grep -q "$SR/keys/900" "$W/s2/calls.log" &&
@@ -472,11 +472,11 @@ setup s3; site s3 public
 jq -c '.owner.login = "someone-else" | .full_name = "someone-else/tlania-repo"' "$W/s3/state/tlania-repo/repo.json" > "$W/s3/x" && mv "$W/s3/x" "$W/s3/state/tlania-repo/repo.json"
 out=$(gp s3 --check 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-repo: .*BLOCKER: .*not owned by tlaniapbx' <<< "$out" && ok "C4 --check: a tlania-repo not owned by tlaniapbx is a blocker" || bad "C4 owner check rc=$rc: $out"
-out=$(gp s3 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s3 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'nothing changed' <<< "$out" && [ "$(writes s3)" = 0 ] && ok "C4 --apply refuses a tlania-repo not owned by tlaniapbx (nothing changed)" || bad "C4 owner apply rc=$rc: $out"
 setup s4; site s4 public; sitetree s4
 jq -c '. + [{"name":"README.md","type":"file"},{"name":"src","type":"dir"}]' "$W/s4/state/tlania-repo/contents.json" > "$W/s4/x" && mv "$W/s4/x" "$W/s4/state/tlania-repo/contents.json"
-out=$(gp s4 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s4 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-repo: .*BLOCKER: .*unexpected content: README.md src' <<< "$out" && [ "$(writes s4)" = 0 ] &&
     ok "C4: a tlania-repo with unexpected content refuses --apply (nothing changed)" || bad "C4 content rc=$rc: $out"
 setup s5; site s5 public; echo '[{"name":"gh-pages"}]' > "$W/s5/state/tlania-repo/branches.json"
@@ -486,7 +486,7 @@ setup s6; site s6 public; sitetree s6; echo '{"source":{"branch":"main","path":"
 out=$(gp s6 --check 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-repo: .*BLOCKER: .*Pages source main /docs, expected main /' <<< "$out" && ok "C4: Pages from another branch or folder is a blocker" || bad "C4 pages src rc=$rc: $out"
 setup s7; echo "^api -X POST $SR/pages" > "$W/s7/noop.re"; site s7 public; sitetree s7
-out=$(gp s7 --apply --i-understand --confirm 'make 24 repositories public' 2>&1); rc=$?
+out=$(gp s7 --apply --i-understand --confirm 'make 25 repositories public' 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q 'tlania-repo: Pages read back' <<< "$out" && ok "C4: a Pages POST that did nothing is caught by the read-back" || bad "C4 pages noop rc=$rc: $out"
 setup sg
 gr=$( (
@@ -566,7 +566,7 @@ gr=$( (
 # marcador pendiente: hasta que existan main, Pages y la protección, --check y --apply dicen PENDING, no completo
 setup pe
 out=$(gp pe --apply --i-understand --confirm "$C24" 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q '^public: 24 repositories; .*tlania-repo PENDING (Pages/protection)' <<< "$out" && ! grep -q 'complete' <<< "$(tail -1 <<< "$out")" &&
+[ "$rc" = 0 ] && grep -q '^public: 25 repositories; .*tlania-repo PENDING (Pages/protection)' <<< "$out" && ! grep -q 'complete' <<< "$(tail -1 <<< "$out")" &&
     ok "pending: --apply before the first deploy ends with tlania-repo PENDING (Pages/protection)" || bad "pending apply rc=$rc: $out"
 out=$(gp pe --check 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q '^  tlania-repo: public, main no, .*PENDING (Pages/protection)' <<< "$out" &&
@@ -577,7 +577,7 @@ out=$(gp pe --check 2>&1); rc=$?
 [ "$rc" = 0 ] && grep -q '^  tlania-repo: public, main yes, Pages off, .*PENDING (Pages/protection)' <<< "$out" &&
     ok "pending: --check still PENDING with main but without Pages and protection" || bad "pending check2 rc=$rc: $out"
 out=$(gp pe --apply --i-understand --confirm "$C24" 2>&1); rc=$?
-[ "$rc" = 0 ] && grep -q '^public: 24 repositories; .*tlania-repo complete$' <<< "$(tail -1 <<< "$out")" &&
+[ "$rc" = 0 ] && grep -q '^public: 25 repositories; .*tlania-repo complete$' <<< "$(tail -1 <<< "$out")" &&
     ok "pending: --apply after the first deploy ends with tlania-repo complete" || bad "pending done rc=$rc: $out"
 # K: Pages compilado por un workflow (no desde la rama) es un bloqueador
 setup kk; site kk public; sitetree kk; sitedone kk; jq -c '.build_type = "workflow"' "$W/kk/state/tlania-repo/pages.json" > "$W/kk/x" && mv "$W/kk/x" "$W/kk/state/tlania-repo/pages.json"
