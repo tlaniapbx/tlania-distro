@@ -71,7 +71,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 print_guest() {
     cat <<'GUEST'
 #!/bin/bash
-# Guest program of lab/pve-apt-upgrade.sh (T19.3). Runs as root on the guest with PKG, VER, URI,
+# Programa que lab/pve-apt-upgrade.sh ejecuta en el invitado. Corre como root on the guest with PKG, VER, URI,
 # SUITE, COMPONENT and KEYRING in the environment. One "NAME: PASS|FAIL (detail)" line per check
 # (version conffile trigger services data second-upgrade source-removed). /etc/apt is never
 # written: apt reads a temporary source directory, removed on exit. Exit 0 when every check passed.

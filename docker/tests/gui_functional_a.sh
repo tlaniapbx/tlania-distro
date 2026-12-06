@@ -44,12 +44,12 @@ base=$1
 W=$(mktemp -d /tmp/guitest.XXXXXX); chmod 755 $W
 AJ=$W/admin.jar; UJ=$W/user.jar; J=$AJ
 UPW='Gt.Pass.123'; UPW2='Gt.Chg.456'
-# Debian 13 error logs (FX-77): the tlania PHP-FPM pool, the php-fpm master,
-# Apache and tlaniaPBX. The pool and tlaniaPBX logs only appear on their first
-# write, so they are created (owner of their directory, as logrotate does) only
-# after checking that the product configuration names that path; any other
-# missing log, or a missing log directory, stops the run: a wrong path must
-# never pass silently with nothing inspected.
+# Registros de error de Debian 13: el pool PHP-FPM de Tlania, el proceso maestro de php-fpm,
+# Apache y tlaniaPBX. Los registros del pool y de tlaniaPBX solo aparecen en su primera
+# escritura, así que la prueba los crea (con el propietario de su directorio, como lo hace
+# logrotate) únicamente después de comprobar que la configuración del producto nombra esa
+# ruta. Cualquier otro registro faltante, o un directorio de registros inexistente, detiene
+# la corrida: una ruta equivocada nunca debe pasar en silencio sin haber revisado nada.
 logs=(/var/log/tlania-php/error.log /var/log/php8.4-fpm.log /var/log/apache2/error.log /var/log/asterisk/tlaniapbx.log)
 grep -qsE '^php_admin_value\[error_log\] *= */var/log/tlania-php/error\.log$' /etc/php/8.4/fpm/pool.d/tlania.conf \
     || { echo "FATAL: the tlania PHP-FPM pool does not log to /var/log/tlania-php/error.log"; exit 2; }
@@ -84,11 +84,12 @@ hit() {
     if [ -z "$probs" ]; then ok "$label"; else ko "$label — $probs"; fi
 }
 has() { grep -qE -- "$1" $W/p.html; }
-# restore_wait MODULE-URL SECONDS: the GUI restore runs detached (FX-64), so its result comes from
-# the JSON endpoint the page polls (backup.tpl: GET action=restore_status&rawmode=yes with the
-# session cookie). Polls until a final state and prints "ok", or "<state>: <answer>" for
-# failed/none, or the timeout with the last answer. A non-JSON answer or state "unknown" (web
-# server restarting during the restore) is retried until the deadline, as the page does.
+# restore_wait URL-DEL-MÓDULO SEGUNDOS: la restauración desde la interfaz corre desacoplada, así
+# que su resultado se lee del punto JSON que consulta la página (backup.tpl: GET
+# action=restore_status&rawmode=yes con la cookie de sesión). Consulta hasta que hay un estado
+# final e imprime "ok", o "<estado>: <respuesta>" si es failed/none, o el tiempo agotado con la
+# última respuesta. Una respuesta que no sea JSON o el estado "unknown" (el servidor web se
+# reinicia durante la restauración) se reintenta hasta el límite de tiempo, igual que la página.
 restore_wait() {
     local url="$1&action=restore_status&rawmode=yes" end=$((SECONDS + $2)) st
     : > $W/rs.json
@@ -260,7 +261,7 @@ hit "_tlaniautils: menu color" "200" "$UT" --data "action=changeColorMenu&menuCo
 hit "_tlaniautils: toggle tab" "200" "$UT" --data "action=saveNeoToggleTab&id_menu=voicemail&action_status=false"
 check "session: re-login with changed password" login guitest1 $UPW $UJ
 J=$AJ
-# registration (cloud.issabel.org) was removed in framework 5.0.0-27 (Tlania T3.1)
+# El registro en línea (cloud.issabel.org) se eliminó en tlania-framework 5.0.0-27, por eso no se prueba.
 L="$base/index.php?menu=language"
 hit "language: form" "200" "$L"
 hit "language: switch to es" "302" "$L" --data "language=es&save_language=Save"
@@ -535,8 +536,9 @@ hit "betachannel: form" "200" "$BC"
 cur=0; [[ "$(grep -oE 'name="beta_channel_status"[^>]*' $W/p.html)" == *checked* ]] && cur=1
 # APT sources (deb822 .sources, legacy sources.list and .list files)
 REPOS=$(ls /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null)
-# the suite may arrive on stdin (bash -s over ssh): with no file name md5sum would read the
-# rest of the script and the suite would end silently with rc 0 (FX-27); no file is a failure
+# La suite puede llegar por la entrada estándar (bash -s sobre ssh): sin nombres de archivo,
+# md5sum leería el resto del script y la suite terminaría en silencio con código 0; por eso
+# no encontrar archivos de repositorio se considera un fallo.
 check "betachannel: repository files found" test -n "$REPOS"
 : > $W/repos.md5; [ -n "$REPOS" ] && md5sum $REPOS < /dev/null > $W/repos.md5
 hit "betachannel: save current state ($cur)" "200" "$BC&rawmode=yes" --data "action=update_beta_channel_status&new_beta_channel_status=$cur"; check "betachannel: result true" has '"result":true'

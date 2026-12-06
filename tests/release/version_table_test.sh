@@ -144,10 +144,10 @@ hasnt "$out" 'Etiqueta' "the lab-only refusal prints no notes"
 out=$(cd "$tmp/lab" && python3 "$gen" lab-only-packages.tsv 2>&1); rc=$?
 [ "$rc" = 0 ] && has "$out" '`tlania-0.1.0-alpha.2-lab-only-amd64.iso`' "the table alone still reads a lab-only packages.tsv" || bad "lab-only table: exit $rc"
 
-# The release notes themselves. They were filled at publication (T20.7), so no marker is left in
-# them: --fill finds nothing to replace and prints them as they are, and the version table they
-# carry is one generated block (never the marker, never hand-written rows outside the block) whose
-# total is the sum of its rows per origin.
+# Las notas de la versión. Se llenaron al publicarlas, así que ya no queda ningún marcador:
+# --fill no encuentra nada que reemplazar y las imprime tal cual; la tabla de versiones que
+# llevan es un único bloque generado (nunca el marcador ni filas escritas a mano fuera del
+# bloque) cuyo total es la suma de sus filas por origen.
 notes=$d/docs/release/notes-0.1.0-alpha.md
 out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso \
       --fill "$notes" 2>/dev/null); rc=$?
