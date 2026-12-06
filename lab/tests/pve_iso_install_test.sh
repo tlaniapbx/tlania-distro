@@ -91,6 +91,10 @@ rc=$?
 [ "$rc" = 1 ] && grep -q 'no SSH' "$n/out" && ok "SSH failure: the script stops with 'no SSH'" || bad "SSH failure stops ($rc: $(cat "$n/out"))"
 grep -qF "$ADDR" "$n/out" && bad "SSH failure: the output never names the guest address ($(cat "$n/out"))" || ok "SSH failure: the output never names the guest address"
 grep -E '^stamp ' "$n/calls" | grep -qF "$ADDR" && bad "timings never record the address" || ok "timings never record the address"
+# con un agente SSH que tiene muchas llaves, ofrecerlas todas cuenta como fallos en sshd y fail2ban del
+# invitado banea la estación: cada llamada usa solo la llave de la ejecución
+grep -q '^ssh ' "$n/calls" && ! grep '^ssh ' "$n/calls" | grep -qv -- '-o IdentitiesOnly=yes' &&
+    ok "every SSH call offers only the run key (IdentitiesOnly=yes)" || bad "every SSH call offers only the run key ($(grep '^ssh ' "$n/calls" | head -1))"
 [ "$(cat "$n/run/ipv4" 2>/dev/null)" = "$ADDR" ] && ok "DIR/ipv4 keeps the address for the tools" || bad "DIR/ipv4 keeps the address"
 [ "$(stat -c %a "$n/run/ipv4" 2>/dev/null)" = 600 ] && ok "DIR/ipv4 is 0600" || bad "DIR/ipv4 is 0600 ($(stat -c %a "$n/run/ipv4" 2>/dev/null))"
 
