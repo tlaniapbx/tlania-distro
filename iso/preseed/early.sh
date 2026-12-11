@@ -14,7 +14,9 @@
 #    invitado, microcódigo de CPU) lo instala en su lugar in-target.sh desde el pool.
 # 2. Instala el generador de apt-setup 55tlania-pool (copia los pools firmados a /target)
 #    antes de que se desempaquete el udeb de apt-setup; udpkg conserva un archivo que no le pertenece.
-# 3. Medio de respuestas (función del producto, documentada en iso/README.md): un volumen con etiqueta
+# 3. Instala el paso de finish-install 94tlania-quiesce (detiene los procesos que quedan en /target
+#    antes de 95umount, para que el primer arranque no recupere el journal de ext4).
+# 4. Medio de respuestas (función del producto, documentada en iso/README.md): un volumen con etiqueta
 #    TLANIAANS (ISO 9660 o FAT) con tlania-answers.cfg hace la instalación desatendida; sus
 #    respuestas se cargan con debconf-set-selections. Archivos opcionales en él: firstboot.answers
 #    y late.sh, conservados en el ramdisk para late-di.sh. Sin el volumen, o sin
@@ -36,6 +38,10 @@ rm -f "$R/usr/lib/finish-install.d/08hw-detect"
 mkdir -p "$R/usr/lib/apt-setup/generators"
 cp "$R/tlania-di/55tlania-pool" "$R/usr/lib/apt-setup/generators/55tlania-pool"
 chmod 755 "$R/usr/lib/apt-setup/generators/55tlania-pool"
+
+mkdir -p "$R/usr/lib/finish-install.d"
+cp "$R/tlania-di/94tlania-quiesce" "$R/usr/lib/finish-install.d/94tlania-quiesce"
+chmod 755 "$R/usr/lib/finish-install.d/94tlania-quiesce"
 
 [ -e "$DONE" ] && exit 0
 

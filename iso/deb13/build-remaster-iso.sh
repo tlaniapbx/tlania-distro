@@ -5,7 +5,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Prueba de concepto: remasteriza la netinst oficial de Debian 13 en
 # tlania-0.1.0-alpha.1-amd64.iso con un pool de paquetes firmado en el disco.
-# Prototipo del constructor de producción (iso/build-iso.sh).
+# Prototipo del constructor de producción (iso/build-iso.sh). Registro histórico del estudio de la ISO
+# (docs/debian/spikes/S-ISO.md): no se usa para construir; su nombre de ISO y su etiqueta de volumen
+# fijos (alpha.1) documentan aquel estudio. La ISO de versión la construye iso/build-iso.sh.
 #
 #   iso/deb13/build-remaster-iso.sh
 #
@@ -118,7 +120,7 @@ $DOCKER run --rm -u 0:0 -e HUID="$(id -u)" -e HGID="$(id -g)" \
     mkdir -p /d/pool/main /d/dists/trixie-13.8.0/main/binary-amd64
     cp /hello.deb /t/pool/main/t/tlania-hello/tlania-hello_5.0.0.1_all.deb
 
-    # lettered pool/ layout for the closure (Debian mirror convention)
+    # distribución del pool/ por letra de prefijo para la clausura de paquetes (convención de los espejos de Debian)
     cd /p/debs
     for f in *.deb; do
         [ -e "$f" ] || continue
@@ -146,7 +148,7 @@ $DOCKER run --rm -u 0:0 -e HUID="$(id -u)" -e HGID="$(id -g)" \
     make_repo /d Tlania-ISO-Debian trixie-13.8.0 "Frozen Debian 13.8.0 closure for the Tlania offline install ISO (S-ISO spike)"
     chown -R "$HUID:$HGID" /t /d
 
-    # (the efi.img inspection moved to step 6: /w/tree did not exist yet)
+    # (la inspección de efi.img pasó al paso 6: /w/tree todavía no existía en este punto)
 '
 
 ##############################################################################

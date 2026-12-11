@@ -24,8 +24,11 @@ existentes al actualizar (falla EXT-001), se publica en el repositorio APT pero 
 (`iso/lists/excluded-tlania.list`, aplicada en el paso `input`). Una instalación nueva tampoco lo necesita:
 el metapaquete `tlania` ya no depende de él.
 
-Se reemplazan solo `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`. Etiqueta de
-volumen `TLANIA-0-1-ALPHA-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
+Se reemplazan solo `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`. Los menús se
+generan desde las plantillas de `iso/preseed/boot/` (marcador `@PRODUCT_TITLE@`) con el título
+«Tlania PBX <versión>» (`0.1.0~beta1` → «Install Tlania PBX 0.1.0 beta.1»). La etiqueta de volumen
+también sale de la versión de `tlania-release`: `TLANIA-<VERSIÓN>-AMD64` (`0.1.0~beta1` →
+`TLANIA-0-1-0-BETA-1-AMD64`, a lo más 32 caracteres); la ISO de laboratorio usa `TLANIA-LAB-ONLY-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
 recorre todo el medio y falla con árboles `dists/` firmados.
 
 Salida en `--out`: `tlania-<versión>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (firma
@@ -66,8 +69,8 @@ DOCKER="sudo docker" iso/build-iso.sh \
 
 Etapas: `input` (netinst y claves) → `closure` (apt resuelve required + important + standard,
 tasksel `ssh-server`, `iso/packages/installer-extras.list`, `installer-alternatives.list`,
-`--install` y los nombres de `iso/packages/dahdi.list` (lo que la instalación agrega para
-DAHDI), con recomendados como d-i; cada `.deb` se compara con el sha256 del índice
+`--install` y los nombres de `iso/packages/dahdi.list` y `iso/packages/voice.list` (lo que la
+instalación agrega para DAHDI y para los mensajes de voz sintetizada con Piper), con recomendados como d-i; cada `.deb` se compara con el sha256 del índice
 firmado; cualquier origen distinto de `debian`, `debian-security` o `tlania` detiene la
 construcción) → `pool` (dos publicaciones aptly, firma SHA-512 de `InRelease` y `Release.gpg`) →
 `iso` (remaster y `iso/tests/iso_layout_test.sh` como compuerta). `--work` (por omisión
@@ -94,7 +97,12 @@ Archivos: `iso/preseed/` (preseed, segunda etapa, respuestas de paquetes, menús
   virtualización o el microcódigo que correspondan (lo que haría `08hw-detect`, retirado por el
   bug #1110957), habilita `tlania-firstboot.service` y `amportal-reload.service`, y deja
   `/root/tlania-install.log` (0600, sin secretos). Cualquier fallo detiene la instalación con
-  «Failed to run preseeded command».
+  «Failed to run preseeded command». También enmascara `systemd-ssh-generator` (sshd por
+  AF_VSOCK, que Tlania no usa y que en una VM sin vsock imprime errores en la consola).
+- Paso de finish-install `94tlania-quiesce` (`iso/preseed/`, instalado por `early.sh`): antes de
+  que d-i desmonte `/target`, detiene los procesos que siguen en el sistema instalado, anota cuáles
+  en `/root/tlania-install.log` y ejecuta `sync`. Sin él, un proceso con archivos abiertos deja la
+  raíz sucia y el primer arranque se detiene en «recovering journal».
 
 ### Medio de respuestas (instalación desatendida)
 

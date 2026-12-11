@@ -80,7 +80,7 @@
 #                       (crear tlania-repo lo necesita), Administration, Secrets, Actions y Pages
 #                       lectura y escritura, Contents y Metadata lectura (docs/release/go-public.md)
 #   --components FILE   lista de repositorios (por omisión repo/components.list de este tlania-distro); debe
-#                       contener exactamente los 22 repositorios de código que este script conoce (incorporados)
+#                       contener exactamente los 24 repositorios de código que este script conoce (incorporados)
 #   --archive DIR       archivo de Actions (por omisión $HOME/tlania-actions-archive): MANIFEST.tsv
 #                       "repo kind id name created_at size sha256", SHA256SUMS, <repo>/logs,
 #                       <repo>/artifacts
@@ -99,12 +99,12 @@ GP_TIMEOUT=${GOPUBLIC_NET_TIMEOUT:-120}
 GP_CLONE_BASE=${GOPUBLIC_CLONE_BASE:-https://github.com}
 GP_WEB_BASE=${GOPUBLIC_WEB_BASE:-https://github.com}
 GP_TOKEN_FILE=''
-# los únicos repositorios que este script puede leer o escribir: tlania-distro y los 22 repositorios de código
-# de repo/components.list (2026-11-23); el archivo --components debe listar exactamente esos 22
+# los únicos repositorios que este script puede leer o escribir: tlania-distro y los 24 repositorios de código
+# de repo/components.list (2026-12-05, con tlania-acme y tlania-theme); el archivo --components debe listar exactamente esos 24
 GP_KNOWN="tlania-distro tlania-framework tlania-firstboot tlania-config_helpers tlaniaPBX tlania-pbx
 tlania-system tlania-security tlania-email_admin tlania-reports tlania-agenda tlania-endpointconfig2
 tlania-my_extension tlania-extras tlania-storage tlania-geoip tlania-packetbl tlania-portknock
-tlania-prosody-auth tlania-control-panel tlania-asterisk tlania-sounds-es-mx tlania-release"
+tlania-prosody-auth tlania-control-panel tlania-acme tlania-theme tlania-asterisk tlania-sounds-es-mx tlania-release"
 # los secretos de Actions que elimina el paso 3: exactamente las 8 deploy keys hermanas de solo lectura del CI de componentes
 # (deb13.yml; docs/release/u7-go-public.md O8). Never TLANIA_REPO_DEPLOY_KEY (release.yml's deploy
 # escribe tlania-repo con ella) ni ningún otro secreto.
@@ -150,13 +150,13 @@ GP_SLOT=
 # gp_list EP KEY: cada página de un endpoint de lista como un solo arreglo JSON de elementos KEY
 gp_list() { gp_api --paginate --slurp "$1" 2> "$GP_TMP/err" | jq -c "[.[].$2[]]"; }
 
-# el orden de cambio; falla salvo que la lista contenga exactamente los 22 repositorios de código conocidos
+# el orden de cambio; falla salvo que la lista contenga exactamente los 24 repositorios de código conocidos
 gp_repos() {
     local all r known
     all=$(sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$GP_COMPONENTS")
     known=$(tr -s ' \n' '\n' <<< "$GP_KNOWN" | grep -vx tlania-distro)
     if [ "$(sort <<< "$all")" != "$(sort <<< "$known")" ]; then
-        gp_err "$GP_COMPONENTS must list exactly the 22 Tlania code repositories, once each (no tlania-distro, tlania-repo, Biografia or any other name)"
+        gp_err "$GP_COMPONENTS must list exactly the 24 Tlania code repositories, once each (no tlania-distro, tlania-repo, Biografia or any other name)"
         return 1
     fi
     printf '%s\n' tlania-framework tlania-email_admin

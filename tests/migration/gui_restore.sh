@@ -3,8 +3,9 @@
 #
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# gui_restore.sh: T18.5 source (a), camino 1, from the control machine: the T0.6 backupengine tar
-# is pushed to a fresh Tlania target and restored there through the GUI backup module
+# gui_restore.sh: restauración por la interfaz (origen «a», camino 1), desde la máquina de control:
+# el tar generado por el motor de respaldos se envía a un destino Tlania nuevo y se restaura ahí
+# con el módulo de respaldos de la interfaz
 # (gui_restore_target.sh), then checked against docs/baseline/vm-2026-11.
 #
 #   gui_restore.sh --tar TAR --out DIR [--dry-run]

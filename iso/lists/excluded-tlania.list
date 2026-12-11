@@ -7,3 +7,10 @@
 # centrales que lo tenían. Sigue en repo/components.list para esas centrales; una instalación nueva no lo
 # necesita y el metapaquete tlania ya no depende de él.
 tlania-extras
+#
+# tlaniapbx-module-tts y tlaniapbx-module-digium-phones: módulos de tlaniaPBX con archivos GPL-2.0-only que no
+# pueden combinarse con el framework GPL-3.0-or-later (UL-058, decisión D3 «Mixto»). Son opcionales: el
+# repositorio APT los publica para quien decida instalarlos, pero la ISO no los lleva y ni el metapaquete
+# tlania ni tlaniapbx los traen (tlaniapbx solo los sugiere).
+tlaniapbx-module-tts
+tlaniapbx-module-digium-phones

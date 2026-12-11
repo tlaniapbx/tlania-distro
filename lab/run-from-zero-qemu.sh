@@ -132,15 +132,15 @@ IFS= read -r GHTOK || GHTOK=''
 export GHTOK
 tag=$1 w=$2 from=$3 to=$4
 if [ -e "$w" ]; then echo "guest: $w exists: the builder is not clean" >&2; exit 1; fi
-# this guest was just reverted to its clean snapshot: tests that only run on throwaway
-# systems (tlania-release apt_integration, update_policy) accept this marker
+# este invitado acaba de volver a su snapshot limpio: las pruebas que solo corren en sistemas
+# desechables (apt_integration y update_policy de tlania-release) aceptan esta marca
 : > /run/tlania-throwaway-builder 2> /dev/null || echo "guest: cannot write /run/tlania-throwaway-builder (not root?)" >&2
 mkdir -p "$w/src/tlania-distro" && tar -C "$w/src/tlania-distro" -xf - || exit 1
 d=$w/src/tlania-distro
 set -- --tag "$tag" --work "$w"
 [ -z "$from" ] || set -- "$@" --from-stage "$from"
 if [ -n "$to" ]; then
-    # stop after stage $to: the later stages are replaced by a stop that runs nothing
+    # detener tras la etapa $to: las etapas posteriores se sustituyen por una parada que no ejecuta nada
     mapfile -t names < <(sed -n 's/^STAGES=(\(.*\))$/\1/p' "$d/lab/from-zero.sh" | tr ' ' '\n')
     [ "${#names[@]}" -gt "$to" ] || { echo "guest: no stage after $to in from-zero.sh" >&2; exit 1; }
     shim=/dev/shm/tlania-fz-to-stage.sh

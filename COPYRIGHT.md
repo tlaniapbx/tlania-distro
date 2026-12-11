@@ -16,7 +16,7 @@ archivos originales, nunca para código de origen externo (*upstream*).
 |---|---|---|---|---|
 | Archivos con cabecera SPDX de Tlania (herramientas, pruebas, flujos de trabajo, scripts) | este repositorio | 2026 Evert Daniel Romero Garrido | GPL-3.0-or-later (según la cabecera de cada archivo) | Original de Tlania |
 | `docker/tests/browser/vendor/jquery-migrate-3.6.0.js` | este repositorio | OpenJS Foundation and other contributors | MIT (aviso propio; `LICENSE-jquery-migrate.txt`) | Recurso de prueba de terceros, sin modificar |
-| Arte e iconos de `docs/images/` | este repositorio | Evert Daniel Romero Garrido (titular declarado); Fonticons, Inc. para los iconos derivados de Font Awesome (`docs/images/icons/ATTRIBUTION.md`, CC-BY-4.0) | no determinada (`LicenseRef-Tlania-Unresolved`) | NOASSERTION |
+| Arte e iconos de `docs/images/` | este repositorio | 2026 Evert Daniel Romero Garrido; Fonticons, Inc. para los iconos derivados de Font Awesome Free (`docs/images/icons/ATTRIBUTION.md`) | CC-BY-SA-4.0 el arte de marca (decisión D-D); CC-BY-4.0 los iconos de `docs/images/icons/` (decisión D-G, `REUSE.toml`, `LICENSES/CC-BY-4.0.txt`) | Original de Tlania; iconos derivados de Font Awesome Free |
 | Documentación, inventarios, datos de prueba y metadatos de CI sin cabecera | este repositorio | no se afirma por archivo | no determinada (`LicenseRef-Tlania-Unresolved`) | NOASSERTION |
 
 ## Original y trabajo de Tlania

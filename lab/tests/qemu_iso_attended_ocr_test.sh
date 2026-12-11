@@ -4,15 +4,15 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # check() runs its condition with eval: literal patterns on purpose
-# lab/qemu-iso-attended.py must stop before any install when tesseract has no Spanish or English
-# data: without them every screen reads as empty text and the install stalls with no message.
+# lab/qemu-iso-attended.py debe detenerse antes de cualquier instalación cuando tesseract no tiene datos de español ni de inglés:
+# sin ellos cada pantalla se lee como texto vacío y la instalación se queda esperando sin mostrar ningún mensaje.
 set -u
 here=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail=0
 check() { if eval "$2"; then echo "ok: $1"; else echo "FAIL: $1"; fail=1; fi; }
 mkdir -p "$tmp/bin"
-# Fake tesseract: --list-langs prints the languages of the TESSDATA_PREFIX directory given in $LANGS.
+# tesseract falso: --list-langs imprime los idiomas del directorio TESSDATA_PREFIX indicado en $LANGS.
 cat > "$tmp/bin/tesseract" <<'T'
 #!/bin/sh
 [ "$1" = "--list-langs" ] || exit 9
@@ -27,7 +27,7 @@ check "names the missing language and the option" 'grep -q "spa" "$tmp/out-nospa
 check "creates no run directory" '[ ! -e "$tmp/run-nospa" ]'
 run "spa osd" noeng
 check "exits 2 without eng data" '[ "$(cat "$tmp/rc-noeng")" = 2 ]'
-# --classify reads a text file and needs no OCR data
+# --classify lee un archivo de texto y no necesita datos de OCR
 echo "Seleccione un idioma" > "$tmp/screen.txt"
 LANGS="" PATH="$tmp/bin:$PATH" python3 -I "$here/lab/qemu-iso-attended.py" --classify "$tmp/screen.txt" > "$tmp/out-cls" 2>&1
 check "--classify works without OCR data" '[ $? -eq 0 ] || ! grep -q "tessdata" "$tmp/out-cls"'

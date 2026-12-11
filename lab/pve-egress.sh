@@ -42,7 +42,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 print_sniffer() {
     cat <<'EOF'
 #!/usr/bin/env python3
-# DNS query sniffer of lab/pve-egress.sh (T19.3). Runs as root on the guest:
+# Espía de consultas DNS de lab/pve-egress.sh. Corre como root on the guest:
 #   sniff.py OUT        appends "# ready", then one line per outgoing DNS query
 #   sniff.py --parse-hex  reads hex frames on stdin, prints the lines (tests)
 # Line: "<time> udp|tcp <id>+ <TYPE>? <name>." (the `tcpdump -n` form fz_dns_names reads).

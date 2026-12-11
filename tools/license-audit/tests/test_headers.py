@@ -235,7 +235,7 @@ def test_blank_line_kept_after_block_only_when_no_original_notice():
 
 
 def test_license_rule_invalid_version_is_never_an_identifier():
-    # "@version 2.6.4" next to an LGPL mention is a script version, not a license version
+    # "@version 2.6.4" junto a una mención de LGPL es la versión de un script, no la versión de una licencia
     f = H.detect_license("This library is under the LGPL.\n@version 2.6.4\n")
     assert f.spdx != "LGPL-2.6-only" and not (f.spdx or "").startswith("LGPL-2.6")
     assert f.status != "decided"

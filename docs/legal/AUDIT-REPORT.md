@@ -199,3 +199,283 @@ Así, 64 de los 65 se resolvieron en este paso y el último en la sección 12.3.
 ### 12.3 Último archivo abierto: `tests/fixtures/issabel5/asterisk.sql` (tlania-system)
 
 Se resolvió eliminando lo derivado y conservando lo funcional. Los datos de prueba imitan un volcado de base de datos de Issabel 5 para la prueba de restauración. Su estructura de tablas y los identificadores de configuración (palabras clave, valores, opciones) son la interfaz con la que debe coincidir la restauración; los textos descriptivos (nombres de configuración, descripciones, categorías, mensajes de notificación) provenían de IssabelPBX/FreePBX y se reemplazaron por redacción propia de Tlania en un commit aparte. `backup_issabel5_restore_test.php` produce la misma salida antes y después del cambio de textos y después de la cabecera (diferencia normalizada idéntica). El archivo lleva ahora la cabecera de Tlania con `GPL-2.0-or-later`, compuerta `no_issabel` con 0 coincidencias, `reuse lint` con código de salida 0. Si la mera estructura de tablas y los identificadores son expresión protegible es una cuestión legal; esta conclusión es de ingeniería y pasa a revisión legal. Con esto, los 531 archivos bloqueados inicialmente por la decisión de licencia quedan resueltos: 467 llevan una cabecera de Tlania y 64 se atribuyen a su titular y licencia reales.
+
+## 13. UL-058: procedencia por directorio de los archivos con el marcador `LicenseRef-Tlania-Unresolved`
+
+Recuento del 2026-12-04 con `reuse spdx` (reuse 6.3.0) sobre `git archive origin/main` de los 23 repositorios: 5,248 archivos solo tenían el marcador (la fila UL-058 decía 5,254). Método: para cada directorio se buscó un aviso de licencia en el propio archivo (los primeros 6,000 bytes), los textos de licencia del componente incluido, `files.csv` (categoría, commits de Tlania y de otros autores) y el repositorio de origen. Solo se resolvió lo que tiene evidencia clara y coherente; nada recibió una licencia por su ruta ni por una etiqueta a nivel de repositorio.
+
+### 13.1 Resuelto
+
+| PR | Archivos | Licencia | Evidencia |
+|---|---:|---|---|
+| tlaniapbx/tlania-framework#32 | 163 | `GPL-2.0-only` (titulares copiados de cada cabecera) | Cabecera propia «subject to the General Public License (GPL) Version 2», sin «or later» (archivos `.lang` y `libs/paloSanto*.class.php`, `REST_Resource.class.php`); S19 y la tabla de LICENSE-POLICY |
+| tlaniapbx/tlania-framework#32 | 16 | `GPL-3.0-or-later`, 2018 Issabel Foundation | Cabecera propia de `pbxapi/controllers/*.php` y `pbxapi/readme.php`: «either version 3 of the License, or (at your option) any later version» |
+| tlaniapbx/tlania-framework#32 | 18 | `OFL-1.1` | `themes/*/fonts/tania/LICENSE.md`; la anotación ya existía, pero usaba `{a,b}`, que REUSE.toml no admite |
+| tlaniapbx/tlania-pbx#19 | 407 | `LGPL-3.0-or-later`, 2010 Dominik Dzienia | README de PHP QR Code 1.1.4 («either version 3 of the License, or any later version»); el origen distribuye la misma caché en `lib/full/cache` |
+
+Total resuelto: 604 archivos. Quedan 4,644 (tlania-framework 1,422; tlania-pbx 164; el resto sin cambios).
+
+### 13.2 Pendiente: falta de evidencia y decisión del propietario (una línea por grupo)
+
+| Grupo | Archivos (aprox.) | Falta de evidencia | Decisión necesaria |
+|---|---:|---|---|
+| Archivos con historial solo de Tlania (metadatos, `.github/`, `debian/`, documentación, `tests/no_issabel/keep.txt`; en tlania-framework, además, los temas tania/tania2/tania3 renombrados) | 1,497 | Sin cabecera; S19 prohíbe asignar por ruta, y como el historial se reescribió, en los temas lo heredado parece original (857 de ellos están en tlania-framework) | Autorizar que `REUSE.toml` asigne la licencia decidida (`decided_original_license`, o GPL-3.0-or-later en los repositorios GPL-3) solo a los archivos sin contraparte en el origen, previa comparación con el origen de los temas |
+| `docs/images/` (logotipo y cenefa de Tlania, MED-01) | 59 | No hay autor ni licencia documentados para el arte | Declarar el autor y la licencia del arte de marca (y la política de marca) |
+| Medios heredados (PNG, GIF, JPG y SVG de temas, módulos y ayuda; WAV y SLN) fuera de tlaniaPBX | 859 | Ningún medio lleva aviso; LICENSE-POLICY prohíbe aplicar la GPL a medios por defecto | Decidir si la concesión del README del origen («GPLv2 or Later», R-008) cubre los medios, o pedir la confirmación al origen |
+| Texto heredado sin aviso, o con historial mixto, en los módulos (tpl, js, css, sql, hlp) | 702 | No hay aviso en el archivo; la única concesión es la del README del origen, verificada solo para framework y storage | Extender la decisión de R-008 a cada repositorio tras verificar la sección de licencia del README de su origen |
+| jscalendar (DHTML Calendar de Mihai Bazon) en tlania-framework | 74 | El aviso dice «GNU Lesser General Public License» sin versión | Fijar la versión de la LGPL con el texto COPYING de la versión 1.0 del origen, o aceptar NOASSERTION |
+| Entypo (Daniel Bruce) en tlania-framework | 10 | Los archivos incluidos no traen licencia; los términos del origen no están verificados | Verificar los términos del origen (OFL o CC BY-SA) y su versión |
+| Extras de TCPDF (`fonts/dejavusans.*`, `sRGB.icc`, `VERSION`, `README.tlania`) | 6 | La licencia de DejaVu y Bitstream Vera no tiene un identificador SPDX exacto; el perfil ICC no tiene aviso | Decidir el LicenseRef de la licencia de las fuentes DejaVu y el origen del perfil ICC |
+| tlaniaPBX (módulos de FreePBX: `amp_conf`, `superfecta/sources`, sonidos, vistas y assets) | 1,443 | `module.xml`, `LICENSE` y las cabeceras se contradicen por módulo (clase M, R-010); los sonidos no tienen licencia; los 10 PHP de digium_phones dicen «GPL Version 2», pero la auditoría los marcó como ambiguos | Revisión legal módulo por módulo (R-010), empezando por digium_phones (GPL-2.0-only según la cabecera) |
+| `tlania-sounds-es-mx`: `**/*.gsm` y similares (hoy sin coincidencias), y `docs/images` | 2 | Igual que `docs/images` | Igual que `docs/images` |
+
+### 13.3 Segunda ronda (2026-12-04): evidencia de fuentes primarias
+
+Recuento repetido con `reuse spdx` (reuse 6.3.0) sobre `git archive` de cada repositorio, con tlania-framework#32 y tlania-pbx#19 ya aplicados. Solo se resolvió lo que una fuente primaria del origen fija (archivo, licencia y versión); lo demás queda con el marcador y una pregunta cerrada para el propietario (13.6). Esta sección actualiza las filas de jscalendar, Entypo, extras de TCPDF y texto heredado de la tabla 13.2. Total resuelto en esta ronda: 13 archivos; quedan 4,631.
+
+| Grupo | Archivos | Evidencia primaria | Resultado |
+|---|---:|---|---|
+| jscalendar (DHTML Calendar 1.0) | 74 | Archivo `jscalendar-1.0.zip` de SourceForge (https://downloads.sourceforge.net/project/jscalendar/jscalendar/1.0/jscalendar-1.0.zip, sha256 `36798cd0…dec31`, 94 archivos del 2005-03-07; 69 de los 74 archivos incluidos son idénticos a los suyos): no trae `COPYING` ni texto de licencia; `README:7-11`, `calendar.js:10-11`, `index.html:324`, `doc/html/reference.html:218` y `doc/reference.pdf` (sección 1.3) dicen solo «GNU Lesser General Public License» con el enlace `http://www.gnu.org/licenses/lgpl.html`; `ChangeLog` (2003-10-28) «LGPL license, forever». La ficha del proyecto en SourceForge dice «LGPLv2», pero es un metadato del sitio, no del autor | Sin versión de la LGPL demostrable: se mantiene NOASSERTION (marcador). `debian/copyright` de tlania-framework lo lee como `LGPL-2.1-or-later`, lectura que el origen no respalda |
+| Entypo (Daniel Bruce) | 10 | Repositorio del autor https://github.com/danielbruce/entypo (f94e077, 2012-11-11) `README.md:18-22`: iconos «CC BY-SA» con enlace a `licenses/by-sa/3.0/`, fuente «SIL» con enlace a la página de la OFL, que en 2013 publicaba la versión 1.1 (https://web.archive.org/web/20130105010624/http://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL); https://github.com/fontello/entypo (324560d) `config.yml` (meta: `license: SIL`, `copyright: Copyright (C) 2012 by Daniel Bruce`). Los archivos incluidos son una exportación de Fontello de 2013 (metadato del SVG «Copyright (C) 2013 by original authors @ fontello.com»): `css/animation.css` es idéntico a `support/font-templates/css/animation.css` de https://github.com/fontello/fontello (71330f5) y los otros 5 CSS salen de las plantillas `css*.ejs` de ese repositorio, bajo MIT (`LICENSE`: «Copyright (C) 2011 by Vitaly Puzrin») | Resuelto en tlaniapbx/tlania-framework#34: 4 archivos de fuente `OFL-1.1 AND CC-BY-SA-3.0` (2012 Daniel Bruce); 6 CSS `MIT` (2011 Vitaly Puzrin, Fontello) |
+| Extras de TCPDF | 6 | https://github.com/tecnickcom/TCPDF etiqueta 6.11.4: los 5 archivos incluidos son idénticos byte a byte (sha256) a los de la etiqueta. `README.md` de la etiqueta: «PHP metadata files under fonts are covered by the TCPDF license (GNU LGPL v3)», `dejavu*` bajo «Bitstream/DejaVu terms», y «TCPDF includes `sRGB.icc` from the Debian `icc-profiles-free` package» (commit 5ec5211b82). El `sRGB.icc` es idéntico al de icc-profiles-free 2.0.1+dfsg-1.1 (https://sources.debian.org/src/icc-profiles-free/2.0.1%2Bdfsg-1.1/), cuyo `debian/copyright` lo asigna a `Zlib` (Kai-Uwe Behrmann, Marti Maria y otros); su etiqueta `cprt` dice «no copyright, use freely». SPDX tiene `Bitstream-Vera`, pero no un identificador para las partes Arev (Tavmjong Bah) ni para los cambios de dominio público de DejaVu | Resuelto en tlaniapbx/tlania-framework#34: `VERSION` y `fonts/dejavusans.php` `LGPL-3.0-or-later`, `include/sRGB.icc` `Zlib`. Quedan 3: `dejavusans.z` y `dejavusans.ctg.z` (falta decidir el identificador) y `README.tlania` (archivo de Tlania, grupo de historial solo de Tlania) |
+| Texto heredado sin aviso en los módulos | 605 | Sección License del README de cada repositorio de origen (tabla 13.4) | Sin cambios: LICENSE-POLICY no autoriza asignar por README; se propone la decisión de 13.4 |
+| Temas tania, tania2 y tania3 de tlania-framework | 977 | Comparación con todo el historial de https://github.com/IssabelFoundation/framework (57989dd, 385 commits; solo existieron los temas `tenant` y `farsi_rtl`) | Recuento en 13.5; sin cambios |
+
+### 13.4 Texto heredado sin aviso en los módulos: evidencia por repositorio
+
+Método: archivos de texto que `reuse spdx` deja solo con el marcador y que tienen al menos un commit de un autor que no es de Tlania (historial del origen o mixto), sin jscalendar, Entypo ni TCPDF. Da 605 archivos (13.2 decía unos 702 con otro criterio de selección). La sección License de cada README cita la GPL «either version 2 of the License, or (at your option) any later version».
+
+| Repositorio | Archivos | Origen (rama, commit) | Sección License del README | `LICENSE` del origen |
+|---|---:|---|---|---|
+| tlania-system | 109 | IssabelFoundation/system (master, 5aba2dc) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-framework | 87 | IssabelFoundation/framework (master, 57989dd) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-pbx | 84 | IssabelFoundation/pbx (master, 253809d) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-reports | 80 | IssabelFoundation/reports (master, a3e476a) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-security | 76 | IssabelFoundation/security (master, 4559a08) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-email_admin | 49 | IssabelFoundation/email_admin (master, da1e8fe) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-endpointconfig2 | 40 | IssabelFoundation/endpointconfig2 (master, cd6040d) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-agenda | 31 | IssabelFoundation/agenda (master, 16871eb) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-packetbl | 15 | IssabelFoundation/packetbl (master, 38632ec) | sin sección License (bifurcación de Zevenet/Russell Miller) | GPL v3 |
+| tlania-control-panel | 9 | no existe un repositorio público de origen | no hay | no hay |
+| tlania-my_extension | 8 | IssabelFoundation/my_extension (master, a0dce4c) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-storage | 6 | IssabelFoundation/storage (master, feb237d) | `README.md:22` «GPLv2 or Later» | GPL v3 |
+| tlania-firstboot | 4 | IssabelFoundation/firstboot (master, 19865a6) | `README.md:24` «GPLv2 or Later» | no tiene |
+| tlania-portknock | 3 | IssabelFoundation/portknock (master, cef9270) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-prosody-auth | 2 | IssabelFoundation/prosody-auth (master, 56bdaa7) | `README.md:22` «GPLv2 or Later» | no tiene |
+| tlania-config_helpers | 1 | IssabelFoundation/config_helpers (main, 94d6b7c) | `README.md:23` «GPLv2 or Later» | GPL v3 |
+| tlania-geoip | 1 | IssabelFoundation/geoip (master, a1110a2) | sin sección License | no tiene |
+
+LICENSE-POLICY (sección 1) dice que un archivo sin cabecera es clase L y no recibe licencia automática, y R-008 aplicó la concesión del README solo a los 50 archivos heredados de framework y storage de la sección 12.2. Por eso no se aplicó nada. Texto de decisión propuesto para el propietario:
+
+> Decisión (extensión de R-008): los archivos de texto heredados de un repositorio de IssabelFoundation que no llevan aviso propio se anotan en `REUSE.toml` como `GPL-2.0-or-later`, titular «Issabel Foundation and contributors» (y además el titular de Tlania cuando el historial muestre una modificación sustantiva de Tlania), con base en la sección License del README de su repositorio de origen («GPLv2 or Later», commit citado en la tabla 13.4). Se aplica a tlania-agenda, config_helpers, email_admin, endpointconfig2, firstboot, framework, my_extension, pbx, portknock, prosody-auth, reports, security, storage y system. No se aplica a medios (imágenes, audio, tipografías), a archivos que el origen tomó de terceros, ni a tlania-packetbl, tlania-geoip y tlania-control-panel, que no tienen esa concesión. Es una conclusión de ingeniería sujeta a revisión legal y reversible, porque vive en `REUSE.toml`.
+
+### 13.5 Temas tania, tania2 y tania3 de tlania-framework
+
+Los tres temas se agregaron en ce79b22 (2026-11-19, «built on tenant»). Cada archivo se comparó con los temas `tenant` y `farsi_rtl` de todo el historial del origen (contenido idéntico en cualquier ruta; misma ruta con el nombre de marca del origen y similitud de texto >= 0.6; o ninguna contraparte).
+
+| Resultado | Archivos | Con marcador | Ya anotados |
+|---|---:|---:|---:|
+| Idéntico a un archivo del origen | 591 | 552 (549 medios, 3 texto) | 39 |
+| Modificado a partir del origen | 42 | 0 | 42 |
+| Misma ruta, contenido reemplazado (`_common/help.tpl`, `images/tlania_logo_pattern.png`) | 6 | 3 (los PNG) | 3 |
+| Sin contraparte en el origen (mascota, iconos, fuentes, CSS y JS de Tlania) | 338 | 248 (246 medios, 2 texto) | 90 |
+| **Total** | **977** | **803** | **174** |
+
+Los 552 idénticos son heredados (medios, que LICENSE-POLICY excluye de la GPL automática) y los 248 sin contraparte entran en la decisión del grupo «historial solo de Tlania» y en la del arte de marca (13.2).
+
+### 13.6 Decisiones del propietario que siguen pendientes
+
+Resueltas el 2026-12-04: las respuestas del propietario están en LICENSE-POLICY.md, sección 6 (D-A a D-F), y su aplicación en 13.7.
+
+1. jscalendar (74 archivos): el origen dice «GNU Lesser General Public License» sin versión. ¿Se mantiene NOASSERTION (marcador) o se registra `LGPL-2.0-or-later`, apoyándose en la cláusula de la LGPL que permite elegir cualquier versión cuando el programa no la indica? En cualquier caso, ¿se corrige `debian/copyright` de tlania-framework, que hoy dice `LGPL-2.1-or-later`?
+2. Datos de la fuente DejaVu de TCPDF (`dejavusans.z`, `dejavusans.ctg.z`): ¿se registra `LicenseRef-DejaVu-Fonts` con el texto íntegro de `fonts/dejavu-fonts-ttf-2.34/LICENSE` en `LICENSES/`, se registra solo `Bitstream-Vera` (sin las partes Arev y de dominio público) o se mantiene NOASSERTION?
+3. Texto heredado sin aviso (605 archivos de 14 repositorios con concesión en el README): ¿se adopta el texto de decisión de 13.4 tal como está, se adopta solo para tlania-framework y tlania-storage (los repositorios de la decisión R-008 original) o se pide antes la confirmación a IssabelFoundation?
+4. Temas tania de tlania-framework: ¿los 552 medios idénticos a los del tema `tenant` del origen siguen la decisión sobre medios heredados de 13.2 (sí o no), y los 248 archivos sin contraparte en el origen (mascota, iconos y fuentes de Tlania) siguen la decisión sobre archivos con historial solo de Tlania y arte de marca (sí o no)?
+
+### 13.7 Aplicación de las decisiones del propietario (2026-12-04)
+
+Cada archivo con el marcador se comparó con todo el historial del origen (contenido idéntico, ruta equivalente, similitud de texto >= 0.6, contraparte con el mismo nombre, autores no Tlania en git) antes de aplicarle D-A, D-C o D-B. Los años de Tlania salen de sus commits (2026). tlaniaPBX queda fuera (revisión por módulo aparte). Cuentas con `reuse spdx` (reuse 6.3.0) sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar.
+
+| Repositorio | PR | D-A | D-C | D-B | D-D | Otras | Marcador antes → después |
+|---|---|---:|---:|---:|---:|---|---:|
+| agenda | tlania-agenda#15 | 28 | 27 | 23 | 2 | | 85 → 5 |
+| asterisk | tlania-asterisk#10 | | | | 2 | | 2 → 0 |
+| config_helpers | tlania-config_helpers#11 | 3 | | 21 | 2 | | 26 → 0 |
+| control-panel | tlania-control-panel#13 | | | 22 | 2 | | 58 → 34 |
+| distro | tlania-distro#50 | | | 260 | 4 | | 277 → 13 |
+| docs | tlania-docs#6 | | | 18 | | | 16 → 0 |
+| email_admin | tlania-email_admin#15 | 50 | 44 | 29 | 2 | | 126 → 1 |
+| endpointconfig2 | tlania-endpointconfig2#12 | 70 | 25 | 25 | 2 | | 139 → 17 |
+| extras | tlania-extras#12 | | | 19 | 2 | | 21 → 0 |
+| firstboot | tlania-firstboot#14 | 5 | | 24 | 2 | | 31 → 0 |
+| framework | tlania-framework#36 y #37 | 98 | 645 | 112 | 2 | D-E 74, D-F 2 | 1,409 → 476 |
+| geoip | tlania-geoip#9 | | | 20 | 2 | | 23 → 1 |
+| my_extension | tlania-my_extension#12 | 8 | 4 | 22 | 2 | | 36 → 0 |
+| packetbl | tlania-packetbl#9 | | | 21 | 2 | | 39 → 16 |
+| pbx | tlania-pbx#22 | 66 | 44 | 27 | 2 | | 164 → 25 |
+| portknock | tlania-portknock#10 | 3 | | 19 | 2 | | 24 → 0 |
+| prosody-auth | tlania-prosody-auth#10 | 3 | | 20 | 2 | | 25 → 0 |
+| release | tlania-release#12 | | | | 2 | | 2 → 0 |
+| reports | tlania-reports#19 | 66 | 66 | 27 | 2 | | 180 → 19 |
+| security | tlania-security#25 | 80 | 79 | 27 | 2 | | 192 → 4 |
+| sounds-es-mx | tlania-sounds-es-mx#9 | | | | 2 | | 2 → 0 |
+| storage | tlania-storage#12 | 7 | 1 | 22 | 2 | | 39 → 7 |
+| system | tlania-system#25 | 107 | 138 | 26 | 2 | | 288 → 15 |
+| **Total** | | **594** | **1,073** | **784** | **46** | **76** | **3,204 → 633** |
+
+D-B también cubre archivos de Tlania que no tenían el marcador pero sí una anotación de repositorio sin titular (por eso tlania-docs suma 18 y no 16). En tlania-docs, el PR además corrige `reuse lint` (1314/1316 → 1316/1316).
+
+Siguen con el marcador 633 archivos, porque ninguna decisión los cubre:
+
+- Terceros incluidos con otra licencia o sin evidencia suficiente: banderas de países de los temas de framework (248), iconos Silk de Mark James (CC-BY-2.5, MED-08; framework 17, agenda), imágenes de facebox (MIT; framework 11, storage 7, system), Parsedown, fullcalendar y bootstrap-datetimepicker (agenda), traducciones de DataTables y `7_time-elapsed-dhms.js` (reports, pbx), banderas y `chosen-sprite.png` y el mapa de jsvectormap (security), imágenes de jQuery UI y `jquery2.javascript.js` de Stefan Petre (system), `sieve-php.lib.php` (email_admin, R-027), `setup/tftpboot/**` (endpointconfig2, R-016), música en espera (pbx, R-014), scripts AGI de terceros (pbx).
+- Iconos derivados de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.): 195 en `themes/*/images/tania/icons/` de framework y los de `docs/images/icons/` de distro. Requieren una decisión aparte (CC-BY-4.0 con atribución o redibujarlos).
+- `tlania_logo_pattern.png` de los temas de framework (4): MED-10, la marca tiene otra licencia declarada en tlania-release; falta alinearla con D-D.
+- Repositorios heredados sin concesión en el README del origen (control-panel 34, packetbl 16, geoip 1): D-A y D-C no se aplican fuera de los 14 repositorios.
+- `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquema de terceros.
+
+### 13.8 Terceros incluidos (2026-12-04)
+
+Criterio: un archivo de terceros recibe la licencia de su origen solo si es idéntico byte a byte a una publicación del origen, o si lleva su propio aviso y el texto de licencia del origen lo confirma. Cada grupo se comparó con el historial completo del repositorio del origen o con su archivo de publicación (hash de git o sha256). Las anotaciones nuevas van al final de `REUSE.toml` y prevalecen sobre el marcador; no se borró ninguna línea de aviso. Cuentas con `tests/reuse_annotations_test.sh` de cada repositorio; un PR por repositorio, sin fusionar.
+
+| Grupo | Repositorio y PR | Archivos | Evidencia | Licencia |
+|---|---|---:|---|---|
+| Silk Icon Set 1.3 (Mark James) | framework#39 (17), agenda#16 (1) | 18 | Idénticos a `icons/*.png` de `famfamfam_silk_icons_v013.zip` (copia de web.archive.org, sha256 `a79becb9…0c4f9a59`); cinco están renombrados (`core_add` = `add`, `queue_link` = `application_link`, …). `readme.txt`: «Creative Commons Attribution 2.5 License» | `CC-BY-2.5` |
+| Imágenes de facebox | framework#39 (11), storage#13 (7), system#26 (9) | 27 | Idénticas a `b.png`, `bl.png`, `br.png`, `tl.png`, `tr.png`, `closelabel.gif` y `src/loading.gif` del historial de https://github.com/defunkt/facebox; `LICENSE` MIT (2007-2010 Chris Wanstrath, Kyle Neath) | `MIT` |
+| Parsedown | framework#39 | 1 | Idéntico a `Parsedown.php` de la etiqueta 1.8.0 de https://github.com/erusev/parsedown; su cabecera remite al `LICENSE`, MIT («2013-2018 Emanuil Rusev») | `MIT` |
+| Banderas de idioma de los temas | framework#39 | 244 | 61 de los 62 PNG de cada tema son idénticos a `flags/*.png` del módulo languageicons de Drupal (https://git.drupalcode.org/project/languageicons; 60 en la etiqueta 7.x-1.1; `br`, `cn` y `en2` son `pt-br`, `zh-hans` y `en`). La publicación 6.x-2.1 trae `LICENSE.txt` (GPL v2) y https://www.drupal.org/about/licensing: «GPL version 2 or later». `en.png` (16x16, 4 archivos) no tiene contraparte | `GPL-2.0-or-later` |
+| FullCalendar 1.6.4 | agenda#16 | 2 | Aviso propio «(c) 2013 Adam Shaw», «Docs & License: http://arshaw.com/fullcalendar/»; `license.txt` de `fullcalendar-1.6.4.zip` (sha256 `276a45fb…4e9a928068`) es MIT. El CSS lleva dos reglas de Issabel y el JS el parche de Tlania para jQuery 3 | `MIT` |
+| Imágenes del tema base de jQuery UI | system#26 | 2 | Idénticas a `themes/base/images/ui-bg_glass_*` de `jquery-ui-1.8.24.zip` (sha256 `22e4d594…8436f0f8`): «Dual licensed under the MIT or GPL Version 2 licenses», con `MIT-LICENSE.txt` y `GPL-LICENSE.txt` | `MIT OR GPL-2.0-only` |
+| Chosen | security#26 | 1 | `chosen-sprite.png` idéntico al de las etiquetas v0.9.4 y v0.9.5 de https://github.com/harvesthq/chosen; `LICENSE.md` MIT (2011 Harvest) | `MIT` |
+| Mapa `world` de jsVectorMap | security#26 | 1 | Idéntico a `dist/maps/world.js` de `jsvectormap-1.7.0.tgz` de npm (sha256 `111f6d1f…459685db`); `LICENSE` y `package.json` MIT (2020 Mustafa Omar) | `MIT` |
+| Sprite de banderas de msDropdown | security#26 | 1 | `flagssprite_small.png` idéntico a `dist/images/icons/flagssprite_small.png` de https://github.com/marghoobsuleman/ms-Dropdown (v4.0.0): `MIT-LICENSE.txt` y `GPL-LICENSE.txt` (v2); las banderas son de famfamfam.com | `MIT OR GPL-2.0-only` |
+| Traducciones de DataTables | pbx#23 (12), reports#20 (12) | 24 | `datatables.{br,ca,cn,da,de,es,fa,fr,it,ja,ru,sr}.json` son idénticos a `i18n/*.lang` de https://github.com/DataTables/Plugins (commits de 2012 a 2020) salvo el comentario de cabecera, que JSON no admite; `License.txt` MIT (SpryMedia Limited). Los traductores de cada cabecera quedan como titulares | `MIT` |
+| `7_time-elapsed-dhms.js` | pbx#23 (1), reports#20 (1) | 2 | Idéntico a `sorting/time-elapsed-dhms.js` del commit 7c6bfd5 (2016-12-22, caochenghua) de DataTables/Plugins | `MIT` |
+| **Total** | | **323** | | |
+
+Marcador antes → después: framework 476 → 203, pbx 25 → 12, reports 19 → 6, system 15 → 4, agenda 5 → 2, security 4 → 1, storage 7 → 0 (se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt`, que quedó sin uso). Total de UL-058 fuera de tlaniaPBX: 633 → 310.
+
+Siguen con el marcador, por falta de evidencia suficiente, 37 archivos de terceros de esta ronda. El borrador de decisiones del propietario (E-1 a E-8, con opciones y recomendación) está en `~/tlania-lab/legal/ul058-remaining-decisions.md` (fuera del repositorio):
+
+- E-1, copias modificadas sin aviso propio: `facebox.css` de system (facebox e4e7aac más 8 líneas), `flags.css` de security (msDropdown 4.0.0 modificado) y `bootstrap-datetimepicker.min.js` de agenda (smalot cf5963a con el parche de jQuery 3).
+- E-2, `jquery2.javascript.js` de system: cabecera de Interface Elements (Stefan Petre, «MIT and GPL» sin versión) sobre código del módulo del origen (clase M).
+- E-3, `sieve-php.lib.php` de email_admin (R-027): la cabecera de sieve-php 0.1.0 dice «GNU Public License», pero su `COPYING` es la LGPL 2.0; además, el aviso original se reescribió al portarlo.
+- E-4, `setup/tftpboot/**` de endpointconfig2 (R-016, 16): firmware SIP de Cisco, tono, fondos de Fanvil y Grandstream y plantillas, sin licencia.
+- E-5, música en espera de pbx (R-014, 3): sin autor ni licencia.
+- E-6, scripts AGI de pbx (6): cinco sin aviso; `imap.agi` con «GNU Public License» sin versión.
+- E-7, `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquemas de los módulos.
+- E-8, `themes/*/images/flags/en.png` de framework (4, sin contraparte en languageicons) y `datatables.uk.json` de pbx y reports (2, agregados por el origen en 2024 y distintos de DataTables).
+
+Fuera de esta ronda siguen con el marcador los iconos derivados de Font Awesome, `tlania_logo_pattern.png`, los repositorios sin la concesión del README (control-panel 34, packetbl 16, geoip 1) y otros terceros sueltos: `select2.png`, `modalbox_bg.png`, las imágenes de ordenamiento de DataTables, `audioplayer.css` de AmplitudeJS, `vsftpd.conf`, `RSS.png` y `twitter-icon.png`.
+
+### 13.9 Aplicación de las decisiones D-G, D-H y D-I (2026-12-04)
+
+Respuestas del propietario en LICENSE-POLICY.md, sección 6. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar.
+
+**D-G (Font Awesome Free).** Método: se descargaron las publicaciones `@fortawesome/fontawesome-free` 6.7.2 y 5.15.4 del registro de npm (carpetas `svgs/solid`, `regular` y `brands`, 3,671 iconos), se rasterizó cada SVG y se comparó su silueta con la del pictograma de cada PNG (máscara del glifo claro dentro del emblema, recortada y normalizada a 48 x 48; intersección sobre unión, IoU). Después se revisó a la vista cada icono junto a sus tres mejores candidatos.
+
+| Iconos | Archivos | Resultado | Licencia |
+|---|---:|---|---|
+| `themes/tania2/images/tania/icons/*.png` y `themes/tania3/images/tania/icons/*.png` (tlania-framework; los dos temas son idénticos byte a byte) | 130 | Los 65 pictogramas coinciden con un icono sólido de Font Awesome Free 6 (IoU de 0.76 a 0.96; por ejemplo `key`, `circle-info`, `puzzle-piece`, `voicemail`, `headset`, `tower-broadcast`, `comment-sms`, `lock`); la revisión visual confirmó los 65 | `CC-BY-4.0`, Fonticons, Inc. y Tlania (tlaniapbx/tlania-framework#38) |
+| `docs/images/icons/*.png` (tlania-distro) | 12 | Versiones de 64 px del mismo diseño; los 12 coinciden (IoU de 0.66 a 0.94, revisión visual) | `CC-BY-4.0`, Fonticons, Inc. y Tlania (tlaniapbx/tlania-distro#52) |
+| `themes/tania/images/tania/icons/*.png` (tlania-framework) | 65 | Ilustraciones en 3D de otro diseño (sin `ATTRIBUTION.md` en su carpeta): ninguna reproduce la forma de un icono de Font Awesome Free (IoU máximo de 0.41 a 0.81, sin coincidencia visual de forma; `contenedores.png` dibuja una ballena parecida al logotipo de Docker) | Conservan el marcador. `debian/copyright` de tlania-framework ya no los declara CC-BY-4.0 |
+
+**D-H (marca de Tlania, MED-10).** Los 4 `tlania_logo_pattern.png` (idénticos en los cuatro temas) pasan a `CC-BY-SA-4.0` con el titular de Tlania (tlaniapbx/tlania-framework#38). En tlania-release (tlaniapbx/tlania-release#13), el arte de `src/branding/` (4 SVG con etiqueta propia y 14 PNG e ICO) pasa de `GPL-3.0-or-later` a `CC-BY-SA-4.0` en las etiquetas SVG, `REUSE.toml`, `debian/copyright`, `COPYRIGHT.md`, `THIRD_PARTY.md` y `src/branding-README.md`; `render.sh` sigue `GPL-3.0-or-later`. Queda abierto: las 16 copias SVG de la marca en `themes/*/images/tlania/` de tlania-framework conservan su etiqueta propia `GPL-3.0-or-later` (y una cabecera con texto «version 2 or later»); cambiarlas toca la cabecera de esos archivos y requiere un cambio aparte.
+
+**D-I (licencia del `LICENSE` del origen).**
+
+| Repositorio | Origen | `LICENSE` o `COPYING` del origen | Resultado |
+|---|---|---|---|
+| tlania-packetbl | IssabelFoundation/packetbl (master, 38632ec) | `LICENSE`: texto de la GPL versión 3, sin declaración «or later»; concuerda con el paquete (las cabeceras de `packetbl.c` y `pbl_core.c` permiten la versión 3, y el spec del origen dice «GPL») | 15 archivos `GPL-3.0-only`, titular «Issabel Foundation and contributors» (más Tlania en los 14 que difieren del origen; `AUTHORS` es idéntico); `debian/copyright` actualizado (tlaniapbx/tlania-packetbl#10). `aclocal.m4` conserva el marcador: contiene la macro ACX_PTHREAD del GNU Autoconf Macro Archive (tercero) |
+| tlania-control-panel | ISSABELPBX/panel-issabel5 (main, 25255fa; el remoto IssabelFoundation/panel-issabel5 ya no existe) | No hay `LICENSE` ni `COPYING`; su `README.md` dice «GPLv2 or Later» | Sin cambios: los 33 archivos heredados conservan el marcador (el 34.º, `images/loading.gif`, es de facebox, tercero). La concesión del README existe, pero D-A no incluye este repositorio: hace falta otra decisión del propietario |
+| tlania-geoip | IssabelFoundation/geoip (master, a1110a2) | No hay `LICENSE` ni `COPYING` propios (el `COPYING` de `geoip-api-c-main/` es de la biblioteca de MaxMind incluida; el spec dice «GPLv2») | Sin cambios: `README.md` conserva el marcador |
+
+Marcador antes → después: tlania-framework 476 → 342, tlania-distro 13 → 1, tlania-packetbl 16 → 1; tlania-control-panel (34) y tlania-geoip (1) sin cambios.
+
+### 13.10 Aplicación de las decisiones E-1 a E-6 y de la extensión de D-A (2026-12-04)
+
+Respuestas del propietario en LICENSE-POLICY.md, sección 6. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio sobre `origin/main` y sobre la rama del PR; un PR por repositorio, sin fusionar. Cada prueba de anotaciones se amplió primero (rojo) y pasa después (verde).
+
+| Decisión | Repositorio y PR | Archivos | Aplicación | Licencia |
+|---|---|---:|---|---|
+| E-1 | tlania-system#27 | 1 | `backup_restore/.../css/facebox.css`: `diff` contra `facebox.css` de https://github.com/defunkt/facebox, commit e4e7aac: 5 rutas `url()` y 2 reglas CSS del origen | `MIT` (2007, 2008 Chris Wanstrath) |
+| E-1 | tlania-security#27 | 1 | `sec_fb_banned/.../css/flags.css`, derivado de `dist/css/flags.css` de msDropdown 4.0.0; se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt`, sin uso | `MIT OR GPL-2.0-only` (2009 Marghoob Suleman) |
+| E-1 | tlania-agenda#17 | 1 | `calendar/.../js/bootstrap-datetimepicker.min.js`, derivado de smalot/bootstrap-datetimepicker cf5963a con el parche de jQuery 3; titulares de la cabecera de `js/bootstrap-datetimepicker.js` del origen y Tlania | `Apache-2.0` |
+| E-2 | tlania-system#27 | 1 | `backup_restore/.../js/jquery2.javascript.js`: D-A (IssabelFoundation/system 5aba2dc, `README.md:22`), cabecera sin cambios; `debian/copyright` ya no dice `Expat or GPL-2.0-only` | `GPL-2.0-or-later` (titular del origen) |
+| E-3 | tlania-email_admin#16 | 1 | Aviso original de `sieve-php.lib.php` restituido byte por byte (líneas 2 a 23 de `sieve-php-0.1.0.tar.gz`, sha256 `dbcb4c4f…99e0`; la prueba compara su sha256) tras el bloque de Tlania 1.1; solo cambian comentarios (tokens PHP idénticos); `LICENSES/LGPL-2.0-or-later.txt`; se retira el texto del marcador, sin uso | `LGPL-2.0-or-later` (Dan Ellis, The SquirrelMail Project Team, Tlania) |
+| E-4 | tlania-endpointconfig2#13 | 16 | Retirados 12: firmware de Cisco (`P0S3-08-4-00.loads`, `.sb2`, `P0S3-08-8-00.zip`), `merlin2.pcm`, `RINGLIST.DAT`, 4 fondos, `F0V00X600000.cfg`, `f0X4hw1.100.cfg` y `797x_template.cnf.xml` (ningún código lo usa). Reescritos como archivos de Tlania: `XMLDefault.cnf.xml`, `DialTemplate.xml`, `dialplan.xml`, `syncinfo.xml`. Fanvil y Grandstream GXP2160 anuncian el fondo solo si el administrador lo copió a `/srv/tftp`; `debian/rules` ya no desempaqueta firmware y `debian/control` deja `unzip`; README con la sección «Firmware y archivos de los fabricantes» | Retirados; las 4 plantillas `GPL-2.0-or-later` (Tlania) |
+| E-5 | tlania-pbx#24 | 3 | Mismos nombres y formato (WAV PCM de 16 bits, mono, 8000 Hz), convertidos con ffmpeg desde Wikimedia Commons (SHA-1 de Commons comprobado): `do_tlania_dream_of_electric_sheep.wav` = «Dream Catcher» (https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Dream_Catcher_(cc-by)_(incompetech).ogg), `la_terminal.wav` = «Backed Vibes Clean» (https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Backed_Vibes_Clean.ogg), `little_tlania.wav` = «Clean Soul» (https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Clean_Soul.ogg); `LICENSES/CC-BY-3.0.txt` | `CC-BY-3.0` (Kevin MacLeod, incompetech.com) |
+| E-6 | tlania-pbx#24 | 6 | Retirados `festival-script.pl`, `festival-weather-script.pl`, `weather.agi`, `wakeconfirm.agi`, `wakeup.php` e `imap.agi`. `git grep` en los 24 repositorios: fuera de las pruebas e inventarios, solo el contexto de ejemplo `[weather-wakeup]` de `framework/amp_conf/astetc/extensions_custom.conf.sample` de tlaniaPBX, que ningún contexto incluye; `hotelwakeup` usa sus propios scripts | Retirados |
+| D-A (extensión) | tlania-control-panel#14 | 33 | Origen https://github.com/ISSABELPBX/panel-issabel5 (main, 25255fa), `README.md:22` «GPLv2 or Later». 26 idénticos al origen (24 imágenes, `faq.css`, `style.css`) con el titular del origen; 7 modificados (`README.md`, `help/en.hlp`, `help/es.hlp`, `AGI_AsteriskManager2.class.php`, `javascript.js`, `jquery.faq.js`, `panel.tpl`) también con el de Tlania | `GPL-2.0-or-later` |
+| **Total** | | **63** | | |
+
+Marcador antes → después (entradas de REMAINING): control-panel 34 → 1, endpointconfig2 17 → 1, pbx 12 → 3, system 4 → 2, agenda 2 → 1, email_admin 1 → 0, security 1 → 0. Total de entradas fuera de tlaniaPBX: 82 → 19 (algunas son patrones, por ejemplo las 4 `en.png` y los iconos del tema tania de framework).
+
+Siguen con el marcador:
+
+- Pendientes de decisión: E-7 (`docs/baseline/vm-2026-11/sqlite-schema.txt` de distro) y E-8 (`flags/en.png` de framework y `datatables.uk.json` de pbx y reports).
+- Terceros fuera de esta ronda: `select2.png` (agenda), `modalbox_bg.png` (endpointconfig2), las 5 imágenes de ordenamiento de DataTables (reports), `audioplayer.css` de AmplitudeJS y `setup/etc/vsftpd.conf` (pbx), `RSS.png` y `twitter-icon.png` (system), `loading.gif` de facebox (control-panel, en otro cambio) y `aclocal.m4` (packetbl).
+- Sin concesión del origen: `README.md` de geoip (D-I) y los iconos 3D del tema tania de framework (D-G).
+
+Pendiente fuera del registro de licencias: los sistemas ya instalados conservan en `/srv/tftp` el firmware que copió la versión anterior de tlania-endpointconfig2 (la actualización no borra datos del administrador).
+
+### 13.11 Aplicación de las decisiones E-7 y E-8 y terceros sueltos (2026-12-04)
+
+Respuestas del propietario en LICENSE-POLICY.md, sección 6 (E-7 y E-8, respuesta literal «Reemplazar o reescribir (Recomendado)»). Mismo criterio que 13.8 para los terceros sueltos: bytes idénticos a una publicación del origen, o aviso propio más el texto de licencia del origen. Cuentas con `reuse lint` y `tests/reuse_annotations_test.sh` de cada repositorio; cada prueba se amplió primero (rojo) y pasa después (verde), y fija el sha256 de los archivos reemplazados. Un PR por repositorio, sin fusionar.
+
+| Decisión o grupo | Repositorio y PR | Archivos | Aplicación y evidencia | Licencia |
+|---|---|---:|---|---|
+| E-7 | tlania-distro (este cambio) | 1 | `docs/baseline/vm-2026-11/sqlite-schema.txt` (a5825a6) es la salida de `sqlite3 .schema` de las 20 bases de `/var/www/db` de la VM de referencia: solo encabezados `## /var/www/db/<base>.db` y 62 sentencias `CREATE` que SQLite ejecuta sin error, más la línea interna `CREATE TABLE sqlite_sequence(name,seq);` que solo escribe SQLite; no contiene texto copiado de terceros. Ya nada usa el marcador en distro, así que se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt` | `GPL-3.0-or-later` (2026 Tlania) |
+| E-8 | tlania-framework#40 | 4 | `themes/*/images/flags/en.png` (16x16, sin contraparte) se reemplaza, con el mismo nombre, por `flags/en.png` de https://git.drupalcode.org/project/languageicons (etiquetas 6.x-1.0 a 8.x-1.0-beta3, incluida 7.x-1.1; sha256 `57ea54a1…d332ffea`), la misma imagen que `en2.png`. languageicons no tiene `gb.png`: su bandera del Reino Unido es `en.png`. Ningún código usa las banderas por tamaño | `GPL-2.0-or-later` (colaboradores de languageicons) |
+| E-8 | tlania-pbx#25, tlania-reports#21 | 2 | `lang/datatables.uk.json` se reemplaza por `i18n/uk.json` de https://github.com/DataTables/Plugins, commit 7d5b0c7 (2023-02-03), idéntico byte a byte (sha256 `85e5aa8b…54cda179`; `License.txt` MIT, SpryMedia Limited). Es la última versión con las claves de DataTables 1.x. Los módulos lo cargan con `language.url`; DataTables 1.10.24 pasa la respuesta por `_fnLanguageCompat` y `_fnCamelToHungarian`, así que no hace falta convertirlo. Frente al archivo anterior faltan `infoPostFix` (vacía por omisión) y `select.rows`, que se mostrarán en inglés | `MIT` (SpryMedia Limited y colaboradores de DataTables/Plugins) |
+| Imágenes de ordenamiento de DataTables | tlania-reports#21 | 5 | `sort_asc`, `sort_asc_disabled`, `sort_both` y `sort_desc` son idénticas a `media/images/` de la etiqueta 1.10.21 de https://github.com/DataTables/DataTables (`license.txt` MIT, «2008-2015 SpryMedia Limited»). `sort_desc_disabled.png` era la página HTML de GitHub «DataTables/sort_desc_disabled.png at master» guardada como .png; se reemplaza por la imagen de esa etiqueta. Ningún código las referencia. reports queda sin archivos con el marcador y retira su texto de `LICENSES/` | `MIT` |
+| **Total** | | **12** | | |
+
+Entradas de REMAINING fuera de tlaniaPBX: 19 → 10.
+
+Siguen con el marcador, por falta de evidencia suficiente (comparación con el historial completo del origen; descargas en un directorio temporal, fuera del repositorio):
+
+- `select2.png` (agenda): no coincide con ninguno de los dos `select2.png` del historial de https://github.com/select2/select2.
+- `modalbox_bg.png` (endpointconfig2): https://github.com/okonet/modalbox no tiene esa imagen en su historial.
+- `audioplayer.css` (pbx): parecido (similitud 0.69) a `examples/single-song/css/app.css` de https://github.com/521dimensions/amplitudejs, pero no idéntico y sin aviso propio. Además carga `play.svg` y `pause.svg` desde 521dimensions.com.
+- `setup/etc/vsftpd.conf` (pbx): traducción al español del archivo de ejemplo de vsftpd, sin aviso. Ya no son los bytes del origen.
+- `RSS.png` y `twitter-icon.png` (system): origen no identificado; el segundo es un logotipo de marca de terceros.
+- `aclocal.m4` (packetbl): solo contiene la macro ACX_PTHREAD con la URL de ac-archive y sin aviso. Las 8 versiones de `m4/acx_pthread.m4` del historial de https://github.com/autoconf-archive/autoconf-archive (2007 a 2009) difieren en 50 líneas: es una versión anterior.
+- Sin cambios en esta ronda: `loading.gif` de facebox (control-panel), `README.md` de geoip (D-I) y los iconos 3D del tema tania de framework (D-G).
+
+## 14. tlaniaPBX: licencias por módulo (UL-058 / R-010)
+
+Revisión de los 79 módulos de tlaniaPBX en `origin/main` `a75d45fc` (2026-12-04). Las preguntas D1 a D7 tuvieron respuesta del propietario ese mismo día; el registro literal de las respuestas está en `LICENSE-POLICY.md`, sección 6.1. Se aplicaron en tlaniapbx/tlaniaPBX#48. Origen comparado: issabelPBX `0f77edaade296e929f2159f3165ceecc7f74b267`, cuyo árbol es idéntico al del último commit del origen en tlaniaPBX (`d9622c51`, árbol `b27ff6c9`).
+
+| Decisión | Qué se aplicó en tlaniaPBX | Archivos |
+|---|---|---:|
+| D1 «GPL-2.0-only (Recomendado)» | `digium_phones` registrado `GPL-2.0-only` en `REUSE.toml` y `debian/copyright`: 10 PHP con aviso de Digium, Inc. (2011), `functions.inc.php` (Digium 2011 y Schmooze 2013) y 26 archivos del origen sin aviso propio. Las 4 imágenes siguen `CC-BY-2.5` | 37 |
+| D2/D3 «Mixto (Recomendado)» | Los 17 PHP GPL-2.0-only quedan registrados como tales (se agregan los 3 de `tts`, titular Issabel Foundation 2021). La reescritura, el reemplazo de `php-asmanager.php` y el paquete opcional van en otros cambios (tlaniaPBX#45, #46 y #49), cada uno con los metadatos de los archivos que cambia. Las peticiones de permiso «or later» a Sangoma y a la Issabel Foundation están redactadas y no se han enviado | 17 |
+| D4 «Solo si coinciden (Recomendado)» | Archivos sin aviso (sin copyright ni licencia en los primeros 6,000 bytes) que existen con la misma ruta en issabelPBX, en módulos cuyo `module.xml` y `LICENSE` concuerdan y son idénticos al origen: `GPL-3.0-or-later` 333, `GPL-2.0-or-later` 101, `AGPL-3.0-or-later` 22, `AGPL-3.0-only` 9. Titular `NOASSERTION` | 465 |
+| D5 «Reemplazarlas (Recomendado)» | Se aplica en tlaniaPBX#47, no en #48: retira las 108 grabaciones y agrega 100 propias con sus metadatos (D8). Mientras #47 no se fusione, `debian/copyright` las sigue cubriendo con `Files: *` y `REUSE.toml` con el marcador | 108 |
+| D8 «CC-BY-SA-4.0 (Recomendado)» | Las 100 grabaciones propias son `CC-BY-SA-4.0`, titular `2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>`, en `REUSE.toml` y `debian/copyright`, con `LICENSES/CC-BY-SA-4.0.txt` (tlaniaPBX#47; lo comprueba `tests/own_voice_prompts_test.sh`) | 100 |
+| D6 (defecto, sin decisión) | Se restauraron byte por byte, desde el blob anterior a `8bfeeeba`, 85 avisos «License for all code of this IssabelPBX module…», las 4 líneas del aviso AGPL de `trunkbalance/agi-bin/sqltrunkbal.php` y 69 `<publisher>` (68 «Issabel Foundation» y 1 «IssabelPBX»). Los 85 PHP que Tlania modificó reciben el bloque 1.1 de HEADER-STANDARD. Los `module.xml` no llevan cabecera: ningún `module.xml` del repositorio la tiene | 155 archivos, 158 líneas |
+| D7 «AGPL-3.0-only (Recomendado)» | `iaxsettings` y `managersettings` son `AGPL-3.0-only`; se agrega `LICENSES/AGPL-3.0-only.txt` (`reuse lint` lo pedía). Las traducciones sv_SE conservan su propio aviso «or later» | 11 |
+
+Resultado: en tlaniaPBX, los archivos que solo tienen el marcador `LicenseRef-Tlania-Unresolved` bajan de 1,443 a 848 (`reuse spdx` 6.3.0).
+
+Diferencia con el recuento de 526 de la pregunta D4. Ese recuento incluía los 23 archivos de los 4 módulos sin licencia de módulo (`bosssecretary`, `customerdb`, `dialplaninjection`, `inventorydb`) y los de `hotelwakeup` y `trunkbalance`, que no tienen `LICENSE`. La condición «Solo si coinciden» los excluye. También se excluyeron:
+
+- los archivos cuya ruta cambió con el renombrado;
+- los que ya tenían otra anotación;
+- el código de terceros: 5 copias de SortableJS, que quedan MIT como dice `THIRD_PARTY.md`; 4 temas de jsTree 1.0; `cdr/assets/css/daterangepicker.css`; y `recordings/assets/js/webrecord.js`, de origen sin verificar.
+
+Gate `no_issabel`: los avisos y los `<publisher>` restaurados contienen el nombre del origen. Se agregaron tres líneas explícitas a `rename/keep.txt`: el aviso del módulo en `**/*.php`, los 69 `module.xml` nombrados uno por uno y las 4 líneas de `sqltrunkbal.php`. La copia `tests/no_issabel/keep.txt` de tlaniaPBX es igual a la sección de componentes de esa fuente. El renombrador sigue cambiando a «Tlania» el `<publisher>` de cualquier `module.xml` nuevo, como pide la prueba `test_vendor_and_publisher_become_tlania`. Nota: esa regla del renombrador decía «we distribute/publish, they become Tlania»; la restauración de los 69 `<publisher>` la sustituye solo para esos archivos.
+
+Sigue pendiente:
+
+- respuesta de Sangoma (digium_phones) y de la Issabel Foundation (tts);
+- confirmación de un abogado del criterio de obra combinada;
+- fusión de tlaniaPBX#47 (grabaciones, D5 y D8) y de los reemplazos de los PHP GPL-2.0-only pequeños (#46) y de `php-asmanager.php` (#49).
+
+Otras alteraciones del renombrado dentro de bloques de comentarios con aviso no se tocaron:
+
+- títulos de las plantillas `.po` («IssabelPBX language template…»): 402 líneas, la mayoría en `.po`;
+- la línea de descripción «IssabelPBX Digium Phones Config Module» de los 10 PHP de digium_phones;
+- «Dynamic Route Module for IssabelPBX» en dynroute.
+
+Esas líneas no son el texto de la concesión. Se registran aquí para una decisión posterior.

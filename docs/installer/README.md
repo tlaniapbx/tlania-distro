@@ -16,7 +16,8 @@ todo árbol de trabajo.
   (dos repositorios firmados como archivos tar, el llavero de Tlania, un initrd adicional con el
   preseed y la segunda etapa del preseed), `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv` y
   `netinst-packages.tsv`. Se reemplazan: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y
-  `md5sum.txt`. Etiqueta de volumen: `TLANIA-0-1-ALPHA-AMD64`. La instalación no necesita red.
+  `md5sum.txt`. Etiqueta de volumen: `TLANIA-<VERSIÓN>-AMD64`, derivada de la versión de
+  `tlania-release` (`0.1.0~beta1` → `TLANIA-0-1-0-BETA-1-AMD64`). La instalación no necesita red.
 - **Instalación** (`iso/preseed/`, `iso/late/`): debian-installer se ejecuta sin modificaciones. La
   ruta predeterminada es atendida (es_MX / latam / America/Mexico_City preseleccionados; se
   preguntan nombre de host, contraseñas, disco y cada confirmación de particionado). Un medio de
@@ -40,12 +41,14 @@ todo árbol de trabajo.
 | `iso/packages/installer-extras.list` | paquetes que d-i agrega por sí mismo además del sistema base, tasksel y `tlania` (kernel, cadena del cargador de arranque, LVM, locales, agentes de invitado, microcódigo); se resuelven dentro del cierre |
 | `iso/packages/installer-alternatives.list` | paquetes que entran en conflicto con `installer-extras.list` (por ejemplo `grub-pc`); cada uno se resuelve por separado con el sistema base |
 | `iso/packages/dahdi.list` | lo que la instalación agrega al producto para DAHDI (`tlania-dahdi`): el `pkgsel/include` del preseed es `tlania` más estos nombres, y la construcción los resuelve dentro del cierre para que nada se descargue durante la instalación |
+| `iso/packages/voice.list` | lo que la instalación agrega al producto para los mensajes de voz sintetizada: el módulo `tlaniapbx-module-ttsprompts`, el motor `tlania-piper` y las voces `tlania-piper-voices-es-mx`. El `pkgsel/include` es `tlania`, `dahdi.list` y estos nombres; el cierre trae sus dependencias de Debian (`python3-onnxruntime`, `python3-numpy` y sus recomendados), así que el módulo funciona sin red. El módulo heredado de texto a voz sigue fuera (`iso/lists/excluded-tlania.list`) |
 | `iso/lists/component-names.conf` | nombres del contrato del primer arranque (archivo de respuestas y sus llaves, marcadores, tabla del firewall, archivos del producto); es el único lugar del que las pruebas los leen |
 | `iso/lists/excluded-tlania.list` | paquetes de Tlania que el repositorio APT publica pero la ISO no lleva en su pool (hoy `tlania-extras`, el paquete de transición que retira Meet, EXT-001); `drop_excluded` de `iso/lib/iso-build.sh` los quita al reunir los paquetes |
 | `iso/preseed/preseed.cfg` | el preseed, empaquetado como `/preseed.cfg` en el initrd adicional `/tlania/preseed.gz` |
 | `iso/preseed/stage2.cfg` | segunda etapa del preseed, cargada desde `/cdrom/tlania/stage2.cfg` una vez montado el medio; ejecuta `early.sh cdrom` |
 | `iso/preseed/early.sh` | `preseed/early_command`: búsqueda del medio de respuestas, instalación del generador de apt-setup, solución provisional del error #1110957 de Debian |
 | `iso/preseed/55tlania-pool` | generador de apt-setup: copia los dos pools del medio a `/var/lib/tlania/pool` en el destino |
+| `iso/preseed/94tlania-quiesce` | paso de finish-install (lo instala `early.sh`): antes de que d-i desmonte `/target` detiene los procesos que siguen en el sistema instalado, los anota en `/root/tlania-install.log` y ejecuta `sync`, para que el primer arranque no recupere el journal de ext4 |
 | `iso/preseed/debconf-product.cfg` | respuestas de debconf de los paquetes; las incluye el preseed y se incrusta en el netinstall |
 | `iso/preseed/boot/grub.cfg`, `iso/preseed/boot/isolinux.cfg` | menús de arranque UEFI y BIOS de la ISO |
 | `iso/late/late-di.sh` | `preseed/late_command` en el ramdisk de d-i: entrega del medio de respuestas y después `in-target.sh` |
@@ -232,7 +235,7 @@ de publicación.
 2. **Resolución.** Cada paquete de prioridad required, important y standard, más `tasksel`,
    `tasksel-data`, `task-ssh-server` y `iso/packages/installer-extras.list`, con las
    recomendaciones tal como las instala d-i. `--install` más los nombres de
-   `iso/packages/dahdi.list` se resuelven por separado sobre ese conjunto (como los instala pkgsel
+   `iso/packages/dahdi.list` y `iso/packages/voice.list` se resuelven por separado sobre ese conjunto (como los instala pkgsel
    sobre la base instalada); cada línea de `installer-alternatives.list` se resuelve solo con el
    conjunto base.
 3. **Descarga y verificación.** Cada archivo se descarga y se compara con el sha256 del índice
@@ -317,12 +320,13 @@ Debian, a partir del netinst de esa versión y de un snapshot tomado después de
 
 Ambos menús (`iso/preseed/boot/grub.cfg` para UEFI, `iso/preseed/boot/isolinux.cfg` para BIOS)
 conservan los argumentos del kernel del netinst. Tiempo de espera de 10 s; la primera entrada es la
-predeterminada.
+predeterminada. `iso/build-iso.sh` reemplaza `@PRODUCT_TITLE@` por «Tlania PBX \<versión\>», con la versión
+del paquete `tlania-release` (`0.1.0~alpha4+1` → «Tlania PBX 0.1.0 alpha.4»).
 
 | # | Entrada | Kernel / initrd | Argumentos agregados a los del netinst |
 |---|---|---|---|
-| 1 (predeterminada) | Install Tlania 0.1.0 alpha | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
-| 2 | Install Tlania 0.1.0 alpha (graphical) | `/install.amd/vmlinuz`, initrds `/install.amd/gtk/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 1 (predeterminada) | Install Tlania PBX \<versión\> | `/install.amd/vmlinuz`, initrds `/install.amd/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
+| 2 | Install Tlania PBX \<versión\> (graphical) | `/install.amd/vmlinuz`, initrds `/install.amd/gtk/initrd.gz` + `/tlania/preseed.gz` | `preseed/file=/cdrom/tlania/stage2.cfg` |
 | 3 | Rescue | `/install.amd/vmlinuz`, initrd `/install.amd/initrd.gz` | `rescue/enable=true` (sin preseed de Tlania) |
 
 GRUB encuentra el medio por `/.disk/id` (el `EFI/debian/grub.cfg` del netinst), no por la etiqueta

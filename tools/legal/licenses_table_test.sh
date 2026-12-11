@@ -12,7 +12,7 @@
 # $LICENSES_WORKSPACE), el $LICENSES_REF de cada uno (por omisión official/main, la ref de la que se generó la tabla; si no existe, main) se exporta con git archive a un directorio mktemp y
 # se cuenta; cada fila debe coincidir. Sin ellos (CI) esa parte se reporta como SKIP; defina
 # LICENSES_REQUIRE=1 para que un repositorio faltante sea un fallo.
-# LICENSES_REQUIRE=1 to make a missing repository a failure.
+# LICENSES_REQUIRE=1 para que un repositorio faltante cuente como falla.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 d=$(cd "$here/../.." && pwd)

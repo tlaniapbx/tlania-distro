@@ -107,8 +107,8 @@ if echo "$ann" | awk -F'\t' '$1 == "deploy" && $2 == 0 && $3 ~ /environment: rel
     ok "job deploy runs in environment release"; else bad "job deploy runs in environment release"; fi
 
 # 8. se rechaza stable mientras el producto es una alpha
-if echo "$code" | grep -q 'alpha' && echo "$code" | grep -qE 'stable'; then ok "channel stable is refused while the version carries alpha"
-else bad "channel stable is refused while the version carries alpha"; fi
+if echo "$code" | grep -q 'alpha' && echo "$code" | grep -qE 'stable'; then ok "channel stable is refused for pre-releases"
+else bad "channel stable is refused for pre-releases"; fi
 
 # 9. el job verify instala tlania-release mediante apt: depende de ucf, que un debian:13 limpio
 #    no tiene, así que "dpkg -i tlania-release_*.deb" lo deja sin configurar (hallado en la ejecución de prueba local)
@@ -149,10 +149,12 @@ TAG_RE=$(wf_env TAG_RE)
 if [ "$OWNER" = tlaniapbx ]; then ok "workflow env OWNER is tlaniapbx (FX-41)"; else bad "workflow env OWNER is tlaniapbx (got '$OWNER')"; fi
 if grep -oE 'github\.com/[A-Za-z0-9-]+/' "$wf" | grep -vqx 'github\.com/tlaniapbx/'; then bad "every github.com owner in the workflow is tlaniapbx (FX-41)"; else ok "every github.com owner in the workflow is tlaniapbx (FX-41)"; fi
 if grep -qE '\b21 (code )?repositories' "$wf"; then bad "no '21 repositories' in the workflow (FX-43)"; else ok "no '21 repositories' in the workflow (FX-43)"; fi
-check "the workflow names the 22 repositories (FX-43)" grep -qE '22 (code )?repositories' "$wf"
+check "the workflow names the 24 repositories" grep -qE '24 (code )?repositories' "$wf"
+check "the artifacts token scope names tlania-theme" grep -q 'tlania-theme' "$wf"
 check "the artifacts token scope names tlania-sounds-es-mx (FX-43)" grep -q 'tlania-sounds-es-mx' "$wf"
 n=$(grep -vcE '^\s*(#|$)' "$top/repo/components.list")
-if [ "$n" = 22 ]; then ok "repo/components.list lists 22 repositories"; else bad "repo/components.list lists 22 repositories (got $n)"; fi
+if [ "$n" = 24 ]; then ok "repo/components.list lists 24 repositories"; else bad "repo/components.list lists 24 repositories (got $n)"; fi
+if grep -vE '^\s*(#|$)' "$top/repo/components.list" | grep -qx tlania-theme; then ok "repo/components.list collects tlania-theme (web themes of the ISO)"; else bad "repo/components.list collects tlania-theme (web themes of the ISO)"; fi
 
 # patrón del nombre de etiqueta
 if [ -n "$TAG_RE" ]; then ok "workflow env TAG_RE is set"; else bad "workflow env TAG_RE is set"; fi
@@ -180,6 +182,10 @@ refuse "inputs: run from a non-release tag of tlania-distro refused" inputs v0.1
 refuse "inputs: tag 'main' (a branch) refused" inputs main testing refs/heads/main
 refuse "inputs: a commit SHA as tag refused" inputs 0123456789abcdef0123456789abcdef01234567 testing refs/heads/main
 refuse "inputs: stable with an alpha tag refused (D21)" inputs v0.1.0-alpha.1 stable refs/heads/main
+refuse "inputs: stable with a beta tag refused (D21)" inputs v0.1.0-beta.1 stable refs/heads/main
+refuse "inputs: stable with a release candidate tag refused (D21)" inputs v0.1.0-rc1 stable refs/heads/main
+check "inputs: stable with a final tag accepted (D21)" inputs v0.1.0 stable refs/heads/main
+check "inputs: testing with a beta tag accepted" inputs v0.1.0-beta.1 testing refs/heads/main
 
 # el paso de red contra gh y git de relleno
 s=$W/download.sh

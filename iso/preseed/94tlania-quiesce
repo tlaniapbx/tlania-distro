@@ -1,0 +1,68 @@
+#!/bin/sh
+# Copyright (C) 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+#
+# SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# 94tlania-quiesce: paso de finish-install de la ISO de Tlania, instalado en el ramdisk de d-i
+# por early.sh. finish-install ejecuta sus pasos en orden de nombre: este va después de
+# 94save-logs y justo antes de 95umount, que desmonta /target con `umount -a || true`.
+#
+# Si un proceso iniciado dentro del sistema instalado (chroot en /target, por ejemplo un servicio
+# que el script de un paquete arrancó sin pasar por policy-rc.d) sigue vivo con archivos abiertos para escritura,
+# ni 95umount ni el `umount -a -r` del reinicio pueden desmontar /target ni dejarlo de solo lectura:
+# el equipo reinicia con la raíz sucia y el primer arranque pasa minutos en
+# «/dev/mapper/debian--vg-root: recovering journal» (falla D8 de la validación beta1).
+#
+# Este paso termina (TERM y, tras una espera, KILL) todo proceso cuya raíz es /target, deja en
+# /target/root/tlania-install.log cuáles eran (PID y nombre) y vacía los búferes con sync.
+# Nunca hace fallar la instalación. Variables solo para pruebas (iso/tests/preseed_test.sh):
+# TLANIA_DI_ROOT (prefijo de raíz), TLANIA_DI_PROC (en lugar de /proc), TLANIA_DI_GRACE (segundos de espera).
+R=${TLANIA_DI_ROOT:-}
+PROC=${TLANIA_DI_PROC:-/proc}
+GRACE=${TLANIA_DI_GRACE:-10}
+T=$R/target
+LOG=$T/root/tlania-install.log
+
+[ -d "$T" ] || exit 0
+
+log() {
+    [ -d "$T/root" ] && echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) quiesce: $*" >> "$LOG"
+    logger -t tlania-quiesce "$*" 2>/dev/null || true
+}
+
+# PID de los procesos cuya raíz es /target (o un directorio dentro de él)
+target_pids() {
+    for p in "$PROC"/[0-9]*; do
+        pid=${p##*/}
+        [ "$pid" = "$$" ] && continue
+        root=$(readlink "$p/root" 2>/dev/null) || continue
+        case $root in
+            "$T"|"$T"/*) echo "$pid" ;;
+        esac
+    done
+}
+
+alive() { for pid in "$@"; do kill -0 "$pid" 2>/dev/null && echo "$pid"; done; }
+
+pids=$(target_pids)
+if [ -z "$pids" ]; then
+    log "no process left in /target"
+else
+    names=
+    for pid in $pids; do names="$names $pid($(cat "$PROC/$pid/comm" 2>/dev/null || echo '?'))"; done
+    log "processes still running in /target, stopped before unmounting it:$names"
+    # shellcheck disable=SC2086 # lista de PID, una palabra cada uno
+    kill -TERM $pids 2>/dev/null || true
+    i=0
+    # shellcheck disable=SC2086
+    while [ -n "$(alive $pids)" ] && [ "$i" -lt "$GRACE" ]; do sleep 1; i=$((i + 1)); done
+    # shellcheck disable=SC2086
+    left=$(alive $pids)
+    if [ -n "$left" ]; then
+        log "still running after ${GRACE}s, killed:$(echo "$left" | tr '\n' ' ' | sed 's/^/ /;s/ $//')"
+        # shellcheck disable=SC2086
+        kill -KILL $left 2>/dev/null || true
+    fi
+fi
+sync
+exit 0

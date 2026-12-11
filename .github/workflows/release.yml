@@ -10,7 +10,7 @@
 #            vacío se acepta solo con first_release: true. El commit HEAD del árbol publicado que
 #            vio es la salida del job site_head (vacía para un tlania-repo vacío), verificada por deploy.
 #            Credencial: TLANIA_ARTIFACTS_TOKEN (de grano fino, solo lectura: Actions + Contents sobre los
-#            22 repositorios de repo/components.list, tlania-sounds-es-mx incluido, y tlania-repo;
+#            24 repositorios de repo/components.list, tlania-sounds-es-mx y tlania-theme incluidos, y tlania-repo;
 #            innecesaria una vez que sean públicos). gh la lee de GH_TOKEN y git de un credential
 #            helper en el entorno: nunca en una URL, una línea de comandos ni .git/config.
 #            Nunca llega a otro job.
@@ -41,11 +41,11 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag present on the 22 code repositories of repo/components.list (v0.1.0-alpha.3, tlania-0.1.0-alpha.3-rc1)
+        description: Release tag present on the 24 code repositories of repo/components.list (v0.1.0-alpha.3, tlania-0.1.0-alpha.3-rc1)
         required: true
         type: string
       channel:
-        description: testing publishes a new snapshot; stable is refused while the version carries alpha (D21)
+        description: testing publishes a new snapshot; stable is refused for pre-releases (alpha, beta, rc) (D21)
         required: true
         type: choice
         options: [testing, stable]
@@ -117,8 +117,8 @@ jobs:
             *) echo "::error::release.yml runs only from main or a release tag of tlania-distro (got $RUN_REF)"; exit 1 ;;
           esac
           [[ $TAG =~ $TAG_RE ]] || { echo "::error::'$TAG' is not a release tag name (TAG_RE)"; exit 1; }
-          if [ "$CHANNEL" = stable ] && [[ ${TAG,,} == *alpha* ]]; then
-            echo "::error::channel stable is refused while the version carries alpha (D21)"; exit 1
+          if [ "$CHANNEL" = stable ] && [[ ${TAG,,} =~ (alpha|beta|rc) ]]; then
+            echo "::error::channel stable is refused for pre-releases: the version carries alpha, beta or rc (D21)"; exit 1
           fi
       - name: Download the deb13 artifacts of the tagged commits
         id: download
@@ -194,8 +194,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/trust"
           cp "$RUNNER_TEMP"/artifacts/tlania-release/tlania-archive-keyring_*.deb "$RUNNER_TEMP"/artifacts/tlania-release/tlania-release_*.deb "$RUNNER_TEMP/trust/"
           ver=$(dpkg-deb -f "$(ls "$RUNNER_TEMP"/trust/tlania-release_*.deb | head -1)" Version)
-          if [ "$CHANNEL" = stable ] && [[ $ver == *alpha* ]]; then
-            echo "::error::channel stable is refused: tlania-release $ver carries alpha (D21)"; exit 1
+          if [ "$CHANNEL" = stable ] && [[ ${ver,,} =~ (alpha|beta|rc) ]]; then
+            echo "::error::channel stable is refused: tlania-release $ver is a pre-release: alpha, beta or rc (D21)"; exit 1
           fi
           (cd "$RUNNER_TEMP/collected" && sha256sum -- * > SHA256SUMS)
           (cd "$RUNNER_TEMP/trust" && sha256sum -- * > SHA256SUMS)

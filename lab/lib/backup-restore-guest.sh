@@ -139,7 +139,7 @@ source_mode() {
     # shellcheck disable=SC2012  # backup names are plain tar names written by backupengine
     before=$(ls "$R/var/www/backup" 2>/dev/null | sort)
     c -o "$W/page" "$(U backup_restore)" --data "process=Process&option_url=backup$comp"
-    grep -q 'Backup Complete!\|Respaldo Completado!' "$W/page" ||
+    grep -q 'Backup Complete!\|Respaldo [Cc]ompletado!' "$W/page" ||
         { echo "ERROR: the backup page did not say Backup Complete!: $(sed 's/<[^>]*>/ /g' "$W/page" | grep -iE 'error|fail' | head -n2 | tr -s ' \n' '  ')"; return 1; }
     # shellcheck disable=SC2012  # backup names are plain tar names written by backupengine
     name=$(comm -13 <(printf '%s\n' "$before") <(ls "$R/var/www/backup" 2>/dev/null | sort) | head -n1)

@@ -27,7 +27,7 @@ cat > "$ws/tlania-distro/docs/baseline/licenses.md" <<'EOF'
 | b | `GPL-2.0-only` | `tlania-b` · `GPL-2.0-only` | |
 EOF
 
-# tlania-a: GPL-3.0-or-later with one vendored MIT file
+# tlania-a: GPL-3.0-or-later con un archivo MIT incorporado de terceros
 a="$ws/tlania-a"
 mkdir -p "$a/debian" "$a/js" "$a/lib"
 echo 'x' > "$a/js/lib.min.js"
@@ -70,7 +70,7 @@ cat > "$a/THIRD_PARTY.md" <<'EOF'
 | Helper | not stated | NOASSERTION (header only points to a URL) | `lib/helper.php` |
 EOF
 
-# tlania-b: GPL-2.0-only, nothing vendored
+# tlania-b: GPL-2.0-only, sin nada de terceros incorporado
 b="$ws/tlania-b"
 mkdir -p "$b/debian" "$b/src"
 echo 'x' > "$b/src/main.php"

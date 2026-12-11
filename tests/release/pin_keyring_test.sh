@@ -211,7 +211,7 @@ b0=$(head -c 1 "$W/evil.bin" | od -An -tu1 | tr -d ' ')
 r=$(skel); cat "$W/evilsub.bin" >> "$r/usr/share/keyrings/tlania-archive-keyring.pgp"; bld "$r" kr-sub
 refused1 "keyring: foreign key spliced in as an unbound subkey packet" "$W/kr-sub.deb"
 
-# --repo-url: DNS-label host, no dot segments
+# --repo-url: host como etiqueta DNS, sin segmentos de puntos
 refused "--repo-url host only dots" "$W/good.deb" --repo-url 'https://...'
 refused "--repo-url host '-'" "$W/good.deb" --repo-url 'https://-'
 refused "--repo-url empty label" "$W/good.deb" --repo-url 'https://a..example/debian'
@@ -219,14 +219,14 @@ refused "--repo-url label ending in '-'" "$W/good.deb" --repo-url 'https://a-.ex
 refused "--repo-url with a '..' segment" "$W/good.deb" --repo-url 'https://a.example/../x'
 refused "--repo-url with a '.' segment" "$W/good.deb" --repo-url 'https://a.example/./x'
 
-# --script must not be a symlink
+# --script no debe ser un enlace simbólico
 fresh >/dev/null; ln -sf "$W/ni.sh" "$W/link.sh"; before=$(sha256sum "$W/ni.sh" | cut -d' ' -f1)
 out=$(bash "$F" "$W/good.deb" --script "$W/link.sh" 2>&1); rc=$?
 [ "$rc" = 1 ] && grep -q '^pin-keyring: ' <<<"$out" && [ -L "$W/link.sh" ] && [ "$(sha256sum "$W/ni.sh" | cut -d' ' -f1)" = "$before" ] &&
     ok "--script symlink: exit 1, says why, link and target untouched" || bad "--script symlink: exit $rc, link=$([ -L "$W/link.sh" ] && echo yes || echo no): $out"
 
-# TOCTOU: the package is swapped (atomic rename) between a good and an evil one while pinning;
-# only the bytes that were validated may be hashed, so the evil sum is never pinned
+# TOCTOU: el paquete se intercambia (renombrado atómico) entre uno bueno y uno malicioso mientras se fija;
+# solo los bytes que se validaron pueden calcularse en el hash, de modo que la suma del malicioso nunca se fija
 r=$(skel); mkdir -p "$r/etc/apt/trusted.gpg.d"; cp "$W/evil.bin" "$r/etc/apt/trusted.gpg.d/evil.gpg"; bld "$r" race-evil
 evil_sha=$(sha256sum "$W/race-evil.deb" | cut -d' ' -f1); cp "$W/good.deb" "$W/race.deb"
 ( while :; do cp "$W/race-evil.deb" "$W/race.tmp" && mv -f "$W/race.tmp" "$W/race.deb"; cp "$W/good.deb" "$W/race.tmp" && mv -f "$W/race.tmp" "$W/race.deb"; done ) &
@@ -237,7 +237,7 @@ done
 kill "$racer" 2>/dev/null; wait "$racer" 2>/dev/null
 [ "$hits" = 0 ] && ok "TOCTOU: a swapped package is never pinned (30 runs)" || bad "TOCTOU: the evil package's sum was pinned in $hits/30 runs"
 
-# a script whose pins are missing or duplicated is not rewritten
+# un script cuyos pines faltan o están duplicados no se reescribe
 fresh >/dev/null
 sed -i '/^KEYRING_SHA256=/d' "$W/ni.sh"; before=$(sha256sum "$W/ni.sh" | cut -d' ' -f1)
 out=$(bash "$F" "$W/good.deb" --script "$W/ni.sh" 2>&1); rc=$?

@@ -49,7 +49,7 @@ hash=$(openssl passwd -6 -stdin < "$run/root.pw")
 
 if [ "$nocfg" = 0 ]; then
 cat > "$run/media/tlania-answers.cfg" <<EOF
-# test-only answers medium (T17.5): unattended offline install of a throwaway guest
+# Respuestas solo para pruebas: instalación desatendida y sin red de un invitado desechable
 d-i debian-installer/locale string es_MX.UTF-8
 d-i debian-installer/language string es
 d-i debian-installer/country string MX
@@ -90,7 +90,7 @@ fi
   printf 'TLANIA_ADMIN_PASSWORD=%s\n' "$(cat "$run/admin.pw")"; } > "$run/media/firstboot.answers"
 cat > "$run/media/late.sh" <<EOF
 #!/bin/sh
-# test-only late.sh (T17.5): root key of the run, end marker on ttyS0
+# late.sh solo para pruebas: deja la llave de root de la corrida y la marca de fin en ttyS0
 mkdir -p /root/.ssh && chmod 700 /root/.ssh
 echo '$(cat "$run/id_ed25519.pub")' > /root/.ssh/authorized_keys
 chmod 600 /root/.ssh/authorized_keys

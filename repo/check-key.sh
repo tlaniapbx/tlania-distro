@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # check-key.sh: compuerta que ejecuta el workflow de release tras importar la llave de firma y antes de
 # firmar cualquier cosa.
-#   check-key.sh <subkey-fingerprint> [min-days]      (GNUPGHOME = the throwaway signing home)
+#   check-key.sh <huella-de-subclave> [días-mínimos]      (GNUPGHOME = el directorio desechable de firma)
 # Falla cuando:
 #   - la llave secreta primaria está presente (debe ser un stub, "sec#": solo la subllave va a CI);
 #   - no hay ninguna subllave secreta de firma con exactamente esa huella;

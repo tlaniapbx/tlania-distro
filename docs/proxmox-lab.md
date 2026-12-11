@@ -70,13 +70,12 @@ el RPM actual de `tlania-asterisk` está compilado **sin** dahdi (`chan_dahdi`);
   recetas (dimensionamiento de referencia: 2 vCPU / 4 GB / 20 GB, q35, bios|uefi|uefi-sb).
 - Recetas (crear VM/CT, subir ISO, snapshot, reversión, ejecución en el invitado, consulta de tareas asíncronas):
   `~/github/proxmox/docs/automation-recipes.md`.
-- Arranque de sesión + salvaguardas: leer primero `~/github/proxmox/CLAUDE.md`;
-  arranque en `integration-claude-code.md` del mismo repositorio proxmox (`source <home>/pve.env`,
-  `pve_api_check`).
+- Arranque de sesión + salvaguardas: leer primero las reglas del espacio de trabajo proxmox (`~/github/proxmox/`)
+  y su guía de arranque (`source <home>/pve.env`, `pve_api_check`).
 - Trampa de la consulta de tareas asíncronas: pasar el **UPID en bruto** en la URL de tasks (no codificarlo con porcentajes);
   véase el ejemplo de consulta en `api-access.md` del mismo repositorio proxmox.
 
-## Reglas duras (las hace cumplir el CLAUDE.md del espacio de trabajo proxmox)
+## Reglas duras (las hacen cumplir las reglas del espacio de trabajo proxmox)
 
 1. Solo los VMID de prueba `200–249`; nunca tocar las VM `100–109` ni los CT `9000–9001`.
 2. Intocables: la PBX de producción `<production-pbx>` y la pasarela `<gateway>`. La antigua VM de referencia está

@@ -1,7 +1,7 @@
 # lab/ — Laboratorio Proxmox de Tlania y scripts de QEMU local
 
 Herramientas de desarrollo que controlan el laboratorio de pruebas Proxmox (`<lab-host>`,
-reglas en `docs/proxmox-lab.md` y `~/github/proxmox/CLAUDE.md`) y los invitados
+reglas en `docs/proxmox-lab.md` y en las del espacio de trabajo `~/github/proxmox/`) y los invitados
 QEMU locales que se usan como segundo entorno. Lea esos archivos de reglas antes de usar nada de
 este directorio. Los scripts usan `bash -euo pipefail` y comparten `lib.sh`.
 

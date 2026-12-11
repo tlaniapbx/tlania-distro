@@ -121,8 +121,6 @@ La redacción de la cabecera es la evidencia primaria (la regla de licencias del
 estos casos no se resuelven con NOTICE ni README.
 - `tlania-firstboot/tlania-admin-passwords:13-14` dice "(GPL) Version 2", sin "or later"; le
   corresponde `debian/copyright:12` (`Files: *`, GPL-3.0-or-later).
-- `tlania-system/setup/usr/sbin/tlania_migration.sh:6` y `tlania_migration_fpbx.sh:6` dicen GPL 2 or
-  later; les corresponde `debian/copyright:13-17` (GPL-2.0-only y GPL-3.0-or-later).
 - tlaniaPBX: 16 archivos dicen GPL 2 sin "or later" bajo `debian/copyright:17` (GPL-2.0-or-later y
   GPL-3.0-or-later), por ejemplo `accountcodepreserve/functions.inc.php:5`,
   `digium_phones/classes/digium_phones.php:12`, `digium_phones/classes/digium_phones_firmware.php:12`;

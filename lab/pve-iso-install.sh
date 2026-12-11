@@ -193,7 +193,7 @@ stamp network-up
 (umask 077 && printf '%s\n' "$ip" > "$run/ipv4")
 chmod 600 "$run/ipv4"
 
-sshc=(ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new
+sshc=(ssh -i "$run/id_ed25519" -o IdentitiesOnly=yes -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new
       -o ConnectTimeout=10 -o BatchMode=yes "root@$ip")
 waited=0
 until "${sshc[@]}" true </dev/null >/dev/null 2>&1; do
@@ -233,7 +233,7 @@ if [ -n "$stages$snapname" ]; then
         summary_set stages "stages $stages skipped ($why)"
     elif [ -n "$stages" ]; then
         port=$((28000 + vmid))
-        ssh -i "$run/id_ed25519" -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new \
+        ssh -i "$run/id_ed25519" -o IdentitiesOnly=yes -o UserKnownHostsFile="$run/known_hosts" -o StrictHostKeyChecking=accept-new \
             -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
             -N -L "127.0.0.1:$port:127.0.0.1:22" "root@$ip" < /dev/null > /dev/null 2>&1 &
         tunnel=$!
