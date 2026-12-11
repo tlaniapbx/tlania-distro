@@ -40,7 +40,7 @@ d-i partman-auto/method string lvm
 d-i partman-auto-lvm/guided_size string max
 d-i partman-auto/choose_recipe select atomic
 tasksel tasksel/first multiselect standard, ssh-server
-d-i pkgsel/include string tlania tlania-dahdi
+d-i pkgsel/include string tlania tlania-dahdi tlaniapbx-module-ttsprompts tlania-piper tlania-piper-voices-es-mx
 d-i pkgsel/upgrade select safe-upgrade
 popularity-contest popularity-contest/participate boolean false
 d-i apt-setup/use_mirror boolean false
@@ -106,15 +106,23 @@ if check_preseed "$W/twoupgrade.cfg" >/dev/null; then bad "check_preseed fails w
 if out=$(check_preseed "$P"); then ok "$(basename "$P"): required keys present, forbidden keys absent"
 else bad "$(basename "$P"): required/forbidden keys"; echo "$out"; fi
 
-# DAHDI en el medio (alpha.3+dahdi): iso/packages/dahdi.list es la lista única de lo que la instalación
-# agrega al producto; el preseed pide a pkgsel exactamente el producto más esa lista, y la
-# cierre de la compilación la resuelve
-dl=$d/iso/packages/dahdi.list
-if [ -f "$dl" ] && [ -f "$dl.license" ]; then ok "iso/packages/dahdi.list exists with its license sidecar"; else bad "iso/packages/dahdi.list (and .license) missing"; fi
-want="tlania $(sed -e 's/#.*//' "$dl" 2>/dev/null | tr -s ' \n' ' ' | sed -e 's/^ //' -e 's/ $//')"
+# Lo que la instalación agrega al producto: iso/packages/dahdi.list (DAHDI en el medio, alpha.3+dahdi) y
+# iso/packages/voice.list (mensajes de voz sintetizada con Piper, sin red). El preseed pide a pkgsel
+# exactamente el producto más esas listas, en ese orden, y el cierre de la compilación las resuelve.
+want=tlania
+for n in dahdi voice; do
+    dl=$d/iso/packages/$n.list
+    if [ -f "$dl" ] && [ -f "$dl.license" ]; then ok "iso/packages/$n.list exists with its license sidecar"; else bad "iso/packages/$n.list (and .license) missing"; fi
+    want="$want $(sed -e 's/#.*//' "$dl" 2>/dev/null | tr -s ' \n' ' ' | sed -e 's/^ //' -e 's/ $//')"
+    if grep -q "packages/$n.list" "$d/iso/build-iso.sh"; then ok "build-iso.sh resolves iso/packages/$n.list in the closure"; else bad "build-iso.sh does not read $n.list"; fi
+done
+want=${want% }
 got=$(sed -n 's/^d-i pkgsel\/include string //p' "$P")
-if [ "$got" = "$want" ]; then ok "pkgsel/include is the product plus dahdi.list ($got)"; else bad "pkgsel/include '$got' differs from '$want'"; fi
-if grep -q 'dahdi.list' "$d/iso/build-iso.sh"; then ok "build-iso.sh resolves iso/packages/dahdi.list in the closure"; else bad "build-iso.sh does not read dahdi.list"; fi
+if [ "$got" = "$want" ]; then ok "pkgsel/include is the product plus dahdi.list and voice.list ($got)"; else bad "pkgsel/include '$got' differs from '$want'"; fi
+# el módulo de voz se instala con su motor y sus voces: una instalación sin red no puede traerlos después
+for n in tlaniapbx-module-ttsprompts tlania-piper tlania-piper-voices-es-mx; do
+    if [[ " $got " == *" $n "* ]]; then ok "pkgsel/include installs $n"; else bad "pkgsel/include does not install $n"; fi
+done
 
 # --- 2. sintaxis de debconf
 for f in "$P" "$d/iso/preseed/stage2.cfg" "$d/iso/preseed/debconf-product.cfg"; do

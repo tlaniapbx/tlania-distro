@@ -67,7 +67,8 @@
 #          de la ISO tomado de ese archivo firmado; netinst-packages.tsv a partir de sus índices Packages binarios;
 #          huella del llavero de Tlania; paquetes de Tlania recopilados.
 #  closure apt (sin privilegios, sistema vacío) resuelve required + important + standard + tasksel
-#          ssh-server + iso/packages/installer-extras.list + --install, con recomendados como d-i;
+#          ssh-server + iso/packages/installer-extras.list + --install + iso/packages/{dahdi,voice}.list,
+#          con recomendados como d-i;
 #          el sha256 de cada archivo se verifica contra el índice firmado; packages.tsv (6 columnas,
 #          iso/sbom.sh); cualquier origen distinto de debian, debian-security, tlania aborta la compilación.
 #  pool    dos publicaciones aptly: Tlania (suite tlania-13-testing, Origin Tlania, todos los
@@ -296,8 +297,8 @@ do_closure() {
     # El producto se resuelve por separado: en una sola ejecución de apt con el conjunto base no puede reemplazar un
     # paquete base con el que entra en conflicto (chrony Conflicts time-daemon = systemd-timesyncd del
     # conjunto standard), mientras que pkgsel lo instala sobre la base ya instalada, donde apt sí puede.
-    # shellcheck disable=SC2046,SC2086 # listas de palabras a propósito: los nombres de --install y un nombre por línea de dahdi.list
-    resolve_set "$r" "$W/closure.uris" $install $(list_names "$here/packages/dahdi.list")
+    # shellcheck disable=SC2046,SC2086 # listas de palabras a propósito: los nombres de --install y un nombre por línea de dahdi.list y voice.list
+    resolve_set "$r" "$W/closure.uris" $install $(list_names "$here/packages/dahdi.list" "$here/packages/voice.list")
     while read -r alt; do
         # shellcheck disable=SC2086
         resolve_set "$r" "$W/closure.uris" $base "$alt"

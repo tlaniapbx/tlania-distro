@@ -41,6 +41,7 @@ todo árbol de trabajo.
 | `iso/packages/installer-extras.list` | paquetes que d-i agrega por sí mismo además del sistema base, tasksel y `tlania` (kernel, cadena del cargador de arranque, LVM, locales, agentes de invitado, microcódigo); se resuelven dentro del cierre |
 | `iso/packages/installer-alternatives.list` | paquetes que entran en conflicto con `installer-extras.list` (por ejemplo `grub-pc`); cada uno se resuelve por separado con el sistema base |
 | `iso/packages/dahdi.list` | lo que la instalación agrega al producto para DAHDI (`tlania-dahdi`): el `pkgsel/include` del preseed es `tlania` más estos nombres, y la construcción los resuelve dentro del cierre para que nada se descargue durante la instalación |
+| `iso/packages/voice.list` | lo que la instalación agrega al producto para los mensajes de voz sintetizada: el módulo `tlaniapbx-module-ttsprompts`, el motor `tlania-piper` y las voces `tlania-piper-voices-es-mx`. El `pkgsel/include` es `tlania`, `dahdi.list` y estos nombres; el cierre trae sus dependencias de Debian (`python3-onnxruntime`, `python3-numpy` y sus recomendados), así que el módulo funciona sin red. El módulo heredado de texto a voz sigue fuera (`iso/lists/excluded-tlania.list`) |
 | `iso/lists/component-names.conf` | nombres del contrato del primer arranque (archivo de respuestas y sus llaves, marcadores, tabla del firewall, archivos del producto); es el único lugar del que las pruebas los leen |
 | `iso/lists/excluded-tlania.list` | paquetes de Tlania que el repositorio APT publica pero la ISO no lleva en su pool (hoy `tlania-extras`, el paquete de transición que retira Meet, EXT-001); `drop_excluded` de `iso/lib/iso-build.sh` los quita al reunir los paquetes |
 | `iso/preseed/preseed.cfg` | el preseed, empaquetado como `/preseed.cfg` en el initrd adicional `/tlania/preseed.gz` |
@@ -234,7 +235,7 @@ de publicación.
 2. **Resolución.** Cada paquete de prioridad required, important y standard, más `tasksel`,
    `tasksel-data`, `task-ssh-server` y `iso/packages/installer-extras.list`, con las
    recomendaciones tal como las instala d-i. `--install` más los nombres de
-   `iso/packages/dahdi.list` se resuelven por separado sobre ese conjunto (como los instala pkgsel
+   `iso/packages/dahdi.list` y `iso/packages/voice.list` se resuelven por separado sobre ese conjunto (como los instala pkgsel
    sobre la base instalada); cada línea de `installer-alternatives.list` se resuelve solo con el
    conjunto base.
 3. **Descarga y verificación.** Cada archivo se descarga y se compara con el sha256 del índice

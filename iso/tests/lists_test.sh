@@ -7,7 +7,7 @@
 # lists_test.sh: las listas y nombres de paquetes del instalador.
 #   bash iso/tests/lists_test.sh
 # 1. todo nombre en iso/packages/*.list existe en trixie (main o non-free-firmware, amd64), excepto los
-#    paquetes de Tlania nombrados en tlania_own (tlania-dahdi),
+#    paquetes de Tlania nombrados en tlania_own (tlania-dahdi y los tres de voice.list),
 #    verificado con apt-cache en un árbol apt sin privilegios (necesita red hacia deb.debian.org;
 #    TLANIA_TEST_OFFLINE=1 omite esta parte y lo indica);
 # 2. ningún nombre de componente (previo al renombrado) en los scripts del instalador: iso/ y netinstall/, excepto
@@ -37,9 +37,10 @@ else
     printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie\nComponents: main non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' \
         > "$r/etc/apt/sources.list.d/debian.sources"
     if APT_CONFIG=$r/apt.conf apt-get -qq update > "$W/update.log" 2>&1; then
-        # los nombres que Tlania publica por sí misma (paquetes binarios de la fuente tlania-release) no están
+        # los nombres que Tlania publica por sí misma (tlania-dahdi de la fuente tlania-release; el módulo de voz,
+        # tlania-piper y sus voces de la fuente tlaniapbx) no están
         # en Debian: se listan aquí uno por uno, de modo que un nombre de Debian mal escrito siga fallando
-        tlania_own=" tlania-dahdi "
+        tlania_own=" tlania-dahdi tlaniapbx-module-ttsprompts tlania-piper tlania-piper-voices-es-mx "
         for n in $names; do
             if [[ $tlania_own == *" $n "* ]]; then
                 ok "Tlania package, not looked up in trixie: $n"
