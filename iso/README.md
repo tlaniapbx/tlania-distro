@@ -69,8 +69,8 @@ DOCKER="sudo docker" iso/build-iso.sh \
 
 Etapas: `input` (netinst y claves) → `closure` (apt resuelve required + important + standard,
 tasksel `ssh-server`, `iso/packages/installer-extras.list`, `installer-alternatives.list`,
-`--install` y los nombres de `iso/packages/dahdi.list` (lo que la instalación agrega para
-DAHDI), con recomendados como d-i; cada `.deb` se compara con el sha256 del índice
+`--install` y los nombres de `iso/packages/dahdi.list` y `iso/packages/voice.list` (lo que la
+instalación agrega para DAHDI y para los mensajes de voz sintetizada con Piper), con recomendados como d-i; cada `.deb` se compara con el sha256 del índice
 firmado; cualquier origen distinto de `debian`, `debian-security` o `tlania` detiene la
 construcción) → `pool` (dos publicaciones aptly, firma SHA-512 de `InRelease` y `Release.gpg`) →
 `iso` (remaster y `iso/tests/iso_layout_test.sh` como compuerta). `--work` (por omisión

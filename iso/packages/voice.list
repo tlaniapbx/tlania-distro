@@ -1,0 +1,11 @@
+# Mensajes de voz sintetizada en el medio. Lo que la instalación agrega al producto (preseed pkgsel/include =
+# "tlania" + dahdi.list + estos nombres); iso/build-iso.sh los resuelve en el cierre, con recomendados como d-i,
+# de modo que una instalación sin red queda con el módulo funcionando. Los tres binarios salen de la fuente
+# tlaniapbx: el módulo tlaniapbx-module-ttsprompts (GPL-3.0-or-later; depende de sox y tlaniapbx), el motor
+# tlania-piper (Piper TTS, GPL-3.0-or-later; depende de python3-onnxruntime y python3-numpy de Debian, que
+# el cierre trae) y las voces de México tlania-piper-voices-es-mx. Se nombran los tres aunque el módulo solo
+# recomiende el motor y las voces: así no dependen de la configuración de recomendados. El módulo heredado de
+# texto a voz sigue fuera de la ISO (iso/lists/excluded-tlania.list).
+tlaniapbx-module-ttsprompts
+tlania-piper
+tlania-piper-voices-es-mx
