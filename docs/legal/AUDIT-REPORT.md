@@ -479,3 +479,26 @@ Otras alteraciones del renombrado dentro de bloques de comentarios con aviso no 
 - «Dynamic Route Module for IssabelPBX» en dynroute.
 
 Esas líneas no son el texto de la concesión. Se registran aquí para una decisión posterior.
+
+### 14.1 Extensión de D4 a los archivos con solo una línea de copyright (2026-12-11)
+
+Pregunta al propietario, literal: «¿La extendemos a los archivos heredados cuyo único aviso es "Copyright Issabel Foundation" sin licencia? Aplicaría cuando existen en el origen de issabelPBX y su `module.xml` y su `LICENSE` dicen GPLv3». Respuesta, literal: «si extiende D4». Registro en `LICENSE-POLICY.md`, sección 6.1, fila «D4 (extensión)».
+
+Criterio, que se comprueba archivo por archivo:
+
+1. el archivo es heredado: su ruta existe en el mismo módulo de issabelPBX `0f77edaa` (árbol idéntico al de `d9622c51` en tlaniaPBX);
+2. su único aviso en el origen es una o varias líneas de copyright, sin licencia ni mención de la GPL en todo el archivo;
+3. el `<license>` del `module.xml` del módulo dice GPLv3 (`GPLv3+`) y su `LICENSE` es la GPL versión 3, ambos idénticos a los del origen.
+
+Si se cumple todo, el archivo es `GPL-3.0-or-later`; el aviso original no se toca y los titulares del origen se copian tal cual en `SPDX-FileCopyrightText`. No cubre: los archivos sin ningún aviso de `framework` (`components.class.php`, `views/header.php`, `views/menu.php`), que siguen excluidos de D4; los módulos cuya licencia no es GPLv3.
+
+| Archivo de tlaniaPBX | Aviso del origen | `module.xml` / `LICENSE` | Resultado |
+|---|---|---|---|
+| `daynight/page.daynight.php` | «Copyright 2022 Issabel Foundation» | `GPLv3+` / GPL v3, idénticos | Pasa de `LicenseRef-Tlania-Unresolved` (tlaniaPBX#128) a `GPL-3.0-or-later`; se retira su anotación en `REUSE.toml` |
+| `vmblast/page.vmblast.php` | «Copyright 2022 Issabel Foundation» | `GPLv3+` / GPL v3, idénticos | Igual que el anterior |
+| `core/page.trunks.php` | 4 líneas: Greg MacLellan 2004, Coalescent Systems 2004, Schmooze 2006-2014, Nicolas Gudino 2020 | `GPLv3+` / GPL v3, idénticos | Ya declaraba `GPL-3.0-or-later` (tlaniaPBX#35); ahora lo respalda esta extensión. Sin cambios |
+| `recordings/page.recordings.php` | 2 líneas: Issabel Foundation 2023, Coalescent Systems 2004 | `GPLv3+` / GPL v3, idénticos | Ya declaraba `GPL-3.0-or-later`; ahora lo respalda esta extensión. Sin cambios |
+| `queues/page.queues.php` | 2 líneas: Coalescent Systems 2004, Issabel Foundation 2022 | `GPLv2+` / GPL v2, idénticos | Fuera de la extensión (el módulo no es GPLv3). Conserva `GPL-2.0-or-later` |
+| `dahdiconfig/page.dahdi.php` | ninguno | `GPLv3+` / GPL v3, idénticos | Fuera de la extensión: no tiene aviso, así que lo cubre D4 tal cual. Conserva `GPL-3.0-or-later` |
+
+La compuerta `tests/license_decisions_test.sh` de tlaniaPBX comprueba los cuatro archivos cubiertos: licencia `GPL-3.0-or-later`, ninguna anotación de `REUSE.toml` con el marcador que los nombre y el aviso original presente.
