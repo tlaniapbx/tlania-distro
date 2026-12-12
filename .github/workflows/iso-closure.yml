@@ -1,0 +1,101 @@
+# Cierre de la ISO en CI: las etapas input y closure de la construcción de la ISO (.github/ci/iso-closure.sh),
+# sin llaves y sin producir ISO. Verifica el netinst de Debian y la firma de su SHA512SUMS con la llave
+# fijada de los CD de Debian, y resuelve el cierre de dependencias del producto contra el snapshot fijado
+# (TLANIA_DEBIAN_SNAPSHOT de iso/lib/iso-build.sh) y el árbol APT publicado de Tlania, verificado con la
+# llave fijada. Sin secreto, sin permiso de escritura, sin etiquetas ni publicación:
+# tests/release/iso_closure_ci_test.sh lo mantiene así.
+# El netinst (~800 MB) y los .deb del cierre (~670 MB) se guardan en la caché de Actions; cada ejecución los
+# vuelve a verificar contra la firma de SHA512SUMS y el sha256 de los índices firmados.
+name: iso-closure
+
+on:
+  workflow_dispatch:
+  schedule:
+    # lunes 06:17 UTC: el árbol publicado de Tlania cambia con cada versión
+    - cron: '17 6 * * 1'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'iso/**'
+      - '.github/workflows/iso-closure.yml'
+      - '.github/ci/iso-closure.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iso-closure-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  closure:
+    runs-on: ubuntu-latest
+    container:
+      # mismo digest que distro.yml, release.yml y docker/deb-build/Dockerfile (debian 13.7 amd64)
+      image: debian:13@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6
+    # la primera descarga del cierre desde snapshot.debian.org puede tardar más de una hora
+    timeout-minutes: 180
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Tools
+        run: |
+          apt-get -qq update
+          apt-get -y -qq install --no-install-recommends ca-certificates git
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: tlania-distro
+          persist-credentials: false
+      - name: Build tools
+        run: bash tlania-distro/.github/ci/iso-closure.sh tools
+      - name: Netinst version and Debian snapshot
+        id: pins
+        run: bash tlania-distro/.github/ci/iso-closure.sh info >> "$GITHUB_OUTPUT"
+      - name: Restore the netinst
+        id: netinst-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: netinst
+          key: debian-${{ steps.pins.outputs.netinst }}-amd64-netinst
+      - name: Restore the closure downloads
+        id: debs-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: work/debs
+          key: iso-closure-debs-${{ steps.pins.outputs.snapshot }}-${{ hashFiles('tlania-distro/iso/packages/**', 'tlania-distro/iso/lists/**') }}
+          restore-keys: |
+            iso-closure-debs-${{ steps.pins.outputs.snapshot }}-
+      - name: Download the netinst
+        run: bash tlania-distro/.github/ci/iso-closure.sh netinst netinst
+      - name: Stage input (netinst signature and checksum, Tlania packages)
+        id: input
+        run: bash tlania-distro/.github/ci/iso-closure.sh input "$PWD/netinst" "$PWD/work" "$PWD/out"
+      - name: Save the verified netinst
+        if: ${{ always() && steps.input.outcome == 'success' && steps.netinst-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: netinst
+          key: debian-${{ steps.pins.outputs.netinst }}-amd64-netinst
+      - name: Stage closure (dependency closure against the pinned snapshot)
+        id: closure
+        run: bash tlania-distro/.github/ci/iso-closure.sh closure "$PWD/netinst" "$PWD/work" "$PWD/out"
+      # cada archivo se vuelve a comparar con el sha256 del índice firmado antes de usarlo; se guarda solo
+      # un cierre completo, para que la clave exacta nunca quede con una descarga a medias
+      - name: Save the closure downloads
+        if: ${{ always() && steps.closure.outcome == 'success' && steps.debs-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: work/debs
+          key: iso-closure-debs-${{ steps.pins.outputs.snapshot }}-${{ hashFiles('tlania-distro/iso/packages/**', 'tlania-distro/iso/lists/**') }}
+      - name: Closure report
+        if: ${{ always() && steps.input.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: iso-closure
+          path: |
+            out/build.log
+            work/packages.tsv
+            work/netinst-packages.tsv
+            work/closure.uris
+          retention-days: 7
+          if-no-files-found: ignore

@@ -382,6 +382,41 @@ bash netinstall/tests/preconditions_test.sh
 | `iso/tests/lists_test.sh` | los nombres de `iso/packages/*.list` existen en trixie (red), ningún nombre de componente anterior al cambio de nombre en los scripts del instalador, una sola copia de las respuestas de debconf |
 | `iso/tests/product_version_test.sh` | nombre del archivo ISO y etiqueta predeterminada a partir de la versión de `tlania-release` |
 | `iso/tests/sbom_test.sh` | salida de `iso/sbom.sh` y de `iso/sources-list.sh` |
+| `tests/release/iso_closure_ci_test.sh` | `.github/workflows/iso-closure.yml` y `.github/ci/iso-closure.sh`: sin secretos ni token, permisos de solo lectura, sin modo de laboratorio ni opciones de snapshot de desarrollo, disparadores (manual, semanal, `pull_request` limitado a `iso/**`), solo las etapas `input` y `closure` con el snapshot fijado y sin `--keys`, nada que etiquete o publique, acciones fijadas por SHA |
+
+### Comprobación del cierre en CI (`iso-closure.yml`)
+
+`.github/workflows/iso-closure.yml` ejecuta en GitHub Actions las etapas `input` y `closure` de
+`iso/build-iso.sh` (por medio de `.github/ci/iso-closure.sh`), sin llaves y sin producir ISO:
+
+- verifica el `debian-13.8.0-amd64-netinst.iso` oficial con la firma de `SHA512SUMS` (llave fijada
+  de los CD de Debian) y su sha512;
+- toma los paquetes de Tlania del árbol APT publicado (`https://tlaniapbx.github.io/tlania-repo/debian`,
+  suite `tlania-13-testing`), cuya llave debe ser la fijada y cuyo `InRelease` verifica apt;
+- resuelve el cierre de dependencias contra `TLANIA_DEBIAN_SNAPSHOT` de `iso/lib/iso-build.sh` y
+  compara cada archivo descargado con el sha256 del índice firmado.
+
+Se ejecuta a mano (`workflow_dispatch`), cada lunes a las 06:17 UTC y en cada `pull_request` hacia
+`main` que cambie `iso/**` o los dos archivos de la comprobación. No lee secretos, tiene
+`permissions: contents: read` y no etiqueta, publica ni empuja nada; deja como artefacto
+`iso-closure` (7 días) `build.log`, `packages.tsv`, `netinst-packages.tsv` y `closure.uris`.
+
+El netinst (~800 MB) y los `.deb` del cierre (~670 MB) se guardan en la caché de Actions (claves por
+versión del netinst y por snapshot más el contenido de `iso/packages/` e `iso/lists/`); cada ejecución
+los vuelve a verificar, de modo que la caché solo ahorra descargas. Con la caché llena tarda unos
+minutos; la primera descarga del cierre desde snapshot.debian.org puede pasar de una hora (límite del
+job: 180 minutos). Al cambiar `TLANIA_DEBIAN_SNAPSHOT` a otra versión puntual de Debian, cambie
+también `netinst_version` en `.github/ci/iso-closure.sh`.
+
+Prueba el árbol publicado, no la rama `main` de cada componente: es la entrada de una ISO de
+publicación, está firmado y se descarga sin credenciales. Los artefactos de CI de los otros
+repositorios (lo que usa el job `collect` de `release.yml`) se descargan por la API de GitHub con un
+token, y esta comprobación no usa ninguno, ni siquiera el del job. En local, el mismo script en un contenedor `debian:13`:
+
+```sh
+sudo docker run --rm -v "$PWD:/w:ro" -v /ruta/netinst:/n -v /ruta/trabajo:/t -w /w debian:13 \
+    sh -c 'bash .github/ci/iso-closure.sh tools && bash .github/ci/iso-closure.sh closure /n /t/work /t/out'
+```
 
 ### Matriz de instalación (QEMU/KVM)
 
