@@ -17,7 +17,7 @@ todo árbol de trabajo.
   preseed y la segunda etapa del preseed), `LICENSE`, `NOTICE`, `SOURCES.md`, `packages.tsv` y
   `netinst-packages.tsv`. Se reemplazan: `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y
   `md5sum.txt`. Etiqueta de volumen: `TLANIA-<VERSIÓN>-AMD64`, derivada de la versión de
-  `tlania-release` (`0.1.0~beta1` → `TLANIA-0-1-0-BETA-1-AMD64`). La instalación no necesita red.
+  `tlania-release` (`0.1.0~beta2` → `TLANIA-0-1-0-BETA-2-AMD64`). La instalación no necesita red.
 - **Instalación** (`iso/preseed/`, `iso/late/`): debian-installer se ejecuta sin modificaciones. La
   ruta predeterminada es atendida (es_MX / latam / America/Mexico_City preseleccionados; se
   preguntan nombre de host, contraseñas, disco y cada confirmación de particionado). Un medio de

@@ -26,9 +26,9 @@ el metapaquete `tlania` ya no depende de él.
 
 Se reemplazan solo `boot/grub/grub.cfg`, `isolinux/isolinux.cfg` y `md5sum.txt`. Los menús se
 generan desde las plantillas de `iso/preseed/boot/` (marcador `@PRODUCT_TITLE@`) con el título
-«Tlania PBX <versión>» (`0.1.0~beta1` → «Install Tlania PBX 0.1.0 beta.1»). La etiqueta de volumen
-también sale de la versión de `tlania-release`: `TLANIA-<VERSIÓN>-AMD64` (`0.1.0~beta1` →
-`TLANIA-0-1-0-BETA-1-AMD64`, a lo más 32 caracteres); la ISO de laboratorio usa `TLANIA-LAB-ONLY-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
+«Tlania PBX <versión>» (`0.1.0~beta2` → «Install Tlania PBX 0.1.0 beta.2»). La etiqueta de volumen
+también sale de la versión de `tlania-release`: `TLANIA-<VERSIÓN>-AMD64` (`0.1.0~beta2` →
+`TLANIA-0-1-0-BETA-2-AMD64`, a lo más 32 caracteres); la ISO de laboratorio usa `TLANIA-LAB-ONLY-AMD64`. Los repositorios viajan como tar porque `apt-cdrom` de d-i
 recorre todo el medio y falla con árboles `dists/` firmados.
 
 Salida en `--out`: `tlania-<versión>-amd64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` (firma
