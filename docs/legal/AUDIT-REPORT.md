@@ -490,7 +490,7 @@ Criterio, que se comprueba archivo por archivo:
 2. su único aviso en el origen es una o varias líneas de copyright, sin licencia ni mención de la GPL en todo el archivo;
 3. el `<license>` del `module.xml` del módulo dice GPLv3 (`GPLv3+`) y su `LICENSE` es la GPL versión 3, ambos idénticos a los del origen.
 
-Si se cumple todo, el archivo es `GPL-3.0-or-later`; el aviso original no se toca y los titulares del origen se copian tal cual en `SPDX-FileCopyrightText`. No cubre: los archivos sin ningún aviso de `framework` (`components.class.php`, `views/header.php`, `views/menu.php`), que siguen excluidos de D4; los módulos cuya licencia no es GPLv3.
+Si se cumple todo, el archivo es `GPL-3.0-or-later`; el aviso original no se toca y los titulares del origen se copian tal cual en `SPDX-FileCopyrightText`. No cubre: los archivos sin ningún aviso de `framework`, que siguen excluidos de D4 (salvo los tres de la segunda extensión, abajo); los módulos cuya licencia no es GPLv3.
 
 | Archivo de tlaniaPBX | Aviso del origen | `module.xml` / `LICENSE` | Resultado |
 |---|---|---|---|
@@ -502,3 +502,13 @@ Si se cumple todo, el archivo es `GPL-3.0-or-later`; el aviso original no se toc
 | `dahdiconfig/page.dahdi.php` | ninguno | `GPLv3+` / GPL v3, idénticos | Fuera de la extensión: no tiene aviso, así que lo cubre D4 tal cual. Conserva `GPL-3.0-or-later` |
 
 La compuerta `tests/license_decisions_test.sh` de tlaniaPBX comprueba los cuatro archivos cubiertos: licencia `GPL-3.0-or-later`, ninguna anotación de `REUSE.toml` con el marcador que los nombre y el aviso original presente.
+
+Segunda extensión, también del 2026-12-11. Pregunta al propietario, literal: «¿Los marco como "sin resolver", como dicta la política actual, o extiende D4 también a esos tres archivos para dejarlos en GPL-3.0-or-later?», sobre `framework/amp_conf/htdocs/admin/libraries/components.class.php`, `framework/amp_conf/htdocs/admin/views/header.php` y `framework/amp_conf/htdocs/admin/views/menu.php`. Respuesta, literal: «si extiende D4 tambien a framework».
+
+| Archivo de tlaniaPBX | Aviso del origen | `module.xml` / `LICENSE` | Resultado |
+|---|---|---|---|
+| `framework/amp_conf/htdocs/admin/libraries/components.class.php` | ninguno | `GPLv3+` / GPL v3, idénticos | `GPL-3.0-or-later`; su bloque de Tlania ya lo declaraba desde tlaniaPBX#35. Sin cambios en el archivo |
+| `framework/amp_conf/htdocs/admin/views/header.php` | ninguno | `GPLv3+` / GPL v3, idénticos | Igual que el anterior |
+| `framework/amp_conf/htdocs/admin/views/menu.php` | ninguno | `GPLv3+` / GPL v3, idénticos | Igual que el anterior |
+
+La extensión se limita a esos tres archivos: el resto de los archivos sin aviso de `framework` sigue excluido de D4 salvo nueva decisión. `tests/license_decisions_test.sh` de tlaniaPBX comprueba que los tres son `GPL-3.0-or-later` y que ninguna anotación de `REUSE.toml` con el marcador los nombra.
