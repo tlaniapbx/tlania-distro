@@ -288,7 +288,7 @@ lab_marker_text() {
     cat <<EOF
 TLANIA LAB ONLY - NOT FOR DISTRIBUTION
 
-This ISO was built by iso/build-iso.sh --lab-key for a from-zero lab run (T19.1b). Its package
+This ISO was built by iso/build-iso.sh --lab-key for a from-zero lab run. Its package
 pools and SHA256SUMS are signed with a throwaway lab-only key, not with the Tlania archive key,
 and the keyring on the disc is that lab key:
   lab key:         $1
@@ -595,7 +595,7 @@ netinst_list() {
     mapfile -t idx < <(netinst_indexes "$dir")
     [ "${#idx[@]}" -gt 0 ] || die "no binary Packages index in /dists of $iso"
     {
-        echo "# netinst-packages.tsv: the binary packages of the netinst this ISO is made from (FX-91),"
+        echo "# netinst-packages.tsv: the binary packages of the netinst this ISO is made from,"
         echo "# one row per package of its Packages indexes, tab-separated: name, version, architecture"
         echo "# netinst: $(basename "$iso") sha512 $sha"
         packages_rows "${idx[@]}"
