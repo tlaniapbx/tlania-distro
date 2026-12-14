@@ -11,7 +11,7 @@
 # en ejecución y alcanzable por SSH con la llave del laboratorio (lab-guests.env). El
 # script instala la cadena de herramientas de empaquetado de Debian (el mismo conjunto que
 # docker/deb-build/Dockerfile), las herramientas de repositorio/ISO, php8.4-cli y las
-# dependencias de compilación de Asterisk de docs/debian/research-2026-11-21.md con apt
+# dependencias de compilación de Asterisk con apt
 # desde los espejos de Debian. No se copia nada de la máquina que ejecuta el
 # script (el laboratorio reconstruye desde cero). Idempotente: una segunda ejecución
 # no instala nada nuevo e imprime de nuevo las versiones de las herramientas.
@@ -35,7 +35,7 @@ set -euo pipefail
 usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # Cadena de herramientas: refleja docker/deb-build/Dockerfile más las
-# Build-Depends de Asterisk marcadas [V] en docs/debian/research-2026-11-21.md.
+# Build-Depends de Asterisk marcadas como verificadas.
 TOOLCHAIN=(
     build-essential debhelper devscripts dh-php fakeroot dpkg-dev equivs
     lintian piuparts aptly xorriso debootstrap git gnupg ca-certificates curl

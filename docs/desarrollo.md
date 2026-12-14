@@ -125,11 +125,11 @@ La ISO se firma con la subclave del proyecto (`--keys`), que solo tienen los man
 | Repositorio APT: suites, firma, estructura y flujo `release.yml` (`repo/collect.sh`, `repo/publish.sh`) | [release/repository.md](release/repository.md) |
 | Canal de actualizaciones y comportamiento de `apt` en un sistema instalado | [release/updates.md](release/updates.md) |
 | Clave de firma y su rotación | [release/key-rotation.md](release/key-rotation.md) |
-| Notas de la versión | [release/notes-0.1.0-alpha.md](release/notes-0.1.0-alpha.md) |
+| Notas de la versión | [release/notes-0.1.0-beta.2.md](release/notes-0.1.0-beta.2.md) |
 
 Versiones: el producto usa [Versionado Semántico](https://semver.org/lang/es/) con etapas
-(`0.1.0-alpha.3`, etiqueta git `v0.1.0-alpha.3`); en los paquetes la etapa lleva la tilde de Debian
-(`0.1.0~alpha3`) para que la versión estable se instale como actualización. Cada paquete
+(`0.1.0-beta.2`, etiqueta git `v0.1.0-beta.2`); en los paquetes la etapa lleva la tilde de Debian
+(`0.1.0~beta2`) para que la versión estable se instale como actualización. Cada paquete
 `tlania-*` lleva su propia numeración en `debian/changelog`.
 
 ## Empaquetado

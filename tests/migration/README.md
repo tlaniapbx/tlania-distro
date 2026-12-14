@@ -20,7 +20,7 @@ las contraseñas llegan solo por el entorno. Los datos de prueba de los autotest
 | `probe.sh` | origen y destino, como root | hechos para R1-R18 (recuentos, inicio de sesión en la GUI, nft, TLS, unidades) |
 | `assert_import.sh` | máquina de control | R1-R18 a partir de `expected.env` y del directorio de resultados |
 | `t06_to_export.sh` | máquina de control, usuario normal | camino 2 de la fuente (a): respaldos de la VM de referencia → exportación de formato 1 |
-| `gui_restore.sh` | máquina de control | camino 1 de la fuente (a): el tar de backupengine de la VM de referencia se sube y se restaura con el módulo de respaldos de la GUI en un Tlania nuevo (`gui_restore_target.sh`) y se comprueba contra `docs/baseline/vm-2026-11/` |
+| `gui_restore.sh` | máquina de control | camino 1 de la fuente (a): el tar de backupengine de la VM de referencia se sube y se restaura con el módulo de respaldos de la GUI en un Tlania nuevo (`gui_restore_target.sh`) y se comprueba contra la captura del sistema de referencia |
 | `gui_restore_target.sh` | destino, como root | subida (`uploadbk`), restauración (`process=Process`, sondeo de `restore_status`) y aserciones: upload, restore, A1 5 bases, A2 `tlaniapbx_settings` 240 (241 = límite L7), A3 sin `issabelpbx_*`, A4/A5 filas de `menu.db`/`acl.db` iguales a las del respaldo (cada id ausente nombrado), R7, R8, R16 |
 | `vm_pin.sh` | destino, como root | R11: `*97` con el PIN del origen reproduce un mensaje importado |
 | `stubs/tlania-import` | destino | sustituto de `tlania-import` con la interfaz de abajo; no cambia nada |

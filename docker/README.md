@@ -20,7 +20,6 @@ sudo docker build --target clean -t tlania/base:deb13-clean base-deb13
 ```
 
 Paquetes de `deb-build:13`, uso detallado y paquete de prueba `hello`: [deb-build/README.md](deb-build/README.md).
-Medición completa y salidas observadas: [ENV-docker](../docs/debian/spikes/ENV-docker.md).
 
 ## Pila de pruebas sobre los `.deb`
 

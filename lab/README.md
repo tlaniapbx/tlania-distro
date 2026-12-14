@@ -1,7 +1,7 @@
 # lab/ — Laboratorio Proxmox de Tlania y scripts de QEMU local
 
 Herramientas de desarrollo que controlan el laboratorio de pruebas Proxmox (`<lab-host>`,
-reglas en `docs/proxmox-lab.md` y en las del espacio de trabajo `~/github/proxmox/`) y los invitados
+reglas en las del espacio de trabajo `~/github/proxmox/`) y los invitados
 QEMU locales que se usan como segundo entorno. Lea esos archivos de reglas antes de usar nada de
 este directorio. Los scripts usan `bash -euo pipefail` y comparten `lib.sh`.
 
@@ -145,7 +145,7 @@ construcción de Tlania: Debian 13 mínimo instalado con `pve-create-vm.sh`, sna
     lab/bootstrap-builder.sh 220 --force-owned
 
 El bootstrap instala la cadena de herramientas de empaquetado (el conjunto de paquetes de
-`docker/deb-build` más los `Build-Depends` de Asterisk de `docs/debian/research-2026-11-21.md`)
+`docker/deb-build` más los `Build-Depends` de Asterisk)
 con apt, solo desde los mirrors de Debian: no se copia nada desde la máquina de desarrollo. Es
 idempotente; volver a ejecutarlo no instala nada nuevo. Después de cualquier experimento de
 construcción, restaurar el estado original con `rollback clean` + `start`.
@@ -163,8 +163,8 @@ La afirmación de hardware (la ISO se instala y el sistema funciona en CPUs x86-
 x86-64-v2) se prueba en local con la imagen oficial genericcloud de Debian 13: `v1` =
 `-cpu qemu64`, `v2` = `-cpu Nehalem`. Todo se guarda en `<home>/d13/qemu-spike/` (nunca
 dentro de un repositorio). El script usa `-accel tcg` por defecto: con KVM el modelo de CPU solo
-enmascara CPUID y el host sigue ejecutando instrucciones v2 (control medido en
-`docs/debian/spikes/S-AST.md`); `TLANIA_QEMU_ACCEL=kvm` arranca más rápido, pero no prueba el nivel
+enmascara CPUID y el host sigue ejecutando instrucciones v2 (control medido
+en una prueba previa); `TLANIA_QEMU_ACCEL=kvm` arranca más rápido, pero no prueba el nivel
 de CPU.
 
     lab/qemu-deb13.sh download        # image + SHA512SUMS (checksum over HTTPS; no detached

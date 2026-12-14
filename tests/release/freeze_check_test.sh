@@ -5,8 +5,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015,SC2016  # ok/bad return 0; Markdown backticks in fixtures, not command substitution
 # freeze_check_test.sh: tools/freeze-check.sh (verificación de congelamiento) contra
-# repositorios bare locales desechables usados como remotos; sin red. También analiza la tabla real de digests
-# de docs/release/u7-go-public.md con --list (sin ls-remote).
+# repositorios bare locales desechables usados como remotos; sin red. También analiza una tabla de digests
+# con --list (sin ls-remote).
 #   bash tests/release/freeze_check_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)
@@ -31,7 +31,7 @@ for r in tlania-aa tlania-bb; do
     git -C "$W/src-$r" push -q "$W/remotes/$r.git" main debian13 v1
 done
 dig() { git ls-remote "file://$W/remotes/$1.git" | sort | sha256sum | cut -c1-12; }
-table() { # table FILE DIGEST-AA DIGEST-BB: el formato de tabla de u7-go-public.md
+table() { # table FILE DIGEST-AA DIGEST-BB: el formato de la tabla de digests
     { echo '| # | Repository | Ref set | Refs | `main` | Digest | Audit findings in its refs |'
       echo '|---|---|---|---|---|---|---|'
       echo "| 1 | tlania-aa | C | 3 | 0123456789 | $2 | D1 |"
@@ -70,10 +70,15 @@ bash "$F" --base "file://$W/remotes" "$W/empty.md" >/dev/null 2>&1; rc=$?
 bash "$F" >/dev/null 2>&1; rc=$?
 [ $rc -eq 2 ] && ok "no table: exit 2" || bad "usage: rc=$rc"
 
-out=$(bash "$F" --list "$d/docs/release/u7-go-public.md" 2>&1); rc=$?
+{ echo '| # | Repository | Ref set | Refs | `main` | Digest | Audit findings in its refs |'
+  echo '|---|---|---|---|---|---|---|'
+  for i in $(seq 1 22); do echo "| $i | tlania-r$i | C | 3 | 0123456789 | $(printf '%012x' "$i") | D1 |"; done
+  echo "| 23 | tlania-distro | C | 3 | 0123456789 | 0123456789ab | D1 |"
+  echo '| | **Total** | | **69** | | | |'; } > "$W/full.md"
+out=$(bash "$F" --list "$W/full.md" 2>&1); rc=$?
 n=$(grep -c '^tlania[A-Za-z0-9_-]* [0-9a-f]\{12\}$' <<<"$out")
 [ $rc -eq 0 ] && [ "$n" = 23 ] && grep -qx 'tlania-distro [0-9a-f]\{12\}' <<<"$out" \
-    && ok "--list parses the 23 rows of u7-go-public.md" || bad "list: rc=$rc n=$n $out"
+    && ok "--list parses the 23 rows of a digest table" || bad "list: rc=$rc n=$n $out"
 
 echo "freeze_check: pass=$pass fail=$failed"
 [ $failed -eq 0 ]

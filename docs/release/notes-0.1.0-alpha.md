@@ -379,8 +379,7 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 - **Purgar Tlania:** `apt-get purge` conserva a propósito las bases de datos, las contraseñas, el
   certificado y los datos de Asterisk y del correo; la lista y cómo borrarlos está en el manual.
 
-Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md); lista de trabajo
-de esta versión, con la fuente de cada punto: [`known-limits-0.1.0-alpha.3.md`](known-limits-0.1.0-alpha.3.md).
+Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md).
 
 ## Descarga y verificación
 
@@ -422,58 +421,6 @@ Tlania está basada en Issabel 5 (y antes en Elastix y FreePBX 2.x). Tlania es d
 Evert Daniel Romero Garrido. La voz de Tania fue generada con ElevenLabs a partir de una voz propia
 del proyecto; los textos adaptan los mensajes originales de Asterisk (CC BY-SA 3.0). Licencias,
 marcas y oferta de código fuente: [`LEGAL.md`](../../LEGAL.md).
-
-## Fuentes
-
-| Dato | Fuente |
-|---|---|
-| Esquema `0.1.0~alphaN` / `0.1.0-alpha.N`, organización `tlaniapbx`, voz de Tania (más de 1,900 mensajes, formatos), créditos | `README.md` (secciones "La voz de Tania", "Versiones", "Repositorios del proyecto", "Créditos") |
-| Canal `tlania-13-testing`, `tlania.sources`, actualización con `apt` | [`14-actualizaciones.md`](../manual/14-actualizaciones.md) |
-| URL del repositorio APT | `docs/release/repository.md` ("URL base") |
-| Asterisk 24 LTS, pjproject 2.17 | `tlania-asterisk/sources/tlania-asterisk.sha256`; `tlania-asterisk/debian/changelog` |
-| PHP 8.4 (`php8.4-fpm`) | [`docs/manual/README.md`](../manual/README.md) ("Convenciones") |
-| MariaDB 11.8 | `docs/debian/README.md` (spike S-DB) |
-| Límites, comportamientos de Asterisk tras una actualización, corte de `install_amp`, formatos de la voz, purga, sin probar, validación de esta versión | [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
-| Tabla de versiones (recuentos por origen, versiones de los paquetes, netinst y snapshot de Debian, salidas del sistema instalado), versión del producto, etiqueta, nombre y SHA-256 de la ISO | `tools/release/version-table.py --fill` sobre el `packages.tsv` y la ISO publicados (`--run` con las salidas de un sistema instalado desde ella); la versión del producto es la del paquete `tlania-release`; `tests/release/version_table_test.sh` |
-| Pool `tlania` de php-fpm como `asterisk`, socket `/run/php/tlania-fpm.sock` | `tlania-framework/additionals/etc/php/8.4/fpm/pool.d/tlania.conf` |
-| NetworkManager | `tlania-system/debian/control` (Depends `network-manager`); `tlania-system/setup/paloSantoNetwork.class.php` (`nmcli`); `iso/lib/guest-checks.sh` (servicio activo); `docs/debian/README.md` (investigación sobre NetworkManager) |
-| CPU `qemu64`, `Nehalem` y anfitrión con BIOS, UEFI y UEFI con Secure Boot | registro de pruebas de la matriz de la ISO en QEMU local; [`01-requisitos.md`](../manual/01-requisitos.md) |
-| Arranque UEFI con `Device Error`; sin red, `<equipo>.localdomain` en lugar de `myhostname = <equipo>.UNKNOWN` | registro de correcciones: el arranque UEFI con `Device Error` sigue abierto; el nombre `<equipo>.localdomain` sin red está corregido (`iso/late/in-target.sh`, `iso/tests/preseed_test.sh`) |
-| Zona horaria y estado del firewall en la migración | `docs/migration/known-limits.md` L8, L12 |
-| Sesión de 24 minutos sin actividad | registro de desarrollo; `docs/release/known-limits-0.1.0-alpha.3.md` K12 |
-| `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` de `root`, `tlaniapbx` 2.12.0.36, salvo `system.conf` | registro de correcciones; `tlaniaPBX/debian/changelog` (2.12.0.35, 2.12.0.36, 2.12.0.37) |
-| La página DAHDI escribe los archivos de `root` con `tlania-helper dahdiconfig` (`tlaniapbx` 2.12.0.37, `tlania-system` 5.0.0.39), que valida cada valor; aviso si rechaza; `dahdi_cfg` por el asistente (`tlaniapbx` 2.12.0.41, `tlania-system` 5.0.0.42); módulos, comentarios y repetidos (`tlania-system` 5.0.0.40, 5.0.0.41; `tlaniapbx` 2.12.0.38, 2.12.0.39); opciones de modprobe no válidas omitidas con aviso (2.12.0.38); avisos en español (2.12.0.42) | registro de correcciones y de desarrollo; `tlaniaPBX/debian/changelog` (2.12.0.37 a 2.12.0.42); `tlania-system/debian/changelog` (5.0.0.39 a 5.0.0.42); `docs/release/known-limits-0.1.0-alpha.3.md` K25 |
-| Filtro antispam: pruebas de red apagadas (`dns_available no`, `skip_rbl_checks 1`), puntuación local activa, cómo encenderlas, menor detección (`tlania-email-admin` 5.0.0.32) | registro de correcciones y de desarrollo; `tlania-email_admin/debian/changelog` (5.0.0.32); [`11-correo.md`](../manual/11-correo.md#filtro-antispam-spamassassin); `docs/release/known-limits-0.1.0-alpha.3.md` K27 |
-| `apt-listchanges` sin red (`no_network=true`), registros de cambios locales al actualizar (`tlania-release` 0.1.0~alpha3) | registro de correcciones y de desarrollo; `tlania-release/debian/changelog` (0.1.0~alpha3) |
-| Menús de los teléfonos en el idioma del sistema, inglés de respaldo (`tlania-endpointconfig2` 5.0.0.23, 5.0.0.24) | `tlania-endpointconfig2/debian/changelog` (5.0.0.23, 5.0.0.24); `tlania-endpointconfig2/tests/web_phonesrv_lang_test.php` |
-| SQL de módulos que da permisos a `asteriskuser` en cola hasta que existe la cuenta; antes `tlania-pbx` (meetme) se deshacía y `tlania-control-panel` quedaba pendiente (`tlania-framework` 5.0.0.49) | registro de desarrollo; `tlania-framework/debian/changelog` (5.0.0.49) |
-| Páginas traducidas al español y versiones de cada paquete; quedan textos en inglés | `tlania-framework/debian/changelog` (5.0.0.50); `tlania-system/debian/changelog` (5.0.0.43); `tlania-pbx/debian/changelog` (5.0.0.24); `tlaniaPBX/debian/changelog` (2.12.0.43 a 2.12.0.46); `tlania-email_admin/debian/changelog` (5.0.0.31); `tlania-security/debian/changelog` (5.0.0.25); `tlania-agenda/debian/changelog` (5.0.0.16); `tlania-endpointconfig2/debian/changelog` (5.0.0.23); registro de desarrollo (cobertura del español del 84 % al 87 %) |
-| Primer arranque: reintentos sin límite (solo `install_amp` tras 3 intentos), firewall sin activar y archivo de respuestas en el disco mientras fallen las contraseñas; a medias con `tlania-firstboot` 5.0.0.16 o anterior, `sudo change-passwords`; la rc2 lleva 5.0.0.19 | `docs/release/known-limits-0.1.0-alpha.3.md` K28, K29; registro de correcciones; `tlania-firstboot/debian/changelog` (5.0.0.15 a 5.0.0.19); `lab/rc-commits.tsv` (a43b0f7) |
-| Validación sobre la rc2 (desde cero dos veces, instalación BIOS y UEFI con dos pasadas, sin red, salida de red, actualización con `apt`, migración, reinicios, respaldo y restauración, filas de CPU); instalación atendida sin ejecutar en la rc2 | registro de desarrollo; `docs/installer/results.md` («rc rows (T19.6)»); `docs/baseline/deb13/egress-lab-rc2.md`; `docs/baseline/deb13/battery-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` K2, K8, P12, P13 |
-| Prueba de 24 horas de la rc2 con el generador en el mismo sistema; resultado | registro de desarrollo; `docs/release/known-limits-0.1.0-alpha.3.md` K30, P3 |
-| Validación pendiente por la integración continua detenida (snapshot de prueba, conclusión de CI, comparación de reproducibilidad) | registro de desarrollo; `docs/release/known-limits-0.1.0-alpha.3.md` P11 |
-| DAHDI experimental: tarjeta TDM410 detectada y configurada, sin llamada a la red telefónica pública; núcleo excluido de las actualizaciones automáticas | `docs/release/known-limits-0.1.0-alpha.3.md` K1, K6, K25 |
-| Webmail: `zipdownload`, `php8.4-zip`, `tlania-email-admin` 5.0.0.30 | registro de correcciones; `tlania-email_admin/debian/changelog` (5.0.0.30) |
-| Webmail: `/var/log/tlania-webmail` (5.0.0.28), `/var/lib/tlania-webmail/temp` (5.0.0.29) | registro de correcciones; `tlania-email_admin/setup/usr/lib/tlania-email/tlania-webmail-config` (líneas 20-32, 80-82) |
-| Rollback solo con `table inet tlania` (`tlania-framework` 5.0.0.47); se niega con la tabla guardada ausente o vacía (5.0.0.48) | registro de correcciones; `tlania-framework/debian/changelog` (5.0.0.47, 5.0.0.48); `docs/release/known-limits-0.1.0-alpha.3.md` K11 |
-| Restaurar el correo: admin de Cyrus con la contraseña del destino (`tlania-system` 5.0.0.38); se conserva la contraseña de la GUI del destino; `--keep-admin-password` | registro de correcciones y de desarrollo; `tlania-framework/additionals/usr/bin/tlania-import`; `docs/release/known-limits-0.1.0-alpha.3.md` K10 |
-| Prosody arranca sin `/etc/resolv.conf` y resuelve con los servidores raíz hasta reiniciarse (`tlania-prosody-auth` 1.0.12); solo consultas de servidor a servidor | registro de correcciones y de desarrollo; `tlania-prosody-auth/debian/changelog` (1.0.12); `docs/release/known-limits-0.1.0-alpha.3.md` K26 |
-| Historial reescrito en los 23 repositorios; los commits firmados de origen conservan su SHA | registro de desarrollo |
-| Pruebas en el laboratorio, en paralelo con QEMU, con la fila en un procesador físico x86-64-v2 (redacción final al publicar, desde `docs/installer/results.md`) | registro de desarrollo (esta decisión sustituye a la de pruebas en una sola máquina); `docs/release/known-limits-0.1.0-alpha.3.md` K2, K4 |
-| Ensayos generales en el laboratorio con la ISO solo para el laboratorio (no son resultado de la versión): respaldo y restauración, migración, reinicios, instalación UEFI con la CPU del anfitrión, instalación sin red | registro de desarrollo (respaldo y restauración: comprobaciones 9/0, batería verde; migración: importación 11/11, comparación 0 FAIL, páginas 84/0; reinicios: 3 reinicios y 1 corte, 28/0; VM 204 UEFI/anfitrión 44/0 y páginas 84/0; VM 203 sin red) |
-| Ensayo de salida de red: 0 consultas a `issabel.*`, dos nombres de terceros corregidos; repetido con la rc2 sin consultas a terceros | registro de desarrollo (`lab/pve-egress.sh`, VM 204); registro de correcciones; `docs/baseline/deb13/egress-lab-rc2.md`; `docs/release/known-limits-0.1.0-alpha.3.md` P10 |
-| Qué se probó en QEMU: matriz de la ISO, netinstall, baterías, migración, respaldo y restauración, reinicios, funcionamiento continuo con llamadas | registro de desarrollo; `docs/installer/README.md` (matriz QEMU del netinstall) |
-| Paquetes `tlania-asterisk-sounds-core-es`/`-extra-es` en `tlania-sounds-es-mx`; `defaultlanguage = es` | `tlania-asterisk/debian/changelog` (24.0.0-7); `tlania-asterisk/tests/deb_metadata_test.sh` |
-| Migración: `tlania-export`, `tlania-import`, `--dry-run`, `--passphrase-file`, `--status`, `--rollback`, qué se migra | [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md) |
-| Firewall nftables, fail2ban, portknock | [`09-firewall-fail2ban-portknock.md`](../manual/09-firewall-fail2ban-portknock.md) |
-| AppArmor sin perfiles propios | [`10-apparmor.md`](../manual/10-apparmor.md); [`15-limites-conocidos.md`](../manual/15-limites-conocidos.md) |
-| Tabla de nombres, cookie, AGI, contexto, agenda | `rename/map.tsv` (líneas 36-87) |
-| SOAP, MODULE_REPO, registro, hardware, RBL, NAT, noticias, emisor TOTP | registro de desarrollo (eliminación de endpoints externos) |
-| Temas sin Neon, Vazirmatn, GSAP, jQuery UI, jsVectorMap, pie "Código fuente / Source code" | `docs/baseline/licenses.md`; registro de desarrollo (reemplazo de temas y bibliotecas) |
-| `chan_sip` | [`12-troncales.md`](../manual/12-troncales.md#equivalencias-chan_sip--pjsip) |
-| Clave de firma | `docs/release/key-rotation.md` |
-| `packages.tsv`, `SOURCES.md`, `SHA256SUMS`, `SHA256SUMS.asc` | `iso/build-iso.sh`; [`02-descarga-y-verificacion.md`](../manual/02-descarga-y-verificacion.md) |
-| Prueba de 24 horas de la rc2: llamadas, unidades, AppArmor, PHP, nftables, memoria | `soak.tsv` y `result.txt` del directorio de evidencia `<home>/d13/runs/rc2/t19.7/soak-20261129T170119Z-3879363` (fuera del repositorio) |
 
 ## Marcadores pendientes
 

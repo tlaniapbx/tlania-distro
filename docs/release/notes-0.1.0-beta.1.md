@@ -27,9 +27,9 @@ proyecto Debian.
 |---|---|
 | Mensajes de voz | Módulo nuevo de mensajes de texto a voz: genera el audio al guardar con el motor local Piper (voces de México) o, si el administrador lo activa, con ElevenLabs en la nube. Viene instalado de fábrica |
 | Línea analógica | Una tarjeta DAHDI con puertos FXO (probada con una Digium TDM410) queda configurada de fábrica: llamadas salientes y entrantes reales por la línea, sin pasos manuales |
-| Correcciones | Diez tandas de correcciones del recorrido completo de la interfaz web: buzón de voz, registros de llamadas, respaldo y restauración, permisos, SMTP remoto, reportes, clases de servicio, textos en español y vista en teléfonos móviles |
+| Correcciones | Diez series de correcciones del recorrido completo de la interfaz web: buzón de voz, registros de llamadas, respaldo y restauración, permisos, SMTP remoto, reportes, clases de servicio, textos en español y vista en teléfonos móviles |
 | Pruebas | Pasada final de regresión sobre una instalación nueva: 29 pruebas, 26 funcionan, 3 con nota, 0 fallas (ver [Cómo se probó](#cómo-se-probó)) |
-| Tlania Meet | Ya no se incluye (EXT-001): abría sus salas en servidores públicos de terceros |
+| Tlania Meet | Ya no se incluye: abría sus salas en servidores públicos de terceros |
 | Actualización | Desde una alfa con `sudo apt update && sudo apt full-upgrade` (sin probar en una máquina real); lea [Notas para actualizar](#notas-para-actualizar) |
 
 ## Versiones
@@ -75,11 +75,11 @@ Una instalación nueva con una tarjeta DAHDI de puertos FXO queda lista para usa
 
 | Tema | Detalle |
 |---|---|
-| Contexto de las líneas | Los canales nacen en `from-analog`, así que el DID por canal funciona y la llamada entrante llega a su destino (DAHDI-03) |
-| Cancelación de eco | `chan_dahdi.conf` de fábrica con `echocancel=yes` (128 taps); al arrancar se aplican los valores de `/etc/fxotune.conf` si existen, sin ejecutar la calibración; esto último sin probar con un archivo real (DAHDI-04) |
-| Troncales | La primera troncal ya no queda atada a la ruta de fábrica `9_outside`; la troncal DAHDI nueva usa el grupo `g0` (DAHDI-05, DAHDI-07) |
-| Servicio | `dahdi-service` usa la unidad real `tlania-dahdi.service` (DAHDI-02) |
-| Interfaz | Textos en español en la configuración DAHDI; «Hardware digital» solo aparece si hay tramos digitales (DAHDI-06, DAHDI-08, DAHDI-09) |
+| Contexto de las líneas | Los canales nacen en `from-analog`, así que el DID por canal funciona y la llamada entrante llega a su destino |
+| Cancelación de eco | `chan_dahdi.conf` de fábrica con `echocancel=yes` (128 taps); al arrancar se aplican los valores de `/etc/fxotune.conf` si existen, sin ejecutar la calibración; esto último sin probar con un archivo real |
+| Troncales | La primera troncal ya no queda atada a la ruta de fábrica `9_outside`; la troncal DAHDI nueva usa el grupo `g0` |
+| Servicio | `dahdi-service` usa la unidad real `tlania-dahdi.service` |
+| Interfaz | Textos en español en la configuración DAHDI; «Hardware digital» solo aparece si hay tramos digitales |
 
 Comprobado con una Digium Wildcard TDM410 (cuatro puertos FXO) en una máquina virtual del
 laboratorio, instalada desde cero con la ISO, sin arreglos manuales: una llamada saliente real por
@@ -124,7 +124,7 @@ Todo en máquinas virtuales del laboratorio, con ISO de laboratorio compiladas d
 
 | Prueba | Resultado |
 |---|---|
-| Pasada final de regresión (A7G) sobre una instalación nueva de la ISO alpha.7 build g, con teléfonos de software (baresip) por extensión y la interfaz web a 1440, 1366 y 390 px | 29 pruebas: 26 funcionan, 3 con nota, 0 fallas, 0 sin probar. Los 7 elementos nuevos desde la pasada anterior funcionan. Incluye llamadas internas, buzón, grupos, grabación, clases de servicio, SMTP remoto con un relay de prueba, permisos, caché de plantillas, respaldo, restauración y reinicio, y las 82 páginas sin errores antes y después del reinicio |
+| Pasada final de regresión sobre una instalación nueva de la ISO de laboratorio, con teléfonos de software (baresip) por extensión y la interfaz web a 1440, 1366 y 390 px | 29 pruebas: 26 funcionan, 3 con nota, 0 fallas, 0 sin probar. Los 7 elementos nuevos desde la pasada anterior funcionan. Incluye llamadas internas, buzón, grupos, grabación, clases de servicio, SMTP remoto con un relay de prueba, permisos, caché de plantillas, respaldo, restauración y reinicio, y las 82 páginas sin errores antes y después del reinicio |
 | Módulo de voz de fábrica, instalación sin red | Piper sintetiza con las dos voces sin conexión; con red, un mensaje guardado aparece en Grabaciones del sistema y se oye en una llamada |
 | Módulo de voz con ElevenLabs (clave real, otra máquina) | La prueba de conexión lista las voces; una voz del catálogo guarda y se oye en una llamada; la clave nunca aparece en la página; migración desde el módulo antiguo y «Deshacer» dejan las tablas como estaban |
 | Línea analógica con tarjeta TDM410 | Instalación nueva con la configuración DAHDI de fábrica; una llamada saliente real y tres entrantes reales por la línea (ver [Novedades](#línea-analógica-dahdi-con-puertos-fxo-de-fábrica)) |
@@ -132,7 +132,7 @@ Todo en máquinas virtuales del laboratorio, con ISO de laboratorio compiladas d
 | Llamada a la red pública por una troncal IAX2 | Una llamada saliente contestada, registrada en el CDR |
 
 La ISO de la beta se compila después de estas notas desde `main`, con los mismos componentes que la
-alpha.7 build g más las correcciones que se fusionen antes de etiquetar. Su prueba de humo
+alpha.7 más las correcciones que se fusionen antes de etiquetar. Su prueba de humo
 (procedimiento `0.1.0-beta.1.md`, paso 10) se registra en
 [Marcadores pendientes](#marcadores-pendientes).
 
@@ -150,8 +150,8 @@ Sin probar:
 
 - **Línea analógica.** La configuración DAHDI nueva solo se aplica a instalaciones nuevas. En una
   central ya instalada, los canales siguen en el contexto `from-pstn` después de actualizar y
-  reiniciar, porque `dahdi-channels.conf` no se regenera si ya hay tramos configurados (DAHDI-11), y la
-  primera troncal sigue atada a la ruta `9_outside` si la base ya tenía esa fila (DAHDI-05). Revise
+  reiniciar, porque `dahdi-channels.conf` no se regenera si ya hay tramos configurados, y la
+  primera troncal sigue atada a la ruta `9_outside` si la base ya tenía esa fila. Revise
   la configuración DAHDI en la interfaz web y la ruta `9_outside` antes de conectar una línea.
 - **SMTP remoto.** Si en una versión anterior habilitó y luego deshabilitó el SMTP remoto, `main.cf`
   de Postfix puede conservar `smtp_tls_CAfile` vacío y varios parámetros SASL/TLS explícitos. Revise
@@ -164,19 +164,19 @@ Sin probar:
 
 ## Límites conocidos
 
-| ID | Gravedad | Descripción |
+| Tema | Gravedad | Descripción |
 |---|---|---|
-| A7G-01 | baja/media | SMTP remoto: habilitar y luego deshabilitar no devuelve Postfix a su estado anterior (`smtp_tls_CAfile` queda vacío y aparecen parámetros explícitos). Corrección en revisión: tlania-email_admin [#29](https://github.com/tlaniapbx/tlania-email_admin/pull/29) |
-| A7G-02 | cosmética | Restaurar un respaldo deja una línea de error de cyrus-imapd en el diario: el motor de respaldos lo detiene a propósito. Sin efecto |
-| A7G-03 | baja | Calendario: un evento con recordatorio por llamada se rechaza («La conversión de texto a voz no está disponible…»): los recordatorios todavía no usan Piper |
-| A7G-05 | baja | Aviso de udev en cada arranque por la regla `60-dahdi.rules` del paquete DAHDI (`event_timeout`). Sin efecto visible |
-| A7G-06 | cosmética | El buscador «Buscar en TLANIA» muestra «Grabaciones» dos veces |
-| A7D-01 | baja | Primer arranque: tres líneas `saslpasswd2 … DB_NOTFOUND` en el diario, que escribe la biblioteca Cyrus SASL. Sin efecto |
-| A7D-04 | — | El pie del administrador de la PBX dice «Código fuente (tlaniaPBX <versión>)»: es el aviso de código fuente de la AGPL y se conserva a propósito |
-| DAHDI-01 | media | Avisos de interrupciones de la tarjeta en el arranque («Unable to service card…», «Host failed to service card interrupt…»); probablemente del paso directo PCI de la máquina virtual. Sin probar en un equipo físico |
-| DAHDI-10 | baja | Avisos `Unknown signalling -1 ignored` de `chan_dahdi` en cada recarga |
-| DAHDI-11 | media | Al actualizar, los canales DAHDI no pasan a `from-analog` (ver [Notas para actualizar](#notas-para-actualizar)) |
-| T4-05 | baja | El texto de un mensaje de buzón de voz (`msgNNNN.txt`) se crea en modo 0666: lo fija Asterisk |
+| SMTP remoto | baja/media | SMTP remoto: habilitar y luego deshabilitar no devuelve Postfix a su estado anterior (`smtp_tls_CAfile` queda vacío y aparecen parámetros explícitos). Corrección en revisión: tlania-email_admin [#29](https://github.com/tlaniapbx/tlania-email_admin/pull/29) |
+| Respaldo | cosmética | Restaurar un respaldo deja una línea de error de cyrus-imapd en el diario: el motor de respaldos lo detiene a propósito. Sin efecto |
+| Calendario | baja | Un evento con recordatorio por llamada se rechaza («La conversión de texto a voz no está disponible…»): los recordatorios todavía no usan Piper |
+| Arranque | baja | Aviso de udev en cada arranque por la regla `60-dahdi.rules` del paquete DAHDI (`event_timeout`). Sin efecto visible |
+| Buscador | cosmética | El buscador «Buscar en TLANIA» muestra «Grabaciones» dos veces |
+| Primer arranque | baja | Tres líneas `saslpasswd2 … DB_NOTFOUND` en el diario, que escribe la biblioteca Cyrus SASL. Sin efecto |
+| Pie de la PBX | — | El pie del administrador de la PBX dice «Código fuente (tlaniaPBX <versión>)»: es el aviso de código fuente de la AGPL y se conserva a propósito |
+| DAHDI | media | Avisos de interrupciones de la tarjeta en el arranque («Unable to service card…», «Host failed to service card interrupt…»); probablemente del paso directo PCI de la máquina virtual. Sin probar en un equipo físico |
+| DAHDI | baja | Avisos `Unknown signalling -1 ignored` de `chan_dahdi` en cada recarga |
+| DAHDI | media | Al actualizar, los canales DAHDI no pasan a `from-analog` (ver [Notas para actualizar](#notas-para-actualizar)) |
+| Buzón de voz | baja | El texto de un mensaje de buzón de voz (`msgNNNN.txt`) se crea en modo 0666: lo fija Asterisk |
 | Voces de Piper | — | Las dos voces es_MX no tienen una procedencia limpia documentada: `es_MX-ald-medium` no documenta el permiso del hablante y `es_MX-claude-high` no documenta sus datos de entrenamiento. Cada voz viaja con su tarjeta del modelo (MODEL_CARD) |
 | ElevenLabs | — | Servicio de terceros: el texto de cada mensaje se envía a ElevenLabs al guardar. El uso comercial y las voces clonadas exigen un plan de pago: con la cuenta usada en las pruebas, el proveedor rechazó la voz clonada con su propio mensaje |
 | Licencias | — | UL-058: parte de los archivos de los repositorios de componentes solo están cubiertos por el marcador `LicenseRef-Tlania-Unresolved` de `REUSE.toml` (riesgo R-009 de `docs/legal/LEGAL-RISKS.md`) |
@@ -187,18 +187,6 @@ Tlania está basada en Issabel 5 (y antes en Elastix y FreePBX 2.x). Tlania es d
 Evert Daniel Romero Garrido. Piper es software libre de la Open Home Foundation
 (`OHF-Voice/piper1-gpl`, GPL-3.0-or-later). Licencias, marcas y oferta de código fuente:
 [`LEGAL.md`](../../LEGAL.md).
-
-## Fuentes
-
-| Dato | Fuente |
-|---|---|
-| Módulo de voz: diseño, formatos, caché, errores, migración, motor en la nube, voces, licencias de las voces y de ElevenLabs, pruebas | registro de desarrollo del módulo de voz; tlaniaPBX #111, #112; tlania-distro #66 (`iso/packages/voice.list`) |
-| Línea analógica: fallas DAHDI-01 a DAHDI-11, correcciones, instalación nueva con la TDM410, llamadas saliente y entrantes | registro de la prueba de la línea FXO; tlania-system #51, #52; tlania-release #22; tlania-config_helpers #16; tlaniaPBX #113, #114 |
-| Correcciones por área y su comprobación en máquinas virtuales | registro del recorrido completo de la alpha.6 (tandas 1 a 10) y los PR citados en cada fila |
-| Pasada final de regresión A7G y sus hallazgos | resultado y registro de fallas de la pasada A7G (ISO alpha.7 build g) |
-| Cambios de las alpha.4 a alpha.6, `tlania-acme-client`, Tlania Meet (EXT-001) | `tlania-release/debian/changelog` (`0.1.0~alpha4` a `0.1.0~alpha7+2`) |
-| Esquema de versiones y orden de las actualizaciones | `docs/release/0.1.0-beta.1.md` («Datos de la versión»); `dpkg --compare-versions 0.1.0~alpha7+2 lt 0.1.0~beta1` |
-| UL-058 | `reports/license-audit/unresolved-licenses.csv`; `docs/legal/LEGAL-RISKS.md` (R-009) |
 
 ## Marcadores pendientes
 

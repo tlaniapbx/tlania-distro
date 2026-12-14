@@ -106,7 +106,7 @@ tlania-system tlania-security tlania-email_admin tlania-reports tlania-agenda tl
 tlania-my_extension tlania-extras tlania-storage tlania-geoip tlania-packetbl tlania-portknock
 tlania-prosody-auth tlania-control-panel tlania-acme tlania-theme tlania-asterisk tlania-sounds-es-mx tlania-release"
 # los secretos de Actions que elimina el paso 3: exactamente las 8 deploy keys hermanas de solo lectura del CI de componentes
-# (deb13.yml; docs/release/u7-go-public.md O8). Never TLANIA_REPO_DEPLOY_KEY (release.yml's deploy
+# (deb13.yml). Never TLANIA_REPO_DEPLOY_KEY (release.yml's deploy
 # escribe tlania-repo con ella) ni ningún otro secreto.
 GP_SIBLING_SECRETS='TLANIA_FRAMEWORK_DEPLOY_KEY TLANIA_EMAIL_ADMIN_DEPLOY_KEY TLANIA_CONFIG_HELPERS_DEPLOY_KEY
 TLANIA_SYSTEM_DEPLOY_KEY TLANIA_TLANIAPBX_DEPLOY_KEY TLANIA_PBX_DEPLOY_KEY TLANIA_REPORTS_DEPLOY_KEY

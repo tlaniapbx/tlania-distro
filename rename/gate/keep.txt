@@ -115,10 +115,9 @@ line ^//\x20{4}(?:This\x20program\x20is\x20part\x20of\x20IssabelPBX|IssabelPBX\x
 # The gate was written for the component repositories, where "issabel" in a shipped file is a defect. In the umbrella
 # repository these folders hold data about the old product on purpose; the packages, the ISO and the installer
 # folders stay under the gate.
-file rename/**  # the renamer, its map, its inventory of every occurrence it changed, its tests and the gate fixtures name the old product by design
-file docs/baseline/**  # captured evidence of the reference systems (VM state, ISO/VM comparison, egress rehearsals, license tables): it records what the old product looked like
+file rename/**  # the renamer, its map, its tests and the gate fixtures name the old product by design
+file docs/baseline/**  # the license table of the components: it lists upstream names
 file reports/license-audit/**  # the license audit reports and CSVs list upstream components and their old names
-file docs/research/**  # research notes on the old product and on the Debian base
 file docs/migration/**  # S9: the migration from Issabel (state inventory, path map) must name the source system
 file docs/upgrade/**  # S9: upgrade notes from the old packages name them
 file docs/legal/**  # legal notes (provenance, CI compliance) cite the upstream project
@@ -130,8 +129,7 @@ span Issabel\x20y\x20Elastix in=README.md  # S5: trademark sentence "Issabel y E
 span Issabel\x20y\x20Elastix in=SECURITY.md  # support scope table: Issabel and Elastix are not supported by Tlania
 file docs/manual/**  # S9: the migration, backup and known-limits pages name the source system
 file docs/release/**  # S9: release notes (the "before/after" table of renamed paths), audits and limits name the old names on purpose
-file docs/debian/**  # the Debian packaging guide and research notes: they state that no relation names issabel-*/elastix-* and describe the old RPM packaging
-file docs/debian13-asterisk23-proposal.md  # the decision record names the old RPM-based Issabel systems it replaces
+file docs/debian/**  # the Debian packaging guide: they state that no relation names issabel-*/elastix-* and describe the old RPM packaging
 file docs/desarrollo.md  # developer notes on the origin of the code and the old product
 file docs/el10-archive.md  # S9: describes the archived EL10 line, which was named after the old product
 file docs/lab/**  # lab notes (soak, egress rehearsal) say that no query goes to the old product hosts

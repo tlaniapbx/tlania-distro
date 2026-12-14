@@ -331,7 +331,7 @@ Siguen con el marcador 633 archivos, porque ninguna decisión los cubre:
 - Iconos derivados de Font Awesome Free (CC-BY-4.0, Fonticons, Inc.): 195 en `themes/*/images/tania/icons/` de framework y los de `docs/images/icons/` de distro. Requieren una decisión aparte (CC-BY-4.0 con atribución o redibujarlos).
 - `tlania_logo_pattern.png` de los temas de framework (4): MED-10, la marca tiene otra licencia declarada en tlania-release; falta alinearla con D-D.
 - Repositorios heredados sin concesión en el README del origen (control-panel 34, packetbl 16, geoip 1): D-A y D-C no se aplican fuera de los 14 repositorios.
-- `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquema de terceros.
+- `tests/migration/fixtures/sqlite-schema.txt` de distro: volcado de esquema de terceros.
 
 ### 13.8 Terceros incluidos (2026-12-04)
 
@@ -362,7 +362,7 @@ Siguen con el marcador, por falta de evidencia suficiente, 37 archivos de tercer
 - E-4, `setup/tftpboot/**` de endpointconfig2 (R-016, 16): firmware SIP de Cisco, tono, fondos de Fanvil y Grandstream y plantillas, sin licencia.
 - E-5, música en espera de pbx (R-014, 3): sin autor ni licencia.
 - E-6, scripts AGI de pbx (6): cinco sin aviso; `imap.agi` con «GNU Public License» sin versión.
-- E-7, `docs/baseline/vm-2026-11/sqlite-schema.txt` de distro: volcado de esquemas de los módulos.
+- E-7, `tests/migration/fixtures/sqlite-schema.txt` de distro: volcado de esquemas de los módulos.
 - E-8, `themes/*/images/flags/en.png` de framework (4, sin contraparte en languageicons) y `datatables.uk.json` de pbx y reports (2, agregados por el origen en 2024 y distintos de DataTables).
 
 Fuera de esta ronda siguen con el marcador los iconos derivados de Font Awesome, `tlania_logo_pattern.png`, los repositorios sin la concesión del README (control-panel 34, packetbl 16, geoip 1) y otros terceros sueltos: `select2.png`, `modalbox_bg.png`, las imágenes de ordenamiento de DataTables, `audioplayer.css` de AmplitudeJS, `vsftpd.conf`, `RSS.png` y `twitter-icon.png`.
@@ -412,7 +412,7 @@ Marcador antes → después (entradas de REMAINING): control-panel 34 → 1, end
 
 Siguen con el marcador:
 
-- Pendientes de decisión: E-7 (`docs/baseline/vm-2026-11/sqlite-schema.txt` de distro) y E-8 (`flags/en.png` de framework y `datatables.uk.json` de pbx y reports).
+- Pendientes de decisión: E-7 (`tests/migration/fixtures/sqlite-schema.txt` de distro) y E-8 (`flags/en.png` de framework y `datatables.uk.json` de pbx y reports).
 - Terceros fuera de esta ronda: `select2.png` (agenda), `modalbox_bg.png` (endpointconfig2), las 5 imágenes de ordenamiento de DataTables (reports), `audioplayer.css` de AmplitudeJS y `setup/etc/vsftpd.conf` (pbx), `RSS.png` y `twitter-icon.png` (system), `loading.gif` de facebox (control-panel, en otro cambio) y `aclocal.m4` (packetbl).
 - Sin concesión del origen: `README.md` de geoip (D-I) y los iconos 3D del tema tania de framework (D-G).
 
@@ -424,7 +424,7 @@ Respuestas del propietario en LICENSE-POLICY.md, sección 6 (E-7 y E-8, respuest
 
 | Decisión o grupo | Repositorio y PR | Archivos | Aplicación y evidencia | Licencia |
 |---|---|---:|---|---|
-| E-7 | tlania-distro (este cambio) | 1 | `docs/baseline/vm-2026-11/sqlite-schema.txt` (a5825a6) es la salida de `sqlite3 .schema` de las 20 bases de `/var/www/db` de la VM de referencia: solo encabezados `## /var/www/db/<base>.db` y 62 sentencias `CREATE` que SQLite ejecuta sin error, más la línea interna `CREATE TABLE sqlite_sequence(name,seq);` que solo escribe SQLite; no contiene texto copiado de terceros. Ya nada usa el marcador en distro, así que se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt` | `GPL-3.0-or-later` (2026 Tlania) |
+| E-7 | tlania-distro (este cambio) | 1 | `tests/migration/fixtures/sqlite-schema.txt` (a5825a6) es la salida de `sqlite3 .schema` de las 20 bases de `/var/www/db` de la VM de referencia: solo encabezados `## /var/www/db/<base>.db` y 62 sentencias `CREATE` que SQLite ejecuta sin error, más la línea interna `CREATE TABLE sqlite_sequence(name,seq);` que solo escribe SQLite; no contiene texto copiado de terceros. Ya nada usa el marcador en distro, así que se retira `LICENSES/LicenseRef-Tlania-Unresolved.txt` | `GPL-3.0-or-later` (2026 Tlania) |
 | E-8 | tlania-framework#40 | 4 | `themes/*/images/flags/en.png` (16x16, sin contraparte) se reemplaza, con el mismo nombre, por `flags/en.png` de https://git.drupalcode.org/project/languageicons (etiquetas 6.x-1.0 a 8.x-1.0-beta3, incluida 7.x-1.1; sha256 `57ea54a1…d332ffea`), la misma imagen que `en2.png`. languageicons no tiene `gb.png`: su bandera del Reino Unido es `en.png`. Ningún código usa las banderas por tamaño | `GPL-2.0-or-later` (colaboradores de languageicons) |
 | E-8 | tlania-pbx#25, tlania-reports#21 | 2 | `lang/datatables.uk.json` se reemplaza por `i18n/uk.json` de https://github.com/DataTables/Plugins, commit 7d5b0c7 (2023-02-03), idéntico byte a byte (sha256 `85e5aa8b…54cda179`; `License.txt` MIT, SpryMedia Limited). Es la última versión con las claves de DataTables 1.x. Los módulos lo cargan con `language.url`; DataTables 1.10.24 pasa la respuesta por `_fnLanguageCompat` y `_fnCamelToHungarian`, así que no hace falta convertirlo. Frente al archivo anterior faltan `infoPostFix` (vacía por omisión) y `select.rows`, que se mostrarán en inglés | `MIT` (SpryMedia Limited y colaboradores de DataTables/Plugins) |
 | Imágenes de ordenamiento de DataTables | tlania-reports#21 | 5 | `sort_asc`, `sort_asc_disabled`, `sort_both` y `sort_desc` son idénticas a `media/images/` de la etiqueta 1.10.21 de https://github.com/DataTables/DataTables (`license.txt` MIT, «2008-2015 SpryMedia Limited»). `sort_desc_disabled.png` era la página HTML de GitHub «DataTables/sort_desc_disabled.png at master» guardada como .png; se reemplaza por la imagen de esa etiqueta. Ningún código las referencia. reports queda sin archivos con el marcador y retira su texto de `LICENSES/` | `MIT` |

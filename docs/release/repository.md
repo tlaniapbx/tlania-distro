@@ -327,7 +327,7 @@ Texto de la oferta escrita para `LEGAL.md` (se entrega para incorporarla a `LEGA
 
 La ISO de una versión se construye siempre con `--snapshot`: sin él, `iso/build-iso.sh` toma los
 paquetes de Debian del espejo deb.debian.org en vivo y la misma entrada da otra ISO al día siguiente
-(véanse los resultados del instalador en `docs/installer/results.md`). Regla:
+(véase `docs/installer/README.md`). Regla:
 
 1. Antes de etiquetar la rc se elige la marca de tiempo (`YYYYMMDDTHHMMSSZ`, UTC) y se confirma en
    `iso/lib/iso-build.sh` como `TLANIA_DEBIAN_SNAPSHOT`, con las dos líneas `Date:` que resuelve en el

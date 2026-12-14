@@ -9,7 +9,7 @@
 #   tools/freeze-check.sh [--base URL] TABLE [REPO...]
 #   tools/freeze-check.sh --list TABLE
 #
-# TABLE es una página Markdown con la tabla de digests de docs/release/u7-go-public.md ("Repositories
+# TABLE es una página Markdown con la tabla de digests de congelamiento ("Repositories
 # and refs"): filas `| # | Repository | Ref set | Refs | main | Digest | ... |`, donde Digest son los
 # primeros 12 (o más) dígitos hex de `git ls-remote <url> | sort | sha256sum`. Para cada fila (o
 # solo los REPO nombrados) recalcula ese digest para <url> = BASE/<repository> (BASE por omisión

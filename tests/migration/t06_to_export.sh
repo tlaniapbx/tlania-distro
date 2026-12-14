@@ -14,7 +14,7 @@
 # Se ejecuta como usuario normal (tlania-export respeta TLANIA_EXPORT_ROOT y TLANIA_EXPORT_DB_SOCKET
 # solo cuando no es root). El espacio temporal (una copia de los datos y el MariaDB privado) vive en un
 # directorio mktemp -d bajo ${TMPDIR:-/var/tmp} y se elimina al final salvo con --keep-scratch.
-# Los paquetes del manifiesto provienen de docs/baseline/vm-2026-11/packages.txt (sustituto de rpm); el
+# Los paquetes del manifiesto provienen de tests/migration/fixtures/reference-packages.txt (sustituto de rpm); el
 # astdb, los spools y el correo no están en estos tres archivos: el manifiesto tiene "astdb": null y esos
 # elementos están ausentes (la ruta 1, el archivo de backupengine, los cubre).
 # Necesita mariadbd, mariadb-install-db, mariadb, mariadb-dump, sqlite3, tar, gzip, sha256sum.
@@ -24,7 +24,7 @@ LC_ALL=C; export LC_ALL
 umask 077
 here=$(cd "$(dirname "$0")/../.." && pwd)
 EXPORT_BIN=${TLANIA_EXPORT_BIN:-$(dirname "$here")/tlania-framework/additionals/usr/bin/tlania-export}
-PKGS=$here/docs/baseline/vm-2026-11/packages.txt
+PKGS=$here/tests/migration/fixtures/reference-packages.txt
 usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 die() { echo "t06_to_export: $*" >&2; exit 1; }
 t06="" out="" dry=0 keep=0

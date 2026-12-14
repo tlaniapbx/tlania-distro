@@ -3,17 +3,6 @@
  "violations": [
   "d|LICENSE",
   "d|docker/tests/browser/vendor/LICENSE-jquery-migrate.txt",
-  "d|docs/baseline/static-analysis/raw/php-lint/php83-errors.txt",
-  "d|docs/baseline/static-analysis/raw/php-lint/php85-errors.txt",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-config_helpers-84.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-config_helpers-85.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-geoip-84.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-geoip-85.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-packetbl-84.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-packetbl-85.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-portknock-84.json",
-  "d|docs/baseline/static-analysis/raw/phpcompat/tlania-portknock-85.json",
-  "d|docs/legal/LICENSE-POLICY.md",
-  "e|rename/inventory/url_external.txt"
+  "d|docs/legal/LICENSE-POLICY.md"
  ]
 }
