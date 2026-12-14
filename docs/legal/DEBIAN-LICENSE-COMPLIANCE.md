@@ -216,7 +216,7 @@ difieren de la identidad oficial del mantenedor.
 
 **F13 - Correo con error ortográfico residual fuera de `debian/`.** `taniapbx@gmail.com` permanece en
 `tlaniaPBX/tests/upgrade/deb_upgrade_test.sh:72` y en 8 archivos de `tlania-distro` (por ejemplo
-`docs/release/audit-0.1.0-alpha.3.md:19,170`, `tests/release/rewrite_history_test.sh:40`). Los
+`tests/release/rewrite_history_test.sh:40`). Los
 metadatos de autor de git en el historial también llevan el error (por ejemplo, el commit `e6da3db` de
 `tlania-framework`); el último commit usa la dirección correcta. Los cierres de changelog son correctos.
 

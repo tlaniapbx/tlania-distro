@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: 2026 Evert Daniel Romero Garrido <tlaniapbx@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # rc-evidence.sh: una línea por cada línea "Verificar" de la release candidate, leída de los
-# directorios de ejecución que dejaron las filas de la rc (entrega al verificador,
-# docs/release/verify-rc-handoff.md). Lee solo archivos locales: sin red, sin invitado, sin laboratorio.
+# directorios de ejecución que dejaron las filas de la rc (entrega al verificador).
+# Lee solo archivos locales: sin red, sin invitado, sin laboratorio.
 #
 #   tools/release/rc-evidence.sh ROOT [--tag TAG]
 #
-# ROOT es la raíz de evidencia de la rc (esquema en docs/release/verify-rc-handoff.md):
+# ROOT es la raíz de evidencia de la rc (esquema abajo):
 #   t19.1/verify.tsv, t19.1/rc-commits.tsv      T19.1   22 filas, misma etiqueta, commit de rc-commits, CI exitoso
 #   t19.1b/run-1/, t19.1b/run-2/                T19.1b  resultados de from-zero: run.status complete,
 #                                                       mismos sources.tsv y lista de paquetes,
@@ -44,8 +44,7 @@
 #   t19.7/backup-restore-<UTC>-<pid>/summary.txt        "RESILIENCE: PASS", "BACKUP-RESTORE: PASS"
 # Los directorios de ejecución pueden ser copias o enlaces simbólicos a los directorios de ejecución originales.
 # Cuentas esperadas: ROOT/expected.env puede definir PAGES, FUNCA, FUNCB (por omisión 84, 363, 459, la
-# tabla "Números esperados") y MODULES (por omisión 160, las páginas de módulos); func A es 363 tras la ampliación de esa suite (motivo en docs/release/verify-rc-handoff.md,
-# "Expected numbers"); cualquier otra diferencia necesita su motivo escrito allí. Las cuentas de etapa de battery.log
+# tabla "Números esperados") y MODULES (por omisión 160, las páginas de módulos); func A es 363 tras la ampliación de esa suite ; cualquier otra diferencia necesita su motivo escrito junto a la evidencia. Las cuentas de etapa de battery.log
 # son STAGE02=5/0 STAGE03=3/0 STAGE04=2/0 STAGE05=28/0/0 STAGE06=13/0 STAGE11=187/0/1
 # STAGE10=4/0 (PASS/FAIL[/SKIP]; SKIP se juzga solo cuando se da), también sustituibles allí.
 # ROOT/expected.env también puede definir TESTS_REF (la etiqueta rc): entonces toda ejecución que tomó suites de git

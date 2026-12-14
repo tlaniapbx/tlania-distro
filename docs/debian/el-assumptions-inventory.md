@@ -262,7 +262,7 @@ Cada capa (framework, tlaniapbx, pbxmodule, …) tiene una etapa `rpmbuild` y lu
 
 ## RPM de terceros procedentes de EPEL
 
-`iso/lists/` no nombra directamente ningún paquete de EPEL; llegan mediante Requires. Tomados de `tlania-distro/docs/baseline/vm-2026-11/closure.txt` (56 paquetes de EPEL), los que hay que comprobar en Debian:
+`iso/lists/` no nombra directamente ningún paquete de EPEL; llegan mediante Requires. Entre los 56 paquetes de EPEL de la instalación EL10 de referencia, los que hay que comprobar en Debian:
 - **Existe, con otro nombre:** `python3-mysqlclient` (→ python3-mysqldb), `roundcubemail` (→ roundcube), `fail2ban-server`/`fail2ban-sendmail`/`fail2ban-selinux` (→ fail2ban), `lua-dbi` (→ lua-dbi-mysql), `php8.4-sodium` (integrado en PHP en Debian), `spandsp` (→ libspandsp2), `libdb`, `pie`.
 - **Mismo nombre, disponible:** prosody, certbot y python3-certbot-apache, flite, sox, spamassassin, python3-daemon/paramiko/tempita, composer, uriparser.
 - **No existe en EL10 (hoy viene de Remi), puede faltar en Debian:** GeoIP / libGeoIP 1.6 (las notas del cierre dicen que EL10 no trae ninguno) y `php-pecl-geoip`.

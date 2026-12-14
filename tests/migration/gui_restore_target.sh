@@ -6,7 +6,7 @@
 # gui_restore_target.sh: origen (a) "camino 1" en el destino Tlania, como root: un tar de backupengine
 # de la plataforma anterior (issabelbackup-*.tar) se sube y se restaura mediante el módulo de respaldo
 # de la GUI (menú backup_restore, las mismas solicitudes que envía la página), luego se verifica contra
-# docs/baseline/vm-2026-11. Lo ejecuta gui_restore.sh; usable solo en un destino de laboratorio.
+# la captura del sistema de referencia. Lo ejecuta gui_restore.sh; usable solo en un destino de laboratorio.
 #
 #   gui_restore_target.sh --tar TAR --gui-pass FILE [--source-gui-pass FILE] [--out RESULT]
 #                         [--base URL] [--timeout SECONDS]
@@ -90,7 +90,7 @@ if [ "$st" = ok ]; then res PASS restore "restore_status state ok"
 else res FAIL restore "restore_status ${st:-no final state after $tmo s}: $(head -c 200 "$W/rs.json" | tr '\n\t' '  ')"; fi
 for _ in $(seq 1 60); do $MYSQL -N -e 'select 1' > /dev/null 2>&1 && break; sleep 1; done
 
-# ---- aserciones contra docs/baseline/vm-2026-11
+# ---- aserciones contra la captura del sistema de referencia
 dbs=$($MYSQL -N -e 'show databases' 2> /dev/null)
 miss=""
 for d in asterisk asteriskcdrdb endpointconfig meetme roundcubedb; do printf '%s\n' "$dbs" | grep -qx "$d" || miss="$miss $d"; done

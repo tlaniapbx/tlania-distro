@@ -1,7 +1,7 @@
 # Clave de firma de Tlania: custodia y rotación
 
 Este documento describe la custodia y la rotación de la clave que firma los repositorios APT de Tlania,
-validadas para Debian 13 con un ensayo de apt y sqv (`docs/debian/spikes/S-KEY.md`). La versión para
+validadas para Debian 13 con apt y sqv. La versión para
 dnf/rpm de este documento sigue legible en la etiqueta `el10-final`.
 
 ## Clave actual
@@ -140,4 +140,4 @@ los pasos 4 y 5. Extender conserva la huella, así que los sistemas instalados s
 
 ## Comprobaciones hechas en la generación (2026-11-21)
 
-La evidencia de apt y sqv en trixie está en `docs/debian/spikes/S-KEY.md`.
+La clave existente (RSA-4096, firmas SHA-512) pasa apt 3.0.4 y sqv 1.3.0 en trixie sin avisos.

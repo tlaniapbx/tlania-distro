@@ -1,7 +1,6 @@
 # Instalador de Tlania: ISO, preseed, netinstall y prueba de instalación
 
-Guía para desarrolladores del instalador de Debian 13 de Tlania 0.1.0 alpha. Los resultados de las
-corridas están en [results.md](results.md). Los detalles internos de la ISO (estructura, etapas,
+Guía para desarrolladores del instalador de Debian 13 de Tlania. Los detalles internos de la ISO (estructura, etapas,
 preseed) también se describen en [../../iso/README.md](../../iso/README.md).
 
 Los archivos grandes nunca se guardan en un repositorio: el netinst, la ISO, la caché de trabajo,
@@ -70,9 +69,9 @@ todo árbol de trabajo.
 | `lab/preseed/lab-late.sh` | comodidades de laboratorio que se ejecutan con `in-target` al final de esa instalación (nombre de host tomado del número de serie SMBIOS, SSH solo con llave, consola serie); nada específico de Tlania |
 | `lab/preseed/grub.cfg` | menú de arranque UEFI del netinst de laboratorio construido por `lab/build-preseed-iso.sh` |
 | `lab/build-preseed-iso.sh` | solo para pruebas: el netinst oficial con `lab/preseed/trixie-minimal.cfg`, una llave SSH y `lab-late.sh` agregados al initrd (solo UEFI; borra el primer disco) |
-| `tests/install/qemu_harness_test.sh` | el arnés de QEMU sin iniciar un invitado (uso, rechazos, reglas de pantalla, análisis del resumen, la verificación de inventario sobre los fixtures de la ronda 5 de la ISO, la verificación de pool del invitado con un stub de apt-get) |
+| `tests/install/qemu_harness_test.sh` | el arnés de QEMU sin iniciar un invitado (uso, rechazos, reglas de pantalla, análisis del resumen, la verificación de inventario sobre los fixtures de la ISO, la verificación de pool del invitado con un stub de apt-get) |
 | `tests/install/preseed_bootloader_test.sh` | `iso/preseed/preseed.cfg` fija `grub-installer/bootdev` para que una instalación con BIOS no se detenga a preguntar el disco de GRUB |
-| `tests/install/fixtures/inventory/*` | `packages.tsv` y `netinst-packages.tsv` de la ronda 5 de la ISO y la salida de `dpkg-query -W` de un invitado, que lee `qemu_harness_test.sh` |
+| `tests/install/fixtures/inventory/*` | `packages.tsv` y `netinst-packages.tsv` de la ISO y la salida de `dpkg-query -W` de un invitado, que lee `qemu_harness_test.sh` |
 | `tests/install/guest_checks_mode_test.sh` | `iso/lib/guest-checks.sh` rechaza un valor desconocido de `TLANIA_GUEST_CHECKS` (rc 2, sin `RESUMEN`) |
 | `tests/install/guest_checks_container_test.sh` | el modo contenedor de `iso/lib/guest-checks.sh` con una raíz temporal y sustitutos |
 | `tests/install/battery_web_test.sh` | `iso/lib/battery-web.sh` vuelve a iniciar sesión tras el 302 vacío de una sesión expirada |
@@ -106,8 +105,8 @@ como verificación local rápida con QEMU.
 | Llave de firma | `--keys DIR` con `tlania-signing-subkey-secret.asc` y `passphrase.txt` | se lee solo en el host, dentro de un `GNUPGHOME` desechable (preferencias SHA-512) que se destruye al salir; nunca se monta en un contenedor ni aparece en una línea de comandos; subllave `F612214267D887A14FCB03FA8FB57350DD0CF4F7` |
 | Conjunto del producto | `--install "PKG..."` (predeterminado `tlania`) | se validan los nombres de paquete; se registra en el encabezado de `packages.tsv` |
 
-La versión del producto proviene del paquete `tlania-release` de `--repo`: `0.1.0~alpha3` produce
-`tlania-0.1.0-alpha.3-amd64.iso` y el `--tag v0.1.0-alpha.3` predeterminado.
+La versión del producto proviene del paquete `tlania-release` de `--repo`: `0.1.0~beta2` produce
+`tlania-0.1.0-beta.2-amd64.iso` y el `--tag v0.1.0-beta.2` predeterminado.
 
 ## Construcción de la ISO
 
@@ -139,8 +138,7 @@ no deja ISO ni `SHA256SUMS` en `--out`.
 
 Una construcción de publicación (sin `--lab-key`) se rechaza sin `--snapshot`, para cualquier
 `--stage` y antes de escribir nada: el espejo vivo cambia todos los días, de modo que una ISO
-construida desde él no puede reconstruirse (las rondas 4 y 5 de [results.md](results.md) sí
-lo fueron). La publicación usa la marca fijada en `iso/lib/iso-build.sh`:
+construida desde él no puede reconstruirse. La publicación usa la marca fijada en `iso/lib/iso-build.sh`:
 
 ```sh
 iso/build-iso.sh ... --snapshot "$(sed -n 's/^TLANIA_DEBIAN_SNAPSHOT=//p' iso/lib/iso-build.sh)"
@@ -186,8 +184,8 @@ cuyo sha256 coincide con el índice firmado del snapshot.
 
 ### ISO solo de laboratorio (`--lab-key`)
 
-`--lab-key KEYRING` existe únicamente para la corrida del laboratorio desde cero (etapa 8, véase
-[../lab/from-zero.md](../lab/from-zero.md)): el repositorio de esa corrida se firma con una llave
+`--lab-key KEYRING` existe únicamente para la corrida del laboratorio desde cero (etapa 8 de
+`lab/from-zero.sh`): el repositorio de esa corrida se firma con una llave
 desechable creada en el constructor, que la subllave de publicación fijada no puede reemplazar. Con
 esa opción, solo para esa construcción:
 
@@ -261,7 +259,7 @@ En el sistema instalado, los dos pools permanecen como fuentes APT locales y fir
 d-i instala el sistema base y el kernel desde el propio netinst (debootstrap, base-installer), no
 desde los pools, de modo que esos paquetes llegan en las versiones del netinst. Cuando los pools
 incluyen una versión más reciente (una actualización de seguridad publicada después de la versión
-puntual: en la ronda 5 de la ISO, krb5 `1.21.3-5+deb13u1` en el netinst y `+deb13u2` en el pool; el
+puntual: por ejemplo, krb5 `1.21.3-5+deb13u1` en el netinst y `+deb13u2` en el pool; el
 kernel 6.12.117 / 6.12.118), la instalación debe terminar en la del pool:
 
 - `input` escribe `netinst-packages.tsv` a partir de los índices `Packages` de binarios del netinst
@@ -314,14 +312,14 @@ Debian, a partir del netinst de esa versión y de un snapshot tomado después de
    puntual, actualización de seguridad, nueva ABI de kernel, cambio de Tlania). Un cambio que nadie
    pueda explicar detiene la publicación.
 5. Ejecute la matriz de instalación (más adelante) y exija dos corridas VERDES consecutivas en cada
-   fila antes de publicar la ISO; registre los números en [results.md](results.md).
+   fila antes de publicar la ISO.
 
 ## Menú de arranque
 
 Ambos menús (`iso/preseed/boot/grub.cfg` para UEFI, `iso/preseed/boot/isolinux.cfg` para BIOS)
 conservan los argumentos del kernel del netinst. Tiempo de espera de 10 s; la primera entrada es la
 predeterminada. `iso/build-iso.sh` reemplaza `@PRODUCT_TITLE@` por «Tlania PBX \<versión\>», con la versión
-del paquete `tlania-release` (`0.1.0~alpha4+1` → «Tlania PBX 0.1.0 alpha.4»).
+del paquete `tlania-release` (`0.1.0~beta2+1` → «Tlania PBX 0.1.0 beta.2»).
 
 | # | Entrada | Kernel / initrd | Argumentos agregados a los del netinst |
 |---|---|---|---|
@@ -425,8 +423,8 @@ anotan `install-interrupted` en `timings.txt` y salen con 128+señal.
 
 `--cdrom-bus scsi` conecta la ISO y el disco de respuestas a un controlador virtio-scsi (`scsi-cd`,
 la ISO en el id SCSI 0 con `bootindex=0` y sin `-boot order`, el disco de respuestas en el id 1).
-Es el valor predeterminado desde la ronda 7b: AHCI produjo 19 de 100 fallas F8 de firmware en UEFI,
-mientras que virtio-scsi produjo 0 de 100 más 0 de 18 en la ronda 7b en BIOS, UEFI y UEFI-SB.
+Es el valor predeterminado: AHCI produjo 19 de 100 fallas F8 de firmware en UEFI,
+mientras que virtio-scsi produjo 0 de 100 más 0 de 18 en BIOS, UEFI y UEFI-SB.
 `--cdrom-bus ahci` conserva los puertos AHCI anteriores con `-boot order=dc`; `summary.txt` nombra
 un bus que no sea el predeterminado. Con virtio-scsi, OVMF lee el DVD mediante VirtioScsiDxe en
 lugar del controlador AHCI, cuyo tiempo de espera de comandos termina en F8.
@@ -443,7 +441,7 @@ de la interfaz gráfica, de este repositorio en `--gui-ref` (por omisión `HEAD`
 servidor real, de tlaniaPBX en `--battery-ref` (por omisión `debian13`). Los cambios al invitado
 hechos solo para pruebas se listan en `RUN_DIR/stages.txt`.
 
-Filas de la matriz, tal como se ejecutaron y se registraron en [results.md](results.md) (directorios
+Filas de la matriz (directorios
 de ejecución `runs/<firmware>-<cpu>-<n>/`, `uefisb` para `uefi-sb`; dos corridas VERDES consecutivas
 por fila):
 

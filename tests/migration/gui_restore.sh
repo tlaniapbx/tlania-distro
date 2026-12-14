@@ -6,7 +6,7 @@
 # gui_restore.sh: restauración por la interfaz (origen «a», camino 1), desde la máquina de control:
 # el tar generado por el motor de respaldos se envía a un destino Tlania nuevo y se restaura ahí
 # con el módulo de respaldos de la interfaz
-# (gui_restore_target.sh), then checked against docs/baseline/vm-2026-11.
+# (gui_restore_target.sh), then checked against the reference system capture.
 #
 #   gui_restore.sh --tar TAR --out DIR [--dry-run]
 #

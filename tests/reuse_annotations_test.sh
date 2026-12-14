@@ -106,7 +106,7 @@ if REPO_LICENSE:
 # (salida de «sqlite3 .schema»: solo encabezados «## /var/www/db/<base>.db» y sentencias CREATE, sin texto de
 # terceros) y lleva la licencia del repositorio con el titular de Tlania.
 import sqlite3
-SCHEMA = "docs/baseline/vm-2026-11/sqlite-schema.txt"
+SCHEMA = "tests/migration/fixtures/sqlite-schema.txt"
 parts = re.split(r"^## (/var/www/db/[^\n]+\.db)$", open(SCHEMA, encoding="utf-8").read(), flags=re.M)
 ddl_ok = parts[0] == "" and len(parts) > 1
 for body in parts[2::2]:

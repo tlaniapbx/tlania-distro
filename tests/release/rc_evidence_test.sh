@@ -5,8 +5,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # shellcheck disable=SC2015  # ok/bad return 0
 # rc_evidence_test.sh: tools/release/rc-evidence.sh (entrega al verificador) contra directorios
-# de ejecución de fixture construidos aquí; sin red, sin invitado, sin laboratorio. La estructura es la de
-# docs/release/verify-rc-handoff.md "Evidence root layout".
+# de ejecución de fixture construidos aquí; sin red, sin invitado, sin laboratorio. La estructura es la que
+# describe el encabezado de rc-evidence.sh.
 #   bash tests/release/rc_evidence_test.sh
 set -u
 d=$(cd "$(dirname "$0")/../.." && pwd)

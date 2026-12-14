@@ -1,6 +1,6 @@
 # Inventario del estado que hay que migrar
 
-Lista todo el estado persistente de un sistema de origen (bases de datos, archivos, secretos, correo) y dice qué ocurre con cada elemento al migrar a Tlania sobre Debian 13: se copia, se regenera, solo se informa o no se migra. Se escribió el 2026-11-21 sin acceso al laboratorio: solo con archivos locales (línea base `docs/baseline/vm-2026-11/`, mapa de renombre, capa de plataforma, código de las ramas `debian13` y los respaldos de la VM de referencia, leídos sin copiar ningún secreto).
+Lista todo el estado persistente de un sistema de origen (bases de datos, archivos, secretos, correo) y dice qué ocurre con cada elemento al migrar a Tlania sobre Debian 13: se copia, se regenera, solo se informa o no se migra. Se elaboró a partir del mapa de renombre, la capa de plataforma, el código de la rama `debian13` y los respaldos de un sistema de referencia, leídos sin copiar ningún secreto.
 
 Contratos que acompañan a este inventario (se editan juntos y solo por quien mantiene la migración; ninguna herramienta los modifica):
 - [`path-map.tsv`](path-map.tsv): una fila por ruta o base de datos con su `item_id`, las rutas de origen por familia, la ruta en Debian, la clave de la capa de plataforma, propietario:grupo, modo y manejador. Este documento explica cada fila; el TSV es lo que leen las herramientas.

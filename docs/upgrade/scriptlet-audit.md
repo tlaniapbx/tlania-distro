@@ -3,7 +3,7 @@
 Alcance: los scriptlets de los paquetes RPM que se sustituyen al migrar de los paquetes `issabel-*`
 a los `tlania-*`. Entradas: los archivos spec en la etiqueta `pre-rename` (= `main` HEAD de cada
 repositorio el 2026-11-21) y los scriptlets de los RPM que ejecuta la máquina virtual de referencia
-(`docs/baseline/vm-2026-11/packages.txt`, volcados con `rpm -qp --scripts --triggers
+(la lista de paquetes de la máquina de referencia, volcados con `rpm -qp --scripts --triggers
 --filetriggers`). Cuando difieren, se indica más abajo.
 
 Resultado: **15 de los 21 paquetes de componentes destruyen estado cuando se sustituyen** (14 con
