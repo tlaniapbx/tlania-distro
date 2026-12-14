@@ -223,9 +223,9 @@ hits=$({
     grep -noE "$lit" "$LAB_TOP"/lab/tests/*.sh | awk -F: -v ok="$nolab" '$NF !~ ok { print $1 ":" $2 }'
 } | sed "s#^$LAB_TOP/##" | sort -u | tr '\n' ' ')
 if [ -n "$hits" ]; then
-    bad "address literal in a T19.1b file: $hits"
+    bad "address literal in a from-zero file: $hits"
 else
-    ok "no address literal in the T19.1b files"
+    ok "no address literal in the from-zero files"
 fi
 
 summary

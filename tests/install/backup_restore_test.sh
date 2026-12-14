@@ -12,7 +12,7 @@
 #    no es un número de etapa de batería;
 # 2. auxiliares: br_guest_port lee el puerto SSH del hostfwd del QEMU en ejecución (un proceso cuyo
 #    argv lo lleva) y falla sin qemu.pid; br_restore_missing nombra los ids de gui_restore_target
-#    que no son PASS e ignora A2 y R7; br_fx107 acepta una etapa 11 que falla solo en
+#    que no son PASS e ignora A2 y R7; br_upload_failures_only acepta una etapa 11 que falla solo en
 #    líneas "recordings:"/"music:" y rechaza otra etapa fallida u otra línea FAIL;
 # 3. script del invitado, modo source, con sustitutos de curl (la GUI), mariadb, sendmail, mailq, IMAP y
 #    sasldblistusers2: el dominio y la cuenta se crean mediante las solicitudes de la GUI, 2 mensajes
@@ -71,10 +71,10 @@ grep -vE '	(A4|R16)	' "$t/gr-ok" > "$t/gr-bad"; printf 'FAIL\tR16\tunits\n' >> "
 L='== stages (exit code; 0 = passed, 3 = Tlania not installed):'
 printf 'PASS: x\nFAILURE(not-authorized)\nFAIL: recordings: upload accepted (HTTP 302)\nFAIL: music: uploaded file in the category (HTTP 302)\n' > "$t/b-fx"
 cp "$t/b-fx" "$t/b-other"; echo 'FAIL: mail: SMTP message read over IMAP 143/STARTTLS' >> "$t/b-other"
-br_fx107 "$L 02=0 03=0 05=0 06=0 11=1 10=0" "$t/b-fx" && ok "br_fx107: stage 11 with only recordings/music FAILs (a client's FAILURE line is not a FAIL)" || bad "br_fx107 refused the FX-107 shape"
-br_fx107 "$L 02=0 03=0 05=0 06=0 11=1 10=0" "$t/b-other" && bad "br_fx107 accepted a mail FAIL" || ok "br_fx107: another FAIL line is not FX-107"
-br_fx107 "$L 02=1 03=0 05=0 06=0 11=1 10=0" "$t/b-fx" && bad "br_fx107 accepted a failed stage 02" || ok "br_fx107: another failed stage is not FX-107"
-br_fx107 "$L 02=0 11=0 10=0" "$t/b-fx" && bad "br_fx107 accepted a passing stage 11" || ok "br_fx107: stage 11 passed is not FX-107"
+br_upload_failures_only "$L 02=0 03=0 05=0 06=0 11=1 10=0" "$t/b-fx" && ok "br_upload_failures_only: stage 11 with only recordings/music FAILs (a client's FAILURE line is not a FAIL)" || bad "br_upload_failures_only refused stage 11 failing only on uploads"
+br_upload_failures_only "$L 02=0 03=0 05=0 06=0 11=1 10=0" "$t/b-other" && bad "br_upload_failures_only accepted a mail FAIL" || ok "br_upload_failures_only: another FAIL line is not an upload failure"
+br_upload_failures_only "$L 02=1 03=0 05=0 06=0 11=1 10=0" "$t/b-fx" && bad "br_upload_failures_only accepted a failed stage 02" || ok "br_upload_failures_only: another failed stage is not an upload failure"
+br_upload_failures_only "$L 02=0 11=0 10=0" "$t/b-fx" && bad "br_upload_failures_only accepted a passing stage 11" || ok "br_upload_failures_only: stage 11 passed is not an upload failure"
 
 # 3. script del invitado, modo source
 st=$t/stubs R=$t/groot; mkdir -p "$st" "$R/var/www/db" "$R/var/www/backup" "$R/etc" "$t/spool"

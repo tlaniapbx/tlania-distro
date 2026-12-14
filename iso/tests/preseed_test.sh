@@ -328,7 +328,7 @@ r=$(itroot pc tlania '127.0.1.1\ttlania\n'); : > "$r/sim"
 run_pc "$r"; rc=$?
 [ $rc = 0 ] && grep -q -- '--no-install-recommends .*upgrade --with-new-pkgs' "$r/apt.calls" &&
     grep -q 'every installed package is at the pool version' "$r/root/tlania-install.log" &&
-    ok "pool_current: upgrade --with-new-pkgs, then nothing older than the pool (FX-90)" ||
+    ok "pool_current: upgrade --with-new-pkgs, then nothing older than the pool" ||
     bad "pool_current: nothing older than the pool (rc=$rc: $(tr '\n' '|' < "$r/apt.calls"))"
 # Hallado en una VM de Proxmox con su NIC activa: tlania-release ya puso su fuente en línea
 # (tlania.sources, https://...github.io/tlania-repo) en el sistema destino cuando se ejecuta in-target.sh, y un

@@ -44,7 +44,7 @@
 #             contraseña de MariaDB del destino leída de su /etc/tlania.conf) después de
 #             copiar t45/secrets del origen al destino (solo prueba); una etapa 11 cuyas únicas
 #             líneas FAIL son "recordings:"/"music:" (el HTTP 302 de las subidas) se informa como
-#             "KNOWN FX-107" y no hace fallar la ejecución; --no-battery omite el paso
+#             "KNOWN upload failures" y no hace fallar la ejecución; --no-battery omite el paso
 # summary.txt: una línea por paso con sus segundos, luego "BACKUP-RESTORE: PASS" o
 # "BACKUP-RESTORE: FAIL (steps)". Sale con 0 solo ante PASS, 1 ante un fallo, 2 ante opciones incorrectas.
 # El tar contiene secretos: permanece en los directorios de ejecución 0700 y se elimina del destino.
@@ -214,9 +214,9 @@ restore_phase() {
         > "$out/stages-run.log" 2>&1 || rc=$?
     local res known=""
     res=$(grep -aE '^== stages' "$v/battery.log" 2>/dev/null | tail -n1 || true)
-    if [ "$rc" != 0 ] && br_fx107 "$res" "$v/battery.log"; then known=1; fi
+    if [ "$rc" != 0 ] && br_upload_failures_only "$res" "$v/battery.log"; then known=1; fi
     if [ -n "$known" ]; then
-        note "battery: KNOWN FX-107 [$(( $(date +%s) - t0 )) s] (stage 11 failed only on recordings/MOH uploads: $(grep -acE '^FAIL: (recordings|music):' "$v/battery.log") FAIL lines; $res)"
+        note "battery: KNOWN upload failures [$(( $(date +%s) - t0 )) s] (stage 11 failed only on recordings/MOH uploads: $(grep -acE '^FAIL: (recordings|music):' "$v/battery.log") FAIL lines; $res)"
     else
         step battery "$rc" $(( $(date +%s) - t0 )) "($res)"
     fi

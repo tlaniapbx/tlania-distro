@@ -394,7 +394,7 @@ do_pool_check() {
             die "$d/Release.gpg does not verify"
     done
 
-    step "pool: the install's safe-upgrade brings the base system to the pool versions (FX-90)"
+    step "pool: the install's safe-upgrade brings the base system to the pool versions"
     local idx
     upgrades_due "$W/netinst-packages.tsv" "$W/packages.tsv" > "$W/upgrades.due"
     printf 'deb [signed-by=%s] file:%s %s main\n' "$PUBRING" "$POOL/debian" "$POOL_DEBIAN_SUITE" \

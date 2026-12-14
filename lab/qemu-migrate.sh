@@ -88,10 +88,10 @@ fail() { echo "qemu-migrate: $*" >&2; exit 1; }
 for s in $steps; do case $s in identity|install|snapshot|revert|migrate|battery|t195-battery|report) ;; *) die "unknown step: $s" ;; esac; done
 case $fw in bios|uefi) ;; *) die "--firmware bios|uefi" ;; esac
 for n in "$sport" "$hport" "$pages"; do case $n in ''|*[!0-9]*) die "--ssh-port, --https-port and --pages take numbers" ;; esac; done
-printf '%s' "$digest" | grep -qE '^[0-9a-f]{64}$' || die "--export-digest takes the 64-hex identity recorded for the T18.5 export"
+printf '%s' "$digest" | grep -qE '^[0-9a-f]{64}$' || die "--export-digest takes the 64-hex identity recorded for the rehearsal export"
 # shellcheck disable=SC2015  # C must run when either test fails
 [ -n "$reh" ] && [ -d "$reh/export" ] && [ -r "$reh/expected.env" ] && [ -r "$reh/secrets.env" ] && [ -d "$reh/snap-src" ] &&
-    [ -r "$reh/unchanged.txt" ] || die "--rehearsal DIR must be a T18.5 result directory (export/, snap-src/, expected.env, secrets.env, unchanged.txt)"
+    [ -r "$reh/unchanged.txt" ] || die "--rehearsal DIR must be a migration rehearsal result directory (export/, snap-src/, expected.env, secrets.env, unchanged.txt)"
 [ -z "$imap" ] || [ -r "$imap" ] || die "--imap-accounts FILE is not readable"
 case " $steps " in *" install "*) [ -r "$iso" ] || die "--iso FILE is required for the install step" ;; esac
 G=$run/guest M=$run/mig P=$run/post
@@ -280,7 +280,7 @@ st_t195_battery() {
 st_report() {
     plan "write $run/t195-summary.txt from $SUM" && return 0
     {
-        echo "# T19.5 $(date -u +%FT%TZ) ISO $(basename "${iso:-?}") firmware $fw cpu $cpu"
+        echo "# migration rehearsal on a fresh ISO install $(date -u +%FT%TZ) ISO $(basename "${iso:-?}") firmware $fw cpu $cpu"
         echo "rehearsal: $reh (export identity $digest)"
         t195_install_provenance "$G/summary.txt"
         cat "$SUM" 2> /dev/null

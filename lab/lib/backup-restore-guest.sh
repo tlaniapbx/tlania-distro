@@ -112,7 +112,7 @@ source_mode() {
     [ -n "$before" ] || { echo "ERROR: IMAPS login as $account failed before the delivery: $(imap "$mpw" | head -n1)"; return 1; }
     for i in $(seq 1 "$nmsg"); do
         subj="T197-BR-$(date +%s)-$i"
-        printf 'Subject: %s\nFrom: root@localhost\nTo: %s\n\nT19.7 backup/restore message %s\n' "$subj" "$account" "$i" |
+        printf 'Subject: %s\nFrom: root@localhost\nTo: %s\n\nbackup/restore check message %s\n' "$subj" "$account" "$i" |
             ${BR_SENDMAIL:-/usr/sbin/sendmail} -i "$account" || { echo "ERROR: sendmail rc $?"; return 1; }
     done
     for _ in $(seq 1 "$wait_s"); do
