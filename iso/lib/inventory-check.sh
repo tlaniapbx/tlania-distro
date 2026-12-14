@@ -60,10 +60,10 @@ awk -F'\t' -v native=amd64 '
     END {
         p = f = 0
         if (total == 0) { print "inventory-check: no installed package in the inventory"; exit 2 }
-        if (out1 == "") { print "PASS: every installed name=version is in packages.tsv or netinst-packages.tsv (" total " packages, FX-91)"; p++ }
-        else { print "FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv (FX-91):" out1; f++ }
-        if (out2 == "") { print "PASS: every installed package the pools carry is at a pool version (FX-90)"; p++ }
-        else { print "FAIL: installed packages not at a pool version (FX-90):" out2; f++ }
+        if (out1 == "") { print "PASS: every installed name=version is in packages.tsv or netinst-packages.tsv (" total " packages)"; p++ }
+        else { print "FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv:" out1; f++ }
+        if (out2 == "") { print "PASS: every installed package the pools carry is at a pool version"; p++ }
+        else { print "FAIL: installed packages not at a pool version:" out2; f++ }
         print "RESUMEN: PASS=" p " FAIL=" f
         exit f ? 1 : 0
     }' "$2" "$3" "$1"

@@ -220,7 +220,7 @@ if [ "$rc" = 1 ] && grep -q '^PASS: every installed name=version is in packages.
     ok "inventory: the 7 lines outside packages.tsv are the netinst's own"
 else bad "inventory: netinst rule (rc $rc: $out)"; fi
 want='libgssapi-krb5-2=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libk5crypto3=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libkrb5-3=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libkrb5support0=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) linux-image-amd64=6.12.117-1 (pool 6.12.118-1)'
-if grep -qxF "FAIL: installed packages not at a pool version (FX-90): $want" <<< "$out" && grep -qx 'RESUMEN: PASS=1 FAIL=1' <<< "$out"; then
+if grep -qxF "FAIL: installed packages not at a pool version: $want" <<< "$out" && grep -qx 'RESUMEN: PASS=1 FAIL=1' <<< "$out"; then
     ok "inventory: krb5 +deb13u1 and linux-image-amd64 6.12.117 fail, not at the pool version"
 else bad "inventory: pool-version rule (got: $out)"; fi
 sed -e 's/1\.21\.3-5+deb13u1/1.21.3-5+deb13u2/' -e 's/^\(linux-image-amd64\t\)6\.12\.117-1/\16.12.118-1/' \
@@ -233,13 +233,13 @@ else bad "inventory after the fix (rc $rc: $out)"; fi
 grep -v '^installation-report' "$fx/netinst-packages.tsv" > "$t/net-noir.tsv"
 printf 'tlania-extra\t9.9\n' >> "$t/fixed.txt"
 out=$(inv "$t/fixed.txt" "$fx/packages.tsv" "$t/net-noir.tsv"); rc=$?
-if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv (FX-91): installation-report=2.97 tlania-extra=9.9' <<< "$out"; then
+if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv: installation-report=2.97 tlania-extra=9.9' <<< "$out"; then
     ok "inventory: a name=version in neither list fails naming it"
 else bad "inventory: outlier named (rc $rc: $out)"; fi
 grep -v '^tlania-extra' "$t/fixed.txt" > "$t/i386.txt"
 printf 'libc6:i386\t2.41-12+deb13u5\nlibkrb5-3:i386\t1.21.3-5+deb13u2\n' >> "$t/i386.txt"
 out=$(inv "$t/i386.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
-if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv (FX-91): libc6:i386=2.41-12+deb13u5 libkrb5-3:i386=1.21.3-5+deb13u2' <<< "$out"; then
+if [ "$rc" = 1 ] && grep -qxF 'FAIL: installed name=version in neither packages.tsv nor netinst-packages.tsv: libc6:i386=2.41-12+deb13u5 libkrb5-3:i386=1.21.3-5+deb13u2' <<< "$out"; then
     ok "inventory: an :i386 row at the amd64 pool/netinst version fails naming it (no i386 build on the medium)"
 else bad "inventory: :i386 row (rc $rc: $out)"; fi
 printf '# only comments\n\n   \n\t\n' > "$t/blank.tsv"
