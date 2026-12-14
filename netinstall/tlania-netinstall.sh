@@ -39,6 +39,10 @@ PATH=/usr/sbin:/usr/bin:/sbin:/bin
 # Se actualiza junto con cada versión, en la release candidate (docs/release/repository.md,
 # "Constantes fijadas del netinstall"); la llave primaria que contiene es
 # A6D2 4829 7AB2 E6CE E70A 5C5E 755F C777 9BC9 9E1A.
+# 0.1.0~alpha3 sigue vigente: el llavero no cambió desde entonces (la revisión 0.1.0~alpha3+1 del
+# repositorio publicado trae el mismo tlania-archive-keyring.pgp, byte a byte) y las versiones beta de
+# tlania-release aún no están publicadas. Instalado el llavero, apt lo actualiza con el resto del sistema.
+# Al reescribir el par con tools/release/pin-keyring.sh, actualice también esta nota.
 KEYRING_VERSION=0.1.0~alpha3
 KEYRING_SHA256=cf663a3e54e89095438da8b4ebb17687a90e380f020b9bdbe5e15cd2aa5221e4
 # = los URI del tlania.sources de tlania-release (netinstall/tests/preconditions_test.sh los compara)
