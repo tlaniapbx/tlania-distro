@@ -5,7 +5,7 @@
 # shellcheck shell=bash
 # Auxiliares protegidos del laboratorio Proxmox para la ejecución from-zero. Cárguelo con source; nunca lo ejecute.
 #
-# Reglas estrictas del laboratorio (docs/proxmox-lab.md):
+# Reglas estrictas del laboratorio:
 #   - solo se nombran VMID 200-249: todo auxiliar que recibe un VMID llama a lab_vmid_ok
 #     PRIMERO, y lab_api solo hace las llamadas de su lista de permitidos (abajo), verificando el VMID o
 #     el UPID de la tarea en la ruta, antes de leer el archivo de entorno y antes de cualquier llamada de red;
@@ -23,7 +23,7 @@
 #   lab_api METHOD PATH [upload args]  cuerpo JSON en stdout; falla salvo que el HTTP sea 2xx; rechaza
 #                                    cualquier llamada fuera de la lista de permitidos de abajo
 #   lab_task_wait UPID [timeout]     consulta /nodes/<node>/tasks/<UPID>/status con el UPID SIN CODIFICAR
-#                                    (codificado con porcentajes nunca coincide: docs/proxmox-lab.md)
+#                                    (codificado con porcentajes nunca coincide)
 #   lab_vm_status VMID               estado de energía de un invitado QEMU
 #   lab_require_tag VMID             el invitado lleva la etiqueta de propietario (LAB_OWNER_TAG) puesta por los
 #                                    scripts del laboratorio al crearlo

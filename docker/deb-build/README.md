@@ -33,5 +33,3 @@ sudo docker run --rm -v "$PWD/deb-build/hello:/src/tlania-hello:ro" -v "$OUT:/ou
 ## Paquete de prueba (`hello/`)
 
 `deb-build/hello/` es un paquete `Architecture: all` mínimo (`tlania-hello`, compat 13, formato `3.0 (native)`) que comprueba la cadena completa: se construye en esta imagen, pasa lintian sin etiquetas y se instala en `tlania/base:deb13`. Nunca se publica en el repositorio de Tlania.
-
-Resultados medidos: `docs/debian/spikes/ENV-docker.md`.
