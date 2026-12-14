@@ -153,12 +153,12 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
 
 - **Debian 13 y `apt`:** los paquetes de Tlania vienen de su repositorio APT firmado
   (`/etc/apt/sources.list.d/tlania.sources`, canal `tlania-13-testing`) y se actualizan con `apt`
-  junto con los de Debian ([Actualizaciones](../manual/14-actualizaciones.md)).
+  junto con los de Debian ([Actualizaciones](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/14-actualizaciones.md)).
 - **Firewall:** el firewall de Tlania (nftables, tabla `inet tlania`) se activa en el primer
   arranque, junto con fail2ban y portknock
-  ([Firewall, fail2ban y portknock](../manual/09-firewall-fail2ban-portknock.md)).
+  ([Firewall, fail2ban y portknock](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/09-firewall-fail2ban-portknock.md)).
 - **AppArmor:** queda como lo distribuye Debian; Tlania no añade perfiles propios en esta alfa
-  ([AppArmor](../manual/10-apparmor.md)).
+  ([AppArmor](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/10-apparmor.md)).
 - **Servidor web:** Apache corre como `www-data` y la interfaz web corre en un pool propio de
   php-fpm (`tlania`, PHP 8.4) como usuario `asterisk`, por el socket `/run/php/tlania-fpm.sock`.
 - **Red:** la administra NetworkManager (en lugar de `ifupdown`); las pantallas de red de la
@@ -167,9 +167,9 @@ migran: después de importar, todos los usuarios web inician sesión una vez má
   instrucciones de un modelo de CPU concreto, así que no se exige AVX ni un nivel x86-64-v2 o
   superior. Probado en máquinas virtuales con CPU genérica `qemu64` (x86-64-v1), `Nehalem`
   (x86-64-v2) y la CPU del anfitrión, con BIOS, UEFI y UEFI con Secure Boot
-  ([Requisitos](../manual/01-requisitos.md)).
+  ([Requisitos](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/01-requisitos.md)).
 - **Sin chan_sip:** Asterisk 24 solo tiene PJSIP; las troncales y extensiones `chan_sip` se
-  recrean como PJSIP ([equivalencias](../manual/12-troncales.md#equivalencias-chan_sip--pjsip)).
+  recrean como PJSIP ([equivalencias](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/12-troncales.md#equivalencias-chan_sip--pjsip)).
 - **Asterisk tras una actualización:** nunca se reinicia solo; queda la marca «reinicio pendiente»
   y se reinicia a mano en una ventana sin llamadas.
 - **Sesión de la interfaz web:** la sesión del administrador vence tras 24 minutos sin actividad
@@ -195,7 +195,7 @@ Corregido antes de la publicación, con efecto visible para quien usa el sistema
 | Respaldos: restaurar el correo | Restaurar un respaldo de la GUI en otro Tlania vuelve a fijar la entrada del administrador de Cyrus con la contraseña del sistema de destino; antes la restauración terminaba "failed" y no se podían crear cuentas de correo nuevas (`tlania-system` 5.0.0.38) |
 | XMPP (prosody) sin `/etc/resolv.conf` | Prosody arranca aunque falte `/etc/resolv.conf` (instalación o arranque sin red): antes se reiniciaba cada 3 segundos hasta tener red; ahora resuelve con los servidores raíz de DNS hasta que se reinicia (`tlania-prosody-auth` 1.0.12; ver [Límites conocidos](#límites-conocidos)) |
 | DAHDI | `/etc/dahdi`, `/etc/modprobe.d/dahdi.conf` y `/etc/wanpipe` quedan de `root`, y la página DAHDI de la interfaz web regenera `/etc/dahdi/system.conf`, aplica la configuración de los puertos con `dahdi_cfg` y escribe los archivos de módulos, las opciones de modprobe y `/etc/wanpipe/global.conf` a través del asistente privilegiado de `tlania-system`. Si el asistente rechaza un cambio o `dahdi_cfg` falla, la página lo muestra en un aviso; antes `dahdi_cfg` fallaba sin avisar. El asistente no pierde módulos de `/etc/dahdi/modules`, conserva sus comentarios y rechaza un módulo repetido; la página omite, con un aviso, una opción de modprobe no válida en lugar de bloquear las demás (`tlaniapbx` 2.12.0.37 a 2.12.0.42, `tlania-system` 5.0.0.39 a 5.0.0.42; ver [Sistema](#sistema)). Sin probar con tarjetas (ver [Límites conocidos](#límites-conocidos)) |
-| Correo: filtro antispam sin consultas a terceros | SpamAssassin ya no hace pruebas de red por defecto: no consulta listas negras DNS ni otros servicios de terceros, que reciben datos de cada mensaje. Las reglas locales, el filtro bayesiano y la lista automática de remitentes siguen puntuando, pero el filtro detecta menos spam. El administrador puede encender las pruebas de red en `/etc/spamassassin/tlania-network-tests.cf`; una actualización del paquete conserva su cambio (`tlania-email-admin` 5.0.0.32; manual, [Filtro antispam](../manual/11-correo.md#filtro-antispam-spamassassin)) |
+| Correo: filtro antispam sin consultas a terceros | SpamAssassin ya no hace pruebas de red por defecto: no consulta listas negras DNS ni otros servicios de terceros, que reciben datos de cada mensaje. Las reglas locales, el filtro bayesiano y la lista automática de remitentes siguen puntuando, pero el filtro detecta menos spam. El administrador puede encender las pruebas de red en `/etc/spamassassin/tlania-network-tests.cf`; una actualización del paquete conserva su cambio (`tlania-email-admin` 5.0.0.32; manual, [Filtro antispam](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/11-correo.md#filtro-antispam-spamassassin)) |
 | Actualizaciones: `apt-listchanges` sin red | `apt-listchanges` ya no descarga cada hora los registros de cambios de los paquetes desde el servidor de Debian (`metadata.ftp-master.debian.org`); al actualizar sigue mostrando los registros de cambios y las novedades que traen los paquetes (`tlania-release` 0.1.0~alpha3) |
 | Teléfonos: menús en el idioma del sistema | Los menús que muestran los teléfonos aprovisionados (servicio XML de la agenda y los servicios del teléfono) usan el idioma configurado en el sistema, con el inglés como respaldo; antes salían siempre en inglés (`tlania-endpointconfig2` 5.0.0.23 y 5.0.0.24) |
 | Instalación de módulos con MariaDB en marcha | Si MariaDB ya está en marcha cuando se instalan los módulos (instalación sobre un sistema en marcha), el SQL de un módulo que da permisos a la cuenta `asteriskuser` queda en cola hasta que el primer arranque crea esa cuenta, y se aplica entonces. Antes la instalación de `tlania-pbx` (conferencias) se deshacía y los módulos que dependen de su menú, como `tlania-control-panel`, quedaban pendientes para siempre (`tlania-framework` 5.0.0.49) |
@@ -282,7 +282,7 @@ de aprovisionamiento de teléfonos. Las contraseñas internas de Tlania (MariaDB
 sustituyen. Lo que no se migra se informa en el reporte de la exportación y de la importación.
 
 Requisitos, lista completa de lo que se migra, comprobaciones posteriores y solución de problemas:
-manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
+manual, [Migración desde Issabel](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/07-migracion-desde-issabel.md).
 
 ## Límites conocidos
 
@@ -368,7 +368,7 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
   sistema de origen salvo con `--keep-admin-password`.
 - **Filtro antispam sin pruebas de red:** SpamAssassin no consulta listas negras DNS ni otros
   servicios de terceros, así que detecta menos spam que con ellas; el administrador puede
-  encenderlas (manual, [Filtro antispam](../manual/11-correo.md#filtro-antispam-spamassassin)).
+  encenderlas (manual, [Filtro antispam](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/11-correo.md#filtro-antispam-spamassassin)).
 - **XMPP tras un arranque sin red:** prosody resuelve nombres con los servidores raíz de DNS hasta
   que se reinicia (`sudo systemctl restart prosody`); solo afecta a las consultas de servidor a servidor.
 - **Fuera de esta versión:** `callcenter`, `ai_assistant`, `addons`, `ledcontrol`.
@@ -379,7 +379,7 @@ manual, [Migración desde Issabel](../manual/07-migracion-desde-issabel.md).
 - **Purgar Tlania:** `apt-get purge` conserva a propósito las bases de datos, las contraseñas, el
   certificado y los datos de Asterisk y del correo; la lista y cómo borrarlos está en el manual.
 
-Lista completa: manual, [Límites conocidos](../manual/15-limites-conocidos.md).
+Lista completa: manual, [Límites conocidos](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/15-limites-conocidos.md).
 
 ## Descarga y verificación
 
@@ -413,7 +413,7 @@ Primaria:          A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A  (RSA-4096
 Subclave de firma: F612 2142 67D8 87A1 4FCB  03FA 8FB5 7350 DD0C F4F7  (RSA-4096, vence 2028-11-20)
 ```
 
-Verificación paso a paso: manual, [Descarga y verificación](../manual/02-descarga-y-verificacion.md).
+Verificación paso a paso: manual, [Descarga y verificación](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/02-descarga-y-verificacion.md).
 
 ## Créditos
 

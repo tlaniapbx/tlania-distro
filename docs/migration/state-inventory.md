@@ -7,6 +7,8 @@ Contratos que acompañan a este inventario (se editan juntos y solo por quien ma
 - [`manifest-v1.md`](manifest-v1.md): estructura de una exportación y campos de `manifest.json`.
 - `tests/migration/inventory_check.sh`: comprueba el TSV contra la capa de plataforma y la cobertura de la sección 15 (0 sin clasificar).
 
+> **Fuentes heredadas, sin soporte.** La migración vigente parte de Issabel 5. Las familias `el7`, `el8`, `el10-issabel` y `el10-tlania` y la VM de referencia describen sistemas heredados (línea AlmaLinux/RPM archivada) que ya no tienen soporte; se conservan porque el mapa de rutas, el manifiesto y sus pruebas aún las usan.
+
 ## 1. Convenciones
 
 **Familias de origen** (columnas `src_*` del mapa de rutas y campo `source.family` del manifiesto):
@@ -372,7 +374,7 @@ Cada fila `P7` de `rename/map.tsv`, cada ruta de `ETC_PATHS` del script de migra
 4. SQLite: el plan inicial contaba 21 archivos en `sqlite-issabel-rows.txt`; el archivo lista 20 (sin `fax.db`). `FTP.db` no es volátil (sección 3).
 5. `/etc/asterisk`: la regla "`*_custom.conf` = datos del administrador" atrapa cuatro configuraciones de módulos de Asterisk (`cdr_custom.conf`, `cel_custom.conf`, `cdr_sqlite3_custom.conf`, `cel_sqlite3_custom.conf`), no vacías en (a); se excluyen por nombre (sección 4).
 6. Mapa de renombre: archivos persistidos cuyo nombre cambia y que no tienen fila `P7` en `rename/map.tsv` (los cubre solo la regla genérica): `/etc/asterisk/extensions_override_issabelpbx.conf` (datos del administrador), `/etc/pki/prosody/issabel.{crt,key}` (`handmade.md` los marca "migration moves them"), `/etc/fail2ban/jail.d/issabel-webmail.conf`, el marcador `#issabel-disabled:` de `/etc/cyrus.conf` (`handmade.md`: "migration keeps reading the old marker") y los archivos `*.issabel-orig` (`main.cf`, `imapd.conf`, `cyrus.conf`). Ninguno se copia tal cual (sección 4 y 6); si se quiere la lista P7 completa, son candidatos a filas nuevas.
-7. Respaldos de backupengine de EL10 (`issabelbackup-*.tar`): llevan `sasldb2` en formato GNU dbm (medido en (a)); la página 7 anterior del manual (sustituida después por [`07-migracion-desde-issabel.md`](../manual/07-migracion-desde-issabel.md)) ya advertía que el sasldb Berkeley de EL8 no se lee en EL10. Medido 2026-11-21 (P2): `sasl2-bin` de trixie no lee el sasldb GNU dbm de EL10 (`BDB0641 __db_meta_setup: unexpected file type or format`); la conversión con `python3-gdbm` + `saslpasswd2 -p` recreó 1 de 1 usuario del respaldo de la VM de referencia y `sasldblistusers2` lee el resultado.
+7. Respaldos de backupengine de EL10 (`issabelbackup-*.tar`): llevan `sasldb2` en formato GNU dbm (medido en (a)); la página 7 anterior del manual (sustituida después por [`07-migracion-desde-issabel.md`](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/07-migracion-desde-issabel.md)) ya advertía que el sasldb Berkeley de EL8 no se lee en EL10. Medido 2026-11-21 (P2): `sasl2-bin` de trixie no lee el sasldb GNU dbm de EL10 (`BDB0641 __db_meta_setup: unexpected file type or format`); la conversión con `python3-gdbm` + `saslpasswd2 -p` recreó 1 de 1 usuario del respaldo de la VM de referencia y `sasldblistusers2` lee el resultado.
 8. `meetme` (5 tablas) y `asterisk.fax_details` son MyISAM/`latin1` en (a) y `endpointconfig` es `utf8mb3`: la advertencia `inconsistent_snapshot` aparecerá siempre en la fuente (a), y la lista de tablas no `utf8mb4` no estará vacía.
 
 ## 17. Pendiente (no medible sin el laboratorio)

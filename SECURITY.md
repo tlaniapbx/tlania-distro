@@ -23,8 +23,8 @@ Si no puede usar GitHub, escriba al contacto del proyecto, <tlaniapbx@gmail.com>
 
 | Versión | Soporte de seguridad |
 |---|---|
-| Tlania 0.1.0-alpha.x sobre Debian 13 (canal de pruebas `tlania-13-testing`) | Sí: la versión alfa más reciente |
-| Versiones alfa anteriores de la misma serie | No: actualice a la más reciente |
+| Tlania 0.1.0-beta.2 sobre Debian 13 (canal de pruebas `tlania-13-testing`) | Sí: la versión beta más reciente |
+| Versiones anteriores de la serie 0.1.0 (alfa y beta previas) | No: actualice a la más reciente |
 | Issabel y Elastix | No: Tlania no da soporte a los proyectos de los que deriva |
 
 ## Qué no es una vulnerabilidad de Tlania

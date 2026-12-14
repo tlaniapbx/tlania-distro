@@ -107,7 +107,7 @@ Estas son las diez reglas de empaquetado de los componentes. Cada una se enuncia
 describe el patrón concreto de los pilotos.
 
 **R1** Los nombres en `Depends` marcados con `?` más adelante no están verificados contra trixie
-(el inventario de supuestos de EL/RPM dice "verificar"; la investigación de Debian solo verificó
+(la investigación de Debian solo verificó
 los que no llevan marca): confirme cada uno con `apt-cache policy <nombre>` en `debian:13` y
 registre el resultado en la tabla de esta guía antes de usarlo. Las restricciones entre paquetes se
 vuelven a expresar contra la primera versión `.deb` de la dependencia.
@@ -311,7 +311,7 @@ en `php8.4-common` y no se nombran; `pcntl` está compilada en `php8.4-cli`/`php
 **[medido]** `apt-cache policy <nombre>` en un contenedor `debian:13` desechable (imagen
 13.7, componentes `main contrib non-free non-free-firmware`, 2026-11-22). "Versión" es el
 candidato de ese día, para orientar; nunca se fija en `Depends`. Entradas = las de la tabla de
-dependencias del inventario de supuestos EL/RPM, §6 (nombre pedido por la versión anterior, una fila por nombre), más los nombres marcados `?` en las
+dependencias de la línea RPM archivada (nombre pedido por la versión anterior, una fila por nombre), más los nombres marcados `?` en las
 especificaciones de empaquetado.
 
 ### 4.1 Dependencias de ejecución (inventario §6)
@@ -1574,7 +1574,7 @@ Quien empaqueta no los resuelve ni los rodea; si le afectan, los nombra en su in
 8. El borrado de `meet.db` en el `postrm purge` de tlania-extras es regla vigente (secciones 5.11
    y 6.5).
 9. La especificación de tlania-config-helpers da la versión 5.0.0.5; el paquete ya va por 5.0.0.10.
-10. El inventario de supuestos EL/RPM da `php-simplepie`; en trixie el paquete es
+10. La línea RPM archivada usaba `php-simplepie`; en trixie el paquete es
     `libphp-simplepie`.
 
 ---
