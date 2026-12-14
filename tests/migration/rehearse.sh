@@ -364,7 +364,7 @@ st_assert() {
 st_report() {
     if [ "$DRY_RUN" = 1 ]; then echo "DRY [local] write $OUT/summary.txt (timings.tsv, verdict lines of compare.txt, assert.txt, unchanged.txt)"; return 0; fi
     {
-        echo "# T18.5 rehearsal $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        echo "# rehearsal $(date -u +%Y-%m-%dT%H:%M:%SZ)"
         echo "## timings (step, seconds, bytes)"; cat "$OUT/timings.tsv" 2> /dev/null
         for f in unchanged compare rollback assert; do
             [ -f "$OUT/$f.txt" ] && { echo "## $f"; grep -E '^(PASS|FAIL|SKIP|compare|assert_import|source_unchanged)' "$OUT/$f.txt"; }

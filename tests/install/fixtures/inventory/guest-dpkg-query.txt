@@ -1,4 +1,4 @@
-# ISO round 5 (isom6 runs/bios-host-1, 2026-11-23): an excerpt of `dpkg-query -W` on the guest:
+# Guest inventory: an excerpt of `dpkg-query -W` on the guest:
 # the 7 lines outside packages.tsv (kernel 6.12.117, krb5 +deb13u1, installation-report) and 5 others
 adduser	3.152
 base-files	13.8+deb13u8

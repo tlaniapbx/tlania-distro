@@ -223,7 +223,7 @@ setup p
 : > "$W/p/calls.log"
 out=$(gp p --plan 2>&1); rc=$?
 vis=$(grep -E '^gh api -X PATCH repos/tlaniapbx/[^ ]+ -f visibility=public$' <<< "$out" | awk '{print $5}' | sed 's#repos/tlaniapbx/##' | tr '\n' ' ')
-[ "$rc" = 0 ] && [ "$vis" = "$ORDER " ] && ok "--plan: visibility switch in the T20.6 order ($vis)" || bad "--plan order rc=$rc '$vis': $out"
+[ "$rc" = 0 ] && [ "$vis" = "$ORDER " ] && ok "--plan: visibility switch in the documented order ($vis)" || bad "--plan order rc=$rc '$vis': $out"
 lastvis=$(grep -n -- '-f visibility=public' <<< "$out" | tail -1 | cut -d: -f1)
 firstdel=$(grep -n -- '-X DELETE' <<< "$out" | head -1 | cut -d: -f1)
 firstwf=$(grep -n -- 'actions/permissions/workflow --input' <<< "$out" | head -1 | cut -d: -f1)
@@ -277,7 +277,7 @@ out=$(gp a --apply --i-understand --confirm 'make 26 repositories public' 2>&1);
 [ "$rc" = 0 ] && grep -q 'public: 26 repositories; anonymous clone and HTTP 200 on each' <<< "$out" &&
     ok "--apply switches every repository and the anonymous checks pass" || bad "--apply rc=$rc: $out"
 vis=$(grep -- '-f visibility=public' "$W/a/calls.log" | awk '{print $4}' | sed 's#repos/tlaniapbx/##' | tr '\n' ' ')
-[ "$vis" = "$ORDER " ] && ok "--apply: visibility in the T20.6 order" || bad "--apply order '$vis'"
+[ "$vis" = "$ORDER " ] && ok "--apply: visibility in the documented order" || bad "--apply order '$vis'"
 L=$W/a/calls.log
 n_wf=$(grep -n 'actions/permissions/workflow --input' "$L" | tail -1 | cut -d: -f1)
 n_v1=$(grep -n -- '-f visibility=public' "$L" | head -1 | cut -d: -f1)

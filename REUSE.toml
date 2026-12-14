@@ -209,7 +209,7 @@ path = [
   "reports/license-audit/unresolved-licenses.csv",
   "tests/install/fixtures/inventory/netinst-packages.tsv",
   "tests/install/fixtures/inventory/packages.tsv",
-  "tests/install/fixtures/inventory/round5-dpkg-query.txt",
+  "tests/install/fixtures/inventory/guest-dpkg-query.txt",
   "tests/migration/README.md",
   "tests/release/fixtures/version-table/bad-columns.tsv",
   "tests/release/fixtures/version-table/packages.tsv",

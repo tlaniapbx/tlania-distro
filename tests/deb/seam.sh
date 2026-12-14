@@ -240,20 +240,20 @@ phase_purge_all() {
     # apt purga en un orden propio; toda solicitud de purga de módulo se atiende de todos modos
     local left m on="" marks
     left=$(find /var/lib/tlania/modules -mindepth 1 -maxdepth 1 -printf '%f ' 2>/dev/null)
-    [ -z "$left" ] && ok "D1: no module record, snapshot or purge request left in /var/lib/tlania/modules" \
-        || bad "D1: left in /var/lib/tlania/modules: $left"
+    [ -z "$left" ] && ok "no module record, snapshot or purge request left in /var/lib/tlania/modules" \
+        || bad "left in /var/lib/tlania/modules: $left"
     # lo que tlania-framework activó en Apache y PHP se va con su purga (apache2 se queda)
     if command -v a2query > /dev/null; then
         for m in headers proxy proxy_fcgi rewrite socache_shmcb ssl; do
             a2query -q -m "$m" 2> /dev/null && on="$on $m"
         done
-        [ -z "$on" ] && ok "D3: Apache modules of tlania-framework turned off" || bad "D3: still enabled:$on"
+        [ -z "$on" ] && ok "Apache modules of tlania-framework turned off" || bad "D3: still enabled:$on"
         marks=$(for m in headers proxy proxy_fcgi rewrite socache_shmcb ssl; do ls /var/lib/apache2/module/*/"$m" 2> /dev/null; done | xargs)
-        [ -z "$marks" ] && ok "D3: no apache2 state marker of them" || bad "D3: markers left: $marks"
+        [ -z "$marks" ] && ok "no apache2 state marker of them" || bad "D3: markers left: $marks"
     fi
     marks=$(find /var/lib/php/modules /etc/php \( -name tlania -o -name tlania-timezone -o -name '*-tlania.ini' \
         -o -name '*-tlania-timezone.ini' \) -printf '%p ' 2> /dev/null)
-    [ -z "$marks" ] && ok "D3: no PHP state of tlania/tlania-timezone" || bad "D3: PHP state left: $marks"
+    [ -z "$marks" ] && ok "no PHP state of tlania/tlania-timezone" || bad "D3: PHP state left: $marks"
 }
 
 # Decisión en docs/release/updates.md ("Antes de la publicación"). Los errores de apt del

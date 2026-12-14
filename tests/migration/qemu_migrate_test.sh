@@ -124,7 +124,7 @@ Q=$repo/lab/qemu-migrate.sh
 REH=$W/reh; mkdir -p "$REH/snap-src"; cp -a "$E" "$REH/export"
 printf 'IVR_SOUND=migtest-ivr\n' > "$REH/expected.env"; printf 'GUI_ADMIN_PASSWORD=x\n' > "$REH/secrets.env"; echo 'source_unchanged: PASS' > "$REH/unchanged.txt"
 "$Q" --run-dir "$W/run" --rehearsal "$REH" > /dev/null 2>&1; t "runner: --export-digest is required (rc 2)" test $? = 2
-"$Q" --run-dir "$W/run" --rehearsal "$W/x4" --export-digest "$id" > /dev/null 2>&1; t "runner: a non-T18.5 directory is refused (rc 2)" test $? = 2
+"$Q" --run-dir "$W/run" --rehearsal "$W/x4" --export-digest "$id" > /dev/null 2>&1; t "runner: a directory that is not a rehearsal result is refused (rc 2)" test $? = 2
 "$Q" --run-dir "$W/run" --rehearsal "$REH" --export-digest "$id" --steps "identity bogus" > /dev/null 2>&1; t "runner: an unknown step is refused (rc 2)" test $? = 2
 "$Q" --run-dir "$W/run" --rehearsal "$REH" --export-digest "$id" > /dev/null 2>&1; t "runner: the install step needs --iso (rc 2)" test $? = 2
 mkdir -p "$W/bin"; for b in ssh sshpass qemu-system-x86_64 qemu-img; do printf '#!/bin/sh\necho "%s called" >> %s/called\nexit 1\n' "$b" "$W" > "$W/bin/$b"; chmod 700 "$W/bin/$b"; done
@@ -135,10 +135,10 @@ t "runner: --dry-run runs the import stages of rehearse.sh only on the target" s
 # la batería GUITEST es un paso propio y comienza solo después de detener todo SIPp que la batería del ensayo dejó
 # en ejecución (los UAS de uas_start 2702x-2707x siguen enlazados 1200 s: etapa 02 REG rc 254)
 t "runner: t195-battery is a default step after battery" sh -c 'printf "%s\n" "$1" | grep -n "step " | awk "{print \$NF}" | tr "\n" " " | grep -q "battery t195-battery report"' _ "$out"
-t "runner: the battery SIPp are stopped before the T19.5 battery" sh -c 'a=$(printf "%s\n" "$1" | grep -n "stop every SIPp of the battery" | cut -d: -f1 | head -n1); b=$(printf "%s\n" "$1" | grep -n "02 03 05 06 11 10" | cut -d: -f1 | tail -n1); [ -n "$a" ] && [ -n "$b" ] && [ "$a" -le "$b" ]' _ "$out"
+t "runner: the battery SIPp are stopped before the battery" sh -c 'a=$(printf "%s\n" "$1" | grep -n "stop every SIPp of the battery" | cut -d: -f1 | head -n1); b=$(printf "%s\n" "$1" | grep -n "02 03 05 06 11 10" | cut -d: -f1 | tail -n1); [ -n "$a" ] && [ -n "$b" ] && [ "$a" -le "$b" ]' _ "$out"
 # la etapa 10 cuenta denegaciones de AppArmor y unidades fallidas desde la marca de inicio de la etapa 00: sin 00
 # falla con "no start mark ... run stage 00 first"
-t "runner: the T19.5 battery starts with stage 00 (window of stage 10)" sh -c 'printf "%s\n" "$1" | grep -qF -- "--battery '"'"'00 02 03 05 06 11 10'"'"'"' _ "$out"
+t "runner: the battery starts with stage 00 (window of stage 10)" sh -c 'printf "%s\n" "$1" | grep -qF -- "--battery '"'"'00 02 03 05 06 11 10'"'"'"' _ "$out"
 t "runner: --dry-run starts no ssh, sshpass or QEMU" test ! -e "$W/called"
 t "runner: --dry-run writes nothing" test ! -e "$W/run"
 

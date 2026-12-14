@@ -87,7 +87,7 @@ o=$("${E[@]}" SOURCE_TZ='UTC; reboot' bash "$H/load_source.sh" --dry-run --out "
 check "SOURCE_TZ that is not a zone name: refused, exit 2" "[ $r = 2 ] && printf '%s\n' \"\$o\" | grep -q 'invalid SOURCE_TZ'"
 check "no network call" "[ ! -e '$W/net.log' ]"
 
-echo "# timezone check (T18.5 FX-33: imported CDR rows keep the source's local time)"
+echo "# timezone check (imported CDR rows keep the source's local time)"
 o=$("${E[@]}" bash "$H/rehearse.sh" --dry-run --out "$W/out" check 2>&1); r=$?
 check "check stage reads the timezone of both hosts (rc=$r)" "[ $r = 0 ] && printf '%s\n' \"\$o\" | grep -q 'source as root\] timezone of the source: tz=\$(readlink -f /etc/localtime' && ! printf '%s\n' \"\$o\" | grep -q 'timezone of the .*timedatectl' && printf '%s\n' \"\$o\" | grep -q 'target as root\] timezone of the target'"
 # shellcheck source=/dev/null  # lib.sh is checked on its own; following it mixes its local array o with this o
@@ -112,7 +112,7 @@ fi
 o=$(bash "$H/t06_to_export.sh" --t06 "$W/t06" --output "$H/../../t06-out" --dry-run 2>&1); r=$?
 check "an output inside the repository is refused" "[ $r = 1 ] && printf '%s\n' \"\$o\" | grep -q 'inside the repository'"
 
-echo "# stubs/tlania-import (interface of T18.3)"
+echo "# stubs/tlania-import (interface of the import tool)"
 X=$W/export; mkdir -p "$X"
 printf '{\n  "format": 1,\n  "mariadb": {"databases": [{"item": "mariadb-asterisk"}]},\n  "astdb": {"item": "astdb"}\n}\n' > "$X/manifest.json"
 (cd "$X" && sha256sum manifest.json > SHA256SUMS)
