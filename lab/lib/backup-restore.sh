@@ -12,7 +12,7 @@
 #                              informativos aquí: A2 (las 240 filas de ajustes de la línea base de la plataforma anterior) y
 #                              R7 (la contraseña de administrador del respaldo: backupengine conserva las
 #                              credenciales de administrador actuales del destino, be_admin_credentials_read/write)
-#   br_fx107 STAGES-LINE LOG   0 cuando la línea "== stages ...: 02=0 ... 11=N" de la batería tiene la etapa 11
+#   br_upload_failures_only STAGES-LINE LOG   0 cuando la línea "== stages ...: 02=0 ... 11=N" de la batería tiene la etapa 11
 #                              como su única etapa fallida y cada línea FAIL de LOG es una
 #                              verificación "recordings:"/"music:" (el HTTP 302 de las subidas)
 #   br_install_provenance SUMMARY  las líneas "iso sha256" y "tlania packages:" de la instalación
@@ -35,7 +35,7 @@ br_restore_missing() {
     echo "${miss# }"
 }
 
-br_fx107() {
+br_upload_failures_only() {
     local r=$1 f
     [[ $r == *" 11="[1-9]* ]] || return 1
     for f in ${r#*: }; do
