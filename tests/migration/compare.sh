@@ -39,7 +39,7 @@
 #   L13 mariadb asterisk.ampusers: columna password_sha1 (tlania-import fija admin al secreto
 #       AMI/ARI del destino, /etc/tlania.conf amiadminpwd, como lo hace una restauración por la GUI)
 #   L14 mariadb asterisk.module_xml: columna time (cuándo se almacenó en caché la lista de módulos)
-#   FX34 mariadb asterisk.admin: la fila need_reload (snapshot.sh "@need_reload"): el paso de
+#   L15 mariadb asterisk.admin: la fila need_reload (snapshot.sh "@need_reload"): el paso de
 #       dialplan de la importación aplica la configuración y la limpia; las demás filas de admin
 #       se siguen comparando mediante las sumas de columnas, que dejan fuera esa fila
 # Salida: líneas de detalle ("  - " diferencia, "  note: " información) seguidas de una línea
@@ -169,7 +169,7 @@ function cmp_mariadb(id, db,   i, j, t, tt, c, live, n, rows) {
                 if (tt == "tlaniapbx_settings" && c == "description") known("L7", "table " tt ": column " c " changed (texts of the installed TlaniaPBX)")
                 else if (db == "asterisk" && tt == "ampusers" && c == "password_sha1") known("L13", "table " tt ": column " c " changed (the import applies the AMI secret of the target to admin)")
                 else if (db == "asterisk" && tt == "module_xml" && c == "time") known("L14", "table " tt ": column " c " changed (time of the module cache)")
-                else if (db == "asterisk" && tt == "admin" && c == "@need_reload") known("FX34", "table " tt ": need_reload " s_m[db, t, c] " -> " d_m[db, tt, c] " (tlania-import runs retrieve_conf and clears it)")
+                else if (db == "asterisk" && tt == "admin" && c == "@need_reload") known("L15", "table " tt ": need_reload " s_m[db, t, c] " -> " d_m[db, tt, c] " (tlania-import runs retrieve_conf and clears it)")
                 else diff("table " tt ": column " c " changed (" s_m[db, t, c] " -> " d_m[db, tt, c] ")")
             }
         }
