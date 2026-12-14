@@ -109,6 +109,8 @@ verificación, la instalación, el primer arranque, el correo, las troncales, la
 y los límites conocidos. Está en su propio repositorio, junto con la guía de capacitación:
 [tlania-docs](https://github.com/tlaniapbx/tlania-docs/blob/main/docs/manual/README.md).
 
+Sitio del proyecto: [tlaniapbx.com](https://www.tlaniapbx.com) · guías en PDF: [tlaniapbx.com/capacitacion](https://www.tlaniapbx.com/capacitacion/) · videos de capacitación: [YouTube @TlaniaPBX](https://www.youtube.com/@TlaniaPBX).
+
 ## ¿Viene de Issabel 5?
 
 Tlania incluye una herramienta para llevar extensiones, configuración, grabaciones, buzones y
