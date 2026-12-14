@@ -119,7 +119,6 @@ file rename/**  # the renamer, its map, its tests and the gate fixtures name the
 file docs/baseline/**  # the license table of the components: it lists upstream names
 file reports/license-audit/**  # the license audit reports and CSVs list upstream components and their old names
 file docs/migration/**  # S9: the migration from Issabel (state inventory, path map) must name the source system
-file docs/upgrade/**  # S9: upgrade notes from the old packages name them
 file docs/legal/**  # legal notes (provenance, CI compliance) cite the upstream project
 file tests/migration/**  # S9: the migration rehearsal tests read an Issabel source system
 file tools/license-audit/**  # the license audit tools read upstream names and licenses
@@ -131,7 +130,6 @@ file docs/manual/**  # S9: the migration, backup and known-limits pages name the
 file docs/release/**  # S9: release notes (the "before/after" table of renamed paths), audits and limits name the old names on purpose
 file docs/debian/**  # the Debian packaging guide: they state that no relation names issabel-*/elastix-* and describe the old RPM packaging
 file docs/desarrollo.md  # developer notes on the origin of the code and the old product
-file docs/el10-archive.md  # S9: describes the archived EL10 line, which was named after the old product
 file docs/lab/**  # lab notes (soak, egress rehearsal) say that no query goes to the old product hosts
 file lab/**  # the lab harness: egress tests assert 0 queries to issabel.*, and the backup/restore rehearsal restores an Issabel 5 backup (S9)
 file iso/tests/lists_test.sh  # asserts that the ISO package lists name no issabel-*/elastix-* package; the shipped iso/ files stay under the gate

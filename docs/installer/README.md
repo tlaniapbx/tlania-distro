@@ -91,8 +91,7 @@ archivo cuyo formato no admite encabezado. No es una entrada del instalador y no
 
 Los archivos del instalador de AlmaLinux 10 (su contenedor de construcción, el descargador de RPM,
 el archivo de respuestas, la marca de Anaconda, los prototipos, las listas de paquetes y el antiguo
-script de prueba con QEMU) se retiraron de `main`; permanecen en la etiqueta `el10-final`
-(`docs/el10-archive.md`). `iso/deb13/` es el registro de un estudio previo de la ISO y se conserva
+script de prueba con QEMU) se retiraron de `main`; permanecen en la etiqueta `el10-final`. `iso/deb13/` es el registro de un estudio previo de la ISO y se conserva
 como verificación local rápida con QEMU.
 
 ## Entradas de la construcción

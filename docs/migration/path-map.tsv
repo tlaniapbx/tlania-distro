@@ -57,7 +57,7 @@ prosody-cert	?	?	/etc/pki/prosody/issabel.crt	/etc/pki/prosody/tlania.crt	/etc/s
 prosody-key	?	?	/etc/pki/prosody/issabel.key	/etc/pki/prosody/tlania.key	/etc/ssl/tlania/prosody.key	file.prosody_key	root:ssl-cert	0640	regenerar	handmade.md unowned table
 fail2ban-ignoreip	?	?	/etc/fail2ban/jail.d/issabel.conf	/etc/fail2ban/jail.d/tlania.conf	/etc/fail2ban/jail.d/tlania.conf	-	root:root	0644	copiar	map.tsv jail.d/issabel.conf (P7); fb_client:17-27 (only ignoreip, applied with setjail)
 firewall-nft	-	-	-	-	-	-	-	-	regenerar	fwconfig --load from iptables.db; map.tsv inet issabel, issabel_input (P7)
-firewall-legacy	/etc/sysconfig/iptables	/etc/firewalld	/etc/firewalld	/etc/firewalld	-	-	-	-	informar	baseline firewall.txt; el-assumptions-inventory.md §7
+firewall-legacy	/etc/sysconfig/iptables	/etc/firewalld	/etc/firewalld	/etc/firewalld	-	-	-	-	informar	baseline firewall.txt
 geoip-key	/etc/geoip_key.conf	/etc/geoip_key.conf	/etc/geoip_key.conf	/etc/geoip_key.conf	/etc/geoip_key.conf	-	root:root	0600	copiar	tlania-security privileged/manage_geoip_key:27,87; baseline unowned.txt
 tlania-conf	/etc/issabel.conf	/etc/issabel.conf	/etc/issabel.conf	/etc/tlania.conf	/etc/tlania.conf	-	-	-	regenerar	map.tsv /etc/issabel.conf (P7); keys mysqlrootpwd, cyrususerpwd, amiadminpwd, pbxapijwtsecret
 tlaniapbx-conf	/etc/issabelpbx.conf	/etc/issabelpbx.conf	/etc/issabelpbx.conf	/etc/tlaniapbx.conf	/etc/tlaniapbx.conf	-	-	-	regenerar	map.tsv /etc/issabelpbx.conf (P7); AMPDBPASS of the new system
@@ -71,4 +71,4 @@ network-identity	/etc/sysconfig/network-scripts	/etc/sysconfig/network-scripts	/
 crontabs	/var/spool/cron	/var/spool/cron	/var/spool/cron	/var/spool/cron	-	-	-	-	informar	(admin cron jobs reported)
 cron-d-admin	/etc/cron.d	/etc/cron.d	/etc/cron.d	/etc/cron.d	-	-	-	-	informar	handmade.md (/etc/cron.d/vacations); files not owned by a package
 gui-backups	/var/www/backup	/var/www/backup	/var/www/backup	/var/www/backup	-	-	-	-	informar	backupengine:77 DEFAULT_BACKUP_DIR; map.tsv issabelbackup- (P7)
-queued-db-scripts	/var/spool/issabel-mysqldbscripts	/var/spool/issabel-mysqldbscripts	/var/spool/issabel-mysqldbscripts	/var/spool/tlania-mysqldbscripts	-	-	-	-	informar	map.tsv /var/spool/issabel-mysqldbscripts (P7); scriptlet-audit.md issabel-pbx %preun :167
+queued-db-scripts	/var/spool/issabel-mysqldbscripts	/var/spool/issabel-mysqldbscripts	/var/spool/issabel-mysqldbscripts	/var/spool/tlania-mysqldbscripts	-	-	-	-	informar	map.tsv /var/spool/issabel-mysqldbscripts (P7)

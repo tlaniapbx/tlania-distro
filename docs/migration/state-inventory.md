@@ -176,7 +176,7 @@ El certificado que sirve Apache en el origen se lee de `SSLCertificateFile` del 
 | reglas, puertos, lista blanca, usuarios de port-knock, jails | filas de `iptables.db` (`filter`, `port`, `whitelist`, `portknock_eth`, `portknock_user_auth`, `jails`) | igual (`sqlite-iptables`) | copiar | `fwconfig --load` construye `table inet tlania`; comprobación previa de una regla SSH para la conexión actual | R14 | tlania-security `setup/db/`; `sqlite-schema.txt:276-335` |
 | `firewall-nft` | `table inet issabel` / `inet tlania` | `table inet tlania` | regenerar | `fwconfig --load` | `nft list table inet tlania` | map.tsv `inet issabel`, `issabel_input` (P7) |
 | `fail2ban-ignoreip` | `/etc/fail2ban/jail.d/issabel.conf` (el10-issabel), `tlania.conf` (el10-tlania), `?` (el7/el8) | `/etc/fail2ban/jail.d/tlania.conf` (`root:root 0644`) | copiar solo la clave `ignoreip` de cada jail | `fb_client setjail <jail> --ignoreip=…` (único escritor del archivo, `fb_client:17-27`) | `ignoreip` contiene las entradas del origen (R14) | map.tsv `jail.d/issabel.conf` (P7); `handmade.md` (la VM tenía dos direcciones del laboratorio añadidas por la GUI) |
-| `firewall-legacy` | `iptables-save` (el7), firewalld (el8/el10) | — | informar | `report/firewall.txt`; no se convierte (límite conocido) | — | `firewall.txt`; `el-assumptions-inventory.md` §7 |
+| `firewall-legacy` | `iptables-save` (el7), firewalld (el8/el10) | — | informar | `report/firewall.txt`; no se convierte (límite conocido) | — | `firewall.txt` |
 | `geoip-key` | `/etc/geoip_key.conf` | igual, `root:root 0600` | copiar | — | `geoip-update` usa MaxMind | `manage_geoip_key:27,87` |
 
 ## 9. Aprovisionamiento, TFTP, DHCP, red
@@ -200,7 +200,7 @@ Verificación: `tftp-root`, lista de archivos y sha256 = manifiesto bajo `/srv/t
 | `amportal-conf` | `/etc/amportal.conf` | igual | regenerar | — | `retrieve_conf:831` |
 | `odbc-ini` | `/etc/odbc.ini` | igual | regenerar | — | `handmade.md`; prueba de MariaDB, sección "ODBC" |
 | `module-versions` | `/usr/share/{issabel,tlania}/module_installer` | `/var/lib/tlania/modules/<pkg>.version` | regenerar a partir de `packages[]` del manifiesto (paso de esquema de la importación) | — | map.tsv `/usr/share/issabel` (P7); `debian/tlania-module-sync:6,42` |
-| `queued-db-scripts` | `/var/spool/issabel-mysqldbscripts` | — | informar; un `*_delete.sql` en cola genera la advertencia `queued_db_scripts` y nunca se ejecuta | — | map.tsv P7; `scriptlet-audit.md` (issabel-pbx `%preun` :167) |
+| `queued-db-scripts` | `/var/spool/issabel-mysqldbscripts` | — | informar; un `*_delete.sql` en cola genera la advertencia `queued_db_scripts` y nunca se ejecuta | — | map.tsv P7 |
 | `dahdi-etc`, `sqlite-hardware_detector` | `/etc/dahdi`, `hardware_detector.db` | — | informar (DAHDI) | archivo de consulta | `backupengine:200-223` |
 | `packetbl-defaults` | `/etc/sysconfig/packetbl` | `/etc/default/packetbl` | informar (diferencias con el de serie) | — | `packetbl.service:9` |
 | `gui-backups` | `/var/www/backup/issabelbackup-*.tar` | — | informar (nombre y tamaño; se pueden subir a la GUI nueva, que acepta ambos nombres) | — | `backupengine:77`, `:738`; map.tsv `issabelbackup-` (P7) |
