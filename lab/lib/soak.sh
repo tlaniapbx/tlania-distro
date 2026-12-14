@@ -50,7 +50,7 @@ soak_rule_write() { # FILE KEY=VALUE...: cada clave de SOAK_RULE_KEYS, solo núm
     [ "${val[baseline_from]}" -lt "${val[baseline_to]}" ] ||
         { echo "soak_rule_write: baseline_from must be below baseline_to" >&2; return 2; }
     {
-        echo "# Tlania soak approval rule (T19.7), written $(date -u +%FT%TZ) before the run started."
+        echo "# Tlania soak approval rule, written $(date -u +%FT%TZ) before the run started."
         echo "# PASS only when all hold: at least ${val[min_samples]} samples in soak.tsv; for asterisk,"
         echo "# mariadbd, php-fpm and apache2 the mean RSS of the last ${val[final_window]} s is at most the mean"
         echo "# of seconds ${val[baseline_from]}-${val[baseline_to]} after the first sample + ${val[rss_tolerance_pct]} %;"

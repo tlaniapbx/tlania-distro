@@ -129,7 +129,7 @@ E=$R/egress.txt
 [ -f "$W/lab/pve-egress.sh" ] && ok "lab/pve-egress.sh exists" || bad "lab/pve-egress.sh exists"
 [ -f "$LAB_TOP/lab/egress-allow-t19.3.txt" ] && ok "lab/egress-allow-t19.3.txt exists" || bad "lab/egress-allow-t19.3.txt exists"
 ! grep -Eiq '^[^#]*(issabel|ipwhois|patreon)' "$LAB_TOP/lab/egress-allow-t19.3.txt" 2>/dev/null &&
-    ok "the T19.3 allow list names no issabel.* or third party" || bad "the T19.3 allow list names no issabel.* or third party"
+    ok "the egress allow list names no issabel.* or third party" || bad "the egress allow list names no issabel.* or third party"
 
 # --- la protección de VMID y las verificaciones de uso: se rechaza antes de cualquier llamada ------------------------------
 for v in 199 250 100 9000 020 abc ''; do

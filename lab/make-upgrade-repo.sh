@@ -101,7 +101,7 @@ sed -i "s/^Version: .*/Version: $new/" "$x/DEBIAN/control"
 cl=usr/share/doc/$pkg/changelog.Debian.gz
 if [ -f "$x/$cl" ]; then
     { printf '%s (%s) %s; urgency=medium\n\n' "$pkg" "$new" "$suite"
-      printf '  * Lab rebuild of %s for the T19.3 apt upgrade test: version only, files unchanged.\n\n' "$old"
+      printf '  * Lab rebuild of %s for the apt upgrade test: version only, files unchanged.\n\n' "$old"
       printf ' -- Tlania lab <lab@tlania.invalid>  %s\n\n' "$(LC_ALL=C date -R)"
       gzip -dc "$x/$cl"; } | gzip -9n > "$work/changelog.gz"
     cat "$work/changelog.gz" > "$x/$cl"
@@ -129,7 +129,7 @@ R=$repo/dists/$suite/Release
 # llegaría a ser el candidato
 { printf 'Origin: Tlania\nLabel: Tlania lab upgrade test\nSuite: %s\nCodename: %s\n' "$suite" "$suite"
   printf 'Date: %s\nArchitectures: amd64\nComponents: %s\n' "$(LC_ALL=C date -Ru)" "$comp"
-  printf 'Description: throwaway lab repository for the T19.3 apt upgrade test\n'
+  printf 'Description: throwaway lab repository for the apt upgrade test\n'
   for h in MD5Sum:md5sum SHA256:sha256sum; do
       echo "${h%%:*}:"
       for f in "$comp/binary-amd64/Packages" "$comp/binary-amd64/Packages.gz"; do

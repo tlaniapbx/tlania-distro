@@ -117,7 +117,7 @@ _lab_route_ok() {
         _LAB_ROUTE_NODE=${BASH_REMATCH[1]}
         upload=1
     else
-        _lab_err "refused API call (not on the T19.1b allowlist): $m $p"
+        _lab_err "refused API call (not on the from-zero allowlist): $m $p"
         return 1
     fi
     if [ "$upload" = 0 ]; then

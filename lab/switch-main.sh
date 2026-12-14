@@ -216,7 +216,7 @@ sm_plan() {
         if [ -z "$m" ]; then sm_say "#   $r: no main, new main (this repository has no main yet, so it is created), no rollback tag"
         elif [ -n "${TAG[$r]}" ]; then sm_say "#   $r: $SM_ROLLBACK already on $SM_REMOTE (done)"
         else
-            sm_say "$g tag -a $SM_ROLLBACK -m 'main before the switch to debian13 (T19.1)' $m"
+            sm_say "$g tag -a $SM_ROLLBACK -m 'main before the switch to debian13' $m"
             sm_say "$g push $SM_REMOTE refs/tags/$SM_ROLLBACK"
         fi
     done
@@ -306,7 +306,7 @@ sm_apply() {
         if [ "$r" = "$SM_NEW_MAIN" ]; then sm_say "$r: new main (this repository has no main yet, so it is created), no rollback tag"; continue; fi
         if [ "${STATE[$r]}" = switched ]; then sm_say "$r: already switched"; continue; fi
         if [ -n "${TAG[$r]}" ]; then sm_say "$r: $SM_ROLLBACK already on $SM_REMOTE (done)"; continue; fi
-        sm_tag "$r" "$SM_ROLLBACK" "${RMAIN[$r]}" "main before the switch to debian13 (T19.1)" ||
+        sm_tag "$r" "$SM_ROLLBACK" "${RMAIN[$r]}" "main before the switch to debian13" ||
             { sm_err "stopped at $r (rollback tag); re-run --apply to resume"; return 1; }
         sm_say "$r: $SM_ROLLBACK pushed at ${RMAIN[$r]}"
     done

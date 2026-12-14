@@ -304,7 +304,7 @@ fz_stage_bootstrap() {
 
 fz_stage_clone() {
     local rc=$FZ_DISTRO/lab/rc-commits.tsv repo tag got comps
-    [ -r "$rc" ] || fz_fail "missing $rc (written by T19.1)"
+    [ -r "$rc" ] || fz_fail "missing $rc (the rc tag and commit of each repository)"
     fz_read_rc "$rc" > /dev/null
     # la regla del workflow de versión: cada repositorio de repo/components.list lleva la etiqueta
     comps=$(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$FZ_DISTRO/repo/components.list")
