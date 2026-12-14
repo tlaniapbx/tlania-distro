@@ -79,12 +79,12 @@ mkdir "$tmp/iso"
 printf 'stand-in ISO\n' >"$tmp/iso/tlania-0.1.0-alpha.2-amd64.iso"
 isosum=$(sha256sum "$tmp/iso/tlania-0.1.0-alpha.2-amd64.iso" | cut -d' ' -f1)
 cat >"$tmp/notes.md" <<'MD'
-Fecha: `<<T20.7: fecha de publicación>>` · Versión: `<<T20.7: versión del producto>>` · Etiqueta: `<<T20.7: etiqueta>>`
+Fecha: `<<RELLENAR: fecha de publicación>>` · Versión: `<<RELLENAR: versión del producto>>` · Etiqueta: `<<RELLENAR: etiqueta>>`
 
-<<T20.7: tabla de versiones>>
+<<RELLENAR: tabla de versiones>>
 
-| `<<T20.7: nombre de la ISO>>` | `<<T20.7: suma SHA-256 de la ISO>>` |
-Descarga: `<<T20.7: URL de descarga>>`.
+| `<<RELLENAR: nombre de la ISO>>` | `<<RELLENAR: suma SHA-256 de la ISO>>` |
+Descarga: `<<RELLENAR: URL de descarga>>`.
 MD
 out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso --fill notes.md 2>"$tmp/err"); rc=$?
 err=$(cat "$tmp/err")
@@ -108,11 +108,11 @@ has "$out" '| Total | 9 |' "alpha.2 rows: total"
 has "$out" '| Asterisk | `tlania-asterisk` | `24.0.0-11` | `tlania` |' "alpha.2 tlania-asterisk row"
 has "$out" '| MariaDB | `mariadb-server` | `1:11.8.9+ds-0+deb13u1` | `debian` |' "alpha.2 mariadb-server row"
 has "$out" '`debian-13.8.0-amd64-netinst.iso`' "alpha.2 netinst"
-has "$out" 'Fecha: `<<T20.7: fecha de publicación>>`' "a marker no artifact holds is kept"
-has "$out" 'Descarga: `<<T20.7: URL de descarga>>`.' "the download URL marker is kept"
-hasnt "$out" '<<T20.7: tabla de versiones>>' "the table marker is replaced"
-hasnt "$out" '<<T20.7: suma SHA-256' "the checksum marker is replaced"
-has "$err" '<<T20.7: fecha de publicación>>' "the markers left are listed on stderr"
+has "$out" 'Fecha: `<<RELLENAR: fecha de publicación>>`' "a marker no artifact holds is kept"
+has "$out" 'Descarga: `<<RELLENAR: URL de descarga>>`.' "the download URL marker is kept"
+hasnt "$out" '<<RELLENAR: tabla de versiones>>' "the table marker is replaced"
+hasnt "$out" '<<RELLENAR: suma SHA-256' "the checksum marker is replaced"
+has "$err" '<<RELLENAR: fecha de publicación>>' "the markers left are listed on stderr"
 hasnt "$out" "$tmp" "no absolute path in the filled notes"
 
 cp "$tmp/iso/tlania-0.1.0-alpha.2-amd64.iso" "$tmp/iso/tlania-0.1.0-alpha.3-amd64.iso"
@@ -152,7 +152,7 @@ notes=$d/docs/release/notes-0.1.0-alpha.md
 out=$(cd "$tmp" && python3 "$gen" packages.tsv --iso iso/tlania-0.1.0-alpha.2-amd64.iso \
       --fill "$notes" 2>/dev/null); rc=$?
 [ "$rc" = 0 ] && ok "notes-0.1.0-alpha.md: --fill exit 0" || bad "notes: --fill exit $rc"
-left=$(grep -o '<<T20\.7: [^>]*>>' "$notes" | LC_ALL=C sort -u | tr '\n' ' ')
+left=$(grep -o '<<RELLENAR: [^>]*>>' "$notes" | LC_ALL=C sort -u | tr '\n' ' ')
 [ -z "$left" ] && [ "$out" = "$(cat "$notes")" ] \
     && ok "notes: published, no marker left and --fill changes nothing" || bad "notes: markers left: ${left:-none, but --fill changed the published notes}"
 block=$(awk '/^<!-- generado por tools\/release\/version-table.py: no editar a mano -->$/ { opened++; on = 1; next }

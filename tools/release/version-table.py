@@ -23,11 +23,11 @@ imprime la ruta local del pool del encabezado, solo los datos propios de la ISO.
 
 --fill NOTES (necesita --iso) imprime NOTES con los marcadores que responden los
 artefactos publicados ya rellenados, y lista en stderr los marcadores que quedaron:
-    <<T20.7: tabla de versiones>>       la tabla anterior, entre comentarios de bloque generado
-    <<T20.7: nombre de la ISO>>         basename de ISO
-    <<T20.7: suma SHA-256 de la ISO>>   SHA-256 de ISO
-    <<T20.7: versión del producto>>     versión de tlania-release, 0.1.0~alpha3 -> 0.1.0-alpha.3
-    <<T20.7: etiqueta>>                 v + la versión del producto
+    <<RELLENAR: tabla de versiones>>      la tabla anterior, entre comentarios de bloque generado
+    <<RELLENAR: nombre de la ISO>>        basename de ISO
+    <<RELLENAR: suma SHA-256 de la ISO>>  SHA-256 de ISO
+    <<RELLENAR: versión del producto>>    versión de tlania-release, 0.1.0~alpha3 -> 0.1.0-alpha.3
+    <<RELLENAR: etiqueta>>                v + la versión del producto
 ISO debe ser la ISO que nombra packages.tsv y llevar esa versión del producto; un
 SHA256SUMS junto a ISO debe coincidir con ella. Cualquier discrepancia sale con 2. Una ISO LAB ONLY
 (tlania-<version>-lab-only-amd64.iso de build-iso.sh --lab-key) se rechaza
@@ -256,10 +256,10 @@ def fill(notes_path, table, name, digest, version):
         "etiqueta": "v" + version,
     }
     for key, value in values.items():
-        text = text.replace("<<T20.7: %s>>" % key, value)
-    left = sorted(set(re.findall(r"<<T20\.7: [^>]*>>", text)))
+        text = text.replace("<<RELLENAR: %s>>" % key, value)
+    left = sorted(set(re.findall(r"<<RELLENAR: [^>]*>>", text)))
     if left:
-        print("version-table: markers left for T20.7 by hand: " + ", ".join(left), file=sys.stderr)
+        print("version-table: markers left to fill by hand: " + ", ".join(left), file=sys.stderr)
     return text
 
 

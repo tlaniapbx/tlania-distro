@@ -4,8 +4,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 # Tlania 0.1.0 beta.1: notas de la versión
 
-Fecha: `<<T20.7: fecha de publicación>>` · Versión: `<<T20.7: versión del producto>>` ·
-Etiqueta: `<<T20.7: etiqueta>>` · Canal: `tlania-13-testing`
+Fecha: `<<RELLENAR: fecha de publicación>>` · Versión: `<<RELLENAR: versión del producto>>` ·
+Etiqueta: `<<RELLENAR: etiqueta>>` · Canal: `tlania-13-testing`
 
 > **Tlania 0.1.0 beta.1 es una versión preliminar, no apta para producción.** Las funciones de la
 > versión 0.1.0 ya están definidas, pero sigue en pruebas y corrección de errores. Úsela en
@@ -37,7 +37,7 @@ proyecto Debian.
 La tabla siguiente se genera, no se escribe a mano, con `tools/release/version-table.py` sobre el
 `packages.tsv` de la ISO publicada (ver [Marcadores pendientes](#marcadores-pendientes)).
 
-<<T20.7: tabla de versiones>>
+<<RELLENAR: tabla de versiones>>
 
 Cada paquete `tlania-*` lleva su propia numeración; la versión del producto es la del paquete
 `tlania-release` (`0.1.0~beta1`). La etapa se escribe con tilde en los paquetes (`0.1.0~beta1` para
