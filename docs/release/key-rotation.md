@@ -1,8 +1,7 @@
 # Clave de firma de Tlania: custodia y rotación
 
 Este documento describe la custodia y la rotación de la clave que firma los repositorios APT de Tlania,
-validadas para Debian 13 con apt y sqv. La versión para
-dnf/rpm de este documento sigue legible en la etiqueta `el10-final`.
+validadas para Debian 13 con apt y sqv.
 
 ## Clave actual
 
@@ -13,8 +12,8 @@ dnf/rpm de este documento sigue legible en la etiqueta `el10-final`.
 | Huella de la primaria | `A6D2 4829 7AB2 E6CE E70A  5C5E 755F C777 9BC9 9E1A` |
 | Subclave de firma | RSA-4096, uso **firmar**, creada 2026-11-21, caduca 2028-11-20 |
 | Huella de la subclave | `F612 2142 67D8 87A1 4FCB  03FA 8FB5 7350 DD0C F4F7` |
-| Preferencias | hash SHA-512, SHA-384, SHA-256; autofirmas y firmas de vinculación SHA-512 (ningún SHA-1: sqv 1.3.0 de trixie lo rechaza, igual que rpm-sequoia en EL10) |
-| Clave pública | `tlania-release/src/tlania-archive-keyring.asc` (mismos bytes que el antiguo `RPM-GPG-KEY-Tlania`), instalada desarmada por `tlania-archive-keyring` como `/usr/share/keyrings/tlania-archive-keyring.pgp`; también `tlania-archive-keyring.asc`, `.pgp` y `.pgp.sha256` en la raíz del sitio del repositorio |
+| Preferencias | hash SHA-512, SHA-384, SHA-256; autofirmas y firmas de vinculación SHA-512 (ningún SHA-1: sqv 1.3.0 de trixie lo rechaza) |
+| Clave pública | `tlania-release/src/tlania-archive-keyring.asc`, instalada desarmada por `tlania-archive-keyring` como `/usr/share/keyrings/tlania-archive-keyring.pgp`; también `tlania-archive-keyring.asc`, `.pgp` y `.pgp.sha256` en la raíz del sitio del repositorio |
 
 Comprobado en el ensayo de apt y sqv (2026-11-21): apt 3.0.4 verifica con sqv 1.3.0 un `InRelease` firmado por la
 subclave con SHA-512, sin avisos.
@@ -44,7 +43,7 @@ Al rotar o sustituir la clave se actualiza en el mismo cambio:
   - `tlania-signing-subkey-secret.asc`: `--export-secret-subkeys` de la subclave de firma solamente (la
     primaria es un esbozo): el único secreto que va a CI;
   - `passphrase.txt`: 40 caracteres aleatorios que protegen las dos exportaciones secretas;
-  - `RPM-GPG-KEY-Tlania.pub.asc`: copia de la clave pública.
+  - `tlania-archive-keyring.pub.asc`: copia de la clave pública.
 - El usuario lleva la exportación de la primaria, el certificado de revocación y una copia de la frase de
   paso a almacenamiento sin conexión (dos copias, por ejemplo dos memorias USB cifradas guardadas por
   separado) y las borra del equipo de desarrollo. En línea solo quedan la exportación de la subclave

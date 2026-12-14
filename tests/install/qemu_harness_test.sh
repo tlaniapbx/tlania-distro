@@ -22,12 +22,12 @@
 #    ("This system doesn't support Secure Boot", mokutil en uefi) se conserva completa (xargs la cortaba).
 # 7. un registro de suite cuenta como fallido con una línea "FAIL:"/"FAIL -" o un conteo FAIL=N>0, nunca por
 #    el "FAILURE(not-authorized)" propio de un cliente que imprime un rechazo esperado (los
-#    rechazos xmpp de la batería convertían rc=0 con FAIL=0 en "FAIL" en la ronda 3 de la ISO).
-# 8. iso/lib/inventory-check.sh sobre el inventario del invitado (fixtures de la ronda 5 de la ISO bajo
+#    rechazos xmpp de la batería convertían rc=0 con FAIL=0 en "FAIL" en una ejecución de la ISO).
+# 8. iso/lib/inventory-check.sh sobre el inventario del invitado (fixtures de un inventario real de la ISO bajo
 #    tests/install/fixtures/inventory): todo name=version instalado está en packages.tsv o en
-#    netinst-packages.tsv (las 7 líneas de la ronda 5 fuera de packages.tsv, kernel 6.12.117,
+#    netinst-packages.tsv (las 7 líneas fuera de packages.tsv, kernel 6.12.117,
 #    krb5 +deb13u1 e installation-report, son propias de la netinst), y todo paquete
-#    instalado que llevan los pools está en una versión del pool (la ronda 5 falla en krb5 y
+#    instalado que llevan los pools está en una versión del pool (el inventario original falla en krb5 y
 #    linux-image-amd64; el inventario tras la corrección pasa); una versión en ninguna lista falla
 #    nombrándola; una fila instalada de arquitectura foránea (":i386") en una versión del pool o la netinst
 #    falla, los pools y la netinst llevan solo amd64 y all; una
@@ -150,7 +150,7 @@ classify finish 'Terminó la instalación. La instalación se ha completado.'
 classify forbidden:no_mirror '¿Desea continuar sin una réplica en red?'
 classify forbidden:popcon '¿Desea participar en la encuesta de uso de paquetes?'
 classify forbidden:popcon 'Configurando popularity-contest. ¿Desea participar en la encuesta sobre el uso de los paquetes? <Sí> <No>'
-# un indicador de progreso que nombra el paquete no es la pregunta (ejecución atendida de la ronda 6, 296 s)
+# un indicador de progreso que nombra el paquete no es la pregunta (ejecución atendida, 296 s)
 classify none 'Seleccionar e instalar programas 14% Configurando popularity-contest (amd64)'
 classify forbidden:tasksel 'Selección de programas'
 # BIOS (SeaBIOS) sin grub-installer/bootdev: grub-pc pide el dispositivo (Proxmox, 2026-12-04)
@@ -215,16 +215,16 @@ EOF7
 # 8. regla de inventario y versiones del pool
 fx=$d/tests/install/fixtures/inventory
 inv() { bash "$d/iso/lib/inventory-check.sh" "$@" 2>&1; }
-out=$(inv "$fx/round5-dpkg-query.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
+out=$(inv "$fx/guest-dpkg-query.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
 if [ "$rc" = 1 ] && grep -q '^PASS: every installed name=version is in packages.tsv or netinst-packages.tsv (12 packages' <<< "$out"; then
-    ok "inventory round 5: the 7 lines outside packages.tsv are the netinst's own (FX-91)"
-else bad "inventory round 5: rule FX-91 (rc $rc: $out)"; fi
+    ok "inventory: the 7 lines outside packages.tsv are the netinst's own"
+else bad "inventory: netinst rule (rc $rc: $out)"; fi
 want='libgssapi-krb5-2=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libk5crypto3=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libkrb5-3=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) libkrb5support0=1.21.3-5+deb13u1 (pool 1.21.3-5+deb13u2) linux-image-amd64=6.12.117-1 (pool 6.12.118-1)'
 if grep -qxF "FAIL: installed packages not at a pool version (FX-90): $want" <<< "$out" && grep -qx 'RESUMEN: PASS=1 FAIL=1' <<< "$out"; then
-    ok "inventory round 5: krb5 +deb13u1 and linux-image-amd64 6.12.117 fail, not at the pool version (FX-90)"
-else bad "inventory round 5: rule FX-90 (got: $out)"; fi
+    ok "inventory: krb5 +deb13u1 and linux-image-amd64 6.12.117 fail, not at the pool version"
+else bad "inventory: pool-version rule (got: $out)"; fi
 sed -e 's/1\.21\.3-5+deb13u1/1.21.3-5+deb13u2/' -e 's/^\(linux-image-amd64\t\)6\.12\.117-1/\16.12.118-1/' \
-    "$fx/round5-dpkg-query.txt" > "$t/fixed.txt"
+    "$fx/guest-dpkg-query.txt" > "$t/fixed.txt"
 printf 'linux-image-6.12.118+deb13-amd64\t6.12.118-1\n' >> "$t/fixed.txt"
 out=$(inv "$t/fixed.txt" "$fx/packages.tsv" "$fx/netinst-packages.tsv"); rc=$?
 if [ "$rc" = 0 ] && grep -qx 'RESUMEN: PASS=2 FAIL=0' <<< "$out"; then

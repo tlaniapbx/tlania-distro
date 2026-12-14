@@ -1,4 +1,4 @@
-# netinst-packages.tsv: the binary packages of the netinst this ISO is made from (FX-91),
+# netinst-packages.tsv: the binary packages of the netinst this ISO is made from,
 # one row per package of its Packages indexes, tab-separated: name, version, architecture
 # netinst: debian-13.8.0-amd64-netinst.iso sha512 825d85a068532854f81c2d99a1890d8dfa969beeafd2ace976d86fb22ca5a3b0e4012f8b681682e668db3b883bd5f4e3dcdbdb2685f945a27aef0230558eaadb
 # (excerpt for tests/install/qemu_harness_test.sh)

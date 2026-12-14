@@ -4,6 +4,8 @@ Resultado del ensayo de migración (2026-11-22) en el laboratorio Proxmox. Cada 
 el comportamiento observado y lo que debe hacer el administrador. Solo figura lo que se observó en una
 ejecución; lo no ejecutado se marca como tal.
 
+> **Fuentes heredadas, sin soporte.** La migración vigente parte de Issabel 5. Las fuentes `el10-issabel`, `el10-tlania` y la VM de referencia que aparecen abajo corresponden a la línea AlmaLinux/RPM, archivada y sin soporte; se conservan como registro del ensayo y porque la herramienta de migración y sus pruebas aún las nombran.
+
 ## Fuentes ensayadas
 
 | Fuente | Qué se ejecutó | Destino |

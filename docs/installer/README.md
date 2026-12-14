@@ -89,10 +89,9 @@ menús de arranque) es su archivo auxiliar de REUSE: contiene el copyright y la 
 archivo cuyo formato no admite encabezado. No es una entrada del instalador y no tiene fila propia;
 `tests/install/installer_docs_test.sh` lo cubre a través del archivo junto al que está.
 
-Los archivos del instalador de AlmaLinux 10 (su contenedor de construcción, el descargador de RPM,
-el archivo de respuestas, la marca de Anaconda, los prototipos, las listas de paquetes y el antiguo
-script de prueba con QEMU) se retiraron de `main`; permanecen en la etiqueta `el10-final`
-(`docs/el10-archive.md`). `iso/deb13/` es el registro de un estudio previo de la ISO y se conserva
+La línea AlmaLinux 10/RPM está archivada y ya no recibe soporte: Tlania se instala solo sobre Debian 13.
+Sus archivos del instalador se retiraron de `main` y permanecen en la etiqueta `el10-final`.
+`iso/deb13/` es el registro de un estudio previo de la ISO y se conserva
 como verificación local rápida con QEMU.
 
 ## Entradas de la construcción
@@ -193,7 +192,7 @@ esa opción, solo para esa construcción:
   ninguna llave primaria ni subllave sea una de publicación fijada (`A6D248297AB2E6CEE70A5C5E755FC7779BC99E1A`,
   subllave `F612214267D887A14FCB03FA8FB57350DD0CF4F7`, ambas fijadas en `iso/lib/iso-build.sh`) y
   ninguna llave tenga el keygrip de una llave de `iso/lib/tlania-archive-keyring.pgp` (el llavero
-  público de `tlania-archive-keyring` 0.1.0~alpha1, verificado contra ambas fijaciones; si falta o
+  público de `tlania-archive-keyring`, verificado contra ambas fijaciones; si falta o
   es distinto, se rechaza toda llave de laboratorio): el material de una llave de publicación
   incorporado a una llave de laboratorio se rechaza bajo cualquier huella. Todos los uid de la
   llave deben decir `LAB ONLY` con exactamente una dirección `<...>` en `.invalid` (la etapa 6 usa
@@ -460,7 +459,7 @@ por fila):
 Las filas con CPU emulada ejecutan solo la instalación y las verificaciones del invitado; allí
 `checks` cuenta una verificación más que en `host` (la verificación de la fila de CPU). La décima
 fila, una máquina virtual del laboratorio Proxmox sobre hardware x86-64-v2 real, no se ha ejecutado:
-el host Proxmox no está disponible y QEMU sustituye al laboratorio en la versión 0.1.0 alpha, por
+el host Proxmox no está disponible y QEMU sustituye al laboratorio en la versión 0.1.0 beta, por
 lo que es una limitación conocida de la versión. Su comando, para cuando el laboratorio vuelva a
 estar disponible:
 

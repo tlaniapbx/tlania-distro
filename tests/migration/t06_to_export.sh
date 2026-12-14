@@ -117,4 +117,4 @@ chmod 0755 "$S/bin"/*
 PATH=$S/bin:$PATH TLANIA_EXPORT_ROOT=$R TLANIA_EXPORT_DB_SOCKET=$sock "$EXPORT_BIN" --output "$out"
 rc=$?
 [ "$rc" = 0 ] || die "tlania-export failed (rc=$rc)"
-echo "t06_to_export: format-1 export of T0.6 in $out (holds secrets; delete it after the rehearsal)"
+echo "t06_to_export: format-1 export of the reference system in $out (holds secrets; delete it after the rehearsal)"

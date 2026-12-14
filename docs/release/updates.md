@@ -46,7 +46,7 @@ sudo unattended-upgrade --dry-run -d               # el registro nombra solo el 
 
 | Suite | Estado en `tlania.sources` | Contenido |
 |---|---|---|
-| `tlania-13-testing` | habilitada | todas las versiones publicadas; durante la alpha es el único canal con paquetes |
+| `tlania-13-testing` | habilitada | todas las versiones publicadas; durante las versiones preliminares es el único canal con paquetes |
 | `tlania-13` | `Enabled: no` | vacía durante las versiones preliminares (alpha, beta y rc); recibirá la primera versión final por promoción |
 | `tlania-13-testing` (`deb-src`) | `Enabled: no` | paquetes fuente |
 
@@ -63,11 +63,11 @@ Decisión: el valor por defecto que distribuye `tlania-release` **no cambia**: `
 habilitada, `tlania-13` y `deb-src` desactivadas. Motivos, con su fuente:
 
 - La primera suite que crea la publicación es `tlania-13-testing` (`repo/publish.sh testing`) y la
-  alfa se publica solo ahí (la publicación consiste en publicar en `tlania-13-testing` y dejar `tlania-13` creada y
+  versión preliminar se publica solo ahí (la publicación consiste en publicar en `tlania-13-testing` y dejar `tlania-13` creada y
   vacía). Con `tlania-13` habilitada un sistema publicado no recibiría ninguna actualización.
 - La publicación usa el snapshot de la candidata **sin reconstruir**: el `tlania-release` de la versión es el mismo
   que se valida antes de publicar. Un valor por defecto desactivado «hasta publicar» quedaría desactivado en
-  la versión publicada y dejaría cada alfa instalada sin canal de actualizaciones.
+  la versión publicada y dejaría cada versión preliminar instalada sin canal de actualizaciones.
 - La ISO, el netinstall y el repositorio se publican en el mismo paso de la publicación (y el netinstall necesita
   el repositorio publicado): ningún sistema de un usuario existe antes de la publicación.
 - apt no tiene ninguna opción de deb822 para ignorar una suite inexistente (un `Release` ausente es
@@ -90,7 +90,7 @@ esta línea).
 ## Cómo llega un arreglo a `tlania-13-testing`
 
 1. Commit en el repositorio del componente; el CI `deb13` construye el paquete y pasa sus pruebas.
-2. Etiqueta con el nombre de la versión en los 22 repositorios de código (`v0.1.0-alpha.3`, `tlania-0.1.0-alpha.3-rc1`).
+2. Etiqueta con el nombre de la versión en los 22 repositorios de código (`v0.1.0-beta.2`, `tlania-0.1.0-beta.2-rc1`).
 3. El flujo de publicación (`.github/workflows/release.yml`), iniciado a mano: comprueba que cada etiqueta
    tiene una ejecución `deb13` correcta, verifica las sumas de los artefactos, firma la instantánea nueva
    y la prueba en un Debian 13 limpio.
@@ -98,13 +98,14 @@ esta línea).
    actualización diaria de listas de `APT::Periodic` o la comprobación de la interfaz web) y el
    administrador decide cuándo actualizar.
 
-## Qué significa «alpha» para las actualizaciones
+## Qué significa «beta» para las actualizaciones
 
-Tlania 0.1.0 alpha es una prueba de concepto: no apta para producción.
+Tlania 0.1.0 beta es una versión preliminar: las funciones de la versión 0.1.0 están definidas, pero sigue en
+pruebas y no es apta para producción.
 
-- No se promete una ruta de actualización entre compilaciones alpha más allá de `sudo apt update && sudo
-  apt full-upgrade`; una compilación alpha puede exigir reinstalar.
-- `tlania-13` queda vacía mientras la versión lleve «alpha».
+- No se promete una ruta de actualización entre compilaciones beta más allá de `sudo apt update && sudo
+  apt full-upgrade`; una compilación beta puede exigir reinstalar.
+- `tlania-13` queda vacía mientras la versión lleve «alpha», «beta» o «rc».
 - Ninguna versión publicada se borra del pool: un paquete malo se sustituye por una versión mayor, y una
   publicación mala se revierte en el servidor (`publish.sh rollback`); los clientes ven el índice anterior
   en el siguiente `apt update`.

@@ -2,8 +2,7 @@
 
 Este documento describe el repositorio APT de Tlania: se publica con aptly en las suites
 `tlania-13-testing` y `tlania-13`, con un paquete de anillo de claves y `Signed-By` en deb822, la clave
-RSA-4096 existente con firmas SHA-512, y un alojamiento elegido según el tamaño medido. El texto anterior,
-del repositorio dnf de la línea EL10, sigue legible en la etiqueta `el10-final`.
+RSA-4096 existente con firmas SHA-512, y un alojamiento elegido según el tamaño medido.
 
 ## Cadenas fijadas
 
@@ -27,7 +26,7 @@ del repositorio dnf de la línea EL10, sigue legible en la etiqueta `el10-final`
 /release-manifest.txt(.asc)          instantánea actual de cada suite + sha256 de cada archivo publicado, firmado
 /manifests/<instantánea>.txt(.asc)   archivos del pool de cada instantánea publicada, firmado
 /debian/dists/tlania-13-testing/     InRelease, Release, Release.gpg, main/binary-amd64, main/source, Contents
-/debian/dists/tlania-13/             igual; vacía durante la alpha
+/debian/dists/tlania-13/             igual; vacía durante las versiones preliminares
 /debian/pool/main/<p>/<fuente>/      .deb, .dsc y tarballs (solo se añade, nunca se borra)
 ```
 
@@ -114,8 +113,8 @@ crear desde el manifiesto en cada ejecución.
 
 ### Promoción y reversión
 
-- `promote <nombre>` publica la misma instantánea (sin recompilar) en `tlania-13`. No se usa durante la
-  alpha; el flujo de publicación rechaza el canal `stable` mientras la versión lleve `alpha`.
+- `promote <nombre>` publica la misma instantánea (sin recompilar) en `tlania-13`. No se usa durante las
+  versiones preliminares; el flujo de publicación rechaza el canal `stable` mientras la versión lleve `alpha`, `beta` o `rc`.
   Promover una instantánea anterior es también la reversión de `tlania-13`.
 - `rollback <nombre-anterior>` vuelve a publicar `tlania-13-testing` con una instantánea anterior y firma de
   nuevo su `Release`: los clientes ven el índice anterior en el siguiente `apt-get update`.
@@ -123,7 +122,7 @@ crear desde el manifiesto en cada ejecución.
 ## Flujo de publicación (`.github/workflows/release.yml`)
 
 Solo `workflow_dispatch`, con las entradas `tag` (una etiqueta de versión presente en los 22 repositorios
-de `repo/components.list`), `channel` (`testing`; `stable` se rechaza mientras la versión lleve `alpha`),
+de `repo/components.list`), `channel` (`testing`; `stable` se rechaza mientras la versión sea preliminar: `alpha`, `beta` o `rc`),
 `dry_run` (por defecto `true`: el árbol firmado queda como artefacto `tlania-repo-tree` y nunca llega al
 alojamiento) y `first_release` (por defecto `false`; ver abajo). Permisos de nivel superior
 `contents: read`; acciones fijadas por SHA de commit. El dueño de los repositorios es la variable `OWNER`
@@ -131,8 +130,8 @@ del flujo (`tlaniapbx`).
 
 Etiquetas y ref: el flujo solo corre desde `main` o desde una etiqueta de versión de tlania-distro
 (`github.ref`; cualquier otra rama o ref de PR se rechaza en `collect` y otra vez en `deploy`). `tag` debe
-cumplir `TAG_RE` (`v<x.y.z>[-alpha.N|-beta.N][-rcN]` o `tlania-<lo mismo>`, por ejemplo `v0.1.0-alpha.3` o
-`tlania-0.1.0-alpha.3-rc1`): nunca un nombre de rama ni un SHA. Cada repositorio resuelve la etiqueta solo
+cumplir `TAG_RE` (`v<x.y.z>[-alpha.N|-beta.N][-rcN]` o `tlania-<lo mismo>`, por ejemplo `v0.1.0-beta.2` o
+`tlania-0.1.0-beta.2-rc1`): nunca un nombre de rama ni un SHA. Cada repositorio resuelve la etiqueta solo
 con `gh api repos/<dueño>/<repo>/git/ref/tags/<tag>` (exige `ref` = `refs/tags/<tag>`; una etiqueta anotada
 se pela con `git/tags/<sha>` hasta su commit), nunca con `commits/<tag>`, que acepta ramas y SHA.
 
@@ -269,16 +268,16 @@ La cadena completa: `InRelease` (firma SHA-512 de la subclave, comprobada por sq
 
 Todavía no existe ningún `.deb` de los componentes, así que el árbol se estimó con partes
 medidas: los tarballs originales de Asterisk que usará `tlania-asterisk`, los paquetes binarios
-equivalentes de la línea EL10 (sin depuración) y el tarball fuente nativo de cada componente
+equivalentes de una compilación de referencia (sin depuración) y el tarball fuente nativo de cada componente
 (`git archive` de la rama `debian13` comprimido con `xz -6`, como `dpkg-source`). El flujo imprime el
 `du -sb` real de cada publicación; el primer ensayo real sustituye esta estimación.
 
 | Parte | Tamaño |
 |---|---|
 | Fuentes de `tlania-asterisk`: `asterisk-24.0.0.tar.gz` 26,5 MB, `pjproject-2.17.tar.bz2` 9,0 MB, `asterisk-moh-opsound-wav-2.03` 15,4 MB, sonidos `core-en-gsm` 2,5 MB y `core-es-gsm` 3,0 MB | 56,3 MB |
-| Binarios de `tlania-asterisk` (proxy EL10: principal 5,6, moh 15,1, sonidos en 2,5 y es 3,1, devel 0,5) | 26,9 MB |
+| Binarios de `tlania-asterisk` (referencia: principal 5,6, moh 15,1, sonidos en 2,5 y es 3,1, devel 0,5) | 26,9 MB |
 | Fuentes nativas de los 20 paquetes restantes (mayores: tlaniaPBX 22,6, tlania-pbx 12,3, tlania-framework 8,3, tlania-system 6,5, tlania-reports 5,5 MB) | 67,3 MB |
-| Binarios de esos 20 (proxy EL10: árbol `x86_64` 92,4 MB menos Asterisk) | ~65,5 MB |
+| Binarios de esos 20 (referencia: árbol de binarios de 92,4 MB menos Asterisk) | ~65,5 MB |
 | Índices, `Contents`, manifiestos | < 5 MB |
 | **Una versión completa** | **~216 MB** |
 | Cada versión siguiente (pool solo crece; los tarballs originales de Asterisk se reutilizan mientras no cambie la versión de Asterisk; peor caso: todos los componentes cambian) | ~160 MB |
@@ -287,7 +286,7 @@ equivalentes de la línea EL10 (sin depuración) y el tarball fuente nativo de c
 | Archivos de más de 100 MB | ninguno |
 | Versiones que caben bajo 800 MB | 4 (216 + 3 × 160 = 696 MB); la quinta pasa de 800 MB |
 
-Regla (supuesto heredado de EL10 sobre el «margen»): GitHub Pages mientras dos versiones retenidas queden
+Regla (margen de tamaño): GitHub Pages mientras dos versiones retenidas queden
 por debajo de 800 MB y ningún archivo llegue a 100 MB. Ambas se cumplen: **GitHub Pages de
 `tlaniapbx/tlania-repo`** (árbol APT en `/debian/`). Pages no está disponible para repositorios privados
 en el plan gratuito: se publica cuando los repositorios sean públicos; hasta entonces el árbol se
@@ -304,7 +303,7 @@ previsto, SourceForge) porque el pool nunca se borra solo. Más formatos de soni
 - ISO: `iso/sources-list.sh packages.tsv > SOURCES.md` (columnas binario, versión, paquete fuente, versión
   fuente, origen; las filas de Debian apuntan a sources.debian.org y snapshot.debian.org para esa versión
   exacta, las de Tlania a la suite y al repositorio en la etiqueta `TLANIA_TAG`).
-- SBOM: `iso/sbom.sh packages.tsv` → `tlania-0.1.0-alpha.3-amd64.spdx.json` (SPDX 2.3 JSON; trixie no
+- SBOM: `iso/sbom.sh packages.tsv` → `tlania-0.1.0-beta.2-amd64.spdx.json` (SPDX 2.3 JSON; trixie no
   empaqueta ningún generador ni validador SPDX, así que el script lo escribe; determinista con
   `SOURCE_DATE_EPOCH`). Se publica como artefacto de la versión.
 - `packages.tsv` (lo escribe la construcción de la ISO): una fila por paquete binario, separada por
@@ -416,15 +415,15 @@ del anillo, y un cambio del `.deb` durante la ejecución).
 El `.deb` del anillo es reproducible: `dpkg-buildpackage` fija `SOURCE_DATE_EPOCH` a la fecha de
 `debian/changelog` y `dpkg-deb` acota con ella las fechas y ordena el contenido, así que el mismo commit de
 tlania-release construido con las mismas versiones de `dpkg`/`debhelper`/`xz` da la misma suma (dos
-reconstrucciones de 0.1.0~alpha3 en `tlania/deb-build:13`, dpkg 1.22.22, dieron la suma del pool de la
+reconstrucciones del anillo de claves en `tlania/deb-build:13`, dpkg 1.22.22, dieron la suma del pool de la
 pre-rc, `6c319988c59727c9418f2873dae816dc2e2910967a44fda6ecaff2a0c26362f6`). Aun así la suma que se fija
 es la del artefacto de la rc, nunca una calculada en otra máquina.
 
 Después de publicar, la verificación externa vuelve a calcularla sobre la URL pública
 (`curl -fsSL "$OFFICIAL_REPO/pool/main/t/tlania-release/tlania-archive-keyring_<versión>_all.deb" | sha256sum`)
-y el netinstall se ejecuta sin `--keyring-url`. Estado al escribir esto: el script fija `0.1.0~alpha1`
-mientras tlania-release está en `0.1.0~alpha3` (la del primer lanzamiento público, 0.1.0-alpha.3);
-la suma de alpha3 no existe hasta la ejecución en seco de la rc, así que este par queda pendiente hasta esa ejecución.
+y el netinstall se ejecuta sin `--keyring-url`. El script fija la versión y la suma del anillo en `KEYRING_VERSION` y
+`KEYRING_SHA256` (`netinstall/tlania-netinstall.sh`); la suma de una versión nueva del anillo no existe hasta la ejecución en seco de la rc,
+así que el par se actualiza después de esa ejecución.
 
 ## Pruebas
 

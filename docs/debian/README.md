@@ -7,7 +7,6 @@ Esta carpeta reúne la documentación técnica de la línea Debian 13 (trixie) +
 | Archivo | Qué es |
 |---|---|
 | `packaging-guide.md` | Guía de empaquetado de los paquetes Debian: reglas y su forma de cumplirlas, tabla de nombres de Debian 13, plantillas copiables de `debian/` (control, rules, install, scripts del mantenedor, sysusers, tmpfiles, ucf, lintian-overrides, copyright) y el mecanismo de activadores de los módulos. |
-| `el-assumptions-inventory.md` | Inventario de solo lectura de los supuestos de EL/RPM del código heredado (gestor de paquetes, nombres de unidades, rutas, usuarios, SELinux, scriptlets, firewall y logs, DAHDI, detección del sistema operativo, instalador, CI, Docker), con rutas `archivo:línea` y los principales riesgos del paso a Debian 13. |
 
 ## Decisiones de diseño vigentes
 
